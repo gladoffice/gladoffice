@@ -19,7 +19,7 @@ N’empruntez qu’une étiquette de cote ou la grille de tampons de retour.
 Vieux livres reliés cuir avec lunettes de lecture, chouettes, bois sombre poussiéreux, livre ouvert d’où jaillit la lumière.
 
 ## Modèle de prompt d’image
-`Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, call-number labels, card-catalogue drawers, due-date stamp grid, colour-coded zone panels. No readable text, no logos, no faces.`
+`Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, blank spine labels, card-catalogue drawers with empty label holders, empty ruled due-date grids, colour-coded zone panels. No text, no lettering, no logos, no faces.`
 
 ## Au-delà des codes
 Imprimez le programme des animations comme une fiche de prêt ; utilisez les indices de classement comme repères de rubrique sur le site ; photographiez l’usage ordinaire et animé du lieu.

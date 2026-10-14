@@ -19,4 +19,4 @@ Borrow only red-and-cream tent stripes with a gold scroll border.
 Clown faces, caged or performing animals, creepy horror circus, glossy 3D rendering.
 
 ## Image prompt template
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no animals in cages.`
+`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`

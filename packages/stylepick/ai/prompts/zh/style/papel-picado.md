@@ -1,8 +1,8 @@
 ---
 id: papel-picado
 dimension: style
-name: "墨西哥剪纸旗"
-summary: "一排排鲜艳的薄纸，镂刻成蕾丝般的花样，串在绳上，透着光。"
+name: “墨西哥剪纸旗”
+summary: “一排排鲜艳的薄纸，镂刻成蕾丝般的花样，串在绳上，透着光。”
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]

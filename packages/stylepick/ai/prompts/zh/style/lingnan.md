@@ -1,8 +1,8 @@
 ---
 id: lingnan
 dimension: style
-name: "岭南画派"
-summary: "笔墨结合西洋光色，雾气渐变里画芭蕉、木棉和白鹭等南方风物。"
+name: “岭南画派”
+summary: “笔墨结合西洋光色，雾气渐变里画芭蕉、木棉和白鹭等南方风物。”
 swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]

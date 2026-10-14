@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Travaillez dans le sombre : fond presque noir ou vert profond, lumière ambrée et chaude, accents sang-de-bœuf, laiton et crème. La typographie emprunte aux vieilles enseignes : sans serif condensé, serif gras ou script de peintre en lettres pour le nom. Les photos sont basses en lumière et rapprochées : verres, glaçons, zeste, bouteilles rétroéclairées, grain du comptoir. La carte est la page principale, chaque cocktail avec son alcool de base et son goût.
+Travaillez dans le sombre : fond presque noir ou vert profond, lumière ambrée et chaude, accents sang-de-bœuf, laiton et crème. La typographie emprunte aux vieilles enseignes : sans serif condensé, serif gras ou script de peintre en lettres pour le nom. Les photos sont prises en faible lumière et en plans serrés : verres, glaçons, zeste, bouteilles rétroéclairées, grain du comptoir. La carte est la page principale, chaque cocktail avec son alcool de base et son goût.
 
 ## En appoint
 N’empruntez que le rétroéclairage ambré sur la verrerie, fond sombre.
 
 ## À éviter
-Trinquées avec éclaboussures, néons qui disent seulement « cocktails », craie sur ardoise partout, ampoules à filament sur chaque photo.
+Verres qui s’entrechoquent en projetant des éclaboussures, néons qui disent seulement « cocktails », craie sur ardoise partout, ampoules à filament sur chaque photo.
 
 ## Modèle de prompt d’image
 `Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`

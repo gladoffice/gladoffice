@@ -5,7 +5,7 @@ name: "Encre à l’alcool"
 summary: "Des encres transparentes aux couleurs de pierres précieuses qui s’étalent sur un papier synthétique lisse, chaque tache cernée d’un anneau sombre."
 swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
-finish: [matte, metallic]
+finish: [matte]
 tier: short
 ---
 
@@ -19,4 +19,4 @@ N’empruntez qu’une tache cernée de son anneau sombre.
 La couleur mate et opaque, les chevauchements brun boueux, les compositions symétriques en mandala, l’or sur chaque bord.
 
 ## Modèle de prompt d’image
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, one or two rings traced in thin metallic gold. No text, no logos, no faces.`
+`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`

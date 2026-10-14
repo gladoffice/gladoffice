@@ -1,8 +1,8 @@
 ---
 id: mono-ink
 dimension: scheme
-name: "单墨"
-summary: "纸色加一种墨，所有层次都来自它的深浅和网点。"
+name: “单墨”
+summary: “纸色加一种墨，所有层次都来自它的深浅和网点。”
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: gekiga
 dimension: style
-name: "剧画"
-summary: "六七十年代日本写实剧画：浓黑墨，写实比例，粗糙笔刷阴影，夜晚街道，电影角度。"
+name: “剧画”
+summary: “六七十年代日本写实剧画：浓黑墨，写实比例，粗糙笔刷阴影，夜晚街道，电影角度。”
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 闪亮的大眼睛、可爱比例、干净的网点渐变、超过一种强调色、知名角色。
 
 ## 生图提示词模板
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no copyrighted characters.`
+`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

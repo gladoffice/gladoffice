@@ -16,7 +16,7 @@ Montrez une étoffe ivoire fine et un peu raide, éclairée par-derrière. Brode
 N’empruntez qu’un panneau de jours blancs sur un fond translucide.
 
 ## À éviter
-Le fil de couleur, une étoffe épaisse et opaque, les clichés de mercerie, des personnages vêtus de ce tissu.
+Le fil de couleur, une étoffe épaisse et opaque, une dentelle mécanique uniforme qui masque le fond en fibre d’ananas, des personnages vêtus de ce tissu.
 
 ## Modèle de prompt d’image
 `Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`

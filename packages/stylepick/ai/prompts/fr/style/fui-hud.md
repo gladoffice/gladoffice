@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez le sujet en schéma au trait fin au centre d’un écran bleu nuit, entouré de lectures : jauges circulaires, règles graduées, crochets d’angle, anneaux concentriques, petites grilles. Tous les traits font un ou deux pixels, dans une seule couleur froide ; une seule couleur chaude signale une alerte. Les rangées de minuscules glyphes ne sont qu’une texture. Ajoutez une lueur discrète et gardez un grand schéma central avec trois à six panneaux satellites.
+Dessinez le sujet en schéma au trait fin au centre d’un écran bleu nuit, entouré d’indicateurs : jauges circulaires, règles graduées, crochets d’angle, anneaux concentriques, petites grilles. Tous les traits font un ou deux pixels, dans une seule couleur froide ; une seule couleur chaude signale une alerte. Les rangées de minuscules glyphes ne sont qu’une texture. Ajoutez une lueur discrète et gardez un grand schéma central avec trois à six panneaux satellites.
 
 ## En appoint
 N’empruntez qu’une jauge circulaire fine ou un cadre à crochets d’angle.

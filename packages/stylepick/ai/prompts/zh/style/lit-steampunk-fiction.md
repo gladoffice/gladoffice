@@ -1,8 +1,8 @@
 ---
 id: lit-steampunk-fiction
 dimension: style
-name: "蒸汽朋克小说"
-summary: "黄昏的雾中维多利亚城市，飞艇系在烟囱上，画成老杂志的木口木刻。"
+name: “蒸汽朋克小说”
+summary: “黄昏的雾中维多利亚城市，飞艇系在烟囱上，画成老杂志的木口木刻。”
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
 winsBack: []
 finish: [matte]

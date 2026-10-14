@@ -19,4 +19,4 @@ Borrow only a macramé or woven texture in sand and rust.
 Sacred objects from specific cultures used as decor, chrome and glass, cold white light, neon colours.
 
 ## Image prompt template
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces.`
+`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`

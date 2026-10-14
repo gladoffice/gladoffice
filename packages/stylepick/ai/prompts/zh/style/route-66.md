@@ -1,8 +1,8 @@
 ---
 id: route-66
 dimension: style
-name: "公路招牌"
-summary: "笔直的沙漠公路旁，褪色的高杆旅馆招牌、灯泡箭头和黄昏亮起的霓虹。"
+name: “公路招牌”
+summary: “笔直的沙漠公路旁，褪色的高杆旅馆招牌、灯泡箭头和黄昏亮起的霓虹。”
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: complementary
 dimension: scheme
-name: "互补色"
-summary: "主色加色环对面的颜色，面积约七比三。"
+name: “互补色”
+summary: “主色加色环对面的颜色，面积约七比三。”
 ---
 
 ## 怎么用

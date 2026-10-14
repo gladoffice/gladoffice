@@ -16,7 +16,7 @@ Compose the subject as a miniature: one clear motif on a simple background, read
 Borrow only the perforated edge around a small framed image.
 
 ## Avoid
-Copies of real stamps, national emblems or heads of state, readable values and country names, photographs, detail too fine for the size.
+Copies of real stamps or banknotes, portraits or emblems, readable values and country names, photographs, detail too fine for the size.
 
 ## Image prompt template
-`Postage stamp featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no national emblems.`
+`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`

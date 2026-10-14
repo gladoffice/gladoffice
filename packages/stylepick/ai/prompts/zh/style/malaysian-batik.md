@@ -1,8 +1,8 @@
 ---
 id: malaysian-batik
 dimension: style
-name: "马来西亚手绘蜡染"
-summary: "丝绸上用蜡勾出大朵扶桑、叶和蕨，再用笔刷染，颜色彼此晕开。"
+name: “马来西亚手绘蜡染”
+summary: “丝绸上用蜡勾出大朵扶桑、叶和蕨，再用笔刷染，颜色彼此晕开。”
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]

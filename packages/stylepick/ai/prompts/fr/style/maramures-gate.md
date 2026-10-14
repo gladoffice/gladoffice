@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez un haut portail de bois : deux ou trois poteaux massifs, une large traverse et un petit toit à deux pans en bardeaux. Sculptez les poteaux en bas-relief de haut en bas : cordes torsadées, rosaces solaires, zigzags et arbres stylisés, répétés en suite verticale. Laissez le chêne brut, patiné en gris argent et brun. Cadrez de face dans un chemin de village, une large porte charretière à côté d’une porte étroite.
+Dessinez un haut portail de bois : trois poteaux massifs, une large traverse et un petit toit à deux pans en bardeaux. Sculptez les poteaux en bas-relief de haut en bas : cordes torsadées, rosaces solaires, zigzags et arbres stylisés, répétés en suite verticale. Laissez le chêne brut, patiné en gris argent et brun. Cadrez de face dans un chemin de village, une large porte charretière à côté d’une porte étroite.
 
 ## En appoint
 N’empruntez qu’une corde torsadée ou une seule rosace solaire sculptée.
@@ -19,4 +19,4 @@ N’empruntez qu’une corde torsadée ou une seule rosace solaire sculptée.
 La couleur peinte, le vernis brillant, les clochers, la sculpture dorée et chargée.
 
 ## Modèle de prompt d’image
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`

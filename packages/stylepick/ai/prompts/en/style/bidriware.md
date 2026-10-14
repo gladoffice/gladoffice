@@ -16,7 +16,7 @@ Draw round-bellied vessels, small boxes and trays in deep velvety matte black, a
 Borrow only a fine silver vine line on a matte black ground.
 
 ## Avoid
-Glossy black, gold or coloured inlay, engraved lines without silver, crowded surfaces, flat objects without curvature.
+Glossy black, gold or coloured inlay, engraved lines without silver, crowded surfaces, painted silver patterns instead of flush metal inlay.
 
 ## Image prompt template
 `Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: kawaii
 dimension: style
-name: "可爱系"
-summary: "圆胖的形、物件上的小点点脸、粉彩色，外加几颗闪光。"
+name: “可爱系”
+summary: “圆胖的形、物件上的小点点脸、粉彩色，外加几颗闪光。”
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
@@ -19,10 +19,10 @@ tier: full
 只借一样：一个物件上带脸的小角色，或一小簇闪光。
 
 ## 避免
-尖角、暗或刺眼的颜色、写实细节、人的脸、塞满的装饰、只用 emoji 当图标而不配文字。
+尖角、暗或刺眼的颜色、写实细节、人的脸、塞满的装饰、只用emoji当图标而不配文字。
 
 ## 生图提示词模板
 `Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
 
 ## 代码实现提示
-很适合 SVG：圆润的形、粉彩平涂、同色系细描边，少于 40 个形状，渲染后按 SVG 质检清单检查。配胶囊按钮、圆润展示字和柔和的短阴影。如果用 emoji 当图标，一定要配文字标签。
+很适合SVG：圆润的形、粉彩平涂、同色系细描边，少于40个形状，渲染后按SVG质检清单检查。配胶囊按钮、圆润展示字和柔和的短阴影。如果用emoji当图标，一定要配文字标签。

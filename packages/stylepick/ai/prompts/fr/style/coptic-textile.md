@@ -19,4 +19,4 @@ N’empruntez qu’un médaillon d’entrelacs pourpre sur lin écru.
 Couleurs vives et neuves, croix ou saints, modelé et perspective, tissu intact.
 
 ## Modèle de prompt d’image
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no religious figures.`
+`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`

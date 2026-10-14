@@ -1,8 +1,8 @@
 ---
 id: chalkboard
 dimension: style
-name: "黑板粉笔"
-summary: "深绿黑板上的白色和粉彩粉笔：粉尘般的线条、侧锋铺色、淡淡的擦痕。"
+name: “黑板粉笔”
+summary: “深绿黑板上的白色和粉彩粉笔：粉尘般的线条、侧锋铺色、淡淡的擦痕。”
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]

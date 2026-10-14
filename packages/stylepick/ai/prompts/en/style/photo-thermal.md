@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Map temperature, not light. The coldest areas, such as sky and glass, go deep indigo to near black; warmer surfaces move through violet, red and orange; the hottest spots, such as a cup of tea or an engine, burn yellow to white. Edges are soft and fine texture vanishes. Keep one hot subject against a cool surround, with half the frame in cold colours.
+Map temperature, not light. Map cooler surfaces to deep indigo and near-black, and warmer surfaces through violet, red and orange; the hottest spots, such as a cup of tea or an engine, burn yellow to white. Edges are soft and fine texture vanishes. Keep one hot subject against a cool surround, with half the frame in cold colours.
 
 ## As an accent
 Borrow only the indigo-to-yellow heat ramp on one shape.

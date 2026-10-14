@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Draw with a cut quill or reed pen in one warm brown ink, letting the line swell with pressure and run dry in places. Then brush on two or three diluted washes of the same ink: a pale one over the shadow side, a darker one for cast shadows and the deepest pockets. Never add a second colour. Leave the light as cream paper and reduce the background to a few strokes.
+Draw with a cut quill or reed pen in warm brown bistre ink made from wood soot, letting the line swell with pressure and run dry in places. Then brush on two or three diluted washes of the same ink: a pale one over the shadow side, a darker one for cast shadows and the deepest pockets. Never add a second colour. Leave the light as cream paper and reduce the background to a few strokes.
 
 ## As an accent
 Borrow only one brown transparent wash with a few quick pen lines over it.

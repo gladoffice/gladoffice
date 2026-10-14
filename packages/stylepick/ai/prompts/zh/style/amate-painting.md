@@ -1,8 +1,8 @@
 ---
 id: amate-painting
 dimension: style
-name: "阿马特树皮纸画"
-summary: "粗糙褐色树皮纸上黑线勾边的鲜艳飞鸟和花，对称花边，空隙填满小叶子。"
+name: “阿马特树皮纸画”
+summary: “粗糙褐色树皮纸上黑线勾边的鲜艳飞鸟和花，对称花边，空隙填满小叶子。”
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 光滑白纸、明暗和渐变、仪式剪纸人形、写实透视、灰暗色。
 
 ## 生图提示词模板
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces.`
+`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`

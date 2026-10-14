@@ -1,8 +1,8 @@
 ---
 id: dunhuang
 dimension: style
-name: "敦煌壁画"
-summary: "开裂褪色的墙皮上，石绿与赭石画出飘带、卷云和莲花卷草。"
+name: “敦煌壁画”
+summary: “开裂褪色的墙皮上，石绿与赭石画出飘带、卷云和莲花卷草。”
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
 winsBack: []
 finish: [matte]

@@ -2,24 +2,24 @@
 id: lit-persian-classical-poetry
 dimension: style
 name: "Persian classical poetry"
-summary: "A walled garden at dawn, a nightingale on a rose, cypresses and a water channel inside gold-flecked margins."
-swatch: ["#F1E7D0", "#1F3F7A", "#3A9A9A", "#C8475A", "#C9A04A"]
+summary: "A single rose spray and a nightingale painted close up on dark glossy lacquer, with thin gold veins and faint craquelure."
+swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
-finish: [matte, metallic]
+finish: [metallic]
 tier: short
 ---
 
 ## How it works
-Lay out a walled garden at dawn in flat, high perspective: a straight water channel, slender cypresses, a rose bush with one nightingale. Frame it inside a wide margin of gold-flecked paper, as on a manuscript page. Use flat jewel colours, lapis, turquoise and rose, with gold kept to the margin. Leave the garden calm and ordered.
+Paint one rose spray and a nightingale close up, as on a lacquered papier-mâché pen box: oxblood or near-black ground, petals in translucent rose glazes with fine white highlights, muted green leaves, thin gold veins. Keep the motif central inside a plain dark border, under warm glossy varnish with faint craquelure. No landscape, garden perspective or manuscript margins.
 
 ## As an accent
-Borrow only a gold-flecked margin or a single rose with a nightingale.
+Borrow only one rose spray with a small bird on a dark lacquered ground.
 
 ## Avoid
-Courtly figures, calligraphy as decoration, bazaar and flying-carpet clichés.
+Tilted gardens with gold margins (that is Persian miniature), courtly figures, calligraphy as decoration, flying-carpet clichés.
 
 ## Image prompt template
-`Persian classical poetry mood showing {subject}: a walled garden at dawn, a nightingale on a rose branch, slender cypresses and a straight running water channel, framed by gold-flecked manuscript margin paper, flat jewel colours of lapis, turquoise, rose and gold. No text, no calligraphy, no religious figures, no faces.`
+`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
 
 ## Copy voice
-Self-contained couplets that end on the same refrain word; rose and nightingale, wine and the passing hour, longing turned into wit, the poet signing the last couplet with a pen name. Avoid prose bluntness. Example: The rose stays one week in the garden; the nightingale has rehearsed its grief all year.
+Use a ghazal-inspired voice: self-contained couplets, a recurring end refrain, longing and wit; keep the speaker anonymous. Avoid prose bluntness. Example: The rose stays one week in the garden; the nightingale has rehearsed its grief all year.

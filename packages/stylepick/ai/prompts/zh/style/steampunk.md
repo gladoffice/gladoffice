@@ -1,8 +1,8 @@
 ---
 id: steampunk
 dimension: style
-name: "蒸汽朋克"
-summary: "黄铜、铜管、皮革和深色木头组成的蒸汽机械，暖色煤气灯下。"
+name: “蒸汽朋克”
+summary: “黄铜、铜管、皮革和深色木头组成的蒸汽机械，暖色煤气灯下。”
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
 winsBack: []
 finish: [metallic]

@@ -1,8 +1,8 @@
 ---
 id: lit-baroque-poetry
 dimension: style
-name: "巴洛克诗歌"
-summary: "深色底上的虚空静物：残烛、沙漏、剪下的玫瑰和镜子，裹着褶布与鎏金卷草。"
+name: “巴洛克诗歌”
+summary: “深色底上的虚空静物：残烛、沙漏、剪下的玫瑰和镜子，裹着褶布与鎏金卷草。”
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
 winsBack: []
 finish: [matte, metallic]

@@ -19,4 +19,4 @@ Borrow only a rusted corrugated-metal texture under ochre haze.
 Explosions, gore, weapons as decoration, skull piles, saturated colour, clean new materials.
 
 ## Image prompt template
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No readable text, no logos, no faces, no gore, no weapons.`
+`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`

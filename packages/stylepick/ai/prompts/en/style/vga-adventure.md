@@ -19,4 +19,4 @@ Borrow only a dithered sky gradient in a limited palette.
 Clean modern pixel art with no dithering, high resolution, interface bars or cursors, known games or characters.
 
 ## Image prompt template
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no copyrighted characters.`
+`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`

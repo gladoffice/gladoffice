@@ -1,8 +1,8 @@
 ---
 id: flat-vector
 dimension: style
-name: "扁平矢量"
-summary: "简化的几何形，无描边、无渐变，五种颜色和从容的留白。"
+name: “扁平矢量”
+summary: “简化的几何形，无描边、无渐变，五种颜色和从容的留白。”
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-插图用 SVG 画：只用页面配色平涂，圆角统一，少于 50 个形状，除非全局都描边否则不描边。渲染后按 SVG 质检清单检查。配几何无衬线字、扁平按钮和一套统一的图标。
+插图用SVG画：只用页面配色平涂，圆角统一，少于50个形状，除非全局都描边否则不描边。渲染后按SVG质检清单检查。配几何无衬线字、扁平按钮和一套统一的图标。

@@ -1,8 +1,8 @@
 ---
 id: boldness-gentle
 dimension: temperament
-name: "温和"
-summary: "柔软、平静、和善；没有东西在喊。"
+name: “温和”
+summary: “柔软、平静、和善；没有东西在喊。”
 ---
 
 ## 语气与光线

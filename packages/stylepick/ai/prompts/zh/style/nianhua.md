@@ -1,8 +1,8 @@
 ---
 id: nianhua
 dimension: style
-name: "年画"
-summary: "粗黑的轮廓，饱和的红绿黄，圆胖吉祥的形，木版套印。"
+name: “年画”
+summary: “粗黑的轮廓，饱和的红绿黄，圆胖吉祥的形，木版套印。”
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图应是生成的位图。边框和小纹样可以用 SVG，一种轮廓线宽、平涂，少于 50 条路径。配暖纸色底、黑色正文，红为主点缀；对称、居中的版式适合这个风格。
+主图应是生成的位图。边框和小纹样可以用SVG，一种轮廓线宽、平涂，少于50条路径。配暖纸色底、黑色正文，红为主点缀；对称、居中的版式适合这个风格。

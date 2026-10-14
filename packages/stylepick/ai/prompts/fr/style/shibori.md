@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Rendez le sujet comme un tissu teint, pas comme un dessin. Choisissez une seule technique de ligature par zone : stries diagonales obtenues en enroulant le tissu autour d’un poteau, grille de carrés par pliage et serrage, rangées de petits anneaux par couture froncée. Les bords doivent s’effranger là où la teinture a migré. N’employez que l’indigo en trois ou quatre intensités sur blanc, et gardez environ la moitié du tissu clair. Faites apparaître le sujet en silhouette réservée.
+Rendez le sujet comme un tissu teint, pas comme un dessin. Choisissez une seule technique de ligature par zone : stries diagonales obtenues en enroulant le tissu autour d’un poteau, grille de carrés par pliage et serrage, rangées de petits anneaux par couture froncée. Les contours teints doivent se diffuser doucement là où la teinture a pénétré les plis. N’employez que l’indigo en trois ou quatre intensités sur blanc, et gardez environ la moitié du tissu clair. Faites apparaître le sujet en silhouette réservée.
 
 ## En appoint
 N’empruntez qu’un motif de stries diagonales indigo enroulées sur poteau.

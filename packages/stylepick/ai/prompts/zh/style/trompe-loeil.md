@@ -1,8 +1,8 @@
 ---
 id: trompe-loeil
 dimension: style
-name: "错视画"
-summary: "骗过眼睛的画：物体好像从平面上凸出来，质感精确，投影清楚。"
+name: “错视画”
+summary: “骗过眼睛的画：物体好像从平面上凸出来，质感精确，投影清楚。”
 swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]

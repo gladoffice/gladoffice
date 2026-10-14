@@ -1,8 +1,8 @@
 ---
 id: nature-natural
 dimension: temperament
-name: "自然"
-summary: "有机的材料、生长的东西，以及手和风雨留下的痕迹。"
+name: “自然”
+summary: “有机的材料、生长的东西，以及手和风雨留下的痕迹。”
 ---
 
 ## 语气与光线

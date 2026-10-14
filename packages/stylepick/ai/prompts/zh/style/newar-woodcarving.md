@@ -1,8 +1,8 @@
 ---
 id: newar-woodcarving
 dimension: style
-name: "尼瓦尔木雕窗"
-summary: "红砖墙上嵌着深色木雕格窗，细密的榫接花格、花卉饰带和孔雀尾扇。"
+name: “尼瓦尔木雕窗”
+summary: “红砖墙上嵌着深色木雕格窗，细密的榫接花格、花卉饰带和孔雀尾扇。”
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]

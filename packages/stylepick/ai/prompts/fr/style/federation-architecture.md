@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Montez le sujet en brique rouge apparente coupée de bandeaux d’enduit crème, sous un toit pentu de tuiles orangées au faîtage décoré. Courez sur un côté une véranda à poteaux tournés blancs et lambrequins ajourés. Garnissez les fenêtres de vitraux au plomb ambre, vert et rubis, à motifs stylisés de waratah, de fleur de flanelle ou de feuilles d’eucalyptus. Boiseries vert sombre ou crème. Lumière chaude et rasante, ombres nettes sous l’avant-toit.
+Montez le sujet en brique rouge apparente coupée de bandeaux d’enduit crème, sous un toit pentu de tuiles orangées au faîtage décoré. Aménagez sur un côté une véranda à poteaux tournés blancs et à lambrequins ajourés. Garnissez les fenêtres de vitraux au plomb ambre, vert et rubis, à motifs stylisés de waratah, de fleur de flanelle ou de feuilles d’eucalyptus. Boiseries vert sombre ou crème. Lumière chaude et rasante, ombres nettes sous l’avant-toit.
 
 ## En appoint
 N’empruntez qu’un vitrail à fleur indigène, ou une frise de bois ajouré en bordure.

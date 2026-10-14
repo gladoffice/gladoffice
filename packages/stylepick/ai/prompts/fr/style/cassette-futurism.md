@@ -19,4 +19,4 @@ N’empruntez qu’un affichage vert sur noir avec ses lignes de balayage.
 Écrans tactiles, verre lisse, hologrammes, rues de néon, interfaces en couleurs, texte lisible à l’écran.
 
 ## Modèle de prompt d’image
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No readable text, no logos, no faces.`
+`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`

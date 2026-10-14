@@ -2,7 +2,7 @@
 id: conceptual-art
 dimension: style
 name: "Conceptual art"
-summary: "The idea over the object: a plain thing, its photograph and a typed card side by side on a white wall."
+summary: "The idea over the object: a simple rule recorded as a row of equal-sized documentary photographs on a white wall."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## How it works
-Show the subject three ways at once: the plain object itself, a same-size black-and-white photograph of it, and a typed index card where its definition would go. Hang or lean them side by side, evenly spaced, on a white wall above a grey floor. Light is flat and even, like documentation. Use no colour beyond what the object really has. Leave large white space around the group, so every element reads as a record rather than a picture.
+Turn the subject into a rule and show only the record of carrying it out. Photograph one plain object four times, turning it a quarter-turn between shots, and print the four black-and-white photographs at exactly the same size. Mount them on white card in one row at equal intervals on a white wall. Light is flat, like documentation. Add no colour beyond the object’s own, and leave wide white space so the row reads as evidence, not a picture.
 
 ## As an accent
-Borrow only a typed card and a plain black-and-white photograph shown side by side.
+Borrow only a short sequence of equally sized documentary images.
 
 ## Avoid
-Expressive brushwork, decoration, dramatic lighting, readable quoted definitions, more than three elements.
+Expressive brushwork, decoration, dramatic lighting, uneven sizes or spacing, captions or readable text inside the image, a single hero shot.
 
 ## Image prompt template
-`Conceptual art installation about {subject}: one plain object, its black-and-white photograph and a blank typed index card side by side on a white gallery wall, clinical even light, documentation as the artwork. No readable text, no logos, no faces.`
+`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`

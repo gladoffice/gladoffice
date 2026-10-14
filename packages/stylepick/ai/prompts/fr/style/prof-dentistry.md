@@ -19,7 +19,7 @@ N’empruntez que le fond menthe pâle avec un sans serif arrondi.
 Gros plans de dents parfaites, mascottes de dents en dessin animé, bleu d’hôpital froid, photos avant-après en guise de décor.
 
 ## Modèle de prompt d’image
-`Dental-clinic visual style showing {subject}: bright clean interior, soft diffuse daylight, white ceramic and brushed steel, pale mint and light grey palette, rounded forms, calm uncluttered composition. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
 
 ## Au-delà des codes
 Montrez la douceur de la visite par les matières, lin, bois, plantes ; posez un accent abricot face à la menthe ; expliquez chaque soin par un schéma paisible.

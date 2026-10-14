@@ -1,7 +1,7 @@
 ---
 id: photo-sem
 dimension: style
-name: "Image au microscope électronique"
+name: "Micrographie électronique à balayage"
 summary: "Des surfaces microscopiques en relief gris, nettes d’avant en arrière, aux arêtes claires et aux creux sombres."
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []

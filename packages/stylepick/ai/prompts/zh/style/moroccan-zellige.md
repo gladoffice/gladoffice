@@ -1,8 +1,8 @@
 ---
 id: moroccan-zellige
 dimension: style
-name: "摩洛哥泽利格"
-summary: "手工切割的釉陶小片拼成交织的星形图案，深绿、钴蓝、赭黄和白，每片反光不同。"
+name: “摩洛哥泽利格”
+summary: “手工切割的釉陶小片拼成交织的星形图案，深绿、钴蓝、赭黄和白，每片反光不同。”
 swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
 winsBack: []
 finish: [matte]

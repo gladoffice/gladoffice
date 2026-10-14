@@ -1,8 +1,8 @@
 ---
 id: ink-blot
 dimension: style
-name: "墨渍对称画"
-summary: "把湿墨压在对折的纸间，展开得到左右镜像的形状，边缘洇开成细丝，中心积墨最深。"
+name: “墨渍对称画”
+summary: “把湿墨压在对折的纸间，展开得到左右镜像的形状，边缘洇开成细丝，中心积墨最深。”
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
 winsBack: []
 finish: [matte]

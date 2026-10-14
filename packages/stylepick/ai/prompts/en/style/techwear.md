@@ -19,4 +19,4 @@ Borrow only near-black layers separated by a cold rim light, plus one orange tab
 Military insignia, weapons, neon cyberpunk signage, logos, glossy leather, colourful outdoor palettes.
 
 ## Image prompt template
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons.`
+`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`

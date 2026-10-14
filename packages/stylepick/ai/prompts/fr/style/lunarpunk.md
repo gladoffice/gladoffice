@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Peignez une ville dont l’architecture pousse : tours arrondies, ponts en arc et terrasses enveloppés de lianes, de racines et de mousse. La scène se passe la nuit, sous une grande lune. La seule lumière artificielle vient de plantes, de champignons et de créatures aquatiques bioluminescents, en sarcelle, cyan et violet doux, groupés en petites grappes. Gardez au moins la moitié de l’image dans une ombre bleu nuit et laissez l’eau immobile refléter les lueurs. Pas d’arêtes dures, pas de chrome.
+Peignez une ville dont l’architecture pousse : tours arrondies, ponts en arc et terrasses enveloppés de lianes, de racines et de mousse. La scène se passe la nuit, sous une grande lune. En dehors du clair de lune, éclairez la ville uniquement avec des plantes, des champignons et des créatures aquatiques bioluminescents, en sarcelle, cyan et violet doux, groupés en petites grappes. Gardez au moins la moitié de l’image dans une ombre bleu nuit et laissez l’eau immobile refléter les lueurs. Pas d’arêtes dures, pas de chrome.
 
 ## En appoint
 N’empruntez que de petites grappes de lueur sarcelle sur un champ bleu nuit.

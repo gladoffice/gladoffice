@@ -1,8 +1,8 @@
 ---
 id: trencadis
 dimension: style
-name: "碎瓷马赛克"
-summary: "碎瓷砖和碎碗碟嵌在白灰浆里，覆满起伏的曲面，蓝、黄、绿、红在阳光下发亮。"
+name: “碎瓷马赛克”
+summary: “碎瓷砖和碎碗碟嵌在白灰浆里，覆满起伏的曲面，蓝、黄、绿、红在阳光下发亮。”
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]

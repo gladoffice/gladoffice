@@ -1,8 +1,8 @@
 ---
 id: monotype
 dimension: style
-name: "独幅版画"
-summary: "在上墨的玻璃版上作画后只压印一次：柔软的墨色、滚筒痕和淡淡的残影。"
+name: “独幅版画”
+summary: “在上墨的玻璃版上作画后只压印一次：柔软的墨色、滚筒痕和淡淡的残影。”
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]

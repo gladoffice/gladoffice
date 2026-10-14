@@ -1,8 +1,8 @@
 ---
 id: afrofuturism-art
 dimension: style
-name: "非洲未来主义艺术"
-summary: "宇宙夜空下的推想建筑，表面包裹着由织物纹样化来的铜金几何。"
+name: “非洲未来主义艺术”
+summary: “宇宙夜空下的推想建筑，表面包裹着由织物纹样化来的铜金几何。”
 swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
 winsBack: []
 finish: [metallic]

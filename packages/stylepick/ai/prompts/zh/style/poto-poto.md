@@ -1,8 +1,8 @@
 ---
 id: poto-poto
 dimension: style
-name: "波托波托画派"
-summary: "极细拉长的剪影排成有节奏的行列，衬在平涂的橙、赭黄和青绿底上。"
+name: “波托波托画派”
+summary: “极细拉长的剪影排成有节奏的行列，衬在平涂的橙、赭黄和青绿底上。”
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]

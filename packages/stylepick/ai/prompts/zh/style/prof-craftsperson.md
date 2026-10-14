@@ -1,8 +1,8 @@
 ---
 id: prof-craftsperson
 dimension: style
-name: "手工艺人"
-summary: "侧光下拍手和工具的过程照，取自材料本身的颜色，加一个手工印记。"
+name: “手工艺人”
+summary: “侧光下拍手和工具的过程照，取自材料本身的颜色，加一个手工印记。”
 swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
 winsBack: []
 finish: [matte]

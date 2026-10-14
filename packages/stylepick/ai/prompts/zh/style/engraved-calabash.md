@@ -1,8 +1,8 @@
 ---
 id: engraved-calabash
 dimension: style
-name: "雕刻葫芦器"
-summary: "剖开的葫芦上刻划、烙出几何团花、锯齿和鸟纹，蜂蜜黄底上的深色线。"
+name: “雕刻葫芦器”
+summary: “剖开的葫芦上刻划、烙出几何团花、锯齿和鸟纹，蜂蜜黄底上的深色线。”
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一圈蜂蜜黄底上烙黑的锯齿纹带。
 
 ## 避免
-没有弧度的平面圆盘、鲜艳涂色、亮面清漆、机器般规整的刻线、拥挤的人物场景。
+没有弧度的平面圆盘、鲜艳涂色、亮面清漆、机器般规整的刻线、挤满人物或动物的场景。
 
 ## 生图提示词模板
 `Engraved calabash showing {subject}: halved gourd bowl with geometric rosettes, zigzags and stylised birds scratched and pyro-engraved through the honey-yellow skin, dark burnt lines and fills, natural gourd sheen. No text, no logos, no faces.`

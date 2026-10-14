@@ -1,8 +1,8 @@
 ---
 id: stencil
 dimension: style
-name: "模版喷印"
-summary: "把主体切成两三层硬边模版，各喷一种平色，留着连接桥和喷雾晕边。"
+name: “模版喷印”
+summary: “把主体切成两三层硬边模版，各喷一种平色，留着连接桥和喷雾晕边。”
 swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]

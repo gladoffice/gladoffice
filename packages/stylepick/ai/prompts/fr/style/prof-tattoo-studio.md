@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Fondez l’identité sur la planche de flash : contours noirs épais d’une seule graisse, aplats de quelques encres saturées, ombres en noir plein, motifs espacés en grille lâche sur papier crème vieilli. Les photos du salon sont sombres, avec une seule lumière nette sur l’inox, les gants, les godets d’encre et le papier de stencil. Présentez le portfolio de chaque tatoueur en tatouages cicatrisés sur fond neutre.
+Fondez l’identité sur la planche de flash : contours noirs épais et réguliers, aplats rouges, jaunes et verts, ombres en noir plein, motifs espacés sur papier crème vieilli. Composez les titres en caractères étroits à empattements et les descriptions en caractères sans empattements simples. Les photos du salon sont sombres, avec une seule lumière nette sur l’inox, les gants, les godets d’encre et le papier de stencil. Présentez le portfolio de chaque tatoueur en tatouages cicatrisés sur fond neutre.
 
 ## En appoint
 N’empruntez que le contour noir épais et régulier avec un aplat rouge.

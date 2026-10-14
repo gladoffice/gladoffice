@@ -16,7 +16,7 @@ Brodez un coton fin blanc ou clair avec une seule couleur de soie : rouille, vi
 N’empruntez qu’une petite étoile en escalier, en soie d’une seule couleur, sur blanc.
 
 ## À éviter
-Plusieurs couleurs dans une même pièce, les motifs floraux en courbes, les points lâches ou irréguliers, les fonds colorés, les compositions surchargées.
+Les imitations imprimées, les points à main levée sans compter les fils, les fils lâches, les contours géométriques irréguliers.
 
 ## Modèle de prompt d’image
 `Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`

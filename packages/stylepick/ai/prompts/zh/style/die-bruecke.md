@@ -1,8 +1,8 @@
 ---
 id: die-bruecke
 dimension: style
-name: "桥社"
-summary: "锯齿般的形体、带木刻劈裂纹的粗黑轮廓，酸绿、橙和紫平涂碰撞。"
+name: “桥社”
+summary: “锯齿般的形体、带木刻劈裂纹的粗黑轮廓，酸绿、橙和紫平涂碰撞。”
 swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]

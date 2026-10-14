@@ -19,4 +19,4 @@ Borrow only an ornate scroll border around a medallion in red and gold.
 Readable text or real brands, smooth gradients, modern minimal layout, religious images.
 
 ## Image prompt template
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No readable text, no logos, no brand names, no faces.`
+`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`

@@ -16,7 +16,7 @@ Wrap thin coconut-fibre cord around beams, posts and their joints, turn beside t
 Borrow only a band of tan-and-black lashed diamonds as a border.
 
 ## Avoid
-Rope and macramé knots, nautical clichés, any third colour, glue or metal fixings.
+Restricted or lineage-held patterns, rope and macramé knots, nautical clichés, any third colour, glue or metal fixings.
 
 ## Image prompt template
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces.`
+`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`

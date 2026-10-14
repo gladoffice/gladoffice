@@ -1,8 +1,8 @@
 ---
 id: prof-fast-food
 dimension: style
-name: "快餐"
-summary: "饱和的红与黄、令人食指大动的大特写和隔着一条街都能看清的粗胖字体。"
+name: “快餐”
+summary: “饱和的红与黄、令人食指大动的大特写和隔着一条街都能看清的粗胖字体。”
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]

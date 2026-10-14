@@ -16,7 +16,7 @@ tier: short
 N’empruntez qu’un bandeau de vitrail géométrique, ou une longue ligne horizontale basse.
 
 ## À éviter
-Les compositions verticales, les pignons et les colonnes, les couleurs plastiques vives, les formes courbes.
+Les compositions verticales, les toits très pentus et les portiques classiques monumentaux, les couleurs plastiques vives, les formes courbes.
 
 ## Modèle de prompt d’image
 `Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`

@@ -19,4 +19,4 @@ Borrow only a row of specimens under a glass dome with a blank paper tag.
 Human remains, skulls as the main motif, gore, plastic replicas, clean museum white.
 
 ## Image prompt template
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No readable text, no logos, no faces, no human remains.`
+`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`

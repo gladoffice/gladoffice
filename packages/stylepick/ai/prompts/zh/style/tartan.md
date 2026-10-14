@@ -1,8 +1,8 @@
 ---
 id: tartan
 dimension: style
-name: "苏格兰格纹"
-summary: "斜纹羊毛格子：一组宽窄条纹在经纬两向完全重复，交叉处出现混合色。"
+name: “苏格兰格纹”
+summary: “斜纹羊毛格子：一组宽窄条纹在经纬两向完全重复，交叉处出现混合色。”
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]

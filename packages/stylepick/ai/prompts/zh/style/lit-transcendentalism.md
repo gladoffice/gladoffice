@@ -1,8 +1,8 @@
 ---
 id: lit-transcendentalism
 dimension: style
-name: "超验主义"
-summary: "秋林清池边的小木屋，门廊上一把椅子和一本摊开的日记，清晨的清透光线。"
+name: “超验主义”
+summary: “秋林清池边的小木屋，门廊上一把椅子和一本摊开的日记，清晨的清透光线。”
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
 winsBack: []
 finish: [matte]

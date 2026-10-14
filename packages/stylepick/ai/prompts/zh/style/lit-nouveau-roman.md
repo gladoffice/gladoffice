@@ -1,8 +1,8 @@
 ---
 id: lit-nouveau-roman
 dimension: style
-name: "新小说"
-summary: "从正上方看一张空桌，一圈杯痕，百叶窗的条状影子量过地砖。"
+name: “新小说”
+summary: “从正上方看一张空桌，一圈杯痕，百叶窗的条状影子量过地砖。”
 swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]

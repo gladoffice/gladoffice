@@ -1,7 +1,7 @@
 ---
 id: maroon-woodcarving
 dimension: style
-name: "Sculpture sur bois marronne"
+name: "Sculpture tembé sur bois"
 summary: "Rubans entrelacés symétriques en bas-relief sur pagaies, tabourets et panneaux, peints rouge, jaune, blanc et noir, clous de laiton."
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
@@ -16,7 +16,7 @@ Dessinez le sujet en composition symétrique de bandes plates qui passent les un
 N’empruntez qu’un nœud de rubans entrelacés symétrique en rouge, jaune et noir.
 
 ## À éviter
-Objets rituels, animaux ou figures réalistes, clichés de nœuds celtiques, vernis brillant, couleurs pastel.
+Objets rituels, motifs réservés et signes sacrés, animaux ou figures réalistes, clichés de nœuds celtiques, vernis brillant, couleurs pastel.
 
 ## Modèle de prompt d’image
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces.`
+`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`

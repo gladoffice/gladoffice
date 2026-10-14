@@ -1,8 +1,8 @@
 ---
 id: prof-travel
 dimension: style
-name: "旅行"
-summary: "开阔的目的地风景、阳光般的配色和地图、邮戳元素，让远方显得很近。"
+name: “旅行”
+summary: “开阔的目的地风景、阳光般的配色和地图、邮戳元素，让远方显得很近。”
 swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
 winsBack: []
 finish: [matte]

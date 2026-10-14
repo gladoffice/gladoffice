@@ -1,8 +1,8 @@
 ---
 id: shaker
 dimension: style
-name: "震颤派家具"
-summary: "朴素的樱桃木和松木家具，挂在木钉条上的椅子，椭圆曲木盒，白墙上的乳漆色。"
+name: “震颤派家具”
+summary: “朴素的樱桃木和松木家具，挂在木钉条上的椅子，椭圆曲木盒，白墙上的乳漆色。”
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]

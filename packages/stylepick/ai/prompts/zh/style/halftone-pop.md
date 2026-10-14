@@ -1,8 +1,8 @@
 ---
 id: halftone-pop
 dimension: style
-name: "波普半调网点"
-summary: "大颗可见的半调网点、浓烈的平涂和粗黑线，带漫画印刷的劲头。"
+name: “波普半调网点”
+summary: “大颗可见的半调网点、浓烈的平涂和粗黑线，带漫画印刷的劲头。”
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
 
 ## 代码实现提示
-网点区可以用 CSS radial-gradient 圆点图案或 SVG 图案，用页面配色；主插图应是生成的位图。配粗重的窄体展示字和平而高对比的按钮。
+网点区可以用CSS radial-gradient圆点图案或SVG图案，用页面配色；主插图应是生成的位图。配粗重的窄体展示字和平而高对比的按钮。

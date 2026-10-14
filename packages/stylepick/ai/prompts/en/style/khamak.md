@@ -16,7 +16,7 @@ Embroider fine white or pale cotton with a single silk colour: rust, dusty rose,
 Borrow only a small stepped silk star in one colour on white.
 
 ## Avoid
-Several colours in one piece, curving floral motifs, loose or uneven stitches, coloured grounds, crowded layouts.
+Printed imitation, uncounted freehand stitches, loose threads, uneven geometric edges.
 
 ## Image prompt template
 `Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`

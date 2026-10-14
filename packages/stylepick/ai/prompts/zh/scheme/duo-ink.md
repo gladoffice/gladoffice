@@ -1,8 +1,8 @@
 ---
 id: duo-ink
 dimension: scheme
-name: "双墨"
-summary: "纸色加两种墨，各有职责；主墨占印刷面积的大部分。"
+name: “双墨”
+summary: “纸色加两种墨，各有职责；主墨占印刷面积的大部分。”
 ---
 
 ## 怎么用

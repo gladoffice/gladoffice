@@ -19,7 +19,7 @@ N’empruntez que le rose poudré avec un gros plan de texture.
 Icônes ciseaux et peigne, silhouettes de chevelures tourbillonnantes, paillettes roses, avant-après au flash cru, collages de nail art surchargés.
 
 ## Modèle de prompt d’image
-`Hair-and-nail-salon visual style showing {subject}: bright salon interior with mirrors, a styling chair, bottles and polish lined up on a shelf, close-up texture of glossy hair and manicured fingertips, soft blush and nude palette, gentle daylight. No text, no logos, no faces.`
+`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
 
 ## Au-delà des codes
 Disposez nuanciers et flacons de vernis en grille composée ; photographiez outils et fauteuils comme des natures mortes ; tirez toute la palette de vrais nuanciers de coloration et de vernis.

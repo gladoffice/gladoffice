@@ -22,4 +22,4 @@ Statues de taureau et d’ours, piles de pièces, flèches qui montent, écrans 
 `Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
 
 ## Au-delà des codes
-Photographiez un même sujet, arbre ou mur de pierre, au fil des années ; rendez les graphiques beaux avec des petits multiples ; écrivez simplement et laissez les chiffres porter l’assurance.
+Utilisez une série de photos d’archives datées du même arbre ou mur de pierre, avec des cadrages identiques ; présentez les séries en petits multiples avec les mêmes axes pour faciliter la comparaison ; écrivez simplement et laissez les chiffres porter l’assurance.

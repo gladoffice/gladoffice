@@ -19,4 +19,4 @@ N’empruntez qu’un dégradé de ciel tramé dans une palette limitée.
 Le pixel art moderne propre sans tramage, la haute résolution, les barres d’interface ou curseurs, les jeux ou personnages connus.
 
 ## Modèle de prompt d’image
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no copyrighted characters.`
+`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`

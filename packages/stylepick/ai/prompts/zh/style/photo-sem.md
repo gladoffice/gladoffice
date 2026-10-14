@@ -1,8 +1,8 @@
 ---
 id: photo-sem
 dimension: style
-name: "电子显微照片"
-summary: "显微尺度的表面呈灰色浮雕，前后全清晰，棱边发亮、凹处发黑。"
+name: “扫描电子显微照片”
+summary: “显微尺度的表面呈灰色浮雕，前后全清晰，棱边发亮、凹处发黑。”
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]

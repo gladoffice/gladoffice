@@ -1,8 +1,8 @@
 ---
 id: prof-online-learning
 dimension: style
-name: "在线教育"
-summary: "干净的界面、可见的学习进度和明快的扁平插图，让下一课一目了然。"
+name: “在线教育”
+summary: “干净的界面、可见的学习进度和明快的扁平插图，让下一课一目了然。”
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]

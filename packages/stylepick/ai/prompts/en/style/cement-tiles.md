@@ -2,7 +2,7 @@
 id: cement-tiles
 dimension: style
 name: "Encaustic cement tiles"
-summary: "Matte square floor tiles with inlaid chalky colours; rosettes and lattices appear only where four tiles meet."
+summary: "Matte cement tiles with pressed coloured patterns, arranged here as four-tile rosettes."
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Lay the subject out as a floor of square tiles about twenty centimetres across. Each tile carries a quarter or a half of a larger motif, so rosettes, stars and lattices only form where four tiles meet. Colours are flat and chalky, pressed into the cement, with slightly soft edges where two pigments touch. Frame the field with a border row and plain corner tiles. Add wear: rubbed corners, hairline cracks, dust in the joints.
+Lay the subject out as a floor of square tiles about twenty centimetres across. For this layout, put one quarter of a rosette on each tile and rotate four tiles to complete it. Colours are flat and chalky, pressed into the cement, with slightly soft edges where two pigments touch. Frame the field with a border row and plain corner tiles. Add wear: rubbed corners, hairline cracks, dust in the joints.
 
 ## As an accent
 Borrow only one four-tile rosette as a square motif or repeat.

@@ -1,8 +1,8 @@
 ---
 id: hauntology
 dimension: style
-name: "幽灵怀旧"
-summary: "七十年代公益宣传和学校小册子的诡异残影：褪色的芥末黄与青绿、空无一人的地方。"
+name: “幽灵学美学”
+summary: “七十年代公益宣传和学校小册子的诡异残影：褪色的芥末黄与青绿、空无一人的地方。”
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借旧纸上一枚褪色的芥末黄配青绿几何徽记。
 
 ## 避免
-直白的恐怖画面、录像带故障、霓虹、照片里有人。
+直白的恐怖画面、录像带故障、霓虹、现代亮面、照片中有人。
 
 ## 生图提示词模板
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No readable text, no logos, no faces.`
+`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`

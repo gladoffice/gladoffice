@@ -1,8 +1,8 @@
 ---
 id: manga
 dimension: style
-name: "黑白日漫"
-summary: "利落的墨线、网点纸和速度线，像一格漫画那样戏剧地取景。"
+name: “黑白日漫”
+summary: “利落的墨线、网点纸和速度线，像一格漫画那样戏剧地取景。”
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。网点块可以用 CSS radial-gradient 在白底上画黑点。配纯白和纯黑（这里允许纯黑）、粗重的窄体展示字，以及 2 到 3 px 像分格框一样的分节边框。
+图像必须是生成的位图。网点块可以用CSS radial-gradient在白底上画黑点。配纯白和纯黑（这里允许纯黑）、粗重的窄体展示字，以及2到3 px像分格框一样的分节边框。

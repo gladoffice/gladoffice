@@ -2,7 +2,7 @@
 id: ganch-carving
 dimension: style
 name: "Ganch plaster carving"
-summary: "White carved alabaster plaster with deep-cut floral arabesques and rosettes, crisp shadows in the recesses and touches of pale blue and gold."
+summary: "White carved gypsum-and-clay plaster with deep-cut floral arabesques and rosettes, crisp shadows in the recesses and touches of pale blue and gold."
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ Borrow only one carved white rosette in side light on a pale blue ground.
 Flat painted ornament, shallow embossing, bright colour on raised surfaces, figurative scenes, front lighting that flattens the shadows.
 
 ## Image prompt template
-`Ganch plaster carving showing {subject}: smooth white alabaster plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: northern-renaissance
 dimension: style
-name: "北方文艺复兴"
-summary: "层层透明油彩罩染出的微观细节：窗光照在黄铜、玻璃和毛皮上，窗外一角微小的远景。"
+name: “北方文艺复兴”
+summary: “层层透明油彩罩染出的微观细节：窗光照在黄铜、玻璃和毛皮上，窗外一角微小的远景。”
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: aran-knit
 dimension: style
-name: "阿兰绞花针织"
-summary: "未染色的奶白羊毛，竖向排列的麻花、蜂巢和菱形浮雕，纹样全靠凸起和侧光。"
+name: “阿兰绞花针织”
+summary: “未染色的奶白羊毛，竖向排列的麻花、蜂巢和菱形浮雕，纹样全靠凸起和侧光。”
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
 winsBack: []
 finish: [matte]

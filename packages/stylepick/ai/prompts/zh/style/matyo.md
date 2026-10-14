@@ -1,8 +1,8 @@
 ---
 id: matyo
 dimension: style
-name: "马提奥刺绣"
-summary: "密实的缎面绣玫瑰和芍药，红、粉、蓝、黄，在黑或白布上挤成花束。"
+name: “马提奥刺绣”
+summary: “密实的缎面绣玫瑰和芍药，红、粉、蓝、黄，在黑或白布上挤成花束。”
 swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: acrylic-pour
 dimension: style
-name: "丙烯流体画"
-summary: "流体丙烯倒在画布上倾斜流淌：有光泽的流动色带、圆形细胞和细密的蕾丝纹，没有笔触。"
+name: “丙烯流体画”
+summary: “流体丙烯倒在画布上倾斜流淌：有光泽的流动色带、圆形细胞和细密的蕾丝纹，没有笔触。”
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]

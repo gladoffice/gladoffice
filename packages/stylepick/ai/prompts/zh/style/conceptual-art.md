@@ -1,8 +1,8 @@
 ---
 id: conceptual-art
 dimension: style
-name: "观念艺术"
-summary: "想法高于物件：一件普通物品、它的照片和一张打字卡片并排挂在白墙上。"
+name: “观念艺术”
+summary: “想法高于物件：一条简单规则，用一排同样大小的黑白记录照片呈现在白墙上。”
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## 做法
-用三种方式同时呈现主体：物件本身、一张同大的黑白照片、一张本该写着定义的打字卡片。三者等距并排在白墙上，地面浅灰。光线平而均匀，像存档照。除物件本色外不加颜色。周围留大片白，每样东西都像记录，而不是画。
+把主体变成一条规则，只呈现执行它的记录。同一件普通物品拍四次，每次转四分之一圈，四张黑白照片印成同样大小，裱在白卡纸上，等距挂成一排。光线平而均匀，像存档照。不加物件本色以外的颜色；四周留大片白，让它像证据而不像画。
 
 ## 作为点缀时
-只借并排的一张打字卡片和一张朴素的黑白照片。
+只借一组尺寸相同、依次排列的记录图像。
 
 ## 避免
-有表现力的笔触、装饰、戏剧性灯光、可读的引用定义、超过三个元素。
+有表现力的笔触、装饰、戏剧性灯光、大小或间距不一、画面里的说明文字、只拍一张主图。
 
 ## 生图提示词模板
-`Conceptual art installation about {subject}: one plain object, its black-and-white photograph and a blank typed index card side by side on a white gallery wall, clinical even light, documentation as the artwork. No readable text, no logos, no faces.`
+`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`

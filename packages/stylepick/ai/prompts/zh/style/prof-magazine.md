@@ -1,10 +1,10 @@
 ---
 id: prof-magazine
 dimension: style
-name: "杂志"
-summary: "大刊头压在满版封面图上，内页跨页配大号引文，留白有固定节奏。"
+name: “杂志”
+summary: “大刊头压在满版封面图上，内页跨页配大号引文，留白有固定节奏。”
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: []
+winsBack: [pagination-labels]
 finish: [matte]
 tier: short
 ---

@@ -22,4 +22,4 @@ Les couleurs et l’or de palais, les pastels de K-pop, le détail chargé.
 `Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
 
 ## Ton des textes
-Trois vers : une scène, un tournant, puis un dernier vers qui se retourne en résolution personnelle ou en question ; simple, méditatif, proche de la parole. Évitez l’ornement et les longues mises en place. Exemple : La neige couvre la branche du prunier ; les fleurs s’ouvrent quand même. Moi qui ai attendu tout l’hiver, pourquoi j’attends encore ?
+Écrivez trois vers longs et rythmés : posez une scène, développez-la, puis concluez par une réflexion ou une question personnelle ; ménagez une pause dans chaque vers. Simple, méditatif, proche de la parole. Évitez l’ornement. Exemple en prose : La neige couvre la branche du prunier ; dessous, les bourgeons gonflent un à un ; moi aussi j’ai attendu tout l’hiver, alors pourquoi est-ce moi qui doute ?

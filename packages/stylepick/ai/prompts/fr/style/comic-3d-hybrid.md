@@ -19,4 +19,4 @@ N’empruntez qu’une plage de trame avec un léger décalage de repérage.
 La 3D lisse et photoréaliste, les bulles et onomatopées, les personnages connus, les couleurs boueuses et ternes.
 
 ## Modèle de prompt d’image
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no copyrighted characters.`
+`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

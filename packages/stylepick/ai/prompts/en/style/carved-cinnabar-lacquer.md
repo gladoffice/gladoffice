@@ -3,7 +3,7 @@ id: carved-cinnabar-lacquer
 dimension: style
 name: "Carved cinnabar lacquer"
 summary: "Deep relief carved through many layers of vermilion lacquer: dense flowers and clouds over a fine diaper ground."
-swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#E9C9A6"]
+swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short

@@ -1,8 +1,8 @@
 ---
 id: oualata-wall-painting
 dimension: style
-name: "瓦拉塔墙饰"
-summary: "红土画出的卷涡和团花，略微凸起，严格对称地环绕在白墙上的门洞和壁龛周围。"
+name: “瓦拉塔墙饰”
+summary: “红土画出的卷涡和团花，略微凸起，严格对称地环绕在白墙上的门洞和壁龛周围。”
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]

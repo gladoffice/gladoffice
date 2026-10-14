@@ -1,8 +1,8 @@
 ---
 id: coquette
 dimension: style
-name: "少女蝴蝶结风"
-summary: "缎面蝴蝶结、蕾丝、珍珠和小碎花，腮红粉配象牙白，柔软而带点旧式。"
+name: “少女蝴蝶结风”
+summary: “缎面蝴蝶结、蕾丝、珍珠和小碎花，腮红粉配象牙白，柔软而带点旧式。”
 swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
 winsBack: []
 finish: [matte]

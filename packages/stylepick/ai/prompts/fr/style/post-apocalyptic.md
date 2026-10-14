@@ -19,4 +19,4 @@ N’empruntez qu’une texture de tôle ondulée rouillée sous une brume ocre.
 Explosions, gore, armes en décor, tas de crânes, couleurs saturées, matériaux neufs et propres.
 
 ## Modèle de prompt d’image
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No readable text, no logos, no faces, no gore, no weapons.`
+`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`

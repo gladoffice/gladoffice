@@ -1,8 +1,8 @@
 ---
 id: cel-3d
 dimension: style
-name: "卡通渲染 3D"
-summary: "用硬边双色明暗、墨线描边和饱和平色渲染的三维形体，像把动画画法搬进三维。"
+name: “卡通渲染3D”
+summary: “用硬边双色明暗、墨线描边和饱和平色渲染的三维形体，像把动画画法搬进三维。”
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
 winsBack: []
 finish: [matte]

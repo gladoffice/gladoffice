@@ -1,8 +1,8 @@
 ---
 id: new-aesthetic
 dimension: style
-name: "新美学"
-summary: "机器眼中的物理世界：卫星地图瓦片、渗入实物的像素、空着的识别框。"
+name: “新美学”
+summary: “机器眼中的物理世界：卫星地图瓦片、渗入实物的像素、空着的识别框。”
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]

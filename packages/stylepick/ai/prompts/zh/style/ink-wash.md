@@ -1,8 +1,8 @@
 ---
 id: ink-wash
 dimension: style
-name: "水墨"
-summary: "以墨色浓淡和大片留白造境，笔少而意足。"
+name: “水墨”
+summary: “以墨色浓淡和大片留白造境，笔少而意足。”
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
 
 ## 代码实现提示
-底色用宣纸色，可叠一层很淡的纸纹位图；正文用深墨灰，不用纯黑。分隔和背景装饰用一张淡墨晕染的位图，不要用 CSS 渐变模拟墨色。插图必须是生成的位图，不要用 SVG 画山水。
+底色用宣纸色，可叠一层很淡的纸纹位图；正文用深墨灰，不用纯黑。分隔和背景装饰用一张淡墨晕染的位图，不要用CSS渐变模拟墨色。插图必须是生成的位图，不要用SVG画山水。

@@ -16,7 +16,7 @@ Paint on cream cotton made of narrow strips with visible seams. Use one fermente
 Borrow only a row of dark animal silhouettes with hatched bodies.
 
 ## Avoid
-Masked figures, colour, detailed realism, crowded overlaps, a printed-fabric regularity.
+Masked figures, society emblems and protective or ritual compositions, colour, detailed realism, crowded overlaps, a printed-fabric regularity.
 
 ## Image prompt template
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks.`
+`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`

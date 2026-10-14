@@ -1,8 +1,8 @@
 ---
 id: dala
 dimension: style
-name: "瑞典达拉纳民艺"
-summary: "木头上的不透明民间彩绘：橙红底、卷曲叶纹和圆形花团，配简单的木马剪影。"
+name: “瑞典达拉纳民艺”
+summary: “木头上的不透明民间彩绘：橙红底、卷曲叶纹和圆形花团，配简单的木马剪影。”
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: photo-icm
 dimension: style
-name: "刻意晃动摄影"
-summary: "慢速曝光时把相机沿一条线扫过，树林、海面或灯光被拉成柔和的色带。"
+name: “刻意晃动摄影”
+summary: “慢速曝光时把相机沿一条线扫过，树林、海面或灯光被拉成柔和的色带。”
 swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez l’objet en perspective à deux points de fuite, au stylo bille ou au feutre fin, en laissant visibles sous le contour final, le trait le plus appuyé, les lignes de construction, les axes et les guides d’ellipses. Ombrez avec deux ou trois marqueurs gris froid en traits parallèles rapides, posez une couleur d’accent sur une seule pièce et lancez des rehauts blancs le long des arêtes. Montrez l’objet deux ou trois fois sous des angles différents, chacun avec une ombre courte.
+Dessinez l’objet en perspective à deux points de fuite, au stylo bille ou au feutre fin, en laissant visibles sous le contour final, le trait le plus appuyé, les lignes de construction, les axes et les guides d’ellipses. Ombrez avec deux ou trois marqueurs gris froid en traits parallèles rapides, posez une couleur d’accent sur une seule pièce et lancez des rehauts blancs le long des arêtes. Présentez deux ou trois vues sous des angles différents, légèrement superposées, chacune avec une ombre courte.
 
 ## En appoint
 N’empruntez qu’un trait en perspective aux lignes de construction visibles, avec un seul gris au feutre.

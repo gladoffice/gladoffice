@@ -1,8 +1,8 @@
 ---
 id: prof-fashion
 dimension: style
-name: "时尚"
-summary: "超大的照片、极端的字号对比和大片空白，每一季都在变化。"
+name: “时尚”
+summary: “超大的照片、极端的字号对比和大片空白，每一季都在变化。”
 swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
 winsBack: []
 finish: [matte]

@@ -9824,43 +9824,6 @@
     "batch": null
   },
   {
-    "id": "lit-arabian-nights",
-    "family": "literature",
-    "name": {
-      "zh": "一千零一夜",
-      "en": "One Thousand and One Nights"
-    },
-    "core": false,
-    "tags": [
-      "夸张",
-      "怀旧"
-    ],
-    "temperament": {
-      "luminance": 1,
-      "nature": -1,
-      "fidelity": 1,
-      "intensity": 2,
-      "maturity": 0,
-      "boldness": 1,
-      "sweetness": -1,
-      "era": -2
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Thousand-and-One-Nights mood: lanterns, bazaars, flying carpets, jewel-like patterns.",
-    "avoid": null,
-    "note": null,
-    "method": "image",
-    "regions": [
-      "IQ",
-      "IR",
-      "EG"
-    ],
-    "breadth": "niche",
-    "copyVoice": true,
-    "stimulus": false,
-    "batch": null
-  },
-  {
     "id": "lit-norse-saga",
     "family": "literature",
     "name": {
@@ -13057,8 +13020,8 @@
     "id": "balkan-kilim",
     "family": "world-folk",
     "name": {
-      "zh": "巴尔干基里姆",
-      "en": "Balkan kilim"
+      "zh": "巴尔干与安纳托利亚基里姆",
+      "en": "Balkan and Anatolian kilim"
     },
     "core": false,
     "tags": [
@@ -13076,15 +13039,16 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Balkan kilim weaving: stepped diamonds and hooked motifs in madder red, indigo and natural wool.",
+    "prompt": "Balkan and Anatolian kilim weaving: flat-woven slit-tapestry wool with stepped diamonds, hooked lozenges and comb motifs in madder red, indigo, saffron and natural wool.",
     "avoid": "带钩十字形",
-    "note": null,
+    "note": "Takes the flat-weave technique and its geometric motifs; leaves out prayer-niche layouts and hooked crosses.",
     "method": "image",
     "regions": [
       "RS",
       "BA",
       "BG",
-      "MK"
+      "MK",
+      "TR"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -14380,7 +14344,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Brazilian concrete art: precise geometric planes, bold primaries, modular rhythm and mathematical order.",
+    "prompt": "Brazilian Concrete art: precisely measured flat geometric planes, serial intervals and optical rhythms in industrially even colour, a two-dimensional composition with no brush marks.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -15237,7 +15201,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kinetic art: layered transparent strips and suspended rods in front of a striped panel, colour and moiré shifting with the viewpoint.",
+    "prompt": "Kinetic artwork: thin suspended metal rods and transparent coloured strips layered a few centimetres in front of a finely striped panel, separated layers casting shifting shadows and changing their overlap as the viewpoint moves, red, blue and yellow on white, photographed against a plain gallery wall.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16421,7 +16385,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Australian outback vernacular: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded hand-painted signs without readable words, red earth, spinifex and a hard blue sky.",
+    "prompt": "Australian outback vernacular: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded blank painted sign boards, red earth, spinifex and a hard blue sky.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16456,7 +16420,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kiwiana: mid-century New Zealand everyday kitsch in flat retro print colours, iridescent pāua shell, red pōhutukawa blossom, fern fronds, jandals, pavlova and corrugated-iron beach huts.",
+    "prompt": "Kiwiana: mid-century New Zealand everyday kitsch in flat retro print colours, iridescent pāua shell, red pōhutukawa blossom, fern fronds, jandals, pavlova and weatherboard beach huts.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16630,7 +16594,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Lalava sennit lashing: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord.",
     "avoid": null,
-    "note": null,
+    "note": "needs-review：部分绑扎纹样承载谱系、等级与专门知识；需先确认一种公开传授、非受限的绑扎用途及其具体地区（汤加装饰性绑扎多用红黑两色），再定纹样、配色和地区。",
     "method": "image",
     "regions": [
       "TO",
@@ -16664,7 +16628,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Pacific island floral print fabric: large screen-printed hibiscus, frangipani and breadfruit leaves with tapa-style geometric borders, two or three bold colours on cotton, as on sulu, lavalava and pareu cloth.",
+    "prompt": "Pacific island floral print fabric: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold colours on cotton, as on sulu, lavalava and pareu cloth.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16703,9 +16667,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Palauan storyboard: low-relief carving on a long hardwood plank telling a village legend in a row of simplified figures, houses, canoes, fish and palms, details picked out with white lime and soft stains.",
+    "prompt": "Palauan storyboard: low-relief carving on a long hardwood plank showing an original everyday scene in a row of simplified figures, houses, canoes, fishing gear, fish and palms, natural brown wood with darker recessed details and a restrained polish, or flat painted colours.",
     "avoid": null,
-    "note": null,
+    "note": "needs-review：故事板的传统题材包括神话人物和由私有知识转来的故事；只画自拟的日常场景（船、渔具、房屋），不刻传承的传说和神灵；需确认这样是否仍保留此工艺的叙事特征，否则删除本条。",
     "method": "image",
     "regions": [
       "PW"
@@ -16773,9 +16737,9 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Latte stone design: paired grey limestone pillars with hemispherical capstones, the column-and-cup silhouette used in Guam architecture and flat graphic emblems, framed by tropical greens and ocean blue.",
+    "prompt": "Contemporary CHamoru architectural interpretation of the latte: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight.",
     "avoid": null,
-    "note": "Uses the latte silhouette as Guam architecture and graphics use it today; leaves out ancestral latte sites and burial grounds.",
+    "note": "needs-review：拉提石既有当代建筑用法，也与祖先遗址和神圣含义相关；只取新建建筑中的混凝土拉提柱，不画考古遗址、墓葬环境或官方徽记；需确认这一范围。",
     "method": "image",
     "regions": [
       "GU",
@@ -16789,8 +16753,8 @@
     "id": "tivaevae",
     "family": "world-folk",
     "name": {
-      "zh": "库克群岛拼布",
-      "en": "Tīvaevae quilt"
+      "zh": "库克群岛贴布绣",
+      "en": "Cook Islands tīvaevae appliqué"
     },
     "core": false,
     "tags": [
@@ -16809,13 +16773,12 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Cook Islands tīvaevae quilt: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white.",
+    "prompt": "Cook Islands tīvaevae appliqué: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white.",
     "avoid": null,
     "note": null,
     "method": "image",
     "regions": [
-      "CK",
-      "PF"
+      "CK"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -16850,8 +16813,7 @@
     "method": "image",
     "regions": [
       "WS",
-      "AS",
-      "TO"
+      "AS"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -16880,9 +16842,9 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Contemporary Pasifika graphic design: flat vector layouts built from tapa- and weaving-derived triangles, stars and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp open space for type.",
+    "prompt": "Contemporary Pasifika graphic design: flat vector layouts built from original geometric repeats of triangles, diamonds and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp open space for type.",
     "avoid": null,
-    "note": "Draws on publicly used tapa and weaving geometry; leaves out tatau and other body-marking patterns.",
+    "note": "取当代版式、色块和原创几何重复；不用神圣或氏族专属纹样，不用纹身（tatau）等身体纹样。日后若要采用某种具体的传统纹样，先交Tom审。",
     "method": "image",
     "regions": [
       "NZ",
@@ -16919,7 +16881,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Songket brocade: gold and silver supplementary-weft threads floated over deep maroon or royal-blue silk, dense geometric bands of bamboo-shoot triangles and eight-petal stars, metallic sheen.",
+    "prompt": "Songket brocade: gold and silver supplementary-weft threads floated over deep maroon or royal-blue silk, dense bands of bamboo-shoot triangles, eight-petal flowers and scrolling stems built on the weave grid, metallic sheen.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16955,7 +16917,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Cambodian hol silk: weft-ikat twill with finely blurred diagonal lattices and small diamond motifs in deep red, ochre yellow, green and black, feathered edges where the dye bled.",
+    "prompt": "Cambodian hol silk: weft-ikat twill with fine diagonal lattices and small diamond motifs in deep red, ochre yellow, green and black, slightly feathered boundaries following the pre-dyed weft threads.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -16991,7 +16953,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Timorese tais weaving: backstrap-loomed cotton in long vertical stripes with narrow warp-ikat bands of hooks and diamonds and small supplementary-weft accents, deep red, indigo, black and natural white.",
     "avoid": null,
-    "note": "Takes the stripes, ikat bands and colours of tais sold as cloth today; leaves out ceremonial uses and clan-specific designs.",
+    "note": "needs-review：保留条纹、手织质感和用色；钩纹与菱纹纹带需确认不属氏族专属或仪式纹样。不做仪式用途和服饰扮演。",
     "method": "image",
     "regions": [
       "TL",
@@ -17061,7 +17023,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Inabel binakol weave: handloomed cotton in tight optical whirlwind patterns of concentric squares and zigzags that seem to spin, indigo or red on white, crisp geometric blocks.",
     "avoid": null,
-    "note": null,
+    "note": "needs-review：旋风纹（binakol）既有护佑寓意，也有当代商业化应用；只取当代家用织品上的几何旋纹，不取护佑或仪式用途；需确认这一范围。",
     "method": "image",
     "regions": [
       "PH"
@@ -17094,7 +17056,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Benjarong porcelain: hand-painted overglaze enamels in five colours on white porcelain, dense flame-like scrolls and flower lattices, gold outlines on every motif, small lidded jars and bowls.",
+    "prompt": "Benjarong porcelain: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant.",
     "avoid": null,
     "note": "Uses scroll, flower and lattice patterns; leaves out religious figures.",
     "method": "image",
@@ -17409,9 +17371,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Toraja carved panels: flat wooden boards incised with interlocking spirals, buffalo-horn curves, rosettes and wing-like lines, painted in red ochre, black soot, white lime and yellow earth.",
+    "prompt": "Toraja-style carved panels: flat wooden boards shallowly incised with interlocking spirals and plain geometric bands, painted in red ochre, black soot, white lime and yellow earth.",
     "avoid": null,
-    "note": "Takes the geometric house-panel patterns that Toraja carvers sell as panels and boxes; leaves out funeral effigies and grave figures.",
+    "note": "needs-review：牛角、太阳形圆纹等纹样有社会与精神寓意；暂只保留浅刻技法、四种土色和相扣螺旋，需确认所选纹样属当代装饰用途。不画葬仪木偶或墓葬雕像。",
     "method": "image",
     "regions": [
       "ID"
@@ -17698,7 +17660,7 @@
   },
   {
     "id": "new-khmer-architecture",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "新高棉建筑",
       "en": "New Khmer Architecture"
@@ -17804,8 +17766,8 @@
     "id": "adire",
     "family": "world-folk",
     "name": {
-      "zh": "阿迪雷靛蓝布",
-      "en": "Adire indigo cloth"
+      "zh": "阿迪雷淀粉防染布",
+      "en": "Adire eleko starch-resist cloth"
     },
     "core": false,
     "tags": [
@@ -17823,7 +17785,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Adire indigo resist cloth: cassava-starch paste painted or stencilled onto white cotton, then dyed deep indigo, leaving pale blue-white grids of circles, lines and leaf motifs with soft crackled edges.",
+    "prompt": "Adire eleko starch-resist cloth: cassava-starch paste painted or stencilled onto white cotton, then dyed deep indigo, leaving pale blue-white grids of circles, lines and leaf motifs with soft crackled edges.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -17857,9 +17819,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Adinkra stamped cloth: carved calabash stamps printed in thick black bark dye on plain cotton, the field ruled into squares by comb-drawn bands, each square filled with one repeated abstract symbol.",
+    "prompt": "Adinkra stamped cloth: carved calabash stamps printed in thick black bark dye on plain cotton, the field ruled into squares by comb-drawn bands, each square filled with one repeated stamped motif.",
     "avoid": null,
-    "note": "Use the stamped symbols as abstract geometry; do not attach invented meanings to them.",
+    "note": "Use only the selected secular adinkra motifs; retain their documented meanings and omit religious signs and funerary scenes.",
     "method": "image",
     "regions": [
       "GH"
@@ -17963,9 +17925,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kassena painted earth houses: rounded and rectangular mud walls covered in burnished geometric bands of triangles, chevrons and checkerboards in red laterite, black and chalk white, with low relief lines.",
+    "prompt": "Kassena painted earth houses: rounded and rectangular mud walls covered in burnished geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, with low relief lines.",
     "avoid": null,
-    "note": null,
+    "note": "Draws geometric house-wall bands only; leaves out shrines, tombs and motifs tied to funerary or ritual use.",
     "method": "image",
     "regions": [
       "BF",
@@ -18069,8 +18031,8 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Ghanaian hand-painted movie poster: oil paint on stitched flour-sack canvas, lurid saturated colours, invented monsters, lightning and blood-red skies crowded into one exaggerated scene, lettering shapes left unreadable.",
-    "avoid": "Recognisable actors, real film titles, readable lettering.",
+    "prompt": "Ghanaian hand-painted movie poster: oil paint on stitched flour-sack canvas, lurid saturated colours, invented monsters, lightning and blood-red skies crowded into one exaggerated scene, with title areas left unpainted.",
+    "avoid": "Recognisable actors, real film titles, any lettering or pseudo-lettering, copyrighted characters.",
     "note": null,
     "method": "image",
     "regions": [
@@ -18251,7 +18213,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Korhogo painted cloth: undyed strip-woven cotton freehand-painted with fermented mud dye, flat black-brown silhouettes of birds, fish, antelopes and chameleons in rows, hatched fills, borders of dots and dashes.",
     "avoid": null,
-    "note": "Draw everyday animals and plants; leave out masked figures and society emblems.",
+    "note": "Use motifs from contemporary decorative Korhogo cloth made for public sale; omit Poro emblems, protective or ritual compositions and masked figures.",
     "method": "image",
     "regions": [
       "CI"
@@ -18284,9 +18246,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Abomey appliqué hanging: flat cut-cotton shapes of lions, sharks, birds and plants in red, yellow, green and white sewn onto a black or gold ground, spaced on an open field, stitched edges visible.",
+    "prompt": "Abomey appliqué hanging: flat cut-cotton silhouettes in red, yellow, green and white sewn onto a black or gold ground, spaced on an open field, stitched edges visible.",
     "avoid": null,
-    "note": "Use animals, plants and emblems of everyday things; leave out battle scenes and deities.",
+    "note": "Takes the cut-and-sewn cotton technique and open spacing; leaves out royal insignia, battle scenes, deities and ritual compositions.",
     "method": "image",
     "regions": [
       "BJ"
@@ -18319,7 +18281,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Gara tie-dye: cotton damask tied, stitched and wax-resisted, then dyed in layered saturated colours, giving radiating circles, marbled swirls and stitched-resist lines with soft bleeding edges.",
+    "prompt": "Gara tie-dye: cotton damask tied, stitched and wax-resisted, then dyed in layered saturated colours, giving radiating circles, marbled swirls and stitched-resist lines, with softly feathered tied areas and sharper wax-resist outlines.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -18353,7 +18315,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Bolga basket: tightly twined elephant grass in bands of natural straw, magenta, indigo, emerald and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle.",
+    "prompt": "Bolga basket: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -18388,7 +18350,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Krobo powder-glass beads: kiln-fused recycled glass, opaque and translucent beads painted with dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen.",
+    "prompt": "Krobo recycled-glass beads: opaque beads fused from fine glass powder in clay moulds and translucent beads from larger clear fragments, painted with dots, stripes and spirals and fired again, strung in rows of slightly irregular sizes, soft glassy sheen.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -18401,7 +18363,7 @@
   },
   {
     "id": "african-tropical-modernism",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "非洲热带现代主义建筑",
       "en": "African tropical modernism"
@@ -18460,7 +18422,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Afro-Brazilian townhouse: two-storey stucco facades in faded pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balconies, streaked by tropical rain.",
+    "prompt": "West African Afro-Brazilian (Aguda) townhouse: two-storey stucco facades in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters and wrought-iron balconies, built by returnee communities on the Bight of Benin in the nineteenth and early twentieth centuries.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -18537,8 +18499,7 @@
     "note": null,
     "method": "image",
     "regions": [
-      "CD",
-      "CG"
+      "CD"
     ],
     "breadth": "general",
     "stimulus": false,
@@ -18567,9 +18528,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Foumban lost-wax brass: cast yellow brass with granular, beaded surfaces, spiders, frogs and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges.",
+    "prompt": "Foumban lost-wax brass: cast yellow brass with granular, beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges.",
     "avoid": null,
-    "note": null,
+    "note": "Takes the casting, beading and patina; leaves out royal insignia, ritual objects and divination symbols.",
     "method": "image",
     "regions": [
       "CM"
@@ -18671,7 +18632,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Toghu embroidery: black cotton velvet densely satin-stitched with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread.",
+    "prompt": "Toghu embroidery: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread.",
     "avoid": null,
     "note": "Show the embroidered cloth and its patterns; leave out regalia and dress worn as costume.",
     "method": "image",
@@ -18775,9 +18736,9 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kanga cloth: a printed cotton rectangle with a wide patterned border framing one bold central motif, flat saturated black, red, yellow and emerald, and an empty band where the printed saying would sit.",
+    "prompt": "Kanga cloth: a printed cotton rectangle with a wide patterned border enclosing a patterned central field or one bold medallion, flat saturated black, red, yellow and emerald, and an empty band where the printed saying would sit.",
     "avoid": null,
-    "note": "Takes the border, central motif and flat colour; the printed Swahili saying is left as an empty band, never invented text.",
+    "note": "Takes the border, central field and flat colour; the printed Swahili saying is left as an empty band, never invented text.",
     "method": "image",
     "regions": [
       "KE",
@@ -18917,7 +18878,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Ugandan barkcloth: beaten fig-tree bark felted into a soft fibrous sheet, terracotta to chestnut brown, irregular thin patches and seams, sometimes stamped with small black geometric motifs.",
+    "prompt": "Ugandan barkcloth: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges and occasional stitched joins.",
     "avoid": null,
     "note": "Uses the cloth as material and surface; its royal and funeral uses are not depicted.",
     "method": "image",
@@ -19035,7 +18996,7 @@
     "id": "ethiopian-harag-interlace",
     "family": "world-folk",
     "name": {
-      "zh": "埃塞俄比亚编结纹",
+      "zh": "埃塞俄比亚哈拉格编结纹",
       "en": "Ethiopian harag interlace"
     },
     "core": false,
@@ -19056,7 +19017,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Ethiopian harag interlace: painted manuscript-style ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with black outlines on parchment.",
     "avoid": null,
-    "note": "Colour, line and interlace pattern only; no saints, crosses, script or other sacred imagery.",
+    "note": "Colour, line and ribbon interlace only; no saints, crosses, script, protective-eye motifs, talismanic seals or copied devotional-page layouts.",
     "method": "image",
     "regions": [
       "ET"
@@ -19198,6 +19159,7 @@
     "note": null,
     "method": "image",
     "regions": [
+      "RE",
       "MU",
       "SC"
     ],
@@ -19437,7 +19399,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Botswana coiled basketry: wide shallow palm-leaf bowls, natural cream with chestnut and dark brown root-dyed zigzags, triangles and rings radiating from the centre.",
+    "prompt": "Botswana coiled basketry: wide shallow open bowls of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -19453,7 +19415,7 @@
     "id": "bo-kaap-houses",
     "family": "world-contemporary",
     "name": {
-      "zh": "开普敦彩色街屋",
+      "zh": "开普敦博卡普彩色街屋",
       "en": "Bo-Kaap painted houses"
     },
     "core": false,
@@ -19542,13 +19504,12 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "San contemporary prints: linocuts and screen prints of flat animal, plant, insect and everyday-object silhouettes packed edge to edge in bright flat colour, no perspective, on white paper.",
+    "prompt": "San contemporary prints: contemporary linocuts and lithographs of flat animal, plant, insect and everyday-object silhouettes, closely arranged in bright flat colour, no perspective, on white paper.",
     "avoid": null,
-    "note": "Follows the community's own contemporary print and painting practice; not rock art, healing-dance or trance imagery.",
+    "note": "Follows the shared technique of the community’s contemporary printmaking, not any one artist’s style; no rock art, healing-dance, trance or other sacred imagery.",
     "method": "image",
     "regions": [
-      "BW",
-      "NA"
+      "BW"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -19577,7 +19538,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Basotho blanket: thick wool blankets with large symmetrical motifs such as maize cobs and stars around a central field, vertical pinstripes, in maroon, mustard, teal and black.",
+    "prompt": "Basotho blanket: thick wool blankets with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, in maroon, mustard, teal and black, shown hanging or folded.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -19613,13 +19574,12 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Ukhamba pottery: round hand-built clay pots smoke-blackened and burnished to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder.",
+    "prompt": "Ukhamba pottery: round coil-built clay pots burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder.",
     "avoid": null,
-    "note": null,
+    "note": "Uses contemporary pots made for public sale: coil-built form and burnished surface only; no ancestral offerings, family altars or ritual-only designs.",
     "method": "image",
     "regions": [
-      "ZA",
-      "SZ"
+      "ZA"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -19827,12 +19787,12 @@
     "core": false,
     "tags": [
       "光明",
-      "扭曲"
+      "克制"
     ],
     "temperament": {
       "luminance": 2,
       "nature": -1,
-      "fidelity": 1,
+      "fidelity": 0,
       "intensity": -1,
       "maturity": 1,
       "boldness": 0,
@@ -19904,7 +19864,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Community-organization convention: two-color risograph flyers pinned to a cork noticeboard, hand-drawn neighbourhood maps, paper sign-up sheets with tear-off tabs, bright friendly colors on cheap paper.",
+    "prompt": "Community-organization convention: two-color stencil-duplicated flyers pinned to a cork noticeboard, hand-drawn neighbourhood maps, paper sign-up sheets with tear-off tabs, bright friendly colors on cheap paper.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -20244,14 +20204,14 @@
     "core": false,
     "tags": [
       "自然",
-      "幼稚"
+      "写实"
     ],
     "temperament": {
       "luminance": 0,
       "nature": -2,
       "fidelity": -1,
       "intensity": 0,
-      "maturity": 1,
+      "maturity": 0,
       "boldness": 1,
       "sweetness": -1,
       "era": 0
@@ -20476,8 +20436,8 @@
     "id": "kolam",
     "family": "world-folk",
     "name": {
-      "zh": "科拉姆点线画",
-      "en": "Kolam threshold drawing"
+      "zh": "科拉姆点阵绕线画",
+      "en": "Sikku kolam dot-grid drawing"
     },
     "core": false,
     "tags": [
@@ -20495,9 +20455,9 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kolam floor drawing: one continuous white rice-flour line looping around a grid of dots into a symmetrical knot, grainy powder edges on swept dark earth or stone, wide bare margin.",
+    "prompt": "Sikku kolam floor drawing: one continuous white rice-flour line looping around a grid of dots into a newly composed symmetrical knot, crossings meeting only at single points, grainy powder edges on swept dark earth or stone, wide bare margin.",
     "avoid": null,
-    "note": "只取点阵与连续线的几何；不画神像和节庆祭祀专用的图样。也可用代码（SVG）生成。",
+    "note": "needs-review：仅取自拟的点阵绕线几何，不复刻命名的仪式图样，不画神像、供物或宗教符号。也可用代码（SVG）生成。",
     "method": "image",
     "regions": [
       "IN",
@@ -20711,7 +20671,8 @@
     "note": null,
     "method": "image",
     "regions": [
-      "BD"
+      "BD",
+      "IN"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -20843,7 +20804,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Dumbara weaving: hand-loomed hemp and rush mats with tight stepped bands of stylized birds, elephants and lozenges in black and earthy red on straw beige.",
+    "prompt": "Dumbara weaving: hand-loomed mats of hana leaf fibres with tight stepped bands of stylized birds, elephants and lozenges in black and earthy red on natural beige.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21157,7 +21118,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Rishtan ceramics: round plates and bowls under a deep glassy turquoise and cobalt alkaline glaze, a radiating rosette ringed by pomegranates, almond shapes and leafy branches, fine dark-brown outlines and crackle.",
+    "prompt": "Rishtan ceramics: round plates and bowls of white-slipped red earthenware painted with cobalt and turquoise mineral pigments, a radiating rosette ringed by pomegranates, almond shapes and leafy branches, fine dark-brown outlines, under a transparent ishkor alkaline glaze with fine crackle.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21230,7 +21191,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Ganch carving: smooth white alabaster plaster panels deep-cut with symmetrical scrolling vines, palmettes, rosettes and pointed niches, crisp shadow in the recesses, pale blue grounds and touches of gold.",
+    "prompt": "Ganch carving: smooth white gypsum-and-clay plaster panels deep-cut with symmetrical scrolling vines, palmettes, rosettes and pointed niches, crisp shadow in the recesses, pale blue grounds and touches of gold.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21281,7 +21242,7 @@
     "id": "ala-kiyiz",
     "family": "world-folk",
     "name": {
-      "zh": "压花毡",
+      "zh": "阿拉齐叶兹彩毡",
       "en": "Ala-kiyiz felt"
     },
     "core": false,
@@ -21387,41 +21348,6 @@
     "batch": null
   },
   {
-    "id": "anatolian-kilim",
-    "family": "world-folk",
-    "name": {
-      "zh": "安纳托利亚基里姆",
-      "en": "Anatolian kilim"
-    },
-    "core": false,
-    "tags": [
-      "大胆",
-      "怀旧",
-      "扭曲"
-    ],
-    "temperament": {
-      "luminance": 0,
-      "nature": -1,
-      "fidelity": 2,
-      "intensity": 1,
-      "maturity": -1,
-      "boldness": 2,
-      "sweetness": 0,
-      "era": -2
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Anatolian kilim: flat-woven slit-tapestry wool with hooked diamonds, stepped lozenges and comb motifs in madder red, indigo and saffron on undyed ivory.",
-    "avoid": null,
-    "note": "Takes the flat-weave technique and its secular geometric motifs; leaves out prayer-niche layouts.",
-    "method": "image",
-    "regions": [
-      "TR"
-    ],
-    "breadth": "general",
-    "stimulus": false,
-    "batch": null
-  },
-  {
     "id": "tezhip",
     "family": "world-folk",
     "name": {
@@ -21445,7 +21371,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Tezhip illumination: gold-leaf and lapis-blue frames of spiralling rumi and hatayi scrolls, fine black outlines, tiny dotted fills on burnished cream paper.",
+    "prompt": "Tezhip illumination: shell-gold and lapis-blue frames of spiralling rumi and hatayi scrolls, fine black outlines, tiny dotted fills on burnished cream paper.",
     "avoid": null,
     "note": "Takes the secular frame and border ornament; leaves out scripture panels and any written text.",
     "method": "image",
@@ -21582,7 +21508,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kelaghayi silk: square silk scarves block-stamped with rows of small buta teardrop motifs and a border, in deep red, saffron, black or white, soft sheen and folds.",
+    "prompt": "Kelaghayi silk: square silk scarves with rows of small buta teardrop motifs and a border reserved in block-applied hot wax resist, then dyed deep red, saffron or black, softly uneven motif edges, soft sheen and folds.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21796,7 +21722,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Layered sand bottle art: small clear glass bottles packed with natural coloured sand in wavy strata, forming desert dunes, sky and simple palms, warm shop light.",
+    "prompt": "Layered sand bottle art: small clear glass bottles packed with coloured sand in wavy strata, natural earth tones with dyed blue for the sky, forming desert dunes, sky and simple palms, warm shop light.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21973,9 +21899,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Arabian Bedouin silver: heavy oxidised silver jewellery and boxes with granulation, filigree, hanging bells and chains, set with red coral, carnelian and turquoise.",
+    "prompt": "Arabian Bedouin silver: heavy oxidised silver bracelets and earrings with geometric ornament, granulation, filigree, hanging bells and chains, set with red coral, carnelian and turquoise.",
     "avoid": null,
-    "note": null,
+    "note": "Takes silverworking techniques and non-amuletic jewellery; leaves out scripture cases and protective talisman forms.",
     "method": "image",
     "regions": [
       "OM",
@@ -22131,7 +22057,8 @@
       "SY",
       "EG",
       "MA",
-      "IQ"
+      "IQ",
+      "IR"
     ],
     "breadth": "general",
     "stimulus": false,
@@ -22141,7 +22068,7 @@
     "id": "mashrabiya",
     "family": "world-folk",
     "name": {
-      "zh": "木格花窗",
+      "zh": "马什拉比亚木格窗",
       "en": "Mashrabiya lattice"
     },
     "core": false,
@@ -22282,8 +22209,8 @@
     "id": "amazigh-rug",
     "family": "world-folk",
     "name": {
-      "zh": "阿特拉斯山区羊毛地毯",
-      "en": "Atlas wool rug"
+      "zh": "摩洛哥中阿特拉斯羊毛绒毯",
+      "en": "Moroccan Middle Atlas wool rug"
     },
     "core": false,
     "tags": [
@@ -22301,13 +22228,12 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Atlas wool rug: deep-pile undyed cream wool with irregular hand-drawn dark brown lozenge grids and zigzag lines, shaggy texture, soft daylight on a plaster floor.",
+    "prompt": "Moroccan Middle Atlas wool rug: deep-pile undyed cream wool with irregular hand-drawn dark brown lozenge grids and zigzag lines, shaggy texture, soft daylight on a plaster floor.",
     "avoid": null,
-    "note": "Takes the commercial pile-rug craft of Atlas weavers; does not interpret or reuse the woven symbols as meanings.",
+    "note": "Takes the commercial cream-and-brown pile-rug variant of Moroccan Middle Atlas weavers, not all Atlas weaving; does not interpret or reuse the woven symbols as meanings.",
     "method": "image",
     "regions": [
-      "MA",
-      "DZ"
+      "MA"
     ],
     "breadth": "general",
     "stimulus": false,
@@ -22373,7 +22299,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Tadelakt: seamless polished lime plaster walls and basins in rose clay, ochre and sand, soft waxy sheen, trowel marks and gentle curves, diffuse light.",
+    "prompt": "Tadelakt: seamless stone-burnished, olive-soap-treated lime plaster walls and basins in rose clay, ochre or sand, soft sheen with faint cloudy variations, gentle curves, diffuse light.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -22523,7 +22449,7 @@
   },
   {
     "id": "neo-pharaonic",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "埃及新法老风格",
       "en": "Neo-Pharaonic revival"
@@ -22544,7 +22470,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Neo-Pharaonic revival: early twentieth-century Egyptian buildings and graphics mixing Art Deco geometry with lotus and papyrus columns, flared cavetto cornices and stepped geometric friezes in sandstone, lapis and gold.",
+    "prompt": "Neo-Pharaonic revival: early twentieth-century Egyptian revival buildings and graphics with lotus and papyrus columns, flared cavetto cornices and stepped geometric friezes in sandstone, lapis and gold, Art Deco geometry as an optional influence.",
     "avoid": null,
     "note": "Takes columns, cornices and plant motifs; leaves out deities, sacred symbols and hieroglyphic text.",
     "method": "image",
@@ -22578,7 +22504,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Dental-practice convention: bright white and pale mint interiors, soft daylight, white ceramic and brushed steel, rounded forms, calm uncluttered layouts.",
+    "prompt": "Dental-practice convention: a reclining treatment chair under an articulated dental light, a small instrument tray with a dental mirror, white ceramic and brushed steel, pale mint accents, diffuse daylight and an uncluttered composition.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -23118,7 +23044,7 @@
     "temperament": {
       "luminance": -1,
       "nature": 0,
-      "fidelity": 1,
+      "fidelity": -1,
       "intensity": -2,
       "maturity": -2,
       "boldness": -1,
@@ -23484,7 +23410,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Toy convention: bright primaries on white or single flat colour grounds, chunky rounded type set at playful angles, toys photographed at their own scale, bouncy blob and star shapes.",
+    "prompt": "Toy convention: bright red, yellow, blue and green on white or single flat colour grounds, chunky rounded type set at playful angles, toys photographed at their own scale, bouncy blob and star shapes.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -23815,7 +23741,15 @@
     "avoid": null,
     "note": "只取建筑、窗花格和用色；不画圣徒、天使和经文场景",
     "method": "image",
-    "regions": [],
+    "regions": [
+      "FR",
+      "GB",
+      "DE",
+      "IT",
+      "ES",
+      "CZ",
+      "AT"
+    ],
     "breadth": "general",
     "stimulus": false,
     "batch": null
@@ -23847,7 +23781,17 @@
     "avoid": null,
     "note": "只画风景、花园和城堡；不取这一时期的宗教题材",
     "method": "image",
-    "regions": [],
+    "regions": [
+      "FR",
+      "BE",
+      "NL",
+      "IT",
+      "CZ",
+      "DE",
+      "AT",
+      "GB",
+      "ES"
+    ],
     "breadth": "niche",
     "stimulus": false,
     "batch": null
@@ -23918,7 +23862,8 @@
     "method": "image",
     "regions": [
       "DE",
-      "AT"
+      "AT",
+      "IT"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -23928,8 +23873,8 @@
     "id": "luminism",
     "family": "art-movement",
     "name": {
-      "zh": "光亮主义",
-      "en": "Luminism"
+      "zh": "美国光色主义",
+      "en": "American luminism"
     },
     "core": false,
     "tags": [
@@ -23948,7 +23893,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Luminist landscape painting: still glassy water, a low horizon under a vast hazy sky of pale gold, a few tiny boats or rocks, invisible brushwork, perfect calm.",
+    "prompt": "Mid-nineteenth-century American luminist landscape painting: still glassy water, a low horizon under a vast hazy sky of pale gold, a few tiny boats or rocks, invisible brushwork, perfect calm.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -24017,7 +23962,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Cloisonnist painting: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and Breton green.",
+    "prompt": "Cloisonnist painting: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -24135,7 +24080,7 @@
     "id": "primitivism",
     "family": "art-movement",
     "name": {
-      "zh": "原始主义",
+      "zh": "现代主义原始主义",
       "en": "Modernist primitivism"
     },
     "core": false,
@@ -24157,7 +24102,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Modernist primitivism: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black.",
     "avoid": null,
-    "note": "只取木雕般的简化体块和土色调；不照搬非洲、大洋洲或原住民文化的面具、人像和仪式器物",
+    "note": "指十九世纪末至二十世纪初欧洲现代主义中的历史倾向，不是对非洲、大洋洲或原住民艺术的统称；本条只借木雕感体块和土色，不取特定文化的图符或仪式器物",
     "method": "image",
     "regions": [],
     "breadth": "general",
@@ -24322,7 +24267,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Conceptual art installation: one plain object, its black-and-white photograph and a blank typed index card side by side on a white gallery wall, clinical even light.",
+    "prompt": "Conceptual art documentation: four equally sized black-and-white photographs recording the same plain object rotated a quarter-turn at each step, plain white mounts in one evenly spaced row on a white wall, flat neutral light.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -24354,7 +24299,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Neo-geo painting: flat fluorescent rectangles linked by straight conduit lines, Day-Glo pink, yellow and acid green on grey, raised stucco-texture surface, cool commodity sheen.",
+    "prompt": "Neo-geo mixed-media composition: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours with one fluorescent accent, smooth synthetic surfaces, measured spacing, detached showroom presentation.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -24506,8 +24451,8 @@
     "id": "new-wave-85",
     "family": "art-movement",
     "name": {
-      "zh": "八五新潮",
-      "en": "'85 New Wave"
+      "zh": "八五新潮理性绘画",
+      "en": "'85 New Wave rationalist painting"
     },
     "core": false,
     "tags": [
@@ -24525,9 +24470,9 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Chinese '85 New Wave painting: cool grey-blue rationalist dreamscape, vast empty plains under low skies, wrapped and bound objects, smooth sculptural forms, surreal stillness.",
+    "prompt": "Chinese mid-1980s rationalist painting: simplified sculptural forms in a spacious grey-blue landscape, vast empty plain under a low sky, measured intervals, restrained oil brushwork, long soft shadows, surreal stillness.",
     "avoid": null,
-    "note": null,
+    "note": "只代表八五新潮中的理性绘画一脉，不概括整个运动的多种方向；不画政治标语和符号",
     "method": "image",
     "regions": [
       "CN"
@@ -24765,86 +24710,12 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Nsukka school drawing: spare curvilinear lines and spirals in the uli manner, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground.",
+    "prompt": "Nsukka school drawing: spare lines and spirals using original non-symbolic curvilinear marks, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground.",
     "avoid": null,
-    "note": "只取现代艺术家改用于纸面和壁画的线描语汇；不涉及人体彩绘",
+    "note": "只取现代纸本绘画的线条粗细变化与留白，另绘非象征性的曲线，不复制仪式纹样或受限图符。",
     "method": "image",
     "regions": [
       "NG"
-    ],
-    "breadth": "niche",
-    "stimulus": false,
-    "batch": null
-  },
-  {
-    "id": "african-modernism",
-    "family": "art-movement",
-    "name": {
-      "zh": "非洲现代主义",
-      "en": "African modernism"
-    },
-    "core": false,
-    "tags": [
-      "大胆",
-      "怀旧"
-    ],
-    "temperament": {
-      "luminance": 0,
-      "nature": -1,
-      "fidelity": 1,
-      "intensity": 1,
-      "maturity": -1,
-      "boldness": 2,
-      "sweetness": 0,
-      "era": -2
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Mid-century African modernist painting: simplified elongated forms, surfaces patterned like woven textiles, palette-knife texture, warm earth with indigo, cobalt and one bright accent, market, river and city motifs.",
-    "avoid": null,
-    "note": null,
-    "method": "image",
-    "regions": [
-      "NG",
-      "GH",
-      "SN",
-      "SD",
-      "UG",
-      "ZA"
-    ],
-    "breadth": "niche",
-    "stimulus": false,
-    "batch": null
-  },
-  {
-    "id": "mexican-linocut",
-    "family": "art-movement",
-    "name": {
-      "zh": "墨西哥版画工作坊",
-      "en": "Mexican workshop linocut"
-    },
-    "core": false,
-    "tags": [
-      "大胆",
-      "老成",
-      "怀旧"
-    ],
-    "temperament": {
-      "luminance": -1,
-      "nature": -1,
-      "fidelity": 0,
-      "intensity": 1,
-      "maturity": -2,
-      "boldness": 2,
-      "sweetness": 0,
-      "era": -2
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Mexican workshop linocut: dense parallel gouge lines modelling form, deep black ink on cream paper with a single red, agave fields, adobe villages and volcanoes, bold carved silhouettes.",
-    "avoid": null,
-    "note": "只取版画语言；不放标语和党派符号",
-    "method": "image",
-    "regions": [
-      "MX"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -25226,7 +25097,8 @@
     "note": null,
     "method": "image",
     "regions": [
-      "KR"
+      "KR",
+      "KP"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -25256,7 +25128,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Company school painting: a single bird, plant or animal precisely painted in opaque watercolour on European paper, Indian miniature colour and hair-fine brush lines, plain cream ground.",
+    "prompt": "Company school natural-history painting: one carefully observed bird, plant or animal on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -25340,7 +25212,7 @@
     "id": "indochina-school",
     "family": "art-movement",
     "name": {
-      "zh": "印度支那画派",
+      "zh": "印度支那画派绢画",
       "en": "Indochina school silk painting"
     },
     "core": false,
@@ -25575,7 +25447,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Dutch graphic design: rigorous grids broken on purpose, oversized letter-like blocks used as shapes, flat orange, blue, black and fluorescent yellow fields on white, with dry visual wit.",
+    "prompt": "Dutch graphic design: rigorous grids broken on purpose, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, with dry visual wit.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -25625,7 +25497,7 @@
     "id": "bobbin-lace",
     "family": "world-folk",
     "name": {
-      "zh": "梭结花边",
+      "zh": "棒槌花边",
       "en": "Bobbin lace"
     },
     "core": false,
@@ -25978,7 +25850,7 @@
     "id": "hispano-moresque",
     "family": "world-folk",
     "name": {
-      "zh": "西班牙金彩陶",
+      "zh": "西班牙摩尔式光泽陶",
       "en": "Hispano-Moresque lustreware"
     },
     "core": false,
@@ -26031,9 +25903,9 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Maltese luzzu boats: double-ended wooden fishing boats painted in bands of bright blue, yellow, red and green, with tall prow posts and painted eyes on the bow, in a sunlit harbour.",
+    "prompt": "Maltese luzzu boats: double-ended wooden fishing boats with plain bows, painted in horizontal bands of bright blue, yellow, red and green, with tall prow posts, in a sunlit limestone harbour.",
     "avoid": null,
-    "note": null,
+    "note": "Uses the hull shape and painted colour bands only; omits protective eye motifs and religious imagery.",
     "method": "image",
     "regions": [
       "MT"
@@ -26099,7 +25971,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Italian modernist graphics: mid-century posters and packaging with bold flat geometric shapes, witty abstraction of objects, vermilion red, black and ochre on off-white, clean grotesque type used as shape.",
+    "prompt": "Italian modernist graphics: mid-century posters and packaging with bold flat geometric shapes, witty abstraction of objects, vermilion red, black and ochre on off-white, object silhouettes and open paper space.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -26220,8 +26092,8 @@
     "id": "carpathian-slipware",
     "family": "world-folk",
     "name": {
-      "zh": "喀尔巴阡彩泥陶",
-      "en": "Carpathian slipware"
+      "zh": "霍雷祖彩陶",
+      "en": "Horezu slip-decorated pottery"
     },
     "core": false,
     "tags": [
@@ -26239,13 +26111,12 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Carpathian slipware: red earthenware plates trailed with cream slip and painted in ochre, brown, green and blue, with roosters, stars, spirals, fir sprigs and wavy bands under a clear glaze.",
+    "prompt": "Horezu slip-decorated pottery: red earthenware plates trailed with cream slip from a horn and painted in ochre, brown, green and blue, with roosters, stars, spirals, fir sprigs and wavy bands under a clear glaze.",
     "avoid": null,
     "note": null,
     "method": "image",
     "regions": [
-      "RO",
-      "UA"
+      "RO"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -26255,8 +26126,8 @@
     "id": "pysanka",
     "family": "world-folk",
     "name": {
-      "zh": "东欧蜡绘彩蛋",
-      "en": "Pysanka wax-resist eggs"
+      "zh": "中东欧蜡染彩蛋",
+      "en": "Central and Eastern European wax-resist eggs"
     },
     "core": false,
     "tags": [
@@ -26275,9 +26146,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Pysanka wax-resist decoration: fine geometric bands, eight-point stars, spirals, wheat ears and meanders drawn in beeswax and dyed layer by layer from white to yellow, orange, red and black.",
+    "prompt": "Central and Eastern European wax-resist egg decoration: fine geometric and plant bands, eight-point stars, spirals, wheat ears and meanders drawn in beeswax and dyed layer by layer from white to yellow, orange, red and black.",
     "avoid": null,
-    "note": "Takes the geometric and plant motifs; leave out crosses, churches and other religious symbols.",
+    "note": "Groups related Central and Eastern European wax-resist egg traditions; Ukrainian pysanka is one example. Uses newly composed geometric and plant decoration only, without ritual symbolism or protective claims; excludes crosses, churches, hooked-cross motifs and other religious symbols.",
     "method": "image",
     "regions": [
       "CZ",
@@ -26299,13 +26170,12 @@
     "core": false,
     "tags": [
       "大胆",
-      "扭曲",
       "怀旧"
     ],
     "temperament": {
       "luminance": 0,
       "nature": -1,
-      "fidelity": 2,
+      "fidelity": -1,
       "intensity": 0,
       "maturity": -1,
       "boldness": 2,
@@ -26527,7 +26397,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Amish quilt: hand-pieced solid cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, dense fine hand-quilted feathers and grids, no printed fabric.",
+    "prompt": "Amish quilt: pieced solid-colour wool or cotton with fine hand quilting, a centre-diamond or bars layout, deep plum, teal, wine and moss against black, dense quilted feathers and grids, no printed fabric.",
     "avoid": null,
     "note": "只取拼布的版式、配色和绗缝针脚，不画人物和社区生活场景",
     "method": "image",
@@ -26664,7 +26534,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Tenango embroidery from the Otomi highlands of Hidalgo: dense satin-stitch animals, birds and flowering plants filling white cotton, each motif one flat colour, single-colour or rainbow sets, no outlines.",
+    "prompt": "Tenango embroidery from the Otomi highlands of Hidalgo: animals, birds and flowering plants filled with dense crossed Tenango filling stitches (pata de gallo) on white cotton, each motif one flat colour, single-colour or rainbow sets, no outlines.",
     "avoid": null,
     "note": "奥托米社区公开出售的刺绣；只取针法、布局和配色，不照搬某位绣工或工坊的具体图稿",
     "method": "image",
@@ -26768,7 +26638,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Mexican rótulos street sign painting: shop walls hand-painted with shaded block-letter shapes, glossy illustrations of food and goods and cartoon mascots, red, yellow and blue enamel on whitewashed plaster, no readable words.",
+    "prompt": "Mexican rótulos street sign painting: shop walls hand-painted with blank sign panels edged with offset painted shadows, glossy illustrations of food and goods and cartoon mascots, red, yellow and blue enamel on whitewashed plaster, no lettering.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -26781,10 +26651,10 @@
   },
   {
     "id": "mexican-color-walls",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
-      "zh": "墨西哥色墙建筑",
-      "en": "Mexican colour-wall architecture"
+      "zh": "墨西哥情感建筑",
+      "en": "Mexican emotional architecture"
     },
     "core": false,
     "tags": [
@@ -26803,7 +26673,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Mexican colour-wall architecture: plain stucco planes in pink, ochre, violet and terracotta, tall blank walls, still water channels, deep shadows cast by hard sunlight, no ornament.",
+    "prompt": "Mexican emotional architecture: tall, largely blank stucco walls, enclosed courtyards, saturated colour planes in pink, ochre, violet and terracotta, controlled openings and deep shadows, still water channels, no ornament.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -26839,7 +26709,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Guatemalan Maya backstrap-loom brocade: supplementary-weft birds, zigzags, diamonds and stars in rows across red cotton, bands of purple, yellow and green, raised weft floats.",
     "avoid": null,
-    "note": "只作布面纹样和织造质感，不画穿着者，不做服饰扮演",
+    "note": "needs-review：需确认具体社区公开销售的非仪式织锦范围；只取补纬技法和自拟纹样，不复制祭仪服饰或受限图式。",
     "method": "image",
     "regions": [
       "GT"
@@ -26872,7 +26742,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Central American chicken bus: a retired school bus repainted in glossy multicolour stripes, swooshes and stars, polished chrome grille, bumpers and roof rack, lettering shapes across the windshield, no readable words.",
+    "prompt": "Central American chicken bus: a retired school bus repainted in glossy multicolour stripes, swooshes and stars, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield, no lettering.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -26911,7 +26781,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Guna mola reverse appliqué: layered cotton cut away to reveal red, orange, black and bright inner layers, maze-like parallel channels around a central animal or plant, tiny slits and stitched filler.",
     "avoid": null,
-    "note": "古纳妇女公开出售的布贴；只取层叠剪布技法和迷宫式线条，不做服饰扮演",
+    "note": "needs-review：保留反向贴布技法；需区分公开销售的世俗题材与护佑性、仪式性图式，不以商品化认定所有纹样均可借用。",
     "method": "image",
     "regions": [
       "PA",
@@ -26945,7 +26815,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Costa Rican Sarchí oxcart painting: wooden cart wheels painted with radiating star rosettes, scrolling flowers on the side panels, red-orange ground with yellow, blue, white and black, fine brush outlines.",
+    "prompt": "Costa Rican Sarchí oxcart painting: solid wooden disc wheels painted with radiating rosettes, scrolling flowers on the side panels, red-orange ground with yellow, blue, white and black, fine brush outlines.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -27084,7 +26954,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Cuban cigar-box label lithography: gold-embossed borders, medallions and coin-like seals, filigree frames around a small tropical landscape vignette, chromolithographic red, gold and deep green, fine stippled shading, no readable words.",
+    "prompt": "Cuban cigar-box label lithography: gold-embossed borders, blank ribbons, uninscribed medallions and coin-like seals, filigree frames around a small tropical landscape vignette, chromolithographic red, gold and deep green, fine stippled shading, no lettering.",
     "avoid": "不写真实的雪茄品牌名和人像",
     "note": null,
     "method": "image",
@@ -27119,7 +26989,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Caribbean gingerbread and chattel houses: wooden cottages with lacy fretwork eaves, steep tin roofs, louvred jalousie shutters and deep verandas, painted in sun-faded turquoise, coral, lemon and white.",
+    "prompt": "Caribbean gingerbread fretwork: timber verandas and eaves with lacy sawn fretwork, steep tin roofs, louvred jalousie shutters, scalloped bargeboards and cut-out brackets, painted in sun-faded turquoise, coral, lemon and white.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -27194,13 +27064,12 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Vejigante carnival masks: papier-mâché and coconut-shell masks bristling with curved horns, painted with polka dots and stripes in red, yellow, black and green, mirror chips and pointed teeth, shown as objects on a plain wall.",
+    "prompt": "Vejigante carnival masks in the Ponce papier-mâché style: moulded papier-mâché masks bristling with many curved horns, painted with polka dots and stripes in red, yellow, black and green, pointed teeth, shown as objects on a plain wall.",
     "avoid": null,
-    "note": "只画面具本身，作为物件陈列，不画佩戴者",
+    "note": "needs-review：洛伊萨椰壳面具与圣徒节庆及祖灵形象相关；仅作物件陈列不足以排除仪式含义，需先确认可收录的非仪式工艺范围。",
     "method": "image",
     "regions": [
-      "PR",
-      "DO"
+      "PR"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -27386,8 +27255,8 @@
     "id": "painted-tin-houses",
     "family": "world-folk",
     "name": {
-      "zh": "彩漆铁皮屋",
-      "en": "Painted corrugated-iron houses"
+      "zh": "瓦尔帕莱索彩漆铁皮屋",
+      "en": "Valparaíso painted corrugated-iron houses"
     },
     "core": false,
     "tags": [
@@ -27405,13 +27274,12 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Painted corrugated-iron houses of South American port hills: each house a different saturated colour, red, cobalt, mustard and green, stacked up steep slopes with stairways and funiculars, salt-weathered paint and murals on retaining walls.",
+    "prompt": "Valparaíso painted corrugated-iron houses: each house a different saturated colour, red, cobalt, mustard and green, stacked up steep port hills with stairways and funiculars, salt-weathered paint and murals on retaining walls.",
     "avoid": null,
     "note": null,
     "method": "image",
     "regions": [
-      "CL",
-      "AR"
+      "CL"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -27440,7 +27308,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Peruvian mate burilado: dried gourds engraved with dense bands of tiny village, farming and animal scenes, lines burned dark brown into honey-gold skin, spiralling registers covering the whole surface.",
+    "prompt": "Peruvian mate burilado: dried gourds engraved with dense bands of tiny village, farming and animal scenes, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers covering the whole surface.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -27475,7 +27343,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Bolivian neo-Andean cholet architecture: multi-storey facades of mirrored glass and chrome trim with stepped Andean geometric motifs in acid green, fuchsia, orange and gold, interior halls with layered coloured ceiling reliefs and LED strips.",
+    "prompt": "Bolivian neo-Andean cholet architecture: narrow multi-storey facades of mirrored glass and chrome trim with stepped Andean geometric motifs in acid green, fuchsia, orange and gold, rising from plain brick streets.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -27591,7 +27459,7 @@
   },
   {
     "id": "brazilian-modernist-architecture",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "巴西现代主义建筑",
       "en": "Brazilian modernist architecture"
@@ -27647,9 +27515,9 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "São Paulo pixação: tall, narrow, angular black spray-painted letter shapes in long stacked rows up the full height of concrete tower facades, runic-looking strokes and drips, grey walls and city haze, no readable words.",
+    "prompt": "São Paulo pixação: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-painted marks stacked in long rows up the full height of concrete tower facades, drips, grey walls and city haze, no letters.",
     "avoid": null,
-    "note": null,
+    "note": "只取高瘦黑色笔画的形态与立面排布；不复制真实署名、团体标记、字母或符文。",
     "method": "image",
     "regions": [
       "BR"
@@ -27717,7 +27585,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Suriname Maroon woodcarving: flat interlaced bands and ribbon-like curves cut in low relief on paddles, stools, combs and door panels, painted red, yellow, white and black, symmetrical knots set with brass tacks.",
     "avoid": null,
-    "note": "取公开出售的木雕和彩绘纹样，不用祭祀器物",
+    "note": "needs-review：只取浅浮雕与自拟交织线条；需确认所选纹样不涉及受限含义，不以日用器物或公开销售代替这一判断。",
     "method": "image",
     "regions": [
       "SR",
@@ -27731,8 +27599,8 @@
     "id": "marajoara-ceramics",
     "family": "world-folk",
     "name": {
-      "zh": "马拉若陶器",
-      "en": "Marajoara ceramics"
+      "zh": "当代马拉若风格陶器",
+      "en": "Contemporary Marajoara-inspired pottery"
     },
     "core": false,
     "tags": [
@@ -27750,9 +27618,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Marajoara-style ceramics: rounded vessels and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished earthenware.",
+    "prompt": "Contemporary Marajoara-inspired pottery: newly made bowls and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished earthenware.",
     "avoid": null,
-    "note": "取帕拉州作坊今天公开出售的陶器纹样，不复制考古出土的随葬器",
+    "note": "needs-review：只取当代作坊日用碗盘的几何纹样；公开出售的产品也包括考古与随葬器复制品，需确认非随葬、非复制的范围。",
     "method": "image",
     "regions": [
       "BR"
@@ -27889,7 +27757,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Brazilian chita cotton print: cheap glazed cotton covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on bright blue or red grounds, slightly off-register colour.",
+    "prompt": "Brazilian chita cotton print: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on bright blue or red grounds, slightly off-register colour.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -27923,7 +27791,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Chivalric-romance mood: a quest road winding through an enchanted forest to a turreted castle, pennants and painted shields, the flat millefleur look of a medieval tapestry.",
+    "prompt": "Chivalric-romance mood: a quest road winding through an enchanted forest to a turreted castle, pennants and painted shields, flat millefleur space, woven wool tapestry with visible weft ribs and stepped colour boundaries.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28239,7 +28107,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Futurist-poetry mood: an exploding free-word page of black and red letterpress blocks, rules and arrows flung across off-white paper at steep diagonals, no readable words.",
+    "prompt": "Futurist-poetry mood: irregular black and red ink masses, thick rules, arrows and speed lines flung across off-white paper at steep diagonals, abrupt changes of scale radiating from one point, letterpress ink texture without letterforms.",
     "avoid": null,
     "note": "Takes only the page layout and its energy; leaves out the movement's glorification of war and its political slogans.",
     "method": "image",
@@ -28275,7 +28143,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Dada-poetry mood: scraps of cut-up newsprint tumbling out of a hat onto a bare table, mismatched letter shapes and rubber-stamp marks, deadpan black, red and newsprint grey.",
+    "prompt": "Dada-poetry mood: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes, half the table empty, deadpan black, red and newsprint grey.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28348,7 +28216,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Lost-Generation mood: a café terrace table in hard 1920s afternoon light, two half-finished drinks, a folded newspaper and a train timetable, sun-bleached Riviera colours.",
+    "prompt": "Lost-Generation mood: a café terrace table in hard 1920s afternoon light, two half-finished drinks, blank folded papers and a blank railway-ticket slip, sun-bleached Riviera colours.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28429,7 +28297,9 @@
       "CO",
       "MX",
       "PE",
-      "AR"
+      "AR",
+      "CU",
+      "CL"
     ],
     "breadth": "general",
     "stimulus": false,
@@ -28451,7 +28321,7 @@
     "temperament": {
       "luminance": -1,
       "nature": 2,
-      "fidelity": 1,
+      "fidelity": -1,
       "intensity": 1,
       "maturity": -1,
       "boldness": 1,
@@ -28459,7 +28329,7 @@
       "era": 2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Cyberpunk-fiction mood: a cramped rented room in an overcast megacity at dawn, tangled cables, second-hand hardware and one cheap terminal glow, rain-streaked glass, muted grey-green paperback-cover realism.",
+    "prompt": "Cyberpunk-fiction mood: a cramped rented room in an overcast megacity at dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked glass, muted grey-green paperback-cover realism.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28559,10 +28429,10 @@
       "maturity": -2,
       "boldness": -1,
       "sweetness": 0,
-      "era": 1
+      "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Autofiction mood: a cluttered desk in a rented flat, a phone face down, a notebook and a half-eaten meal, a window onto an ordinary street, flat phone-snapshot daylight.",
+    "prompt": "Autofiction mood: a cluttered desk in a rented flat, a phone face down, an open notebook with blank pages and a half-eaten meal, a window onto an ordinary street, flat phone-snapshot daylight.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28631,7 +28501,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Shinkankakuha mood: 1920s Tokyo streetcars, electric signs and department-store glass cut into cinematic montage strips, sharp sensory close-ups, silver-grey with one acid colour.",
+    "prompt": "Shinkankakuha mood: 1920s Tokyo streetcars, blank illuminated sign panels and department-store glass cut into cinematic montage strips, sharp sensory close-ups, silver-grey with one acid colour.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28680,47 +28550,11 @@
     "copyVoice": true
   },
   {
-    "id": "lit-shijing",
-    "family": "literature",
-    "name": {
-      "zh": "诗经",
-      "en": "Classic of Poetry"
-    },
-    "core": false,
-    "tags": [
-      "自然",
-      "克制",
-      "怀旧"
-    ],
-    "temperament": {
-      "luminance": 1,
-      "nature": -2,
-      "fidelity": -1,
-      "intensity": -2,
-      "maturity": -1,
-      "boldness": -2,
-      "sweetness": -1,
-      "era": -2
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Classic-of-Poetry mood: frosted reeds along a river, mulberry trees and a plain ford, ripe millet, sparse ink line with pale mineral greens on raw silk.",
-    "avoid": null,
-    "note": null,
-    "method": "image",
-    "regions": [
-      "CN"
-    ],
-    "breadth": "general",
-    "stimulus": false,
-    "batch": null,
-    "copyVoice": true
-  },
-  {
     "id": "lit-chuci",
     "family": "literature",
     "name": {
-      "zh": "楚辞",
-      "en": "Chu Ci (Songs of the South)"
+      "zh": "楚辞体（骚体）",
+      "en": "Chu-style sao verse"
     },
     "core": false,
     "tags": [
@@ -28739,7 +28573,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Chu Ci mood: fragrant orchids and angelica along a misty southern river, drifting clouds and wind rendered as swirling Chu lacquer patterns in red and black.",
+    "prompt": "Chu-style sao verse mood: fragrant orchids and angelica beside riverside reeds along a misty southern river, drifting clouds and wind rendered as swirling Chu lacquer patterns in red and black.",
     "avoid": null,
     "note": "Takes the fragrant plants, river landscape and lacquer patterns; leaves out the deities and shamanic rites the songs address.",
     "method": "image",
@@ -28810,7 +28644,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Yuan-qu mood: an open-air theatre stage in a market town with red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop, lively coloured woodblock print.",
+    "prompt": "Yuan-qu mood: an open-air theatre stage in a market town with red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop, lively multiblock colour woodcut with slightly misregistered colour blocks.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -28943,7 +28777,7 @@
     "temperament": {
       "luminance": -2,
       "nature": -1,
-      "fidelity": 1,
+      "fidelity": -1,
       "intensity": 0,
       "maturity": -2,
       "boldness": 0,
@@ -28986,7 +28820,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Chinese avant-garde-fiction mood: a damp southern small town under fog, a stone bridge and an empty road that loops back on itself, cold blue-grey with one red, flat surreal stillness.",
+    "prompt": "Chinese avant-garde-fiction mood: a damp southern small town under fog, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, cold blue-grey with one red, flat surreal stillness.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -29038,8 +28872,8 @@
     "id": "lit-griot-oral-epic",
     "family": "literature",
     "name": {
-      "zh": "格里奥与口述史诗",
-      "en": "Griot and oral epic"
+      "zh": "曼德格里奥口述史诗",
+      "en": "Mande griot oral epic"
     },
     "core": false,
     "tags": [
@@ -29058,9 +28892,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Griot oral-epic mood: a kora resting against a mud-brick wall at dusk, a night fire under a baobab, the wide Sahel horizon, warm earth tones in bold flat gouache.",
+    "prompt": "Mande griot oral-epic mood: a kora resting against a mud-brick wall at dusk, a night fire under a baobab, the wide Sahel horizon, warm earth tones in bold flat gouache.",
     "avoid": null,
-    "note": "Shows instrument, landscape and architecture; no costumed figures or stereotyped people.",
+    "note": "Takes the setting of public Mande epic performance: instrument, landscape and architecture; the copy voice borrows address, refrain and call-and-response with invented secular episodes. No costumed figures or stereotyped people, no praise genealogies, claims of inherited testimony or ritual formulas.",
     "method": "image",
     "regions": [
       "ML",
@@ -29103,7 +28937,9 @@
     "method": "image",
     "regions": [
       "SN",
-      "MQ"
+      "MQ",
+      "GF",
+      "FR"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -29162,9 +28998,9 @@
       "怀旧"
     ],
     "temperament": {
-      "luminance": 1,
+      "luminance": -1,
       "nature": -1,
-      "fidelity": 1,
+      "fidelity": 0,
       "intensity": 1,
       "maturity": -2,
       "boldness": -1,
@@ -29172,8 +29008,8 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Persian classical-poetry mood: a walled garden at dawn with a nightingale on a rose branch, cypresses and a running water channel, gold-flecked manuscript margins in lapis, rose and turquoise.",
-    "avoid": null,
+    "prompt": "Persian classical-poetry mood: a single rose spray with one nightingale painted close up on dark glossy lacquer, translucent rose glazes, thin gold veining, plain dark border, faint craquelure, oxblood, near-black and gold.",
+    "avoid": "A tilted miniature garden with gold manuscript margins; that is persian-miniature.",
     "note": null,
     "method": "image",
     "regions": [
@@ -29190,8 +29026,8 @@
     "id": "lit-sanskrit-kavya",
     "family": "literature",
     "name": {
-      "zh": "梵语古典文学",
-      "en": "Sanskrit classical literature"
+      "zh": "梵语古典诗文（kāvya）",
+      "en": "Sanskrit kāvya"
     },
     "core": false,
     "tags": [
@@ -29210,7 +29046,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Sanskrit-kavya mood: monsoon clouds massing over a palace garden, peacocks on the terrace, lotus ponds and mango blossom, rich mineral colours like a palm-leaf manuscript painting.",
+    "prompt": "Sanskrit-kavya mood: monsoon clouds massing over a palace garden, peacocks on the terrace, lotus ponds and mango trees with rain-dark leaves, rich mineral colours like a palm-leaf manuscript painting.",
     "avoid": null,
     "note": "Uses the poems' seasons, gardens and landscapes; no deities or temple imagery.",
     "method": "image",
@@ -29357,7 +29193,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "New-Journalism mood: a late-1960s magazine feature spread of flash-lit snapshots, a motel pool, a convertible and a crowded press room, grainy high-contrast colour with bold cropping.",
+    "prompt": "New-Journalism mood: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour with bold cropping.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -29544,7 +29380,8 @@
     "note": null,
     "method": "image",
     "regions": [
-      "KR"
+      "KR",
+      "KP"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -29611,7 +29448,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Shanghai New Sensationist mood: a 1930s dance hall and a neon-lit concession street at night, brass of a jazz band, racing cars and revolving glass doors, fragmented montage in black, gold and electric red.",
+    "prompt": "Shanghai New Sensationist mood: a 1930s dance hall and a concession street at night with blank neon sign panels and their reflections, brass of a jazz band, racing cars and revolving glass doors, fragmented montage in black, gold and electric red.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -29683,7 +29520,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Onitsha-market-literature mood: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, bright duotone covers with cut-out studio-photo shapes and bold rules, newsprint texture.",
+    "prompt": "Onitsha-market-literature mood: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and bold rules, slight misregistration, newsprint texture.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -29923,7 +29760,7 @@
     "id": "drip-glaze-stoneware",
     "family": "craft",
     "name": {
-      "zh": "流釉粗陶",
+      "zh": "流釉炻器",
       "en": "Drip-glaze stoneware"
     },
     "core": false,
@@ -29942,7 +29779,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Studio stoneware with reactive drip glaze: speckled buff clay body, thick glossy glaze in two colours running down and pooling at the foot, iron flecks and variegation, wheel-thrown ridges.",
+    "prompt": "Studio stoneware with reactive drip glaze: speckled buff clay body, thick glossy glaze in two colours running down and pooling just above an unglazed foot, iron flecks and variegation, wheel-thrown ridges.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -31222,7 +31059,7 @@
       "era": 2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Parametric architecture: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey in soft daylight, no straight walls.",
+    "prompt": "Parametric architecture: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey in soft daylight.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -31844,7 +31681,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Direct-on-film animation: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, visible sprocket holes and dust, vivid colour on black.",
+    "prompt": "Direct-on-film animation: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and fine scratches, vivid colour on black, seen as a single projected frame.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -31857,7 +31694,7 @@
     "id": "web-vector-cartoon",
     "family": "animation",
     "name": {
-      "zh": "千禧年网页矢量动画",
+      "zh": "2000年代初网页矢量动画",
       "en": "Early-2000s web vector cartoon"
     },
     "core": false,
@@ -31976,7 +31813,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Early-20th-century Sunday newspaper strip: a row of full-colour panels, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, wide panoramic panels, no speech balloons.",
+    "prompt": "Early-20th-century Sunday newspaper strip: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, no speech balloons.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -32209,7 +32046,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Silverpoint drawing: hair-fine pale grey metal lines on paper coated with a cream or pale blue-grey ground, delicate short parallel hatching, no deep blacks, lines warming slightly toward brown.",
+    "prompt": "Silverpoint drawing: hair-fine pale grey metal lines on paper coated with a fine abrasive cream or pale blue-grey metalpoint ground, delicate short parallel hatching, no deep blacks, lines warming slightly toward brown.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -32275,7 +32112,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Quill and bistre wash drawing: quick warm brown ink lines from a cut quill, broad transparent washes of the same brown laid with a brush, cream laid paper, light left as bare paper.",
+    "prompt": "Quill and bistre wash drawing: quick warm brown bistre-ink lines from a cut quill, broad transparent washes of the same brown laid with a brush, cream laid paper, light left as bare paper.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -32405,7 +32242,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Fashion technical flat: a garment drawn flat and symmetrical from front and back in clean black lines, topstitching shown as fine dashed lines, seams, darts and folds marked, no body, white background.",
+    "prompt": "Fashion technical flat: a garment drawn flat with its actual cut preserved, front and back, in clean black lines, topstitching shown as fine dashed lines, seams, darts and folds marked, no body, white background.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -32856,7 +32693,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Guilloché security engraving: intricate interlaced rosettes and wave bands of fine machine-engraved lines, moiré where lines cross, a central engraved vignette in a symmetrical frame, one or two deep intaglio colours on cream paper.",
-    "avoid": "不照搬真实钞票；不画真人肖像、国徽或面额",
+    "avoid": "不照搬真实钞票或邮票；不画肖像、徽记、面额或文字",
     "note": null,
     "method": "image",
     "regions": [],
@@ -33114,7 +32951,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Postage stamp: a tiny fine-line engraved vignette inside a perforated paper rectangle, one deep ink over one flat pale tint, a narrow frame, white perforation teeth around the edge, slightly off-centre printing.",
-    "avoid": "不照搬真实邮票；不画国徽、国家元首或面值",
+    "avoid": "不照搬真实邮票或钞票；不画肖像、徽记、面值或国名",
     "note": null,
     "method": "image",
     "regions": [],
@@ -33212,7 +33049,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Gum bichromate print: photograph rebuilt from layers of pigment and gum arabic brushed on watercolour paper, soft painterly edges, visible brush marks, two or three muted colour layers slightly out of register.",
+    "prompt": "Gum bichromate print: photograph rebuilt from layers of pigment and gum arabic brushed on watercolour paper, soft painterly edges, visible brush marks, two or three muted colour layers in close register.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -33747,8 +33584,8 @@
     "id": "photo-sem",
     "family": "photo",
     "name": {
-      "zh": "电子显微照片",
-      "en": "Electron micrograph"
+      "zh": "扫描电子显微照片",
+      "en": "Scanning electron micrograph"
     },
     "core": false,
     "tags": [
@@ -34480,11 +34317,13 @@
       "era": 2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Mecha: a giant piloted robot built from hard-surface armour plates, panel lines, hydraulic joints and thrusters, worn paint with hazard stripes and stencil markings, seen from a low heroic angle against a wide sky.",
+    "prompt": "Mecha: a giant piloted robot built from hard-surface armour plates, panel lines, hydraulic joints and thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, seen from a low heroic angle against a wide sky.",
     "avoid": null,
     "note": null,
     "method": "image",
-    "regions": [],
+    "regions": [
+      "JP"
+    ],
     "breadth": "general",
     "stimulus": false,
     "batch": null
@@ -34590,7 +34429,7 @@
     "id": "hauntology",
     "family": "genre",
     "name": {
-      "zh": "幽灵怀旧",
+      "zh": "幽灵学美学",
       "en": "Hauntology"
     },
     "core": false,
@@ -34644,7 +34483,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Analog horror: a degraded VHS frame of an ordinary place, tracking lines and colour bleed, washed-out test-card colours, heavy tape noise, an on-screen bar with no readable text, something small and wrong in the corner.",
+    "prompt": "Analog horror: a degraded VHS frame of an ordinary place, tracking lines and colour bleed, washed-out test-card colours, heavy tape noise, a blank on-screen bar, something small and wrong in the corner.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -34709,7 +34548,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Giallo: 1970s Italian thriller look, saturated red, blue and green gel lighting, glossy black surfaces, mirrors and modernist interiors, deep shadows and lurid contrast.",
+    "prompt": "Giallo: 1970s Italian thriller look, saturated red, blue and green gel lighting, glossy black surfaces, mirrors and modernist interiors, deep shadows and lurid contrast, with the subject distant, partly concealed by a doorway and repeated in a mirror reflection.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -34878,7 +34717,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Folk horror: unsettling rural daylight, tall grass and standing stones, woven straw figures and corn dollies, wildflower garlands on a wooden pole, faded greens and wheat gold, a stillness that feels wrong.",
+    "prompt": "Folk horror: unsettling rural daylight, tall grass and leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, a stillness that feels wrong.",
     "avoid": "献祭场面、戴面具的人、真实的宗教仪式",
     "note": null,
     "method": "image",
@@ -35670,5 +35509,110 @@
     "breadth": "niche",
     "stimulus": false,
     "batch": null
+  },
+  {
+    "id": "net-art",
+    "family": "art-movement",
+    "name": {
+      "zh": "网络艺术",
+      "en": "Net art"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Net art documentation: successive screenshots of a 1990s browser work, the window split by frames into unequal panes of cropped low-resolution image fragments, repeated tiles, broken-image placeholders, link-blue and visited-purple borders on black and default grey grounds.",
+    "avoid": null,
+    "note": "静态图只记录浏览器作品的截屏状态，不代替真正的交互；与早期网页设计（web1）的装饰性主页风格分开",
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lit-early-chinese-four-character-verse",
+    "family": "literature",
+    "name": {
+      "zh": "先秦四言诗",
+      "en": "Early Chinese four-character verse"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early Chinese four-character verse mood: frosted reeds along a river, mulberry trees and a plain ford, ripe millet, sparse ink line with pale mineral greens on raw silk.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-arabic-frame-tales",
+    "family": "literature",
+    "name": {
+      "zh": "阿拉伯框架故事",
+      "en": "Arabic frame tales"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Arabic frame-tale composition: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours and restrained ochre and indigo washes on cream paper, without lettering, figures or sacred imagery.",
+    "avoid": null,
+    "note": "Takes the nested-story device as composition; leaves out lantern-bazaar spectacle, costumed figures and sacred imagery. Regions kept from the previous entry pending review.",
+    "method": "image",
+    "regions": [
+      "IQ",
+      "IR",
+      "EG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
   }
 ]

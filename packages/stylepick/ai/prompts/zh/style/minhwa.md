@@ -1,8 +1,8 @@
 ---
 id: minhwa
 dimension: style
-name: "韩国民画"
-summary: "韩国民间绘画：韩纸上平涂矿物色，轮廓肯定，多视点，带点诙谐。"
+name: “韩国民画”
+summary: “韩国民间绘画：韩纸上平涂矿物色，轮廓肯定，多视点，带点诙谐。”
 swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]

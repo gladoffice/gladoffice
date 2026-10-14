@@ -22,4 +22,4 @@ Cigognes portant un baluchon, rose pour les filles et bleu pour les garçons, b�
 `Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
 
 ## Au-delà des codes
-Choisissez une couleur douce inattendue, sauge ou argile, et laissez tomber le code genré ; photographiez les textiles à l’échelle de la fibre pour montrer leur douceur ; dessinez les étapes de croissance en frise calme plutôt qu’en icônes.
+Choisissez une couleur douce inattendue, sauge ou argile, et laissez tomber le code genré ; photographiez un lange en coton plié d’assez près pour montrer son tissage et le bord souple du pli ; dessinez les étapes de croissance en frise calme plutôt qu’en icônes.

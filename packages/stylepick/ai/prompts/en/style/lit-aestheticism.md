@@ -16,10 +16,10 @@ Arrange a few beautiful objects for their own sake: a lily in a blue-and-white v
 Borrow only a peacock-blue and pale-gold harmony, or a single lily.
 
 ## Avoid
-Moral messages, cluttered Victorian parlours, bright primaries, anything that looks useful.
+Moral messages, cluttered Victorian parlours, bright primaries, utility-first catalogue staging.
 
 ## Image prompt template
 `Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
 
 ## Copy voice
-Polished, epigrammatic sentences that turn on a paradox; a worldly first person, more interested in surfaces than in lessons. Avoid sermons and usefulness. Example: A teacup is a small thing, which is exactly why it deserves our full attention.
+Polished, epigrammatic sentences that turn on a paradox; a worldly first person, more interested in surfaces than in lessons. Avoid sermons and sales arguments about usefulness. Example: A teacup is a small thing, which is exactly why it deserves our full attention.

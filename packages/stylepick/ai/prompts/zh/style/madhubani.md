@@ -1,8 +1,8 @@
 ---
 id: madhubani
 dimension: style
-name: "马杜巴尼画"
-summary: "双线轮廓里填满细密排线，鱼、鸟和藤蔓铺满每个空隙。"
+name: “马杜巴尼画”
+summary: “双线轮廓里填满细密排线，鱼、鸟和藤蔓铺满每个空隙。”
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图应是生成的位图。边框可以用 SVG，双线加简单重复的纹样，少于 60 条路径，渲染后检查。配暖土色底、放在框里的黑色正文，朱红作点缀。
+主图应是生成的位图。边框可以用SVG，双线加简单重复的纹样，少于60条路径，渲染后检查。配暖土色底、放在框里的黑色正文，朱红作点缀。

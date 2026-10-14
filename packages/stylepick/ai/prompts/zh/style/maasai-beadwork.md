@@ -1,8 +1,8 @@
 ---
 id: maasai-beadwork
 dimension: style
-name: "马赛串珠"
-summary: "玻璃小珠串成平展的同心圆领圈和珠带，红白蓝橙绿大块饱和色。"
+name: “马赛串珠”
+summary: “玻璃小珠串成平展的同心圆领圈和珠带，红白蓝橙绿大块饱和色。”
 swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]

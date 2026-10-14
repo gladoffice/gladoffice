@@ -1,8 +1,8 @@
 ---
 id: kalaga
 dimension: style
-name: "缅甸卡拉加亮片绣"
-summary: "黑丝绒上鼓起的衬垫贴布，金银线勾边，缀满亮片和玻璃珠。"
+name: “缅甸卡拉加亮片绣”
+summary: “黑丝绒上鼓起的衬垫贴布，金银线勾边，缀满亮片和玻璃珠。”
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
 winsBack: []
 finish: [metallic]

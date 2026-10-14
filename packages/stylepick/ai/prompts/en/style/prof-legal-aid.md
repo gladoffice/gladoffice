@@ -19,7 +19,7 @@ Borrow only the numbered step list or the blind-embossed seal.
 Gavels, scales of justice, marble columns, handshake photos, navy and gold copied from law firms.
 
 ## Image prompt template
-`Legal-aid and notary visual style showing {subject}: plain forms on off-white paper, a blind-embossed seal, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No readable text, no logos, no gavels, no scales of justice, no faces.`
+`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
 
 ## Beyond the convention
 Turn each procedure into a one-page illustrated checklist; photograph the real counter and waiting room in daylight; use the texture of the embossed seal as the only ornament.

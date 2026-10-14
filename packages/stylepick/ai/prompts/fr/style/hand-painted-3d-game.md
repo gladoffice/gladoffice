@@ -19,4 +19,4 @@ N’empruntez qu’un accessoire trapu aux arêtes supérieures rehaussées à l
 Les matières et reflets photoréalistes, les proportions fines et réalistes, les couleurs sales et ternes, les jeux ou personnages connus.
 
 ## Modèle de prompt d’image
-`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no copyrighted characters.`
+`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no faces, no copyrighted characters.`

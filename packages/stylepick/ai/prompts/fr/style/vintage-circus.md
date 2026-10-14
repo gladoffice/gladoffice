@@ -19,4 +19,4 @@ N’empruntez que les rayures rouge et crème avec une bordure de volutes dorée
 Visages de clowns, animaux en cage ou en numéro, cirque d’horreur, rendu 3D brillant.
 
 ## Modèle de prompt d’image
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no animals in cages.`
+`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`

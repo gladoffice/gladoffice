@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Posez une couche de fond, puis un glacis teinté léger, et travaillez-le dans le frais avec les outils du peintre décorateur : la plume pour des veines de marbre qui se ramifient et s’estompent, le peigne ou le rouleau à veiner pour le chêne et le noyer, l’éponge et la moucheture pour le granit. Divisez la surface en panneaux à moulures peintes, bordés d’un faux marbre contrasté. Un peu de liberté montre la main.
+Posez une couche de fond, puis un glacis teinté léger, et travaillez-le dans le frais avec les outils du peintre décorateur : la plume pour des veines de marbre qui se ramifient et s’estompent, le peigne ou le rouleau à veiner pour le chêne et le noyer, l’éponge et la moucheture pour le granit. Divisez la surface en panneaux à moulures peintes, bordés d’un faux marbre contrasté. Laissez quelques irrégularités qui rendent le geste du peintre visible.
 
 ## En appoint
 N’empruntez qu’un panneau de faux marbre aux veines effleurées à la plume.

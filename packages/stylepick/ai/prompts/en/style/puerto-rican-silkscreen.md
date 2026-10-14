@@ -19,4 +19,4 @@ Borrow only two overprinted earthy inks with a slight registration shift.
 Political slogans and emblems, fluorescent inks, photographic halftones, digital-perfect alignment, tourist-poster clichés.
 
 ## Image prompt template
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No readable text, no logos, no political slogans, no faces.`
+`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`

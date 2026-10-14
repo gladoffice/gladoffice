@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Montrez un tapis de feutre épais et mat, à la surface un peu duveteuse et inégale. Le motif est de la laine colorée posée libre avant le feutrage : chaque forme a des bords doux et poilus qui se fondent dans le fond, grandes volutes en cornes de bélier, spirales, courbes en S, bordures en vagues, symétriques autour du centre. Rouge, or, brun et un peu de bleu foncé sur crème ou gris non teint. Bords du tapis irréguliers ; laissez un tiers du fond nu.
+Montrez un tapis de feutre épais et mat, à la surface un peu duveteuse et inégale. Le motif est de la laine colorée posée libre avant le feutrage : chaque forme a des bords doux et poilus qui se fondent dans le fond, grandes volutes en cornes de bélier, spirales, courbes en S, bordures en vagues, symétriques autour du centre. Rouge, or, brun et un peu de bleu foncé sur crème ou gris non teint. Bords du tapis irréguliers ; laissez un tiers du fond nu.
 
 ## En appoint
 N’empruntez qu’une volute rouge aux bords doux sur feutre crème.

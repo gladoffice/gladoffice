@@ -1,8 +1,8 @@
 ---
 id: decalcomania
 dimension: style
-name: "转印压画"
-summary: "湿颜料压在两层之间再揭开，留下分叉的脊纹，像岩石、珊瑚和森林。"
+name: “转印压画”
+summary: “湿颜料压在两层之间再揭开，留下分叉的脊纹，像岩石、珊瑚和森林。”
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]

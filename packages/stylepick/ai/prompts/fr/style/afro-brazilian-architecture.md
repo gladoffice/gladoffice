@@ -2,7 +2,7 @@
 id: afro-brazilian-architecture
 dimension: style
 name: "Maison afro-brésilienne"
-summary: "Façades de stuc à étage, rose, ocre ou vert tilleul passés, pilastres de plâtre, persiennes et balcons de fer forgé."
+summary: "Maisons bâties en Afrique de l’Ouest par les revenus du Brésil : façades de stuc à étage, rose, ocre ou vert tilleul, pilastres, persiennes et balcons de fer."
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Dessinez la façade de face, à un étage, symétrique autour d’une porte centrale. Le stuc prend une seule couleur passée, rose, ocre ou vert tilleul, avec des encadrements crème. Modelez en faible relief pilastres, corniches et frontons de fenêtres cintrés. Posez de hautes persiennes vertes ou brunes et un balcon en fer forgé à l’étage. Ajoutez coulures de pluie, plaques écaillées et bord de toit rouillé. Lumière tropicale douce et couverte.
+Prenez pour référence les maisons du golfe du Bénin bâties au XIXe et au début du XXe siècle par les communautés revenues du Brésil. Dessinez la façade de face, à un étage, symétrique autour d’une porte centrale. Stuc rose, ocre ou vert tilleul, encadrements crème. Modelez en faible relief pilastres, corniches et frontons de fenêtres cintrés. Posez de hautes persiennes vertes ou brunes et un balcon en fer forgé à l’étage. Lumière tropicale douce.
 
 ## En appoint
 N’empruntez qu’un fronton de fenêtre cintré avec ses persiennes.
 
 ## À éviter
-Une peinture neuve et vive, la grandeur des palais européens, les fenêtres vitrées, les clichés coloniaux, la foule.
+La grandeur des palais européens, les façades coloniales brésiliennes génériques, les clichés coloniaux, la foule.
 
 ## Modèle de prompt d’image
-`Afro-Brazilian townhouse showing {subject}: two-storey stucco facade in faded pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, rain streaks and peeling paint, soft tropical daylight. No text, no logos, no people.`
+`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`

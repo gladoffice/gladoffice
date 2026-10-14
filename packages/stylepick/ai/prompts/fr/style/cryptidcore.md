@@ -19,4 +19,4 @@ N’empruntez que la texture de forêt granuleuse, flash sur les fougères.
 Créature nette et entière, gore, paysages HDR précis, monstres de dessin animé, néon.
 
 ## Modèle de prompt d’image
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No readable text, no logos, no faces.`
+`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`

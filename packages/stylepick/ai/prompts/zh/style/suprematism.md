@@ -1,8 +1,8 @@
 ---
 id: suprematism
 dimension: style
-name: "至上主义"
-summary: "把主体简化成方块、长条和圆，斜斜地漂浮在大片白底上。"
+name: “至上主义”
+summary: “把主体简化成方块、长条和圆，斜斜地漂浮在大片白底上。”
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

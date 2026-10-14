@@ -1,8 +1,8 @@
 ---
 id: woodcut
 dimension: style
-name: "木刻麻胶版"
-summary: "刻刀刻出的大块黑白、看得见刀痕，黑加一种专色，手工拓印。"
+name: “木刻麻胶版”
+summary: “刻刀刻出的大块黑白、看得见刀痕，黑加一种专色，手工拓印。”
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-插图必须是生成的位图；刀刻质感做成干净的 SVG 就没了。底色用纸色，正文用黑，专色作唯一点缀。标题适合粗衬线或窄体字。
+插图必须是生成的位图；刀刻质感做成干净的SVG就没了。底色用纸色，正文用黑，专色作唯一点缀。标题适合粗衬线或窄体字。

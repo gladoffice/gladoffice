@@ -1,8 +1,8 @@
 ---
 id: technicolor
 dimension: style
-name: "三色胶片电影"
-summary: "五十年代摄影棚：超饱和原色、光亮均匀的布光、提起的黑位和细胶片颗粒。"
+name: “三色胶片电影”
+summary: “五十年代摄影棚：超饱和原色、光亮均匀的布光、提起的黑位和细胶片颗粒。”
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]

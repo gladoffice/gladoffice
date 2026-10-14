@@ -1,7 +1,7 @@
 ---
 id: adire
 dimension: style
-name: "Adire indigo cloth"
+name: "Adire eleko starch-resist cloth"
 summary: "Deep indigo cotton with pale starch-resist lines and dots, laid out as a quilt-like grid of repeated squares."
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
@@ -16,7 +16,7 @@ Divide the cloth into squares, four to eight across. Fill each with one motif dr
 Borrow only a band of indigo squares with pale resist dots and lines.
 
 ## Avoid
-Flat navy with no depth, clean digital repeats, bright white resist, colours other than indigo, tie-dye bursts.
+Flat navy with no depth, clean digital repeats, bright white resist, colours other than indigo, radiating tie-dye bursts.
 
 ## Image prompt template
-`Adire indigo resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`

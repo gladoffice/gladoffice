@@ -1,8 +1,8 @@
 ---
 id: lit-hardboiled
 dimension: style
-name: "冷硬派侦探小说"
-summary: "雨夜城市、湿路上的招牌倒影和百叶窗阴影，像上世纪中叶的平装书封面。"
+name: “冷硬派侦探小说”
+summary: “雨夜城市、湿路上的招牌倒影和百叶窗阴影，像上世纪中叶的平装书封面。”
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]

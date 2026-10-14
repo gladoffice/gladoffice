@@ -1,8 +1,8 @@
 ---
 id: nubian-house
 dimension: style
-name: "努比亚彩绘民居"
-summary: "白灰泥土坯墙和小穹顶上，用蓝、赭黄和陶红画满大三角、条纹和棕榈。"
+name: “努比亚彩绘民居”
+summary: “白灰泥土坯墙和小穹顶上，用蓝、赭黄和陶红画满大三角、条纹和棕榈。”
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]

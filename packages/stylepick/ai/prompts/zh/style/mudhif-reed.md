@@ -1,8 +1,8 @@
 ---
 id: mudhif-reed
 dimension: style
-name: "沼泽芦苇屋"
-summary: "成捆芦苇弯成的拱和编织苇席，筒形长屋立在静水边。"
+name: “沼泽芦苇屋”
+summary: “成捆芦苇弯成的拱和编织苇席，筒形长屋立在静水边。”
 swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lit-crescent-moon
 dimension: style
-name: "新月派"
-summary: "细细的新月挂在垂柳河上，一座石拱桥，像二十年代淡蓝和银色的书封。"
+name: “新月派”
+summary: “细细的新月挂在垂柳河上，一座石拱桥，像二十年代淡蓝和银色的书封。”
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
 winsBack: []
 finish: [matte, metallic]

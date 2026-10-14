@@ -288,6 +288,15 @@ export function validateDesign(root: string): Issue[] {
 					err(d('content.json'), `${String(set.id)}.${key}: no ${lang} text`);
 
 	checkFragments(root, issues, styleById);
+	// Every catalogue style has a fragment in every language (M7; B24: no silent English fallback).
+	for (const s of styles)
+		for (const lang of LANGS)
+			if (!existsSync(join(root, 'data/design/fragments', lang, 'style', `${s.id}.md`)))
+				issues.push({
+					level: 'error',
+					where: `data/design/fragments/${lang}/style/${s.id}.md`,
+					message: 'missing fragment for a catalogue style'
+				});
 	return issues;
 }
 

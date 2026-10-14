@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Tissez le sujet en quelques grands blocs de couleur : arches, collines, disques solaires. Fond en tissage plat ; une tresse soumak en relief souligne une forme, une mèche de laine épaisse donne une seule zone de volume, quelques fils de chaîne restent nus. Cinq ou six laines aux tons de terre, plus une couleur franche. La pièce pend d’une baguette, franges en bas, le mur visible autour.
+Tissez le sujet en quelques grands blocs de couleur : arches, collines, disques solaires. Fond en tissage plat ; une tresse soumak en relief souligne une forme, une mèche de laine épaisse donne une seule zone de volume, quelques fils de chaîne restent nus. Cinq ou six couleurs de laine au total, principalement des tons de terre, dont une couleur plus vive. La pièce pend d’une baguette, franges en bas, le mur visible autour.
 
 ## En appoint
 N’empruntez qu’une zone de laine épaisse à côté d’un champ tissé plat.

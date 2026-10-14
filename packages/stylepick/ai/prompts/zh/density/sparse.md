@@ -1,8 +1,8 @@
 ---
 id: sparse
 dimension: density
-name: "疏"
-summary: "大量留白、元素少、字大。"
+name: “疏”
+summary: “大量留白、元素少、字大。”
 ---
 
 ## 怎么用

@@ -19,4 +19,4 @@ Borrow only the grainy flash-on-ferns forest texture.
 A clear creature in full view, gore, crisp HDR landscapes, cartoon monsters, neon.
 
 ## Image prompt template
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No readable text, no logos, no faces.`
+`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`

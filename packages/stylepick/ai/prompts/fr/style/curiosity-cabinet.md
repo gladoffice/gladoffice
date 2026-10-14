@@ -19,4 +19,4 @@ N’empruntez qu’une rangée de spécimens sous cloche avec une étiquette vie
 Restes humains, crânes en motif principal, gore, répliques en plastique, blanc de musée froid.
 
 ## Modèle de prompt d’image
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No readable text, no logos, no faces, no human remains.`
+`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`

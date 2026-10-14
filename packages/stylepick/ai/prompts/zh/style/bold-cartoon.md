@@ -1,8 +1,8 @@
 ---
 id: bold-cartoon
 dimension: style
-name: "粗线条卡通"
-summary: "粗而均匀的黑色描边、明亮的平涂和圆润友好的形，一眼就能看懂。"
+name: “粗线条卡通”
+summary: “粗而均匀的黑色描边、明亮的平涂和圆润友好的形，一眼就能看懂。”
 swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
 winsBack: [svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-这个风格适合 SVG：一种描边宽度（在 1440 宽的画面上约 4 px）、圆角连接、只用页面配色的平涂，每张插图不超过 40 个形状，渲染后按 SVG 质检清单检查。配圆润或敦实的展示字，按钮用同样粗的边框。
+这个风格适合SVG：一种描边宽度（在1440宽的画面上约4 px）、圆角连接、只用页面配色的平涂，每张插图不超过40个形状，渲染后按SVG质检清单检查。配圆润或敦实的展示字，按钮用同样粗的边框。

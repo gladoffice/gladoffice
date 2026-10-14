@@ -1,7 +1,7 @@
 ---
 id: photo-sem
 dimension: style
-name: "Electron micrograph"
+name: "Scanning electron micrograph"
 summary: "Microscopic surfaces in grey relief, sharp from front to back, with pale glowing edges and dark hollows."
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []

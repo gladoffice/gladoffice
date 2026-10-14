@@ -1,8 +1,8 @@
 ---
 id: prof-fitness
 dimension: style
-name: "健身"
-summary: "高反差的运动摄影、粗壮的窄体字和充满劲头的斜线，配一种响亮的强调色。"
+name: “健身”
+summary: “高反差的运动摄影、粗壮的窄体字和充满劲头的斜线，配一种响亮的强调色。”
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
 winsBack: []
 finish: [matte]

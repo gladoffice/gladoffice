@@ -1,8 +1,8 @@
 ---
 id: vivid
 dimension: tone
-name: "鲜艳"
-summary: "中等明度上浓烈饱和的颜色。"
+name: “鲜艳”
+summary: “中等明度上浓烈饱和的颜色。”
 ---
 
 ## 怎么用

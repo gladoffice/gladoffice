@@ -1,8 +1,8 @@
 ---
 id: tri-ink
 dimension: scheme
-name: "三色套印"
-summary: "纸色加三种专色，叠印出新色，允许轻微错版。"
+name: “三色套印”
+summary: “纸色加三种专色，叠印出新色，允许轻微错版。”
 ---
 
 ## 怎么用

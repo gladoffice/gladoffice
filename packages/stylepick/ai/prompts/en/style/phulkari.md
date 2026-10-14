@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## How it works
-Lay long parallel darning stitches of untwisted silk floss on the front of coarse hand-woven cotton, so the silk lies in shiny strips with hairline gaps of ground. Change stitch direction from block to block so each lozenge catches light differently. Build stepped diamonds, chevrons and large lozenges, scattered or packed until silk covers almost everything. Golden yellow, orange and white floss on rust red or brick brown.
+Work counted darning stitches from the reverse of coarse handwoven cotton, leaving long parallel floats of untwisted silk on the front, with hairline gaps of ground between them. Change stitch direction from block to block so each lozenge catches light differently. Build stepped diamonds, chevrons and large lozenges, scattered or packed until silk covers almost everything. Golden yellow, orange and white floss on rust red or brick brown.
 
 ## As an accent
 Borrow only a glossy golden stepped lozenge on a dull red ground.
 
 ## Avoid
-Curving floral embroidery, matte wool thread, smooth fine fabric, cool blues and purples, uniform stitch direction.
+Curving floral embroidery, matte wool thread, smooth fine fabric, uniform stitch direction.
 
 ## Image prompt template
 `Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`

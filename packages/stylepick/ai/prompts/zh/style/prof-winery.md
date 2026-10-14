@@ -1,8 +1,8 @@
 ---
 id: prof-winery
 dimension: style
-name: "酒庄"
-summary: "葡萄园风景、铜版雕刻风格的酒标、深酒红与暗金，印在有纹理的纸上。"
+name: “酒庄”
+summary: “葡萄园风景、铜版雕刻风格的酒标、深酒红与暗金，印在有纹理的纸上。”
 swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
 winsBack: []
 finish: [matte, metallic]

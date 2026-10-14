@@ -19,4 +19,4 @@ Borrow only a patch of halftone dots with a slight colour misregistration.
 Smooth photoreal 3D, speech balloons and sound-effect words, known characters, muddy desaturated colour.
 
 ## Image prompt template
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no copyrighted characters.`
+`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

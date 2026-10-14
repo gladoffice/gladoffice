@@ -19,7 +19,7 @@ Borrow only the soft gradient ground with one glass reflection.
 Silk sheets and bare shoulders, slow-motion liquid splashes, gold sparkles, smoke in every image.
 
 ## Image prompt template
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and amber resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
 
 ## Beyond the convention
 Draw the notes as a botanical plate or an ingredient map; photograph raw materials in the lab with pipettes and blotter strips; give each scent one colour taken from its main ingredient, used at full strength.

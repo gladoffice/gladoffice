@@ -16,7 +16,7 @@ Show a sheer, slightly stiff ivory fabric lit from behind. Embroider only in whi
 Borrow only one panel of white openwork lattice on a translucent ground.
 
 ## Avoid
-Coloured thread, heavy opaque fabric, lace-shop clichés, figures wearing the cloth.
+Coloured thread, heavy opaque fabric, uniform machine-lace texture that hides the pineapple-fibre ground, figures wearing the cloth.
 
 ## Image prompt template
 `Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: rayonism
 dimension: style
-name: "辐射主义"
-summary: "形体溶解成交叉的彩色光线，蓝、黄、橙的密集笔触落在深色底上。"
+name: “辐射主义”
+summary: “形体溶解成交叉的彩色光线，蓝、黄、橙的密集笔触落在深色底上。”
 swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]

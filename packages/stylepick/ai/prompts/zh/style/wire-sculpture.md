@@ -1,8 +1,8 @@
 ---
 id: wire-sculpture
 dimension: style
-name: "铁丝线雕"
-summary: "一根弯折的黑铁丝在空中画出主体，白墙上清晰的影子把每条线再画一遍。"
+name: “铁丝线雕”
+summary: “一根弯折的黑铁丝在空中画出主体，白墙上清晰的影子把每条线再画一遍。”
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]

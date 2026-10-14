@@ -1,8 +1,8 @@
 ---
 id: swiss-alpine
 dimension: style
-name: "瑞士高山"
-summary: "深色木屋、草甸和雪峰在清冷光线里，配白底红色的对称民间剪纸。"
+name: “瑞士高山”
+summary: “深色木屋、草甸和雪峰在清冷光线里，配白底红色的对称民间剪纸。”
 swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]

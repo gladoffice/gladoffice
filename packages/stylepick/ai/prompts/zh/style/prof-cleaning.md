@@ -1,8 +1,8 @@
 ---
 id: prof-cleaning
 dimension: style
-name: "清洁服务"
-summary: "日光照在一尘不染的台面上，分色抹布叠成排，水青配白，加一点明黄。"
+name: “清洁服务”
+summary: “日光照在一尘不染的台面上，分色抹布叠成排，水青配白，加一点明黄。”
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
 winsBack: []
 finish: [matte]

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Model every form as a raised ridge a finger wide, standing proud of a flat panel. Build the surface from repeated geometry, nested diamonds, zigzag bands and square spirals, on a strict grid. Paint ridges and grooves in matte earth colours, mostly black and white, with rust and ochre in alternating fields. The subject becomes a geometric outline inside the pattern. Light from one corner.
+Model finger-width ridges of cow-dung-and-ash paste on a flat wooden panel. Build the surface from repeated geometry, nested diamonds, zigzag bands and square spirals, on a strict grid. Paint ridges and grooves in matte earth colours, mostly black and white, with rust and ochre in alternating fields. The subject becomes a geometric outline inside the pattern. Light from one corner.
 
 ## As an accent
 Borrow only a black-and-white zigzag ridge band.
@@ -19,4 +19,4 @@ Borrow only a black-and-white zigzag ridge band.
 Glossy paint, flat printing with no relief, curved organic motifs, bright synthetic colours, more than four colours.
 
 ## Image prompt template
-`Imigongo relief panel showing {subject}: raised ridged geometric relief of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`

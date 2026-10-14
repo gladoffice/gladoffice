@@ -19,4 +19,4 @@ N’empruntez qu’un patchwork incliné de petits champs verts et jaunes vifs.
 Scènes rituelles et chamaniques, ciels fondus, perspective réaliste, tons de terre ternes, grandes zones vides.
 
 ## Modèle de prompt d’image
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no faces.`
+`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`

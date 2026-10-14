@@ -1,8 +1,8 @@
 ---
 id: quilling
 dimension: style
-name: "衍纸"
-summary: "把细纸条卷成卷和涡纹，侧立粘在卡纸上，组成浅浮雕般的图案。"
+name: “衍纸”
+summary: “把细纸条卷成卷和涡纹，侧立粘在卡纸上，组成浅浮雕般的图案。”
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]

@@ -19,4 +19,4 @@ Borrow only a golden-copper vine band on cream.
 Bright polychrome, flat brown paint with no sheen, script bands, religious scenes.
 
 ## Image prompt template
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces.`
+`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`

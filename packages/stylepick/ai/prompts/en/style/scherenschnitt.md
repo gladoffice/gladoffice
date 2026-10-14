@@ -3,7 +3,7 @@ id: scherenschnitt
 dimension: style
 name: "Scherenschnitt silhouette cut"
 summary: "One sheet of black paper cut into a mirrored alpine scene of trees, hearts, vines and walking animals on white card."
-swatch: ["#111111", "#FAF7F0", "#C8322B", "#E8E1D0"]
+swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short

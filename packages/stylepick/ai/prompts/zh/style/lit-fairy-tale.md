@@ -1,8 +1,8 @@
 ---
 id: lit-fairy-tale
 dimension: style
-name: "童话"
-summary: "旧绘本的一页：钢笔淡彩、幽暗的林边、一座小屋和一圈藤蔓边框。"
+name: “童话”
+summary: “旧绘本的一页：钢笔淡彩、幽暗的林边、一座小屋和一圈藤蔓边框。”
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
 winsBack: []
 finish: [matte]

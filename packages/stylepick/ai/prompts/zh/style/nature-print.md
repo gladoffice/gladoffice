@@ -1,8 +1,8 @@
 ---
 id: nature-print
 dimension: style
-name: "植物拓印版画"
-summary: "把真实的叶子和植物上墨后压印在纸上，每条叶脉和叶缘都被一两种柔和的墨色记录下来。"
+name: “植物拓印版画”
+summary: “把真实的叶子和植物上墨后压印在纸上，每条叶脉和叶缘都被一两种柔和的墨色记录下来。”
 swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]

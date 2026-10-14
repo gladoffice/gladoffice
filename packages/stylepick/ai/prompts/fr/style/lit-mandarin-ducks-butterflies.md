@@ -22,4 +22,4 @@ Les beautés des affiches-calendriers, le déguisement en qipao, le rouge révol
 `Mandarin Ducks and Butterflies mood showing {subject}: a 1920s Shanghai popular-magazine cover, a pair of mandarin ducks on a lotus pond, butterflies, a moon gate and weeping willows, soft lithographic pastels with fine dot screen, a decorative Art Nouveau-meets-Chinese border, blank title panel. No text, no logos, no faces.`
 
 ## Ton des textes
-Prose de feuilleton sentimentale, mi-classique, mi-vernaculaire ; expressions ornées en quatre caractères, larmes et destin, chaque épisode coupé sur un suspense. Évitez l’ironie froide. Exemple : Sous la même lune, deux lettres se croisèrent en chemin, et aucune n’arriverait à temps.
+Prose de feuilleton sentimentale, entre registre soutenu et langue courante ; propositions brèves, ornées et équilibrées, larmes et destin, chaque épisode s’achevant sur un suspense. Évitez l’ironie froide. Exemple : Sous la même lune, deux lettres se croisèrent en chemin, et aucune n’arriverait à temps.

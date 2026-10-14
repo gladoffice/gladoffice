@@ -1,8 +1,8 @@
 ---
 id: prof-tailor
 dimension: style
-name: "定制裁缝"
-summary: "羊毛料上的划粉线、挂在钩上的牛皮纸样板和布样册，工作灯下的炭灰、藏青与粉笔白。"
+name: “定制裁缝”
+summary: “羊毛料上的划粉线、挂在钩上的牛皮纸样板和布样册，工作灯下的炭灰、藏青与粉笔白。”
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
 winsBack: []
 finish: [matte]

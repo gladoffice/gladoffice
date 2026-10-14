@@ -1,8 +1,8 @@
 ---
 id: lubok
 dimension: style
-name: "俄罗斯民间版画"
-summary: "粗拙的黑色木刻线条，手涂红、黄、绿，颜色溢出线外。"
+name: “俄罗斯民间版画”
+summary: “粗拙的黑色木刻线条，手涂红、黄、绿，颜色溢出线外。”
 swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]

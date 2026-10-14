@@ -1,8 +1,8 @@
 ---
 id: underground-comix
 dimension: style
-name: "地下漫画"
-summary: "密集的钢笔交叉排线，疙瘩般的橡胶状形体，怪诞夸张，挤在廉价新闻纸的格子里。"
+name: “地下漫画”
+summary: “密集的钢笔交叉排线，疙瘩般的橡胶状形体，怪诞夸张，挤在廉价新闻纸的格子里。”
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 露骨或带仇恨的丑化、干净的数码线、精修的超级英雄体格、写着字的对话气泡。
 
 ## 生图提示词模板
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no copyrighted characters.`
+`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`

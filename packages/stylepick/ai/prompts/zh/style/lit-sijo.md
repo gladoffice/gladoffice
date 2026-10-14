@@ -1,8 +1,8 @@
 ---
 id: lit-sijo
 dimension: style
-name: "时调"
-summary: "岩山上一棵孤松，残雪中的梅花，江亭上空一轮明月，韩纸上的淡彩水墨。"
+name: “时调”
+summary: “岩山上一棵孤松，残雪中的梅花，江亭上空一轮明月，韩纸上的淡彩水墨。”
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
 winsBack: []
 finish: [matte]
@@ -22,4 +22,4 @@ tier: short
 `Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
 
 ## 文案口吻
-三行：先写景，再转折，最后一行拧成个人的心志或一问；朴素、沉静、接近口语。避免雕饰和长铺垫。示范：雪压梅枝，花照样开了。我等了一整个冬天，为何还在等？
+用三条较长的诗行：先起景，再展开，末行转入个人的感悟或一问，每行内部留一处停顿。朴素、沉静、接近口语。避免雕饰。散文化示范：雪压梅枝，枝下的花苞仍一个个鼓起来；我也等了一整个冬天，为何偏偏是我在怀疑？

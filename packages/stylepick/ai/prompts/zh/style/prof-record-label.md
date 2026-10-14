@@ -1,8 +1,8 @@
 ---
 id: prof-record-label
 dimension: style
-name: "唱片公司"
-summary: "专辑封面在近黑底上领衔，一款大胆少见的字体，颗粒感的摄影，用唱片编号做细节。"
+name: “唱片公司”
+summary: “专辑封面在近黑底上领衔，一款大胆少见的字体，颗粒感的摄影，用唱片编号做细节。”
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]

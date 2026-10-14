@@ -1,8 +1,8 @@
 ---
 id: australian-modernist-textile
 dimension: style
-name: "澳洲现代主义印花布"
-summary: "上世纪中叶的手工丝网印花亚麻布：本土花卉、桉叶和种荚，两三种朴实的平涂色。"
+name: “澳洲现代主义印花布”
+summary: “上世纪中叶的手工丝网印花亚麻布：本土花卉、桉叶和种荚，两三种朴实的平涂色。”
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]

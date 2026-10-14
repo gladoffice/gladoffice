@@ -1,8 +1,8 @@
 ---
 id: cyberpunk
 dimension: style
-name: "赛博朋克"
-summary: "雨夜霓虹、品红和青的倒影，以及层层堆叠的科技杂物。"
+name: “赛博朋克”
+summary: “雨夜霓虹、品红和青的倒影，以及层层堆叠的科技杂物。”
 swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]

@@ -1,8 +1,8 @@
 ---
 id: prof-street-food
 dimension: style
-name: "街头小吃"
-summary: "手绘摊位招牌的撞色、热气和火苗里正在做的食物、大图价目牌，版面故意热闹。"
+name: “街头小吃”
+summary: “手绘摊位招牌的撞色、热气和火苗里正在做的食物、大图价目牌，版面故意热闹。”
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
 winsBack: []
 finish: [matte]

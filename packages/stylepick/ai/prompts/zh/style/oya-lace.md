@@ -1,8 +1,8 @@
 ---
 id: oya-lace
 dimension: style
-name: "奥雅花边"
-summary: "素棉头巾边缘一排立体的小丝线花，颜色明快。"
+name: “奥雅花边”
+summary: “素棉头巾边缘一排立体的小丝线花，颜色明快。”
 swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
 winsBack: []
 finish: [matte]

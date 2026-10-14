@@ -1,8 +1,8 @@
 ---
 id: isotype
 dimension: style
-name: "图形统计"
-summary: "一排排相同的平涂剪影符号，一个符号代表固定数量，多就多画几个。"
+name: “图形统计”
+summary: “一排排相同的平涂剪影符号，一个符号代表固定数量，多就多画几个。”
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]

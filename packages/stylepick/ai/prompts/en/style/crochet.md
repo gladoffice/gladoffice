@@ -19,4 +19,4 @@ Borrow only one granny square or a shell-stitch border.
 Knit stitches instead of crochet, plastic-smooth surfaces, more than six colours, toys that look like smooth 3D renders.
 
 ## Image prompt template
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos.`
+`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`

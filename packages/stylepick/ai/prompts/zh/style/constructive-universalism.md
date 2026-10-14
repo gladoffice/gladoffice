@@ -1,8 +1,8 @@
 ---
 id: constructive-universalism
 dimension: style
-name: "构成普世主义"
-summary: "土色调的不规则网格，每一格放一个简单图符：鱼、太阳、钟、房子、锚。"
+name: “构成普世主义”
+summary: “土色调的不规则网格，每一格放一个简单图符：鱼、太阳、钟、房子、锚。”
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]

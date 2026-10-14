@@ -1,7 +1,7 @@
 ---
-id: lit-shijing
+id: lit-early-chinese-four-character-verse
 dimension: style
-name: "Classic of Poetry"
+name: "Early Chinese four-character verse"
 summary: "Frosted reeds by a river, mulberry trees and ripe millet, in sparse ink and pale greens on raw silk."
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
 winsBack: []
@@ -19,7 +19,7 @@ Borrow only one plant motif repeated three times with small changes.
 Palace splendour, dense ornament, gold, seals and calligraphy as decoration.
 
 ## Image prompt template
-`Classic of Poetry mood showing {subject}: plain early Chinese countryside, frosted reeds along a river, mulberry trees, a ford and ripe millet, sparse ink line with pale mineral green and ochre washes on raw silk, half the surface left bare. No text, no logos, no seals, no faces.`
+`Early Chinese four-character verse mood showing {subject}: plain early Chinese countryside, frosted reeds along a river, mulberry trees, a ford and ripe millet, sparse ink line with pale mineral green and ochre washes on raw silk, half the surface left bare. No text, no logos, no seals, no faces.`
 
 ## Copy voice
 Short four-beat lines; each stanza opens with a plant or bird before the feeling, refrains return with one word changed. Simple, rural, intimate. Avoid abstract words. Example: The millet bows in the east field; the millet bows, and you are not yet home.

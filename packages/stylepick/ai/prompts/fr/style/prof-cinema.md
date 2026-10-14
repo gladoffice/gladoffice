@@ -2,7 +2,7 @@
 id: prof-cinema
 dimension: style
 name: "Cinéma"
-summary: "Fonds sombres, rouge velours et or de marquise, typographie d’affiche de programme et une grille des séances bien lisible au centre."
+summary: "Fonds sombres, rouge velours et lumière dorée des ampoules, typographie d’affiche de programme et une grille des séances bien lisible au centre."
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Travaillez sur fond sombre avec des accents chauds : rouge velours, or de marquise et crème. Les titres sont gras, souvent condensés, empruntés aux affiches de programme et aux panneaux à lettres. La grille des séances est le cœur : film, heure, salle, format et places dans un tableau clair. Les photos montrent le bâtiment lui-même, le hall, la lueur de l’écran, les fauteuils. Chaque film a une image forte et quelques lignes.
+Travaillez sur fond sombre avec des accents chauds : rouge velours, lumière dorée des ampoules de l’entrée et crème. Les titres sont gras, souvent condensés, empruntés aux affiches de programme et aux panneaux à lettres. La grille des séances est le cœur : film, heure, salle, format et places dans un tableau clair. Les photos montrent le bâtiment lui-même, le hall, la lueur de l’écran, les fauteuils. Chaque film a une image forte et quelques lignes.
 
 ## En appoint
 N’empruntez que le titre façon panneau à lettres sur fond sombre.

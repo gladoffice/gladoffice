@@ -1,8 +1,8 @@
 ---
 id: french-bistro
 dimension: style
-name: "法式小馆"
-summary: "锌皮吧台、藤椅、大理石圆桌和条纹遮阳篷，午后窗光温暖。"
+name: “法式小馆”
+summary: “锌皮吧台、藤椅、大理石圆桌和条纹遮阳篷，午后窗光温暖。”
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]

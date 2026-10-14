@@ -1,8 +1,8 @@
 ---
 id: sheki-shebeke
 dimension: style
-name: "舍基木格彩窗"
-summary: "深色木格拼成星形，嵌满小块彩色玻璃，投下有图案的光。"
+name: “舍基木格彩窗”
+summary: “深色木格拼成星形，嵌满小块彩色玻璃，投下有图案的光。”
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: supergraphics
 dimension: style
-name: "超级图形"
-summary: "巨大的彩色条带和圆弧，亮橙、红、黄、蓝，横扫墙面、天花和楼梯，无视转角。"
+name: “超级图形”
+summary: “巨大的彩色条带和圆弧，亮橙、红、黄、蓝，横扫墙面、天花和楼梯，无视转角。”
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]

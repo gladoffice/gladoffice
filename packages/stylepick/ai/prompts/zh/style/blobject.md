@@ -1,8 +1,8 @@
 ---
 id: blobject
 dimension: style
-name: "半透明糖果色产品"
-summary: "鼓胀圆润的产品外壳，糖果色半透明塑料，内部零件隐约可见，纯白背景。"
+name: “半透明糖果色产品”
+summary: “鼓胀圆润的产品外壳，糖果色半透明塑料，内部零件隐约可见，纯白背景。”
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]

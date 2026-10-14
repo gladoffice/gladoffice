@@ -22,4 +22,4 @@ Les costumes de spectacle de tango, l’esthétique de grill, les couleurs de ca
 `Gauchesca literature mood showing {subject}: the endless flat pampa at dusk under a vast sky, a lone ombú tree, a small campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting with broad brushwork, straw gold, olive and leather brown. No text, no logos, no faces.`
 
 ## Ton des textes
-Vers ruraux parlés en strophes octosyllabiques ; un chanteur à la première personne avec sa guitare, proverbes, dureté de la frontière et complainte, dignité rugueuse. Évitez le poli des villes. Exemple : Laissez-moi accorder cette guitare, l’ami, car ce que j’ai à chanter est long et la nuit de la plaine est courte.
+Vers ruraux parlés, octosyllabes groupés en strophes rimées selon la tradition espagnole ; un chanteur à la première personne avec sa guitare, proverbes, dureté de la frontière et complainte, dignité rugueuse. Évitez le poli des villes. Exemple : Laissez-moi accorder cette guitare, l’ami, car ce que j’ai à chanter est long et la nuit de la plaine est courte.

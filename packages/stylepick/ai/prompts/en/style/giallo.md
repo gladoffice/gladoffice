@@ -19,4 +19,4 @@ Borrow only a red and blue gel split across a dark surface.
 Blood, knives and victims, natural daylight, soft pastel grading, modern LED neon signs.
 
 ## Image prompt template
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`

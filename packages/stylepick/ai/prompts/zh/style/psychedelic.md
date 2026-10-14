@@ -1,8 +1,8 @@
 ---
 id: psychedelic
 dimension: style
-name: "迷幻艺术"
-summary: "融化的液态形、旋转的纹样和互相振动的补色，六十年代海报风格。"
+name: “迷幻艺术”
+summary: “融化的液态形、旋转的纹样和互相振动的补色，六十年代海报风格。”
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
@@ -25,4 +25,4 @@ tier: full
 `1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。波浪分隔可以用 SVG，两种振动色平涂，少于 20 条路径。底色用深紫或橙，配圆润粗重的展示字，正文放在平静的平涂面板上保证对比。
+图像必须是生成的位图。波浪分隔可以用SVG，两种振动色平涂，少于20条路径。底色用深紫或橙，配圆润粗重的展示字，正文放在平静的平涂面板上保证对比。

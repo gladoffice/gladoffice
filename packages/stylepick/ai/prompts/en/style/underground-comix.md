@@ -19,4 +19,4 @@ Borrow only a patch of dense pen crosshatching with one lumpy wobbling outline.
 Explicit or hateful caricature, clean digital line, polished superhero anatomy, speech balloons with words.
 
 ## Image prompt template
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no copyrighted characters.`
+`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`

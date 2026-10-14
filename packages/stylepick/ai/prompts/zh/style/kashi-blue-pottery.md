@@ -1,8 +1,8 @@
 ---
 id: kashi-blue-pottery
 dimension: style
-name: "南亚蓝陶"
-summary: "白底上用钴蓝和土耳其蓝画缠枝花卉，罩透明亮釉，用在花瓶和方砖上。"
+name: “南亚蓝陶”
+summary: “白底上用钴蓝和土耳其蓝画缠枝花卉，罩透明亮釉，用在花瓶和方砖上。”
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
 winsBack: []
 finish: [matte]

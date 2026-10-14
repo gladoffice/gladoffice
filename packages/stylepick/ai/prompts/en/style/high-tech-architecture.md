@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## How it works
-Put everything a building usually hides on the outside: steel trusses, cross-bracing, glass lift shafts, stair tubes and fat ducts. Paint the services by function in flat primaries, red for circulation, blue for air, yellow for power and green for water, against grey-white steel and clear glass. Draw joints, bolts and cable ends crisply, and keep the overall form a simple box or long shed.
+Put everything a building usually hides on the outside: steel trusses, cross-bracing, glass lift shafts, stair tubes and fat ducts. Paint the services by function in distinct flat colours, red for circulation, blue for air, yellow for power and green for water, against grey-white steel and clear glass. Draw joints, bolts and cable ends crisply, and keep the overall form a simple box or long shed.
 
 ## As an accent
-Borrow only one exposed structural element painted a single primary colour.
+Borrow only one exposed structural element painted a single flat colour.
 
 ## Avoid
 Rust and decay, steampunk brass, hidden structure behind smooth cladding, random colours with no system.

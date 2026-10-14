@@ -1,7 +1,7 @@
 ---
 id: amazigh-rug
 dimension: style
-name: "Atlas wool rug"
+name: "Moroccan Middle Atlas wool rug"
 summary: "Thick cream wool pile crossed by irregular dark brown lozenge grids and zigzags."
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
@@ -19,4 +19,4 @@ Borrow a loose hand-drawn lozenge grid in dark brown on cream.
 Perfectly straight lines, bright colours, flat machine-made rug texture, staged ethnic props.
 
 ## Image prompt template
-`{subject} with an Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`

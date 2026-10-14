@@ -1,8 +1,8 @@
 ---
 id: prof-podcast
 dimension: style
-name: "播客"
-summary: "缩成小图也认得出的方形封面：一种大胆的颜色、一个形状，加上节奏稳定的单集列表。"
+name: “播客”
+summary: “缩成小图也认得出的方形封面：一种大胆的颜色、一个形状，加上节奏稳定的单集列表。”
 swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
 winsBack: []
 finish: [matte]

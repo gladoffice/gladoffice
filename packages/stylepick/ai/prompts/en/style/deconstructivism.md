@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Break the building into tilted slabs, wedges and shards that seem to collide or slide apart; no wall is vertical and no two angles repeat. Cut windows as thin diagonal slashes. Clad the pieces in brushed steel, grey zinc and white plaster, with at most one rust-red accent. Use harsh raking light so every facet gets its own value, and a low viewpoint so the shards loom.
+Break the building into tilted slabs, wedges and shards that seem to collide or slide apart; offset two main volumes on different axes, keeping some walls vertical so the displacement reads clearly. Cut windows as thin diagonal slashes. Clad the pieces in brushed steel, grey zinc and white plaster, with at most one rust-red accent. Use harsh raking light so every facet gets its own value, and a low viewpoint so the shards loom.
 
 ## As an accent
 Borrow only one tilted plane or a single diagonal slash cutting the grid.

@@ -16,7 +16,7 @@ Draw with fine, perfectly even lines as if cut by a rotating engraving machine: 
 Borrow only one guilloché rosette or wave border in a single deep colour.
 
 ## Avoid
-Real portraits, national emblems, denominations or words, thick lines, neon colour, copying a real banknote.
+Portraits, emblems, denominations or words, thick lines, neon colour, copies of real banknotes or postage stamps.
 
 ## Image prompt template
-`Guilloché security engraving featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no national emblems.`
+`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`

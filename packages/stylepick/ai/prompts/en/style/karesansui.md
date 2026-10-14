@@ -19,4 +19,4 @@ Borrow only raked concentric rings around a single stone.
 Temple buildings, statues and ritual objects, bright flowers, water features, symmetrical rock placement.
 
 ## Image prompt template
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects.`
+`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`

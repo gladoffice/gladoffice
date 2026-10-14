@@ -1,8 +1,8 @@
 ---
 id: petrykivka
 dimension: style
-name: "彼得里基夫卡彩绘"
-summary: "在白底上，用一笔一笔的鲜亮笔触组成花和叶，不勾轮廓。"
+name: “彼得里基夫卡彩绘”
+summary: “在白底上，用一笔一笔的鲜亮笔触组成花和叶，不勾轮廓。”
 swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]

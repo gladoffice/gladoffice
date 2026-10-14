@@ -19,4 +19,4 @@ Borrow only a green-on-black CRT readout with scanlines.
 Touchscreens, sleek glass, holograms, neon city streets, full-colour interfaces, readable on-screen text.
 
 ## Image prompt template
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No readable text, no logos, no faces.`
+`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`

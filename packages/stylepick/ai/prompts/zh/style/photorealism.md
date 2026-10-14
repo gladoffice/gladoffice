@@ -1,8 +1,8 @@
 ---
 id: photorealism
 dimension: style
-name: "照相写实"
-summary: "能以假乱真的清晰照片式绘画：镀铬、玻璃和日常街景的层层反射。"
+name: “照相写实”
+summary: “能以假乱真的清晰照片式绘画：镀铬、玻璃和日常街景的层层反射。”
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]

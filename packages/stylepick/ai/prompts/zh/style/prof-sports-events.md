@@ -1,8 +1,8 @@
 ---
 id: prof-sports-events
 dimension: style
-name: "体育赛事"
-summary: "一套饱和的色彩系统、定格巅峰动作的照片、斜向色带和粗窄体倒计时数字。"
+name: “体育赛事”
+summary: “一套饱和的色彩系统、定格巅峰动作的照片、斜向色带和粗窄体倒计时数字。”
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
 winsBack: []
 finish: [matte]

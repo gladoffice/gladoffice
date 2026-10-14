@@ -1,8 +1,8 @@
 ---
 id: memphis
 dimension: style
-name: "孟菲斯"
-summary: "波浪线、彩纸屑圆点、水磨石，粉彩和三原色撞在一起的趣味几何物件。"
+name: “孟菲斯”
+summary: “波浪线、彩纸屑圆点、水磨石，粉彩和三原色撞在一起的趣味几何物件。”
 swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-非常适合 SVG 和 CSS 图案：平涂、一种宽度的黑描边、可复用的图案砖，每张插图少于 60 个形状，渲染后检查。配粗重的几何字体、粗边框和粉彩面板。
+非常适合SVG和CSS图案：平涂、一种宽度的黑描边、可复用的图案砖，每张插图少于60个形状，渲染后检查。配粗重的几何字体、粗边框和粉彩面板。

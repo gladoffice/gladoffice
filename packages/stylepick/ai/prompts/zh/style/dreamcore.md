@@ -1,8 +1,8 @@
 ---
 id: dreamcore
 dimension: style
-name: "梦核"
-summary: "普通的童年场景里藏一样不可能的东西，朦胧光晕和洗淡粉彩，甜而不安。"
+name: “梦核”
+summary: “普通的童年场景里藏一样不可能的东西，朦胧光晕和洗淡粉彩，甜而不安。”
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
 winsBack: [glow]
 finish: [gradient]

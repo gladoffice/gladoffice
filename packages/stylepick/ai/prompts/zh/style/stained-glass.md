@@ -1,8 +1,8 @@
 ---
 id: stained-glass
 dimension: style
-name: "彩色玻璃"
-summary: "宝石色的玻璃片由深色铅条分开，背后有光透过来发亮。"
+name: “彩色玻璃”
+summary: “宝石色的玻璃片由深色铅条分开，背后有光透过来发亮。”
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图应是生成的位图。铅条分隔和小面板可以用 SVG：玻璃块用页面配色平涂，一种铅条线宽，少于 40 个形状，渲染后检查。底色用很深的颜色让玻璃发亮，文字用浅色。
+主图应是生成的位图。铅条分隔和小面板可以用SVG：玻璃块用页面配色平涂，一种铅条线宽，少于40个形状，渲染后检查。底色用很深的颜色让玻璃发亮，文字用浅色。

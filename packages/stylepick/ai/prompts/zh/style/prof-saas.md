@@ -1,8 +1,8 @@
 ---
 id: prof-saas
 dimension: style
-name: "软件与 SaaS"
-summary: "浅色背景、干净的无衬线字、一种品牌色，把产品本身清楚地展示出来。"
+name: “软件与SaaS”
+summary: “浅色背景、干净的无衬线字、一种品牌色，把产品本身清楚地展示出来。”
 swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]

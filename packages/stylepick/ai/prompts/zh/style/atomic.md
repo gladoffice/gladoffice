@@ -1,8 +1,8 @@
 ---
 id: atomic
 dimension: style
-name: "原子时代"
-summary: "回旋镖、星爆和肾形，绿松石配橘色，五十年代的乐观。"
+name: “原子时代”
+summary: “回旋镖、星爆和肾形，绿松石配橘色，五十年代的乐观。”
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-适合 SVG：平涂、复用几个回旋镖和星爆母题、细炭灰描边，少于 50 个形状，渲染后检查。配带年代味的展示字和圆润不对称的面板形。
+适合SVG：平涂、复用几个回旋镖和星爆母题、细炭灰描边，少于50个形状，渲染后检查。配带年代味的展示字和圆润不对称的面板形。

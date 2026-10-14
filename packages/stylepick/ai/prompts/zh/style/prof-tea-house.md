@@ -1,8 +1,8 @@
 ---
 id: prof-tea-house
 dimension: style
-name: "茶馆"
-summary: "陶瓷器皿的静物、深色木桌上的干茶与湿茶，茶绿、青瓷色和焙火棕，页边宽而安静。"
+name: “茶馆”
+summary: “陶瓷器皿的静物、深色木桌上的干茶与湿茶，茶绿、青瓷色和焙火棕，页边宽而安静。”
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借青瓷色配一张冒热气的茶杯静物。
 
 ## 避免
-当戏服用的花窗和红灯笼、龙纹、卡通茶壶、画成完美卷曲的热气、竹子边框。
+只为营造刻板印象而堆砌的花窗和红灯笼、龙纹、卡通茶壶、画成完美卷曲的热气、竹子边框。
 
 ## 生图提示词模板
 `Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`

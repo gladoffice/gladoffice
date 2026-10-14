@@ -1,8 +1,8 @@
 ---
 id: pressed-flowers
 dimension: style
-name: "压花"
-summary: "压平晾干的花瓣、叶子和蕨叶摆在米色纸上，半透明，颜色微微褪去。"
+name: “压花”
+summary: “压平晾干的花瓣、叶子和蕨叶摆在米色纸上，半透明，颜色微微褪去。”
 swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
 winsBack: []
 finish: [matte]

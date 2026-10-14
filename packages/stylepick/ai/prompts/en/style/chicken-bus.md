@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## How it works
-Paint the subject as the livery of a retired school bus: glossy automotive enamel in red, yellow, blue and green, laid out as long stripes, swooshes, flames and stars that follow the length of the body. Add polished chrome wherever a bus allows it: grille, bumpers, wheel rims, roof rack, ladder. Fill the top of the windshield with ornate lettering shapes in a curved banner. Light it with bright sun so the paint reflects the sky.
+Paint the subject as the livery of a retired school bus: glossy automotive enamel in red, yellow, blue and green, laid out as long stripes, swooshes, flames and stars that follow the length of the body. Add polished chrome wherever a bus allows it: grille, bumpers, wheel rims, roof rack, ladder. Leave the curved band above the windshield blank. Light it with bright sun so the paint reflects the sky.
 
 ## As an accent
 Borrow only a pair of long glossy swoosh stripes with a chrome edge.
 
 ## Avoid
-Airbrushed portrait murals, matte paint, rusted wrecks, readable slogans, brand logos.
+Airbrushed portrait murals, matte paint, rusted wrecks, painted lettering or slogans, brand logos.
 
 ## Image prompt template
-`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, lettering shapes across the windshield. No readable text, no real brand logos, no people, no faces.`
+`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield. No text, no lettering, no logos, no people, no faces.`

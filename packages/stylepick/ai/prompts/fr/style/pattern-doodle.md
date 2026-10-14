@@ -16,7 +16,7 @@ Tracez le contour du sujet au feutre fin noir, puis divisez l’intérieur en hu
 N’empruntez qu’une bande remplie d’un motif répété dessiné à la main.
 
 ## À éviter
-Le griffonnage sans répétition, la couleur, les motifs d’une perfection numérique, les motifs qui débordent sur le fond, les mandalas traités comme sacrés.
+Le griffonnage sans répétition, la couleur, les motifs d’une perfection numérique, les motifs qui débordent sur le fond, les diagrammes religieux ou rituels utilisés comme décor.
 
 ## Modèle de prompt d’image
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour.`
+`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`

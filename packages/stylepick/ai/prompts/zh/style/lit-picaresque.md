@@ -1,8 +1,8 @@
 ---
 id: lit-picaresque
 dimension: style
-name: "流浪汉小说"
-summary: "尘土飞扬的路、路边客栈和一段段滑稽遭遇，刻成早期印刷木刻，再手工上色。"
+name: “流浪汉小说”
+summary: “尘土飞扬的路、路边客栈和一段段滑稽遭遇，刻成早期印刷木刻，再手工上色。”
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
 winsBack: []
 finish: [matte]

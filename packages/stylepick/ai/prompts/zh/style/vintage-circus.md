@@ -1,8 +1,8 @@
 ---
 id: vintage-circus
 dimension: style
-name: "复古马戏团"
-summary: "红白条纹大帐篷、金色卷草边框、跑马灯泡和彩绘篷车，旧海报的颜色。"
+name: “复古马戏团”
+summary: “红白条纹大帐篷、金色卷草边框、跑马灯泡和彩绘篷车，旧海报的颜色。”
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 小丑的脸、关着或表演的动物、恐怖马戏团、亮面三维渲染。
 
 ## 生图提示词模板
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no animals in cages.`
+`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`

@@ -1,8 +1,8 @@
 ---
 id: retro-futurism
 dimension: style
-name: "复古未来"
-summary: "六十年代想象中的明天：镀铬尾翼、透明穹顶、圆滑曲线和晴朗的粉彩天空。"
+name: “复古未来”
+summary: “六十年代想象中的明天：镀铬尾翼、透明穹顶、圆滑曲线和晴朗的粉彩天空。”
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]

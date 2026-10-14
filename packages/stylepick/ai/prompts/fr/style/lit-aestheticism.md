@@ -16,10 +16,10 @@ Disposez quelques beaux objets pour eux-mêmes : un lys dans un vase bleu et bl
 N’empruntez que l’accord bleu paon et or pâle, ou un seul lys.
 
 ## À éviter
-Les messages moraux, les salons victoriens encombrés, les couleurs primaires vives, tout ce qui a l’air utile.
+Les messages moraux, les salons victoriens encombrés, les couleurs primaires vives, la mise en scène de catalogue centrée sur la fonction des objets.
 
 ## Modèle de prompt d’image
 `Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
 
 ## Ton des textes
-Phrases polies comme des épigrammes, qui pivotent sur un paradoxe ; une première personne mondaine, plus attentive aux surfaces qu’aux leçons. Évitez le sermon et l’utilité. Exemple : Une tasse à thé est peu de chose, et c’est précisément pour cela qu’elle mérite toute notre attention.
+Phrases polies comme des épigrammes, qui pivotent sur un paradoxe ; une première personne mondaine, plus attentive aux surfaces qu’aux leçons. Évitez les sermons et les arguments de vente fondés sur l’utilité. Exemple : Une tasse à thé est peu de chose, et c’est précisément pour cela qu’elle mérite toute notre attention.

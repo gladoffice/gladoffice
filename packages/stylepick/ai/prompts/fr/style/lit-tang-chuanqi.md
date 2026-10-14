@@ -16,7 +16,7 @@ Placez la scène dans une capitale des Tang, la nuit : hauts murs de quartiers,
 N’empruntez qu’un objet éclairé par une lanterne dans une nuit indigo.
 
 ## À éviter
-Les combats volants du wuxia, la magie lumineuse du xianxia, les renards et les fantômes, l’or massif.
+Les combats volants du wuxia, la magie lumineuse du xianxia, les renards-esprits traités en mascottes et les spectres d’horreur ajoutés comme décor, l’or massif.
 
 ## Modèle de prompt d’image
 `Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`

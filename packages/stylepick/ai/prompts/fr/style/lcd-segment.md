@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Dessinez le sujet en quelques formes fixes, comme les sprites imprimés d’une vieille console de poche, chacune entièrement sombre ou éteinte. Posez-les sur un panneau gris-vert réfléchissant et laissez les segments éteints visibles en fantômes à leur place. Les formes sombres projettent une ombre douce d’un ou deux pixels sur le fond. Encadrez le panneau de plastique mat, avec une rangée de chiffres à sept segments affichant des huit vides.
+Dessinez le sujet en quelques formes fixes, comme les sprites imprimés d’une vieille console de poche, chacune entièrement sombre ou éteinte. Posez-les sur un panneau gris-vert réfléchissant et laissez les segments éteints visibles en fantômes à leur place. Les formes sombres projettent une ombre douce d’un ou deux pixels sur le fond. Encadrez le panneau de plastique mat, avec une courte rangée de segments rectangulaires indépendants servant de témoins.
 
 ## En appoint
-N’empruntez qu’une rangée de chiffres à sept segments gris foncé sur gris-vert.
+N’empruntez qu’une rangée de segments LCD rectangulaires gris foncé sur gris-vert.
 
 ## À éviter
 Des écrans couleur rétroéclairés, une grille de pixels à la place des formes fixes, des reflets brillants, des dégradés sur les segments.
 
 ## Modèle de prompt d’image
-`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No readable text, no logos, no faces.`
+`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No text, no numerals, no logos, no faces.`

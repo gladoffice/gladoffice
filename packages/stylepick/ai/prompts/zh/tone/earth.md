@@ -1,8 +1,8 @@
 ---
 id: earth
 dimension: tone
-name: "大地色"
-summary: "赭石、棕、橄榄和陶土。"
+name: “大地色”
+summary: “赭石、棕、橄榄和陶土。”
 ---
 
 ## 怎么用

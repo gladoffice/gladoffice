@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Montrez un coton très fin, presque transparent, qui laisse voir la lumière et la couche du dessous. Tissez-y de petits motifs opaques : brins fleuris sur une grille diagonale, vrilles minces montant à quarante-cinq degrés, une bordure et un panneau final plus denses. Chaque motif est un peu en relief et isolé. Gardez au moins deux tiers de l’étoffe transparents. Fond blanc, gris pâle ou indigo doux ; motifs blancs, gris-bleu ou or éteint.
+Montrez un coton très fin, presque transparent, qui laisse voir la lumière et la couche du dessous. Tissez-y de petits motifs opaques : brins fleuris sur une grille diagonale, vrilles minces montant à quarante-cinq degrés, une bordure et un panneau final plus denses. Chaque motif est un peu en relief et isolé. Gardez au moins deux tiers de l’étoffe transparents. Fond blanc, gris pâle ou indigo doux ; motifs blancs, gris-bleu ou or éteint.
 
 ## En appoint
 N’empruntez qu’un voile translucide semé de petits brins tissés.

@@ -2,7 +2,7 @@
 id: prof-airline
 dimension: style
 name: "Compagnie aérienne"
-summary: "Un fuselage blanc, une livrée franche sur l’empennage, des grilles de carte d’embarquement et de fines routes en arc."
+summary: "Un fuselage blanc, une livrée franche sur la dérive, des grilles de carte d’embarquement et de fines routes en arc."
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Gardez le fuselage blanc ou gris pâle et donnez à l’empennage un seul motif franc en deux couleurs de marque ; reprenez-le sur les appuie-tête et l’application. Composez en sans lisible, chiffres tabulaires pour les horaires et les portes. Montrez les avions en plein jour, en contre-plongée. Mettez en page comme une carte d’embarquement : champs étiquetés en grille stricte, une grande paire départ et arrivée, des routes en arcs fins.
+Gardez le fuselage blanc ou gris pâle et donnez à la dérive un seul motif franc en deux couleurs de marque ; reprenez-le sur les appuie-tête et l’application. Composez en sans lisible, chiffres tabulaires pour les horaires et les portes. Montrez les avions en plein jour, en contre-plongée. Mettez en page comme une carte d’embarquement : champs étiquetés en grille stricte, une grande paire départ et arrivée, des routes en arcs fins.
 
 ## En appoint
-N’empruntez que la forme d’empennage recadrée ou la grille de champs de la carte d’embarquement.
+N’empruntez que la silhouette recadrée de la dérive ou la grille de champs de la carte d’embarquement.
 
 ## À éviter
 Avions sur coucher de soleil, gros plans d’équipage souriant, icônes globe et virgule, dégradés bleu ciel partout.
@@ -22,4 +22,4 @@ Avions sur coucher de soleil, gros plans d’équipage souriant, icônes globe e
 `Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
 
 ## Au-delà des codes
-Choisissez une forme de livrée lisible même recadrée sur un empennage ou une icône ; faites des vraies cartes de routes le sujet principal ; photographiez les coutures des sièges et la lumière entre les volets, pas le ciel.
+Choisissez une forme de livrée lisible même recadrée sur une dérive ou une icône ; faites des vraies cartes de routes le sujet principal ; photographiez les coutures des sièges et la lumière filtrant sous les stores des hublots, pas le ciel.

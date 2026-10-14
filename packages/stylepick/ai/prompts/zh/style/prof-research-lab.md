@@ -1,8 +1,8 @@
 ---
 id: prof-research-lab
 dimension: style
-name: "科研机构"
-summary: "大片留白、精确的无衬线字和真实的科学图像与数据图，颜色只用来表示数据。"
+name: “科研机构”
+summary: “大片留白、精确的无衬线字和真实的科学图像与数据图，颜色只用来表示数据。”
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一张真实的科学图像配精确的图注。
 
 ## 避免
-发光的 DNA 双螺旋、蓝色分子球、戴护目镜对着光举试管的人、抽象粒子背景。
+发光的DNA双螺旋、蓝色分子球、戴护目镜对着光举试管的人、抽象粒子背景。
 
 ## 生图提示词模板
 `Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`

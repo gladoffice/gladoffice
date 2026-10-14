@@ -16,7 +16,7 @@ Show the subject as a map and a picture at once: buildings drawn from the side, 
 Borrow only a row of tiny flat cypresses on cream paper.
 
 ## Avoid
-Calligraphy and inscriptions, religious figures, shading and perspective depth, gold everywhere, a misty Persian garden mood.
+Calligraphy and inscriptions, religious figures, shading and perspective depth, gold everywhere, atmospheric blur that obscures individual buildings.
 
 ## Image prompt template
 `Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`

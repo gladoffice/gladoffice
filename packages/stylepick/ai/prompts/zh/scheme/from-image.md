@@ -1,8 +1,8 @@
 ---
 id: from-image
 dimension: scheme
-name: "从插图取色"
-summary: "配色直接取自所选的插图。"
+name: “从插图取色”
+summary: “配色直接取自所选的插图。”
 ---
 
 ## 怎么用

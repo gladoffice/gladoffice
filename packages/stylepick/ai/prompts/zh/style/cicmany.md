@@ -1,8 +1,8 @@
 ---
 id: cicmany
 dimension: style
-name: "契奇马尼白纹木屋"
-summary: "深色原木屋墙上，沿木缝画满利落的白石灰折线、三角、花结和点列。"
+name: “契奇马尼白纹木屋”
+summary: “深色原木屋墙上，沿木缝画满利落的白石灰折线、三角、花结和点列。”
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]

@@ -19,4 +19,4 @@ N’empruntez qu’une trame Ben-Day d’une couleur primaire sur papier journal
 Les dialogues lisibles, les dégradés numériques modernes, le papier blanc éclatant, les personnages connus, la caricature ethnique.
 
 ## Modèle de prompt d’image
-`Early-20th-century Sunday newspaper comic strip showing {subject}: a row of full-colour panels, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, wide panoramic panels with fanciful architecture. No text, no speech balloons, no logos, no copyrighted characters.`
+`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`

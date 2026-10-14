@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Étendez un champ plat de gravier blanc ratissé en fines lignes parallèles, qui s’incurvent en cercles concentriques autour de chaque rocher. Placez trois à sept rochers patinés en groupes inégaux, quelques îlots de mousse basse et un mur de terre nu au fond. Traitez le sujet comme un rocher de plus ou comme la forme que les lignes contournent. Regardez depuis le bord bas d’une véranda, sous une lumière couverte égale, et gardez au moins deux tiers du cadre en gravier.
+Étendez un champ plat de gravier blanc ratissé en fines lignes parallèles, qui s’incurvent en cercles concentriques autour de chaque rocher. Placez trois à sept rochers patinés en groupes inégaux, quelques îlots de mousse basse et un mur de terre nu au fond. Traitez le sujet comme un rocher de plus ou comme la forme que les lignes contournent. Cadrez depuis le bord d’une galerie ouverte en bois, à hauteur d’une personne assise, sous une lumière couverte égale, et gardez au moins deux tiers du cadre en gravier.
 
 ## En appoint
 N’empruntez que des cercles ratissés autour d’une seule pierre.
@@ -19,4 +19,4 @@ N’empruntez que des cercles ratissés autour d’une seule pierre.
 Bâtiments de temple, statues et objets rituels, fleurs vives, pièces d’eau, rochers placés symétriquement.
 
 ## Modèle de prompt d’image
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects.`
+`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`

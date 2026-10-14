@@ -1,8 +1,8 @@
 ---
 id: eastern-europe-matchbox
 dimension: style
-name: "Étiquettes de boîtes d’allumettes"
-summary: "Minuscules étiquettes du milieu du siècle en deux ou trois tons directs : un pictogramme malin, un filet fin, un léger défaut de repérage."
+name: "Étiquettes d’allumettes d’Europe de l’Est"
+summary: "Minuscules étiquettes du milieu du XXe siècle en deux ou trois tons directs : un pictogramme malin, un filet fin, un léger défaut de repérage."
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ N’empruntez qu’un pictogramme bicolore dans un petit rectangle à filet fin.
 Les dégradés, les détails qui disparaissent en petit format, les emblèmes ou slogans politiques, le fini brillant.
 
 ## Modèle de prompt d’image
-`Mid-century Eastern European matchbox label showing {subject}: tiny offset-printed rectangle, the subject simplified to flat geometric shapes and a witty pictogram, two or three spot colours of red, blue and black on yellowed paper, slight misregistration, thin border. No readable text, no logos, no faces, no political symbols.`
+`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`

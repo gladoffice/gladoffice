@@ -1,8 +1,8 @@
 ---
 id: hard-edge
 dimension: style
-name: "硬边绘画"
-summary: "几块大面积的饱和平涂色块，在刀锋般锐利的边界相接，不见笔触。"
+name: “硬边绘画”
+summary: “几块大面积的饱和平涂色块，在刀锋般锐利的边界相接，不见笔触。”
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

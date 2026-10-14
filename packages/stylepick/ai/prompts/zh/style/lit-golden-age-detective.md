@@ -1,8 +1,8 @@
 ---
 id: lit-golden-age-detective
 dimension: style
-name: "黄金时代侦探小说"
-summary: "乡间别墅的书房，门从里面锁着，停摆的钟和一杯凉茶，三十年代书封插画。"
+name: “黄金时代侦探小说”
+summary: “乡间别墅的书房，门从里面锁着，停摆的钟和一杯凉茶，三十年代书封插画。”
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
 winsBack: []
 finish: [matte]

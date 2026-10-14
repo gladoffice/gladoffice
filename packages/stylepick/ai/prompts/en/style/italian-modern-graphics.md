@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Reduce the subject to a few flat shapes, circles, bars, a bold arc, overlapping where their colours combine. Keep to three or four colours: vermilion and black over off-white, with ochre or blue as a third. Place the main shape off-centre and leave at least half the sheet empty. Add one light visual joke, such as a shape that reads as two things. Type, if any, is a clean grotesque set as a block.
+Reduce the subject to a few flat shapes, circles, bars, a bold arc, overlapping where their colours combine. Keep to three or four colours: vermilion and black over off-white, with ochre or blue as a third. Place the main shape off-centre and leave at least half the sheet empty. Add one light visual joke, such as a shape that reads as two things. Set any grotesque typography separately in the layout.
 
 ## As an accent
 Borrow only one vermilion circle or arc overlapping a black bar.
@@ -19,4 +19,4 @@ Borrow only one vermilion circle or arc overlapping a black bar.
 Swiss-style photo grids, gradients, dense detail, Riviera holiday clichés.
 
 ## Image prompt template
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No readable text, no logos, no faces.`
+`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`

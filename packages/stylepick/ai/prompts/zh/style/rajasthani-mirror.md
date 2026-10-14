@@ -1,8 +1,8 @@
 ---
 id: rajasthani-mirror
 dimension: style
-name: "拉贾斯坦镜绣"
-summary: "大红、玫粉、橙色棉布上钉满小镜片，四周绕着亮色绣线。"
+name: “拉贾斯坦镜绣”
+summary: “大红、玫粉、橙色棉布上钉满小镜片，四周绕着亮色绣线。”
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]

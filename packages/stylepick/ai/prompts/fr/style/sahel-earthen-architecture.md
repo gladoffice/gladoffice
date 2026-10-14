@@ -16,7 +16,7 @@ Modelez les bâtiments comme des volumes de terre crue aux arêtes adoucies, dan
 N’empruntez que la texture de l’enduit ocre avec une rangée d’abouts de poutres et leurs ombres.
 
 ## À éviter
-Des angles de béton tranchants, des peintures vives, une végétation luxuriante, des dunes de carte postale, des scènes de culte.
+Des angles de béton tranchants, des peintures vives, une végétation luxuriante, des dunes de carte postale, des scènes de culte, des couchers de soleil de carte postale.
 
 ## Modèle de prompt d’image
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard midday shadows, pale sky. No text, no logos, no people, no religious figures.`
+`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`

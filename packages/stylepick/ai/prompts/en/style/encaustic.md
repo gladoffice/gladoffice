@@ -16,7 +16,7 @@ Brush molten coloured beeswax onto a wooden panel and fuse each layer with heat,
 Borrow only the waxy translucent layering with one scraped line.
 
 ## Avoid
-Hard flat colour, crisp vector edges, glossy plastic sheen, fine detail that wax cannot hold.
+Hard flat colour, crisp vector edges, glossy plastic sheen, overheating that erases the incised lines.
 
 ## Image prompt template
 `Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: prof-auction-house
 dimension: style
-name: "拍卖行"
-summary: "灰色无缝背景上的一件拍品，大号拍品编号，留宽边的图录跨页，深绿墙面的拍卖厅。"
+name: “拍卖行”
+summary: “灰色无缝背景上的一件拍品，大号拍品编号，留宽边的图录跨页，深绿墙面的拍卖厅。”
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一件单独拍摄的物件旁边放大的拍品编号。
 
 ## 避免
-法槌、到处是金色画框、香槟和晚礼服人群、红丝绒围栏。
+拍卖槌、到处是金色画框、香槟和晚礼服人群、红丝绒围栏。
 
 ## 生图提示词模板
 `Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`

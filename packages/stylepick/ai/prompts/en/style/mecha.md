@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Design the machine from layered armour plates with crisp panel lines, bolts, vents and exposed hydraulic joints at elbows and knees. Paint it in two or three flat colours, often white with one primary and a dark frame, then add chipped edges, hazard stripes and stencil markings with no readable words. Shoot from a low angle and put small trucks, trees or buildings at its feet for scale. Leave the sky open behind it.
+Design the machine from layered armour plates with crisp panel lines, bolts, vents and exposed hydraulic joints at elbows and knees. Paint it in two or three flat colours, often white with one primary and a dark frame, then add chipped edges, hazard stripes and small stencil-painted triangles and bars. Shoot from a low angle and put small trucks, trees or buildings at its feet for scale. Leave the sky open behind it.
 
 ## As an accent
 Borrow only crisp panel lines and a diagonal hazard stripe.
@@ -19,4 +19,4 @@ Borrow only crisp panel lines and a diagonal hazard stripe.
 Copies of known robot designs, organic or melted forms, chrome mirror finishes, cluttered cables everywhere, missing sense of scale.
 
 ## Image prompt template
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and stencil markings, low heroic angle, wide sky, scale cues like tiny vehicles below. No readable text, no logos, no faces, no existing robot designs.`
+`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`

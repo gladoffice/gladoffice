@@ -19,4 +19,4 @@ N’empruntez qu’un emblème géométrique moutarde et sarcelle délavé sur p
 Imagerie d’horreur explicite, défauts de VHS, néon, finition moderne brillante, personnes sur les photos.
 
 ## Modèle de prompt d’image
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No readable text, no logos, no faces.`
+`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`

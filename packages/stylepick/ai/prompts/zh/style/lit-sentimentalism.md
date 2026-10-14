@@ -1,8 +1,8 @@
 ---
 id: lit-sentimentalism
 dimension: style
-name: "感伤主义"
-summary: "一封未封口的信、一朵压花和垂柳下的花园石瓮，印成柔和的彩色点刻版画。"
+name: “感伤主义”
+summary: “一封未封口的信、一朵压花和垂柳下的花园石瓮，印成柔和的彩色点刻版画。”
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
 winsBack: []
 finish: [matte]

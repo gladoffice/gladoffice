@@ -1,8 +1,8 @@
 ---
 id: drenched
 dimension: scheme
-name: "浸满"
-summary: "底色本身就是主色；正文用同色相的极深或极浅。"
+name: “浸满”
+summary: “底色本身就是主色；正文用同色相的极深或极浅。”
 ---
 
 ## 怎么用

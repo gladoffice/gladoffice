@@ -19,4 +19,4 @@ Borrow only a short row of fused round beads with centre holes.
 Square flat pixels with no bead form, blended or gradient colours, pieces wider than about forty cells, glossy 3D-render plastic.
 
 ## Image prompt template
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos.`
+`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`

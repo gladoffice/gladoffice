@@ -2,7 +2,7 @@
 id: primitivism
 dimension: style
 name: "Modernist primitivism"
-summary: "Heavy simplified volumes like carved wood, flattened planes and a rough palette of terracotta, ochre and black."
+summary: "European modernist simplification: heavy carved-looking volumes, shallow space and a rough palette of terracotta, ochre and black."
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]

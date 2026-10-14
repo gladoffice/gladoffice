@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Peignez sur deux ou trois sacs de farine cousus, les coutures traversant l’image. Entassez un seul moment dramatique dans le cadre : un personnage ou une créature plus grand que nature, une petite scène en incrustation, flammes, éclairs, serpents, ciel rouge sang ou vert acide. Huiles saturées en aplats, ombres rapides, contours brun foncé, anatomie étirée pour l’effet. Le lettrage n’est qu’une suite de formes colorées en haut. Aucun vide ; laissez la peinture craqueler et la toile paraître aux bords.
+Peignez sur deux ou trois sacs de farine cousus, les coutures traversant l’image. Entassez un seul moment dramatique dans le cadre : un personnage ou une créature plus grand que nature, une petite scène en incrustation, flammes, éclairs, serpents, ciel rouge sang ou vert acide. Huiles saturées en aplats, ombres rapides, contours brun foncé, anatomie étirée pour l’effet. Laissez la zone du titre sans peinture. Aucun vide dans la scène ; laissez la peinture craqueler et la toile paraître aux bords.
 
 ## En appoint
 N’empruntez que la texture de sac cousu avec un ciel saturé peint à la main.
 
 ## À éviter
-Des acteurs reconnaissables ou de vrais titres, une peinture numérique léchée, le blanc, un lettrage lisible, le collage photo.
+Des acteurs reconnaissables ou de vrais titres, une peinture numérique léchée, des blancs dans la scène, le pseudo-lettrage et les personnages protégés par le droit d’auteur, le collage photo.
 
 ## Modèle de prompt d’image
-`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, lettering areas left as unreadable shapes. No real actors, no logos, no readable text.`
+`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, title area left unpainted. No text, no pseudo-lettering, no logos, no identifiable real people, no copyrighted characters.`

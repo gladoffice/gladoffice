@@ -1,8 +1,8 @@
 ---
 id: photo-typology
 dimension: style
-name: "类型学网格摄影"
-summary: "同类事物的正面照片排成网格：一样的平光、一样的取景、一样的距离。"
+name: “类型学网格摄影”
+summary: “同类事物的正面照片排成网格：一样的平光、一样的取景、一样的距离。”
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 角度或裁切各不相同、戏剧化的光、彩色点缀、一张主图打破网格、装饰性画框。
 
 ## 生图提示词模板
-`Deadpan typology photograph of {subject}: frontal centred view from eye level, flat overcast light, plain pale grey sky, black and white, matter-of-fact framing matched across a series, shown as one cell of an even grid with equal white gutters. No text, no logos, no faces.`
+`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`

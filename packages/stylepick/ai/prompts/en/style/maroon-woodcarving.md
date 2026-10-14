@@ -16,7 +16,7 @@ Draw the subject as a symmetrical design of flat bands that weave over and under
 Borrow only one symmetrical interlaced ribbon knot in red, yellow and black.
 
 ## Avoid
-Ritual objects, realistic animals or figures, Celtic knot clichés, glossy varnish, pastel colours.
+Ritual objects, restricted motifs and sacred signs, realistic animals or figures, Celtic knot clichés, glossy varnish, pastel colours.
 
 ## Image prompt template
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces.`
+`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`

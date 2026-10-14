@@ -19,4 +19,4 @@ Borrow only a soft watercolour background behind one cleanly outlined shape.
 Known characters or castles, hard black outlines, flat digital fills, harsh saturated colour, 3D rendering.
 
 ## Image prompt template
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no copyrighted characters.`
+`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`

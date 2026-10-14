@@ -16,7 +16,7 @@ Draw narrow ribbons outlined in firm black and weave them over and under into kn
 Borrow only one interlace band as a header or border.
 
 ## Avoid
-Saints, crosses, script or any sacred image, gold leaf, shading or gradients, Celtic-style knots drawn too smoothly.
+Saints, crosses, scripture, protective-eye motifs, talismanic seals, copied devotional-page layouts, gold leaf, shading or gradients, Celtic-style knots drawn too smoothly.
 
 ## Image prompt template
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no script, no crosses, no religious figures, no faces.`
+`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`

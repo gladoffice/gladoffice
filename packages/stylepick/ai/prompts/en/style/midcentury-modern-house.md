@@ -16,7 +16,7 @@ Draw a single-storey house with a thin flat roof overhanging on exposed beams, a
 Borrow only the mustard, olive and walnut palette, or one thin tapered-leg silhouette.
 
 ## Avoid
-Atomic starbursts everywhere, kitsch diner props, pitched roofs, glossy plastic, a dim interior.
+Atomic starbursts everywhere, kitsch diner props, steep historicist roofs and decorative dormers, glossy plastic, a dim interior.
 
 ## Image prompt template
 `Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`

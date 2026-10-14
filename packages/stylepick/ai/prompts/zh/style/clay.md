@@ -1,8 +1,8 @@
 ---
 id: clay
 dimension: style
-name: "黏土定格"
-summary: "手捏的橡皮泥模型，带指纹和工具痕，像微缩片场那样打光。"
+name: “黏土定格”
+summary: “手捏的橡皮泥模型，带指纹和工具痕，像微缩片场那样打光。”
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
@@ -19,7 +19,7 @@ tier: full
 只借一样：一个黏土小物件或带指纹的质感，作一张小插图。
 
 ## 避免
-光滑的 CG 表面、塑料反光、完美对称、细小的写实细节、生硬的硬光。
+光滑的CG表面、塑料反光、完美对称、细小的写实细节、生硬的硬光。
 
 ## 生图提示词模板
 `Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`

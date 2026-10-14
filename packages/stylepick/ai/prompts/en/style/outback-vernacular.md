@@ -19,4 +19,4 @@ Borrow only the pairing of red earth and hard blue, or a rusted corrugated-iron 
 Sand dunes, cowboy Western props, sunset clichés, Aboriginal artwork as decoration, lush green.
 
 ## Image prompt template
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded hand-painted roadhouse sign with no readable words, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`

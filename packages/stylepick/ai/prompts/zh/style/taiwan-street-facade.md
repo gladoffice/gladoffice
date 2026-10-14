@@ -1,8 +1,8 @@
 ---
 id: taiwan-street-facade
 dimension: style
-name: "台湾老街立面"
-summary: "二十世纪初的红砖街屋，骑楼拱廊，灰色洗石子山墙上塑着瓜果花草。"
+name: “台湾老街立面”
+summary: “二十世纪初的红砖街屋，骑楼拱廊，灰色洗石子山墙上塑着瓜果花草。”
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 可读的店名、粉彩花砖、霓虹招牌、翻新后的亮漆。
 
 ## 生图提示词模板
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No readable text, no logos, no faces, no shop signs.`
+`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`

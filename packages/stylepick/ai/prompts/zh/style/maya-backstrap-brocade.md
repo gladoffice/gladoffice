@@ -1,8 +1,8 @@
 ---
 id: maya-backstrap-brocade
 dimension: style
-name: "玛雅背带织机提花"
-summary: "红棉布上一排排挑花：小鸟、菱形、折线和星，配紫、黄、绿色条，浮线凸起。"
+name: “玛雅背带织机提花”
+summary: “红棉布上一排排挑花：小鸟、菱形、折线和星，配紫、黄、绿色条，浮线凸起。”
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借红底上一条阶梯小鸟和菱形的横向纹样带。
 
 ## 避免
-穿在人身上的衣服、光滑印花布、无视织格的曲线、灰暗色、纪念品堆砌。
+穿在人身上的衣服、祭仪织物图样和受限纹样、光滑印花布、无视织格的曲线、灰暗色、纪念品堆砌。
 
 ## 生图提示词模板
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces.`
+`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`

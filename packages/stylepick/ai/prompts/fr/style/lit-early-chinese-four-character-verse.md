@@ -1,7 +1,7 @@
 ---
-id: lit-shijing
+id: lit-early-chinese-four-character-verse
 dimension: style
-name: "Classique des vers (Shijing)"
+name: "Poésie chinoise ancienne en vers de quatre syllabes"
 summary: "Roseaux givrés au bord du fleuve, mûriers et millet mûr, à l’encre légère et aux verts pâles sur soie écrue."
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
 winsBack: []
@@ -19,7 +19,7 @@ N’empruntez qu’un motif végétal répété trois fois avec de petites varia
 La splendeur de palais, l’ornement chargé, l’or, les sceaux et la calligraphie en décor.
 
 ## Modèle de prompt d’image
-`Classic of Poetry mood showing {subject}: plain early Chinese countryside, frosted reeds along a river, mulberry trees, a ford and ripe millet, sparse ink line with pale mineral green and ochre washes on raw silk, half the surface left bare. No text, no logos, no seals, no faces.`
+`Early Chinese four-character verse mood showing {subject}: plain early Chinese countryside, frosted reeds along a river, mulberry trees, a ford and ripe millet, sparse ink line with pale mineral green and ochre washes on raw silk, half the surface left bare. No text, no logos, no seals, no faces.`
 
 ## Ton des textes
 Vers brefs à quatre temps ; chaque strophe s’ouvre sur une plante ou un oiseau avant le sentiment, les refrains reviennent avec un seul mot changé. Simple, rural, intime. Évitez les mots abstraits. Exemple : Le millet ploie dans le champ de l’est ; le millet ploie, et tu n’es pas rentré.

@@ -1,8 +1,8 @@
 ---
 id: swiss
 dimension: style
-name: "瑞士国际主义"
-summary: "严格的网格、不对称的平衡、裁成块的摄影和冷静的克制。"
+name: “瑞士国际主义”
+summary: “严格的网格、不对称的平衡、裁成块的摄影和冷静的克制。”
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
 
 ## 代码实现提示
-这个风格主要靠版式和字体：12 栏 CSS 网格、两种字重的怪诞无衬线、左齐文字，只有顺序就是信息时才编号。图片可以是裁成矩形的位图照片。配白底、黑字和一种红色点缀。
+这个风格主要靠版式和字体：12栏CSS网格、两种字重的怪诞无衬线、左齐文字，只有顺序就是信息时才编号。图片可以是裁成矩形的位图照片。配白底、黑字和一种红色点缀。

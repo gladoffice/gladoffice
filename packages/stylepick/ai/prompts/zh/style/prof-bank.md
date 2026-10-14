@@ -1,8 +1,8 @@
 ---
 id: prof-bank
 dimension: style
-name: "银行"
-summary: "稳重的深蓝或墨绿、结实的字体、石材与玻璃的安静感，传达钱放在这里很安全。"
+name: “银行”
+summary: “稳重的深蓝或墨绿、结实的字体、石材与玻璃的安静感，传达钱放在这里很安全。”
 swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]

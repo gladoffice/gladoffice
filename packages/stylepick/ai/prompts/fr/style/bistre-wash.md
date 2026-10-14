@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez à la plume d’oie ou au calame avec une seule encre brun chaud, en laissant le trait s’élargir sous la pression et s’assécher par endroits. Posez ensuite au pinceau deux ou trois lavis de la même encre diluée : un pâle sur le côté ombré, un plus soutenu pour les ombres portées et les creux. N’ajoutez jamais de seconde couleur. Laissez la lumière en papier crème et réduisez le fond à quelques traits.
+Dessinez à la plume d’oie ou au calame avec une encre de bistre, brun chaud issu de suie de bois, en laissant le trait s’élargir sous la pression et s’assécher par endroits. Posez ensuite au pinceau deux ou trois lavis de la même encre diluée : un pâle sur le côté ombré, un plus soutenu pour les ombres portées et les creux. N’ajoutez jamais de seconde couleur. Laissez la lumière en papier crème et réduisez le fond à quelques traits.
 
 ## En appoint
 N’empruntez qu’un lavis brun transparent sous quelques traits de plume rapides.

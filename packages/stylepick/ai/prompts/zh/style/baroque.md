@@ -1,8 +1,8 @@
 ---
 id: baroque
 dimension: style
-name: "巴洛克明暗"
-summary: "一束强光、深黑的四周、深红与金色，充满戏剧感。"
+name: “巴洛克明暗”
+summary: “一束强光、深黑的四周、深红与金色，充满戏剧感。”
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]

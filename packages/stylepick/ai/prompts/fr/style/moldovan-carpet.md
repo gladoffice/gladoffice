@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Tissez l’image comme une tapisserie de laine à plat : chaque courbe avance par petits degrés le long de la chaîne, et les couleurs se rejoignent en fentes ou en crochets. Déployez de grandes roses, des tulipes et des rameaux feuillus sur un champ noir ou brun foncé, en un bouquet central ou une guirlande dispersée. Encadrez d’une large bordure de fleurs plus petites. Quatre à six tons : rouge profond, rose, ocre et deux verts. Accrochez à plat pour montrer tout le champ.
+Tissez l’image comme une tapisserie de laine à plat : chaque courbe avance par petits degrés le long de la chaîne, et les zones de couleur sont séparées par de petites fentes ou reliées par entrecroisement des fils de trame. Déployez de grandes roses, des tulipes et des rameaux feuillus sur un champ noir ou brun foncé, en un bouquet central ou une guirlande dispersée. Encadrez d’une large bordure de fleurs plus petites. Quatre à six tons : rouge profond, rose, ocre et deux verts. Accrochez à plat pour montrer tout le champ.
 
 ## En appoint
 N’empruntez qu’un rameau de roses tissé aux bords en escalier sur fond noir.

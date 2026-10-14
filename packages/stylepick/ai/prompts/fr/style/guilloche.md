@@ -16,7 +16,7 @@ Dessinez avec des traits fins et parfaitement réguliers, comme tracés par un t
 N’empruntez qu’une rosace ou une bordure ondée guillochée, d’une seule couleur profonde.
 
 ## À éviter
-Les portraits réels, les emblèmes nationaux, les valeurs faciales ou les mots, les traits épais, le fluo, la copie d’un vrai billet.
+Les portraits, les emblèmes, les valeurs faciales ou les mots, les traits épais, le fluo, les copies de vrais billets ou timbres.
 
 ## Modèle de prompt d’image
-`Guilloché security engraving featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no national emblems.`
+`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`

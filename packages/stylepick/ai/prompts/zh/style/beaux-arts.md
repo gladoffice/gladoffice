@@ -1,8 +1,8 @@
 ---
 id: beaux-arts
 dimension: style
-name: "布扎建筑"
-summary: "对称的石灰岩宏大立面：中央拱门、成对柱子、雕刻花环和铜绿色的芒萨尔屋顶。"
+name: “布扎建筑”
+summary: “对称的石灰岩宏大立面：中央拱门、成对柱子、雕刻花环和铜绿色的芒萨尔屋顶。”
 swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]

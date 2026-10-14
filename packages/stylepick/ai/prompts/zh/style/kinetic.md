@@ -1,8 +1,8 @@
 ---
 id: kinetic
 dimension: style
-name: "动态艺术"
-summary: "条纹、细杆与透明网格层层相叠，颜色和摩尔纹随视线移动而变化。"
+name: “动态艺术”
+summary: “条纹、细杆与透明网格层层相叠，颜色和摩尔纹随视线移动而变化。”
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]

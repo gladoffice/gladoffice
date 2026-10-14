@@ -16,7 +16,7 @@ Travaillez sur un velours sombre : bordeaux, vert bouteille ou bleu nuit. Rembo
 N’empruntez qu’un motif cachemire doré en relief ou une étroite bordure de rinceaux d’or sur velours sombre.
 
 ## À éviter
-L’or imprimé à plat, l’or sur fond blanc ou pastel, l’éclat plastique, l’or sur chaque centimètre, les paillettes en effet à la place du fil.
+L’or imprimé à plat, l’or sur fond blanc ou pastel, l’éclat plastique, l’or sur chaque centimètre, les effets de scintillement qui remplacent le relief des fils métalliques.
 
 ## Modèle de prompt d’image
 `Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`

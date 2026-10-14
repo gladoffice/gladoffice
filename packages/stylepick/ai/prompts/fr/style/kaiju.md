@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Montrez la scène comme un plateau de tournage, pas comme une destruction réaliste. Construisez la ville en maquettes aux joints visibles, avec voitures, chars et pylônes un peu jouets. La créature est un costume massif à peau caoutchouteuse, crêtes et lourde queue, d’un dessin original. Ajoutez des effets pratiques : fumée qui roule, étincelles des câbles, plâtre qui s’effrite. Éclairez d’en haut comme un studio, un peu à plat, et finissez avec le grain d’un film couleur des années 1960 et une saturation retenue.
+Montrez la scène comme un plateau de tournage, pas comme une destruction réaliste. Construisez la ville en maquettes aux joints visibles, avec voitures, chars et pylônes un peu jouets. La créature est un costume massif à peau caoutchouteuse, crêtes et lourde queue, d’un dessin original. Ajoutez des effets réalisés sur le plateau : fumée qui roule, étincelles des câbles, plâtre qui s’effrite. Éclairez d’en haut comme un studio, un peu à plat, et finissez avec le grain d’un film couleur des années 1960 et une saturation retenue.
 
 ## En appoint
 N’empruntez que l’aspect maquette, avec de minuscules pylônes et une vraie fumée.

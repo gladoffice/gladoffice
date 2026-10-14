@@ -1,8 +1,8 @@
 ---
 id: sweetness-grotesque
 dimension: temperament
-name: "怪诞"
-summary: "奇怪、诡异或令人不安，带着黑色幽默。"
+name: “怪诞”
+summary: “奇怪、诡异或令人不安，带着黑色幽默。”
 ---
 
 ## 语气与光线

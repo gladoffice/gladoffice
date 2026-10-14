@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Placez le sujet parmi les constructions d’une station de l’outback : hangars et citernes en tôle ondulée striée de rouille, éolienne de pompage en acier, poteaux et fil de clôture. Le sol est de terre rouge, piqué de spinifex et d’arroche gris-vert ; le ciel, d’un bleu plat et dur. La peinture des enseignes est passée et s’écaille. Lumière zénithale crue, ombres courtes et noires, horizon tremblant de chaleur. Cadrez large, presque vide.
+Placez le sujet parmi les constructions d’une exploitation d’élevage de l’outback : hangars et citernes en tôle ondulée striée de rouille, éolienne de pompage en acier, poteaux et fil de clôture. Le sol est de terre rouge, piqué de spinifex et d’arroche gris-vert ; le ciel, d’un bleu plat et dur. La peinture des enseignes est passée et s’écaille. Lumière zénithale crue, ombres courtes et noires, horizon tremblant de chaleur. Cadrez large, presque vide.
 
 ## En appoint
 N’empruntez que le couple terre rouge et bleu dur, ou une texture de tôle rouillée.
@@ -19,4 +19,4 @@ N’empruntez que le couple terre rouge et bleu dur, ou une texture de tôle rou
 Dunes de sable, accessoires de western, couchers de soleil convenus, art aborigène en décor, verdure luxuriante.
 
 ## Modèle de prompt d’image
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded hand-painted roadhouse sign with no readable words, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`

@@ -19,4 +19,4 @@ N’empruntez qu’une couronne de laurier ou une palmette dorée en petit ornem
 Les courbes et les pastels rococo, l’or partout, les emblèmes militaires et les aigles, l’encombrement.
 
 ## Modèle de prompt d’image
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits.`
+`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`

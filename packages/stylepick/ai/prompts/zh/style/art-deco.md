@@ -1,8 +1,8 @@
 ---
 id: art-deco
 dimension: style
-name: "装饰艺术"
-summary: "对称的放射光芒、扇形和阶梯形，用细金线画在深海军蓝、黑或玉绿上。"
+name: “装饰艺术”
+summary: “对称的放射光芒、扇形和阶梯形，用细金线画在深海军蓝、黑或玉绿上。”
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]

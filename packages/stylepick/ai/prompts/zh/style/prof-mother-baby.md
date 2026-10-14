@@ -1,8 +1,8 @@
 ---
 id: prof-mother-baby
 dimension: style
-name: "母婴"
-summary: "暖白底配蜜桃、薄荷和奶油黄，圆体字，晨光里的婴儿房和织物，安全信息平静列出。"
+name: “母婴”
+summary: “暖白底配蜜桃、薄荷和奶油黄，圆体字，晨光里的婴儿房和织物，安全信息平静列出。”
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]
@@ -22,4 +22,4 @@ tier: short
 `Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
 
 ## 不落俗套的做法
-选一种意外的柔和色，比如鼠尾草绿或陶土色，放下性别配色；按布料的尺度近拍织物，表现柔软；把成长阶段画成平静的时间线，不用图标。
+选一种意外的柔和色，比如鼠尾草绿或陶土色，放下性别配色；近拍折叠的棉纱布，露出织纹和柔软的折边；把成长阶段画成平静的时间线，不用图标。

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Changez le sujet en silhouettes plates d’animaux, d’oiseaux et de plantes en fleur. Remplissez chacune de points croisés serrés, selon la technique de Tenango dite « pata de gallo », dans une seule couleur de fil, sans contour ni ombre. Serrez les motifs sur le coton blanc ; mêlez les tailles, mettez-en de côté ou à l’envers. Tout en une teinte, magenta ou cobalt, ou chaque motif dans sa couleur vive.
+Changez le sujet en silhouettes plates d’animaux, d’oiseaux et de plantes en fleur. Remplissez chacune de points croisés serrés, selon la technique de Tenango dite « pata de gallo », dans une seule couleur de fil, sans contour ni ombre. Serrez les motifs sur le coton blanc ; mêlez les tailles, mettez-en de côté ou à l’envers. Tout en une teinte, magenta ou cobalt, ou chaque motif dans sa couleur vive.
 
 ## En appoint
 N’empruntez qu’une rangée d’animaux remplis de points croisés de Tenango, d’une seule couleur vive sur blanc.

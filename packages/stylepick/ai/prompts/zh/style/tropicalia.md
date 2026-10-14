@@ -1,8 +1,8 @@
 ---
 id: tropicalia
 dimension: style
-name: "热带主义"
-summary: "叶子、鸟、现代主义混凝土与平涂色板拼成的迷幻热带拼贴，颜色满饱和。"
+name: “热带主义”
+summary: “叶子、鸟、现代主义混凝土与平涂色板拼成的迷幻热带拼贴，颜色满饱和。”
 swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]

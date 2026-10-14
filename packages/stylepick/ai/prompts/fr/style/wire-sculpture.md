@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Pliez un seul fil d’acier sombre selon le contour du sujet en trois dimensions, avec peu de lignes intérieures et quelques croisements là où le fil passe derrière lui-même. Suspendez-le à une main d’un mur blanc et éclairez-le d’un côté : une ombre nette redessine le sujet, décalée et un peu déformée. La sculpture occupe environ un tiers du cadre, le reste est du mur nu.
+Pliez un seul fil d’acier sombre selon le contour du sujet en trois dimensions, avec peu de lignes intérieures et quelques croisements là où le fil passe derrière lui-même. Suspendez-le à une largeur de main devant un mur blanc et éclairez-le d’un côté : une ombre nette redessine le sujet, décalée et un peu déformée. La sculpture occupe environ un tiers du cadre, le reste est du mur nu.
 
 ## En appoint
 N’empruntez qu’un contour en fil de fer avec son ombre portée.

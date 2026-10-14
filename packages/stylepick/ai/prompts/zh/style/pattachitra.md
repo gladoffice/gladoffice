@@ -1,8 +1,8 @@
 ---
 id: pattachitra
 dimension: style
-name: "帕塔契特拉布画"
-summary: "坚定黑线里平涂矿物红黄，自然题材外套多层繁密花边。"
+name: “帕塔契特拉布画”
+summary: “坚定黑线里平涂矿物红黄，自然题材外套多层繁密花边。”
 swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
 winsBack: []
 finish: [matte]

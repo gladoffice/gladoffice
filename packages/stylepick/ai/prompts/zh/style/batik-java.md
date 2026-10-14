@@ -1,8 +1,8 @@
 ---
 id: batik-java
 dimension: style
-name: "爪哇蜡染"
-summary: "用细嘴蜡壶描蜡再入染的棉布，斜向的“帕朗”纹带和小花，靛蓝、索加褐和米白。"
+name: “爪哇蜡染”
+summary: “用细嘴蜡壶描蜡再入染的棉布，斜向的“帕朗”纹带和小花，靛蓝、索加褐和米白。”
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
 winsBack: []
 finish: [matte]

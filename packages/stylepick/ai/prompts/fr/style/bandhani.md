@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Couvrez le tissu de minuscules points, chacun un anneau pâle au centre coloré, là où une pincée d’étoffe a été ligaturée avant la teinture. Les rangées dessinent vagues, losanges, damiers et un médaillon central dans une bordure pointillée. Gardez des points un peu irréguliers et un tissu légèrement froissé. Un ou deux champs vifs, rouge bordé de safran par exemple ; les points blancs ou jaunes portent le motif.
+Couvrez le tissu de minuscules points, chacun un anneau pâle au centre coloré, là où une pincée d’étoffe a été ligaturée avant la teinture. Les rangées dessinent vagues, losanges, damiers et un médaillon central dans une bordure pointillée. Gardez des points un peu irréguliers et un tissu légèrement froissé. Un ou deux champs vifs, rouge bordé de safran par exemple ; les points blancs ou jaunes portent le motif.
 
 ## En appoint
 N’empruntez qu’un semis de petits points pâles en rangées sur une seule couleur saturée.

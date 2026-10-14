@@ -1,8 +1,8 @@
 ---
 id: center
 dimension: layout
-name: "居中宣言"
-summary: "居中的宣言，图片在下方或作为一条色带。"
+name: “居中宣言”
+summary: “居中的宣言，图片在下方或作为一条色带。”
 ---
 
 ## 怎么用

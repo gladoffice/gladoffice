@@ -1,8 +1,8 @@
 ---
 id: shyrdak
 dimension: style
-name: "吉尔吉斯毡毯"
-summary: "两色毛毡剪出的羊角卷纹互相咬合，缝线勾边，红配深蓝或赭黄配奶白。"
+name: “吉尔吉斯毡毯”
+summary: “两色毛毡剪出的羊角卷纹互相咬合，缝线勾边，红配深蓝或赭黄配奶白。”
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]

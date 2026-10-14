@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez la machine en plaques de blindage superposées, avec des lignes de panneaux nettes, des boulons, des aérations et des articulations hydrauliques visibles aux coudes et aux genoux. Peignez-la en deux ou trois aplats, souvent du blanc avec une couleur primaire et une structure sombre, puis ajoutez des bords écaillés, des bandes de danger et des marquages au pochoir sans mots lisibles. Cadrez en contre-plongée et placez à ses pieds camions, arbres ou bâtiments pour l’échelle. Laissez le ciel dégagé derrière.
+Dessinez la machine en plaques de blindage superposées, avec des lignes de panneaux nettes, des boulons, des aérations et des articulations hydrauliques visibles aux coudes et aux genoux. Peignez-la en deux ou trois aplats, souvent du blanc avec une couleur primaire et une structure sombre, puis ajoutez des bords écaillés, des bandes de danger et de petits triangles et traits peints au pochoir. Cadrez en contre-plongée et placez à ses pieds camions, arbres ou bâtiments pour l’échelle. Laissez le ciel dégagé derrière.
 
 ## En appoint
 N’empruntez que des lignes de panneaux nettes et une bande de danger en diagonale.
@@ -19,4 +19,4 @@ N’empruntez que des lignes de panneaux nettes et une bande de danger en diagon
 Copies de robots existants, formes organiques ou fondues, chrome miroir, câbles partout, absence d’échelle.
 
 ## Modèle de prompt d’image
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and stencil markings, low heroic angle, wide sky, scale cues like tiny vehicles below. No readable text, no logos, no faces, no existing robot designs.`
+`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`

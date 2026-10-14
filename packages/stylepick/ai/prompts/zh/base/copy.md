@@ -1,13 +1,13 @@
 ---
 id: copy
 dimension: base
-name: "文案"
-summary: "诚实、具体的文字；语体跟随所选气质。"
+name: “文案”
+summary: “诚实、具体的文字；语体跟随所选气质。”
 ---
 
 ## 必须
-- 用真实具体的内容：贴合受众的名字、地点、日期和价格。绝不用 lorem ipsum、John Doe、Acme 或 Nexus。
-- 不用 elevate、seamless、unleash、next-gen、revolutionize、empower、supercharge、cutting-edge、world-class、game-changer 这类营销空话。
+- 用真实具体的内容：贴合受众的名字、地点、日期和价格。绝不用lorem ipsum、John Doe、Acme或Nexus。
+- 不用elevate、seamless、unleash、next-gen、revolutionize、empower、supercharge、cutting-edge、world-class、game-changer这类营销空话。
 - 不编造精确数据或商业宣传，比如客户、奖项、基准成绩；演示数据要标明是示例。
 - 重读每一段可见文字，改掉语法错误、含糊、俏皮却不准确的句子。
 

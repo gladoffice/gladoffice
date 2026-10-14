@@ -16,7 +16,7 @@ Empruntez les couleurs de la signalisation : rouge, jaune et bleu sur blanc, te
 N’empruntez que le triangle ou le cercle des panneaux comme cadre d’icône.
 
 ## À éviter
-Icônes de volant, clés au bout d’un doigt, pouce levé à côté d’une voiture, disque « A » partout, voitures lancées avec flou de mouvement.
+Icônes de volant, clés au bout d’un doigt, pouce levé à côté d’une voiture, panneaux d’auto-école répétés partout, voitures lancées avec flou de mouvement.
 
 ## Modèle de prompt d’image
 `Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`

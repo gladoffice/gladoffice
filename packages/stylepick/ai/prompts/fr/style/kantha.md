@@ -16,7 +16,7 @@ Montrez plusieurs couches de coton fin et lavé, piquées de petits points avant
 N’empruntez que des rangs parallèles de petits points avant sur une surface unie.
 
 ## À éviter
-Les piqûres droites de machine, les remplissages au passé plat, le tissu neuf et raide, les couleurs synthétiques vives, les motifs serrés bord à bord.
+Les piqûres droites de machine, le passé plat qui remplace entièrement le matelassage au point avant, le tissu neuf et raide, les couleurs synthétiques vives, les motifs serrés bord à bord.
 
 ## Modèle de prompt d’image
 `Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`

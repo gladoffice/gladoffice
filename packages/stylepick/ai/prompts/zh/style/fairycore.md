@@ -1,8 +1,8 @@
 ---
 id: fairycore
 dimension: style
-name: "仙子核"
-summary: "小生灵尺度下带露的花丛，晨光逆照，发光光点与粉彩薄雾。"
+name: “仙子核”
+summary: “小生灵尺度下带露的花丛，晨光逆照，发光光点与粉彩薄雾。”
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]

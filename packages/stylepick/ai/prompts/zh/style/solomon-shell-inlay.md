@@ -1,8 +1,8 @@
 ---
 id: solomon-shell-inlay
 dimension: style
-name: "所罗门群岛贝壳镶嵌"
-summary: "抛光的黑木上嵌着细小的鹦鹉螺贝片，排成锯齿和人字纹带：亮黑配珍珠白。"
+name: “所罗门群岛贝壳镶嵌”
+summary: “抛光的黑木上嵌着细小的鹦鹉螺贝片，排成锯齿和人字纹带：亮黑配珍珠白。”
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]

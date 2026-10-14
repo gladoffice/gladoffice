@@ -1,8 +1,8 @@
 ---
 id: verre-eglomise
 dimension: style
-name: "玻璃背面贴金画"
-summary: "在玻璃背面贴金箔，用针刻出细线，再衬上黑色或深红色。"
+name: “玻璃背面贴金画”
+summary: “在玻璃背面贴金箔，用针刻出细线，再衬上黑色或深红色。”
 swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
 winsBack: []
 finish: [metallic]

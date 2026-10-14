@@ -1,8 +1,8 @@
 ---
 id: najdi-mudbrick
 dimension: style
-name: "纳季德土坯建筑"
-summary: "赭色土墙配三角形雉堞和通风孔，木门上画满鲜艳的几何三角。"
+name: “纳季德土坯建筑”
+summary: “赭色土墙配三角形雉堞和通风孔，木门上画满鲜艳的几何三角。”
 swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
 winsBack: []
 finish: [matte]

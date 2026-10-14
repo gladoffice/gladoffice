@@ -1,8 +1,8 @@
 ---
 id: iridescent
 dimension: finish
-name: "镭射幻彩"
-summary: "浅色表面上低不透明度、变幻的彩虹光泽。"
+name: “镭射幻彩”
+summary: “浅色表面上低不透明度、变幻的彩虹光泽。”
 ---
 
 ## 怎么用

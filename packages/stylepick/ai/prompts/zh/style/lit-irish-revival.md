@@ -1,8 +1,8 @@
 ---
 id: lit-irish-revival
 dimension: style
-name: "爱尔兰文艺复兴"
-summary: "大西洋孤岛上的干石墙和茅草屋，泥炭沼、低垂的灰云和卵石滩上的小船。"
+name: “爱尔兰文艺复兴”
+summary: “大西洋孤岛上的干石墙和茅草屋，泥炭沼、低垂的灰云和卵石滩上的小船。”
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]

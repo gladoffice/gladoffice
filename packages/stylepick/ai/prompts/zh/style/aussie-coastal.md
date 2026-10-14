@@ -1,8 +1,8 @@
 ---
 id: aussie-coastal
 dimension: style
-name: "澳洲海岸"
-summary: "晒白的木头、桉叶灰绿和浓烈的天蓝，正午阳光硬而亮。"
+name: “澳洲海岸”
+summary: “晒白的木头、桉叶灰绿和浓烈的天蓝，正午阳光硬而亮。”
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]

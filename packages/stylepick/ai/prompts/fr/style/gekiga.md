@@ -19,4 +19,4 @@ N’empruntez qu’un noir lourd au pinceau sec avec des hachures rugueuses dans
 Les grands yeux brillants, les proportions mignonnes, les dégradés de trame propres, plus d’une couleur d’accent, les personnages connus.
 
 ## Modèle de prompt d’image
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no copyrighted characters.`
+`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

@@ -1,8 +1,8 @@
 ---
 id: photo-highspeed
 dimension: style
-name: "高速摄影水花"
-summary: "微秒级闪光把液体冻结在半空：皇冠状水花、水珠和玻璃般的水膜，衬着干净的背景。"
+name: “高速摄影水花”
+summary: “微秒级闪光把液体冻结在半空：皇冠状水花、水珠和玻璃般的水膜，衬着干净的背景。”
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: batik-pesisir
 dimension: style
-name: "印尼北岸彩色蜡染"
-summary: "浅底上细密的手绘蜡线和点状填充，花束、禽鸟、蝴蝶，红粉绿交织。"
+name: “印尼北岸彩色蜡染”
+summary: “浅底上细密的手绘蜡线和点状填充，花束、禽鸟、蝴蝶，红粉绿交织。”
 swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-beauty
 dimension: style
-name: "美妆"
-summary: "柔和的腮红色与裸色，近拍产品光泽质地，版式通透安静。"
+name: “美妆”
+summary: “柔和的腮红色与裸色，近拍产品光泽质地，版式通透安静。”
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
 winsBack: []
 finish: [matte]

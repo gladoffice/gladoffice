@@ -1,8 +1,8 @@
 ---
 id: fluorescent
 dimension: finish
-name: "荧光"
-summary: "荧光墨或霓虹色调，在深底或黑卡纸上最强。"
+name: “荧光”
+summary: “荧光墨或霓虹色调，在深底或黑卡纸上最强。”
 ---
 
 ## 怎么用

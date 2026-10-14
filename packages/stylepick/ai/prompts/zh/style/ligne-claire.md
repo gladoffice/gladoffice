@@ -1,8 +1,8 @@
 ---
 id: ligne-claire
 dimension: style
-name: "欧洲清线漫画"
-summary: "均匀干净的轮廓、平涂颜色和细致的背景，没有排线也没有阴影。"
+name: “欧洲清线漫画”
+summary: “均匀干净的轮廓、平涂颜色和细致的背景，没有排线也没有阴影。”
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
 
 ## 代码实现提示
-小插图适合 SVG：处处同一种描边宽度、平涂，最多 60 条路径，渲染后检查。大场景应是生成的位图。配浅底、近黑正文和清楚、扁平的按钮。
+小插图适合SVG：处处同一种描边宽度、平涂，最多60条路径，渲染后检查。大场景应是生成的位图。配浅底、近黑正文和清楚、扁平的按钮。

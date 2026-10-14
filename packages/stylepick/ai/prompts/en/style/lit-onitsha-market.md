@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Show popular print at street level: stacks of thin letterpress pamphlets on a sunlit market stall, each cover a bright duotone with a cut-out photo silhouette and thick printed rules. Let the ink sit unevenly on cheap newsprint, slightly misregistered. Tomato red, yellow and green on cream; crowd the stall and crop it tight.
+Show popular print at street level: stacks of thin letterpress pamphlets on a sunlit market stall, each cover an unlettered bright duotone with a cut-out photo silhouette and thick printed rules. Let the ink sit unevenly on cheap newsprint, slightly misregistered. Tomato red, yellow and green on cream; crowd the stall and crop it tight.
 
 ## As an accent
 Borrow only a bright duotone cover block with thick printed rules.
@@ -19,7 +19,7 @@ Borrow only a bright duotone cover block with thick printed rules.
 Safari and tribal clichés, glossy modern print, faces as decoration.
 
 ## Image prompt template
-`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, bright duotone covers with cut-out photo silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No readable text, no logos, no faces.`
+`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No text, no letters, no numerals, no logos, no faces.`
 
 ## Copy voice
 Popular pamphlet prose: advice and love stories in direct address, proverbs and moral headings, exclamation, mixed registers, and a frank lesson at the end. Avoid academic tone. Example: Young man, before you buy a fine shirt to impress a girl, first ask yourself who will pay the rent!

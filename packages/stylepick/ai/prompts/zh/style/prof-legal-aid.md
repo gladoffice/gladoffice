@@ -1,8 +1,8 @@
 ---
 id: prof-legal-aid
 dimension: style
-name: "法律援助与公证"
-summary: "朴素的表格、钢印和编号步骤，只用一种稳重的颜色：把法律讲给任何人听。"
+name: “法律援助与公证”
+summary: “朴素的表格、钢印和编号步骤，只用一种稳重的颜色：把法律讲给任何人听。”
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]
@@ -19,7 +19,7 @@ tier: short
 法槌、天平、大理石柱、握手照、照搬律所的藏青配金。
 
 ## 生图提示词模板
-`Legal-aid and notary visual style showing {subject}: plain forms on off-white paper, a blind-embossed seal, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No readable text, no logos, no gavels, no scales of justice, no faces.`
+`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
 
 ## 不落俗套的做法
 把每项手续做成一页带插图的清单；在日光下拍真实的柜台和等候区；只用钢印的凹凸纹理做装饰。

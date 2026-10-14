@@ -16,7 +16,7 @@ Traitez le sujet en petite vignette, une baie bordée de palmiers, un champ de t
 N’empruntez qu’un cadre doré en relief à filigrane avec un seul sceau.
 
 ## À éviter
-Vrais noms de marques et portraits, texte lisible, or numérique plat, sans-serif moderne, mises en page clairsemées.
+Vrais noms de marques et portraits, lettres sur les sceaux et les rubans, or numérique plat, sans-serif moderne, mises en page clairsemées.
 
 ## Modèle de prompt d’image
-`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, medallions and coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No readable text, no real brand names, no portraits, no logos.`
+`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, blank ribbons and uninscribed ornamental medallions, coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No text, no lettering, no brand names, no logos, no portraits, no human faces.`

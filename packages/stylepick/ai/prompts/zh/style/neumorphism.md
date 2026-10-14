@@ -1,8 +1,8 @@
 ---
 id: neumorphism
 dimension: style
-name: "新拟物"
-summary: "形体与背景同色，靠一明一暗两道柔和阴影，像从表面鼓出或按进。"
+name: “新拟物”
+summary: “形体与背景同色，靠一明一暗两道柔和阴影，像从表面鼓出或按进。”
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]

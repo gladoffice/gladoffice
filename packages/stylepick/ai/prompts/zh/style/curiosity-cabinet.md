@@ -1,8 +1,8 @@
 ---
 id: curiosity-cabinet
 dimension: style
-name: "珍奇柜"
-summary: "深色木柜和玻璃罩里挤满贝壳、矿石、昆虫标本、珊瑚和黄铜仪器。"
+name: “珍奇柜”
+summary: “深色木柜和玻璃罩里挤满贝壳、矿石、昆虫标本、珊瑚和黄铜仪器。”
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 人体遗骸、以骷髅为主角、血腥、塑料仿制品、博物馆式的冷白。
 
 ## 生图提示词模板
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No readable text, no logos, no faces, no human remains.`
+`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`

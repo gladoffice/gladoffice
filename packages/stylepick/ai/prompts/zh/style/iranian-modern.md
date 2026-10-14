@@ -1,8 +1,8 @@
 ---
 id: iranian-modern
 dimension: style
-name: "伊朗当代平面"
-summary: "从书法笔画提炼的大抽象形，两三种平涂油墨，大片负形，不成可读字。"
+name: “伊朗当代平面”
+summary: “从书法笔画提炼的大抽象形，两三种平涂油墨，大片负形，不成可读字。”
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]

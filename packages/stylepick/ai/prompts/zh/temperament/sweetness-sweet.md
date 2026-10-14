@@ -1,8 +1,8 @@
 ---
 id: sweetness-sweet
 dimension: temperament
-name: "甜美"
-summary: "漂亮、温柔、讨人喜欢。"
+name: “甜美”
+summary: “漂亮、温柔、讨人喜欢。”
 ---
 
 ## 语气与光线

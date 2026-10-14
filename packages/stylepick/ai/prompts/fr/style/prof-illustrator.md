@@ -22,4 +22,4 @@ N’empruntez qu’une marque dessinée à la main, un soulignement ou une flèc
 `Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
 
 ## Au-delà des codes
-Donnez à chaque série une longue page ; posez esquisses et versions finales côte à côte à la même taille ; faites de la boutique un présentoir de tirages.
+Donnez à chaque série une longue page ; posez esquisses et versions finales côte à côte à la même taille ; faites de la boutique un présentoir de tirages avec des textures de papier photographiées.

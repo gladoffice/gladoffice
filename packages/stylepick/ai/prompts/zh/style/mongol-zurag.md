@@ -1,8 +1,8 @@
 ---
 id: mongol-zurag
 dimension: style
-name: "蒙古画"
-summary: "略微俯瞰的草原全景，满布细小的蒙古包、马群和日常劳作，平涂明亮的矿物色。"
+name: “蒙古画”
+summary: “略微俯瞰的草原全景，满布细小的蒙古包、马群和日常劳作，平涂明亮的矿物色。”
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
 winsBack: []
 finish: [matte]

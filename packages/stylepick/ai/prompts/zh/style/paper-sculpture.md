@@ -1,8 +1,8 @@
 ---
 id: paper-sculpture
 dimension: style
-name: "白纸浮雕"
-summary: "厚白纸压线、卷曲、折叠成浅浮雕，全靠侧光和阴影成形。"
+name: “白纸浮雕”
+summary: “厚白纸压线、卷曲、折叠成浅浮雕，全靠侧光和阴影成形。”
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]

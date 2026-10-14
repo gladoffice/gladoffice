@@ -1,8 +1,8 @@
 ---
 id: lit-xianxia
 dimension: style
-name: "仙侠"
-summary: "云海之上的浮空群峰，远处的楼阁和瀑布消融在发光的雾里。"
+name: “仙侠”
+summary: “云海之上的浮空群峰，远处的楼阁和瀑布消融在发光的雾里。”
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
 winsBack: []
 finish: [matte]

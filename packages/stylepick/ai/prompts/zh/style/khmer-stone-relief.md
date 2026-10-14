@@ -1,8 +1,8 @@
 ---
 id: khmer-stone-relief
 dimension: style
-name: "高棉石雕"
-summary: "风化的灰粉砂岩上深刻卷叶、莲苞和团花，在斜阳里显出起伏。"
+name: “高棉石雕”
+summary: “风化的灰粉砂岩上深刻卷叶、莲苞和团花，在斜阳里显出起伏。”
 swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]

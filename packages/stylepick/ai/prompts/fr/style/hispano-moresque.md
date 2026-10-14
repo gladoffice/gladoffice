@@ -19,4 +19,4 @@ N’empruntez qu’une frise de vigne or cuivré sur fond crème.
 La polychromie vive, un brun plat sans reflet, les bandeaux d’écriture, les scènes religieuses.
 
 ## Modèle de prompt d’image
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces.`
+`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`

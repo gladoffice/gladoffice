@@ -19,7 +19,7 @@ Borrow only the pale mint ground with a rounded sans.
 Grinning close-ups of perfect teeth, cartoon tooth mascots, cold hospital blue, before-and-after shots as decoration.
 
 ## Image prompt template
-`Dental-clinic visual style showing {subject}: bright clean interior, soft diffuse daylight, white ceramic and brushed steel, pale mint and light grey palette, rounded forms, calm uncluttered composition. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
 
 ## Beyond the convention
 Show the gentleness of a visit through soft materials such as linen, wood and plants; set one warm apricot accent against the mint; explain each treatment with a calm diagram.

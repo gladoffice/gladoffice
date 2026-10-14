@@ -1,8 +1,8 @@
 ---
 id: photo-flash
 dimension: style
-name: "直闪快照"
-summary: "机顶直闪、硬影、黑背景，带着夜里出门玩的劲头。"
+name: “直闪快照”
+summary: “机顶直闪、硬影、黑背景，带着夜里出门玩的劲头。”
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]

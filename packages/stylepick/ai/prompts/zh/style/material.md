@@ -1,8 +1,8 @@
 ---
 id: material
 dimension: style
-name: "纸片材料设计"
-summary: "平涂彩色纸片在不同高度层叠，只靠柔和真实的投影交代前后。"
+name: “纸片材料设计”
+summary: “平涂彩色纸片在不同高度层叠，只靠柔和真实的投影交代前后。”
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
 winsBack: []
 finish: [matte]

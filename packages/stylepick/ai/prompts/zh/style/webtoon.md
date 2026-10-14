@@ -1,8 +1,8 @@
 ---
 id: webtoon
 dimension: style
-name: "条漫"
-summary: "为竖向滚动而画：干净均匀的数码线稿、柔和的赛璐珞阴影和明亮的屏幕色。"
+name: “条漫”
+summary: “为竖向滚动而画：干净均匀的数码线稿、柔和的赛璐珞阴影和明亮的屏幕色。”
 swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]

@@ -19,4 +19,4 @@ Borrow only a spray-can dot cloud or one wobbly aliased line.
 Smooth vector lines, soft brushes, gradients, skilled realistic shading.
 
 ## Image prompt template
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos.`
+`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`

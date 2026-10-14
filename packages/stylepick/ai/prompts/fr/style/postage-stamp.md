@@ -16,7 +16,7 @@ Composez le sujet en miniature : un seul motif clair sur fond simple, lisible �
 N’empruntez que la dentelure autour d’une petite image encadrée.
 
 ## À éviter
-La copie de vrais timbres, les emblèmes nationaux ou chefs d’État, les valeurs et noms de pays lisibles, les photos, le détail trop fin pour le format.
+Les copies de vrais timbres ou billets, les portraits ou emblèmes, les valeurs et noms de pays lisibles, les photos, les détails trop fins.
 
 ## Modèle de prompt d’image
-`Postage stamp featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no national emblems.`
+`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`

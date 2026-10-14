@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Traitez le mur comme un seul champ d’enduit de terre lisse. Peignez-le au peigne ou aux doigts pour tracer des sillons parallèles, en changeant de direction d’un panneau à l’autre : les champs de lignes se rencontrent en chevrons, gradins et losanges, comme des labours vus d’en haut. Panneaux ocre, gris ou blancs, sillons un ton plus sombre. Restez fait main : lignes un peu inégales, panneaux pas tout à fait égaux. Soleil bas et rasant.
+Traitez le mur comme un seul champ d’enduit de terre lisse. Peignez-le au peigne ou aux doigts pour tracer des sillons parallèles, en changeant de direction d’un panneau à l’autre : les champs de lignes se rencontrent en chevrons, gradins et losanges, comme des labours vus d’en haut. Panneaux ocre, gris ou blancs, sillons un ton plus sombre. Gardez des lignes légèrement irrégulières et des panneaux de dimensions inégales. Soleil bas et rasant.
 
 ## En appoint
 N’empruntez qu’un panneau de sillons parallèles qui changent de direction.

@@ -19,4 +19,4 @@ Borrow only a neon zebra-print band with pixel hearts.
 Pastel softness, realistic photography, sad or self-harm imagery, readable slogans, brand logos.
 
 ## Image prompt template
-`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No readable text, no logos, no faces.`
+`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No text, no logos, no faces.`

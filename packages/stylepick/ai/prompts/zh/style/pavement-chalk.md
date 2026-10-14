@@ -1,8 +1,8 @@
 ---
 id: pavement-chalk
 dimension: style
-name: "街头粉笔画"
-summary: "在粗糙的灰色沥青路面上用粉笔和色粉大面积涂抹，颜色鲜亮，石子颗粒处处透出。"
+name: “街头粉笔画”
+summary: “在粗糙的灰色沥青路面上用粉笔和色粉大面积涂抹，颜色鲜亮，石子颗粒处处透出。”
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
 winsBack: []
 finish: [matte]

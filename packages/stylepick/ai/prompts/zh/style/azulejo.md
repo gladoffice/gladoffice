@@ -1,8 +1,8 @@
 ---
 id: azulejo
 dimension: style
-name: "葡萄牙瓷砖"
-summary: "白釉方砖上钴蓝绘制的场景，砖缝网格始终看得见。"
+name: “葡萄牙瓷砖”
+summary: “白釉方砖上钴蓝绘制的场景，砖缝网格始终看得见。”
 swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图应是生成的位图。瓷砖带可以用 CSS 或 SVG 图案：方格、白底蓝笔触、1 px 砖缝线。配白底、深钴蓝正文和浅蓝面板色；适合经典衬线。
+主图应是生成的位图。瓷砖带可以用CSS或SVG图案：方格、白底蓝笔触、1 px砖缝线。配白底、深钴蓝正文和浅蓝面板色；适合经典衬线。

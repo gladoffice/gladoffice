@@ -1,8 +1,8 @@
 ---
 id: ukiyo-e
 dimension: style
-name: "浮世绘"
-summary: "平涂色块、粗轮廓线和普鲁士蓝渐变，由雕版拓印而成。"
+name: “浮世绘”
+summary: “平涂色块、粗轮廓线和普鲁士蓝渐变，由雕版拓印而成。”
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。渐变色带可以用 CSS，从普鲁士蓝渐变到纸色。配暖纸色底、深蓝正文和一种朱红点缀；拉丁文字配安静的衬线，日文配明朝体。
+图像必须是生成的位图。渐变色带可以用CSS，从普鲁士蓝渐变到纸色。配暖纸色底、深蓝正文和一种朱红点缀；拉丁文字配安静的衬线，日文配明朝体。

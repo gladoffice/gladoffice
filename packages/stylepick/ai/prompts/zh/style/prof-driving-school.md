@@ -1,8 +1,8 @@
 ---
 id: prof-driving-school
 dimension: style
-name: "驾校"
-summary: "交通标志的红黄蓝、粗壮的窄体字和标志式图标，套餐和价格排成大色块。"
+name: “驾校”
+summary: “交通标志的红黄蓝、粗壮的窄体字和标志式图标，套餐和价格排成大色块。”
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借交通标志的三角或圆形做图标外框。
 
 ## 避免
-方向盘图标、挂在手指上的车钥匙、车旁竖大拇指、到处贴的实习标志、带动态模糊的飞驰汽车。
+方向盘图标、挂在手指上的车钥匙、车旁竖大拇指、反复堆叠的教练车标识、带动态模糊的飞驰汽车。
 
 ## 生图提示词模板
 `Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`

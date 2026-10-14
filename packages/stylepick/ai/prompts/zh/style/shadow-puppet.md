@@ -1,8 +1,8 @@
 ---
 id: shadow-puppet
 dimension: style
-name: "皮影"
-summary: "染色的半透明皮革人偶和道具，镂空花纹，在温暖发光的幕后透光。"
+name: “皮影”
+summary: “染色的半透明皮革人偶和道具，镂空花纹，在温暖发光的幕后透光。”
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]
@@ -19,7 +19,7 @@ tier: full
 只借一样：一道背光的镂空花纹边框。
 
 ## 避免
-写实 3D、正面人脸、文字或印章、单片内的平滑渐变、不透光的实心片。
+写实3D、正面人脸、文字或印章、单片内的平滑渐变、不透光的实心片。
 
 ## 生图提示词模板
 `Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`

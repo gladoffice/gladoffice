@@ -1,8 +1,8 @@
 ---
 id: hollywood-regency
 dimension: style
-name: "好莱坞摄政风格"
-summary: "高光黑漆、镜面与黄铜，黑白地面，祖母绿或粉色拉扣丝绒，对称的房间。"
+name: “好莱坞摄政风格”
+summary: “高光黑漆、镜面与黄铜，黑白地面，祖母绿或粉色拉扣丝绒，对称的房间。”
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]

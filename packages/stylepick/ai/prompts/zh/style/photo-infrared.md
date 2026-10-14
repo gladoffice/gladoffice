@@ -1,8 +1,8 @@
 ---
 id: photo-infrared
 dimension: style
-name: "红外摄影"
-summary: "假彩色红外：粉白的树叶、深色的天空，熟悉的地方变得像梦。"
+name: “红外摄影”
+summary: “假彩色红外：粉白的树叶、深色的天空，熟悉的地方变得像梦。”
 swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
 winsBack: []
 finish: [matte]

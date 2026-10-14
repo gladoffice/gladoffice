@@ -1,8 +1,8 @@
 ---
 id: gothic-stopmotion
 dimension: style
-name: "哥特定格动画"
-summary: "细长的人偶、条纹、歪斜的建筑和月光般的蓝灰色调，古怪又阴森。"
+name: “哥特定格动画”
+summary: “细长的人偶、条纹、歪斜的建筑和月光般的蓝灰色调，古怪又阴森。”
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
@@ -19,7 +19,7 @@ tier: full
 只借一样：一种条纹图案，或一个歪斜的剪影。
 
 ## 避免
-血腥、真实的恐怖图像、角色的脸、明亮欢快的颜色、光滑的 CG 表面。
+血腥、真实的恐怖图像、角色的脸、明亮欢快的颜色、光滑的CG表面。
 
 ## 生图提示词模板
 `Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`

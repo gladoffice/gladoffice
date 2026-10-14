@@ -16,7 +16,7 @@ Divide the wall into large flat panels of Pompeian red and black, separated by p
 Borrow only a deep Pompeian red panel edged with a thin painted frame.
 
 ## Avoid
-Glossy paint, panels crowded with figures, ruins and broken columns, gold leaf.
+Glossy paint, panels crowded with figures, ruins and broken columns, gold leaf, religious figures.
 
 ## Image prompt template
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no human faces.`
+`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`

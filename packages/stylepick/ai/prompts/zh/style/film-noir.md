@@ -1,8 +1,8 @@
 ---
 id: film-noir
 dimension: style
-name: "黑色电影"
-summary: "高反差黑白、百叶窗的条纹影子和烟雾弥漫的夜。"
+name: “黑色电影”
+summary: “高反差黑白、百叶窗的条纹影子和烟雾弥漫的夜。”
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是位图。配黑底（这里允许纯黑）、米白正文和窄的高对比衬线或窄体无衬线。百叶窗影子可以用 CSS repeating-linear-gradient 叠在主图上。
+图像必须是位图。配黑底（这里允许纯黑）、米白正文和窄的高对比衬线或窄体无衬线。百叶窗影子可以用CSS repeating-linear-gradient叠在主图上。

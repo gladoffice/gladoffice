@@ -1,8 +1,8 @@
 ---
 id: carpathian-slipware
 dimension: style
-name: "Céramique des Carpates"
-summary: "Assiettes de terre rouge ornées d’engobe crème au barolet : coqs, étoiles, spirales et ondes ocre, brunes, vertes et bleues sous glaçure."
+name: "Céramique de Horezu"
+summary: "Céramique de Horezu, en Roumanie : assiettes de terre rouge ornées d’engobe crème au barolet, coqs, étoiles, spirales et ondes sous glaçure."
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ N’empruntez qu’une bande ondulée d’engobe crème sur brun.
 Les émaux vifs et saturés, la symétrie parfaite, la porcelaine blanche, les surfaces mates non émaillées.
 
 ## Modèle de prompt d’image
-`Carpathian slip-decorated pottery showing {subject}: a red earthenware plate with cream slip lines trailed from a horn, painted ochre, brown, green and cobalt motifs of roosters, stars, spirals, fir sprigs and wavy bands, glossy clear glaze, slight drips. No text, no logos, no faces.`
+`Horezu slip-decorated pottery showing {subject}: a red earthenware plate with cream slip lines trailed from a horn, painted ochre, brown, green and cobalt motifs of roosters, stars, spirals, fir sprigs and wavy bands, glossy clear glaze, slight drips. No text, no logos, no faces.`

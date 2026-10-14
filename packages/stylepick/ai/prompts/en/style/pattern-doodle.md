@@ -16,7 +16,7 @@ Draw the subject's outline in black fineliner, then divide its inside into eight
 Borrow only one band filled with a hand-drawn repeating pattern.
 
 ## Avoid
-Random scribbles, colour fills, computer-perfect patterns, patterns spilling into the background, mandalas treated as sacred.
+Random scribbles, colour fills, computer-perfect patterns, patterns spilling into the background, religious or ritual diagrams used as decoration.
 
 ## Image prompt template
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour.`
+`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`

@@ -19,4 +19,4 @@ Borrow only one realistic silhouette filled with flat colour and a thin wavering
 Cartoon proportions, glossy 3D shading, photographic texture showing through, recognisable real people.
 
 ## Image prompt template
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no recognisable real people.`
+`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`

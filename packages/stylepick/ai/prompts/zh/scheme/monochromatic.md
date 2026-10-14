@@ -1,8 +1,8 @@
 ---
 id: monochromatic
 dimension: scheme
-name: "同色系深浅"
-summary: "只用一个色相，靠明度和彩度做出四到六级。"
+name: “同色系深浅”
+summary: “只用一个色相，靠明度和彩度做出四到六级。”
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: haipai
 dimension: style
-name: "海派"
-summary: "大写意花鸟，笔墨快而湿，饱和的红绿点入浓墨之中。"
+name: “海派”
+summary: “大写意花鸟，笔墨快而湿，饱和的红绿点入浓墨之中。”
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]

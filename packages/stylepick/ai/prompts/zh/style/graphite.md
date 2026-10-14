@@ -1,8 +1,8 @@
 ---
 id: graphite
 dimension: style
-name: "铅笔素描"
-summary: "白纸上的铅笔素描：排线与揉擦分出多级调子，纸白做高光，边缘退成空白。"
+name: “铅笔素描”
+summary: “白纸上的铅笔素描：排线与揉擦分出多级调子，纸白做高光，边缘退成空白。”
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]

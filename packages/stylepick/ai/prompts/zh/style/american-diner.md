@@ -1,8 +1,8 @@
 ---
 id: american-diner
 dimension: style
-name: "美式餐馆"
-summary: "镀铬、红色卡座、棋盘格地板和薄荷绿吧台，五十年代的明亮灯光。"
+name: “美式餐馆”
+summary: “镀铬、红色卡座、棋盘格地板和薄荷绿吧台，五十年代的明亮灯光。”
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]

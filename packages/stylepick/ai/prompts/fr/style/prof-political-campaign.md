@@ -16,10 +16,10 @@ Tout doit se lire depuis une voiture qui passe : un sans étroit et épais, le 
 N’empruntez que le bandeau plein du nom avec une bande de date contrastée.
 
 ## À éviter
-Drapeaux qui flottent, étoiles et rayures en remplissage, poings levés, paire de couleurs copiée sur un vrai parti, foules qui acclament devant une tribune.
+Drapeaux qui flottent, étoiles et rayures en remplissage, poings levés, emblèmes de partis et slogans électoraux, paire de couleurs copiée sur un vrai parti, foules qui acclament devant une tribune.
 
 ## Modèle de prompt d’image
-`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no flags, no faces.`
+`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
 
 ## Au-delà des codes
-Tirez l’identité du plan ou de la silhouette de la circonscription ; faites des informations de vote le sujet principal, plus grandes que tout slogan ; imprimez en une couleur sur papier ordinaire, par économie assumée.
+Tirez l’identité du plan ou de la silhouette de la circonscription ; donnez le plus grand corps à la date et au lieu du vote, sans slogan ; imprimez en une couleur sur papier ordinaire, par économie assumée.

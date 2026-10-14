@@ -1,8 +1,8 @@
 ---
 id: lalava
 dimension: style
-name: "椰绳绑扎纹"
-summary: "椰壳纤维绳紧紧缠在梁柱上，绕出菱形和人字纹：浅褐配黑。"
+name: “椰绳绑扎纹”
+summary: “椰壳纤维绳紧紧缠在梁柱上，绕出菱形和人字纹：浅褐配黑。”
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一条浅褐与黑相间的菱形绑扎带，作边饰。
 
 ## 避免
-粗麻绳和编结绳结、航海俗套、第三种颜色、胶水或金属件。
+受限或家族传承的纹样、粗麻绳和编结绳结、航海俗套、第三种颜色、胶水或金属件。
 
 ## 生图提示词模板
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces.`
+`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`

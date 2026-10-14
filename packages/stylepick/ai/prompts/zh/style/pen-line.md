@@ -1,8 +1,8 @@
 ---
 id: pen-line
 dimension: style
-name: "钢笔线描淡彩"
-summary: "笃定的墨线、交叉排线的阴影，再上一层淡淡的双色水彩。"
+name: “钢笔线描淡彩”
+summary: “笃定的墨线、交叉排线的阴影，再上一层淡淡的双色水彩。”
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-主插图应是生成的位图。小的线描插图可以用 SVG，但要稀疏：一种线宽、圆头，只用墨色，少于 40 条路径，渲染后按 SVG 质检清单检查。底色用暖白，正文用近黑墨色。
+主插图应是生成的位图。小的线描插图可以用SVG，但要稀疏：一种线宽、圆头，只用墨色，少于40条路径，渲染后按SVG质检清单检查。底色用暖白，正文用近黑墨色。

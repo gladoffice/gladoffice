@@ -1,8 +1,8 @@
 ---
 id: dansaekhwa
 dimension: style
-name: "单色画"
-summary: "一种近中性色靠反复的手工痕迹铺满全幅，没有焦点物体。"
+name: “单色画”
+summary: “一种近中性色靠反复的手工痕迹铺满全幅，没有焦点物体。”
 swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
 winsBack: []
 finish: [matte]

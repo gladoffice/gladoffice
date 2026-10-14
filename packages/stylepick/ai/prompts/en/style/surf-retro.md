@@ -19,4 +19,4 @@ Borrow only a stylised curling wave in faded teal and white.
 Brand logos, glossy action-sports photography, neon, tropical clichés such as tiki idols.
 
 ## Image prompt template
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces.`
+`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`

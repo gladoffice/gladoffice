@@ -1,8 +1,8 @@
 ---
 id: lit-symbolist-poetry
 dimension: style
-name: "象征主义诗歌"
-summary: "暮色、镜子、百合和面纱溶在紫雾里，只暗示，不直说。"
+name: “象征主义诗歌”
+summary: “暮色、镜子、百合和面纱溶在紫雾里，只暗示，不直说。”
 swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
 winsBack: []
 finish: [matte]

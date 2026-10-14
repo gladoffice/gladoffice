@@ -19,4 +19,4 @@ N’empruntez qu’une forme postérisée aux bords boursouflés.
 Des courbes nettes dessinées à la main, des dégradés, plus de huit couleurs, si peu de couleurs que le sujet disparaît.
 
 ## Modèle de prompt d’image
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos.`
+`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`

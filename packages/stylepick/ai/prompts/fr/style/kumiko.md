@@ -2,7 +2,7 @@
 id: kumiko
 dimension: style
 name: "Kumiko"
-summary: "De fines baguettes de bois clair assemblées sans clous en treillis de chanvre, d’étoiles et de losanges, éclairées à travers le papier."
+summary: "Fines baguettes de bois clair assemblées sans clous en motifs de feuilles de chanvre, d’étoiles et de losanges, rétroéclairées à travers du papier."
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
 winsBack: []
 finish: [matte]

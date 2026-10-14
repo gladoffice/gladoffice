@@ -1,8 +1,8 @@
 ---
 id: celestial
 dimension: style
-name: "天体星象"
-summary: "深夜蓝底上，用细金线画的太阳、月亮、星星和星座连线。"
+name: “天体星象”
+summary: “深夜蓝底上，用细金线画的太阳、月亮、星星和星座连线。”
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]

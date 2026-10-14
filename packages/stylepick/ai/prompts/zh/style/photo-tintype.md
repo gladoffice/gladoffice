@@ -1,8 +1,8 @@
 ---
 id: photo-tintype
 dimension: style
-name: "湿版火棉胶"
-summary: "暗色金属板上的银灰影像，焦点极薄，边缘旋转虚化，留不规则浇药痕。"
+name: “湿版火棉胶”
+summary: “暗色金属板上的银灰影像，焦点极薄，边缘旋转虚化，留不规则浇药痕。”
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]

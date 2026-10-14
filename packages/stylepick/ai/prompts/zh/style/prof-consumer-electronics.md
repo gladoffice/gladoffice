@@ -1,8 +1,8 @@
 ---
 id: prof-consumer-electronics
 dimension: style
-name: "硬件与消费电子"
-summary: "无缝背景上的单件产品、玻璃金属上的精确反光、极简字体和大号参数，一屏一个卖点。"
+name: “硬件与消费电子”
+summary: “无缝背景上的单件产品、玻璃金属上的精确反光、极简字体和大号参数，一屏一个卖点。”
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
 winsBack: []
 finish: [matte]

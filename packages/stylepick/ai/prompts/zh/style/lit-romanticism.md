@@ -1,8 +1,8 @@
 ---
 id: lit-romanticism
 dimension: style
-name: "浪漫主义文学"
-summary: "压倒人的野性自然、月下废墟和云缝里的一块光，松动的油画笔触。"
+name: “浪漫主义文学”
+summary: “压倒人的野性自然、月下废墟和云缝里的一块光，松动的油画笔触。”
 swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
 winsBack: []
 finish: [matte]

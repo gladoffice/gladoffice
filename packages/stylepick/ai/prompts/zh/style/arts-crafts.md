@@ -1,8 +1,8 @@
 ---
 id: arts-crafts
 dimension: style
-name: "工艺美术运动"
-summary: "缠绕的植物和小鸟密密地平铺成循环纹样，暗绿和靛蓝，像木版印出来的。"
+name: “工艺美术运动”
+summary: “缠绕的植物和小鸟密密地平铺成循环纹样，暗绿和靛蓝，像木版印出来的。”
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lit-realism
 dimension: style
-name: "现实主义文学"
-summary: "用钢笔排线精确描绘的日常房间和街道，朴素的土色与窗光。"
+name: “现实主义文学”
+summary: “用钢笔排线精确描绘的日常房间和街道，朴素的土色与窗光。”
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]

@@ -16,7 +16,7 @@ Stretch everything sideways: a wide, low house whose hipped roofs overhang far b
 Borrow only a band of geometric leaded-glass pattern, or one long low horizontal line.
 
 ## Avoid
-Tall vertical compositions, gables and columns, bright plastic colours, curved forms.
+Tall vertical compositions, steep roofs and monumental classical porticoes, bright plastic colours, curved forms.
 
 ## Image prompt template
 `Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`

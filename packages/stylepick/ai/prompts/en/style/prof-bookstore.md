@@ -19,7 +19,7 @@ Borrow only the handwritten recommendation card or the one-colour rubber stamp.
 Stacks of books with a coffee cup and glasses, open books with pages fanning into birds, library-ladder clichés.
 
 ## Image prompt template
-`Independent bookstore style showing {subject}: warm wood shelves packed with book spines, handwritten cards clipped to shelf edges, kraft paper and rubber-stamp marks, soft lamplight. No readable text, no logos, no faces.`
+`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
 
 ## Beyond the convention
 Draw the shop as an illustrated floor plan by section; photograph shelves in shop light without tidying them; let weekly handwritten picks carry the identity.

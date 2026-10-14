@@ -1,8 +1,8 @@
 ---
 id: african-tropical-modernism
 dimension: style
-name: "非洲热带现代主义建筑"
-summary: "独立前后的混凝土建筑，深遮阳格栅、花格砖墙和宽挑檐，热带强光下投影分明。"
+name: “非洲热带现代主义建筑”
+summary: “独立前后的混凝土建筑，深遮阳格栅、花格砖墙和宽挑檐，热带强光下投影分明。”
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]

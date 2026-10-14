@@ -1,8 +1,8 @@
 ---
 id: prof-design-studio
 dimension: style
-name: "设计工作室"
-summary: "一个超大的字体想法，严格的案例网格，黑白加一种亮色，敢于留空。"
+name: “设计工作室”
+summary: “一个超大的字体想法，严格的案例网格，黑白加一种亮色，敢于留空。”
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一行在页边被裁断的超大标题。
 
 ## 避免
-灯泡和铅笔图标、色轮图、斜着漂浮的样机手机、「创造体验」之类口号、整齐划一带悬停放大的方块。
+灯泡和铅笔图标、色轮图、斜着漂浮的样机手机、“创造体验”之类口号、整齐划一带悬停放大的方块。
 
 ## 生图提示词模板
 `Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`

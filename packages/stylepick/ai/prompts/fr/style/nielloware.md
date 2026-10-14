@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Montrez de près un bol, une boîte ou un plateau en argent. De fines volutes florales et des rameaux restent en argent poli ; le fond qui les sépare est rempli de nielle noire et lustrée, environ la moitié de la surface. Divisez l’objet en cartouches bordés de perlés étroits. Dorez quelques pétales au plus. Une seule lumière dure : l’argent brille, le noir reste profond.
+Montrez de près un bol, une boîte ou un plateau en argent. De fines volutes florales et des rameaux restent en argent poli ; le fond qui les sépare est rempli de nielle noir et lustré, environ la moitié de la surface. Divisez l’objet en cartouches bordés de perlés étroits. Dorez quelques pétales au plus. Une seule lumière dure : l’argent brille, le noir reste profond.
 
 ## En appoint
 N’empruntez qu’une frise de volutes argent sur noir comme cadre ou séparateur.

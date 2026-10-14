@@ -1,8 +1,8 @@
 ---
 id: chiy-screen
 dimension: style
-name: "芨芨草帘"
-summary: "一根根直立的草茎各缠上彩色毛线，拼成羊角纹和菱形，整面带细密的竖条纹。"
+name: “芨芨草帘”
+summary: “一根根直立的草茎各缠上彩色毛线，拼成羊角纹和菱形，整面带细密的竖条纹。”
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]

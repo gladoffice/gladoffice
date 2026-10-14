@@ -22,4 +22,4 @@ Storks with bundles, pink for girls and blue for boys, cartoon babies with huge 
 `Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
 
 ## Beyond the convention
-Choose one unexpected soft colour, like sage or clay, and drop the gender coding; photograph textiles at fabric scale to show softness; draw growth stages as a calm timeline rather than icons.
+Choose one unexpected soft colour, like sage or clay, and drop the gender coding; photograph a folded cotton muslin close enough to show its weave and the soft edge of the fold; draw growth stages as a calm timeline rather than icons.

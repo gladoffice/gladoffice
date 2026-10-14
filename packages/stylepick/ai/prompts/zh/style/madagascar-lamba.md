@@ -1,8 +1,8 @@
 ---
 id: madagascar-lamba
 dimension: style
-name: "马达加斯加织物"
-summary: "野蚕丝和酒椰纤维手织的条纹布，宽窄不一，染成棕褐、铁锈、橄榄等土色。"
+name: “马达加斯加织物”
+summary: “野蚕丝和酒椰纤维手织的条纹布，宽窄不一，染成棕褐、铁锈、橄榄等土色。”
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
 winsBack: []
 finish: [matte]

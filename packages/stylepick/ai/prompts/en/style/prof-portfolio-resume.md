@@ -19,7 +19,7 @@ Borrow only the strong name line with one accent colour for links.
 Percentage skill bars, a circular headshot, dotted timelines, grids of software logos, dark templates with neon headings.
 
 ## Image prompt template
-`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No readable text, no logos, no faces.`
+`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
 
 ## Beyond the convention
 Lead with one project told in depth instead of twelve thumbnails; pick a typeface that suits the trade; show real numbers and artefacts such as a sketch or a chart.

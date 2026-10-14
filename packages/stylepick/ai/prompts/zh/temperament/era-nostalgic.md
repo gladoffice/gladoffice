@@ -1,8 +1,8 @@
 ---
 id: era-nostalgic
 dimension: temperament
-name: "怀旧"
-summary: "向后看：更早年代的质感、颜色和形。"
+name: “怀旧”
+summary: “向后看：更早年代的质感、颜色和形。”
 ---
 
 ## 语气与光线

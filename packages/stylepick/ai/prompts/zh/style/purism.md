@@ -1,8 +1,8 @@
 ---
 id: purism
 dimension: style
-name: "纯粹主义"
-summary: "机器般干净的静物：瓶与杯化为相互咬合的平面剪影，柔和的赤陶、灰、奶白和蓝。"
+name: “纯粹主义”
+summary: “机器般干净的静物：瓶与杯化为相互咬合的平面剪影，柔和的赤陶、灰、奶白和蓝。”
 swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]

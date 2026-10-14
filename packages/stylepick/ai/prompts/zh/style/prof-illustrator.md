@@ -1,8 +1,8 @@
 ---
 id: prof-illustrator
 dimension: style
-name: "插画师与艺术家"
-summary: "作品完整地放在浅色底上，旁边是速写本，界面里有几处手绘痕迹。"
+name: “插画师与艺术家”
+summary: “作品完整地放在浅色底上，旁边是速写本，界面里有几处手绘痕迹。”
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
@@ -22,4 +22,4 @@ tier: short
 `Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
 
 ## 不落俗套的做法
-每个系列一个长页面；草图和成品同尺寸并排；把商店页做成挂满印刷品的架子。
+每个系列一个长页面；草图和成品同尺寸并排；把商店页做成印刷品陈列架，展示实拍的纸张纹理。

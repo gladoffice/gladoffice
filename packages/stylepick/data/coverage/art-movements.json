@@ -495,7 +495,7 @@
     "en": "Psychedelic art"
   },
   {
-    "id": "web1",
+    "id": "net-art",
     "zh": "数字艺术与网络艺术",
     "en": "Digital and net art"
   },
@@ -640,9 +640,10 @@
     "en": "Nsukka school"
   },
   {
-    "id": "african-modernism",
+    "id": null,
     "zh": "非洲现代主义",
-    "en": "African modernism"
+    "en": "African modernism",
+    "excluded": "No single continent-wide visual style can stand for African modernisms; covered by named schools (ethiopian-modernism, nsukka-school, poto-poto). Codex review, 2026-10-14."
   },
   {
     "id": "neo-concrete",
@@ -665,8 +666,9 @@
     "en": "Latin American kinetic art"
   },
   {
-    "id": "mexican-linocut",
+    "id": null,
     "zh": "墨西哥版画工作坊",
-    "en": "Popular graphic workshop prints"
+    "en": "Popular graphic workshop prints",
+    "excluded": "A workshop-specific visual treatment still needs research; a generic linocut entry duplicated woodcut and was dropped. Codex review, 2026-10-14; Tom to decide."
   }
 ]

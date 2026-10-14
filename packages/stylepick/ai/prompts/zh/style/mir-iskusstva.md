@@ -1,8 +1,8 @@
 ---
 id: mir-iskusstva
 dimension: style
-name: "艺术世界派"
-summary: "怀旧而如舞台的园林景：水粉暮色天空前的黑色剪影，细笔装饰，柔玫瑰与暗金。"
+name: “艺术世界派”
+summary: “怀旧而如舞台的园林景：水粉暮色天空前的黑色剪影，细笔装饰，柔玫瑰与暗金。”
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
 winsBack: []
 finish: [matte]

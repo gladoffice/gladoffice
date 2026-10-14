@@ -1,8 +1,8 @@
 ---
 id: charcoal
 dimension: style
-name: "炭笔"
-summary: "揉擦出的暗部、擦出来的高光，在粗纹纸上画出强烈的明暗。"
+name: “炭笔”
+summary: “揉擦出的暗部、擦出来的高光，在粗纹纸上画出强烈的明暗。”
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-插图必须是生成的位图；不要用 SVG 滤镜模仿炭笔。底色用米白纸色，正文近黑，次要文字用灰。需要点缀时，只少量用一种低饱和的土色。
+插图必须是生成的位图；不要用SVG滤镜模仿炭笔。底色用米白纸色，正文近黑，次要文字用灰。需要点缀时，只少量用一种低饱和的土色。

@@ -1,8 +1,8 @@
 ---
 id: nouveau-realisme
 dimension: style
-name: "新现实主义"
-summary: "用真实日常物当材料：塞满盒子的同一种物件、压扁的金属、撕开的层层街头海报。"
+name: “新现实主义”
+summary: “用真实日常物当材料：塞满盒子的同一种物件、压扁的金属、撕开的层层街头海报。”
 swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
@@ -19,4 +19,4 @@ tier: short
 可读的字母或标语、真实品牌标志、画出来的仿真物、整齐排列、数码拼贴。
 
 ## 生图提示词模板
-`Nouveau réalisme assemblage of {subject}: dozens of identical everyday objects packed into a clear box, crushed compressed metal, torn layers of weathered street posters with no readable lettering, real things used as the material. No text, no letters, no logos, no faces.`
+`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`

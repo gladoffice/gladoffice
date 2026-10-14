@@ -1,8 +1,8 @@
 ---
 id: pyrography
 dimension: style
-name: "烙画"
-summary: "用烙笔在浅色木头上烫出图像，褐色从浅焦黄到近黑。"
+name: “烙画”
+summary: “用烙笔在浅色木头上烫出图像，褐色从浅焦黄到近黑。”
 swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]

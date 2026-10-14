@@ -1,8 +1,8 @@
 ---
 id: creole-lambrequin-house
 dimension: style
-name: "克里奥尔花边木屋"
-summary: "海岛木屋：深檐廊，檐口挂镂空花边，白色或粉彩墙面，波纹铁皮屋顶。"
+name: “克里奥尔花边木屋”
+summary: “海岛木屋：深檐廊，檐口挂镂空花边，白色或粉彩墙面，波纹铁皮屋顶。”
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一样：色块上沿一道蕾丝般的檐口花边。
 
 ## 避免
-有人物的种植园场景、繁复的维多利亚姜饼屋装饰、荧光色涂料、现代玻璃加建。
+有人物的种植园场景、过度繁复的维多利亚式镂空木饰、荧光色涂料、现代玻璃加建。
 
 ## 生图提示词模板
 `Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`

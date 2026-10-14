@@ -19,4 +19,4 @@ Borrow only the four-step olive-green palette.
 More than four colours, smooth gradients, blurry scaling, high-resolution detail, known games or characters.
 
 ## Image prompt template
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no copyrighted characters.`
+`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`

@@ -1,8 +1,8 @@
 ---
 id: product-design-sketch
 dimension: style
-name: "产品设计手绘"
-summary: "物件的快速透视图，保留结构线，冷灰马克笔上调子，一个强调色，白色高光。"
+name: “产品设计手绘”
+summary: “物件的快速透视图，保留结构线，冷灰马克笔上调子，一个强调色，白色高光。”
 swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
 winsBack: []
 finish: [matte]

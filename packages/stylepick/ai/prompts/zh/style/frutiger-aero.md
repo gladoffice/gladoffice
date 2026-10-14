@@ -1,8 +1,8 @@
 ---
 id: frutiger-aero
 dimension: style
-name: "千禧水润"
-summary: "蓝天、绿草、清水和气泡，处处是湿润光亮的高光与水蓝渐变。"
+name: “千禧水润”
+summary: “蓝天、绿草、清水和气泡，处处是湿润光亮的高光与水蓝渐变。”
 swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]

@@ -1,8 +1,8 @@
 ---
 id: sgraffito-pottery
 dimension: style
-name: "剔花陶"
-summary: "深色化妆土刮穿露出浅色陶胎，粗犷的刻纹绕着弧形器身展开。"
+name: “剔花陶”
+summary: “深色化妆土刮穿露出浅色陶胎，粗犷的刻纹绕着弧形器身展开。”
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]

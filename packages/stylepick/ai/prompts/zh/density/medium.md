@@ -1,8 +1,8 @@
 ---
 id: medium
 dimension: density
-name: "中"
-summary: "内容和留白节奏均衡。"
+name: “中”
+summary: “内容和留白节奏均衡。”
 ---
 
 ## 怎么用

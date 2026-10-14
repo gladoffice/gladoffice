@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Mettez dehors tout ce qu’un bâtiment cache d’habitude : treillis d’acier, contreventements en croix, cages d’ascenseur vitrées, tubes d’escalier et grosses gaines. Peignez les réseaux par fonction en couleurs primaires franches, rouge pour la circulation, bleu pour l’air, jaune pour l’électricité, vert pour l’eau, sur un acier gris-blanc et un verre clair. Dessinez nœuds, boulons et attaches de câbles avec netteté, et gardez une forme simple de boîte ou de longue halle.
+Mettez dehors tout ce qu’un bâtiment cache d’habitude : treillis d’acier, contreventements en croix, cages d’ascenseur vitrées, tubes d’escalier et grosses gaines. Peignez les réseaux par fonction en aplats de couleurs distinctes, rouge pour la circulation, bleu pour l’air, jaune pour l’électricité, vert pour l’eau, sur un acier gris-blanc et un verre clair. Dessinez nœuds, boulons et attaches de câbles avec netteté, et gardez une forme simple de boîte ou de longue halle.
 
 ## En appoint
-N’empruntez qu’un élément de structure apparent peint d’une seule couleur primaire.
+N’empruntez qu’un élément de structure apparent peint d’un seul aplat de couleur.
 
 ## À éviter
 La rouille et la ruine, le laiton steampunk, la structure cachée sous un bardage lisse, des couleurs sans système.

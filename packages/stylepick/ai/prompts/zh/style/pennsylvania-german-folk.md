@@ -1,8 +1,8 @@
 ---
 id: pennsylvania-german-folk
 dimension: style
-name: "宾夕法尼亚德裔民间艺术"
-summary: "米色纸上墨线加淡彩，郁金香、心形和成对小鸟严格对称，配圆形谷仓星纹。"
+name: “宾夕法尼亚德裔民间艺术”
+summary: “米色纸上墨线加淡彩，郁金香、心形和成对小鸟严格对称，配圆形谷仓星纹。”
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: photo-macro
 dimension: style
-name: "微距"
-summary: "一个小细节铺满画面，极薄的一条清晰带浮在柔和的奶油状虚化里。"
+name: “微距”
+summary: “一个小细节铺满画面，极薄的一条清晰带浮在柔和的奶油状虚化里。”
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]

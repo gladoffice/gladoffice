@@ -1,8 +1,8 @@
 ---
 id: dymkovo
 dimension: style
-name: "德姆科沃泥塑"
-summary: "敦实的手捏泥塑动物，刷成粉白，画满鲜艳的圆点、圆圈、波浪线和格子。"
+name: “德姆科沃泥塑”
+summary: “敦实的手捏泥塑动物，刷成粉白，画满鲜艳的圆点、圆圈、波浪线和格子。”
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]

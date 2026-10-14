@@ -16,7 +16,7 @@ Work on fine white or ecru linen, all in tone-on-tone thread. Pull threads to op
 Borrow a single zigzag band of open-work triangles as a border.
 
 ## Avoid
-Coloured threads, floral needlepoint, machine lace, lace covering a whole interior.
+Coloured threads, floral embroidery, machine lace, lace covering a whole interior.
 
 ## Image prompt template
 `{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`

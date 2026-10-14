@@ -1,8 +1,8 @@
 ---
 id: us-comic
 dimension: style
-name: "美式漫画"
-summary: "粗重收尖的黑色墨线、强烈透视和本戴网点，平涂三原色。"
+name: “美式漫画”
+summary: “粗重收尖的黑色墨线、强烈透视和本戴网点，平涂三原色。”
 swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]

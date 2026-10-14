@@ -1,8 +1,8 @@
 ---
 id: tang-sancai
 dimension: style
-name: "唐三彩"
-summary: "琥珀黄、绿和米白的铅釉在模制陶器上彼此流淌，釉面光亮，底足露胎。"
+name: “唐三彩”
+summary: “琥珀黄、绿和米白的铅釉在模制陶器上彼此流淌，釉面光亮，底足露胎。”
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 镇墓兽等丧葬或宗教形象、锐利的彩绘勾线、哑光表面、均匀的平涂色块。
 
 ## 生图提示词模板
-`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures.`
+`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures, no human figurines, no religious figures, no funerary figures.`

@@ -16,7 +16,7 @@ Show several layers of thin, washed cotton quilted together with lines of small,
 Borrow only parallel rows of small running stitches over a plain area.
 
 ## Avoid
-Machine-straight stitching, satin-stitch fills, crisp new fabric, bright synthetic colours, motifs packed edge to edge.
+Machine-straight stitching, satin stitching that replaces all the running-stitch quilting, crisp new fabric, bright synthetic colours, motifs packed edge to edge.
 
 ## Image prompt template
 `Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`

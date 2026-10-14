@@ -1,8 +1,8 @@
 ---
 id: polish-folk-modern
 dimension: style
-name: "波兰现代民艺"
-summary: "层叠的民间剪纸公鸡、鸟和花束，以饱和平涂色重新画得干脆利落。"
+name: “波兰现代民艺”
+summary: “层叠的民间剪纸公鸡、鸟和花束，以饱和平涂色重新画得干脆利落。”
 swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]

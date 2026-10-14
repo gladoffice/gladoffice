@@ -1,8 +1,8 @@
 ---
 id: marquetry
 dimension: style
-name: "木片镶嵌画"
-summary: "按颜色和木纹挑选的木皮拼成画面，靠烫焦边缘做出明暗。"
+name: “木片镶嵌画”
+summary: “按颜色和木纹挑选的木皮拼成画面，靠烫焦边缘做出明暗。”
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]

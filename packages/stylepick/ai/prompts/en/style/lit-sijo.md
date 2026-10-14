@@ -22,4 +22,4 @@ Palace colour and gold, K-pop pastels, crowded detail.
 `Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
 
 ## Copy voice
-Three lines: a scene, a turn, then a final line that twists into a personal resolve or question; plain, meditative, close to speech. Avoid ornament and long build-up. Example: Snow lies on the plum branch; still the flowers open. I, who waited all winter, why do I still wait?
+Use three long rhythmic lines: introduce a scene, develop it, then turn toward a personal reflection or question; place a pause within each line. Plain, meditative, close to speech. Avoid ornament. Example in prose: Snow lies on the plum branch; beneath it the buds keep swelling; I too have waited all winter, so why am I the one who doubts?

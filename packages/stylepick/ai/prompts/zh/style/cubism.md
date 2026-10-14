@@ -1,8 +1,8 @@
 ---
 id: cubism
 dimension: style
-name: "立体主义"
-summary: "物件被拆成重叠的切面，同时从几个角度看，用低饱和的赭石和灰。"
+name: “立体主义”
+summary: “物件被拆成重叠的切面，同时从几个角度看，用低饱和的赭石和灰。”
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-图像必须是生成的位图。切面背景可以用几个 CSS clip-path 多边形，两三种低饱和色调。配低饱和的赭石或灰底、深棕正文，以及几何或怪诞无衬线展示字。
+图像必须是生成的位图。切面背景可以用几个CSS clip-path多边形，两三种低饱和色调。配低饱和的赭石或灰底、深棕正文，以及几何或怪诞无衬线展示字。

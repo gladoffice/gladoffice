@@ -1,8 +1,8 @@
 ---
 id: gradient-mesh
 dimension: style
-name: "弥散渐变"
-summary: "柔和模糊的色域彼此交融，几个发着微光的简单形体漂浮其中。"
+name: “弥散渐变”
+summary: “柔和模糊的色域彼此交融，几个发着微光的简单形体漂浮其中。”
 swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
 winsBack: [gradient-as-image]
 finish: [gradient]

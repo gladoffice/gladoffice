@@ -16,7 +16,7 @@ Dessinez une maison de plain-pied au toit plat et mince qui déborde sur des pou
 N’empruntez que la palette moutarde, olive et noyer, ou une silhouette à pieds fuselés.
 
 ## À éviter
-Les étoiles atomiques partout, les accessoires kitsch de diner, les toits en pente, le plastique brillant, un intérieur sombre.
+Les étoiles atomiques partout, les accessoires kitsch de diner, les toits historicisants très pentus et les lucarnes décoratives, le plastique brillant, un intérieur sombre.
 
 ## Modèle de prompt d’image
 `Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`

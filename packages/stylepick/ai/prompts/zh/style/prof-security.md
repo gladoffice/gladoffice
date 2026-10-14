@@ -1,8 +1,8 @@
 ---
 id: prof-security
 dimension: style
-name: "安保"
-summary: "黑配安全黄，稳定泛光下的门禁设备，标牌直接写清监控范围和联系人。"
+name: “安保”
+summary: “黑配安全黄，稳定泛光下的门禁设备，标牌直接写清监控范围和联系人。”
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
 winsBack: []
 finish: [matte]

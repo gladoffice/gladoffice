@@ -1,8 +1,8 @@
 ---
 id: blaudruck
 dimension: style
-name: "中欧蓝印布"
-summary: "深靛蓝麻布上留白的木模小花、圆点和花边，中欧的防染印花。"
+name: “中欧蓝印布”
+summary: “深靛蓝麻布上留白的木模小花、圆点和花边，中欧的防染印花。”
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一条深蓝底白色点纹的花边，作边框或分隔。
 
 ## 避免
-第三种颜色、矢量般光滑的边、单个巨大纹样、褪色的牛仔浅蓝。
+第三种颜色、矢量般光滑的边、单个巨大纹样、写实的布料褶皱、褪色的牛仔浅蓝。
 
 ## 生图提示词模板
 `Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`

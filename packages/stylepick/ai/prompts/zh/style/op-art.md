@@ -1,8 +1,8 @@
 ---
 id: op-art
 dimension: style
-name: "欧普艺术"
-summary: "精确的黑白条纹和方格弯曲、鼓胀，让画面看起来在动。"
+name: “欧普艺术”
+summary: “精确的黑白条纹和方格弯曲、鼓胀，让画面看起来在动。”
 swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]

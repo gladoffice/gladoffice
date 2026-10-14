@@ -19,4 +19,4 @@ Borrow only the ochre plaster texture with a row of beam ends and their shadows.
 Sharp concrete corners, bright paint, lush greenery, stock dunes, worship scenes, sunset kitsch.
 
 ## Image prompt template
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard midday shadows, pale sky. No text, no logos, no people, no religious figures.`
+`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`

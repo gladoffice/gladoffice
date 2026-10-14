@@ -16,7 +16,7 @@ Montrez le sujet à la fois comme une carte et comme une image : bâtiments vus
 N’empruntez qu’une rangée de minuscules cyprès en aplat sur papier crème.
 
 ## À éviter
-Calligraphie et inscriptions, figures religieuses, modelé et profondeur, or partout, ambiance brumeuse de jardin persan.
+Calligraphie et inscriptions, figures religieuses, modelé et profondeur, or partout, flou atmosphérique qui masque les bâtiments.
 
 ## Modèle de prompt d’image
 `Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`

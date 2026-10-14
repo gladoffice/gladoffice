@@ -1,8 +1,8 @@
 ---
 id: barro-negro
 dimension: style
-name: "瓦哈卡黑陶"
-summary: "烟熏黑陶上磨光面与哑光面交替，镂空和刻花，低侧光下泛出暗铁色光泽。"
+name: “瓦哈卡黑陶”
+summary: “烟熏黑陶上磨光面与哑光面交替，镂空和刻花，低侧光下泛出暗铁色光泽。”
 swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]

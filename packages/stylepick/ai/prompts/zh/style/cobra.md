@@ -1,8 +1,8 @@
 ---
 id: cobra
 dimension: style
-name: "眼镜蛇画派"
-summary: "孩子画般的生物，鲜亮颜料直接出管厚涂，生涩的黑轮廓，画面拥挤热闹。"
+name: “眼镜蛇画派”
+summary: “孩子画般的生物，鲜亮颜料直接出管厚涂，生涩的黑轮廓，画面拥挤热闹。”
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: ryijy
 dimension: style
-name: "芬兰长绒挂毯"
-summary: "手结长绒羊毛挂毯：大而简单的形状，红、蓝、赭色互相交融，边缘消失在绒毛里。"
+name: “芬兰长绒挂毯”
+summary: “手结长绒羊毛挂毯：大而简单的形状，红、蓝、赭色互相交融，边缘消失在绒毛里。”
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]

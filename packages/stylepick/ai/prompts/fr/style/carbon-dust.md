@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Étalez de la poudre de carbone ou de graphite sur un papier légèrement grenu, aux pinceaux doux et à l’estompe, en dégradés lisses du gris pâle au presque noir. Enlevez les lumières à la gomme, puis affermissez à la plume fine les contours et les arêtes des coupes. Éclairez chaque structure par le haut à gauche. Présentez le sujet en coupe nette ou en spécimen isolé sur fond blanc, avec au plus une teinte chair ou bleue très légère.
+Étalez de la poudre de carbone ou de graphite sur un papier légèrement grenu, aux pinceaux doux et à l’estompe, en dégradés lisses du gris pâle au presque noir. Enlevez les lumières à la gomme, puis affermissez à la plume fine les contours et les arêtes des coupes. Éclairez chaque structure par le haut à gauche. Présentez le sujet en coupe nette ou en spécimen isolé centré sur fond blanc, avec au plus une teinte chair ou bleue très légère.
 
 ## En appoint
 N’empruntez qu’un dégradé gris carbone adouci, bordé d’un trait de plume net.

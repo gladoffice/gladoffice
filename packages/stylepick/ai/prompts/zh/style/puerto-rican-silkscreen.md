@@ -1,8 +1,8 @@
 ---
 id: puerto-rican-silkscreen
 dimension: style
-name: "波多黎各丝网海报"
-summary: "手刻漏版的四到六色丝网套印，棕榈、山丘和渔船，赭、橄榄绿、珊瑚和黑。"
+name: “波多黎各丝网海报”
+summary: “手刻漏版的四到六色丝网套印，棕榈、山丘和渔船，赭、橄榄绿、珊瑚和黑。”
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 政治标语和徽章、荧光墨、照片网点、数字般完美的对位、旅游海报俗套。
 
 ## 生图提示词模板
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No readable text, no logos, no political slogans, no faces.`
+`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`

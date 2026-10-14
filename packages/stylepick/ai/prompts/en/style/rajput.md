@@ -16,7 +16,7 @@ Divide the picture into a few flat, saturated colour fields: a hot red or yellow
 Borrow only a thick red border around a flat saturated colour field.
 
 ## Avoid
-Deities and devotional scenes, Persian-style misty landscapes, shading and depth, pastel colour, crowded figures.
+Deities and devotional scenes, photographic atmospheric blur, shading and depth, pastel colour, crowded figures.
 
 ## Image prompt template
 `Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`

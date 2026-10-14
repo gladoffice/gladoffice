@@ -1,8 +1,8 @@
 ---
 id: jeepney
 dimension: style
-name: "吉普尼彩绘"
-summary: "加长的镀铬客车，车身布满手绘条纹、火焰和风景，车头立着小马装饰，搪瓷色浓烈。"
+name: “吉普尼彩绘”
+summary: “加长的镀铬客车，车身布满手绘条纹、火焰和风景，车头立着小马装饰，搪瓷色浓烈。”
 swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]

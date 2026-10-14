@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Coupez l’image en deux. Les ombres sont dures, granuleuses, presque noires, au grain épais et grumeleux ; les hautes lumières restent douces et chaudes, teintées de pêche, de saumon ou de rose pâle. Peu de demi-teintes. Choisissez des formes nettes sur fond clair, arbres nus, toits, une chaise contre un mur, et laissez de grandes plages claires unies pour que la teinte du papier se lise.
+Traitez différemment les ombres et les hautes lumières. Les ombres sont dures, granuleuses, presque noires, au grain épais et grumeleux ; les hautes lumières restent douces et chaudes, teintées de pêche, de saumon ou de rose pâle. Peu de demi-teintes. Choisissez des formes nettes sur fond clair, arbres nus, toits, une chaise contre un mur, et laissez de grandes plages claires unies pour que la teinte du papier se lise.
 
 ## En appoint
 N’empruntez que les hautes lumières pêche contre un noir granuleux.

@@ -1,8 +1,8 @@
 ---
 id: prof-farm
 dimension: style
-name: "农场与农业"
-summary: "田野、泥土和农产品的纪实摄影，大地的绿与棕，朴素结实的字体。"
+name: “农场与农业”
+summary: “田野、泥土和农产品的纪实摄影，大地的绿与棕，朴素结实的字体。”
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
 winsBack: []
 finish: [matte]

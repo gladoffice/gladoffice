@@ -1,8 +1,8 @@
 ---
 id: voronoi-cells
 dimension: style
-name: "泰森多边形"
-summary: "主体被切成不规则的凸多边形，边缘处小、平坦处大，每格一个平涂色。"
+name: “泰森多边形”
+summary: “主体被切成不规则的凸多边形，边缘处小、平坦处大，每格一个平涂色。”
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]

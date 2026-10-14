@@ -1,8 +1,8 @@
 ---
 id: iron-lace-terrace
 dimension: style
-name: "铸铁花边排屋"
-summary: "一排排窄长的维多利亚式排屋，铸铁花边阳台把镂空纹样的影子投在灰泥墙上。"
+name: “铸铁花边排屋”
+summary: “一排排窄长的维多利亚式排屋，铸铁花边阳台把镂空纹样的影子投在灰泥墙上。”
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
 winsBack: []
 finish: [matte]

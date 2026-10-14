@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Traitez l’image comme un sol poli vu de dessus. Sur un ciment clair, semez des éclats anguleux de trois tailles, répartis régulièrement, sans amas ni chevauchement. Dessinez le sujet en zones planes d’une autre teinte de fond ou d’un autre mélange d’éclats, cernées de fines baguettes de laiton, comme on compartimente un sol coulé. Quatre ou cinq couleurs d’éclats, dont une proche du fond. Lumière plate, à peine un reflet de polissage.
+Traitez l’image comme un sol poli vu de dessus. Sur un ciment clair, semez des éclats anguleux de trois tailles, répartis régulièrement, sans amas ni chevauchement. Dessinez le sujet en zones planes d’une autre teinte de fond ou d’un autre mélange d’éclats, cernées de fines baguettes de laiton, comme on compartimente un sol coulé. Quatre ou cinq couleurs d’éclats. Lumière plate, à peine un reflet de polissage.
 
 ## En appoint
 N’empruntez qu’un fond clair parsemé d’éclats de trois tailles.

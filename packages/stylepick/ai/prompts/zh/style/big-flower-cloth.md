@@ -1,8 +1,8 @@
 ---
 id: big-flower-cloth
 dimension: style
-name: "大花布"
-summary: "饱和的红、绿或蓝棉布上，平印着硕大的牡丹和叶子，被面和门帘上的乡土花布。"
+name: “大花布”
+summary: “饱和的红、绿或蓝棉布上，平印着硕大的牡丹和叶子，被面和门帘上的乡土花布。”
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]

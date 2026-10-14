@@ -1,8 +1,8 @@
 ---
 id: check
 dimension: base
-name: "检查"
-summary: "完整做完，限定轮次地检查，确认所选风格没有被改掉。"
+name: “检查”
+summary: “完整做完，限定轮次地检查，确认所选风格没有被改掉。”
 ---
 
 ## 必须

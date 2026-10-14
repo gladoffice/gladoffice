@@ -1,8 +1,8 @@
 ---
 id: space-age-interior
 dimension: style
-name: "太空时代室内"
-summary: "白色模压玻璃钢胶囊椅、球形灯、弧形固定座位和圆窗，橙白配镀铬。"
+name: “太空时代室内”
+summary: “白色模压玻璃钢胶囊椅、球形灯、弧形固定座位和圆窗，橙白配镀铬。”
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []
 finish: [matte]

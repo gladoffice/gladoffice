@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Construisez la scène comme un lieu clos : de hauts murs de stuc presque nus autour d’une cour ou d’un passage, chaque pan d’une couleur saturée, rose, ocre, violet ou terre cuite, parfois blanc. Peu d’ouvertures : une fente, une porte profonde, une échancrure sur le ciel. Les murs se rencontrent d’équerre, s’effilent ou partent en biais. Un soleil dur donne à chaque pan une face claire et une ombre profonde. Un seul élément immobile : canal d’eau, marche de pierre ou arbre. Plus de la moitié du cadre reste mur nu.
+Construisez la scène comme un lieu clos : de hauts murs de stuc presque nus autour d’une cour ou d’un passage, chaque pan d’une couleur saturée, rose, ocre, violet ou terre cuite, parfois blanc. Peu d’ouvertures : une fente, une porte profonde, une échancrure sur le ciel. Les murs se rencontrent d’équerre, s’effilent ou partent en biais. Un soleil dur donne à chaque pan une face claire et une ombre profonde. Un seul élément immobile : canal d’eau, marche de pierre ou arbre. Plus de la moitié du cadre reste mur nu.
 
 ## En appoint
 N’empruntez qu’un pan rose ou ocre saturé contre du blanc uni.

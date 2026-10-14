@@ -19,4 +19,4 @@ N’empruntez que le chatoiement du pāua, ou un brin de rouge pōhutukawa.
 Mascottes de marques, blagues de moutons, drapeaux, sculpture maorie ou motifs de tā moko en décor.
 
 ## Modèle de prompt d’image
-`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small corrugated-iron beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`
+`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small weatherboard beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`

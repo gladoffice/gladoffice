@@ -1,8 +1,8 @@
 ---
 id: arte-madi
 dimension: style
-name: "马迪艺术"
-summary: "跳出矩形的趣味几何：带缺口和斜边的异形画布，平涂原色，铰链连接的板块挂在白墙上。"
+name: “马迪艺术”
+summary: “跳出矩形的趣味几何：带缺口和斜边的异形画布，平涂原色，铰链连接的板块挂在白墙上。”
 swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]

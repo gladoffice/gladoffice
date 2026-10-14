@@ -2,24 +2,24 @@
 id: lit-persian-classical-poetry
 dimension: style
 name: "Poésie persane classique"
-summary: "Un jardin clos à l’aube, un rossignol sur un rosier, cyprès et canal d’eau, dans une marge de manuscrit pailletée d’or."
-swatch: ["#F1E7D0", "#1F3F7A", "#3A9A9A", "#C8475A", "#C9A04A"]
+summary: "Une seule branche de rosier et un rossignol peints en gros plan sur une laque sombre et brillante, fines nervures d’or, léger craquelé."
+swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
-finish: [matte, metallic]
+finish: [metallic]
 tier: short
 ---
 
 ## Technique
-Déployez un jardin clos à l’aube en perspective plate et plongeante : canal d’eau rectiligne, cyprès élancés, un rosier et un seul rossignol. Encadrez-le d’une large marge de papier pailleté d’or, comme une page de manuscrit. Couleurs de pierres précieuses en aplats, lapis, turquoise et rose, l’or réservé à la marge. Le jardin reste calme et ordonné.
+Peignez de près une branche de rosier et un rossignol, comme sur un plumier en papier mâché laqué : fond sang-de-bœuf ou presque noir, pétales en glacis rose translucides, fins rehauts blancs, feuilles vert sourd, nervures d’or. Motif au centre, bordure sombre et unie, vernis chaud et brillant au léger craquelé. Ni paysage, ni jardin plongeant, ni marges de manuscrit.
 
 ## En appoint
-N’empruntez qu’une marge pailletée d’or, ou une seule rose avec son rossignol.
+N’empruntez qu’une branche de rosier avec un petit oiseau sur fond de laque sombre.
 
 ## À éviter
-Les personnages de cour, la calligraphie en décor, les clichés de bazar et de tapis volant.
+Les jardins plongeants bordés d’or (c’est la miniature persane), les personnages de cour, la calligraphie en décor, les tapis volants.
 
 ## Modèle de prompt d’image
-`Persian classical poetry mood showing {subject}: a walled garden at dawn, a nightingale on a rose branch, slender cypresses and a straight running water channel, framed by gold-flecked manuscript margin paper, flat jewel colours of lapis, turquoise, rose and gold. No text, no calligraphy, no religious figures, no faces.`
+`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
 
 ## Ton des textes
-Distiques autonomes qui finissent sur le même mot-refrain ; la rose et le rossignol, le vin et l’heure qui passe, le désir tourné en esprit, le poète signant le dernier distique de son nom de plume. Évitez la brutalité de la prose. Exemple : La rose reste une semaine au jardin ; le rossignol a répété son chagrin toute l’année.
+Inspirez-vous du ghazal : distiques autonomes, refrain repris en fin de distique, désir et esprit ; gardez la voix anonyme. Évitez la brutalité de la prose. Exemple : La rose reste une semaine au jardin ; le rossignol a répété son chagrin toute l’année.

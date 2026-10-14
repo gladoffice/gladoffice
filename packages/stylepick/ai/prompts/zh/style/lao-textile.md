@@ -1,8 +1,8 @@
 ---
 id: lao-textile
 dimension: style
-name: "老挝织锦"
-summary: "加纬织出的菱形、钩形和蛇形卷纹，深红或靛蓝丝底上织入金线。"
+name: “老挝织锦”
+summary: “加纬织出的菱形、钩形和蛇形卷纹，深红或靛蓝丝底上织入金线。”
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]

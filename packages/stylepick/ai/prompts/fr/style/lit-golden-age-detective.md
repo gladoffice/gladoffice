@@ -22,4 +22,4 @@ Le sang, la pluie et le néon du roman noir, les clichés de loupe et de casquet
 `Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
 
 ## Ton des textes
-Troisième personne vive et urbaine ; indices exposés loyalement, dialogues polis, humour pince-sans-rire, tout se résout dans une récapitulation calme. Évitez le gore et la noirceur. Exemple : La pendule s’était arrêtée à quatre heures dix, ce qui était curieux, puisque tous affirmaient l’avoir entendue sonner cinq coups.
+Narration vive à la troisième personne, au ton raffiné ; indices exposés loyalement, dialogues polis, humour pince-sans-rire, tout se résout dans une récapitulation calme. Évitez le gore et la noirceur. Exemple : La pendule s’était arrêtée à quatre heures dix, ce qui était curieux, puisque tous affirmaient l’avoir entendue sonner cinq coups.

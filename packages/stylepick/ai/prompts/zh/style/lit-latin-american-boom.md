@@ -1,8 +1,8 @@
 ---
 id: lit-latin-american-boom
 dimension: style
-name: "拉美文学爆炸"
-summary: "一座像折叠地图的殖民老城迷宫，几个年代叠在同一条街上，雨落在瓦屋顶。"
+name: “拉美文学爆炸”
+summary: “一座像折叠地图的殖民老城迷宫，几个年代叠在同一条街上，雨落在瓦屋顶。”
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
 winsBack: []
 finish: [matte]

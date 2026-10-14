@@ -1,11 +1,11 @@
 ---
 id: alcohol-ink
 dimension: style
-name: "酒精墨水画"
-summary: "透明的宝石色墨水在光滑的合成纸上晕开，每一朵晕的边缘都有一道深色硬圈。"
+name: “酒精墨水画”
+summary: “透明的宝石色墨水在光滑的合成纸上晕开，每一朵晕的边缘都有一道深色硬圈。”
 swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
-finish: [matte, metallic]
+finish: [matte]
 tier: short
 ---
 
@@ -19,4 +19,4 @@ tier: short
 哑光不透明的颜色、叠成泥褐的交界、对称的曼陀罗布局、每道边都描金。
 
 ## 生图提示词模板
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, one or two rings traced in thin metallic gold. No text, no logos, no faces.`
+`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`

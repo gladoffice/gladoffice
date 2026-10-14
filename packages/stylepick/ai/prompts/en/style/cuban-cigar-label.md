@@ -16,7 +16,7 @@ Treat the subject as a small vignette, a palm-lined bay, a tobacco field, a stil
 Borrow only an embossed gold filigree frame with one coin-like seal.
 
 ## Avoid
-Real brand names and portraits, readable text, flat digital gold, modern sans-serif type, sparse layouts.
+Real brand names and portraits, lettering on seals or ribbons, flat digital gold, modern sans-serif type, sparse layouts.
 
 ## Image prompt template
-`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, medallions and coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No readable text, no real brand names, no portraits, no logos.`
+`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, blank ribbons and uninscribed ornamental medallions, coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No text, no lettering, no brand names, no logos, no portraits, no human faces.`

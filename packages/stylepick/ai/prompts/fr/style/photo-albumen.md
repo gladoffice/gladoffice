@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Tirez en bruns chauds qui virent au prune dans les ombres ; les blancs passent au crème et les tons les plus denses n’atteignent jamais le noir. Le détail est fin mais plus doux qu’un tirage moderne. Privilégiez architecture, paysage et nature morte pris au trépied, à hauteur d’œil, sous un ciel vide et pâle. Montez le tirage sur un carton crème avec un filet doré et une large marge.
+Tirez en bruns chauds qui virent au prune dans les ombres ; les blancs passent au crème et les tons les plus denses n’atteignent jamais le noir. Sur un papier fin enduit d’albumine, gardez un détail fin et une surface lisse, légèrement brillante. Privilégiez architecture, paysage et nature morte pris au trépied, à hauteur d’œil, sous un ciel vide et pâle. Montez le tirage sur un carton crème avec un filet doré et une large marge.
 
 ## En appoint
 N’empruntez que le virage sépia tirant vers le prune.
@@ -19,4 +19,4 @@ N’empruntez que le virage sépia tirant vers le prune.
 La teinte orange des « filtres vintage », les vignettages lourds, les bords déchirés, les fausses rayures, la distorsion du grand-angle moderne.
 
 ## Modèle de prompt d’image
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine soft detail, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`

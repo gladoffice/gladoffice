@@ -1,8 +1,8 @@
 ---
 id: canal-gables
 dimension: style
-name: "运河山墙屋"
-summary: "瘦高的砖砌联排屋，阶梯形和钟形山墙，白框窗，倒映在静水运河里。"
+name: “运河山墙屋”
+summary: “瘦高的砖砌联排屋，阶梯形和钟形山墙，白框窗，倒映在静水运河里。”
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]

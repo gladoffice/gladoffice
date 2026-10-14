@@ -1,8 +1,8 @@
 ---
 id: provencal-print
 dimension: style
-name: "普罗旺斯印花布"
-summary: "藏红花黄、茜草红、橄榄绿和深蓝的木模小印花，配条纹花边。"
+name: “普罗旺斯印花布”
+summary: “藏红花黄、茜草红、橄榄绿和深蓝的木模小印花，配条纹花边。”
 swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]

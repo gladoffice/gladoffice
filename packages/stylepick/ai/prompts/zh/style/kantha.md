@@ -1,8 +1,8 @@
 ---
 id: kantha
 dimension: style
-name: "康塔绗缝"
-summary: "几层旧棉布用密密的细小平针缝在一起，布面起伏，针脚绣出花、鱼和藤蔓。"
+name: “康塔绗缝”
+summary: “几层旧棉布用密密的细小平针缝在一起，布面起伏，针脚绣出花、鱼和藤蔓。”
 swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借素面上一行行平行的细小平针。
 
 ## 避免
-机缝般笔直的针脚、缎面绣满的块面、挺括的新布、合成染料的艳色、纹样挤得满满当当。
+机缝般笔直的针脚、用缎面绣完全取代平针绗缝、挺括的新布、合成染料的艳色、纹样挤得满满当当。
 
 ## 生图提示词模板
 `Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`

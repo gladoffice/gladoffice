@@ -1,8 +1,8 @@
 ---
 id: hard-scifi
 dimension: style
-name: "硬科幻"
-summary: "可信的工程机械：白色面板、清楚的接缝、一种橙色安全色、冷而均匀的光。"
+name: “硬科幻”
+summary: “可信的工程机械：白色面板、清楚的接缝、一种橙色安全色、冷而均匀的光。”
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-fragrance
 dimension: style
-name: "香水"
-summary: "柔和渐变底上一只雕塑感的瓶子，四周放原料，颜色取自香调，字体纤细、字距宽。"
+name: “香水”
+summary: “柔和渐变底上一只雕塑感的瓶子，四周放原料，颜色取自香调，字体纤细、字距宽。”
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
 winsBack: []
 finish: [gradient]
@@ -19,7 +19,7 @@ tier: short
 丝绸床单和裸露的肩膀、慢动作液体飞溅、金色闪光、每张图都有烟雾。
 
 ## 生图提示词模板
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and amber resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
 
 ## 不落俗套的做法
 把香调画成植物图谱或原料地图；拍实验室里的原料、滴管和试香纸；每款香水取主原料的颜色，满饱和度地用。

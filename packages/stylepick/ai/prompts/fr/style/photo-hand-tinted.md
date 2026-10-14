@@ -2,7 +2,7 @@
 id: photo-hand-tinted
 dimension: style
 name: "Photo coloriée à la main"
-summary: "Un tirage noir et blanc colorié à la main de teintes fines et transparentes, quelques zones laissées grises."
+summary: "Un tirage noir et blanc teinté à la main sur quelques zones seulement, avec des couleurs transparentes, le reste laissé gris."
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]

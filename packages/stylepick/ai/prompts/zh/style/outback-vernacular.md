@@ -1,8 +1,8 @@
 ---
 id: outback-vernacular
 dimension: style
-name: "澳洲内陆乡土"
-summary: "生锈的波纹铁皮、风车和褪色的手绘招牌，立在红土上，头顶是硬朗的蓝天。"
+name: “澳洲内陆乡土”
+summary: “生锈的波纹铁皮、风车和褪色的手绘招牌，立在红土上，头顶是硬朗的蓝天。”
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 沙丘、美国西部牛仔道具、夕阳俗套、拿原住民艺术当装饰、繁茂的绿色。
 
 ## 生图提示词模板
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded hand-painted roadhouse sign with no readable words, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: kano-school
 dimension: style
-name: "狩野派"
-summary: "金箔屏风上，以粗犷方折的墨线画出巨大的松与石，敷矿物绿和白。"
+name: “狩野派”
+summary: “金箔屏风上，以粗犷方折的墨线画出巨大的松与石，敷矿物绿和白。”
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]

@@ -19,4 +19,4 @@ Borrow only one wide painted establishing frame in muted earth tones with a sing
 Ligne-claire outlines, cartoon proportions, glossy digital airbrush, speech balloons, known characters.
 
 ## Image prompt template
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no copyrighted characters.`
+`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

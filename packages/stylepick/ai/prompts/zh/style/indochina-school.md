@@ -1,8 +1,8 @@
 ---
 id: indochina-school
 dimension: style
-name: "印度支那画派"
-summary: "细绢上柔和透明的层层淡彩：灰调的绿、粉和浅赭，荷塘与竹林沐在安静的光里。"
+name: “印度支那画派绢画”
+summary: “细绢上柔和透明的层层淡彩：灰调的绿、粉和浅赭，荷塘与竹林沐在安静的光里。”
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]

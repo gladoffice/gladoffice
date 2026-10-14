@@ -22,4 +22,4 @@ Le gore, les tentacules dans le ciel, les rendus brillants de créatures, les ch
 `New Weird mood showing {subject}: a sprawling city where architecture and living tissue have grown together, fungal towers, ribbed bone-white bridges and pulsing engine-hearts, crowded markets, dense pen-and-ink hatching with sickly watercolour washes, moss green, bone and dried-blood red. No text, no logos, no gore, no faces.`
 
 ## Ton des textes
-Phrases maximalistes et grouillantes, pleines de mots inventés ; le monstrueux décrit sur un ton neutre, l’œil sur le commerce et la politique de la ville. N’expliquez pas le monde et évitez l’effet de peur. Exemple : Le marché du pont vendait du verre de marée et des oiseaux greffés, et personne ne se retournait quand le pont respirait.
+Phrases maximalistes et grouillantes, pleines de mots inventés ; le monstrueux décrit sur un ton neutre, l’œil sur le commerce et la politique de la ville. N’expliquez pas le monde et évitez les sursauts de peur provoqués par un effet soudain. Exemple : Le marché du pont vendait du verre de marée et des oiseaux greffés, et personne ne se retournait quand le pont respirait.

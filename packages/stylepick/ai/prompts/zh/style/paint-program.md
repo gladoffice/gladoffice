@@ -1,8 +1,8 @@
 ---
 id: paint-program
 dimension: style
-name: "早期画图软件涂鸦"
-summary: "颤抖的鼠标线、油漆桶填色和喷枪点，鲜艳的默认色，白画布。"
+name: “早期画图软件涂鸦”
+summary: “颤抖的鼠标线、油漆桶填色和喷枪点，鲜艳的默认色，白画布。”
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 平滑的矢量线、柔边笔刷、渐变、熟练的写实明暗。
 
 ## 生图提示词模板
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos.`
+`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`

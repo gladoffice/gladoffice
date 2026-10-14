@@ -1,8 +1,8 @@
 ---
 id: ghadames-interior
 dimension: style
-name: "古达米斯彩绘室内"
-summary: "白灰室内，用红色粗笔画满三角、菱形和花边似的边饰，墙上挂小镜和铜盘。"
+name: “古达米斯彩绘室内”
+summary: “白灰室内，用红色粗笔画满三角、菱形和花边似的边饰，墙上挂小镜和铜盘。”
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]

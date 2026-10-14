@@ -1,8 +1,8 @@
 ---
 id: lit-song-ci-haofang
 dimension: style
-name: "宋词豪放"
-summary: "大江在峭壁下奔涌，风撕扯着浪头，用饱含水分的浓墨大笔画出。"
+name: “宋词豪放”
+summary: “大江在峭壁下奔涌，风撕扯着浪头，用饱含水分的浓墨大笔画出。”
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: german-modern
 dimension: style
-name: "德国现代功能主义"
-summary: "严格网格、白灰的产品表面、左对齐无衬线字，只有一处信号红。"
+name: “德国现代功能主义”
+summary: “严格网格、白灰的产品表面、左对齐无衬线字，只有一处信号红。”
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
 winsBack: []
 finish: [matte]

@@ -22,4 +22,4 @@ Coupes de champagne qui trinquent, explosions de confettis, guirlandes floues su
 `Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
 
 ## Au-delà des codes
-Publiez comme portfolio les plans et déroulés de vrais événements ; photographiez l’installation étape par étape ; donnez à chaque événement un petit kit de couleur, de lettre et de matière que les invités reconnaissent.
+Publiez comme portfolio les plans et déroulés de vrais événements ; photographiez l’installation étape par étape ; donnez à chaque événement un petit kit imprimé présentant ses couleurs, sa typographie et ses matières, reconnaissable par les invités.

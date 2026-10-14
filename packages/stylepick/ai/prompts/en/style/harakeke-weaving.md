@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## How it works
-Plait the surface from flat flax strips about a finger wide, crossing at forty-five degrees so the pattern runs diagonally. Use three tones: natural gold-green or straw, undyed cream, and strands dyed black; brown may stand in for black. Build the pattern from the weave itself, checks, stepped diagonals and zigzag bands, never painted on. Show the slight sheen and fibrous edges of each strip. Keep shapes square or oblong, like a kete bag or floor mat.
+Plait flat harakeke leaf strips about a finger wide, the two sets crossing at right angles, each running at about forty-five degrees to the bottom edge. Use three tones: natural gold-green or straw, undyed cream, and strands dyed black; brown may stand in for black. Build the pattern from the weave itself, checks, stepped diagonals and zigzag bands, never painted on. Show the slight sheen and fibrous edges of each strip. Keep shapes square or oblong, like a kete bag or floor mat.
 
 ## As an accent
 Borrow only a band of diagonal black-and-gold plaiting.
 
 ## Avoid
-Cloaks and featherwork, carving or tattoo patterns, bright synthetic dyes, generic wicker.
+Iwi-specific or restricted weaving patterns, cloaks and featherwork, carving or tattoo patterns, bright synthetic dyes, generic wicker.
 
 ## Image prompt template
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces.`
+`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`

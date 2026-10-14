@@ -1,7 +1,7 @@
 ---
 id: lit-griot-oral-epic
 dimension: style
-name: "Griot and oral epic"
+name: "Mande griot oral epic"
 summary: "A kora against a mud-brick wall at dusk, a night fire under a baobab, the wide Sahel horizon."
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
 winsBack: []
@@ -19,7 +19,7 @@ Borrow only a low wide horizon in laterite red and dusk brown.
 Costumed figures, masks, safari clichés, generic tribal patterns.
 
 ## Image prompt template
-`Griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
+`Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
 
 ## Copy voice
-Spoken performance: praise names and lineages, repetition, proverbs at each turn, the teller calling on listeners and swearing to the truth of the tale. Avoid written stiffness. Example: Listen, for I only repeat what my father's father told, and he never lied about rivers.
+Spoken performance: address listeners directly, repeat a short refrain and alternate narration with response, with a proverb at each turn; use invented secular episodes without personal names, ancestral claims or ritual formulas. Avoid written stiffness. Example: Listen: the road carried our question to the river, and the answer came back with the rain.

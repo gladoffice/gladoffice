@@ -1,8 +1,8 @@
 ---
 id: lit-russian-silver-age
 dimension: style
-name: "俄国白银时代"
-summary: "苍白的白夜笼罩花岗岩堤岸和运河，烛光地下室歌厅，新艺术风格的镜子。"
+name: “俄国白银时代”
+summary: “苍白的白夜笼罩花岗岩堤岸和运河，烛光地下室歌厅，新艺术风格的镜子。”
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]

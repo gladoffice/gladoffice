@@ -22,4 +22,4 @@ Bull and bear statues, piles of coins, rising arrows, glowing trading screens, c
 `Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
 
 ## Beyond the convention
-Photograph one long-term subject, such as a tree or a stone wall, over the years; make charts worth reading with small multiples; write plainly and let the numbers carry the confidence.
+Use an existing dated photo series of the same tree or stone wall, with matching crops; make charts worth reading with small multiples; write plainly and let the numbers carry the confidence.

@@ -1,8 +1,8 @@
 ---
 id: fui-hud
 dimension: style
-name: "科幻界面图形"
-summary: "暗色屏幕中央是主体的细线示意图，周围环绕仪表、括角和数据环。"
+name: “科幻界面图形”
+summary: “暗色屏幕中央是主体的细线示意图，周围环绕仪表、括角和数据环。”
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]

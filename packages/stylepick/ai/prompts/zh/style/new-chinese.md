@@ -1,8 +1,8 @@
 ---
 id: new-chinese
 dimension: style
-name: "新中式"
-summary: "安静的现代空间，配深色木格栅、水墨点缀、青瓷绿与暗红，墙面大量留白。"
+name: “新中式”
+summary: “安静的现代空间，配深色木格栅、水墨点缀、青瓷绿与暗红，墙面大量留白。”
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]

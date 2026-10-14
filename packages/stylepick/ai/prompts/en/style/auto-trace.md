@@ -19,4 +19,4 @@ Borrow only one posterized shape with blobby traced edges.
 Clean hand-drawn curves, gradients, more than eight colours, so few colours that the subject disappears.
 
 ## Image prompt template
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos.`
+`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`

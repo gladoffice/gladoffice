@@ -1,8 +1,8 @@
 ---
 id: arcade
 dimension: style
-name: "80 年代街机"
-summary: "纯黑底上的发光矢量线或粗像素精灵，扫描线与淡淡的荧光余晖。"
+name: “80年代街机”
+summary: “纯黑底上的发光矢量线或粗像素精灵，扫描线与淡淡的荧光余晖。”
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]

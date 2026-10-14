@@ -13,7 +13,7 @@ tier: short
 Grattez l’image directement dans la plaque avec une pointe dure : peu de traits, rapides et chercheurs, chacun bordé d’un duvet là où les barbes ont retenu l’encre. Regroupez les traits en quelques masses sombres et veloutées pour l’ombre, et laissez la plupart des formes en contours ouverts. Gardez sur la plaque un léger voile d’encre gris pâle, essuyé seulement dans les plus fortes lumières. Imprimez en noir sur papier blanc souple : plus de papier que d’encre.
 
 ## En appoint
-N’empruntez qu’un petit groupe de traits ébarbés sur un léger voile d’encre.
+N’empruntez qu’un petit groupe de traits aux bords veloutés, imprimés en conservant les barbes, sur un léger voile d’encre.
 
 ## À éviter
 Les hachures serrées de l’eau-forte, les traits durs et nets, les grands noirs pleins, la couleur, un fond entièrement travaillé.

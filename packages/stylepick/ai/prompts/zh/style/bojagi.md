@@ -1,8 +1,8 @@
 ---
 id: bojagi
 dimension: style
-name: "韩国褓子布"
-summary: "半透的苎麻与纱拼成小方块，光从布里透出，缝线成格。"
+name: “韩国褓子布”
+summary: “半透的苎麻与纱拼成小方块，光从布里透出，缝线成格。”
 swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
 winsBack: []
 finish: [matte]

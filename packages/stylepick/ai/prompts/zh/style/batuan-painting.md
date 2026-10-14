@@ -1,8 +1,8 @@
 ---
 id: batuan-painting
 dimension: style
-name: "巴厘岛巴土安画"
-summary: "水墨与蛋彩层层罩染，叶丛、梯田和动物挤满画面，整体暗而密。"
+name: “巴厘岛巴土安画”
+summary: “水墨与蛋彩层层罩染，叶丛、梯田和动物挤满画面，整体暗而密。”
 swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
 winsBack: []
 finish: [matte]

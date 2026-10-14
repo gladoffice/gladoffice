@@ -1,22 +1,22 @@
 ---
 id: neo-geo
 dimension: style
-name: "新几何"
-summary: "灰底上用直线导管连接的荧光矩形：冷静的图解式绘画，带粗糙的灰泥表皮。"
-swatch: ["#9A9A9A", "#FF4FA3", "#F7E94B", "#9BFF3A", "#F28C28"]
+name: “新几何”
+summary: “硬边几何色板与无品牌批量产品并置：平涂饱和色、光滑人造表面、冷静的陈列。”
+swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
-finish: [fluorescent]
+finish: [matte, fluorescent]
 tier: short
 ---
 
 ## 做法
-把主体简化成图解：几个矩形当作单元，用直线和横条当作导管连起来，一直通到画边。荧光粉、荧光黄、酸绿和橙平涂在中性灰上，其中一块做成凸起的砂粒灰泥肌理。边缘干脆。构图正面有序，像电路图；留一块安静的灰放文字。
+把主体当作陈列的工业品：一两块硬边几何色板（方块、条纹或浅网格）配几件无品牌批量产品，如塑料盒或小家电，间距固定。色板平涂饱和色，只一处荧光粉或荧光黄，衬中性灰和米白。表面光滑人造。灯光均匀偏冷，不留手迹；留一块中性色区放文字。
 
 ## 作为点缀时
-只借一个荧光矩形和一条通出画边的直线导管。
+只借一块硬边色面，衬在平滑的中性色表面上。
 
 ## 避免
-渐变和光晕、表现性笔触、弯曲的有机形、霓虹灯管、杂乱装饰。
+渐变和光晕、表现性笔触、有机曲线、品牌标识、单元加导管的图解、灯箱展柜。
 
 ## 生图提示词模板
-`Neo-geo painting of {subject}: flat fluorescent rectangles linked by straight conduit lines, Day-Glo pink, yellow and acid green on neutral grey, raised stucco-texture surface, cool commodity sheen. No text, no logos, no faces.`
+`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`

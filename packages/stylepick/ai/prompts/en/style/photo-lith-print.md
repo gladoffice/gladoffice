@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Split the image in two. Shadows are hard, gritty and close to black, with coarse, clumped grain; highlights stay soft and warm, tinted peach, salmon or pale pink. Midtones are few. Pick subjects with strong shapes against light, such as bare trees, rooftops or a chair by a wall, and leave large highlight areas plain so the paper colour reads.
+Treat shadows and highlights differently. Shadows are hard, gritty and close to black, with coarse, clumped grain; highlights stay soft and warm, tinted peach, salmon or pale pink. Midtones are few. Pick subjects with strong shapes against light, such as bare trees, rooftops or a chair by a wall, and leave large highlight areas plain so the paper colour reads.
 
 ## As an accent
 Borrow only the peach-tinted highlights against grainy black.

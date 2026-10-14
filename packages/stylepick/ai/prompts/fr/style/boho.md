@@ -19,4 +19,4 @@ N’empruntez qu’une texture de macramé ou de tressage en sable et rouille.
 Objets sacrés d’une culture précise en décor, chrome et verre, lumière blanche froide, couleurs fluo.
 
 ## Modèle de prompt d’image
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces.`
+`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`

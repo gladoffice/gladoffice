@@ -1,8 +1,8 @@
 ---
 id: prof-engineering
 dimension: style
-name: "工程与制造"
-summary: "钢灰色、安全黄或橙的强调和技术图纸，直接展示东西是怎么造出来的。"
+name: “工程与制造”
+summary: “钢灰色、安全黄或橙的强调和技术图纸，直接展示东西是怎么造出来的。”
 swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]

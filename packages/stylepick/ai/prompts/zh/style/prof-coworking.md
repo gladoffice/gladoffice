@@ -1,8 +1,8 @@
 ---
 id: prof-coworking
 dimension: style
-name: "联合办公"
-summary: "日光充足、有绿植和共享长桌的室内，奶油底上一两种明快颜色的粗体友好字。"
+name: “联合办公”
+summary: “日光充足、有绿植和共享长桌的室内，奶油底上一两种明快颜色的粗体友好字。”
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借奶油底上一种明快颜色的粗体标题。
 
 ## 避免
-口号霓虹灯、乒乓球桌当主图、对着电脑击掌、裸灯丝吊灯、每页都写「社区」。
+口号霓虹灯、乒乓球桌当主图、对着电脑击掌、裸灯丝吊灯、每页都写“社区”。
 
 ## 生图提示词模板
 `Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`

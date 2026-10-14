@@ -16,7 +16,7 @@ Lay the image out as a strip of handwoven cotton with stripes running its full h
 Borrow only one narrow white ikat band between deep red stripes.
 
 ## Avoid
-Even machine stripes, tribal-style decoration made up from scratch, glossy fibres, costume or figure scenes.
+Even machine stripes, clan emblems and ceremonial motifs, tribal-style decoration made up from scratch, glossy fibres, costume or figure scenes.
 
 ## Image prompt template
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces.`
+`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`

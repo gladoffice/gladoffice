@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Construisez la surface sur une fine grille diagonale où chaque motif est fait de petits blocs en escalier, comme des pixels liés et teints avant le tissage. Remplissez le champ de treillis floraux, de petits éléphants et de perroquets, fermé par des bordures unies et un large panneau final. Les bords s’effrangent un peu là où chaîne et trame se rencontrent. Fond rouge profond, noir, blanc, safran et un peu de vert ; aucune zone vide.
+Construisez la surface sur une fine grille diagonale où chaque motif est fait de petits blocs en escalier, comme des pixels liés et teints avant le tissage. Remplissez le champ de treillis floraux, de petits éléphants et de perroquets, fermé par des bordures unies et un large panneau final. Les contours des motifs restent légèrement flous à la rencontre de la chaîne et de la trame. Fond rouge profond, noir, blanc, safran et un peu de vert ; aucune zone vide.
 
 ## En appoint
 N’empruntez qu’une bande de losanges en escalier, rouge et noir, aux bords légèrement flous.

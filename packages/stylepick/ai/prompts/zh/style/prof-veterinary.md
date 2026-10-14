@@ -1,8 +1,8 @@
 ---
 id: prof-veterinary
 dimension: style
-name: "宠物与兽医"
-summary: "温暖明亮的底色，一种欢快的颜色，圆润的形状，贴近动物、与它平视的摄影。"
+name: “宠物与兽医”
+summary: “温暖明亮的底色，一种欢快的颜色，圆润的形状，贴近动物、与它平视的摄影。”
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
 winsBack: []
 finish: [matte]

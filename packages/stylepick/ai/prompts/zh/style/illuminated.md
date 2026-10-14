@@ -1,8 +1,8 @@
 ---
 id: illuminated
 dimension: style
-name: "中世纪泥金手抄本"
-summary: "羊皮纸上的细密画：打磨金箔底、群青与朱红、平面空间和攀援的藤蔓边框。"
+name: “中世纪泥金手抄本”
+summary: “羊皮纸上的细密画：打磨金箔底、群青与朱红、平面空间和攀援的藤蔓边框。”
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
 winsBack: []
 finish: [metallic]

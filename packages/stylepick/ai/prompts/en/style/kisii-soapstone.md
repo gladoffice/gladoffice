@@ -16,7 +16,7 @@ Carve rounded bowls, lidded boxes and other simple forms from soft soapstone in 
 Borrow only pale lines scratched through a black surface.
 
 ## Avoid
-Glossy glaze, marble-like hard shine, bright painted colours, crowded souvenir-shelf arrangements.
+Glossy glaze, marble-like hard shine, paint that conceals all carved detail, crowded souvenir-shelf arrangements.
 
 ## Image prompt template
 `Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`

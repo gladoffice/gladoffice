@@ -22,4 +22,4 @@ Les engrenages collés partout, le déguisement haut-de-forme et lunettes, la 3D
 `Steampunk fiction mood showing {subject}: a fog-bound Victorian city at dusk, airships moored to chimney stacks, gaslight, coal smoke and iron bridges, Victorian wood-engraving style with dense parallel lines and a sepia-brown tint, rare touches of brass. No text, no logos, no faces.`
 
 ## Ton des textes
-Narration victorienne soignée à la première personne, phrases longues avec apartés polis, machines décrites avec gourmandise, fins de chapitre qui laissent un crochet. Évitez l’argot moderne. Exemple : La machine était, je l’avoue, sensiblement plus grande que les plans ne le laissaient croire.
+Narration victorienne soignée à la première personne, phrases longues avec apartés polis, machines décrites avec gourmandise, fins de chapitre qui laissent une question en suspens. Évitez l’argot moderne. Exemple : La machine était, je l’avoue, sensiblement plus grande que les plans ne le laissaient croire.

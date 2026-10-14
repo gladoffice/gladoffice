@@ -1,8 +1,8 @@
 ---
 id: prof-guesthouse
 dimension: style
-name: "民宿"
-summary: "取自当地的泥土色，自然光下逐间拍摄的客房，一张手绘地图和主人写的一段话。"
+name: “民宿”
+summary: “取自当地的泥土色，自然光下逐间拍摄的客房，一张手绘地图和主人写的一段话。”
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一张带手写标注的手绘地图。
 
 ## 避免
-酒店式的亮面广角客房、一排设施图标、夕阳下的吊床、配蜡烛的图库毛毯。
+酒店式的亮面广角客房、一排设施图标、夕阳下的吊床、毛毯与蜡烛的图库照。
 
 ## 生图提示词模板
 `Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`

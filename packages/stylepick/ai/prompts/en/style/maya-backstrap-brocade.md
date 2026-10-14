@@ -16,7 +16,7 @@ Show flat handwoven cloth, never a garment on a body. The ground is plain-weave 
 Borrow only a horizontal band of small stepped birds and diamonds on red.
 
 ## Avoid
-Garments on people, smooth printed fabric, curves that ignore the weave grid, muted colours, souvenir-shop clutter.
+Garments on people, ceremonial textile designs and restricted motifs, smooth printed fabric, curves that ignore the weave grid, muted colours, souvenir-shop clutter.
 
 ## Image prompt template
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces.`
+`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`

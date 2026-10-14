@@ -1,8 +1,8 @@
 ---
 id: dine-weaving
 dimension: style
-name: "迪内（纳瓦霍）挂毯"
-summary: "平织挂毯的锯齿菱形和阶梯纹，原毛的灰、褐、黑、米白加深红，看得见纬线。"
+name: “迪内（纳瓦霍）挂毯”
+summary: “平织挂毯的锯齿菱形和阶梯纹，原毛的灰、褐、黑、米白加深红，看得见纬线。”
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 仪式人物和沙画图样、羽毛头饰、绿松石捕梦网俗套、印花质感、曲线。
 
 ## 生图提示词模板
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures.`
+`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`

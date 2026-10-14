@@ -1,8 +1,8 @@
 ---
 id: minimalism
 dimension: style
-name: "极简主义"
-summary: "一到三个精确的几何形或一排完全相同的单元，平涂色、工业材料和大片空白。"
+name: “极简主义”
+summary: “一到三个精确的几何形或一排完全相同的单元，平涂色、工业材料和大片空白。”
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]

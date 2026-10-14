@@ -1,8 +1,8 @@
 ---
 id: harari-house-interior
 dimension: style
-name: "哈勒尔民居内饰"
-summary: "白墙屋里有阶梯式平台和壁龛，墙上密密挂满彩色草编盘和搪瓷盘。"
+name: “哈勒尔民居内饰”
+summary: “白墙屋里有阶梯式平台和壁龛，墙上密密挂满彩色草编盘和搪瓷盘。”
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]

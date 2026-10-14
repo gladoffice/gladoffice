@@ -1,8 +1,8 @@
 ---
 id: fencai
 dimension: style
-name: "粉彩瓷"
-summary: "白瓷上柔和不透明的粉、绿、黄釉上彩：晕染的牡丹、蝴蝶和寿桃。"
+name: “粉彩瓷”
+summary: “白瓷上柔和不透明的粉、绿、黄釉上彩：晕染的牡丹、蝴蝶和寿桃。”
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]

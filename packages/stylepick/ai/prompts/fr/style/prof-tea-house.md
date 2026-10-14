@@ -16,7 +16,7 @@ Prenez un blanc papier ou un fond terreux pâle, un texte brun foncé ou noir d�
 N’empruntez que le céladon avec une nature morte de tasse fumante.
 
 ## À éviter
-Claustras et lanternes rouges en costume, motifs de dragon, théières en dessin animé, vapeur en volutes parfaites, bordures de bambou.
+Accumulation de claustras et de lanternes rouges pour créer un décor stéréotypé, motifs de dragon, théières en dessin animé, vapeur en volutes parfaites, bordures de bambou.
 
 ## Modèle de prompt d’image
 `Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: gouache-flat
 dimension: style
-name: "水粉平涂"
-summary: "不透明、哑光的几块颜色，像五六十年代绘本那样简化。"
+name: “水粉平涂”
+summary: “不透明、哑光的几块颜色，像五六十年代绘本那样简化。”
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-插图最好是生成的位图，保留笔触；简单的装饰形状可以用 SVG，但要保持平涂、哑光、同样四种颜色。底色用暖纸色，正文用最深的颜料色。
+插图最好是生成的位图，保留笔触；简单的装饰形状可以用SVG，但要保持平涂、哑光、同样四种颜色。底色用暖纸色，正文用最深的颜料色。

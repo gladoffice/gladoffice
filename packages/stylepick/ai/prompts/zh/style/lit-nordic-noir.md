@@ -1,8 +1,8 @@
 ---
 id: lit-nordic-noir
 dimension: style
-name: "北欧犯罪小说"
-summary: "蓝色暮光里雪岸上一座孤零零的木屋，一扇亮窗，钠灯照着湿沥青路。"
+name: “北欧犯罪小说”
+summary: “蓝色暮光里雪岸上一座孤零零的木屋，一扇亮窗，钠灯照着湿沥青路。”
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
 winsBack: []
 finish: [matte]
@@ -22,4 +22,4 @@ tier: short
 `Nordic noir mood showing {subject}: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, a sodium streetlight on wet asphalt, bare birches, cold desaturated documentary photography, slate blue and grey with one amber light. No text, no logos, no gore, no faces.`
 
 ## 文案口吻
-简省的程序式叙述；疲惫探员的近距离第三人称，写天气和社会细节，阴郁而不煽情。避免花哨。示范：早上雪已经盖住了车辙，督察记下这一点，也记下没有人报案说车不见了。
+简省的程序式叙述；疲惫探员的近距离第三人称，写天气和社会细节，阴郁而不煽情。避免花哨。示范：早上雪已经盖住了车辙，督察记下这一点，也记下至今没人报案提到那辆车。

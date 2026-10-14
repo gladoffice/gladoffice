@@ -1,8 +1,8 @@
 ---
 id: tonalism
 dimension: style
-name: "色调主义"
-summary: "笼在单一柔和色调里的黄昏雾景，低对比，边缘虚化。"
+name: “色调主义”
+summary: “笼在单一柔和色调里的黄昏雾景，低对比，边缘虚化。”
 swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
 winsBack: []
 finish: [matte]

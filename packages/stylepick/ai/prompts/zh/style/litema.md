@@ -1,8 +1,8 @@
 ---
 id: litema
 dimension: style
-name: "莱索托墙面刻纹"
-summary: "抹泥墙面用手指或梳子划出重复的沟槽、人字纹和犁田纹，涂赭黄、灰和白的土色。"
+name: “莱索托墙面刻纹”
+summary: “抹泥墙面用手指或梳子划出重复的沟槽、人字纹和犁田纹，涂赭黄、灰和白的土色。”
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
 winsBack: []
 finish: [matte]

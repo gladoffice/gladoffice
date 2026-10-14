@@ -19,4 +19,4 @@ Borrow only a stepped parapet outline, or one pastel facade with a zigzag band.
 Black-and-gold glamour, skyscrapers, chrome, neon at night, Māori carved panels.
 
 ## Image prompt template
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No text, no logos, no people, no faces.`
+`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`

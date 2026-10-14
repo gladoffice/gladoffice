@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-L’image doit sembler tissée, pas peinte : toile de coton grossière, fils visibles. Gardez au centre un champ uni, les deux tiers de la surface. Le long des grands côtés, des bandes de rayures mêlent filets, rayures moyennes et larges sur un rythme irrégulier, au moins cinq par bande. Couleurs : bleu océan, corail, sable, indigo sur blanc cassé. Franges torsadées aux extrémités, lumière du jour franche.
+Pour cette variante de kikoi à bordures rayées, montrez une toile de coton aux fils visibles. Gardez au centre un champ uni, les deux tiers de la surface. Le long des grands côtés, des bandes de rayures mêlent filets, rayures moyennes et larges sur un rythme irrégulier, au moins cinq par bande. Couleurs : bleu océan, corail, sable, indigo sur blanc cassé. Franges torsadées aux extrémités, lumière du jour franche.
 
 ## En appoint
 N’empruntez qu’une bande de rayures inégales le long d’un bord.
 
 ## À éviter
-Carreaux ou tartan, rayures sur toute la surface, couleurs fluo, largeurs parfaitement régulières, texture imprimée au lieu de tissée.
+Rayures imprimées sans fils visibles, limites des bandes floues, franges fixées aux longues lisières.
 
 ## Modèle de prompt d’image
 `Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`

@@ -1,8 +1,8 @@
 ---
 id: photo-lowkey
 dimension: style
-name: "低调明暗"
-summary: "大部分是深暗，一束窄窄的暖光勾出主体的轮廓。"
+name: “低调明暗”
+summary: “大部分是深暗，一束窄窄的暖光勾出主体的轮廓。”
 swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]

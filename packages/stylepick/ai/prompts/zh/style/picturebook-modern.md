@@ -1,8 +1,8 @@
 ---
 id: picturebook-modern
 dimension: style
-name: "现代绘本"
-summary: "带颗粒的数码水粉、俏皮简化的形体和有限的暖色调。"
+name: “现代绘本”
+summary: “带颗粒的数码水粉、俏皮简化的形体和有限的暖色调。”
 swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
 winsBack: []
 finish: [matte]

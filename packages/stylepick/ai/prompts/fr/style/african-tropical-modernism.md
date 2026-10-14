@@ -2,7 +2,7 @@
 id: african-tropical-modernism
 dimension: style
 name: "Modernisme tropical africain"
-summary: "Bâtiments de béton des années d’indépendance, grilles de brise-soleil profondes, claustras et larges débords sous une lumière tropicale dure."
+summary: "Bâtiments de béton avant et après les indépendances, brise-soleil profonds, claustras et larges débords sous une lumière tropicale intense."
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]

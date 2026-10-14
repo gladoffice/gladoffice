@@ -1,8 +1,8 @@
 ---
 id: prof-language-school
 dimension: style
-name: "语言培训"
-summary: "明亮的珊瑚红、天蓝和黄、对话气泡和圆体字，课程按等级阶梯排开。"
+name: “语言培训”
+summary: “明亮的珊瑚红、天蓝和黄、对话气泡和圆体字，课程按等级阶梯排开。”
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]

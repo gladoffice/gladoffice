@@ -1,8 +1,8 @@
 ---
 id: yemeni-tower
 dimension: style
-name: "也门塔楼"
-summary: "高耸的褐色土坯立面，白色石膏饰带勾出窗框和楼层，半圆形彩色玻璃窗。"
+name: “也门塔楼”
+summary: “高耸的褐色土坯立面，白色石膏饰带勾出窗框和楼层，半圆形彩色玻璃窗。”
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
 winsBack: []
 finish: [matte]

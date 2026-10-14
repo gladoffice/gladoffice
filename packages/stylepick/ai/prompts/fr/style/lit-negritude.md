@@ -22,4 +22,4 @@ Les masques et costumes, les animaux de safari, les clichés exotiques, le paste
 `Négritude mood showing {subject}: volcanic island cliffs and a laterite road under a huge low sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting with repeated curved bands and strong outlines, ochre, indigo, leaf green and volcanic black. No text, no logos, no masks, no people, no faces.`
 
 ## Ton des textes
-Longs versets incantatoires, anaphores, énumérations en crue du corps, de la terre et de l’histoire ; une première personne qui parle pour un peuple et reprend chaque nom. Évitez le regard exotique et la retenue polie. Exemple : Je nomme le fleuve, je nomme la terre rouge, je nomme le sel sur les mains de ma grand-mère, et chaque nom se lève.
+Longs versets incantatoires, anaphores, énumérations en crue du corps, de la terre et de l’histoire ; une première personne qui passe de l’expérience personnelle à la mémoire collective et reprend chaque nom. Évitez le regard exotique et la retenue polie. Exemple : Je nomme le fleuve, je nomme la terre rouge, je nomme le sel sur les mains de ma grand-mère, et chaque nom se lève.

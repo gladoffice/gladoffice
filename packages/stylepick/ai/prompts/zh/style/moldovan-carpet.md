@@ -1,8 +1,8 @@
 ---
 id: moldovan-carpet
 dimension: style
-name: "摩尔多瓦花卉挂毯"
-summary: "平织羊毛挂毯：黑底上的大朵玫瑰、郁金香和叶环，红粉赭绿配色，外围宽花边。"
+name: “摩尔多瓦花卉挂毯”
+summary: “平织羊毛挂毯：黑底上的大朵玫瑰、郁金香和叶环，红粉赭绿配色，外围宽花边。”
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]

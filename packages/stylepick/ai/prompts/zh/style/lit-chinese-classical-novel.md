@@ -1,8 +1,8 @@
 ---
 id: lit-chinese-classical-novel
 dimension: style
-name: "古典世情小说"
-summary: "精致的园林、亭台和刺绣丝绸：一个大家族细密而私密的世界。"
+name: “古典世情小说”
+summary: “精致的园林、亭台和刺绣丝绸：一个大家族细密而私密的世界。”
 swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
 winsBack: []
 finish: [matte]

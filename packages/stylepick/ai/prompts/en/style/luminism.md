@@ -1,7 +1,7 @@
 ---
 id: luminism
 dimension: style
-name: "Luminism"
+name: "American luminism"
 summary: "Glassy still water under a vast hazy sky of pale gold, invisible brushwork and complete calm."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
@@ -19,4 +19,4 @@ Borrow only a wide band of glowing pale-gold sky above a flat horizon.
 Storms, visible brushwork, crowded foregrounds, saturated colour, waves.
 
 ## Image prompt template
-`Luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`

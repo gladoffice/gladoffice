@@ -1,8 +1,8 @@
 ---
 id: space
 dimension: style
-name: "深空"
-summary: "深蓝黑的太空，一团分层的星云和点点星光，一个小物体衬出辽阔。"
+name: “深空”
+summary: “深蓝黑的太空，一团分层的星云和点点星光，一个小物体衬出辽阔。”
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]

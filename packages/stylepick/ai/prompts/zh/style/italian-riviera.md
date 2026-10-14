@@ -1,8 +1,8 @@
 ---
 id: italian-riviera
 dimension: style
-name: "意大利海岸"
-summary: "港口上方层叠的柔彩立面、条纹遮阳伞、柠檬和深蓝的海，上午阳光明亮。"
+name: “意大利海岸”
+summary: “港口上方层叠的柔彩立面、条纹遮阳伞、柠檬和深蓝的海，上午阳光明亮。”
 swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]

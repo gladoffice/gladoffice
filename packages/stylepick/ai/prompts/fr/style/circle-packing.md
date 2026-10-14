@@ -2,7 +2,7 @@
 id: circle-packing
 dimension: style
 name: "Empilement de cercles"
-summary: "La silhouette du sujet remplie de cercles qui ne se touchent pas, grands au large, minuscules sur les bords."
+summary: "La silhouette du sujet remplie de cercles sans chevauchement, grands dans les zones dégagées, minuscules près des bords."
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

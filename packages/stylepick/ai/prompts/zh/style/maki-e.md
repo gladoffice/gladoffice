@@ -1,8 +1,8 @@
 ---
 id: maki-e
 dimension: style
-name: "莳绘"
-summary: "金银粉撒在黑漆上：秋草、波浪和梅枝，金色微微隆起。"
+name: “莳绘”
+summary: “金银粉撒在黑漆上：秋草、波浪和梅枝，金色微微隆起。”
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]
@@ -16,7 +16,7 @@ tier: short
 只借黑底上一丛渐散成金点的金色秋草。
 
 ## 避免
-金色铺满整个表面、蛋壳镶嵌、以朱漆为底、用平涂黄色代替金属金。
+用平涂黄色冒充金属粉、均匀的数码闪粉、粗糙塑料质感。
 
 ## 生图提示词模板
 `Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`

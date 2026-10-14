@@ -16,7 +16,7 @@ Placez le décor sur une boîte, un plateau ou un panneau de laque noire profond
 N’empruntez qu’une gerbe de graminées dorées qui s’effrite en paillettes sur noir.
 
 ## À éviter
-Or sur toute la surface, incrustation de coquille d’œuf, fond de laque rouge, jaune plat à la place de l’or métallique.
+Peinture jaune unie à la place de la poudre métallique, paillettes numériques uniformes, texture de plastique rugueux.
 
 ## Modèle de prompt d’image
 `Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`

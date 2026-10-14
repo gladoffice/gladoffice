@@ -1,8 +1,8 @@
 ---
 id: sunday-strip
 dimension: style
-name: "报纸彩色连环漫画"
-summary: "全彩画格，毛笔勾墨，平涂原色加略错版的本戴网点，印在发黄的新闻纸上。"
+name: “报纸彩色连环漫画”
+summary: “全彩画格，毛笔勾墨，平涂原色加略错版的本戴网点，印在发黄的新闻纸上。”
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 能读出的对白、现代数码渐变、雪白的纸、知名角色、族裔丑化。
 
 ## 生图提示词模板
-`Early-20th-century Sunday newspaper comic strip showing {subject}: a row of full-colour panels, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, wide panoramic panels with fanciful architecture. No text, no speech balloons, no logos, no copyrighted characters.`
+`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`

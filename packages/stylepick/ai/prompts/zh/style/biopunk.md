@@ -1,8 +1,8 @@
 ---
 id: biopunk
 dimension: style
-name: "生物朋克"
-summary: "活体组织长进实验器材：湿亮带血管纹的薄膜，病态绿与生肉粉衬在米白上。"
+name: “生物朋克”
+summary: “活体组织长进实验器材：湿亮带血管纹的薄膜，病态绿与生肉粉衬在米白上。”
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: western
 dimension: style
-name: "美国西部"
-summary: "烈日下的开阔荒漠和风化的边疆小镇，晒白的浅棕和尘土橙。"
+name: “美国西部”
+summary: “烈日下的开阔荒漠和风化的边疆小镇，晒白的浅棕和尘土橙。”
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
 winsBack: []
 finish: [matte]

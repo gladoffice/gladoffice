@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Peignez un lieu réel et reconnaissable plutôt qu’un paysage idéal. Tracez les pics de granit pâle en larges traits verticaux qui tirent vers le bas comme la pluie, et opposez-leur des masses sombres de pins en points d’encre mouillée sur les pentes basses. Laissez des bandes de brume blanche entre les crêtes. N’ajoutez que des lavis pâles de gris-vert et d’ocre clair. Faites monter les pics en pente raide, coupés par le bord supérieur.
+Partez d’un site coréen reconnaissable et conservez la disposition relative de ses sommets, vallées et cours d’eau. Tracez les pics de granit pâle en larges traits verticaux qui tirent vers le bas comme la pluie, et opposez-leur des masses sombres de pins en points d’encre mouillée sur les pentes basses. Laissez des bandes de brume blanche entre les crêtes. N’ajoutez que des lavis pâles de gris-vert et d’ocre clair. Faites monter les pics en pente raide, coupés par le bord supérieur.
 
 ## En appoint
 N’empruntez qu’un groupe de pics en traits verticaux au-dessus d’une bande de brume blanche.

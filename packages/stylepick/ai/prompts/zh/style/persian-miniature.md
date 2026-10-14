@@ -1,8 +1,8 @@
 ---
 id: persian-miniature
 dimension: style
-name: "波斯细密画"
-summary: "倾斜的透视、繁密的纹样、青金石蓝和金色，精致的花园场景。"
+name: “波斯细密画”
+summary: “倾斜的透视、繁密的纹样、青金石蓝和金色，精致的花园场景。”
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
@@ -25,4 +25,4 @@ tier: full
 `Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。配象牙色底、深青金石蓝正文，金色只用于线条和小装饰，带纹样的边框用 SVG 色带做，少于 60 条路径。拉丁文字配精致衬线。
+图像必须是生成的位图。配象牙色底、深青金石蓝正文，金色只用于线条和小装饰，带纹样的边框用SVG色带做，少于60条路径。拉丁文字配精致衬线。

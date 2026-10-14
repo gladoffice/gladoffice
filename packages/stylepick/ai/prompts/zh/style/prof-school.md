@@ -1,8 +1,8 @@
 ---
 id: prof-school
 dimension: style
-name: "中小学教育"
-summary: "明亮的三原色、亲切的圆体字和俏皮的涂鸦，为家长和学生排得清清楚楚。"
+name: “中小学教育”
+summary: “明亮的三原色、亲切的圆体字和俏皮的涂鸦，为家长和学生排得清清楚楚。”
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 每个栏目只借一种原色配一条涂鸦线。
 
 ## 避免
-苹果和铅笔图标、给小学生用学位帽、ABC 积木剪贴画、举手学生的素材照、卡通漫画字体。
+苹果和铅笔图标、给小学生用学位帽、ABC积木剪贴画、举手学生的素材照、卡通漫画字体。
 
 ## 生图提示词模板
 `School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`

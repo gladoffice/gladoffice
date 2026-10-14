@@ -1,8 +1,8 @@
 ---
 id: surf-retro
 dimension: style
-name: "复古冲浪"
-summary: "被太阳晒褪色的六十年代冲浪文化：条纹长板、手绘卷浪、青绿、珊瑚红和沙色。"
+name: “复古冲浪”
+summary: “被太阳晒褪色的六十年代冲浪文化：条纹长板、手绘卷浪、青绿、珊瑚红和沙色。”
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 品牌标志、光亮的极限运动摄影、荧光色、提基神像之类的热带俗套。
 
 ## 生图提示词模板
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces.`
+`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`

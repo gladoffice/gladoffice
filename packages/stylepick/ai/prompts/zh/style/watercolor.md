@@ -1,8 +1,8 @@
 ---
 id: watercolor
 dimension: style
-name: "透明水彩"
-summary: "白纸上透明、湿润的水彩，有水渍、晕边，留白处就是光。"
+name: “透明水彩”
+summary: “白纸上透明、湿润的水彩，有水渍、晕边，留白处就是光。”
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-插图必须是生成的位图；不要用 SVG 画水彩，也不要用 CSS 渐变冒充。底色用暖白纸色，正文用靛蓝或深颜料色，点缀色从画里取。图片边缘用柔和的蒙版融进底色，不加硬框。
+插图必须是生成的位图；不要用SVG画水彩，也不要用CSS渐变冒充。底色用暖白纸色，正文用靛蓝或深颜料色，点缀色从画里取。图片边缘用柔和的蒙版融进底色，不加硬框。

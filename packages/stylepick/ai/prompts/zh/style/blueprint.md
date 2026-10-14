@@ -1,8 +1,8 @@
 ---
 id: blueprint
 dimension: style
-name: "蓝图"
-summary: "深蓝纸上的白色细线工程图，带构造线，正投影一样精确。"
+name: “蓝图”
+summary: “深蓝纸上的白色细线工程图，带构造线，正投影一样精确。”
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
 
 ## 代码实现提示
-这个风格很适合 SVG：两三种固定宽度的白色描边，不填色，对齐网格。每张图不超过 60 条路径，渲染后检查。底色用深蓝，正文用米白，等宽字体只用于尺寸和数据。
+这个风格很适合SVG：两三种固定宽度的白色描边，不填色，对齐网格。每张图不超过60条路径，渲染后检查。底色用深蓝，正文用米白，等宽字体只用于尺寸和数据。

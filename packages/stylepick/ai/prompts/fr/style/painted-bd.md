@@ -19,4 +19,4 @@ N’empruntez qu’une large case peinte en tons terre sourds avec un seul accen
 Les contours de ligne claire, les proportions de dessin animé, l’aérographe numérique lisse, les bulles, les personnages connus.
 
 ## Modèle de prompt d’image
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no copyrighted characters.`
+`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`

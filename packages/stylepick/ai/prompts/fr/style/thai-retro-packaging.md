@@ -19,4 +19,4 @@ N’empruntez qu’une bordure à volutes autour d’un médaillon rouge et or.
 Le texte lisible ou les vraies marques, les dégradés lisses, la mise en page minimaliste moderne, les images religieuses.
 
 ## Modèle de prompt d’image
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No readable text, no logos, no brand names, no faces.`
+`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`

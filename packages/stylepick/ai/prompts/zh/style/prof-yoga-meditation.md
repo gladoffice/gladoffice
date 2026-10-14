@@ -1,8 +1,8 @@
 ---
 id: prof-yoga-meditation
 dimension: style
-name: "瑜伽与冥想"
-summary: "暖白底配鼠尾草绿、沙色和陶土色，晨光里安静的练习室，纤细圆润的字体和大片留白。"
+name: “瑜伽与冥想”
+summary: “暖白底配鼠尾草绿、沙色和陶土色，晨光里安静的练习室，纤细圆润的字体和大片留白。”
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]

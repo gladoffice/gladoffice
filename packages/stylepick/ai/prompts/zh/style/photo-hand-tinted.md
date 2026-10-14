@@ -1,8 +1,8 @@
 ---
 id: photo-hand-tinted
 dimension: style
-name: "手工上色照片"
-summary: "黑白照片上用透明颜料手工点色，只染几处，其余仍是灰色。"
+name: “手工上色照片”
+summary: “黑白照片上用透明颜料手工点色，只染几处，其余仍是灰色。”
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]

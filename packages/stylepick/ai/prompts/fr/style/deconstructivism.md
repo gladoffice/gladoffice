@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Cassez le bâtiment en dalles inclinées, en coins et en éclats qui semblent se heurter ou glisser ; aucun mur n’est vertical et aucun angle ne se répète. Percez les fenêtres en fines entailles obliques. Habillez les pièces d’acier brossé, de zinc gris et de plâtre blanc, avec au plus un accent rouille. Prenez une lumière rasante et dure pour que chaque facette ait sa propre valeur, et un point de vue bas qui fait surplomber les éclats.
+Cassez le bâtiment en dalles inclinées, en coins et en éclats qui semblent se heurter ou glisser ; décalez deux volumes principaux selon des axes différents, en gardant certains murs verticaux pour rendre le décalage lisible. Percez les fenêtres en fines entailles obliques. Habillez les pièces d’acier brossé, de zinc gris et de plâtre blanc, avec au plus un accent rouille. Prenez une lumière rasante et dure pour que chaque facette ait sa propre valeur, et un point de vue bas qui fait surplomber les éclats.
 
 ## En appoint
 N’empruntez qu’un plan incliné ou une seule entaille oblique qui coupe la grille.

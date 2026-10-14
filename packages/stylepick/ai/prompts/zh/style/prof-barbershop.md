@@ -1,8 +1,8 @@
 ---
 id: prof-barbershop
 dimension: style
-name: "理发店"
-summary: "老搪瓷招牌的藏青、红和奶油色，深色木头、皮革与镀铬，手绘招牌字和短短的价目牌。"
+name: “理发店”
+summary: “老搪瓷招牌的藏青、红和奶油色，深色木头、皮革与镀铬，手绘招牌字和短短的价目牌。”
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]

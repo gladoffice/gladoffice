@@ -1,8 +1,8 @@
 ---
 id: lit-norse-saga
 dimension: style
-name: "北欧萨迦"
-summary: "低垂风暴天空下的峡湾、卵石滩上的长船、草皮屋顶和木雕：冷峻、简省、朴素。"
+name: “北欧萨迦”
+summary: “低垂风暴天空下的峡湾、卵石滩上的长船、草皮屋顶和木雕：冷峻、简省、朴素。”
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
 winsBack: []
 finish: [matte]

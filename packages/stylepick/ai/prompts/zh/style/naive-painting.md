@@ -1,8 +1,8 @@
 ---
 id: naive-painting
 dimension: style
-name: "素人画"
-summary: "平涂的明亮颜色、认真却不合规矩的透视，每片叶子一片片画出，光线均匀。"
+name: “素人画”
+summary: “平涂的明亮颜色、认真却不合规矩的透视，每片叶子一片片画出，光线均匀。”
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]

@@ -19,7 +19,7 @@ N’empruntez que la liste d’étapes numérotées ou le sceau gaufré.
 Marteaux de juge, balances, colonnes de marbre, poignées de main, bleu marine et or copiés des cabinets d’avocats.
 
 ## Modèle de prompt d’image
-`Legal-aid and notary visual style showing {subject}: plain forms on off-white paper, a blind-embossed seal, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No readable text, no logos, no gavels, no scales of justice, no faces.`
+`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
 
 ## Au-delà des codes
 Faites de chaque démarche une liste illustrée d’une page ; photographiez le vrai guichet et la salle d’attente en lumière du jour ; ne gardez comme ornement que le relief du sceau gaufré.

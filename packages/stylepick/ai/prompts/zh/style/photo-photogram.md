@@ -1,8 +1,8 @@
 ---
 id: photo-photogram
 dimension: style
-name: "物影摄影"
-summary: "不用相机：把实物放在相纸上曝光，在深黑底上留下白色和灰色的剪影。"
+name: “物影摄影”
+summary: “不用相机：把实物放在相纸上曝光，在深黑底上留下白色和灰色的剪影。”
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]

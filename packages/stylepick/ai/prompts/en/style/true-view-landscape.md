@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Paint an actual, recognisable kind of place rather than an ideal one. Draw pale granite peaks with bold, sweeping vertical strokes that drag downward like rain, and contrast them with dark, wet, dotted masses of pine on the lower slopes. Leave bands of white mist between ridges. Add only pale washes of grey-green and light ochre. Let the peaks rise steeply, cropped by the top edge.
+Base the landscape on a recognisable Korean site, preserving the relative positions of its peaks, valleys and waterways. Draw pale granite peaks with bold, sweeping vertical strokes that drag downward like rain, and contrast them with dark, wet, dotted masses of pine on the lower slopes. Leave bands of white mist between ridges. Add only pale washes of grey-green and light ochre. Let the peaks rise steeply, cropped by the top edge.
 
 ## As an accent
 Borrow only a cluster of sharp vertical-stroked peaks above a band of white mist.

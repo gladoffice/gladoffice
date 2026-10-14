@@ -1,8 +1,8 @@
 ---
 id: scandi
 dimension: style
-name: "北欧极简"
-summary: "白底、浅色木头和亚麻，几件圆润简单的物件，柔和的北方日光。"
+name: “北欧极简”
+summary: “白底、浅色木头和亚麻，几件圆润简单的物件，柔和的北方日光。”
 swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]

@@ -19,4 +19,4 @@ Borrow only torn edges of layered poster paper, with no lettering.
 Readable letters or slogans, real brand logos, painted imitations of objects, neat arrangement, digital collage.
 
 ## Image prompt template
-`Nouveau réalisme assemblage of {subject}: dozens of identical everyday objects packed into a clear box, crushed compressed metal, torn layers of weathered street posters with no readable lettering, real things used as the material. No text, no letters, no logos, no faces.`
+`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`

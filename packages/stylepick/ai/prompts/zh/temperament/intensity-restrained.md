@@ -1,8 +1,8 @@
 ---
 id: intensity-restrained
 dimension: temperament
-name: "克制"
-summary: "安静、精炼、有控制；每个元素都有存在的理由。"
+name: “克制”
+summary: “安静、精炼、有控制；每个元素都有存在的理由。”
 ---
 
 ## 语气与光线

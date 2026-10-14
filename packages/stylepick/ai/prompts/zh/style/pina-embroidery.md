@@ -1,8 +1,8 @@
 ---
 id: pina-embroidery
 dimension: style
-name: "菲律宾菠萝纤维绣"
-summary: "近乎透明的象牙色菠萝纤维布，白上绣白的花枝与镂空格网，透光而轻。"
+name: “菲律宾菠萝纤维绣”
+summary: “近乎透明的象牙色菠萝纤维布，白上绣白的花枝与镂空格网，透光而轻。”
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一块透明底上的白色抽纱方格。
 
 ## 避免
-彩色绣线；厚重不透光的布；蕾丝店式的俗套；穿着这块布的人物。
+彩色绣线；厚重不透光的布；遮住菠萝纤维底布的均匀机织蕾丝纹理；穿着这块布的人物。
 
 ## 生图提示词模板
 `Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`

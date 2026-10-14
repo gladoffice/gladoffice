@@ -1,8 +1,8 @@
 ---
 id: lit-naturalism
 dimension: style
-name: "自然主义文学"
-summary: "不加修饰的艰苦劳动场所：烟、煤灰、低沉的灰光、厚重的炭黑。"
+name: “自然主义文学”
+summary: “不加修饰的艰苦劳动场所：烟、煤灰、低沉的灰光、厚重的炭黑。”
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
 winsBack: []
 finish: [matte]

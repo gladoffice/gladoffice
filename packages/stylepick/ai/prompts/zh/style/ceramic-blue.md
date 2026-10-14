@@ -1,8 +1,8 @@
 ---
 id: ceramic-blue
 dimension: style
-name: "青花瓷绘"
-summary: "钴蓝笔意罩在亮白釉下，画在弧形瓷面上，从浓重笔触到淡淡分水。"
+name: “青花瓷绘”
+summary: “钴蓝笔意罩在亮白釉下，画在弧形瓷面上，从浓重笔触到淡淡分水。”
 swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]

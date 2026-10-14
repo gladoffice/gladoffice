@@ -22,4 +22,4 @@ Masks and costume, safari animals, exotic clichés, washed-out pastel.
 `Négritude mood showing {subject}: volcanic island cliffs and a laterite road under a huge low sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting with repeated curved bands and strong outlines, ochre, indigo, leaf green and volcanic black. No text, no logos, no masks, no people, no faces.`
 
 ## Copy voice
-Incantatory long lines, anaphora, surging lists of body, earth and history; a first person who speaks for a people and reclaims every name. Avoid the exotic gaze and polite restraint. Example: I name the river, I name the red earth, I name the salt on my grandmother's hands, and each name stands up.
+Incantatory long lines, anaphora, surging lists of body, earth and history; a first person moving from personal experience to shared memory and reclaiming every name. Avoid the exotic gaze and polite restraint. Example: I name the river, I name the red earth, I name the salt on my grandmother's hands, and each name stands up.

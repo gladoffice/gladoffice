@@ -1,9 +1,9 @@
 ---
 id: scherenschnitt
 dimension: style
-name: "阿尔卑斯剪影剪纸"
-summary: "一张黑纸剪成对称的阿尔卑斯场景：树、心形、藤蔓和列队的小动物。"
-swatch: ["#111111", "#FAF7F0", "#C8322B", "#E8E1D0"]
+name: “阿尔卑斯剪影剪纸”
+summary: “一张黑纸剪成对称的阿尔卑斯场景：树、心形、藤蔓和列队的小动物。”
+swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short

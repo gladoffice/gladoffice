@@ -1,8 +1,8 @@
 ---
 id: matatu
 dimension: style
-name: "马塔图彩绘"
-summary: "小巴车身裹满喷枪壁画、粗犷的图形条纹和荧光点缀，响亮、亮面、出自街头。"
+name: “马塔图彩绘”
+summary: “小巴车身裹满喷枪壁画、粗犷的图形条纹和荧光点缀，响亮、亮面、出自街头。”
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]

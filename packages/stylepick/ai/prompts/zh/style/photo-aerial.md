@@ -1,8 +1,8 @@
 ---
 id: photo-aerial
 dimension: style
-name: "俯拍航拍"
-summary: "镜头垂直向下，物件和地景都变成平面图案，配低角度阳光的长影。"
+name: “俯拍航拍”
+summary: “镜头垂直向下，物件和地景都变成平面图案，配低角度阳光的长影。”
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: chrome
 dimension: finish
-name: "镀铬"
-summary: "高对比的反光镀铬，用于标题和图形。"
+name: “镀铬”
+summary: “高对比的反光镀铬，用于标题和图形。”
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: intensity-exaggerated
 dimension: temperament
-name: "夸张"
-summary: "大、响、有戏剧性：更大的尺度、更多的颜色、更强的戏。"
+name: “夸张”
+summary: “大、响、有戏剧性：更大的尺度、更多的颜色、更强的戏。”
 ---
 
 ## 语气与光线

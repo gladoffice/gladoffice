@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Représentez la température, pas la lumière. Les zones les plus froides, ciel, vitres, vont de l’indigo profond au presque noir ; les surfaces plus chaudes passent par le violet, le rouge et l’orange ; les points les plus chauds, une tasse de thé, un moteur, brûlent du jaune au blanc. Contours doux, texture fine effacée. Un sujet chaud dans un entourage froid, la moitié du cadre en teintes froides.
+Représentez la température, pas la lumière. Rendez les surfaces froides en indigo profond ou presque noir, puis les surfaces plus chaudes en violet, rouge et orange ; les points les plus chauds, une tasse de thé, un moteur, brûlent du jaune au blanc. Contours doux, texture fine effacée. Un sujet chaud dans un entourage froid, la moitié du cadre en teintes froides.
 
 ## En appoint
 N’empruntez que la rampe de chaleur de l’indigo au jaune sur une seule forme.

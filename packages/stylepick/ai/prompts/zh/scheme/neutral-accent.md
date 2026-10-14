@@ -1,8 +1,8 @@
 ---
 id: neutral-accent
 dimension: scheme
-name: "中性加单强调"
-summary: "底色和正文都是中性色，一个强调色，面积不超过十分之一。"
+name: “中性加单强调”
+summary: “底色和正文都是中性色，一个强调色，面积不超过十分之一。”
 ---
 
 ## 怎么用

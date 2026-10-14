@@ -1,8 +1,8 @@
 ---
 id: roman-wall-painting
 dimension: style
-name: "古罗马壁画"
-summary: "庞贝红与黑的大块墙面，画出来的柱子框住一幅小景，石灰壁上粉质的湿壁画。"
+name: “古罗马壁画”
+summary: “庞贝红与黑的大块墙面，画出来的柱子框住一幅小景，石灰壁上粉质的湿壁画。”
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ tier: short
 只借一块深庞贝红面板和一道细画框线。
 
 ## 避免
-光亮漆面、面板塞满人物、废墟断柱、金箔。
+光亮漆面、面板塞满人物、废墟断柱、金箔、宗教人物。
 
 ## 生图提示词模板
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no human faces.`
+`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`

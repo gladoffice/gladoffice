@@ -22,4 +22,4 @@ Tango-show costume, steak-house branding, tourist postcard colour.
 `Gauchesca literature mood showing {subject}: the endless flat pampa at dusk under a vast sky, a lone ombú tree, a small campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting with broad brushwork, straw gold, olive and leather brown. No text, no logos, no faces.`
 
 ## Copy voice
-Rural spoken verse in eight-syllable stanzas; a first-person singer with a guitar, proverbs, frontier hardship and lament, rough dignity. Avoid city polish. Example: Let me tune this guitar, friend, for what I have to sing is long and the night on the plain is short.
+Rural spoken verse, with eight-syllable lines grouped into rhymed stanzas in the Spanish tradition; a first-person singer with a guitar, proverbs, frontier hardship and lament, rough dignity. Avoid city polish. Example: Let me tune this guitar, friend, for what I have to sing is long and the night on the plain is short.

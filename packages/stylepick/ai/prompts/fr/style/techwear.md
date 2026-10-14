@@ -19,4 +19,4 @@ N’empruntez que des couches presque noires détachées par un contre-jour froi
 Insignes militaires, armes, enseignes néon cyberpunk, logos, cuir brillant, palettes colorées de plein air.
 
 ## Modèle de prompt d’image
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons.`
+`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`

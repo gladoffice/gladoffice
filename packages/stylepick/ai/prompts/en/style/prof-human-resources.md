@@ -22,4 +22,4 @@ Handshakes, jigsaw pieces, people icons in circles, posed thumbs-up teams, flat 
 `Human-resources visual style showing {subject}: bright everyday workplace, warm daylight, plants, notebooks and coffee cups on shared tables, soft coral and teal accents on white, relaxed candid composition. No text, no logos, no handshakes, no faces.`
 
 ## Beyond the convention
-Show the real objects of working life, such as a welcome pack or an annotated onboarding plan; draw every diagram in one hand-drawn line; let the company’s own colours carry the warmth.
+Show the real objects of working life, such as a welcome pack or an annotated onboarding plan; use one consistent hand-drawn stroke style for every diagram; let the company’s own colours carry the warmth.

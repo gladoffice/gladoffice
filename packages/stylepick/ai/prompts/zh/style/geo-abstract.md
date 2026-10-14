@@ -1,8 +1,8 @@
 ---
 id: geo-abstract
 dimension: style
-name: "抽象几何"
-summary: "圆、半圆、矩形和粗线条，三原色加黑，平涂、有力。"
+name: “抽象几何”
+summary: “圆、半圆、矩形和粗线条，三原色加黑，平涂、有力。”
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `Geometric abstraction of {subject} using circles, half circles, rectangles, triangles and thick bars, primary red, blue and yellow plus black, flat fills, no gradients, strong grid composition on off-white paper. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-用 SVG 或 CSS 画插图：三原色平涂，形状吸附到网格，每张少于 30 个形状，渲染后检查。配粗重的几何或怪诞无衬线、直角按钮和看得见的网格。
+用SVG或CSS画插图：三原色平涂，形状吸附到网格，每张少于30个形状，渲染后检查。配粗重的几何或怪诞无衬线、直角按钮和看得见的网格。

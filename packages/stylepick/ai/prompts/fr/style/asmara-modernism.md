@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez un immeuble des années 1930 de deux ou trois étages, à l’angle d’une large avenue. Arrondissez les angles, étirez des balcons filants et des bandeaux de fenêtres horizontaux sur la façade, et faites saillir une fine aile ou marquise de béton en porte-à-faux, sans appui visible. Ajoutez des hublots et une petite tour à gradins. Murs en stuc pastel, ocre, menthe ou rose, filets blancs. Soleil haut, ombres courtes et dures ; une rangée de palmiers borde le trottoir.
+Dessinez un immeuble des années 1930 de deux ou trois niveaux au total, à l’angle d’une large avenue. Arrondissez les angles, étirez des balcons filants et des bandeaux de fenêtres horizontaux sur la façade, et faites saillir une fine aile ou marquise de béton en porte-à-faux, sans appui visible. Ajoutez des hublots et une petite tour à gradins. Murs en stuc pastel, ocre, menthe ou rose, filets blancs. Soleil haut, ombres courtes et dures ; une rangée de palmiers borde le trottoir.
 
 ## En appoint
 N’empruntez qu’un angle arrondi souligné de bandeaux horizontaux.

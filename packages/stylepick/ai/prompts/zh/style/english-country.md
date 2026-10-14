@@ -1,8 +1,8 @@
 ---
 id: english-country
 dimension: style
-name: "英式乡村"
-summary: "褪色印花布、上漆碗柜和攀爬玫瑰，笼在柔和灰白的雨天光里。"
+name: “英式乡村”
+summary: “褪色印花布、上漆碗柜和攀爬玫瑰，笼在柔和灰白的雨天光里。”
 swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]

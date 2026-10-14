@@ -19,4 +19,4 @@ Borrow only a bright bird outlined in black on a brown bark-paper ground.
 Smooth white paper, shading and gradients, cut-paper ritual figures, realistic perspective, muted colours.
 
 ## Image prompt template
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces.`
+`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`

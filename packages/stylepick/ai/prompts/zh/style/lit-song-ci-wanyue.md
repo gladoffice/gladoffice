@@ -1,8 +1,8 @@
 ---
 id: lit-song-ci-wanyue
 dimension: style
-name: "宋词婉约"
-summary: "烟柳、雨打芭蕉、半卷帘后的小院：柔和而私密的惆怅。"
+name: “宋词婉约”
+summary: “烟柳、雨打芭蕉、半卷帘后的小院：柔和而私密的惆怅。”
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
 winsBack: []
 finish: [matte]

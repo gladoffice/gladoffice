@@ -1,8 +1,8 @@
 ---
 id: wayang
 dimension: style
-name: "哇扬皮影"
-summary: "皮革刻成的修长侧面剪影，满布花边般的镂孔，描金、红、黑，映在暖黄的幕布上。"
+name: “哇扬皮影”
+summary: “皮革刻成的修长侧面剪影，满布花边般的镂孔，描金、红、黑，映在暖黄的幕布上。”
 swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
 winsBack: []
 finish: [matte, metallic]

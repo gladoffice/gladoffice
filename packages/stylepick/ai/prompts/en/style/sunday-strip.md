@@ -19,4 +19,4 @@ Borrow only a Ben-Day dot tint in a flat primary on cream newsprint.
 Readable dialogue, modern digital gradients, crisp bright white paper, known characters, ethnic caricature.
 
 ## Image prompt template
-`Early-20th-century Sunday newspaper comic strip showing {subject}: a row of full-colour panels, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, wide panoramic panels with fanciful architecture. No text, no speech balloons, no logos, no copyrighted characters.`
+`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`

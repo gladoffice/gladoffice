@@ -1,8 +1,8 @@
 ---
 id: jp-modernist
 dimension: style
-name: "日本现代主义海报"
-summary: "几个纯几何形以平涂饱和色精确摆放，一半以上留白，平衡准确。"
+name: “日本现代主义海报”
+summary: “几个纯几何形以平涂饱和色精确摆放，一半以上留白，平衡准确。”
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]

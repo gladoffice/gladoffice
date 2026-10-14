@@ -1,8 +1,8 @@
 ---
 id: vorticism
 dimension: style
-name: "漩涡主义"
-summary: "坚硬的楔形与块面从一个漩涡点辐射而出，平涂黑、朱红与钢蓝。"
+name: “漩涡主义”
+summary: “坚硬的楔形与块面从一个漩涡点辐射而出，平涂黑、朱红与钢蓝。”
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

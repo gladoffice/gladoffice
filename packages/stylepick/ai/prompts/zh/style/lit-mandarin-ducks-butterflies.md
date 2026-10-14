@@ -1,8 +1,8 @@
 ---
 id: lit-mandarin-ducks-butterflies
 dimension: style
-name: "鸳鸯蝴蝶派"
-summary: "二十年代上海通俗杂志封面：荷塘鸳鸯、蝴蝶和垂柳，柔和的石印粉彩。"
+name: “鸳鸯蝴蝶派”
+summary: “二十年代上海通俗杂志封面：荷塘鸳鸯、蝴蝶和垂柳，柔和的石印粉彩。”
 swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
 winsBack: []
 finish: [matte]

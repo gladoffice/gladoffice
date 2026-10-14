@@ -1,8 +1,8 @@
 ---
 id: pastel
 dimension: tone
-name: "粉彩"
-summary: "很浅、带一点颜色的柔和色调。"
+name: “粉彩”
+summary: “很浅、带一点颜色的柔和色调。”
 ---
 
 ## 怎么用

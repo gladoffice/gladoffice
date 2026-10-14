@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Set the scene in a room or garden at mid-morning, lit by one large window. Use pale oak, cream linen, unbleached paper, plaster mouldings and a few marble fragments. Lay out open books, pressed flowers, a fountain pen and a tea cup as a loose still life, slightly untidy. Keep three quarters of the palette between ivory and beige, add sage or dusty blue for the rest, and leave a calm wall or tablecloth as empty space.
+Set the scene in a study at mid-morning, lit by one large window. Use pale oak, cream linen, unbleached paper, plaster mouldings and a few marble fragments. Lay out open books, pressed flowers, a fountain pen and a tea cup as a loose still life, slightly untidy. Keep three quarters of the palette between ivory and beige, add sage or dusty blue for the rest, and leave a calm wall or tablecloth as empty space.
 
 ## As an accent
 Borrow only the warm ivory paper tone with one pressed flower.

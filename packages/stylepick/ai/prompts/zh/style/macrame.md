@@ -1,8 +1,8 @@
 ---
 id: macrame
 dimension: style
-name: "绳结编织"
-summary: "本色棉绳打结成网格和螺旋，挂在木杆上，下端垂成流苏。"
+name: “绳结编织”
+summary: “本色棉绳打结成网格和螺旋，挂在木杆上，下端垂成流苏。”
 swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
 winsBack: []
 finish: [matte]

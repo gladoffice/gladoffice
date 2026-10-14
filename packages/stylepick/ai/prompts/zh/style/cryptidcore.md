@@ -1,8 +1,8 @@
 ---
 id: cryptidcore
 dimension: style
-name: "神秘生物核"
-summary: "雾中森林的模糊红外相机画面，树间一个看不清的影子，加上路边营地的俗气小物。"
+name: “神秘生物核”
+summary: “雾中森林的模糊红外相机画面，树间一个看不清的影子，加上路边营地的俗气小物。”
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 正面清楚的怪物、血腥、清晰的高动态风景、卡通怪兽、霓虹。
 
 ## 生图提示词模板
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No readable text, no logos, no faces.`
+`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`

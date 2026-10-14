@@ -1,8 +1,8 @@
 ---
 id: mcbling
 dimension: style
-name: "千禧闪亮"
-summary: "两千年代初的闪亮：水钻、亮片和粉色镀铬，热粉配银，处处星形闪光。"
+name: “千禧闪亮”
+summary: “两千年代初的闪亮：水钻、亮片和粉色镀铬，热粉配银，处处星形闪光。”
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]

@@ -19,4 +19,4 @@ N’empruntez que la palette olive en quatre paliers.
 Plus de quatre couleurs, les dégradés lisses, l’agrandissement flou, le détail haute résolution, les jeux ou personnages connus.
 
 ## Modèle de prompt d’image
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no copyrighted characters.`
+`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`

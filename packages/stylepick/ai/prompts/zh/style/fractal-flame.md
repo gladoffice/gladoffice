@@ -1,8 +1,8 @@
 ---
 id: fractal-flame
 dimension: style
-name: "分形火焰"
-summary: "发光的细丝不断折叠成更小的自身，像黑底上被照亮的烟。"
+name: “分形火焰”
+summary: “发光的细丝不断折叠成更小的自身，像黑底上被照亮的烟。”
 swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]

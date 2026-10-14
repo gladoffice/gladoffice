@@ -5,7 +5,7 @@ name: "Filets peints à la main"
 summary: "De longs filets d’émail tirés à la main en volutes et gouttes symétriques sur une peinture brillante."
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
-finish: [metallic]
+finish: [matte]
 tier: short
 ---
 

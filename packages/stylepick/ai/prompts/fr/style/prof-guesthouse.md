@@ -16,7 +16,7 @@ Prenez des couleurs chaudes et terreuses tirées du lieu : bois, pierre, textil
 N’empruntez qu’une carte du coin dessinée à la main avec des notes manuscrites.
 
 ## À éviter
-Chambres en grand angle brillant façon hôtel, rangées d’icônes d’équipements, hamacs au couchant, plaids d’illustration avec bougies.
+Photos de chambres trop lisses au grand-angle, façon catalogue hôtelier, rangées d’icônes d’équipements, hamacs au couchant, photos de banque d’images associant plaids et bougies.
 
 ## Modèle de prompt d’image
 `Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`

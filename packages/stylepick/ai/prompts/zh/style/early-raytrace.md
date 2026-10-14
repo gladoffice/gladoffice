@@ -1,8 +1,8 @@
 ---
 id: early-raytrace
 dimension: style
-name: "早期光线追踪"
-summary: "无尽棋盘格上的镜面球和玻璃体，空荡的天空，硬阴影，完美反射。"
+name: “早期光线追踪”
+summary: “无尽棋盘格上的镜面球和玻璃体，空荡的天空，硬阴影，完美反射。”
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]

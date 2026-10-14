@@ -1,8 +1,8 @@
 ---
 id: precisionism
 dimension: style
-name: "精确主义"
-summary: "工厂与粮仓化为光滑的几何体，阴影锐利，头顶是空无一物的晴天。"
+name: “精确主义”
+summary: “工厂与粮仓化为光滑的几何体，阴影锐利，头顶是空无一物的晴天。”
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]

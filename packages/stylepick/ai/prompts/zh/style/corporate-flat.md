@@ -1,8 +1,8 @@
 ---
 id: corporate-flat
 dimension: style
-name: "企业扁平插画"
-summary: "无描边的平涂小人，长而弯的四肢、小脑袋，配几样道具和大片白底。"
+name: “企业扁平插画”
+summary: “无描边的平涂小人，长而弯的四肢、小脑袋，配几样道具和大片白底。”
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
 winsBack: [svg-illustration]
 finish: [matte]

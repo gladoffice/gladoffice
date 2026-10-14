@@ -16,7 +16,7 @@ Posez au pinceau de la cire d’abeille colorée fondue sur un panneau de bois e
 N’empruntez que la superposition cireuse et translucide, avec une ligne grattée.
 
 ## À éviter
-Les aplats durs, les bords nets de vecteur, le brillant plastique, le détail fin que la cire ne peut pas tenir.
+Les aplats durs, les bords nets de vecteur, le brillant plastique, une chauffe excessive qui efface les lignes incisées.
 
 ## Modèle de prompt d’image
 `Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`

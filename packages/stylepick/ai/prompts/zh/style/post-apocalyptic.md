@@ -1,8 +1,8 @@
 ---
 id: post-apocalyptic
 dimension: style
-name: "末世废土"
-summary: "被杂草和尘沙收回的废墟，生锈的机器和废料搭的棚屋，头顶是昏黄的天。"
+name: “末世废土”
+summary: “被杂草和尘沙收回的废墟，生锈的机器和废料搭的棚屋，头顶是昏黄的天。”
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ tier: short
 爆炸、血腥、当装饰的武器、骷髅堆、高饱和色、崭新的材料。
 
 ## 生图提示词模板
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No readable text, no logos, no faces, no gore, no weapons.`
+`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`

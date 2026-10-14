@@ -16,7 +16,7 @@ Set the scene in a Tang capital at night: high ward walls, a lantern-lit courtya
 Borrow only one lantern-lit object on a deep indigo night.
 
 ## Avoid
-Wuxia flying fights, glowing xianxia magic, foxes and ghosts, heavy gold.
+Wuxia flying fights, glowing xianxia magic, generic fox-spirit mascots and horror apparitions used as decoration, heavy gold.
 
 ## Image prompt template
 `Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`

@@ -16,7 +16,7 @@ Place the design on a deep, mirror-glossy black lacquer box, tray or panel. Draw
 Borrow only a spray of gold grasses fading into flecks on black.
 
 ## Avoid
-Gold covering the whole surface, eggshell inlay, red lacquer as the ground, flat yellow instead of metallic gold.
+Flat yellow paint posing as metal powder, uniform digital glitter, rough plastic texture.
 
 ## Image prompt template
 `Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`

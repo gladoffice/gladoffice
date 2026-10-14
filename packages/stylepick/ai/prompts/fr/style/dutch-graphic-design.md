@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Partez d’une grille modulaire stricte, puis enfreignez exprès une règle : un bloc qui déborde de la marge, une colonne pivotée de quatre-vingt-dix degrés, une forme coupée par le bord. Posez de grands aplats orange, bleus, noirs ou jaune fluo sur blanc, jamais plus de quatre couleurs. Traitez la lettre comme une image : des caractères énormes, rognés, empilés ou étirés. Ajoutez un seul jeu visuel lié au sujet, et gardez tout le reste systématique et sobre.
+Partez d’une grille modulaire stricte, puis enfreignez exprès une règle : un bloc qui déborde de la marge, une colonne pivotée de quatre-vingt-dix degrés, une forme coupée par le bord. Posez de grands aplats orange, bleus, noirs ou jaune fluo sur blanc, jamais plus de quatre couleurs. Dans la mise en page, recadrez de grandes lettres ; dans l’illustration, utilisez des blocs sans forme de lettre. Ajoutez un seul jeu visuel lié au sujet, et gardez tout le reste systématique et sobre.
 
 ## En appoint
-N’empruntez qu’une lettre géante recadrée qui casse une grille par ailleurs rigoureuse.
+N’empruntez qu’une lettre géante recadrée, composée dans la mise en page, qui casse une grille par ailleurs rigoureuse.
 
 ## À éviter
 Les dégradés décoratifs, les photos de banque d’images, le désordre sans grille sous-jacente, tulipes, moulins ou sabots en guise de raccourci.
 
 ## Modèle de prompt d’image
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized abstract letter-like blocks as shapes, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No readable text, no logos, no faces.`
+`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`

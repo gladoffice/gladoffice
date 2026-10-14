@@ -1,8 +1,8 @@
 ---
 id: pixel
 dimension: style
-name: "16 位像素"
-summary: "看得见的方块像素、十六种颜色和抖动渐变，像九十年代中期的游戏。"
+name: “16位像素”
+summary: “看得见的方块像素、十六种颜色和抖动渐变，像九十年代中期的游戏。”
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
@@ -25,4 +25,4 @@ tier: full
 `16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-生成的图片会缩到 256×171，量化为 16 色，再用最近邻放大 6 倍。用 image-rendering: pixelated 显示。界面可以用像素展示字、直角、2 px 边框和 2 px 的像素硬投影。
+生成的图片会缩到256×171，量化为16色，再用最近邻放大6倍。用image-rendering: pixelated显示。界面可以用像素展示字、直角、2 px边框和2 px的像素硬投影。

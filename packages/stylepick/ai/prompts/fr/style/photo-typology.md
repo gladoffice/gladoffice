@@ -19,4 +19,4 @@ N’empruntez que la grille régulière de vues frontales assorties.
 Des angles ou des recadrages variés, une lumière dramatique, des touches de couleur, une image vedette qui casse la grille, les cadres décoratifs.
 
 ## Modèle de prompt d’image
-`Deadpan typology photograph of {subject}: frontal centred view from eye level, flat overcast light, plain pale grey sky, black and white, matter-of-fact framing matched across a series, shown as one cell of an even grid with equal white gutters. No text, no logos, no faces.`
+`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`

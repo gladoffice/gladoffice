@@ -19,4 +19,4 @@ Borrow only a moulded grey parapet with a blank cartouche.
 Readable shop names, pastel majolica tiles, neon signs, glossy restored paint.
 
 ## Image prompt template
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No readable text, no logos, no faces, no shop signs.`
+`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`

@@ -1,8 +1,8 @@
 ---
 id: skeuomorphic
 dimension: style
-name: "拟物"
-summary: "每件东西都像它模仿的真实材质：缝线皮革、木纹、拉丝金属，带柔和投影与高光。"
+name: “拟物”
+summary: “每件东西都像它模仿的真实材质：缝线皮革、木纹、拉丝金属，带柔和投影与高光。”
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]

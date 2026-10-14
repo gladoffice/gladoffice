@@ -1,8 +1,8 @@
 ---
 id: pandan-mat-weave
 dimension: style
-name: "露兜叶编席"
-summary: "干露兜叶编成的斜纹席面，品红、绿、黑的阶梯折纹嵌在本色草黄里。"
+name: “露兜叶编席”
+summary: “干露兜叶编成的斜纹席面，品红、绿、黑的阶梯折纹嵌在本色草黄里。”
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
 winsBack: []
 finish: [matte]

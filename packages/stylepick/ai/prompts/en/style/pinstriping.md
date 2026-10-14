@@ -5,7 +5,7 @@ name: "Pinstriping"
 summary: "Long flowing enamel lines pulled by hand into mirrored scrolls and teardrops over glossy paint."
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
-finish: [metallic]
+finish: [matte]
 tier: short
 ---
 

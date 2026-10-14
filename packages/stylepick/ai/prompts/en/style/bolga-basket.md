@@ -2,7 +2,7 @@
 id: bolga-basket
 dimension: style
 name: "Bolga basket"
-summary: "Tightly twined elephant grass in bands of straw, magenta, indigo, emerald and orange, zigzags spiralling up a round form."
+summary: "Tightly twined elephant grass in bands of natural straw and two or three dyes, magenta, indigo or orange, zigzags spiralling up a round form."
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
@@ -19,4 +19,4 @@ Borrow only a band of magenta-and-straw zigzag twining.
 Plastic sheen, perfectly flat colour, more than three dyes, wicker-furniture weave, rustic beige only.
 
 ## Image prompt template
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo, emerald and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`

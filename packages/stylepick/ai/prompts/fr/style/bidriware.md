@@ -16,7 +16,7 @@ Dessinez des vases pansus, de petites boîtes et des plateaux d’un noir mat pr
 N’empruntez qu’un fin rinceau d’argent sur fond noir mat.
 
 ## À éviter
-Le noir brillant, l’or ou les incrustations colorées, les gravures sans argent, les surfaces surchargées, les objets plats sans galbe.
+Le noir brillant, l’or ou les incrustations colorées, les gravures sans argent, les surfaces surchargées, les motifs peints en argent à la place d’incrustations métalliques affleurantes.
 
 ## Modèle de prompt d’image
 `Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`

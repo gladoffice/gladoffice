@@ -16,7 +16,7 @@ Composez l’image comme une bande de coton tissé main, rayée sur toute la hau
 N’empruntez qu’une étroite bande ikat blanche entre deux rayures rouge profond.
 
 ## À éviter
-Des rayures régulières de machine, un décor « tribal » inventé, des fibres brillantes, des scènes de costume ou de personnages.
+Des rayures régulières de machine, les emblèmes de clans et les motifs cérémoniels, un décor « tribal » inventé, des fibres brillantes, des scènes de costume ou de personnages.
 
 ## Modèle de prompt d’image
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces.`
+`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`

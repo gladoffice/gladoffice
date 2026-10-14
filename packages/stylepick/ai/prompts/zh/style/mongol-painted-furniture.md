@@ -1,8 +1,8 @@
 ---
 id: mongol-painted-furniture
 dimension: style
-name: "蒙古彩绘家具"
-summary: "橙红色的箱柜和矮桌，满绘蓝、绿、白、金四色的对称回纹卷草和云纹。"
+name: “蒙古彩绘家具”
+summary: “橙红色的箱柜和矮桌，满绘蓝、绿、白、金四色的对称回纹卷草和云纹。”
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]

@@ -2,7 +2,7 @@
 id: photo-hand-tinted
 dimension: style
 name: "Hand-tinted photo"
-summary: "A black-and-white print coloured by hand with thin transparent tints, a few areas left grey."
+summary: "A black-and-white print with thin transparent colour brushed over a few areas, leaving the rest grey."
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]

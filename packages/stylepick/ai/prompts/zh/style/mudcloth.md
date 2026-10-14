@@ -1,8 +1,8 @@
 ---
 id: mudcloth
 dimension: style
-name: "泥染布"
-summary: "深褐色泥染棉布上手绘米白记号，按方格分区，带手绘的不规整。"
+name: “泥染布”
+summary: “深褐色泥染棉布上手绘米白记号，按方格分区，带手绘的不规整。”
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]

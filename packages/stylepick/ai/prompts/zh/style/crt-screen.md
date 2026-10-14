@@ -1,8 +1,8 @@
 ---
 id: crt-screen
 dimension: style
-name: "显像管屏幕"
-summary: "画面显示在弧面显像管上：扫描线、荧光点、柔和溢光和变暗弯曲的四角。"
+name: “显像管屏幕”
+summary: “画面显示在弧面显像管上：扫描线、荧光点、柔和溢光和变暗弯曲的四角。”
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]

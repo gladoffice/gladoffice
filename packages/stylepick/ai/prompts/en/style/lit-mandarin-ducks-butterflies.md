@@ -22,4 +22,4 @@ Calendar-poster beauties, qipao costume, revolutionary red, sharp modern graphic
 `Mandarin Ducks and Butterflies mood showing {subject}: a 1920s Shanghai popular-magazine cover, a pair of mandarin ducks on a lotus pond, butterflies, a moon gate and weeping willows, soft lithographic pastels with fine dot screen, a decorative Art Nouveau-meets-Chinese border, blank title panel. No text, no logos, no faces.`
 
 ## Copy voice
-Sentimental serial prose, half classical, half vernacular; ornate four-character phrases, tears and fate, each instalment ending on a cliff. Avoid cool irony. Example: Under the same moon two letters crossed in the post, and neither would arrive in time.
+Sentimental serial prose, mixing formal and conversational registers; compact, balanced ornamental clauses, tears and fate, each instalment ending in suspense. Avoid cool irony. Example: Under the same moon two letters crossed in the post, and neither would arrive in time.

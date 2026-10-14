@@ -1,8 +1,8 @@
 ---
 id: light
 dimension: tone
-name: "明亮"
-summary: "清爽、彩度适中的颜色。"
+name: “明亮”
+summary: “清爽、彩度适中的颜色。”
 ---
 
 ## 怎么用

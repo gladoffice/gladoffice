@@ -1,7 +1,7 @@
 ---
 id: cape-dutch
 dimension: style
-name: "Architecture du Cap hollandaise"
+name: "Architecture hollandaise du Cap"
 summary: "Des fermes blanchies à la chaux, pignons courbes ouvragés, chaume épais et volets verts, entre chênes, vignes et montagnes."
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []

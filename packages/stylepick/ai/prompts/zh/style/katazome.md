@@ -1,8 +1,8 @@
 ---
 id: katazome
 dimension: style
-name: "型染"
-summary: "纸型防染的棉布：米白的刻纸纹样落在靛蓝底上，错位排列重复。"
+name: “型染”
+summary: “纸型防染的棉布：米白的刻纸纹样落在靛蓝底上，错位排列重复。”
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]

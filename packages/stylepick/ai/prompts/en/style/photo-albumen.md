@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Print in warm browns that lean toward plum in the shadows; highlights fade to cream and the darkest tones never reach black. Detail is fine but softer than a modern print. Favour architecture, landscape and still life taken from a tripod at eye level, with a blank pale sky. Mount the print on cream card with a thin gilt line and a wide margin.
+Print in warm browns that lean toward plum in the shadows; highlights fade to cream and the darkest tones never reach black. On thin albumen-coated paper, retain fine detail and a smooth, slightly glossy surface. Favour architecture, landscape and still life taken from a tripod at eye level, with a blank pale sky. Mount the print on cream card with a thin gilt line and a wide margin.
 
 ## As an accent
 Borrow only the warm sepia-to-plum toning.
@@ -19,4 +19,4 @@ Borrow only the warm sepia-to-plum toning.
 An orange vintage-filter tint, heavy vignettes, torn edges, fake scratches, modern wide-angle distortion.
 
 ## Image prompt template
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine soft detail, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`

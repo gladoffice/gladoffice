@@ -1,8 +1,8 @@
 ---
 id: prof-event-planning
 dimension: style
-name: "活动策划"
-summary: "俯拍的情绪板、布样和平面图，再接布置好的场地在傍晚暖光里的样子。"
+name: “活动策划”
+summary: “俯拍的情绪板、布样和平面图，再接布置好的场地在傍晚暖光里的样子。”
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]
@@ -22,4 +22,4 @@ tier: short
 `Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
 
 ## 不落俗套的做法
-把真实活动的平面图和流程表当作品集；按阶段拍布置过程；为每场活动做一套小小的颜色、字体和质感，让宾客一眼认出。
+把真实活动的平面图和流程表当作品集；按阶段拍布置过程；为每场活动印一套小卡，展示配色、字体和材质，让宾客一眼认出。

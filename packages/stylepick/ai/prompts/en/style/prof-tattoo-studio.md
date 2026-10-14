@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Base the identity on the flash sheet: bold black outlines of even weight, flat fills in a few saturated inks, solid black shading, motifs spaced in a loose grid on aged cream paper. Studio photos are dark with one clean light on steel, gloves, ink caps and stencil paper. Show each artist's portfolio as healed work on a plain ground.
+Base the identity on the flash sheet: bold black outlines of even weight, flat red, yellow and green fills, solid black shading, motifs spaced loosely on aged cream paper. Set headings in a condensed serif and descriptions in a plain sans. Studio photos are dark, with one clean light on steel, gloves, ink caps and stencil paper. Show each artist's portfolio as healed work on a plain ground.
 
 ## As an accent
 Borrow only the bold even black outline with one flat red fill.

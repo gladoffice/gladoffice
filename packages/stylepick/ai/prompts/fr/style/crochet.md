@@ -19,4 +19,4 @@ N’empruntez qu’un carré granny ou une bordure de coquilles.
 Des mailles de tricot à la place du crochet, des surfaces lisses comme du plastique, plus de six couleurs, des jouets qui ressemblent à un rendu 3D lisse.
 
 ## Modèle de prompt d’image
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos.`
+`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`

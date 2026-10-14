@@ -1,7 +1,7 @@
 ---
 id: space-age-interior
 dimension: style
-name: "Intérieur ère spatiale"
+name: "Intérieur de l’ère spatiale"
 summary: "Des coques en fibre de verre blanche moulée, des lampes globes, des banquettes courbes et des hublots, en orange et blanc avec du chrome."
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []

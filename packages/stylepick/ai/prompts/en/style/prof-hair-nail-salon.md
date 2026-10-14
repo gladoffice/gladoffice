@@ -19,7 +19,7 @@ Borrow only the blush tone with one close-up of texture.
 Scissors-and-comb icons, swirling hair silhouettes, pink glitter, harsh-flash before-and-after grids, crowded nail-art collages.
 
 ## Image prompt template
-`Hair-and-nail-salon visual style showing {subject}: bright salon interior with mirrors, a styling chair, bottles and polish lined up on a shelf, close-up texture of glossy hair and manicured fingertips, soft blush and nude palette, gentle daylight. No text, no logos, no faces.`
+`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
 
 ## Beyond the convention
 Lay out colour charts and polish bottles as a designed grid; photograph tools and chairs like still lifes; build the colour system from real hair-dye and polish swatches.

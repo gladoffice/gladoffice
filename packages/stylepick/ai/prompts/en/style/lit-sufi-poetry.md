@@ -19,7 +19,7 @@ Borrow only a single candle with a moth in deep indigo.
 Whirling ceremony, shrines and sacred calligraphy, glittering bazaar clichés.
 
 ## Image prompt template
-`Sufi poetry mood showing {subject}: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a starry desert night through an arched window, soft glowing light, deep indigo, warm gold and faded madder. No text, no calligraphy, no religious figures, no faces.`
+`Sufi poetry mood showing {subject}: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a starry desert night through an arched window, soft glowing light, deep indigo, warm gold and faded madder. No text, no calligraphy, no logos, no religious figures, no faces.`
 
 ## Copy voice
 Ecstatic, paradoxical couplets addressed to a beloved who might be a friend or the divine; wine, tavern, reed and moth as symbols, the self dissolving, a refrain returning. Avoid doctrine and dry argument. Example: I went to the tavern to lose myself, and the cupbearer laughed, for I had arrived already empty.
