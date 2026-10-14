@@ -24,7 +24,7 @@
     "@tiptap/starter-kit": "3.31.0",
     "dompurify": "^3.4.16",
     "json5": "2.2.3",
-    "katex": "^0.16.47",
+    "katex": "^0.18.2",
     "mermaid": "^11.17.2",
     "onml": "2.3.0",
     "wavedrom": "3.7.0"

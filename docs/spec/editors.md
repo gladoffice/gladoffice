@@ -2278,7 +2278,7 @@ untitled`, `a new document is named from its first heading until it is saved`.
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
-  - `a Markdown file exports as a Word document`
+  - `a Markdown file exports as a Word document with editable equations`
   - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
   - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
     `diagram fences become pictures when a renderer draws them and stay code otherwise`
