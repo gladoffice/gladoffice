@@ -38,12 +38,26 @@
       "width": 1254,
       "height": 1254,
       "bytes": 336056
+    },
+    "local1000-20904-chalk-gloves.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: illustration-story. Asset: original chalk drawing for a Phuket Muay Thai training camp social post. Subject: a richly observed pair of worn boxing gloves hanging by their cords from a modest gym board peg, one glove turned with its palm and laces visible, second glove angled showing rounded knuckle padding and stitched seams, slightly overlapping; coiled hand wrap below. Composition: tall 4:5 illustration, gloves large in left-centre, cord extends toward upper left, quiet negative green area upper right. Medium: expertly drawn pale white and warm yellow classroom chalk on deep green slate, emphatic broken chalk contours, crosshatching, soft rubbed chalk volumes, tangible fine chalk dust and erased board texture. Palette deep green #133A31 background, pale chalk #DDF0DB, warm yellow chalk #F5C865, muted green #235347 shading. Soft daylight, disciplined and attentive training mood. No person, no fighting scene, no blood. No sacred designs, sak-yant, religious symbol, flags or temple motifs. No text, letters, writing, numbers, marks resembling handwriting, brand logos or watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Chalk-drawn hanging boxing gloves and hand wrap on green slate.",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 355428
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "presentation-halewood-research": "presentation-local1000-halewood-research-g20893",
-      "mobile-video-study-tips-aesthetic": "mobile-video-local1000-study-tips-aesthetic-g20895"
+      "mobile-video-study-tips-aesthetic": "mobile-video-local1000-study-tips-aesthetic-g20895",
+      "social-post-thailand-sak-yant-muay": "social-post-local1000-thailand-sak-yant-muay-g20904"
     }
   }
 }
