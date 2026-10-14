@@ -508,8 +508,13 @@ export const ar = {
   appDocsConverterConvert: 'جارٍ تحويل المستند… {percent}',
   appDocsConverterCancelled: 'تم إلغاء تحويل المستند.',
   appDocsSourceUnsupported: 'لا يستطيع Docs فتح هذا النوع من الملفات.',
-  appDocsEncryptedUnsupported:
-    'يجب فك تشفير ملفات DOCX المحمية بكلمة مرور في محرر سطح المكتب قبل فتحها في GladOffice.',
+  appOpenPwdTitle: 'مستند مشفّر',
+  appOpenPwdBody: '"{name}" محمي بكلمة مرور. أدخل كلمة المرور لفتحه.',
+  appOpenPwdPlaceholder: 'أدخل كلمة المرور للفتح',
+  appDocsPasswordCancelled: 'لم يُفتح المستند: يلزم إدخال كلمة مروره.',
+  appDocsEncryptionUnsupported: 'يستخدم ملف Word هذا تشفيرًا لا يدعمه GladOffice.',
+  appDocsSavedWithoutPassword:
+    'حُفظ ملف {format} دون كلمة مرور: وحدها تنسيقات Word تستطيع الاحتفاظ بها.',
   appDocsStillOpening: 'لا يزال المستند قيد الفتح. حاول الحفظ مرة أخرى بعد اكتمال تحميله.',
   appDocsClosed: 'هذا المستند مغلق.',
   appDocsSaveAsUnsupported: 'لا يستطيع Docs الحفظ بصيغة {format}.',

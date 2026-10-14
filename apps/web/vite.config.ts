@@ -29,6 +29,7 @@ import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
+const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
@@ -108,6 +109,10 @@ function webBoundary(): Plugin {
       // The dev server instead pre-bundles the bare import (optimizeDeps below):
       // an absolute path skips that step and serves CommonJS without exports.
       if (source === 'buffer') return serving ? null : browserBuffer
+      // cfb (the compound-file reader behind encrypted Word files) touches `fs` only
+      // when given a file path; the browser passes bytes, so `fs` is an empty module.
+      if (source === 'fs' && importer && /[\\/]node_modules[\\/]cfb[\\/]/.test(importer))
+        return CFB_NO_FS
       if (
         builtins.has(source) ||
         source === 'electron' ||
@@ -119,6 +124,9 @@ function webBoundary(): Plugin {
         )
       }
       return null
+    },
+    load(id) {
+      return id === CFB_NO_FS ? 'export default {}' : null
     },
     moduleParsed(info) {
       if (

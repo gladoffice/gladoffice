@@ -42,13 +42,28 @@ production port also renders the live, history-free draft in the document.
 Picture insertion requires a trusted attachment resolver and a reference of the
 form `attachment:ID` in the canonical picture URL field. The ID must be explicitly
 attached to this run. Picture watermarks use the same rule. Model-provided data
-URLs, arbitrary external URLs, hosted search/media and new-file tools cannot run.
+URLs, arbitrary external URLs and hosted search/media cannot run.
 The shared session separately preserves user image inputs to the configured model.
 
-Docs core defines no hosted tools. `web_search`, `image_search`, `analyze_media`,
-`generate_image` and `create_document`, their host capabilities, the old desktop
-skill wrappers (`docs-skill`, `files-skill`) and their dictionary strings were
-deleted on 2026-10-12. The agent prompt names only tools in `AGENT_TOOLS`.
+Docs core defines no hosted tools. `web_search`, `image_search`, `analyze_media`
+and `generate_image`, their host capabilities, the old desktop skill wrappers
+(`docs-skill`, `files-skill`) and their dictionary strings were deleted on
+2026-10-12. The agent prompt names only tools in `AGENT_TOOLS` and the adapter's
+own `create_document`.
+
+## New documents
+
+`create_document {title, content}` creates a new Word document from `content` (the
+same restricted HTML as `insert_content`: headings, paragraphs, lists, tables, code
+blocks, quotes, inline emphasis and links) and opens it with
+`EditorContext.openNew(file, { background: true })` as a new, unsaved
+`<title>.docx` tab behind the current one, as Sheets' CSV output does
+(`agent-rpc.md`, Output in another tab). The HTML becomes a docx through the same
+HTML import as `.html` files and HTML `w:altChunk` parts (`docs-alt-chunks.md`); no
+resource is fetched. The current document is unchanged: the call is not an edit,
+needs no editable document, and is not part of the run's undo. The output tab is
+undone or closed on its own. The tool is advertised only when the mount has
+`openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
 
 ## External stores and history
 
@@ -95,6 +110,8 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`
 - `body tools edit the real document once and retain canonical tool output`
 - `invalid operations reject atomically and unsupported hosted tools cannot run`
+- `create_document opens the content as a new unsaved docx tab`
+- `create_document is not offered without openNew`
 - `the Docs agent prompt names only catalog tools`
 - `a replaced source rejects staged mutations`
 - `Stop keeps edits already installed in the run`

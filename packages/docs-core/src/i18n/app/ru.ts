@@ -520,8 +520,14 @@ export const ru = {
   appDocsConverterConvert: 'Преобразование документа… {percent}',
   appDocsConverterCancelled: 'Преобразование документа отменено.',
   appDocsSourceUnsupported: 'Docs не может открыть файл этого типа.',
-  appDocsEncryptedUnsupported:
-    'DOCX-файлы, зашифрованные паролем, необходимо расшифровать в настольном редакторе, прежде чем открывать их в GladOffice.',
+  appOpenPwdTitle: 'Зашифрованный документ',
+  appOpenPwdBody: '«{name}» защищён паролем. Введите пароль, чтобы открыть его.',
+  appOpenPwdPlaceholder: 'Введите пароль для открытия',
+  appDocsPasswordCancelled: 'Документ не открыт: требуется его пароль.',
+  appDocsEncryptionUnsupported:
+    'Этот файл Word использует шифрование, которое GladOffice не поддерживает.',
+  appDocsSavedWithoutPassword:
+    'Файл {format} сохранён без пароля: сохранить пароль можно только в форматах Word.',
   appDocsStillOpening: 'Документ ещё открывается. Попробуйте сохранить снова после его загрузки.',
   appDocsClosed: 'Этот документ закрыт.',
   appDocsSaveAsUnsupported: 'Docs не может сохранить как {format}.',

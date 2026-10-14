@@ -66,6 +66,7 @@ export const id = {
   aiSumReplacedBlocks: 'Blok {start}-{end} diganti',
   aiSumInsertChart: 'Sisipkan bagan',
   aiSumDefineStyle: 'Tentukan gaya',
+  aiSumCreateDocument: 'Buat dokumen',
   aiSumSetWatermark: 'Atur tanda air',
   aiSumInsertTextBox: 'Sisipkan kotak teks',
   aiSumInsertPicture: 'Sisipkan gambar',

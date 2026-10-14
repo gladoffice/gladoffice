@@ -1936,7 +1936,69 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
   return rebuild(doc)
 }
 
-export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
+/** Body element ranges of the parsed document (`parsed.extras.elements`), by docxIndex. */
+export type ElementRanges = ReadonlyArray<{ start: number; end: number }>
+
+/**
+ * The blocks each w:altChunk expanded into, by docxIndex: the first keeps the
+ * chunk element's bytes, the rest have empty ranges right after it.
+ */
+export function altChunkGroups(originalBlocks: Block[], elements: ElementRanges): number[][] {
+  const groups: number[][] = []
+  let current: number[] | null = null
+  const blocks = originalBlocks
+    .filter((block) => !block.hidden && block.docxIndex !== null)
+    .sort((a, b) => a.docxIndex! - b.docxIndex!)
+  for (const block of blocks) {
+    const range = elements[block.docxIndex!]
+    if (!block.altChunk || !range) current = null
+    else if (range.start < range.end) groups.push((current = [block.docxIndex!]))
+    else if (current) current.push(block.docxIndex!)
+  }
+  return groups
+}
+
+/**
+ * Plan a save (docs/spec/docs-alt-chunks.md). A w:altChunk whose blocks all stay
+ * original, in place and in order, is written back as the chunk element. When any
+ * of them was edited, moved or deleted, the whole chunk becomes native content: its
+ * surviving blocks are planned as new blocks, and `materializedNumIds` lists the
+ * list numbering ids they use, for the caller to define.
+ */
+export function pmDocToSavePlan(
+  inputDoc: PmNode,
+  originalBlocks: Block[],
+  elements?: ElementRanges,
+): SavePlan & { materializedNumIds?: string[] } {
+  const plan = planSave(inputDoc, originalBlocks)
+  const groups = elements ? altChunkGroups(originalBlocks, elements) : []
+  const keptAt = (idx: number) =>
+    plan.saveBlocks.findIndex((block) => block.kind === 'original' && block.docxIndex === idx)
+  const broken = groups.filter((group) => {
+    const first = keptAt(group[0])
+    return first < 0 || group.some((idx, k) => keptAt(idx) !== first + k)
+  })
+  if (!broken.length) return plan
+  const materialize = new Set(broken.flat())
+  const numIds = new Set<string>()
+  const collectNumIds = (node: PmNode) => {
+    if (node.type === 'docListItem' && node.attrs?.numId != null)
+      numIds.add(String(node.attrs.numId))
+    node.content?.forEach(collectNumIds)
+  }
+  const doc: PmNode = {
+    ...inputDoc,
+    content: inputDoc.content?.map((node) => {
+      const idx = node.attrs?.docxIndex
+      if (typeof idx !== 'number' || !materialize.has(idx)) return node
+      collectNumIds(node)
+      return { ...node, attrs: { ...node.attrs, docxIndex: null } }
+    }),
+  }
+  return { ...planSave(doc, originalBlocks), materializedNumIds: [...numIds] }
+}
+
+function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
   const doc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {

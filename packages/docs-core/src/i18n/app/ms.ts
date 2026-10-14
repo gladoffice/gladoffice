@@ -519,8 +519,14 @@ export const ms = {
   appDocsConverterConvert: 'Menukar dokumen… {percent}',
   appDocsConverterCancelled: 'Penukaran dokumen telah dibatalkan.',
   appDocsSourceUnsupported: 'Docs tidak dapat membuka jenis fail ini.',
-  appDocsEncryptedUnsupported:
-    'Fail DOCX yang disulitkan dengan kata laluan mesti dinyahsulit dalam editor desktop sebelum dibuka dalam GladOffice.',
+  appOpenPwdTitle: 'Dokumen Disulitkan',
+  appOpenPwdBody: '"{name}" dilindungi dengan kata laluan. Masukkan kata laluan untuk membukanya.',
+  appOpenPwdPlaceholder: 'Masukkan kata laluan untuk membuka',
+  appDocsPasswordCancelled: 'Dokumen tidak dibuka: kata laluannya diperlukan.',
+  appDocsEncryptionUnsupported:
+    'Fail Word ini menggunakan penyulitan yang tidak disokong oleh GladOffice.',
+  appDocsSavedWithoutPassword:
+    'Fail {format} disimpan tanpa kata laluan: hanya format Word boleh mengekalkannya.',
   appDocsStillOpening: 'Dokumen masih dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
   appDocsClosed: 'Dokumen ini telah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',

@@ -65,6 +65,7 @@ export const zh = {
   aiSumReplacedBlocks: '替换块{start}-{end}',
   aiSumInsertChart: '插入图表',
   aiSumDefineStyle: '定义样式',
+  aiSumCreateDocument: '创建文档',
   aiSumSetWatermark: '设置水印',
   aiSumInsertTextBox: '插入文本框',
   aiSumInsertPicture: '插入图片',

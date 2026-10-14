@@ -66,6 +66,7 @@ export const th = {
   aiSumReplacedBlocks: 'แทนที่บล็อก {start}-{end}',
   aiSumInsertChart: 'แทรกแผนภูมิ',
   aiSumDefineStyle: 'กำหนดสไตล์',
+  aiSumCreateDocument: 'สร้างเอกสาร',
   aiSumSetWatermark: 'ตั้งค่าลายน้ำ',
   aiSumInsertTextBox: 'แทรกกล่องข้อความ',
   aiSumInsertPicture: 'แทรกรูปภาพ',

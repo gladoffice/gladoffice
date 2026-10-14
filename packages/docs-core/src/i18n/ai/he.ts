@@ -66,6 +66,7 @@ export const he = {
   aiSumReplacedBlocks: 'הוחלפו בלוקים {start}-{end}',
   aiSumInsertChart: 'הוספת תרשים',
   aiSumDefineStyle: 'הגדרת סגנון',
+  aiSumCreateDocument: 'יצירת מסמך',
   aiSumSetWatermark: 'הגדרת סימן מים',
   aiSumInsertTextBox: 'הוספת תיבת טקסט',
   aiSumInsertPicture: 'הוספת תמונה',

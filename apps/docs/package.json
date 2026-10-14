@@ -29,6 +29,7 @@
   },
   "author": "GladOffice",
   "dependencies": {
+    "@noble/hashes": "^2.0.1",
     "@gladoffice/ai-web": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/fonts": "*",
@@ -37,6 +38,7 @@
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
+    "cfb": "^1.2.2",
     "jszip": "^3.10.1",
     "modern-screenshot": "^4.7.0",
     "pdf-lib": "^1.17.1",

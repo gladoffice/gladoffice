@@ -59,7 +59,9 @@ provider is configured.
   [docs-page-setup-ui.md](docs-page-setup-ui.md); comments, revisions and comparison
   follow [docs-review-ui.md](docs-review-ui.md). Preferences and shortcuts follow
   [docs-preferences-ui.md](docs-preferences-ui.md); protection and passwords follow
-  [docs-protection-ui.md](docs-protection-ui.md); font and paragraph dialogs follow
+  [docs-protection-ui.md](docs-protection-ui.md); password-encrypted files follow
+  [docs-encrypted-files.md](docs-encrypted-files.md) and embedded HTML (`w:altChunk`)
+  [docs-alt-chunks.md](docs-alt-chunks.md); font and paragraph dialogs follow
   [docs-format-dialogs-ui.md](docs-format-dialogs-ui.md); table dialogs follow
   [docs-table-dialogs-ui.md](docs-table-dialogs-ui.md); printing and pagination
   preview follow [docs-print-ui.md](docs-print-ui.md); list dialogs follow

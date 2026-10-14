@@ -512,8 +512,13 @@ export const vi = {
   appDocsConverterConvert: 'Đang chuyển đổi tài liệu… {percent}',
   appDocsConverterCancelled: 'Đã hủy chuyển đổi tài liệu.',
   appDocsSourceUnsupported: 'Docs không thể mở loại tệp này.',
-  appDocsEncryptedUnsupported:
-    'Tệp DOCX được mã hóa bằng mật khẩu phải được giải mã trong trình soạn thảo trên máy tính trước khi mở trong GladOffice.',
+  appOpenPwdTitle: 'Tài liệu được mã hóa',
+  appOpenPwdBody: '“{name}” được bảo vệ bằng mật khẩu. Nhập mật khẩu để mở.',
+  appOpenPwdPlaceholder: 'Nhập mật khẩu để mở',
+  appDocsPasswordCancelled: 'Tài liệu chưa được mở: cần có mật khẩu của tài liệu.',
+  appDocsEncryptionUnsupported: 'Tệp Word này sử dụng kiểu mã hóa mà GladOffice không hỗ trợ.',
+  appDocsSavedWithoutPassword:
+    'Tệp {format} đã được lưu không có mật khẩu: chỉ các định dạng Word mới có thể giữ lại mật khẩu.',
   appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
   appDocsClosed: 'Tài liệu này đã đóng.',
   appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',

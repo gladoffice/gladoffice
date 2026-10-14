@@ -47,10 +47,17 @@ import {
   type DocsLegacyConverter,
 } from './docs-formats'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
-import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
+import type { DecryptedDocx } from './docx-crypto'
+import { askOpenPassword, WRONG_PASSWORD } from './open-password'
+
+/** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
+const isCompoundFile = (bytes: Uint8Array) =>
+  [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((value, index) => bytes[index] === value)
 
 export interface DocsFormatOptions {
   converter?: DocsLegacyConverter
@@ -80,14 +87,6 @@ export async function mountEditor(
   const sourceFile = context.file
     ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
     : undefined
-  if (
-    context.file &&
-    isDocsFamily(sourceFormat) &&
-    context.file.bytes[0] === 0xd0 &&
-    context.file.bytes[1] === 0xcf
-  ) {
-    throw new Error(translate(currentLanguage, 'appDocsEncryptedUnsupported'))
-  }
   /** Format errors reach the shell in the UI language; others pass unchanged. */
   const localized = (error: unknown) =>
     error instanceof DocsFormatError
@@ -115,6 +114,9 @@ export async function mountEditor(
     if (failures.length) throw new AggregateError(failures, 'Failed to release the Docs editor')
   }
   try {
+    // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md)
+    setAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
+    cleanups.push(() => setAltChunkHtmlConverter(null))
     const mime = docsMimeType(sourceFormat)
     const markdownFile = sourceFormat === 'md'
     const textFile = markdownFile || sourceFormat === 'txt' || sourceFormat === 'html'
@@ -124,10 +126,12 @@ export async function mountEditor(
     // Shown conversion progress follows the language from the start, while a file
     // still opens and before the rest of the entry listens (setLang below).
     const progressBoxes = new Set<ConversionProgress>()
+    let passwordPrompt: { relabel(): void } | undefined
     const followLanguage = (value: string) => {
       if (disposed || !isLang(value)) return false
       currentLanguage = value
       for (const box of progressBoxes) box.relabel()
+      passwordPrompt?.relabel()
       return true
     }
     cleanups.push(onShellLanguageChanged(followLanguage))
@@ -186,9 +190,54 @@ export async function mountEditor(
       }
     }
     let editingBytes = context.file?.bytes
+    // A password-encrypted Word file (docs/spec/docs-encrypted-files.md): every
+    // save of the Word family encrypts again with the key from opening.
+    let encryption: DecryptedDocx | null = null
+    if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
+      const docxCrypto = await import('./docx-crypto')
+      const source = context.file.bytes
+      if (!docxCrypto.isEncryptedPackage(source))
+        throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
+      const failure = (error: unknown) =>
+        new Error(
+          translate(
+            currentLanguage,
+            error instanceof docxCrypto.DocxCryptoError && error.reason === 'unsupported'
+              ? 'appDocsEncryptionUnsupported'
+              : 'appDocsInvalidPackage',
+          ),
+          { cause: error },
+        )
+      context.onOpeningProgress?.(true)
+      try {
+        const prompt = askOpenPassword(
+          container,
+          context.file.name,
+          () => currentLanguage,
+          async (password) => {
+            try {
+              return await docxCrypto.decryptDocx(source, password)
+            } catch (error) {
+              if (error instanceof docxCrypto.DocxCryptoError && error.reason === 'wrong-password')
+                return WRONG_PASSWORD
+              throw failure(error)
+            }
+          },
+        )
+        passwordPrompt = prompt
+        cleanups.push(() => prompt.close())
+        encryption = await prompt.result
+      } finally {
+        passwordPrompt = undefined
+        context.onOpeningProgress?.(false)
+      }
+      if (disposed) throw new Error(translate(currentLanguage, 'appDocsClosed'))
+      if (!encryption) throw new Error(translate(currentLanguage, 'appDocsPasswordCancelled'))
+      editingBytes = encryption.plain
+    }
     let importedDiagnostics: MarkdownDiagnostic[] = []
-    if (context.file && isDocsFamily(sourceFormat))
-      await validateDocsFamily(context.file.bytes, sourceFormat).catch((error: unknown) => {
+    if (editingBytes && isDocsFamily(sourceFormat))
+      await validateDocsFamily(editingBytes, sourceFormat).catch((error: unknown) => {
         throw localized(error)
       })
     if (context.file && isDocsLegacy(sourceFormat)) {
@@ -517,7 +566,10 @@ export async function mountEditor(
       const encoded = await encodeDocsAs(target, {
         title: name.replace(/\.[^.]+$/, ''),
         docx: async () =>
-          isDocsFamily(sourceFormat) && session.file && !controller!.hasUnsavedChanges
+          isDocsFamily(sourceFormat) &&
+          session.file &&
+          !controller!.hasUnsavedChanges &&
+          !encryption
             ? session.file.bytes
             : (await controller!.serializeDocument()).bytes,
         document: () => controller!.editor.getJSON(),
@@ -544,14 +596,19 @@ export async function mountEditor(
               details: diagnosticDetails(encoded.diagnostics),
             }),
           ]
-        : undefined
+        : []
+      let bytes = encoded.bytes
+      if (encryption && isDocsFamily(target)) bytes = await encryption.encrypt(bytes)
+      else if (encryption)
+        notes.push(translate(currentLanguage, 'appDocsSavedWithoutPassword', { format: target }))
+      if (disposed) throw closedError()
       return {
         id: session.id,
         name,
-        bytes: encoded.bytes.slice(),
+        bytes: bytes.slice(),
         mimeType: docsMimeType(target),
         lastModified: Date.now(),
-        ...(notes ? { notices: notes } : {}),
+        ...(notes.length ? { notices: notes } : {}),
       }
     }
     async function captureCurrent(
@@ -615,6 +672,7 @@ export async function mountEditor(
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
       }
+      if (encryption) bytes = await encryption.encrypt(bytes)
       if (disposed) throw closedError()
       const file = session.makeFile(
         bytes,

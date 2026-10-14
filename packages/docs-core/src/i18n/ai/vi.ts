@@ -67,6 +67,7 @@ export const vi = {
   aiSumReplacedBlocks: 'Đã thay thế các khối {start}-{end}',
   aiSumInsertChart: 'Chèn biểu đồ',
   aiSumDefineStyle: 'Xác định kiểu',
+  aiSumCreateDocument: 'Tạo tài liệu',
   aiSumSetWatermark: 'Đặt hình mờ',
   aiSumInsertTextBox: 'Chèn hộp văn bản',
   aiSumInsertPicture: 'Chèn ảnh',

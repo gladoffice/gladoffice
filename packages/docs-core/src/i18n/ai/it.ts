@@ -68,6 +68,7 @@ export const it = {
   aiSumReplacedBlocks: 'Blocchi {start}-{end} sostituiti',
   aiSumInsertChart: 'Inserisci grafico',
   aiSumDefineStyle: 'Definisci stile',
+  aiSumCreateDocument: 'Crea documento',
   aiSumSetWatermark: 'Imposta filigrana',
   aiSumInsertTextBox: 'Inserisci casella di testo',
   aiSumInsertPicture: 'Inserisci immagine',

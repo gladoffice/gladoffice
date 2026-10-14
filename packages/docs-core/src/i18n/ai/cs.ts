@@ -67,6 +67,7 @@ export const cs = {
   aiSumReplacedBlocks: 'Nahrazeny bloky {start}–{end}',
   aiSumInsertChart: 'Vložit graf',
   aiSumDefineStyle: 'Definovat styl',
+  aiSumCreateDocument: 'Vytvořit dokument',
   aiSumSetWatermark: 'Nastavit vodoznak',
   aiSumInsertTextBox: 'Vložit textové pole',
   aiSumInsertPicture: 'Vložit obrázek',
