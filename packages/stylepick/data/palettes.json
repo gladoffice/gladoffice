@@ -4997,35 +4997,6 @@
       "status": "seed"
     },
     {
-      "id": "dailan-yuebai",
-      "category": "chinese",
-      "name": {
-        "en": "Kohl blue on moon white",
-        "zh": "黛蓝月白",
-        "fr": "Bleu khôl sur blanc de lune"
-      },
-      "colors": {
-        "ground": "#F0F6FA",
-        "panel": "#D7E3EE",
-        "text": "#1E2227",
-        "primary": "#212949",
-        "secondary": "#E1AD57"
-      },
-      "mode": "light",
-      "tone": "dusk",
-      "scheme": "neutral-accent",
-      "primaryHue": 272,
-      "contrast": {
-        "textOnGround": 14.67,
-        "textOnPanel": 12.27,
-        "primaryOnGround": 13.04
-      },
-      "regions": [
-        "CN"
-      ],
-      "status": "draft"
-    },
-    {
       "id": "xuanqing-xiang",
       "category": "chinese",
       "name": {
@@ -5038,11 +5009,11 @@
         "panel": "#1A2438",
         "text": "#EFEBDD",
         "primary": "#EBDFA6",
-        "secondary": "#D87A6B"
+        "secondary": "#7A93C5"
       },
       "mode": "dark",
       "tone": "pastel",
-      "scheme": "analogous",
+      "scheme": "complementary",
       "primaryHue": 98,
       "contrast": {
         "textOnGround": 15.16,
@@ -5052,7 +5023,7 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "liuhuang",
@@ -5081,7 +5052,7 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "zhuqing",
@@ -5111,7 +5082,7 @@
         "CN",
         "TW"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ganghai-pinhong",
@@ -5140,7 +5111,7 @@
       "regions": [
         "HK"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "feicui-mo",
@@ -5154,22 +5125,22 @@
         "ground": "#0D1914",
         "panel": "#13261E",
         "text": "#DFECE1",
-        "primary": "#00EA79",
-        "secondary": "#DBB155"
+        "primary": "#6CAC8F",
+        "secondary": "#C4BBA3"
       },
       "mode": "dark",
-      "tone": "neon",
+      "tone": "muted",
       "scheme": "analogous",
-      "primaryHue": 152,
+      "primaryHue": 164,
       "contrast": {
         "textOnGround": 14.77,
         "textOnPanel": 13.01,
-        "primaryOnGround": 11.19
+        "primaryOnGround": 6.8
       },
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ehuang-shiqing",
@@ -5198,15 +5169,15 @@
       "regions": [
         "MO"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "dingxiang-qinglian",
       "category": "chinese",
       "name": {
-        "en": "Lilac and blue lotus",
+        "en": "Lilac and blue-violet",
         "zh": "丁香与青莲",
-        "fr": "Lilas et lotus bleu"
+        "fr": "Lilas et bleu-violet"
       },
       "colors": {
         "ground": "#F7F3FC",
@@ -5227,7 +5198,7 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mudan-shilv",
@@ -5256,7 +5227,7 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cang-xing",
@@ -5285,15 +5256,15 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "goryeo-celadon",
       "category": "east-asia",
       "name": {
-        "en": "Kingfisher celadon",
+        "en": "Goryeo celadon",
         "zh": "高丽青瓷",
-        "fr": "Céladon martin-pêcheur"
+        "fr": "Céladon de Goryeo"
       },
       "colors": {
         "ground": "#EBF6F4",
@@ -5314,7 +5285,7 @@
       "regions": [
         "KR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "yamabuki",
@@ -5343,7 +5314,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "koubai",
@@ -5372,7 +5343,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "uguisu",
@@ -5401,7 +5372,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "gunjo",
@@ -5430,7 +5401,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tetsukon",
@@ -5459,7 +5430,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "susutake",
@@ -5488,7 +5459,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "yozakura",
@@ -5517,7 +5488,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "fuji-yoru",
@@ -5546,7 +5517,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "arcade-neon",
@@ -5575,7 +5546,7 @@
       "regions": [
         "JP"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bojagi",
@@ -5604,7 +5575,7 @@
       "regions": [
         "KR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "saekdong",
@@ -5633,7 +5604,7 @@
       "regions": [
         "KR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "steppe-sky",
@@ -5662,7 +5633,7 @@
       "regions": [
         "MN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "gobi-night",
@@ -5691,7 +5662,7 @@
       "regions": [
         "MN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "firefly-night",
@@ -5718,34 +5689,7 @@
         "primaryOnGround": 13.71
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "aurora",
-      "category": "nature",
-      "name": {
-        "en": "Aurora",
-        "zh": "极光",
-        "fr": "Aurore boréale"
-      },
-      "colors": {
-        "ground": "#091725",
-        "panel": "#0F253B",
-        "text": "#DDF0F0",
-        "primary": "#00F08C",
-        "secondary": "#C35DD9"
-      },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "complementary",
-      "primaryHue": 155,
-      "contrast": {
-        "textOnGround": 15.33,
-        "textOnPanel": 13.2,
-        "primaryOnGround": 11.92
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ice-cave",
@@ -5772,7 +5716,7 @@
         "primaryOnGround": 12.91
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "peat-bog",
@@ -5799,7 +5743,7 @@
         "primaryOnGround": 12.33
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "heather-moor",
@@ -5826,7 +5770,7 @@
         "primaryOnGround": 3.39
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mangrove",
@@ -5853,34 +5797,7 @@
         "primaryOnGround": 7.39
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "canola-field",
-      "category": "nature",
-      "name": {
-        "en": "Canola field",
-        "zh": "油菜花田",
-        "fr": "Champ de colza"
-      },
-      "colors": {
-        "ground": "#FDFBEC",
-        "panel": "#F7EDAF",
-        "text": "#25260D",
-        "primary": "#DDC51E",
-        "secondary": "#3786C3"
-      },
-      "mode": "light",
-      "tone": "vivid",
-      "scheme": "split-complementary",
-      "primaryHue": 100,
-      "contrast": {
-        "textOnGround": 14.82,
-        "textOnPanel": 12.99,
-        "primaryOnGround": 1.67
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "wild-violets",
@@ -5907,34 +5824,7 @@
         "primaryOnGround": 8.35
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "before-dawn",
-      "category": "light",
-      "name": {
-        "en": "Before dawn",
-        "zh": "破晓前",
-        "fr": "Avant l’aube"
-      },
-      "colors": {
-        "ground": "#111428",
-        "panel": "#212341",
-        "text": "#E9EAF5",
-        "primary": "#CCD1FC",
-        "secondary": "#EBA295"
-      },
-      "mode": "dark",
-      "tone": "pastel",
-      "scheme": "triadic",
-      "primaryHue": 280,
-      "contrast": {
-        "textOnGround": 15.2,
-        "textOnPanel": 12.71,
-        "primaryOnGround": 12.21
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "moonlight",
@@ -5961,34 +5851,7 @@
         "primaryOnGround": 13.56
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "candlelight",
-      "category": "light",
-      "name": {
-        "en": "Candlelight",
-        "zh": "烛光",
-        "fr": "Lueur de bougie"
-      },
-      "colors": {
-        "ground": "#1E130A",
-        "panel": "#332214",
-        "text": "#F4EAD5",
-        "primary": "#EABF3A",
-        "secondary": "#C4685A"
-      },
-      "mode": "dark",
-      "tone": "light",
-      "scheme": "analogous",
-      "primaryHue": 90,
-      "contrast": {
-        "textOnGround": 15.25,
-        "textOnPanel": 12.74,
-        "primaryOnGround": 10.42
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "polar-night",
@@ -6002,20 +5865,20 @@
         "ground": "#081822",
         "panel": "#0E2433",
         "text": "#E1EEF2",
-        "primary": "#00B89A",
-        "secondary": "#9274C3"
+        "primary": "#86ABC6",
+        "secondary": "#B8BFD5"
       },
       "mode": "dark",
-      "tone": "light",
-      "scheme": "triadic",
-      "primaryHue": 175,
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 240,
       "contrast": {
         "textOnGround": 15.22,
         "textOnPanel": 13.43,
-        "primaryOnGround": 7.15
+        "primaryOnGround": 7.43
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sodium-streetlight",
@@ -6042,7 +5905,7 @@
         "primaryOnGround": 8.73
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "magenta-afterglow",
@@ -6069,7 +5932,7 @@
         "primaryOnGround": 5.61
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "violet-twilight",
@@ -6096,7 +5959,7 @@
         "primaryOnGround": 4.67
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "morning-mist",
@@ -6123,7 +5986,7 @@
         "primaryOnGround": 3.03
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "evening-ash",
@@ -6150,34 +6013,7 @@
         "primaryOnGround": 12.98
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "rainy-window",
-      "category": "light",
-      "name": {
-        "en": "Rainy window",
-        "zh": "雨窗",
-        "fr": "Fenêtre sous la pluie"
-      },
-      "colors": {
-        "ground": "#E9F0F2",
-        "panel": "#CBDBE0",
-        "text": "#171B1E",
-        "primary": "#103038",
-        "secondary": "#BDA257"
-      },
-      "mode": "light",
-      "tone": "dusk",
-      "scheme": "neutral-accent",
-      "primaryHue": 217,
-      "contrast": {
-        "textOnGround": 15.03,
-        "textOnPanel": 12.17,
-        "primaryOnGround": 12.13
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "midday-shade",
@@ -6204,7 +6040,7 @@
         "primaryOnGround": 3.72
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "spring-morning",
@@ -6231,7 +6067,7 @@
         "primaryOnGround": 2.06
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "poolside-afternoon",
@@ -6258,7 +6094,7 @@
         "primaryOnGround": 2.63
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "snow-glare",
@@ -6285,7 +6121,7 @@
         "primaryOnGround": 4.67
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1900s-edwardian",
@@ -6312,7 +6148,7 @@
         "primaryOnGround": 5.61
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1930s-streamline",
@@ -6323,23 +6159,23 @@
         "fr": "Aérodynamique des années 1930"
       },
       "colors": {
-        "ground": "#F6F2E7",
-        "panel": "#CAE5DF",
+        "ground": "#E9EEEC",
+        "panel": "#C6D6D4",
         "text": "#162525",
-        "primary": "#689F93",
-        "secondary": "#BD6254"
+        "primary": "#3B5C6B",
+        "secondary": "#A23F4A"
       },
       "mode": "light",
-      "tone": "muted",
+      "tone": "earth",
       "scheme": "split-complementary",
-      "primaryHue": 179,
+      "primaryHue": 228,
       "contrast": {
-        "textOnGround": 14.16,
-        "textOnPanel": 11.91,
-        "primaryOnGround": 2.69
+        "textOnGround": 13.51,
+        "textOnPanel": 10.54,
+        "primaryOnGround": 6.11
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1940s-utility",
@@ -6353,20 +6189,20 @@
         "ground": "#F2EFE0",
         "panel": "#DCD9BF",
         "text": "#1C1B13",
-        "primary": "#2C3112",
-        "secondary": "#9C433F"
+        "primary": "#46503A",
+        "secondary": "#657986"
       },
       "mode": "light",
-      "tone": "dusk",
-      "scheme": "neutral-accent",
-      "primaryHue": 117,
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 128,
       "contrast": {
         "textOnGround": 14.97,
         "textOnPanel": 12.11,
-        "primaryOnGround": 11.7
+        "primaryOnGround": 7.37
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1970s-disco",
@@ -6393,7 +6229,7 @@
         "primaryOnGround": 12.78
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1980s-green-screen",
@@ -6420,7 +6256,7 @@
         "primaryOnGround": 11.18
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1990s-rave",
@@ -6447,7 +6283,7 @@
         "primaryOnGround": 14.19
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "2000s-aqua",
@@ -6474,7 +6310,7 @@
         "primaryOnGround": 2.85
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "2010s-vaporwave",
@@ -6501,7 +6337,7 @@
         "primaryOnGround": 11.42
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "1810s-regency",
@@ -6528,7 +6364,7 @@
         "primaryOnGround": 2.4
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "medieval-lapis",
@@ -6555,7 +6391,7 @@
         "primaryOnGround": 8.28
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "zangqing-nijin",
@@ -6584,7 +6420,7 @@
       "regions": [
         "CN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "najeon-lacquer",
@@ -6613,7 +6449,7 @@
       "regions": [
         "KR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "rainforest-orchid",
@@ -6640,7 +6476,7 @@
         "primaryOnGround": 5.78
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lightning-night",
@@ -6667,7 +6503,7 @@
         "primaryOnGround": 5.56
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "hoi-an-lanterns",
@@ -6696,7 +6532,7 @@
       "regions": [
         "VN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "javanese-batik",
@@ -6725,7 +6561,7 @@
       "regions": [
         "ID"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "thai-silk",
@@ -6754,7 +6590,7 @@
       "regions": [
         "TH"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pandan-kaya",
@@ -6784,7 +6620,7 @@
         "MY",
         "SG"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "jodhpur-blue",
@@ -6813,7 +6649,7 @@
       "regions": [
         "IN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "dhaka-rickshaw",
@@ -6824,25 +6660,25 @@
         "fr": "Peinture de rickshaw"
       },
       "colors": {
-        "ground": "#16111F",
-        "panel": "#251D32",
-        "text": "#F5EBF3",
-        "primary": "#FF73E6",
-        "secondary": "#EAD33F"
+        "ground": "#F8F1E5",
+        "panel": "#E7DBBF",
+        "text": "#271716",
+        "primary": "#AF237B",
+        "secondary": "#D0AB19"
       },
-      "mode": "dark",
-      "tone": "neon",
+      "mode": "light",
+      "tone": "vivid",
       "scheme": "triadic",
-      "primaryHue": 335,
+      "primaryHue": 348,
       "contrast": {
-        "textOnGround": 15.92,
-        "textOnPanel": 13.89,
-        "primaryOnGround": 7.8
+        "textOnGround": 15.33,
+        "textOnPanel": 12.52,
+        "primaryOnGround": 5.58
       },
       "regions": [
         "BD"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pakistani-truck-art",
@@ -6853,25 +6689,25 @@
         "fr": "Art des camions"
       },
       "colors": {
-        "ground": "#001B1C",
-        "panel": "#052A2C",
-        "text": "#F1EFE0",
-        "primary": "#37E96A",
-        "secondary": "#F072B3"
+        "ground": "#EDF5E9",
+        "panel": "#CFDFC3",
+        "text": "#172518",
+        "primary": "#146936",
+        "secondary": "#AD2562"
       },
-      "mode": "dark",
-      "tone": "neon",
+      "mode": "light",
+      "tone": "deep",
       "scheme": "split-complementary",
-      "primaryHue": 148,
+      "primaryHue": 152,
       "contrast": {
-        "textOnGround": 15.48,
-        "textOnPanel": 13.22,
-        "primaryOnGround": 11.1
+        "textOnGround": 14.33,
+        "textOnPanel": 11.41,
+        "primaryOnGround": 6.07
       },
       "regions": [
         "PK"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ceylon-tea-hills",
@@ -6900,7 +6736,7 @@
       "regions": [
         "LK"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "samarkand-tile",
@@ -6929,7 +6765,7 @@
       "regions": [
         "UZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "suzani-thread",
@@ -6959,7 +6795,7 @@
         "UZ",
         "TJ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "steppe-felt",
@@ -6989,7 +6825,7 @@
         "KG",
         "KZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "iznik-turquoise",
@@ -7018,7 +6854,7 @@
       "regions": [
         "TR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "yerevan-tuff",
@@ -7047,7 +6883,7 @@
       "regions": [
         "AM"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "georgian-amber-wine",
@@ -7076,7 +6912,7 @@
       "regions": [
         "GE"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "levant-zaatar",
@@ -7107,7 +6943,7 @@
         "SY",
         "JO"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "arabian-starlight",
@@ -7138,7 +6974,7 @@
         "OM",
         "AE"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sidi-bou-said",
@@ -7167,7 +7003,7 @@
       "regions": [
         "TN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "nubian-walls",
@@ -7197,7 +7033,7 @@
         "EG",
         "SD"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kente-loom",
@@ -7226,7 +7062,7 @@
       "regions": [
         "GH"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "adire-indigo",
@@ -7255,7 +7091,7 @@
       "regions": [
         "NG"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bogolan-mud",
@@ -7284,7 +7120,7 @@
       "regions": [
         "ML"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "saint-louis-pirogue",
@@ -7313,7 +7149,7 @@
       "regions": [
         "SN"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kuba-raffia",
@@ -7342,7 +7178,7 @@
       "regions": [
         "CD"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "congo-canopy",
@@ -7356,17 +7192,17 @@
         "ground": "#06180D",
         "panel": "#102719",
         "text": "#E9EDDF",
-        "primary": "#B2E71E",
-        "secondary": "#CF88C8"
+        "primary": "#88A14A",
+        "secondary": "#BD855C"
       },
       "mode": "dark",
-      "tone": "neon",
-      "scheme": "split-complementary",
-      "primaryHue": 125,
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 123,
       "contrast": {
         "textOnGround": 15.42,
         "textOnPanel": 13.3,
-        "primaryOnGround": 12.53
+        "primaryOnGround": 6.33
       },
       "regions": [
         "CD",
@@ -7374,7 +7210,7 @@
         "GA",
         "CM"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sao-tome-cocoa",
@@ -7403,7 +7239,7 @@
       "regions": [
         "ST"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ethiopian-basket",
@@ -7432,7 +7268,7 @@
       "regions": [
         "ET"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "baobab-dusk",
@@ -7461,7 +7297,7 @@
       "regions": [
         "MG"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "malawi-cichlid",
@@ -7490,7 +7326,7 @@
       "regions": [
         "MW"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ndebele-walls",
@@ -7519,7 +7355,7 @@
       "regions": [
         "ZA"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "makgadikgadi-dusk",
@@ -7548,7 +7384,7 @@
       "regions": [
         "BW"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "namib-dunes",
@@ -7577,7 +7413,7 @@
       "regions": [
         "NA"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cape-fynbos",
@@ -7606,7 +7442,7 @@
       "regions": [
         "ZA"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "paris-zinc-roofs",
@@ -7635,7 +7471,7 @@
       "regions": [
         "FR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "alpine-gentian",
@@ -7665,7 +7501,7 @@
         "CH",
         "AT"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "amsterdam-canal-doors",
@@ -7694,7 +7530,7 @@
       "regions": [
         "NL"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "wycinanki-cutout",
@@ -7723,7 +7559,7 @@
       "regions": [
         "PL"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "gzhel-cobalt",
@@ -7752,7 +7588,7 @@
       "regions": [
         "RU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bohemian-uranium-glass",
@@ -7781,7 +7617,7 @@
       "regions": [
         "CZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "matyo-roses",
@@ -7810,7 +7646,7 @@
       "regions": [
         "HU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kazanlak-roses",
@@ -7821,25 +7657,25 @@
         "fr": "Vallée des roses"
       },
       "colors": {
-        "ground": "#0C1A0F",
-        "panel": "#17291B",
+        "ground": "#23120F",
+        "panel": "#41231D",
         "text": "#F7EBF0",
         "primary": "#F9C2DB",
-        "secondary": "#A2C580"
+        "secondary": "#C98D46"
       },
       "mode": "dark",
       "tone": "pastel",
-      "scheme": "split-complementary",
+      "scheme": "analogous",
       "primaryHue": 350,
       "contrast": {
-        "textOnGround": 15.46,
-        "textOnPanel": 13.21,
-        "primaryOnGround": 11.76
+        "textOnGround": 15.53,
+        "textOnPanel": 12.2,
+        "primaryOnGround": 11.82
       },
       "regions": [
         "BG"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "danube-delta",
@@ -7869,7 +7705,7 @@
         "RO",
         "UA"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "yukon-aurora",
@@ -7899,7 +7735,7 @@
         "CA",
         "US"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cascadia-rain",
@@ -7929,7 +7765,7 @@
         "US",
         "CA"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "prairie-wheat",
@@ -7959,7 +7795,7 @@
         "CA",
         "US"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "atitlan-weave",
@@ -7988,7 +7824,7 @@
       "regions": [
         "GT"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "monteverde-cloud",
@@ -8017,7 +7853,7 @@
       "regions": [
         "CR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "belize-blue-hole",
@@ -8046,7 +7882,7 @@
       "regions": [
         "BZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "havana-evening",
@@ -8060,22 +7896,22 @@
         "ground": "#221010",
         "panel": "#331D1D",
         "text": "#F4EEE4",
-        "primary": "#A0E5ED",
-        "secondary": "#F0AFC2"
+        "primary": "#F0D3B0",
+        "secondary": "#619A97"
       },
       "mode": "dark",
       "tone": "pastel",
-      "scheme": "split-complementary",
-      "primaryHue": 205,
+      "scheme": "triadic",
+      "primaryHue": 72,
       "contrast": {
         "textOnGround": 15.83,
         "textOnPanel": 13.64,
-        "primaryOnGround": 12.98
+        "primaryOnGround": 12.74
       },
       "regions": [
         "CU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "haiti-tap-tap",
@@ -8104,7 +7940,7 @@
       "regions": [
         "HT"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "vieques-glow",
@@ -8133,7 +7969,7 @@
       "regions": [
         "PR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "la-boca-tin",
@@ -8162,7 +7998,7 @@
       "regions": [
         "AR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "uyuni-mirror",
@@ -8191,7 +8027,7 @@
       "regions": [
         "BO"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lencois-lagoons",
@@ -8205,22 +8041,22 @@
         "ground": "#FAF8F2",
         "panel": "#CBEDEA",
         "text": "#04191F",
-        "primary": "#005A4F",
-        "secondary": "#D5B36A"
+        "primary": "#006B83",
+        "secondary": "#C3854C"
       },
       "mode": "light",
       "tone": "earth",
-      "scheme": "triadic",
-      "primaryHue": 181,
+      "scheme": "complementary",
+      "primaryHue": 220,
       "contrast": {
         "textOnGround": 16.99,
         "textOnPanel": 14.47,
-        "primaryOnGround": 7.68
+        "primaryOnGround": 5.76
       },
       "regions": [
         "BR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "guatape-zocalo",
@@ -8249,7 +8085,7 @@
       "regions": [
         "CO"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "patagonia-glacier",
@@ -8279,7 +8115,7 @@
         "CL",
         "AR"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "australian-gum",
@@ -8308,7 +8144,7 @@
       "regions": [
         "AU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tekapo-lupins",
@@ -8337,7 +8173,7 @@
       "regions": [
         "NZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "rotorua-pool",
@@ -8366,7 +8202,7 @@
       "regions": [
         "NZ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "png-bilum",
@@ -8395,7 +8231,7 @@
       "regions": [
         "PG"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "new-caledonia-pines",
@@ -8424,7 +8260,7 @@
       "regions": [
         "NC"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "fiji-sugarcane",
@@ -8453,15 +8289,15 @@
       "regions": [
         "FJ"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "vanuatu-ash-plain",
       "category": "world",
       "name": {
         "en": "Ash plain and lava glow",
-        "zh": "火山灰原",
-        "fr": "Plaine de cendres"
+        "zh": "火山灰与熔岩光",
+        "fr": "Cendres et lueur de lave"
       },
       "colors": {
         "ground": "#13161A",
@@ -8482,7 +8318,7 @@
       "regions": [
         "VU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "palau-milky-lagoon",
@@ -8511,7 +8347,7 @@
       "regions": [
         "PW"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kiribati-atoll",
@@ -8540,7 +8376,7 @@
       "regions": [
         "KI"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mariana-trench",
@@ -8570,7 +8406,7 @@
         "MP",
         "GU"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tahiti-black-pearl",
@@ -8599,7 +8435,7 @@
       "regions": [
         "PF"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "samoa-sea-pool",
@@ -8607,7 +8443,7 @@
       "name": {
         "en": "Sea cave pool",
         "zh": "海蚀洞潭",
-        "fr": "Bassin de falaise"
+        "fr": "Bassin dans une grotte marine"
       },
       "colors": {
         "ground": "#EBF5ED",
@@ -8628,7 +8464,7 @@
       "regions": [
         "WS"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tonga-bark-cloth",
@@ -8657,7 +8493,7 @@
       "regions": [
         "TO"
       ],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "dotted-daylight",
@@ -8684,7 +8520,7 @@
         "primaryOnGround": 2.36
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cubist-ochre",
@@ -8711,7 +8547,7 @@
         "primaryOnGround": 2.83
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "futurist-velocity",
@@ -8738,7 +8574,7 @@
         "primaryOnGround": 12.55
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "suprematist-field",
@@ -8749,50 +8585,23 @@
         "fr": "Champ suprématiste"
       },
       "colors": {
-        "ground": "#F4F2EC",
-        "panel": "#DEDAD0",
-        "text": "#0E0F14",
+        "ground": "#FFFFFF",
+        "panel": "#E7E9EF",
+        "text": "#171A21",
         "primary": "#373C8C",
-        "secondary": "#EBC831"
+        "secondary": "#C4443C"
       },
       "mode": "light",
       "tone": "deep",
-      "scheme": "complementary",
+      "scheme": "triadic",
       "primaryHue": 276,
       "contrast": {
-        "textOnGround": 17.1,
-        "textOnPanel": 13.71,
-        "primaryOnGround": 8.58
+        "textOnGround": 17.41,
+        "textOnPanel": 14.34,
+        "primaryOnGround": 9.6
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "surreal-desert",
-      "category": "art",
-      "name": {
-        "en": "Surreal desert",
-        "zh": "超现实沙漠",
-        "fr": "Désert surréaliste"
-      },
-      "colors": {
-        "ground": "#E5F1F7",
-        "panel": "#E1D1C0",
-        "text": "#171A24",
-        "primary": "#20243C",
-        "secondary": "#D69F58"
-      },
-      "mode": "light",
-      "tone": "dusk",
-      "scheme": "split-complementary",
-      "primaryHue": 276,
-      "contrast": {
-        "textOnGround": 15.09,
-        "textOnPanel": 11.64,
-        "primaryOnGround": 13.24
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "op-art-vibration",
@@ -8819,7 +8628,7 @@
         "primaryOnGround": 6.61
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pre-raphaelite-jewels",
@@ -8846,7 +8655,7 @@
         "primaryOnGround": 6.96
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "colour-field",
@@ -8873,7 +8682,7 @@
         "primaryOnGround": 11.71
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "minimalist-grid",
@@ -8900,7 +8709,7 @@
         "primaryOnGround": 3.27
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "romantic-sublime",
@@ -8927,7 +8736,7 @@
         "primaryOnGround": 11.06
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sea-glass",
@@ -8954,7 +8763,7 @@
         "primaryOnGround": 2.71
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "enamel",
@@ -8981,7 +8790,7 @@
         "primaryOnGround": 3.78
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "brass",
@@ -8992,23 +8801,23 @@
         "fr": "Laiton"
       },
       "colors": {
-        "ground": "#F6F1E7",
-        "panel": "#E5D6BA",
-        "text": "#231B13",
+        "ground": "#121A16",
+        "panel": "#273631",
+        "text": "#F1EBDC",
         "primary": "#BA882E",
-        "secondary": "#375E52"
+        "secondary": "#8CAD9E"
       },
-      "mode": "light",
+      "mode": "dark",
       "tone": "earth",
       "scheme": "tetradic",
       "primaryHue": 78,
       "contrast": {
-        "textOnGround": 15.07,
-        "textOnPanel": 11.84,
-        "primaryOnGround": 2.81
+        "textOnGround": 14.9,
+        "textOnPanel": 10.65,
+        "primaryOnGround": 5.61
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "gold-lacquer",
@@ -9035,7 +8844,7 @@
         "primaryOnGround": 9.52
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cork",
@@ -9062,7 +8871,7 @@
         "primaryOnGround": 3.56
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "graphite",
@@ -9089,34 +8898,7 @@
         "primaryOnGround": 13.79
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "indigo-dye",
-      "category": "material",
-      "name": {
-        "en": "Indigo dye",
-        "zh": "靛染布",
-        "fr": "Teinture indigo"
-      },
-      "colors": {
-        "ground": "#EEF2F9",
-        "panel": "#CDD7EF",
-        "text": "#13192D",
-        "primary": "#333C77",
-        "secondary": "#8BAFCF"
-      },
-      "mode": "light",
-      "tone": "deep",
-      "scheme": "monochromatic",
-      "primaryHue": 274,
-      "contrast": {
-        "textOnGround": 15.53,
-        "textOnPanel": 12.09,
-        "primaryOnGround": 9.11
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "beeswax",
@@ -9130,20 +8912,20 @@
         "ground": "#FEF9E6",
         "panel": "#F5E4B0",
         "text": "#2B1F11",
-        "primary": "#DEA71D",
-        "secondary": "#9A5328"
+        "primary": "#E6D3A0",
+        "secondary": "#6A6242"
       },
       "mode": "light",
-      "tone": "vivid",
+      "tone": "pastel",
       "scheme": "analogous",
-      "primaryHue": 84,
+      "primaryHue": 90,
       "contrast": {
         "textOnGround": 15.23,
         "textOnPanel": 12.71,
-        "primaryOnGround": 2.06
+        "primaryOnGround": 1.4
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "malachite",
@@ -9170,7 +8952,7 @@
         "primaryOnGround": 10.19
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "anodised-titanium",
@@ -9197,7 +8979,7 @@
         "primaryOnGround": 4.56
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "blueberry",
@@ -9224,7 +9006,7 @@
         "primaryOnGround": 7.82
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mulberry-jam",
@@ -9232,7 +9014,7 @@
       "name": {
         "en": "Mulberry jam",
         "zh": "桑葚酱",
-        "fr": "Confiture de mûres"
+        "fr": "Confiture de mûres de mûrier"
       },
       "colors": {
         "ground": "#FBF2F8",
@@ -9251,7 +9033,7 @@
         "primaryOnGround": 9.04
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "butterfly-pea-tea",
@@ -9278,7 +9060,7 @@
         "primaryOnGround": 4.7
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lime-soda",
@@ -9286,26 +9068,26 @@
       "name": {
         "en": "Lime soda",
         "zh": "青柠苏打",
-        "fr": "Soda citron vert"
+        "fr": "Soda au citron vert"
       },
       "colors": {
-        "ground": "#0F160D",
-        "panel": "#1C281A",
-        "text": "#ECF1E2",
-        "primary": "#A6EB00",
-        "secondary": "#2AC4CC"
+        "ground": "#EAF5DF",
+        "panel": "#CBDDB1",
+        "text": "#15280B",
+        "primary": "#466A12",
+        "secondary": "#216D66"
       },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "tetradic",
-      "primaryHue": 128,
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 130,
       "contrast": {
-        "textOnGround": 15.99,
-        "textOnPanel": 13.34,
-        "primaryOnGround": 12.71
+        "textOnGround": 13.9,
+        "textOnPanel": 10.83,
+        "primaryOnGround": 5.59
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "dragon-fruit",
@@ -9316,23 +9098,23 @@
         "fr": "Fruit du dragon"
       },
       "colors": {
-        "ground": "#1B0C13",
-        "panel": "#361927",
-        "text": "#F7EBF0",
-        "primary": "#FF41E3",
-        "secondary": "#73D25D"
+        "ground": "#F8EDF0",
+        "panel": "#EAD0DA",
+        "text": "#2C1724",
+        "primary": "#A92370",
+        "secondary": "#3F6C2E"
       },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "complementary",
-      "primaryHue": 335,
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 351,
       "contrast": {
-        "textOnGround": 16.32,
-        "textOnPanel": 13.66,
-        "primaryOnGround": 6.42
+        "textOnGround": 14.63,
+        "textOnPanel": 11.58,
+        "primaryOnGround": 5.81
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mango-lassi",
@@ -9359,7 +9141,7 @@
         "primaryOnGround": 2.08
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pistachio",
@@ -9386,7 +9168,7 @@
         "primaryOnGround": 2.06
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "blackcurrant",
@@ -9413,7 +9195,7 @@
         "primaryOnGround": 13.62
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "steamed-mussels",
@@ -9424,23 +9206,23 @@
         "fr": "Moules à la vapeur"
       },
       "colors": {
-        "ground": "#F8F1E3",
-        "panel": "#E9D8C2",
-        "text": "#13191F",
-        "primary": "#1C2A3C",
-        "secondary": "#E38D3D"
+        "ground": "#101B25",
+        "panel": "#243746",
+        "text": "#F4EFE5",
+        "primary": "#EDAD66",
+        "secondary": "#88A2B5"
       },
-      "mode": "light",
-      "tone": "dusk",
+      "mode": "dark",
+      "tone": "light",
       "scheme": "complementary",
-      "primaryHue": 255,
+      "primaryHue": 68,
       "contrast": {
-        "textOnGround": 15.75,
-        "textOnPanel": 12.7,
-        "primaryOnGround": 12.92
+        "textOnGround": 15.2,
+        "textOnPanel": 10.72,
+        "primaryOnGround": 8.93
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "seaweed-wrap",
@@ -9451,23 +9233,23 @@
         "fr": "Rouleau d’algue"
       },
       "colors": {
-        "ground": "#F6F5F1",
-        "panel": "#E0DED5",
-        "text": "#111815",
-        "primary": "#102D23",
-        "secondary": "#E4896C"
+        "ground": "#0E1B13",
+        "panel": "#213D2D",
+        "text": "#F4EDE1",
+        "primary": "#E7DDAD",
+        "secondary": "#D66B4D"
       },
-      "mode": "light",
-      "tone": "dusk",
-      "scheme": "triadic",
-      "primaryHue": 168,
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 98,
       "contrast": {
-        "textOnGround": 16.52,
-        "textOnPanel": 13.37,
-        "primaryOnGround": 13.54
+        "textOnGround": 15.23,
+        "textOnPanel": 10.2,
+        "primaryOnGround": 12.95
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "saffron-rice",
@@ -9481,101 +9263,20 @@
         "ground": "#FAF5E6",
         "panel": "#F0DCB1",
         "text": "#281910",
-        "primary": "#E79700",
-        "secondary": "#9D352D"
+        "primary": "#A87F00",
+        "secondary": "#643D82"
       },
       "mode": "light",
-      "tone": "vivid",
-      "scheme": "analogous",
-      "primaryHue": 72,
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 86,
       "contrast": {
         "textOnGround": 15.58,
         "textOnPanel": 12.6,
-        "primaryOnGround": 2.18
+        "primaryOnGround": 3.38
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "plum-compote",
-      "category": "food",
-      "name": {
-        "en": "Plum compote",
-        "zh": "糖渍李子",
-        "fr": "Compote de prunes"
-      },
-      "colors": {
-        "ground": "#1C111E",
-        "panel": "#311E36",
-        "text": "#F0E8F2",
-        "primary": "#E3C4F1",
-        "secondary": "#D4AB4F"
-      },
-      "mode": "dark",
-      "tone": "pastel",
-      "scheme": "triadic",
-      "primaryHue": 315,
-      "contrast": {
-        "textOnGround": 15.27,
-        "textOnPanel": 12.8,
-        "primaryOnGround": 11.7
-      },
-      "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "unhurried",
-      "category": "mood",
-      "name": {
-        "en": "Unhurried",
-        "zh": "从容",
-        "fr": "Sans hâte"
-      },
-      "colors": {
-        "ground": "#EEF7F9",
-        "panel": "#CCE3E7",
-        "text": "#0E222A",
-        "primary": "#6399A5",
-        "secondary": "#CDBD92"
-      },
-      "mode": "light",
-      "tone": "muted",
-      "scheme": "triadic",
-      "primaryHue": 213,
-      "contrast": {
-        "textOnGround": 15.07,
-        "textOnPanel": 12.26,
-        "primaryOnGround": 2.91
-      },
-      "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "hopeful",
-      "category": "mood",
-      "name": {
-        "en": "Hopeful",
-        "zh": "希望",
-        "fr": "Espoir"
-      },
-      "colors": {
-        "ground": "#FBF9ED",
-        "panel": "#F0E8CA",
-        "text": "#171F2E",
-        "primary": "#DCAD21",
-        "secondary": "#3080BC"
-      },
-      "mode": "light",
-      "tone": "vivid",
-      "scheme": "split-complementary",
-      "primaryHue": 88,
-      "contrast": {
-        "textOnGround": 15.63,
-        "textOnPanel": 13.45,
-        "primaryOnGround": 1.98
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bittersweet",
@@ -9602,7 +9303,7 @@
         "primaryOnGround": 3.47
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "focused",
@@ -9629,7 +9330,7 @@
         "primaryOnGround": 13.53
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pensive",
@@ -9656,7 +9357,7 @@
         "primaryOnGround": 12.5
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "composed",
@@ -9683,7 +9384,7 @@
         "primaryOnGround": 13.61
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "brooding",
@@ -9710,7 +9411,7 @@
         "primaryOnGround": 11.84
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mischievous",
@@ -9721,50 +9422,23 @@
         "fr": "Espiègle"
       },
       "colors": {
-        "ground": "#1E1021",
-        "panel": "#331C38",
-        "text": "#F3EBF5",
-        "primary": "#E155FF",
-        "secondary": "#F2D935"
+        "ground": "#F8F6D9",
+        "panel": "#E5E9B7",
+        "text": "#2C2232",
+        "primary": "#9F31C2",
+        "secondary": "#1C8F86"
       },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "split-complementary",
-      "primaryHue": 320,
-      "contrast": {
-        "textOnGround": 15.65,
-        "textOnPanel": 13.21,
-        "primaryOnGround": 6.03
-      },
-      "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "awe",
-      "category": "mood",
-      "name": {
-        "en": "Awe",
-        "zh": "敬畏",
-        "fr": "Émerveillement"
-      },
-      "colors": {
-        "ground": "#0F1321",
-        "panel": "#1C2338",
-        "text": "#E6ECF2",
-        "primary": "#A9E4EA",
-        "secondary": "#EBC57D"
-      },
-      "mode": "dark",
-      "tone": "pastel",
+      "mode": "light",
+      "tone": "vivid",
       "scheme": "triadic",
-      "primaryHue": 204,
+      "primaryHue": 316,
       "contrast": {
-        "textOnGround": 15.54,
-        "textOnPanel": 13.1,
-        "primaryOnGround": 13.19
+        "textOnGround": 13.88,
+        "textOnPanel": 12.06,
+        "primaryOnGround": 5.19
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "electric",
@@ -9791,34 +9465,7 @@
         "primaryOnGround": 11.43
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "resolute",
-      "category": "mood",
-      "name": {
-        "en": "Resolute",
-        "zh": "坚定",
-        "fr": "Résolu"
-      },
-      "colors": {
-        "ground": "#F5F1EA",
-        "panel": "#DED6C9",
-        "text": "#11171D",
-        "primary": "#0C293D",
-        "secondary": "#E4A339"
-      },
-      "mode": "light",
-      "tone": "dusk",
-      "scheme": "complementary",
-      "primaryHue": 242,
-      "contrast": {
-        "textOnGround": 16.02,
-        "textOnPanel": 12.51,
-        "primaryOnGround": 13.32
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "gentle",
@@ -9845,34 +9492,7 @@
         "primaryOnGround": 13.31
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "laser-tag",
-      "category": "playful",
-      "name": {
-        "en": "Laser tag",
-        "zh": "激光对战",
-        "fr": "Laser game"
-      },
-      "colors": {
-        "ground": "#11101A",
-        "panel": "#202030",
-        "text": "#EDEEF5",
-        "primary": "#FF48C0",
-        "secondary": "#2AD5E5"
-      },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "split-complementary",
-      "primaryHue": 345,
-      "contrast": {
-        "textOnGround": 16.31,
-        "textOnPanel": 13.85,
-        "primaryOnGround": 6.24
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "arcade",
@@ -9899,7 +9519,7 @@
         "primaryOnGround": 12.24
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "slime",
@@ -9926,7 +9546,7 @@
         "primaryOnGround": 13.35
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "glitter-gel",
@@ -9937,23 +9557,23 @@
         "fr": "Gel pailleté"
       },
       "colors": {
-        "ground": "#1E111C",
-        "panel": "#371F35",
-        "text": "#F5EBF3",
-        "primary": "#DE59FF",
-        "secondary": "#A9E4E7"
+        "ground": "#F2EDF7",
+        "panel": "#DCD1EA",
+        "text": "#291D3B",
+        "primary": "#733AA9",
+        "secondary": "#626D83"
       },
-      "mode": "dark",
-      "tone": "neon",
-      "scheme": "triadic",
-      "primaryHue": 319,
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 304,
       "contrast": {
-        "textOnGround": 15.68,
-        "textOnPanel": 12.81,
-        "primaryOnGround": 6.06
+        "textOnGround": 13.68,
+        "textOnPanel": 10.76,
+        "primaryOnGround": 6.27
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "soap-bubbles",
@@ -9980,7 +9600,7 @@
         "primaryOnGround": 2.18
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "rubber-duck",
@@ -10007,7 +9627,7 @@
         "primaryOnGround": 2.17
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lemonade-stand",
@@ -10034,7 +9654,7 @@
         "primaryOnGround": 1.95
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kite",
@@ -10061,7 +9681,7 @@
         "primaryOnGround": 5.27
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "play-dough",
@@ -10088,7 +9708,7 @@
         "primaryOnGround": 3.41
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bouncy-castle",
@@ -10115,7 +9735,7 @@
         "primaryOnGround": 3.83
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "shadow-puppets",
@@ -10126,23 +9746,23 @@
         "fr": "Ombres chinoises"
       },
       "colors": {
-        "ground": "#FBF1DC",
-        "panel": "#F1D7AF",
+        "ground": "#FAE8C7",
+        "panel": "#DFC1A0",
         "text": "#1D140D",
-        "primary": "#1F2032",
-        "secondary": "#E77F3E"
+        "primary": "#352C24",
+        "secondary": "#C6904C"
       },
       "mode": "light",
       "tone": "dusk",
-      "scheme": "triadic",
-      "primaryHue": 281,
+      "scheme": "monochromatic",
+      "primaryHue": 64,
       "contrast": {
-        "textOnGround": 16.16,
-        "textOnPanel": 13.02,
-        "primaryOnGround": 14.28
+        "textOnGround": 15.05,
+        "textOnPanel": 10.6,
+        "primaryOnGround": 11.34
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sidewalk-chalk",
@@ -10169,7 +9789,7 @@
         "primaryOnGround": 11.68
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "jelly-beans",
@@ -10196,7 +9816,7 @@
         "primaryOnGround": 4.3
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pinwheel",
@@ -10223,7 +9843,7 @@
         "primaryOnGround": 3.19
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "moth-wing",
@@ -10250,15 +9870,15 @@
         "primaryOnGround": 12.46
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
-      "id": "reliquary-bone",
+      "id": "aged-bone",
       "category": "dark",
       "name": {
-        "en": "Reliquary bone",
-        "zh": "骨龛",
-        "fr": "Os de reliquaire"
+        "en": "Aged bone",
+        "zh": "旧骨色",
+        "fr": "Os patiné"
       },
       "colors": {
         "ground": "#EEE7D9",
@@ -10277,7 +9897,7 @@
         "primaryOnGround": 10.87
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "will-o-wisp",
@@ -10304,7 +9924,7 @@
         "primaryOnGround": 12.81
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lantern-fish",
@@ -10331,7 +9951,7 @@
         "primaryOnGround": 10.76
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "haunted-parlour",
@@ -10358,7 +9978,7 @@
         "primaryOnGround": 11.42
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "plague-herbs",
@@ -10385,7 +10005,7 @@
         "primaryOnGround": 5.66
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "faded-nursery",
@@ -10412,7 +10032,7 @@
         "primaryOnGround": 10.8
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mausoleum-verdigris",
@@ -10439,7 +10059,7 @@
         "primaryOnGround": 6.02
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "nightshade",
@@ -10466,7 +10086,7 @@
         "primaryOnGround": 4.42
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "brimstone",
@@ -10493,7 +10113,7 @@
         "primaryOnGround": 12.76
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "liminal-pool",
@@ -10507,20 +10127,20 @@
         "ground": "#EBF4F3",
         "panel": "#C9E5E2",
         "text": "#132A2F",
-        "primary": "#69D3C6",
-        "secondary": "#C4936B"
+        "primary": "#166D68",
+        "secondary": "#97643F"
       },
       "mode": "light",
-      "tone": "light",
-      "scheme": "complementary",
-      "primaryHue": 185,
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 189,
       "contrast": {
         "textOnGround": 13.41,
         "textOnPanel": 11.28,
-        "primaryOnGround": 1.6
+        "primaryOnGround": 5.49
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "insomnia",
@@ -10547,7 +10167,7 @@
         "primaryOnGround": 11.59
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "instrument-graphite",
@@ -10574,15 +10194,15 @@
         "primaryOnGround": 12.01
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "fab-yellow-room",
       "category": "future",
       "name": {
-        "en": "Fab yellow room",
-        "zh": "黄光室",
-        "fr": "Salle jaune de fab"
+        "en": "Yellow-lit cleanroom",
+        "zh": "黄光无尘室",
+        "fr": "Salle blanche sous lumière jaune"
       },
       "colors": {
         "ground": "#FAF2D4",
@@ -10601,34 +10221,7 @@
         "primaryOnGround": 2.15
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "mission-control",
-      "category": "future",
-      "name": {
-        "en": "Mission control",
-        "zh": "指挥中心",
-        "fr": "Salle de contrôle"
-      },
-      "colors": {
-        "ground": "#0D1721",
-        "panel": "#1D2A37",
-        "text": "#E0E5EB",
-        "primary": "#F1AF57",
-        "secondary": "#E55551"
-      },
-      "mode": "dark",
-      "tone": "light",
-      "scheme": "analogous",
-      "primaryHue": 72,
-      "contrast": {
-        "textOnGround": 14.27,
-        "textOnPanel": 11.52,
-        "primaryOnGround": 9.48
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "grow-light",
@@ -10655,15 +10248,15 @@
         "primaryOnGround": 7.65
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "thermal-foil",
       "category": "future",
       "name": {
-        "en": "Thermal foil",
+        "en": "Gold insulation foil",
         "zh": "隔热金箔",
-        "fr": "Feuille thermique"
+        "fr": "Film isolant doré"
       },
       "colors": {
         "ground": "#F0EEEB",
@@ -10682,7 +10275,7 @@
         "primaryOnGround": 1.51
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "server-hall",
@@ -10709,7 +10302,7 @@
         "primaryOnGround": 8.93
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mars-habitat",
@@ -10736,7 +10329,7 @@
         "primaryOnGround": 2.95
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pearl-interface",
@@ -10751,7 +10344,7 @@
         "panel": "#D6E9EC",
         "text": "#19232A",
         "primary": "#A6E0EA",
-        "secondary": "#A66C83"
+        "secondary": "#805064"
       },
       "mode": "light",
       "tone": "pastel",
@@ -10763,7 +10356,7 @@
         "primaryOnGround": 1.33
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "robot-cell",
@@ -10790,7 +10383,7 @@
         "primaryOnGround": 11.53
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lunar-regolith",
@@ -10817,7 +10410,7 @@
         "primaryOnGround": 11.1
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "uv-curing",
@@ -10844,7 +10437,7 @@
         "primaryOnGround": 6.43
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cryostat-frost",
@@ -10871,7 +10464,7 @@
         "primaryOnGround": 12.8
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "asphalt-hi-vis",
@@ -10898,7 +10491,7 @@
         "primaryOnGround": 12.93
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "e-paper",
@@ -10909,23 +10502,23 @@
         "fr": "Papier électronique"
       },
       "colors": {
-        "ground": "#E2E1DE",
-        "panel": "#CCCAC6",
-        "text": "#151618",
-        "primary": "#1F3137",
-        "secondary": "#767B80"
+        "ground": "#E2E2E2",
+        "panel": "#CACACA",
+        "text": "#161616",
+        "primary": "#303030",
+        "secondary": "#7A7A7A"
       },
       "mode": "light",
       "tone": "dusk",
       "scheme": "bw",
-      "primaryHue": 221,
+      "primaryHue": 90,
       "contrast": {
-        "textOnGround": 13.85,
-        "textOnPanel": 11.06,
-        "primaryOnGround": 10.34
+        "textOnGround": 13.97,
+        "textOnPanel": 11.04,
+        "primaryOnGround": 10.19
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tracing-graphite",
@@ -10952,7 +10545,7 @@
         "primaryOnGround": 11.29
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "stencil-teal",
@@ -10979,7 +10572,7 @@
         "primaryOnGround": 4.11
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "darkroom-safelight",
@@ -11006,7 +10599,7 @@
         "primaryOnGround": 9.23
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "chrome-yellow-ink",
@@ -11033,7 +10626,7 @@
         "primaryOnGround": 1.75
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "chartreuse-olive",
@@ -11060,7 +10653,7 @@
         "primaryOnGround": 13.01
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "indigo-drench",
@@ -11087,7 +10680,7 @@
         "primaryOnGround": 8.83
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "fluoro-pink-stencil",
@@ -11114,7 +10707,7 @@
         "primaryOnGround": 2.24
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "verdigris-monotone",
@@ -11141,7 +10734,7 @@
         "primaryOnGround": 10.08
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "kraft-and-black",
@@ -11168,7 +10761,7 @@
         "primaryOnGround": 8.93
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "lilac-monotone",
@@ -11195,7 +10788,7 @@
         "primaryOnGround": 12.07
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "highlighter-pens",
@@ -11222,7 +10815,7 @@
         "primaryOnGround": 1.37
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "chiaroscuro",
@@ -11249,7 +10842,7 @@
         "primaryOnGround": 6.35
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "nocturne",
@@ -11276,7 +10869,7 @@
         "primaryOnGround": 6.28
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "metaphysical-painting",
@@ -11303,34 +10896,7 @@
         "primaryOnGround": 10.83
       },
       "regions": [],
-      "status": "draft"
-    },
-    {
-      "id": "tranquil-night",
-      "category": "mood",
-      "name": {
-        "en": "Tranquil night",
-        "zh": "静夜",
-        "fr": "Nuit paisible"
-      },
-      "colors": {
-        "ground": "#031A1B",
-        "panel": "#0B2F31",
-        "text": "#D9ECED",
-        "primary": "#B9E0C0",
-        "secondary": "#D2B27C"
-      },
-      "mode": "dark",
-      "tone": "pastel",
-      "scheme": "complementary",
-      "primaryHue": 150,
-      "contrast": {
-        "textOnGround": 14.71,
-        "textOnPanel": 11.72,
-        "primaryOnGround": 12.41
-      },
-      "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "unease",
@@ -11344,28 +10910,28 @@
         "ground": "#E8E9DA",
         "panel": "#D2D3B9",
         "text": "#1D2111",
-        "primary": "#D1DFAB",
-        "secondary": "#8D4A6B"
+        "primary": "#8D4A6B",
+        "secondary": "#D1DFAB"
       },
       "mode": "light",
-      "tone": "pastel",
-      "scheme": "complementary",
-      "primaryHue": 120,
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 350,
       "contrast": {
         "textOnGround": 13.38,
         "textOnPanel": 10.77,
-        "primaryOnGround": 1.15
+        "primaryOnGround": 5.14
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "sour-apple",
       "category": "food",
       "name": {
-        "en": "Sour apple",
+        "en": "Sour apple candy",
         "zh": "青苹果硬糖",
-        "fr": "Pomme acidulée"
+        "fr": "Bonbon à la pomme acidulée"
       },
       "colors": {
         "ground": "#F2F8E9",
@@ -11376,7 +10942,7 @@
       },
       "mode": "light",
       "tone": "neon",
-      "scheme": "complementary",
+      "scheme": "triadic",
       "primaryHue": 130,
       "contrast": {
         "textOnGround": 14.64,
@@ -11384,7 +10950,7 @@
         "primaryOnGround": 1.34
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "cotton-candy",
@@ -11399,11 +10965,11 @@
         "panel": "#F1DEEE",
         "text": "#321F30",
         "primary": "#F4BFDC",
-        "secondary": "#4188B6"
+        "secondary": "#276B93"
       },
       "mode": "light",
       "tone": "pastel",
-      "scheme": "complementary",
+      "scheme": "triadic",
       "primaryHue": 345,
       "contrast": {
         "textOnGround": 13.92,
@@ -11411,7 +10977,7 @@
         "primaryOnGround": 1.43
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "wax-museum",
@@ -11438,7 +11004,7 @@
         "primaryOnGround": 11.36
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "fog-lamp",
@@ -11465,7 +11031,7 @@
         "primaryOnGround": 13.52
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "dead-channel",
@@ -11492,7 +11058,7 @@
         "primaryOnGround": 11.62
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "carrion-flower",
@@ -11506,20 +11072,20 @@
         "ground": "#1F0E11",
         "panel": "#371E22",
         "text": "#F5E3E2",
-        "primary": "#9E2D52",
+        "primary": "#D3718F",
         "secondary": "#AFC177"
       },
       "mode": "dark",
-      "tone": "deep",
-      "scheme": "complementary",
-      "primaryHue": 5,
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 2,
       "contrast": {
         "textOnGround": 15.03,
         "textOnPanel": 12.37,
-        "primaryOnGround": 2.61
+        "primaryOnGround": 5.78
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "weather-radar",
@@ -11546,7 +11112,7 @@
         "primaryOnGround": 12.32
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "plasma-chamber",
@@ -11573,7 +11139,7 @@
         "primaryOnGround": 6.96
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "mri-suite",
@@ -11588,7 +11154,7 @@
         "panel": "#DDE6EE",
         "text": "#141B24",
         "primary": "#B4D5F8",
-        "secondary": "#D74745"
+        "secondary": "#AD3335"
       },
       "mode": "light",
       "tone": "pastel",
@@ -11600,7 +11166,7 @@
         "primaryOnGround": 1.39
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "carbon-fibre",
@@ -11627,7 +11193,7 @@
         "primaryOnGround": 4.88
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "tintype",
@@ -11654,15 +11220,15 @@
         "primaryOnGround": 7.93
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "spirit-duplicator",
       "category": "limited",
       "name": {
         "en": "Spirit duplicator",
-        "zh": "油印紫",
-        "fr": "Polycopie violette"
+        "zh": "酒精复印紫",
+        "fr": "Violet de duplication à l’alcool"
       },
       "colors": {
         "ground": "#F1EFE6",
@@ -11681,7 +11247,7 @@
         "primaryOnGround": 5.64
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "carbon-copy",
@@ -11708,7 +11274,7 @@
         "primaryOnGround": 12.22
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "pocket-lcd",
@@ -11735,7 +11301,7 @@
         "primaryOnGround": 8.86
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "oxblood-monotone",
@@ -11762,7 +11328,7 @@
         "primaryOnGround": 11.89
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "wind-farm",
@@ -11789,7 +11355,7 @@
         "primaryOnGround": 2.9
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "ballpoint-blue",
@@ -11816,7 +11382,7 @@
         "primaryOnGround": 6.86
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "bruise",
@@ -11843,7 +11409,7 @@
         "primaryOnGround": 6.78
       },
       "regions": [],
-      "status": "draft"
+      "status": "reviewed"
     }
   ]
 }
