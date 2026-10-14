@@ -152,8 +152,18 @@ script fallbacks).
     `sfntBytes`. It never embeds a whole font file.
   - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
     `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
-    `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay until an GladOffice family covers
+    `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
     them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
+    Compared on 2026-10-14 (the fonts' cmaps at weight 400, read with fontTools):
+    - The bundled Noto Sans, the Latin fallback, maps 3,094 code points. The GladOffice
+      Noto Sans lacks 1,433 of them (Greek Extended 233, Cyrillic and Cyrillic
+      Supplement 204, Devanagari 128, combining marks 193, general and supplemental
+      punctuation 186, Cyrillic Extended A–C 137, Latin Extended D–E 92, and others),
+      and 538 are in no GladOffice family.
+    - Rare Han maps 60,317 ideographs of CJK Extensions B–F. The regional fallbacks
+      Noto Sans SC, TC and JP draw 0, 33 and 383 of them, the best single GladOffice
+      family (Cactus Classical Serif) 27,068, and all GladOffice families together
+      28,105; 32,212 are in none.
   - PDFium embeds one font program per PDF font, and the files of an GladOffice family
     cannot be merged, so each file the text touches is its own PDF font: text that
     spans files is drawn as consecutive text objects, one per file. Each file's subset
