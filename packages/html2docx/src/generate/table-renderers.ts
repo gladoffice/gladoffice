@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // @ts-nocheck — generation layer ported verbatim from untyped JS; it is typed
 // file by file without logic changes, and until then strict consumers
 // (apps/html, apps/shell) must not fail on it.
@@ -991,7 +993,7 @@ function renderKpiRow(generator, node, depth) {
   }
   tracks.forEach((track, index) => {
     const needDxa = oneLineNeedDxa(track)
-    if (process.env.H2D_DEBUG_KPI && needDxa)
+    if (globalThis.process?.env?.H2D_DEBUG_KPI && needDxa)
       console.error(
         '[kpi]',
         JSON.stringify({
