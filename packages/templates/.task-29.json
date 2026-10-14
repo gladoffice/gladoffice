@@ -23,12 +23,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 172326
+    },
+    "local1000-20854-banana-feast.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: illustration-story. Original Kerala folk-painting inspired editorial illustration, almost-square portrait composition 1:1.08, no text. Direct overhead view of a festive Onam sadhya meal served on one broad green banana leaf, with hand-painted organic contours and finely hatched leaf veins. Rice in a generous off-white mound with a small golden pool, several visually distinct modest servings of vegetable curry and chutney, a pale crisp round papad, a little banana and tiny brass bowl of sweet payasam. Subject fills the central 85 percent; deep leaf green #174d39 field with generous foliage and subtle carved-print corner flourishes. Flat confident palette: deep leaf green, marigold #efae2f, vermilion #a6322a, rice white #fff6e4. Use gouache pigment texture and Indian folk-art flat decorative treatment, intricate but clean recognizable edible forms; no photographic realism, no mandala or concentric flower carpet, no generic clipart. Festive midday light expressed with flat painted shadows, joyful communal mood. No words, labels, letters, numbers, symbols, branding or watermarks. No text area needed; this art occupies its own grid tile with editable text placed outside.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 345280
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "email-thai-temple-fair-charity-g1108": "email-local1000-thai-temple-fair-charity-g20840",
-      "card-greeting-birthday-confetti": "card-local1000-greeting-birthday-confetti-g20841"
+      "card-greeting-birthday-confetti": "card-local1000-greeting-birthday-confetti-g20841",
+      "poster-kerala-onam-sadya": "poster-local1000-kerala-onam-sadya-g20854"
     }
   }
 }
