@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20873-workshop-scissors.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20873-workshop-scissors.svg",
+      "description": "Cut-paper scissors with engraved blades and loose binding thread on cobalt.",
+      "width": 720,
+      "height": 1180,
+      "bytes": 2912
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "photo-collage-friends-polaroid": "photo-collage-local1000-friends-polaroid-g20873"
+    }
+  }
+}
