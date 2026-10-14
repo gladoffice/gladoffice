@@ -1,0 +1,22 @@
+---
+id: true-view-landscape
+dimension: style
+name: "Paysage de vue réelle"
+summary: "De vraies montagnes coréennes à l’encre franche : pics de granit en larges traits verticaux, pins sombres en points, brume qui monte."
+swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Peignez un lieu réel et reconnaissable plutôt qu’un paysage idéal. Tracez les pics de granit pâle en larges traits verticaux qui tirent vers le bas comme la pluie, et opposez-leur des masses sombres de pins en points d’encre mouillée sur les pentes basses. Laissez des bandes de brume blanche entre les crêtes. N’ajoutez que des lavis pâles de gris-vert et d’ocre clair. Faites monter les pics en pente raide, coupés par le bord supérieur.
+
+## En appoint
+N’empruntez qu’un groupe de pics en traits verticaux au-dessus d’une bande de brume blanche.
+
+## À éviter
+Sceaux et inscriptions, collines idéalisées des lettrés chinois, couleur lourde, dégradés doux, perspective occidentale.
+
+## Modèle de prompt d’image
+`Korean true-view landscape painting of {subject}: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist between ridges, pale washes on paper. No text, no calligraphy, no seals, no logos, no human faces.`

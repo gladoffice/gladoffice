@@ -10,7 +10,7 @@
     "en": "Ancient Egyptian art"
   },
   {
-    "id": null,
+    "id": "mesopotamian",
     "zh": "美索不达米亚艺术",
     "en": "Mesopotamian art"
   },
@@ -25,12 +25,12 @@
     "en": "Greek Geometric style"
   },
   {
-    "id": null,
+    "id": "roman-wall-painting",
     "zh": "古罗马壁画",
     "en": "Roman wall painting"
   },
   {
-    "id": null,
+    "id": "etruscan",
     "zh": "伊特鲁里亚艺术",
     "en": "Etruscan art"
   },
@@ -40,7 +40,7 @@
     "en": "Byzantine ornament"
   },
   {
-    "id": null,
+    "id": "celtic",
     "zh": "岛屿艺术（凯尔特手抄本）",
     "en": "Insular art"
   },
@@ -50,7 +50,7 @@
     "en": "Romanesque"
   },
   {
-    "id": null,
+    "id": "gothic-art",
     "zh": "哥特艺术",
     "en": "Gothic art"
   },
@@ -60,7 +60,7 @@
     "en": "Illuminated manuscripts"
   },
   {
-    "id": null,
+    "id": "international-gothic",
     "zh": "国际哥特式",
     "en": "International Gothic"
   },
@@ -70,7 +70,7 @@
     "en": "Renaissance"
   },
   {
-    "id": null,
+    "id": "northern-renaissance",
     "zh": "北方文艺复兴",
     "en": "Northern Renaissance"
   },
@@ -105,7 +105,7 @@
     "en": "Romanticism"
   },
   {
-    "id": null,
+    "id": "nazarene",
     "zh": "拿撒勒画派",
     "en": "Nazarene movement"
   },
@@ -125,7 +125,7 @@
     "en": "Hudson River School"
   },
   {
-    "id": null,
+    "id": "luminism",
     "zh": "光亮主义",
     "en": "Luminism"
   },
@@ -140,7 +140,7 @@
     "en": "Pre-Raphaelites"
   },
   {
-    "id": null,
+    "id": "academic-art",
     "zh": "学院派",
     "en": "Academic art"
   },
@@ -160,7 +160,7 @@
     "en": "Post-Impressionism"
   },
   {
-    "id": null,
+    "id": "cloisonnism",
     "zh": "综合主义",
     "en": "Cloisonnism and Synthetism"
   },
@@ -190,7 +190,7 @@
     "en": "Vienna Secession"
   },
   {
-    "id": null,
+    "id": "art-nouveau",
     "zh": "青年风格",
     "en": "Jugendstil"
   },
@@ -205,12 +205,12 @@
     "en": "Expressionism"
   },
   {
-    "id": null,
+    "id": "die-bruecke",
     "zh": "桥社",
     "en": "Die Brücke"
   },
   {
-    "id": null,
+    "id": "blaue-reiter",
     "zh": "青骑士",
     "en": "Der Blaue Reiter"
   },
@@ -260,7 +260,7 @@
     "en": "De Stijl"
   },
   {
-    "id": null,
+    "id": "bauhaus",
     "zh": "包豪斯",
     "en": "Bauhaus"
   },
@@ -325,7 +325,7 @@
     "en": "Mexican muralism"
   },
   {
-    "id": null,
+    "id": "primitivism",
     "zh": "原始主义",
     "en": "Primitivism"
   },
@@ -355,7 +355,7 @@
     "en": "Art Informel"
   },
   {
-    "id": null,
+    "id": "tachisme",
     "zh": "塔希主义",
     "en": "Tachisme"
   },
@@ -405,7 +405,7 @@
     "en": "Pop art"
   },
   {
-    "id": null,
+    "id": "nouveau-realisme",
     "zh": "新现实主义",
     "en": "Nouveau réalisme"
   },
@@ -415,7 +415,7 @@
     "en": "Minimalism"
   },
   {
-    "id": null,
+    "id": "post-minimalism",
     "zh": "后极简主义",
     "en": "Post-minimalism"
   },
@@ -440,12 +440,12 @@
     "en": "Light and Space"
   },
   {
-    "id": null,
+    "id": "fluxus",
     "zh": "激浪派",
     "en": "Fluxus"
   },
   {
-    "id": null,
+    "id": "conceptual-art",
     "zh": "观念艺术",
     "en": "Conceptual art"
   },
@@ -465,7 +465,7 @@
     "en": "Neo-expressionism"
   },
   {
-    "id": null,
+    "id": "neo-geo",
     "zh": "新几何",
     "en": "Neo-geo"
   },
@@ -495,12 +495,12 @@
     "en": "Psychedelic art"
   },
   {
-    "id": null,
+    "id": "web1",
     "zh": "数字艺术与网络艺术",
     "en": "Digital and net art"
   },
   {
-    "id": null,
+    "id": "new-aesthetic",
     "zh": "新美学（New Aesthetic）",
     "en": "New Aesthetic"
   },
@@ -510,17 +510,17 @@
     "en": "Chinese literati painting"
   },
   {
-    "id": null,
+    "id": "song-academy",
     "zh": "院体画",
     "en": "Chinese academic court painting"
   },
   {
-    "id": null,
+    "id": "wu-school",
     "zh": "吴门画派",
     "en": "Wu school"
   },
   {
-    "id": null,
+    "id": "yangzhou-eccentrics",
     "zh": "扬州八怪",
     "en": "Yangzhou eccentrics"
   },
@@ -540,7 +540,7 @@
     "en": "Chinese modern woodcut movement"
   },
   {
-    "id": null,
+    "id": "new-wave-85",
     "zh": "八五新潮",
     "en": "'85 New Wave"
   },
@@ -550,12 +550,12 @@
     "en": "Nihonga"
   },
   {
-    "id": null,
+    "id": "yamato-e",
     "zh": "大和绘",
     "en": "Yamato-e"
   },
   {
-    "id": null,
+    "id": "kano-school",
     "zh": "狩野派",
     "en": "Kanō school"
   },
@@ -600,7 +600,7 @@
     "en": "Mughal painting"
   },
   {
-    "id": null,
+    "id": "rajput",
     "zh": "拉杰普特绘画",
     "en": "Rajput painting"
   },
@@ -610,7 +610,7 @@
     "en": "Bengal school"
   },
   {
-    "id": null,
+    "id": "progressive-artists",
     "zh": "孟买进步艺术家团体",
     "en": "Progressive Artists' Group"
   },
@@ -620,7 +620,7 @@
     "en": "Persian miniature"
   },
   {
-    "id": null,
+    "id": "ottoman-miniature",
     "zh": "奥斯曼细密画",
     "en": "Ottoman miniature"
   },
@@ -630,17 +630,17 @@
     "en": "Hurufiyya"
   },
   {
-    "id": null,
+    "id": "ethiopian-modernism",
     "zh": "埃塞俄比亚现代主义",
     "en": "Ethiopian modernism"
   },
   {
-    "id": null,
+    "id": "nsukka-school",
     "zh": "恩苏卡画派",
     "en": "Nsukka school"
   },
   {
-    "id": null,
+    "id": "african-modernism",
     "zh": "非洲现代主义",
     "en": "African modernism"
   },
@@ -660,12 +660,12 @@
     "en": "Tropicália"
   },
   {
-    "id": null,
+    "id": "kinetic",
     "zh": "拉美动态艺术",
     "en": "Latin American kinetic art"
   },
   {
-    "id": null,
+    "id": "mexican-linocut",
     "zh": "墨西哥版画工作坊",
     "en": "Popular graphic workshop prints"
   }

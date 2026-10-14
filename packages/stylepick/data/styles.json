@@ -23733,5 +23733,2824 @@
     "breadth": "general",
     "stimulus": false,
     "batch": null
+  },
+  {
+    "id": "mesopotamian",
+    "family": "art-movement",
+    "name": {
+      "zh": "美索不达米亚釉砖",
+      "en": "Mesopotamian glazed brick"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mesopotamian glazed-brick relief: striding lions and bulls raised in yellow and white glaze on deep lapis-blue brick, rosette bands, flat profile forms, visible brick courses.",
+    "avoid": null,
+    "note": "只取釉砖、浅浮雕、动物和玫瑰花饰带；不画神祇、带翼守护像和楔形文字",
+    "method": "image",
+    "regions": [
+      "IQ",
+      "SY"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "roman-wall-painting",
+    "family": "art-movement",
+    "name": {
+      "zh": "古罗马壁画",
+      "en": "Roman wall painting"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Roman wall painting: Pompeian red and black panels framed by painted columns and hairline candelabra, small floating vignettes and garlands, chalky fresco on lime plaster with faded cracks.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "etruscan",
+    "family": "art-movement",
+    "name": {
+      "zh": "伊特鲁里亚墓室壁画",
+      "en": "Etruscan tomb painting"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Etruscan tomb painting: lively loose red-brown outlines on cream plaster, leaping dolphins, birds and slender trees, wavy sea bands, flat ochre, blue-green and terracotta fills.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gothic-art",
+    "family": "art-movement",
+    "name": {
+      "zh": "哥特艺术",
+      "en": "Gothic art"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gothic art ornament: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark stone.",
+    "avoid": null,
+    "note": "只取建筑、窗花格和用色；不画圣徒、天使和经文场景",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "international-gothic",
+    "family": "art-movement",
+    "name": {
+      "zh": "国际哥特式",
+      "en": "International Gothic"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "International Gothic painting: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail.",
+    "avoid": null,
+    "note": "只画风景、花园和城堡；不取这一时期的宗教题材",
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "northern-renaissance",
+    "family": "art-movement",
+    "name": {
+      "zh": "北方文艺复兴",
+      "en": "Northern Renaissance"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Northern Renaissance oil painting: microscopic detail in transparent glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BE",
+      "NL",
+      "DE"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nazarene",
+    "family": "art-movement",
+    "name": {
+      "zh": "拿撒勒画派",
+      "en": "Nazarene painting"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nazarene painting: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, no atmospheric haze.",
+    "avoid": null,
+    "note": "只取线描、用色和风景；不取该派为主的宗教题材",
+    "method": "image",
+    "regions": [
+      "DE",
+      "AT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "luminism",
+    "family": "art-movement",
+    "name": {
+      "zh": "光亮主义",
+      "en": "Luminism"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Luminist landscape painting: still glassy water, a low horizon under a vast hazy sky of pale gold, a few tiny boats or rocks, invisible brushwork, perfect calm.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "academic-art",
+    "family": "art-movement",
+    "name": {
+      "zh": "学院派",
+      "en": "Academic art"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Academic salon painting: porcelain-smooth invisible brushwork, theatrical staged composition, archaeologically exact marble, silk and bronze props, cool silvery daylight, polished varnish.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cloisonnism",
+    "family": "art-movement",
+    "name": {
+      "zh": "分隔主义与综合主义",
+      "en": "Cloisonnism and Synthetism"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cloisonnist painting: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and Breton green.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "die-bruecke",
+    "family": "art-movement",
+    "name": {
+      "zh": "桥社",
+      "en": "Die Brücke"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Die Brücke painting and woodcut: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "blaue-reiter",
+    "family": "art-movement",
+    "name": {
+      "zh": "青骑士",
+      "en": "Der Blaue Reiter"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Der Blaue Reiter painting: animals and hills dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bauhaus",
+    "family": "design",
+    "name": {
+      "zh": "包豪斯",
+      "en": "Bauhaus"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bauhaus poster composition: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, photomontage fragments and woven-grid texture.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "primitivism",
+    "family": "art-movement",
+    "name": {
+      "zh": "原始主义",
+      "en": "Modernist primitivism"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Modernist primitivism: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black.",
+    "avoid": null,
+    "note": "只取木雕般的简化体块和土色调；不照搬非洲、大洋洲或原住民文化的面具、人像和仪式器物",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tachisme",
+    "family": "art-movement",
+    "name": {
+      "zh": "塔希主义",
+      "en": "Tachisme"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tachiste painting: spontaneous blots, dabs and splashes of colour on a pale ground, drips and spatters, loose clusters with open space between them, no drawn forms.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nouveau-realisme",
+    "family": "art-movement",
+    "name": {
+      "zh": "新现实主义",
+      "en": "Nouveau réalisme"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nouveau réalisme assemblage: dozens of identical everyday objects packed in a clear box, crushed compressed metal, torn layers of weathered street posters with no readable lettering.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "post-minimalism",
+    "family": "art-movement",
+    "name": {
+      "zh": "后极简主义",
+      "en": "Post-minimalism"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": 1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Post-minimalist sculpture: drooping felt, latex and translucent resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted skin and amber tones in a white room.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fluxus",
+    "family": "art-movement",
+    "name": {
+      "zh": "激浪派",
+      "en": "Fluxus"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fluxus kit: a small cardboard box divided into compartments of cheap found objects, cards, dice, folded paper and rubber-stamped scraps, black-and-white printed labels with no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "conceptual-art",
+    "family": "art-movement",
+    "name": {
+      "zh": "观念艺术",
+      "en": "Conceptual art"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Conceptual art installation: one plain object, its black-and-white photograph and a blank typed index card side by side on a white gallery wall, clinical even light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "neo-geo",
+    "family": "art-movement",
+    "name": {
+      "zh": "新几何",
+      "en": "Neo-geo"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Neo-geo painting: flat fluorescent rectangles linked by straight conduit lines, Day-Glo pink, yellow and acid green on grey, raised stucco-texture surface, cool commodity sheen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "new-aesthetic",
+    "family": "art-movement",
+    "name": {
+      "zh": "新美学",
+      "en": "New Aesthetic"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "New Aesthetic image: the physical world seen through machine vision, satellite map tiles, pixelated objects in real space, empty detection boxes, dazzle patterns and render ghosts, flat digital blues and greys.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "song-academy",
+    "family": "art-movement",
+    "name": {
+      "zh": "宋代院体画",
+      "en": "Song court painting"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Song court album painting on aged silk: a round fan or square leaf, precise fine-brush birds, flowers or a one-corner landscape, mineral colour over ink outline, misty empty silk filling the rest.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wu-school",
+    "family": "art-movement",
+    "name": {
+      "zh": "吴门画派",
+      "en": "Wu school"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wu school painting: tall hanging scroll of a scholar's garden and pine grove, fine dry outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "yangzhou-eccentrics",
+    "family": "art-movement",
+    "name": {
+      "zh": "扬州八怪",
+      "en": "Yangzhou eccentrics"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yangzhou eccentric painting: quirky ink plum, bamboo and orchids with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "new-wave-85",
+    "family": "art-movement",
+    "name": {
+      "zh": "八五新潮",
+      "en": "'85 New Wave"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chinese '85 New Wave painting: cool grey-blue rationalist dreamscape, vast empty plains under low skies, wrapped and bound objects, smooth sculptural forms, surreal stillness.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "yamato-e",
+    "family": "east-asian",
+    "name": {
+      "zh": "大和绘",
+      "en": "Yamato-e"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yamato-e handscroll painting: bird's-eye interiors with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kano-school",
+    "family": "east-asian",
+    "name": {
+      "zh": "狩野派",
+      "en": "Kanō school"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kanō school folding screen: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "rajput",
+    "family": "world-folk",
+    "name": {
+      "zh": "拉杰普特绘画",
+      "en": "Rajput painting"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rajput miniature painting: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling monsoon clouds with gold rain lines, thick red borders.",
+    "avoid": null,
+    "note": "只取用色、线条、建筑和风景；不画神祇和祭拜场景",
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "progressive-artists",
+    "family": "art-movement",
+    "name": {
+      "zh": "孟买进步艺术家团体",
+      "en": "Progressive Artists' Group"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Indian progressive modernist painting: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ottoman-miniature",
+    "family": "world-folk",
+    "name": {
+      "zh": "奥斯曼细密画",
+      "en": "Ottoman miniature"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ottoman topographic miniature: a bird's-eye city map with domes, walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, no figures.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ethiopian-modernism",
+    "family": "art-movement",
+    "name": {
+      "zh": "埃塞俄比亚现代主义",
+      "en": "Ethiopian modernism"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ethiopian modernist painting: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition.",
+    "avoid": null,
+    "note": "只取用色、线条和纹样；不画教堂圣像和十字架",
+    "method": "image",
+    "regions": [
+      "ET"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nsukka-school",
+    "family": "art-movement",
+    "name": {
+      "zh": "恩苏卡画派",
+      "en": "Nsukka school"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nsukka school drawing: spare curvilinear lines and spirals in the uli manner, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground.",
+    "avoid": null,
+    "note": "只取现代艺术家改用于纸面和壁画的线描语汇；不涉及人体彩绘",
+    "method": "image",
+    "regions": [
+      "NG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "african-modernism",
+    "family": "art-movement",
+    "name": {
+      "zh": "非洲现代主义",
+      "en": "African modernism"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mid-century African modernist painting: simplified elongated forms, surfaces patterned like woven textiles, palette-knife texture, warm earth with indigo, cobalt and one bright accent, market, river and city motifs.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG",
+      "GH",
+      "SN",
+      "SD",
+      "UG",
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mexican-linocut",
+    "family": "art-movement",
+    "name": {
+      "zh": "墨西哥版画工作坊",
+      "en": "Mexican workshop linocut"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mexican workshop linocut: dense parallel gouge lines modelling form, deep black ink on cream paper with a single red, agave fields, adobe villages and volcanoes, bold carved silhouettes.",
+    "avoid": null,
+    "note": "只取版画语言；不放标语和党派符号",
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "group-of-seven",
+    "family": "art-movement",
+    "name": {
+      "zh": "七人画派",
+      "en": "Group of Seven"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Group of Seven landscape painting: wind-bent pines against rhythmic simplified hills, lakes in flat bands of blue, thick decorative strokes, autumn reds, golds and deep greens.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "heidelberg-school",
+    "family": "art-movement",
+    "name": {
+      "zh": "海德堡画派",
+      "en": "Heidelberg School"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Heidelberg School plein-air painting: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on small boards.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "macchiaioli",
+    "family": "art-movement",
+    "name": {
+      "zh": "斑痕画派",
+      "en": "Macchiaioli"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Macchiaioli painting: small horizontal panels built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mir-iskusstva",
+    "family": "art-movement",
+    "name": {
+      "zh": "艺术世界派",
+      "en": "World of Art"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "World of Art graphic painting: retrospective stage-like park scenes, black silhouette cut-outs against gouache dusk skies, fine ink ornament, theatrical curtains and clipped trees, muted rose, gold and slate.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "skagen-painters",
+    "family": "art-movement",
+    "name": {
+      "zh": "斯卡恩画派",
+      "en": "Skagen painters"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Skagen school painting: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections, Nordic summer evening calm.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "purism",
+    "family": "art-movement",
+    "name": {
+      "zh": "纯粹主义",
+      "en": "Purism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Purist still life: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes, shared outlines, muted terracotta, grey, cream and soft blue, calm geometric order.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "arte-madi",
+    "family": "art-movement",
+    "name": {
+      "zh": "马迪艺术",
+      "en": "Arte Madí"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Arte Madí: irregular shaped canvases with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry on a white wall.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AR",
+      "UY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "constructive-universalism",
+    "family": "art-movement",
+    "name": {
+      "zh": "构成普世主义",
+      "en": "Constructive universalism"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Constructive universalist painting: an irregular grid of earth-toned compartments, each holding a simple pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "UY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "brazilian-modernism",
+    "family": "art-movement",
+    "name": {
+      "zh": "巴西现代主义",
+      "en": "Brazilian modernism"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Brazilian modernist painting: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cuban-vanguardia",
+    "family": "art-movement",
+    "name": {
+      "zh": "古巴先锋派",
+      "en": "Cuban vanguardia"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cuban vanguardia painting: tropical cubism with fragmented planes, colonial half-moon stained-glass fanlights and wrought iron, palm fronds and fruit, saturated turquoise, yellow, coral and green.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "true-view-landscape",
+    "family": "east-asian",
+    "name": {
+      "zh": "真景山水",
+      "en": "True-view landscape"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Korean true-view landscape painting: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist, pale washes on paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "company-painting",
+    "family": "art-movement",
+    "name": {
+      "zh": "公司画派",
+      "en": "Company painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Company school painting: a single bird, plant or animal precisely painted in opaque watercolour on European paper, Indian miniature colour and hair-fine brush lines, plain cream ground.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mooi-indie",
+    "family": "art-movement",
+    "name": {
+      "zh": "美丽东印度画派",
+      "en": "Mooi Indië"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mooi Indië landscape painting: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "poto-poto",
+    "family": "art-movement",
+    "name": {
+      "zh": "波托波托画派",
+      "en": "Poto-Poto school"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Poto-Poto school painting: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "indochina-school",
+    "family": "art-movement",
+    "name": {
+      "zh": "印度支那画派",
+      "en": "Indochina school silk painting"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Indochina school silk painting: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate outlines, quiet light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "VN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "danube-school",
+    "family": "art-movement",
+    "name": {
+      "zh": "多瑙河画派",
+      "en": "Danube school"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Danube school landscape: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine brushwork, old panel-painting tones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE",
+      "AT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "blaudruck",
+    "family": "world-folk",
+    "name": {
+      "zh": "中欧蓝印布",
+      "en": "Blaudruck indigo print"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Blaudruck indigo print: resist paste printed from carved pearwood blocks with brass pins, small white dots, sprigs and florals crisp on deep indigo cotton or linen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AT",
+      "CZ",
+      "DE",
+      "HU",
+      "SK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fachwerk",
+    "family": "world-folk",
+    "name": {
+      "zh": "德式半木构架",
+      "en": "Fachwerk half-timbering"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fachwerk half-timbering: dark oak beams in crosses, diagonal braces and curved struts set in whitewashed or ochre plaster infill, steep tiled roofs and jettied upper floors.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE",
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "scherenschnitt",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿尔卑斯剪影剪纸",
+      "en": "Scherenschnitt silhouette cut"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Scherenschnitt paper cut: a single sheet of black paper cut with fine scissors into a mirror-symmetric alpine scene of fir trees, hearts, flower vines and a row of cows, mounted on white.",
+    "avoid": "Not a colour chalet scene: the whole picture is one black cut sheet.",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AT",
+      "CH",
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "provencal-print",
+    "family": "world-folk",
+    "name": {
+      "zh": "普罗旺斯印花布",
+      "en": "Provençal printed cotton"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Provençal printed cotton: small block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, with striped floral borders.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "dutch-graphic-design",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "荷兰当代平面设计",
+      "en": "Dutch graphic design"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dutch graphic design: rigorous grids broken on purpose, oversized letter-like blocks used as shapes, flat orange, blue, black and fluorescent yellow fields on white, with dry visual wit.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NL"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "canal-gables",
+    "family": "world-folk",
+    "name": {
+      "zh": "运河山墙屋",
+      "en": "Canal-house gables"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Canal-house gables: tall narrow brick townhouses with step, bell and neck gables, white-trimmed sash windows and hoisting beams, leaning slightly over still water.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BE",
+      "NL"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bobbin-lace",
+    "family": "world-folk",
+    "name": {
+      "zh": "梭结花边",
+      "en": "Bobbin lace"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bobbin lace: fine linen threads plaited and twisted into open mesh grounds, tape-like scrolls, flowers and leaves, white or ecru lace laid flat over dark velvet.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BE",
+      "CZ",
+      "SK"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cement-tiles",
+    "family": "world-folk",
+    "name": {
+      "zh": "水泥花砖",
+      "en": "Encaustic cement tiles"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Encaustic cement tiles: matte unglazed floor tiles with inlaid pigment patterns, rosettes and interlocking geometric repeats in black, chalk white, ochre, terracotta and slate blue, with worn edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ES",
+      "FR",
+      "MT",
+      "PT"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fair-isle",
+    "family": "world-folk",
+    "name": {
+      "zh": "费尔岛提花",
+      "en": "Fair Isle knitting"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fair Isle knitting: stranded wool colourwork in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss, oatmeal and gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "aran-knit",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿兰绞花针织",
+      "en": "Aran cable knit"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Aran cable knit: undyed cream wool in deep relief panels of cables, honeycomb, diamonds, trellis and moss stitch, lit from the side so the texture casts shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IE"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tartan",
+    "family": "world-folk",
+    "name": {
+      "zh": "苏格兰格纹",
+      "en": "Tartan"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tartan: woven twill wool in a repeating sett of crossing stripes of different widths, blended colours where warp and weft cross, deep green, navy, red and black with fine yellow or white lines.",
+    "avoid": null,
+    "note": "Takes the woven pattern only; leave out kilts, clan insignia and dressed figures.",
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ryijy",
+    "family": "world-folk",
+    "name": {
+      "zh": "芬兰长绒挂毯",
+      "en": "Ryijy rug"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ryijy rug: long hand-knotted wool pile in shaggy blended colour fields, stylised trees, suns, flowers and concentric shapes, deep reds, blues and ochres melting into each other.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FI",
+      "SE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "himmeli",
+    "family": "world-folk",
+    "name": {
+      "zh": "麦秆几何吊饰",
+      "en": "Himmeli straw mobile"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Himmeli straw mobile: hollow rye-straw tubes threaded into nested octahedra and pyramids, hanging light and golden against a plain wall, casting thin geometric shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FI",
+      "LT",
+      "LV"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "turf-house",
+    "family": "world-folk",
+    "name": {
+      "zh": "草皮屋",
+      "en": "Turf houses"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Turf houses: low timber-gabled farmhouses set into the land, thick walls of stacked turf and stone, green grass roofs, white or tarred gable fronts under a soft overcast northern sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FO",
+      "IS",
+      "NO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sicilian-cart",
+    "family": "world-folk",
+    "name": {
+      "zh": "西西里彩绘马车",
+      "en": "Sicilian cart painting"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sicilian cart painting: every surface of a carved wooden cart covered in glossy enamel, framed panels, scrolls, stars and diamond borders in red, yellow, blue and green, with painted spoked wheels.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "millefiori",
+    "family": "world-folk",
+    "name": {
+      "zh": "威尼斯千花玻璃",
+      "en": "Venetian millefiori glass"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Venetian millefiori glass: cross-sections of patterned glass canes packed like tiny flowers and stars, fused into a glossy surface of cobalt, red, white, turquoise and yellow.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hispano-moresque",
+    "family": "world-folk",
+    "name": {
+      "zh": "西班牙金彩陶",
+      "en": "Hispano-Moresque lustreware"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hispano-Moresque lustreware: tin-glazed earthenware painted in metallic golden-copper lustre with cobalt accents, vine leaves, fine tendrils, dotted grounds and concentric bands on creamy white glaze.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ES"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "luzzu",
+    "family": "world-folk",
+    "name": {
+      "zh": "马耳他彩绘渔船",
+      "en": "Maltese luzzu boats"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Maltese luzzu boats: double-ended wooden fishing boats painted in bands of bright blue, yellow, red and green, with tall prow posts and painted eyes on the bow, in a sunlit harbour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cycladic-whitewash",
+    "family": "world-folk",
+    "name": {
+      "zh": "基克拉泽斯白屋",
+      "en": "Cycladic whitewash"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cycladic whitewash: cubic lime-washed houses with rounded edges stacked on a rocky slope, deep blue doors and shutters, white stairs and stark Aegean sunlight with crisp shadows.",
+    "avoid": null,
+    "note": "Draws houses, stairs and alleys; leave out church domes and religious buildings.",
+    "method": "image",
+    "regions": [
+      "GR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "italian-modern-graphics",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "意大利现代主义平面设计",
+      "en": "Italian modernist graphics"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Italian modernist graphics: mid-century posters and packaging with bold flat geometric shapes, witty abstraction of objects, vermilion red, black and ochre on off-white, clean grotesque type used as shape.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "zhostovo",
+    "family": "world-folk",
+    "name": {
+      "zh": "若斯托沃漆托盘",
+      "en": "Zhostovo tray painting"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Zhostovo tray painting: lush bouquets of garden roses, peonies and wild flowers in layered oil on black lacquered metal, highlights laid on bright, edged with a fine gold border.",
+    "avoid": "Not khokhloma: no red-and-gold berry scrolls, the flowers are modelled from dark to light.",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "dymkovo",
+    "family": "world-folk",
+    "name": {
+      "zh": "德姆科沃泥塑",
+      "en": "Dymkovo clay toys"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "甜美",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dymkovo clay toys: hand-moulded clay animals whitewashed in chalk and painted with bright circles, dots, rings and checks in red, orange, yellow, blue and green, with small squares of gold leaf.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nalichniki",
+    "family": "world-folk",
+    "name": {
+      "zh": "木刻窗饰",
+      "en": "Carved window frames"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Carved window frames: fretwork wooden surrounds on log houses with lacy pediments, scrolls, suns and stylised birds, painted white, sky blue or green against dark weathered logs.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BY",
+      "RU",
+      "UA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "carpathian-slipware",
+    "family": "world-folk",
+    "name": {
+      "zh": "喀尔巴阡彩泥陶",
+      "en": "Carpathian slipware"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Carpathian slipware: red earthenware plates trailed with cream slip and painted in ochre, brown, green and blue, with roosters, stars, spirals, fir sprigs and wavy bands under a clear glaze.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RO",
+      "UA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pysanka",
+    "family": "world-folk",
+    "name": {
+      "zh": "东欧蜡绘彩蛋",
+      "en": "Pysanka wax-resist eggs"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "扭曲",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pysanka wax-resist decoration: fine geometric bands, eight-point stars, spirals, wheat ears and meanders drawn in beeswax and dyed layer by layer from white to yellow, orange, red and black.",
+    "avoid": null,
+    "note": "Takes the geometric and plant motifs; leave out crosses, churches and other religious symbols.",
+    "method": "image",
+    "regions": [
+      "CZ",
+      "PL",
+      "SK",
+      "UA"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cicmany",
+    "family": "world-folk",
+    "name": {
+      "zh": "契奇马尼白纹木屋",
+      "en": "Čičmany painted houses"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "扭曲",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Čičmany painted houses: dark timber log houses painted with crisp white lime patterns of zigzags, triangles, stepped lines, rosettes and dotted rows along the log joints.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bohemian-glass",
+    "family": "world-folk",
+    "name": {
+      "zh": "波希米亚雕花玻璃",
+      "en": "Bohemian cut glass"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bohemian cut glass: heavy crystal and ruby- or cobalt-flashed glass cut through to clear in deep facets, stars and hobnails, engraved with fine leafy scrolls, sparkling under a single spotlight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CZ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bulgarian-revival",
+    "family": "world-folk",
+    "name": {
+      "zh": "保加利亚复兴时期民居",
+      "en": "Bulgarian Revival houses"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bulgarian Revival houses: timber upper storeys jutting over stone ground floors on curved brackets, symmetrical bay windows and wide eaves, facades painted deep blue, ox-blood, ochre and cream with painted garlands.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "moldovan-carpet",
+    "family": "world-folk",
+    "name": {
+      "zh": "摩尔多瓦花卉挂毯",
+      "en": "Moldovan floral carpet"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Moldovan floral carpet: flat-woven wool tapestry with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black or dark brown ground, framed by a wide floral border.",
+    "avoid": "Not a painted tray: every curve steps along the weave and the surface is matte wool.",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MD",
+      "RO",
+      "UA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "maramures-gate",
+    "family": "world-folk",
+    "name": {
+      "zh": "马拉穆列什木门",
+      "en": "Maramureș carved gates"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Maramureș carved gates: massive oak gateways under a small shingled roof, posts carved in relief with twisted rope bands, sun rosettes, stylised trees and zigzags, weathered to silver-brown.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "eastern-europe-matchbox",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "东欧火柴盒贴画",
+      "en": "Eastern European matchbox labels"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Eastern European matchbox labels: tiny mid-century offset-printed labels with simplified flat shapes, two or three spot colours, witty pictograms of animals and objects, slight misregistration on cheap paper.",
+    "avoid": null,
+    "note": "Takes the illustrated pictograms and colour; leave out party emblems, slogans and political imagery.",
+    "method": "image",
+    "regions": [
+      "BG",
+      "CZ",
+      "HU",
+      "PL",
+      "SK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
   }
 ]
