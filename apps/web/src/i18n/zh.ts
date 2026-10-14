@@ -142,6 +142,7 @@ export default {
   description_web: '网站、落地页和应用界面',
   untitled_web: '未命名网站',
   templates: '模板',
+  templateCount: '{n} 个模板',
   templateGallery: '全部模板',
   close: '关闭',
   importStripLabel: '关于此 PowerPoint 文件',

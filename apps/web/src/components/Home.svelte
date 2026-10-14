@@ -5,6 +5,7 @@
   import { homeCategories, kindForFile, formatBytes } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
+  import { templateCounts } from '../template-counts'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { recent, workspace, createTab, openFile, openFiles } from '../lib/workspace.svelte'
 
@@ -34,8 +35,16 @@
 
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
+  let counts = $state<Partial<Record<string, number>>>({})
+  const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
   $effect(() => {
-    const load = () => (shelf = import('./TemplateShelf.svelte'))
+    const load = () => {
+      shelf = import('./TemplateShelf.svelte')
+      // the catalogue the shelf loads also gives the cards their template counts
+      void import('@gladoffice/templates').then(
+        ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
+      )
+    }
     if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2000 })
     else setTimeout(load, 200)
   })
@@ -61,7 +70,7 @@
   <section class="create-section" aria-label={t('startNew')}>
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
-        {@const { id, kind } = category}
+        {@const { id, kind, formats } = category}
         <button
           class="create-card {id}"
           data-kind={id}
@@ -71,7 +80,11 @@
           onfocus={() => prefetchEditor(kind, true)}
           ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
             >{t(`label_${id}`)}</span
-          ><span class="card-description">{t(`description_${id}`)}</span></button
+          ><span class="card-description">{t(`description_${id}`)}</span><span class="card-formats"
+            >{formats.join(' ')}</span
+          >{#if counts[id]}<span class="card-templates"
+              >{t('templateCount', { n: number.format(counts[id]) })}</span
+            >{/if}</button
         >
       {/each}
     </div>

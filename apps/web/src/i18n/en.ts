@@ -168,6 +168,7 @@ export const en = {
   description_web: 'Websites, landing pages and app screens',
   untitled_web: 'Untitled website',
   templates: 'Templates',
+  templateCount: '{n} templates',
   templateGallery: 'All templates',
   close: 'Close',
   importStripLabel: 'About this PowerPoint file',

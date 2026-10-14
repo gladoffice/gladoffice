@@ -153,6 +153,7 @@ export default {
   description_web: 'Situs web, landing page, dan layar aplikasi',
   untitled_web: 'Situs web tanpa judul',
   templates: 'Template',
+  templateCount: '{n} template',
   templateGallery: 'Semua template',
   close: 'Tutup',
   importStripLabel: 'Tentang file PowerPoint ini',

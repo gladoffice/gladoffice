@@ -153,6 +153,7 @@ export default {
   description_web: 'Weby, vstupní stránky a obrazovky aplikací',
   untitled_web: 'Web bez názvu',
   templates: 'Šablony',
+  templateCount: '{n} šablon',
   templateGallery: 'Všechny šablony',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',

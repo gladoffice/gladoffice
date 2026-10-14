@@ -6,6 +6,19 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
+test('each create card names its file types, and the template editors count their templates', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const card = (id: string) => page.locator(`.create-card[data-kind="${id}"]`)
+  await expect(card('docs').locator('.card-formats')).toHaveText('.docx .doc .odt')
+  await expect(card('code').locator('.card-formats')).toHaveText('.md .txt .html')
+  await expect(page.locator('.create-card .card-formats')).toHaveCount(7)
+  for (const id of ['slides', 'design', 'web'])
+    await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
+  await expect(page.locator('.create-card .card-templates')).toHaveCount(3)
+})
+
 test('home is an immediately useful suite without accounts or external requests', async ({
   page,
   baseURL,

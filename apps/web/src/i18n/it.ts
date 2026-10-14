@@ -154,6 +154,7 @@ export default {
   description_web: 'Siti web, landing page e schermate di app',
   untitled_web: 'Sito web senza titolo',
   templates: 'Modelli',
+  templateCount: '{n} modelli',
   templateGallery: 'Tutti i modelli',
   close: 'Chiudi',
   importStripLabel: 'Informazioni su questo file PowerPoint',

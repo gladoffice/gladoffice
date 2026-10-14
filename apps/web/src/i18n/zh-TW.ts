@@ -142,6 +142,7 @@ export default {
   description_web: '網站、登陸頁面和 App 畫面',
   untitled_web: '未命名網站',
   templates: '範本',
+  templateCount: '{n} 個範本',
   templateGallery: '所有範本',
   close: '關閉',
   importStripLabel: '關於此 PowerPoint 檔案',

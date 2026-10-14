@@ -494,7 +494,9 @@ h2 {
 .create-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
+  gap: 22px 12px;
+  /* room for the template counts on the cards' top edge */
+  padding-top: 9px;
 }
 .docs {
   --file-color: var(--gladoffice-docs);
@@ -547,7 +549,7 @@ h2 {
   transition:
     transform 140ms ease,
     border-color 140ms ease;
-  overflow: hidden;
+  position: relative;
 }
 .create-card:hover {
   border-color: var(--file-color);
@@ -585,6 +587,39 @@ h2 {
   font-size: 13px;
   color: var(--text-tertiary);
   line-height: 1.45;
+  margin-bottom: 6px;
+}
+/* Tags on the card's edges: its file types below, its template count above. */
+.card-formats,
+.card-templates {
+  position: absolute;
+  inset-inline-start: 50%;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.card-formats {
+  bottom: 0;
+  translate: -50% 50%;
+  border: 1px solid var(--file-color);
+  background: var(--surface);
+  color: var(--file-color);
+  font-family: ui-monospace, monospace;
+}
+[dir='rtl'] .card-formats {
+  translate: 50% 50%;
+}
+.card-templates {
+  top: 0;
+  translate: -50% -50%;
+  background: var(--file-color);
+  color: var(--gladoffice-tile-glyph);
+}
+[dir='rtl'] .card-templates {
+  translate: 50% -50%;
 }
 .recent-section {
   margin-top: 30px;
@@ -1029,7 +1064,7 @@ h2 {
   }
   .create-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 30px 10px;
   }
   .create-card {
     padding: 12px;

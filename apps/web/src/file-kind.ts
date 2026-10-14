@@ -11,14 +11,21 @@ export const homeCategories: {
   id: EditorKind | 'web'
   kind: EditorKind
   blank?: DesignBlank
+  /** the typical file types it opens, on the card's tag */
+  formats: string[]
 }[] = [
-  { id: 'docs', kind: 'docs' },
-  { id: 'sheets', kind: 'sheets' },
-  { id: 'slides', kind: 'slides' },
-  { id: 'pdf', kind: 'pdf' },
-  { id: 'design', kind: 'design' },
-  { id: 'web', kind: 'design', blank: { kind: 'site', width: 1440, height: 1024 } },
-  { id: 'code', kind: 'code' },
+  { id: 'docs', kind: 'docs', formats: ['.docx', '.doc', '.odt'] },
+  { id: 'sheets', kind: 'sheets', formats: ['.xlsx', '.csv', '.ods'] },
+  { id: 'slides', kind: 'slides', formats: ['.pptx'] },
+  { id: 'pdf', kind: 'pdf', formats: ['.pdf'] },
+  { id: 'design', kind: 'design', formats: ['.gladoffice'] },
+  {
+    id: 'web',
+    kind: 'design',
+    blank: { kind: 'site', width: 1440, height: 1024 },
+    formats: ['.gladoffice'],
+  },
+  { id: 'code', kind: 'code', formats: ['.md', '.txt', '.html'] },
 ]
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {

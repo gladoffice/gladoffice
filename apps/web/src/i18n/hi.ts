@@ -150,6 +150,7 @@ export default {
   description_web: 'वेबसाइट, लैंडिंग पेज और ऐप स्क्रीन',
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   templates: 'टेम्पलेट',
+  templateCount: '{n} टेम्पलेट',
   templateGallery: 'सभी टेम्पलेट',
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',

@@ -153,6 +153,7 @@ export default {
   description_web: '웹사이트, 랜딩 페이지, 앱 화면',
   untitled_web: '제목 없는 웹사이트',
   templates: '템플릿',
+  templateCount: '템플릿 {n}개',
   templateGallery: '모든 템플릿',
   close: '닫기',
   importStripLabel: '이 PowerPoint 파일 정보',

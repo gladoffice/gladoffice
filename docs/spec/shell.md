@@ -70,8 +70,17 @@ window` (`e2e/web/layout.spec.ts`).
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
 - **Create.** One compact card per category (icon, name, one-line description), with no
-  section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web & App, Code & Text; seven
-  across on a desktop.
+  section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
+  App, Code & Text; seven across on a desktop.
+  - A tag on each card's bottom edge names the typical file types it opens: `.docx .doc
+.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.gladoffice` (Design and Web & App), `.md .txt
+.html`.
+  - A tag on the top edge of Presentation, Design and Web & App counts their templates
+    ("256 templates"): presentations; websites and app screens; every other category.
+    The counts appear once the template catalogue has loaded, after the first paint.
+  - Acceptance: `each create card names its file types, and the template editors count
+their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
+template opens in` (`apps/web/tests/template-counts.test.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation
   and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card

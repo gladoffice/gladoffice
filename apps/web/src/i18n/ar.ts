@@ -147,6 +147,7 @@ export default {
   description_web: 'مواقع وصفحات هبوط وشاشات تطبيقات',
   untitled_web: 'موقع بلا عنوان',
   templates: 'قوالب',
+  templateCount: '{n} قالب',
   templateGallery: 'كل القوالب',
   close: 'إغلاق',
   importStripLabel: 'حول ملف PowerPoint هذا',

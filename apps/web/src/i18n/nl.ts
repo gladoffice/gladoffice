@@ -155,6 +155,7 @@ export default {
   description_web: 'Websites, landingpages en app-schermen',
   untitled_web: 'Naamloze website',
   templates: 'Sjablonen',
+  templateCount: '{n} sjablonen',
   templateGallery: 'Alle sjablonen',
   close: 'Sluiten',
   importStripLabel: 'Over dit PowerPoint-bestand',

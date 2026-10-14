@@ -146,6 +146,7 @@ export default {
   description_web: 'אתרים, דפי נחיתה ומסכי אפליקציה',
   untitled_web: 'אתר ללא שם',
   templates: 'תבניות',
+  templateCount: '{n} תבניות',
   templateGallery: 'כל התבניות',
   close: 'סגור',
   importStripLabel: 'על קובץ PowerPoint זה',

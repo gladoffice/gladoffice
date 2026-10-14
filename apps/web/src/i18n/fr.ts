@@ -158,6 +158,7 @@ export default {
   description_web: 'Sites web, pages d’atterrissage et écrans d’app',
   untitled_web: 'Site web sans titre',
   templates: 'Modèles',
+  templateCount: '{n} modèles',
   templateGallery: 'Tous les modèles',
   close: 'Fermer',
   importStripLabel: 'À propos de ce fichier PowerPoint',

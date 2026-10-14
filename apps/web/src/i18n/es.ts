@@ -155,6 +155,7 @@ export default {
   description_web: 'Sitios web, páginas de destino y pantallas de apps',
   untitled_web: 'Sitio web sin título',
   templates: 'Plantillas',
+  templateCount: '{n} plantillas',
   templateGallery: 'Todas las plantillas',
   close: 'Cerrar',
   importStripLabel: 'Acerca de este archivo de PowerPoint',

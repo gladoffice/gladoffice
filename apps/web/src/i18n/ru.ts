@@ -154,6 +154,7 @@ export default {
   description_web: 'Сайты, лендинги и экраны приложений',
   untitled_web: 'Сайт без названия',
   templates: 'Шаблоны',
+  templateCount: '{n} шаблонов',
   templateGallery: 'Все шаблоны',
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',

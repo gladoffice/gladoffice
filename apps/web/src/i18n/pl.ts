@@ -153,6 +153,7 @@ export default {
   description_web: 'Strony internetowe, landing page i ekrany aplikacji',
   untitled_web: 'Strona internetowa bez tytułu',
   templates: 'Szablony',
+  templateCount: '{n} szablonów',
   templateGallery: 'Wszystkie szablony',
   close: 'Zamknij',
   importStripLabel: 'Informacje o tym pliku PowerPoint',

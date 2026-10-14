@@ -154,6 +154,7 @@ export default {
   description_web: 'ウェブサイト、ランディングページ、アプリ画面',
   untitled_web: '無題のウェブサイト',
   templates: 'テンプレート',
+  templateCount: 'テンプレート {n} 件',
   templateGallery: 'すべてのテンプレート',
   close: '閉じる',
   importStripLabel: 'この PowerPoint ファイルについて',

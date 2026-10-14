@@ -149,6 +149,7 @@ export default {
   description_web: 'เว็บไซต์ แลนดิงเพจ และหน้าจอแอป',
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   templates: 'เทมเพลต',
+  templateCount: '{n} เทมเพลต',
   templateGallery: 'เทมเพลตทั้งหมด',
   close: 'ปิด',
   importStripLabel: 'เกี่ยวกับไฟล์ PowerPoint นี้',

@@ -154,6 +154,7 @@ export default {
   description_web: 'Laman web, halaman pendaratan dan skrin apl',
   untitled_web: 'Laman web tanpa tajuk',
   templates: 'Templat',
+  templateCount: '{n} templat',
   templateGallery: 'Semua templat',
   close: 'Tutup',
   importStripLabel: 'Tentang fail PowerPoint ini',

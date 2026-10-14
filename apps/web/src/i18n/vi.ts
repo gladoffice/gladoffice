@@ -152,6 +152,7 @@ export default {
   description_web: 'Trang web, trang đích và màn hình ứng dụng',
   untitled_web: 'Trang web chưa đặt tên',
   templates: 'Mẫu',
+  templateCount: '{n} mẫu',
   templateGallery: 'Tất cả mẫu',
   close: 'Đóng',
   importStripLabel: 'Giới thiệu về tệp PowerPoint này',

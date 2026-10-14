@@ -158,6 +158,7 @@ export default {
   description_web: 'Websites, Landingpages und App-Screens',
   untitled_web: 'Unbenannte Website',
   templates: 'Vorlagen',
+  templateCount: '{n} Vorlagen',
   templateGallery: 'Alle Vorlagen',
   close: 'Schließen',
   importStripLabel: 'Über diese PowerPoint-Datei',
