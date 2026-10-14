@@ -86,13 +86,29 @@ function notifyChange(host: VaultHost): void {
   }
 }
 export type AiConfigurationProblem =
-  'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
+  | 'provider'
+  | 'key'
+  | 'model'
+  | 'modelSpaces'
+  | 'baseUrl'
+  | 'ipv6'
+  | 'https'
+  | 'endpointParts'
+  | 'decisionsKey'
+  | 'decisionsKeyRejected'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
     super(en[`error_${problem}`])
     this.name = 'AiConfigurationError'
   }
+}
+function validDecisions(value: AiConfiguration): Pick<AiConfiguration, 'decisions'> {
+  if (!value.decisions) return {}
+  if (value.decisions.via !== 'jev-openrouter') throw new AiConfigurationError('provider')
+  const apiKey = typeof value.decisions.apiKey === 'string' ? value.decisions.apiKey.trim() : ''
+  if (!apiKey) throw new AiConfigurationError('decisionsKey')
+  return { decisions: { via: 'jev-openrouter', apiKey } }
 }
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (!PROVIDERS.includes(value.provider)) throw new AiConfigurationError('provider')
@@ -118,6 +134,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       model: value.model.trim(),
       baseUrl: url.href.replace(/\/+$/, ''),
       remember: value.remember === true,
+      ...validDecisions(value),
     }
   }
   return {
@@ -125,6 +142,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     apiKey: value.apiKey.trim(),
     model: value.model.trim(),
     remember: value.remember === true,
+    ...validDecisions(value),
   }
 }
 export async function getConfiguration(): Promise<AiConfiguration | null> {

@@ -3,7 +3,9 @@ import { format } from '@gladoffice/i18n'
 import {
   AiConfigurationError,
   forgetConfiguration,
+  getAgentAccess,
   getConfiguration,
+  onConfigurationChange,
   setConfiguration,
 } from './settings'
 import { PROVIDERS, type Provider } from './types'
@@ -46,6 +48,7 @@ export async function mountAiPanel(
     button {padding:8px 12px;border-radius:6px;border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
+    fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
   </style>
   <details open><summary>${h('settingsSummary')}</summary><form id="settings">
     <h2>${h('byokTitle')}</h2>
@@ -57,6 +60,12 @@ export async function mountAiPanel(
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
     <p id="provider-help" class="muted"></p>
+    <fieldset id="decisions" hidden><legend>${h('decisionsTitle')}</legend>
+      <p class="muted">${h('decisionsNote')}</p>
+      <label><input type="radio" name="decide" value="model" checked> ${h('decisionsChatModel')}</label>
+      <label><input type="radio" name="decide" value="jev-openrouter"> ${h('decisionsJev')}</label>
+      <label id="jev-key-label" hidden>${h('openRouterKey')}<input id="jev-key" type="password" autocomplete="off" spellcheck="false" dir="ltr"><span class="muted">${h('help_jev')}</span></label>
+    </fieldset>
     <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
   </form></details>`
@@ -66,6 +75,20 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
+  const jevKey = get<HTMLInputElement>('jev-key')
+  const decideVia = (value: string) =>
+    root.querySelector<HTMLInputElement>(`input[name=decide][value=${value}]`)!
+  const useJev = () => decideVia('jev-openrouter').checked
+  const updateDecisions = () => {
+    get('jev-key-label').hidden = !useJev()
+  }
+  // Like every AI control, the Decisions choice appears once a provider is configured.
+  const showDecisions = () => {
+    get('decisions').hidden = !getAgentAccess().available
+  }
+  for (const value of ['model', 'jev-openrouter'])
+    decideVia(value).addEventListener('change', updateDecisions)
+  const stopListening = onConfigurationChange(showDecisions)
   for (const id of PROVIDERS) {
     const option = document.createElement('option')
     option.value = id
@@ -84,11 +107,17 @@ export async function mountAiPanel(
       key.value = saved.apiKey
       endpoint.value = saved.baseUrl ?? ''
       remember.checked = saved.remember
+      if (saved.decisions) {
+        decideVia('jev-openrouter').checked = true
+        jevKey.value = saved.decisions.apiKey
+      }
     }
   } catch {
     get('settings-status').textContent = t('storageUnavailable')
   }
   updateHelp()
+  updateDecisions()
+  showDecisions()
   provider.addEventListener('change', () => {
     key.value = ''
     model.value = ''
@@ -105,7 +134,9 @@ export async function mountAiPanel(
         model: model.value,
         remember: remember.checked,
         ...(provider.value === 'custom' ? { baseUrl: endpoint.value } : {}),
+        ...(useJev() ? { decisions: { via: 'jev-openrouter', apiKey: jevKey.value } } : {}),
       })
+      showDecisions()
       if (revision !== settingsRevision) return
       get('settings-status').textContent = t(
         result.warning
@@ -124,6 +155,9 @@ export async function mountAiPanel(
   get('forget').addEventListener('click', async () => {
     const revision = ++settingsRevision
     key.value = ''
+    jevKey.value = ''
+    decideVia('model').checked = true
+    updateDecisions()
     try {
       const result = await forgetConfiguration()
       if (revision !== settingsRevision) return
@@ -135,7 +169,9 @@ export async function mountAiPanel(
   })
   return {
     dispose() {
+      stopListening()
       key.value = ''
+      jevKey.value = ''
       host.remove()
     },
   }

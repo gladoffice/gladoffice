@@ -7,6 +7,13 @@ export interface AiConfiguration {
   /** Only custom endpoints accept a base URL, ending at the API version, e.g. /v1. */
   baseUrl?: string
   remember: boolean
+  /** Who answers decisions (docs/spec/ai.md, Decisions); absent, the chat model. */
+  decisions?: DecisionProvider
+}
+/** Jev through OpenRouter, with the user's OpenRouter key (same Remember and Forget). */
+export interface DecisionProvider {
+  via: 'jev-openrouter'
+  apiKey: string
 }
 export interface ToolDefinition {
   name: string

@@ -98,14 +98,15 @@ panel language, never as host text`.
   - The OpenRouter key follows the main key's rules: in memory unless Remember is
     ticked, cleared by Forget. Its section is hidden until a provider is configured.
   - Errors: 401 or 403 is a configuration error in the panel's language
-    (`error_decisionsKey`); 429 and 529 are retried with exponential backoff (four
+    (`error_decisionsKeyRejected`); 429 and 529 are retried with exponential backoff (four
     attempts in all) within the same user action, then reported; any other failure is
     a fixed message, never the response body.
   - Node: `packages/ai-web/src/jev.ts` has no runtime imports, so development scripts
     import it directly and call `api.typesafe.ai` with a key from `TYPESAFE_API_KEY` or
     `~/.config/typesafe/key`. `packages/templates/tools/decide-roles.mjs <id…>` asks
     Jev each text and image element's role and prints where it disagrees with the
-    template's `role`; it exits with a message when there is no key.
+    template's `role`; it exits with a message when there is no key, and `--dry-run`
+    prints the first request without sending it.
 - **Network.** The only outgoing requests are the user's provider, after Send, and Jev
   through OpenRouter when the user chose it for decisions. Tests use a mocked provider;
   real CORS against each provider is a manual release check.
