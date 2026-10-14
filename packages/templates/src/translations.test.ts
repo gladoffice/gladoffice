@@ -42,6 +42,7 @@ import {
   overflowOf,
   keptOriginal,
   smallerSize,
+  translationFromJob,
 } from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
 
@@ -404,6 +405,22 @@ describe('the translations tool', () => {
       steps.push(next)
     }
     expect(steps).toEqual([4, 3.5, 3])
+  })
+
+  it('a text no hosted font can draw in the target language shows the original', () => {
+    const t = fixture()
+    const job = {
+      id: t.id,
+      targetLang: 'zh',
+      items: [
+        { key: 'p1/t1', text: 'Spring Fair', translation: '春季集市' },
+        { key: 'p1/t3', text: 'ॐ Open daily', translation: 'ॐ 每日开放' },
+      ],
+    }
+    const { problems, translation } = translationFromJob(job, t, families)
+    expect(problems).toEqual([])
+    expect(Object.keys(translation.texts)).toEqual(['p1/t1'])
+    expect(translation.fonts?.['p1/t3']).toBeUndefined()
   })
 
   it('a name or address kept in a zh translation keeps its original punctuation', () => {

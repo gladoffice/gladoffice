@@ -288,6 +288,10 @@ punctuation`.
     date) goes back to the translator, who either translates it or confirms it with
     `"confirmed": true` on the job item; a confirmed item skips that check and the kana/hangul check (a Korean or Japanese
     lesson keeps its letters), nothing else.
+  - A text that no hosted font draws in full once translated (Chinese mixed with Arabic,
+    Thai or Devanagari kept from the source) is not stored: that box shows the
+    original. Acceptance: `a text no hosted font can draw in the target language shows
+the original`.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
