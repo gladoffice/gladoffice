@@ -483,11 +483,12 @@ edit`. The styled fixtures
       opened, and the editor says so when it opens (Excel warns the same way). Memory
       is bounded by the text (at most 256 MiB as UTF-8) and the cells (at most
       10,000,000, about a hundred bytes each in the index; refused before any is read
-      in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3–8 s with 577 MiB of
+      in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3.5 s with 577 MiB of
       engine memory; the owner's 211 MB, 3.2-million-row city table opens its first
       1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
-      6.7–8.2 s after it is chosen. A package whose sheet XML is larger than 64 MiB is
-      saved only unedited, as the engine wrote it: the sheet is read-only for the AI as
+      6.1–8.2 s after it is chosen. Its package is 23 MB: the sheet part is deflated at
+      level 3, which for a 10 MB CSV is as small as the TypeScript import wrote it. A
+      package whose sheet XML is larger than 64 MiB is saved only unedited, as the engine wrote it: the sheet is read-only for the AI as
       any such sheet is (its `sourceXmlBytes`), and a save with edits fails at the
       archive's part limit, as does reopening the saved xlsx (TODO.md). Acceptance
       (Rust): `csv_rows_parse_like_the_text_import`,
@@ -496,7 +497,7 @@ edit`. The styled fixtures
       `a_csv_session_reads_like_its_own_package`,
       `rows_and_columns_past_excels_limits_are_cut_and_counted`,
       `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV opens in Sheets`
-      (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
+      and `a CSV the engine built saves an edit and reopens` (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
 reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
 MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
       `sheets-formats.spec.ts`) `a 40 MB CSV opens in Sheets within its time budget`

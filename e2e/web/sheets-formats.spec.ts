@@ -109,7 +109,7 @@ const rowCount = (frame: FrameLocator) =>
 
 // editors.md, Large CSVs: the engine builds the sheet from the text, so a CSV far past
 // the 64 MiB part limit opens. On the shared Linux box (Chromium, load 7–15) the 45 MB,
-// 1,000,000-row file opened in 6.7–8.2 s from choosing it to its first cell showing; the
+// 1,000,000-row file opened in 6.1–8.2 s from choosing it to its first cell showing; the
 // budget leaves room for slower CI runners.
 test('a 40 MB CSV opens in Sheets within its time budget', async ({ page }, testInfo) => {
   test.setTimeout(240_000)

@@ -112,6 +112,41 @@ describe('workbook corpus findings', () => {
     await client.close(meta.sessionId)
   })
 
+  it('a CSV the engine built saves an edit and reopens', async () => {
+    const opened = await client.openCsv<Record<string, unknown>>(
+      new TextEncoder().encode('Item,Qty\n"A, large",007\nB,42\n'),
+      new Uint8Array(await blankXlsxBuffer('prices')),
+      'prices.xlsx',
+    )
+    const meta = await workbookMetadata(opened.metadata, {
+      id: 'prices',
+      name: 'prices.xlsx',
+      bytes: opened.bytes,
+    })
+    const sheetId = meta.sheets[0]!.id
+    const edit = { sheetId, row: 2, column: 1, writeValue: true, value: 'x' }
+    const { saved } = await save(client, opened.bytes, meta, saveRequest(meta.sessionId, [edit]))
+    await client.close(meta.sessionId)
+    const reopened = await client.open<{ sessionId: string; sheets: Array<{ id: string }> }>(
+      saved,
+      'prices.xlsx',
+    )
+    const cells = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+      sessionId: reopened.sessionId,
+      sheetId: reopened.sheets[0]!.id,
+      range: { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 },
+    })
+    expect(cells.cells.map((cell) => cell.value)).toEqual([
+      'Item',
+      'Qty',
+      'A, large',
+      '007',
+      'B',
+      'x',
+    ])
+    await client.close(reopened.sessionId)
+  })
+
   // 54 of LibreOffice's 666 test .ods files did not open ("Unable to read workbook: Cannot
   // detect file format"): their content.xml is indented, and calamine 0.36's ODS reader
   // fails on the whitespace between table:table-row and table:table-cell ("Expecting

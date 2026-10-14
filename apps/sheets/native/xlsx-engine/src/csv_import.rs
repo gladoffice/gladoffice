@@ -539,9 +539,11 @@ fn write_package(
             "The CSV skeleton lacks its sheet or shared strings part.".into(),
         ));
     }
+    // Level 3: for the 1,000,000-row CSV, 23 MB in 2.6 s (native) against 40 MB in
+    // 1.8 s at level 1 and 21 MB in 4.6 s at the default 6.
     let options = SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated)
-        .compression_level(Some(1));
+        .compression_level(Some(3));
     let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
     let mut texts = SharedTexts::default();
     let mut sheet_bytes = 0;
