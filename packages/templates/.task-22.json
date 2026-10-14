@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20929-cloud-study.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20929-cloud-study.svg",
+      "description": "An original engraved cloud weatherfront with a quiet left field and layered cloud contours.",
+      "width": 816,
+      "height": 282,
+      "bytes": 6055
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "resume-ward-handover-fob-g1966": "resume-local1000-ward-handover-fob-g20929"
+    }
+  }
+}
