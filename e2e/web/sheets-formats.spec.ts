@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Spreadsheet formats beyond xlsx (docs/spec/architecture.md, File formats): xlsm keeps
 // its macros; xls, ods, csv and tsv open as converted workbooks that save as xlsx. On a
-// build with the office converter xls and ods go through it (sheets-converter.spec.ts).
+// build with the office converter xls and ods go through it and stay themselves, so
+// xlsx is chosen in Save As (sheets-converter.spec.ts).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
-import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  closeActive,
+  converterManifest,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -49,7 +58,14 @@ for (const format of ['xls', 'ods'] as const) {
     )
     await expect.poll(() => cell(frame, 'A1')).toBe('Old')
     await expect.poll(() => cell(frame, 'B1')).toBe(10)
-    const saved = await saveDownload(page, testInfo, `converted-${format}.xlsx`)
+    // with the converter the workbook is the file itself: xlsx is another format
+    const converter = !!(await converterManifest(page))
+    const saved = await saveDownload(
+      page,
+      testInfo,
+      `converted-${format}.xlsx`,
+      converter ? 'xlsx' : undefined,
+    )
     expect(saved.download.suggestedFilename()).toBe('legacy-workbook.xlsx')
     const zip = await JSZip.loadAsync(saved.bytes)
     // inline (calamine) or shared (the office converter)

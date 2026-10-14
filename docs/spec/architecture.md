@@ -128,7 +128,8 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the
-  editors and back on Save As. It does not yet list what did not carry over: its result
+  editors and back on Save and Save As: a file in one of these formats opens as itself
+  and saves in its own format (docs-format-entry.md; editors.md, Slides and Sheets). It does not yet list what did not carry over: its result
   has no warnings, and the editor's own import report covers only the OOXML it is
   given. LibreOffice is MPL-2.0; record it
   in NOTICE. First step: a spike that measures download size, start time and fidelity
@@ -163,7 +164,7 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
   and also reads ods and xlsb, so Sheets wired it first. Sheets now opens xls and ods
-  through the converter (styles kept) and keeps calamine for xlsb and for pages where
+  through the converter (styles kept, saved back in their own format) and keeps calamine for xlsb and for pages where
   the converter cannot run (editors.md, Sheets, Through the office converter). GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
   attachments).
 - **Workbook import and recalculation:** chart sheets are identified by their

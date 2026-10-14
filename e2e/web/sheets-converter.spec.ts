@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets with the office converter (docs/spec/editors.md, Sheets, Through the office
-// converter): xls and ods open through LibreOffice's Calc module with their styles, and
-// Save As writes xls. Runs only on a build made with GLADOFFICE_CONVERT_DIR;
+// converter): xls and ods open through LibreOffice's Calc module with their styles, as
+// themselves, and Save and Save As write them back. Runs only on a build made with GLADOFFICE_CONVERT_DIR;
 // sheets-formats.spec.ts covers the calamine path of a build without it.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
@@ -98,12 +98,12 @@ for (const format of ['xls', 'ods'] as const)
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     const frame = await dropFixture(page, format)
-    // a new copy: the tab names the .xlsx it saves as
+    // the file itself: the tab names the file it saves back to
     await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
-      'styled-workbook.xlsx',
+      `styled-workbook.${format}`,
     )
     await expectStyled(frame)
-    // Save As offers the converter's formats and starts on the copy's own, xlsx
+    // Save As offers xlsx besides the file's own format
     const saved = await saveDownload(page, info, `styled-${format}.xlsx`, 'xlsx')
     expect(saved.download.suggestedFilename()).toBe('styled-workbook.xlsx')
     const styles = await (await JSZip.loadAsync(saved.bytes)).file('xl/styles.xml')!.async('string')
@@ -121,13 +121,79 @@ test('Save As xls writes an Excel 97 file that reopens', async ({ page }, info) 
   expect(saved.download.suggestedFilename()).toBe('styled-workbook.xls')
   expect([...saved.bytes.subarray(0, 8)]).toEqual(OLE2)
   await expect(chooser).toBeHidden()
-  // the tab reopens on the saved file, which converts again
+  // the tab reopens on the saved file, which converts again and stays an xls
   await expectStyled(await sheets(page))
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+    'styled-workbook.xls',
+  )
   // and the saved file opens on its own
   await closeActive(page)
   await dropFile(page, 'Reopened.xls', saved.bytes, MIME.xls)
   const frame = await sheets(page)
-  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Reopened.xlsx')
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Reopened.xls')
   await expectStyled(frame)
   expect(errors).toEqual([])
 })
+
+/** Types `value` into `ref` and commits it. */
+async function typeInto(page: Page, frame: FrameLocator, ref: string, value: string) {
+  await frame.locator('body').evaluate((_, at) => {
+    type Api = {
+      getActiveWorkbook(): {
+        getActiveSheet(): { getRange(range: string): unknown }
+        setActiveRange(range: unknown): void
+      }
+    }
+    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } }).__gladofficeDebug
+      ?.univerAPI
+    if (!api) throw new Error('Workbook is not ready')
+    const book = api.getActiveWorkbook()
+    book.setActiveRange(book.getActiveSheet().getRange(at))
+  }, ref)
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type(value)
+  await page.keyboard.press('Enter')
+  await expect.poll(async () => (await cell(frame, ref))?.value).toBe(value)
+}
+
+/** The bytes are a file of that format, whatever their content. */
+async function expectFormat(format: 'xls' | 'ods', bytes: Buffer) {
+  if (format === 'xls') expect([...bytes.subarray(0, 8)]).toEqual(OLE2)
+  else expect(await (await JSZip.loadAsync(bytes)).file('mimetype')!.async('string')).toBe(MIME.ods)
+}
+
+for (const format of ['xls', 'ods'] as const)
+  test(`an ${format} edited and saved stays an ${format} and reopens with the edit`, async ({
+    page,
+  }, info) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const frame = await dropFixture(page, format)
+    await expectStyled(frame)
+    await typeInto(page, frame, 'D1', 'Edited')
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/is-dirty/)
+    // Save (not Save As): the file's own format, under its own name
+    const next = page.waitForEvent('download')
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Save(?! As)/ }).click()
+    const download = await next
+    expect(download.suggestedFilename()).toBe(`styled-workbook.${format}`)
+    const path = info.outputPath(`saved.${format}`)
+    await download.saveAs(path)
+    const saved = await readFile(path)
+    await expectFormat(format, saved)
+    await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/is-dirty/)
+    await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+      `styled-workbook.${format}`,
+    )
+    // the saved file opens on its own with its styles and the edit
+    await closeActive(page)
+    await dropFile(page, `Again.${format}`, saved, MIME[format])
+    const again = await sheets(page)
+    await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+      `Again.${format}`,
+    )
+    await expectStyled(again)
+    expect((await cell(again, 'D1'))?.value).toBe('Edited')
+    expect(errors).toEqual([])
+  })

@@ -515,33 +515,154 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     save: async () => ({ bytes: new Uint8Array([9]), skipped: 0 }),
   })
 
-  it('a .ppt opens through the converter as a new .pptx', async () => {
+  /**
+   * A fake round trip: the "pptx" is the JSON list of the first slide's element ids, the
+   * converter writes it behind a `PPT:` or `ODP:` marker and reads it back.
+   */
+  const roundTrip = () => {
+    const encode = (value: string) => new TextEncoder().encode(value)
+    const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
+    const fromPptx = vi.fn(async (bytes: Uint8Array, name: string) => {
+      const doc = { ...createDocument({ width: 960, height: 540, name }), kind: 'deck' as const }
+      doc.pages[0]!.elements = (JSON.parse(decode(bytes)) as string[]).map((id) =>
+        createText({ id, text: id }),
+      )
+      return {
+        doc,
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async (saved: typeof doc) => ({
+          bytes: encode(JSON.stringify(saved.pages[0]!.elements.map((e) => e.id))),
+          skipped: 0,
+        }),
+      }
+    })
+    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: 'ppt' | 'odp') => {
+      const text = decode(bytes)
+      expect(text.startsWith(`${from.toUpperCase()}:`)).toBe(true)
+      return encode(text.slice(4))
+    })
+    const convertFromPptx = vi.fn(
+      async (
+        bytes: Uint8Array,
+        to: 'ppt' | 'odp',
+        options: { onProgress?: (phase: 'download' | 'start' | 'convert') => void },
+      ) => {
+        options.onProgress?.('convert')
+        return encode(`${to.toUpperCase()}:${decode(bytes)}`)
+      },
+    )
+    const file = (name: string, ids: string[] = ['title']): OfficeFile => ({
+      id: 'old',
+      name,
+      bytes: encode(`${name.split('.').pop()!.toUpperCase()}:${JSON.stringify(ids)}`),
+      mimeType: 'application/vnd.ms-powerpoint',
+      lastModified: 1,
+    })
+    const converter = {
+      fromPptx,
+      convertToPptx,
+      convertFromPptx,
+      canConvertFromPptx: async () => true,
+    }
+    return { converter, file, fromPptx, convertToPptx, convertFromPptx, decode }
+  }
+
+  it('a .ppt opens through the converter and keeps its name, id and format', async () => {
     const box = container()
     const seen: { from: string; progress: string | null; cancel: boolean }[] = []
     const onOpeningProgress = vi.fn()
-    const fromPptx = vi.fn(async () => imported())
+    const fake = roundTrip()
     const ctx = context({
-      file: legacy('Old.ppt'),
+      ...fake.converter,
+      file: fake.file('Old.ppt'),
       onOpeningProgress,
-      fromPptx,
-      convertToPptx: async (_bytes, from, { onProgress }) => {
-        onProgress?.('download', 0.5)
+      convertToPptx: async (bytes, from, options) => {
+        options.onProgress?.('download', 0.5)
         seen.push({
           from,
           progress: box.querySelector('[role="status"]')?.textContent ?? null,
           cancel: !!box.querySelector('[role="status"] button'),
         })
-        return new Uint8Array([80, 75, 3, 4])
+        return fake.convertToPptx(bytes, from)
       },
     })
     const handle = await mountEditor(box, ctx)
     expect(seen).toEqual([{ from: 'ppt', progress: expect.stringContaining('50'), cancel: true }])
     expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
-    expect(fromPptx).toHaveBeenCalledWith(new Uint8Array([80, 75, 3, 4]), 'Old')
-    const saved = await handle.save()
-    expect(saved.name).toBe('Old.pptx')
-    expect(saved.id).not.toBe('old')
+    expect(fake.fromPptx).toHaveBeenCalledWith(new TextEncoder().encode('["title"]'), 'Old')
     expect(box.querySelector('[role="status"]')).toBeNull()
+    // the tab names the file itself, and Save as type starts on its format
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Old.ppt')
+    expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
+    // Save writes the .ppt back, under the file's own id
+    editor.addElements([createText({ id: 'edit', text: 'Edit' })])
+    flushSync()
+    const onProgress = vi.fn()
+    const saved = await handle.save({ onProgress })
+    expect(saved).toMatchObject({ id: 'old', name: 'Old.ppt' })
+    expect(saved.mimeType).toBe('application/vnd.ms-powerpoint')
+    expect(fake.decode(saved.bytes)).toBe('PPT:["title","edit"]')
+    expect(onProgress).toHaveBeenCalled()
+    handle.saved?.(saved)
+    expect((await handle.save()).name).toBe('Old.ppt')
+    handle.dispose()
+  })
+
+  it('a .ppt the converter cannot write back opens as a new .pptx', async () => {
+    const fake = roundTrip()
+    for (const canConvertFromPptx of [async () => false, undefined]) {
+      const ctx = context({ ...fake.converter, canConvertFromPptx, file: fake.file('Old.ppt') })
+      const handle = await mountEditor(container(), ctx)
+      expect(ctx.onTitle).toHaveBeenLastCalledWith('Old.pptx')
+      const saved = await handle.save()
+      expect(saved.name).toBe('Old.pptx')
+      expect(saved.id).not.toBe('old')
+      expect(fake.decode(saved.bytes)).toBe('["title"]')
+      expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx'])
+      handle.dispose()
+    }
+  })
+
+  it('a recovery capture of a .ppt is a .ppt that reopens with the edit', async () => {
+    const fake = roundTrip()
+    const box = container()
+    const first = await mountEditor(
+      box,
+      context({ ...fake.converter, file: fake.file('Talk.odp') }),
+    )
+    editor.addElements([createText({ id: 'edit', text: 'Edit' })])
+    flushSync()
+    const recovery = await first.save({ background: true })
+    expect(recovery).toMatchObject({ id: 'old', name: 'Talk.odp' })
+    expect(fake.decode(recovery.bytes)).toBe('ODP:["title","edit"]')
+    // a background capture shows no progress over the editor
+    expect(box.querySelector('[role="status"]')).toBeNull()
+    first.dispose()
+    // the shell restores the tab from the copy: it opens as the file itself
+    const ctx = context({ ...fake.converter, file: recovery })
+    const again = await mountEditor(container(), ctx)
+    expect(fake.convertToPptx).toHaveBeenLastCalledWith(recovery.bytes, 'odp', expect.anything())
+    expect(editor.doc.pages[0]!.elements.map((e) => e.id)).toEqual(['title', 'edit'])
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Talk.odp')
+    expect(await again.save()).toMatchObject({ id: 'old', name: 'Talk.odp' })
+    again.dispose()
+  })
+
+  it('a .ppt saved as .pptx keeps saving .pptx', async () => {
+    const fake = roundTrip()
+    const handle = await mountEditor(
+      container(),
+      context({ ...fake.converter, file: fake.file('Old.ppt') }),
+    )
+    const asPptx = await handle.save({ format: 'pptx' })
+    expect(asPptx).toMatchObject({ name: 'Old.pptx', id: 'old' })
+    expect(fake.decode(asPptx.bytes)).toBe('["title"]')
+    const converted = fake.convertFromPptx.mock.calls.length
+    handle.saved?.({ ...asPptx, id: 'saved' })
+    const next = await handle.save()
+    expect(next).toMatchObject({ name: 'Old.pptx', id: 'saved' })
+    expect(fake.convertFromPptx).toHaveBeenCalledTimes(converted)
     handle.dispose()
   })
 
@@ -649,5 +770,39 @@ describe('Save as type for PowerPoint decks', () => {
     // back to PowerPoint's own format
     expect((await handle.save({ format: 'pptx' })).name).toBe('Talk.pptx')
     handle.dispose()
+  })
+
+  it('a deck saved as .ppt reopens as a .ppt that keeps saving .ppt', async () => {
+    const converted: Uint8Array[] = []
+    const handle = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => imported(),
+        canConvertFromPptx: async () => true,
+        convertFromPptx: async (bytes) => {
+          converted.push(bytes)
+          return new Uint8Array([0xd0, 0xcf, 1])
+        },
+      }),
+    )
+    const asPpt = await handle.save({ format: 'ppt' })
+    handle.dispose()
+    // the shell reopens the tab on the saved file
+    const convertToPptx = vi.fn(async () => new Uint8Array([80, 75, 9]))
+    const ctx = context({
+      file: asPpt,
+      fromPptx: async () => imported(),
+      convertToPptx,
+      canConvertFromPptx: async () => true,
+      convertFromPptx: async () => new Uint8Array([0xd0, 0xcf, 2]),
+    })
+    const reopened = await mountEditor(container(), ctx)
+    expect(convertToPptx).toHaveBeenCalledWith(asPpt.bytes, 'ppt', expect.anything())
+    expect(ctx.onTitle).toHaveBeenLastCalledWith(expect.stringMatching(/\.ppt$/))
+    const saved = await reopened.save()
+    expect(saved).toMatchObject({ id: 'deck', name: 'Talk.ppt' })
+    expect([...saved.bytes]).toEqual([0xd0, 0xcf, 2])
+    reopened.dispose()
   })
 })
