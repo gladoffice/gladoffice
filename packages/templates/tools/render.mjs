@@ -3,8 +3,9 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Render templates with the editor's real PageRenderer and report text problems.
- *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir]
+ *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles]
  * Writes .render/<slug>/p<N>.png + measure.json. Look at every PNG.
+ * --roles draws each element's role as a labelled outline, and the page's role.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,6 +16,8 @@ const opt = (k) => {
   const i = args.indexOf(k)
   return i >= 0 ? args.splice(i, 2)[1] : undefined
 }
+const rolesAt = args.indexOf('--roles')
+const roles = rolesAt >= 0 && !!args.splice(rolesAt, 1)
 const pagesArg = opt('--pages')
 const scale = Number(opt('--scale') ?? 1)
 const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
@@ -25,7 +28,9 @@ const slugs = args.map((a) =>
     .replace(/\.json$/, ''),
 )
 if (!slugs.length) {
-  console.error('usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir]')
+  console.error(
+    'usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles]',
+  )
   process.exit(2)
 }
 
@@ -45,7 +50,10 @@ await withRenderPage(
       for (const i of pages) {
         // long web pages render at their full height
         await page.setViewportSize({ width: t.width, height: t.pages[i].height ?? t.height })
-        await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [t, i])
+        await page.evaluate(
+          ([tpl, idx, withRoles]) => window.__renderPage(tpl, idx, { roles: withRoles }),
+          [t, i, roles],
+        )
         const file = join(dir, `p${i + 1}.png`)
         await page.locator('#artboard-page').screenshot({ path: file, scale: 'device' })
         report[`p${i + 1}`] = await page.evaluate(() => window.__measure())
