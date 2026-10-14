@@ -24,6 +24,18 @@
       "height": 1254,
       "bytes": 357544
     },
+    "local1000-20778-coastal-brews.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original wide horizontal editorial cut-paper collage for a COFFEE versus MATCHA comparison in a coastal cafe; absolutely NO TEXT or lettering. Two distinct breakfast beverage cut-outs: on the left a coral enamel mug of deep brown black coffee, sculptural handle visible, a few richly detailed coffee beans nearby; on the right a sea-green ceramic bowl of bright matcha and a delicate bamboo whisk resting diagonally beside it. Both sit in a playful layered seaside picnic collage, scalloped wave-paper contours and a single weathered rope loop weave between the drinks, a distant low jetty silhouette across upper background, no other cups. Hand-cut gouache paper textures, rough scissor edges, confident flat color planes, slight printed halftone in shadows. Four main palette roles: coral #F07864, sea-green #75B7A3, deep navy #183E49, cool off-white #F4F6EC. Landscape 2:1 composition, objects fill lower three-quarters with calm sea strip at top, airy morning diffuse light, brisk coastal mood. No brand, no people, no numbers, no words, no labels, not a photo, not generic icons, no frame.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1774,
+      "height": 887,
+      "bytes": 395494
+    },
     "local1000-20883-pineapple-chile-print.webp": {
       "kind": "illustration",
       "method": "native",
@@ -40,7 +52,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "business-card-mexican-taqueria-papel": "business-card-local1000-mexican-taqueria-papel-g20883",
-      "presentation-zurich-alpine-cheese-cooperative": "presentation-local1000-zurich-alpine-cheese-cooperative-g20777"
+      "presentation-zurich-alpine-cheese-cooperative": "presentation-local1000-zurich-alpine-cheese-cooperative-g20777",
+      "infographic-comparison-vs": "infographic-local1000-comparison-vs-g20778"
     }
   }
 }
