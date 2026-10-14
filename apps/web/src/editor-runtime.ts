@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {
-  platform,
-  type DesignBlank,
-  type EditorContext,
-  type EditorHandle,
-  type EditorKind,
-} from '@gladoffice/platform'
+import { platform, type EditorContext, type EditorHandle, type EditorKind } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { captureEditor } from './capture-editor'
@@ -27,8 +21,6 @@ import { createEditorFileBridge } from './editor-file-bridge'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
-/** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
-const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -221,8 +213,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   try {
     const slides = message.kind === 'slides'
     const root = document.querySelector<HTMLElement>('#editor-root')!
-    const blank =
-      message.blank ?? (slides && !message.file && !message.template ? NEW_DECK : undefined)
+    const blank = message.blank
     const context: EditorContext = {
       agentSessionId: sessionId,
       agentHost: agentHost.host,

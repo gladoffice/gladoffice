@@ -43,3 +43,12 @@ it('moving a tab reorders the strip but not the panels', () => {
   // the panels stay in the order the tabs were opened
   expect(workspace.panelOrder()).toEqual([a, b, c])
 })
+
+it('a new Slides tab starts a named 16:9 deck', () => {
+  const tab = workspace.createTab('slides', undefined, undefined, false)
+  expect(tab.blank).toEqual({ width: 1920, height: 1080, kind: 'deck', name: 'untitled_slides' })
+  expect(tab.title).toBe('untitled_slides')
+  // an opened deck and a template are not blank
+  const template = workspace.createTab('slides', undefined, undefined, false, 'pitch')
+  expect(template.blank).toBeUndefined()
+})

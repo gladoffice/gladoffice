@@ -4,11 +4,15 @@
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Template } from '../types'
 import { docKindFor } from './pages'
+import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
 
-/** The template's pages, size and kind replace the design's (an immer draft). */
-export function takeTemplate(d: ArtboardDocument, template: Template) {
-  if (d.name === 'Untitled design') d.name = template.name
+/**
+ * The template's pages, size and kind replace the design's (an immer draft). A design
+ * still called `untitled`, the name it was made with, takes the template's name.
+ */
+export function takeTemplate(d: ArtboardDocument, template: Template, untitled = UNTITLED_DESIGN) {
+  if (d.name === untitled) d.name = template.name
   d.width = template.width
   d.height = template.height
   d.pages = copyPages(template)

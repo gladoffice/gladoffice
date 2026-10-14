@@ -15,7 +15,7 @@ import type {
   TextParagraph,
 } from '../types'
 import { setParagraphs } from '../text/runs'
-import { createDocument, createPage, cloneElement } from '../utils/factory'
+import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
 import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
@@ -200,6 +200,10 @@ class EditorStore {
   }
 
   // ───────────────────────── document lifecycle
+
+  /** the name a new document was made with (the shell's "Untitled …"); a template taken
+   * whole renames a document that still has it */
+  untitledName = UNTITLED_DESIGN
 
   loadDoc(doc: ArtboardDocument) {
     this.#gestureStart = null

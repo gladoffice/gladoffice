@@ -728,7 +728,14 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     number and elapsed time, with the audience view in its own window.
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
-    deck saves as `.gladoffice`; Export writes PowerPoint.
+    deck saves as `.gladoffice`; Export writes PowerPoint. However it was started (Home,
+    the command palette), it is named as the shell's tab is, "Untitled presentation" in
+    the interface language, so its first save suggests `Untitled presentation.gladoffice`.
+    Taking a template whole names a document that still has its untitled name after the
+    template, as it does a design. Acceptance: `a new deck saves as Untitled
+presentation.gladoffice` (`e2e/web/design.spec.ts`), `a new Slides tab starts a named
+16:9 deck` (`apps/web/tests/workspace-tabs.test.ts`), `taking a template renames only
+an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
   - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
     yet (`compatReasons`, [pptx-mapping.md](pptx-mapping.md), Not yet editable: charts
     it cannot draw, SmartArt without a stored drawing, embedded objects, unknown

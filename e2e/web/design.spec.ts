@@ -68,6 +68,13 @@ test('a blank design starts from Home', async ({ page }, testInfo) => {
   expect(saved.pages?.length).toBe(1)
 })
 
+test('a new deck saves as Untitled presentation.gladoffice', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await editor(page, 'slides')
+  const saved = await saveDownload(page, testInfo, 'deck.gladoffice')
+  expect(saved.download.suggestedFilename()).toBe('Untitled presentation.gladoffice')
+})
+
 test('an .gladoffice file reopens in the editor its kind names', async ({ page }, testInfo) => {
   for (const [button, kind, name] of [
     ['New Slides', 'slides', 'Talk.gladoffice'],
