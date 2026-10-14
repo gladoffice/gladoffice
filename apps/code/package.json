@@ -34,7 +34,7 @@
     "@gladoffice/ui": "*",
     "dompurify": "^3.4.16",
     "json5": "2.2.3",
-    "katex": "^0.16.47",
+    "katex": "^0.18.2",
     "marked": "^17.0.6",
     "mermaid": "^11.17.2",
     "onml": "2.3.0",

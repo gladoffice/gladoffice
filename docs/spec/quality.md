@@ -41,6 +41,12 @@
   `lint globs still select TypeScript and Svelte source files`,
   `CSS source maps reject excessive indexed offsets before processing mappings`, and
   `PostCSS preserves original source locations when rewriting CSS`.
+  KaTeX is shared by the Markdown preview, Tiptap and Mermaid; dependency updates
+  preserve local fonts, diagrams and editable Word equations. Acceptance:
+  `math rendering ignores inherited trust settings`,
+  `markdown formulas render with self-hosted fonts`,
+  `mermaid diagrams render as images; a broken one shows its error`, and
+  `a Markdown file exports as a Word document with editable equations`.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 

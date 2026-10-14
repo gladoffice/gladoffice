@@ -11,6 +11,15 @@ const postcss = viteRequire('postcss')
 const postcssRequire = createRequire(viteRequire.resolve('postcss/package.json'))
 const { SourceMapConsumer } = postcssRequire('source-map-js')
 
+test('math rendering ignores inherited trust settings', () => {
+  const mermaidRequire = createRequire(require.resolve('mermaid'))
+  const katex = mermaidRequire('katex')
+  const options = Object.assign(Object.create({ trust: true }), { strict: 'ignore' })
+  const html = katex.renderToString('\\includegraphics{https://example.com/tracker.png}', options)
+  assert.doesNotMatch(html, /<img\b/)
+  assert.match(katex.renderToString('x^2+1', options), /<msup>/)
+})
+
 test('lint globs preserve excessive nesting as literal text', () => {
   const pattern = '{'.repeat(3000) + 'a,b' + '}'.repeat(3000)
   assert.deepEqual(braceExpand(pattern), [pattern])

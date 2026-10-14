@@ -87,7 +87,7 @@
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。
 - [ ] PDF 转 Office 时扫描页接已有的 OCR（可选；现在扫描页保持图片）。
-- [ ] 依赖告警（2026-10-14）：已用 overrides 将 `brace-expansion` 5.0.9→5.0.12、`source-map-js` 1.2.1→1.2.2，`bun install --offline` 更新锁文件，6 条依赖回归测试及 Web 类型检查通过；`node-forge` 1.4.0 按决定保留，PDF 签名验证继续自己比对规范的 DigestInfo（`rsaSignatureVerifies`）；`braces` 3.0.3 的嵌套模式栈溢出尚无官方修复版；`katex` 待升 0.18.2（Markdown 预览、Tiptap 转 DOCX、Mermaid 均须验证）、`@grpc/grpc-js` 待升 1.14.6（Univer 协议包的 Node 依赖）、`image-size` 待评估 2.0.4（仅 `pptx-engine` 的测试依赖 `pptxgenjs` 声明，当前发布 JS 没有调用，2.x 移除了同步文件路径 API）；后三者修复版不在本地缓存，本轮 registry DNS 不可用，无法安装或完成 `bun audit`；Git 元数据只读且 4191 监听被拒，提交和 Chromium E2E 待环境恢复；Web 单测 233 通过、1 条工作区会话初始化失败，单独重跑仍失败；Web 构建缺少 `packages/xlsx-wasm/generated/gladoffice_xlsx_wasm.js`；改动文件 lint 已通过，全仓 lint 未完成。
+- [ ] 依赖告警（2026-10-14）：可安全升级项已完成：`brace-expansion` 5.0.12、`source-map-js` 1.2.2、`katex` 0.18.2（含 Mermaid 的间接依赖）、`@grpc/grpc-js` 1.14.6、`image-size` 2.0.4；已用联网 `bun install` 更新锁文件，`bun audit` 仅余 2 条 high：`braces` 3.0.3（Tailwind CLI 的开发依赖，无官方修复版）和按决定保留的 `node-forge` 1.4.0（PDF 签名验证自行比对规范的 DigestInfo，3 条严格验证测试通过）；KaTeX、Markdown 转 Word、CLI、PPTX 及 Web 共 1,935 条单测通过、PPTX 17 条跳过，CLI 初始化超时单独重跑 2 条通过（偶发）；Code、Markdown、CLI、Web 类型检查及全仓 lint 通过（10 条既有警告）；4191 端口生产包的 Chromium 12 条用例及公式、图表目视检查通过；构建体积统计仍在运行。
 - [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。
 
 ## 已知限制

@@ -2136,7 +2136,7 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
-  - `a Markdown file exports as a Word document`
+  - `a Markdown file exports as a Word document with editable equations`
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
