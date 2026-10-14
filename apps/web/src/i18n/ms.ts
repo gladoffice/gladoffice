@@ -73,7 +73,7 @@ export default {
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
   saveFormatNoticeLossy:
-    'Format ini hanya mengekalkan teks dan struktur asas. Pemformatan lain, reka letak dan sesetengah objek akan hilang.',
+    'Format ini hanya mengekalkan teks dan struktur asas. Pemformatan lain, susun atur dan sesetengah objek akan hilang.',
   saveFormatNoticeConverter:
     'Penukar dokumen menulis format ini. Sebahagian pemformatan mungkin berubah.',
   saveFormat_docx: 'Dokumen Word (.docx)',

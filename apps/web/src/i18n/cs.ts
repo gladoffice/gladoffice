@@ -17,7 +17,8 @@ export default {
   home: 'Domů',
   pageTitle: 'GladOffice — Bezplatný kancelářský balík přímo v prohlížeči',
   slogan: 'Bezplatný kancelářský balík přímo v prohlížeči, bez účtu, bez sledování.',
-  sloganNote: 'Open source, lokálně (staticky), volitelná AI s vlastním klíčem.',
+  sloganNote:
+    'Otevřený zdrojový kód, místní provoz (statický web), volitelná AI s vlastním klíčem.',
   openFile: 'Otevřít soubor',
   startNew: 'Začněte něco nového',
   label_docs: 'Dokument',
@@ -31,7 +32,7 @@ export default {
   openPdf: 'Otevřít PDF',
   description_docs: 'Čistá stránka pro vaše nápady',
   description_sheets: 'Dejte svá čísla dohromady',
-  description_slides: 'Dejte svému dalšímu nápadu jeviště',
+  description_slides: 'Představte svůj další nápad',
   description_pdf: 'Čtěte, přidávejte poznámky a upravujte',
   label_code: 'Kód a text',
   action_code: 'Nový text',
@@ -66,7 +67,7 @@ export default {
   save: 'Uložit',
   saveReadyTitle: 'Soubor je připraven',
   saveReadyMessage:
-    '„{name}“ je připraven. Pokračujte a prohlížeč vybere umístění nebo potvrdí přístup k souboru.',
+    '„{name}“ je připraven. Pokračujte k výběru umístění nebo potvrzení přístupu k souboru v prohlížeči.',
   continueSaving: 'Pokračovat v ukládání',
   saveFormatTitle: 'Uložit jako',
   saveFormatLabel: 'Uložit jako typ',
@@ -118,7 +119,7 @@ export default {
   recoveryFailed:
     'Místní obnovení „{name}“ selhalo: {error}. Uložte si kopii, abyste o práci nepřišli.',
   downloadStartedFor:
-    'Stahování „{name}“ bylo zahájeno. Soubor si ponecháte ve stažených souborech prohlížeče.',
+    'Stahování „{name}“ bylo zahájeno. Zkontrolujte stažené soubory v prohlížeči, zda se soubor uložil.',
   savedName: '„{name}“ uloženo.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',
@@ -139,7 +140,7 @@ export default {
   restore: 'Obnovit',
   discardRecovery: 'Zahodit',
   restored:
-    'Soubory obnovené z místního obnovení: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
+    'Obnoveno souborů z místních kopií: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
   updateReady: 'Je připravena aktualizace GladOffice.',
   reload: 'Načíst znovu',
@@ -164,7 +165,7 @@ export default {
   description_web: 'Weby, vstupní stránky a obrazovky aplikací',
   untitled_web: 'Web bez názvu',
   templates: 'Šablony',
-  templateCount: '{n} šablon',
+  templateCount: 'Šablon: {n}',
   templateGallery: 'Všechny šablony',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
@@ -205,7 +206,7 @@ export default {
   errorStorageUnavailable:
     'Tento prohlížeč nemůže otevřít místní úložiště, takže dokumenty nelze po zavření karty obnovit.',
   errorStorageBlocked:
-    'Jiná karta GladOffice blokuje aktualizaci úložiště. Zavřete tuto kartu a zkuste to znovu.',
+    'Jiná karta GladOffice blokuje aktualizaci úložiště. Zavřete onu kartu a zkuste to znovu.',
   errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',

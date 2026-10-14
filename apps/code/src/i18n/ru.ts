@@ -7,7 +7,7 @@ export default {
   find: 'Найти',
   syntax: 'Синтаксис',
   plainText: 'Обычный текст',
-  position: 'Стр {line}, стлб {col}',
+  position: 'Стр. {line}, стлб. {col}',
   print: 'Печать…',
   exportWord: 'Экспортировать в Word…',
   checkSpelling: 'Проверка орфографии',

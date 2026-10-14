@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Nhà cung cấp AI và cài đặt khóa cục bộ',
   byokTitle: 'Dùng khóa của riêng bạn',
   byokNote:
-    'GladOffice không có máy chủ AI, tài khoản hay tín dụng. Chỉ khi bạn nhấp Gửi thì nhà cung cấp đã chọn mới được liên hệ, và có thể phát sinh phí API của họ.',
+    'GladOffice không có máy chủ AI, tài khoản hay điểm sử dụng AI. Chỉ khi bạn nhấp Gửi thì yêu cầu mới được gửi đến nhà cung cấp đã chọn và có thể phát sinh phí API.',
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',

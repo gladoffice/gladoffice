@@ -42,8 +42,8 @@ export default {
       'Zlepši srozumitelnost zachyceného vybraného textu, aniž by sis vymýšlel fakta nebo měnil jeho význam. Přeformulování použij pouze v tomto zachyceném výběru pomocí nástroje pro nahrazení výběru. Nikdy neukládej ani neexportuj.',
   },
   'pdf.redact': {
-    label: 'Redigovat výběr',
+    label: 'Začernit výběr',
     prompt:
-      'Proveď skutečnou redakci s odstraněním obsahu pouze u zachyceného vybraného textu pomocí nástroje pro redakci výběru. Nerediguj žádný jiný obsah. Nikdy neukládej ani neexportuj. Uveď, že tuto operaci lze vrátit zpět pouze tehdy, pokud je stále nejnovější úpravou.',
+      'Trvale odstraň pouze zachycený vybraný text pomocí nástroje pro začernění výběru. Nezačerňuj žádný jiný obsah. Nikdy neukládej ani neexportuj. Uveď, že tuto operaci lze vrátit zpět pouze tehdy, pokud je stále nejnovější úpravou.',
   },
 } satisfies AgentPanelPdfPresetStrings

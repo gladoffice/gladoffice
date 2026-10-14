@@ -14,7 +14,7 @@ export default {
   apiKey: 'Clé d’API',
   remember: 'Mémoriser ma clé dans ce navigateur',
   rememberNote:
-    'Décoché : en mémoire uniquement, effacée à la fermeture ou au rechargement de la page. Coché : stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous l’oubliiez ou effaciez les données du site. Les scripts de cette origine et les extensions du navigateur peuvent y accéder. N’utilisez jamais une clé partagée.',
+    'Décoché : en mémoire uniquement, effacée à la fermeture ou au rechargement de la page. Coché : stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous utilisiez Oublier la clé ou effaciez les données du site. Les scripts de cette origine et les extensions du navigateur peuvent y accéder. N’utilisez jamais une clé partagée.',
   useSettings: 'Utiliser ces paramètres',
   forgetKey: 'Oublier la clé',
   askTitle: 'Demander à l’IA',

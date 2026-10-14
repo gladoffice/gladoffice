@@ -26,7 +26,7 @@ export const fr = {
   aiToolSheetFeatures: "Lire l'état des fonctionnalités de la feuille",
   aiToolReadCells: 'Lire les cellules',
   aiToolReadCellsCount: 'Lire {count} cellules',
-  aiToolPropose: "Générer l'aperçu des modifications",
+  aiToolPropose: 'Préparer un plan de modification',
   aiToolCreateDocument: 'Créer un nouveau fichier',
   aiToolFindCells: 'Rechercher des cellules',
   aiToolFindCellsOf: 'Recherche de « {query} » ({count} correspondances)',

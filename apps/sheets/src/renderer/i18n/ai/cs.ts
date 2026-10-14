@@ -29,7 +29,7 @@ export const cs = {
   aiToolCreateDocument: 'Vytvoření nového souboru',
   aiToolFindCells: 'Hledání buněk',
   aiToolFindCellsOf: 'Nalezeno „{query}“ (shod: {count})',
-  aiToolFindErrors: 'Prohledány chyby vzorců (nalezeno: {count})',
+  aiToolFindErrors: 'Kontrola chyb vzorců dokončena (nalezeno: {count})',
   aiToolSelectRange: 'Výběr oblasti',
   aiToolSelectRangeOf: 'Vybráno {range}',
   aiToolTracePrecedents: 'Sledování předchůdců',

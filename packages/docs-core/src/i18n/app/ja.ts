@@ -37,7 +37,7 @@ export const ja = {
   appClose: '閉じる',
   appCancel: 'キャンセル',
   appOk: 'OK',
-  appSave: '上書き保存',
+  appSave: '保存',
   appUpdate: '更新',
   appInsert: '挿入',
   appNew: '新規作成',
@@ -212,7 +212,7 @@ export const ja = {
   appFootnotePlaceholder: '脚注の内容…',
   appEndnotePlaceholder: '文末脚注の内容…',
   // Quick actions bar
-  appSaveShortcutTip: '上書き保存(⌘S)',
+  appSaveShortcutTip: '保存（⌘S）',
   appUndo: '元に戻す',
   appRedo: 'やり直し',
   // Start screen
@@ -231,7 +231,7 @@ export const ja = {
   // Status bar / word count
   appPageOf: '{current} / {total}ページ',
   appWordCountTitle: '文字カウント',
-  appWordCountN: '{n}文字',
+  appWordCountN: '{n}語',
   appTrackChangesOn: '変更履歴の記録:オン',
   appTrackChangesOff: '変更履歴の記録:オフ',
   appAcTitle: 'オートコレクトのオプション',
@@ -525,7 +525,7 @@ export const ja = {
   appMdMoveDown: 'ブロックを下に移動',
   appMdDelete: 'ブロックを削除',
   appMdOpenUnsupported:
-    'このMarkdown文書にはDocsで保持できない内容が含まれています。Code & Textで開いてください。',
+    'このMarkdown文書にはDocsで保持できない内容が含まれています。「コードとテキスト」で開いてください。',
   appMdSaveUnsupported:
     'この編集はMarkdownとして保存できません。編集を元に戻すか、Word形式のコピーをエクスポートしてください。',
   appMdImportWarning:
@@ -559,6 +559,6 @@ export const ja = {
   appDocsInvalidPackage: 'このWordファイルは破損しているか、Wordファイルではありません。',
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
   appDocsConverterBadOutput:
-    'ドキュメント コンバーターが使用可能な{format}ファイルを返しませんでした。',
+    'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
 } satisfies Record<keyof typeof zh, string>

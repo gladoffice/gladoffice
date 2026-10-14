@@ -53,7 +53,7 @@ export default {
   dropTitle: 'Eén plek voor al je bestanden',
   dropText:
     'Zet een document ergens neer om het te openen. DOCX, XLSX, PPTX, PDF, Markdown en HTML.',
-  browseFiles: 'Bestanden bladeren',
+  browseFiles: 'Bladeren door bestanden',
   clearHistory: 'Geschiedenis wissen',
   clearHistoryTitle: 'Recente bestanden wissen?',
   clearHistoryText:

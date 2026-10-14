@@ -64,7 +64,7 @@
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
 - [ ] 桌面版（你决定暂缓）：恢复时在当前代码上重打 deb，安装后双击一个 .docx 打开、编辑、保存，确认原地保存和文件关联。
-- [ ] 翻译都由模型完成，发布前最好有母语者审校。
+- [ ] UI dictionaries: all 19 non-English, non-zh-TW languages reviewed against English and the glossary (2026-10-14); 4,473 values corrected. Native-speaker review remains before release. English-source follow-ups: `ribbonProtectDocTip` still claims open-password support, `appNewDocCreated` fixes the AI pane on the left, `ribbonChartBar`/`ribbonChartTip` describe column charts as bars, and `appPivotOverlapSource` exposes `targetCell`.
 
 ## 待做
 

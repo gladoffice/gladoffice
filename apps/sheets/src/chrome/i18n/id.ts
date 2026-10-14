@@ -12,5 +12,5 @@ export default {
   'Not available on this device': 'Tidak tersedia di perangkat ini',
   'Search {count} fonts…': 'Cari {count} font…',
   'No fonts match': 'Tidak ada font yang cocok',
-  'Font family': 'Keluarga font',
+  'Font family': 'Jenis font',
 } satisfies ChromeStrings

@@ -3,15 +3,15 @@
 import type { zh } from './zh'
 
 export const it = {
-  aiOpenAssistant: "Apri l'assistente IA",
-  aiAskBtn: "Chiedi all'IA",
-  aiCheckBtn: 'Verifica IA',
+  aiOpenAssistant: "Apri l'assistente AI",
+  aiAskBtn: "Chiedi all'AI",
+  aiCheckBtn: 'Verifica AI',
   aiCheckPrompt:
     'Controlla questo foglio alla ricerca di problemi: 1) errori nelle formule (#REF!, #DIV/0!, ecc.), intervalli che non coprono tutti i dati, colonne mancanti nelle righe dei totali; 2) numeri e testo mescolati nella stessa colonna, formati data incoerenti, valori anomali evidenti e righe duplicate; 3) totali che non corrispondono al dettaglio, colonne di percentuali che non sommano al 100%. Elenca i problemi trovati e suggerisci le correzioni',
-  aiAnalyzeBtn: 'Analisi IA',
+  aiAnalyzeBtn: 'Analisi AI',
   aiAnalyzePrompt:
     'Analizza i dati di questo foglio e riassumi risultati chiave, tendenze e anomalie',
-  aiComposerPlaceholder: "Chiedi all'IA di analizzare o modificare questa cartella di lavoro…",
+  aiComposerPlaceholder: "Chiedi all'AI di analizzare o modificare questa cartella di lavoro…",
   aiSend: 'Invia',
   aiCancel: 'Annulla',
   aiToolWorkbookContext: 'Lettura delle informazioni della cartella di lavoro',
@@ -26,11 +26,11 @@ export const it = {
   aiToolSheetFeatures: 'Lettura dello stato delle funzionalità del foglio',
   aiToolReadCells: 'Lettura delle celle',
   aiToolReadCellsCount: 'Lettura di {count} celle',
-  aiToolPropose: "Creazione dell'anteprima delle modifiche",
+  aiToolPropose: 'Creazione del piano di modifiche',
   aiToolCreateDocument: 'Crea nuovo file',
   aiToolFindCells: 'Cerca celle',
-  aiToolFindCellsOf: 'Ricerca di "{query}" ({count} corrispondenze)',
-  aiToolFindErrors: 'Scansione errori di formula ({count})',
+  aiToolFindCellsOf: 'Trovato "{query}" ({count} corrispondenze)',
+  aiToolFindErrors: 'Ricerca errori nelle formule completata ({count} trovati)',
   aiToolSelectRange: 'Seleziona intervallo',
   aiToolSelectRangeOf: 'Selezionato {range}',
   aiToolTracePrecedents: 'Individua precedenti',

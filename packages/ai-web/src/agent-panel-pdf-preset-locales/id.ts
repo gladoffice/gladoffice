@@ -42,8 +42,8 @@ export default {
       'Perjelas teks terpilih yang telah ditangkap tanpa mengarang fakta atau mengubah maknanya. Terapkan penulisan ulang hanya dalam pilihan yang telah ditangkap tersebut menggunakan alat penggantian pilihan. Jangan pernah menyimpan atau mengekspor.',
   },
   'pdf.redact': {
-    label: 'Redaksi pilihan',
+    label: 'Sensor pilihan',
     prompt:
-      'Terapkan redaksi yang benar-benar menghapus konten hanya pada teks terpilih yang telah ditangkap menggunakan alat redaksi pilihan. Jangan meredaksi konten lain. Jangan pernah menyimpan atau mengekspor. Jelaskan bahwa operasi ini hanya dapat diurungkan selama masih merupakan suntingan terbaru.',
+      'Terapkan penyensoran yang benar-benar menghapus konten hanya pada teks terpilih yang telah ditangkap menggunakan alat penyensoran pilihan. Jangan menyensor konten lain. Jangan pernah menyimpan atau mengekspor. Jelaskan bahwa operasi ini hanya dapat diurungkan selama masih merupakan suntingan terbaru.',
   },
 } satisfies AgentPanelPdfPresetStrings

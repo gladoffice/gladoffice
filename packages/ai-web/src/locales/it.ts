@@ -2,10 +2,10 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Fornitore di IA e impostazioni della chiave locale',
+  settingsSummary: 'Fornitore di AI e impostazioni della chiave locale',
   byokTitle: 'Usa la tua chiave',
   byokNote:
-    'GladOffice non ha server di IA, account o crediti. Solo facendo clic su Invia viene contattato il fornitore scelto, che può addebitare i costi della sua API.',
+    'GladOffice non ha server di AI, account o crediti. Solo facendo clic su Invia viene contattato il fornitore scelto, che può addebitare i costi della sua API.',
   provider: 'Fornitore',
   customProvider: 'Personalizzato compatibile con OpenAI',
   customBaseUrl: 'URL di base dell’API personalizzata',
@@ -17,7 +17,7 @@ export default {
     'Non selezionato: solo in memoria, cancellata alla chiusura o al ricaricamento della pagina. Selezionato: salvata senza crittografia in questo profilo del browser finché non la dimentichi o cancelli i dati del sito. Gli script di questa origine e le estensioni del browser possono accedervi. Non usare mai una chiave condivisa.',
   useSettings: 'Usa queste impostazioni',
   forgetKey: 'Dimentica chiave',
-  askTitle: 'Chiedi all’IA',
+  askTitle: 'Chiedi all’AI',
   storageUnavailable:
     'L’archiviazione del browser non è disponibile. Le chiavi possono comunque essere usate in memoria, dove consentito.',
   savedRemembered: 'Salvata in questo browser. Non è stata fatta alcuna richiesta di rete.',
@@ -38,7 +38,7 @@ export default {
     'Le richieste dirette vanno a generativelanguage.googleapis.com, con la chiave in un’intestazione, mai nell’URL. Google consiglia di tenere le chiavi di produzione lato server.',
   help_custom:
     'Usa un endpoint di cui ti fidi. Deve supportare POST /chat/completions e le richieste preliminari OPTIONS che consentono la tua origine, Content-Type e Authorization. GladOffice non può aggirare CORS. HTTP è consentito solo per localhost o 127.0.0.1, secondo le autorizzazioni di rete locale del browser.',
-  error_provider: 'Scegli un fornitore di IA supportato.',
+  error_provider: 'Scegli un fornitore di AI supportato.',
   error_key: 'Inserisci la tua chiave API.',
   error_model: 'Inserisci un ID modello del tuo fornitore.',
   error_modelSpaces: 'Un ID modello non può contenere spazi.',
@@ -58,5 +58,5 @@ export default {
     'Le richieste di decisione vengono quindi inviate a openrouter.ai con questa chiave, solo quando un passaggio ne ha bisogno. L’opzione per ricordare la chiave indicata sopra vale anche per questa chiave.',
   error_decisionsKey: 'Inserisci la tua chiave API di OpenRouter per Jev.',
   error_decisionsKeyRejected:
-    'OpenRouter ha rifiutato la chiave per le decisioni di Jev. Controlla la chiave nelle impostazioni di IA.',
+    'OpenRouter ha rifiutato la chiave per le decisioni di Jev. Controlla la chiave nelle impostazioni di AI.',
 } satisfies AiPanelStrings

@@ -44,6 +44,6 @@ export default {
   'pdf.redact': {
     label: 'Usuń treść zaznaczenia',
     prompt:
-      'Zastosuj rzeczywistą redakcję z usunięciem treści tylko do przechwyconego zaznaczonego tekstu za pomocą narzędzia do redakcji zaznaczenia. Nie poddawaj redakcji żadnej innej treści. Nigdy nie zapisuj ani nie eksportuj. Poinformuj, że tę operację można cofnąć tylko dopóty, dopóki pozostaje najnowszą zmianą.',
+      'Trwale usuń wyłącznie przechwycony zaznaczony tekst za pomocą narzędzia do usuwania treści zaznaczenia. Nie usuwaj żadnej innej treści. Nigdy nie zapisuj ani nie eksportuj. Poinformuj, że tę operację można cofnąć tylko dopóty, dopóki pozostaje najnowszą zmianą.',
   },
 } satisfies AgentPanelPdfPresetStrings

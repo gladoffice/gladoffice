@@ -5,10 +5,10 @@ import type { zh } from './zh'
 export const pt = {
   aiOpenAssistant: 'Abrir assistente de IA',
   aiAskBtn: 'Perguntar à IA',
-  aiCheckBtn: 'Verificação IA',
+  aiCheckBtn: 'Verificar com IA',
   aiCheckPrompt:
     'Verifique esta planilha em busca de problemas: 1) erros de fórmula (#REF!, #DIV/0!, etc.), intervalos que não cobrem todos os dados, colunas faltando nas linhas de total; 2) números e texto misturados na mesma coluna, formatos de data inconsistentes, valores discrepantes evidentes e linhas duplicadas; 3) totais que não batem com o detalhamento, colunas de percentuais que não somam 100%. Liste os problemas encontrados e sugira correções',
-  aiAnalyzeBtn: 'Análise IA',
+  aiAnalyzeBtn: 'Analisar com IA',
   aiAnalyzePrompt:
     'Analise os dados desta planilha e resuma as principais descobertas, tendências e anomalias',
   aiComposerPlaceholder: 'Peça à IA para analisar ou modificar esta pasta de trabalho…',
@@ -26,11 +26,11 @@ export const pt = {
   aiToolSheetFeatures: 'Ler estado dos recursos da planilha',
   aiToolReadCells: 'Ler células',
   aiToolReadCellsCount: 'Ler {count} células',
-  aiToolPropose: 'Gerar visualização das alterações',
+  aiToolPropose: 'Preparar plano de alterações',
   aiToolCreateDocument: 'Criar novo arquivo',
-  aiToolFindCells: 'Procurar células',
-  aiToolFindCellsOf: 'Pesquisou "{query}" ({count} correspondências)',
-  aiToolFindErrors: 'Verificação de erros de fórmula ({count})',
+  aiToolFindCells: 'Localizar células',
+  aiToolFindCellsOf: 'Encontrado "{query}" ({count} correspondências)',
+  aiToolFindErrors: 'Erros de fórmula encontrados: {count}',
   aiToolSelectRange: 'Selecionar intervalo',
   aiToolSelectRangeOf: 'Selecionou {range}',
   aiToolTracePrecedents: 'Rastrear precedentes',

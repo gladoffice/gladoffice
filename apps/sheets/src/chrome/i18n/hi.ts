@@ -12,5 +12,5 @@ export default {
   'Not available on this device': 'इस डिवाइस पर उपलब्ध नहीं',
   'Search {count} fonts…': '{count} फ़ॉन्ट खोजें…',
   'No fonts match': 'कोई फ़ॉन्ट मेल नहीं खाता',
-  'Font family': 'फ़ॉन्ट फ़ैमिली',
+  'Font family': 'फ़ॉन्ट परिवार',
 } satisfies ChromeStrings

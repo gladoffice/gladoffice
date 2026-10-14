@@ -2,7 +2,7 @@
   "app": {
     "untitled": "Sans titre.pdf",
     "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes.",
-    "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours ouvertes."
+    "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours disponibles dans l’éditeur."
   },
   "welcome": {
     "open": "Ouvrir un PDF",
@@ -64,7 +64,7 @@
       "fitPage": "Page entière",
       "actualSize": "Taille réelle",
       "edit": "Modifier",
-      "editHint": "Modifier le texte et les images sur place",
+      "editHint": "Modifier directement le texte et les images",
       "typeText": "Saisir du texte",
       "quickSign": "Signature rapide",
       "combine": "Combiner",
@@ -400,7 +400,7 @@
       "none": "Aucun élément n'est marqué pour le caviardage. Utilisez d'abord Marquer le texte ou Marquer une zone.",
       "warning": "L’application supprime définitivement le contenu marqué, les champs de formulaire concernés et les commentaires liés. Le fichier est réécrit et les signatures numériques existantes sont invalidées.",
       "rasterize": "Convertir également les pages concernées en images",
-      "rasterizeHint": "Supprime tous les objets texte et vectoriels de ces pages afin que rien ne puisse être récupéré, au prix du texte recherchable.",
+      "rasterizeHint": "Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.",
       "submit": "Appliquer",
       "done": "{{count}} caviardage(s) appliqué(s)."
     },
@@ -712,13 +712,13 @@
       "title": "Formulaire XFA",
       "openMessage": "Ce PDF contient un formulaire XFA. GladOffice ne prend en charge que les champs AcroForm ; les champs XFA risquent de ne pas s’afficher ou fonctionner correctement.",
       "saveTitle": "Enregistrer ce formulaire XFA ?",
-      "saveMessage": "L’enregistrement de ce PDF risque de perdre les données du formulaire XFA. Conservez une copie du fichier original avant de continuer.",
+      "saveMessage": "L’enregistrement de ce PDF risque d’entraîner la perte des données du formulaire XFA. Conservez une copie du fichier original avant de continuer.",
       "continueSave": "Enregistrer quand même"
     }
   },
   "protect": {
     "metadataRemoved": "Métadonnées du document supprimées.",
-    "alreadyEncrypted": "Le document est déjà protégé. Supprimez d'abord la sécurité pour la modifier.",
+    "alreadyEncrypted": "Le document est déjà protégé. Supprimez d’abord la protection pour la modifier.",
     "signHint": "Tracez un cadre pour une signature visible, ou cliquez sur la page pour une signature invisible.",
     "certifyHint": "Certifiez le document et restreignez les modifications ultérieures.",
     "redactTextHint": "Faites glisser sur le texte pour le marquer en vue du caviardage.",
@@ -819,7 +819,7 @@
   },
   "batch": {
     "title": "Traitement par lots",
-    "help": "Choisissez jusqu’à 100 PDF (256 Mo au total). Les opérations s’appliquent dans l’ordre affiché à chaque page. La numérotation Bates se poursuit entre les fichiers réussis, dans l’ordre de la liste. Les originaux sont conservés ; téléchargez les résultats et le rapport dans une archive ZIP.",
+    "help": "Choisissez jusqu’à 100 PDF (256 Mo au total). Les opérations s’appliquent dans l’ordre affiché à chaque page. La numérotation Bates se poursuit entre les fichiers traités avec succès, dans l’ordre de la liste. Les originaux sont conservés ; téléchargez les résultats et le rapport dans une archive ZIP.",
     "choose": "Choisir des PDF…",
     "password": "Mot de passe du PDF",
     "moveUp": "Monter",
