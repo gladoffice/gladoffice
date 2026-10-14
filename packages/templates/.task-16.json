@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20833-watershed.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Create a text-free landscape cartographic illustration for a Korean clean-water donation card. A fictional mountainous watershed seen vertically from above, a long silver-white river enters at upper right, bends dramatically through the center and exits lower left, with multiple fine tributaries, densely engraved irregular nested contour lines and a few compact terraced mountain plots. This is an expressive map print, not an actual geographic map: no place labels, no symbols implying wells, no words or numbers anywhere. Bold two-color copperplate/linocut aesthetic, cobalt blue #1747BC water/ground, very pale blue #D9EAF5 contour strokes and ridge hatching, deep navy #132F69 subtle shaded slopes. Broad daylight interpreted as ink tone, no shadows from objects, no gradient. River forms one unforgettable diagonal, detailed linework on either bank and small quiet spaces at corners. Crisp handmade ink texture, confident and civic, rich enough to be the signature picture at 600 by 520 pixels. Fill the entire landscape image, no frame, no lettering.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 960,
+      "height": 832,
+      "bytes": 350842
+    },
+    "local1000-20850-birthday-record.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Text-free original editorial illustration for a Korean baby's first-birthday invitation interpreted as a cherished vinyl record sleeve. One large indigo vinyl record viewed perfectly face-on, visible delicate concentric hand-inked grooves, center label a simple pale sky-blue blank circle occupying one-third diameter. A graceful long ceremonial silk ribbon in vermilion red, coral, pale sky blue and indigo curls loosely around the bottom and sides of the record, with visible woven fibers, sharp folds and freely cut pointed tails. The ribbon is not a bow and has no symbol or text. Tangible collage of hand-cut colored paper and colored pencil rubbing, sophisticated playful print texture. Isolated on genuinely transparent background; entire record and ribbon visible with 5 percent padding; square format. Top-down soft daylight, joyful family keepsake mood. Palette indigo #202C63, vermilion #C63B2D, pale sky #DFECF1, coral #F49D80. No words, no letters, no numbers, no logos, no person, no photo, no fake interface. Leave the center blank, later an independent editable portrait frame will sit over it.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 349790
+    },
+    "local1000-20852-market-ofrenda.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Create a wide panoramic text-free collage illustration for a Jalatlaco, Oaxaca community Day of the Dead procession poster. Original handmade cut-paper and gouache artwork: at left an abundant low bunch of detailed orange cempasuchil marigolds with narrow serrated green leaves and multiple ruffled petals; middle a pair of slender beeswax candles on a low terracotta dish, their small flames visible; at right three golden oval Oaxacan pan de yema breads in an open woven palm market basket, bread surface has fine hand-painted baked texture with sesame seed details and no faces. All these pieces form ONE loosely overlapping horizontal market-ofrenda still life, rather than isolated icons. Dark forest green #103D33 background, exactly flat edge background color so it visually joins the poster. Marigold orange #F2A623 main accent, bread ochre, pale yellow candlelight #FBE7BD, terracotta #D2643C secondary accent. Tangible irregular hand-cut edges, dense dry gouache/paper fiber texture, tiny lifted-paper shadows, striking artisanal printed collage. Composition in a very wide 3:1 panorama, objects fill middle 80% with modest green negative space at all outer edges. Eye-level market still-life view, dusk candlelight but no photographic glow. Festive and communal, no skulls, no people, no words, letters, numbers or logos, no frame.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 307016
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "card-nonprofit-charity-swiss-international-g737": "card-local1000-nonprofit-charity-swiss-international-g20833",
+      "invitation-korean-doljanchi-firstbirthday": "invitation-local1000-korean-doljanchi-firstbirthday-g20850",
+      "poster-jalatlaco-muerteada-comparsa-g1964": "poster-local1000-jalatlaco-muerteada-comparsa-g20852"
+    }
+  }
+}
