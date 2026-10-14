@@ -12,6 +12,18 @@
       "height": 2172,
       "bytes": 93270
     },
+    "local1000-20978-garden-press-border.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Make a very wide 3:1 landscape botanical relief-print border for an independent zine fair event cover. Real original linocut art, richly carved and hand printed. Dense lively garden growth frames the very outer edges: two different fern species with individually cut leaflets, tall seed heads, curling pea tendrils, feathery grasses, small marigold flowers. Among these plants, tiny folded blank zines sprout like leaves, visibly stitched blank booklets with no cover words or symbols. Botanical border strongest at left and right ends, with thin sprigs along top and bottom. HUGE entirely blank rectangular central negative space, occupying middle 70% width and middle 80% height, flat very dark forest green #142F29. Place NO objects in this central text space. Palette: dark forest green ground #142F29, pale mint #D7E8D2 relief leaves, muted coral #EEA08A blooms, moss #84A98C stems. Hand-carved hatch marks, organic pressure variation, slightly rough ink edges, restrained fine print grain. Overhead flat even studio light; spirited community printmaking mood. No text, letters, numerals, lettering, glyphs, logos, watermarks, people, generic floral clip art or geometric primitive shapes. This must be an ornamental botanical print border with a calm empty center, not a landscape scene.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 311120
+    },
     "local1000-20979-eclair-relay.webp": {
       "kind": "illustration",
       "method": "native",
@@ -28,7 +40,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "email-french-patisserie-eclair-newsletter-g2098": "email-local1000-french-patisserie-eclair-newsletter-g20979",
-      "quote-love-relationships-cutout-paper-g704": "quote-local1000-love-relationships-cutout-paper-g20876"
+      "quote-love-relationships-cutout-paper-g704": "quote-local1000-love-relationships-cutout-paper-g20876",
+      "banner-risograph-zine-fest-fb-cover": "banner-local1000-risograph-zine-fest-fb-cover-g20978"
     }
   }
 }
