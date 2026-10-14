@@ -1,5 +1,18 @@
 {
   "assets": {
+    "local1000-20728-jerusalem-paper-lane.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Original editorial cut-paper collage for a Hebrew-English Jerusalem family celebration card. Portrait 4:5 artwork. Subject: imagined quiet Jerusalem stone lane with irregular pale limestone courses, a deep arched doorway, stair treads, olive leaves casting long shadows, folded paper rectangles representing blank broadsheets. A material DIY print zine collage of architecture, NOT a real identifiable synagogue or monument. Composition: dramatically diagonal cropped stair and torn-paper seams ascending from lower left to upper right; detailed quiet architecture fills bottom two-thirds, spacious cobalt patch at upper left. Light: late-morning directional sun, sharp block shadows. Colors strictly cobalt #2455B5, pale blue #DCE7F8, chalk white #F6F8FB and dark navy #172745. Medium: torn and scissor-cut paper, offset blue ink printed grain, layered tactile edges and expressive asymmetry. Mood: celebratory and contemplative. No letters, words, numbers, Hebrew glyphs, text, logos, people, flags or religious symbols. All ceremony text and religious motifs will be editable outside the art. Only artwork, no mockup.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original torn-paper collage of an imagined Jerusalem stone lane and olive foliage.",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 392176
+    },
     "local1000-20831-darkroom-workbench.webp": {
       "kind": "illustration",
       "method": "native",
@@ -16,7 +29,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "resume-photographer-visual": "resume-local1000-photographer-visual-g20831"
+      "resume-photographer-visual": "resume-local1000-photographer-visual-g20831",
+      "card-bar-mitzvah-hebrew-modern": "card-local1000-bar-mitzvah-hebrew-modern-g20728"
     }
   }
 }
