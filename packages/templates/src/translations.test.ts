@@ -202,6 +202,12 @@ describe('zh-TW', () => {
     expect(tw.name).toBe('春季集市')
   })
 
+  it('zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet words', async () => {
+    const { toTw } = await chineseConverters()
+    expect(toTw('点击“保存”')).toBe('點選「儲存」')
+    expect(toTw('选中单元格')).toBe('選取儲存格')
+  })
+
   it('gives every Chinese text of a Simplified template a Traditional family', async () => {
     const { toTw } = await chineseConverters()
     const t = fixture()

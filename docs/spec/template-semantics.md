@@ -147,7 +147,10 @@ for it; otherwise in the template's own language.
   is, and so does a translation that came out the same as the source (a brand name).
   `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
-- **zh-TW** is generated, not stored, with OpenCC (`opencc-js` 1.4.2, `cn` → `twp`):
+- **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
+  OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
+  Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet
+words`.
   - A template with a `zh` translation: its texts converted, its `sizes` kept, each
     family that lacks Traditional glyphs replaced (Fonts, below).
   - A template written in Simplified Chinese: its own texts converted where OpenCC
@@ -210,7 +213,7 @@ items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`
     of the box in the target language (its width over the script's average advance,
     times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
     k-th on, so N translators can each take one batch.
-  - Translators (Sonnet subagents, AGENTS.md) add `translation` to every item.
+  - Translators (Codex `gpt-6.1-sol` at xhigh, AGENTS.md) add `translation` to every item.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
