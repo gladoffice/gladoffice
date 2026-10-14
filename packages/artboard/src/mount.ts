@@ -342,7 +342,9 @@ export async function mountEditor(
   source?.loaded(plain(editor.doc))
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
-  const agent = context.agentSessionId ? createLazyArtboardAgentSurface() : undefined
+  const agent = context.agentSessionId
+    ? createLazyArtboardAgentSurface(context.templates ? { templates: context.templates } : {})
+    : undefined
   let disposed = false
   const dispose = () => {
     if (disposed) return

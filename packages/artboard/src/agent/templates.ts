@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: Apache-2.0
+// The template tools (docs/spec/ai.md, Content first and template tools): what a catalogue
+// search answers and the decision that picks a template. Pure: the CLI and the in-app
+// agent share it.
+import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
+import type { DocKind, Template, TemplateMeta } from '../types'
+import { docKindFor } from '../utils/pages'
+
+export const DEFAULT_HITS = 8
+export const MAX_HITS = 20
+/** hits whose templates are loaded for their page roles */
+export const ROLE_HITS = 5
+/** hits a template decision chooses among */
+export const CHOICE_HITS = 5
+
+export interface TemplateQuery {
+  query: string
+  category?: string
+  kind?: DocKind
+  limit?: number
+}
+
+export interface TemplateHit {
+  id: string
+  name: string
+  category: string
+  width: number
+  height: number
+  pages: number
+  description?: string
+  tags: string[]
+  /** each page's role (null where it has none), for the first hits */
+  pageRoles?: (string | null)[]
+}
+
+const KINDS: readonly DocKind[] = ['deck', 'design', 'site', 'app']
+
+/** A tool input as a query; null with a message when it is not one. */
+export function templateQuery(input: Record<string, unknown>): TemplateQuery | string {
+  const query = typeof input.query === 'string' ? input.query.trim() : ''
+  if (!query && typeof input.category !== 'string')
+    return 'give a query (a topic, a style or a kind of document) or a category'
+  if (input.kind !== undefined && !KINDS.includes(input.kind as DocKind))
+    return `kind must be one of ${KINDS.join(', ')}`
+  const limit = Number(input.limit ?? DEFAULT_HITS)
+  return {
+    query,
+    ...(typeof input.category === 'string' ? { category: input.category } : {}),
+    ...(input.kind ? { kind: input.kind as DocKind } : {}),
+    limit: Number.isInteger(limit) ? Math.min(MAX_HITS, Math.max(1, limit)) : DEFAULT_HITS,
+  }
+}
+
+/**
+ * The catalogue entries a search found (`ranked` ids, best first; null without a
+ * query: the catalogue's order), narrowed to the category and kind.
+ */
+export function templateHits(
+  index: TemplateMeta[],
+  ranked: string[] | null,
+  q: TemplateQuery,
+): TemplateMeta[] {
+  const byId = new Map(index.map((m) => [m.id, m]))
+  const metas = ranked ? ranked.flatMap((id) => byId.get(id) ?? []) : index
+  return metas
+    .filter(
+      (m) =>
+        (!q.category || m.category === q.category) &&
+        (!q.kind || docKindFor(m.category) === q.kind),
+    )
+    .slice(0, q.limit ?? DEFAULT_HITS)
+}
+
+/** A hit as the tool answers it. */
+export function hitOf(meta: TemplateMeta, template?: Pick<Template, 'pages'>): TemplateHit {
+  return {
+    id: meta.id,
+    name: meta.name,
+    category: meta.category,
+    width: meta.width,
+    height: meta.height,
+    pages: meta.pageCount ?? template?.pages.length ?? 1,
+    ...(meta.description ? { description: meta.description } : {}),
+    tags: meta.tags.slice(0, 12),
+    ...(template ? { pageRoles: template.pages.map((p) => p.role ?? null) } : {}),
+  }
+}
+
+/** Which of the hits fits the request best (docs/spec/ai.md, Decisions). */
+export function templateQuestion(request: string, hits: TemplateMeta[]): ChoiceQuestion {
+  return {
+    type: 'choice',
+    instructions: {
+      task: 'Which template fits this request best?',
+      request,
+    },
+    criteria: Object.fromEntries(
+      hits.map((m) => [
+        m.id,
+        [m.name, m.category, m.description, m.tags.slice(0, 12).join(', ')]
+          .filter(Boolean)
+          .join('; '),
+      ]),
+    ),
+  }
+}
+
+export const TEMPLATE_SEARCH_INPUT = {
+  type: 'object',
+  properties: {
+    query: {
+      type: 'string',
+      description: 'a topic, style or kind of document, in any language',
+    },
+    category: {
+      type: 'string',
+      description: 'a catalogue category such as presentation, website, mobile-app, poster',
+    },
+    kind: { enum: [...KINDS], description: 'deck, design, site or app' },
+    limit: { type: 'integer', description: `hits (default ${DEFAULT_HITS}, at most ${MAX_HITS})` },
+  },
+} as const
