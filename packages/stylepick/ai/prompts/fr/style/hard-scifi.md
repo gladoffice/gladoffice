@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Concevoir des machines auxquelles croirait un ingénieur : panneaux blancs et gris clair aux surfaces dures, joints visibles, radiateurs, ports d’amarrage, poignées, chacun avec sa raison d’être. Une seule couleur de sécurité, orange par exemple, pour les avertissements et petits marquages ; tout le reste neutre. Lumière froide et égale, ombres nettes comme dans le vide. Donner des repères d’échelle clairs, beaucoup de vide, un cadrage stable et documentaire.
+Concevez des machines auxquelles croirait un ingénieur : panneaux blancs et gris clair aux surfaces dures, joints visibles, radiateurs, ports d’amarrage, poignées, chacun avec sa raison d’être. Une seule couleur de sécurité, orange par exemple, pour les avertissements et petits marquages ; tout le reste neutre. Lumière froide et égale, ombres nettes comme dans le vide. Donnez des repères d’échelle clairs, beaucoup de vide, un cadrage stable et documentaire.
 
 ## En appoint
-N’emprunter que les joints de panneaux blancs et un marquage de sécurité orange.
+N’empruntez que les joints de panneaux blancs et un marquage de sécurité orange.
 
 ## À éviter
 Les liserés néon lumineux, la physique impossible, les arabesques organiques, une nébuleuse violette derrière chaque image.

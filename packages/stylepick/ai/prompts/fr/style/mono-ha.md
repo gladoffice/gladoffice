@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Poser quelques matériaux bruts en relation directe et laisser leur contact faire toute l’œuvre : une pierre non taillée sur une plaque d’acier, une poutre appuyée contre une vitre, de l’ouate écrasée sous un rocher, une corde tendue. Ne rien tailler, peindre ni assembler ; montrer le poids, l’équilibre et la pression. Lumière du jour égale, sol de béton uni, murs blancs. Les seules couleurs sont celles des matériaux : gris de pierre, rouille, bois brut, acier. Laisser presque toute la pièce vide.
+Posez quelques matériaux bruts en relation directe et laissez leur contact faire toute l’œuvre : une pierre non taillée sur une plaque d’acier, une poutre appuyée contre une vitre, de l’ouate écrasée sous un rocher, une corde tendue. Ne taillez, ne peignez ni n’assemblez rien ; montrez le poids, l’équilibre et la pression. Lumière du jour égale, sol de béton uni, murs blancs. Les seules couleurs sont celles des matériaux : gris de pierre, rouille, bois brut, acier. Laissez presque toute la pièce vide.
 
 ## En appoint
-N’emprunter qu’une pierre posée sur une plaque d’acier, entourée d’un large vide.
+N’empruntez qu’une pierre posée sur une plaque d’acier, entourée d’un large vide.
 
 ## À éviter
 Clichés de jardin zen, arrangements décoratifs ou socles, sculpture polie, couleur ajoutée, éclairage dramatique.

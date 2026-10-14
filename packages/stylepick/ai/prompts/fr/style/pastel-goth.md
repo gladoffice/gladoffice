@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Associer rose tendre, lavande et menthe à des contours noirs pleins et à quelques touches de noir. Motifs « mignons-macabres » : chauves-souris aux ailes arrondies, petits crânes aux formes simples, croissants de lune, cercueils, araignées au bout d’un fil. Trait vectoriel net et régulier, aplats, éventuellement une trame légère ou un bord blanc d’autocollant. Environ deux tiers de pastel pour un tiers de noir, pour rester espiègle plutôt que sombre.
+Associez rose tendre, lavande et menthe à des contours noirs pleins et à quelques touches de noir. Motifs « mignons-macabres » : chauves-souris aux ailes arrondies, petits crânes aux formes simples, croissants de lune, cercueils, araignées au bout d’un fil. Trait vectoriel net et régulier, aplats, éventuellement une trame légère ou un bord blanc d’autocollant. Environ deux tiers de pastel pour un tiers de noir, pour rester espiègle plutôt que sombre.
 
 ## En appoint
-N’emprunter qu’un motif mignon-macabre, chauve-souris ou croissant de lune, en pastel cerné de noir.
+N’empruntez qu’un motif mignon-macabre, chauve-souris ou croissant de lune, en pastel cerné de noir.
 
 ## À éviter
 Le gore réaliste, les croix inversées et symboles occultes, les couleurs boueuses, les mises en page entièrement noires.

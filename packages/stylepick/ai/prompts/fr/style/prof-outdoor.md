@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fonds couleur terre, pierre, olive et écorce, avec un seul accent vif, orange ou rouge, comme une veste aperçue de loin. Composer dans un grotesque robuste ou une égyptienne, caractéristiques en chiffres tabulaires. Photos de vrai terrain et de vraie météo : crêtes, roche mouillée, matériel usé, l’échelle donnée par de petites silhouettes lointaines. Mise en page simple et pratique, comme un guide de terrain.
+Fonds couleur terre, pierre, olive et écorce, avec un seul accent vif, orange ou rouge, comme une veste aperçue de loin. Composez dans un grotesque robuste ou une égyptienne, caractéristiques en chiffres tabulaires. Photos de vrai terrain et de vraie météo : crêtes, roche mouillée, matériel usé, l’échelle donnée par de petites silhouettes lointaines. Mise en page simple et pratique, comme un guide de terrain.
 
 ## En appoint
-N’emprunter que l’orange vif sur olive et pierre.
+N’empruntez que l’orange vif sur olive et pierre.
 
 ## À éviter
 Silhouettes bras levés au sommet, logos en forme de pic, icônes de boussole, vues de drone sur ciel parfait, textures faussement usées.
@@ -22,4 +22,4 @@ Silhouettes bras levés au sommet, logos en forme de pic, icônes de boussole, v
 `Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
 
 ## Au-delà des codes
-Prendre courbes de niveau et profils d’itinéraire comme lignes graphiques ; montrer du matériel réparé et usé, pièces cousues, abrasions ; donner aux fiches produits une mise en page de guide de terrain, poids, tissu, conditions.
+Prenez courbes de niveau et profils d’itinéraire comme lignes graphiques ; montrez du matériel réparé et usé, pièces cousues, abrasions ; donnez aux fiches produits une mise en page de guide de terrain, poids, tissu, conditions.

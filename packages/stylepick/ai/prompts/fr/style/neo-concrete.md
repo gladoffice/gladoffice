@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Quelques plans de couleur pure, rouge, jaune, bleu ou noir, sur fond blanc cassé. Au lieu d’une grille stricte, laisser les plans se plier sur une charnière, se soulever de la surface ou déborder du cadre, avec une ombre portée douce qui montre que ce sont de vraies feuilles. Bords nets mais coupés à la main, sans perfection vectorielle. Deux à cinq plans ; laisser au moins la moitié de la surface vide pour que chaque pli se lise comme un geste.
+Quelques plans de couleur pure, rouge, jaune, bleu ou noir, sur fond blanc cassé. Au lieu d’une grille stricte, laissez les plans se plier sur une charnière, se soulever de la surface ou déborder du cadre, avec une ombre portée douce qui montre que ce sont de vraies feuilles. Bords nets mais coupés à la main, sans perfection vectorielle. Deux à cinq plans ; laissez au moins la moitié de la surface vide pour que chaque pli se lise comme un geste.
 
 ## En appoint
-N’emprunter qu’un plan de couleur plié ou articulé qui projette une ombre douce.
+N’empruntez qu’un plan de couleur plié ou articulé qui projette une ombre douce.
 
 ## À éviter
 Grilles rigides, symétrie stricte, multitude de petites formes, dégradés, rendus 3D brillants.

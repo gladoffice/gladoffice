@@ -13,7 +13,7 @@ tier: short
 Gouache lisse ou aérographe : une fusée argentée à ailerons s’élevant au-dessus d’un sol étrange, une planète à anneaux dans un ciel bleu profond qui vire à l’orange vers l’horizon. Formes en goutte et en dôme, aiguilles rocheuses et plaines de cristal. Ambiance nette et ensoleillée, grands aplats de ciel calme.
 
 ## En appoint
-N’emprunter qu’une fusée profilée à ailerons, ou un dôme, sur un ciel du bleu à l’orange.
+N’empruntez qu’une fusée profilée à ailerons, ou un dôme, sur un ciel du bleu à l’orange.
 
 ## À éviter
 Crasse dystopique, hologrammes d’interface, clichés de pin-up au pistolet laser, images de synthèse photoréalistes.
@@ -22,4 +22,4 @@ Crasse dystopique, hologrammes d’interface, clichés de pin-up au pistolet las
 `Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
 
 ## Ton des textes
-Phrases vives et assurées à la troisième personne ; des noms techniques clairs, des problèmes résolus par l’ingéniosité, l’émerveillement dit simplement. Éviter le cynisme et la bouillie de jargon. Exemple : Au troisième tour d’orbite, les ingénieurs ne s’inquiétaient plus du carburant et commençaient à baptiser les cratères.
+Phrases vives et assurées à la troisième personne ; des noms techniques clairs, des problèmes résolus par l’ingéniosité, l’émerveillement dit simplement. Évitez le cynisme et la bouillie de jargon. Exemple : Au troisième tour d’orbite, les ingénieurs ne s’inquiétaient plus du carburant et commençaient à baptiser les cratères.

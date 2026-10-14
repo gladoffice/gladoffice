@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Coudre de petits miroirs ronds, chacun tenu par un anneau de point de feston, sur un coton rouge vif, rose, orange et safran. Entourer chaque miroir de pétales brodés et de volutes au point de chaînette en fils contrastés, avec quelques touches de bleu-vert profond. Répéter ces unités en grille, en rangs le long des bordures ou autour d’un médaillon central. Garder les miroirs petits, de la taille d’un ongle, et nombreux, chacun portant un reflet vif.
+Cousez de petits miroirs ronds, chacun tenu par un anneau de point de feston, sur un coton rouge vif, rose, orange et safran. Entourez chaque miroir de pétales brodés et de volutes au point de chaînette en fils contrastés, avec quelques touches de bleu-vert profond. Répétez ces unités en grille, en rangs le long des bordures ou autour d’un médaillon central. Gardez les miroirs petits, de la taille d’un ongle, et nombreux, chacun portant un reflet vif.
 
 ## En appoint
-N’emprunter qu’une rangée de petits miroirs cerclés de fil vif.
+N’empruntez qu’une rangée de petits miroirs cerclés de fil vif.
 
 ## À éviter
 Grands panneaux de miroir, paillettes à la place des miroirs, poudre scintillante ajoutée, couleurs ternes, scènes de danseuses ou de costumes.

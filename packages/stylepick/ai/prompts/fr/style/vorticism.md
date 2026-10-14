@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Briser le sujet en plans anguleux, coins et blocs en gradins qui rayonnent d’un point de vortex décentré, ou s’y engouffrent. Toutes les lignes sont droites, les diagonales dominent. Couleur plate et crue, noir, vermillon, bleu acier et ocre sur crème brut, sans fondu. Bords nets comme une gravure sur bois ou un carton découpé. Laisser de grands coins noirs porter le poids et garder une zone crème calme hors du vortex.
+Brisez le sujet en plans anguleux, coins et blocs en gradins qui rayonnent d’un point de vortex décentré, ou s’y engouffrent. Toutes les lignes sont droites, les diagonales dominent. Couleur plate et crue, noir, vermillon, bleu acier et ocre sur crème brut, sans fondu. Bords nets comme une gravure sur bois ou un carton découpé. Laissez de grands coins noirs porter le poids et gardez une zone crème calme hors du vortex.
 
 ## En appoint
-N’emprunter qu’un faisceau de coins noirs acérés qui convergent vers un point.
+N’empruntez qu’un faisceau de coins noirs acérés qui convergent vers un point.
 
 ## À éviter
 Courbes et formes molles, dégradés, couleurs pastel, équilibre symétrique, fioritures décoratives.

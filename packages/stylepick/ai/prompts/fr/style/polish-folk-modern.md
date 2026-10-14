@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner le sujet en formes plates de papier découpé, à la manière des découpages populaires redessinés avec une netteté moderne : bouquets symétriques, coqs, oiseaux à queue en éventail, feuilles et rosaces, en couches de papier coloré, chacune plus petite posée sur la précédente. Rouge, émeraude, orange, violet et bleu profond, saturés et plats, sur blanc. Bords nets, petites découpes festonnées et crantées. Garder un axe central clair et une marge blanche autour du motif.
+Dessinez le sujet en formes plates de papier découpé, à la manière des découpages populaires redessinés avec une netteté moderne : bouquets symétriques, coqs, oiseaux à queue en éventail, feuilles et rosaces, en couches de papier coloré, chacune plus petite posée sur la précédente. Rouge, émeraude, orange, violet et bleu profond, saturés et plats, sur blanc. Bords nets, petites découpes festonnées et crantées. Gardez un axe central clair et une marge blanche autour du motif.
 
 ## En appoint
-N’emprunter qu’une rosace ou un coq découpé en deux ou trois couleurs saturées.
+N’empruntez qu’une rosace ou un coq découpé en deux ou trois couleurs saturées.
 
 ## À éviter
 Modelé, textures vieillies, figures en costume folklorique, motifs entassés sans axe, palettes éteintes.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Composer l’image de petites tesselles de verre posées en rangs visibles, chacune légèrement inclinée pour que le fond d’or scintille de façon inégale. Sur l’or, placer un ornement plat, frontal et symétrique : bordures d’entrelacs, médaillons, paons affrontés, rinceaux de vigne, acanthes stylisées. Bleu lapis profond, cramoisi, émeraude et marbre blanc contre l’or, avec des contours sombres larges d’une tesselle. Encadrer le tout d’une bande d’entrelacs et garder le champ central calme.
+Composez l’image de petites tesselles de verre posées en rangs visibles, chacune légèrement inclinée pour que le fond d’or scintille de façon inégale. Sur l’or, placez un ornement plat, frontal et symétrique : bordures d’entrelacs, médaillons, paons affrontés, rinceaux de vigne, acanthes stylisées. Bleu lapis profond, cramoisi, émeraude et marbre blanc contre l’or, avec des contours sombres larges d’une tesselle. Encadrez le tout d’une bande d’entrelacs et gardez le champ central calme.
 
 ## En appoint
-N’emprunter qu’une bande de tesselles d’or à entrelacs lapis et cramoisi.
+N’empruntez qu’une bande de tesselles d’or à entrelacs lapis et cramoisi.
 
 ## À éviter
 Saints, icônes et toute figure sacrée, croix en décor, or lisse sans tesselles, perspective, couleurs pastel.

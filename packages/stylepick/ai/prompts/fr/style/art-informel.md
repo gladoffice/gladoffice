@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Traiter la peinture comme une matière : la mêler de sable, de plâtre, de goudron ou de colle, la poser épaisse à la truelle, puis gratter, creuser, rayer, brûler. Aucune forme reconnaissable ; le sujet ne survit que comme direction des traces ou centre dense. Terre d’ombre, gris cendre, ocre et noir, avec un rouge rouille au plus. Éclairer la surface de côté pour que fissures et croûtes projettent des ombres. Placer une masse dense décentrée dans un champ plus calme.
+Traitez la peinture comme une matière : mêlez-la de sable, de plâtre, de goudron ou de colle, posez-la épaisse à la truelle, puis grattez, creusez, rayez, brûlez. Aucune forme reconnaissable ; le sujet ne survit que comme direction des traces ou centre dense. Terre d’ombre, gris cendre, ocre et noir, avec un rouge rouille au plus. Éclairez la surface de côté pour que fissures et croûtes projettent des ombres. Placez une masse dense décentrée dans un champ plus calme.
 
 ## En appoint
-N’emprunter qu’une texture croûteuse et grattée en terre d’ombre et gris cendre.
+N’empruntez qu’une texture croûteuse et grattée en terre d’ombre et gris cendre.
 
 ## À éviter
 Géométrie nette, couleurs vives, surfaces lisses, figures lisibles, équilibre décoratif.

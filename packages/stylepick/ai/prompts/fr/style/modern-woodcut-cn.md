@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Graver l’image en noir et blanc à la gouge en V et au canif, et l’imprimer sur un papier fin blanc cassé. Contraste dur : grandes masses noires, tailles blanches pour la lumière, hachures parallèles creusées dans le noir pour les demi-teintes. Montrer le travail et la ville par les choses : mains sur des outils, barques, métiers à tisser, ruelles bondées, pluie. Les visages restent simplifiés et anonymes. Composer serré, en diagonales, traces de gouge brutes ; un second bois rouge est permis.
+Gravez l’image en noir et blanc à la gouge en V et au canif, et imprimez-la sur un papier fin blanc cassé. Contraste dur : grandes masses noires, tailles blanches pour la lumière, hachures parallèles creusées dans le noir pour les demi-teintes. Montrez le travail et la ville par les choses : mains sur des outils, barques, métiers à tisser, ruelles bondées, pluie. Les visages restent simplifiés et anonymes. Composez serré, en diagonales, traces de gouge brutes ; un second bois rouge est permis.
 
 ## En appoint
-N’emprunter que les hachures brutes à la gouge dans le noir, avec des tailles blanches.
+N’empruntez que les hachures brutes à la gouge dans le noir, avec des tailles blanches.
 
 ## À éviter
 Slogans, banderoles et emblèmes de parti, clichés d’affiche au poing levé, bords lisses de vecteur, dégradés gris, mièvrerie.

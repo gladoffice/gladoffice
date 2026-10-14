@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Le code habituel : fond presque noir, dégradés irisés et objets 3D abstraits et lisses, chrome, verre ou holographiques, qui flottent dans l’espace, grands titres en sans large, jetons et données de réseau en chiffres tabulaires. De fines grilles de lignes évoquent le réseau. Garder un seul objet 3D par écran, le dégradé sur l’objet plutôt qu’au fond, et des chiffres vivants et lisibles.
+Le code habituel : fond presque noir, dégradés irisés et objets 3D abstraits et lisses, chrome, verre ou holographiques, qui flottent dans l’espace, grands titres en sans large, jetons et données de réseau en chiffres tabulaires. De fines grilles de lignes évoquent le réseau. Gardez un seul objet 3D par écran, le dégradé sur l’objet plutôt qu’au fond, et des chiffres vivants et lisibles.
 
 ## En appoint
-N’emprunter qu’un objet 3D irisé sur fond presque noir.
+N’empruntez qu’un objet 3D irisé sur fond presque noir.
 
 ## À éviter
 Grilles lumineuses jusqu’à l’horizon, fusées et lunes, pièces qui tournent, néon cyan sur noir, cartes en verre dépoli empilées, dégradés violet-bleu en papier peint.
@@ -22,4 +22,4 @@ Grilles lumineuses jusqu’à l’horizon, fusées et lunes, pièces qui tournen
 `Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
 
 ## Au-delà des codes
-Montrer le registre lui-même, blocs, transactions, adresses, en schémas clairs ; adopter un fond papier clair et une typographie d’imprimé pour inspirer confiance ; donner à chaque produit une matière qu’on croirait toucher plutôt qu’un chrome générique.
+Montrez le registre lui-même, blocs, transactions, adresses, en schémas clairs ; adoptez un fond papier clair et une typographie d’imprimé pour inspirer confiance ; donnez à chaque produit une matière qu’on croirait toucher plutôt qu’un chrome générique.

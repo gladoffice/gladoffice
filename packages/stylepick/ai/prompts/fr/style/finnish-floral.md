@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner fleurs et feuilles à une échelle géante, une seule fleur pouvant atteindre un mètre, en formes souples et arrondies, sans contour ni ombre. Les imprimer en aplat en trois ou quatre couleurs saturées, par exemple rouge, noir et jaune, sur un coton blanc qui garde au moins un tiers de la surface. Les bords peuvent trembler un peu et les couleurs se chevaucher là où les écrans se rejoignent. Répéter le motif selon un rapport grand et simple.
+Dessinez fleurs et feuilles à une échelle géante, une seule fleur pouvant atteindre un mètre, en formes souples et arrondies, sans contour ni ombre. Imprimez-les en aplat en trois ou quatre couleurs saturées, par exemple rouge, noir et jaune, sur un coton blanc qui garde au moins un tiers de la surface. Les bords peuvent trembler un peu et les couleurs se chevaucher là où les écrans se rejoignent. Répétez le motif selon un rapport grand et simple.
 
 ## En appoint
-N’emprunter qu’une fleur géante en aplat d’une seule couleur saturée.
+N’empruntez qu’une fleur géante en aplat d’une seule couleur saturée.
 
 ## À éviter
 Petits motifs semés, ombres et dégradés, détail botanique, trop de couleurs, contours fins.

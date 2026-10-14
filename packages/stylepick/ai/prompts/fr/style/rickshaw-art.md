@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre sur de petits panneaux de tôle rectangulaires et des bordures en plastique, comme à l’arrière et sur la capote d’un rickshaw à vélo. Les remplir de fleurs, de paons et d’autres oiseaux, de rivières avec des barques ou de villes rêvées, en aplats aux contours épais et en émail vif : rouge, jaune, vert, rose, bleu. Encadrer chaque panneau de pointillés, de festons et de pompons. Tout est rempli ; les couleurs se juxtaposent sans modelé.
+Peignez sur de petits panneaux de tôle rectangulaires et des bordures en plastique, comme à l’arrière et sur la capote d’un rickshaw à vélo. Remplissez-les de fleurs, de paons et d’autres oiseaux, de rivières avec des barques ou de villes rêvées, en aplats aux contours épais et en émail vif : rouge, jaune, vert, rose, bleu. Encadrez chaque panneau de pointillés, de festons et de pompons. Tout est rempli ; les couleurs se juxtaposent sans modelé.
 
 ## En appoint
-N’emprunter qu’une bordure festonnée en pointillés aux couleurs d’émail vives.
+N’empruntez qu’une bordure festonnée en pointillés aux couleurs d’émail vives.
 
 ## À éviter
 Portraits de vedettes, slogans lisibles, couleurs ternes, perspective réaliste, modelé qui cache l’aplat d’émail.

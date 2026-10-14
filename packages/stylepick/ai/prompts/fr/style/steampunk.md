@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer des machines mues par la vapeur et les rouages : engrenages de laiton aux dents nettes, tuyaux de cuivre rivetés, manomètres sous verre, sangles de cuir, bois sombre ciré. La lumière vient de becs de gaz ou d’un foyer, avec des ombres brun profond. Ajouter du vert-de-gris sur le vieux cuivre et un voile de vapeur. Garder le mécanisme lisible : chaque pièce a un rôle plausible, rien n’est collé au hasard.
+Montrez des machines mues par la vapeur et les rouages : engrenages de laiton aux dents nettes, tuyaux de cuivre rivetés, manomètres sous verre, sangles de cuir, bois sombre ciré. La lumière vient de becs de gaz ou d’un foyer, avec des ombres brun profond. Ajoutez du vert-de-gris sur le vieux cuivre et un voile de vapeur. Gardez le mécanisme lisible : chaque pièce a un rôle plausible, rien n’est collé au hasard.
 
 ## En appoint
-N’emprunter que le laiton patiné et un train d’engrenages apparent.
+N’empruntez que le laiton patiné et un train d’engrenages apparent.
 
 ## À éviter
 Des rouages collés sans fonction, des lunettes d’aviateur partout, du chrome propre, de la lumière néon.

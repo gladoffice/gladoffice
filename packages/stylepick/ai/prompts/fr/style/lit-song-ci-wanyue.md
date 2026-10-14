@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre de petits espaces clos à l’encre pâle et en lavis céladon sur soie : un coin de cour, un store de bambou à demi baissé, la pluie sur les bananiers, des saules dans la brume, des pétales sur les marches. Lumière grise et douce, contours brouillés par la bruine. Vues rapprochées plutôt que grands paysages ; une figure au plus, vue de dos.
+Peignez de petits espaces clos à l’encre pâle et en lavis céladon sur soie : un coin de cour, un store de bambou à demi baissé, la pluie sur les bananiers, des saules dans la brume, des pétales sur les marches. Lumière grise et douce, contours brouillés par la bruine. Vues rapprochées plutôt que grands paysages ; une figure au plus, vue de dos.
 
 ## En appoint
-N’emprunter que la pluie sur les bananiers ou un store à demi baissé dans la brume grise.
+N’empruntez que la pluie sur les bananiers ou un store à demi baissé dans la brume grise.
 
 ## À éviter
 Couleurs vives et saturées, costumes de série de palais, calligraphie et sceaux en décor, panoramas héroïques.

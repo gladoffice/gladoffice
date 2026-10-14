@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre directement sur un mur intérieur blanchi à la chaux, en bandes horizontales : rangées de triangles, zigzags, losanges, damiers et rayures, un motif différent par bande. Cerner les formes de noir et les remplir d’aplats vifs, rouge, bleu, jaune, vert, orange, en laissant du blanc entre les couleurs. Les bandes varient en largeur ; celle du haut, près du plafond, est la plus large et la plus chargée. Les bords restent un peu irréguliers, comme peints à main levée.
+Peignez directement sur un mur intérieur blanchi à la chaux, en bandes horizontales : rangées de triangles, zigzags, losanges, damiers et rayures, un motif différent par bande. Cernez les formes de noir et remplissez-les d’aplats vifs, rouge, bleu, jaune, vert, orange, en laissant du blanc entre les couleurs. Les bandes varient en largeur ; celle du haut, près du plafond, est la plus large et la plus chargée. Les bords restent un peu irréguliers, comme peints à main levée.
 
 ## En appoint
-N’emprunter qu’une bande de triangles colorés cernés de noir.
+N’empruntez qu’une bande de triangles colorés cernés de noir.
 
 ## À éviter
 Figures humaines ou animales, dégradés, lignes parfaitement mécaniques, tons de terre éteints, formes au hasard qui ignorent les bandes.

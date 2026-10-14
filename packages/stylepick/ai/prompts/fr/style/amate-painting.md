@@ -19,4 +19,4 @@ N’empruntez qu’un oiseau vif cerné de noir sur un fond de papier d’écorc
 Papier blanc lisse, ombres et dégradés, figurines rituelles en papier découpé, perspective réaliste, couleurs ternes.
 
 ## Modèle de prompt d’image
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces.`
+`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`

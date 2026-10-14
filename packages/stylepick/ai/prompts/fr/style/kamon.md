@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Réduire le sujet à un blason plat, dans un cercle ou sans cadre : une seule couleur sur fond uni, ou le motif réservé en blanc. Le construire uniquement avec des arcs et des droites traçables au compas et à la règle ; symétrie sur un ou plusieurs axes, ou symétrie de rotation autour du centre en trois, cinq ou huit parts. Feuilles, fleurs, vagues et géométrie simple sont les sujets habituels. Garder une épaisseur de trait constante, aucun modelé, et beaucoup d’espace autour d’un blason unique.
+Réduisez le sujet à un blason plat, dans un cercle ou sans cadre : une seule couleur sur fond uni, ou le motif réservé en blanc. Construisez-le uniquement avec des arcs et des droites traçables au compas et à la règle ; symétrie sur un ou plusieurs axes, ou symétrie de rotation autour du centre en trois, cinq ou huit parts. Feuilles, fleurs, vagues et géométrie simple sont les sujets habituels. Gardez une épaisseur de trait constante, aucun modelé, et beaucoup d’espace autour d’un blason unique.
 
 ## En appoint
-N’emprunter qu’un petit blason monochrome tracé au compas.
+N’empruntez qu’un petit blason monochrome tracé au compas.
 
 ## À éviter
 Dégradés et relief, contours d’épaisseurs mêlées, trop de petits détails, la copie de blasons de familles ou d’entreprises réelles, des rayons de soleil levant.

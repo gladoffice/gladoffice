@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre avec soin un décor quotidien ensoleillé : murs chaulés aux ocres et turquoises passés, rue poussiéreuse, linge qui sèche, végétation tropicale dense. Y placer un seul événement impossible, une pluie dans une chambre par exemple, avec la même lumière plate et le même détail tranquille que le reste. Ni halo ni effet : l’étrangeté tient au ton neutre.
+Peignez avec soin un décor quotidien ensoleillé : murs chaulés aux ocres et turquoises passés, rue poussiéreuse, linge qui sèche, végétation tropicale dense. Placez-y un seul événement impossible, une pluie dans une chambre par exemple, avec la même lumière plate et le même détail tranquille que le reste. Ni halo ni effet : l’étrangeté tient au ton neutre.
 
 ## En appoint
-N’emprunter qu’un détail impossible et calme dans une scène ordinaire en plein jour.
+N’empruntez qu’un détail impossible et calme dans une scène ordinaire en plein jour.
 
 ## À éviter
 Halos et paillettes de fantasy, montres molles surréalistes, costume folklorique, sombreros et perroquets en décor.

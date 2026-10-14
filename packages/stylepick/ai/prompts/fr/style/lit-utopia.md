@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer une ville ordonnée tissée dans la nature : bâtiments blancs bas aux toits plantés, jardins en terrasses, canaux, allées ombragées, plan radial ou en grille vu d’un peu haut. Lumière vive du matin, ombres douces, palette de blanc, vert feuille, bleu d’eau et blé pâle. Tout est propre et spacieux, avec de l’air entre les bâtiments.
+Montrez une ville ordonnée tissée dans la nature : bâtiments blancs bas aux toits plantés, jardins en terrasses, canaux, allées ombragées, plan radial ou en grille vu d’un peu haut. Lumière vive du matin, ombres douces, palette de blanc, vert feuille, bleu d’eau et blé pâle. Tout est propre et spacieux, avec de l’air entre les bâtiments.
 
 ## En appoint
-N’emprunter que l’architecture blanche aux toits plantés dans la lumière du matin.
+N’empruntez que l’architecture blanche aux toits plantés dans la lumière du matin.
 
 ## À éviter
 Science-fiction chromée et stérile, brillant de plaquette technologique, foules en uniformes identiques, imagerie de propagande.
@@ -22,4 +22,4 @@ Science-fiction chromée et stérile, brillant de plaquette technologique, foule
 `Utopian-fiction mood for {subject}: a harmonious planned city among terraced gardens, low white buildings with planted roofs, canals and shaded walkways, orderly radial plan seen from slightly above, clean bright morning light, soft shadows. No text, no logos, no flags, no faces.`
 
 ## Ton des textes
-Phrases calmes et explicatives, souvent la première personne d’un visiteur qu’on fait visiter ; comment les choses fonctionnent, chiffres et coutumes, un émerveillement doux. Éviter le sermon et la perfection vague. Exemple : La boulangerie n’a pas de caisse ; chacun prend ce qu’il lui faut et laisse un mot sur ce qu’il apportera demain.
+Phrases calmes et explicatives, souvent la première personne d’un visiteur qu’on fait visiter ; comment les choses fonctionnent, chiffres et coutumes, un émerveillement doux. Évitez le sermon et la perfection vague. Exemple : La boulangerie n’a pas de caisse ; chacun prend ce qu’il lui faut et laisse un mot sur ce qu’il apportera demain.

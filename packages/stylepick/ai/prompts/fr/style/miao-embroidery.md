@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Couvrir une toile indigo presque noire de broderie dense : passé plat pour les surfaces lisses, point tressé pour les contours en relief. Motifs : papillons, poissons, oiseaux et spirales en miroir autour d’un axe ; les animaux sont aplatis et ornés à l’intérieur. Rouge vif, magenta, jaune d’or et vert feuille, chaque motif cerné d’un fil contrasté. Ne laisser presque aucun vide : la toile sombre n’apparaît qu’en fins liserés entre les motifs.
+Couvrez une toile indigo presque noire de broderie dense : passé plat pour les surfaces lisses, point tressé pour les contours en relief. Motifs : papillons, poissons, oiseaux et spirales en miroir autour d’un axe ; les animaux sont aplatis et ornés à l’intérieur. Rouge vif, magenta, jaune d’or et vert feuille, chaque motif cerné d’un fil contrasté. Ne laissez presque aucun vide : la toile sombre n’apparaît qu’en fins liserés entre les motifs.
 
 ## En appoint
-N’emprunter qu’une frise de papillons et de spirales brodés en miroir sur fond indigo.
+N’empruntez qu’une frise de papillons et de spirales brodés en miroir sur fond indigo.
 
 ## À éviter
 Scènes de costumes ou de parures, aplats imprimés sans texture de fil, couleurs pastel, animaux réalistes.

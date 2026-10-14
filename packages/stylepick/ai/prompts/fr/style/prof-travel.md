@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond blanc cassé chaud, couleurs tirées de la destination, bleu-vert mer, sable, abricot, et un ton sombre pour le texte. Noms de lieux en grand, dans un sans amical ou un serif qui a du caractère. Photos larges et ensoleillées : paysages, rues, architecture locale, et un détail pour chaque panorama. Relier les pages par de simples cartes au trait et des itinéraires.
+Fond blanc cassé chaud, couleurs tirées de la destination, bleu-vert mer, sable, abricot, et un ton sombre pour le texte. Noms de lieux en grand, dans un sans amical ou un serif qui a du caractère. Photos larges et ensoleillées : paysages, rues, architecture locale, et un détail pour chaque panorama. Reliez les pages par de simples cartes au trait et des itinéraires.
 
 ## En appoint
-N’emprunter que la grande photo ensoleillée avec un nom de lieu en grand.
+N’empruntez que la grande photo ensoleillée avec un nom de lieu en grand.
 
 ## À éviter
 Valises couvertes d’autocollants, tampons de passeport en vrac, icônes d’avion et de globe, femme au chapeau de paille vue de dos, plages tropicales sursaturées.
@@ -22,4 +22,4 @@ Valises couvertes d’autocollants, tampons de passeport en vrac, icônes d’av
 `Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
 
 ## Au-delà des codes
-Donner à chaque destination une palette et un caractère tirés de ses enseignes et de ses matériaux ; dessiner l’itinéraire à la main avec les horaires ; photographier les moments ordinaires, marchés, arrêts de bus, linge aux fenêtres, autant que les monuments.
+Donnez à chaque destination une palette et un caractère tirés de ses enseignes et de ses matériaux ; dessinez l’itinéraire à la main avec les horaires ; photographiez les moments ordinaires, marchés, arrêts de bus, linge aux fenêtres, autant que les monuments.

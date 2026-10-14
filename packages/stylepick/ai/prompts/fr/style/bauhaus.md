@@ -19,4 +19,4 @@ N’empruntez qu’une lourde barre noire qui traverse en diagonale un cercle de
 Dégradés et ombres, empattements décoratifs, mises en page centrées et symétriques, primaires adoucies en pastel, ornement.
 
 ## Modèle de prompt d’image
-`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, a photomontage fragment and woven-grid texture. No text, no letters, no logos, no faces.`
+`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`

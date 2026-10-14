@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Composer en une longue bande horizontale, comme une frise sculptée ou une peinture murale panoramique, qui se lit de gauche à droite comme un voyage. Paysage immense : pleine mer, chaînes de montagnes, un ciel qui prend la moitié de la hauteur. Figures minuscules et de profil, flottes ou files de marcheurs, jamais de portrait rapproché. Pierre, bronze, indigo passé, gris de mer, sous un soleil bas et rasant.
+Composez en une longue bande horizontale, comme une frise sculptée ou une peinture murale panoramique, qui se lit de gauche à droite comme un voyage. Paysage immense : pleine mer, chaînes de montagnes, un ciel qui prend la moitié de la hauteur. Figures minuscules et de profil, flottes ou files de marcheurs, jamais de portrait rapproché. Pierre, bronze, indigo passé, gris de mer, sous un soleil bas et rasant.
 
 ## En appoint
-N’emprunter que la composition en longue frise horizontale.
+N’empruntez que la composition en longue frise horizontale.
 
 ## À éviter
 Héros bodybuildés, clichés d’heroic fantasy, reflets d’objectif d’affiche de cinéma, gros plans de visages.
@@ -22,4 +22,4 @@ Héros bodybuildés, clichés d’heroic fantasy, reflets d’objectif d’affic
 `Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
 
 ## Ton des textes
-Longues phrases mesurées, au pas régulier, à la troisième personne, vocabulaire élevé mais simple ; énumérations de lieux et de navires, comparaisons tirées de la mer et du temps. Éviter l’ironie moderne. Exemple : Neuf jours ils ramèrent contre le vent gris, et le dixième la côte se leva comme un souffle retenu.
+Longues phrases mesurées, au pas régulier, à la troisième personne, vocabulaire élevé mais simple ; énumérations de lieux et de navires, comparaisons tirées de la mer et du temps. Évitez l’ironie moderne. Exemple : Neuf jours ils ramèrent contre le vent gris, et le dixième la côte se leva comme un souffle retenu.

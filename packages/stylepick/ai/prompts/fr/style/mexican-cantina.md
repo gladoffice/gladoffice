@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner un seul objet par case, comme un vieux jeu de cartes imprimé : une bouteille, un cactus, un coq, un soleil, chacun cerné d’un épais trait noir et rempli en aplat. Couleurs du papel picado, rose vif, turquoise, jaune souci, rouge piment et vert, sur fond crème, puis vieillir : émail écaillé, peinture usée jusqu’au plâtre, léger décalage de repérage. Encadrer chaque case d’un filet simple et répéter les cases en grille.
+Dessinez un seul objet par case, comme un vieux jeu de cartes imprimé : une bouteille, un cactus, un coq, un soleil, chacun cerné d’un épais trait noir et rempli en aplat. Couleurs du papel picado, rose vif, turquoise, jaune souci, rouge piment et vert, sur fond crème, puis vieillissez-les : émail écaillé, peinture usée jusqu’au plâtre, léger décalage de repérage. Encadrez chaque case d’un filet simple et répétez les cases en grille.
 
 ## En appoint
-N’emprunter qu’un objet cerné de noir dans une case encadrée, ou la texture de peinture écaillée.
+N’empruntez qu’un objet cerné de noir dans une case encadrée, ou la texture de peinture écaillée.
 
 ## À éviter
 Sombreros et moustaches, têtes de mort en décor facile, polices faussement rustiques partout, surfaces neuves et brillantes.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre simplement des lieux du Nord : un fjord abrupt, un drakkar tiré sur les galets, une ferme au toit de tourbe, un champ de lave sous une lumière d’orage basse. Ardoise froide, gris de mer, bois délavé, rouille de fer, avec une bande de pâle lumière nordique. L’entrelacs de bois sculpté seulement en détail, sur une proue ou un montant de porte.
+Peignez simplement des lieux du Nord : un fjord abrupt, un drakkar tiré sur les galets, une ferme au toit de tourbe, un champ de lave sous une lumière d’orage basse. Ardoise froide, gris de mer, bois délavé, rouille de fer, avec une bande de pâle lumière nordique. L’entrelacs de bois sculpté seulement en détail, sur une proue ou un montant de porte.
 
 ## En appoint
-N’emprunter qu’un entrelacs de bois sculpté sur un bord ou un poteau.
+N’empruntez qu’un entrelacs de bois sculpté sur un bord ou un poteau.
 
 ## À éviter
 Casques à cornes, runes et emblèmes, clichés de guerriers barbares, gore, lueurs de fantasy.

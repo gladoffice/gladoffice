@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond avoine ou paille, vert prairie, brun terre et une couleur de récolte tirée de la culture. Composer dans un grotesque robuste ou une égyptienne, simple et lisible, comme sur un sac d’aliments. Photos documentaires : champs par vrai temps, terre, cagettes, machines et produits tout juste cueillis, sans mise en scène. Mise en page comme un calendrier de saison ou un tableau de ferme, simple et daté.
+Fond avoine ou paille, vert prairie, brun terre et une couleur de récolte tirée de la culture. Composez dans un grotesque robuste ou une égyptienne, simple et lisible, comme sur un sac d’aliments. Photos documentaires : champs par vrai temps, terre, cagettes, machines et produits tout juste cueillis, sans mise en scène. Mise en page comme un calendrier de saison ou un tableau de ferme, simple et daté.
 
 ## En appoint
-N’emprunter que la photo documentaire de récolte sur fond paille.
+N’empruntez que la photo documentaire de récolte sur fond paille.
 
 ## À éviter
 Granges rouges et moulins, épis dans des cercles, fruits et légumes trop parfaits sur blanc, textures de bois rustique sans ferme en vue.
@@ -22,4 +22,4 @@ Granges rouges et moulins, épis dans des cercles, fruits et légumes trop parfa
 `Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
 
 ## Au-delà des codes
-Tout organiser par saison et date de récolte ; prendre plans de parcelles, analyses de sol et rendements comme graphismes ; imprimer avec tampons et pochoirs simples comme sur les cagettes et les sacs.
+Organisez tout par saison et date de récolte ; prenez plans de parcelles, analyses de sol et rendements comme graphismes ; imprimez avec tampons et pochoirs simples comme sur les cagettes et les sacs.

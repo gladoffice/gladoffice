@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Placer au centre une grande pièce montée sur fil de fer : plumes déployées en demi-cercle, panneaux pailletés, franges de perles, l’armature visible sur les bords. Trois ou quatre teintes pleinement saturées, par exemple rose vif, or, turquoise et violet, avec des éclats blancs là où les paillettes prennent le soleil de midi. La pièce occupe les deux tiers du cadre, devant un ciel nu ou un aplat.
+Placez au centre une grande pièce montée sur fil de fer : plumes déployées en demi-cercle, panneaux pailletés, franges de perles, l’armature visible sur les bords. Trois ou quatre teintes pleinement saturées, par exemple rose vif, or, turquoise et violet, avec des éclats blancs là où les paillettes prennent le soleil de midi. La pièce occupe les deux tiers du cadre, devant un ciel nu ou un aplat.
 
 ## En appoint
-N’emprunter qu’un éventail de plumes saturées ou une ligne d’éclats de paillettes.
+N’empruntez qu’un éventail de plumes saturées ou une ligne d’éclats de paillettes.
 
 ## À éviter
 Visages ou corps comme sujet, mélanges de couleurs boueux, filtre pailleté sur toute l’image, drapeaux, confettis de fête génériques.

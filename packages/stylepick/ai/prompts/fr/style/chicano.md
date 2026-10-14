@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre comme une fresque sur crépi ou comme une sérigraphie : grands aplats cramoisi, souci, bleu-vert et violet, contours fluides et assurés. Emprunter au savoir-faire des lowriders : filets peints fins et enroulés, couleurs profondes de peinture candy, baguettes chromées, dégradé de coucher de soleil à l’aérographe. Encadrer la scène de guirlandes de papier découpé ou de bandes de motifs géométriques. Remplir le mur bord à bord, mais garder un panneau d’aplat calme pour le texte.
+Peignez comme une fresque sur crépi ou comme une sérigraphie : grands aplats cramoisi, souci, bleu-vert et violet, contours fluides et assurés. Empruntez au savoir-faire des lowriders : filets peints fins et enroulés, couleurs profondes de peinture candy, baguettes chromées, dégradé de coucher de soleil à l’aérographe. Encadrez la scène de guirlandes de papier découpé ou de bandes de motifs géométriques. Remplissez le mur bord à bord, mais gardez un panneau d’aplat calme pour le texte.
 
 ## En appoint
-N’emprunter qu’un filet fin et enroulé sur une couleur candy profonde.
+N’empruntez qu’un filet fin et enroulé sur une couleur candy profonde.
 
 ## À éviter
 Sombreros, crânes et clichés de déguisement, signes de gangs, icônes religieuses, pastels ternes, vecteurs plats d’entreprise.

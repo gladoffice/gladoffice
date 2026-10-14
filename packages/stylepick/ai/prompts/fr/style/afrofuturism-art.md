@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Associer une architecture spéculative, anneaux en orbite, tours, coques courbes, à un ciel cosmique indigo ou violet profond. Habiller les surfaces de motifs géométriques tirés des tissus en bandes et des teintures à réserve, rendus en cuivre gravé, en or ou en métal anodisé. Indigo, terre cuite, ocre et violet, avec des reflets métalliques. Mêler couches peintes et photographiques en collage, et garder un grand champ de ciel sombre pour respirer.
+Associez une architecture spéculative, anneaux en orbite, tours, coques courbes, à un ciel cosmique indigo ou violet profond. Habillez les surfaces de motifs géométriques tirés des tissus en bandes et des teintures à réserve, rendus en cuivre gravé, en or ou en métal anodisé. Indigo, terre cuite, ocre et violet, avec des reflets métalliques. Mêlez couches peintes et photographiques en collage, et gardez un grand champ de ciel sombre pour respirer.
 
 ## En appoint
-N’emprunter qu’une bande de géométrie de tissu en bandes, rendue en cuivre ou en or.
+N’empruntez qu’une bande de géométrie de tissu en bandes, rendue en cuivre ou en or.
 
 ## À éviter
 Mélanges de motifs « tribaux » génériques, masques rituels et objets sacrés, clichés de costume, néon cyan sur noir, chrome de science-fiction standard.

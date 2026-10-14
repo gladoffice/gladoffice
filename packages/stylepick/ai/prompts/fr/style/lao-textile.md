@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Tisser le motif dans l’étoffe en trame supplémentaire : losanges, losanges crochetés, petites étoiles et volutes serpentines dessinés sur la grille des fils, chaque bord en escalier. Fond rouge profond ou indigo, motifs en or, ivoire et un peu de vert. Disposer des bandes étroites répétées sur le corps du tissu et une large bande dense en bas. Montrer le doux lustre de la soie et une légère irrégularité du tissage.
+Tissez le motif dans l’étoffe en trame supplémentaire : losanges, losanges crochetés, petites étoiles et volutes serpentines dessinés sur la grille des fils, chaque bord en escalier. Fond rouge profond ou indigo, motifs en or, ivoire et un peu de vert. Disposez des bandes étroites répétées sur le corps du tissu et une large bande dense en bas. Montrez le doux lustre de la soie et une légère irrégularité du tissage.
 
 ## En appoint
-N’emprunter qu’une bande étroite de losanges dorés sur rouge profond.
+N’empruntez qu’une bande étroite de losanges dorés sur rouge profond.
 
 ## À éviter
 Faux tissage imprimé, courbes lisses, couleurs synthétiques vives, scènes de temple ou religieuses.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Choisir une couleur de marque franche (vert, corail ou jaune saturé) et la poser en aplat sur blanc cassé ou presque noir, des gris pour tout le reste. Typographie sans géométrique ou grotesque, grands chiffres pour les soldes et les taux. Montrer le produit par des cartes d’interface arrondies, une carte de paiement ou un téléphone utilisé dans de vrais lieux. Mises en page aérées, grands titres, lignes courtes.
+Choisissez une couleur de marque franche (vert, corail ou jaune saturé) et posez-la en aplat sur blanc cassé ou presque noir, des gris pour tout le reste. Typographie sans géométrique ou grotesque, grands chiffres pour les soldes et les taux. Montrez le produit par des cartes d’interface arrondies, une carte de paiement ou un téléphone utilisé dans de vrais lieux. Mises en page aérées, grands titres, lignes courtes.
 
 ## En appoint
-N’emprunter que la couleur de marque franche avec de grands chiffres arrondis.
+N’empruntez que la couleur de marque franche avec de grands chiffres arrondis.
 
 ## À éviter
 Dégradés du violet au bleu, pièces 3D flottantes, courbes ascendantes de banque d’images, téléphones brillants dans le vide, illustrations de personnages en blobs.
@@ -22,4 +22,4 @@ Dégradés du violet au bleu, pièces 3D flottantes, courbes ascendantes de banq
 `Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
 
 ## Au-delà des codes
-Montrer le vrai moment d’usage, partager une addition ou payer un loyer, en photo documentaire ; faire d’un seul chiffre ou d’une seule opération le héros ; prendre la couleur dans la monnaie locale ou la ville plutôt que dans la palette par défaut.
+Montrez le vrai moment d’usage, partager une addition ou payer un loyer, en photo documentaire ; faites d’un seul chiffre ou d’une seule opération le héros ; prenez la couleur dans la monnaie locale ou la ville plutôt que dans la palette par défaut.

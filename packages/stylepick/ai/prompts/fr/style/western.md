@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Placer la scène dans le désert ouvert et les petites villes de la frontière : mesas, armoise, grand-rue poussiéreuse aux façades de planches usées, barres d’attache, éoliennes, roues de chariot, cuir de selle râpé. Lumière dure et haute qui délave les couleurs vers le fauve et l’orange poussière, sous un ciel pâle presque blanc. Cadrer large, horizon bas, beaucoup de terre vide. Texturer tout de poussière, de peinture craquelée et de bois sec.
+Placez la scène dans le désert ouvert et les petites villes de la frontière : mesas, armoise, grand-rue poussiéreuse aux façades de planches usées, barres d’attache, éoliennes, roues de chariot, cuir de selle râpé. Lumière dure et haute qui délave les couleurs vers le fauve et l’orange poussière, sous un ciel pâle presque blanc. Cadrez large, horizon bas, beaucoup de terre vide. Texturez tout de poussière, de peinture craquelée et de bois sec.
 
 ## En appoint
-N’emprunter que le bois usé et décoloré par le soleil, avec l’orange poussière et le ciel pâle.
+N’empruntez que le bois usé et décoloré par le soleil, avec l’orange poussière et le ciel pâle.
 
 ## À éviter
 Les coiffes, parures ou déguisements amérindiens, les armes au centre de l’image, les caricatures de saloon, les couleurs saturées de dessin animé.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire les surfaces en carreaux de majolique carrés : une fleur en relief au centre, des motifs d’angle qui se raccordent d’un carreau à l’autre, en rose pastel, vert menthe, cobalt et jaune beurre. Les associer à des motifs de porcelaine, pivoines et volutes sur fond rose ou vert, et à des détails de shophouse : pilastres, moulures de plâtre, persiennes de bois. Lumière tropicale douce. Un seul panneau de carreaux porte la couleur ; le mur autour reste uni.
+Construisez les surfaces en carreaux de majolique carrés : une fleur en relief au centre, des motifs d’angle qui se raccordent d’un carreau à l’autre, en rose pastel, vert menthe, cobalt et jaune beurre. Associez-les à des motifs de porcelaine, pivoines et volutes sur fond rose ou vert, et à des détails de shophouse : pilastres, moulures de plâtre, persiennes de bois. Lumière tropicale douce. Un seul panneau de carreaux porte la couleur ; le mur autour reste uni.
 
 ## En appoint
-N’emprunter qu’un carreau pastel à fleur en relief.
+N’empruntez qu’un carreau pastel à fleur en relief.
 
 ## À éviter
 Costumes portés par des mannequins, pastels poussés au fluo, carreaux vectoriels plats sans relief, motifs sur toutes les surfaces.

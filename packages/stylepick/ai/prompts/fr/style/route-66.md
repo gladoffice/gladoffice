@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Placer le sujet au bord d’une route droite dans le désert : enseignes de motel et de station-service sur de hauts mâts, flèches bordées d’ampoules ou de néon, panneaux émaillés écaillés. Couleurs passées par le soleil : rouge poussiéreux, turquoise, moutarde, sable ; le ciel va du bleu brûlant le jour à l’orange et au bleu profond au crépuscule, quand le néon s’allume. Caméra basse, ciel large. Les enseignes ne portent que des formes, aucune lettre.
+Placez le sujet au bord d’une route droite dans le désert : enseignes de motel et de station-service sur de hauts mâts, flèches bordées d’ampoules ou de néon, panneaux émaillés écaillés. Couleurs passées par le soleil : rouge poussiéreux, turquoise, moutarde, sable ; le ciel va du bleu brûlant le jour à l’orange et au bleu profond au crépuscule, quand le néon s’allume. Caméra basse, ciel large. Les enseignes ne portent que des formes, aucune lettre.
 
 ## En appoint
-N’emprunter qu’une flèche bordée d’ampoules ou une forme d’enseigne turquoise et rouge délavée.
+N’empruntez qu’une flèche bordée d’ampoules ou une forme d’enseigne turquoise et rouge délavée.
 
 ## À éviter
 Textes ou panneaux de route lisibles, enseignes de vraies marques, clichés de cow-boy, peinture neuve et brillante, un néon si fort qu’il vire au cyberpunk.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre sur les planches, les flancs ouverts et les échelles d’un bus rural en bois. Les couvrir de bandes horizontales jaune, rouge, bleu et vert vifs, séparées de fins filets blancs ou noirs, avec zigzags, losanges et bordures en gradins. Insérer dans les bandes de petits panneaux encadrés, villages de montagne, pentes de caféiers, rivières, peints simplement. Garder le fil du bois et la touche visibles, et une symétrie stricte de gauche à droite.
+Peignez sur les planches, les flancs ouverts et les échelles d’un bus rural en bois. Couvrez-les de bandes horizontales jaune, rouge, bleu et vert vifs, séparées de fins filets blancs ou noirs, avec zigzags, losanges et bordures en gradins. Insérez dans les bandes de petits panneaux encadrés, villages de montagne, pentes de caféiers, rivières, peints simplement. Gardez le fil du bois et la touche visibles, et une symétrie stricte de gauche à droite.
 
 ## En appoint
-N’emprunter qu’une bande de rayures vives avec une bordure en zigzag.
+N’empruntez qu’une bande de rayures vives avec une bordure en zigzag.
 
 ## À éviter
 Noms et phrases lisibles, images religieuses, couleurs passées, aspect de plastique brillant, clichés d’affiche touristique.

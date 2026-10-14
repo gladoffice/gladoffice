@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Prendre pour fond un tissu d’écorce battue : brun clair, fibreux, aux coutures superposées à peine visibles. Diviser la surface en grands panneaux rectangulaires bordés de bandes, et les remplir de géométrie au pochoir ou frottée, en brun rouille et noir : triangles, losanges, zigzags, bandes hachurées, petites feuilles en rangs. Garder des bords un peu flous là où la teinture a pénétré la fibre, et laisser quelques panneaux presque nus.
+Prenez pour fond un tissu d’écorce battue : brun clair, fibreux, aux coutures superposées à peine visibles. Divisez la surface en grands panneaux rectangulaires bordés de bandes, et remplissez-les de géométrie au pochoir ou frottée, en brun rouille et noir : triangles, losanges, zigzags, bandes hachurées, petites feuilles en rangs. Gardez des bords un peu flous là où la teinture a pénétré la fibre, et laissez quelques panneaux presque nus.
 
 ## En appoint
-N’emprunter qu’une bande de triangles et de zigzags brun et noir sur texture d’écorce.
+N’empruntez qu’une bande de triangles et de zigzags brun et noir sur texture d’écorce.
 
 ## À éviter
 Motifs cérémoniels ou réservés aux chefs, couleurs vives, bords nets de vecteur, motifs de tatouage ou d’autres traditions du Pacifique mêlés, scènes de danseurs ou de costumes.

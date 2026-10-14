@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Remplir l’image de feuilles géantes, monstera, bananier, palmier, héliconia, qui se chevauchent d’un bord à l’autre et laissent peu de fond. Ajouter un ou deux oiseaux vifs ou des fleurs d’hibiscus comme points chauds. Couleurs saturées : plusieurs verts, du vert jungle profond au vert citron, avec du rose vif, de l’orange et du jaune. Lumière dure de midi, ombres de feuilles nettes. Peindre en aplats graphiques ou en détail luxuriant, mais toujours dense.
+Remplissez l’image de feuilles géantes, monstera, bananier, palmier, héliconia, qui se chevauchent d’un bord à l’autre et laissent peu de fond. Ajoutez un ou deux oiseaux vifs ou des fleurs d’hibiscus comme points chauds. Couleurs saturées : plusieurs verts, du vert jungle profond au vert citron, avec du rose vif, de l’orange et du jaune. Lumière dure de midi, ombres de feuilles nettes. Peignez en aplats graphiques ou en détail luxuriant, mais toujours dense.
 
 ## En appoint
-N’emprunter que quelques feuilles géantes de monstera ou de bananier coupées au bord.
+N’empruntez que quelques feuilles géantes de monstera ou de bananier coupées au bord.
 
 ## À éviter
 Les caricatures tiki, les personnes ou costumes exotisés, les verts boueux, les compositions clairsemées avec beaucoup de fond vide.

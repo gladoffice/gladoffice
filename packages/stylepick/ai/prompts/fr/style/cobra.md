@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre vite et en pâte épaisse, directement sortie du tube : rouge, jaune, bleu et blanc, contours noirs traînés en traits bruts et cassés. Changer le sujet en créatures de dessin d’enfant, bêtes, oiseaux ou hybrides aux grands yeux, aux membres tordus, aux parties dépareillées. Laisser la peinture s’accumuler et les couleurs se mêler aux bords. Remplir la toile de figures qui se chevauchent à des échelles différentes, presque sans fond vide.
+Peignez vite et en pâte épaisse, directement sortie du tube : rouge, jaune, bleu et blanc, contours noirs traînés en traits bruts et cassés. Changez le sujet en créatures de dessin d’enfant, bêtes, oiseaux ou hybrides aux grands yeux, aux membres tordus, aux parties dépareillées. Laissez la peinture s’accumuler et les couleurs se mêler aux bords. Remplissez la toile de figures qui se chevauchent à des échelles différentes, presque sans fond vide.
 
 ## En appoint
-N’emprunter qu’une créature bancale aux grands yeux, cernée de noir brut.
+N’empruntez qu’une créature bancale aux grands yeux, cernée de noir brut.
 
 ## À éviter
 Dessin appliqué, contours propres, couleurs éteintes, anatomie réaliste, propreté numérique.

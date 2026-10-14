@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond blanc, texte ardoise foncé, gris pâle pour les panneaux. La couleur vient de la science : une ou deux couleurs de données, bleu et orange par exemple, employées de la même façon dans chaque courbe. Composer dans un sans grotesque précis, légendes petites et lisibles. Images réelles : clichés de microscope, instruments, terrains, figures d’articles. Figure, légende et paragraphe suivent un rythme fixe, avec beaucoup de blanc.
+Fond blanc, texte ardoise foncé, gris pâle pour les panneaux. La couleur vient de la science : une ou deux couleurs de données, bleu et orange par exemple, employées de la même façon dans chaque courbe. Composez dans un sans grotesque précis, légendes petites et lisibles. Images réelles : clichés de microscope, instruments, terrains, figures d’articles. Figure, légende et paragraphe suivent un rythme fixe, avec beaucoup de blanc.
 
 ## En appoint
-N’emprunter qu’une vraie image scientifique avec une légende précise.
+N’empruntez qu’une vraie image scientifique avec une légende précise.
 
 ## À éviter
 Doubles hélices lumineuses, boules de molécules bleues, chercheurs en lunettes levant une éprouvette, fonds de particules abstraites.
@@ -22,4 +22,4 @@ Doubles hélices lumineuses, boules de molécules bleues, chercheurs en lunettes
 `Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
 
 ## Au-delà des codes
-Faire des figures le design, redessinées en grand dans deux couleurs de données ; montrer instruments et cahiers de laboratoire tels qu’ils sont ; traiter barres d’échelle et numéros de figure comme éléments graphiques.
+Faites des figures le design, redessinées en grand dans deux couleurs de données ; montrez instruments et cahiers de laboratoire tels qu’ils sont ; traitez barres d’échelle et numéros de figure comme éléments graphiques.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’huile, d’une touche fine presque invisible. Placer le regard sur un promontoire, avec au premier plan des rochers détaillés, un tronc brisé et des fougères, puis plonger dans une large vallée où serpente une rivière, montagnes au loin. Une lumière basse change le plan moyen en brume dorée. Estomper vers l’horizon en au moins cinq paliers de perspective atmosphérique. Le ciel occupe la moitié de la toile ; les personnages éventuels restent minuscules.
+Peignez à l’huile, d’une touche fine presque invisible. Placez le regard sur un promontoire, avec au premier plan des rochers détaillés, un tronc brisé et des fougères, puis plongez dans une large vallée où serpente une rivière, montagnes au loin. Une lumière basse change le plan moyen en brume dorée. Estompez vers l’horizon en au moins cinq paliers de perspective atmosphérique. Le ciel occupe la moitié de la toile ; les personnages éventuels restent minuscules.
 
 ## En appoint
-N’emprunter que la brume dorée au-dessus d’un horizon lointain.
+N’empruntez que la brume dorée au-dessus d’un horizon lointain.
 
 ## À éviter
 Formes plates ou stylisées, grosses touches visibles, lumière bleue et froide, foules, cadrages serrés sans profondeur.

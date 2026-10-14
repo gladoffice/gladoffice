@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Couvrir l’étoffe de minuscules motifs géométriques répétés : points, losanges, étoiles, fines rayures et treillis, en blanc ou bleu pâle enlevés sur un fond teint foncé. Une seule couleur de fond à la fois : indigo, brun chocolat ou rouge profond. Les motifs mesurent quelques millimètres et sont très réguliers ; le coton raide a un léger lustre et des plis nets. Plis et panneaux du même tissu peuvent se rencontrer selon des angles différents.
+Couvrez l’étoffe de minuscules motifs géométriques répétés : points, losanges, étoiles, fines rayures et treillis, en blanc ou bleu pâle enlevés sur un fond teint foncé. Une seule couleur de fond à la fois : indigo, brun chocolat ou rouge profond. Les motifs mesurent quelques millimètres et sont très réguliers ; le coton raide a un léger lustre et des plis nets. Plis et panneaux du même tissu peuvent se rencontrer selon des angles différents.
 
 ## En appoint
-N’emprunter qu’un petit motif géométrique blanc sur indigo.
+N’empruntez qu’un petit motif géométrique blanc sur indigo.
 
 ## À éviter
 Motifs à grande échelle, plusieurs couleurs sur une même étoffe, bords flous, scènes de costume, confusion avec le batik ou le wax.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre des illustrations en aplat comme le ferait un peintre d’enseignes : un objet ou un détail de devanture, contour ferme, ombre en deux valeurs, proportions franches, un peu naïves. Couleurs tirées des affiches de cinéma passées du milieu du siècle : turquoise et ocre délavés par le soleil, rouge brique, crème, noir pour les contours. Vieillir la surface : émail craquelé, poussière, plaques de plâtre. La calligraphie arabe, s’il y en a, va dans la mise en page, en grand, avec un tracé de main.
+Peignez des illustrations en aplat comme le ferait un peintre d’enseignes : un objet ou un détail de devanture, contour ferme, ombre en deux valeurs, proportions franches, un peu naïves. Couleurs tirées des affiches de cinéma passées du milieu du siècle : turquoise et ocre délavés par le soleil, rouge brique, crème, noir pour les contours. Vieillissez la surface : émail craquelé, poussière, plaques de plâtre. La calligraphie arabe, s’il y en a, va dans la mise en page, en grand, avec un tracé de main.
 
 ## En appoint
-N’emprunter que le duo turquoise délavé et ocre.
+N’empruntez que le duo turquoise délavé et ocre.
 
 ## À éviter
 Pyramides, pharaons et hiéroglyphes comme raccourci, aplat vectoriel propre, palettes couleur sable, latin déguisé en arabe.

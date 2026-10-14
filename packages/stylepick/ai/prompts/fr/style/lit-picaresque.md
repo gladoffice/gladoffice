@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner comme une gravure sur bois des premiers imprimés : traits noirs rugueux, hachures simples, petites vignettes comiques le long d’une route sinueuse, devant des auberges, des étals, une porte de ville. Colorier à la main, sans soin, en ocre, rouge brique et olive, un peu hors du trait, sur papier crème irrégulier. Disposer plusieurs épisodes en bande ou en grille plutôt qu’une grande scène.
+Dessinez comme une gravure sur bois des premiers imprimés : traits noirs rugueux, hachures simples, petites vignettes comiques le long d’une route sinueuse, devant des auberges, des étals, une porte de ville. Coloriez à la main, sans soin, en ocre, rouge brique et olive, un peu hors du trait, sur papier crème irrégulier. Disposez plusieurs épisodes en bande ou en grille plutôt qu’une grande scène.
 
 ## En appoint
-N’emprunter que le trait de gravure rugueux avec un coloriage lâche à la main.
+N’empruntez que le trait de gravure rugueux avec un coloriage lâche à la main.
 
 ## À éviter
 Dessins vectoriels propres, costumes de cape et d’épée, mendiants caricaturés, réalisme léché de film d’époque.

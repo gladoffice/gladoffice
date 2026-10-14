@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner les machines lourdes des années 1930 et 1940 : coques d’acier rivetées, hélices énormes, locomotives, grues d’usine, tôles épaisses et nez profilés arrondis. Palette sépia, gris canon et rouge oxydé ; fumée et brume d’huile adoucissent le lointain. Cadrer en contre-plongée pour que la machine écrase l’image, éclairer de côté par un projecteur ou un four, finir avec un grain d’impression un peu passé.
+Dessinez les machines lourdes des années 1930 et 1940 : coques d’acier rivetées, hélices énormes, locomotives, grues d’usine, tôles épaisses et nez profilés arrondis. Palette sépia, gris canon et rouge oxydé ; fumée et brume d’huile adoucissent le lointain. Cadrez en contre-plongée pour que la machine écrase l’image, éclairez de côté par un projecteur ou un four, finissez avec un grain d’impression un peu passé.
 
 ## En appoint
-N’emprunter que la tôle rivetée dans une gamme sépia et gris canon.
+N’empruntez que la tôle rivetée dans une gamme sépia et gris canon.
 
 ## À éviter
 Les engrenages de laiton du steampunk, le chrome propre, les couleurs vives, les insignes militaristes ou la propagande.

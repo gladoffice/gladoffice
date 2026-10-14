@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre par lavis fins sur papier : poser une couleur, laisser sécher, puis relaver toute la feuille pour adoucir les bords et fondre les teintes dans un seul ton voilé. Tracer les contours au pinceau fin et laisser le lavis les dissoudre à moitié. Ocre, vert sauge, rose poudré et rouge terre sur papier crème. Un seul sujet calme, arbre, rivière ou maison au crépuscule, et un tiers de la feuille laissé en fond brumeux.
+Peignez par lavis fins sur papier : posez une couleur, laissez sécher, puis relavez toute la feuille pour adoucir les bords et fondre les teintes dans un seul ton voilé. Tracez les contours au pinceau fin et laissez le lavis les dissoudre à moitié. Ocre, vert sauge, rose poudré et rouge terre sur papier crème. Un seul sujet calme, arbre, rivière ou maison au crépuscule, et un tiers de la feuille laissé en fond brumeux.
 
 ## En appoint
-N’emprunter qu’un lavis brumeux et fondu sur fond crème chaud.
+N’empruntez qu’un lavis brumeux et fondu sur fond crème chaud.
 
 ## À éviter
 Couleurs saturées, contours durs façon huile, perspective profonde et détaillée, divinités et figures mythologiques, bordures dorées chargées.

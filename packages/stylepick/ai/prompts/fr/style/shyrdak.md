@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Découper des spirales en corne de bélier et des S enroulés dans deux feutres de couleurs opposées, puis les emboîter comme un puzzle : le plein d’une couleur est le vide de l’autre. Souligner chaque couture d’un fin cordon torsadé d’une troisième couleur. Rouge et bleu sombre, ou ocre et crème, plus du noir. Disposer les motifs en miroir sur les deux axes et fermer par une large bordure des mêmes spirales. Montrer des bords de feutre épais et moelleux.
+Découpez des spirales en corne de bélier et des S enroulés dans deux feutres de couleurs opposées, puis emboîtez-les comme un puzzle : le plein d’une couleur est le vide de l’autre. Soulignez chaque couture d’un fin cordon torsadé d’une troisième couleur. Rouge et bleu sombre, ou ocre et crème, plus du noir. Disposez les motifs en miroir sur les deux axes et fermez par une large bordure des mêmes spirales. Montrez des bords de feutre épais et moelleux.
 
 ## En appoint
-N’emprunter qu’une paire de spirales en corne de bélier emboîtées.
+N’empruntez qu’une paire de spirales en corne de bélier emboîtées.
 
 ## À éviter
 Contours seuls sans aplat, plus de quatre couleurs, bords vectoriels plats sans épaisseur de feutre, composition asymétrique.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre avec une précision froide et une mise au point nette : chaque bord tranchant, chaque surface lisse comme un émail, aucune touche visible. Isoler quelques objets, chaise, lampe, plante, mur carrelé, dans un espace peu profond et un peu étouffant, sous une lumière plate et égale. Palette sobre : gris, ardoise, olive et un rouge rouille. Pousser le détail un peu trop loin, pour un effet raide et troublant plutôt que vivant.
+Peignez avec une précision froide et une mise au point nette : chaque bord tranchant, chaque surface lisse comme un émail, aucune touche visible. Isolez quelques objets, chaise, lampe, plante, mur carrelé, dans un espace peu profond et un peu étouffant, sous une lumière plate et égale. Palette sobre : gris, ardoise, olive et un rouge rouille. Poussez le détail un peu trop loin, pour un effet raide et troublant plutôt que vivant.
 
 ## En appoint
-N’emprunter que la surface lisse comme un émail avec un objet froid et isolé.
+N’empruntez que la surface lisse comme un émail avec un objet froid et isolé.
 
 ## À éviter
 Touche libre et picturale, lumière dorée, sentimentalisme, motifs décoratifs, brume atmosphérique.

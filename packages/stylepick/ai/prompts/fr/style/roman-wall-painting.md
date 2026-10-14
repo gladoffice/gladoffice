@@ -16,7 +16,7 @@ Divisez le mur en grands panneaux unis rouge pompéien et noirs, séparés par d
 N’empruntez qu’un panneau rouge pompéien profond bordé d’un fin cadre peint.
 
 ## À éviter
-Peinture brillante, panneaux chargés de personnages, ruines et colonnes brisées, feuille d’or.
+Peinture brillante, panneaux chargés de personnages, ruines et colonnes brisées, feuille d’or, figures religieuses.
 
 ## Modèle de prompt d’image
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no human faces.`
+`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`

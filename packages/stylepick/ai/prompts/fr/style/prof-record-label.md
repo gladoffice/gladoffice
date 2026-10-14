@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Laisser la pochette mener : pochettes carrées en grand sur un fond presque noir, la grille des sorties servant de navigation. La couleur vient de chaque disque ; le cadre reste noir, blanc cassé et gris. Titres dans une seule police audacieuse et rare, large ou étroite, en grand corps ; listes de titres dans un sans sobre. Photos granuleuses, au flash ou sur film. Numéros de catalogue et formats font de bons petits textes.
+Laissez la pochette mener : pochettes carrées en grand sur un fond presque noir, la grille des sorties servant de navigation. La couleur vient de chaque disque ; le cadre reste noir, blanc cassé et gris. Titres dans une seule police audacieuse et rare, large ou étroite, en grand corps ; listes de titres dans un sans sobre. Photos granuleuses, au flash ou sur film. Numéros de catalogue et formats font de bons petits textes.
 
 ## En appoint
-N’emprunter qu’une grande pochette carrée avec un numéro de catalogue en petit dessous.
+N’empruntez qu’une grande pochette carrée avec un numéro de catalogue en petit dessous.
 
 ## À éviter
 Casques audio, vinyle qui tourne, ondes sonores, barres d’égaliseur, micros, néon sur noir quel que soit le genre.
@@ -22,4 +22,4 @@ Casques audio, vinyle qui tourne, ondes sonores, barres d’égaliseur, micros, 
 `Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
 
 ## Au-delà des codes
-Faire du catalogue l’identité : une suite continue de numéros et un système de pochette que chaque sortie déforme ; montrer disques test, épreuves de pochette, macarons ; donner à chaque sous-label son papier ou son procédé d’impression, pas seulement sa couleur.
+Faites du catalogue l’identité : une suite continue de numéros et un système de pochette que chaque sortie déforme ; montrez disques test, épreuves de pochette, macarons ; donnez à chaque sous-label son papier ou son procédé d’impression, pas seulement sa couleur.

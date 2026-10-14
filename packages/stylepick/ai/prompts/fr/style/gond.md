@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner de grandes silhouettes plates d’animaux, d’oiseaux, de poissons et d’arbres au contour net, puis remplir chaque corps d’une seule marque répétée : points fins, tirets, chevrons, écailles ou hachures parallèles, d’une couleur qui contraste avec l’aplat dessous. Vermillon, jaune, émeraude, bleu et noir, vifs et plats, sur crème ou blanc. Laisser les formes se courber et s’emboîter, une branche devenant une queue. Garder le fond presque vide.
+Dessinez de grandes silhouettes plates d’animaux, d’oiseaux, de poissons et d’arbres au contour net, puis remplissez chaque corps d’une seule marque répétée : points fins, tirets, chevrons, écailles ou hachures parallèles, d’une couleur qui contraste avec l’aplat dessous. Vermillon, jaune, émeraude, bleu et noir, vifs et plats, sur crème ou blanc. Laissez les formes se courber et s’emboîter, une branche devenant une queue. Gardez le fond presque vide.
 
 ## En appoint
-N’emprunter qu’une marque répétée, points ou tirets, dans une silhouette plate et vive.
+N’empruntez qu’une marque répétée, points ou tirets, dans une silhouette plate et vive.
 
 ## À éviter
 Modelé ou dégradés, plusieurs marques dans une même forme, fonds chargés de motifs, divinités ou motifs rituels, copie des motifs d’un peintre.

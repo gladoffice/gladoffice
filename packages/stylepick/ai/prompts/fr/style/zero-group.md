@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Travailler presque tout en blanc : relief de clous plantés, de trous percés, de points en saillie ou de bandes pliées, en rangées ou en un champ qui se déplace lentement. Éclairer en lumière rasante pour que chaque élément projette une ombre fine, et faire de ces ombres la seule image, en quatre ou cinq gris. Répéter un seul élément des centaines de fois, avec de petits écarts d’angle ou de densité qui dessinent une vague ou un tourbillon. Ni couleur, ni cadre décoratif.
+Travaillez presque tout en blanc : relief de clous plantés, de trous percés, de points en saillie ou de bandes pliées, en rangées ou en un champ qui se déplace lentement. Éclairez en lumière rasante pour que chaque élément projette une ombre fine, et faites de ces ombres la seule image, en quatre ou cinq gris. Répétez un seul élément des centaines de fois, avec de petits écarts d’angle ou de densité qui dessinent une vague ou un tourbillon. Ni couleur, ni cadre décoratif.
 
 ## En appoint
-N’emprunter qu’un champ de petits reliefs répétés qui projettent des ombres fines en lumière rasante.
+N’empruntez qu’un champ de petits reliefs répétés qui projettent des ombres fines en lumière rasante.
 
 ## À éviter
 Couleur, dégradés peints au lieu d’ombres portées, fouillis irrégulier, surfaces brillantes, fond sombre.

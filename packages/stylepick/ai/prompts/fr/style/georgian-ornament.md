@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Sculpter l’ornement en relief dans un grès chaud : entrelacs sans fin, tresses à trois ou quatre brins, rinceaux de vigne avec feuilles et grappes. Chaque brin passe dessus puis dessous en alternance stricte. Éclairer le relief d’un soleil bas venu d’un côté, pour que chaque sillon porte une ombre nette. Seulement les couleurs de la pierre, du miel à l’ocre sombre, et un champ de pierre nue encadré d’une ou deux bordures sculptées.
+Sculptez l’ornement en relief dans un grès chaud : entrelacs sans fin, tresses à trois ou quatre brins, rinceaux de vigne avec feuilles et grappes. Chaque brin passe dessus puis dessous en alternance stricte. Éclairez le relief d’un soleil bas venu d’un côté, pour que chaque sillon porte une ombre nette. Seulement les couleurs de la pierre, du miel à l’ocre sombre, et un champ de pierre nue encadré d’une ou deux bordures sculptées.
 
 ## En appoint
-N’emprunter qu’une bande d’entrelacs tressés en relief de grès.
+N’empruntez qu’une bande d’entrelacs tressés en relief de grès.
 
 ## À éviter
 Façades d’église, croix et saints, dessin au trait sans profondeur, pierre grise et froide, brins qui n’alternent pas.

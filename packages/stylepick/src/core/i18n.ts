@@ -54,10 +54,10 @@ export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
 	zh: {
 		effectsHeading: '## 要加入的效果',
 		stackHeading: '## 技术栈',
-		styleHeading: '## 视觉风格(由用户选定)',
-		part: (n, title) => `# 第 ${n} 部分:${title}`,
+		styleHeading: '## 视觉风格（由用户选定）',
+		part: (n, title) => `# 第 ${n} 部分：${title}`,
 		sourceLine: (route, sources) =>
-			`由 byeskills.com${route} 综合自 ${sources.map((s) => `${s.repo}(${s.license})`).join('、')}。`,
+			`由 byeskills.com${route} 综合自 ${sources.map((s) => `${s.repo}（${s.license}）`).join('、')}。`,
 		originalLine: (route) => `由 byeskills.com${route} 原创。`
 	},
 	fr: {

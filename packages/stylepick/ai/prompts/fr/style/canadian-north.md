@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Puiser dans la forêt boréale et le pays des lacs : bouleaux blancs, épinettes sombres, lacs d’un bleu froid, rives de granit, première neige. Matières : laine à carreaux rouge et noir, rondins huilés, canots de cèdre, tasses émaillées. Lumière basse et claire, froide dehors, ambrée dans le chalet. Composer avec un horizon franc ou une vue par la fenêtre, des lignes d’arbres sombres contre un ciel pâle, en vert forêt, bleu lac, rouge carreau, brun bois et blanc neige.
+Puisez dans la forêt boréale et le pays des lacs : bouleaux blancs, épinettes sombres, lacs d’un bleu froid, rives de granit, première neige. Matières : laine à carreaux rouge et noir, rondins huilés, canots de cèdre, tasses émaillées. Lumière basse et claire, froide dehors, ambrée dans le chalet. Composez avec un horizon franc ou une vue par la fenêtre, des lignes d’arbres sombres contre un ciel pâle, en vert forêt, bleu lac, rouge carreau, brun bois et blanc neige.
 
 ## En appoint
-N’emprunter que les carreaux rouge et noir avec le blanc du bouleau et le vert de l’épinette.
+N’empruntez que les carreaux rouge et noir avec le blanc du bouleau et le vert de l’épinette.
 
 ## À éviter
 Drapeaux à feuille d’érable et orignaux de dessin animé, motifs autochtones ou mâts totémiques, luxe brillant de pourvoirie, orange d’automne sursaturé.

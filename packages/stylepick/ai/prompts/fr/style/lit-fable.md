@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer une seule situation avec deux ou trois animaux, chacun réduit à une silhouette claire et à un seul geste parlant. Trait noir appuyé, façon gravure sur bois, aplats de tons terre sur un fond crème uni. Une scène centrée par image, sans autre décor qu’une ligne de sol ou un arbre. Le sens passe par la relation entre les animaux.
+Montrez une seule situation avec deux ou trois animaux, chacun réduit à une silhouette claire et à un seul geste parlant. Trait noir appuyé, façon gravure sur bois, aplats de tons terre sur un fond crème uni. Une scène centrée par image, sans autre décor qu’une ligne de sol ou un arbre. Le sens passe par la relation entre les animaux.
 
 ## En appoint
-N’emprunter qu’une silhouette animale nette, trait noir sur fond crème.
+N’empruntez qu’une silhouette animale nette, trait noir sur fond crème.
 
 ## À éviter
 Mascottes mignonnes, animaux habillés en humains, fonds chargés, morale écrite sur l’image.

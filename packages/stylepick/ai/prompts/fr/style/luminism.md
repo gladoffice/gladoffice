@@ -1,7 +1,7 @@
 ---
 id: luminism
 dimension: style
-name: "Luminisme"
+name: "Luminisme américain"
 summary: "Une eau immobile comme un miroir sous un immense ciel brumeux d’or pâle, une touche invisible, un calme total."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
@@ -19,4 +19,4 @@ N’empruntez qu’une large bande de ciel or pâle au-dessus d’un horizon pla
 Orages, touche visible, premiers plans chargés, couleurs saturées, vagues.
 
 ## Modèle de prompt d’image
-`Luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`

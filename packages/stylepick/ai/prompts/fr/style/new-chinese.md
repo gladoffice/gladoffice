@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Partir d’un intérieur ou d’une page moderne et calme, murs nus et beaucoup de vide, puis ajouter quelques éléments classiques : claustras en noyer sombre, ouverture ronde ou cintrée, un seul paysage ou une seule branche au lavis, un objet en pierre ou en céramique. Palette blanc cassé, bois sombre, vert céladon et un rouge éteint. Lignes droites et rares ; la symétrie autour d’un axe est permise. Lumière douce et égale.
+Partez d’un intérieur ou d’une page moderne et calme, murs nus et beaucoup de vide, puis ajoutez quelques éléments classiques : claustras en noyer sombre, ouverture ronde ou cintrée, un seul paysage ou une seule branche au lavis, un objet en pierre ou en céramique. Palette blanc cassé, bois sombre, vert céladon et un rouge éteint. Lignes droites et rares ; la symétrie autour d’un axe est permise. Lumière douce et égale.
 
 ## En appoint
-N’emprunter qu’un panneau de claustra en bois sombre avec une touche de céladon.
+N’empruntez qu’un panneau de claustra en bois sombre avec une touche de céladon.
 
 ## À éviter
 Dragons, lanternes et or partout, jaune impérial, copies de meubles anciens entassées, calligraphie en papier peint, décor de fête rouge et or.

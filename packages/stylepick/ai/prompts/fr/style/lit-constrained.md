@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Choisir une règle et l’appliquer partout : uniquement des carrés, une couleur toujours absente, chaque ligne permutation de la précédente. Tracer en noir sur blanc cassé des treillis, des grilles de mots croisés, des parcours du cavalier et des roues combinatoires, avec du rouge, du bleu et du jaune dans certaines cases. Le motif doit pouvoir se vérifier.
+Choisissez une règle et appliquez-la partout : uniquement des carrés, une couleur toujours absente, chaque ligne permutation de la précédente. Tracez en noir sur blanc cassé des treillis, des grilles de mots croisés, des parcours du cavalier et des roues combinatoires, avec du rouge, du bleu et du jaune dans certaines cases. Le motif doit pouvoir se vérifier.
 
 ## En appoint
-N’emprunter qu’une règle visible, par exemple une grille où chaque ligne permute la précédente.
+N’empruntez qu’une règle visible, par exemple une grille où chaque ligne permute la précédente.
 
 ## À éviter
 Soupe de lettres au hasard, faux mots lisibles, ornement sans règle, dégradés.
@@ -22,4 +22,4 @@ Soupe de lettres au hasard, faux mots lisibles, ornement sans règle, dégradés
 `Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
 
 ## Ton des textes
-Écrire sous une règle annoncée : une lettre bannie, un nombre de mots fixe, des palindromes, des initiales imposées ; joueur, exact et fier du tour. Ne pas tricher avec la règle ni expliquer la blague. Exemple (sans la lettre e) : Un chat lourd dormait sur un tapis, sans un bruit.
+Écrivez sous une règle annoncée : une lettre bannie, un nombre de mots fixe, des palindromes, des initiales imposées ; joueur, exact et fier du tour. Ne trichez pas avec la règle et n’expliquez pas la blague. Exemple (sans la lettre e) : Un chat lourd dormait sur un tapis, sans un bruit.

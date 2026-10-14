@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Garder le tissu lui-même blanc ou blanc cassé, fin, un peu vaporeux, au tombé souple et à la trame visible. Mettre toute la couleur dans une ou deux bandes le long du bord, larges d’une main au plus. Remplir chaque bande de petite géométrie en trame supplémentaire : losanges, zigzags, triangles en escalier et petites étoiles, or, vert, rouge et bleu, répétés serré. Laisser le champ blanc nu, au moins les quatre cinquièmes de la surface.
+Gardez le tissu lui-même blanc ou blanc cassé, fin, un peu vaporeux, au tombé souple et à la trame visible. Mettez toute la couleur dans une ou deux bandes le long du bord, larges d’une main au plus. Remplissez chaque bande de petite géométrie en trame supplémentaire : losanges, zigzags, triangles en escalier et petites étoiles, or, vert, rouge et bleu, répétés serré. Laissez le champ blanc nu, au moins les quatre cinquièmes de la surface.
 
 ## En appoint
-N’emprunter qu’une bordure géométrique étroite et multicolore sur blanc.
+N’empruntez qu’une bordure géométrique étroite et multicolore sur blanc.
 
 ## À éviter
 Croix ou motifs d’église, couleur étalée sur tout le tissu, textures grossières et lourdes, bordures imprimées sans trame tissée.

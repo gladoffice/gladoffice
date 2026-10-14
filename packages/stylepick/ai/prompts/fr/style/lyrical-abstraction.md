@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Verser de la peinture diluée sur une toile brute non préparée et la laisser imbiber et couler, pour que la couleur teigne la trame et que les bords bavent doucement. Superposer des voiles translucides, rose sur bleu ciel, or pâle sur lilas, qui font naître une troisième couleur là où ils se rencontrent. Guider les coulées en inclinant la toile plutôt qu’au pinceau : ni gestes appuyés, ni bords durs. Laisser au moins un tiers de toile nue et faire filer la couleur hors d’un côté.
+Versez de la peinture diluée sur une toile brute non préparée et laissez-la imbiber et couler, pour que la couleur teigne la trame et que les bords bavent doucement. Superposez des voiles translucides, rose sur bleu ciel, or pâle sur lilas, qui font naître une troisième couleur là où ils se rencontrent. Guidez les coulées en inclinant la toile plutôt qu’au pinceau : ni gestes appuyés, ni bords durs. Laissez au moins un tiers de toile nue et faites filer la couleur hors d’un côté.
 
 ## En appoint
-N’emprunter qu’une tache translucide qui bave dans la toile nue.
+N’empruntez qu’une tache translucide qui bave dans la toile nue.
 
 ## À éviter
 Empâtements épais, bords durs, gestes violents et tranchants, couleurs sombres et boueuses, surface remplie bord à bord.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Laisser la matière et le geste faire l’image : peinture jetée, versée, égouttée, étalée aux pieds ou projetée depuis une corde ; émail épais qui s’accumule et se craquelle ; papier crevé ; boue ou sable pressés dedans. Couleurs franches et directes, rouge, noir, jaune, bleu et blanc, souvent sorties du pot. Garder les traces de l’acte bien lisibles : sens des éclaboussures, marques de talon, coulures qui débordent. Le sujet n’apparaît au mieux qu’en silhouette grossière sous la peinture.
+Laissez la matière et le geste faire l’image : peinture jetée, versée, égouttée, étalée aux pieds ou projetée depuis une corde ; émail épais qui s’accumule et se craquelle ; papier crevé ; boue ou sable pressés dedans. Couleurs franches et directes, rouge, noir, jaune, bleu et blanc, souvent sorties du pot. Gardez les traces de l’acte bien lisibles : sens des éclaboussures, marques de talon, coulures qui débordent. Le sujet n’apparaît au mieux qu’en silhouette grossière sous la peinture.
 
 ## En appoint
-N’emprunter qu’une épaisse éclaboussure rouge ou noire avec ses coulures.
+N’empruntez qu’une épaisse éclaboussure rouge ou noire avec ses coulures.
 
 ## À éviter
 Éclaboussures décoratives bien sages, brosses numériques prédéfinies, composition équilibrée, figures d’artistes en action, copie des œuvres d’un artiste connu.

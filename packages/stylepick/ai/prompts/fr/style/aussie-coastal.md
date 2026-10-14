@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Travailler sous une lumière de midi dure, avec des matériaux blanchis par le soleil : terrasses en bois grisé, murs chaulés, sable, lin, rotin, terre cuite. Couleurs pâles et passées : blanc crayeux, sable, vert sauge d’eucalyptus, un bleu de ciel franc, et un seul corail ou moutarde délavé. Ombres courtes et nettes. Composer ouvert, de grands aplats de ciel ou de mur, peu d’objets ; des banksias et des eucalyptus plutôt que des palmiers.
+Travaillez sous une lumière de midi dure, avec des matériaux blanchis par le soleil : terrasses en bois grisé, murs chaulés, sable, lin, rotin, terre cuite. Couleurs pâles et passées : blanc crayeux, sable, vert sauge d’eucalyptus, un bleu de ciel franc, et un seul corail ou moutarde délavé. Ombres courtes et nettes. Composez ouvert, de grands aplats de ciel ou de mur, peu d’objets ; des banksias et des eucalyptus plutôt que des palmiers.
 
 ## En appoint
-N’emprunter que le vert sauge d’eucalyptus avec un bleu franc sur blanc blanchi.
+N’empruntez que le vert sauge d’eucalyptus avec un bleu franc sur blanc blanchi.
 
 ## À éviter
 Clichés de kangourous et de koalas, motifs de peinture à points aborigène, palmiers et flamants tropicaux, couleurs de plage fluo, style yacht marine et blanc.

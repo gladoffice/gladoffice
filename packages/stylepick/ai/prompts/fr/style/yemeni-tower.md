@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner de hautes façades étroites en brique crue ou en pisé brun, de cinq à huit étages, aux petites fenêtres superposées. Souligner chaque fenêtre, chaque arc et chaque ligne d’étage de gypse blanc éclatant : zigzags, points, chevrons et bandes ajourées. Couronner les fenêtres d’impostes en demi-lune de verre coloré, rouge, bleu, vert et jaune. Une lumière claire d’altitude fait briller le blanc sur le brun ; le ciel occupe un tiers du cadre.
+Dessinez de hautes façades étroites en brique crue ou en pisé brun, de cinq à huit étages, aux petites fenêtres superposées. Soulignez chaque fenêtre, chaque arc et chaque ligne d’étage de gypse blanc éclatant : zigzags, points, chevrons et bandes ajourées. Couronnez les fenêtres d’impostes en demi-lune de verre coloré, rouge, bleu, vert et jaune. Une lumière claire d’altitude fait briller le blanc sur le brun ; le ciel occupe un tiers du cadre.
 
 ## En appoint
-N’emprunter qu’une frise blanche en zigzag sur brun chaud, ou une imposte de verre coloré.
+N’empruntez qu’une frise blanche en zigzag sur brun chaud, ou une imposte de verre coloré.
 
 ## À éviter
 Clichés de désert et de chameaux, béton gris, bordures blanches sans motif, foules.

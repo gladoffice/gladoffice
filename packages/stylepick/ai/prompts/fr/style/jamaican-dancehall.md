@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre des aplats au pinceau chargé sur panneau ou contreplaqué : épais contours noirs, blocs rose, jaune, vert et orange fluo, et des piles d’enceintes comme motif principal. Les titres sont grands, condensés, ombrés, serrés d’un bord à l’autre ; les poser dans la mise en page, jamais dans l’image. Garder les bords de pinceau et quelques coulures, et ne laisser presque aucun vide.
+Peignez des aplats au pinceau chargé sur panneau ou contreplaqué : épais contours noirs, blocs rose, jaune, vert et orange fluo, et des piles d’enceintes comme motif principal. Les titres sont grands, condensés, ombrés, serrés d’un bord à l’autre ; posez-les dans la mise en page, jamais dans l’image. Gardez les bords de pinceau et quelques coulures, et ne laissez presque aucun vide.
 
 ## En appoint
-N’emprunter qu’un bloc de couleur fluo cerné d’un épais trait noir.
+N’empruntez qu’un bloc de couleur fluo cerné d’un épais trait noir.
 
 ## À éviter
 Dégradés vectoriels propres, le rouge, or et vert de symboles religieux ou nationaux en décor, visages, palmiers de carte postale.

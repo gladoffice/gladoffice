@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image comme un collage de sources qui ne s’accordent pas : une gravure, un instantané, un schéma, un aplat de couleur. Emboîter des cadres, montrer une image qui contient une copie plus petite d’elle-même, laisser voir découpes et ruban adhésif. Papier blanc cassé, noir et une ou deux primaires en aplat.
+Construisez l’image comme un collage de sources qui ne s’accordent pas : une gravure, un instantané, un schéma, un aplat de couleur. Emboîtez des cadres, montrez une image qui contient une copie plus petite d’elle-même, laissez voir découpes et ruban adhésif. Papier blanc cassé, noir et une ou deux primaires en aplat.
 
 ## En appoint
-N’emprunter qu’un cadre dans le cadre ou une découpe visible.
+N’empruntez qu’un cadre dans le cadre ou une découpe visible.
 
 ## À éviter
 Fouillis sans idée, filtres glitch, œuvres célèbres recopiées, faux texte lisible.
@@ -22,4 +22,4 @@ Fouillis sans idée, filtres glitch, œuvres célèbres recopiées, faux texte l
 `Postmodern-fiction collage of {subject}: mismatched fragments of engravings, snapshots and diagrams, frames within frames, a picture containing a smaller copy of itself, visible cut-paper edges and tape, flat primary accents on off-white. No text, no readable words, no logos, no faces.`
 
 ## Ton des textes
-Prose consciente d’elle-même qui s’adresse au lecteur, mélange les genres et s’annote ; ton pince-sans-rire, listes, ruptures de registre. Éviter la suffisance et les clins d’œil d’initiés. Exemple : Cette phrase devait parler de la mer, mais la mer a refusé de venir.
+Prose consciente d’elle-même qui s’adresse au lecteur, mélange les genres et s’annote ; ton pince-sans-rire, listes, ruptures de registre. Évitez la suffisance et les clins d’œil d’initiés. Exemple : Cette phrase devait parler de la mer, mais la mer a refusé de venir.

@@ -16,7 +16,7 @@ Montrez une toile tissée à plat, jamais un vêtement porté. Le fond est un co
 N’empruntez qu’une bande horizontale de petits oiseaux et de losanges en gradins sur rouge.
 
 ## À éviter
-Vêtements portés, tissu imprimé lisse, courbes qui ignorent la grille du tissage, couleurs ternes, bric-à-brac de boutique de souvenirs.
+Vêtements portés, motifs de textiles cérémoniels et motifs réservés, tissu imprimé lisse, courbes qui ignorent la grille du tissage, couleurs ternes, bric-à-brac de boutique de souvenirs.
 
 ## Modèle de prompt d’image
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces.`
+`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`

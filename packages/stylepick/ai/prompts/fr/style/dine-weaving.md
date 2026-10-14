@@ -19,4 +19,4 @@ N’empruntez qu’une bande de losanges dentelés gris, noirs et rouge profond.
 Figures cérémonielles et motifs de peinture de sable, plumes et coiffes, souvenirs turquoise et attrape-rêves, tissu imprimé brillant, lignes courbes.
 
 ## Modèle de prompt d’image
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures.`
+`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`

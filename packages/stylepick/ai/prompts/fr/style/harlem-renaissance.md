@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à la gouache en couches plates sur papier : silhouettes stylisées d’immeubles, d’arbres et d’instruments en dégradés d’une seule couleur, du violet au prune, avec or et crème pour la lumière. Faire rayonner d’une source des anneaux concentriques ou des rais anguleux, et changer le ton d’une forme là où elle croise un anneau. Répéter diagonales et formes en gradins, au rythme Art déco. Les personnages éventuels restent des silhouettes allongées sans traits du visage, jamais caricaturées.
+Peignez à la gouache en couches plates sur papier : silhouettes stylisées d’immeubles, d’arbres et d’instruments en dégradés d’une seule couleur, du violet au prune, avec or et crème pour la lumière. Faites rayonner d’une source des anneaux concentriques ou des rais anguleux, et changez le ton d’une forme là où elle croise un anneau. Répétez diagonales et formes en gradins, au rythme Art déco. Les personnages éventuels restent des silhouettes allongées sans traits du visage, jamais caricaturées.
 
 ## En appoint
-N’emprunter que des anneaux de lumière concentriques qui traversent des silhouettes violettes en aplat.
+N’empruntez que des anneaux de lumière concentriques qui traversent des silhouettes violettes en aplat.
 
 ## À éviter
 Caricature ou traits exagérés, clichés de costumes des années folles, modelé réaliste, trop de couleurs sans lien, fini brillant.

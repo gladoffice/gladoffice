@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire un motif d’étoiles avec de petites pièces de terre cuite émaillée taillées à la main : une étoile à huit ou douze branches au centre, qui rayonne en polygones entrelacés et en fins galons. Chaque pièce est une forme séparée, cernée d’un joint fin. Vert profond, cobalt, ocre, rouge sang-de-bœuf, noir et blanc, un seul émail uni par pièce. La surface est brillante mais inégale, et chaque pièce prend la lumière sous un angle différent.
+Construisez un motif d’étoiles avec de petites pièces de terre cuite émaillée taillées à la main : une étoile à huit ou douze branches au centre, qui rayonne en polygones entrelacés et en fins galons. Chaque pièce est une forme séparée, cernée d’un joint fin. Vert profond, cobalt, ocre, rouge sang-de-bœuf, noir et blanc, un seul émail uni par pièce. La surface est brillante mais inégale, et chaque pièce prend la lumière sous un angle différent.
 
 ## En appoint
-N’emprunter qu’une rosace étoilée en pièces émaillées taillées main.
+N’empruntez qu’une rosace étoilée en pièces émaillées taillées main.
 
 ## À éviter
 Textures de carrelage imprimées sans joints, étoiles vectorielles parfaites et plates, couleurs délavées, clichés de lanternes et d’épices.

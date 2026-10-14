@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre usines, silos, châteaux d’eau et ponts comme des volumes géométriques lisses : cylindres, blocs, toits en gradins. Supprimer saleté, fumée et personnages. Modeler les surfaces à plat, presque sans trace de pinceau, et tailler les ombres en plans diagonaux nets. Gris pâle, bleu acier, crème et un seul rouge brique, avec un ciel clair et vide sur le tiers supérieur. Vue légèrement en contre-plongée, pour des bâtiments monumentaux et immobiles.
+Peignez usines, silos, châteaux d’eau et ponts comme des volumes géométriques lisses : cylindres, blocs, toits en gradins. Supprimez saleté, fumée et personnages. Modelez les surfaces à plat, presque sans trace de pinceau, et taillez les ombres en plans diagonaux nets. Gris pâle, bleu acier, crème et un seul rouge brique, avec un ciel clair et vide sur le tiers supérieur. Vue légèrement en contre-plongée, pour des bâtiments monumentaux et immobiles.
 
 ## En appoint
-N’emprunter qu’une ombre diagonale nette sur un volume lisse et pâle.
+N’empruntez qu’une ombre diagonale nette sur un volume lisse et pâle.
 
 ## À éviter
 Touches visibles, crasse et fumée, foules d’ouvriers, drame de coucher de soleil, détails encombrés.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image uniquement avec des plans plats aux bords nets, tracés à la règle et au compas : carrés, bandes, triangles, cercles, arcs. Répéter un module selon une progression, en le décalant, le faisant pivoter ou en escalier, pour que le rythme crée un mouvement apparent ou une bascule fond-forme. Fond blanc ou noir, une à trois couleurs plates. Laisser de grandes zones de fond nu. Le sujet n’apparaît que comme structure ou proportion.
+Construisez l’image uniquement avec des plans plats aux bords nets, tracés à la règle et au compas : carrés, bandes, triangles, cercles, arcs. Répétez un module selon une progression, en le décalant, le faisant pivoter ou en escalier, pour que le rythme crée un mouvement apparent ou une bascule fond-forme. Fond blanc ou noir, une à trois couleurs plates. Laissez de grandes zones de fond nu. Le sujet n’apparaît que comme structure ou proportion.
 
 ## En appoint
-N’emprunter qu’un module en escalier de bandes nettes dans une seule couleur primaire.
+N’empruntez qu’un module en escalier de bandes nettes dans une seule couleur primaire.
 
 ## À éviter
 Texture, dégradés ou traces de pinceau, hasard décoratif, clichés tropicaux, trop de couleurs qui se disputent.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre de grandes forces à l’encre mouillée sur papier : un fleuve qui déferle au pied de hautes falaises, des vagues brisées sur la roche, des pins courbés par le vent, un ciel immense. Coups de pinceau larges et rapides, bords en pinceau sec, noirs profonds, un seul accent rouille au plus. Figures minuscules, composition qui balaie en diagonale.
+Peignez de grandes forces à l’encre mouillée sur papier : un fleuve qui déferle au pied de hautes falaises, des vagues brisées sur la roche, des pins courbés par le vent, un ciel immense. Coups de pinceau larges et rapides, bords en pinceau sec, noirs profonds, un seul accent rouille au plus. Figures minuscules, composition qui balaie en diagonale.
 
 ## En appoint
-N’emprunter qu’un grand trait d’encre noire mouillée au bord en pinceau sec.
+N’empruntez qu’un grand trait d’encre noire mouillée au bord en pinceau sec.
 
 ## À éviter
 Poses de film d’arts martiaux, armures et carnage, calligraphie et sceaux en décor, lavis pâles et timides.
@@ -22,4 +22,4 @@ Poses de film d’arts martiaux, armures et carnage, calligraphie et sceaux en d
 `Heroic Song-dynasty lyric mood for {subject}: a great river surging below towering cliffs, sweeping wind, waves breaking on rock, bold wet black ink with flying dry-brush strokes on paper, wide dramatic diagonal space. No text, no calligraphy, no seals, no logos, no faces.`
 
 ## Ton des textes
-Vers amples qui passent en quelques temps du paysage à l’histoire puis à soi ; verbes forts, grands nombres, grandes distances, un rire face au destin. Éviter l’emphase sans image. Exemple (inédit) : Le fleuve a emporté mille ans ; ce soir je lui verse encore une coupe.
+Vers amples qui passent en quelques temps du paysage à l’histoire puis à soi ; verbes forts, grands nombres, grandes distances, un rire face au destin. Évitez l’emphase sans image. Exemple (inédit) : Le fleuve a emporté mille ans ; ce soir je lui verse encore une coupe.

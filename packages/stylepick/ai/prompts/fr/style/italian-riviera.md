@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Étager des façades pastel à flanc de colline au-dessus d’un petit port : murs ocre, saumon, abricot et jaune citron, volets verts, encadrements de fenêtres peints en trompe-l’œil, toits de tuiles. Ajouter des rangées de parasols rayés, des citrons avec leurs feuilles, des balcons en fer forgé, une mer bleu profond. Lumière de fin de matinée, vive, aux ombres chaudes. Composer par couches de la mer à la colline, les couleurs serrées en une bande dense et gaie.
+Étagez des façades pastel à flanc de colline au-dessus d’un petit port : murs ocre, saumon, abricot et jaune citron, volets verts, encadrements de fenêtres peints en trompe-l’œil, toits de tuiles. Ajoutez des rangées de parasols rayés, des citrons avec leurs feuilles, des balcons en fer forgé, une mer bleu profond. Lumière de fin de matinée, vive, aux ombres chaudes. Composez par couches de la mer à la colline, les couleurs serrées en une bande dense et gaie.
 
 ## En appoint
-N’emprunter qu’une rayure de parasol, jaune citron sur bleu mer.
+N’empruntez qu’une rayure de parasol, jaune citron sur bleu mer.
 
 ## À éviter
 Clichés de scooter et de gondole, enseignes d’hôtels ou de marques réelles, filtres de carte postale sursaturés, le blanc et bleu grec.

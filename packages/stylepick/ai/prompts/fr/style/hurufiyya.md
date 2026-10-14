@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image avec de larges traits calligraphiques tirés au pinceau plat ou au couteau : pleins et déliés, attaques en crochet, longs balayages horizontaux, verticales empilées. Les traits suivent le rythme de l’écriture arabe sans jamais former une lettre ni un mot. Les poser sur un fond gratté de sable, d’ocre et de terre d’ombre, avec un trait principal noir et quelques touches de feuille d’or. Un geste domine ; les autres restent des échos pâles, à demi effacés.
+Construisez l’image avec de larges traits calligraphiques tirés au pinceau plat ou au couteau : pleins et déliés, attaques en crochet, longs balayages horizontaux, verticales empilées. Les traits suivent le rythme de l’écriture arabe sans jamais former une lettre ni un mot. Posez-les sur un fond gratté de sable, d’ocre et de terre d’ombre, avec un trait principal noir et quelques touches de feuille d’or. Un geste domine ; les autres restent des échos pâles, à demi effacés.
 
 ## En appoint
-N’emprunter qu’un grand balayage calligraphique plein-délié, traité comme une forme.
+N’empruntez qu’un grand balayage calligraphique plein-délié, traité comme une forme.
 
 ## À éviter
 Mots ou versets lisibles, alphabets réels en décor, calligraphie numérique trop propre, médaillons symétriques, gestes qui se disputent l’image.

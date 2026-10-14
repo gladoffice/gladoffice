@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer un atelier de chaumière habité : bouquets d’herbes sèches pendus aux poutres, rangées de fioles et de bocaux aux étiquettes d’allure manuscrite mais illisibles, bougies, mortier et pilon, bouilloire en fonte, croissant de lune à la fenêtre. Lumière ambrée de bougie contre un violet de crépuscule et un vert sauge. Peindre en gouache ou aquarelle douce, étagères chargées mais ordonnées.
+Montrez un atelier de chaumière habité : bouquets d’herbes sèches pendus aux poutres, rangées de fioles et de bocaux aux étiquettes d’allure manuscrite mais illisibles, bougies, mortier et pilon, bouilloire en fonte, croissant de lune à la fenêtre. Lumière ambrée de bougie contre un violet de crépuscule et un vert sauge. Peignez en gouache ou aquarelle douce, étagères chargées mais ordonnées.
 
 ## En appoint
-N’emprunter que les herbes séchées suspendues et les fioles à la lumière des bougies.
+N’empruntez que les herbes séchées suspendues et les fioles à la lumière des bougies.
 
 ## À éviter
 Les pentagrammes et autres symboles occultes, la sorcière caricaturale au visage vert, l’orange et noir d’Halloween, l’éclairage de film d’horreur.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Ouvrir sur une seule grande phrase : une ligne courte dans un sans très gras, qui remplit le premier écran sur un aplat de couleur saturée. Alterner deux ou trois aplats à pleine intensité avec de grandes images de campagne. Animation rapide et joueuse : coupes franches, glissements, texte qui se met en place d’un coup. Les projets suivent brief, idée, résultat, l’idée tenant en une image forte.
+Ouvrez sur une seule grande phrase : une ligne courte dans un sans très gras, qui remplit le premier écran sur un aplat de couleur saturée. Alternez deux ou trois aplats à pleine intensité avec de grandes images de campagne. Animation rapide et joueuse : coupes franches, glissements, texte qui se met en place d’un coup. Les projets suivent brief, idée, résultat, l’idée tenant en une image forte.
 
 ## En appoint
-N’emprunter qu’une accroche démesurée sur un aplat de couleur franche.
+N’empruntez qu’une accroche démesurée sur un aplat de couleur franche.
 
 ## À éviter
 Ampoules, fusées, mégaphones, brainstormings couverts de notes adhésives, trophées en image principale, mots à la mode en titre, équipes de banque d’images hilares devant un ordinateur.
@@ -22,4 +22,4 @@ Ampoules, fusées, mégaphones, brainstormings couverts de notes adhésives, tro
 `Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
 
 ## Au-delà des codes
-Photographier le travail dans la rue, sur de vraies affiches, écrans et emballages ; laisser chaque projet prendre les couleurs du client dans un cadre d’agence fixe ; remplacer le manifeste par un résultat concret par projet.
+Photographiez le travail dans la rue, sur de vraies affiches, écrans et emballages ; laissez chaque projet prendre les couleurs du client dans un cadre d’agence fixe ; remplacez le manifeste par un résultat concret par projet.

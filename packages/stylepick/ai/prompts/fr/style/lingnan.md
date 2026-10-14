@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Unir l’encre et le pinceau chinois à l’observation occidentale de la lumière et de l’air. Poser d’abord des fonds doux en dégradé, brume, crépuscule ou pluie, en couleur humide, puis peindre le sujet en traits d’encre et en couleurs naturelles : feuilles de bananier, fleurs de kapokier, litchis, aigrettes, buffles, rivières et collines du Sud. Donner à la lumière une direction réelle et un peu de profondeur, les lointains se dissolvant dans la brume. Garder un tiers de la feuille en atmosphère teintée, pas en papier nu.
+Unissez l’encre et le pinceau chinois à l’observation occidentale de la lumière et de l’air. Posez d’abord des fonds doux en dégradé, brume, crépuscule ou pluie, en couleur humide, puis peignez le sujet en traits d’encre et en couleurs naturelles : feuilles de bananier, fleurs de kapokier, litchis, aigrettes, buffles, rivières et collines du Sud. Donnez à la lumière une direction réelle et un peu de profondeur, les lointains se dissolvant dans la brume. Gardez un tiers de la feuille en atmosphère teintée, pas en papier nu.
 
 ## En appoint
-N’emprunter qu’un lavis brumeux en dégradé derrière une plante nette à l’encre et en couleur.
+N’empruntez qu’un lavis brumeux en dégradé derrière une plante nette à l’encre et en couleur.
 
 ## À éviter
 Modelé dur de peinture à l’huile, fonds plats et vides, contours raides, paysages tempérés du Nord, fausses inscriptions.

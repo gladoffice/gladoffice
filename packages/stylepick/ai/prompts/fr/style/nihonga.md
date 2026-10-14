@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre avec des pigments minéraux broyés liés à la colle animale, sur soie ou washi, pour que la couleur forme une couche mate, fine et légèrement granuleuse. Garder des formes plates et élégantes aux contours doux ; suggérer le volume par de légers écarts de ton, jamais par des ombres portées. Sujets de nature saisonnière : iris, herbes d’automne, érables, vagues, grues. Poser la feuille d’or ou d’argent en fond plat, ou dans les nuages et l’eau, contre malachite, azurite, blanc de coquille et vermillon.
+Peignez avec des pigments minéraux broyés liés à la colle animale, sur soie ou washi, pour que la couleur forme une couche mate, fine et légèrement granuleuse. Gardez des formes plates et élégantes aux contours doux ; suggérez le volume par de légers écarts de ton, jamais par des ombres portées. Sujets de nature saisonnière : iris, herbes d’automne, érables, vagues, grues. Posez la feuille d’or ou d’argent en fond plat, ou dans les nuages et l’eau, contre malachite, azurite, blanc de coquille et vermillon.
 
 ## En appoint
-N’emprunter qu’un fond de feuille d’or derrière une plante plate vert malachite.
+N’empruntez qu’un fond de feuille d’or derrière une plante plate vert malachite.
 
 ## À éviter
 Brillant et ombres portées de peinture à l’huile, contours de dessin animé, paillettes à la place de la feuille, motifs touristiques entassés.

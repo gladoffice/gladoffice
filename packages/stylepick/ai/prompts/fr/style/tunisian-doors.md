@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer une seule porte de bois cintrée, peinte en bleu ou jaune saturé, dans un mur blanchi à la chaux. Y planter des motifs de clous noirs à tête ronde : un arc qui reprend l’encadrement, des rosaces, des losanges, des colonnes et une bordure. Espacer les clous régulièrement, d’environ un pouce. Ajouter au besoin une petite porte intégrée ou un heurtoir de laiton. Soleil dur, ombres nettes ; le mur blanc occupe au moins un tiers du cadre.
+Montrez une seule porte de bois cintrée, peinte en bleu ou jaune saturé, dans un mur blanchi à la chaux. Plantez-y des motifs de clous noirs à tête ronde : un arc qui reprend l’encadrement, des rosaces, des losanges, des colonnes et une bordure. Espacez les clous régulièrement, d’environ un pouce. Ajoutez au besoin une petite porte intégrée ou un heurtoir de laiton. Soleil dur, ombres nettes ; le mur blanc occupe au moins un tiers du cadre.
 
 ## En appoint
-N’emprunter qu’une bordure de têtes de clous noires sur bleu saturé.
+N’empruntez qu’une bordure de têtes de clous noires sur bleu saturé.
 
 ## À éviter
 Turquoise « méditerranéen » générique sans clous, chats et pots de fleurs, peinture pastel délavée, rues encombrées.

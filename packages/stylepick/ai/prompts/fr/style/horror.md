@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Suggérer plutôt que montrer. Une seule source de lumière faible et inégale, ampoule qui clignote ou faisceau de lampe torche, et de longues ombres sur la plus grande part de l’image. Tout désaturer vers le gris-vert, en gardant une seule teinte chaude à peine présente. Placer un détail légèrement faux : une porte entrouverte d’une main, une chaise tournée vers le mur, une forme au bord de la lumière. Laisser la menace hors champ, de grandes zones vides et sombres.
+Suggérez plutôt que de montrer. Une seule source de lumière faible et inégale, ampoule qui clignote ou faisceau de lampe torche, et de longues ombres sur la plus grande part de l’image. Désaturez tout vers le gris-vert, en gardant une seule teinte chaude à peine présente. Placez un détail légèrement faux : une porte entrouverte d’une main, une chaise tournée vers le mur, une forme au bord de la lumière. Laissez la menace hors champ, de grandes zones vides et sombres.
 
 ## En appoint
-N’emprunter qu’une source de lumière faible et inégale, avec de longues ombres sur un espace vide.
+N’empruntez qu’une source de lumière faible et inégale, avec de longues ombres sur un espace vide.
 
 ## À éviter
 Le gore, les monstres montrés en entier, les visages qui surgissent, le graphisme rouge et noir des films sanglants, les filtres de brouillard bon marché.

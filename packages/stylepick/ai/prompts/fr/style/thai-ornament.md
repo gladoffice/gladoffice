@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Remplir des panneaux encadrés de volutes en flammes : chaque motif est une feuille pointue qui s’enroule vers le haut et se divise en pointes plus petites, reliées par des vrilles souples. Les poser à la feuille d’or sur laque rouge profond ou noire, en répétitions symétriques serrées, l’or et le fond occupant à peu près la même surface. Border les panneaux de galons étroits de petites flammes ou de pétales. Des traits fins et nets, une laque au doux brillant.
+Remplissez des panneaux encadrés de volutes en flammes : chaque motif est une feuille pointue qui s’enroule vers le haut et se divise en pointes plus petites, reliées par des vrilles souples. Posez-les à la feuille d’or sur laque rouge profond ou noire, en répétitions symétriques serrées, l’or et le fond occupant à peu près la même surface. Bordez les panneaux de galons étroits de petites flammes ou de pétales. Des traits fins et nets, une laque au doux brillant.
 
 ## En appoint
-N’emprunter qu’un galon étroit de volutes dorées sur rouge profond ou noir.
+N’empruntez qu’un galon étroit de volutes dorées sur rouge profond ou noir.
 
 ## À éviter
 Bouddhas, divinités, gardiens de temple ou toute figure sacrée, clichés d’éléphants, jaune à plat au lieu de feuille d’or, volutes lâches sans symétrie.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre la campagne en collines rondes et gonflées, rayées de sillons, ponctuées d’arbres dodus en boule ou en cône, avec une grange ou une ferme pour l’échelle. Tous les contours sont courbes ; répéter ces courbes dans les champs, les routes et les nuages pour que la terre semble onduler. Or blé, ocre, vert sauge, rouge grange et ciel bleu net. Surfaces lisses, touche petite et régulière, horizon haut pour que les champs remplissent le cadre.
+Peignez la campagne en collines rondes et gonflées, rayées de sillons, ponctuées d’arbres dodus en boule ou en cône, avec une grange ou une ferme pour l’échelle. Tous les contours sont courbes ; répétez ces courbes dans les champs, les routes et les nuages pour que la terre semble onduler. Or blé, ocre, vert sauge, rouge grange et ciel bleu net. Surfaces lisses, touche petite et régulière, horizon haut pour que les champs remplissent le cadre.
 
 ## En appoint
-N’emprunter que les collines rayées et ondulantes sous un horizon haut.
+N’empruntez que les collines rayées et ondulantes sous un horizon haut.
 
 ## À éviter
 Réalisme rugueux, lumière dure, machines modernes, drapeaux et symboles patriotiques, paysans caricaturés.

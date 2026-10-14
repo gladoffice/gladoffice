@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre de grandes fleurs et des oiseaux d’un pinceau sûr et rapide qui unit encre et couleur vive : pivoines, glycines, chrysanthèmes, coqs, pies, fruits et légumes. Poser d’abord une charpente de branches et de feuilles à l’encre sombre et humide, sans contour, puis déposer rouge carmin, jaune gomme-gutte, vert minéral et indigo saturés dans l’encre encore humide, pour que les bords se fondent un peu. Composer en diagonale, une masse lourde et une longue branche qui s’échappe ; laisser un quart du papier nu.
+Peignez de grandes fleurs et des oiseaux d’un pinceau sûr et rapide qui unit encre et couleur vive : pivoines, glycines, chrysanthèmes, coqs, pies, fruits et légumes. Posez d’abord une charpente de branches et de feuilles à l’encre sombre et humide, sans contour, puis déposez rouge carmin, jaune gomme-gutte, vert minéral et indigo saturés dans l’encre encore humide, pour que les bords se fondent un peu. Composez en diagonale, une masse lourde et une longue branche qui s’échappe ; laissez un quart du papier nu.
 
 ## En appoint
-N’emprunter qu’une grande fleur rouge en couleur humide contre des feuilles d’encre sombre.
+N’empruntez qu’une grande fleur rouge en couleur humide contre des feuilles d’encre sombre.
 
 ## À éviter
 Dessin serré cerné puis rempli, teintes pastel, dispositions symétriques, fausses inscriptions, nostalgie des affiches-calendriers du vieux Shanghai.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Couvrir chaque surface d’éclat : strass alignés, paillettes fines, cœurs en chrome rose, pinces papillon, téléphone à clapet incrusté de cristaux, velours et vinyle verni. Rose vif et rose bonbon en tête, chrome argent et bleu pâle en soutien. Poser des étincelles en étoile sur les points les plus brillants et un halo blanc doux. Mise en page chargée et centrée, objets empilés comme sur la coiffeuse d’une adolescente.
+Couvrez chaque surface d’éclat : strass alignés, paillettes fines, cœurs en chrome rose, pinces papillon, téléphone à clapet incrusté de cristaux, velours et vinyle verni. Rose vif et rose bonbon en tête, chrome argent et bleu pâle en soutien. Posez des étincelles en étoile sur les points les plus brillants et un halo blanc doux. Mise en page chargée et centrée, objets empilés comme sur la coiffeuse d’une adolescente.
 
 ## En appoint
-N’emprunter que des rangées de strass et une étincelle en étoile sur du chrome rose.
+N’empruntez que des rangées de strass et une étincelle en étoile sur du chrome rose.
 
 ## À éviter
 Les palettes sourdes, les surfaces mates, les logos ou monogrammes de marque, les mises en page minimalistes.

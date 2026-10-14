@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer le travail et la vie urbaine ordinaires : coins de rue, ateliers, docks, outils, charrettes chargées. Des formes robustes et simplifiées, contours fermes et larges plans, comme une peinture murale. Garder les personnages au loin, de dos ou penchés sur leur tâche, jamais en pose héroïque. Palette sobre : terre d’ombre, gris, ardoise, ocre et un rouge brique éteint. Composition horizontale et stable, lumière basse et égale.
+Montrez le travail et la vie urbaine ordinaires : coins de rue, ateliers, docks, outils, charrettes chargées. Des formes robustes et simplifiées, contours fermes et larges plans, comme une peinture murale. Gardez les personnages au loin, de dos ou penchés sur leur tâche, jamais en pose héroïque. Palette sobre : terre d’ombre, gris, ardoise, ocre et un rouge brique éteint. Composition horizontale et stable, lumière basse et égale.
 
 ## En appoint
-N’emprunter que la palette terre d’ombre et ardoise avec des formes robustes et cernées.
+N’empruntez que la palette terre d’ombre et ardoise avec des formes robustes et cernées.
 
 ## À éviter
 Drapeaux, emblèmes de parti, slogans et poings levés, poses héroïques, couleurs saturées, fini brillant.

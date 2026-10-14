@@ -2,7 +2,7 @@
 id: conceptual-art
 dimension: style
 name: "Art conceptuel"
-summary: "L’idée plutôt que l’objet : une chose simple, sa photographie et une fiche dactylographiée côte à côte sur un mur blanc."
+summary: "L’idée plutôt que l’objet : une règle simple, consignée en une rangée de photographies documentaires de même taille sur un mur blanc."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Montrez le sujet de trois façons à la fois : l’objet lui-même, une photographie noir et blanc à la même taille, et une fiche dactylographiée là où irait sa définition. Accrochez-les ou appuyez-les côte à côte, à intervalles égaux, sur un mur blanc au-dessus d’un sol gris. Lumière plate et égale, comme pour une documentation. Aucune couleur hors celle de l’objet. Laissez beaucoup de blanc autour du groupe : chaque élément doit ressembler à un relevé, pas à une image.
+Transformez le sujet en règle et ne montrez que le relevé de son exécution. Photographiez un objet simple quatre fois, en le faisant pivoter d’un quart de tour entre chaque prise, et tirez les quatre photographies noir et blanc exactement au même format. Montez-les sur carton blanc uni et accrochez-les en une rangée, à intervalles égaux, sur un mur blanc. Lumière plate et égale, comme pour une documentation. Aucune couleur hors celle de l’objet ; laissez beaucoup de blanc autour de la rangée, pour qu’elle se lise comme une preuve et non comme une image.
 
 ## En appoint
-N’empruntez qu’une fiche dactylographiée et une photographie noir et blanc présentées côte à côte.
+N’empruntez qu’une courte suite d’images documentaires de même taille.
 
 ## À éviter
-Touche expressive, décoration, éclairage dramatique, définitions citées lisibles, plus de trois éléments.
+Touche expressive, décoration, éclairage dramatique, formats ou intervalles inégaux, légendes ou texte lisible dans l’image, une seule photo vedette.
 
 ## Modèle de prompt d’image
-`Conceptual art installation about {subject}: one plain object, its black-and-white photograph and a blank typed index card side by side on a white gallery wall, clinical even light, documentation as the artwork. No readable text, no logos, no faces.`
+`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`

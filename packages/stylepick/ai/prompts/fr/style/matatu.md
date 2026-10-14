@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Traiter la surface comme une carrosserie de minibus enveloppée d’une seule fresque continue à l’aérographe : ciels dramatiques, silhouettes de villes, faune, formes abstraites de vitesse et emblèmes inventés, fondus en dégradés lisses. Par-dessus courent des bandes graphiques franches et des formes cernées en rose, cyan, jaune et vert citron fluo. Ajouter jantes chromées, vitres teintées et éclairage intérieur coloré. Tout est brillant, dense, fait pour être vu de l’autre trottoir.
+Traitez la surface comme une carrosserie de minibus enveloppée d’une seule fresque continue à l’aérographe : ciels dramatiques, silhouettes de villes, faune, formes abstraites de vitesse et emblèmes inventés, fondus en dégradés lisses. Par-dessus courent des bandes graphiques franches et des formes cernées en rose, cyan, jaune et vert citron fluo. Ajoutez jantes chromées, vitres teintées et éclairage intérieur coloré. Tout est brillant, dense, fait pour être vu de l’autre trottoir.
 
 ## En appoint
-N’emprunter qu’une bande fluo franche sur un dégradé à l’aérographe.
+N’empruntez qu’une bande fluo franche sur un dégradé à l’aérographe.
 
 ## À éviter
 Vedettes, footballeurs ou personnages de dessin animé réels, logos de marque, slogans lisibles, couleurs passées ou mates, habillage propre d’une seule teinte.

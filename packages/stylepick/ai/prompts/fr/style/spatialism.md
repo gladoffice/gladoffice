@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre toute la surface d’une seule couleur plate et saturée, rouge, blanc, bleu ou noir, puis l’ouvrir : une à cinq entailles verticales nettes, ou une constellation de perforations éparses. Montrer les bords de la toile légèrement recourbés vers l’intérieur et la profondeur sombre derrière chaque ouverture. Éclairer de trois quarts avant, pour que les entailles accrochent de fins reflets et de fines ombres. Laisser presque toute la surface intacte ; les ouvertures sont le seul événement.
+Peignez toute la surface d’une seule couleur plate et saturée, rouge, blanc, bleu ou noir, puis ouvrez-la : une à cinq entailles verticales nettes, ou une constellation de perforations éparses. Montrez les bords de la toile légèrement recourbés vers l’intérieur et la profondeur sombre derrière chaque ouverture. Éclairez de trois quarts avant, pour que les entailles accrochent de fins reflets et de fines ombres. Laissez presque toute la surface intacte ; les ouvertures sont le seul événement.
 
 ## En appoint
-N’emprunter qu’une entaille nette ou une ligne de petites perforations dans un aplat de couleur.
+N’empruntez qu’une entaille nette ou une ligne de petites perforations dans un aplat de couleur.
 
 ## À éviter
 Déchirures brutales, plusieurs couleurs, images peintes, texture sur toute la surface, trous disposés en décor.

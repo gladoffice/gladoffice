@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Technique
-Présentez le sujet comme une petite boîte en carton ou en plastique vue d’en haut, divisée en compartiments. Remplissez-les de choses bon marché : un dé, un sifflet, des cartes d’instructions pliées, une plume, une clé, des bouts de papier tamponnés. Imprimez les étiquettes en noir sur blanc avec quelques marques rouges, coupées un peu de travers. Gardez un ton léger et joueur, comme une boîte de jeu. Lumière du jour, posée à plat sur une table, avec un peu d’ombre.
+Présentez le sujet comme une petite boîte en carton ou en plastique vue d’en haut, divisée en compartiments. Remplissez-les de choses bon marché : un dé, un sifflet, des cartes blanches pliées, une plume, une clé, des bouts de papier tamponnés. Utilisez des cartes blanches sans texte, avec des empreintes géométriques noires et une ou deux marques rouges, découpées un peu de travers. Gardez un ton léger et joueur, comme une boîte de jeu. Lumière du jour, posée à plat sur une table, avec un peu d’ombre.
 
 ## En appoint
-N’empruntez qu’une étiquette imprimée noir et blanc, coupée de travers, avec un tampon rouge.
+N’empruntez qu’une carte blanche coupée de travers, avec des empreintes géométriques noires et un tampon rouge.
 
 ## À éviter
-Instructions ou slogans lisibles, matériaux précieux, présentation muséale léchée, interface numérique, fouillis sans compartiments.
+Lettres, instructions ou slogans, matériaux précieux, présentation muséale léchée, interface numérique, fouillis sans compartiments.
 
 ## Modèle de prompt d’image
-`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, cards, dice, folded paper and rubber-stamped scraps, black-and-white printed labels with no readable words, playful and homemade, seen from above. No text, no letters, no logos, no faces.`
+`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, dice, folded paper and rubber-stamped scraps, blank white cards with black geometric stamp marks and one red mark, playful and homemade, seen from above. No text, no letters, no logos, no faces.`

@@ -1,7 +1,7 @@
 ---
 id: blaue-reiter
 dimension: style
-name: "Der Blaue Reiter"
+name: "Le Cavalier bleu (Der Blaue Reiter)"
 summary: "Animaux et collines fondus en plans prismatiques de cobalt, de jaune et de cramoisi, la couleur comme émotion, au bord de l’abstraction."
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Gardez le sujet reconnaissable mais brisez-le en plans courbes qui s’emboîtent, comme vus à travers un prisme. Choisissez la couleur pour son sens, non pour l’apparence : cobalt profond pour le calme, jaune pour la chaleur, cramoisi pour le poids, du vert entre eux. Animaux, collines et arbres partagent les mêmes courbes balancées, et toute l’image bouge sur un seul rythme. Cernez certains plans de bleu sombre, comme une peinture sous verre.
+Gardez le sujet reconnaissable mais brisez-le en plans courbes qui s’emboîtent, comme vus à travers un prisme. Choisissez la couleur pour son sens, non pour l’apparence : cobalt profond pour le calme, jaune pour la chaleur, cramoisi pour le poids, du vert entre eux. Animaux, collines et arbres partagent les mêmes courbes balancées, et toute l’image bouge sur un seul rythme. Cernez certains plans de bleu sombre, comme dans une peinture sous verre, et laissez un peu de blanc faire ressortir les couleurs.
 
 ## En appoint
 N’empruntez qu’un plan courbe de cobalt profond à côté d’un jaune chaud.

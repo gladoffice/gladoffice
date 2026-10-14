@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Travailler à l’échelle d’une petite créature parmi les fleurs : rosée sur les pétales, clochettes de digitale, crosses de fougère, formes d’ailes translucides qui accrochent la lumière. Remplir l’air de particules lumineuses douces et d’une brume pâle, en contre-jour du soleil matinal pour que les bords scintillent. Couleurs pastel et légères : rose poudré, lilas, menthe, crème. Faible profondeur de champ, fond fondu en bokeh, beaucoup de lumière et d’espace libre.
+Travaillez à l’échelle d’une petite créature parmi les fleurs : rosée sur les pétales, clochettes de digitale, crosses de fougère, formes d’ailes translucides qui accrochent la lumière. Remplissez l’air de particules lumineuses douces et d’une brume pâle, en contre-jour du soleil matinal pour que les bords scintillent. Couleurs pastel et légères : rose poudré, lilas, menthe, crème. Faible profondeur de champ, fond fondu en bokeh, beaucoup de lumière et d’espace libre.
 
 ## En appoint
-N’emprunter que des particules lumineuses à contre-jour dans une brume pastel.
+N’empruntez que des particules lumineuses à contre-jour dans une brume pastel.
 
 ## À éviter
 Les fées de dessin animé, les paillettes en masse, les arcs-en-ciel saturés, les ombres sombres ou boueuses.

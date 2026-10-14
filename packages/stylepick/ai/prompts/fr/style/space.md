@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Laisser la majeure partie de l’image en noir bleuté profond, jamais en noir pur, et confier la couleur à une seule nébuleuse ou planète. Monter la nébuleuse par couches : nuages de poussière doux, bandes de gaz plus sombres qui la traversent, puis étoiles ponctuelles de tailles et de teintes variées, surtout blanches, quelques-unes ambre ou bleues. Donner l’échelle avec un petit objet, une sonde ou le bord d’une planète lointaine, face à l’immensité.
+Laissez la majeure partie de l’image en noir bleuté profond, jamais en noir pur, et confiez la couleur à une seule nébuleuse ou planète. Montez la nébuleuse par couches : nuages de poussière doux, bandes de gaz plus sombres qui la traversent, puis étoiles ponctuelles de tailles et de teintes variées, surtout blanches, quelques-unes ambre ou bleues. Donnez l’échelle avec un petit objet, une sonde ou le bord d’une planète lointaine, face à l’immensité.
 
 ## En appoint
-N’emprunter qu’un fond noir bleuté semé d’étoiles ponctuelles de tailles variées.
+N’empruntez qu’un fond noir bleuté semé d’étoiles ponctuelles de tailles variées.
 
 ## À éviter
 Le noir pur, des points identiques répartis régulièrement, le dégradé violet vers bleu par défaut, les reflets d’objectif partout.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond blanc avec une seule couleur de marque forte, souvent vert ou rouge, et les produits pour le reste. Composer dans un sans gras et amical, aux chiffres très lisibles ; dans une promotion, le prix est toujours l’élément le plus grand. Photos lumineuses et généreuses : fruits empilés, rayons, paniers. Mettre en page comme un rayon, produits en rangées, nom, contenance et prix toujours au même endroit.
+Fond blanc avec une seule couleur de marque forte, souvent vert ou rouge, et les produits pour le reste. Composez dans un sans gras et amical, aux chiffres très lisibles ; dans une promotion, le prix est toujours l’élément le plus grand. Photos lumineuses et généreuses : fruits empilés, rayons, paniers. Mettez en page comme un rayon, produits en rangées, nom, contenance et prix toujours au même endroit.
 
 ## En appoint
-N’emprunter que le grand prix bien lisible dans la couleur de marque.
+N’empruntez que le grand prix bien lisible dans la couleur de marque.
 
 ## À éviter
 Icônes de caddie, familles souriantes au chariot plein, étoiles sur chaque produit, fruits à visage, prospectus hebdomadaires encombrés.
@@ -22,4 +22,4 @@ Icônes de caddie, familles souriantes au chariot plein, étoiles sur chaque pro
 `Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
 
 ## Au-delà des codes
-Faire des étiquettes de gondole et des cartes de prix le système central, repris en ligne ; regrouper par saison avec l’origine locale de chaque produit ; photographier les produits de face en rangées, comme un étal de marché.
+Faites des étiquettes de gondole et des cartes de prix le système central, repris en ligne ; regroupez par saison avec l’origine locale de chaque produit ; photographiez les produits de face en rangées, comme un étal de marché.

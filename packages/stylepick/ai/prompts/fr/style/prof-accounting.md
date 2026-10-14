@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond blanc ou gris pâle, texte ardoise foncé et une seule couleur posée, souvent vert profond ou bleu canard, réservée aux liens et aux chiffres clés. Composer en sans neutre, chiffres tabulaires alignés sur la virgule. Suivre une grille de colonnes stricte avec de fins filets de grand livre ; les tableaux restent des tableaux, pas des cartes. Peu d’images, voire aucune.
+Fond blanc ou gris pâle, texte ardoise foncé et une seule couleur posée, souvent vert profond ou bleu canard, réservée aux liens et aux chiffres clés. Composez en sans neutre, chiffres tabulaires alignés sur la virgule. Suivez une grille de colonnes stricte avec de fins filets de grand livre ; les tableaux restent des tableaux, pas des cartes. Peu d’images, voire aucune.
 
 ## En appoint
-N’emprunter que les filets fins du grand livre avec des chiffres tabulaires.
+N’empruntez que les filets fins du grand livre avec des chiffres tabulaires.
 
 ## À éviter
 Calculatrices et pièces de monnaie, courbes en flèche montante, loupes sur des graphiques, poignées de main, piles de papier sous lumière bleue.
@@ -22,4 +22,4 @@ Calculatrices et pièces de monnaie, courbes en flèche montante, loupes sur des
 `Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
 
 ## Au-delà des codes
-Faire d’un tableau bien composé le sujet principal de la page ; faire courir une fine grille réglée derrière les titres ; montrer les étapes d’un audit en frise numérotée.
+Faites d’un tableau bien composé le sujet principal de la page ; faites courir une fine grille réglée derrière les titres ; montrez les étapes d’un audit en frise numérotée.

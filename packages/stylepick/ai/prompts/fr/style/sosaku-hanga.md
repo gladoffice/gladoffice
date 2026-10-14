@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Traiter l’estampe comme l’œuvre d’un seul artiste qui grave et imprime : bois taillés à la main en formes franches, simplifiées, parfois abstraites, le fil du bois imprimé dans la couleur. Utiliser trois à six planches ; les aplats restent un peu inégaux là où l’encre a été frottée au baren, et l’on garde superpositions et petits décalages de repérage. Formes épaisses et gestuelles plutôt que finement cernées. Imprimer ocre, rouille, indigo et noir sur papier crème, le papier visible entre les grandes masses.
+Traitez l’estampe comme l’œuvre d’un seul artiste qui grave et imprime : bois taillés à la main en formes franches, simplifiées, parfois abstraites, le fil du bois imprimé dans la couleur. Utilisez trois à six planches ; les aplats restent un peu inégaux là où l’encre a été frottée au baren, et l’on garde superpositions et petits décalages de repérage. Formes épaisses et gestuelles plutôt que finement cernées. Imprimez ocre, rouille, indigo et noir sur papier crème, le papier visible entre les grandes masses.
 
 ## En appoint
-N’emprunter qu’un aplat de couleur imprimé avec le fil du bois visible.
+N’empruntez qu’un aplat de couleur imprimé avec le fil du bois visible.
 
 ## À éviter
 Contours fins et dégradés lisses de l’estampe ukiyo-e commerciale, précision numérique, motifs de carte postale de montagne et de vague, encre brillante.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Composer sur un haut mur de béton en tesselles de smalt et de céramique larges d’un doigt environ, joints bien visibles. Les formes sont grandes et plates : orbites, soleils, vagues, tiges d’épis et atomes construits en arcs et en triangles. Rouge brique, cobalt, ocre et blanc cassé, avec quelques tesselles dorées. Tenir un axe fort ou un grand cercle au centre et laisser des bandes de carreaux blanc cassé entre les motifs.
+Composez sur un haut mur de béton en tesselles de smalt et de céramique larges d’un doigt environ, joints bien visibles. Les formes sont grandes et plates : orbites, soleils, vagues, tiges d’épis et atomes construits en arcs et en triangles. Rouge brique, cobalt, ocre et blanc cassé, avec quelques tesselles dorées. Tenez un axe fort ou un grand cercle au centre et laissez des bandes de carreaux blanc cassé entre les motifs.
 
 ## En appoint
-N’emprunter qu’un pan de texture de tesselles ou un grand motif d’orbite.
+N’empruntez qu’un pan de texture de tesselles ou un grand motif d’orbite.
 
 ## À éviter
 Étoiles, marteaux, faucilles ou tout emblème, figures héroïques, dégradés numériques lisses, tesselles minuscules comme des pixels.

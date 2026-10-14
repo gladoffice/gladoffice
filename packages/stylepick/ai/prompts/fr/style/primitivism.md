@@ -2,7 +2,7 @@
 id: primitivism
 dimension: style
 name: "Primitivisme moderniste"
-summary: "Volumes lourds et simplifiés comme du bois taillé, plans aplatis, palette brute de terre cuite, d’ocre et de noir."
+summary: "Simplification du modernisme européen : volumes d’allure taillée, espace peu profond, palette de terre cuite, d’ocre et de noir."
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]

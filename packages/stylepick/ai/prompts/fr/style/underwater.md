@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire la profondeur par couches de couleur : bleu-vert pâle près de la surface, qui fonce vers le bleu profond en dessous, les formes lointaines noyées dans la brume. Faire jouer sur le sujet et sur le fond des réseaux de lumière caustique ondulante, doux et clairs. Ajouter des particules en suspension, quelques bulles qui montent, de lents rayons venus d’en haut. Bords doux, contraste bas, l’essentiel de l’image laissé à l’eau libre.
+Construisez la profondeur par couches de couleur : bleu-vert pâle près de la surface, qui fonce vers le bleu profond en dessous, les formes lointaines noyées dans la brume. Faites jouer sur le sujet et sur le fond des réseaux de lumière caustique ondulante, doux et clairs. Ajoutez des particules en suspension, quelques bulles qui montent, de lents rayons venus d’en haut. Bords doux, contraste bas, l’essentiel de l’image laissé à l’eau libre.
 
 ## En appoint
-N’emprunter que la lumière caustique ondulante sur un dégradé du bleu-vert au bleu profond.
+N’empruntez que la lumière caustique ondulante sur un dégradé du bleu-vert au bleu profond.
 
 ## À éviter
 Les poissons de dessin animé, les récifs coralliens surchargés, les bords durs et nets, l’eau trouble et brunâtre.

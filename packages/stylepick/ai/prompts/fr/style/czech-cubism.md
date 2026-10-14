@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Plier chaque surface en plans cristallins : pyramides, arêtes en diagonale, triangles inclinés qui avancent et reculent, comme sur une façade ou une porte d’armoire. La lumière vient bas d’un seul côté, et chaque facette prend un palier de valeur net, au moins quatre du sombre au clair. Matières : plâtre lisse, bois teinté sombre, pierre claire, en ocre éteint, gris et noir. Garder une silhouette symétrique et massive.
+Pliez chaque surface en plans cristallins : pyramides, arêtes en diagonale, triangles inclinés qui avancent et reculent, comme sur une façade ou une porte d’armoire. La lumière vient bas d’un seul côté, et chaque facette prend un palier de valeur net, au moins quatre du sombre au clair. Matières : plâtre lisse, bois teinté sombre, pierre claire, en ocre éteint, gris et noir. Gardez une silhouette symétrique et massive.
 
 ## En appoint
-N’emprunter qu’une bordure ou un cadre à facettes pyramidales.
+N’empruntez qu’une bordure ou un cadre à facettes pyramidales.
 
 ## À éviter
 Collage de peinture cubiste à plat, formes arrondies, couleurs vives, éclats au hasard sans symétrie.

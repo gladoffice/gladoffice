@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Broder de grands motifs ronds sur coton écru : disques rouges comme des soleils entourés de pétales, fleurs ouvertes et rinceaux feuillus qui les relient. Remplir les formes en point de chaînette ou en couchure de soie serrée, pour que chaque aplat garde une fine texture côtelée. Rouge dominant, avec rose, vert, bleu sombre et un peu de noir. Laisser le fond crème visible entre les motifs et des cercles un peu irréguliers, comme tracés à la main.
+Brodez de grands motifs ronds sur coton écru : disques rouges comme des soleils entourés de pétales, fleurs ouvertes et rinceaux feuillus qui les relient. Remplissez les formes en point de chaînette ou en couchure de soie serrée, pour que chaque aplat garde une fine texture côtelée. Rouge dominant, avec rose, vert, bleu sombre et un peu de noir. Laissez le fond crème visible entre les motifs et des cercles un peu irréguliers, comme tracés à la main.
 
 ## En appoint
-N’emprunter qu’un médaillon rouge en disque solaire.
+N’empruntez qu’un médaillon rouge en disque solaire.
 
 ## À éviter
 Cercles vectoriels parfaits, aplats imprimés sans texture de point, pastels délavés, motifs serrés sans fond visible.

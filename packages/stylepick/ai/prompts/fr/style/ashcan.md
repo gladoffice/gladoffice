@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre vite à l’huile la ville ordinaire : façades d’immeubles populaires, escaliers de secours, cordes à linge, pavés mouillés, métro aérien, rue animée vue de loin. Touche sombre, libre et traînée, bien visible, avec une pâte épaisse qui accroche la lumière. Terre d’ombre, gris suie, ocre sale et brun-noir, avec quelques rehauts chauds de réverbère ou de vitrine. Laisser le détail brut ; l’atmosphère vient de la lumière sur les surfaces mouillées.
+Peignez vite à l’huile la ville ordinaire : façades d’immeubles populaires, escaliers de secours, cordes à linge, pavés mouillés, métro aérien, rue animée vue de loin. Touche sombre, libre et traînée, bien visible, avec une pâte épaisse qui accroche la lumière. Terre d’ombre, gris suie, ocre sale et brun-noir, avec quelques rehauts chauds de réverbère ou de vitrine. Laissez le détail brut ; l’atmosphère vient de la lumière sur les surfaces mouillées.
 
 ## En appoint
-N’emprunter que la palette terre d’ombre sombre avec un seul rehaut chaud de lampe.
+N’empruntez que la palette terre d’ombre sombre avec un seul rehaut chaud de lampe.
 
 ## À éviter
 Rues modernes propres, couleurs saturées, détail serré, scènes de misère sentimentales, visages en gros plan.

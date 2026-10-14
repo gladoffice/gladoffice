@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer de vieilles façades comme des surfaces superposées et usées par le soleil : stuc pastel abricot, menthe, ocre et rose passé, hautes fenêtres à triple arcade, volets de bois, balcons en fer forgé aux rampes enroulées, et enseignes peintes à la main sur tôle ou plâtre, dont les lettres se réduisent à des bandes de couleur et des formes de cadre. Laisser la peinture s’écailler sur les couleurs plus anciennes. Lumière chaude d’après-midi, ombres douces. Cadrer de face, comme une élévation.
+Montrez de vieilles façades comme des surfaces superposées et usées par le soleil : stuc pastel abricot, menthe, ocre et rose passé, hautes fenêtres à triple arcade, volets de bois, balcons en fer forgé aux rampes enroulées, et enseignes peintes à la main sur tôle ou plâtre, dont les lettres se réduisent à des bandes de couleur et des formes de cadre. Laissez la peinture s’écailler sur les couleurs plus anciennes. Lumière chaude d’après-midi, ombres douces. Cadrez de face, comme une élévation.
 
 ## En appoint
-N’emprunter qu’un panneau d’enseigne peint et passé, à fin cadre, sur un stuc pastel.
+N’empruntez qu’un panneau d’enseigne peint et passé, à fin cadre, sur un stuc pastel.
 
 ## À éviter
 Lettres lisibles ou pseudo-arabe, ruines de guerre comme décor, drapeaux ou symboles de partis, restauration lisse et brillante, clichés de souk.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’affiche avec une ou deux grandes formes abstraites tirées des courbes et des points du trait calligraphique, sans jamais former de lettres lisibles : un arc ample, un trait effilé, un nœud de lignes serré. Imprimer en deux ou trois encres plates, souvent du noir et une couleur franche, rouge, bleu canard ou ocre, sur papier blanc cassé au léger grain de sérigraphie. Laisser le vide occuper la moitié de la page ou plus, et décentrer la forme contre un bord.
+Construisez l’affiche avec une ou deux grandes formes abstraites tirées des courbes et des points du trait calligraphique, sans jamais former de lettres lisibles : un arc ample, un trait effilé, un nœud de lignes serré. Imprimez en deux ou trois encres plates, souvent du noir et une couleur franche, rouge, bleu canard ou ocre, sur papier blanc cassé au léger grain de sérigraphie. Laissez le vide occuper la moitié de la page ou plus, et décentrez la forme contre un bord.
 
 ## En appoint
-N’emprunter qu’un grand trait d’inspiration calligraphique en noir avec une seule encre franche.
+N’empruntez qu’un grand trait d’inspiration calligraphique en noir avec une seule encre franche.
 
 ## À éviter
 Écriture lisible ou pseudo-écriture qui ressemble à de vrais mots, clichés de tapis et de coupoles, symboles religieux ou politiques, dégradés, trop de couleurs.

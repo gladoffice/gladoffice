@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’huile un coin de campagne ordinaire, comme sur le motif : lisière de forêt, mare, champ traversé d’un chemin, quelques vaches tout au plus. Horizon bas, ciel couvert de gris chauds. Vert olive, vert mousse, terre d’ombre, ocre et gris, les verts les plus sombres massés dans les arbres. Touche libre dans le feuillage et le ciel, plus ferme au sol. Pas de lumière dramatique ; une tache de ciel pâle se reflète dans l’eau.
+Peignez à l’huile un coin de campagne ordinaire, comme sur le motif : lisière de forêt, mare, champ traversé d’un chemin, quelques vaches tout au plus. Horizon bas, ciel couvert de gris chauds. Vert olive, vert mousse, terre d’ombre, ocre et gris, les verts les plus sombres massés dans les arbres. Touche libre dans le feuillage et le ciel, plus ferme au sol. Pas de lumière dramatique ; une tache de ciel pâle se reflète dans l’eau.
 
 ## En appoint
-N’emprunter que la palette olive et terre d’ombre sous un ciel gris et doux.
+N’empruntez que la palette olive et terre d’ombre sous un ciel gris et doux.
 
 ## À éviter
 Couchers de soleil dramatiques, verts saturés, montagnes grandioses ou ruines pittoresques, détail photographique, personnages sentimentaux.

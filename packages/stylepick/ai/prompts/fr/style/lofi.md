@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre une pièce douillette au crépuscule ou la nuit : bureau près de la fenêtre, lampe chaude, tasse, plantes, casque audio, pluie ou lumières de la ville dehors. Violet et bleu sourds à l’extérieur, lumière orangée de lampe à l’intérieur, la chaleur rassemblée dans un coin. Formes douces en aplats avec des dégradés légers, très peu de traits, un grain de film fin partout. Garder l’image immobile et un peu floue.
+Peignez une pièce douillette au crépuscule ou la nuit : bureau près de la fenêtre, lampe chaude, tasse, plantes, casque audio, pluie ou lumières de la ville dehors. Violet et bleu sourds à l’extérieur, lumière orangée de lampe à l’intérieur, la chaleur rassemblée dans un coin. Formes douces en aplats avec des dégradés légers, très peu de traits, un grain de film fin partout. Gardez l’image immobile et un peu floue.
 
 ## En appoint
-N’emprunter que la lampe chaude dans un coin d’une scène violet-bleu, avec un grain fin.
+N’empruntez que la lampe chaude dans un coin d’une scène violet-bleu, avec un grain fin.
 
 ## À éviter
 Un personnage qui étudie au bureau, les détails nets, la lumière vive du jour, le fort contraste, les compositions chargées.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer une couleur et un motif qui changent quand le regard bouge, grâce à une vraie profondeur et non à une illusion plane. Au fond, un panneau de fines rayures parallèles ; quelques centimètres devant, des tiges, des fils ou des lamelles acryliques transparentes, pour que les deux couches produisent un moiré. Bandes rouges, bleues, jaunes et noires sur blanc ; laisser naître d’autres couleurs aux croisements. Lumière latérale, petites ombres nettes. Bords en aplat simple.
+Montrez une couleur et un motif qui changent quand le regard bouge, grâce à une vraie profondeur et non à une illusion plane. Au fond, un panneau de fines rayures parallèles ; quelques centimètres devant, des tiges, des fils ou des lamelles acryliques transparentes, pour que les deux couches produisent un moiré. Bandes rouges, bleues, jaunes et noires sur blanc ; laissez naître d’autres couleurs aux croisements. Lumière latérale, petites ombres nettes. Bords en aplat simple.
 
 ## En appoint
-N’emprunter qu’un panneau de fines bandes colorées avec un moiré superposé.
+N’empruntez qu’un panneau de fines bandes colorées avec un moiré superposé.
 
 ## À éviter
 Illusion plane en noir et blanc seule (c’est l’art optique), flou de bougé, traits de vitesse, dégradés lumineux.

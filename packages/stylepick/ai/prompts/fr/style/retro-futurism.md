@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer l’avenir tel que l’imaginaient les années 1950 et 1960 : fusées chromées à ailerons, dômes en bulle, monorails, toits en boomerang, tables en haricot. Courbes lisses et optimistes, jamais d’angles agressifs. Ciel en dégradé pastel clair, de la pêche au bleu-vert. Peindre en aplats nets façon gouache, avec des reflets francs sur le chrome, et garder une scène ensoleillée, rangée, ordonnée.
+Montrez l’avenir tel que l’imaginaient les années 1950 et 1960 : fusées chromées à ailerons, dômes en bulle, monorails, toits en boomerang, tables en haricot. Courbes lisses et optimistes, jamais d’angles agressifs. Ciel en dégradé pastel clair, de la pêche au bleu-vert. Peignez en aplats nets façon gouache, avec des reflets francs sur le chrome, et gardez une scène ensoleillée, rangée, ordonnée.
 
 ## En appoint
-N’emprunter qu’une courbe chromée à ailerons sur un ciel pastel.
+N’empruntez qu’une courbe chromée à ailerons sur un ciel pastel.
 
 ## À éviter
 La crasse dystopique, le néon sur fond noir, le verre lisse d’aujourd’hui, les dégradés violet-bleu de la synthwave.

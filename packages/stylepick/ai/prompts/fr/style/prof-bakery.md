@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fond crème ou blanc farine, texte brun croûte et un seul pastel, rose, jaune beurre ou menthe. Composer dans un serif chaleureux ou un sans arrondi, avec un ou deux mots dessinés à la main. Photos en lumière douce du matin sur le bois : mie, croûte, grigne, farine, feuilletage. Présenter la fournée du jour comme une vitrine, une rangée de produits avec nom et prix.
+Fond crème ou blanc farine, texte brun croûte et un seul pastel, rose, jaune beurre ou menthe. Composez dans un serif chaleureux ou un sans arrondi, avec un ou deux mots dessinés à la main. Photos en lumière douce du matin sur le bois : mie, croûte, grigne, farine, feuilletage. Présentez la fournée du jour comme une vitrine, une rangée de produits avec nom et prix.
 
 ## En appoint
-N’emprunter que le fond crème avec un pastel et un mot dessiné à la main.
+N’empruntez que le fond crème avec un pastel et un mot dessiné à la main.
 
 ## À éviter
 Icônes d’épi et de rouleau à pâtisserie, toques, bordures vichy partout, cupcakes en clip art, scriptes sur chaque titre.
@@ -22,4 +22,4 @@ Icônes d’épi et de rouleau à pâtisserie, toques, bordures vichy partout, c
 `Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
 
 ## Au-delà des codes
-Montrer le travail à l’aube, pâte qui lève, four qui s’ouvre ; faire des horaires de fournée le graphisme principal ; prendre sacs en papier, ficelle et étiquettes de prix comme système visuel.
+Montrez le travail à l’aube, pâte qui lève, four qui s’ouvre ; faites des horaires de fournée le graphisme principal ; prenez sacs en papier, ficelle et étiquettes de prix comme système visuel.

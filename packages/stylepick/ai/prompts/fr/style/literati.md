@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’encre sur papier xuan non encollé, surtout au pinceau sec et ébouriffé qui laisse voir le grain, avec quelques lavis humides. Sujets dépouillés : un rocher et quelques bambous, une branche de prunier, des feuilles d’orchidée, un pavillon de chaume devant des collines lointaines. Trois ou quatre valeurs d’encre, du charbon au gris pâle ; la couleur, s’il y en a, n’est qu’un léger lavis d’ocre ou de bleu-vert. Laisser plus de la moitié de la feuille vide, pour la brume, l’eau ou le ciel.
+Peignez à l’encre sur papier xuan non encollé, surtout au pinceau sec et ébouriffé qui laisse voir le grain, avec quelques lavis humides. Sujets dépouillés : un rocher et quelques bambous, une branche de prunier, des feuilles d’orchidée, un pavillon de chaume devant des collines lointaines. Trois ou quatre valeurs d’encre, du charbon au gris pâle ; la couleur, s’il y en a, n’est qu’un léger lavis d’ocre ou de bleu-vert. Laissez plus de la moitié de la feuille vide, pour la brume, l’eau ou le ciel.
 
 ## En appoint
-N’emprunter qu’une branche ou un rocher au pinceau sec, entouré d’un large vide.
+N’empruntez qu’une branche ou un rocher au pinceau sec, entouré d’un large vide.
 
 ## À éviter
 Couleur dense, encre humide et brillante partout, composition chargée, fausses inscriptions calligraphiées, pandas de boutique de souvenirs.

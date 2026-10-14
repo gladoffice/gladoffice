@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Traiter la surface comme une longue carrosserie : panneaux d’inox et de chrome poli, klaxons et feux alignés sur le toit, un ou deux petits chevaux chromés sur le capot. Remplir les flancs de bandes, festons, flammes, étoiles et petits paysages encadrés, peints à la main. Émail saturé rouge, jaune, bleu et vert, contours nets au filet. L’ensemble reste brillant, chargé et symétrique de gauche à droite.
+Traitez la surface comme une longue carrosserie : panneaux d’inox et de chrome poli, klaxons et feux alignés sur le toit, un ou deux petits chevaux chromés sur le capot. Remplissez les flancs de bandes, festons, flammes, étoiles et petits paysages encadrés, peints à la main. Émail saturé rouge, jaune, bleu et vert, contours nets au filet. L’ensemble reste brillant, chargé et symétrique de gauche à droite.
 
 ## En appoint
-N’emprunter qu’une bande d’émail filetée, bordée de chrome.
+N’empruntez qu’une bande d’émail filetée, bordée de chrome.
 
 ## À éviter
 Noms et slogans lisibles, figures religieuses, pastels passés, surfaces mates, simple bus couvert d’autocollants.

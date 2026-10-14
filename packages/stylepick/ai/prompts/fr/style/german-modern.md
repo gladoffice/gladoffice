@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Laisser la fonction décider de chaque élément : grille modulaire stricte, linéale au fer à gauche en peu de tailles, marges larges, objets montrés de face ou de trois quarts, nets, comme dans un catalogue de produits. Matières : plastique blanc et gris clair, aluminium brossé, pièces anodisées noires, avec du rouge signal sur la seule commande qui compte. Lumière de studio douce et égale. Supprimer l’ornement, arrondir d’un petit rayon constant, laisser un tiers de la page vide.
+Laissez la fonction décider de chaque élément : grille modulaire stricte, linéale au fer à gauche en peu de tailles, marges larges, objets montrés de face ou de trois quarts, nets, comme dans un catalogue de produits. Matières : plastique blanc et gris clair, aluminium brossé, pièces anodisées noires, avec du rouge signal sur la seule commande qui compte. Lumière de studio douce et égale. Supprimez l’ornement, arrondissez d’un petit rayon constant, laissez un tiers de la page vide.
 
 ## En appoint
-N’emprunter que la grille stricte et un seul détail rouge signal sur blanc et gris.
+N’empruntez que la grille stricte et un seul détail rouge signal sur blanc et gris.
 
 ## À éviter
 Ornement, plusieurs couleurs d’accent, copie d’une gamme de produits connue, clichés de bière et de culottes de peau, faux grunge industriel.

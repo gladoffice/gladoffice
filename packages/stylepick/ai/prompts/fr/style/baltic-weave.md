@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Tisser de petits signes géométriques sur une trame bien visible : losanges, étoiles à huit branches, zigzags, rosaces solaires et peignes, chacun large de quelques dizaines de fils. Les disposer en bandes étroites qui se répètent sur le tissu, séparées de rayures de lin uni. Rouge, parfois rouge sombre ou un peu de noir, sur lin blanc ou écru. Garder des motifs petits et un fond blanc dominant, environ deux tiers de la surface.
+Tissez de petits signes géométriques sur une trame bien visible : losanges, étoiles à huit branches, zigzags, rosaces solaires et peignes, chacun large de quelques dizaines de fils. Disposez-les en bandes étroites qui se répètent sur le tissu, séparées de rayures de lin uni. Rouge, parfois rouge sombre ou un peu de noir, sur lin blanc ou écru. Gardez des motifs petits et un fond blanc dominant, environ deux tiers de la surface.
 
 ## En appoint
-N’emprunter qu’une bande étroite de petits signes rouges sur blanc.
+N’empruntez qu’une bande étroite de petits signes rouges sur blanc.
 
 ## À éviter
 Croix crochetées ou gammées, grands médaillons massifs, trop de couleurs, traits imprimés lisses sans texture de fil.

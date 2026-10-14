@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre d’un seul bleu de cobalt sur un émail stannifère blanc chaud : d’abord un trait fin et sombre, puis deux ou trois lavis plus pâles pour les ombres. Un seul petit motif au centre de chaque carreau carré, une fleur, un bateau, un moulin ou un oiseau, un petit ornement dans chaque coin, et le reste du carreau laissé blanc. Les carreaux se répètent en grille ; l’émail a un doux brillant et un fin craquelé.
+Peignez d’un seul bleu de cobalt sur un émail stannifère blanc chaud : d’abord un trait fin et sombre, puis deux ou trois lavis plus pâles pour les ombres. Un seul petit motif au centre de chaque carreau carré, une fleur, un bateau, un moulin ou un oiseau, un petit ornement dans chaque coin, et le reste du carreau laissé blanc. Les carreaux se répètent en grille ; l’émail a un doux brillant et un fin craquelé.
 
 ## En appoint
-N’emprunter qu’un carreau bleu et blanc aux coins ornés.
+N’empruntez qu’un carreau bleu et blanc aux coins ornés.
 
 ## À éviter
 Toute autre couleur, un bleu numérique uniforme sans lavis, des scènes pleines d’un bord à l’autre, des moulins sur toutes les surfaces.

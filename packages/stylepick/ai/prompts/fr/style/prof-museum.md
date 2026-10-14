@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Laisser l’œuvre être la seule couleur : fond blanc ou gris chaud très pâle, texte presque noir, légendes en gris. Une seule famille, linéale ou serif, en deux graisses, sur une grille de lignes de base stricte ; légendes dans l’ordre du cartel : titre, date, technique, dimensions. Photographier les œuvres de face sous une lumière égale, les salles vides. Laisser au moins la moitié de la page vide ; une exposition reçoit au plus une teinte en aplat.
+Laissez l’œuvre être la seule couleur : fond blanc ou gris chaud très pâle, texte presque noir, légendes en gris. Une seule famille, linéale ou serif, en deux graisses, sur une grille de lignes de base stricte ; légendes dans l’ordre du cartel : titre, date, technique, dimensions. Photographiez les œuvres de face sous une lumière égale, les salles vides. Laissez au moins la moitié de la page vide ; une exposition reçoit au plus une teinte en aplat.
 
 ## En appoint
-N’emprunter que le bloc de légende façon cartel, en petit sous une image.
+N’empruntez que le bloc de légende façon cartel, en petit sous une image.
 
 ## À éviter
 Façades à colonnes, cadres dorés en décor, visiteurs de dos, texte posé sur l’œuvre, une police par rubrique.
@@ -22,4 +22,4 @@ Façades à colonnes, cadres dorés en décor, visiteurs de dos, texte posé sur
 `Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
 
 ## Au-delà des codes
-Donner à chaque exposition sa couleur et sa graisse dans une grille fixe ; faire des numéros d’inventaire, pochoirs de caisses et cotes de dimensions une matière graphique ; montrer le dos des œuvres, les outils de restauration, les réserves.
+Donnez à chaque exposition sa couleur et sa graisse dans une grille fixe ; faites des numéros d’inventaire, pochoirs de caisses et cotes de dimensions une matière graphique ; montrez le dos des œuvres, les outils de restauration, les réserves.

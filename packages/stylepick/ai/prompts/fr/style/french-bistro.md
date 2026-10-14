@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer un coin de bistrot : comptoir en zinc au reflet gris doux, chaises en bois courbé ou en rotin tressé, guéridons de marbre, ardoise couverte de formes dessinées à la craie, miroirs au tain piqué, et, côté rue, un store rayé rouge et blanc. Lumière chaude d’après-midi par la vitrine, ou lumière jaune des lampes le soir. S’en tenir au crème, rouge profond, vert bouteille, gris zinc et or du rotin. Garder l’usure et la vie, à hauteur d’œil.
+Montrez un coin de bistrot : comptoir en zinc au reflet gris doux, chaises en bois courbé ou en rotin tressé, guéridons de marbre, ardoise couverte de formes dessinées à la craie, miroirs au tain piqué, et, côté rue, un store rayé rouge et blanc. Lumière chaude d’après-midi par la vitrine, ou lumière jaune des lampes le soir. Tenez-vous-en au crème, rouge profond, vert bouteille, gris zinc et or du rotin. Gardez l’usure et la vie, à hauteur d’œil.
 
 ## En appoint
-N’emprunter qu’un tressage de rotin ou une rayure de store rouge et blanc.
+N’empruntez qu’un tressage de rotin ou une rayure de store rouge et blanc.
 
 ## À éviter
 Monuments de carte postale et bérets, menus ou enseignes lisibles, nappes à carreaux rouges partout, clichés d’accordéon, aménagement neuf et brillant.

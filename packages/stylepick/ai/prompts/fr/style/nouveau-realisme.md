@@ -19,4 +19,4 @@ N’empruntez que les bords déchirés d’affiches superposées, sans aucune le
 Lettres ou slogans lisibles, logos de vraies marques, objets imités en peinture, rangement soigné, collage numérique.
 
 ## Modèle de prompt d’image
-`Nouveau réalisme assemblage of {subject}: dozens of identical everyday objects packed into a clear box, crushed compressed metal, torn layers of weathered street posters with no readable lettering, real things used as the material. No text, no letters, no logos, no faces.`
+`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`

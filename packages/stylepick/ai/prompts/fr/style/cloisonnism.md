@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Simplifiez le sujet en quelques grandes formes et cernez chacune d’un épais contour bleu sombre ou noir, d’épaisseur égale, comme les cloisons d’un émail. Remplissez chaque forme d’une seule couleur saturée, sans modelé : champs ocre et jaunes, bleu profond, vert breton, un rouge franc. Empilez les plans vers le haut au lieu de les faire reculer. Gardez un grand champ simple assez calme pour le texte.
+Simplifiez le sujet en quelques grandes formes et cernez chacune d’un épais contour bleu sombre ou noir, d’épaisseur égale, comme les cloisons d’un émail. Remplissez chaque forme d’une seule couleur saturée, sans modelé : champs ocre et jaunes, bleu profond, vert herbe soutenu, un rouge franc. Empilez les plans vers le haut au lieu de les faire reculer. Gardez un grand champ simple assez calme pour le texte.
 
 ## En appoint
 N’empruntez qu’un épais contour sombre autour d’une forme saturée en aplat.
@@ -19,4 +19,4 @@ N’empruntez qu’un épais contour sombre autour d’une forme saturée en apl
 Ombres et dégradés, contours fins ou interrompus, détails tatillons, couleurs naturalistes, perspective profonde.
 
 ## Modèle de prompt d’image
-`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and green. No text, no logos, no human faces.`
+`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green. No text, no logos, no human faces.`

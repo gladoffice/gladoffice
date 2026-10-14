@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Associer un paysage de montagne net au découpage populaire. Les scènes montrent des chalets de bois sombre aux balcons sculptés et géraniums rouges, des prairies en pente raide, des sommets enneigés, un ciel bleu froid. En graphisme, découper le sujet en silhouette symétrique noire ou rouge sur blanc : sapins, vaches montant à l’alpage, cœurs, fleurs et petits chalets reliés en une seule pièce ajourée autour d’un axe vertical. S’en tenir au blanc, rouge signal, noir, vert prairie et bleu ciel.
+Associez un paysage de montagne net au découpage populaire. Les scènes montrent des chalets de bois sombre aux balcons sculptés et géraniums rouges, des prairies en pente raide, des sommets enneigés, un ciel bleu froid. En graphisme, découpez le sujet en silhouette symétrique noire ou rouge sur blanc : sapins, vaches montant à l’alpage, cœurs, fleurs et petits chalets reliés en une seule pièce ajourée autour d’un axe vertical. Tenez-vous-en au blanc, rouge signal, noir, vert prairie et bleu ciel.
 
 ## En appoint
-N’emprunter qu’une frise découpée symétrique, rouge sur blanc, de sapins et de petits animaux.
+N’empruntez qu’une frise découpée symétrique, rouge sur blanc, de sapins et de petits animaux.
 
 ## À éviter
 Drapeaux et croix blanches, clichés de fromage et de chocolat, kitsch de coucou, figures costumées qui yodlent, couleurs de boutique de souvenirs.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Faire fusionner tissu vivant et matériel de laboratoire : membranes tendues sur des cadres, surfaces veinées, tubes qui semblent avoir poussé plutôt qu’été fabriqués, cultures faiblement lumineuses dans des bocaux. Surfaces humides et luisantes, reflets doux. Verts maladifs, jaune bile et rose cru sur un blanc cassé clinique. Éclairer comme un labo, lumière froide au plafond, une seule pulsation chaude venue de l’organisme, et beaucoup de vide stérile autour.
+Faites fusionner tissu vivant et matériel de laboratoire : membranes tendues sur des cadres, surfaces veinées, tubes qui semblent avoir poussé plutôt qu’été fabriqués, cultures faiblement lumineuses dans des bocaux. Surfaces humides et luisantes, reflets doux. Verts maladifs, jaune bile et rose cru sur un blanc cassé clinique. Éclairez comme un labo, lumière froide au plafond, une seule pulsation chaude venue de l’organisme, et beaucoup de vide stérile autour.
 
 ## En appoint
-N’emprunter qu’une membrane veinée et luisante sur un blanc de laboratoire.
+N’empruntez qu’une membrane veinée et luisante sur un blanc de laboratoire.
 
 ## À éviter
 Le gore, les plaies ouvertes, les corps humains déformés, le néon et le chrome du cyberpunk.

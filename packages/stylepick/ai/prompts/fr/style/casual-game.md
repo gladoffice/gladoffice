@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire chaque objet en volumes 3D ronds et trapus, chanfreins épais, reflet brillant en haut à gauche. Couleurs vives de bonbon, une teinte principale par objet et une ombre plus foncée de la même teinte dessous. Contours facultatifs ; s’il y en a, sombres et doux, jamais noirs. Placer un grand objet au centre avec de l’air autour, et lui donner une pose écrasée-étirée, comme s’il allait rebondir.
+Construisez chaque objet en volumes 3D ronds et trapus, chanfreins épais, reflet brillant en haut à gauche. Couleurs vives de bonbon, une teinte principale par objet et une ombre plus foncée de la même teinte dessous. Contours facultatifs ; s’il y en a, sombres et doux, jamais noirs. Placez un grand objet au centre avec de l’air autour, et donnez-lui une pose écrasée-étirée, comme s’il allait rebondir.
 
 ## En appoint
-N’emprunter que le reflet brillant en haut à gauche sur des formes rondes et trapues.
+N’empruntez que le reflet brillant en haut à gauche sur des formes rondes et trapues.
 
 ## À éviter
 Les traits fins, les textures réalistes, les couleurs grises ou boueuses, les écrans surchargés sans objet principal.

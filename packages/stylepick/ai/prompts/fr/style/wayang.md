@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Découper le sujet en silhouette de profil plate et allongée dans une peau, aux parties longues et fines, au contour orné. Percer toute la surface de trous serrés comme une dentelle, en rangs de points, d’écailles et de volutes, pour que la lumière passe en motifs. Peindre les détails en or, rouge et noir, et ajouter de fines baguettes de corne. La placer devant un écran ambré éclairé par une lampe à huile, une ombre douce à côté, le reste dans le noir.
+Découpez le sujet en silhouette de profil plate et allongée dans une peau, aux parties longues et fines, au contour orné. Percez toute la surface de trous serrés comme une dentelle, en rangs de points, d’écailles et de volutes, pour que la lumière passe en motifs. Peignez les détails en or, rouge et noir, et ajoutez de fines baguettes de corne. Placez-la devant un écran ambré éclairé par une lampe à huile, une ombre douce à côté, le reste dans le noir.
 
 ## En appoint
-N’emprunter que le motif de trous en dentelle, éclairé par derrière.
+N’empruntez que le motif de trous en dentelle, éclairé par derrière.
 
 ## À éviter
 Personnages nommés des épopées, divinités, découpes lisses sans perçage, proportions de dessin animé, lumière blanche et froide.

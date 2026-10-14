@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Tracer de fines lignes de cire sur du coton blanc au couteau à cire en cuivre, puis teindre à l’indigo : le tracé ciré reste blanc, le reste devient bleu profond. Les lignes, fines et régulières, forment spirales, rosaces tourbillonnantes, oiseaux ornementés, poissons et petites fleurs dans des panneaux ronds ou carrés. Ajouter un fin craquelé là où la teinture a traversé la cire fendue. Deux ou trois bleus et du blanc seulement ; une marge blanche étroite autour de chaque panneau.
+Tracez de fines lignes de cire sur du coton blanc au couteau à cire en cuivre, puis teignez à l’indigo : le tracé ciré reste blanc, le reste devient bleu profond. Les lignes, fines et régulières, forment spirales, rosaces tourbillonnantes, oiseaux ornementés, poissons et petites fleurs dans des panneaux ronds ou carrés. Ajoutez un fin craquelé là où la teinture a traversé la cire fendue. Deux ou trois bleus et du blanc seulement ; une marge blanche étroite autour de chaque panneau.
 
 ## En appoint
-N’emprunter que la rosace en spirale bleu et blanc avec son craquelé.
+N’empruntez que la rosace en spirale bleu et blanc avec son craquelé.
 
 ## À éviter
 D’autres couleurs de teinture, des lignes épaisses et baveuses, un craquelé qui noie le dessin, des motifs de batik d’Asie du Sud-Est, des scènes en costume.

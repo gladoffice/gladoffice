@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’envers sur le verre : d’abord les cernes noirs, puis derrière eux des aplats de couleurs vives, pour que l’image se lise à travers une surface brillante, un peu réfléchissante. Montrer des scènes du quotidien, marché, charrette à cheval, pirogue, cortège de mariage, rue de village, avec des personnages en formes plates et simples. Encadrer d’une bordure peinte de rayures ou de points. Couleurs pures, sans modelé : jaune, bleu, rouge orangé, vert, noir.
+Peignez à l’envers sur le verre : d’abord les cernes noirs, puis derrière eux des aplats de couleurs vives, pour que l’image se lise à travers une surface brillante, un peu réfléchissante. Montrez des scènes du quotidien, marché, charrette à cheval, pirogue, cortège de mariage, rue de village, avec des personnages en formes plates et simples. Encadrez d’une bordure peinte de rayures ou de points. Couleurs pures, sans modelé : jaune, bleu, rouge orangé, vert, noir.
 
 ## En appoint
-N’emprunter que des cernes noirs épais sur aplats et une bordure peinte à rayures.
+N’empruntez que des cernes noirs épais sur aplats et une bordure peinte à rayures.
 
 ## À éviter
 Figures religieuses et saints, inscriptions lisibles, modelé et dégradés, texture mate de toile, visages détaillés.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre en blanc de pâte de riz, à la brindille, sur un fond brun-rouge couleur de terre. Tout se construit avec des cercles, des triangles et des traits : un personnage, ce sont deux triangles joints par la pointe, une tête ronde et des membres en bâtonnets ; les arbres ont des feuilles en points. Disposer de nombreuses petites figures en rondes spiralées ou en rangs de travaux des champs, à plat, sans perspective ni modelé. Laisser un tiers du fond nu.
+Peignez en blanc de pâte de riz, à la brindille, sur un fond brun-rouge couleur de terre. Tout se construit avec des cercles, des triangles et des traits : un personnage, ce sont deux triangles joints par la pointe, une tête ronde et des membres en bâtonnets ; les arbres ont des feuilles en points. Disposez de nombreuses petites figures en rondes spiralées ou en rangs de travaux des champs, à plat, sans perspective ni modelé. Laissez un tiers du fond nu.
 
 ## En appoint
-N’emprunter qu’une frise de petites figures triangulaires blanches ou d’arbres en points sur brun-rouge.
+N’empruntez qu’une frise de petites figures triangulaires blanches ou d’arbres en points sur brun-rouge.
 
 ## À éviter
 D’autres couleurs, des visages réalistes, le carré rituel de mariage et sa déesse, des traits parfaits de vecteur, des gribouillis de crayon de cire.

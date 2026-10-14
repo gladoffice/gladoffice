@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image avec des disques qui se chevauchent, des anneaux concentriques et des arcs, chaque anneau découpé en segments de couleur pure. Juxtaposer les complémentaires, orange contre bleu, rouge contre vert, jaune contre violet, pour que les bords vibrent. Peindre les segments à plat, avec une légère texture de pinceau, sans modelé. Faire se chevaucher deux ou trois grands systèmes de disques décentrés et garder une bande plus calme pour le texte. Ni noir ni brun.
+Construisez l’image avec des disques qui se chevauchent, des anneaux concentriques et des arcs, chaque anneau découpé en segments de couleur pure. Juxtaposez les complémentaires, orange contre bleu, rouge contre vert, jaune contre violet, pour que les bords vibrent. Peignez les segments à plat, avec une légère texture de pinceau, sans modelé. Faites se chevaucher deux ou trois grands systèmes de disques décentrés et gardez une bande plus calme pour le texte. Ni noir ni brun.
 
 ## En appoint
-N’emprunter qu’un anneau découpé en segments de couleurs complémentaires.
+N’empruntez qu’un anneau découpé en segments de couleurs complémentaires.
 
 ## À éviter
 Contours noirs, couleurs boueuses ou terreuses, précision vectorielle, petits cercles éparpillés, détail figuratif.

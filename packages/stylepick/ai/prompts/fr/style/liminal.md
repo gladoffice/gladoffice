@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Photographier ou modéliser des intérieurs de passage vides : couloirs, salles d’attente, galeries marchandes fermées, piscines couvertes, cages d’escalier. Les éclairer de tubes fluorescents au plafond, lumière plate à dominante jaune-vert, presque sans ombre. Cadrer large, centré, un peu trop bas, et fausser légèrement une proportion : couloir trop long, plafond trop bas. Personne dans l’image, seulement les traces de quelqu’un qui vient de partir.
+Photographiez ou modélisez des intérieurs de passage vides : couloirs, salles d’attente, galeries marchandes fermées, piscines couvertes, cages d’escalier. Éclairez-les de tubes fluorescents au plafond, lumière plate à dominante jaune-vert, presque sans ombre. Cadrez large, centré, un peu trop bas, et faussez légèrement une proportion : couloir trop long, plafond trop bas. Personne dans l’image, seulement les traces de quelqu’un qui vient de partir.
 
 ## En appoint
-N’emprunter que la lumière fluorescente plate dans un intérieur vide et centré.
+N’empruntez que la lumière fluorescente plate dans un intérieur vide et centré.
 
 ## À éviter
 Des personnes, des monstres d’horreur, un éclairage dramatique, une décrépitude visible qui tournerait à l’exploration urbaine.

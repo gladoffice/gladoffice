@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Bleu marine, rouge de signalisation, crème de toile à voile et beige de corde. Motifs venus des navires de travail : cordages lovés et noués, compas de laiton, ancres, pavillons de signalisation, toile rayée, vieilles cartes marines aux fines lignes de route et de sonde. Surfaces patinées : peinture passée au sel, fibres effilochées, papier piqué. Composer sur de fortes horizontales, ligne d’horizon ou rayure, avec des bordures de corde ou de quadrillage de carte.
+Bleu marine, rouge de signalisation, crème de toile à voile et beige de corde. Motifs venus des navires de travail : cordages lovés et noués, compas de laiton, ancres, pavillons de signalisation, toile rayée, vieilles cartes marines aux fines lignes de route et de sonde. Surfaces patinées : peinture passée au sel, fibres effilochées, papier piqué. Composez sur de fortes horizontales, ligne d’horizon ou rayure, avec des bordures de corde ou de quadrillage de carte.
 
 ## En appoint
-N’emprunter que le bleu marine et le rouge, avec une glène de cordage.
+N’empruntez que le bleu marine et le rouge, avec une glène de cordage.
 
 ## À éviter
 Les pirates de dessin animé, le bleu brillant des paquebots de croisière, les ancres en plastique, les surfaces neuves et parfaites.

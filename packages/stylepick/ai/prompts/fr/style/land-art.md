@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Former une seule grande figure simple, spirale, ligne droite, cercle ou tranchée, avec ce qui se trouve sur place : pierres, terre, rondins, sel, herbe fauchée. La placer en plein air dans un paysage vaste et vide, désert, salines, lande ou plage, vue d’en haut ou de très loin. La figure occupe un cinquième du cadre au plus ; la terre remplit le reste. Lumière naturelle, ombres longues qui révèlent le relief.
+Formez une seule grande figure simple, spirale, ligne droite, cercle ou tranchée, avec ce qui se trouve sur place : pierres, terre, rondins, sel, herbe fauchée. Placez-la en plein air dans un paysage vaste et vide, désert, salines, lande ou plage, vue d’en haut ou de très loin. La figure occupe un cinquième du cadre au plus ; la terre remplit le reste. Lumière naturelle, ombres longues qui révèlent le relief.
 
 ## En appoint
-N’emprunter qu’une spirale ou une ligne simple tracée sur un grand terrain vide.
+N’empruntez qu’une spirale ou une ligne simple tracée sur un grand terrain vide.
 
 ## À éviter
 Matériaux peints ou artificiels, personnes qui posent, paysages encombrés, photos de drone sursaturées, complexité ornementale.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Composer l’image en petits rectangles et bandes de ramie fine ou de gaze de soie translucide, assemblés par des coutures rabattues. La lumière traverse le tissu : les coutures superposées dessinent une fine grille plus sombre. Garder des tailles irrégulières mais des pièces orthogonales, comme une fenêtre faite à la main. Ivoire et beige écrus, avec quelques pièces vert de jade, rose ou indigo assourdis. Suspendre le tissu devant la lumière, sur un fond uni.
+Composez l’image en petits rectangles et bandes de ramie fine ou de gaze de soie translucide, assemblés par des coutures rabattues. La lumière traverse le tissu : les coutures superposées dessinent une fine grille plus sombre. Gardez des tailles irrégulières mais des pièces orthogonales, comme une fenêtre faite à la main. Ivoire et beige écrus, avec quelques pièces vert de jade, rose ou indigo assourdis. Suspendez le tissu devant la lumière, sur un fond uni.
 
 ## En appoint
-N’emprunter qu’un patchwork translucide de rectangles écrus aux coutures plus sombres.
+N’empruntez qu’un patchwork translucide de rectangles écrus aux coutures plus sombres.
 
 ## À éviter
 Un quilt opaque, des pièces vives et saturées, des pièces en biais ou courbes qui dominent, une grille parfaitement régulière, du rembourrage.

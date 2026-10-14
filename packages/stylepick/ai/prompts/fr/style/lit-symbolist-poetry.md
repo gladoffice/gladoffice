@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image par la suggestion : crépuscule, eau immobile, miroir, lys, voile, cygne, porte close. Formes aux bords doux, à demi dissoutes dans une brume violette, rehauts argentés pâles, aucune ombre dure. Matière de pastel ou de tempera, composition symétrique et figée : l’image se lit comme une note tenue, pas comme une scène.
+Construisez l’image par la suggestion : crépuscule, eau immobile, miroir, lys, voile, cygne, porte close. Formes aux bords doux, à demi dissoutes dans une brume violette, rehauts argentés pâles, aucune ombre dure. Matière de pastel ou de tempera, composition symétrique et figée : l’image se lit comme une note tenue, pas comme une scène.
 
 ## En appoint
-N’emprunter qu’un objet emblématique, lys ou miroir, qui se dissout dans la brume violette.
+N’empruntez qu’un objet emblématique, lys ou miroir, qui se dissout dans la brume violette.
 
 ## À éviter
 Le récit littéral, le détail net, la lumière vive du jour, les figures religieuses.
@@ -22,4 +22,4 @@ Le récit littéral, le détail net, la lumière vive du jour, les figures relig
 `Symbolist-poetry mood of {subject}: twilight, still water, a mirror, lilies and veils, soft-edged forms half-dissolved in hazy violet light, pale silvery highlights, pastel and tempera texture, frozen symmetrical composition. No text, no logos, no religious figures, no faces.`
 
 ## Ton des textes
-Phrases courtes ou moyennes, tout en suggestion, à une première personne qui parle à peine d’elle-même. Préférer les correspondances entre les sens, le son et la couleur, et taire le sens. Rythme lent et musical, voyelles qui se répondent. Éviter l’explication et l’affirmation plate. Exemple : La cloche du soir s’enfonce dans l’étang, et les lys en prennent la couleur.
+Phrases courtes ou moyennes, tout en suggestion, à une première personne qui parle à peine d’elle-même. Préférez les correspondances entre les sens, le son et la couleur, et taisez le sens. Rythme lent et musical, voyelles qui se répondent. Évitez l’explication et l’affirmation plate. Exemple : La cloche du soir s’enfonce dans l’étang, et les lys en prennent la couleur.

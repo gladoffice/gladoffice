@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Le code habituel : intérieurs baignés de jour, plantes, longues tables partagées, gens au travail ; une typographie franche et sympathique, sans arrondi ou épais, en grand, dans une ou deux couleurs gaies sur blanc ou crème. Plans, formules d’abonnement et agenda tiennent dans des cartes simples. Photographier les lieux réels, animés aux heures ordinaires, pas des salles vides ; donner à chaque site son accent dans une palette commune.
+Le code habituel : intérieurs baignés de jour, plantes, longues tables partagées, gens au travail ; une typographie franche et sympathique, sans arrondi ou épais, en grand, dans une ou deux couleurs gaies sur blanc ou crème. Plans, formules d’abonnement et agenda tiennent dans des cartes simples. Photographiez les lieux réels, animés aux heures ordinaires, pas des salles vides ; donnez à chaque site son accent dans une palette commune.
 
 ## En appoint
-N’emprunter qu’un titre franc et sympathique dans une couleur gaie sur fond crème.
+N’empruntez qu’un titre franc et sympathique dans une couleur gaie sur fond crème.
 
 ## À éviter
 Néons à slogan, table de ping-pong en image principale, tapes dans la main au-dessus des ordinateurs, ampoules à filament nues, le mot communauté à chaque page.
@@ -22,4 +22,4 @@ Néons à slogan, table de ping-pong en image principale, tapes dans la main au-
 `Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
 
 ## Au-delà des codes
-Faire du vrai plan des lieux le graphisme principal, postes, salles et fenêtres dessinés simplement ; montrer ce que les membres produisent plutôt que des membres qui posent ; publier un simple agenda hebdomadaire de ce qui se passe vraiment.
+Faites du vrai plan des lieux le graphisme principal, postes, salles et fenêtres dessinés simplement ; montrez ce que les membres produisent plutôt que des membres qui posent ; publiez un simple agenda hebdomadaire de ce qui se passe vraiment.

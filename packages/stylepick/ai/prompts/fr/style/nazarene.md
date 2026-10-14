@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Dessinez chaque forme d’un contour ferme et propre, puis remplissez-la de sa propre couleur sans mélange : rouge brique, bleu clair, vert feuille, crème. Le jour est égal, les ombres courtes et douces, l’air sans brume, si bien que les villes perchées au loin sont aussi nettes que le premier plan. Composez de façon calme et symétrique : villes fortifiées, rangées de cyprès, jardins ordonnés. Gardez une surface lisse et mate de fresque.
+Dessinez chaque forme d’un contour ferme et propre, puis posez sa couleur locale en aplats uniformes : rouge brique, bleu clair, vert feuille, crème. Le jour est égal, les ombres courtes et douces, l’air sans brume, si bien que les villes perchées au loin sont aussi nettes que le premier plan. Composez de façon calme et symétrique : villes fortifiées, rangées de cyprès, jardins ordonnés. Gardez une surface lisse et mate de fresque.
 
 ## En appoint
 N’empruntez qu’un contour ferme autour d’une couleur locale pure en aplat.

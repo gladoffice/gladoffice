@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre sur fond noir en longs coups de pinceau fluides. Construire des compositions symétriques de feuilles d’acanthe qui s’enroulent en spirales, avec rubans bleu ciel et blanc, fleurs et petits oiseaux. Chaque feuille passe du clair au foncé d’un seul geste, rehaussée de fins traits blancs. Rouge, jaune, vert et bleu ciel vifs ; encadrements de filets fins et volutes d’angle. Laisser au centre une bande vide, là où irait un nom ou une devise.
+Peignez sur fond noir en longs coups de pinceau fluides. Construisez des compositions symétriques de feuilles d’acanthe qui s’enroulent en spirales, avec rubans bleu ciel et blanc, fleurs et petits oiseaux. Chaque feuille passe du clair au foncé d’un seul geste, rehaussée de fins traits blancs. Rouge, jaune, vert et bleu ciel vifs ; encadrements de filets fins et volutes d’angle. Laissez au centre une bande vide, là où irait un nom ou une devise.
 
 ## En appoint
-N’emprunter qu’une volute d’acanthe ombrée qui s’enroule dans un angle.
+N’empruntez qu’une volute d’acanthe ombrée qui s’enroule dans un angle.
 
 ## À éviter
 Devises lisibles, aplats sans modelé, fonds pastel, clichés de danseurs de tango, volutes de clip art numérique.

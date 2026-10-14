@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre un paysage de matte painting à très grande échelle : montagnes déchiquetées, cascades, citadelle sur une falaise, forêts qui se perdent dans le bleu de l’atmosphère. Placer au premier plan un petit pont ou une tour pour que la terre paraisse immense. Une seule lumière magique, rayon d’or à travers les nuages ou lueur dans une ruine, au milieu de tons plus froids. Détail riche, mais laisser la brume simplifier le lointain en trois ou quatre plans de valeur.
+Peignez un paysage de matte painting à très grande échelle : montagnes déchiquetées, cascades, citadelle sur une falaise, forêts qui se perdent dans le bleu de l’atmosphère. Placez au premier plan un petit pont ou une tour pour que la terre paraisse immense. Une seule lumière magique, rayon d’or à travers les nuages ou lueur dans une ruine, au milieu de tons plus froids. Détail riche, mais laissez la brume simplifier le lointain en trois ou quatre plans de valeur.
 
 ## En appoint
-N’emprunter qu’un rayon d’or qui perce les nuages au-dessus d’un paysage lointain.
+N’empruntez qu’un rayon d’or qui perce les nuages au-dessus d’un paysage lointain.
 
 ## À éviter
 Les runes lumineuses partout, les héros en armure qui posent, les ciels violets saturés, l’éclairage plat et égal.

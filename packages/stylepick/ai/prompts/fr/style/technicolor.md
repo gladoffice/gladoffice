@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Éclairer et colorer tout comme un plateau de studio des années 1950 : décors construits, ciels peints, accessoires laqués en primaires sursaturées, rouge cerise, bleu cobalt, jaune canari, émeraude, entourées de neutres crème. Lumière vive, égale et glamour : éclairage principal doux, reflets brillants, gélatines colorées au fond. Contraste riche mais noirs légèrement relevés, grain de film fin, léger halo autour des hautes lumières.
+Éclairez et colorez tout comme un plateau de studio des années 1950 : décors construits, ciels peints, accessoires laqués en primaires sursaturées, rouge cerise, bleu cobalt, jaune canari, émeraude, entourées de neutres crème. Lumière vive, égale et glamour : éclairage principal doux, reflets brillants, gélatines colorées au fond. Contraste riche mais noirs légèrement relevés, grain de film fin, léger halo autour des hautes lumières.
 
 ## En appoint
-N’emprunter qu’une primaire sursaturée, rouge cerise ou cobalt, sous une lumière de studio brillante.
+N’empruntez qu’une primaire sursaturée, rouge cerise ou cobalt, sous une lumière de studio brillante.
 
 ## À éviter
 L’étalonnage moderne désaturé, le look sarcelle et orange, la netteté numérique dure, les ombres boueuses.

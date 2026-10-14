@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Faire saillir les enseignes des deux côtés d’une rue étroite, à des hauteurs qui se chevauchent, jusqu’à cacher presque tout le ciel. Mêler tubes de néon courbés, panneaux émaillés peints et caissons lumineux. Rouge et vert dominent, avec du blanc chaud et du jaune ; le néon diffuse dans l’air humide et se reflète sur le trottoir mouillé. Les enseignes évoquent traits, cadres et contours de lettres, mais rien n’est lisible.
+Faites saillir les enseignes des deux côtés d’une rue étroite, à des hauteurs qui se chevauchent, jusqu’à cacher presque tout le ciel. Mêlez tubes de néon courbés, panneaux émaillés peints et caissons lumineux. Rouge et vert dominent, avec du blanc chaud et du jaune ; le néon diffuse dans l’air humide et se reflète sur le trottoir mouillé. Les enseignes évoquent traits, cadres et contours de lettres, mais rien n’est lisible.
 
 ## En appoint
-N’emprunter qu’un contour de néon rouge ou vert sur fond sombre.
+N’empruntez qu’un contour de néon rouge ou vert sur fond sombre.
 
 ## À éviter
 Caractères lisibles ou faux caractères brouillés, une seule enseigne bien rangée, violet et cyan cyberpunk, dystopie sous la pluie, lanternes et dragons en remplissage.

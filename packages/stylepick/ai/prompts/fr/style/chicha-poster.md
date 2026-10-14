@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Sérigraphier en rose, jaune, vert, orange et cyan fluo, souvent sur noir, les encres bord à bord. Remplir toute la feuille de formes de lettres massives, comme découpées à la main, en rangées empilées de hauteurs différentes, une couleur par rangée, pour que l’affiche se lise comme un rythme et non comme des mots. Ajouter étoiles, points et contours simples. Composition symétrique, pleine jusqu’aux bords, avec un léger décalage de repérage.
+Sérigraphiez en rose, jaune, vert, orange et cyan fluo, souvent sur noir, les encres bord à bord. Remplissez toute la feuille de formes de lettres massives, comme découpées à la main, en rangées empilées de hauteurs différentes, une couleur par rangée, pour que l’affiche se lise comme un rythme et non comme des mots. Ajoutez étoiles, points et contours simples. Composition symétrique, pleine jusqu’aux bords, avec un léger décalage de repérage.
 
 ## En appoint
-N’emprunter qu’une rangée de blocs massifs fluo sur noir.
+N’empruntez qu’une rangée de blocs massifs fluo sur noir.
 
 ## À éviter
 Noms de groupes ou dates lisibles, couleurs pastel ou ternes, dégradés, photographies, mises en page clairsemées.

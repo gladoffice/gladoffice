@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Remplir un fond rouge garance profond de rangées de médaillons octogonaux gül identiques, chacun partagé en quartiers de couleurs alternées, avec de petits losanges secondaires entre les rangées. Tout dessiner sur une grille de nœuds fine, à petites marches. Un seul rouge dominant, plus bleu sombre, ivoire, presque noir et une pointe d’orange. Encadrer de plusieurs bordures géométriques étroites et d’un panneau uni à chaque extrémité. Velours dense, court, légèrement lustré.
+Remplissez un fond rouge garance profond de rangées de médaillons octogonaux gül identiques, chacun partagé en quartiers de couleurs alternées, avec de petits losanges secondaires entre les rangées. Dessinez tout sur une grille de nœuds fine, à petites marches. Un seul rouge dominant, plus bleu sombre, ivoire, presque noir et une pointe d’orange. Encadrez de plusieurs bordures géométriques étroites et d’un panneau uni à chaque extrémité. Velours dense, court, légèrement lustré.
 
 ## En appoint
-N’emprunter qu’un médaillon gül écartelé sur fond rouge profond.
+N’empruntez qu’un médaillon gül écartelé sur fond rouge profond.
 
 ## À éviter
 Grands médaillons centraux, motifs floraux courbes, couleurs vives mêlées, rangées de güls qui se décalent.

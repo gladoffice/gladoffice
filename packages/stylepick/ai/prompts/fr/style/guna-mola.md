@@ -16,7 +16,7 @@ Superposez trois ou quatre couches de coton coloré, souvent du rouge sur du noi
 N’empruntez qu’une forme franche doublée de canaux découpés parallèles en rouge et noir.
 
 ## À éviter
-Imitations imprimées sans points, dégradés, fond vide, port en costume, motifs « tribaux » génériques.
+Motifs sacrés, protecteurs ou réservés, imitations imprimées sans points, dégradés, fond vide, port en costume, motifs « tribaux » génériques.
 
 ## Modèle de prompt d’image
-`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces.`
+`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces, no sacred or protective designs, no restricted motifs.`

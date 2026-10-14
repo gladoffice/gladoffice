@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Fonds crème ou pêche douce, une couleur gaie, orange ou bleu-vert, texte bleu marine foncé. Formes arrondies : boutons en pilule, cartes souples, photos recadrées en cercle. Photographier les animaux de près, à leur hauteur, en lumière naturelle ; des propriétaires, ne montrer que les mains. Un sans arrondi avenant. Horaires, numéro d’urgence et services viennent en premier, en blocs simples.
+Fonds crème ou pêche douce, une couleur gaie, orange ou bleu-vert, texte bleu marine foncé. Formes arrondies : boutons en pilule, cartes souples, photos recadrées en cercle. Photographiez les animaux de près, à leur hauteur, en lumière naturelle ; des propriétaires, ne montrez que les mains. Un sans arrondi avenant. Horaires, numéro d’urgence et services viennent en premier, en blocs simples.
 
 ## En appoint
-N’emprunter que les formes arrondies et une couleur chaude et gaie.
+N’empruntez que les formes arrondies et une couleur chaude et gaie.
 
 ## À éviter
 Empreintes de pattes partout, chiens de dessin animé avec stéthoscope, logos cœur et patte, os en guise d’icônes, chat et chien posés côte à côte sur fond blanc.
@@ -22,4 +22,4 @@ Empreintes de pattes partout, chiens de dessin animé avec stéthoscope, logos c
 `Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
 
 ## Au-delà des codes
-Photographier la vraie clinique et l’équipe au travail : balance, couvertures de réveil, table de soins ; dessiner au trait chaque espèce soignée, pas seulement chats et chiens ; faire de l’information d’urgence un bandeau fixe très contrasté.
+Photographiez la vraie clinique et l’équipe au travail : balance, couvertures de réveil, table de soins ; dessinez au trait chaque espèce soignée, pas seulement chats et chiens ; faites de l’information d’urgence un bandeau fixe très contrasté.

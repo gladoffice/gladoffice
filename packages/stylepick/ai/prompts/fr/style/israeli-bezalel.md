@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Associer orfèvrerie fine et bordures illustrées, à la manière décorative du début du XXe siècle : filigrane d’argent et de laiton, panneaux repoussés, petits émaux sertis, et bordures à l’encre et au lavis de vignes entrelacées, de grenades, de rameaux d’olivier et d’épis de blé. Elles encadrent souvent un paysage de collines et de villages de pierre. Couleurs : sable, olive, terre cuite, turquoise passé, laiton vieilli. Garder l’ornement dense sur les bords et discret au centre.
+Associez orfèvrerie fine et bordures illustrées, à la manière décorative du début du XXe siècle : filigrane d’argent et de laiton, panneaux repoussés, petits émaux sertis, et bordures à l’encre et au lavis de vignes entrelacées, de grenades, de rameaux d’olivier et d’épis de blé. Elles encadrent souvent un paysage de collines et de villages de pierre. Couleurs : sable, olive, terre cuite, turquoise passé, laiton vieilli. Gardez l’ornement dense sur les bords et discret au centre.
 
 ## En appoint
-N’emprunter qu’une bordure de vignes et de grenades en laiton vieilli et olive.
+N’empruntez qu’une bordure de vignes et de grenades en laiton vieilli et olive.
 
 ## À éviter
 Symboles religieux ou objets rituels, lettres lisibles, cartes ou emblèmes politiques, couleurs vives modernes, ornement vectoriel plat sans texture de métal ni d’encre.

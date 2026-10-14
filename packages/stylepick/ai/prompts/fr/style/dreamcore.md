@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Associer un lieu d’enfance ordinaire, aire de jeux, couloir, pré sous un ciel clair, à un seul élément impossible : une porte debout dans l’eau peu profonde, un escalier qui monte dans les nuages, un ballon qui flotte à l’intérieur. Tout adoucir d’un halo brumeux et d’un aspect de photo basse résolution un peu surexposée. Pastels délavés avec une légère teinte maladive. Une douceur inquiétante : garder la scène calme et vide.
+Associez un lieu d’enfance ordinaire, aire de jeux, couloir, pré sous un ciel clair, à un seul élément impossible : une porte debout dans l’eau peu profonde, un escalier qui monte dans les nuages, un ballon qui flotte à l’intérieur. Adoucissez tout d’un halo brumeux et d’un aspect de photo basse résolution un peu surexposée. Pastels délavés avec une légère teinte maladive. Une douceur inquiétante : gardez la scène calme et vide.
 
 ## En appoint
-N’emprunter qu’un halo brumeux autour d’un objet calmement impossible.
+N’empruntez qu’un halo brumeux autour d’un objet calmement impossible.
 
 ## À éviter
 Les yeux qui fixent et les visages inquiétants, le gore, la photo moderne très nette, le collage chargé.

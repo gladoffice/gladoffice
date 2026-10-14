@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Montrer une pièce blanche vide ou un seul objet translucide, rempli de lumière colorée douce plutôt que de choses. Une seule ouverture, un panneau de résine coulée ou un angle découpé dans le mur, dont les bords luisent et se brouillent au point qu’on ne distingue plus surface et lumière. Faire passer la couleur en douceur sur de grandes zones, pêche pâle vers bleu ciel ou ambre vers lilas, sans source visible. Forme minimale ; la lumière occupe presque tout le cadre.
+Montrez une pièce blanche vide ou un seul objet translucide, rempli de lumière colorée douce plutôt que de choses. Une seule ouverture, un panneau de résine coulée ou un angle découpé dans le mur, dont les bords luisent et se brouillent au point qu’on ne distingue plus surface et lumière. Faites passer la couleur en douceur sur de grandes zones, pêche pâle vers bleu ciel ou ambre vers lilas, sans source visible. Forme minimale ; la lumière occupe presque tout le cadre.
 
 ## En appoint
-N’emprunter qu’un grand dégradé lisse de lumière colorée au bord doucement lumineux.
+N’empruntez qu’un grand dégradé lisse de lumière colorée au bord doucement lumineux.
 
 ## À éviter
 Lampes ou tubes néon visibles, ombres dures, encombrement, couleurs saturées, néon cyan sur noir.

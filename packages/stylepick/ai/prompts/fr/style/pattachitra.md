@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre sur une toile apprêtée à la craie et à la gomme, en couleurs minérales plates : rouge, ocre jaune, blanc, noir de fumée, un peu de vert. Tracer des contours noirs fermes et d’épaisseur égale, puis remplir à plat, sans modelé. S’en tenir à la nature : arbres aux feuilles stylisées, étangs de lotus, poissons, oiseaux, éléphants. Encadrer la scène de plusieurs bordures emboîtées de fleurs, de lianes et de zigzags, et garnir le fond de petites feuilles pour qu’il reste peu de vide.
+Peignez sur une toile apprêtée à la craie et à la gomme, en couleurs minérales plates : rouge, ocre jaune, blanc, noir de fumée, un peu de vert. Tracez des contours noirs fermes et d’épaisseur égale, puis remplissez à plat, sans modelé. Tenez-vous-en à la nature : arbres aux feuilles stylisées, étangs de lotus, poissons, oiseaux, éléphants. Encadrez la scène de plusieurs bordures emboîtées de fleurs, de lianes et de zigzags, et garnissez le fond de petites feuilles pour qu’il reste peu de vide.
 
 ## En appoint
-N’emprunter qu’une bordure emboîtée de fleurs et de lianes en rouge, jaune et noir.
+N’empruntez qu’une bordure emboîtée de fleurs et de lianes en rouge, jaune et noir.
 
 ## À éviter
 Divinités, scènes de temple ou figures mythologiques, modelé et perspective, couleurs pastel, contours minces et hésitants.

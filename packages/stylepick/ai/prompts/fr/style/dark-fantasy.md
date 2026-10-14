@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre des ruines de pierre, des arbres morts et tordus, une eau noire et un brouillard froid sous un ciel bas et couvert. Palette sourde et désaturée, gris-vert et cendre, avec un seul rouge rouille ou braise éteinte. Lumière faible et diffuse qui découpe des silhouettes plutôt qu’elle ne modèle les volumes. Touche lourde et texturée ; laisser les formes se dissoudre dans le brouillard sur les bords, pour une scène plus vaste et plus solitaire que ce qu’on en voit.
+Peignez des ruines de pierre, des arbres morts et tordus, une eau noire et un brouillard froid sous un ciel bas et couvert. Palette sourde et désaturée, gris-vert et cendre, avec un seul rouge rouille ou braise éteinte. Lumière faible et diffuse qui découpe des silhouettes plutôt qu’elle ne modèle les volumes. Touche lourde et texturée ; laissez les formes se dissoudre dans le brouillard sur les bords, pour une scène plus vaste et plus solitaire que ce qu’on en voit.
 
 ## En appoint
-N’emprunter que le brouillard froid qui dissout des silhouettes tordues, en gris-vert désaturé.
+N’empruntez que le brouillard froid qui dissout des silhouettes tordues, en gris-vert désaturé.
 
 ## À éviter
 Le gore et les mutilations, l’imagerie démoniaque ou religieuse, les couleurs vives et saturées, l’éclairage héroïque propre.

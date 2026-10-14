@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Prenez une idée minimale, une grille, une rangée ou une pile, et réalisez-la à la main dans des matériaux mous ou instables : feutre qui pend, latex qui pèle, résine de fibre de verre trouble, corde et fil de fer. Laissez la gravité donner la forme : les pièces s’affaissent, s’appuient, s’étalent au sol. Répétez une unité dix à trente fois, chacune un peu différente. Couleurs sourdes, peau, ambre, gris, blanc cassé, dans une salle blanche nue à la lumière douce.
+Prenez une idée minimale, une grille, une rangée ou une pile, et réalisez-la à la main dans des matériaux mous ou instables : feutre qui pend, latex qui pèle, résine trouble renforcée de fibres de verre, corde et fil de fer. Laissez la gravité donner la forme : les pièces s’affaissent, s’appuient, s’étalent au sol. Répétez une unité dix à trente fois, chacune un peu différente. Couleurs sourdes, brun pâle du latex, ambre, gris, blanc cassé, dans une salle blanche nue à la lumière douce.
 
 ## En appoint
 N’empruntez qu’une rangée d’unités faites main, un peu irrégulières.
@@ -19,4 +19,4 @@ N’empruntez qu’une rangée d’unités faites main, un peu irrégulières.
 Perfection industrielle nette, couleurs vives, socles et cadres, motifs décoratifs, rendu numérique.
 
 ## Modèle de prompt d’image
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted skin and amber tones in a white room. No text, no logos, no faces.`
+`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’aérographe, en dégradés lisses et contours nets obtenus au cache, comme les pochettes et les affiches de villégiature des années 1980. Scènes vides et ensoleillées : piscine, balcon, route côtière, cabriolet, palmiers, immeuble moderne blanc sur un ciel en dégradé du bleu pâle à la pêche. Ombres plates aux bords francs, eau tracée en ondulations nettes. Pas de personnages, ou minuscules et lointains ; garder une large bande de ciel.
+Peignez à l’aérographe, en dégradés lisses et contours nets obtenus au cache, comme les pochettes et les affiches de villégiature des années 1980. Scènes vides et ensoleillées : piscine, balcon, route côtière, cabriolet, palmiers, immeuble moderne blanc sur un ciel en dégradé du bleu pâle à la pêche. Ombres plates aux bords francs, eau tracée en ondulations nettes. Pas de personnages, ou minuscules et lointains ; gardez une large bande de ciel.
 
 ## En appoint
-N’emprunter qu’un ciel à l’aérographe, du bleu pâle à la pêche.
+N’empruntez qu’un ciel à l’aérographe, du bleu pâle à la pêche.
 
 ## À éviter
 Grilles et statues vaporwave, rose et violet néon, effets de glitch, visages d’anime, scènes nocturnes encombrées.

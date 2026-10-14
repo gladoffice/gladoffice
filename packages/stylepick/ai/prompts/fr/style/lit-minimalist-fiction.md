@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Photographier ou peindre des lieux ordinaires en lumière plate de jour : une table de cuisine avec deux tasses, une laverie, un parking à moitié vide. Cadrer de face, à hauteur d’œil, sans angle dramatique ni mise en scène. Un seul objet quotidien comme sujet, le reste nu. Beiges éteints, gris, bleu passé.
+Photographiez ou peignez des lieux ordinaires en lumière plate de jour : une table de cuisine avec deux tasses, une laverie, un parking à moitié vide. Cadrez de face, à hauteur d’œil, sans angle dramatique ni mise en scène. Un seul objet quotidien comme sujet, le reste nu. Beiges éteints, gris, bleu passé.
 
 ## En appoint
-N’emprunter qu’un objet quotidien en lumière plate.
+N’empruntez qu’un objet quotidien en lumière plate.
 
 ## À éviter
 Filtres d’ambiance, accessoires de magazine, objets symboliques montrés du doigt, reflets d’objectif.
@@ -22,4 +22,4 @@ Filtres d’ambiance, accessoires de magazine, objets symboliques montrés du do
 `Minimalist-fiction mood around {subject}: an ordinary kitchen table or a half-empty parking lot in plain flat daylight, straight-on eye-level framing, one everyday object, muted beige and grey, nothing extra in the frame. No text, no logos, no faces.`
 
 ## Ton des textes
-Phrases déclaratives courtes, mots simples ; le dialogue porte la tension, rien n’est expliqué, l’essentiel reste tu. Éviter métaphores et commentaires. Exemple : Elle posa les clés sur la table. Il les regarda un moment.
+Phrases déclaratives courtes, mots simples ; le dialogue porte la tension, rien n’est expliqué, l’essentiel reste tu. Évitez métaphores et commentaires. Exemple : Elle posa les clés sur la table. Il les regarda un moment.

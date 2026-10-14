@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Sérigraphier en trois à cinq encres plates, souvent sur un fond de couleur franche, sans photographie ni dégradé. Réduire le sujet à une seule idée visuelle inattendue, un objet qui en devient un autre, une silhouette qui contient une scène, une forme répétée, dessinée en formes franches et simplifiées aux bords découpés à la main. Remplir au besoin de motifs pop, op art ou psychédéliques. Laisser une bande vide là où irait le titre.
+Sérigraphiez en trois à cinq encres plates, souvent sur un fond de couleur franche, sans photographie ni dégradé. Réduisez le sujet à une seule idée visuelle inattendue, un objet qui en devient un autre, une silhouette qui contient une scène, une forme répétée, dessinée en formes franches et simplifiées aux bords découpés à la main. Remplissez au besoin de motifs pop, op art ou psychédéliques. Laissez une bande vide là où irait le titre.
 
 ## En appoint
-N’emprunter qu’une métaphore visuelle en deux ou trois encres plates.
+N’empruntez qu’une métaphore visuelle en deux ou trois encres plates.
 
 ## À éviter
 Portraits d’acteurs, collages de photogrammes, titres lisibles, dégradés, plus de cinq couleurs, slogans ou emblèmes politiques.

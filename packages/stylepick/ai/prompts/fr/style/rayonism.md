@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dissoudre le sujet en faisceaux de rayons droits qui se croisent, comme si la lumière qu’il renvoie devenait visible. Peindre les rayons en traînées de longueurs variées, denses là où étaient les formes, plus rares vers les bords. Les croisements créent des facettes aiguës en losange. Bleu, jaune, rouge orangé et vert sur fond gris-bleu sombre, les traînées les plus claires au centre. Le sujet reste à peine reconnaissable.
+Dissolvez le sujet en faisceaux de rayons droits qui se croisent, comme si la lumière qu’il renvoie devenait visible. Peignez les rayons en traînées de longueurs variées, denses là où étaient les formes, plus rares vers les bords. Les croisements créent des facettes aiguës en losange. Bleu, jaune, rouge orangé et vert sur fond gris-bleu sombre, les traînées les plus claires au centre. Le sujet reste à peine reconnaissable.
 
 ## En appoint
-N’emprunter qu’un faisceau de traînées colorées qui se croisent en éventail.
+N’empruntez qu’un faisceau de traînées colorées qui se croisent en éventail.
 
 ## À éviter
 Courbes et fondus doux, objets pleins et lisibles, texture uniforme partout, couleurs pastel, fond blanc.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Composer comme un long rouleau horizontal sur soie vieillie : montagnes en plans successifs, large fleuve avec une seule barque, passe frontalière ou tour isolée, lune basse. Peindre à l’encre, avec du bleu-vert minéral sur les crêtes et une touche de vermillon. Figures minuscules ou absentes ; brume et eau laissées vides.
+Composez comme un long rouleau horizontal sur soie vieillie : montagnes en plans successifs, large fleuve avec une seule barque, passe frontalière ou tour isolée, lune basse. Peignez à l’encre, avec du bleu-vert minéral sur les crêtes et une touche de vermillon. Figures minuscules ou absentes ; brume et eau laissées vides.
 
 ## En appoint
-N’emprunter qu’une lune au-dessus de crêtes en bleu-vert et encre.
+N’empruntez qu’une lune au-dessus de crêtes en bleu-vert et encre.
 
 ## À éviter
 Calligraphie et sceaux en décor, costumes de série de palais, lanternes rouges partout, dégradés numériques lisses.

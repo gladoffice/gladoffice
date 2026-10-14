@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire l’image par la répétition à une échelle écrasante : fenêtres identiques, blocs de béton, tours à caméras, longues esplanades vides. Lumière plate de ciel couvert, gris de béton partout, un seul petit accent rouge ou jaune comme unique signe de vie. Symétrie rigide, point de vue bas, l’humain réduit à un point.
+Construisez l’image par la répétition à une échelle écrasante : fenêtres identiques, blocs de béton, tours à caméras, longues esplanades vides. Lumière plate de ciel couvert, gris de béton partout, un seul petit accent rouge ou jaune comme unique signe de vie. Symétrie rigide, point de vue bas, l’humain réduit à un point.
 
 ## En appoint
-N’emprunter que la répétition rigide d’unités identiques avec un petit accent de couleur.
+N’empruntez que la répétition rigide d’unités identiques avec un petit accent de couleur.
 
 ## À éviter
 Emblèmes et slogans de partis réels, symboles militaristes, glamour cyberpunk au néon, gore et esthétique des ruines.

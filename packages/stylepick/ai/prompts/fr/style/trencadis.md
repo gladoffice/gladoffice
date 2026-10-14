@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Couvrir des surfaces courbes et renflées, bancs, coupoles, cheminées ou formes animales, d’éclats irréguliers de carreaux et de vaisselle cassés, sertis dans un mortier blanc. Les éclats font au plus la taille d’une paume, anguleux, avec des joints réguliers. Surtout des émaux unis vifs, cobalt, jaune, vert, rouge, et quelques morceaux de vaisselle blanche ou à motif. Les couleurs se regroupent par nappes, sans motif régulier, et la courbe reste lisible.
+Couvrez des surfaces courbes et renflées, bancs, coupoles, cheminées ou formes animales, d’éclats irréguliers de carreaux et de vaisselle cassés, sertis dans un mortier blanc. Les éclats font au plus la taille d’une paume, anguleux, avec des joints réguliers. Surtout des émaux unis vifs, cobalt, jaune, vert, rouge, et quelques morceaux de vaisselle blanche ou à motif. Les couleurs se regroupent par nappes, sans motif régulier, et la courbe reste lisible.
 
 ## En appoint
-N’emprunter qu’une bande d’éclats émaillés dans du mortier blanc.
+N’empruntez qu’une bande d’éclats émaillés dans du mortier blanc.
 
 ## À éviter
 Tesselles carrées en grille, surfaces planes, couleurs dans l’ordre de l’arc-en-ciel, éclats sans joints.

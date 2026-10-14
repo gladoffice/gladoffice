@@ -13,7 +13,7 @@ tier: short
 Fonds naturels et doux, avoine, sable ou sauge pâle, avec des verts éteints et de l’argile, texte ardoise foncé plutôt que noir. Un sans humaniste arrondi à taille confortable, lignes courtes, interlignage généreux. Illustrations douces : formes souples, plantes, pièces calmes, personnages sans visage détaillé. Une seule action apaisée par écran, comme réserver une première séance, et des réponses simples sur le coût et la confidentialité.
 
 ## En appoint
-N’emprunter que la palette sauge et avoine avec un interlignage généreux.
+N’empruntez que la palette sauge et avoine avec un interlignage généreux.
 
 ## À éviter
 Cerveaux en pièces de puzzle, têtes sous un nuage d’orage, personnes qui se tiennent les tempes, silhouettes seules au bord d’une falaise, taches pastel partout.
@@ -22,4 +22,4 @@ Cerveaux en pièces de puzzle, têtes sous un nuage d’orage, personnes qui se 
 `Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
 
 ## Au-delà des codes
-Photographier de vrais cabinets à la lumière du jour : deux fauteuils, une lampe, une fenêtre ; écrire d’une voix directe et simple, avec des étapes concrètes ; dessiner d’un seul trait à la main quelques petits schémas du déroulé d’une séance.
+Photographiez de vrais cabinets à la lumière du jour : deux fauteuils, une lampe, une fenêtre ; écrivez d’une voix directe et simple, avec des étapes concrètes ; dessinez d’un seul trait à la main quelques petits schémas du déroulé d’une séance.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Adopter la vue plongeante sans toit, pour que les intérieurs s’ouvrent comme des boîtes : vérandas, portes coulissantes, paravents, stores de bambou à demi baissés. Plutôt que des figures, montrer des manches de soie superposées en couleurs dégradées qui débordent d’un seuil. Couleurs minérales en aplat, trait fin, scènes séparées par des bandes de nuages dorés.
+Adoptez la vue plongeante sans toit, pour que les intérieurs s’ouvrent comme des boîtes : vérandas, portes coulissantes, paravents, stores de bambou à demi baissés. Plutôt que des figures, montrez des manches de soie superposées en couleurs dégradées qui débordent d’un seuil. Couleurs minérales en aplat, trait fin, scènes séparées par des bandes de nuages dorés.
 
 ## En appoint
-N’emprunter que la vue plongeante sans toit ou une bande de nuage doré.
+N’empruntez que la vue plongeante sans toit ou une bande de nuage doré.
 
 ## À éviter
 Clichés de geishas et de samouraïs, cerisiers partout, calligraphie en décor, visages d’anime modernes.

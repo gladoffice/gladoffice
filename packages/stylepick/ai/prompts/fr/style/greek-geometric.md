@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Diviser la surface en bandes horizontales de hauteurs différentes et remplir chacune d’un seul motif répété : méandre, zigzag, triangles hachurés, damier ou cercles concentriques. Peindre à l’engobe brun-noir sur une terre cuite orange pâle ; les traits sont fins et réguliers, avec le tremblé de la main. Une bande plus large peut porter une file de petits animaux en silhouette, cerfs ou oiseaux. Garder une bande de terre nue entre les frises pour que le rythme se lise.
+Divisez la surface en bandes horizontales de hauteurs différentes et remplissez chacune d’un seul motif répété : méandre, zigzag, triangles hachurés, damier ou cercles concentriques. Peignez à l’engobe brun-noir sur une terre cuite orange pâle ; les traits sont fins et réguliers, avec le tremblé de la main. Une bande plus large peut porter une file de petits animaux en silhouette, cerfs ou oiseaux. Gardez une bande de terre nue entre les frises pour que le rythme se lise.
 
 ## En appoint
-N’emprunter qu’une frise de méandres ou de zigzags comme séparateur.
+N’empruntez qu’une frise de méandres ou de zigzags comme séparateur.
 
 ## À éviter
 Scènes à figures rouges, dieux ou héros, colonnes de marbre blanc, traits vectoriels parfaits, doré.

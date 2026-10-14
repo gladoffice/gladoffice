@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre sur bois avec des couleurs populaires opaques : fond rouge orangé ou blanc cassé, puis de grandes volutes feuillues qui s’enroulent depuis une tige centrale, ponctuées de fleurs rondes bleues, vertes, jaunes et blanches. Poser chaque feuille en un ou deux coups de pinceau sûrs, avec un trait plus clair par-dessus. Une silhouette de cheval trapu peut porter une selle de petites fleurs. Remplir les panneaux symétriquement et laisser une bande de fond nue sur les bords.
+Peignez sur bois avec des couleurs populaires opaques : fond rouge orangé ou blanc cassé, puis de grandes volutes feuillues qui s’enroulent depuis une tige centrale, ponctuées de fleurs rondes bleues, vertes, jaunes et blanches. Posez chaque feuille en un ou deux coups de pinceau sûrs, avec un trait plus clair par-dessus. Une silhouette de cheval trapu peut porter une selle de petites fleurs. Remplissez les panneaux symétriquement et laissez une bande de fond nue sur les bords.
 
 ## En appoint
-N’emprunter qu’une volute feuillue ou une silhouette de cheval rouge.
+N’empruntez qu’une volute feuillue ou une silhouette de cheval rouge.
 
 ## À éviter
 Chevaux en 3D brillants façon jouet, traits vectoriels fins, couleurs pastel, accumulation de souvenirs.

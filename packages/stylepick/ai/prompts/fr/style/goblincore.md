@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Regarder le sol de la forêt de près : coussins de mousse, champignons, escargots, scarabées, feuilles mouillées, cailloux et petits trésors trouvés, une clé rouillée, une bille fêlée. Cadrer au ras du sol avec une faible profondeur de champ, pour un premier plan grand et proche. Couleurs brun de boue, vert mousse, jaune lichen ; surfaces humides et mates. Grouper les objets en tas lâche, comme un butin amassé, pas en vitrine bien rangée.
+Regardez le sol de la forêt de près : coussins de mousse, champignons, escargots, scarabées, feuilles mouillées, cailloux et petits trésors trouvés, une clé rouillée, une bille fêlée. Cadrez au ras du sol avec une faible profondeur de champ, pour un premier plan grand et proche. Couleurs brun de boue, vert mousse, jaune lichen ; surfaces humides et mates. Groupez les objets en tas lâche, comme un butin amassé, pas en vitrine bien rangée.
 
 ## En appoint
-N’emprunter qu’un petit tas de mousse, de champignons et d’un objet trouvé, vu au ras du sol.
+N’empruntez qu’un petit tas de mousse, de champignons et d’un objet trouvé, vu au ras du sol.
 
 ## À éviter
 Le joli style fée bien lissé, les couleurs pastel, les gobelins de dessin animé, les fonds de studio propres.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Réduire le sujet à deux à quatre grandes formes plates de couleur saturée, qui se rencontrent sur des bords tranchants comme une lame. Les limites sont droites ou forment une seule courbe lisse, jamais cernées. Ni touche, ni texture, ni dégradé : chaque zone est une couleur égale, comme une acrylique posée au ruban de masquage. Associer des couleurs de valeur proche, rouge contre bleu, orange contre vert, pour que le bord vibre. Laisser une forme sortir du cadre et garder une composition calme.
+Réduisez le sujet à deux à quatre grandes formes plates de couleur saturée, qui se rencontrent sur des bords tranchants comme une lame. Les limites sont droites ou forment une seule courbe lisse, jamais cernées. Ni touche, ni texture, ni dégradé : chaque zone est une couleur égale, comme une acrylique posée au ruban de masquage. Associez des couleurs de valeur proche, rouge contre bleu, orange contre vert, pour que le bord vibre. Laissez une forme sortir du cadre et gardez une composition calme.
 
 ## En appoint
-N’emprunter qu’une limite tranchante entre deux aplats saturés.
+N’empruntez qu’une limite tranchante entre deux aplats saturés.
 
 ## À éviter
 Contours, textures, dégradés, multitude de petites formes, couleurs pastel ou boueuses.

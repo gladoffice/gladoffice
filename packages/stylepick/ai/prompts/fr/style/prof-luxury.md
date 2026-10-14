@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Choisir un fond profond, brun-noir ou vert sombre, ou un ivoire franc, jamais les deux sur une page. Logotype et titres en capitales très espacées, serif ou sans fin, texte courant petit. Un objet par image, sous une lumière de studio maîtrisée au dégradé doux, qui montre le grain, les coutures et le métal. Mises en page symétriques et lentes, très peu d’éléments, de vastes vides.
+Choisissez un fond profond, brun-noir ou vert sombre, ou un ivoire franc, jamais les deux sur une page. Logotype et titres en capitales très espacées, serif ou sans fin, texte courant petit. Un objet par image, sous une lumière de studio maîtrisée au dégradé doux, qui montre le grain, les coutures et le métal. Mises en page symétriques et lentes, très peu d’éléments, de vastes vides.
 
 ## En appoint
-N’emprunter que les capitales très espacées sur fond profond ou ivoire.
+N’empruntez que les capitales très espacées sur fond profond ou ivoire.
 
 ## À éviter
 Dorure partout, marbre et champagne, diamants sur velours noir, scriptes, grilles de produits chargées, pastilles de remise.
@@ -22,4 +22,4 @@ Dorure partout, marbre et champagne, diamants sur velours noir, scriptes, grille
 `Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
 
 ## Au-delà des codes
-Montrer le savoir-faire : l’établi, les outils, une couture inachevée ; raconter l’origine des matières en légendes courtes ; préférer les finitions papier, gaufrage, bords frangés, à la dorure.
+Montrez le savoir-faire : l’établi, les outils, une couture inachevée ; racontez l’origine des matières en légendes courtes ; préférez les finitions papier, gaufrage, bords frangés, à la dorure.

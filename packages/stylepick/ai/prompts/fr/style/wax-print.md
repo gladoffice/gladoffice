@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Dessiner un raccord sur toute la largeur d’un coton : grands motifs francs, cercles concentriques, feuilles, coquillages, oiseaux, éventails, peignes ou blocs géométriques, en deux à quatre couleurs plus le fond, avec de forts contrastes comme orange et indigo ou vert et rouge. Les couleurs sont un peu décalées, avec de fines veines craquelées là où la cire s’est fendue. Garder le raccord visible et des motifs grands, environ un cinquième de la largeur.
+Dessinez un raccord sur toute la largeur d’un coton : grands motifs francs, cercles concentriques, feuilles, coquillages, oiseaux, éventails, peignes ou blocs géométriques, en deux à quatre couleurs plus le fond, avec de forts contrastes comme orange et indigo ou vert et rouge. Les couleurs sont un peu décalées, avec de fines veines craquelées là où la cire s’est fendue. Gardez le raccord visible et des motifs grands, environ un cinquième de la largeur.
 
 ## En appoint
-N’emprunter qu’un grand motif répété en deux couleurs contrastées.
+N’empruntez qu’un grand motif répété en deux couleurs contrastées.
 
 ## À éviter
 Scènes de costume ou de déguisement, clichés tribaux et masques, couleurs délavées, repérage parfait de numérique, mélange au hasard de motifs sans lien.

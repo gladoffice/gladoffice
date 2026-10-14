@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Déposer des gouttes de pigment broyé sur une eau épaissie, les laisser s’ouvrir en anneaux, puis tirer un stylet ou un peigne pour former vagues, chevrons ou volutes, et relever la feuille. Quatre ou cinq pigments de terre, indigo, rouge garance, ocre, vert, sur papier crème, avec de fines veines claires entre les couleurs. Une tulipe ou un œillet naît d’une couleur déposée puis étirée. Garder un fond régulier et laisser de l’espace autour d’un motif unique.
+Déposez des gouttes de pigment broyé sur une eau épaissie, laissez-les s’ouvrir en anneaux, puis tirez un stylet ou un peigne pour former vagues, chevrons ou volutes, et relevez la feuille. Quatre ou cinq pigments de terre, indigo, rouge garance, ocre, vert, sur papier crème, avec de fines veines claires entre les couleurs. Une tulipe ou un œillet naît d’une couleur déposée puis étirée. Gardez un fond régulier et laissez de l’espace autour d’un motif unique.
 
 ## En appoint
-N’emprunter qu’une bande marbrée ou un fond de page de garde marbrée.
+N’empruntez qu’une bande marbrée ou un fond de page de garde marbrée.
 
 ## À éviter
 Volutes liquides numériques et brillantes, couleurs fluo, couleurs mêlées en boue, motifs symétriques en miroir.

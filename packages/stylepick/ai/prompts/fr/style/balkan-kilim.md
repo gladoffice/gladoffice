@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire chaque forme à partir du tissage : des marches horizontales et diagonales, jamais de courbes. Au centre, une colonne de grands losanges en escalier ou crochetés, autour un champ de motifs plus petits, et deux ou trois bandes de bordure pour fermer. Fond rouge garance, avec indigo, laine écrue, brun sombre et un peu d’ocre. Laisser voir de petites fentes là où les couleurs se rencontrent et une laine un peu irrégulière.
+Construisez chaque forme à partir du tissage : des marches horizontales et diagonales, jamais de courbes. Au centre, une colonne de grands losanges en escalier ou crochetés, autour un champ de motifs plus petits, et deux ou trois bandes de bordure pour fermer. Fond rouge garance, avec indigo, laine écrue, brun sombre et un peu d’ocre. Laissez voir de petites fentes là où les couleurs se rencontrent et une laine un peu irrégulière.
 
 ## En appoint
-N’emprunter qu’une rangée de losanges en escalier en bordure.
+N’empruntez qu’une rangée de losanges en escalier en bordure.
 
 ## À éviter
 Courbes lisses, moelleux du tapis à velours, couleurs pastel, croix crochetées, symétrie numérique parfaite sans texture de laine.

@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Disposer quelques matériaux pauvres, pierre brute, tissu plié, tas de terre, cire, charbon, corde, plaque de verre, fer tordu, sur un sol de béton nu ou contre un mur blanc. Opposer dur et mou, lourd et léger, naturel et industriel, avec quatre matériaux au plus. Photographier comme un document, à la lumière du jour, en couleurs fidèles : gris, ocre, terre, rouille. Laisser beaucoup de sol vide autour de l’œuvre.
+Disposez quelques matériaux pauvres, pierre brute, tissu plié, tas de terre, cire, charbon, corde, plaque de verre, fer tordu, sur un sol de béton nu ou contre un mur blanc. Opposez dur et mou, lourd et léger, naturel et industriel, avec quatre matériaux au plus. Photographiez comme un document, à la lumière du jour, en couleurs fidèles : gris, ocre, terre, rouille. Laissez beaucoup de sol vide autour de l’œuvre.
 
 ## En appoint
-N’emprunter qu’un seul matériau brut, tissu plié ou pierre, posé contre un mur nu.
+N’empruntez qu’un seul matériau brut, tissu plié ou pierre, posé contre un mur nu.
 
 ## À éviter
 Finitions polies, couleurs vives, arrangement décoratif, éclairage de galerie dramatique, trop d’objets.

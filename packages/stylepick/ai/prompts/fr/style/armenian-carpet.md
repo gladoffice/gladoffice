@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Poser un fond rouge garance profond et le diviser par un treillis ou une colonne de deux ou trois grands médaillons en escalier. Remplir les compartiments de formes en S de dragons stylisés, d’oiseaux, de rosaces et d’étoiles à huit branches, toutes dessinées sur la grille des nœuds, aux bords en escalier. Ajouter une large bordure de crochets ou de rosaces entre deux galons étroits. Rouge, indigo, ivoire et ambre, velours noué main, doucement usé.
+Posez un fond rouge garance profond et divisez-le par un treillis ou une colonne de deux ou trois grands médaillons en escalier. Remplissez les compartiments de formes en S de dragons stylisés, d’oiseaux, de rosaces et d’étoiles à huit branches, toutes dessinées sur la grille des nœuds, aux bords en escalier. Ajoutez une large bordure de crochets ou de rosaces entre deux galons étroits. Rouge, indigo, ivoire et ambre, velours noué main, doucement usé.
 
 ## En appoint
-N’emprunter qu’un médaillon en escalier sur fond garance.
+N’empruntez qu’un médaillon en escalier sur fond garance.
 
 ## À éviter
 Croix gammées ou crochetées, tapis floraux à courbes lisses, tons beige délavés, brillant synthétique.

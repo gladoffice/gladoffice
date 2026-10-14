@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre un large panorama de steppe vu d’un peu haut : collines vertes ondulées, une bande de ciel bleu pâle en haut, et des dizaines de petites scènes réparties également, yourtes, troupeaux de chevaux, foulage du feutre, rivière, charrettes. Chaque figure est petite, plate, cernée d’un fin trait sombre et remplie de vert malachite, de bleu azurite, de rouge cinabre et d’ocre. Aucun point focal unique ; laisser l’œil voyager.
+Peignez un large panorama de steppe vu d’un peu haut : collines vertes ondulées, une bande de ciel bleu pâle en haut, et des dizaines de petites scènes réparties également, yourtes, troupeaux de chevaux, foulage du feutre, rivière, charrettes. Chaque figure est petite, plate, cernée d’un fin trait sombre et remplie de vert malachite, de bleu azurite, de rouge cinabre et d’ocre. Aucun point focal unique ; laissez l’œil voyager.
 
 ## En appoint
-N’emprunter qu’une bande de collines vertes semée de figures minuscules.
+N’empruntez qu’une bande de collines vertes semée de figures minuscules.
 
 ## À éviter
 Grands visages en gros plan, perspective à point de fuite unique, couleurs boueuses, figures religieuses.

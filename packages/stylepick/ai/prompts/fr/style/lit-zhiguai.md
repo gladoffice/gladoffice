@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Trait d’encre fin et lavis pâles sur vieux papier, l’ensemble sombre : une lande sous la lune, une cour en ruine envahie d’herbes, une porte brisée, une lanterne de papier allumée. Cacher l’élément étrange au bord : des yeux de renard dans l’herbe, une ombre qui ne correspond pas à son objet. Image silencieuse, grandes zones d’ombre.
+Trait d’encre fin et lavis pâles sur vieux papier, l’ensemble sombre : une lande sous la lune, une cour en ruine envahie d’herbes, une porte brisée, une lanterne de papier allumée. Cachez l’élément étrange au bord : des yeux de renard dans l’herbe, une ombre qui ne correspond pas à son objet. Image silencieuse, grandes zones d’ombre.
 
 ## En appoint
-N’emprunter qu’une lanterne de papier allumée dans une cour vide et sombre.
+N’empruntez qu’une lanterne de papier allumée dans une cour vide et sombre.
 
 ## À éviter
 Sursauts de film d’horreur, gore, statues religieuses et divinités, renards de dessin animé.

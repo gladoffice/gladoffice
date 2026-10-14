@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Construire la scène avec les surfaces d’un diner des années 1950 : garnitures et tabourets chromés polis, banquettes en skaï rouge, sol en damier noir et blanc, comptoirs vert menthe, tables en stratifié moucheté, angles arrondis partout. Lumière vive et égale tombant du plafond, reflets durs sur le métal. S’en tenir au rouge cerise, menthe, blanc, noir et chrome. Composer en forte perspective le long du comptoir ou face à une banquette ; accessoires : verres à milk-shake, cloches à tarte.
+Construisez la scène avec les surfaces d’un diner des années 1950 : garnitures et tabourets chromés polis, banquettes en skaï rouge, sol en damier noir et blanc, comptoirs vert menthe, tables en stratifié moucheté, angles arrondis partout. Lumière vive et égale tombant du plafond, reflets durs sur le métal. Tenez-vous-en au rouge cerise, menthe, blanc, noir et chrome. Composez en forte perspective le long du comptoir ou face à une banquette ; accessoires : verres à milk-shake, cloches à tarte.
 
 ## En appoint
-N’emprunter qu’une bande de damier avec rouge cerise et vert menthe.
+N’empruntez qu’une bande de damier avec rouge cerise et vert menthe.
 
 ## À éviter
 Enseignes de vraies chaînes, logos de soda, pin-up, néon partout, saleté ou ruine.

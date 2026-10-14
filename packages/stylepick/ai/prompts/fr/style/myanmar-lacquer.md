@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Graver des traits très fins dans la laque noire et les remplir de couleur, une couleur par couche, rouge, puis vert, puis jaune, pour que chaque motif apparaisse en fin trait coloré sur noir. Disposer les motifs en bandes superposées autour d’un récipient rond : rinceaux, fleurettes, petits losanges, points. Garder une densité de trait élevée et régulière. Polir la surface jusqu’à un doux lustre un peu usé, le brun-rouge apparaissant aux bords.
+Gravez des traits très fins dans la laque noire et remplissez-les de couleur, une couleur par couche, rouge, puis vert, puis jaune, pour que chaque motif apparaisse en fin trait coloré sur noir. Disposez les motifs en bandes superposées autour d’un récipient rond : rinceaux, fleurettes, petits losanges, points. Gardez une densité de trait élevée et régulière. Polissez la surface jusqu’à un doux lustre un peu usé, le brun-rouge apparaissant aux bords.
 
 ## En appoint
-N’emprunter qu’une bande étroite de fins traits gravés rouges et verts sur noir.
+N’empruntez qu’une bande étroite de fins traits gravés rouges et verts sur noir.
 
 ## À éviter
 Scènes religieuses, traits épais, couleur peinte à plat sans gravure, aspect de plastique brillant.

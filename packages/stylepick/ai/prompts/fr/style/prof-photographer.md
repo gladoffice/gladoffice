@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Donner tout l’écran aux photographies : à fond perdu ou sur un blanc, un gris ou un noir unis, une image à la fois ou en séquence comme dans un livre. L’interface se réduit à un petit nom, des titres de séries et un compteur, dans une seule police discrète à une seule taille, sans couleur propre. Classer par série, dans un ordre voulu. Les légendes donnent le lieu et l’année, rien de plus.
+Donnez tout l’écran aux photographies : à fond perdu ou sur un blanc, un gris ou un noir unis, une image à la fois ou en séquence comme dans un livre. L’interface se réduit à un petit nom, des titres de séries et un compteur, dans une seule police discrète à une seule taille, sans couleur propre. Classez par série, dans un ordre voulu. Les légendes donnent le lieu et l’année, rien de plus.
 
 ## En appoint
-N’emprunter qu’une image à fond perdu avec une petite légende dans un coin.
+N’empruntez qu’une image à fond perdu avec une petite légende dans un coin.
 
 ## À éviter
 Icônes d’appareil et d’objectif, logos en lamelles de diaphragme, filigranes, mosaïque de tout le travail, zoom au survol, signature manuscrite en guise de logo.
@@ -22,4 +22,4 @@ Icônes d’appareil et d’objectif, logos en lamelles de diaphragme, filigrane
 `Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
 
 ## Au-delà des codes
-Rythmer une série comme un livre de photographie, avec doubles pages et respirations ; montrer planches-contacts, tirages d’essai ou mur de sélection en second niveau ; donner à chaque série un fond proche d’un papier plutôt que du blanc partout.
+Rythmez une série comme un livre de photographie, avec doubles pages et respirations ; montrez planches-contacts, tirages d’essai ou mur de sélection en second niveau ; donnez à chaque série un fond proche d’un papier plutôt que du blanc partout.

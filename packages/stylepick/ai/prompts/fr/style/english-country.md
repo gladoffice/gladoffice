@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Remplir pièces et jardins de motifs superposés et passés : chintz et lin fleuri rose et sauge, vaisselier en pin peint garni de porcelaine dépareillée, tapis usés, banquette de fenêtre encombrée ; dehors, rosiers grimpants et lavande. Lumière douce, grise et diffuse, comme un après-midi de pluie, sans ombres dures. S’en tenir au rose fané, sauge, crème, bleu œuf de cane et bois patiné. Composer douillet et un peu encombré, avec une zone calme de mur nu ou de pelouse.
+Remplissez pièces et jardins de motifs superposés et passés : chintz et lin fleuri rose et sauge, vaisselier en pin peint garni de porcelaine dépareillée, tapis usés, banquette de fenêtre encombrée ; dehors, rosiers grimpants et lavande. Lumière douce, grise et diffuse, comme un après-midi de pluie, sans ombres dures. Tenez-vous-en au rose fané, sauge, crème, bleu œuf de cane et bois patiné. Composez douillet et un peu encombré, avec une zone calme de mur nu ou de pelouse.
 
 ## En appoint
-N’emprunter qu’un chintz à roses fanées sur sauge et crème.
+N’empruntez qu’un chintz à roses fanées sur sauge et crème.
 
 ## À éviter
 Drapeaux et cabines téléphoniques rouges, motifs royaux, perfection lisse de showroom, couleurs saturées, pastiche champêtre en costume.

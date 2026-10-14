@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Aplatir un intérieur intime, pièce sous la lampe, table, fenêtre, en zones de motifs : papier peint rayé, nappe à carreaux, rideau fleuri, chacun posé par petites touches plates. Laisser les motifs se toucher pour que objets et fond se fondent en une seule surface décorative. Tons précieux éteints, prune, olive, ocre, vieux rose, bleu ardoise, mats comme une détrempe sur carton. Cadrer serré, relever le sol, réduire les ombres à des aplats plus sombres.
+Aplatissez un intérieur intime, pièce sous la lampe, table, fenêtre, en zones de motifs : papier peint rayé, nappe à carreaux, rideau fleuri, chacun posé par petites touches plates. Laissez les motifs se toucher pour que objets et fond se fondent en une seule surface décorative. Tons précieux éteints, prune, olive, ocre, vieux rose, bleu ardoise, mats comme une détrempe sur carton. Cadrez serré, relevez le sol, réduisez les ombres à des aplats plus sombres.
 
 ## En appoint
-N’emprunter qu’un patchwork serré de motifs éteints côte à côte.
+N’empruntez qu’un patchwork serré de motifs éteints côte à côte.
 
 ## À éviter
 Perspective profonde, modelé, couleurs saturées, visages détaillés, grands murs nus.

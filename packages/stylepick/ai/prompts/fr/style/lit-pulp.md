@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Peindre à l’huile épaisse et saturée : rouge sang, jaune de chrome, bleu profond, sur un ciel presque noir ou vert acide. Mettre en scène un seul instant de danger figé, sur une diagonale raide, éclairé durement d’un côté. Pousser la perspective et les gestes au-delà du réel. Imprimer sur un papier journal rugueux et jauni, couleurs légèrement décalées, bords usés.
+Peignez à l’huile épaisse et saturée : rouge sang, jaune de chrome, bleu profond, sur un ciel presque noir ou vert acide. Mettez en scène un seul instant de danger figé, sur une diagonale raide, éclairé durement d’un côté. Poussez la perspective et les gestes au-delà du réel. Imprimez sur un papier journal rugueux et jauni, couleurs légèrement décalées, bords usés.
 
 ## En appoint
-N’emprunter que le rouge et le jaune vifs sur papier jauni et rugueux.
+N’empruntez que le rouge et le jaune vifs sur papier jauni et rugueux.
 
 ## À éviter
 La demoiselle en détresse, le gore, les dégradés numériques propres, le papier blanc net, les faux bandeaux de titre.
