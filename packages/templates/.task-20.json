@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20710-kitchen-instruments.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20710-kitchen-instruments.svg",
+      "description": "Original engraved-line kitchen timer, probe thermometer and herb sprig.",
+      "width": 500,
+      "height": 500,
+      "bytes": 25183
+    },
+    "local1000-20801-chalk-percussion.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20801-chalk-percussion.svg",
+      "description": "Original chalk and pencil samba surdo, pandeiro, striker, chalk and eraser study.",
+      "width": 1000,
+      "height": 610,
+      "bytes": 21760
+    },
+    "local1000-20807-metro-carriage.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20807-metro-carriage.svg",
+      "description": "Original front-on fictional metro carriage with detailed cab, lights, coupling, rails and screenprint line work.",
+      "width": 560,
+      "height": 370,
+      "bytes": 10072
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "story-pt-carnaval-samba-ensaio-g2023": "story-local1000-pt-carnaval-samba-ensaio-g20801",
+      "menu-maison-laurent-tasting": "menu-local1000-maison-laurent-tasting-g20710",
+      "announcement-were-hiring-bold": "announcement-local1000-were-hiring-bold-g20807"
+    }
+  }
+}
