@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20794-night-alley.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20794-night-alley.svg",
+      "description": "Original cut-paper night alley with lit windows, roof aerials and blank enamel sign fixtures.",
+      "width": 700,
+      "height": 700,
+      "bytes": 19722
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "social-post-nihongo-keigo-lesson-g948": "social-post-local1000-nihongo-keigo-lesson-g20794"
+    }
+  }
+}
