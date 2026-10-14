@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20728-jerusalem-paper-lane.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Original editorial cut-paper collage for a Hebrew-English Jerusalem family celebration card. Portrait 4:5 artwork. Subject: imagined quiet Jerusalem stone lane with irregular pale limestone courses, a deep arched doorway, stair treads, olive leaves casting long shadows, folded paper rectangles representing blank broadsheets. A material DIY print zine collage of architecture, NOT a real identifiable synagogue or monument. Composition: dramatically diagonal cropped stair and torn-paper seams ascending from lower left to upper right; detailed quiet architecture fills bottom two-thirds, spacious cobalt patch at upper left. Light: late-morning directional sun, sharp block shadows. Colors strictly cobalt #2455B5, pale blue #DCE7F8, chalk white #F6F8FB and dark navy #172745. Medium: torn and scissor-cut paper, offset blue ink printed grain, layered tactile edges and expressive asymmetry. Mood: celebratory and contemplative. No letters, words, numbers, Hebrew glyphs, text, logos, people, flags or religious symbols. All ceremony text and religious motifs will be editable outside the art. Only artwork, no mockup.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original torn-paper collage of an imagined Jerusalem stone lane and olive foliage.",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 392176
+    },
+    "local1000-20831-darkroom-workbench.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Create an original editorial illustration for a photographer's workshop resume, square format. Subject: extreme top-down view of a small darkroom workbench: enlarger focusing bellows and lens, metal film developing reel, contact-print glass with blank film negatives, fine brush and wooden print tongs. Composition: cropped tangible tools distributed across an asymmetric working surface, with central winding silver film reel as focus; no text overlay space needed because separate editable text surrounds this artwork. Light: cool daylight from upper left with crisp navy shadows. Palette roles: cobalt #174AAB surface, pale ice-blue #DCE9F2 tool highlights, deep navy #172B45 contours, tiny warm orange #C65C33 detail. Medium: handmade gouache and cut-paper editorial collage, irregular brush edges and dry pigment texture, confident complex object drawings, no photorealism. Mood: tactile, practiced, calm. No words, numbers, letters, logos, brand marks, people or photographs; do not imitate any existing design. Not a generic camera icon. Ship only the art, no mockup or page border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original gouache-style darkroom workbench with developing reel, enlarger, blank negatives, tongs and brush.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 325218
+    },
+    "local1000-20849-arrival-horizon.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Original panoramic horizontal ink-and-gouache illustration, about 2.5:1 aspect, for a Hindi-English Griha Pravesh housewarming invitation in Gurugram. Subject: an imagined quiet residential district at dawn, viewed as if arriving along a suburban transit corridor: low flat-roof houses and water tanks, a narrow receding street, a distant elevated metro viaduct, delicate neem tree branches and rooftop plants. Do not depict any real address or identifiable landmark. Composition: a strong absolutely level horizon one-third down separates a broad cool gray empty sky from detailed slate-gray buildings and a winding road in the lower two-thirds; horizontal architectural rhythm evokes a timetable, with a single small vermilion doorway at the arrival destination. Light/time: soft overcast early morning, diffuse understated shadows. Palette roles only silver gray #EDF0F1 sky, slate #75858D middle tones, deep slate #293E47 fine ink outlines, and tiny vermilion #B94730 doorway accent. Medium: fine hand-drawn architectural ink illustration with thin layered gouache washes, delicate irregular strokes, subtly fibrous surface; polished quiet editorial drawing, not photorealistic, not primitive blocks. Mood: welcoming, settled, reflective. No text, letters, numbers, logos, people, flags, religious emblems or real landmarks. No fake map labels or transport signage. No frames, mockups or page borders. Artwork only.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original ink-and-gouache imagined Gurugram residential horizon with distant transit viaduct and a vermilion doorway.",
+      "width": 1983,
+      "height": 793,
+      "bytes": 374696
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "resume-photographer-visual": "resume-local1000-photographer-visual-g20831",
+      "card-bar-mitzvah-hebrew-modern": "card-local1000-bar-mitzvah-hebrew-modern-g20728",
+      "invitation-indian-griha-pravesh": "invitation-local1000-indian-griha-pravesh-g20849"
+    }
+  }
+}
