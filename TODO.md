@@ -2,7 +2,7 @@
 
 # GladOffice TODO
 
-更新：2026-10-13。工作落在 `next`，`main` 每次随之快进。规则见 [`AGENTS.md`](AGENTS.md)，现状和背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，规格见 [`docs/spec/`](docs/spec/README.md)。
+更新：2026-10-14。工作落在 `next`，`main` 每次随之快进。规则见 [`AGENTS.md`](AGENTS.md)，现状和背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，规格见 [`docs/spec/`](docs/spec/README.md)。
 
 本文件只记**还要做的事**和**要你决定或你自己做的事**。做完的事看 `git log`；2026-10-11 之前的完整台账（各阶段明细、Codex/Dot 的验证记录、云端整合日志）在标签 `archive/ledger-20261011` 里：`git show archive/ledger-20261011:TODO.md`。
 
@@ -17,6 +17,11 @@
 - [x] 审查第四步（2026-10-12）：用真实文件做打开、编辑、保存的往返测试。语料是你自己的文件（Dropbox、Desktop、desktop_old 等）和 LibreOffice 的 QA 文件；工具是四个按需运行的语料测试（设 `CORPUS_DIRS` 才跑，见 `docs/spec/architecture.md`「Corpus round trips」）。修掉 8 个问题：Word 段落 `w:line="0"` 或只有显示用格式时每次保存都被重写（会丢文字旁的线条形状）、编辑内容控件里的标题或列表项（如 Word 书目）存出坏文件、在含嵌套表格的单元格里打字不被保存、单元格有修订记录的属性时存出坏文件；PDF 一个坏批注条目让整页批注都不显示；幻灯片里移动后没有图片的对象（OLE 等）被删掉、日期/时间字段移动后格式变成短日期。
 - [x] 往返测试发现的 Sheets 打不开的文件（2026-10-12，`apps/sheets/tests/corpus-findings.test.ts`）：约 9–14 MB 的 CSV（导入改写共享字符串表；约 40 MB 以上的仍超过引擎 64 MiB 单个部件上限）；缩进排版的 ods（calamine 0.36.1 仍有此问题，转换前先去掉段落外的缩进空白；转换器按内容选格式，坏文件报真实错误而不是“无法识别格式”）；含图表工作表的 xlsx（图表工作表不能编辑单元格，保存时原样保留）。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
+- [ ] 模板语义化和翻译（2026-10-14 定，等 Dot 这批五百多个模板导入后开工），按顺序：
+  1. 繁体中文改为构建时由简体生成（`opencc-js` 1.4.2，`s2twp`）：删掉手写的 `zh-TW` 词典（18 个文件）和 `packages/templates/lexicon/zh-Hant.json`，代码里内联的 `'zh-TW'` 映射一并处理；原文是繁体的模板改存简体，构建时统一生成繁体。
+  2. 元素语义角色：元素上加 `role`（标题、副标题、眉标、正文、要点、引言、署名、数字、日期、地点、按钮、页脚、说明；图片、Logo、图标、图表、表格、视频；集合 `collection` 和条目 `item`），不写的算装饰；页面也带角色（幻灯片的封面、章节、标题加内容等；网站的首屏、功能网格、评价、价格、行动号召、页脚）。已有模板先用规则自动推断，再渲染核对；校验器要求新模板标注。
+  3. Slides 套模板时保留原内容：按角色提取文字和图片，挑页面角色相同或最装得下的版式，用新模板样式填入；装不下优先缩小字号，用 Pretext（`@chenglou/pretext` 1.0.0）先算出合适字号，落到页面后由现有的溢出缩字兜底；内容不丢，放不下的移到备注并提示；一步撤销；模板面板缩略图用用户自己的内容渲染。之后推广到单页设计、网站和 App（网站按分区和集合导出真正自适应的 HTML）。
+  4. 模板文字翻译：先做英、法、简中（繁中由 OpenCC 生成），按元素存译文；界面语言有译文就显示译文，没有就显示原文；中文译文按语言换 CJK 字体，每种语言渲染检查溢出。翻译交给 Sonnet 子代理。
 - [x] 合入本机 Codex 重做的 153 个模板（2026-10-13，分支 `templates/local-1000`，你决定全部合入，包括 Claude 评为「明显变差」的 10 个；对照页里的评审结论见 2026-10-12/13 的对话）。新旧模板并存，`packages/templates/remakes/local-codex-1000.json` 记录对应关系。模板目录的预算改为按 Brotli 压缩后大小计（你的决定，见 `docs/spec/quality.md`）。
 - [x] 导入 Dot 交回的 2057 个重做模板（2026-10-13，来源 `gladoffice-completed-2057` 源码快照 b56352e，校验和与清单一致）：只取模板 JSON、2,247 张配图、455 个配图源文件、配图清单条目和 `remakes/shard-0…5.json`（原版 → 新模板），快照里其余代码比现在旧，没有导入。删掉 854 个模板里的流程标签（editable、original artwork、artwork、original、practical、material、local、a、and）。新标签带来的 1,297 个搜索概念由 9 个 Sonnet 子代理译成 26 种语言/写法，各语言覆盖率 ≥ 99%。修正搜索：没有模板同时匹配所有词时，漏掉不同词的结果轮流排列，保留类别词的先出（`docs/spec/editors.md`）。共 5,589 个模板，全部通过校验；新模板审计警告 0。对照预览：https://claude.ai/artifact/C47tc13BoWzqHKXVoj5P9p
 - [ ] **模板 `styles` 与标签补全——在导入 Dot 的 styles 分支时触发**（你的决定，2026-10-13；规范以 Dot 2026-10-13 的方案为准）。不在本机另写一份实现，等 Dot 的分支交回来时由 Claude 合并并完成以下各项：
