@@ -66,7 +66,7 @@ export const tableStrings = defineStrings({
     ribbonTableFirstColumn: '첫 열',
     ribbonTableLastColumn: '마지막 열',
     ribbonTableBandedColumns: '줄무늬 열',
-    ribbonTablePresetGrid: '기본 눈금',
+    ribbonTablePresetGrid: '기본 격자',
     ribbonTablePresetBlueHeader: '파란색 머리글',
     ribbonTablePresetBlueBanded: '파란색 줄무늬',
     ribbonTablePresetGrayBanded: '회색 줄무늬',
