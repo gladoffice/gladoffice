@@ -23,12 +23,25 @@
       "width": 1254,
       "height": 1254,
       "bytes": 379400
+    },
+    "local1000-20942-juniper-railway.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original illustrated portrait pattern field for a newborn birth announcement inspired by a tender night railway journey. Deep midnight navy #142D40 background covers 80 percent. A beautifully drawn tiny vintage sleeper train curves through lower third, peach lit windows, fine steel track lines, small arched viaduct, sprigs of juniper with accurate pointed needles and round berries alongside rails. Repeated softly curved rail loops and small stars create a quiet wallpaper rhythm across outer margins. The center from x20 to80 percent and y12 to80 percent should stay very calm and mostly empty navy for a future editable label panel; keep detailed drawing at outer edges and bottom. Hand-painted gouache illustration with subtle dry brush and charcoal outlines, peach #F2B29B, muted blue #668C9B and pale sky #D6E3E5 highlights. Tender nocturnal mood, no glow effects. No people, faces, babies, lettering, numbers, logos, symbols or text anywhere. Portrait 4:5 composition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 245212
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "card-juneteenth-freedom-adinkra": "card-local1000-juneteenth-freedom-adinkra-g20843",
-      "poster-recipe-scandinavian-calm-g509": "poster-local1000-recipe-scandinavian-calm-g20856"
+      "poster-recipe-scandinavian-calm-g509": "poster-local1000-recipe-scandinavian-calm-g20856",
+      "announcement-baby-arrival-juniper": "announcement-local1000-baby-arrival-juniper-g20942"
     }
   }
 }
