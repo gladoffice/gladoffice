@@ -64,7 +64,7 @@
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
 - [ ] 桌面版（你决定暂缓）：恢复时在当前代码上重打 deb，安装后双击一个 .docx 打开、编辑、保存，确认原地保存和文件关联。
-- [ ] UI dictionaries: all 19 non-English, non-zh-TW languages reviewed against English and the glossary (2026-10-14); 4,473 values corrected. Native-speaker review remains before release. English-source follow-ups: `ribbonProtectDocTip` still claims open-password support, `appNewDocCreated` fixes the AI pane on the left, `ribbonChartBar`/`ribbonChartTip` describe column charts as bars, and `appPivotOverlapSource` exposes `targetCell`.
+- [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。审校时统一了快捷键名（法语、德语改用 Shift、Esc、Enter、Ctrl，不再用 Maj、Échap、Eingabetaste、Strg）和纸张名（法语统一为 Letter），请母语者确认。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
 
 ## 待做
 
