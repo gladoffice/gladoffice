@@ -63,8 +63,7 @@ HTML import as `.html` files and HTML `w:altChunk` parts (`docs-alt-chunks.md`);
 resource is fetched. The current document is unchanged: the call is not an edit,
 needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has
-`openNew`. Empty content, a missing title or content the import cannot convert is
-an `invalid` tool error and opens nothing.
+`openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
 
 ## External stores and history
 
