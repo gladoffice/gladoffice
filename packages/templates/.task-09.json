@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20831-darkroom-workbench.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Create an original editorial illustration for a photographer's workshop resume, square format. Subject: extreme top-down view of a small darkroom workbench: enlarger focusing bellows and lens, metal film developing reel, contact-print glass with blank film negatives, fine brush and wooden print tongs. Composition: cropped tangible tools distributed across an asymmetric working surface, with central winding silver film reel as focus; no text overlay space needed because separate editable text surrounds this artwork. Light: cool daylight from upper left with crisp navy shadows. Palette roles: cobalt #174AAB surface, pale ice-blue #DCE9F2 tool highlights, deep navy #172B45 contours, tiny warm orange #C65C33 detail. Medium: handmade gouache and cut-paper editorial collage, irregular brush edges and dry pigment texture, confident complex object drawings, no photorealism. Mood: tactile, practiced, calm. No words, numbers, letters, logos, brand marks, people or photographs; do not imitate any existing design. Not a generic camera icon. Ship only the art, no mockup or page border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original gouache-style darkroom workbench with developing reel, enlarger, blank negatives, tongs and brush.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 325218
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "resume-photographer-visual": "resume-local1000-photographer-visual-g20831"
+    }
+  }
+}
