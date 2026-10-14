@@ -25,11 +25,11 @@ export default {
   queue: 'Fronta výběrů',
   useSelection: 'Použít {name}',
   removeSelection: 'Odebrat výběr {name} z fronty',
-  presets: 'Navrhované prompty',
-  restorePrompt: 'Použít poslední prompt',
+  presets: 'Navrhované pokyny',
+  restorePrompt: 'Použít poslední pokyn',
   changes: 'Změny',
   changeCount: 'Změny: {count}',
-  undoRun: 'Vrátit změny tohoto běhu',
+  undoRun: 'Vrátit tento krok AI',
   undoPending: 'Vracení zpět…',
   undone: 'Vráceno zpět',
   undoConflict:
@@ -54,6 +54,6 @@ export default {
   copyReply: 'Kopírovat odpověď',
   copied: 'Zkopírováno',
   continue: 'Pokračovat',
-  incomplete: 'Odpověď se zastavila před dokončením.',
+  incomplete: 'Odpověď byla přerušena před dokončením.',
   trackRevisions: 'Sledovat úpravy AI jako změny',
 } satisfies AgentPanelStrings
