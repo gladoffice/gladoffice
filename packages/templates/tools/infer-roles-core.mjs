@@ -293,7 +293,7 @@ const YEAR_ONLY_RE = /^\s*(?:19|20)\d{2}(?:\s*[–—/-]\s*(?:19|20)?\d{2,4})?\s
 const TIME_RE =
   /(?<![\d.])(?:[01]?\d|2[0-3])\s*[:h]\s*[0-5]\d(?![\d.])|(?<![\d.])\d{1,2}\.[0-5]\d\s*(?:am|pm|uhr|h)(?!\p{L})|(?<!\d)\d{1,2}\s*(?:am|pm|a\.m\.|p\.m\.)(?!\p{L})|\d{1,2}\s*(?:点|時|时|시)(?:\s*\d{1,2}\s*(?:分|분))?|(?:上午|下午|晚上|午前|午後|오전|오후)\s*\d|[٠-٩]{1,2}:[٠-٩]{2}|(?<!\p{L})(?:noon|midnight|midi|minuit)(?!\p{L})/iu
 const LOCATION_RE = new RegExp(
-  `${NOT_LETTER_BEFORE}(?:street|st\\.|avenue|ave\\.?|road|rd\\.|lane|boulevard|blvd|plaza|square|hall|venue|campus|park|museum|gallery|theatre|theater|centre|center|arena|stadium|pavilion|rue|place|quai|calle|avenida|plaza|paseo|rua|praça|straße|strasse|platz|weg|via|piazza|jalan|jl\\.|gedung|đường|phố|quận|ถนน|ซอย|شارع|ميدان|रोड|मार्ग|ул\\.|улица|проспект)${NOT_LETTER_AFTER}|[路街巷號号]\\s*\\d|\\d\\s*[號号]|广场|廣場|会馆|會館|美术馆|美術館|博物馆|博物館|体育馆|公园|公園|会場|会场|ホール|센터|공원|광장|홀`,
+  `${NOT_LETTER_BEFORE}(?:street|st\\.|avenue|ave\\.?|road|rd\\.|lane|boulevard|blvd|plaza|square|hall|hotel|ballroom|garden|gardens|lodge|chapel|church|auditorium|dock|venue|campus|park|museum|gallery|theatre|theater|centre|center|arena|stadium|pavilion|rue|place|quai|calle|avenida|plaza|paseo|rua|praça|straße|strasse|platz|weg|via|piazza|jalan|jl\\.|gedung|đường|phố|quận|ถนน|ซอย|شارع|ميدان|रोड|मार्ग|ул\\.|улица|проспект)${NOT_LETTER_AFTER}|[路街巷號号]\\s*\\d|\\d\\s*[號号]|广场|廣場|会馆|會館|美术馆|美術館|博物馆|博物館|体育馆|公园|公園|会場|会场|ホール|센터|공원|광장|홀`,
   'iu',
 )
 const BIG_DECORATION_OPACITY = 0.3
@@ -640,11 +640,30 @@ function isContactText(info) {
   return EMAIL_RE.test(t) || URL_RE.test(t) || PHONE_RE.test(t) || HANDLE_RE.test(t)
 }
 
-function isListText(el, info) {
+function isListText(el, info, readingSize) {
   if (el.listStyle === 'bullet' || el.listStyle === 'number') return true
   if (info.paras.length < 2) return false
   const bulleted = info.paras.filter((p) => BULLET_RE.test(p)).length
-  return bulleted >= 2 && bulleted >= info.paras.length * 0.6
+  if (bulleted >= 2 && bulleted >= info.paras.length * 0.6) return true
+  // Independent short lines with spare width, not manual wrapping or display type.
+  return (
+    info.paras.length >= 3 &&
+    info.size <= readingSize * 1.2 &&
+    info.paras.every((p) => {
+      const line = p.trim()
+      const part = { ...info, text: line, paras: [line], chars: [...line].length }
+      return (
+        [...line].length <= 48 &&
+        line.split(/\s+/u).length <= 8 &&
+        !/^\p{Ll}|[.!?。！？,;:]$/u.test(line) &&
+        !/^(?:a|an|the|and|or|of|to|for|with|in|on|at|by|from|as|this|that|which)\b/iu.test(line) &&
+        !isDateText(part) &&
+        !isTimeText(part) &&
+        !LOCATION_RE.test(line) &&
+        lineWidth(line, info.size, el.letterSpacing) <= el.width * 0.8
+      )
+    })
+  )
 }
 
 function isQuoteText(info) {
@@ -1665,6 +1684,7 @@ const APP_NAME_ROLES = [
         'course',
         'player',
         'session',
+        'appointment',
         'summary',
         'review',
         'track',
@@ -1976,7 +1996,7 @@ function inferPage(t, page, ctx) {
         continue
       if (role === 'stat' && !(isStatText(i) || (i.digits && i.chars <= 8))) continue
       if (role === 'date' && !(isDateText(i) || i.digits || i.chars <= 20)) continue
-      if (role === 'body' && isListText(n.el, i)) set(n, 'list')
+      if (role === 'body' && isListText(n.el, i, Math.min(bodySize, medianSize))) set(n, 'list')
       else if (role === 'name' && !PERSON_CATEGORIES.has(category) && !nearPortrait(n, images))
         continue
       else if (role === 'label' && i.chars > 60) set(n, 'body')
@@ -2089,22 +2109,6 @@ function inferPage(t, page, ctx) {
     else if (i.size >= medianSize * 1.25 || i.size >= 0.045 * Math.min(W, screenH))
       set(n, category === 'calendar' || category === 'planner' ? 'date' : 'stat')
   }
-  // a figure's label: the nearest short text below it (or beside it)
-  for (const s of live.filter((n) => roleOf(n) === 'stat')) {
-    const label = freeTexts()
-      .filter(
-        (n) =>
-          n.info.chars <= 90 &&
-          n.info.paras.length <= 2 &&
-          n.info.size < s.info.size * 0.8 &&
-          ((n.y >= s.y + s.h * 0.4 && n.y - (s.y + s.h) < 2 * s.info.size && overlapX(n, s) > 0) ||
-            (overlapY(n, s) > 0 && n.x >= s.x + s.w - 4 && n.x - (s.x + s.w) < 1.5 * s.info.size)),
-      )
-      .sort(
-        (a, b) => Math.hypot(cx(a) - cx(s), a.y - s.y) - Math.hypot(cx(b) - cx(s), b.y - s.y),
-      )[0]
-    if (label) set(label, 'stat-label')
-  }
   for (const n of freeTexts()) {
     const i = n.info
     if (isQuoteText(i)) {
@@ -2141,10 +2145,47 @@ function inferPage(t, page, ctx) {
       set(n, 'cta')
   }
 
+  // ── locations: explicit labels, addresses, or short venues near an event date
+  for (const n of freeTexts()) {
+    const i = n.info
+    if (
+      i.chars > 80 ||
+      i.paras.length > 2 ||
+      i.size > Math.max(bodySize, medianSize) * 1.2 ||
+      isDateText(i) ||
+      isTimeText(i)
+    )
+      continue
+    const explicit = /^(?:📍|📌|location\s*:|venue\s*:|where\s*:)/iu.test(i.text)
+    const address = i.digits > 0 && LOCATION_RE.test(i.text)
+    const nearDate = live.some(
+      (m) =>
+        m !== n &&
+        (isDateText(m.info) || isTimeText(m.info)) &&
+        Math.abs(cy(m) - cy(n)) < H * 0.25 &&
+        overlapX(m, n) > 0,
+    )
+    const venue =
+      LOCATION_RE.test(i.text) &&
+      !/[.!?。！？]$/u.test(i.text) &&
+      !/^\p{Ll}/u.test(i.text) &&
+      !/^(?:visit|check|confirm|keep|choose|discover|explore|learn|join|bring|record)\b|\b(?:presents|invites|director|programme?|fellowship|collective)\b/iu.test(
+        i.text,
+      ) &&
+      !['brand', 'name', 'role-title'].includes(n.hint) &&
+      ['invitation', 'poster', 'flyer', 'announcement', 'ticket', 'banner'].includes(category) &&
+      i.paras.every((p) => p.trim().split(/\s+/u).length <= 8) &&
+      nearDate
+    if (explicit || address || venue) set(n, 'location')
+  }
+
   // ── the title: the most prominent words, nearer the top
   const titleCandidates = freeTexts().filter(
     (n) =>
-      !isStatText(n.info) && n.info.chars <= 160 && n.info.letters > 0 && !isListText(n.el, n.info),
+      !isStatText(n.info) &&
+      n.info.chars <= 160 &&
+      n.info.letters > 0 &&
+      !isListText(n.el, n.info, Math.min(bodySize, medianSize)),
   )
   const hinted = titleCandidates.filter((n) => n.hint === 'title')
   const score = (n) =>
@@ -2160,14 +2201,38 @@ function inferPage(t, page, ctx) {
     !hasTitle &&
     (title.info.prominence >= medianSize * 1.15 ||
       title.hint === 'title' ||
+      (live.some((n) => roleOf(n) === 'stat') &&
+        title.info.size >= 0.05 * Math.min(W, screenH) &&
+        !/^\p{Ll}/u.test(title.info.text)) ||
       (title.info.prominence >= medianSize &&
+        !live.some((n) => roleOf(n) === 'stat') &&
         (live.filter(isFree).length <= 2 ||
           // the largest of words set alike, unless a figure leads the page
-          (title.info.prominence >=
-            Math.max(...live.filter(isFree).map((n) => n.info.prominence)) &&
-            !live.some((n) => roleOf(n) === 'stat')))))
+          title.info.prominence >= Math.max(...live.filter(isFree).map((n) => n.info.prominence)))))
+  if (roomForTitle) set(title, 'title')
+  // a figure's label: the nearest short text below it (or beside it)
+  for (const s of live.filter((n) => roleOf(n) === 'stat')) {
+    const label = freeTexts()
+      .filter(
+        (n) =>
+          n.info.chars <= 90 &&
+          n.info.paras.length <= 2 &&
+          !/[.!?。！？]$/u.test(n.info.text) &&
+          !isDateText(n.info) &&
+          !isTimeText(n.info) &&
+          n.info.size < s.info.size * 0.8 &&
+          ((n.y >= s.y + s.h * 0.4 && n.y - (s.y + s.h) < 2 * s.info.size && overlapX(n, s) > 0) ||
+            (n.y >= s.y &&
+              n.y - (s.y + s.h) < 2 * s.info.size &&
+              n.x >= s.x + s.w - 4 &&
+              n.x - (s.x + s.w) < 1.5 * s.info.size)),
+      )
+      .sort(
+        (a, b) => Math.hypot(cx(a) - cx(s), a.y - s.y) - Math.hypot(cx(b) - cx(s), b.y - s.y),
+      )[0]
+    if (label) set(label, 'stat-label')
+  }
   if (roomForTitle) {
-    set(title, 'title')
     const T = title
     // the kicker just above it, the subtitle just below
     const near = freeTexts().filter((n) => overlapX(n, T) > 0 || Math.abs(n.x - T.x) < 0.05 * W)
@@ -2191,7 +2256,7 @@ function inferPage(t, page, ctx) {
           n.info.size <= 0.85 * T.info.size &&
           n.info.lines <= 3 &&
           n.info.chars <= 140 &&
-          !isListText(n.el, n.info) &&
+          !isListText(n.el, n.info, Math.min(bodySize, medianSize)) &&
           !isDateText(n.info) &&
           !isContactText(n.info) &&
           !(n.hint === 'body' && kind === 'deck' && ctx.pageIndex > 0) &&
@@ -2252,18 +2317,11 @@ function inferPage(t, page, ctx) {
   for (const n of freeTexts()) {
     if (isDateText(n.info)) set(n, 'date')
     else if (isTimeText(n.info)) set(n, 'time')
-    else if (
-      (n.info.digits ? n.info.chars <= 60 : n.info.chars <= 30) &&
-      n.info.paras.length <= 2 &&
-      !/[.!?。！？]\s*$/u.test(n.info.text) &&
-      LOCATION_RE.test(n.info.text) &&
-      n.info.size <= Math.max(bodySize, medianSize) * 1.2
-    )
-      set(n, 'location')
   }
 
   // ── lists
-  for (const n of freeTexts()) if (isListText(n.el, n.info)) set(n, 'list')
+  for (const n of freeTexts())
+    if (isListText(n.el, n.info, Math.min(bodySize, medianSize))) set(n, 'list')
 
   // ── headings: a larger or bolder short line with smaller text under it
   const titleSize = live.find((n) => roleOf(n) === 'title')?.info.size ?? Infinity
@@ -2523,11 +2581,38 @@ function sitePageRole(page, i, info) {
 }
 
 function appPageRole(page, i, info) {
-  const byName = nameRole(page.name, APP_NAME_ROLES)
+  const byName = nameRole(page.name, APP_NAME_ROLES) ?? nameRole(page.id, APP_NAME_ROLES)
   if (byName) return byName
-  const count = (r) => info.live.filter((x) => info.roleOf(x) === r).length
-  if (i === 0) return count('nav') >= 3 ? 'home' : 'onboarding'
-  if (count('name') && info.images.some((img) => img.el.radius === 'circle')) return 'profile'
+  const { live, images, nodes, roleOf, H } = info
+  const content = live.filter(
+    (n) => !['nav', 'brand', 'footer', 'cta', 'page-number'].includes(roleOf(n)) && n.y < H * 0.86,
+  )
+  const title = content.find((n) => roleOf(n) === 'title')
+  const byTitle = nameRole(title?.info.text.replace(/\s+/g, ' '), APP_NAME_ROLES)
+  if (byTitle) return byTitle
+  if (content.some((n) => roleOf(n) === 'name') && images.some((img) => img.el.radius === 'circle'))
+    return 'profile'
+  // Input blanks are visible in static prototypes, including ones without a form name.
+  if (content.filter((n) => /_{3,}|[.…]{3,}/u.test(n.info.text)).length >= 2) return 'form'
+  if (nodes.some((n) => roleOf(n) === 'collection') || content.some((n) => roleOf(n) === 'list'))
+    return 'list'
+  const entries = content.filter((n) => n !== title && n.info.chars <= 60 && n.info.lines <= 2)
+  if (
+    entries.some(
+      (n) =>
+        peersOf(n, entries).filter(
+          (m) => Math.abs(m.x - n.x) <= 6 && Math.abs(m.y - n.y) >= Math.min(m.h, n.h),
+        ).length >= 2,
+    )
+  )
+    return 'list'
+  if (
+    title &&
+    (content.some((n) => roleOf(n) === 'body') ||
+      images.some((img) => img.w * img.h >= info.W * H * 0.12))
+  )
+    return 'detail'
+  if (i === 0) return live.filter((n) => roleOf(n) === 'nav').length >= 3 ? 'home' : 'onboarding'
   return 'other'
 }
 
@@ -2729,5 +2814,58 @@ export function writeRoles(text, inferred) {
   edits.sort((a, b) => b.pos - a.pos)
   let out = text
   for (const e of edits) out = out.slice(0, e.pos) + e.str + out.slice(e.pos)
+  return out
+}
+
+/** Refresh automatic roles using the pre-annotation template as the authored source. */
+export function refreshRoles(text, authored) {
+  const current = JSON.parse(text)
+  const authoredPages = new Map(authored.pages.map((p) => [p.id, p]))
+  const keepRole = (node, source) => {
+    if (source?.role !== undefined) node.role = source.role
+    else delete node.role
+  }
+  for (const page of current.pages) {
+    const source = authoredPages.get(page.id)
+    keepRole(page, source)
+    const elements = new Map(flatten(source?.elements ?? []).map((n) => [n.el.id, n.el]))
+    for (const n of flatten(page.elements)) keepRole(n.el, elements.get(n.el.id))
+  }
+  const inferred = inferRoles(current)
+  // Refresh only roles. Section fields belong to the template's existing structure.
+  for (const p of inferred.pages) for (const e of p.elements) delete e.section
+  const result = applyRoles(current, inferred)
+  const root = parseWithOffsets(text)
+  const edits = []
+  const update = (obj, role) => {
+    const old = member(obj, 'role')
+    if (old && role !== undefined) {
+      if (old.value.value !== role)
+        edits.push({ pos: old.value.start, end: old.value.end, str: JSON.stringify(role) })
+    } else if (old) {
+      const i = obj.members.indexOf(old)
+      const next = obj.members[i + 1]
+      const previous = obj.members[i - 1]
+      edits.push({
+        pos: next ? old.keyStart : (previous?.value.end ?? old.keyStart),
+        end: next ? next.keyStart : old.value.end,
+        str: '',
+      })
+    } else if (role !== undefined) edits.push(insertion(text, obj, [['role', role]]))
+  }
+  const visit = (list, elements) =>
+    elements.forEach((el, i) => {
+      const node = list.items[i]
+      update(node, el.role)
+      if (el.type === 'group') visit(member(node, 'children').value, el.children)
+    })
+  const pages = member(root, 'pages').value.items
+  result.pages.forEach((page, i) => {
+    update(pages[i], page.role)
+    visit(member(pages[i], 'elements').value, page.elements)
+  })
+  edits.sort((a, b) => b.pos - a.pos)
+  let out = text
+  for (const e of edits) out = out.slice(0, e.pos) + e.str + out.slice(e.end ?? e.pos)
   return out
 }

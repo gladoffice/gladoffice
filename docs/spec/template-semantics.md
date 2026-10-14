@@ -15,7 +15,7 @@ decoration: applying another template replaces them.
 
 - **Element field `role`** (optional, on every element type), one of:
   - Text: `title`, `subtitle`, `eyebrow` (kicker above a title), `heading` (a section's
-    title), `body`, `list` (bullets or steps in one box), `quote`, `attribution`,
+    title), `body`, `list` (bullets, steps or short parallel lines in one box), `quote`, `attribution`,
     `stat` (a figure), `stat-label`, `date`, `time`, `location`, `cta` (a button's
     text), `caption`, `label` (any other short label), `nav` (a navigation link),
     `brand` (the name in a logo lockup or header), `contact` (address, phone, email,
@@ -48,6 +48,26 @@ the listed values`, `a collection holds items`.
   text (the largest text near the top is the title, long text is body, a large picture
   frame is a picture, groups of the same shape repeated in a row are a collection);
   a reviewer checks the render with roles drawn over it (`tools/render.mjs --roles`).
+  Markerless lists need at least three short, independently started lines that leave
+  room in the text box; wrapped prose and display headlines remain reading text or
+  titles. A prominent headline beside a large figure is chosen before the figure's
+  small label. Short venue or address text near event dates, and explicit location
+  prefixes or map pins, are locations; contact details and prose stay distinct.
+  App screens use their page name or descriptive id, visible heading and structure (input rows,
+  repeated entries, portraits or detail content); navigation links do not decide the
+  screen's role. A screen without a useful signal can still be `other`.
+  The command fills missing roles by default. To refresh a previously inferred corpus,
+  `--authored <directory>` reads the matching templates from before automatic
+  annotation. Existing roles on matching page/element ids in that source are kept
+  (including nested groups); all other roles are inferred again. Every current template
+  must exist in the source directory. Only `role` fields are refreshed; author-set
+  `section` fields and all content, geometry and file formatting stay intact.
+- Inference acceptance (`packages/templates/src/infer-roles.test.ts`): `recognizes short
+parallel lines without turning wrapped prose or headlines into lists`, `keeps the
+headline beside a big figure and labels the figure`, `classifies app screens from
+headings and content without using navigation labels`, `recognizes event locations
+without treating prose or contacts as venues`, `refreshes inferred roles while keeping
+authored roles and all other bytes`.
 
 ## Keeping content
 
