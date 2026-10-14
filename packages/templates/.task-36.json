@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20941-sundial.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset for a Tuscan wedding save-the-date. Generate a square antique garden sundial engraving in original woodcut style, no words or numerals whatsoever. A convincing finely carved bronze sundial with triangular gnomon, seen obliquely from overhead, strong diagonal shadow toward lower left, delicate etched radial hour ticks with NO numbers, small olive leaf detail around the dial edge. Single object occupies most of square with generous flat surround. Two-color linocut, vermilion background exactly #a93125, warm ivory marks #fff1db, muted dark plum shadows #401c25. Afternoon sunlight, warm celebratory Mediterranean mood. Skilled incised linework, rich hand-cut fine hatch texture, absolutely no photographic rendering, no primitive clip art, no lettering, no logos, no border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 348438
+    },
+    "local1000-20956-congkak.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. An original hand-carved woodblock-style illustration of a Malaysian congkak game board, precisely two parallel rows of seven small playing cups plus two larger end stores, each store holding a few cowrie shells. Boat-shaped traditional carved wooden board with elegant floral scroll carving along its sides, no animal heads. Oblique top-down viewpoint, isolated horizontally across center, generous flat midnight teal #103c3d background. Coral peach #ffad92 carved highlights and pale #f3f0e6 shells, deepest teal shadow. Fine incised cross-hatching, tactile carved wood grain, warm family-celebration mood, diffuse evening lamplight from upper left. Landscape 3:2 composition. This will be a small supporting illustration on a Malay engagement typographic invitation. No text, no numerals, no lettering, no logos, no borders, no people, no photo, no generic primitive clip art.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 202870
+    },
+    "local1000-20972-tasting-table.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Portrait 3:4 artwork background for a French sommelier certificate, absolutely NO TEXT. A fine original copperplate engraving-style still life of a wine tasting table, seen from a high oblique overhead viewpoint. A tall unlabelled bottle is cropped by the lower left corner; at the bottom right a stemmed tasting wine glass containing a little dark wine, a sommelier corkscrew, two natural corks, a small cheese wedge and several grapes are arranged on a stone tabletop. Crucial composition: all objects stay strictly within the bottom 22 percent of the canvas, forming a lively detailed horizontal still-life frieze, cropped at the bottom and sides. The upper 78 percent is entirely uninterrupted plain cool stone gray #e0e5e2, empty negative space for separately placed editable type. Do not add any drawing, marks or object above the bottom22 percent. Finely hatched graphite-gray #56615f engraving lines, a restrained single wine-red #6c283e accent only in the wine. Soft north daylight, quiet culinary expertise mood. Hand-incised copperplate detail with fine organic irregularity, no gold, no beige, no ornate border, no vintage paper, no letters, no words, no numbers, no labels, no watermarks, no logos. No photo.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 149888
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-tuscan-save-the-date-g931": "announcement-local1000-tuscan-save-the-date-g20941",
+      "invitation-songket-malay-engagement": "invitation-local1000-songket-malay-engagement-g20956",
+      "certificate-wine-spirit-sommelier-wset-certificate-g2096": "certificate-local1000-wine-spirit-sommelier-wset-certificate-g20972"
+    }
+  }
+}
