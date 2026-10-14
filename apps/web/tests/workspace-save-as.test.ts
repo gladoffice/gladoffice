@@ -241,3 +241,15 @@ it('a save that stops reporting progress still times out', async () => {
   expect(await saving).toBe(false)
   expect(f.files.save).not.toHaveBeenCalled()
 })
+
+it('Save As preselects the format the editor’s title names', async () => {
+  // an editor that opened its file as a copy in another format (Sheets' .xlsx of an .xls)
+  const tab = await mounted()
+  contexts[0]!.onTitle('Report.md')
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.md', formats, formats[1])
+  // the editor already writes that format: the tab stays mounted
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+})
