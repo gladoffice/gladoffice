@@ -20,8 +20,8 @@ import {
 
 const stored = new Map<string, unknown>()
 const storage = {
-  get: async <T,>(key: string, fallback: T) => (stored.has(key) ? (stored.get(key) as T) : fallback),
-  set: async <T,>(key: string, value: T) => void stored.set(key, value),
+  get: async <T>(key: string, fallback: T) => (stored.has(key) ? (stored.get(key) as T) : fallback),
+  set: async <T>(key: string, value: T) => void stored.set(key, value),
 }
 
 const media = (id: string): MediaElement =>
@@ -148,9 +148,9 @@ describe('my templates', () => {
     await loadMyTemplates(storage)
     expect(myTemplates.list.map((tpl) => tpl.id)).toEqual([b.id, a.id])
     await deleteMyTemplate(storage, b.id)
-    expect((stored.get('artboard.my-templates') as { id: string }[]).map((tpl) => tpl.id)).toEqual(
-      [a.id],
-    )
+    expect((stored.get('artboard.my-templates') as { id: string }[]).map((tpl) => tpl.id)).toEqual([
+      a.id,
+    ])
     // at most MAX_MY_TEMPLATES, the oldest go
     for (let i = 0; i < MAX_MY_TEMPLATES + 2; i++)
       await saveMyTemplate(storage, templateFromDeck(sampleDeck(), `T${i}`))

@@ -71,7 +71,13 @@ function toHex({ h, s, l }: Hsl): string {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s
   const p = 2 * l - q
   const rgb = s === 0 ? [l, l, l] : [h + 1 / 3, h, h - 1 / 3].map((t) => channel(p, q, t))
-  return `#${rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`
+  return `#${rgb
+    .map((v) =>
+      Math.round(v * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
 }
 
 /** PowerPoint's lumMod and lumOff on the colour's HSL lightness */

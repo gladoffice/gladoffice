@@ -44,9 +44,11 @@ function deck() {
 const el = (id: string) =>
   editor.doc.pages[0]!.elements.find((e) => e.id === id) as TextElement | undefined
 const inner = () =>
-  (editor.doc.pages[0]!.elements.find((e) => e.id === 'group') as never as {
-    children: TextElement[]
-  }).children[0]!
+  (
+    editor.doc.pages[0]!.elements.find((e) => e.id === 'group') as never as {
+      children: TextElement[]
+    }
+  ).children[0]!
 
 /** a model that answers with these changes, by the paragraph's text */
 function model(changes: Record<string, string>): ReviewAsk & { requests: unknown[] } {
@@ -55,10 +57,12 @@ function model(changes: Record<string, string>): ReviewAsk & { requests: unknown
     requests.push(request)
     const items = JSON.parse(request.text) as { id: string; text: string }[]
     return JSON.stringify(
-      items.filter((item) => item.text in changes).map((item) => ({
-        id: item.id,
-        text: changes[item.text],
-      })),
+      items
+        .filter((item) => item.text in changes)
+        .map((item) => ({
+          id: item.id,
+          text: changes[item.text],
+        })),
     )
   })
   return Object.assign(ask, { requests })
@@ -67,7 +71,7 @@ function model(changes: Record<string, string>): ReviewAsk & { requests: unknown
 beforeEach(deck)
 
 describe('Check spelling and Translate slide', () => {
-  it('the slide\'s paragraphs go to the model with ids and run marks', async () => {
+  it("the slide's paragraphs go to the model with ids and run marks", async () => {
     const items = slideParagraphs(editor.page)
     expect(items.map((item) => item.text)).toEqual([
       'Teh title',
@@ -146,7 +150,10 @@ describe('Check spelling and Translate slide', () => {
     for (const reply of [
       'not json',
       '{"oops": true}',
-      JSON.stringify([{ id: 'nope', text: 'x' }, { id: 1, text: 'y' }]),
+      JSON.stringify([
+        { id: 'nope', text: 'x' },
+        { id: 1, text: 'y' },
+      ]),
       '[]',
     ]) {
       const result = await reviewSlide({ kind: 'spelling' }, async () => reply)

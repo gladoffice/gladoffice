@@ -125,7 +125,7 @@ describe('shortcuts', () => {
     expect(ui.presenting).toBe(false)
   })
 
-  it('Ctrl+Shift+> and < grow and shrink a deck\'s text along PowerPoint\'s sizes', () => {
+  it("Ctrl+Shift+> and < grow and shrink a deck's text along PowerPoint's sizes", () => {
     deck()
     editor.updateElements(['keep'], { fontSize: 36 })
     const size = () => (editor.doc.pages[0]!.elements[0] as { fontSize: number }).fontSize

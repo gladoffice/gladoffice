@@ -377,11 +377,14 @@
             <button
               type="button"
               data-theme-color="{column.slot}-{i}"
-              title={i === 0 ? slotName(column.slot) : shadeName(column.slot, column.shades[i - 1]!)}
+              title={i === 0
+                ? slotName(column.slot)
+                : shadeName(column.slot, column.shades[i - 1]!)}
               aria-label={i === 0
                 ? slotName(column.slot)
                 : shadeName(column.slot, column.shades[i - 1]!)}
-              class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i === 0
+              class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i ===
+              0
                 ? 'mb-1 rounded-sm'
                 : ''}"
               style:background={c}

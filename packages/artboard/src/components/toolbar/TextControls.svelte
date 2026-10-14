@@ -131,10 +131,7 @@
 />
 
 <div class="flex shrink-0 items-center gap-0.5">
-  <IconBtn
-    label={t('Decrease font size')}
-    onclick={() => stepFont(ids, -1)}
-  >
+  <IconBtn label={t('Decrease font size')} onclick={() => stepFont(ids, -1)}>
     <Icon icon={Minus} size={14} />
   </IconBtn>
   <NumberField
@@ -145,10 +142,7 @@
     width={32}
     onCommit={(v) => styleText(ids, { fontSize: v })}
   />
-  <IconBtn
-    label={t('Increase font size')}
-    onclick={() => stepFont(ids, 1)}
-  >
+  <IconBtn label={t('Increase font size')} onclick={() => stepFont(ids, 1)}>
     <Icon icon={Plus} size={14} />
   </IconBtn>
 </div>
