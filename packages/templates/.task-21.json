@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20810-jalebi-sign.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20810-jalebi-sign.svg",
+      "description": "Original continuous jalebi batter coil in saffron, with engraved syrup highlights, designed as a confectionery night-sign mark.",
+      "width": 440,
+      "height": 440,
+      "bytes": 7358
+    },
+    "local1000-20836-chalk-pitcher.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20836-chalk-pitcher.svg",
+      "description": "Original classroom contour study of a tilted milk pitcher and a two-leaf motif, with chalk-like hatching.",
+      "width": 500,
+      "height": 400,
+      "bytes": 1697
+    },
+    "local1000-20905-fig-specimen.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20905-fig-specimen.svg",
+      "description": "Original botanical fig specimen with lobed leaves, branching veins, intact fruit and a split seeded fig, drawn as a fine contour plate.",
+      "width": 620,
+      "height": 520,
+      "bytes": 10275
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "logo-madhubani-sweets-confectionery": "logo-local1000-madhubani-sweets-confectionery-g20810",
+      "youtube-specialty-coffee-latte-art-g1013": "youtube-local1000-specialty-coffee-latte-art-g20836",
+      "flyer-restaurant-food-editorial-magazine-g455": "flyer-local1000-restaurant-food-editorial-magazine-g20905"
+    }
+  }
+}
