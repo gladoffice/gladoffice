@@ -105,7 +105,8 @@
       "category": "nature",
       "name": {
         "zh": "春日花开",
-        "en": "Spring blossom"
+        "en": "Spring blossom",
+        "fr": "Floraison printanière"
       },
       "colors": {
         "ground": "#FBF5F3",
@@ -131,7 +132,8 @@
       "category": "nature",
       "name": {
         "zh": "夏日草地",
-        "en": "Summer meadow"
+        "en": "Summer meadow",
+        "fr": "Prairie d’été"
       },
       "colors": {
         "ground": "#F7F9EE",
@@ -157,7 +159,8 @@
       "category": "nature",
       "name": {
         "zh": "秋林",
-        "en": "Autumn forest"
+        "en": "Autumn forest",
+        "fr": "Forêt d’automne"
       },
       "colors": {
         "ground": "#F6EEE3",
@@ -183,7 +186,8 @@
       "category": "nature",
       "name": {
         "zh": "冬霜",
-        "en": "Winter frost"
+        "en": "Winter frost",
+        "fr": "Givre d’hiver"
       },
       "colors": {
         "ground": "#F3F6F9",
@@ -209,7 +213,8 @@
       "category": "nature",
       "name": {
         "zh": "季风雨",
-        "en": "Monsoon"
+        "en": "Monsoon",
+        "fr": "Mousson"
       },
       "colors": {
         "ground": "#E9EEEC",
@@ -235,7 +240,8 @@
       "category": "nature",
       "name": {
         "zh": "沙漠黄昏",
-        "en": "Desert dusk"
+        "en": "Desert dusk",
+        "fr": "Crépuscule sur le désert"
       },
       "colors": {
         "ground": "#F8EBDD",
@@ -261,7 +267,8 @@
       "category": "nature",
       "name": {
         "zh": "高山湖",
-        "en": "Alpine lake"
+        "en": "Alpine lake",
+        "fr": "Lac alpin"
       },
       "colors": {
         "ground": "#F2F7F7",
@@ -287,7 +294,8 @@
       "category": "nature",
       "name": {
         "zh": "珊瑚礁",
-        "en": "Coral reef"
+        "en": "Coral reef",
+        "fr": "Récif de corail"
       },
       "colors": {
         "ground": "#FFF6F0",
@@ -313,7 +321,8 @@
       "category": "nature",
       "name": {
         "zh": "雨林",
-        "en": "Rainforest"
+        "en": "Rainforest",
+        "fr": "Forêt tropicale"
       },
       "colors": {
         "ground": "#EDF3EA",
@@ -339,7 +348,8 @@
       "category": "nature",
       "name": {
         "zh": "冻原",
-        "en": "Tundra"
+        "en": "Tundra",
+        "fr": "Toundra"
       },
       "colors": {
         "ground": "#EEEDEA",
@@ -365,7 +375,8 @@
       "category": "nature",
       "name": {
         "zh": "薰衣草田",
-        "en": "Lavender field"
+        "en": "Lavender field",
+        "fr": "Champ de lavande"
       },
       "colors": {
         "ground": "#F7F4FA",
@@ -391,7 +402,8 @@
       "category": "nature",
       "name": {
         "zh": "麦收",
-        "en": "Wheat harvest"
+        "en": "Wheat harvest",
+        "fr": "Moisson des blés"
       },
       "colors": {
         "ground": "#FBF6E9",
@@ -417,7 +429,8 @@
       "category": "nature",
       "name": {
         "zh": "樱桃园",
-        "en": "Cherry orchard"
+        "en": "Cherry orchard",
+        "fr": "Cerisaie"
       },
       "colors": {
         "ground": "#FDF4F2",
@@ -443,7 +456,8 @@
       "category": "nature",
       "name": {
         "zh": "深海",
-        "en": "Ocean depth"
+        "en": "Ocean depth",
+        "fr": "Profondeurs de l’océan"
       },
       "colors": {
         "ground": "#0E1E2B",
@@ -469,7 +483,8 @@
       "category": "nature",
       "name": {
         "zh": "火山岩",
-        "en": "Volcanic"
+        "en": "Volcanic",
+        "fr": "Roche volcanique"
       },
       "colors": {
         "ground": "#1E1B1A",
@@ -495,7 +510,8 @@
       "category": "nature",
       "name": {
         "zh": "苔石",
-        "en": "Mossy stone"
+        "en": "Mossy stone",
+        "fr": "Pierre moussue"
       },
       "colors": {
         "ground": "#EEF0E8",
@@ -521,7 +537,8 @@
       "category": "light",
       "name": {
         "zh": "黎明",
-        "en": "Dawn"
+        "en": "Dawn",
+        "fr": "Aube"
       },
       "colors": {
         "ground": "#FBF3EE",
@@ -547,7 +564,8 @@
       "category": "light",
       "name": {
         "zh": "黄金时刻",
-        "en": "Golden hour"
+        "en": "Golden hour",
+        "fr": "Heure dorée"
       },
       "colors": {
         "ground": "#FFF5E5",
@@ -573,7 +591,8 @@
       "category": "light",
       "name": {
         "zh": "蓝调时刻",
-        "en": "Blue hour"
+        "en": "Blue hour",
+        "fr": "Heure bleue"
       },
       "colors": {
         "ground": "#1B2340",
@@ -599,7 +618,8 @@
       "category": "light",
       "name": {
         "zh": "午夜",
-        "en": "Midnight"
+        "en": "Midnight",
+        "fr": "Minuit"
       },
       "colors": {
         "ground": "#0F1222",
@@ -625,7 +645,8 @@
       "category": "light",
       "name": {
         "zh": "阴天",
-        "en": "Overcast"
+        "en": "Overcast",
+        "fr": "Ciel couvert"
       },
       "colors": {
         "ground": "#ECEDEE",
@@ -651,7 +672,8 @@
       "category": "light",
       "name": {
         "zh": "暴风雨",
-        "en": "Storm"
+        "en": "Storm",
+        "fr": "Tempête"
       },
       "colors": {
         "ground": "#2A2F36",
@@ -677,7 +699,8 @@
       "category": "light",
       "name": {
         "zh": "正午",
-        "en": "High noon"
+        "en": "High noon",
+        "fr": "Plein midi"
       },
       "colors": {
         "ground": "#FFFDF5",
@@ -703,7 +726,8 @@
       "category": "light",
       "name": {
         "zh": "雾",
-        "en": "Fog"
+        "en": "Fog",
+        "fr": "Brouillard"
       },
       "colors": {
         "ground": "#F0F1EF",
@@ -729,7 +753,8 @@
       "category": "light",
       "name": {
         "zh": "星夜",
-        "en": "Starlit"
+        "en": "Starlit",
+        "fr": "Nuit étoilée"
       },
       "colors": {
         "ground": "#11162A",
@@ -755,7 +780,8 @@
       "category": "light",
       "name": {
         "zh": "海岸落日",
-        "en": "Sunset coast"
+        "en": "Sunset coast",
+        "fr": "Côte au couchant"
       },
       "colors": {
         "ground": "#FFF1EA",
@@ -781,7 +807,8 @@
       "category": "chinese",
       "name": {
         "zh": "天青烟雨",
-        "en": "Celadon sky after rain"
+        "en": "Celadon sky after rain",
+        "fr": "Céladon de ciel après la pluie"
       },
       "colors": {
         "ground": "#EEF2F0",
@@ -809,7 +836,8 @@
       "category": "chinese",
       "name": {
         "zh": "胭脂与黛",
-        "en": "Rouge and kohl"
+        "en": "Rouge and kohl",
+        "fr": "Fard rouge et khôl"
       },
       "colors": {
         "ground": "#F7F1EF",
@@ -837,7 +865,8 @@
       "category": "chinese",
       "name": {
         "zh": "月白与藤黄",
-        "en": "Moon white and gamboge"
+        "en": "Moon white and gamboge",
+        "fr": "Blanc de lune et gomme-gutte"
       },
       "colors": {
         "ground": "#F4F7F9",
@@ -865,7 +894,8 @@
       "category": "chinese",
       "name": {
         "zh": "朱砂与墨",
-        "en": "Cinnabar and ink"
+        "en": "Cinnabar and ink",
+        "fr": "Cinabre et encre"
       },
       "colors": {
         "ground": "#F6F1E9",
@@ -893,7 +923,8 @@
       "category": "chinese",
       "name": {
         "zh": "青绿山水",
-        "en": "Blue-green landscape"
+        "en": "Blue-green landscape",
+        "fr": "Paysage bleu et vert"
       },
       "colors": {
         "ground": "#F3F1E6",
@@ -921,7 +952,8 @@
       "category": "chinese",
       "name": {
         "zh": "秋香与赭石",
-        "en": "Autumn olive and ochre"
+        "en": "Autumn olive and ochre",
+        "fr": "Olive d’automne et ocre"
       },
       "colors": {
         "ground": "#F5F0E1",
@@ -949,7 +981,8 @@
       "category": "chinese",
       "name": {
         "zh": "宫墙红",
-        "en": "Palace wall red"
+        "en": "Palace wall red",
+        "fr": "Rouge des murs du palais"
       },
       "colors": {
         "ground": "#F7EEE7",
@@ -977,7 +1010,8 @@
       "category": "chinese",
       "name": {
         "zh": "豆青青瓷",
-        "en": "Pea-green celadon"
+        "en": "Pea-green celadon",
+        "fr": "Céladon vert tendre"
       },
       "colors": {
         "ground": "#EFF3EC",
@@ -1005,7 +1039,8 @@
       "category": "chinese",
       "name": {
         "zh": "靛蓝扎染",
-        "en": "Indigo tie-dye"
+        "en": "Indigo tie-dye",
+        "fr": "Indigo teint par nouage"
       },
       "colors": {
         "ground": "#F3F5F8",
@@ -1033,7 +1068,8 @@
       "category": "chinese",
       "name": {
         "zh": "藕荷与鸦青",
-        "en": "Lotus root and crow blue"
+        "en": "Lotus root and crow blue",
+        "fr": "Mauve de lotus et bleu corbeau"
       },
       "colors": {
         "ground": "#F6F1F4",
@@ -1061,7 +1097,8 @@
       "category": "chinese",
       "name": {
         "zh": "琉璃黄",
-        "en": "Glazed-tile yellow"
+        "en": "Glazed-tile yellow",
+        "fr": "Jaune de tuile vernissée"
       },
       "colors": {
         "ground": "#FFF8E6",
@@ -1089,7 +1126,8 @@
       "category": "chinese",
       "name": {
         "zh": "敦煌土",
-        "en": "Dunhuang earth"
+        "en": "Dunhuang earth",
+        "fr": "Terres de Dunhuang"
       },
       "colors": {
         "ground": "#F1E5D1",
@@ -1117,7 +1155,8 @@
       "category": "chinese",
       "name": {
         "zh": "年画大红大绿",
-        "en": "New Year print red and green"
+        "en": "New Year print red and green",
+        "fr": "Rouge et vert d’estampe du Nouvel An"
       },
       "colors": {
         "ground": "#FFF7EC",
@@ -1145,7 +1184,8 @@
       "category": "chinese",
       "name": {
         "zh": "宣纸淡墨",
-        "en": "Rice paper and pale ink"
+        "en": "Rice paper and pale ink",
+        "fr": "Papier de riz et lavis d’encre"
       },
       "colors": {
         "ground": "#F4F1EA",
@@ -1173,7 +1213,8 @@
       "category": "east-asia",
       "name": {
         "zh": "蓝染",
-        "en": "Indigo dye"
+        "en": "Indigo dye",
+        "fr": "Teinture à l’indigo"
       },
       "colors": {
         "ground": "#F2F4F8",
@@ -1201,7 +1242,8 @@
       "category": "east-asia",
       "name": {
         "zh": "樱色",
-        "en": "Cherry blossom"
+        "en": "Cherry blossom",
+        "fr": "Fleur de cerisier"
       },
       "colors": {
         "ground": "#FCF4F4",
@@ -1229,7 +1271,8 @@
       "category": "east-asia",
       "name": {
         "zh": "抹茶",
-        "en": "Matcha"
+        "en": "Matcha",
+        "fr": "Matcha"
       },
       "colors": {
         "ground": "#F4F6EC",
@@ -1257,7 +1300,8 @@
       "category": "east-asia",
       "name": {
         "zh": "柿涩",
-        "en": "Persimmon tannin"
+        "en": "Persimmon tannin",
+        "fr": "Tanin de kaki"
       },
       "colors": {
         "ground": "#F6EEE6",
@@ -1285,7 +1329,8 @@
       "category": "east-asia",
       "name": {
         "zh": "墨与朱",
-        "en": "Ink and vermilion"
+        "en": "Ink and vermilion",
+        "fr": "Encre et vermillon"
       },
       "colors": {
         "ground": "#F4F2EE",
@@ -1313,7 +1358,8 @@
       "category": "east-asia",
       "name": {
         "zh": "若竹",
-        "en": "Young bamboo"
+        "en": "Young bamboo",
+        "fr": "Jeune bambou"
       },
       "colors": {
         "ground": "#F0F6F1",
@@ -1341,7 +1387,8 @@
       "category": "east-asia",
       "name": {
         "zh": "紫苑",
-        "en": "Aster purple"
+        "en": "Aster purple",
+        "fr": "Violet d’aster"
       },
       "colors": {
         "ground": "#F6F3F8",
@@ -1369,7 +1416,8 @@
       "category": "east-asia",
       "name": {
         "zh": "五方色",
-        "en": "Five cardinal colors"
+        "en": "Five cardinal colors",
+        "fr": "Cinq couleurs cardinales"
       },
       "colors": {
         "ground": "#FBF8F1",
@@ -1397,7 +1445,8 @@
       "category": "east-asia",
       "name": {
         "zh": "韩屋",
-        "en": "Hanok wood and paper"
+        "en": "Hanok wood and paper",
+        "fr": "Bois et papier de maison coréenne"
       },
       "colors": {
         "ground": "#F3EEE6",
@@ -1425,7 +1474,8 @@
       "category": "east-asia",
       "name": {
         "zh": "江户紫",
-        "en": "Edo purple"
+        "en": "Edo purple",
+        "fr": "Violet d’Edo"
       },
       "colors": {
         "ground": "#F5F2F7",
@@ -1453,7 +1503,8 @@
       "category": "world",
       "name": {
         "zh": "地中海",
-        "en": "Mediterranean"
+        "en": "Mediterranean",
+        "fr": "Méditerranée"
       },
       "colors": {
         "ground": "#F8FBFC",
@@ -1483,7 +1534,8 @@
       "category": "world",
       "name": {
         "zh": "北欧",
-        "en": "Nordic"
+        "en": "Nordic",
+        "fr": "Nordique"
       },
       "colors": {
         "ground": "#F5F5F2",
@@ -1514,7 +1566,8 @@
       "category": "world",
       "name": {
         "zh": "摩洛哥",
-        "en": "Moroccan"
+        "en": "Moroccan",
+        "fr": "Maroc"
       },
       "colors": {
         "ground": "#FBF1E4",
@@ -1542,7 +1595,8 @@
       "category": "world",
       "name": {
         "zh": "墨西哥",
-        "en": "Mexican"
+        "en": "Mexican",
+        "fr": "Mexique"
       },
       "colors": {
         "ground": "#FFF6EB",
@@ -1570,7 +1624,8 @@
       "category": "world",
       "name": {
         "zh": "印度节庆",
-        "en": "Indian festival"
+        "en": "Indian festival",
+        "fr": "Fête indienne"
       },
       "colors": {
         "ground": "#FFF5E8",
@@ -1598,7 +1653,8 @@
       "category": "world",
       "name": {
         "zh": "安达卢西亚",
-        "en": "Andalusian"
+        "en": "Andalusian",
+        "fr": "Andalousie"
       },
       "colors": {
         "ground": "#FBF7F0",
@@ -1626,7 +1682,8 @@
       "category": "world",
       "name": {
         "zh": "普罗旺斯",
-        "en": "Provence"
+        "en": "Provence",
+        "fr": "Provence"
       },
       "colors": {
         "ground": "#FAF6EF",
@@ -1654,7 +1711,8 @@
       "category": "world",
       "name": {
         "zh": "苏格兰格纹",
-        "en": "Tartan"
+        "en": "Tartan",
+        "fr": "Tartan écossais"
       },
       "colors": {
         "ground": "#F2EFE8",
@@ -1682,7 +1740,8 @@
       "category": "world",
       "name": {
         "zh": "加勒比",
-        "en": "Caribbean"
+        "en": "Caribbean",
+        "fr": "Caraïbes"
       },
       "colors": {
         "ground": "#FFFBF2",
@@ -1712,7 +1771,8 @@
       "category": "world",
       "name": {
         "zh": "稀树草原",
-        "en": "Savanna"
+        "en": "Savanna",
+        "fr": "Savane"
       },
       "colors": {
         "ground": "#F7EEDC",
@@ -1741,7 +1801,8 @@
       "category": "world",
       "name": {
         "zh": "安第斯",
-        "en": "Andean"
+        "en": "Andean",
+        "fr": "Andes"
       },
       "colors": {
         "ground": "#FBF2E6",
@@ -1770,7 +1831,8 @@
       "category": "world",
       "name": {
         "zh": "冰岛",
-        "en": "Icelandic"
+        "en": "Icelandic",
+        "fr": "Islande"
       },
       "colors": {
         "ground": "#EEF1F2",
@@ -1798,7 +1860,8 @@
       "category": "world",
       "name": {
         "zh": "托斯卡纳",
-        "en": "Tuscan"
+        "en": "Tuscan",
+        "fr": "Toscane"
       },
       "colors": {
         "ground": "#FAF3E8",
@@ -1826,7 +1889,8 @@
       "category": "world",
       "name": {
         "zh": "希腊海岛",
-        "en": "Greek island"
+        "en": "Greek island",
+        "fr": "Île grecque"
       },
       "colors": {
         "ground": "#FBFCFD",
@@ -1854,7 +1918,8 @@
       "category": "world",
       "name": {
         "zh": "波斯花园",
-        "en": "Persian garden"
+        "en": "Persian garden",
+        "fr": "Jardin persan"
       },
       "colors": {
         "ground": "#F7F4EA",
@@ -1882,7 +1947,8 @@
       "category": "world",
       "name": {
         "zh": "北欧民艺",
-        "en": "Nordic folk"
+        "en": "Nordic folk",
+        "fr": "Art populaire nordique"
       },
       "colors": {
         "ground": "#FBF7F2",
@@ -1911,7 +1977,8 @@
       "category": "era",
       "name": {
         "zh": "维多利亚",
-        "en": "Victorian"
+        "en": "Victorian",
+        "fr": "Époque victorienne"
       },
       "colors": {
         "ground": "#F1EBE2",
@@ -1937,7 +2004,8 @@
       "category": "era",
       "name": {
         "zh": "二十年代装饰艺术",
-        "en": "1920s deco"
+        "en": "1920s deco",
+        "fr": "Art déco des années 1920"
       },
       "colors": {
         "ground": "#14181F",
@@ -1963,7 +2031,8 @@
       "category": "era",
       "name": {
         "zh": "五十年代原子",
-        "en": "1950s atomic"
+        "en": "1950s atomic",
+        "fr": "Style atomique des années 1950"
       },
       "colors": {
         "ground": "#FBF6EC",
@@ -1989,7 +2058,8 @@
       "category": "era",
       "name": {
         "zh": "六十年代摩登",
-        "en": "1960s mod"
+        "en": "1960s mod",
+        "fr": "Style mod des années 1960"
       },
       "colors": {
         "ground": "#FAFAF7",
@@ -2015,7 +2085,8 @@
       "category": "era",
       "name": {
         "zh": "六十年代迷幻",
-        "en": "1960s psychedelic"
+        "en": "1960s psychedelic",
+        "fr": "Psychédélisme des années 1960"
       },
       "colors": {
         "ground": "#FFF1D6",
@@ -2041,7 +2112,8 @@
       "category": "era",
       "name": {
         "zh": "七十年代大地",
-        "en": "1970s earth"
+        "en": "1970s earth",
+        "fr": "Tons de terre des années 1970"
       },
       "colors": {
         "ground": "#F6EBD9",
@@ -2067,7 +2139,8 @@
       "category": "era",
       "name": {
         "zh": "八十年代霓虹",
-        "en": "1980s neon"
+        "en": "1980s neon",
+        "fr": "Néons des années 1980"
       },
       "colors": {
         "ground": "#120E1F",
@@ -2093,7 +2166,8 @@
       "category": "era",
       "name": {
         "zh": "八十年代粉彩",
-        "en": "1980s pastel"
+        "en": "1980s pastel",
+        "fr": "Pastels des années 1980"
       },
       "colors": {
         "ground": "#FDF7F2",
@@ -2119,7 +2193,8 @@
       "category": "era",
       "name": {
         "zh": "九十年代垃圾摇滚",
-        "en": "1990s grunge"
+        "en": "1990s grunge",
+        "fr": "Grunge des années 1990"
       },
       "colors": {
         "ground": "#E8E3D8",
@@ -2145,7 +2220,8 @@
       "category": "era",
       "name": {
         "zh": "九十年代网页",
-        "en": "1990s web"
+        "en": "1990s web",
+        "fr": "Web des années 1990"
       },
       "colors": {
         "ground": "#DCDCDC",
@@ -2171,7 +2247,8 @@
       "category": "era",
       "name": {
         "zh": "千禧",
-        "en": "Y2K"
+        "en": "Y2K",
+        "fr": "Esthétique an 2000"
       },
       "colors": {
         "ground": "#F1F4FA",
@@ -2197,7 +2274,8 @@
       "category": "era",
       "name": {
         "zh": "一零年代扁平",
-        "en": "2010s flat"
+        "en": "2010s flat",
+        "fr": "Design plat des années 2010"
       },
       "colors": {
         "ground": "#F7F8FA",
@@ -2223,7 +2301,8 @@
       "category": "era",
       "name": {
         "zh": "二零年代柔和",
-        "en": "2020s soft"
+        "en": "2020s soft",
+        "fr": "Douceur des années 2020"
       },
       "colors": {
         "ground": "#F6F4F1",
@@ -2249,7 +2328,8 @@
       "category": "era",
       "name": {
         "zh": "中世纪现代",
-        "en": "Midcentury"
+        "en": "Midcentury",
+        "fr": "Modernisme du milieu du siècle"
       },
       "colors": {
         "ground": "#F5EFE3",
@@ -2275,7 +2355,8 @@
       "category": "art",
       "name": {
         "zh": "印象派",
-        "en": "Impressionist"
+        "en": "Impressionist",
+        "fr": "Impressionnisme"
       },
       "colors": {
         "ground": "#F4F1F7",
@@ -2301,7 +2382,8 @@
       "category": "art",
       "name": {
         "zh": "野兽派",
-        "en": "Fauve"
+        "en": "Fauve",
+        "fr": "Fauvisme"
       },
       "colors": {
         "ground": "#FFF2E3",
@@ -2327,7 +2409,8 @@
       "category": "art",
       "name": {
         "zh": "风格派",
-        "en": "De stijl"
+        "en": "De stijl",
+        "fr": "De Stijl"
       },
       "colors": {
         "ground": "#F7F5F0",
@@ -2353,7 +2436,8 @@
       "category": "art",
       "name": {
         "zh": "包豪斯",
-        "en": "Bauhaus"
+        "en": "Bauhaus",
+        "fr": "Bauhaus"
       },
       "colors": {
         "ground": "#F2EDE3",
@@ -2379,7 +2463,8 @@
       "category": "art",
       "name": {
         "zh": "构成主义",
-        "en": "Constructivist"
+        "en": "Constructivist",
+        "fr": "Constructivisme"
       },
       "colors": {
         "ground": "#EFE6D6",
@@ -2405,7 +2490,8 @@
       "category": "art",
       "name": {
         "zh": "波普",
-        "en": "Pop art"
+        "en": "Pop art",
+        "fr": "Pop art"
       },
       "colors": {
         "ground": "#FFF9E8",
@@ -2431,7 +2517,8 @@
       "category": "art",
       "name": {
         "zh": "浮世绘",
-        "en": "Ukiyo e"
+        "en": "Ukiyo e",
+        "fr": "Estampe ukiyo-e"
       },
       "colors": {
         "ground": "#F2EAD8",
@@ -2457,7 +2544,8 @@
       "category": "art",
       "name": {
         "zh": "新艺术",
-        "en": "Art nouveau"
+        "en": "Art nouveau",
+        "fr": "Art nouveau"
       },
       "colors": {
         "ground": "#F3EEDF",
@@ -2483,7 +2571,8 @@
       "category": "art",
       "name": {
         "zh": "洛可可",
-        "en": "Rococo"
+        "en": "Rococo",
+        "fr": "Rococo"
       },
       "colors": {
         "ground": "#FBF4F2",
@@ -2509,7 +2598,8 @@
       "category": "art",
       "name": {
         "zh": "巴洛克",
-        "en": "Baroque"
+        "en": "Baroque",
+        "fr": "Baroque"
       },
       "colors": {
         "ground": "#16110F",
@@ -2535,7 +2625,8 @@
       "category": "art",
       "name": {
         "zh": "表现主义",
-        "en": "Expressionist"
+        "en": "Expressionist",
+        "fr": "Expressionnisme"
       },
       "colors": {
         "ground": "#F2E7D3",
@@ -2561,7 +2652,8 @@
       "category": "art",
       "name": {
         "zh": "孟菲斯",
-        "en": "Memphis"
+        "en": "Memphis",
+        "fr": "Style Memphis"
       },
       "colors": {
         "ground": "#FFF8EE",
@@ -2587,7 +2679,8 @@
       "category": "art",
       "name": {
         "zh": "蒸汽波",
-        "en": "Vaporwave"
+        "en": "Vaporwave",
+        "fr": "Vaporwave"
       },
       "colors": {
         "ground": "#FDEFF8",
@@ -2613,7 +2706,8 @@
       "category": "art",
       "name": {
         "zh": "孔版",
-        "en": "Risograph"
+        "en": "Risograph",
+        "fr": "Risographie"
       },
       "colors": {
         "ground": "#FAFAF7",
@@ -2639,7 +2733,8 @@
       "category": "material",
       "name": {
         "zh": "陶土",
-        "en": "Terracotta"
+        "en": "Terracotta",
+        "fr": "Terre cuite"
       },
       "colors": {
         "ground": "#F6ECE3",
@@ -2665,7 +2760,8 @@
       "category": "material",
       "name": {
         "zh": "清水混凝土",
-        "en": "Concrete"
+        "en": "Concrete",
+        "fr": "Béton brut"
       },
       "colors": {
         "ground": "#E7E6E2",
@@ -2691,7 +2787,8 @@
       "category": "material",
       "name": {
         "zh": "胡桃木",
-        "en": "Walnut"
+        "en": "Walnut",
+        "fr": "Noyer"
       },
       "colors": {
         "ground": "#F3ECE3",
@@ -2717,7 +2814,8 @@
       "category": "material",
       "name": {
         "zh": "铜绿",
-        "en": "Patina"
+        "en": "Patina",
+        "fr": "Vert-de-gris"
       },
       "colors": {
         "ground": "#EEF1EC",
@@ -2743,7 +2841,8 @@
       "category": "material",
       "name": {
         "zh": "牛仔布",
-        "en": "Denim"
+        "en": "Denim",
+        "fr": "Toile de jean"
       },
       "colors": {
         "ground": "#EEF1F5",
@@ -2769,7 +2868,8 @@
       "category": "material",
       "name": {
         "zh": "亚麻",
-        "en": "Linen"
+        "en": "Linen",
+        "fr": "Lin"
       },
       "colors": {
         "ground": "#F4F0E8",
@@ -2795,7 +2895,8 @@
       "category": "material",
       "name": {
         "zh": "大理石",
-        "en": "Marble"
+        "en": "Marble",
+        "fr": "Marbre"
       },
       "colors": {
         "ground": "#F7F6F4",
@@ -2821,7 +2922,8 @@
       "category": "material",
       "name": {
         "zh": "板岩",
-        "en": "Slate"
+        "en": "Slate",
+        "fr": "Ardoise"
       },
       "colors": {
         "ground": "#E6E8EA",
@@ -2847,7 +2949,8 @@
       "category": "material",
       "name": {
         "zh": "紫铜",
-        "en": "Copper"
+        "en": "Copper",
+        "fr": "Cuivre rouge"
       },
       "colors": {
         "ground": "#1E1A18",
@@ -2873,7 +2976,8 @@
       "category": "material",
       "name": {
         "zh": "皮革",
-        "en": "Leather"
+        "en": "Leather",
+        "fr": "Cuir"
       },
       "colors": {
         "ground": "#F2E8DD",
@@ -2899,7 +3003,8 @@
       "category": "material",
       "name": {
         "zh": "玉",
-        "en": "Jade"
+        "en": "Jade",
+        "fr": "Jade"
       },
       "colors": {
         "ground": "#F1F6F2",
@@ -2925,7 +3030,8 @@
       "category": "material",
       "name": {
         "zh": "白瓷",
-        "en": "Porcelain"
+        "en": "Porcelain",
+        "fr": "Porcelaine blanche"
       },
       "colors": {
         "ground": "#FAFBFC",
@@ -2951,7 +3057,8 @@
       "category": "material",
       "name": {
         "zh": "锈铁",
-        "en": "Rust"
+        "en": "Rust",
+        "fr": "Fer rouillé"
       },
       "colors": {
         "ground": "#EEE6DE",
@@ -2977,7 +3084,8 @@
       "category": "material",
       "name": {
         "zh": "天鹅绒",
-        "en": "Velvet"
+        "en": "Velvet",
+        "fr": "Velours"
       },
       "colors": {
         "ground": "#1B1220",
@@ -3003,7 +3111,8 @@
       "category": "food",
       "name": {
         "zh": "浓缩咖啡",
-        "en": "Espresso"
+        "en": "Espresso",
+        "fr": "Expresso"
       },
       "colors": {
         "ground": "#F3ECE6",
@@ -3029,7 +3138,8 @@
       "category": "food",
       "name": {
         "zh": "抹茶拿铁",
-        "en": "Matcha latte"
+        "en": "Matcha latte",
+        "fr": "Latte au matcha"
       },
       "colors": {
         "ground": "#F5F4EA",
@@ -3055,7 +3165,8 @@
       "category": "food",
       "name": {
         "zh": "柑橘",
-        "en": "Citrus"
+        "en": "Citrus",
+        "fr": "Agrumes"
       },
       "colors": {
         "ground": "#FFF9EC",
@@ -3081,7 +3192,8 @@
       "category": "food",
       "name": {
         "zh": "浆果",
-        "en": "Berry"
+        "en": "Berry",
+        "fr": "Fruits des bois"
       },
       "colors": {
         "ground": "#FBF2F5",
@@ -3107,7 +3219,8 @@
       "category": "food",
       "name": {
         "zh": "糖果店",
-        "en": "Candy shop"
+        "en": "Candy shop",
+        "fr": "Confiserie"
       },
       "colors": {
         "ground": "#FFF5FA",
@@ -3133,7 +3246,8 @@
       "category": "food",
       "name": {
         "zh": "香料市场",
-        "en": "Spice market"
+        "en": "Spice market",
+        "fr": "Marché aux épices"
       },
       "colors": {
         "ground": "#FAF0E2",
@@ -3159,7 +3273,8 @@
       "category": "food",
       "name": {
         "zh": "酒窖",
-        "en": "Wine cellar"
+        "en": "Wine cellar",
+        "fr": "Cave à vin"
       },
       "colors": {
         "ground": "#1F1518",
@@ -3185,7 +3300,8 @@
       "category": "food",
       "name": {
         "zh": "蜂蜜",
-        "en": "Honey"
+        "en": "Honey",
+        "fr": "Miel"
       },
       "colors": {
         "ground": "#FFF8E6",
@@ -3211,7 +3327,8 @@
       "category": "food",
       "name": {
         "zh": "薄荷冰",
-        "en": "Mint ice"
+        "en": "Mint ice",
+        "fr": "Glace à la menthe"
       },
       "colors": {
         "ground": "#F2FBF8",
@@ -3237,7 +3354,8 @@
       "category": "food",
       "name": {
         "zh": "巧克力",
-        "en": "Chocolate"
+        "en": "Chocolate",
+        "fr": "Chocolat"
       },
       "colors": {
         "ground": "#F2E9E2",
@@ -3263,7 +3381,8 @@
       "category": "food",
       "name": {
         "zh": "雪葩",
-        "en": "Sorbet"
+        "en": "Sorbet",
+        "fr": "Sorbet"
       },
       "colors": {
         "ground": "#FFF6F0",
@@ -3289,7 +3408,8 @@
       "category": "food",
       "name": {
         "zh": "橄榄油",
-        "en": "Olive oil"
+        "en": "Olive oil",
+        "fr": "Huile d’olive"
       },
       "colors": {
         "ground": "#F7F5E8",
@@ -3315,7 +3435,8 @@
       "category": "mood",
       "name": {
         "zh": "平静",
-        "en": "Calm"
+        "en": "Calm",
+        "fr": "Calme"
       },
       "colors": {
         "ground": "#F2F5F4",
@@ -3341,7 +3462,8 @@
       "category": "mood",
       "name": {
         "zh": "活力",
-        "en": "Energetic"
+        "en": "Energetic",
+        "fr": "Énergie"
       },
       "colors": {
         "ground": "#FFF7EE",
@@ -3367,7 +3489,8 @@
       "category": "mood",
       "name": {
         "zh": "俏皮",
-        "en": "Playful"
+        "en": "Playful",
+        "fr": "Espièglerie"
       },
       "colors": {
         "ground": "#FFFAF0",
@@ -3393,7 +3516,8 @@
       "category": "mood",
       "name": {
         "zh": "神秘",
-        "en": "Mysterious"
+        "en": "Mysterious",
+        "fr": "Mystère"
       },
       "colors": {
         "ground": "#15161F",
@@ -3419,7 +3543,8 @@
       "category": "mood",
       "name": {
         "zh": "浪漫",
-        "en": "Romantic"
+        "en": "Romantic",
+        "fr": "Romance"
       },
       "colors": {
         "ground": "#FCF3F3",
@@ -3445,7 +3570,8 @@
       "category": "mood",
       "name": {
         "zh": "忧郁",
-        "en": "Melancholy"
+        "en": "Melancholy",
+        "fr": "Mélancolie"
       },
       "colors": {
         "ground": "#E9ECEF",
@@ -3471,7 +3597,8 @@
       "category": "mood",
       "name": {
         "zh": "温馨",
-        "en": "Cozy"
+        "en": "Cozy",
+        "fr": "Cocon douillet"
       },
       "colors": {
         "ground": "#F8F0E6",
@@ -3497,7 +3624,8 @@
       "category": "mood",
       "name": {
         "zh": "冷静理性",
-        "en": "Clinical"
+        "en": "Clinical",
+        "fr": "Froideur clinique"
       },
       "colors": {
         "ground": "#F7F9FA",
@@ -3523,7 +3651,8 @@
       "category": "mood",
       "name": {
         "zh": "华贵",
-        "en": "Luxurious"
+        "en": "Luxurious",
+        "fr": "Faste"
       },
       "colors": {
         "ground": "#121417",
@@ -3549,7 +3678,8 @@
       "category": "mood",
       "name": {
         "zh": "叛逆",
-        "en": "Rebellious"
+        "en": "Rebellious",
+        "fr": "Rébellion"
       },
       "colors": {
         "ground": "#141414",
@@ -3575,7 +3705,8 @@
       "category": "mood",
       "name": {
         "zh": "怀旧",
-        "en": "Nostalgic"
+        "en": "Nostalgic",
+        "fr": "Nostalgie"
       },
       "colors": {
         "ground": "#F1E8D8",
@@ -3601,7 +3732,8 @@
       "category": "mood",
       "name": {
         "zh": "梦幻",
-        "en": "Dreamy"
+        "en": "Dreamy",
+        "fr": "Rêverie"
       },
       "colors": {
         "ground": "#F7F3FC",
@@ -3627,7 +3759,8 @@
       "category": "mood",
       "name": {
         "zh": "不祥",
-        "en": "Ominous"
+        "en": "Ominous",
+        "fr": "Menace sourde"
       },
       "colors": {
         "ground": "#1A1C1A",
@@ -3653,7 +3786,8 @@
       "category": "mood",
       "name": {
         "zh": "喜悦",
-        "en": "Joyful"
+        "en": "Joyful",
+        "fr": "Joie"
       },
       "colors": {
         "ground": "#FFFBEF",
@@ -3679,7 +3813,8 @@
       "category": "playful",
       "name": {
         "zh": "蜡笔盒",
-        "en": "Crayon box"
+        "en": "Crayon box",
+        "fr": "Boîte de crayons de cire"
       },
       "colors": {
         "ground": "#FFFDF6",
@@ -3705,7 +3840,8 @@
       "category": "playful",
       "name": {
         "zh": "积木",
-        "en": "Toy blocks"
+        "en": "Toy blocks",
+        "fr": "Jeu de cubes"
       },
       "colors": {
         "ground": "#F7F7F2",
@@ -3731,7 +3867,8 @@
       "category": "playful",
       "name": {
         "zh": "泡泡糖",
-        "en": "Bubblegum"
+        "en": "Bubblegum",
+        "fr": "Bubble-gum"
       },
       "colors": {
         "ground": "#FFF4F9",
@@ -3757,7 +3894,8 @@
       "category": "playful",
       "name": {
         "zh": "彩虹冰沙",
-        "en": "Rainbow sherbet"
+        "en": "Rainbow sherbet",
+        "fr": "Sorbet arc-en-ciel"
       },
       "colors": {
         "ground": "#FFF8F1",
@@ -3783,7 +3921,8 @@
       "category": "playful",
       "name": {
         "zh": "幼儿园",
-        "en": "Kindergarten"
+        "en": "Kindergarten",
+        "fr": "École maternelle"
       },
       "colors": {
         "ground": "#FFFDF2",
@@ -3809,7 +3948,8 @@
       "category": "playful",
       "name": {
         "zh": "卡通三原色",
-        "en": "Cartoon primary"
+        "en": "Cartoon primary",
+        "fr": "Primaires de dessin animé"
       },
       "colors": {
         "ground": "#FFFFF5",
@@ -3835,7 +3975,8 @@
       "category": "playful",
       "name": {
         "zh": "软糖",
-        "en": "Gummy"
+        "en": "Gummy",
+        "fr": "Oursons gélifiés"
       },
       "colors": {
         "ground": "#FFF6F2",
@@ -3861,7 +4002,8 @@
       "category": "playful",
       "name": {
         "zh": "绘本",
-        "en": "Picture book"
+        "en": "Picture book",
+        "fr": "Album illustré"
       },
       "colors": {
         "ground": "#FBF6EA",
@@ -3887,7 +4029,8 @@
       "category": "playful",
       "name": {
         "zh": "气球",
-        "en": "Balloon"
+        "en": "Balloon",
+        "fr": "Ballons de baudruche"
       },
       "colors": {
         "ground": "#F7FBFF",
@@ -3913,7 +4056,8 @@
       "category": "playful",
       "name": {
         "zh": "贴纸",
-        "en": "Sticker"
+        "en": "Sticker",
+        "fr": "Autocollants"
       },
       "colors": {
         "ground": "#FFFDF8",
@@ -3939,7 +4083,8 @@
       "category": "dark",
       "name": {
         "zh": "哥特",
-        "en": "Gothic"
+        "en": "Gothic",
+        "fr": "Gothique"
       },
       "colors": {
         "ground": "#121012",
@@ -3965,7 +4110,8 @@
       "category": "dark",
       "name": {
         "zh": "黑色电影",
-        "en": "Noir"
+        "en": "Noir",
+        "fr": "Film noir"
       },
       "colors": {
         "ground": "#151515",
@@ -3991,7 +4137,8 @@
       "category": "dark",
       "name": {
         "zh": "宇宙恐怖",
-        "en": "Cosmic horror"
+        "en": "Cosmic horror",
+        "fr": "Horreur cosmique"
       },
       "colors": {
         "ground": "#0F1714",
@@ -4017,7 +4164,8 @@
       "category": "dark",
       "name": {
         "zh": "女巫",
-        "en": "Witch"
+        "en": "Witch",
+        "fr": "Sorcière"
       },
       "colors": {
         "ground": "#1B1522",
@@ -4043,7 +4191,8 @@
       "category": "dark",
       "name": {
         "zh": "沼泽",
-        "en": "Swamp"
+        "en": "Swamp",
+        "fr": "Marécage"
       },
       "colors": {
         "ground": "#1C211A",
@@ -4069,7 +4218,8 @@
       "category": "dark",
       "name": {
         "zh": "衰败",
-        "en": "Decay"
+        "en": "Decay",
+        "fr": "Décrépitude"
       },
       "colors": {
         "ground": "#2A2622",
@@ -4095,7 +4245,8 @@
       "category": "dark",
       "name": {
         "zh": "毒性",
-        "en": "Toxic"
+        "en": "Toxic",
+        "fr": "Toxique"
       },
       "colors": {
         "ground": "#141712",
@@ -4121,7 +4272,8 @@
       "category": "dark",
       "name": {
         "zh": "深渊",
-        "en": "Abyss"
+        "en": "Abyss",
+        "fr": "Abîme"
       },
       "colors": {
         "ground": "#070B12",
@@ -4147,7 +4299,8 @@
       "category": "dark",
       "name": {
         "zh": "烛光",
-        "en": "Candlelit"
+        "en": "Candlelit",
+        "fr": "À la chandelle"
       },
       "colors": {
         "ground": "#17110D",
@@ -4173,7 +4326,8 @@
       "category": "dark",
       "name": {
         "zh": "日食",
-        "en": "Eclipse"
+        "en": "Eclipse",
+        "fr": "Éclipse solaire"
       },
       "colors": {
         "ground": "#0E0E12",
@@ -4199,7 +4353,8 @@
       "category": "dark",
       "name": {
         "zh": "毒花园",
-        "en": "Poison garden"
+        "en": "Poison garden",
+        "fr": "Jardin des poisons"
       },
       "colors": {
         "ground": "#14191A",
@@ -4225,7 +4380,8 @@
       "category": "dark",
       "name": {
         "zh": "暗黑嘉年华",
-        "en": "Dark carnival"
+        "en": "Dark carnival",
+        "fr": "Carnaval macabre"
       },
       "colors": {
         "ground": "#160F14",
@@ -4251,7 +4407,8 @@
       "category": "future",
       "name": {
         "zh": "赛博朋克",
-        "en": "Cyberpunk"
+        "en": "Cyberpunk",
+        "fr": "Cyberpunk"
       },
       "colors": {
         "ground": "#0D0B14",
@@ -4277,7 +4434,8 @@
       "category": "future",
       "name": {
         "zh": "太阳朋克",
-        "en": "Solarpunk"
+        "en": "Solarpunk",
+        "fr": "Solarpunk"
       },
       "colors": {
         "ground": "#F5F9EE",
@@ -4303,7 +4461,8 @@
       "category": "future",
       "name": {
         "zh": "洁净实验室",
-        "en": "Clean lab"
+        "en": "Clean lab",
+        "fr": "Laboratoire aseptisé"
       },
       "colors": {
         "ground": "#F8FAFB",
@@ -4329,7 +4488,8 @@
       "category": "future",
       "name": {
         "zh": "空间站",
-        "en": "Space station"
+        "en": "Space station",
+        "fr": "Station spatiale"
       },
       "colors": {
         "ground": "#EEF0F2",
@@ -4355,7 +4515,8 @@
       "category": "future",
       "name": {
         "zh": "全息",
-        "en": "Hologram"
+        "en": "Hologram",
+        "fr": "Hologramme"
       },
       "colors": {
         "ground": "#F3F5FB",
@@ -4381,7 +4542,8 @@
       "category": "future",
       "name": {
         "zh": "终端",
-        "en": "Terminal"
+        "en": "Terminal",
+        "fr": "Terminal"
       },
       "colors": {
         "ground": "#0C1210",
@@ -4407,7 +4569,8 @@
       "category": "future",
       "name": {
         "zh": "复古未来",
-        "en": "Retro future"
+        "en": "Retro future",
+        "fr": "Rétrofuturisme"
       },
       "colors": {
         "ground": "#FDF6EC",
@@ -4433,7 +4596,8 @@
       "category": "future",
       "name": {
         "zh": "生物科技",
-        "en": "Biotech"
+        "en": "Biotech",
+        "fr": "Biotechnologie"
       },
       "colors": {
         "ground": "#F2F7F4",
@@ -4459,7 +4623,8 @@
       "category": "future",
       "name": {
         "zh": "深空",
-        "en": "Deep space"
+        "en": "Deep space",
+        "fr": "Espace lointain"
       },
       "colors": {
         "ground": "#070A14",
@@ -4485,7 +4650,8 @@
       "category": "future",
       "name": {
         "zh": "合成波",
-        "en": "Synthwave"
+        "en": "Synthwave",
+        "fr": "Synthwave"
       },
       "colors": {
         "ground": "#160E2B",
@@ -4511,7 +4677,8 @@
       "category": "limited",
       "name": {
         "zh": "灰阶",
-        "en": "Grayscale"
+        "en": "Grayscale",
+        "fr": "Niveaux de gris"
       },
       "colors": {
         "ground": "#F5F5F4",
@@ -4537,7 +4704,8 @@
       "category": "limited",
       "name": {
         "zh": "棕褐",
-        "en": "Sepia"
+        "en": "Sepia",
+        "fr": "Sépia"
       },
       "colors": {
         "ground": "#F3EADB",
@@ -4563,7 +4731,8 @@
       "category": "limited",
       "name": {
         "zh": "蓝晒",
-        "en": "Cyanotype"
+        "en": "Cyanotype",
+        "fr": "Cyanotype"
       },
       "colors": {
         "ground": "#F1F5FA",
@@ -4589,7 +4758,8 @@
       "category": "limited",
       "name": {
         "zh": "新闻纸",
-        "en": "Newsprint"
+        "en": "Newsprint",
+        "fr": "Papier journal"
       },
       "colors": {
         "ground": "#EFECE4",
@@ -4615,7 +4785,8 @@
       "category": "limited",
       "name": {
         "zh": "蓝图",
-        "en": "Blueprint"
+        "en": "Blueprint",
+        "fr": "Bleu d’architecte"
       },
       "colors": {
         "ground": "#1F3E73",
@@ -4641,7 +4812,8 @@
       "category": "limited",
       "name": {
         "zh": "炭与粉笔",
-        "en": "Charcoal chalk"
+        "en": "Charcoal chalk",
+        "fr": "Fusain et craie"
       },
       "colors": {
         "ground": "#2B2D2F",
@@ -4667,7 +4839,8 @@
       "category": "limited",
       "name": {
         "zh": "红黑印刷",
-        "en": "Red black print"
+        "en": "Red black print",
+        "fr": "Impression rouge et noir"
       },
       "colors": {
         "ground": "#F7F4EE",
@@ -4693,7 +4866,8 @@
       "category": "limited",
       "name": {
         "zh": "靛白",
-        "en": "Indigo white"
+        "en": "Indigo white",
+        "fr": "Indigo et blanc"
       },
       "colors": {
         "ground": "#F6F8FB",
@@ -4719,7 +4893,8 @@
       "category": "limited",
       "name": {
         "zh": "账本绿",
-        "en": "Green ledger"
+        "en": "Green ledger",
+        "fr": "Registre comptable vert"
       },
       "colors": {
         "ground": "#F2F4EC",
@@ -4745,7 +4920,8 @@
       "category": "limited",
       "name": {
         "zh": "孔版粉蓝",
-        "en": "Riso pink blue"
+        "en": "Riso pink blue",
+        "fr": "Risographie rose et bleu"
       },
       "colors": {
         "ground": "#FAFAF7",
@@ -4771,7 +4947,8 @@
       "category": "limited",
       "name": {
         "zh": "橙与藏青",
-        "en": "Orange navy"
+        "en": "Orange navy",
+        "fr": "Orange et bleu marine"
       },
       "colors": {
         "ground": "#FBF7F2",
@@ -4797,7 +4974,8 @@
       "category": "limited",
       "name": {
         "zh": "单绿",
-        "en": "Mono green"
+        "en": "Mono green",
+        "fr": "Vert monochrome"
       },
       "colors": {
         "ground": "#F2F7F3",
