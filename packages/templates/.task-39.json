@@ -1,0 +1,35 @@
+{
+  "assets": {
+    "local1000-20893-courtyard-section.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset: a second original architectural illustration for an urban noise research deck. Subject: imaginary European courtyard apartment block opened like a meticulous sectional dollhouse, with central pocket garden and a continuous tree canopy protecting a footpath. Composition: square, strong diagonal cutaway seen from elevated oblique angle, open courtyard focal point, ample cobalt negative space top left. Medium: layered painted cardboard architectural model with fine hand-drafted pale ink edges and detailed masonry, stairs, railings, windows and delicate foliage, sophisticated sectional architectural illustration not photorealistic. Palette cobalt #2345B5 everything, deep blue #142457 cavities, pale #E9F0FC fine edges, lime #D9ED86 foliage. Diffuse midday model-studio light, scholarly calm. No words, letters, numbers, labels, chart marks, brands, identifiable landmark or people. This is an artistic scene, not a data visualization.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Cobalt architectural cutaway with lime tree canopy.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 355164
+    },
+    "local1000-20893-street-section.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset: original landscape architectural illustration for urban acoustic research presentation. Subject: an imaginary European tree-lined urban street cut open in a precise architectural sectional perspective, revealing masonry apartments and courtyards on both sides of a quiet narrow street, richly articulated windows, cornices, stairs and leafy canopies. No famous or identifiable building. Composition: wide 3:2 frame, buildings rise across lower two thirds, calm cobalt negative sky in top quarter; perspective diagonally toward right. Style: hand-drafted architectural section model in layered painted cardboard with crisp ink details, sophisticated architectural competition illustration, not photorealistic. Palette strictly cobalt #2345B5 ground and walls, midnight #142457 recesses, pale blue #E9F0FC fine edges, lime #D9ED86 trees. Diffuse midday model studio light, calm scholarly mood. No writing, numbers, labels, letters, chart marks, logos, watermarks, people or signs. Four palette roles, colour-drenched blue surface.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Cobalt architectural cutaway with lime tree canopy.",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 349014
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "presentation-halewood-research": "presentation-local1000-halewood-research-g20893"
+    }
+  }
+}
