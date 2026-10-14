@@ -93,6 +93,8 @@ export function fragmentLength(f: Fragment): number {
 const LIMITS: Record<string, Record<'zh' | 'words', [number, number]>> = {
 	'style-full': { zh: [250, 400], words: [180, 300] },
 	'style-short': { zh: [80, 150], words: [60, 110] },
+	// Short fragments with a fifth section (Copy voice, Beyond the convention): DECISIONS B29.
+	'style-short-plus': { zh: [100, 200], words: [75, 140] },
 	base: { zh: [150, 400], words: [110, 300] },
 	other: { zh: [60, 150], words: [45, 110] }
 };
@@ -145,8 +147,14 @@ export function checkFragment(
 		if (/[㐀-鿿]/.test(prompt)) err('image prompt template must be in English');
 	}
 	const kind =
-		f.dimension === 'style' ? `style-${f.tier}` : f.dimension === 'base' ? 'base' : 'other';
-	const [lo, hi] = LIMITS[kind]![f.lang === 'zh' ? 'zh' : 'words'];
+		f.dimension === 'style'
+			? `style-${f.tier}${f.tier === 'short' && (opts.copyVoice || opts.profession) ? '-plus' : ''}`
+			: f.dimension === 'base'
+				? 'base'
+				: 'other';
+	const [lo0, hi0] = LIMITS[kind]![f.lang === 'zh' ? 'zh' : 'words'];
+	// French runs about 15% longer than English for the same content.
+	const [lo, hi] = f.lang === 'fr' ? [lo0, Math.round(hi0 * 1.15)] : [lo0, hi0];
 	const n = fragmentLength(f);
 	if (n < lo * 0.8 || n > hi * 1.2) err(`length ${n} is far outside ${lo}–${hi}`);
 	else if (n < lo || n > hi) warn(`length ${n} is outside ${lo}–${hi}`);
