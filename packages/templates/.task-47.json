@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20820-beaded-clasp.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20820-beaded-clasp.svg",
+      "description": "Two cut-paper bead strands interlock as a jewelry clasp on transparent ground.",
+      "width": 600,
+      "height": 470,
+      "bytes": 2508
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "logo-huichol-yarn-art-jewelry": "logo-local1000-huichol-yarn-art-jewelry-g20820"
+    }
+  }
+}
