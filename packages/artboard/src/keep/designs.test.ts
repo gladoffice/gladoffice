@@ -136,47 +136,50 @@ describe('keeping content in designs, websites and apps', () => {
     expect(box[0]!.y + box[0]!.height).toBeLessThanOrEqual(1350)
   })
 
-  it('a fixed page shrinks the text with no slot; a website page grows to hold it', () => {
-    const long = Array.from({ length: 80 }, (_, i) =>
+  const paragraphs = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
       createText({
         role: 'body',
         text: `Paragraph ${i + 1}: the bakery opens at seven and sells rye, spelt and sourdough loaves.`,
         y: 100 + i * 10,
       }),
     )
-    // a design page: the box keeps to the page and shrinks
+  const sitePage = (n: number) => ({
+    width: 1440,
+    height: 900,
+    pages: [
+      page([createText({ role: 'title', text: 'Bakery' }), ...paragraphs(n)], { role: 'contact' }),
+    ],
+  })
+
+  it('a fixed page shrinks the text with no slot', () => {
     const design = keepContent(
       {
         width: 1080,
         height: 1350,
-        pages: [page([createText({ role: 'title', text: 'Bakery' }), ...long])],
+        pages: [page([createText({ role: 'title', text: 'Bakery' }), ...paragraphs(80)])],
       },
       poster,
       { measurer: halfEmMeasurer, spill: true },
     )
     const fixed = textsOf(design.pages[1]!)[0]!
+    expect(design.pages[1]!.height).toBeUndefined()
     expect(fixed.autofit).toBe('shrink')
     expect(fixed.fontScale).toBeLessThan(1)
     expect(design.fit).toContain(fixed.id)
+  })
 
-    // a website page grows
-    const result = keepContent(
-      {
-        width: 1440,
-        height: 900,
-        pages: [
-          page([createText({ role: 'title', text: 'Bakery' }), ...long], { role: 'contact' }),
-        ],
-      },
-      site,
-      { measurer: halfEmMeasurer, spill: true },
-    )
+  it('a website page grows to hold the text with no slot', () => {
+    const result = keepContent(sitePage(80), site, { measurer: halfEmMeasurer, spill: true })
     expect(result.pages).toHaveLength(2)
     const more = result.pages[1]!
     const grown = textsOf(more)[0]!
     expect(grown.autofit).not.toBe('shrink')
     expect(more.height).toBeGreaterThan(1600)
     expect(more.height).toBeGreaterThanOrEqual(grown.y + grown.height)
+    // a little text: a page of the window's height, not the template page's
+    const short = keepContent(sitePage(3), site, { measurer: halfEmMeasurer, spill: true })
+    expect(short.pages[1]!.height).toBe(900)
   })
 
   it('a text box added to a page with roles is kept', () => {

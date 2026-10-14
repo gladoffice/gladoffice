@@ -136,8 +136,8 @@ Web & App share it.
   websites and apps show no notes, so there it goes to a new page right after the page
   it came from: the template page's background, one text box with the text in reading
   order (one paragraph per line of it) in the style of the template page's first body
-  text (else its first text), inside a margin of 6 % of the width. A website's long page
-  grows to hold it; a fixed page (a design, an app screen) keeps its size and the box
+  text (else its first text), inside a margin of 6 % of the width. A website's page grows
+  from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
   shrinks (Text fit). A picture, table, chart or video with no slot stays on the page at
   its own size (moved inside the page when it was outside). The toast says how many
   items moved to the notes or how many pages were added, and how many objects kept their
@@ -157,7 +157,8 @@ Web & App share it.
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
-website page grows to hold the text with no slot`, `a text box added to a page with
+website page grows to hold the text with no slot`, `a fixed page shrinks the text with
+no slot`, `a text box added to a page with
 roles is kept`, `a design with content is asked whether to keep it`, `applying a
 template to one page of a design is one undo step`, `a button keeps its backing when
 its text is filled`, `a tile draws the template with the

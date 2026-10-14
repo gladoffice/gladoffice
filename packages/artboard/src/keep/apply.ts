@@ -158,7 +158,7 @@ function spillStyle(cand: Candidate): Partial<TextElement> {
 /**
  * Text with no slot on a page of its own (docs/spec/template-semantics.md, Nothing is
  * lost): the template page's background, one box inside a 6 % margin; a long page grows
- * to hold it, a fixed one keeps its size and the box shrinks.
+ * from the window height to hold it, a fixed one keeps its size and the box shrinks.
  */
 function spillPage(
   cand: Candidate,
@@ -180,7 +180,7 @@ function spillPage(
   const full = Math.ceil(textHeight(el, measurer))
   el.height = full
   if (cand.page.height !== undefined) {
-    page.height = Math.max(cand.page.height, full + 2 * margin)
+    page.height = Math.max(size.height, full + 2 * margin)
     return { page }
   }
   const room = size.height - 2 * margin
