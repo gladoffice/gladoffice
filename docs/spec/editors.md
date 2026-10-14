@@ -2128,6 +2128,23 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   to a PDF.
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
+- **Naming a new document:** a new document (not opened from a file, never saved) is
+  called `Untitled.txt` until its first non-blank line, after an optional front matter
+  block, is an ATX heading (`#` to `######`, then a space). It is then named
+  `<heading>.md`, so it becomes Markdown: the syntax and preview switch to Markdown, Save
+  suggests the name and Export as Word uses it. The heading text loses its closing `#`s,
+  its inline Markdown (emphasis and code marks; a link or picture keeps its text), the
+  characters file systems refuse (`\ / : * ? " < > |` and control characters) and
+  surrounding spaces and dots; runs of spaces become one; it is cut to 60 characters. The
+  name follows the heading while the user types and returns to `Untitled.txt` when the
+  heading goes. Saving gives the document its real name and ends this. The tab keeps
+  the shell's "Untitled text" until the first save (the shell ignores titles editors
+  send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
+  Save As picks any other name. Changing only the base name keeps the user's syntax
+  and preview choices; a new file type resets them. Acceptance (unit,
+  `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
+document from its first heading`, `leaves a document without a leading heading
+untitled`, `a new document is named from its first heading until it is saved`.
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled

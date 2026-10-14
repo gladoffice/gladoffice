@@ -73,11 +73,13 @@
   let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
   let current = $state(initialText)
   let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
-  // a new file type brings its own syntax and turns its preview on
-  let named = untrack(() => name)
+  // a new file type brings its own syntax and turns its preview on; a new base name
+  // (a new document named from its heading as it is typed) keeps the user's choices
+  const fileType = (fileName: string) => `${syntaxFor(fileName)} ${previewKindFor(fileName)}`
+  let named = untrack(() => fileType(name))
   $effect.pre(() => {
-    if (name === named) return
-    named = name
+    if (fileType(name) === named) return
+    named = fileType(name)
     syntax = syntaxFor(name)
     showPreview = previewKindFor(name) !== null
   })

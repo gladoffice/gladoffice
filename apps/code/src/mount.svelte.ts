@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
+import { autoName } from './auto-name'
 import { loadStrings, translate } from './strings'
 import './code.css'
 
@@ -68,6 +69,11 @@ export async function mountEditor(
       text = next
       if (!edited) edited = true
       context.onDirty(true)
+      // a new document is named from its first heading until it is saved
+      if (!original) {
+        const derived = autoName(text) ?? newFileName
+        if (derived !== name) props.name = name = derived
+      }
     },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),

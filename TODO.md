@@ -77,7 +77,7 @@
   - Slides：与 PowerPoint 的小差异：字号按 2 px 增减而非 PowerPoint 的档位；取色器没有主题色；⇧F5、⌘Enter 不能开始放映。
   - ~~Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块~~（2026-10-14 已完成：SVG 加 PNG 后备；CLI 用本机 Chrome、Chromium 或 Edge 画，没有时保留代码并给出警告）。
   - Code & Text：`.html` 转 Word：`.html` 只能在 Code & Text 打开，html2docx 没有接入。
-  - Code & Text：新建 Markdown 按第一个标题自动命名。
+  - ~~Code & Text：新建 Markdown 按第一个标题自动命名~~（2026-10-14 已完成：保存前按第一个标题命名为 `<标题>.md`，标签页标题仍是「未命名」直到保存）。
   - 外壳：最近文件不能单个移除、加星标、按名称排序，设计文件没有缩略图。
   - 外壳：标签页不能拖动排序；界面上看不到版本号。
   - 首页：没有模板搜索框；新建设计不能直接选尺寸（Instagram、海报、名片等，现在总是 1080×1080）；模板库没有可分享的链接（`#/templates/…`）。
