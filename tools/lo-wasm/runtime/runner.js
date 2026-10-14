@@ -4,19 +4,19 @@
 // for every file of its family on the page, one job at a time. The first job starts it;
 // each job's document goes in as /tmp/in-<id>, convert.js on LibreOffice's main thread
 // (a worker) stores it as /tmp/out-<id>.<format>, and the bytes go back to the parent.
-// Jobs reach that worker on a BroadcastChannel. The wasm comes in parts (Pages serves
-// files up to 25 MiB), joined here before compiling.
+// Jobs reach that worker on the message port LibreOffice opens to this page once its
+// scripts run (Module.uno_main): a port keeps what is posted until the other end
+// listens, where a BroadcastChannel lost a job sent just as LibreOffice came up. The
+// wasm comes in parts (Pages serves files up to 25 MiB), joined here before compiling.
 'use strict'
 ;(() => {
   const parent = window.parent
   const post = (message, transfer) => parent.postMessage(message, location.origin, transfer || [])
-  // the same name as convert.js's: this module's folder
-  const channel = new BroadcastChannel(`gladoffice-convert:${location.pathname.replace(/[^/]*$/, '')}`)
   /** the job being converted: { id, to, filter } */
   let current = null
   let started = false
-  /** LibreOffice is up and listening for jobs */
-  let listening = false
+  /** LibreOffice's main thread, once its scripts run (convert.js listens on the other end) */
+  let port = null
 
   const fail = (id, message) => post({ type: 'error', id, message: String(message) })
   const forget = (id, to) => {
@@ -29,7 +29,7 @@
   }
   const send = () => {
     post({ type: 'progress', id: current.id, phase: 'convert' })
-    channel.postMessage({ job: current.id, to: current.to, filter: current.filter })
+    port.postMessage({ job: current.id, to: current.to, filter: current.filter })
   }
   const finish = (id, error) => {
     if (!current || current.id !== id) return
@@ -50,13 +50,10 @@
   // LibreOffice's output: convert.js reports through it, among LibreOffice's own lines
   const watch = (line) => {
     const text = String(line)
-    if (text === 'LOWA-READY') {
-      listening = true
-      if (current) send()
-    } else if (text.startsWith('LOWA-DONE ')) finish(text.slice(10))
+    if (text.startsWith('LOWA-DONE ')) finish(text.slice(10))
     else if (text.startsWith('LOWA-FAIL ')) {
       const [id, ...rest] = text.slice(10).split(' ')
-      // a failure before LibreOffice listens is the current job's
+      // a failure before LibreOffice converts (its scripts failed) is the current job's
       finish(id === '-' && current ? current.id : id, rest.join(' ') || text)
     }
   }
@@ -121,6 +118,12 @@
     const script = document.createElement('script')
     script.src = 'soffice.js'
     script.onerror = () => finish(id, 'soffice.js did not load')
+    // the first job goes as soon as the port opens; convert.js receives it once it listens
+    script.onload = () =>
+      window.Module.uno_main.then((opened) => {
+        port = opened
+        if (current) send()
+      })
     document.head.append(script)
   }
 
@@ -136,7 +139,7 @@
     }
     FS.writeFile(`/tmp/in-${data.id}`, data.bytes)
     current.bytes = null
-    if (listening) send()
+    if (port) send()
   })
 
   post({ type: 'ready' })

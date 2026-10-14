@@ -149,6 +149,19 @@ frame, one job at a time`, `a failed or cancelled job drops the frame and the ne
 starts afresh`, `a job queued behind a failed job runs on a fresh frame`, `a queued
 job cancelled before its turn keeps the working frame`, `an idle converter frame is
 dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
+  The frame hands each job to LibreOffice's main thread (a worker) on the message port
+  LibreOffice opens to it once its scripts run (`Module.uno_main` in the frame,
+  `Module.uno_mainPort` on that thread). A port queues what is posted to it until the
+  other end listens, so a job sent while LibreOffice still starts waits for it. A
+  BroadcastChannel did the hand-off before, and about one first job in ten never
+  reached the worker's channel, opened just before it reported ready (the browser
+  had not yet registered it; the worker kept running), so its file sat in
+  "Converting" until the quiet timeout (2026-10-14, Calc in fresh tabs). A port also reaches only this frame's LibreOffice, not the
+  module's instances in other tabs. Acceptance: `a job sent while LibreOffice starts
+reaches it on its message port`, `LibreOffice's main thread converts each job from
+its message port` (`packages/office-convert/tests/runner.test.ts`), and (E2E,
+  `e2e/web/converter-stress.spec.ts`) `workbooks opened one after another in fresh tabs
+never stall in Converting`.
   A job stops reporting after three quiet minutes. While a module downloads, its frame
   reports progress as the bytes arrive (a share of `parts.json`'s `bytes`), not only
   when a part ends, so a slow first download that keeps moving never times out:
