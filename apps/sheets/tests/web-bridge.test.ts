@@ -219,7 +219,7 @@ describe('saving through the shell', () => {
 describe('the office converter', () => {
   beforeEach(() => setModuleLang('en'))
 
-  it('xls opens through the converter as a new xlsx copy with its progress', async () => {
+  it('xls opens through the converter as itself with its progress', async () => {
     const container = document.createElement('div')
     const onOpeningProgress = vi.fn()
     const seen: string[] = []
@@ -249,12 +249,29 @@ describe('the office converter', () => {
     expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
     expect(container.querySelector('[role="status"]')).toBeNull()
     expect(worker.calamine).toEqual([])
-    // a new copy: its own id and an .xlsx name, holding the converter's xlsx
+    // the workbook is the file itself, holding the converter's xlsx
+    expect(worker.files[0]!.name).toBe('Old.xls')
+    expect(text(worker.files[0]!.bytes)).toBe('xls>xlsx')
+    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'xls', 'ods'])
+    // Save writes it back as xls, in place
+    const saved = await bridge.save()
+    expect(saved).toMatchObject({ id: 'Old.xls', name: 'Old.xls' })
+    expect(saved.mimeType).toBe('application/vnd.ms-excel')
+    expect(text(saved.bytes)).toBe('xlsx>xls')
+  })
+
+  it('an xls the converter cannot write back opens as a new xlsx copy', async () => {
+    const { bridge } = await mount({
+      file: book('Old.xls'),
+      converter: fakeConverter({ writes: [] }),
+    })
+    expect(worker.calamine).toEqual([])
     expect(worker.files[0]!.name).toBe('Old.xlsx')
     expect(text(worker.files[0]!.bytes)).toBe('xls>xlsx')
     const saved = await bridge.save()
     expect(saved.name).toBe('Old.xlsx')
     expect(saved.id).not.toBe('Old.xls')
+    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx'])
   })
 
   it('a cancelled conversion fails the opening in the interface language', async () => {
@@ -277,13 +294,18 @@ describe('the office converter', () => {
     expect(worker.files).toEqual([])
   })
 
-  it('without the converter xls opens through calamine', async () => {
+  it('without the converter xls opens through calamine as a new copy', async () => {
     for (const name of ['Old.xls', 'Old.ods']) {
       worker.files.length = 0
       worker.calamine.length = 0
       const { bridge } = await mount({ file: book(name), converter: noConverter() })
       expect(worker.calamine).toEqual([new Uint8Array([1, 2, 3])])
       expect(worker.files[0]).toEqual({ name: 'Old.xlsx', bytes: new Uint8Array([5, 5]) })
+      // a new copy, saved only as xlsx
+      const saved = await bridge.save()
+      expect(saved.name).toBe('Old.xlsx')
+      expect(saved.id).not.toBe(name)
+      expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx'])
       bridge.dispose()
     }
   })
@@ -352,5 +374,73 @@ describe('the office converter', () => {
     })
     expect(back.bytes).toEqual(new Uint8Array([9, 9]))
     expect(converter.convert).toHaveBeenCalledTimes(3)
+  })
+
+  it('an opened ods saved as xlsx keeps saving xlsx', async () => {
+    const converter = fakeConverter()
+    const { bridge } = await mount({ file: book('Old.ods'), converter })
+    const asXlsx = await bridge.save({ format: 'xlsx' })
+    expect(asXlsx).toMatchObject({
+      id: 'Old.ods',
+      name: 'Old.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+    expect(asXlsx.bytes).toEqual(new Uint8Array([9, 9]))
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file: { ...asXlsx, id: 'saved' } } }),
+    )
+    const next = await bridge.save()
+    expect(next).toMatchObject({
+      id: 'saved',
+      name: 'Old.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+    expect(next.bytes).toEqual(new Uint8Array([9, 9]))
+    // only the opening went through the converter
+    expect(converter.convert).toHaveBeenCalledTimes(1)
+  })
+
+  it('a recovery capture of an xls is an xls that reopens as itself', async () => {
+    // a round trip that keeps the bytes: the converter writes them behind a marker
+    const convert = vi.fn(async (bytes: Uint8Array, from: string, to: string) => {
+      if (from === 'xlsx')
+        return {
+          bytes: new Uint8Array([...new TextEncoder().encode(`${to}:`), ...bytes]),
+          format: to,
+        }
+      expect(text(bytes.subarray(0, from.length + 1))).toBe(`${from}:`)
+      return { bytes: bytes.slice(from.length + 1), format: to }
+    })
+    const converter = {
+      convert,
+      available: vi.fn(async () => true),
+      ConverterUnavailableError: Unavailable,
+    } as unknown as Converter
+    const original = { ...book('Old.xls'), bytes: new TextEncoder().encode('xls:old') }
+    const container = document.createElement('div')
+    const first = await mount({ file: original, converter, container })
+    let shown = false
+    convert.mockImplementationOnce(async (bytes: Uint8Array, _from: string, to: string) => {
+      shown = !!container.querySelector('[role="status"]')
+      return {
+        bytes: new Uint8Array([...new TextEncoder().encode(`${to}:`), ...bytes]),
+        format: to,
+      }
+    })
+    // the editor's edited workbook is [9, 9]
+    const recovery = await first.bridge.save({ background: true })
+    expect(shown).toBe(false)
+    expect(recovery).toMatchObject({
+      id: 'Old.xls',
+      name: 'Old.xls',
+      mimeType: 'application/vnd.ms-excel',
+    })
+    expect([...recovery.bytes]).toEqual([...new TextEncoder().encode('xls:'), 9, 9])
+    first.bridge.dispose()
+    // the shell restores the tab from the copy: the workbook opens as the file itself
+    worker.files.length = 0
+    const again = await mount({ file: recovery, converter })
+    expect(worker.files[0]).toEqual({ name: 'Old.xls', bytes: new Uint8Array([9, 9]) })
+    expect(await again.bridge.save()).toMatchObject({ id: 'Old.xls', name: 'Old.xls' })
   })
 })

@@ -59,23 +59,29 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 /**
- * A file the engine cannot open as it is, as a new xlsx (docs/spec/architecture.md, File
- * formats): xls and ods through the office converter (`toXlsx`, styles kept), or, where
- * it cannot run, like xlsb through the engine's calamine converter (values, formulas,
- * date formats); csv and tsv through the text import. The copy is a new file, so its
- * first save asks where and the original stays as it was. Anything else opens as it is.
+ * A file the engine cannot open as it is, as xlsx (docs/spec/architecture.md, File
+ * formats). xls and ods go through the office converter (`toXlsx`, styles kept) and stay
+ * the file itself (its id and name, so Save writes them back in their own format) when
+ * `keeps` says the converter writes that format back here (editors.md, Sheets). Else
+ * the result is a new xlsx copy, so its first save asks where and the original stays as
+ * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
+ * through the engine's calamine converter (values, formulas, date formats); csv and tsv
+ * through the text import. Anything else opens as it is.
  */
 async function importable(
   file: OfficeFile,
   client: XlsxWorkerClient,
   toXlsx: (bytes: Uint8Array, from: ConvertedFormat) => Promise<Uint8Array | null>,
+  keeps: (format: ConvertedFormat) => Promise<boolean> = async () => false,
 ): Promise<OfficeFile> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   const stem = file.name.replace(/\.[^.]+$/, '')
   let bytes: Uint8Array | undefined
-  if (isConvertedFormat(extension))
-    bytes = (await toXlsx(file.bytes, extension)) ?? (await client.convertWorkbook(file.bytes))
-  else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
+  if (isConvertedFormat(extension)) {
+    const converted = await toXlsx(file.bytes, extension)
+    if (converted && (await keeps(extension))) return { ...file, bytes: converted }
+    bytes = converted ?? (await client.convertWorkbook(file.bytes))
+  } else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
   else if (extension === 'csv' || extension === 'tsv') {
     // Excel names the sheet after the file; a sheet name has at most 31 characters
     const sheet =
@@ -222,7 +228,10 @@ export async function createSheetsBridge(
     current = await open(
       (context.file && context.file.bytes.byteLength === 0
         ? { ...context.file, bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()) }
-        : context.file && (await importable(context.file, client, openConverted))) ?? {
+        : context.file &&
+          (await importable(context.file, client, openConverted, async (format) =>
+            (await probing).includes(format),
+          ))) ?? {
         id: crypto.randomUUID(),
         name: 'Untitled spreadsheet.xlsx',
         bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
@@ -459,8 +468,9 @@ export async function createSheetsBridge(
   context.onDirty(false)
   const saved = (event: Event) => {
     const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
-    current.file = { ...current.file, id: detail.file.id, name: detail.file.name }
-    serializedFile = { ...serializedFile, id: detail.file.id, name: detail.file.name }
+    const { id, name, mimeType } = detail.file
+    current.file = { ...current.file, id, name, mimeType }
+    serializedFile = { ...serializedFile, id, name, mimeType }
   }
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
@@ -500,9 +510,9 @@ export async function createSheetsBridge(
   const writable = await probing
   return {
     /**
-     * The workbook in the chosen format (Save As), else in its own: a workbook saved as
-     * xls or ods keeps saving in it. Those two are the xlsx converted; each converter
-     * step keeps the shell's save alive.
+     * The workbook in the chosen format (Save As), else in its own: a workbook opened or
+     * saved as xls or ods keeps saving in it, recovery captures included (editors.md).
+     * Those two are the xlsx converted; each converter step keeps the shell's save alive.
      */
     save: async (options?: EditorSaveOptions): Promise<OfficeFile> => {
       const own = current.file.name.split('.').pop()?.toLowerCase()
