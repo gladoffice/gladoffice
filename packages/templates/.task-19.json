@@ -11,11 +11,24 @@
       "width": 1254,
       "height": 1254,
       "bytes": 260800
+    },
+    "local1000-20789-reading-supper.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. A tall portrait 9:16 illustrated background for a Japanese independent bookshop weekend reel. NO TEXT, no letters, no printed symbols. Full bleed flat midnight forest green #102e2b, top 43 percent of composition entirely empty and flat this exact dark green for editable headline. In the lower central third, a warmly lit Japanese kitchen table still life seen from overhead-oblique angle: one open blank-page clothbound book, two closed unlettered books, a small ceramic tea cup and a dark green teapot, a plate with a sliced persimmon, one folded rust-colored tea towel. Below 80 percent return to entirely quiet flat midnight green. Composition carefully centered low, elegant expressive asymmetry, limited objects large with deliberate generous negative space. Palette midnight green, soft pale yellow #f5e9b8, rust orange #c8714b, sage #819878. Original hand-painted gouache illustration, thick matte pigment and dry brush texture, sophisticated storybook warmth, flattened perspective, soft evening kitchen light. No photorealism, no persons, no watermarks, no signs, no tiny lettering on spines or pages.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 941,
+      "height": 1672,
+      "bytes": 121810
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "infographic-japanese-kintsugi-process-wabi": "infographic-local1000-japanese-kintsugi-process-wabi-g20774"
+      "infographic-japanese-kintsugi-process-wabi": "infographic-local1000-japanese-kintsugi-process-wabi-g20774",
+      "mobile-video-shiori-weekend-bookshop-astra40": "mobile-video-local1000-shiori-weekend-bookshop-astra40-g20789"
     }
   }
 }
