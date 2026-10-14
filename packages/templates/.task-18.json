@@ -1,5 +1,18 @@
 {
   "assets": {
+    "local1000-20766-fjord-currents.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20766-fjord-currents.svg",
+      "description": "Fine teal fjord-current engraving beside a rugged coastal shelf.",
+      "width": 1050,
+      "height": 600,
+      "bytes": 112149
+    },
     "local1000-20873-workshop-scissors.svg": {
       "kind": "illustration",
       "method": "code",
@@ -16,7 +29,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "photo-collage-friends-polaroid": "photo-collage-local1000-friends-polaroid-g20873"
+      "photo-collage-friends-polaroid": "photo-collage-local1000-friends-polaroid-g20873",
+      "business-card-fjord-kayak-expedition-guide-g1644": "business-card-local1000-fjord-kayak-expedition-guide-g20766"
     }
   }
 }
