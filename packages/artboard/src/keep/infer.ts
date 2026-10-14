@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: Apache-2.0
+// Roles at apply time (docs/spec/template-semantics.md, Keeping content): an element's or
+// a page's own role wins, a Slides placeholder has its placeholder's role, and a page
+// without roles has a minimal set inferred from its geometry and text. This module is the
+// one to replace once every template carries its own roles.
+import type { ElementRole, PageRole } from '../roles'
+import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
+
+export interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** an element with a role, and where it sits on the page */
+export interface Slot {
+  el: CanvasElement
+  role: ElementRole
+  /** page px (a group child's box offset by its groups) */
+  box: Box
+  /** the list the element sits in: the page's elements or its group's children */
+  list: CanvasElement[]
+  /** a collection: its items (groups) */
+  items?: GroupElement[]
+}
+
+export interface PageRoles {
+  role?: PageRole
+  /** the page role is the page's own, not inferred */
+  ownRole: boolean
+  /** in reading order */
+  slots: Slot[]
+}
+
+/** the deck being redesigned, or the template that redesigns it */
+export type Side = 'source' | 'template'
+
+const PLACEHOLDER_ROLE: Record<PlaceholderRole, ElementRole> = {
+  title: 'title',
+  subtitle: 'subtitle',
+  body: 'body',
+  body2: 'body',
+  heading: 'heading',
+  heading2: 'heading',
+}
+
+/** the built-in layouts' page roles (layouts/layouts.ts) */
+const LAYOUT_ROLE: Record<string, PageRole> = {
+  'title-slide': 'title',
+  'title-content': 'content',
+  'section-header': 'section',
+  'two-content': 'two-content',
+  comparison: 'comparison',
+}
+
+const bottom = (b: Box) => b.y + b.height
+const right = (b: Box) => b.x + b.width
+const overlapX = (a: Box, b: Box) => Math.min(right(a), right(b)) - Math.max(a.x, b.x)
+
+/** top to bottom, then left to right (boxes that share a line read left to right) */
+export function readingOrder(a: Box, b: Box): number {
+  const line = Math.min(a.height, b.height) * 0.5
+  return Math.abs(a.y - b.y) < line ? a.x - b.x : a.y - b.y
+}
+
+/** any element in the list (or its groups) has a role of its own */
+function hasOwnRoles(els: CanvasElement[]): boolean {
+  return els.some((e) => !!e.role || (e.type === 'group' && hasOwnRoles(e.children)))
+}
+
+/** groups of the same size and kinds of children: the repeated items of a collection */
+function repeatedGroups(g: GroupElement): GroupElement[] | null {
+  const kids = g.children.filter((c): c is GroupElement => c.type === 'group')
+  if (kids.length < 2 || kids.length < g.children.length * 0.5) return null
+  const sig = (k: GroupElement) =>
+    k.children
+      .map((c) => c.type)
+      .sort()
+      .join()
+  const [first] = kids
+  const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(a, b) * 0.15
+  const like = kids.filter(
+    (k) => sig(k) === sig(first!) && near(k.width, first!.width) && near(k.height, first!.height),
+  )
+  return like.length >= 2 && like.length === kids.length ? kids : null
+}
+
+/** text that reads on its own: not a field (slide number, date) and not empty */
+const hasText = (el: TextElement) => !el.field && el.text.trim().length > 0
+
+interface Found {
+  el: CanvasElement
+  box: Box
+  list: CanvasElement[]
+  role?: ElementRole
+  items?: GroupElement[]
+}
+
+/**
+ * The elements of a list that can carry content, with their roles where known (own,
+ * placeholder, media). Text with no known role is left for `textRoles`.
+ */
+function find(
+  els: CanvasElement[],
+  origin: { x: number; y: number },
+  side: Side,
+  own: boolean,
+  page: Box,
+  out: Found[],
+) {
+  for (const el of els) {
+    // slide-master shapes are the deck's old design
+    if (el.master) continue
+    const box = { x: origin.x + el.x, y: origin.y + el.y, width: el.width, height: el.height }
+    const at = { el, box, list: els }
+    if (own) {
+      const role =
+        el.role ??
+        (el.type === 'text' && el.placeholder ? PLACEHOLDER_ROLE[el.placeholder] : undefined)
+      if (role === 'collection' && el.type === 'group') {
+        const items = el.children.filter(
+          (c): c is GroupElement => c.type === 'group' && c.role === 'item',
+        )
+        out.push({ ...at, role, items })
+      } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
+      // a page band or a decorative group may hold elements with roles
+      else if (el.type === 'group') find(el.children, box, side, own, page, out)
+      continue
+    }
+    switch (el.type) {
+      case 'text':
+        if (el.placeholder && (side === 'template' || hasText(el)))
+          out.push({ ...at, role: PLACEHOLDER_ROLE[el.placeholder] })
+        else if (hasText(el)) out.push(at)
+        break
+      case 'image': {
+        const object = !!(el.generated || el.equation || el.zoom)
+        if (side === 'source') {
+          // an icon, QR code, equation or zoom stays as it is: `object` content
+          if (el.generated?.kind === 'qr') out.push({ ...at, role: 'qr' })
+          else if (object) out.push({ ...at, role: 'icon' })
+          else if (el.src) out.push({ ...at, role: 'picture' })
+        } else {
+          // small pictures (logos, marks) and generated ones are the template's design
+          const small = el.width * el.height < page.width * page.height * 0.015
+          if (!object && !(small && el.src)) out.push({ ...at, role: 'picture' })
+        }
+        break
+      }
+      case 'table':
+        out.push({ ...at, role: 'table' })
+        break
+      case 'chart':
+        out.push({ ...at, role: 'chart' })
+        break
+      case 'media':
+        out.push({ ...at, role: 'video' })
+        break
+      case 'group': {
+        const items = repeatedGroups(el)
+        if (items) out.push({ ...at, role: 'collection', items })
+        else find(el.children, box, side, own, page, out)
+        break
+      }
+    }
+  }
+}
+
+/**
+ * Roles for the text no role was known for: the largest text in the upper two thirds is
+ * the title (unless a placeholder is), the text right below it the subtitle, a list or
+ * long text body, other text a label.
+ */
+function textRoles(found: Found[], area: Box, subtitle: boolean) {
+  const open = found.filter(
+    (f): f is Found & { el: TextElement } => !f.role && f.el.type === 'text',
+  )
+  if (!open.length) return
+  const size = (f: { el: TextElement }) => f.el.fontSize
+  let title = found.find((f) => f.role === 'title')
+  if (!title) {
+    const upper = open.filter((f) => f.box.y < area.y + (area.height * 2) / 3)
+    const pick = (upper.length ? upper : open).reduce((a, b) =>
+      size(b) > size(a) || (size(b) === size(a) && b.box.y < a.box.y) ? b : a,
+    )
+    pick.role = 'title'
+    title = pick
+  }
+  if (subtitle && !found.some((f) => f.role === 'subtitle') && title.el.type === 'text') {
+    const t = title as Found & { el: TextElement }
+    const below = open
+      .filter(
+        (f) =>
+          !f.role &&
+          size(f) < size(t) &&
+          overlapX(f.box, t.box) > 0 &&
+          f.box.y >= bottom(t.box) - t.box.height * 0.25 &&
+          f.box.y - bottom(t.box) <= area.height * 0.2,
+      )
+      .sort((a, b) => a.box.y - b.box.y)[0]
+    if (below) below.role = 'subtitle'
+  }
+  for (const f of open) {
+    if (f.role) continue
+    const text = f.el.text.trim()
+    const list = f.el.listStyle && f.el.listStyle !== 'none'
+    f.role = list ? 'list' : text.length >= 60 || text.includes('\n') ? 'body' : 'label'
+  }
+}
+
+/** the slots of one level (a page, or a collection item) in reading order */
+function slotsOf(els: CanvasElement[], origin: Box, side: Side, page: Box, top: boolean): Slot[] {
+  const own = hasOwnRoles(els)
+  const found: Found[] = []
+  find(els, origin, side, own, page, found)
+  if (!own) textRoles(found, top ? page : origin, top)
+  return found
+    .filter((f): f is Found & { role: ElementRole } => !!f.role)
+    .sort((a, b) => readingOrder(a.box, b.box))
+    .map(({ el, role, box, list, items }) => ({ el, role, box, list, ...(items ? { items } : {}) }))
+}
+
+/** the slots of a collection item (group child coordinates, offset to the page) */
+export function itemSlots(
+  item: GroupElement,
+  origin: { x: number; y: number },
+  side: Side,
+  page: Box,
+) {
+  const box = { x: origin.x + item.x, y: origin.y + item.y, width: item.width, height: item.height }
+  return slotsOf(item.children, box, side, page, false)
+}
+
+const TEXT_SLOT = (s: Slot) => s.el.type === 'text'
+
+/** a page role from what the page holds, when the page has none of its own */
+function inferPageRole(
+  page: Page,
+  slots: Slot[],
+  index: number,
+  count: number,
+): PageRole | undefined {
+  const fromLayout = page.layout ? LAYOUT_ROLE[page.layout] : undefined
+  if (fromLayout) return fromLayout
+  const n = (...roles: ElementRole[]) => slots.filter((s) => roles.includes(s.role)).length
+  if (n('quote')) return 'quote'
+  const bodies = slots.filter((s) => ['body', 'list', 'table', 'chart'].includes(s.role))
+  // two bodies side by side
+  const [a, b] = bodies
+  const sideBySide =
+    bodies.length === 2 && overlapX(a!.box, b!.box) <= 0 && Math.abs(a!.box.y - b!.box.y) < 80
+  if (sideBySide) return n('heading') >= 2 ? 'comparison' : 'two-content'
+  if (bodies.length) return 'content'
+  const texts = slots.filter((s) => TEXT_SLOT(s) && s.role !== 'label').length
+  if (n('picture') && texts <= 2) return 'picture'
+  if (!n('title')) return undefined
+  if (index === 0) return 'title'
+  return index === count - 1 && count > 1 ? 'closing' : 'section'
+}
+
+/** What a page holds, by role, and what it is for. */
+export function pageRoles(
+  page: Page,
+  size: { width: number; height: number },
+  side: Side,
+  index: number,
+  count: number,
+): PageRoles {
+  const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
+  const slots = slotsOf(page.elements, area, side, area, true)
+  if (page.role) return { role: page.role, ownRole: true, slots }
+  // a template's first page is its cover
+  const role =
+    side === 'template' && index === 0 ? 'title' : inferPageRole(page, slots, index, count)
+  return { role, ownRole: false, slots }
+}

@@ -1343,4 +1343,15 @@ export default {
   'The presentation conversion was cancelled.': '프레젠테이션 변환이 취소되었습니다.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt 및 .odp 파일을 열려면 오피스 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
+  'Apply to every slide': '모든 슬라이드에 적용',
+  'Apply to this slide': '이 슬라이드에 적용',
+  'Keeps your content': '내 콘텐츠 유지',
+  'Use the template’s sample content': '템플릿의 샘플 콘텐츠 사용',
+  'Replaces every slide': '모든 슬라이드 교체',
+  'Template applied. Moved to the notes: {count}.':
+    '템플릿을 적용했습니다. 노트로 이동됨: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    '템플릿을 적용했습니다. 프레임이 없어 원래 크기를 유지한 이미지 또는 개체: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    '템플릿을 적용했습니다. 노트로 이동됨: {notes}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
 } satisfies Record<MessageKey, string>

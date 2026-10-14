@@ -21,6 +21,8 @@ export interface RenderBridge {
   onTextHeight(id: string, height: number): void
   /** a shrinking text box's new scale (Shrink text on overflow); not an undo step */
   onTextFit?(id: string, fit: { fontScale: number; lnSpcReduction: number }): void
+  /** true once for a shrinking box whose scale was computed before it was drawn */
+  takeTextFitCheck?(id: string): boolean
   onImageAspect(id: string, aspect: number): void
   onTextInput(id: string, paragraphs: TextParagraph[]): void
   /** Tab in the text editor: true when the host moved on (table cells) */

@@ -1345,4 +1345,15 @@ export default {
   'The presentation conversion was cancelled.': 'Konversi presentasi dibatalkan.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Membuka file .ppt dan .odp memerlukan konverter file perkantoran, yang tidak tersedia di sini.',
+  'Apply to every slide': 'Terapkan ke semua slide',
+  'Apply to this slide': 'Terapkan ke slide ini',
+  'Keeps your content': 'Isi Anda tetap dipertahankan',
+  'Use the template’s sample content': 'Gunakan isi contoh dari template',
+  'Replaces every slide': 'Mengganti semua slide',
+  'Template applied. Moved to the notes: {count}.':
+    'Template diterapkan. Dipindahkan ke catatan: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
 } satisfies Record<MessageKey, string>

@@ -85,7 +85,8 @@
 
   // Shrink text on overflow (docs/spec/editors.md, Text box options): once the text, size
   // or style changed since the box opened, step through PowerPoint's shrink steps until it
-  // fits. An untouched box keeps the scale PowerPoint cached.
+  // fits. An untouched box keeps the scale PowerPoint cached, unless it was just filled
+  // from another page (template-semantics.md, Keeping content): that scale is checked once.
   const fitKey = $derived(
     JSON.stringify([
       el.autofit,
@@ -108,7 +109,13 @@
     const scale = el.fontScale
     if (!bridge?.onTextFit || editing || !node) return
     openedWith ??= key
-    if (key === openedWith || el.autofit !== 'shrink' || el.vertical || (el.columns ?? 1) > 1)
+    const check = key === openedWith && untrack(() => !!bridge.takeTextFitCheck?.(el.id))
+    if (
+      (key === openedWith && !check) ||
+      el.autofit !== 'shrink' ||
+      el.vertical ||
+      (el.columns ?? 1) > 1
+    )
       return
     openedWith = ''
     if (fitFor !== key) [fitFor, fitSteps] = [key, 0]

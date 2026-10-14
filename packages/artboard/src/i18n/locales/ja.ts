@@ -1343,4 +1343,15 @@ export default {
   'The presentation conversion was cancelled.': 'プレゼンテーションの変換がキャンセルされました。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt と .odp ファイルを開くにはオフィスコンバーターが必要ですが、ここでは利用できません。',
+  'Apply to every slide': 'すべてのスライドに適用',
+  'Apply to this slide': 'このスライドに適用',
+  'Keeps your content': '内容はそのまま残ります',
+  'Use the template’s sample content': 'テンプレートのサンプル内容を使用',
+  'Replaces every slide': 'すべてのスライドを置き換えます',
+  'Template applied. Moved to the notes: {count}.':
+    'テンプレートを適用しました。ノートに移動：{count}。',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'テンプレートを適用しました。枠がなく元のサイズのままにした画像・オブジェクト：{count}。',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'テンプレートを適用しました。ノートに移動：{notes}。元のサイズのままにした画像・オブジェクト：{placed}。',
 } satisfies Record<MessageKey, string>

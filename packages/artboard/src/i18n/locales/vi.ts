@@ -1342,4 +1342,15 @@ export default {
   'The presentation conversion was cancelled.': 'Đã hủy chuyển đổi bản trình bày.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Mở tệp .ppt và .odp cần trình chuyển đổi tệp văn phòng, nhưng ở đây không có.',
+  'Apply to every slide': 'Áp dụng cho mọi trang chiếu',
+  'Apply to this slide': 'Áp dụng cho trang chiếu này',
+  'Keeps your content': 'Giữ nội dung của bạn',
+  'Use the template’s sample content': 'Dùng nội dung mẫu có sẵn trong mẫu',
+  'Replaces every slide': 'Thay thế mọi trang chiếu',
+  'Template applied. Moved to the notes: {count}.':
+    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
 } satisfies Record<MessageKey, string>
