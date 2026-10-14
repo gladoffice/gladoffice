@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20762-paper-sky.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create one original text-free art asset for a Lisbon wedding stationery card, landscape 3:2. Subject: sculptural cut-paper Atlantic clouds curling around a small sun, and a flowing white wedding ribbon caught in the breeze, airy sky as tangible folded paper. Style: sophisticated hand-cut paper collage, intricate irregular cut edges and tactile paper folds, not generic vector clipart, no envelopes, no lettering. Composition: bold rising arc at right, open saturated cobalt sky through left upper quarter, white cloud masses across bottom and right with ribbon threading the layers, close cropped. Light: late afternoon side light with subtle cast shadows. Palette: cobalt #234BCC, pale ice #DCEAFF, warm white #FCFCF7, small golden yellow #F6CB58 sun. Mood celebratory and breezy. No text, no numbers, no logo, no border, no real person.",
+      "author": "GPT-6 Astra high",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 277120
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "lisbon-wedding-stationery-card-astra150": "business-card-local1000-lisbon-wedding-stationery-card-astra150-g20762"
+    }
+  }
+}
