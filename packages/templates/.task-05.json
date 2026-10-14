@@ -11,11 +11,24 @@
       "width": 1536,
       "height": 1024,
       "bytes": 277120
+    },
+    "local1000-20771-dispatch-print.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original artwork for a French freelance project workflow poster, landscape 3:2. Subject: a hand-folded dispatch packet tied with forest-green cotton string, curled blank receipt paper and a bronze binder clip, arranged as a richly drawn still life on a printer's dispatch counter. No writing anywhere, every sheet completely blank. Medium: vintage two-color relief print, fine carved parallel ink hatching and irregular printed edges, sophisticated illustrative draughtsmanship, not vector primitives or a photograph. Composition: objects cluster diagonally across bottom two-thirds, generous negative space upper left, close-up view from oblique overhead, a firm horizontal counter line across lower quarter. Palette: forest green #11573F ground and dark linework, pale mint #DCEEDF paper, warm yellow #F4C56D highlights. Light: soft north-window morning, mood orderly and tactile. No text, letters, numerals, fake UI, logos, seals or watermark.",
+      "author": "GPT-6 Astra high",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 356000
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "lisbon-wedding-stationery-card-astra150": "business-card-local1000-lisbon-wedding-stationery-card-astra150-g20762"
+      "lisbon-wedding-stationery-card-astra150": "business-card-local1000-lisbon-wedding-stationery-card-astra150-g20762",
+      "rennes-client-workflow-astra150": "infographic-local1000-rennes-client-workflow-astra150-g20771"
     }
   }
 }
