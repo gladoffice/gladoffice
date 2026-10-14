@@ -2,28 +2,36 @@
 
 ## Direction
 
-Color film photo, with a little Black-and-white documentary; Curated palette; Grotesque sans; Editorial layout, medium density; Sharp; overall nostalgic, realistic.
+Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
 - **Nostalgic** (-1.5): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Realistic** (-1.25): Light behaves physically: one consistent source, believable shadows and reflections. Colours stay close to what the eye sees. Textures and materials read correctly at the size they are shown. Natural perspective and proportions. Crops and viewpoints are ones a camera or an observer could have. Avoid stylised shortcuts such as outlines around everything.
-- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.08): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Mature** (-1.33): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Natural** (-1.25): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Realistic** (-1.08): Light behaves physically: one consistent source, believable shadows and reflections. Colours stay close to what the eye sees. Textures and materials read correctly at the size they are shown. Natural perspective and proportions. Crops and viewpoints are ones a camera or an observer could have. Avoid stylised shortcuts such as outlines around everything.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Color film photo
+### Quill and bistre wash
 
-35mm color negative film photograph with warm natural tones, visible fine grain, slight halation around highlights and soft contrast. Candid, slightly imperfect framing.
+**How it works.** Draw with a cut quill or reed pen in warm brown bistre ink made from wood soot, letting the line swell with pressure and run dry in places. Then brush on two or three diluted washes of the same ink: a pale one over the shadow side, a darker one for cast shadows and the deepest pockets. Never add a second colour. Leave the light as cream paper and reduce the background to a few strokes.
 
-### Accent style: Black-and-white documentary
+**As an accent.** Borrow only one brown transparent wash with a few quick pen lines over it.
 
-Borrow only this from the accent style: Borrow only the full-range grainy monochrome treatment for one or two supporting images.
+**Avoid.** Black ink, coloured washes, mechanical even lines, full tonal rendering, bright white paper.
+
+Image prompt template (replace {subject}):
+
+`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+
+### Accent style: Pen line and wash
+
+Borrow only this from the accent style: Borrow only a few hand-drawn hatched lines as a divider or a small spot illustration.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -37,31 +45,31 @@ Default mode: dark. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F0F7F4` | `oklch(0.97 0.008 169)` | 60% |
-| Panel | `#E0EBE7` | `oklch(0.931 0.013 172)` | 20% |
-| Text | `#111E1A` | `oklch(0.221 0.02 173)` | — |
-| Secondary text | `#606C68` | `oklch(0.52 0.016 174)` | — |
-| Accent | `#326E5D` | `oklch(0.493 0.069 172)` | 10% |
-| Second accent | `#858D94` | `oklch(0.639 0.014 244)` | 5% |
+| Ground | `#F3F5FB` | `oklch(0.97 0.008 271)` | 60% |
+| Panel | `#E5E7F0` | `oklch(0.929 0.012 276)` | 20% |
+| Text | `#181A24` | `oklch(0.22 0.02 276)` | — |
+| Secondary text | `#666872` | `oklch(0.519 0.016 277)` | — |
+| Accent | `#838AAB` | `oklch(0.64 0.05 276)` | 10% |
+| Second accent | `#C16048` | `oklch(0.6 0.13 35)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#121417` | `oklch(0.19 0.007 258)` | 60% |
-| Panel | `#1F252B` | `oklch(0.261 0.014 248)` | 20% |
-| Text | `#F0EEE9` | `oklch(0.949 0.007 89)` | — |
-| Secondary text | `#84827F` | `oklch(0.607 0.005 78)` | — |
-| Accent | `#326E5D` | `oklch(0.493 0.069 172)` | 10% |
-| Second accent | `#B9C2C9` | `oklch(0.809 0.014 241)` | 5% |
+| Ground | `#0C121A` | `oklch(0.18 0.019 256)` | 60% |
+| Panel | `#1A222E` | `oklch(0.25 0.026 258)` | 20% |
+| Text | `#E0E5EB` | `oklch(0.92 0.01 253)` | — |
+| Secondary text | `#797D81` | `oklch(0.588 0.008 248)` | — |
+| Accent | `#C4CCEF` | `oklch(0.85 0.05 275)` | 10% |
+| Second accent | `#C16048` | `oklch(0.6 0.13 35)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.77 | 15.91 |
-| ink / panel | 14.05 | 13.34 |
-| ink2 / ground | 5.03 | 4.82 |
-| accent / ground | 5.48 | 3.10 |
-| accent2 / ground | 3.10 | 10.21 |
+| ink / ground | 15.89 | 14.84 |
+| ink / panel | 14.04 | 12.63 |
+| ink2 / ground | 5.09 | 4.53 |
+| accent / ground | 3.11 | 11.84 |
+| accent2 / ground | 3.83 | 4.51 |
 
 ### Status colours
 
@@ -72,26 +80,26 @@ Default mode: dark. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#1F7A63` `#67AFD4` `#6A5F98` `#D18DAA` `#915935` `#A5AB67`
-- Sequential: `#D5EFE6` `#A7D2C4` `#79B6A3` `#479B83` `#007F65` `#005E4B` `#004032`
-- Diverging: `#005543` `#2B826C` `#82B0A1` `#E2EAE7` `#C097A8` `#9A5B77` `#6B314C`
+- Categorical: `#5A649D` `#C98FBB` `#955544` `#B6A461` `#387852` `#5AB3C8`
+- Sequential: `#E2E7FD` `#BEC5E9` `#9BA5D4` `#7A85C0` `#5A65AB` `#3E4595` `#262380`
+- Diverging: `#3B4278` `#636DA6` `#9BA2C7` `#E6E7EF` `#AFA57E` `#82712D` `#554700`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Grotesque sans.** Set headings in Schibsted Grotesk and body text in Hanken Grotesk, with Source Han Sans Heavy for Chinese headings. Large, tight headings in bold weights give it presence; body text stays regular and comfortable. It suits editorial, cultural and confident brands. Avoid: Very wide letterspacing on headings, light weights for display, decorative scripts alongside it.
+**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
 
-- Display: Schibsted Grotesk
-- Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy / Source Han Sans SC
+- Display: Newsreader
+- Body: Literata
+- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
 A little of Pixel may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -99,7 +107,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -130,9 +138,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Factual and specific. Say exactly what something is and does; no hype.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 - Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Factual and specific. Say exactly what something is and does; no hype.
 
 ## Baseline rules
 

@@ -1,20 +1,20 @@
 ---
-name: "Cel-shaded 3D"
-description: "Cel-shaded 3D, with a little Soft 3D; From the illustration; Rounded; Full bleed layout, medium density; Pixel; overall light, artificial."
+name: "Atomic age"
+description: "Atomic age, with a little Long-shadow flat; From the illustration; Condensed display; Full bleed layout, medium density; Pixel; overall light, sweet."
 colors:
   primary: "#6B3FA0"
-  secondary: "#2F6DB8"
+  secondary: "#3F8F4A"
   ground: "#F2EDE4"
   panel: "#E5E0D7"
   text: "#1E1C1A"
   text-secondary: "#696765"
 typography:
   display:
-    fontFamily: "Fredoka, sans-serif"
-    fontSize: "67.3px"
+    fontFamily: "Big Shoulders Display, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Nunito, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Cel-shaded 3D
+# Design System: Atomic age
 
 ## Overview
 
-**Creative North Star: "Cel-shaded 3D"**
+**Creative North Star: "Atomic age"**
 
-Cel-shaded 3D, with a little Soft 3D; From the illustration; Rounded; Full bleed layout, medium density; Pixel; overall light, artificial.
+Atomic age, with a little Long-shadow flat; From the illustration; Condensed display; Full bleed layout, medium density; Pixel; overall light, sweet.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
 - **Primary** (#6B3FA0): main accent.
-- **Secondary** (#2F6DB8): second accent.
+- **Secondary** (#3F8F4A): second accent.
 - **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
 - Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
 
 ## Typography
 
-**Display Font:** Fredoka
-**Body Font:** Nunito
+**Display Font:** Big Shoulders Display
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout bleed, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

@@ -1,5 +1,5 @@
 ---
-name: "Cosmic horror"
+name: "Giallo"
 description: "Design profile from the byeskills visual taste test"
 colors:
   primary: "#42AAB1"
@@ -11,15 +11,15 @@ colors:
 typography:
   display:
     fontFamily: "Gloock, serif"
-    fontSize: "76.4px"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
     fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,11 +37,11 @@ components:
     padding: "16px"
 ---
 
-# Design System: Cosmic horror
+# Design System: Giallo
 
 ## Overview
 
-**Creative North Star: "Cosmic horror"**
+**Creative North Star: "Giallo"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -58,27 +58,27 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 9, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

@@ -1,20 +1,20 @@
 ---
-name: "Vienna Secession"
+name: "Neo-Pharaonic revival"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#00838A"
-  secondary: "#DF5D31"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#7050A0"
-  text-secondary: "#735B9B"
+  primary: "#D567B5"
+  secondary: "#00A26A"
+  ground: "#F7F7F7"
+  panel: "#E9E9E9"
+  text: "#1B1B1B"
+  text-secondary: "#6A6A6A"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "67.3px"
+    fontFamily: "Caveat, cursive"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,32 +37,32 @@ components:
     padding: "16px"
 ---
 
-# Design System: Vienna Secession
+# Design System: Neo-Pharaonic revival
 
 ## Overview
 
-**Creative North Star: "Vienna Secession"**
+**Creative North Star: "Neo-Pharaonic revival"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#00838A): main accent.
-- **Secondary** (#DF5D31): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#7050A0), **Secondary text** (#735B9B).
-- Dark mode: ground #081718, text #E0EEEF, primary #42AAB1.
+- **Primary** (#D567B5): main accent.
+- **Secondary** (#00A26A): second accent.
+- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
+- Dark mode: ground #1A1017, text #F3E7EE, primary #D96AB8.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Caveat
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 5, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

@@ -1,6 +1,6 @@
 ---
 name: "Stained glass"
-description: "Stained glass, with a little Chinese red paper cut; From the illustration; Image-led layout, medium density; overall nostalgic."
+description: "Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted."
 colors:
   primary: "#6B3FA0"
   secondary: "#2F6DB8"
@@ -11,7 +11,7 @@ colors:
 typography:
   display:
     fontFamily: "serif"
-    fontSize: "67.3px"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
     fontFamily: "sans-serif"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Stained glass"**
 
-Stained glass, with a little Chinese red paper cut; From the illustration; Image-led layout, medium density; overall nostalgic.
+Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -60,11 +60,11 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** see STYLE.md
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

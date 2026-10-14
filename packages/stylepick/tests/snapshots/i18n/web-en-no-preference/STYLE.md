@@ -2,13 +2,14 @@
 
 ## Direction
 
-Stained glass, with a little Chinese red paper cut; From the illustration; Image-led layout, medium density; overall nostalgic.
+Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.58): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Nostalgic** (-1.42): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
 
 ## Imagery and illustration
 
@@ -30,9 +31,9 @@ Image prompt template (replace {subject}):
 
 `Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
 
-### Accent style: Chinese red paper cut
+### Accent style: Mixed-media collage
 
-Borrow only this from the accent style: Traditional Chinese red paper cut: a single sheet of red paper with symmetric folk motifs and delicate cut-out lines, flat, laid on a plain light background with a subtle paper shadow.
+Borrow only this from the accent style: Borrow only one torn-paper edge or a strip of tape on an image.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -89,9 +90,9 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-Type scale (base 16 px, ratio 1.333):
+Type scale (base 16 px, ratio 1.367):
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -99,7 +100,7 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -114,6 +115,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
 
 ## Baseline rules
 

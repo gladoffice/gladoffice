@@ -2,37 +2,34 @@
 
 ## Direction
 
-Horreur cosmique, avec une touche de Fanzine photocopié ; Surimpression trois encres ; Serif très contrasté ; Éditorial (mise en page), Équilibré (densité) ; Contour encré ; dans l’ensemble exagéré, audacieux.
+Giallo, avec une touche de Fanzine photocopié ; Surimpression trois encres ; Serif très contrasté ; Éditorial (mise en page), Équilibré (densité) ; Pixel ; dans l’ensemble exagéré, audacieux.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Exagéré** (+1.67) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Audacieux** (+1.67) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Sombre** (-1.5) : L’essentiel du cadre est dans l’ombre, éclairé par une seule source. Les sombres ne sont jamais d’un noir pur : ils portent un peu de la teinte du fond. Les lumières sont petites et précieuses. Utilisez aussi le fond sombre pour les panneaux, séparés par de petits écarts de clarté. Le sujet est découpé dans l’obscurité par la lumière. L’espace vide est sombre lui aussi, et le texte s’y pose en couleurs claires avec un espacement généreux. La lueur n’est permise que sur l’unique source lumineuse d’une scène.
-- **Grotesque** (+1.42) : Des couleurs maladives ou inattendues, une lumière dure ou sinistre, des ombres profondes. Laissez une couleur paraître un peu fausse, comme un voile de lumière verdâtre sur tout. Des proportions bizarres, des cadrages inconfortables, des choses légèrement de travers. Le malaise sans le gore. Les détails étranges récompensent l’attention sans gêner la lecture ; gardez les panneaux de texte calmes et propres.
-- **Déformé** (+1.25) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
+- **Exagéré** (+1.83) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
+- **Audacieux** (+1.83) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
+- **Sombre** (-1.5) : L’essentiel du cadre est dans l’ombre, éclairé par une seule source. Les sombres ne sont jamais d’un noir pur : ils portent un peu de la teinte du fond. Les lumières sont petites et précieuses. Utilisez aussi le fond sombre pour les panneaux, séparés par de petits écarts de clarté. Le sujet est découpé dans l’obscurité par la lumière. L’espace vide est sombre lui aussi, et le texte s’y pose en couleurs claires avec un espacement généreux. La lueur n’est permise que sur l’unique source lumineuse d’une scène.
+- **Grotesque** (+1.42) : Des couleurs maladives ou inattendues, une lumière dure ou sinistre, des ombres profondes. Laissez une couleur paraître un peu fausse, comme un voile de lumière verdâtre sur tout. Des proportions bizarres, des cadrages inconfortables, des choses légèrement de travers. Le malaise sans le gore. Les détails étranges récompensent l’attention sans gêner la lecture ; gardez les panneaux de texte calmes et propres.
+- **Déformé** (+1.25) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
+- **Artificiel** (+1.08) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Horreur cosmique
+### Giallo
 
-**Technique.** Faites paraître la scène ordinaire minuscule sous quelque chose de vaste et d’incompréhensible : des formes énormes dans le ciel, une géométrie qui ne tombe pas juste, des formes tentaculaires qui s’élèvent de l’horizon. Les couleurs sont maladives et fausses, ciels verdâtres, violets de bleus, os pâle. La lumière vient d’une source floue. L’horreur est l’échelle et l’étrangeté, jamais le gore.
+**Technique.** Éclairez chaque scène avec des gélatines colorées, jamais en lumière blanche : un rouge saturé, un bleu profond et parfois un vert acide, chacun sur un plan différent de la pièce. Remplissez l’espace de laque noire brillante, de miroirs, de verre, de rideaux de velours et de mobilier moderniste, pour que les couleurs rebondissent et se scindent. Poussez les ombres presque au noir et gardez un contraste dur. Cadrez le sujet de loin à travers reflets et embrasures. Suggérez la menace par la lumière et le vide, jamais par la violence.
 
-**Matière et composition.** Gardez le sujet familier petit et détaillé au premier plan pour que l’immensité se lise. Brouillard, pluie ou brume basse cachent les bords des formes impossibles. La composition pèse vers le haut. Laissez à gauche une bande sombre et brumeuse pour le texte. Les surfaces peuvent paraître visqueuses ou très anciennes. Laissez un détail subtilement faux, une ombre dans la mauvaise direction, pour que le malaise grandisse au second regard.
+**En appoint.** N’empruntez que deux éclairages, rouge et bleu, qui se partagent une surface sombre.
 
-**En appoint.** N’empruntez qu’une brume verte maladive ou une silhouette de tentacule sur un bord.
-
-**À éviter.** Le gore, le sang, les monstres à visage, les tentacules de dessin animé, les couleurs vives et joyeuses, les figures humaines.
-
-**Notes pour le code.** Les images doivent être des bitmaps générés. Utilisez un fond vert presque noir, un texte couleur os pâle et le vert maladif comme unique accent. Une police de titrage condensée ou un serif très contrasté conviennent ; gardez une animation lente ou absente.
+**À éviter.** Sang, couteaux et victimes, lumière du jour, étalonnage pastel, enseignes LED modernes.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
 
 ### Style d’appoint : Fanzine photocopié
 
@@ -117,9 +114,9 @@ Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes e
 
 Une touche de Arrondi peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.367) :
+Échelle typographique (base 16 px, rapport 1.4) :
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Mise en page et espacements
 
@@ -127,13 +124,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 9/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 9/10, densité 5/10, énergie 7/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Contour encré.** Cernez cartes, boutons et champs d’une bordure sombre de 2 à 3 px avec un rayon d’environ 6 px. Pas d’ombres. Le contour donne un aspect imprimé, illustré, et fonctionne avec des aplats de couleur. À éviter : Des bordures grises fines qui paraissent faibles, des composants cernés et non cernés mélangés, l’ajout d’ombres.
+**Pixel.** Découpez les angles en escalier avec clip-path, utilisez des bordures de 2 px et une ombre pixel dure de 2 px. Gardez les tailles sur une grille de pixels pour des bords nets. Associez à une police pixel et à une palette limitée. À éviter : Les angles arrondis lisses, les ombres floues, des tailles qui cassent la grille.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -157,36 +154,37 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 - Des phrases courtes et retenues. Pas de points d’exclamation, pas d’emoji. Laissez une image ou une phrase parler seule.
 - Un esprit sec et noir, des tournures inattendues. Des détails précis et étranges plutôt que des mots chocs.
 - Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
+- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
 
 ## Règles de base
 
 ### Obligatoire
 
 - L’univers visuel est déjà choisi par l’utilisateur dans ce document. Ne proposez pas un autre univers visuel et n’en changez pas.
-- Avant de commencer, écrivez pour vous une ligne : ce qu’est cette pièce, à qui elle s’adresse, où et sous quelle lumière elle sera utilisée.
-- Utilisez telles quelles les valeurs de variation, densité et énergie données dans ce document ; ne les recalculez pas.
-- Livrez la pièce complète. Pas d’espaces réservés, pas de « et ainsi de suite », pas de « le reste suit le même modèle ».
-- Le texte courant atteint au moins 4,5:1 contre ce qui se trouve réellement derrière lui ; le grand texte (24 px, ou 18,66 px en gras) au moins 3:1.
+- Avant de commencer, écrivez pour vous une ligne : ce qu’est cette pièce, à qui elle s’adresse, où et sous quelle lumière elle sera utilisée.
+- Utilisez telles quelles les valeurs de variation, densité et énergie données dans ce document ; ne les recalculez pas.
+- Livrez la pièce complète. Pas d’espaces réservés, pas de « et ainsi de suite », pas de « le reste suit le même modèle ».
+- Le texte courant atteint au moins 4,5:1 contre ce qui se trouve réellement derrière lui ; le grand texte (24 px, ou 18,66 px en gras) au moins 3:1.
 - Le texte sur les images se pose sur la zone calme de l’image ou sur un voile de la couleur du fond.
 - Les niveaux de hiérarchie sont nettement distincts en taille, en graisse ou en couleur, au moins l’un des trois.
 - N’espacez jamais les lettres des écritures manuscrites ou scriptes.
-- Le chinois, le japonais, le coréen et les autres écritures utilisent une police native adaptée au style ; jamais de carrés de glyphes manquants.
+- Le chinois, le japonais, le coréen et les autres écritures utilisent une police native adaptée au style ; jamais de carrés de glyphes manquants.
 - La longueur de ligne du texte courant reste entre 45 et 75 caractères. Le texte courant à l’écran fait environ 16 px, celui des diapositives environ 24 pt, les petits caractères sur papier au moins 8 pt.
 - Floutée, l’image laisse lire dans l’ordre l’élément principal, l’élément secondaire et les groupes.
 - L’espacement est serré à l’intérieur des groupes et généreux entre eux, avec plus d’espace au-dessus d’un titre qu’en dessous.
-- Les pièces en plusieurs parties (sites, présentations, parcours d’app) utilisent plusieurs familles de mise en page, jamais la même sur des pages consécutives, une partie calme après une partie dense, et une vraie fin : une action, un contact ou une date.
-- Les images utilisent le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
-- Un seul langage visuel : même médium, même lumière, même étalonnage. Pour les styles de collage, la même méthode de collage.
+- Les pièces en plusieurs parties (sites, présentations, parcours d’app) utilisent plusieurs familles de mise en page, jamais la même sur des pages consécutives, une partie calme après une partie dense, et une vraie fin : une action, un contact ou une date.
+- Les images utilisent le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
+- Un seul langage visuel : même médium, même lumière, même étalonnage. Pour les styles de collage, la même méthode de collage.
 - Pas de fausses captures de produit faites de rectangles.
 - Pas de texte dessiné dans les images, pas de vraies marques, pas de personnes identifiables, pas d’imitation d’un artiste vivant nommé.
 - Un logo repose sur une seule idée et reste lisible à 48 px.
 - Quand le style autorise l’illustration SVG, chaque SVG passe le contrôle de qualité décrit dans ce document.
-- Utilisez un contenu réel et précis : noms, lieux, dates et prix adaptés au public. Jamais de lorem ipsum, de John Doe, d’Acme ou de Nexus.
+- Utilisez un contenu réel et précis : noms, lieux, dates et prix adaptés au public. Jamais de lorem ipsum, de John Doe, d’Acme ou de Nexus.
 - N’employez pas de remplissage marketing comme elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class ou game-changer, ni leurs équivalents français.
-- N’inventez pas de données précises ni d’arguments commerciaux comme des clients, des prix ou des performances ; les données de démonstration sont signalées comme exemples.
+- N’inventez pas de données précises ni d’arguments commerciaux comme des clients, des prix ou des performances ; les données de démonstration sont signalées comme exemples.
 - Relisez chaque texte visible et corrigez ce qui est fautif, vague ou mignon mais faux.
-- Construisez toute la pièce d’abord, chaque page, état et image, avant d’en juger quoi que ce soit. Relisez-la ensuite une fois face à ce document, listez chaque problème et corrigez-les en une fois. Regardez encore une fois puis arrêtez : deux passes au plus, car le polissage sans fin use le caractère.
-- Posez deux questions à la pièce finie : arrêterait-elle quelqu’un qui fait défiler ? Le vrai sujet y est-il visiblement, plutôt qu’un substitut générique ?
+- Construisez toute la pièce d’abord, chaque page, état et image, avant d’en juger quoi que ce soit. Relisez-la ensuite une fois face à ce document, listez chaque problème et corrigez-les en une fois. Regardez encore une fois puis arrêtez : deux passes au plus, car le polissage sans fin use le caractère.
+- Posez deux questions à la pièce finie : arrêterait-elle quelqu’un qui fait défiler ? Le vrai sujet y est-il visiblement, plutôt qu’un substitut générique ?
 - Demandez-vous si le style choisi est exécuté fidèlement, ou s’il a été discrètement corrigé vers plus institutionnel, plus réaliste ou plus retenu que ce que l’utilisateur a choisi. Si c’est le cas, remettez le style choisi.
 - Le premier écran montre ce que c’est, pourquoi cela compte et une action principale, avec le vocabulaire propre à l’univers choisi.
 - Chaque élément interactif a des états survol, focus, désactivé, chargement, vide et erreur.
@@ -199,8 +197,8 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 
 - Nommez un geste signature, la seule chose qu’on décrira une heure plus tard, et dépensez-y votre audace. Pour les styles denses ou de collage, la signature peut être la plénitude elle-même.
-- Entre raffiné et affirmé, choisissez l’affirmé, sauf si le tempérament choisi est retenu ou doux ; alors le raffinement l’emporte.
-- Choisissez clair ou sombre selon la vraie scène d’usage ; ce document donne déjà un mode par défaut et les deux jeux.
+- Entre raffiné et affirmé, choisissez l’affirmé, sauf si le tempérament choisi est retenu ou doux ; alors le raffinement l’emporte.
+- Choisissez clair ou sombre selon la vraie scène d’usage ; ce document donne déjà un mode par défaut et les deux jeux.
 - Laissez la couleur occuper des zones entières plutôt que de petits accents dispersés, sauf si le style choisi repose sur la couleur dispersée.
 - Gardez un accent verrouillé et identique partout, sauf si la structure comporte plusieurs accents par nature.
 - Gardez la saturation sous environ 80 %, sauf si la tonalité choisie est vive ou néon ou le tempérament exagéré.
@@ -213,19 +211,19 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Utilisez une voix de titrage, une police de texte et au plus une police d’accent, et marquez l’emphase avec l’italique ou le gras de la même famille.
 - Réservez la chasse fixe au code, aux données et aux mesures, sauf pour les styles terminal ou micro-informatique.
 - L’ouverture énonce l’idée à l’échelle qu’a le sujet dans la vie plutôt qu’un en-tête générique, sauf pour les mises en page denses.
-- Un geste dominant par vue ; pour les styles maximalistes ou à autocollants, un centre visuel à la place.
+- Un geste dominant par vue ; pour les styles maximalistes ou à autocollants, un centre visuel à la place.
 - Préférez l’équilibre asymétrique, sauf si la mise en page choisie est centrée ou si le style repose sur la symétrie.
 - N’imbriquez pas de cartes et ne bâtissez pas la structure sur des rangées de cartes identiques icône, titre et texte, sauf si le style choisi le fait exprès.
-- Une grille a autant de cellules que de contenus ; les styles suisse ou Bauhaus peuvent utiliser des cellules vides dans la composition.
+- Une grille a autant de cellules que de contenus ; les styles suisse ou Bauhaus peuvent utiliser des cellules vides dans la composition.
 - Les images sont précises et viennent du monde matériel du sujet, sauf si le style est abstrait ou surréaliste.
 - Incluez au moins une image à la composition audacieuse, sauf si le tempérament est retenu ou doux.
 - Évitez les cliparts faits de formes simples et les dégradés ou taches à la place des images, sauf si le style choisi repose sur des formes simples ou des champs de couleur.
 - Évitez les symboles de logo génériques comme les éclairs, blasons, étincelles ou animaux pris au hasard, sauf si le style appelle des écussons ou des marques ludiques.
-- Évitez la cadence aphoristique (« Pas un outil. Un partenaire. ») sauf si le style ou la voix littéraire choisis l’emploient.
-- Gardez un seul registre par pièce, avec un titre court et une ligne d’appui courte ; les sections tempérament et littérature de ce document fixent la voix.
+- Évitez la cadence aphoristique (« Pas un outil. Un partenaire. ») sauf si le style ou la voix littéraire choisis l’emploient.
+- Gardez un seul registre par pièce, avec un titre court et une ligne d’appui courte ; les sections tempérament et littérature de ce document fixent la voix.
 - Si possible, demandez à un relecteur neuf, qui n’a pas vu la construction, de nommer les trois points les plus faibles. Corrigez exactement ces trois-là et arrêtez.
-- L’animation est un moment orchestré avec une raison (hiérarchie, récit, retour ou changement d’état), qui part d’un état déjà visible ; les styles d’animation ludiques peuvent être plus vivants.
-- Habillez les parties qu’on oublie : sélection, anneaux de focus, barres de défilement, soulignements de liens et chiffres tabulaires.
+- L’animation est un moment orchestré avec une raison (hiérarchie, récit, retour ou changement d’état), qui part d’un état déjà visible ; les styles d’animation ludiques peuvent être plus vivants.
+- Habillez les parties qu’on oublie : sélection, anneaux de focus, barres de défilement, soulignements de liens et chiffres tabulaires.
 - Un seul thème par page.
 
 ## À ne pas faire
@@ -243,7 +241,6 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
 - Des étiquettes posées sur les images, et de faux crédits photo décoratifs
 - Des rangées de pavés de couleur vides
-- Des ombres portées dures, décalées et sans flou
 - Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
 - Des emoji ou des glyphes Unicode à la place des icônes
 - Des cartes imbriquées dans des cartes

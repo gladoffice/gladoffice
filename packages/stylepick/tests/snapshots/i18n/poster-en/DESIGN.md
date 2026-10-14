@@ -1,20 +1,20 @@
 ---
-name: "Color film photo"
-description: "Color film photo, with a little Black-and-white documentary; Curated palette; Grotesque sans; Editorial layout, medium density; Sharp; overall nostalgic, realistic."
+name: "Quill and bistre wash"
+description: "Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature."
 colors:
-  primary: "#326E5D"
-  secondary: "#B9C2C9"
-  ground: "#121417"
-  panel: "#1F252B"
-  text: "#F0EEE9"
-  text-secondary: "#84827F"
+  primary: "#C4CCEF"
+  secondary: "#C16048"
+  ground: "#0C121A"
+  panel: "#1A222E"
+  text: "#E0E5EB"
+  text-secondary: "#797D81"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Newsreader, serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Color film photo
+# Design System: Quill and bistre wash
 
 ## Overview
 
-**Creative North Star: "Color film photo"**
+**Creative North Star: "Quill and bistre wash"**
 
-Color film photo, with a little Black-and-white documentary; Curated palette; Grotesque sans; Editorial layout, medium density; Sharp; overall nostalgic, realistic.
+Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#326E5D): main accent.
-- **Secondary** (#B9C2C9): second accent.
-- **Ground** (#121417) and **Panel** (#1F252B): surfaces. **Text** (#F0EEE9), **Secondary text** (#84827F).
-- Dark mode: ground #121417, text #F0EEE9, primary #326E5D.
+- **Primary** (#C4CCEF): main accent.
+- **Secondary** (#C16048): second accent.
+- **Ground** (#0C121A) and **Panel** (#1A222E): surfaces. **Text** (#E0E5EB), **Secondary text** (#797D81).
+- Dark mode: ground #0C121A, text #E0E5EB, primary #C4CCEF.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Newsreader
+**Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

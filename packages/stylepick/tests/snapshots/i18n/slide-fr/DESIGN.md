@@ -1,25 +1,25 @@
 ---
-name: "Toy bricks"
+name: "Soft 3D"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#009E56"
-  secondary: "#F0533C"
-  ground: "#F5F1E8"
-  panel: "#E8E4DB"
-  text: "#23305E"
-  text-secondary: "#58668E"
+  primary: "#848CAD"
+  secondary: "#A98189"
+  ground: "#F4F6FF"
+  panel: "#E5E9F8"
+  text: "#161929"
+  text-secondary: "#656878"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontFamily: "Sora, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "4px"
-  control: "4px"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Toy bricks
+# Design System: Soft 3D
 
 ## Overview
 
-**Creative North Star: "Toy bricks"**
+**Creative North Star: "Soft 3D"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#009E56): main accent.
-- **Secondary** (#F0533C): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#23305E), **Secondary text** (#58668E).
-- Dark mode: ground #0D1610, text #E4EEE7, primary #30B36A.
+- **Primary** (#848CAD): main accent.
+- **Secondary** (#A98189): second accent.
+- **Ground** (#F4F6FF) and **Panel** (#E5E9F8): surfaces. **Text** (#161929), **Secondary text** (#656878).
+- Dark mode: ground #11131C, text #E8EBF6, primary #8E97B8.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Sora
+**Body Font:** Figtree
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout bleed, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 4px.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 4px.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 

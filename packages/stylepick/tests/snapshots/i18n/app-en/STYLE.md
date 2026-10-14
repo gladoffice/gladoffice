@@ -2,29 +2,53 @@
 
 ## Direction
 
-Cel-shaded 3D, with a little Soft 3D; From the illustration; Rounded; Full bleed layout, medium density; Pixel; overall light, artificial.
+Atomic age, with a little Long-shadow flat; From the illustration; Condensed display; Full bleed layout, medium density; Pixel; overall light, sweet.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.42): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Artificial** (+1.25): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Sweet** (-1): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
+- **Light** (+1.25): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Sweet** (-1.08): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Cel-shaded 3D
+### Atomic age
 
-Cel-shaded 3D render: hard two-tone shading, ink outlines, saturated colors.
+**How it works.** Stylise objects with the forward-leaning optimism of 1950s graphics: tapered legs, boomerang curves, kidney shapes and asymmetric ovals. Decorate the background with starbursts, atom orbits and scattered dots. Colours are turquoise, tangerine, mustard and charcoal on a warm cream ground, flat with occasional textured screen-print grain. Furniture-like objects stand on thin splayed legs, and even a teapot or a house can take that stance.
 
-### Accent style: Soft 3D
+**Texture and composition.** Shapes float and tilt as if in motion. Scatter small starbursts and boomerangs across the background, but keep them to a sparse rhythm. Objects are simplified and slightly angular, with thin black legs or details. Leave a cream area on the left with one boomerang shape behind the text. A slight print texture and offset adds period charm. Repeat a few motif shapes at several sizes rather than inventing new ones for every gap.
 
-Borrow only this from the accent style: Borrow only one small soft-3D object as a spot illustration.
+**As an accent.** Borrow only a scattered starburst motif or one boomerang shape.
 
-Do not draw illustrations in SVG; use raster images in the chosen style.
+**Avoid.** Real brands or period advertisements, gradients, photographic realism, neon colour, overcrowded starbursts.
+
+**Code notes.** Suits SVG: flat fills, a few boomerang and starburst motifs reused, thin charcoal strokes, under 50 shapes, rendered and checked. Pair with a period-flavoured display face and rounded asymmetric shapes for panels.
+
+Image prompt template (replace {subject}):
+
+`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+
+### Accent style: Long-shadow flat
+
+Borrow only this from the accent style: Borrow only the 45-degree long shadow on one flat icon.
+
+This style may use SVG illustration, but every SVG must pass this check:
+
+Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.
+
+- It is recognisable at a glance, including at 300 px wide
+- Restraint: at most one main illustration plus up to three small ones per view; do not fill empty space with SVG
+- Not fussy: no swarms of tiny shapes, scattered decorative dots or meaningless curves; usually no more than 60 paths and shapes per illustration
+- Colours come only from the current palette, at most five
+- Consistent strokes: at most two stroke widths per page, with consistent caps and joins
+- Clean shapes: no holes, misalignments, accidental overlaps or clipped edges
+- It matches the chosen style and the rest of the page; it does not look like clip art from elsewhere
+- Usually under 30 KB per file, with no embedded bitmaps
+
+Fix it once and check again. If it still fails, simplify to fewer shapes, switch to a raster illustration, or remove it. Never leave an ugly SVG in place.
 
 ## Colour
 
@@ -41,7 +65,7 @@ Default mode: light. Ship both sets.
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
 | Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
@@ -52,7 +76,7 @@ Default mode: light. Ship both sets.
 | Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
 | Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
 | Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -60,7 +84,7 @@ Default mode: light. Ship both sets.
 | ink / panel | 12.92 | 13.50 |
 | ink2 / ground | 4.83 | 4.70 |
 | accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
+| accent2 / ground | 3.44 | 6.74 |
 
 ### Status colours
 
@@ -79,18 +103,18 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Rounded.** Use Fredoka for headings and Nunito for text, with ZCOOL KuaiLe for playful Chinese headings and Source Han Sans for body. Rounded type pairs naturally with pill buttons, soft corners and bright colours. Keep weights medium to bold for headings. Avoid: Rounded type in serious legal or financial contexts, very thin weights, mixing with sharp geometric display faces.
+**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
 
-- Display: Fredoka
-- Body: Nunito
-- Chinese pairing: ZCOOL KuaiLe / Source Han Sans SC
+- Display: Big Shoulders Display
+- Body: Hanken Grotesk
+- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
 A little of Handwritten may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.333):
+Type scale (base 16 px, ratio 1.367):
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -98,7 +122,7 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -124,7 +148,6 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
 - Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
 
 ## Baseline rules
@@ -224,7 +247,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Monospace used as a costume for “technical”
-- Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%

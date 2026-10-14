@@ -2,7 +2,7 @@
 
 ## Direction
 
-Blueprint, with a little Patent drawing; Two inks; Pixel; Dense layout, medium density; Glass; overall mature.
+Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
@@ -30,15 +30,17 @@ Image prompt template (replace {subject}):
 
 `Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
 
-### Accent style: Patent drawing
+### Accent style: Charcoal drawing
 
-Borrow only this from the accent style: Patent-drawing style: fine black lines, stippled shading, exploded precision, clinical white background.
+Borrow only this from the accent style: Borrow only a smudged charcoal stroke as a divider or behind a heading.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Two inks.** Give the main ink 70 to 85 percent of the printed area, illustrations and headings, and keep the second ink for dates, labels or one chosen object. Where they overlap, multiply them into a darker colour; that overprint is not a new ink. Keep paper visible across the page. Avoid: Using both inks equally, a third colour appearing, body text in a light ink.
+**Split complementary.** Use the main colour as the base and the two split partners as smaller accents with distinct jobs, for instance one for actions and one for highlights. This gives contrast with less tension than a direct complement. Keep the neutrals calm so three colours do not crowd. Avoid: Using all three at equal weight, adding a fourth hue, saturated colour behind body text.
+
+**Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
 Default mode: light. Ship both sets.
 
@@ -46,57 +48,44 @@ Default mode: light. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
-| Panel | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
-| Text | `#242321` | `oklch(0.256 0.004 85)` | — |
-| Secondary text | `#62615F` | `oklch(0.493 0.003 85)` | — |
-| Accent | `#173AE3` | `oklch(0.466 0.252 266)` | 10% |
-| Second accent | `#242321` | `oklch(0.256 0.004 85)` | 5% |
+| Ground | `#F2F7FD` | `oklch(0.974 0.01 253)` | 60% |
+| Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
+| Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
+| Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
+| Accent | `#008FF4` | `oklch(0.64 0.181 250)` | 10% |
+| Second accent | `#F55D1A` | `oklch(0.67 0.199 40)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
-| Panel | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
-| Text | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
-| Secondary text | `#7D8189` | `oklch(0.602 0.013 264)` | — |
-| Accent | `#6692FF` | `oklch(0.68 0.168 266)` | 10% |
-| Second accent | `#999895` | `oklch(0.68 0.005 91)` | 5% |
+| Ground | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
+| Panel | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
+| Text | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
+| Secondary text | `#7C8288` | `oklch(0.604 0.012 248)` | — |
+| Accent | `#299CFF` | `oklch(0.68 0.176 250)` | 10% |
+| Second accent | `#F9601F` | `oklch(0.68 0.2 40)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 12.90 | 15.45 |
-| ink / panel | 11.42 | 13.36 |
-| ink2 / ground | 5.08 | 4.72 |
-| accent / ground | 6.27 | 6.26 |
-| accent2 / ground | 12.90 | 6.40 |
-
-Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
-
-```html
-<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.090 0.914"/>
-    <feFuncG type="table" tableValues="0.227 0.914"/>
-    <feFuncB type="table" tableValues="0.890 0.898"/>
-  </feComponentTransfer>
-</filter></svg>
-```
+| ink / ground | 16.09 | 15.44 |
+| ink / panel | 14.30 | 13.47 |
+| ink2 / ground | 5.08 | 4.74 |
+| accent / ground | 3.13 | 6.39 |
+| accent2 / ground | 3.02 | 5.89 |
 
 ### Status colours
 
-- Success: `#1E7629` / `#419547`
-- Warning: `#8E5E00` / `#AC7300`
-- Error: `#AE4440` / `#C95C57`
-- Info: `#0B69B2` / `#3284D0`
+- Success: `#008320` / `#20B339`
+- Warning: `#986600` / `#C78600`
+- Error: `#D42F34` / `#F85452`
+- Info: `#0074C8` / `#1999FF`
 
 ### Chart colours
 
-- Categorical: `#3960C9` `#D97BDE` `#B63231` `#CE9C00` `#007F24` `#00BACA`
-- Sequential: `#DEE8FD` `#B8C7E9` `#93A7D5` `#6F88C0` `#4D69AB` `#2D4A96` `#102981`
-- Diverging: `#1B3BA1` `#4169D3` `#86A3E5` `#E5E8EF` `#C1A055` `#8F6B00` `#5B4400`
+- Categorical: `#006BB9` `#C583F3` `#B42F52` `#E19000` `#4D7800` `#00BDB6`
+- Sequential: `#D9EAFC` `#AFCBE7` `#86ACD3` `#5E8DBE` `#336FA9` `#00518F` `#003763`
+- Diverging: `#004981` `#0074C7` `#72A9E2` `#E3E8EE` `#CE995A` `#9D6300` `#653E00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -109,25 +98,25 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 - Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Condensed display may appear in one supporting role.
+A little of Humanist sans may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.4):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
-**Dense.** Organise content in clear columns, lists and cards with a sidebar or top navigation. Use tight but consistent spacing and strong typographic hierarchy so dense information stays scannable. Images are small and supporting. Use sticky headers for long tables. Avoid: Cramped text without hierarchy, decorative empty space, nested cards inside cards.
+**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 3/10, density 6/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
+**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -136,11 +125,11 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Motion
 
-**Stop-motion.** Animate with steps(4) timing so movement looks frame by frame, and add a tiny seeded rotation of about one degree on entry. It feels handmade, like paper or clay animation. Keep it to entrances and small accents. Avoid: Smooth tweening that breaks the effect, random rotation on every render, long sequences.
+**Spring.** Let elements and pressed buttons settle with a small springy overshoot, scaling from 0.96 to 1 over about 450 ms. Keep the overshoot subtle. It feels lively and playful without being chaotic. Use the spring for entrances and presses only; hovers stay simple. Avoid: Big bounces, wobbling text, springs on every hover.
 
-- duration: 400ms
-- easing: `steps(4)`
-- enter: opacity, rotate(±1deg) seeded
+- duration: 450ms
+- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
+- enter: opacity, scale(0.96)
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
@@ -150,7 +139,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Industry conventions
 
-**Independent craftsperson.** Maker convention: process photography of hands and tools, natural materials, handmade marks.
+**Independent craftsperson.** Show the making: hands, tools and half-finished pieces on the workbench in raking daylight, with sawdust, clay or thread left in frame. Colours come from the materials, unbleached paper, wood, clay, plant dyes, with dark ink for text. Use a sturdy serif or humanist sans plus one handmade mark, a stamp or a drawn line. Layouts are calm and image-led, with a short note on material and hours beside each piece.
+
+Number pieces like an edition and record the hours each took; photograph failures, offcuts and test pieces beside finished work; print or stamp the price list by hand on a plain card.
 
 Know the convention first, then decide what to keep and what to break.
 
@@ -248,6 +239,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
+- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -255,7 +247,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
-- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:

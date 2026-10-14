@@ -2,34 +2,40 @@
 
 ## Direction
 
-Mughal miniature, with a little Persian miniature; Committed colour; Retro display; Image-led layout, medium density; Glass; overall nostalgic, mature.
+Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.25): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Mughal miniature
+### Rishtan ceramics
 
-Mughal miniature painting: fine detail, flat tilted perspective, jewel colors, ornate floral borders.
+**How it works.** Paint round plates and bowls seen from above. On white-slipped red earthenware, paint cobalt and turquoise rosettes with fine dark-brown outlines, then cover the decoration with a transparent ishkor glaze. Radiate the design from the centre: a rosette ringed by pomegranates, almond shapes and leafy branches. The glaze pools slightly darker in hollows and shows a fine crackle. The rim is a narrow band of repeating leaves.
 
-### Accent style: Persian miniature
+**As an accent.** Borrow only a radiating rosette in cobalt and turquoise with brown outlines on a white ground.
 
-Borrow only this from the accent style: Borrow only a patterned border band or a small gold-and-lapis motif.
+**Avoid.** Matte surfaces, square formats, red or purple, crowded naturalistic flowers.
+
+Image prompt template (replace {subject}):
+
+`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+
+### Accent style: Stained glass
+
+Borrow only this from the accent style: Borrow only a band of leaded panes in two or three colours as a divider.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Committed colour.** Choose where the colour lives, a hero band, a sidebar or a full section, and paint that region solidly in the main colour. Everything else stays neutral and quiet. Text on the coloured field uses a deep or pale tint of the same hue, never generic grey or black. Avoid: Spreading the colour thinly in small accents everywhere, gradients across the coloured field, competing second fields of another colour.
-
-**Deep.** Use deep colours for large fields, headers or dark modes, with cream or pale text on top. They feel rich and serious. Metallic or light accents can sparkle against them sparingly. Avoid: Deep text on deep grounds, black used instead of a deep colour, too many deep hues at once.
+**One ink.** Print everything in one ink on the chosen paper: solid ink for headings and key shapes, screened tints for panels and illustrations. The paper always shows. If the ink is too light for text, set body text in charcoal and keep the ink for display, shapes and images. Avoid: A second ink, full-page floods that hide the paper, digital gradients that do not look printed.
 
 Default mode: light. Ship both sets.
 
@@ -37,57 +43,70 @@ Default mode: light. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F7F7F7` | `oklch(0.976 0 0)` | 60% |
-| Panel | `#E9E9E9` | `oklch(0.934 0 0)` | 20% |
-| Text | `#1B1B1B` | `oklch(0.222 0 0)` | — |
-| Secondary text | `#6A6A6A` | `oklch(0.524 0 0)` | — |
-| Accent | `#692D00` | `oklch(0.375 0.1 50)` | 10% |
-| Second accent | `#A96F4E` | `oklch(0.595 0.088 50)` | 5% |
+| Ground | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
+| Panel | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
+| Text | `#1D55D1` | `oklch(0.495 0.2 263)` | — |
+| Secondary text | `#3462C3` | `oklch(0.518 0.16 263)` | — |
+| Accent | `#2058D4` | `oklch(0.504 0.2 263)` | 10% |
+| Second accent | `#011A5B` | `oklch(0.254 0.12 263)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1B110C` | `oklch(0.189 0.02 48)` | 60% |
-| Panel | `#2A1F19` | `oklch(0.251 0.02 50)` | 20% |
-| Text | `#F4E9E2` | `oklch(0.941 0.015 55)` | — |
-| Secondary text | `#877F7A` | `oklch(0.602 0.012 54)` | — |
-| Accent | `#CA855F` | `oklch(0.679 0.1 49)` | 10% |
-| Second accent | `#C48867` | `oklch(0.679 0.087 50)` | 5% |
+| Ground | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
+| Panel | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
+| Text | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
+| Secondary text | `#7D8189` | `oklch(0.602 0.013 264)` | — |
+| Accent | `#5F94FF` | `oklch(0.68 0.168 263)` | 10% |
+| Second accent | `#7097E2` | `oklch(0.68 0.12 263)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 16.08 | 15.55 |
-| ink / panel | 14.19 | 13.45 |
-| ink2 / ground | 5.05 | 4.72 |
-| accent / ground | 9.92 | 6.21 |
-| accent2 / ground | 3.87 | 6.24 |
+| ink / ground | 5.27 | 15.45 |
+| ink / panel | 4.67 | 13.36 |
+| ink2 / ground | 4.69 | 4.72 |
+| accent / ground | 5.06 | 6.30 |
+| accent2 / ground | 13.27 | 6.34 |
+
+Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
+
+```html
+<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.125 0.914"/>
+    <feFuncG type="table" tableValues="0.345 0.914"/>
+    <feFuncB type="table" tableValues="0.831 0.898"/>
+  </feComponentTransfer>
+</filter></svg>
+```
 
 ### Status colours
 
-- Success: `#26652B` / `#4D8C50`
-- Warning: `#734C00` / `#A17739`
-- Error: `#883835` / `#BC6761`
-- Info: `#1A588F` / `#4681BC`
+- Success: `#1E7629` / `#419547`
+- Warning: `#8E5E00` / `#AC7300`
+- Error: `#AE4440` / `#C95C57`
+- Info: `#0B69B2` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#965630` `#A9AA5D` `#0F7B5F` `#5BB0D7` `#685E9E` `#D48AAE`
-- Sequential: `#FAE3D7` `#E3BFAB` `#CD9B81` `#B57957` `#9E562B` `#7F3800` `#582400`
-- Diverging: `#713409` `#A05F39` `#C49A84` `#EEE6E2` `#7EACC3` `#1E7CA0` `#004F6A`
+- Categorical: `#3161C9` `#D67CE1` `#B63137` `#D19A00` `#0B8010` `#00BAC6`
+- Sequential: `#DDE8FD` `#B6C8E9` `#91A8D5` `#6C89C0` `#496AAB` `#274B96` `#052B80`
+- Diverging: `#0F3CA1` `#396BD3` `#83A4E5` `#E4E8EF` `#C49F55` `#916A00` `#5D4300`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Retro display.** Use Shrikhand for short, punchy headings and Hanken Grotesk for text, with ZCOOL QingKe HuangYou for Chinese display. Retro faces carry a lot of personality, so use them for one or two headings per view and let a neutral sans do the rest. Avoid: Retro display for long headings or paragraphs, several retro faces together, distorting the letters.
+**Slab serif.** Set headings in Zilla Slab and body text in Source Sans 3, with Source Han Serif Bold for Chinese headings. Slabs feel sturdy, honest and a little industrial or retro. Use bold weights for headings and let the serifs carry the character. Avoid: Slab for long body text, very light slab weights, combining with another serif.
 
-- Display: Shrikhand
-- Body: Hanken Grotesk
-- Chinese pairing: ZCOOL QingKe HuangYou / Source Han Sans SC
+- Display: Zilla Slab
+- Body: Source Sans 3
+- Chinese pairing: Source Han Serif SC Bold / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of High-contrast serif may appear in one supporting role.
+A little of Old-style serif may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.4):
 
@@ -95,11 +114,11 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
-**Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases. Avoid: Tiny unreadable text, too many images of equal size, decoration competing with the images.
+**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -120,17 +139,17 @@ button, input { border-radius: var(--bd-radius-control); }
 - easing: `cubic-bezier(0.16, 1, 0.3, 1)`
 - enter: one signature element; everything else opacity only
 
-Signature technique: WebGL or three.js scene. Card: https://byeskills.com/design/webgl-3d
+Signature technique: Kinetic typography. Card: https://byeskills.com/design/kinetic-type
 Full method for a showcase page: https://byeskills.com/design/showcase-site
 
-Build one 3D scene with three.js or raw WebGL that reacts to scroll or pointer. Cap device pixel ratio at 2, pause when the tab is hidden or the canvas is off screen, dispose resources and provide a designed static fallback if WebGL fails. Avoid: Heavy scenes on phones without simplification, blank heroes when WebGL fails, unrelated 3D props.
+Make the headline or key words move: letters assemble, weights shift with variable fonts, words slide into place. Keep the text accessible in the DOM and readable at rest, and limit motion to one moment. Avoid: Animating body text, constant looping motion, text that is unreadable while moving.
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
 
 ## Baseline rules
 

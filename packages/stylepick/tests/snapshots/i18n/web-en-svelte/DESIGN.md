@@ -1,25 +1,25 @@
 ---
 name: "Blueprint"
-description: "Blueprint, with a little Patent drawing; Two inks; Pixel; Dense layout, medium density; Glass; overall mature."
+description: "Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature."
 colors:
-  primary: "#173AE3"
-  secondary: "#242321"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#242321"
-  text-secondary: "#62615F"
+  primary: "#008FF4"
+  secondary: "#F55D1A"
+  ground: "#F2F7FD"
+  panel: "#E3EAF3"
+  text: "#141B24"
+  text-secondary: "#636A73"
 typography:
   display:
     fontFamily: "Silkscreen, sans-serif"
-    fontSize: "76.4px"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
     fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -43,16 +43,16 @@ components:
 
 **Creative North Star: "Blueprint"**
 
-Blueprint, with a little Patent drawing; Two inks; Pixel; Dense layout, medium density; Glass; overall mature.
+Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#173AE3): main accent.
-- **Secondary** (#242321): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#242321), **Secondary text** (#62615F).
-- Dark mode: ground #0F141D, text #E6EBF6, primary #6692FF.
+- **Primary** (#008FF4): main accent.
+- **Secondary** (#F55D1A): second accent.
+- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
+- Dark mode: ground #0D151C, text #E4ECF5, primary #299CFF.
 
 ## Typography
 
@@ -60,27 +60,27 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 3, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 0 (controls 0); border none (drawn with rough.js).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

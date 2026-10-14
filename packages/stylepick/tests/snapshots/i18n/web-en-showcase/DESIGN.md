@@ -1,20 +1,20 @@
 ---
-name: "Mughal miniature"
-description: "Mughal miniature, with a little Persian miniature; Committed colour; Retro display; Image-led layout, medium density; Glass; overall nostalgic, mature."
+name: "Rishtan ceramics"
+description: "Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted."
 colors:
-  primary: "#692D00"
-  secondary: "#A96F4E"
-  ground: "#F7F7F7"
-  panel: "#E9E9E9"
-  text: "#1B1B1B"
-  text-secondary: "#6A6A6A"
+  primary: "#2058D4"
+  secondary: "#011A5B"
+  ground: "#E9E9E5"
+  panel: "#DCDCD8"
+  text: "#1D55D1"
+  text-secondary: "#3462C3"
 typography:
   display:
-    fontFamily: "Shrikhand, serif"
+    fontFamily: "Zilla Slab, serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Mughal miniature
+# Design System: Rishtan ceramics
 
 ## Overview
 
-**Creative North Star: "Mughal miniature"**
+**Creative North Star: "Rishtan ceramics"**
 
-Mughal miniature, with a little Persian miniature; Committed colour; Retro display; Image-led layout, medium density; Glass; overall nostalgic, mature.
+Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#692D00): main accent.
-- **Secondary** (#A96F4E): second accent.
-- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
-- Dark mode: ground #1B110C, text #F4E9E2, primary #CA855F.
+- **Primary** (#2058D4): main accent.
+- **Secondary** (#011A5B): second accent.
+- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#1D55D1), **Secondary text** (#3462C3).
+- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
 
 ## Typography
 
-**Display Font:** Shrikhand
-**Body Font:** Hanken Grotesk
+**Display Font:** Zilla Slab
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
