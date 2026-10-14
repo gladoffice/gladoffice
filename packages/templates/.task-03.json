@@ -23,12 +23,25 @@
       "width": 1254,
       "height": 1254,
       "bytes": 248740
+    },
+    "local1000-20861-macaron-gift.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a distinctive original hand-painted gouache illustration for an employee recognition certificate for a fictional Paris patisserie. Subject: an open rectangular macaron gift box, lavender paper walls and neatly folded paper corners, six delicate macarons nested in fluted paper cups, their ruffled feet visibly painted; a long golden gift ribbon loosened into a flowing loop around the box, and the box lid leaning behind it. Perspective: three-quarter view slightly from above, complete object visible, one compact portrait composition occupying 85 percent. No background: genuine transparent cutout for placement on an editable deep plum field. Light: diffuse Paris shop-window daylight from upper left translated into flat opaque gouache areas and brush highlights. Palette roles: pale lavender #D7C0EE box, deep plum #3A214F painted shadows and some macarons, marigold yellow #E9BB54 ribbon and other macarons, pale lilac-white #F5EAFD tissue and highlights. Medium: richly handmade gouache illustration with opaque brush strokes, dry-brush edges, confident shapes and materially specific pastry details; not photorealism, not vector, not generic geometric clip art. Mood: generous and quietly celebratory. No text, numbers, letters, logos, labels, seals, hands, people, watermark or real brand. Keep the ribbon blank and all box surfaces unlettered.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1145,
+      "height": 1374,
+      "bytes": 358478
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "poster-50th-golden-anniversary-elegant": "poster-local1000-50th-golden-anniversary-elegant-g20746",
-      "invitation-graduation-gritty-textured-g623": "invitation-local1000-graduation-gritty-textured-g20848"
+      "invitation-graduation-gritty-textured-g623": "invitation-local1000-graduation-gritty-textured-g20848",
+      "certificate-employee-of-flat-geometric-g806": "certificate-local1000-employee-of-flat-geometric-g20861"
     }
   }
 }
