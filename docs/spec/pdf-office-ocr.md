@@ -36,10 +36,13 @@ Acceptance tests:
 - `keeps image content when OCR finds no words`
 - `scanned copy rebuilds as editable Word and PowerPoint`
 - `scanned PDF exports editable Word and PowerPoint using same-origin OCR`
+- `scanned meeting minutes export readable Word and PowerPoint documents`
 - `cancelling scanned PDF conversion leaves the PDF unchanged and allows retry`
 - `OCR asset failure reports an error and allows conversion retry`
 
-The browser tests live in `apps/pdf/tests/e2e/`. With this worktree's preview
+The browser tests live in `apps/pdf/tests/e2e/` and retain downloaded Office files
+for independent rendering. The meeting-minutes case rasterizes the real
+LibreOffice PDF fixture before opening it in the editor. With this worktree's preview
 running on port 4190, run:
 
 ```sh

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test';
 import { unzipSync, strFromU8 } from 'fflate';
 import { fallbackFileApis } from '../../../../e2e/web/helpers';
@@ -39,7 +40,10 @@ async function openScan(page: Page, info: TestInfo) {
 async function exportOffice(page: Page, frame: FrameLocator, target: 'word' | 'powerpoint') {
   const download = page.waitForEvent('download');
   await frame.getByTestId(`convert-to-${target}`).click();
-  return unzipSync(readFileSync(await (await download).path()));
+  const file = await download;
+  const path = test.info().outputPath(file.suggestedFilename());
+  await file.saveAs(path);
+  return unzipSync(readFileSync(path));
 }
 
 async function unchanged(page: Page, frame: FrameLocator) {
@@ -114,6 +118,36 @@ test('cancelling scanned PDF conversion leaves the PDF unchanged and allows retr
   expect(downloads).toEqual([]);
   const word = await exportOffice(page, frame, 'word');
   expect(strFromU8(word['word/document.xml']!).replace(/<[^>]+>/g, '')).toContain('Scanned words');
+});
+
+test('scanned meeting minutes export readable Word and PowerPoint documents', async ({
+  page,
+}, info) => {
+  const path = info.outputPath('meeting-minutes-scan.pdf');
+  await inspectPdf(
+    readFileSync(resolve(__dirname, '../fixtures/libreoffice-paragraphs.pdf')),
+    (doc) => {
+      for (let index = 0; index < doc.pageCount; index++) {
+        rasterizePage(doc, index, 150);
+        expect(extractPageText(doc, index).trim()).toBe('');
+      }
+      writeFileSync(path, doc.save());
+    },
+  );
+  const frame = await openPdf(page, path);
+  await frame.getByTestId('tab-convert').click();
+  for (const target of ['word', 'powerpoint'] as const) {
+    const files = await exportOffice(page, frame, target);
+    const xml = strFromU8(
+      files[target === 'word' ? 'word/document.xml' : 'ppt/slides/slide1.xml']!,
+    );
+    const text = xml.replace(/<[^>]+>/g, '');
+    expect(text).toContain('Annual Meeting Minutes');
+    expect(text).toContain('The board met on Tuesday');
+    expect(text).toContain('Code sample:');
+    expect(xml).not.toMatch(/<w:vanish|<w:drawing|<p:pic/);
+  }
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/dirty/);
 });
 
 test('OCR asset failure reports an error and allows conversion retry', async ({ page }, info) => {
