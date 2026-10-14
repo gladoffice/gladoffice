@@ -602,7 +602,8 @@ passes the strict metadata check`.
   - `a timeline selects a month and Shift extends the range`,
   - `the field picker creates a slicer or a timeline and shows why a pick failed`,
   - `the chart Format pane edits the selected element and commits fields on blur`,
-  - `Select Data reorders, adds and removes series and applies them as one edit`.
+  - `Select Data reorders, adds and removes series and applies them as one edit`,
+  - `the floating panels open over the grid and act on the workbook` (E2E).
 - **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
   agent dock), and the grid overlays (charts, pictures, cross-highlight, trace
   arrows, validation lists), with the controller (`App.tsx`) itself. Univer's own UI
