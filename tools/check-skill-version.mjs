@@ -26,7 +26,10 @@ function git(commandArgs, { allowFailure = false } = {}) {
   const result = spawnSync('git', commandArgs, {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', allowFailure ? 'pipe' : 'inherit'],
+    // the repository's file lists outgrow spawnSync's 1 MiB default buffer
+    maxBuffer: 256 * 1024 * 1024,
   })
+  if (result.error) console.error(result.error.message)
   if (result.status !== 0 && !allowFailure) process.exit(result.status ?? 1)
   return result
 }
