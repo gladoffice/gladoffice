@@ -8775,7 +8775,7 @@
   },
   {
     "id": "brutalist",
-    "family": "genre",
+    "family": "design",
     "name": {
       "zh": "粗野主义建筑",
       "en": "Brutalist architecture"
@@ -30870,6 +30870,1336 @@
     "method": "image",
     "regions": [],
     "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "beaux-arts",
+    "family": "design",
+    "name": {
+      "zh": "布扎建筑",
+      "en": "Beaux-Arts architecture"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Beaux-Arts architecture: symmetrical limestone facade with a grand central arch, paired columns, carved garlands and cartouches, a mansard roof in green copper patina, warm stone and verdigris in even daylight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR",
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gothic-revival",
+    "family": "design",
+    "name": {
+      "zh": "哥特复兴建筑",
+      "en": "Gothic Revival architecture"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gothic Revival architecture: civic buildings in polychrome brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic floor tiles in red, ochre and black, overcast light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prairie-school",
+    "family": "design",
+    "name": {
+      "zh": "草原学派建筑",
+      "en": "Prairie School architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Prairie School architecture: a long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows in geometric patterns, thin Roman brick and oak trim, ochre, sage and brown against open grassland.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "brick-expressionism",
+    "family": "design",
+    "name": {
+      "zh": "砖表现主义建筑",
+      "en": "Brick Expressionism"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Brick Expressionism: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick tones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NL",
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "curtain-wall-modernism",
+    "family": "design",
+    "name": {
+      "zh": "玻璃幕墙现代主义",
+      "en": "Glass curtain-wall modernism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Glass curtain-wall modernism: a slab tower of bronze-tinted glass behind thin vertical steel mullions, an open travertine plaza, a strict repeating grid reflecting the sky, black, bronze and cool grey.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "midcentury-modern-house",
+    "family": "design",
+    "name": {
+      "zh": "世纪中叶现代住宅",
+      "en": "Mid-century modern house"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mid-century modern house: a single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling and a stone fireplace wall, low furniture, mustard, olive and teak in bright afternoon sun.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "googie",
+    "family": "design",
+    "name": {
+      "zh": "Googie 公路建筑",
+      "en": "Googie architecture"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Googie architecture: a roadside coffee shop with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass and terrazzo, turquoise, coral and white against a hard blue sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "metabolist-architecture",
+    "family": "design",
+    "name": {
+      "zh": "新陈代谢派建筑",
+      "en": "Metabolist architecture"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Metabolist architecture: a concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel under a grey sky, 1960s utopian scale.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "high-tech-architecture",
+    "family": "design",
+    "name": {
+      "zh": "高技派建筑",
+      "en": "High-tech architecture"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "High-tech architecture: an exposed steel truss frame with ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail in daylight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB",
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "postmodern-architecture",
+    "family": "design",
+    "name": {
+      "zh": "后现代主义建筑",
+      "en": "Postmodern architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Postmodern architecture: oversized flattened classical columns, broken pediments and keystone arches as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "deconstructivism",
+    "family": "design",
+    "name": {
+      "zh": "解构主义建筑",
+      "en": "Deconstructivist architecture"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Deconstructivist architecture: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "parametric-architecture",
+    "family": "design",
+    "name": {
+      "zh": "参数化建筑",
+      "en": "Parametric architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Parametric architecture: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey in soft daylight, no straight walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "empire-style",
+    "family": "design",
+    "name": {
+      "zh": "帝政风格",
+      "en": "Empire style"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Empire style interior: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "biedermeier",
+    "family": "design",
+    "name": {
+      "zh": "毕德麦雅风格",
+      "en": "Biedermeier"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Biedermeier interior: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AT",
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "shaker",
+    "family": "design",
+    "name": {
+      "zh": "震颤派家具",
+      "en": "Shaker design"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shaker design: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hollywood-regency",
+    "family": "design",
+    "name": {
+      "zh": "好莱坞摄政风格",
+      "en": "Hollywood Regency"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hollywood Regency interior: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floors, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical rooms.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "space-age-interior",
+    "family": "design",
+    "name": {
+      "zh": "太空时代室内",
+      "en": "Space Age interior"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Space Age interior design: white moulded fibreglass pod chairs and globe lamps, curved built-in seating, round windows, orange and white with chrome, glossy plastic surfaces, 1960s.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "silver-hifi",
+    "family": "design",
+    "name": {
+      "zh": "70 年代银面音响",
+      "en": "1970s silver hi-fi"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1970s silver hi-fi design: brushed aluminium faceplates, rows of knurled knobs and toggle switches, backlit analogue meters glowing amber, walnut-veneer side panels, precise machined detail.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "beige-electronics",
+    "family": "design",
+    "name": {
+      "zh": "80 年代米色电子产品",
+      "en": "1980s beige electronics"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1980s beige electronics: putty and warm-grey plastic housings with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, soft studio light on a desk.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "blobject",
+    "family": "design",
+    "name": {
+      "zh": "半透明糖果色产品",
+      "en": "Translucent blobject"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Late-1990s translucent blobject design: bulbous rounded product housings in candy-coloured translucent plastic, visible internals, tangerine, blueberry and lime, plain white studio sweep.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "supergraphics",
+    "family": "design",
+    "name": {
+      "zh": "超级图形",
+      "en": "Supergraphics"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Supergraphics: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells, flat paint on white architecture, 1960s–70s scale that ignores corners.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "transit-wayfinding",
+    "family": "design",
+    "name": {
+      "zh": "交通导视设计",
+      "en": "Transit wayfinding"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Transit wayfinding design: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, one consistent line weight, white on dark blue and black, tiled station walls, clear directional order.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bento-grid",
+    "family": "design",
+    "name": {
+      "zh": "便当格界面",
+      "en": "Bento grid"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bento grid interface: a mosaic of rounded rectangular tiles in different sizes on a light grey canvas, each tile holding one product shot, chart or icon, even gutters, soft neutral palette with one accent colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "long-shadow-flat",
+    "family": "design",
+    "name": {
+      "zh": "长投影扁平",
+      "en": "Long-shadow flat"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Long-shadow flat design: simple flat icons on square or circular fields of saturated colour, each casting a long hard 45-degree shadow that runs off the edge, no gradients, 2010s interface graphics.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "flat-tile-ui",
+    "family": "design",
+    "name": {
+      "zh": "扁平磁贴界面",
+      "en": "Flat tile interface"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Flat tile interface: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, blank label strips, no shadows and no rounded corners, early-2010s.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "classic-feature-animation",
+    "family": "animation",
+    "name": {
+      "zh": "经典手绘动画长片",
+      "en": "Classic feature animation"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Classic hand-drawn feature animation of the 1930s–50s: soft ink-and-paint cels over lush watercolour and gouache backgrounds, multiplane depth, gentle rim light, rounded appealing forms.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "rotoscope",
+    "family": "animation",
+    "name": {
+      "zh": "转描动画",
+      "en": "Rotoscope animation"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rotoscoped animation: figures and objects traced from live-action footage, lifelike motion and proportions rendered as flat colour shapes with thin wavering outlines that boil slightly from frame to frame.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sand-animation",
+    "family": "animation",
+    "name": {
+      "zh": "沙画动画",
+      "en": "Sand animation"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sand animation: images drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light through the thin areas, dark grainy masses, soft morphing edges, monochrome.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "paint-on-glass",
+    "family": "animation",
+    "name": {
+      "zh": "玻璃油彩动画",
+      "en": "Paint-on-glass animation"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Paint-on-glass animation: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into the next shape, glowing backlit colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pinscreen",
+    "family": "animation",
+    "name": {
+      "zh": "针幕动画",
+      "en": "Pinscreen animation"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pinscreen animation: an image built from the shadows of thousands of pins pushed to different depths in a white board under side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "direct-on-film",
+    "family": "animation",
+    "name": {
+      "zh": "胶片直绘动画",
+      "en": "Direct-on-film animation"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Direct-on-film animation: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, visible sprocket holes and dust, vivid colour on black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "web-vector-cartoon",
+    "family": "animation",
+    "name": {
+      "zh": "千禧年网页矢量动画",
+      "en": "Early-2000s web vector cartoon"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early-2000s web vector cartoon: vector symbols with thick uniform outlines, flat fills with simple linear gradients, puppet-like tweened limbs, stiff layered parallax backgrounds, bright saturated colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "comic-3d-hybrid",
+    "family": "animation",
+    "name": {
+      "zh": "漫画质感三维动画",
+      "en": "Comic-book 3D hybrid"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Comic-book 3D hybrid animation: 3D scenes printed like a comic page, halftone dots and hatching in the shadows, offset colour misregistration, hand-drawn ink outlines and effects, vivid fluorescent accents, no speech balloons.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "underground-comix",
+    "family": "animation",
+    "name": {
+      "zh": "地下漫画",
+      "en": "Underground comix"
+    },
+    "core": false,
+    "tags": [
+      "怪诞",
+      "扭曲",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1960s–70s underground comix: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panels, black and white or garish flat colour on cheap newsprint, no speech balloons.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sunday-strip",
+    "family": "animation",
+    "name": {
+      "zh": "报纸彩色连环漫画",
+      "en": "Sunday newspaper strip"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early-20th-century Sunday newspaper strip: a row of full-colour panels, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, wide panoramic panels, no speech balloons.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "painted-bd",
+    "family": "animation",
+    "name": {
+      "zh": "欧洲彩绘漫画",
+      "en": "Painted European comic album"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Painted European comic album: fully painted panels in gouache and acrylic, cinematic wide frames, moody atmospheric light, detailed environments, muted earth tones with one saturated accent, no speech balloons.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR",
+      "BE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gekiga",
+    "family": "animation",
+    "name": {
+      "zh": "剧画",
+      "en": "Gekiga"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gekiga: 1960s–70s Japanese dramatic comics in heavy black ink, realistic proportions, rough brush shading and dense hatching, gritty urban streets at night, cinematic panel cuts, no speech balloons.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "vga-adventure",
+    "family": "animation",
+    "name": {
+      "zh": "90 年代点击冒险游戏",
+      "en": "VGA adventure game"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early-1990s point-and-click adventure game background: hand-painted scenes reduced to a 256-colour VGA palette, visible dithering and chunky pixels, painterly lighting, side-on stage-like rooms.",
+    "avoid": null,
+    "note": null,
+    "method": "image+pixelate",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "four-shade-handheld",
+    "family": "animation",
+    "name": {
+      "zh": "四色掌机像素",
+      "en": "Four-shade handheld pixel art"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Four-shade handheld pixel art: a small low-resolution screen in exactly four shades of olive green, crisp square pixels, tile-based scenery, small iconic sprites, a faint LCD ghosting tint.",
+    "avoid": null,
+    "note": null,
+    "method": "image+pixelate",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hand-painted-3d-game",
+    "family": "animation",
+    "name": {
+      "zh": "手绘贴图三维游戏",
+      "en": "Hand-painted 3D game art"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hand-painted stylized 3D game art: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows, oversized props, saturated warm palette, no photoreal materials.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
     "stimulus": false,
     "batch": null
   }

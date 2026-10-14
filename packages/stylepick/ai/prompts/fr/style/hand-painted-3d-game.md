@@ -1,0 +1,22 @@
+---
+id: hand-painted-3d-game
+dimension: style
+name: "Jeu 3D peint à la main"
+summary: "Des formes 3D trapues et exagérées aux textures peintes à la main, lumières et ombres peintes, accessoires surdimensionnés et palette chaude et saturée."
+swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Modelez des formes trapues et exagérées : socles épais, mains, outils et portes surdimensionnés, toits qui penchent et se bombent, peu de formes mais grandes, aux arêtes chanfreinées. Peignez la lumière directement dans les textures : reflets chauds sur les arêtes du haut, ombres douces et froides dessous, touches visibles, veines du bois et fissures de pierre peintes. Gardez une palette chaude et saturée, une teinte nette par matière, et des silhouettes lisibles de loin.
+
+## En appoint
+N’empruntez qu’un accessoire trapu aux arêtes supérieures rehaussées à la peinture.
+
+## À éviter
+Les matières et reflets photoréalistes, les proportions fines et réalistes, les couleurs sales et ternes, les jeux ou personnages connus.
+
+## Modèle de prompt d’image
+`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no copyrighted characters.`
