@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+// Types for build-translations.mjs (Node: the build, build-index and tools/translations.mjs).
+import type { TemplateTranslation } from './translations-core.mjs'
+
+export const TEMPLATES_ROOT: string
+export function readFamilies(): Record<string, { category: string; subsets: string[] }>
+export function readTemplate(
+  id: string,
+  root?: string,
+): {
+  id: string
+  name: string
+  i18n?: Record<string, { name?: string }>
+  pages: { id: string; elements: unknown[] }[]
+}
+export function translationPath(lang: string, id: string, root?: string): string
+export function readTranslation(lang: string, id: string, root?: string): TemplateTranslation | null
+export function translatedIds(lang: string, root?: string): string[]
+export function chineseConverters(): Promise<{
+  toTw: (s: string) => string
+  cnToTw: (s: string) => string
+  twToCn: (s: string) => string
+}>
+export function isSimplifiedTemplate(template: unknown): Promise<boolean>
+export function translationLangs(template: unknown, root?: string): Promise<string[]>
+export function readerTranslation(
+  template: unknown,
+  lang: string,
+  root?: string,
+  families?: Record<string, { category: string; subsets: string[] }>,
+): Promise<TemplateTranslation | null>
+export function buildTranslations(options?: {
+  root?: string
+  out?: string
+}): Promise<Record<string, number>>
+/** Vite plugin: shards before a build or dev server, again when a translation changes. */
+export function translationsPlugin(): import('vite').Plugin

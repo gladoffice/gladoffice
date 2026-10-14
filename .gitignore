@@ -68,3 +68,5 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/editor/zh-TW.ts
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
+# Template translation shards, zh-TW included (scripts/build-translations.mjs)
+packages/templates/generated/

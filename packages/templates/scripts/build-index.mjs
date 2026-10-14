@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 /** Regenerates src/index.json (template metadata catalog) from templates/*.json */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +13,7 @@ import {
   photoCount,
   templateText,
 } from './detect-lang.mjs'
+import { translationLangs } from './build-translations.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -166,6 +168,9 @@ for (const fname of readdirSync(templatesDir)
     photos: photoCount(t),
     images: imageCount(t),
   }
+  // the languages it has a text translation in (template-semantics.md, Translations)
+  const tr = await translationLangs(t)
+  if (tr.length) meta.tr = tr
   metas.push(meta)
   const i18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
   const x = excerpt(text)

@@ -17,7 +17,7 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1792 * 1024
 const HOST_FILES = 20_000
 const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content, which a build with a template site must leave out of dist
-const templateContent = /packages\/templates\/(?:templates|assets\/img)\//
+const templateContent = /packages\/templates\/(?:templates|assets\/img|generated)\//
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
@@ -21,7 +21,10 @@ export function templateSiteBase(url: string): string {
   return new URL(url).href.replace(/\/*$/, '/')
 }
 
-/** Writes `<id>.json` for every template and `img/<name>` for every picture. */
+/**
+ * Writes `<id>.json` for every template, `img/<name>` for every picture and the
+ * translation shards (`translations/<lang>/<xx>.json`, built by the translations plugin).
+ */
 export function writeTemplateSite(templatesPackage: string, outDir: string): number {
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(resolve(outDir, 'img'), { recursive: true })
@@ -35,6 +38,15 @@ export function writeTemplateSite(templatesPackage: string, outDir: string): num
     cpSync(resolve(templatesPackage, 'assets', 'img', name), resolve(outDir, 'img', name))
     files++
   }
+  const shards = resolve(templatesPackage, 'generated', 'translations')
+  if (existsSync(shards))
+    for (const lang of readdirSync(shards)) {
+      mkdirSync(resolve(outDir, 'translations', lang), { recursive: true })
+      for (const name of readdirSync(resolve(shards, lang))) {
+        cpSync(resolve(shards, lang, name), resolve(outDir, 'translations', lang, name))
+        files++
+      }
+    }
   writeFileSync(resolve(outDir, '_headers'), TEMPLATE_SITE_HEADERS)
   return files + 1
 }

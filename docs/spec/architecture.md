@@ -248,7 +248,9 @@ build check`).
   push the main site past the file limit, so the deployed build serves them from a
   template site on a subdomain of our own domain, `https://tmpl.gladoffice.org/`:
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
-    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture and a
+    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture, the
+    template text translations packed per language (`translations/<lang>/<xx>.json`,
+    256 shards a language; template-semantics.md, Translations) and a
     `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
 same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
     CSP adds the template origin to `img-src`; `connect-src` already allows `https:`.

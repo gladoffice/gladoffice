@@ -132,28 +132,96 @@ for it; otherwise in the template's own language.
 
 - **Languages:** English, French and Simplified Chinese are translated; Traditional
   Chinese is generated from Simplified Chinese with OpenCC at build time
-  ([i18n.md](i18n.md)). A template is not translated into its own language.
+  ([i18n.md](i18n.md)). A template is not translated into its own language (the
+  catalogue's detected `lang`; `zh` for both Chinese scripts). Readers of any other UI
+  language see the template's own text.
 - **Storage:** `packages/templates/translations/<lang>/<template id>.json`, one file per
   template and language, outside the template JSON so the catalogue stays small and a
   reader downloads only their language:
   `{ "texts": { "<page id>/<element id>": "…" }, "fonts": { "<page id>/<element id>":
-"<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. `texts` holds every
-  text element with a role, and every other text a reader reads (decoration that is a
-  word stays as it is only when it is not language: a monogram, a number). `fonts` is
-  set where the element's family has no glyphs for the translation's script (a Chinese
-  translation of a Latin-font template takes the GladOffice CJK family of the same
-  category: serif, sans or display). `sizes` is set where the translation would not
-  fit at the original size.
+"<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. Keys name a page
+  and an element in it, also an element inside a group (element ids are unique within
+  a page). `texts` holds every text a reader reads: every text element with a role, and
+  every other text with language in it. Text with no language content (numbers, dates,
+  prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
+  is, and so does a translation that came out the same as the source (a brand name).
+  `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
+  rules below; `fonts` and `sizes` are written by the tool, never by a translator.
+- **zh-TW** is generated, not stored, with OpenCC (`opencc-js` 1.4.2, `cn` → `twp`):
+  - A template with a `zh` translation: its texts converted, its `sizes` kept, each
+    family that lacks Traditional glyphs replaced (Fonts, below).
+  - A template written in Simplified Chinese: its own texts converted where OpenCC
+    changes them, with the same font rule, and its name from `i18n.zh` (the generated
+    translation then carries `"name"`).
+  - A template written in Traditional Chinese needs neither a `zh` translation nor a
+    `zh-TW` one. Which script a Chinese template uses is decided by OpenCC: Simplified
+    when converting it to Traditional changes more characters than the reverse.
+- **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
+  translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
+  when there is none). The loader fetches a translation only when the catalogue lists
+  it, so a gallery never asks for files that do not exist. Rebuild the index after
+  adding translations.
+- **Shards:** neither site may hold one file per translation (each holds at most
+  20,000 files; architecture.md, Templates), so `scripts/build-translations.mjs` packs
+  each language's translations, zh-TW generated on the way, into 256 shards,
+  `generated/translations/<lang>/<xx>.json` (`{ "<template id>": <translation> }`, `xx`
+  the two hex digits of the template id's 32-bit FNV-1a hash modulo 256; about 15
+  templates each). Git ignores `generated/`. A reader still downloads only their
+  language, and a gallery of many templates fetches fewer files. The bundled build
+  imports a shard on demand; the template site serves them as
+  `translations/<lang>/<xx>.json`. The script runs before the web build and the dev
+  servers (a Vite plugin, also when a translation changes), and on its own with
+  `bun run --filter @gladoffice/templates translations:build`.
+- **Fonts:** a translation keeps each element's family when that family draws the
+  translated text, and otherwise names one in `fonts`, chosen from a fixed table
+  (`scripts/translations-core.mjs`, `FONT_MAP`) by the family's own category in the
+  fonts manifest (`sans`, `serif`, `display`, `handwriting`, `mono`), with a few named
+  exceptions (heavy display faces, rounded faces, a family's own Latin or CJK sibling):
+
+  | Target | A family needs replacing when it lacks          | sans          | serif          | display               | handwriting    | mono          |
+  | ------ | ----------------------------------------------- | ------------- | -------------- | --------------------- | -------------- | ------------- |
+  | zh     | `chinese-simplified`                            | Noto Sans SC  | Noto Serif SC  | ZCOOL QingKe HuangYou | Ma Shan Zheng  | Noto Sans SC  |
+  | zh-TW  | `chinese-traditional`                           | Noto Sans TC  | Noto Serif TC  | Noto Sans TC          | LXGW WenKai TC | Noto Sans TC  |
+  | en, fr | `latin` (and `latin-ext` for letters beyond it) | Source Sans 3 | Source Serif 4 | Archivo Black         | Caveat         | IBM Plex Mono |
+
+  For English and French, a family made for Chinese, Japanese or Korean text is
+  replaced too even though it has Latin glyphs, so a translated CJK template takes a
+  Latin face of the same kind (Noto Sans CJK's Latin is Source Sans, Noto Serif CJK's is
+  Source Serif). Other scripts' coverage is the validator's check
+  (`fontCoversText` in `validate-rules.mjs`). Weights stay; a family without the
+  element's weight draws the nearest one.
+
+- **Sizes:** `sizes` is set where the translation does not fit at the original size:
+  PowerPoint's shrink steps (`text/autofit.ts`), 92.5%, 85%, 77.5% and 70% of the
+  original, never smaller. Text that still does not fit at 70% is shortened by the
+  translator.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
-  text it described), then the fonts and sizes. The gallery and the Templates panel
-  draw thumbnails the same way.
-- **Making translations:** `tools/translations.mjs extract <ids>` writes the texts to
-  translate with each element's role and box size; translators (Sonnet subagents,
-  AGENTS.md) write the translation files; `tools/translations.mjs check <ids>` renders
-  every translated page and reports text that overflows its box, which is then
-  shortened or given a `sizes` entry.
+  text it described), then the fonts and sizes; the document is named with the
+  template's name in that language. Alignment and layout stay as designed. The gallery,
+  the Templates panel and their previews draw thumbnails the same way, and draw them
+  again in the new language when the UI language changes.
+- **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
+  - `extract <ids…|--batch k/N> --lang en|fr|zh --out <dir>` writes one job file per
+    template that is not in that language and has no translation yet (`--all` includes
+    those): `<dir>/<id>.<lang>.json`, `{ id, sourceLang, targetLang, name, category,
+items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`.
+    `lines` is how many lines the box holds at its size, `maxChars` a rough capacity
+    of the box in the target language (its width over the script's average advance,
+    times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
+    k-th on, so N translators can each take one batch.
+  - Translators (Sonnet subagents, AGENTS.md) add `translation` to every item.
+  - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
+    the target script present) and writes the translation files with their `fonts`.
+  - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
+    with the editor's renderer and reports each text that overflows: taller than its
+    box (and than the original text) or with a word wider than the box. `--fix-sizes`
+    gives overflowing texts `sizes` in the steps above and reports what still
+    overflows; `--shots <dir>` keeps the renders. It runs one browser for all the ids
+    it is given.
 - Acceptance: `a template opens in the reader's language`, `a template without a
 translation opens in its own language`, `a Chinese translation of a Latin-font
-template uses a CJK font`, `translated thumbnails`, and the check reports no overflow
-  for the shipped translations.
+template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the zh
+translation`, `a Simplified Chinese template gets a generated zh-TW translation`,
+  `shipped translations name existing texts, hosted fonts that draw them, and sizes no
+smaller than 70%`, and `check` reports no overflow for the shipped translations.
