@@ -419,8 +419,9 @@ describe('the translations tool', () => {
     }
     const { problems, translation } = translationFromJob(job, t, families)
     expect(problems).toEqual([])
-    expect(Object.keys(translation.texts)).toEqual(['p1/t1'])
-    expect(translation.fonts?.['p1/t3']).toBeUndefined()
+    const tr = translation as TemplateTranslation
+    expect(Object.keys(tr.texts)).toEqual(['p1/t1'])
+    expect(tr.fonts?.['p1/t3']).toBeUndefined()
   })
 
   it('a name or address kept in a zh translation keeps its original punctuation', () => {
