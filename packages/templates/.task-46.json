@@ -38,12 +38,26 @@
       "width": 700,
       "height": 460,
       "bytes": 4641
+    },
+    "local1000-20913-aegean-currents.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20913-aegean-currents.svg",
+      "description": "Original engraved abstract wind and water currents for a Santorini sailing timetable; decorative, not a navigational chart.",
+      "width": 1080,
+      "height": 300,
+      "bytes": 97326
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "presentation-bachelor-prom-sweet16-event": "presentation-local1000-bachelor-prom-sweet16-event-g20898",
-      "social-post-renard-bleu-longues-nuits-g1920": "social-post-local1000-renard-bleu-longues-nuits-g20906"
+      "social-post-renard-bleu-longues-nuits-g1920": "social-post-local1000-renard-bleu-longues-nuits-g20906",
+      "story-santorini-sailing-route-g2157": "story-local1000-santorini-sailing-route-g20913"
     }
   }
 }
