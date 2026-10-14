@@ -34,6 +34,13 @@
 - **Validator dependencies.** A root `bun install` supplies the JavaScript dependencies
   of `tools/ooxml-validate`; they must not rely on an undeclared transitive dependency.
   The existing `ooxml-schema` and `schema-safe-patches` suites exercise this gate.
+- **Dependency security updates.** Toolchain overrides preserve their callers' APIs.
+  Acceptance: `lint globs preserve excessive nesting as literal text`,
+  `lint globs expand long comma lists without exhausting the stack`,
+  `lint globs stop rewriting excessive closing braces`,
+  `lint globs still select TypeScript and Svelte source files`,
+  `CSS source maps reject excessive indexed offsets before processing mappings`, and
+  `PostCSS preserves original source locations when rewriting CSS`.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 
