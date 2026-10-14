@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20774-kintsugi-instruments.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Produce a square editorial illustration, no text or symbols resembling letters. Subject: a Japanese kintsugi repair atelier seen precisely from above: a large deep cobalt blue shallow ceramic dish with branching metallic gold repaired seams, a beautiful brass divider caliper curving around the dish, a small lacquer spatula and fine soft brush resting diagonally, a tiny round gold powder saucer. Composition: the dish dominates the right two thirds, tools fan outward like instrument needles; all objects contained with clear margins. Ground solid coral orange #ed8068. Palette roles: cobalt #143eaa, coral #ed8068, warm yellow #e7b943, ivory white #f5f4ec. Medium: richly detailed flat gouache and cut-paper editorial art with visible brush edges and pigment texture, precise object silhouettes, bold flat confident color, not photorealistic or 3D. Soft diffuse studio daylight from upper left, careful contemplative mood. No people, no logo, no labels, no digits, no words. Entire image art only.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 260800
+    },
+    "local1000-20789-reading-supper.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. A tall portrait 9:16 illustrated background for a Japanese independent bookshop weekend reel. NO TEXT, no letters, no printed symbols. Full bleed flat midnight forest green #102e2b, top 43 percent of composition entirely empty and flat this exact dark green for editable headline. In the lower central third, a warmly lit Japanese kitchen table still life seen from overhead-oblique angle: one open blank-page clothbound book, two closed unlettered books, a small ceramic tea cup and a dark green teapot, a plate with a sliced persimmon, one folded rust-colored tea towel. Below 80 percent return to entirely quiet flat midnight green. Composition carefully centered low, elegant expressive asymmetry, limited objects large with deliberate generous negative space. Palette midnight green, soft pale yellow #f5e9b8, rust orange #c8714b, sage #819878. Original hand-painted gouache illustration, thick matte pigment and dry brush texture, sophisticated storybook warmth, flattened perspective, soft evening kitchen light. No photorealism, no persons, no watermarks, no signs, no tiny lettering on spines or pages.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 941,
+      "height": 1672,
+      "bytes": 121810
+    },
+    "local1000-20795-center-court-creature.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original square editorial art of a single fantastical Oaxaca alebrije carved wooden creature, against a perfectly flat deep vermilion #ae321f background. Creature is an inventive crouching long-eared coyote with a curled serpent tail and small feathered bird wings, alert in profile facing left; visibly hand-carved wood grain and subtly irregular silhouette; intricately painted with original tiny dots, narrow stripes and leaf-like feather patterns, deep navy, pale pistachio, mustard yellow and soft pink. The entire animal contained in central 75 percent with clear empty margins; magnificent expressive silhouette, four sturdy paws grounded, fine hand-painted detail, no other props. Flat editorial screenprint and woodcut illustration hybrid with crisp dark outline, matte pigment, no photographic or 3D rendering. Diffuse warm afternoon light suggested only by cut shapes, energetic and proud mood. Background needs completely uniform #ae321f for placement onto a larger vermilion playing field. NO TEXT, NO NUMBERS, NO LOGOS, no human or real brand, no border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 214872
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "infographic-japanese-kintsugi-process-wabi": "infographic-local1000-japanese-kintsugi-process-wabi-g20774",
+      "mobile-video-shiori-weekend-bookshop-astra40": "mobile-video-local1000-shiori-weekend-bookshop-astra40-g20789",
+      "social-post-oaxaca-alebrije-woodshop-g2175": "social-post-local1000-oaxaca-alebrije-woodshop-g20795"
+    }
+  }
+}
