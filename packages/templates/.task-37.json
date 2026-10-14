@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20979-eclair-relay.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create a landscape 3:2 original editorial cut-paper collage illustration for a Paris spring eclair newsletter whose visual world is sport kit and scoreboards. Subject: three exquisitely detailed handmade paper eclairs, one strawberry pink with cut strawberry slices, one pale lemon with curled candied peel and toasted meringue, one pistachio green with tiny almond slivers. Arrange them as a diagonal racing relay, in adjacent curving athletic track lanes sweeping from bottom left to upper right. The eclairs are visibly choux pastries made from layered torn paper with crisp cut edges and delicate scored folds, NOT photoreal food and NOT primitive capsule shapes. A few paper fruit and nuts accompany them like race equipment. Midnight navy ground #13283A, pistachio #D4E88A lane strokes, strawberry coral #EF8D88, warm pastry gold. Overhead angle, raking afternoon studio light creating delicate real paper shadows. Energetic but premium, full detailed composition with narrow negative-space border, no text area required because all copy is external. No text, letters, numerals, scoreboard digits, logos, brands, watermarks or people. No frame.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 301638
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "email-french-patisserie-eclair-newsletter-g2098": "email-local1000-french-patisserie-eclair-newsletter-g20979"
+    }
+  }
+}
