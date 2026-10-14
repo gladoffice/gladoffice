@@ -960,6 +960,9 @@
 .gladoffice-artboard .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
   }
+.gladoffice-artboard .gap-x-4 {
+    column-gap: calc(var(--spacing) * 4);
+  }
 .gladoffice-artboard .gap-x-8 {
     column-gap: calc(var(--spacing) * 8);
   }
