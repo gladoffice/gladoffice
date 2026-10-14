@@ -11,7 +11,7 @@ export const fr = {
   aiPolishSelectionPrompt:
     'Améliorez le contenu sélectionné pour rendre le texte plus clair et plus fluide',
   aiAskBtn: "Demander à l'IA",
-  aiAskTitle: 'Demander une modification de la sélection',
+  aiAskTitle: 'Interroger l’IA sur la sélection',
   aiAskEditTitle: 'Modifier cette instruction en attente',
   aiAskPlaceholder: 'Décrivez la modification…',
   aiAskSendNow: 'Envoyer maintenant',
@@ -44,7 +44,7 @@ export const fr = {
   aiSumDeleteComment: 'Commentaire supprimé',
   aiTidyBtn: 'Mise en forme IA',
   aiTidyPrompt:
-    "Mettez en ordre la mise en forme du document — par exemple corrigez les niveaux de titres, uniformisez les listes, supprimez les gras et italiques superflus et harmonisez l'indentation des paragraphes. Ne modifiez que la mise en forme, sans changer le texte",
+    'Harmonisez la mise en forme du document : corrigez les niveaux de titres, uniformisez les listes, supprimez les gras et italiques superflus et harmonisez les retraits des paragraphes. Ne modifiez que la mise en forme, sans changer le texte',
   aiStop: 'Arrêter',
   aiSumInsertImage: 'Insérer une image',
   aiSumInsertWebImage: 'Image web insérée',
