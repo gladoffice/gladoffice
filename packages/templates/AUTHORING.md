@@ -293,7 +293,15 @@ Optional entrance animations (played in present mode and in the HTML export):
   (each click / → key reveals the next one; presentations only).
 - `order`: play order on the page (ascending). Animate a group to move it as one. Click
   elements that share an `order` are revealed by the same click (a number and its label).
-- Pages may set `"transition": { "effect": "fade"|"push"|"zoom", "duration": 600 }`.
+- Pages may set `"transition": { "effect": "fade", "duration": 600 }`. Effects: `fade`,
+  `push`, `zoom`, `wipe`, `split`, `circle`, `cover`, `uncover`, `dissolve`, `random`,
+  `morph`. Use one family per deck.
+- `morph` (PowerPoint's Morph) goes on the slide it moves to: elements of the previous
+  slide and this one with the same `name` (else the same content) move, resize, turn and
+  recolour between their two states; the rest fades. Give the shared elements the same
+  `name` on both slides. Use it where one object really travels (a cover mark that becomes
+  the section anchor, a chart bar that grows into the next slide's subject), not as a
+  default.
 - Taste: title first (fly-up 600), supporting text fades 120 ms apart, images zoom; never
   animate full-page backgrounds; use `click` only for builds a speaker reveals.
 

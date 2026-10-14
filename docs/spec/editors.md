@@ -1740,9 +1740,12 @@ slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E
   back, and outside the show (exported HTML, thumbnails), Morph is a fade.
 - **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
   exports; it no longer sends a deck to compatibility mode.
+- **Saved and templates:** an `.gladoffice` file keeps every transition the editor plays,
+  Morph included, and a template may use any of them.
 - **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
 tweens what the slides share and fades in the rest of the new one`, `morph round-trips
-through PowerPoint`.
+through PowerPoint`, `every page transition, Morph included, survives saving and
+reopening`, `a template may use any page transition the editor plays, Morph included`.
 
 ### Custom slide shows (Slides P3)
 

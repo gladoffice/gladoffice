@@ -210,6 +210,7 @@ const TRANSITIONS = new Set([
   'uncover',
   'dissolve',
   'random',
+  'morph',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */

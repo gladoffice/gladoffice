@@ -126,6 +126,25 @@ describe('pages, links and animations', () => {
     ).toBe('')
     expect(errs(site([text({ id: 't2', link: { url: 'https://example.com' } })]))).toBe('')
   })
+  it('a template may use any page transition the editor plays, Morph included', () => {
+    for (const effect of [
+      'fade',
+      'push',
+      'zoom',
+      'wipe',
+      'split',
+      'circle',
+      'cover',
+      'uncover',
+      'dissolve',
+      'random',
+      'morph',
+    ])
+      expect(
+        errs(site([text({ id: 't2' })], { transition: { effect, duration: 600 } })),
+        effect,
+      ).toBe('')
+  })
   it('checks element bounds against the page height of long pages', () => {
     expect(errs(site([text({ id: 't2', y: 2800 })]))).toBe('')
   })

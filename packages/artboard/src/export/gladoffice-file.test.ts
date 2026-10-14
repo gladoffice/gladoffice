@@ -18,6 +18,30 @@ describe('.gladoffice round trip', () => {
     expect(parsed.pages[0].elements).toHaveLength(2)
   })
 
+  it('every page transition, Morph included, survives saving and reopening', () => {
+    const effects = [
+      'fade',
+      'push',
+      'zoom',
+      'wipe',
+      'split',
+      'circle',
+      'cover',
+      'uncover',
+      'dissolve',
+      'random',
+      'morph',
+    ] as const
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.pages = effects.map((effect, i) => ({
+      ...structuredClone(doc.pages[0]),
+      id: `p${i}`,
+      transition: { effect, duration: 600 },
+    }))
+    const parsed = parseGladOfficeFile(serializeDoc(doc))
+    expect(parsed.pages.map((p) => p.transition?.effect)).toEqual([...effects])
+  })
+
   it.each([
     ['garbage', 'not json at all'],
     ['wrong schema', JSON.stringify({ schema: 3, name: 'x', width: 1, height: 1, pages: [] })],

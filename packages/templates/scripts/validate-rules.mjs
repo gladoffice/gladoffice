@@ -23,7 +23,20 @@ const ANIMATION_EFFECTS = new Set([
   'wipe',
   'typewriter',
 ])
-const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
+// every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
+const TRANSITIONS = new Set([
+  'fade',
+  'push',
+  'zoom',
+  'wipe',
+  'split',
+  'circle',
+  'cover',
+  'uncover',
+  'dissolve',
+  'random',
+  'morph',
+])
 const CHART_TYPES = new Set([
   'column',
   'bar',
