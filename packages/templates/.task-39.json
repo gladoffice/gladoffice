@@ -1,0 +1,63 @@
+{
+  "assets": {
+    "local1000-20893-courtyard-section.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset: a second original architectural illustration for an urban noise research deck. Subject: imaginary European courtyard apartment block opened like a meticulous sectional dollhouse, with central pocket garden and a continuous tree canopy protecting a footpath. Composition: square, strong diagonal cutaway seen from elevated oblique angle, open courtyard focal point, ample cobalt negative space top left. Medium: layered painted cardboard architectural model with fine hand-drafted pale ink edges and detailed masonry, stairs, railings, windows and delicate foliage, sophisticated sectional architectural illustration not photorealistic. Palette cobalt #2345B5 everything, deep blue #142457 cavities, pale #E9F0FC fine edges, lime #D9ED86 foliage. Diffuse midday model-studio light, scholarly calm. No words, letters, numbers, labels, chart marks, brands, identifiable landmark or people. This is an artistic scene, not a data visualization.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Cobalt architectural cutaway with lime tree canopy.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 355164
+    },
+    "local1000-20893-street-section.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset: original landscape architectural illustration for urban acoustic research presentation. Subject: an imaginary European tree-lined urban street cut open in a precise architectural sectional perspective, revealing masonry apartments and courtyards on both sides of a quiet narrow street, richly articulated windows, cornices, stairs and leafy canopies. No famous or identifiable building. Composition: wide 3:2 frame, buildings rise across lower two thirds, calm cobalt negative sky in top quarter; perspective diagonally toward right. Style: hand-drafted architectural section model in layered painted cardboard with crisp ink details, sophisticated architectural competition illustration, not photorealistic. Palette strictly cobalt #2345B5 ground and walls, midnight #142457 recesses, pale blue #E9F0FC fine edges, lime #D9ED86 trees. Diffuse midday model studio light, calm scholarly mood. No writing, numbers, labels, letters, chart marks, logos, watermarks, people or signs. Four palette roles, colour-drenched blue surface.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Cobalt architectural cutaway with lime tree canopy.",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 349014
+    },
+    "local1000-20895-embroidered-notebook.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Original textile illustration for a study-tips reel. Subject: an open blank study notebook and a long pencil, entirely sewn in tactile embroidery and appliqué on deep teal cotton cloth, notebook pages built from pale aqua fabric, coral cloth binding, lemon stitches, loose bookmark thread trailing. Absolutely no writing or symbols on pages. Composition: square, giant open notebook diagonally spanning centre and lower half, pencil leans along outer edge, top quarter quiet textile negative space. Make detailed dense realistic embroidery stitch-work, woven thread visible, wobbly hand-sewn seam contours and small cut-fabric page layers. Medium is actual stitched fabric collage photographed straight-on with soft side light, not vector clipart or primitive geometry. Palette teal #164F53 cloth, coral #F29179 covers, lemon #F6D968 stitching/pencil, pale aqua #D7F0E8 pages. Mood cheerful focused and tactile. No words, letters, numbers, logos, watermark, flowers or extraneous objects.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Embroidered blank notebook and pencil on teal cloth.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 336056
+    },
+    "local1000-20904-chalk-gloves.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: illustration-story. Asset: original chalk drawing for a Phuket Muay Thai training camp social post. Subject: a richly observed pair of worn boxing gloves hanging by their cords from a modest gym board peg, one glove turned with its palm and laces visible, second glove angled showing rounded knuckle padding and stitched seams, slightly overlapping; coiled hand wrap below. Composition: tall 4:5 illustration, gloves large in left-centre, cord extends toward upper left, quiet negative green area upper right. Medium: expertly drawn pale white and warm yellow classroom chalk on deep green slate, emphatic broken chalk contours, crosshatching, soft rubbed chalk volumes, tangible fine chalk dust and erased board texture. Palette deep green #133A31 background, pale chalk #DDF0DB, warm yellow chalk #F5C865, muted green #235347 shading. Soft daylight, disciplined and attentive training mood. No person, no fighting scene, no blood. No sacred designs, sak-yant, religious symbol, flags or temple motifs. No text, letters, writing, numbers, marks resembling handwriting, brand logos or watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Chalk-drawn hanging boxing gloves and hand wrap on green slate.",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 355428
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "presentation-halewood-research": "presentation-local1000-halewood-research-g20893",
+      "mobile-video-study-tips-aesthetic": "mobile-video-local1000-study-tips-aesthetic-g20895",
+      "social-post-thailand-sak-yant-muay": "social-post-local1000-thailand-sak-yant-muay-g20904"
+    }
+  }
+}
