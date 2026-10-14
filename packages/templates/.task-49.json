@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20944-jewel-horizon.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Create one landscape gouache illustration asset, no typography. Subject: an open small velvet engagement ring presentation box, an elegant gold band with a single pale gemstone inside; two loose silk ribbon ends, celebratory but intimate. Composition: box occupies the RIGHT half, left half is empty quiet color, straight horizon across middle separating a flat coral-pink sky (#efad9b) from deep forest-green tabletop (#204b41). Box open lid rises above horizon; foreground right golden-yellow silk lining (#f8dda0), forest-green outer box. Lighting: warm diffuse late afternoon. Medium: sophisticated hand-painted gouache packaging illustration, richly shaped forms and subtle brushwork, flat confident color regions, no gradients or photorealism. Mood joyful and intimate. No people, no words, no letters, no logos, no watermarks, no border. Landscape 3:2 composition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Gouache engagement ring box with yellow satin lining on a coral and green horizon.",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 125728
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-engagement-we-engaged": "announcement-local1000-engagement-we-engaged-g20944"
+    }
+  }
+}
