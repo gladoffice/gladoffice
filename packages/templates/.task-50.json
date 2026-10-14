@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20878-wooden-queen.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. A square 1080x1080 editorial gouache illustration for a daily devotional quote, absolutely no lettering or text. Subject: a single beautifully carved wooden chess QUEEN, not king, with a softly scalloped coronet and small round finial, turned slender neck, ringed waist and generous weighted base. Painted muted brick red #9b514b, showing warm wood grain, a few subtle brushstroke scuffs and hand-painted edges. The queen stands in the LOWER CENTER, its top at about 55 percent down the image and its base at 90 percent, about 26 percent of image width. A broad quiet blue-grey #d6dfe1 painted field surrounds it, leave the entire upper HALF completely blank, with flat even color for quote text added later. Soft north-window light from upper left and a long gentle slate shadow toward lower right. Restrained neutral palette, one red accent, tactile matte gouache and carved wood texture, serious and graceful, playful but not childish, premium illustrated book cover. No chessboard, no extra pieces, no flowers, no religious icons, no framing border, no geometric clipart, no gradients, no lettering, no logo, no watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 63306
+    },
+    "local1000-20974-midnight-swim-chart.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Create a landscape 1123 by 794 editorial illustration to be a full-bleed certificate background. Subject: an imaginary midnight swimming lake shown as an elegant bathymetric cartography engraving, with sinuous closely-spaced fine contour lines curling along the RIGHT third and lower-right corner, a single muted coral looping swim route near the right shore, sparse stippling and tiny irregular islands. Leave the entire LEFT 68 percent and upper-left calmly uniform deep midnight navy #142c40 for editable award lettering added later. Fine pale blue contours #698e9f, deep ink lake, restrained coral #cf806d. No labels, no numbers, no words, no map grid, no compass lettering, no logos, no borders. Flat engraved print illumination, subtle ink grain, graceful deliberate curves and credible terrain nesting, serene accomplished mood. This is abstract fictional cartography, not any actual location. High detail on right only, graphic print not photography.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1492,
+      "height": 1054,
+      "bytes": 162176
+    },
+    "local1000-20975-mithai-parcel.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Original artwork for an Indian Diwali sweet-shop printed email. A rich screenprint illustration of an open rectangular mithai gift parcel viewed almost straight from above with just a slight shallow angle. Four recognizable sweet varieties: diamond cashew kaju katli with tiny silver leaf highlights, round orange motichoor laddoo with granular texture, pale round pressed peda with pistachio slivers, and square fine-stranded soan papdi. Tissue lining and folded saffron wrapper, a loose rose-colored ribbon curves around the parcel. Treat this as a handcrafted limited-color printed packaging illustration, fine tactile halftone grain, confident irregular ink outlines, no photorealism, no generic geometric clipart. Palette deep aubergine #301d35 background, golden saffron #e4b857 paper, pale butter sweets #f0dfb8, muted pink #c7798a ribbon. Central parcel fills 75 percent of the landscape image; quiet aubergine negative space at all edges. Diffuse warm overhead light, joyful and hospitable but refined. No lettering, no numerals, no logo, no brand, no borders, no Diwali text, no watermark. Landscape 3:2 composition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 326246
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "certificate-new-year-resolution-keeper-deco": "certificate-local1000-new-year-resolution-keeper-deco-g20974",
+      "email-india-diwali-sweets-shop-hi": "email-local1000-india-diwali-sweets-shop-hi-g20975",
+      "quote-scripture-verse-floral": "quote-local1000-scripture-verse-floral-g20878"
+    }
+  }
+}
