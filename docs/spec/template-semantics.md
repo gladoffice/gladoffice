@@ -55,8 +55,10 @@ Applying a presentation template to a deck keeps the deck's content and takes th
 template's design, as PowerPoint's Designer and layouts do. The code is
 `packages/artboard/src/keep/`.
 
-- **The choice:** a deck with content asks how to use the template (Templates panel,
-  "Use this template"):
+- **The choice:** an empty deck takes the template whole, as before; designs, websites
+  and apps keep today's three choices ("Replace the current page", "Add as new pages",
+  "Replace the whole design"). A deck with content asks how to use a presentation
+  template (Templates panel, "Use this template"):
   - "Apply to every slide" (the default), hint "Keeps your content": every slide is
     redesigned with its own content.
   - "Apply to this slide", hint "Keeps your content": the current slide only.
@@ -64,18 +66,15 @@ template's design, as PowerPoint's Designer and layouts do. The code is
     current one (unchanged).
   - "Use the template's sample content", hint "Replaces every slide" (or the size it
     changes to): the old "Replace the whole design".
-  An empty deck takes the template whole, as before. Designs, websites and apps keep
-  today's three choices ("Replace the current page", "Add as new pages", "Replace the
-  whole design").
 - **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
   has its placeholder's role. A page that carries no element roles has them inferred
   (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
   upper two thirds is the title, the text right below it the subtitle, a list or long
   text body, other text a label; pictures (also empty frames) are pictures; tables,
   charts and media their own roles; a group of two or more like groups is a collection
-  of items. On a template page every text is a slot, so no sample copy survives; shapes,
-  lines, icons, fields and slide-master shapes are decoration. On a page with roles,
-  elements without one are decoration.
+  of items; a template's first page is its cover. On a template page every text is a
+  slot, so no sample copy survives; shapes, lines, icons, fields and slide-master shapes
+  are decoration. On a page with roles, elements without one are decoration.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
   then left to right): text with its paragraphs, list levels and inline emphasis (bold,
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
@@ -84,15 +83,17 @@ template's design, as PowerPoint's Designer and layouts do. The code is
 - **Choosing a layout:** for each page, the template page with the same page role when
   both roles are the pages' own; otherwise the template page that best holds its
   content: each role's count (a role filled by a related one, such as a list in a body
-  slot, counts a little less), the items in its collections, the amount of text its
-  slots hold, minus content left over and slots left empty, with a small bonus for the
-  first and last page and a small cost for using a template page again. A template
+  slot, counts a little less), the items in its collections, how far its text would
+  shrink in the room its slots have, minus text left over (more than any shrink) and
+  slots left empty, with a small bonus for an inferred page role that matches, for the
+  first and last page, and a small cost for using a template page again. A template
   page may be used for several pages; the deck keeps its order and size (template
   pages are laid out to fit it).
 - **Filling:** each content element takes the place and style of the template element
-  with the same role (the first title in the first title slot, and so on). A text takes
-  the slot's style and the first sample paragraph's spacing; a list keeps its bullets or
-  numbers. A collection repeats the template's item design for as many items as the
+  with the same role (the first title in the first title slot, and so on; a text takes a
+  slot of a related role, such as a label, when that saves it a large shrink). A text
+  takes the slot's style and the first sample paragraph's spacing; a list keeps its
+  bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in
   the template's grid and scaled down when a row would leave the page. A table, chart or
   video takes a slot of its role, else a picture slot's box. Template decoration stays

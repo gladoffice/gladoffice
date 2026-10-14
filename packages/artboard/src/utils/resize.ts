@@ -29,7 +29,7 @@ const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
 /** Scale everything an element draws (type, strokes, radii, shadows) by s. */
-function scaleInternals(el: CanvasElement, s: number) {
+export function scaleInternals(el: CanvasElement, s: number) {
   if ('shadow' in el && el.shadow) {
     el.shadow = {
       ...el.shadow,
