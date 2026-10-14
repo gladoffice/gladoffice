@@ -4,7 +4,7 @@ import type { AgentPanelQueueStrings } from '../agent-panel-queue-strings'
 export default {
   title: 'Perubahan dalam antrean',
   count: '{count} / {max}',
-  locate: 'Temukan bagian teks',
+  locate: 'Tampilkan bagian teks',
   edit: 'Edit instruksi',
   instruction: 'Instruksi',
   discard: 'Buang perubahan dalam antrean',
