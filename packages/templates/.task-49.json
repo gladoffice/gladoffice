@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20944-jewel-horizon.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Create one landscape gouache illustration asset, no typography. Subject: an open small velvet engagement ring presentation box, an elegant gold band with a single pale gemstone inside; two loose silk ribbon ends, celebratory but intimate. Composition: box occupies the RIGHT half, left half is empty quiet color, straight horizon across middle separating a flat coral-pink sky (#efad9b) from deep forest-green tabletop (#204b41). Box open lid rises above horizon; foreground right golden-yellow silk lining (#f8dda0), forest-green outer box. Lighting: warm diffuse late afternoon. Medium: sophisticated hand-painted gouache packaging illustration, richly shaped forms and subtle brushwork, flat confident color regions, no gradients or photorealism. Mood joyful and intimate. No people, no words, no letters, no logos, no watermarks, no border. Landscape 3:2 composition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Gouache engagement ring box with yellow satin lining on a coral and green horizon.",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 125728
+    },
+    "local1000-20958-night-garden.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Asset: portrait 5:7 illustrated botanical border for a night garden wedding admission ticket. Subject: two small lovebirds at the top facing one another on curving branches, with climbing sweet pea flowers, seedpods, winding stems and finely cut leaves along the left and right edges and bottom. Composition: richly detailed pattern around an EMPTY CALM rectangular central region occupying x18%-82% and y20%-88%; outer border dense but graceful and asymmetric, central negative space dark plum. Medium: hand-carved botanical linocut, authentic carved irregular contours and hatch marks, printed in dusty pink (#edc3d5) and soft sage (#b2c4ab) on a deeply dark plum (#291b32) ground. Mood: affectionate, nocturnal, festive. Flat printed light, no gradients. Birds anatomically plausible with feather detail. No words, no letters, no numerals, no typography, no mockup, no border frame lines, no logos, no watermark. No realistic photographs.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Pink lovebirds and flowering sweet pea vines in a linocut border on dark plum.",
+      "width": 1060,
+      "height": 1484,
+      "bytes": 287706
+    },
+    "local1000-20963-studio-dawn.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Make a tall portrait illustration, 5:7 ratio, for the right half of a Paris Sunday morning yoga timetable poster. Subject: a single anonymous adult with short dark hair sitting calmly cross-legged on a yoga mat in a quiet old Paris studio, hands resting on knees, anatomy coherent, wearing loose vermilion trousers and a muted silver top. Behind them, an exceptionally tall arched studio window with delicate graphite ironwork, showing abstract rooftops in soft morning light, no literal recognizable monument. Composition: person lower-center, oversized arched window above, cropped architectural details, no signage, no typography. Medium: refined reduction linocut with broad carved shapes and fine directional hatching, editorial illustration, handmade ink texture. Palette: muted cool silver grey #e4e8e5 ground, charcoal graphite #26332f linework, single rich vermilion #b9452d accent for trousers and morning light. No cream, no gold, no blue, no green chromatic accent. Mood quiet, grounded, early morning. No words, no letters, no logos, no watermark, no photo-realism, no gradients, no border. Detailed real subject drawing, not a primitive geometric icon.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Graphite and vermilion linocut illustration of seated yoga beneath a Paris studio window at dawn.",
+      "width": 1060,
+      "height": 1484,
+      "bytes": 368204
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-engagement-we-engaged": "announcement-local1000-engagement-we-engaged-g20944",
+      "invitation-wedding-risograph-two-g649": "invitation-local1000-wedding-risograph-two-g20958",
+      "poster-yoga-wellness-retro-70s-g491": "poster-local1000-yoga-wellness-retro-70s-g20963"
+    }
+  }
+}
