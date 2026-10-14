@@ -2,7 +2,7 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Dostawca AI i ustawienia klucza lokalnego',
+  settingsSummary: 'Dostawca AI i lokalne ustawienia klucza',
   byokTitle: 'Użyj własnego klucza',
   byokNote:
     'GladOffice nie ma serwera AI, konta ani kredytów. Tylko kliknięcie Wyślij łączy się z wybranym dostawcą i może wiązać się z opłatami za jego API.',
