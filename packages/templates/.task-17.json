@@ -1,5 +1,18 @@
 {
   "assets": {
+    "local1000-20759-pressure-dial.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20759-pressure-dial.svg",
+      "description": "Original technical pen engraving of an unnumbered letterpress pressure gauge, with threaded regulator and vermilion needle.",
+      "width": 500,
+      "height": 800,
+      "bytes": 15380
+    },
     "local1000-20965-market-bouquet.svg": {
       "kind": "illustration",
       "method": "code",
@@ -16,7 +29,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "certificate-sports-tournament": "certificate-local1000-sports-tournament-g20965"
+      "certificate-sports-tournament": "certificate-local1000-sports-tournament-g20965",
+      "quote-literary-quote-monoline-line-g705": "quote-local1000-literary-quote-monoline-line-g20759"
     }
   }
 }
