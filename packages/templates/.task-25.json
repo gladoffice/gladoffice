@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20883-pineapple-chile-print.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. A single original handmade relief-print cutout for a Mexico City neighborhood taqueria zine: an expressive spiky pineapple tilted diagonally with a long curving chile pepper and two cilantro fronds clustered across its base, botanical ingredient detail, no taco, no dish, no lettering. Entire isolated silhouette on a pale cool-grey #E9EAEA background. Two ink tones ONLY: dark warm charcoal #30292B and chili red #B93635 with the background grey for carved highlights. Large irregular hand-cut gouge lines, torn print-edge character, rich pineapple diamond texture and individual cilantro leaf veins; visually sophisticated Mexican DIY community print, not generic vector clipart. Balanced diagonal composition filling square with generous border, no shadows outside silhouette, flat diffuse daylight, lively and warm. No text, no logos, no people, no frame.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 317014
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "business-card-mexican-taqueria-papel": "business-card-local1000-mexican-taqueria-papel-g20883"
+    }
+  }
+}
