@@ -52,6 +52,10 @@ export default {
   dropTitle: 'आपकी सभी फ़ाइलों के लिए एक जगह',
   dropText: 'खोलने के लिए कोई दस्तावेज़ कहीं भी छोड़ें। DOCX, XLSX, PPTX, PDF, Markdown और HTML।',
   browseFiles: 'फ़ाइलें ब्राउज़ करें',
+  clearHistory: 'इतिहास साफ़ करें',
+  clearHistoryTitle: 'हाल की फ़ाइलें साफ़ करें?',
+  clearHistoryText:
+    'सूची और इन फ़ाइलों की वे प्रतियाँ, जो यह ब्राउज़र रखता है, हटा दी जाएँगी। फ़ाइलें खुद नहीं हटाई जाएँगी। टैब में खुली फ़ाइलें बनी रहेंगी।',
   dropOverlayTitle: 'अपनी फ़ाइलें यहाँ छोड़ें',
   dropOverlayText: 'वे आपके डिवाइस पर ही रहती हैं।',
   closeTitle: 'अपने बदलाव सेव करें?',

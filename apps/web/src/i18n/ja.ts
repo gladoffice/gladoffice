@@ -53,6 +53,10 @@ export default {
   dropText:
     'ドキュメントをどこにでもドロップすると開きます。DOCX、XLSX、PPTX、PDF、Markdown、HTML に対応。',
   browseFiles: 'ファイルを参照',
+  clearHistory: '履歴を消去',
+  clearHistoryTitle: '最近のファイルを消去しますか？',
+  clearHistoryText:
+    'このブラウザーが保持しているリストとファイルのコピーを削除します。ファイル自体は削除されません。タブで開いているファイルは残ります。',
   dropOverlayTitle: 'ここにファイルをドロップ',
   dropOverlayText: 'ファイルはお使いのデバイスから出ません。',
   closeTitle: '変更を保存しますか？',

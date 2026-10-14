@@ -54,6 +54,10 @@ export default {
   dropText:
     'Solte um documento em qualquer lugar para abri-lo. DOCX, XLSX, PPTX, PDF, Markdown e HTML.',
   browseFiles: 'Procurar arquivos',
+  clearHistory: 'Limpar histórico',
+  clearHistoryTitle: 'Limpar os arquivos recentes?',
+  clearHistoryText:
+    'A lista e as cópias desses arquivos que este navegador mantém serão removidas. Os arquivos em si não são excluídos. Os arquivos abertos em uma aba permanecem.',
   dropOverlayTitle: 'Solte seus arquivos aqui',
   dropOverlayText: 'Eles ficam no seu dispositivo.',
   closeTitle: 'Salvar as alterações?',

@@ -52,6 +52,10 @@ export default {
   dropTitle: 'مكان لكل ملفاتك',
   dropText: 'أفلت مستندًا في أي مكان لفتحه. DOCX وXLSX وPPTX وPDF وMarkdown وHTML.',
   browseFiles: 'استعراض الملفات',
+  clearHistory: 'مسح السجل',
+  clearHistoryTitle: 'هل تريد مسح الملفات الأخيرة؟',
+  clearHistoryText:
+    'تتم إزالة القائمة والنسخ التي يحتفظ بها هذا المتصفح لهذه الملفات. لا تُحذف الملفات نفسها. تبقى الملفات المفتوحة في علامة تبويب.',
   dropOverlayTitle: 'أفلت ملفاتك هنا',
   dropOverlayText: 'تبقى على جهازك.',
   closeTitle: 'هل تريد حفظ التغييرات؟',

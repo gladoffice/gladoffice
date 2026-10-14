@@ -93,11 +93,13 @@
 <dialog
   id="confirm-dialog"
   class="shell-dialog"
+  aria-labelledby="confirm-title"
+  aria-describedby="confirm-message"
   bind:this={confirmDialog}
   onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
 >
   <form method="dialog">
-    <h2>{dialogs.confirm?.title ?? ''}</h2>
+    <h2 id="confirm-title">{dialogs.confirm?.title ?? ''}</h2>
     <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     <div class="dialog-actions">
       <button value="cancel" class="quiet-button">{t('cancel')}</button>

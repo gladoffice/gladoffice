@@ -53,6 +53,10 @@ export default {
   dropTitle: 'Místo pro všechny vaše soubory',
   dropText: 'Přetáhněte dokument kamkoli a otevře se. DOCX, XLSX, PPTX, PDF, Markdown a HTML.',
   browseFiles: 'Procházet soubory',
+  clearHistory: 'Vymazat historii',
+  clearHistoryTitle: 'Vymazat nedávné soubory?',
+  clearHistoryText:
+    'Seznam a kopie těchto souborů uložené v tomto prohlížeči budou odstraněny. Samotné soubory se nesmažou. Soubory otevřené na kartě zůstanou.',
   dropOverlayTitle: 'Sem přetáhněte soubory',
   dropOverlayText: 'Zůstanou ve vašem zařízení.',
   closeTitle: 'Uložit změny?',

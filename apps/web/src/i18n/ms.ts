@@ -54,6 +54,10 @@ export default {
   dropText:
     'Lepaskan dokumen di mana-mana untuk membukanya. DOCX, XLSX, PPTX, PDF, Markdown dan HTML.',
   browseFiles: 'Semak imbas fail',
+  clearHistory: 'Kosongkan sejarah',
+  clearHistoryTitle: 'Kosongkan fail terkini?',
+  clearHistoryText:
+    'Senarai dan salinan fail ini yang disimpan oleh pelayar ini akan dialih keluar. Fail itu sendiri tidak dipadam. Fail yang dibuka dalam tab kekal.',
   dropOverlayTitle: 'Lepaskan fail anda di sini',
   dropOverlayText: 'Fail kekal pada peranti anda.',
   closeTitle: 'Simpan perubahan anda?',

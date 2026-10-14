@@ -24,7 +24,9 @@ vi.mock('@gladoffice/platform', async (original) => ({
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+let confirmAnswer = true
 vi.mock('../src/lib/dialogs.svelte', () => ({
+  askConfirm: vi.fn(async () => confirmAnswer),
   askClose: vi.fn(async () => 'discard'),
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
@@ -448,4 +450,22 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   expect(f.notify.mock.calls.map(([m]: unknown[]) => (m as () => string)())).toContain(
     'recoveryAvailable',
   )
+})
+
+it('Clear history keeps the files open tabs show', async () => {
+  const other = officeFile('other', 'Other.docx', 'other')
+  await storage.write([
+    { store: 'files', key: 'other', value: { id: 'other', file: other, accessedAt: 2 } },
+  ])
+  workspace.createTab('docs', (await platform.files.get('report'))!)
+  await workspace.refreshRecent()
+  expect(workspace.recent.files.map((file) => file.id).sort()).toEqual(['other', 'report'])
+  // declining keeps everything
+  confirmAnswer = false
+  await workspace.clearRecent()
+  expect(workspace.recent.files).toHaveLength(2)
+  confirmAnswer = true
+  await workspace.clearRecent()
+  expect(workspace.recent.files.map((file) => file.id)).toEqual(['report'])
+  expect(await platform.files.get('other')).toBeUndefined()
 })

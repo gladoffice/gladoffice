@@ -52,6 +52,10 @@ export default {
   dropTitle: 'Một nơi cho mọi tệp của bạn',
   dropText: 'Thả tài liệu vào bất kỳ đâu để mở. Hỗ trợ DOCX, XLSX, PPTX, PDF, Markdown và HTML.',
   browseFiles: 'Duyệt tệp',
+  clearHistory: 'Xóa lịch sử',
+  clearHistoryTitle: 'Xóa các tệp gần đây?',
+  clearHistoryText:
+    'Danh sách và các bản sao của những tệp này mà trình duyệt này lưu giữ sẽ bị xóa. Bản thân các tệp không bị xóa. Các tệp đang mở trong thẻ vẫn được giữ lại.',
   dropOverlayTitle: 'Thả tệp của bạn vào đây',
   dropOverlayText: 'Tệp vẫn nằm trên thiết bị của bạn.',
   closeTitle: 'Lưu thay đổi?',

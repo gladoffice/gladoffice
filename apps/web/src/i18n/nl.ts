@@ -54,6 +54,10 @@ export default {
   dropText:
     'Zet een document ergens neer om het te openen. DOCX, XLSX, PPTX, PDF, Markdown en HTML.',
   browseFiles: 'Bestanden bladeren',
+  clearHistory: 'Geschiedenis wissen',
+  clearHistoryTitle: 'Recente bestanden wissen?',
+  clearHistoryText:
+    'De lijst en de kopieën van deze bestanden die deze browser bewaart, worden verwijderd. De bestanden zelf worden niet verwijderd. Bestanden die in een tabblad openstaan, blijven staan.',
   dropOverlayTitle: 'Zet je bestanden hier neer',
   dropOverlayText: 'Ze blijven op je apparaat.',
   closeTitle: 'Wijzigingen opslaan?',

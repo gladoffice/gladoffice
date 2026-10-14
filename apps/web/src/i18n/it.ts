@@ -53,6 +53,10 @@ export default {
   dropText:
     'Trascina un documento in qualsiasi punto per aprirlo. DOCX, XLSX, PPTX, PDF, Markdown e HTML.',
   browseFiles: 'Sfoglia file',
+  clearHistory: 'Cancella cronologia',
+  clearHistoryTitle: 'Cancellare i file recenti?',
+  clearHistoryText:
+    'L’elenco e le copie di questi file conservate da questo browser vengono rimossi. I file stessi non vengono eliminati. I file aperti in una scheda restano.',
   dropOverlayTitle: 'Rilascia qui i tuoi file',
   dropOverlayText: 'Restano sul tuo dispositivo.',
   closeTitle: 'Salvare le modifiche?',

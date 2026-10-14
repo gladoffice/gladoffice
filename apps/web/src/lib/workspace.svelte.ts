@@ -53,7 +53,7 @@ import { captureEditor } from '../capture-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
-import { askClose, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
+import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
@@ -942,6 +942,28 @@ export async function refreshRecent(): Promise<void> {
   } finally {
     recent.loaded = true
   }
+}
+
+/**
+ * Clear history (docs/spec/shell.md, Recent files): after the reader confirms, forget
+ * every recent file except those an open tab shows, which reopen from them.
+ */
+export async function clearRecent(): Promise<void> {
+  const open = new Set(workspace.tabs.map((tab) => tab.file?.id))
+  const ids = recent.files.map((file) => file.id).filter((id) => !open.has(id))
+  if (!ids.length) return
+  const confirmed = await askConfirm({
+    title: t('clearHistoryTitle'),
+    message: t('clearHistoryText'),
+    confirm: t('clearHistory'),
+  })
+  if (!confirmed) return
+  try {
+    await platform.files.forget(ids)
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  await refreshRecent()
 }
 
 /** Capture unsaved work before a reload the reader has confirmed. */

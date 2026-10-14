@@ -52,6 +52,10 @@ export default {
   dropTitle: '所有檔案都能放在這裡',
   dropText: '把檔案拖曳到任意位置即可開啟。支援 DOCX、XLSX、PPTX、PDF、Markdown 和 HTML。',
   browseFiles: '瀏覽檔案',
+  clearHistory: '清除歷史記錄',
+  clearHistoryTitle: '清除最近的檔案？',
+  clearHistoryText:
+    '清單以及此瀏覽器保存的這些檔案的副本將被移除，檔案本身不會被刪除。已在分頁中開啟的檔案會保留。',
   dropOverlayTitle: '把檔案拖曳到這裡',
   dropOverlayText: '檔案始終留在你的裝置上。',
   closeTitle: '要儲存變更嗎？',

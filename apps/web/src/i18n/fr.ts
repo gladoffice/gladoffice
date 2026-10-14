@@ -55,6 +55,10 @@ export default {
   dropText:
     'Déposez un document n’importe où pour l’ouvrir. DOCX, XLSX, PPTX, PDF, Markdown et HTML.',
   browseFiles: 'Parcourir les fichiers',
+  clearHistory: 'Effacer l’historique',
+  clearHistoryTitle: 'Effacer les fichiers récents ?',
+  clearHistoryText:
+    'La liste et les copies de ces fichiers conservées par ce navigateur sont supprimées. Les fichiers eux-mêmes ne sont pas supprimés. Les fichiers ouverts dans un onglet restent.',
   dropOverlayTitle: 'Déposez vos fichiers ici',
   dropOverlayText: 'Ils restent sur votre appareil.',
   closeTitle: 'Enregistrer vos modifications ?',

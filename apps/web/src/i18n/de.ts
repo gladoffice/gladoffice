@@ -55,6 +55,10 @@ export default {
   dropText:
     'Legen Sie ein Dokument irgendwo ab, um es zu öffnen. DOCX, XLSX, PPTX, PDF, Markdown und HTML.',
   browseFiles: 'Dateien durchsuchen',
+  clearHistory: 'Verlauf löschen',
+  clearHistoryTitle: 'Zuletzt verwendete Dateien löschen?',
+  clearHistoryText:
+    'Die Liste und die Kopien dieser Dateien, die dieser Browser speichert, werden entfernt. Die Dateien selbst werden nicht gelöscht. Dateien, die in einem Tab geöffnet sind, bleiben erhalten.',
   dropOverlayTitle: 'Dateien hier ablegen',
   dropOverlayText: 'Sie bleiben auf Ihrem Gerät.',
   closeTitle: 'Änderungen speichern?',

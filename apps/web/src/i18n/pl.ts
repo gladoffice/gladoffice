@@ -53,6 +53,10 @@ export default {
   dropText:
     'Upuść dokument w dowolnym miejscu, aby go otworzyć. DOCX, XLSX, PPTX, PDF, Markdown i HTML.',
   browseFiles: 'Przeglądaj pliki',
+  clearHistory: 'Wyczyść historię',
+  clearHistoryTitle: 'Wyczyścić ostatnie pliki?',
+  clearHistoryText:
+    'Lista oraz kopie tych plików przechowywane przez tę przeglądarkę zostaną usunięte. Same pliki nie zostaną usunięte. Pliki otwarte na karcie pozostaną.',
   dropOverlayTitle: 'Upuść pliki tutaj',
   dropOverlayText: 'Pozostają na Twoim urządzeniu.',
   closeTitle: 'Zapisać zmiany?',

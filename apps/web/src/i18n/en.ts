@@ -52,6 +52,10 @@ export const en = {
   dropTitle: 'A place for all your files',
   dropText: 'Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.',
   browseFiles: 'Browse files',
+  clearHistory: 'Clear history',
+  clearHistoryTitle: 'Clear recent files?',
+  clearHistoryText:
+    'The list and the copies this browser keeps of these files are removed. The files themselves are not deleted. Files open in a tab stay.',
   dropOverlayTitle: 'Drop your files here',
   dropOverlayText: 'They stay on your device.',
   closeTitle: 'Save your changes?',

@@ -291,6 +291,17 @@ describe('browser platform', () => {
     expect(pickers).not.toHaveBeenCalled()
   })
 
+  it('forgetting files removes them from recents and their handles', async () => {
+    const { platform, storage } = fixture()
+    const kept = await platform.files.fromFile(browserFile())
+    const gone = await platform.files.fromFile(browserFile())
+    await storage.write([{ store: 'handles', key: gone.id, value: { id: gone.id } }])
+    await platform.files.forget([gone.id])
+    expect((await platform.files.recent()).map((file) => file.id)).toEqual([kept.id])
+    expect(await platform.files.get(gone.id)).toBeUndefined()
+    expect(await storage.get('handles', gone.id)).toBeUndefined()
+  })
+
   it('preserves original binary bytes and isolates caller mutations', async () => {
     const { platform } = fixture()
     const imported = await platform.files.fromFile(browserFile())

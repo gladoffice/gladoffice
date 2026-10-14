@@ -53,6 +53,10 @@ export default {
   dropText:
     'Перетащите документ в любое место, чтобы открыть его. DOCX, XLSX, PPTX, PDF, Markdown и HTML.',
   browseFiles: 'Выбрать файлы',
+  clearHistory: 'Очистить историю',
+  clearHistoryTitle: 'Очистить недавние файлы?',
+  clearHistoryText:
+    'Список и копии этих файлов, которые хранит этот браузер, будут удалены. Сами файлы не удаляются. Файлы, открытые во вкладке, останутся.',
   dropOverlayTitle: 'Перетащите файлы сюда',
   dropOverlayText: 'Они останутся на вашем устройстве.',
   closeTitle: 'Сохранить изменения?',

@@ -90,6 +90,12 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
   `e2e/web/long-lists.spec.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+  - **Clear history** (shown while the list has entries) asks first, then empties the
+    list and the copies this browser keeps of those files; the files themselves are
+    untouched. Files an open tab shows stay, since the tab reopens from them.
+    Tests: `forgetting files removes them from recents and their handles`
+    (`packages/platform/tests/platform.test.ts`), `Clear history keeps the files open
+tabs show` (`apps/web/tests/workspace-recovery.test.ts`).
 - **Drop hint.** "A place for all your files": clicking anywhere on it browses for
   files. Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the

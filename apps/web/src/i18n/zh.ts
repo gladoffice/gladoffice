@@ -52,6 +52,10 @@ export default {
   dropTitle: '所有文件都能放在这里',
   dropText: '把文件拖到任意位置即可打开。支持 DOCX、XLSX、PPTX、PDF、Markdown 和 HTML。',
   browseFiles: '浏览文件',
+  clearHistory: '清除历史记录',
+  clearHistoryTitle: '清除最近的文件？',
+  clearHistoryText:
+    '列表以及此浏览器保存的这些文件的副本将被移除，文件本身不会被删除。已在标签页中打开的文件会保留。',
   dropOverlayTitle: '把文件拖到这里',
   dropOverlayText: '文件始终留在你的设备上。',
   closeTitle: '保存更改吗？',

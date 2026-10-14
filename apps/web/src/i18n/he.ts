@@ -52,6 +52,10 @@ export default {
   dropTitle: 'מקום לכל הקבצים שלך',
   dropText: 'אפשר לשחרר מסמך בכל מקום כדי לפתוח אותו. DOCX,‏ XLSX,‏ PPTX,‏ PDF,‏ Markdown ו-HTML.',
   browseFiles: 'עיון בקבצים',
+  clearHistory: 'ניקוי היסטוריה',
+  clearHistoryTitle: 'לנקות את הקבצים האחרונים?',
+  clearHistoryText:
+    'הרשימה והעותקים ששומר הדפדפן הזה של הקבצים האלה יוסרו. הקבצים עצמם לא יימחקו. קבצים הפתוחים בכרטיסייה יישארו.',
   dropOverlayTitle: 'שחררו את הקבצים כאן',
   dropOverlayText: 'הם נשארים במכשיר שלך.',
   closeTitle: 'לשמור את השינויים?',

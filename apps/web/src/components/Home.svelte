@@ -7,7 +7,14 @@
   import { prefetchEditor } from '../prefetch'
   import { templateCounts } from '../template-counts'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { recent, workspace, createTab, openFile, openFiles } from '../lib/workspace.svelte'
+  import {
+    clearRecent,
+    recent,
+    workspace,
+    createTab,
+    openFile,
+    openFiles,
+  } from '../lib/workspace.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
@@ -18,6 +25,10 @@
   let query = $state('')
   const filtered = $derived(
     recent.files.filter((file) => file.name.toLowerCase().includes(query.trim().toLowerCase())),
+  )
+  // files an open tab shows stay in the list (docs/spec/shell.md, Recent files)
+  const clearable = $derived(
+    recent.files.some((file) => !workspace.tabs.some((tab) => tab.file?.id === file.id)),
   )
   const dates = $derived(
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
@@ -98,15 +109,22 @@
         {t('recentFiles')}
         <span id="recent-count" class="count">{recent.files.length || ''}</span>
       </h2>
-      <label class="search-field"
-        >{@html icon('search')}<input
-          id="recent-search"
-          type="search"
-          placeholder={t('findRecent')}
-          aria-label={t('findRecent')}
-          bind:value={query}
-        /></label
-      >
+      <div class="recent-tools">
+        <label class="search-field"
+          >{@html icon('search')}<input
+            id="recent-search"
+            type="search"
+            placeholder={t('findRecent')}
+            aria-label={t('findRecent')}
+            bind:value={query}
+          /></label
+        >
+        {#if clearable}
+          <button class="quiet-button" onclick={() => void clearRecent()}
+            >{t('clearHistory')}</button
+          >
+        {/if}
+      </div>
     </div>
     <div id="recent-list" aria-live="polite">
       {#if !recent.loaded}

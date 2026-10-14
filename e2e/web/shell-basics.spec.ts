@@ -130,3 +130,23 @@ test('the header shows when the browser is offline', async ({ page, context }) =
   await context.setOffline(false)
   await expect(status).not.toHaveText('Offline')
 })
+
+test('Clear history asks first, then empties the recent files', async ({ page }, testInfo) => {
+  const notes = testInfo.outputPath('notes.txt')
+  await writeFile(notes, 'notes')
+  await pickFiles(page, [notes])
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await closeActive(page)
+  await expect(page.locator('#recent-count')).toHaveText('1')
+  const clear = page.getByRole('button', { name: 'Clear history', exact: true })
+  // declining keeps the list
+  await clear.click()
+  const dialog = page.getByRole('dialog', { name: 'Clear recent files?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(page.locator('#recent-count')).toHaveText('1')
+  await clear.click()
+  await dialog.getByRole('button', { name: 'Clear history', exact: true }).click()
+  await expect(page.locator('.recent-files li')).toHaveCount(0)
+  await expect(clear).toHaveCount(0)
+})

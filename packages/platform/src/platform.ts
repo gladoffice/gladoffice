@@ -358,6 +358,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
             .sort((a, b) => b.accessedAt - a.accessedAt)
             .map((entry) => copyOfficeFile(entry.file))
         }),
+      forget: (ids) =>
+        visible('Clear recent files', () =>
+          storage.write(
+            ids.flatMap((id) => [
+              { store: 'files', key: id, delete: true } as const,
+              { store: 'handles', key: id, delete: true } as const,
+            ]),
+          ),
+        ),
       lastSaveResult(id) {
         const result = saveResults.get(id)
         return result ? { ...result, file: copyOfficeFile(result.file) } : undefined

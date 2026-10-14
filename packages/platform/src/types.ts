@@ -171,6 +171,8 @@ export interface Platform {
     export(file: OfficeFile): Promise<SaveResult['method']>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>
+    /** Drop files from the recent list, with the copies and handles kept for them. */
+    forget(ids: string[]): Promise<void>
     lastSaveResult(id: string): SaveResult | undefined
   }
   settings: {

@@ -53,6 +53,10 @@ export default {
   dropText:
     'Lepaskan dokumen di mana saja untuk membukanya. DOCX, XLSX, PPTX, PDF, Markdown, dan HTML.',
   browseFiles: 'Telusuri file',
+  clearHistory: 'Hapus riwayat',
+  clearHistoryTitle: 'Hapus file terbaru?',
+  clearHistoryText:
+    'Daftar dan salinan file ini yang disimpan browser ini akan dihapus. File aslinya tidak ikut terhapus. File yang terbuka di tab tetap ada.',
   dropOverlayTitle: 'Lepaskan file Anda di sini',
   dropOverlayText: 'File tetap berada di perangkat Anda.',
   closeTitle: 'Simpan perubahan?',

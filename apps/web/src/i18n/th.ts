@@ -52,6 +52,10 @@ export default {
   dropTitle: 'ที่สำหรับไฟล์ทั้งหมดของคุณ',
   dropText: 'วางเอกสารที่ใดก็ได้เพื่อเปิด รองรับ DOCX, XLSX, PPTX, PDF, Markdown และ HTML',
   browseFiles: 'เลือกไฟล์',
+  clearHistory: 'ล้างประวัติ',
+  clearHistoryTitle: 'ล้างไฟล์ล่าสุดหรือไม่',
+  clearHistoryText:
+    'รายการและสำเนาของไฟล์เหล่านี้ที่เบราว์เซอร์นี้เก็บไว้จะถูกลบออก ตัวไฟล์เองจะไม่ถูกลบ ไฟล์ที่เปิดอยู่ในแท็บจะยังคงอยู่',
   dropOverlayTitle: 'วางไฟล์ของคุณที่นี่',
   dropOverlayText: 'ไฟล์จะอยู่บนอุปกรณ์ของคุณ',
   closeTitle: 'บันทึกการเปลี่ยนแปลงหรือไม่?',

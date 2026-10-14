@@ -54,6 +54,10 @@ export default {
   dropText:
     '문서를 아무 곳에나 끌어다 놓으면 열립니다. DOCX, XLSX, PPTX, PDF, Markdown, HTML을 지원합니다.',
   browseFiles: '파일 찾아보기',
+  clearHistory: '기록 지우기',
+  clearHistoryTitle: '최근 파일을 지울까요?',
+  clearHistoryText:
+    '목록과 이 브라우저에 보관된 이 파일들의 사본이 삭제됩니다. 파일 자체는 삭제되지 않습니다. 탭에서 열려 있는 파일은 그대로 유지됩니다.',
   dropOverlayTitle: '여기에 파일을 놓으세요',
   dropOverlayText: '파일은 기기에서 벗어나지 않습니다.',
   closeTitle: '변경 내용을 저장할까요?',
