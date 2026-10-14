@@ -139,6 +139,33 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
     expect((cjk as ExportFace).substitutes).toBe('SimSun')
   })
 
+  it('the CJK fallback is cut once for the PDF text and the page pictures', async () => {
+    const requested = serveOwnOrigin()
+    const files = () => requested.filter((url) => url.split('?')[0]!.endsWith('.woff2')).length
+    const { sheet } = sheetWith(`'SimSun','Noto Sans CJK SC',sans-serif`, '中文导出测试')
+    const prepared = await exportFonts([sheet], ['SimSun'])
+    const cut = files()
+    expect(cut).toBeGreaterThan(0)
+    // the page pictures ask again for the same characters: nothing is cut again
+    for (let picture = 0; picture < 3; picture++) {
+      const faces = (await prepared.cjk('中文导出测试'))!
+      expect(files()).toBe(cut)
+      expect(faces.map((face) => face.text).join('')).toHaveLength(6)
+      expect(new Set(faces.flatMap((face) => [...face.text]))).toEqual(new Set('中文导出测试'))
+    }
+    // a picture that also needs characters the text did not: only those are cut, and
+    // each face is given with just the characters asked of it
+    const faces = (await prepared.cjk('中文A'))!
+    expect(files()).toBe(cut + 1)
+    expect(faces.map((face) => face.text).join('')).toHaveLength(3)
+    expect(new Set(faces.flatMap((face) => [...face.text]))).toEqual(new Set('中文A'))
+    for (const face of faces) {
+      const font = fontkit.create(face.bytes)
+      for (const char of face.text)
+        expect(font.hasGlyphForCodePoint(char.codePointAt(0)!)).toBe(true)
+    }
+  })
+
   it("an export without a font's bytes names the font in its notice", async () => {
     serveOwnOrigin()
     // a device font without Local Font Access, and a calibrated GladOffice name

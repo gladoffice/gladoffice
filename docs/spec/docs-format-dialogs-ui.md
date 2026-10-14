@@ -19,7 +19,9 @@ field, and Escape closes the popup (not the dialog) and returns focus to the fie
 Device fonts follow fonts.md: every installed font is listed only after the picker's
 "Show all fonts on this device" row is clicked, never from opening the field; a
 denial is not remembered. The document's own fonts are listed under "In this
-document". The New and Modify Style dialog's font field is the same field.
+document", and an Office family the probe does not find (Calibri on a machine
+without it) is listed only there. The New and Modify Style dialog's font field is
+the same field.
 
 Below 640px, Font's color/effects and kerning rows wrap within the dialog content
 width. Checkbox labels may wrap, while their native inputs remain intact and
@@ -55,6 +57,7 @@ Acceptance criteria (test names):
 - `Font dialog lists every device font only from the picker's own click and asks again after a denial`
 - `Font dialog font fields pick through the shared picker and Escape closes only the picker`
 - `the Style dialog picks its font through the shared picker`
+- `Docs font dialogs list an Office font only when it is installed or the document uses it`
 
 - `Font dialog rejects a changed selection instead of formatting another paragraph`
 - `Paragraph dialog rejects a changed selection instead of formatting another paragraph`

@@ -1,21 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
+  import { documentFonts, loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
   import FontField from './FontField.svelte'
   let {
     level,
     onChange,
     lang,
     canEdit = true,
+    editor,
   }: {
     level: CustomNumberingLevel
     onChange: (patch: Partial<CustomNumberingLevel>) => void
     lang: Lang
     canEdit?: boolean
+    /** the dialog's editor: its document's fonts are listed in the picker */
+    editor?: Editor
   } = $props()
   const t = (key: StringKey) => translate(lang, key)
 </script>
@@ -29,6 +33,7 @@
         placeholder={t('ribbonAuto')}
         {lang}
         disabled={!canEdit}
+        documentFamilies={() => (editor ? documentFonts(editor) : [])}
         onPick={(font) => {
           onChange({ font })
           loadGladOfficeFonts([font])

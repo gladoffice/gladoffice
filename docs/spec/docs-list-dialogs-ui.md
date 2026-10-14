@@ -8,7 +8,8 @@ adapters preserving their public exports and callback signatures. The dialogs
 reuse existing list presets, number formatting, document/recent preset helpers,
 dropdown, modal and exact-twip length controls; the marker font field opens the
 shared font picker (docs/spec/fonts.md), with an Automatic button beside it that
-clears the font. The host continues
+clears the font. Like the Font dialog's fields, it lists the document's own fonts
+under "In this document" and no Office family the device does not have. The host continues
 to own numbering definitions, picture registration, recent-list storage and undoable
 editor operations. Cancel creates no numbering definitions or picture assets.
 
@@ -82,6 +83,7 @@ Acceptance criteria:
 - `Svelte list dialogs still close after an OK the host did not close`
 - `the list preview quotes a bullet font whose name needs quoting`
 - `the marker font field picks through the shared picker and Automatic clears it`
+- `the marker font field lists the document's fonts and no uninstalled Office font`
 - `Svelte list dialogs reject stale editors, selections and late permission changes`
 - `Svelte list dialogs apply only to their captured list-capable target`
 - `Svelte list dialogs preserve drafts and focus in all 21 languages`

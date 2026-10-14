@@ -75,6 +75,7 @@ Acceptance criteria (test names):
 - refuses retained menu handlers after permission loss, destruction or document replacement
 - preserves drafts and focus across all 21 live languages and same-document rerenders
 - lists every device font only after the picker's own click and asks again after a denial
+- `the ribbon font box applies an Office font that is not installed`
 - delegates size steps to the persistent controller and preserves explicit size commits
 - keeps the font box focused while the shared picker is open
 - `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
