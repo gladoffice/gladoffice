@@ -1,0 +1,22 @@
+---
+id: wayang
+dimension: style
+name: "Wayang kulit"
+summary: "Des silhouettes de profil allongées découpées dans le cuir, percées comme de la dentelle, rehaussées d’or, devant un écran ambré."
+swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
+winsBack: []
+finish: [matte, metallic]
+tier: short
+---
+
+## Technique
+Découper le sujet en silhouette de profil plate et allongée dans une peau, aux parties longues et fines, au contour orné. Percer toute la surface de trous serrés comme une dentelle, en rangs de points, d’écailles et de volutes, pour que la lumière passe en motifs. Peindre les détails en or, rouge et noir, et ajouter de fines baguettes de corne. La placer devant un écran ambré éclairé par une lampe à huile, une ombre douce à côté, le reste dans le noir.
+
+## En appoint
+N’emprunter que le motif de trous en dentelle, éclairé par derrière.
+
+## À éviter
+Personnages nommés des épopées, divinités, découpes lisses sans perçage, proportions de dessin animé, lumière blanche et froide.
+
+## Modèle de prompt d’image
+`Wayang kulit shadow-puppet style showing {subject}: the subject cut as a flat elongated profile silhouette from hide, punched with dense lace-like holes, details painted in gold, red and black, thin horn rods, glowing warm amber screen with a soft cast shadow, dark surround. No text, no logos, no faces, no deities, no religious figures.`

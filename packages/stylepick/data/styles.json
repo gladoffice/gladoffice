@@ -12741,7 +12741,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Jamaican dancehall poster aesthetic: hand-painted bold shapes, red, gold and green blocks, sound-system speakers.",
+    "prompt": "Jamaican dancehall poster aesthetic: hand-painted bold shapes, fluorescent pink, yellow, green and orange on black, stacked sound-system speaker boxes, no readable text.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -12775,7 +12775,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Mexican cantina and lotería-card aesthetic: bold outlined illustrations, papel-picado colors, worn paint.",
+    "prompt": "Mexican cantina aesthetic: bold outlined illustrations like old printed card-game cards, papel-picado colours, worn paint.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -12859,7 +12859,7 @@
   },
   {
     "id": "trencadis",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "碎瓷马赛克",
       "en": "Trencadís"
@@ -12893,7 +12893,7 @@
   },
   {
     "id": "czech-cubism",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "捷克立体主义",
       "en": "Czech Cubism"
@@ -12995,7 +12995,7 @@
   },
   {
     "id": "danish-modern",
-    "family": "world-contemporary",
+    "family": "design",
     "name": {
       "zh": "丹麦现代",
       "en": "Danish modern"
@@ -13063,7 +13063,7 @@
   },
   {
     "id": "greek-geometric",
-    "family": "world-contemporary",
+    "family": "art-movement",
     "name": {
       "zh": "希腊几何纹",
       "en": "Greek geometric"
@@ -13119,7 +13119,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Balkan kilim weaving: stepped diamonds and hooked motifs in madder red, indigo and natural wool.",
-    "avoid": null,
+    "avoid": "带钩十字形",
     "note": null,
     "method": "image",
     "regions": [
@@ -13156,7 +13156,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Baltic folk weaving: fine geometric sun and cross-like patterns in red and white linen, no religious symbols.",
-    "avoid": null,
+    "avoid": "带钩十字等火焰十字形",
     "note": null,
     "method": "image",
     "regions": [
@@ -13227,7 +13227,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Georgian decorative ornament: carved stone interlace and vine borders, warm sandstone tones.",
-    "avoid": null,
+    "avoid": "十字架和教堂图像",
     "note": null,
     "method": "image",
     "regions": [
@@ -13261,7 +13261,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Armenian carpet patterns: large medallions and dragon-like stylized motifs in deep red and indigo.",
-    "avoid": null,
+    "avoid": "带钩十字形",
     "note": null,
     "method": "image",
     "regions": [
@@ -13638,7 +13638,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Ethiopian handwoven cotton with bright tibeb borders on white cloth.",
-    "avoid": null,
+    "avoid": "十字架",
     "note": null,
     "method": "image",
     "regions": [
@@ -13744,8 +13744,7 @@
     "note": null,
     "method": "image",
     "regions": [
-      "ID",
-      "MY"
+      "ID"
     ],
     "breadth": "general",
     "stimulus": false,
@@ -13776,7 +13775,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Wayang kulit puppetry: intricately punched leather puppets with elongated stylized forms against a glowing screen.",
     "avoid": null,
-    "note": null,
+    "note": "只取皮影的镂刻、轮廓和光影，不画史诗人物和神祇",
     "method": "image",
     "regions": [
       "ID"
@@ -34362,6 +34361,1351 @@
     "note": null,
     "method": "image",
     "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "light-academia",
+    "family": "genre",
+    "name": {
+      "zh": "明亮学院",
+      "en": "Light academia"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Light academia: a sunlit study with cream linen, a pale oak desk, open books and pressed flowers, plaster mouldings and marble fragments, warm ivory, beige and soft sage.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cassette-futurism",
+    "family": "genre",
+    "name": {
+      "zh": "卡带未来主义",
+      "en": "Cassette futurism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cassette futurism: a retro sci-fi control room of chunky beige and grey consoles, monochrome green and amber CRT readouts, banks of toggle switches, coiled cables and tape drives under hazy fluorescent light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lunarpunk",
+    "family": "genre",
+    "name": {
+      "zh": "月光朋克",
+      "en": "Lunarpunk"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lunarpunk: a moonlit eco-city of organic towers wrapped in vines, bioluminescent plants and fungi glowing teal and violet, soft silver moonlight on still water.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "seapunk",
+    "family": "genre",
+    "name": {
+      "zh": "海洋朋克",
+      "en": "Seapunk"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Seapunk: early-2010s web aesthetic of rendered aqua water ripples, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green over tiled backgrounds.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mecha",
+    "family": "genre",
+    "name": {
+      "zh": "机甲",
+      "en": "Mecha"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mecha: a giant piloted robot built from hard-surface armour plates, panel lines, hydraulic joints and thrusters, worn paint with hazard stripes and stencil markings, seen from a low heroic angle against a wide sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "post-apocalyptic",
+    "family": "genre",
+    "name": {
+      "zh": "末世废土",
+      "en": "Post-apocalyptic wasteland"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "黑暗"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Post-apocalyptic wasteland: a ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached and rust-brown palette.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gorpcore",
+    "family": "genre",
+    "name": {
+      "zh": "山系户外",
+      "en": "Gorpcore"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gorpcore: technical outdoor gear as a still life, ripstop nylon, fleece and webbing straps, carabiners and cord locks, topographic-map patterns, olive, stone and burnt orange with one hi-vis accent.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "techwear",
+    "family": "genre",
+    "name": {
+      "zh": "机能风",
+      "en": "Techwear"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Techwear: matte black technical garments as a still life, waterproof shells with taped seams, utility straps, magnetic buckles and modular pouches, in a wet city night under cold grey light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hauntology",
+    "family": "genre",
+    "name": {
+      "zh": "幽灵怀旧",
+      "en": "Hauntology"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hauntology: faded 1970s public-information and educational print, mustard, teal and brown, simple geometric emblems, softly blurred photographs of empty playgrounds and concrete estates, worn paper and slight colour drift.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "analog-horror",
+    "family": "genre",
+    "name": {
+      "zh": "模拟恐怖",
+      "en": "Analog horror"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "怪诞",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Analog horror: a degraded VHS frame of an ordinary place, tracking lines and colour bleed, washed-out test-card colours, heavy tape noise, an on-screen bar with no readable text, something small and wrong in the corner.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "vintage-halloween",
+    "family": "genre",
+    "name": {
+      "zh": "复古万圣节",
+      "en": "Vintage Halloween"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Vintage Halloween: 1930s to 1950s die-cut paper decorations, grinning jack-o-lanterns, arched black cats, bats, owls and crescent moons, crepe-paper fringe and honeycomb tissue, flat orange and black on aged cream.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "giallo",
+    "family": "genre",
+    "name": {
+      "zh": "铅黄惊悚",
+      "en": "Giallo"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "夸张",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Giallo: 1970s Italian thriller look, saturated red, blue and green gel lighting, glossy black surfaces, mirrors and modernist interiors, deep shadows and lurid contrast.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kaiju",
+    "family": "genre",
+    "name": {
+      "zh": "怪兽特摄",
+      "en": "Kaiju special effects"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kaiju special-effects film: a towering monster suit among miniature model buildings, practical smoke and sparks, scaled-down power lines and tanks, slightly flat stage lighting and visible model craft.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "vintage-circus",
+    "family": "genre",
+    "name": {
+      "zh": "复古马戏团",
+      "en": "Vintage circus"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Vintage circus: a striped canvas big top in red and cream, gold scrollwork borders, marquee bulbs, painted wooden wagons and star-spangled drums, in lithograph-poster colour.",
+    "avoid": "小丑的脸、关在笼里或表演中的动物",
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "disco",
+    "family": "genre",
+    "name": {
+      "zh": "迪斯科",
+      "en": "Disco"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Disco: 1970s nightclub glamour, a mirror ball scattering spots of light, light-up floor tiles, chrome, glitter and lamé, warm orange, magenta and gold against deep purple.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "coquette",
+    "family": "genre",
+    "name": {
+      "zh": "少女蝴蝶结风",
+      "en": "Coquette"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "温和",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Coquette: satin bows and ribbons, lace trim, pearls, heart shapes and tiny florals, blush pink, ivory and pale cream in soft window light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "folk-horror",
+    "family": "genre",
+    "name": {
+      "zh": "民俗恐怖",
+      "en": "Folk horror"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怪诞",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Folk horror: unsettling rural daylight, tall grass and standing stones, woven straw figures and corn dollies, wildflower garlands on a wooden pole, faded greens and wheat gold, a stillness that feels wrong.",
+    "avoid": "献祭场面、戴面具的人、真实的宗教仪式",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "celestial",
+    "family": "genre",
+    "name": {
+      "zh": "天体星象",
+      "en": "Celestial"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Celestial motifs: fine gold line drawings of suns, crescent moons, stars and constellation lines on deep midnight blue, thin orbit rings and dotted star charts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "boho",
+    "family": "genre",
+    "name": {
+      "zh": "波西米亚风",
+      "en": "Boho"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Boho interior: layered textiles and natural materials, macramé hangings, rattan and woven baskets, terracotta pots, dried pampas grass and patterned rugs, warm rust, sand and olive in soft afternoon light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "curiosity-cabinet",
+    "family": "genre",
+    "name": {
+      "zh": "珍奇柜",
+      "en": "Cabinet of curiosities"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cabinet of curiosities: dark wooden cabinets and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight on brass.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "clockpunk",
+    "family": "genre",
+    "name": {
+      "zh": "发条朋克",
+      "en": "Clockpunk"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Clockpunk: Renaissance-era clockwork inventions, walnut and bronze gears, wooden wings on linen frames, astrolabes and brass escapements, sepia ink sketches on parchment, warm workshop daylight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "scenecore",
+    "family": "genre",
+    "name": {
+      "zh": "Scene 潮流风",
+      "en": "Scenecore"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Scenecore: late-2000s web aesthetic of neon rainbow zebra and leopard prints, pixel hearts and stars, checkerboard, glitter graphics and plastic bead bracelets, hot pink, lime and electric blue on black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "space-opera",
+    "family": "genre",
+    "name": {
+      "zh": "太空歌剧",
+      "en": "Space opera"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Space opera: colossal ornate starships with sweeping hulls above ringed planets, twin suns and painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "surf-retro",
+    "family": "genre",
+    "name": {
+      "zh": "复古冲浪",
+      "en": "Retro surf"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Retro surf culture: 1960s longboards with racing stripes and tinted resin, sun-faded teal, coral and sand, hand-painted curling waves, wax texture and salt-bleached wood, a wide flat horizon.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cryptidcore",
+    "family": "genre",
+    "name": {
+      "zh": "神秘生物核",
+      "en": "Cryptidcore"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cryptidcore: blurry trail-camera frames of foggy pine forests at dusk, grainy flash on wet ferns, a vague shape far between the trees, roadside motel and campground kitsch, muddy greens and faded orange.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sashiko",
+    "family": "east-asian",
+    "name": {
+      "zh": "刺子绣",
+      "en": "Sashiko"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sashiko: Japanese running-stitch embroidery in white cotton thread on indigo cloth, dense geometric patterns of hemp-leaf stars, overlapping waves and interlocking circles, even rice-grain stitches.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "shibori",
+    "family": "east-asian",
+    "name": {
+      "zh": "日本绞染",
+      "en": "Shibori"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shibori: Japanese shaped-resist indigo dyeing, pole-wrapped diagonal streaks, folded and clamped grids, stitched dots and soft feathered edges, deep indigo to pale blue on white cotton or silk.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "maki-e",
+    "family": "east-asian",
+    "name": {
+      "zh": "莳绘",
+      "en": "Maki-e lacquer"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Maki-e lacquerware: gold and silver powder sprinkled into wet lacquer on glossy black boxes and trays, autumn grasses, waves and plum branches, gradations from dense gold to scattered flecks, slightly raised gold relief.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kumiko",
+    "family": "east-asian",
+    "name": {
+      "zh": "组子细工",
+      "en": "Kumiko woodwork"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kumiko woodwork: a Japanese lattice of thin hinoki strips fitted without nails into repeating hemp-leaf, star and diamond patterns, pale wood against paper-backed light, crisp shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "karesansui",
+    "family": "east-asian",
+    "name": {
+      "zh": "枯山水",
+      "en": "Karesansui dry garden"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Karesansui dry garden: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, a plain clay wall, even overcast light seen from a veranda.",
+    "avoid": null,
+    "note": "取砾石、石组和苔的布局；不画寺院建筑、佛像和法器。",
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "goryeo-celadon",
+    "family": "east-asian",
+    "name": {
+      "zh": "高丽镶嵌青瓷",
+      "en": "Goryeo inlaid celadon"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Goryeo inlaid celadon: translucent jade-green glaze over carved stoneware, cranes, clouds, willows and chrysanthemums inlaid in white and black slip, fine crackle, gently swelling vase and bowl forms.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hwagak",
+    "family": "east-asian",
+    "name": {
+      "zh": "华角",
+      "en": "Hwagak ox-horn painting"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hwagak ox-horn painting: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds set into a grid on small boxes and chests, glossy surface.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "onggi",
+    "family": "east-asian",
+    "name": {
+      "zh": "韩国瓮器",
+      "en": "Onggi earthenware"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Onggi: Korean breathable earthenware jars in dark brown ash glaze with rivulets, swift finger-drawn plant and wave lines through the glaze, rows of round crocks in a sunny courtyard.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tang-sancai",
+    "family": "east-asian",
+    "name": {
+      "zh": "唐三彩",
+      "en": "Tang sancai glaze"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tang sancai: lead-glazed earthenware in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface with pale clay showing at the base.",
+    "avoid": null,
+    "note": "取三彩釉的流淌与配色，用于器物和动物造型；不做镇墓兽、天王俑等丧葬与宗教形象。",
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fencai",
+    "family": "east-asian",
+    "name": {
+      "zh": "粉彩瓷",
+      "en": "Famille rose porcelain"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Famille rose porcelain: soft opaque overglaze enamels on white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with shaded petals, fine black outlines and gold rims.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "carved-cinnabar-lacquer",
+    "family": "east-asian",
+    "name": {
+      "zh": "剔红雕漆",
+      "en": "Carved cinnabar lacquer"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Carved cinnabar lacquer: dozens of red lacquer layers carved in deep relief, dense flowers, scrolling clouds and diaper grounds, crisp undercut edges, warm vermilion with dark ochre shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "jiangnan-garden",
+    "family": "east-asian",
+    "name": {
+      "zh": "江南园林",
+      "en": "Jiangnan classical garden"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Jiangnan classical garden: white plaster walls and grey tiled roofs, moon gates and patterned lattice windows framing views, eroded limestone rockery, a still lotus pond and covered walkways in misty grey-green light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "big-flower-cloth",
+    "family": "east-asian",
+    "name": {
+      "zh": "大花布",
+      "en": "Big-flower cotton print"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Big-flower cotton print: oversized peonies and leaves printed flat on saturated red, green or blue cotton, bold pink and white petals with simple outlines, a dense cheerful repeat used for quilts and curtains.",
+    "avoid": null,
+    "note": "北方大花布和台湾客家花布共用这一印花样式。",
+    "method": "image",
+    "regions": [
+      "CN",
+      "TW"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "taiwan-street-facade",
+    "family": "east-asian",
+    "name": {
+      "zh": "台湾老街立面",
+      "en": "Taiwanese old-street facade"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Taiwanese old-street facades: two-storey red-brick shophouses with arcaded walkways, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TW"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mongol-painted-furniture",
+    "family": "east-asian",
+    "name": {
+      "zh": "蒙古彩绘家具",
+      "en": "Mongolian painted furniture"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mongolian painted furniture: orange-red wooden chests, cabinets and low tables painted with interlocking khee scrollwork and cloud bands in blue, green, white and gold, symmetrical panels framed by fine borders.",
+    "avoid": null,
+    "note": "取世俗的回纹卷草和云纹；不用吉祥结等佛教符号。",
+    "method": "image",
+    "regions": [
+      "MN"
+    ],
     "breadth": "niche",
     "stimulus": false,
     "batch": null
