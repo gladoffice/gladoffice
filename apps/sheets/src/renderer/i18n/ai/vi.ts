@@ -33,8 +33,8 @@ export const vi = {
   aiToolFindErrors: 'Đã quét tìm lỗi công thức (tìm thấy {count} lỗi)',
   aiToolSelectRange: 'Chọn dải ô',
   aiToolSelectRangeOf: 'Đã chọn {range}',
-  aiToolTracePrecedents: 'Theo dõi ô tiền đề',
-  aiToolTracePrecedentsOf: 'Đã theo dõi ô tiền đề của {address}',
-  aiToolTraceDependents: 'Theo dõi ô phụ thuộc',
-  aiToolTraceDependentsOf: 'Đã theo dõi ô phụ thuộc của {address} ({count})',
+  aiToolTracePrecedents: 'Dò ô tiền nhiệm',
+  aiToolTracePrecedentsOf: 'Đã dò ô tiền nhiệm của {address}',
+  aiToolTraceDependents: 'Dò ô phụ thuộc',
+  aiToolTraceDependentsOf: 'Đã dò ô phụ thuộc của {address} ({count})',
 } satisfies Record<keyof typeof zh, string>

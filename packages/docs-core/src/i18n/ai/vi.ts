@@ -4,9 +4,9 @@ import type { zh } from './zh'
 
 export const vi = {
   aiOpenAssistant: 'Mở trợ lý AI',
-  aiSummarizeBtn: 'AI Tóm tắt',
+  aiSummarizeBtn: 'Tóm tắt bằng AI',
   aiSummarizePrompt: 'Tóm tắt nội dung chính và các ý quan trọng của tài liệu này',
-  aiPolishBtn: 'AI Trau chuốt',
+  aiPolishBtn: 'Trau chuốt bằng AI',
   aiPolishPrompt: 'Trau chuốt toàn bộ tài liệu để văn phong rõ ràng và trôi chảy hơn',
   aiPolishSelectionPrompt: 'Trau chuốt nội dung đã chọn để văn phong rõ ràng và trôi chảy hơn',
   aiAskBtn: 'Hỏi AI',
@@ -41,7 +41,7 @@ export const vi = {
   aiSumReadNotes: 'Đọc ghi chú',
   aiSumAddComment: 'Đã thêm nhận xét',
   aiSumDeleteComment: 'Đã xóa nhận xét',
-  aiTidyBtn: 'AI Định dạng',
+  aiTidyBtn: 'Định dạng bằng AI',
   aiTidyPrompt:
     'Sắp xếp lại định dạng tài liệu — ví dụ: sửa các cấp tiêu đề, đồng nhất định dạng danh sách, loại bỏ in đậm và in nghiêng không cần thiết, đồng thời làm cho thụt lề đoạn văn nhất quán. Chỉ điều chỉnh định dạng — không thay đổi bất kỳ nội dung văn bản nào',
   aiStop: 'Dừng',
@@ -74,8 +74,8 @@ export const vi = {
   aiSumInsertedChart: 'Đã chèn biểu đồ "{title}"',
   aiSumEditChart: 'Chỉnh sửa biểu đồ',
   aiSumEditedChart: 'Đã chỉnh sửa dữ liệu biểu đồ (khối {index})',
-  aiSumSetHeader: 'Đã cập nhật tiêu đề đầu trang',
-  aiSumSetFooter: 'Đã cập nhật tiêu đề chân trang',
+  aiSumSetHeader: 'Đã cập nhật đầu trang',
+  aiSumSetFooter: 'Đã cập nhật chân trang',
   aiSumSetPageSetup: 'Đã cập nhật thiết lập trang',
   aiSumInsertSectionBreak: 'Đã chèn dấu ngắt phần',
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
