@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20877-housewarming-key.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20877-housewarming-key.svg",
+      "description": "Original papercut key and climbing housewarming garden on raspberry and navy.",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 26596
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "quote-realestate-just-sold-luxe": "quote-local1000-realestate-just-sold-luxe-g20877"
+    }
+  }
+}
