@@ -25,12 +25,26 @@
       "width": 1123,
       "height": 794,
       "bytes": 27682
+    },
+    "local1000-20980-tea-thread.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20980-tea-thread.svg",
+      "description": "A tea shoot rendered with directional satin stitches on an indigo warp-and-weft field.",
+      "width": 600,
+      "height": 390,
+      "bytes": 86829
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "invitation-wedding-editorial-magazine-g639": "invitation-local1000-wedding-editorial-magazine-g20957",
-      "certificate-morocco-zellige-calligraphy-art": "certificate-local1000-morocco-zellige-calligraphy-art-g20973"
+      "certificate-morocco-zellige-calligraphy-art": "certificate-local1000-morocco-zellige-calligraphy-art-g20973",
+      "email-newsletter-hand-drawn-g759": "email-local1000-newsletter-hand-drawn-g20980"
     }
   }
 }
