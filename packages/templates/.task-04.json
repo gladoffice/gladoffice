@@ -25,12 +25,26 @@
       "width": 1254,
       "height": 1254,
       "bytes": 365944
+    },
+    "local1000-20871-marigold-zine.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. A portrait 4:5 Mexican remembrance zine collage background, project-original handmade print artwork for a Dia de Muertos photo collage. Close-up paper-cut and relief-printed cempasuchil marigold blossoms, with intricate many-layered ruffled petals, a few loose petals and torn geometric scraps from tissue banners. NO skulls, no people, no portraits. Composition: upper quarter is mostly calm deep violet #4e205f; a bold torn orange paper strip travels diagonally from middle left toward lower right; big flower clusters hug the left and right margins and the lower left corner. Keep central vertical region and two broad lower bands sparse so independent editable photo frames can overlay them. Full confident palette: violet #4e205f ground, marigold-orange #ee7d24 flowers and torn paper, magenta #c5226a overprints, warm yellow #ffe1a0 flower highlights. Dry ink speckle, visible cut-paper edges and relief-print hatch marks, flat scan, diffuse daylight with no dimensional scene. Respectful, warm, handmade remembrance mood. No words, letters, numbers, logos, watermarks, frames, photographs or UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Relief-print marigolds and diagonal torn orange paper on violet for a remembrance zine.",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 333080
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "quote-ebru-marbling-yol-sozu-g1220": "quote-local1000-ebru-marbling-yol-sozu-g20757",
-      "banner-fashion-drop-retro-70s-g859": "banner-local1000-fashion-drop-retro-70s-g20864"
+      "banner-fashion-drop-retro-70s-g859": "banner-local1000-fashion-drop-retro-70s-g20864",
+      "photo-collage-dia-de-muertos-altar": "photo-collage-local1000-dia-de-muertos-altar-g20871"
     }
   }
 }
