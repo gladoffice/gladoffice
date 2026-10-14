@@ -13,6 +13,14 @@ export interface ValidationCatalog {
 
 /** Families left to the system on purpose (valid without a self-hosted file). */
 export const SYSTEM_FONTS: string[]
+/** the role values of packages/artboard/src/roles.ts (docs/spec/template-semantics.md) */
+export const TEXT_ROLES: string[]
+export const MEDIA_ROLES: string[]
+export const ELEMENT_ROLES: string[]
+export const DECK_PAGE_ROLES: string[]
+export const SITE_PAGE_ROLES: string[]
+export const APP_PAGE_ROLES: string[]
+export const SECTION_KINDS: string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]

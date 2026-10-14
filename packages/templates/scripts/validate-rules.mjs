@@ -49,6 +49,114 @@ const CHART_TYPES = new Set([
   'combo',
 ])
 
+// What an element or a page is for (docs/spec/template-semantics.md, Roles): the values of
+// packages/artboard/src/roles.ts, repeated here so this file stays plain JavaScript
+// (src/roles-validate.test.ts keeps the two lists equal).
+export const TEXT_ROLES = [
+  'title',
+  'subtitle',
+  'eyebrow',
+  'heading',
+  'body',
+  'list',
+  'quote',
+  'attribution',
+  'stat',
+  'stat-label',
+  'date',
+  'time',
+  'location',
+  'cta',
+  'caption',
+  'label',
+  'nav',
+  'brand',
+  'contact',
+  'footer',
+  'price',
+  'name',
+  'role-title',
+  'page-number',
+]
+export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr']
+export const ELEMENT_ROLES = [...TEXT_ROLES, ...MEDIA_ROLES, 'collection', 'item', 'section']
+export const DECK_PAGE_ROLES = [
+  'title',
+  'section',
+  'content',
+  'two-content',
+  'comparison',
+  'picture',
+  'quote',
+  'stats',
+  'agenda',
+  'team',
+  'timeline',
+  'closing',
+]
+export const SITE_PAGE_ROLES = [
+  'home',
+  'about',
+  'services',
+  'work',
+  'pricing',
+  'contact',
+  'blog',
+  'other',
+]
+export const APP_PAGE_ROLES = [
+  'onboarding',
+  'home',
+  'list',
+  'detail',
+  'form',
+  'profile',
+  'settings',
+  'other',
+]
+export const SECTION_KINDS = [
+  'nav',
+  'hero',
+  'features',
+  'gallery',
+  'testimonial',
+  'pricing',
+  'team',
+  'faq',
+  'cta',
+  'contact',
+  'footer',
+]
+const ELEMENT_ROLE_SET = new Set(ELEMENT_ROLES)
+const ALL_PAGE_ROLES = new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES])
+/** the page roles of each kind of document; a design may use any */
+const PAGE_ROLES_BY_KIND = {
+  deck: new Set(DECK_PAGE_ROLES),
+  site: new Set(SITE_PAGE_ROLES),
+  app: new Set(APP_PAGE_ROLES),
+}
+/** a template's kind of document (docKindFor in packages/artboard/src/utils/pages.ts) */
+const KIND_OF_CATEGORY = { presentation: 'deck', website: 'site', 'mobile-app': 'app' }
+
+function checkRole(errors, el, where) {
+  if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
+    errors.push(`${where}: unknown role "${el.role}"`)
+  if (['collection', 'item', 'section'].includes(el.role) && el.type !== 'group')
+    errors.push(`${where}: role "${el.role}" needs a group`)
+  if (el.section !== undefined) {
+    if (!SECTION_KINDS.includes(el.section))
+      errors.push(`${where}: unknown section "${el.section}"`)
+    else if (el.role !== 'section')
+      errors.push(`${where}: section "${el.section}" needs role "section"`)
+  }
+  if (
+    el.role === 'collection' &&
+    el.type === 'group' &&
+    !((el.children ?? []).filter((c) => c?.role === 'item').length >= 2)
+  )
+    errors.push(`${where}: a collection needs at least 2 children with role "item"`)
+}
+
 // Writing-system coverage: which catalog `s` script tags satisfy each script a
 // text run may contain. A font lacking the tag renders that text as tofu boxes.
 const SCRIPT_CHECKS = [
@@ -190,6 +298,7 @@ function checkElement(errors, el, W, H, path, cat) {
   const where = `${path}#${el.id ?? '?'}`
   checkStyle(errors, el, where)
   if (!el.id) errors.push(`element missing id at ${where}`)
+  checkRole(errors, el, where)
   for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity']) {
     if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
       errors.push(`${where}: ${k} must be a number`)
@@ -478,6 +587,9 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set(), fal
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
   }
+  // a template's kind follows its category, a saved document says its own
+  const kind = t.kind ?? KIND_OF_CATEGORY[t.category] ?? (t.category ? 'design' : undefined)
+  const kindRoles = PAGE_ROLES_BY_KIND[kind]
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
     if (!p.id) errors.push(`page ${i} missing id`)
@@ -488,6 +600,11 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set(), fal
       errors.push(`page ${i}: height must be a number in 300–20000`)
     if (p.name !== undefined && (typeof p.name !== 'string' || !p.name.trim()))
       errors.push(`page ${i}: name must be a non-empty string`)
+    if (p.role !== undefined) {
+      if (!ALL_PAGE_ROLES.has(p.role)) errors.push(`page ${i}: unknown page role "${p.role}"`)
+      else if (kindRoles && !kindRoles.has(p.role))
+        errors.push(`page ${i}: page role "${p.role}" is not one of a ${kind}'s`)
+    }
     if (
       p.transition !== undefined &&
       (!TRANSITIONS.has(p.transition?.effect) ||
