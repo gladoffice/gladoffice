@@ -1,5 +1,18 @@
 {
   "assets": {
+    "local1000-20819-tavla-sign.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20819-tavla-sign.svg",
+      "description": "Original checker and tavla points fused into an enamel hanging-sign lozenge",
+      "width": 200,
+      "height": 180,
+      "bytes": 1004
+    },
     "local1000-20912-folk-garden.svg": {
       "kind": "illustration",
       "method": "code",
@@ -16,7 +29,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "story-quote-of-the-day-minimal": "story-local1000-quote-of-the-day-minimal-g20912"
+      "story-quote-of-the-day-minimal": "story-local1000-quote-of-the-day-minimal-g20912",
+      "logo-galata-tavla-kahvehane-mark-g2205": "logo-local1000-galata-tavla-kahvehane-mark-g20819"
     }
   }
 }
