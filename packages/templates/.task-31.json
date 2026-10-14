@@ -11,11 +11,24 @@
       "width": 1254,
       "height": 1254,
       "bytes": 200428
+    },
+    "local1000-20981-camera-study.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Initial generation: Use case: illustration-story. Original square editorial graphite drawing on a perfectly flat pale cool blue #D8E4F0 ground, no text. Subject: an unbranded old manual film camera with a beautifully detailed knurled lens and open blank exercise notebook, alongside a long sharpened school pencil, small curled wood pencil shavings, and a short strip of empty photographic film. Composition an intimate top-down study with camera lower-left and notebook upper-right, tightly composed still life, modest negative space around edges, hand-observed contours and crosshatching. Medium dense graphite pencil on smooth cool blue schoolbook paper, confident naturalistic hand drawing, visible construction strokes and rubbed graphite tonal values, no fake labels or UI. Soft classroom window light from upper left, thoughtful and studious. Palette strictly dark navy graphite #173348, cool blue #D8E4F0 and muted blue pencil shading, no beige. No words, letters, numerals, logos, inscriptions, brand names or people.\nFirst edit: Edit this graphite schoolbook photography still life. Preserve exact composition, materials, blue paper ground, notebook, pencil, film strip and camera drawing. Remove every tiny inscription, numeral, letter and text-like mark from all camera lens rings, lens barrel, camera top control dials and camera body. Replace inscription regions with plain dark graphite shading or regular mechanical knurling that cannot be read as lettering. Absolutely no text or numerals anywhere in the final artwork. Nothing else changes.\nSecond edit: Replace the mechanical camera in this graphite drawing with a beautiful handmade wooden pinhole camera built as a school photography project. The wooden pinhole camera has a smooth plain front panel with one very small dark pinhole aperture and a simple sliding shutter, visible wood grain, dovetail corners, no mechanical lens, no dials, absolutely no labels or letters or numbers anywhere. Keep notebook, pencil, shavings, blank photographic film strip, square crop, cool blue paper and soft graphite crosshatching. The handmade wooden camera occupies same area as former mechanical camera. No text, no lettering, no numerals, no markings on any object.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 216396
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "quote-rumi-persian-ornament-g928": "quote-local1000-rumi-persian-ornament-g20875"
+      "quote-rumi-persian-ornament-g928": "quote-local1000-rumi-persian-ornament-g20875",
+      "photo-collage-photography-tactile-paper-g792": "photo-collage-local1000-photography-tactile-paper-g20981"
     }
   }
 }
