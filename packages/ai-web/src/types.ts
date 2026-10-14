@@ -35,11 +35,23 @@ export interface CompletionRequest {
   system: string
   messages: Message[]
   tools?: ToolDefinition[] | undefined
+  /** Force a call of this tool (a structured answer); omitted, the model chooses. */
+  toolChoice?: string | undefined
   maxTokens?: number | undefined
+}
+/** Token counts as the provider reported them; a count it did not report is absent. */
+export interface CompletionUsage {
+  inputTokens?: number
+  outputTokens?: number
+  /** Prompt tokens read from the provider's prompt cache. */
+  cacheReadTokens?: number
+  /** Prompt tokens written to the cache (Anthropic only). */
+  cacheWriteTokens?: number
 }
 export interface Completion {
   text: string
   toolCalls: ToolCall[]
   stopReason: string
+  usage?: CompletionUsage
 }
 export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom']

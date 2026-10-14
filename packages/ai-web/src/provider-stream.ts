@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AiConfiguration, Completion, Provider, ToolCall } from './types'
+import type { AiConfiguration, Completion, CompletionUsage, Provider, ToolCall } from './types'
 
 /** Lenient readers of provider JSON: a missing or wrong-typed field reads as empty. */
 export type Json = Record<string, unknown>
@@ -7,6 +7,30 @@ export const object = (value: unknown): Json =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {}
 export const array = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 export const string = (value: unknown): string => (typeof value === 'string' ? value : '')
+const count = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+/** The token counts in one provider response or stream event, prompt cache hits included. */
+export function usageOf(provider: Provider, json: Json): CompletionUsage | undefined {
+  const u = object(provider === 'gemini' ? json.usageMetadata : json.usage)
+  const values =
+    provider === 'anthropic'
+      ? [u.input_tokens, u.output_tokens, u.cache_read_input_tokens, u.cache_creation_input_tokens]
+      : provider === 'gemini'
+        ? [u.promptTokenCount, u.candidatesTokenCount, u.cachedContentTokenCount]
+        : [u.prompt_tokens, u.completion_tokens, object(u.prompt_tokens_details).cached_tokens]
+  const usage: CompletionUsage = {}
+  const names = ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens'] as const
+  names.forEach((name, i) => {
+    const value = count(values[i])
+    if (value !== undefined) usage[name] = value
+  })
+  return Object.keys(usage).length ? usage : undefined
+}
+const mergeUsage = (
+  previous: CompletionUsage | undefined,
+  next: CompletionUsage | undefined,
+): CompletionUsage | undefined => (next ? { ...previous, ...next } : previous)
+
 /** How a provider request failed; the panel shows one localized message per kind. */
 export type ProviderErrorKind = 'unauthorized' | 'rate-limit' | 'network' | 'endpoint'
 /** A failure of the provider request itself. Its message is fixed text, never provider data. */
@@ -237,6 +261,7 @@ export async function readProviderStream(
   let stopReason = ''
   let terminal = false
   let anthropicStarted = false
+  let usage: CompletionUsage | undefined
   const calls = new Map<number, PendingCall>()
   const blocks = new Map<number, AnthropicBlock>()
   const geminiCalls: ToolCall[] = []
@@ -268,6 +293,7 @@ export async function readProviderStream(
         if (type === 'message_start') {
           if (anthropicStarted) throw invalid()
           anthropicStarted = true
+          usage = mergeUsage(usage, usageOf('anthropic', object(json.message)))
         } else if (type === 'content_block_start') {
           if (!anthropicStarted || stopReason) throw invalid()
           const i = index(json.index)
@@ -298,6 +324,7 @@ export async function readProviderStream(
           block.closed = true
         } else if (type === 'message_delta') {
           stopReason = string(object(json.delta).stop_reason) || stopReason
+          usage = mergeUsage(usage, usageOf('anthropic', json))
         } else if (type === 'message_stop') {
           if (!anthropicStarted || !stopReason || [...blocks.values()].some((b) => !b.closed))
             throw invalid()
@@ -305,6 +332,7 @@ export async function readProviderStream(
           return true
         }
       } else if (config.provider === 'gemini') {
+        usage = mergeUsage(usage, usageOf('gemini', json))
         const candidate = array(json.candidates)
           .map(object)
           .find((c) => c.index === 0 || c.index === undefined)
@@ -328,6 +356,7 @@ export async function readProviderStream(
         // Gemini has no [DONE] sentinel; require its finish reason and clean EOF.
         terminal = !!stopReason
       } else {
+        usage = mergeUsage(usage, usageOf(config.provider, json))
         const choice = array(json.choices)
           .map(object)
           .find((c) => c.index === 0 || c.index === undefined)
@@ -378,7 +407,7 @@ export async function readProviderStream(
               name: call.name,
               input: parseInput(call.arguments),
             }))
-  const completion = { text, toolCalls, stopReason }
+  const completion: Completion = { text, toolCalls, stopReason, ...(usage ? { usage } : {}) }
   assertCompletedTools(config.provider, completion)
   assertNoKey(completion, config.apiKey)
   return completion

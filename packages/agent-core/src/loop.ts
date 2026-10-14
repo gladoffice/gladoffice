@@ -332,9 +332,10 @@ export const COMPLETED_VIA_TOOLS_TEXT = '(completed tool actions; no text reply)
 
 /**
  * Models default to their training-cutoff year without this (e.g. web searches
- * for "... 2024"). Leads the system prompt and spells out the year: measured
- * against claude-opus-4-7 with the docs prompt, the date alone (front or tail)
- * still produced cutoff-year searches in 6/6 runs; naming the year fixed all.
+ * for "... 2024"). Spells out the year: measured against claude-opus-4-7 with the
+ * docs prompt, the date alone (front or tail) still produced cutoff-year searches
+ * in 6/6 runs; naming the year fixed all. It ends the system prompt, captured once
+ * per run, so the prompt before it stays a cacheable prefix.
  */
 export function runtimePreamble(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -413,6 +414,8 @@ export class AgentLoop<TSnapshot = unknown> {
   private running = false
   private cancelled = false
   private turns = 0
+  /** The date line of the current run's system prompt (runtimePreamble, captured at run start). */
+  private runDate = runtimePreamble().trim()
   /** Finalizing turn after hitting the turn limit: no tools, let the model answer from what it has read */
   private finalizing = false
   private mutationSeen = false
@@ -461,10 +464,14 @@ export class AgentLoop<TSnapshot = unknown> {
     // so the turn stays paired and providers never see an empty assistant content block.
     // Turn-limit notes persisted by older builds are stripped: they are stale
     // directives ("no more tools may be called") that poison every later run.
+    // An assistant turn with tool calls and no text stays as it was sent: rewriting
+    // it would change the prefix the provider cached for the previous run.
     const normalized = messages
       .filter((m) => !(m.role === 'user' && m.text === TURN_LIMIT_NOTE))
       .map((m) =>
-        m.role === 'assistant' && !m.text ? { ...m, text: COMPLETED_VIA_TOOLS_TEXT } : m,
+        m.role === 'assistant' && !m.text && !m.toolCalls?.length
+          ? { ...m, text: COMPLETED_VIA_TOOLS_TEXT }
+          : m,
       )
     // Unanswered user messages (a failed or interrupted run persisted them without a
     // reply) must not re-enter the model context: trailing ones would pair with the
@@ -518,6 +525,7 @@ export class AgentLoop<TSnapshot = unknown> {
     this.running = true
     this.cancelled = false
     this.turns = 0
+    this.runDate = runtimePreamble().trim()
     this.finalizing = false
     this.mutationSeen = false
     this.inputParseFails = 0
@@ -811,10 +819,12 @@ export class AgentLoop<TSnapshot = unknown> {
     try {
       this.handle = this.options.transport.stream(
         {
+          // Stable first, date last: providers cache the longest unchanged prefix.
           system:
-            runtimePreamble() +
             this.options.skill.systemPrompt +
-            (this.options.systemSuffix?.() ?? ''),
+            (this.options.systemSuffix?.() ?? '') +
+            '\n\n' +
+            this.runDate,
           messages: [...this.history],
           tools: this.finalizing ? [] : this.options.skill.tools,
         },
