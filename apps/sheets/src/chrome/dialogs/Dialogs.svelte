@@ -70,6 +70,11 @@
         load={() => import('./FullLoadDialog.svelte')}
         props={{ tooLarge: dialog.tooLarge }}
       />
+    {:else if dialog.kind === 'pivot-field-picker'}
+      <LazyDialog
+        load={() => import('./FieldPickerDialog.svelte')}
+        props={{ filter: dialog.filter, picker: dialog.picker }}
+      />
     {/if}
   {/key}
 {/if}

@@ -23,7 +23,13 @@ import { t } from './i18n/locale'
 import { oleCaption, oleFrameStyle, oleRenderKind } from './ole-visual'
 import { VisualDeleteButton } from './VisualDeleteButton'
 import { shouldShowVisualDeleteButton } from './visual-delete-button'
-import type { WorkbookChartEdit, WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
+import type { WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
+import type {
+  ChartDialogKind,
+  ChartEditData,
+  ChartElementRef,
+  ChartVectorRead,
+} from './panel-models'
 import { shapeRunFontSize, shapeTextOverflowClass, shapeTextScaleStyle } from './shape-text-scale'
 import {
   shapeBulletWidth,
@@ -60,12 +66,7 @@ export interface VisualHost {
   readonly visuals: readonly WorkbookVisualObject[]
 }
 
-export type ChartEditData = Omit<WorkbookChartEdit, 'chartPath'>
-
-export interface ChartVectorRead {
-  readonly vector: readonly (string | number | boolean | null | undefined)[]
-  readonly ref: string
-}
+export type { ChartDialogKind, ChartEditData, ChartElementRef, ChartVectorRead }
 
 /// Chart edits key on the chart part path for file charts and on the visual
 /// id for charts that only exist in memory (session adds, demo workbook);
@@ -688,14 +689,8 @@ export function clearVisualSelection(onlyId?: string): void {
   selectVisual(null)
 }
 
-/// Selection of an element INSIDE a chart (title, legend, one series, one
-/// point/slice, an axis); the format pane reads it to scope its controls.
-/// Module store for the same reason as the visual selection.
-export type ChartElementRef =
-  | { kind: 'chart' | 'title' | 'legend' | 'value-axis' | 'category-axis' }
-  | { kind: 'series'; seriesIndex: number }
-  | { kind: 'point'; seriesIndex: number; pointIndex: number }
-
+/// Selection of an element INSIDE a chart (ChartElementRef). Module store for
+/// the same reason as the visual selection.
 let selectedChartElement: { visualId: string; element: ChartElementRef } | null = null
 const elementSubscribers = new Set<() => void>()
 
@@ -715,7 +710,6 @@ export function subscribeChartElementSelection(notify: () => void): () => void {
 
 /// Context-menu / dialog requests bubble to the app through one listener
 /// (same recipe as the visual-selection listener).
-export type ChartDialogKind = 'select-data' | 'format'
 let chartDialogListener: ((editKey: string, dialog: ChartDialogKind) => void) | null = null
 
 export function setChartDialogListener(

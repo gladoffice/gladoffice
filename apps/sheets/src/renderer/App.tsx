@@ -237,8 +237,6 @@ import {
   pivotFieldOptions as pivotFieldOptionsImpl,
   type PivotActionContext,
   type PivotEditContext,
-  type SlicerPickerState,
-  type TimelinePickerState,
 } from './pivot-actions'
 import {
   cellAtClientPoint,
@@ -388,9 +386,8 @@ import {
   setManualCalculation,
 } from './calc-options'
 import { solveGoalSeek } from './goal-seek'
-import type { SlicerUiState } from './SlicerPanel'
+import type { SlicerUiState, TimelineUiState } from './panel-models'
 import { watchKey, type WatchCell, type WatchRowValue } from './watch-cells'
-import type { TimelineUiState } from './TimelinePanel'
 import type { DefinedNameAction, DefinedNameRow } from './dialog-models'
 import {
   clearVisualSelection,
@@ -408,31 +405,10 @@ import {
 } from './WorkbookVisuals'
 import { handleSheetsControl, type ControlRequest } from './control'
 
-// Panels shown on demand load on first use (editors.md, Sheets chrome, First open).
-const FindReplacePanel = lazy(() =>
-  import('./FindReplacePanel').then((m) => ({ default: m.FindReplacePanel })),
-)
-const ChartFormatPane = lazy(() =>
-  import('./ChartPanels').then((m) => ({ default: m.ChartFormatPane })),
-)
-const SelectDataDialog = lazy(() =>
-  import('./ChartPanels').then((m) => ({ default: m.SelectDataDialog })),
-)
-const SlicerFieldPicker = lazy(() =>
-  import('./SlicerPanel').then((m) => ({ default: m.SlicerFieldPicker })),
-)
-const SlicerPanels = lazy(() => import('./SlicerPanel').then((m) => ({ default: m.SlicerPanels })))
-const TimelineFieldPicker = lazy(() =>
-  import('./TimelinePanel').then((m) => ({ default: m.TimelineFieldPicker })),
-)
-const TimelinePanels = lazy(() =>
-  import('./TimelinePanel').then((m) => ({ default: m.TimelinePanels })),
-)
+// The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
+// floating panels are the Svelte chrome's (src/chrome/panels/).
 const AiSelectionAsk = lazy(() =>
   import('./ai/AiSelectionAsk').then((m) => ({ default: m.AiSelectionAsk })),
-)
-const WatchWindowPanel = lazy(() =>
-  import('./WatchWindowPanel').then((m) => ({ default: m.WatchWindowPanel })),
 )
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
@@ -474,7 +450,7 @@ export function App({
   agentBinding?: SheetsAgentBinding
   /// The Svelte chrome: this controller publishes its snapshot and actions to it.
   chrome: SheetsChrome
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const adapterRef = useRef(new InMemoryWorkbookAdapter(initialSnapshot))
   const univerRef = useRef<UniverRuntime | null>(null)
   const lazyWorkbookRef = useRef<LazyWorkbookState | null>(null)
@@ -641,17 +617,13 @@ export function App({
   /// ribbon echo would go stale.
   const [, setVisualEditTick] = useState(0)
   /// In-session slicers (OOXML slicer part persistence: see the TODO in
-  /// SlicerPanel).
+  /// panel-models.ts).
   const [slicers, setSlicers] = useState<readonly SlicerUiState[]>([])
   const [watchOpen, setWatchOpen] = useState(false)
   const [watchCells, setWatchCells] = useState<readonly WatchCell[]>([])
   const [calcManual, setCalcManual] = useState(false)
-  /// Non-null while the "Insert Slicer" field picker is open.
-  const [slicerPicker, setSlicerPicker] = useState<SlicerPickerState | null>(null)
   /// In-session timelines (same session-only model as slicers).
   const [timelines, setTimelines] = useState<readonly TimelineUiState[]>([])
-  /// Non-null while the "Insert Timeline" field picker is open.
-  const [timelinePicker, setTimelinePicker] = useState<TimelinePickerState | null>(null)
   const closeSaveRef = useRef<(background: boolean) => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
@@ -685,13 +657,11 @@ export function App({
       lazyWorkbookRef,
       pivotEditContextRef,
       slicers,
-      slicerPicker,
       setSlicers,
-      setSlicerPicker,
       timelines,
-      timelinePicker,
       setTimelines,
-      setTimelinePicker,
+      openFieldPicker: (filter, picker) =>
+        chrome.openDialog({ kind: 'pivot-field-picker', filter, picker }),
       setMessage,
       setPendingEdits,
     }
@@ -3251,9 +3221,8 @@ export function App({
     // Slicers/timelines belong to the previous workbook's session only;
     // switching files invalidates them.
     setSlicers([])
-    setSlicerPicker(null)
     setTimelines([])
-    setTimelinePicker(null)
+    if (chrome.dialog?.kind === 'pivot-field-picker') chrome.closeDialog()
     disposeVisuals(visualDisposablesRef.current)
     loadWorkbookSkeleton(univerRef.current, selected)
     applyWorkbookNotes(univerRef.current, selected)
@@ -3620,6 +3589,20 @@ export function App({
     calcManual,
     activeCellA1,
     selectionInPivot: isSelectionInPivotImpl(pivotContext()),
+    findReplace: findReplaceService,
+    chartPanel:
+      chartDialog && chartDialogTarget
+        ? {
+            kind: chartDialog.kind,
+            chart: chartDialogTarget.chart,
+            element:
+              chartElement?.visualId === chartDialogTarget.visualId ? chartElement.element : null,
+            supported: chartDialogTarget.supported,
+          }
+        : null,
+    slicers,
+    timelines,
+    watchCells: watchOpen ? watchCells : null,
   }
   // The chrome calls these at event time; they close over this render's state.
   const actions: ChromeActions = {
@@ -3684,128 +3667,61 @@ export function App({
         fullLoadRunning.current = false
       })
     },
+    findWorkbook: () =>
+      univerRef.current?.univer
+        .__getInjector()
+        .get(IUniverInstanceService)
+        .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET) ?? null,
+    jumpToRange: (sheetId, bounds) =>
+      void selectWorkbookRange(readContext(), sheetId, bounds, setMessage),
+    closeFindReplace: () =>
+      univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel(),
+    registerFindContainer: (element) => {
+      const disposable = univerRef.current?.univer
+        .__getInjector()
+        .get(ILayoutService)
+        .registerContainerElement(element)
+      return () => disposable?.dispose()
+    },
+    editChart: (edit) => {
+      if (chartDialog) chartEditRef.current(chartDialog.editKey, edit)
+    },
+    readChartVector: (range) =>
+      chartDialog
+        ? chartVectorRef.current(chartDialog.editKey, range)
+        : Promise.reject(new Error(t('appWorkbookNotReady'))),
+    closeChartPanel: () => setChartDialog(null),
+    createPivotFilter: (filter, picker, field) =>
+      filter === 'slicer'
+        ? handleCreateSlicerImpl(pivotContext(), picker, field)
+        : handleCreateTimelineImpl(pivotContext(), picker, field),
+    toggleSlicerMember: (slicerId, member) =>
+      handleSlicerToggleImpl(pivotContext(), slicerId, member),
+    selectAllSlicer: (slicerId) => handleSlicerSelectAllImpl(pivotContext(), slicerId),
+    removeSlicer: (slicerId) => handleRemoveSlicerImpl(pivotContext(), slicerId),
+    setTimelineRange: (timelineId, range) =>
+      handleTimelineRangeImpl(pivotContext(), timelineId, range),
+    removeTimeline: (timelineId) => handleRemoveTimelineImpl(pivotContext(), timelineId),
+    resolveWatch,
+    addWatchSelection,
+    removeWatch: (key) => setWatchCells(watchCells.filter((cell) => watchKey(cell) !== key)),
+    closeWatch: () => setWatchOpen(false),
   }
   useLayoutEffect(() => {
     chrome.actions = actions
     chrome.publish(snapshot)
   })
 
-  return (
-    <>
-      {chartDialog && chartDialogTarget && chartDialog.kind === 'format' && (
-        <Suspense fallback={null}>
-          <ChartFormatPane
-            chart={chartDialogTarget.chart}
-            element={
-              chartElement?.visualId === chartDialogTarget.visualId ? chartElement.element : null
-            }
-            onEdit={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
-            onClose={() => setChartDialog(null)}
-          />
-        </Suspense>
-      )}
-      {chartDialog && chartDialogTarget && chartDialog.kind === 'select-data' && (
-        <Suspense fallback={null}>
-          <SelectDataDialog
-            chart={chartDialogTarget.chart}
-            supported={chartDialogTarget.supported}
-            readVector={(range) => chartVectorRef.current(chartDialog.editKey, range)}
-            onApply={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
-            onClose={() => setChartDialog(null)}
-          />
-        </Suspense>
-      )}
-      {aiSelectionAskAnchor && aiScopeChip.range && (
-        <Suspense fallback={null}>
-          <AiSelectionAsk
-            anchor={aiSelectionAskAnchor}
-            range={aiScopeChip.range}
-            onDismiss={() => setAiSelectionAskAnchor(null)}
-            onSend={askAi}
-          />
-        </Suspense>
-      )}
-      {findReplaceService && (
-        <Suspense fallback={null}>
-          <FindReplacePanel
-            service={findReplaceService}
-            getWorkbook={() =>
-              univerRef.current?.univer
-                .__getInjector()
-                .get(IUniverInstanceService)
-                .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET) ?? null
-            }
-            onJumpTo={(sheetId, bounds) =>
-              void selectWorkbookRange(readContext(), sheetId, bounds, setMessage)
-            }
-            onClose={() =>
-              univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel()
-            }
-            registerContainer={(element) => {
-              const disposable = univerRef.current?.univer
-                .__getInjector()
-                .get(ILayoutService)
-                .registerContainerElement(element)
-              return () => disposable?.dispose()
-            }}
-          />
-        </Suspense>
-      )}
-      {slicerPicker !== null && (
-        <Suspense fallback={null}>
-          <SlicerFieldPicker
-            fields={slicerPicker.fields}
-            onPick={(field) => handleCreateSlicerImpl(pivotContext(), field)}
-            onClose={() => setSlicerPicker(null)}
-          />
-        </Suspense>
-      )}
-      {slicers.length > 0 && (
-        <Suspense fallback={null}>
-          <SlicerPanels
-            slicers={slicers}
-            onToggle={(slicerId, member) =>
-              handleSlicerToggleImpl(pivotContext(), slicerId, member)
-            }
-            onSelectAll={(slicerId) => handleSlicerSelectAllImpl(pivotContext(), slicerId)}
-            onRemove={(slicerId) => handleRemoveSlicerImpl(pivotContext(), slicerId)}
-          />
-        </Suspense>
-      )}
-      {timelinePicker !== null && (
-        <Suspense fallback={null}>
-          <TimelineFieldPicker
-            fields={timelinePicker.fields}
-            onPick={(field) => handleCreateTimelineImpl(pivotContext(), field)}
-            onClose={() => setTimelinePicker(null)}
-          />
-        </Suspense>
-      )}
-      {timelines.length > 0 && (
-        <Suspense fallback={null}>
-          <TimelinePanels
-            timelines={timelines}
-            onRange={(timelineId, start, end) =>
-              handleTimelineRangeImpl(pivotContext(), timelineId, { start, end })
-            }
-            onClear={(timelineId) => handleTimelineRangeImpl(pivotContext(), timelineId, null)}
-            onRemove={(timelineId) => handleRemoveTimelineImpl(pivotContext(), timelineId)}
-          />
-        </Suspense>
-      )}
-      {watchOpen && (
-        <Suspense fallback={null}>
-          <WatchWindowPanel
-            watches={watchCells}
-            onResolve={resolveWatch}
-            onAddSelection={addWatchSelection}
-            onRemove={(key) => setWatchCells(watchCells.filter((cell) => watchKey(cell) !== key))}
-            onClose={() => setWatchOpen(false)}
-          />
-        </Suspense>
-      )}
-    </>
-  )
+  return aiSelectionAskAnchor && aiScopeChip.range ? (
+    <Suspense fallback={null}>
+      <AiSelectionAsk
+        anchor={aiSelectionAskAnchor}
+        range={aiScopeChip.range}
+        onDismiss={() => setAiSelectionAskAnchor(null)}
+        onSend={askAi}
+      />
+    </Suspense>
+  ) : null
 
   function definedNameRows(): {
     names: DefinedNameRow[]

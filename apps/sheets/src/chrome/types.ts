@@ -2,7 +2,10 @@
 // The contract between the Svelte chrome and the React controller (App.tsx): the
 // controller publishes a snapshot of what the chrome echoes and implements the
 // actions the chrome runs. Neither side imports the other's framework.
+import type { Workbook } from '@univerjs/core'
 import type { IFunctionInfo } from '@univerjs/engine-formula'
+import type { IFindReplaceService } from '@univerjs/find-replace'
+import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type {
   ChartRecommendations,
   RecommendedKind,
@@ -24,8 +27,19 @@ import type {
 import type { HeaderFooterParts } from '../renderer/edit-journal'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
+import type {
+  ChartEditData,
+  ChartPanelState,
+  ChartVectorRead,
+  PivotFieldPicker,
+  PivotFilterKind,
+  SlicerUiState,
+  TimelineUiState,
+} from '../renderer/panel-models'
+import type { MonthKey } from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
 import type { SelectionFormat } from '../renderer/selection-format'
 import type { StatusBarFunc } from '../renderer/status-bar-stats'
+import type { WatchCell, WatchRowValue } from '../renderer/watch-cells'
 
 /** The floating chart selected in the grid, echoed by the Chart Design tab. */
 export interface SelectedChartRibbon {
@@ -104,6 +118,16 @@ export interface ChromeSnapshot {
   readonly activeCellA1: string
   /// The selection lies in a pivot table (Insert and Data hints).
   readonly selectionInPivot: boolean
+  /// Univer's find service, once a session first revealed Find and Replace; the
+  /// panel stays mounted from then on and shows while the session is revealed.
+  readonly findReplace: IFindReplaceService | null
+  /// The open chart Format pane or Select Data dialog.
+  readonly chartPanel: ChartPanelState | null
+  /// The session's slicer and timeline panels.
+  readonly slicers: readonly SlicerUiState[]
+  readonly timelines: readonly TimelineUiState[]
+  /// The Watch Window's cells; null while it is closed.
+  readonly watchCells: readonly WatchCell[] | null
 }
 
 export const EMPTY_SNAPSHOT: ChromeSnapshot = {
@@ -127,6 +151,11 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   calcManual: false,
   activeCellA1: '',
   selectionInPivot: false,
+  findReplace: null,
+  chartPanel: null,
+  slicers: [],
+  timelines: [],
+  watchCells: null,
 }
 
 /** What the chrome asks of the controller. Error-returning actions give a message or null. */
@@ -184,6 +213,37 @@ export interface ChromeActions {
   insertChart(kind: RecommendedKind): void
   /// Streams the rest of the workbook in (the filter gate's offer).
   loadEntireWorkbook(): void
+  // ---- Find and Replace ----
+  findWorkbook(): Workbook | null
+  /// Selects a Find All result.
+  jumpToRange(sheetId: string, bounds: RangeBounds): void
+  closeFindReplace(): void
+  /// Registers the panel with Univer's layout service, so focusing its inputs does
+  /// not count as leaving the workbook (the find controller would close the session
+  /// on the first keystroke). Returns the unregistration.
+  registerFindContainer(element: HTMLElement): () => void
+  // ---- The open chart panel ----
+  editChart(edit: ChartEditData): void
+  readChartVector(range: string): Promise<ChartVectorRead>
+  closeChartPanel(): void
+  // ---- Slicers and timelines ----
+  /// Creates the panel for a picked field: an error message, or null once created.
+  createPivotFilter(kind: PivotFilterKind, picker: PivotFieldPicker, field: number): string | null
+  toggleSlicerMember(slicerId: string, member: number): void
+  selectAllSlicer(slicerId: string): void
+  removeSlicer(slicerId: string): void
+  /// null clears the timeline's filter.
+  setTimelineRange(
+    timelineId: string,
+    range: { readonly start: MonthKey; readonly end: MonthKey } | null,
+  ): void
+  removeTimeline(timelineId: string): void
+  // ---- Watch Window ----
+  /// null: the cell's sheet is gone.
+  resolveWatch(cell: WatchCell): WatchRowValue | null
+  addWatchSelection(): void
+  removeWatch(key: string): void
+  closeWatch(): void
 }
 
 /** The dialog the chrome shows (one at a time, like Excel's modal dialogs). */
@@ -213,3 +273,5 @@ export type ChromeDialog =
   | { kind: 'recommended-charts'; recommendations: ChartRecommendations }
   /// A filter needs the whole workbook loaded; `tooLarge` when it cannot be.
   | { kind: 'full-load'; tooLarge: boolean }
+  /// Insert Slicer / Insert Timeline: pick the pivot field the panel filters.
+  | { kind: 'pivot-field-picker'; filter: PivotFilterKind; picker: PivotFieldPicker }

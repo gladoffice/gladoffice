@@ -2,7 +2,8 @@
 <!-- Modified by GladOffice. -->
 <!-- Header (File menu, quick access, ribbon tabs), the ribbon band, the sheet body
      with Univer's container and the status bar, and the open dialog. Univer renders
-     into #univer-container; the AI assistant is the shell's agent dock. -->
+     into #univer-container; the AI assistant is the shell's agent dock. The floating
+     panels follow the frame. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
@@ -11,6 +12,7 @@
   import { RIBBON, type RibbonTabId } from './commands'
   import { getChrome } from './context'
   import Dialogs from './dialogs/Dialogs.svelte'
+  import Panels from './panels/Panels.svelte'
   import { installGotoButton } from './goto-button'
   import { ICONS } from './icons'
   import { RibbonCollapse } from './ribbon-collapse.svelte'
@@ -281,6 +283,7 @@
   </div>
   <Dialogs />
 </main>
+<Panels />
 {#if s.openingWorkbook}
   <div class="workbook-opening-screen" role="status" aria-live="polite">
     {t('appOpeningWorkbook')}
