@@ -977,8 +977,8 @@ export const editorStrings = defineStrings({
     editorCoverAnnual: 'דוח שנתי',
   },
   hi: {
-    editorFootnote: 'पाद टिप्पणी',
-    editorEndnote: 'अंत टिप्पणी',
+    editorFootnote: 'फ़ुटनोट',
+    editorEndnote: 'एंडनोट',
     editorIndexEntry: 'अनुक्रमणिका प्रविष्टि: {term}',
     editorEquation: 'समीकरण',
     editorEquationEditHint: 'समीकरण (संपादित करने के लिए डबल-क्लिक करें): {latex}',
