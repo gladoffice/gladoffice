@@ -32202,5 +32202,974 @@
     "breadth": "general",
     "stimulus": false,
     "batch": null
+  },
+  {
+    "id": "stipple-dotwork",
+    "family": "drawing",
+    "name": {
+      "zh": "针管笔点描",
+      "en": "Stipple dotwork"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Stipple dotwork drawing: tone built only from thousands of black fineliner dots on bright white paper, dense dots in the shadows thinning to bare paper in the light, no outlines or hatching.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "silverpoint",
+    "family": "drawing",
+    "name": {
+      "zh": "银尖笔素描",
+      "en": "Silverpoint"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Silverpoint drawing: hair-fine pale grey metal lines on paper coated with a cream or pale blue-grey ground, delicate short parallel hatching, no deep blacks, lines warming slightly toward brown.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "trois-crayons",
+    "family": "drawing",
+    "name": {
+      "zh": "色纸三色粉笔素描",
+      "en": "Three-chalk drawing on toned paper"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Three-chalk drawing on toned paper: red chalk for the forms, black chalk for the deepest accents, white chalk for the highlights, hatched and lightly stumped on mid-tone buff or blue-grey laid paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bistre-wash",
+    "family": "drawing",
+    "name": {
+      "zh": "鹅毛笔棕墨淡彩",
+      "en": "Quill and bistre wash"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Quill and bistre wash drawing: quick warm brown ink lines from a cut quill, broad transparent washes of the same brown laid with a brush, cream laid paper, light left as bare paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "frottage",
+    "family": "drawing",
+    "name": {
+      "zh": "拓印擦画",
+      "en": "Frottage"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 2,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Frottage drawing: graphite rubbed over paper laid on wood grain, leaves, string and coarse fabric, the rubbed textures combined into strange invented forests, creatures or landscapes, grey on off-white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "architectural-wash",
+    "family": "drawing",
+    "name": {
+      "zh": "建筑淡墨渲染图",
+      "en": "Architectural wash rendering"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Architectural wash rendering: a precise ruled ink elevation or section of a building, shadows cast at forty-five degrees and built up in graded transparent ink washes, a pale sky wash, cream drawing paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "product-design-sketch",
+    "family": "drawing",
+    "name": {
+      "zh": "产品设计手绘",
+      "en": "Product design sketch"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Product design sketch: confident ballpoint and fineliner perspective drawing of an object with visible construction lines and ellipses, cool grey marker shading, one accent colour, white highlights on white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fashion-flat",
+    "family": "drawing",
+    "name": {
+      "zh": "服装款式图",
+      "en": "Fashion technical flat"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fashion technical flat: a garment drawn flat and symmetrical from front and back in clean black lines, topstitching shown as fine dashed lines, seams, darts and folds marked, no body, white background.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "carbon-dust",
+    "family": "drawing",
+    "name": {
+      "zh": "碳粉医学插画",
+      "en": "Carbon-dust medical illustration"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Carbon-dust medical illustration: anatomical structures or specimens rendered with powdered carbon brushed onto textured paper, soft velvety grey gradations, crisp pen edges on cut surfaces, highlights lifted out, one faint muted tint.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pen-flourish",
+    "family": "drawing",
+    "name": {
+      "zh": "花式笔法装饰画",
+      "en": "Ornamental pen flourishing"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ornamental pen flourishing: birds, swans and scrolls built from sweeping oval strokes of a flexible pointed pen, swelling shades on the downstrokes, hairline upstrokes, black or brown ink on cream paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pavement-chalk",
+    "family": "drawing",
+    "name": {
+      "zh": "街头粉笔画",
+      "en": "Pavement chalk art"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pavement chalk art: a large chalk and soft-pastel drawing on rough grey asphalt, vivid colours blended by hand, the stone grain showing through, sometimes an anamorphic three-dimensional illusion seen from one viewpoint.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pattern-doodle",
+    "family": "drawing",
+    "name": {
+      "zh": "图案填充涂鸦",
+      "en": "Pattern-fill doodle"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pattern-fill ink doodle: a subject's outline divided into sections, each filled with a different repeated black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading, white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "brush-pen",
+    "family": "drawing",
+    "name": {
+      "zh": "软头笔速写",
+      "en": "Brush-pen sketch"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Brush-pen sketch: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at the ends of strokes, solid black shadow shapes, white paper, at most one flat grey or colour accent.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ink-blot",
+    "family": "drawing",
+    "name": {
+      "zh": "墨渍对称画",
+      "en": "Symmetrical ink blot"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Symmetrical ink blot: wet ink pressed between folded paper, mirror-symmetric branching shapes with soft bleeding edges, feathered capillary tendrils and pooled dark centres, black or one deep colour on white.",
+    "avoid": "不要做成心理测验卡片的样子",
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "storyboard-sketch",
+    "family": "drawing",
+    "name": {
+      "zh": "分镜草图",
+      "en": "Storyboard sketch"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Storyboard sketch: a sheet of ruled rectangular frames in sequence, each a quick pencil and grey marker drawing with strong perspective, camera-move arrows, rough silhouettes and loose tonal blocking on white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "aquatint",
+    "family": "print",
+    "name": {
+      "zh": "飞尘腐蚀版画",
+      "en": "Aquatint"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Aquatint print: tonal areas of fine granular texture etched in flat steps from pale grey to deep black, soft wash-like shapes with crisp edges, a few etched lines, warm black ink on cream paper with a visible plate mark.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wood-engraving",
+    "family": "print",
+    "name": {
+      "zh": "木口木刻",
+      "en": "Wood engraving"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wood engraving: fine white lines cut into end-grain boxwood and printed in dense black, tones made from rows of parallel white lines and small flicks, a small crisp vignette on white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "chiaroscuro-woodcut",
+    "family": "print",
+    "name": {
+      "zh": "明暗套色木刻",
+      "en": "Chiaroscuro woodcut"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chiaroscuro woodcut: an image printed from three or four woodblocks in graded tones of one earthy colour, a dark key block for the contours, middle-tone blocks in olive, ochre or grey-blue, highlights cut away to show the paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "collagraph",
+    "family": "print",
+    "name": {
+      "zh": "拼贴版画",
+      "en": "Collagraph"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Collagraph print: a plate built from glued card, fabric, string, sand and leaves, inked and printed so every material leaves its own texture, embossed relief edges, earthy inks on heavy soft paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "chine-colle",
+    "family": "print",
+    "name": {
+      "zh": "薄纸拼贴版画",
+      "en": "Chine-collé"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chine-collé print: fine black etched lines printed over a thin sheet of pale tinted tissue bonded onto heavier white paper, a crisp rectangle or torn shape of soft colour behind part of the image, wide white margins.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "letterpress",
+    "family": "print",
+    "name": {
+      "zh": "凸版活字印刷",
+      "en": "Letterpress"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Letterpress print: metal ornaments, rules, wood-type shapes and blocks pressed deep into thick soft cotton paper, slightly uneven ink coverage with haloed edges, two flat ink colours overprinting, no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "guilloche",
+    "family": "print",
+    "name": {
+      "zh": "扭索纹防伪雕刻",
+      "en": "Guilloché security engraving"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Guilloché security engraving: intricate interlaced rosettes and wave bands of fine machine-engraved lines, moiré where lines cross, a central engraved vignette in a symmetrical frame, one or two deep intaglio colours on cream paper.",
+    "avoid": "不照搬真实钞票；不画真人肖像、国徽或面额",
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "blind-emboss",
+    "family": "print",
+    "name": {
+      "zh": "无色压凸",
+      "en": "Blind embossing"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Blind embossing: an image raised from thick white cotton paper with no ink at all, read only through soft shadows and highlights along the relief edges under raking side light, generous empty margin.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "foil-stamp",
+    "family": "print",
+    "name": {
+      "zh": "烫金",
+      "en": "Hot-foil stamping"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hot-foil stamping: crisp metallic gold or copper foil pressed into thick matte paper, slightly debossed, sharp edges and fine lines catching the light, the rest of the sheet a flat dark or cream colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "spirit-duplicator",
+    "family": "print",
+    "name": {
+      "zh": "紫色酒精复印",
+      "en": "Spirit duplicator"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Spirit duplicator print: soft violet aniline lines and streaky fills on cheap thin white paper, fuzzy blurred edges, the print fading unevenly from one side of the sheet to the other, plain hand-drawn line art.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "thermal-print",
+    "family": "print",
+    "name": {
+      "zh": "热敏纸打印",
+      "en": "Thermal receipt print"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Thermal receipt print: a narrow strip of glossy white thermal paper, the image rendered in coarse black ordered dithering, fading toward grey at one edge, faint horizontal banding and a torn serrated end.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pochoir",
+    "family": "print",
+    "name": {
+      "zh": "镂板手工上色",
+      "en": "Pochoir"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pochoir print: a fine black key-line drawing coloured by hand through a series of stencils, flat gouache and watercolour shapes with soft dabbed gradations inside, crisp stencil edges, clear jewel colours on cream paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "drypoint",
+    "family": "print",
+    "name": {
+      "zh": "铜版干刻",
+      "en": "Drypoint"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Drypoint print: sparse lines scratched directly into a plate, each softened by a velvety furred burr, rich fuzzy darks where lines gather, a light film of plate tone wiped clean in the highlights, black ink on soft white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nature-print",
+    "family": "print",
+    "name": {
+      "zh": "植物拓印版画",
+      "en": "Nature print"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nature print: real leaves, ferns, grasses and flowers inked and pressed directly onto paper, every vein, hair and edge recorded at true size in one or two soft inks, overlapping specimens on off-white paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "postage-stamp",
+    "family": "print",
+    "name": {
+      "zh": "邮票",
+      "en": "Postage stamp"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Postage stamp: a tiny fine-line engraved vignette inside a perforated paper rectangle, one deep ink over one flat pale tint, a narrow frame, white perforation teeth around the edge, slightly off-centre printing.",
+    "avoid": "不照搬真实邮票；不画国徽、国家元首或面值",
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
   }
 ]

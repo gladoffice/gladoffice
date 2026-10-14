@@ -1,0 +1,22 @@
+---
+id: fashion-flat
+dimension: style
+name: "Dessin technique de mode"
+summary: "Des vêtements dessinés à plat, symétriques, devant et dos, en traits noirs nets, surpiqûres en tirets et sans corps."
+swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Dessinez le vêtement posé à plat, devant et dos côte à côte, parfaitement symétrique autour d’un axe central, sans corps, cintre ni pose. Un trait plus fort pour la silhouette, plus fin pour les coutures, pinces, poches et pattes de boutonnage ; les surpiqûres en tirets fins, juste à l’intérieur du bord. Seulement de petits plis aux coudes ou à la taille. Intérieur blanc ou une couleur de tissu en aplat, plusieurs dessins espacés régulièrement sur fond blanc.
+
+## En appoint
+N’empruntez que la ligne de surpiqûre en tirets le long d’un bord.
+
+## À éviter
+Les silhouettes ou poses de mode, l’ombrage et les dégradés, les traits d’esquisse, une texture de tissu photographique, les légendes et mesures.
+
+## Modèle de prompt d’image
+`Fashion technical flat drawing of {subject}: garment drawn flat and perfectly symmetrical, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
