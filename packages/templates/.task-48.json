@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20937-tokyo-night.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset: full-bleed portrait background for Japanese sales director resume, ratio 816:1056. Create original finely cut screenprint / linocut illustration of a Tokyo commercial side street at night, no words anywhere. Composition is essential: top-left and entire left 75 percent and lower-left are an almost flat solid deep navy #172733 calm negative-space field for dense editable resume text. A sharply cropped vertical band of architecturally detailed nighttime shopfronts occupies ONLY far right 24 percent; some perspective pavement and electric cables curl into lower right corner. A few vermilion #d95240 empty projecting sign housings, lit ivory windows, muted pale teal architectural reflections. Buildings feel authentically Tokyo with exterior utility ducts, balcony railings and close vertical elevations. No letters, symbols or numbers on signs. Flat confident palette, no gradients, subtle hand-cut hatch texture confined to architectural edge. One bold red sign at upper right; no sun, no mountains, no people, no corporate iconography. Moody professional and tactile, refined asymmetrical print. The remaining dark field must stay extremely calm and empty for readable body text. No text or watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1103,
+      "height": 1426,
+      "bytes": 153256
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "resume-sales-executive-vaporwave-synthwave-g582": "resume-local1000-sales-executive-vaporwave-synthwave-g20937"
+    }
+  }
+}
