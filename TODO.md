@@ -17,8 +17,16 @@
 - [x] 审查第四步（2026-10-12）：用真实文件做打开、编辑、保存的往返测试。语料是你自己的文件（Dropbox、Desktop、desktop_old 等）和 LibreOffice 的 QA 文件；工具是四个按需运行的语料测试（设 `CORPUS_DIRS` 才跑，见 `docs/spec/architecture.md`「Corpus round trips」）。修掉 8 个问题：Word 段落 `w:line="0"` 或只有显示用格式时每次保存都被重写（会丢文字旁的线条形状）、编辑内容控件里的标题或列表项（如 Word 书目）存出坏文件、在含嵌套表格的单元格里打字不被保存、单元格有修订记录的属性时存出坏文件；PDF 一个坏批注条目让整页批注都不显示；幻灯片里移动后没有图片的对象（OLE 等）被删掉、日期/时间字段移动后格式变成短日期。
 - [x] 往返测试发现的 Sheets 打不开的文件（2026-10-12，`apps/sheets/tests/corpus-findings.test.ts`）：约 9–14 MB 的 CSV（导入改写共享字符串表；约 40 MB 以上的仍超过引擎 64 MiB 单个部件上限）；缩进排版的 ods（calamine 0.36.1 仍有此问题，转换前先去掉段落外的缩进空白；转换器按内容选格式，坏文件报真实错误而不是“无法识别格式”）；含图表工作表的 xlsx（图表工作表不能编辑单元格，保存时原样保留）。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
+- [ ] AI 计划（2026-10-14 定，等模板角色和「换模板保留内容」合并后开工，规格见 `docs/spec/ai.md`「Planned」）：
+  1. 「内容优先」生成：按主题先写大纲，再按角色写每页内容（标题、正文、要点、数字、卡片…），不让模型排版；由 GladOffice 选现成模板（模型搜模板库，或用户挑），用「保留内容」套用，Pretext 算字号；换风格就是换模板或换配色，内容不动。演示文稿先做，再到设计、网站、App。原来的「描述一个设计」（模型自己排每个元素）保留给自由发挥的请求。
+  2. 新工具：`template_search`（按主题、类别搜模板）、`apply_template`（保留内容套用）、`write_content`（按角色写内容）；应用内和 MCP 都有。
+  3. 提示缓存：系统提示、工具定义、文档摘要做成稳定前缀，Anthropic 加 `cache_control`，OpenAI、Gemini 自动缓存；上下文按页、按摘要发送。（现在代码里没有缓存，每轮都重发。）
+  4. 「做选择」的步骤（判断意图、页面角色、挑模板和版式、元素角色）走统一的判断接口：默认用规则加用户自己的大模型做一次小的结构化调用；配了 Jev 就用 Jev（TypeSafe 的判别式模型，只回答有固定选项的问题，输入每百万 token 约 0.04 美元，输出免费）。Jev 官方接口不允许浏览器跨域（2026-10-14 实测），OpenRouter 转发的接口允许：网页里用户通过 OpenRouter 密钥用 Jev，命令行、MCP 和开发工具直连 TypeSafe。可以请 TypeSafe 放开 `https://gladoffice.org` 跨域。
+  5. 开发阶段用 Jev 复核全部模板的元素角色：和规则推断不一致的交给大模型看渲染图复查。**要你做**：把 TypeSafe 密钥存进本机 `~/.config/typesafe/key`（命令见 2026-10-14 的对话，不要贴进对话或仓库）。
+  6. 可选：用户的服务商能生图（OpenAI、Gemini）时，提供「生成配图」填进图片框。
+  7. AI 现有的限制：不生成图片（图片框留空）、不联网搜索、没有服务器（页面关了任务就停）、大文档受输出长度限制要分步、各服务商的真实跨域还没用真密钥测过。
 - [ ] 模板语义化和翻译（2026-10-14 定，等 Dot 这批五百多个模板导入后开工），按顺序：
-  1. 繁体中文改为构建时由简体生成（`opencc-js` 1.4.2，`s2twp`）：删掉手写的 `zh-TW` 词典（18 个文件）和 `packages/templates/lexicon/zh-Hant.json`，代码里内联的 `'zh-TW'` 映射一并处理；原文是繁体的模板改存简体，构建时统一生成繁体。
+  1. 繁体中文改为构建时由简体生成（`opencc-js` 1.4.2，`s2twp`）。界面部分已做（2026-10-14，分支 `feat/zh-tw-opencc`）：手写的 `zh-TW` 词典、`lexicon/zh-Hant.json` 已删，由 `tools/zh-tw.mjs` 生成（不入库），覆盖表见 `docs/spec/i18n.md`「Traditional Chinese」；Docs 的 editor/table 内联繁体并入生成；AI 回复语言指令、语言名、字体等内联 `'zh-TW'` 保留。还要做：原文是繁体的模板改存简体，构建时统一生成繁体。
   2. 元素语义角色：元素上加 `role`（标题、副标题、眉标、正文、要点、引言、署名、数字、日期、地点、按钮、页脚、说明；图片、Logo、图标、图表、表格、视频；集合 `collection` 和条目 `item`），不写的算装饰；页面也带角色（幻灯片的封面、章节、标题加内容等；网站的首屏、功能网格、评价、价格、行动号召、页脚）。已有模板先用规则自动推断，再渲染核对；校验器要求新模板标注。
   3. Slides 套模板时保留原内容：按角色提取文字和图片，挑页面角色相同或最装得下的版式，用新模板样式填入；装不下优先缩小字号，用 Pretext（`@chenglou/pretext` 1.0.0）先算出合适字号，落到页面后由现有的溢出缩字兜底；内容不丢，放不下的移到备注并提示；一步撤销；模板面板缩略图用用户自己的内容渲染。之后推广到单页设计、网站和 App（网站按分区和集合导出真正自适应的 HTML）。
   4. 模板文字翻译：先做英、法、简中（繁中由 OpenCC 生成），按元素存译文；界面语言有译文就显示译文，没有就显示原文；中文译文按语言换 CJK 字体，每种语言渲染检查溢出。翻译交给 Sonnet 子代理。
@@ -33,11 +41,11 @@
   - 合并后按渲染图给本机维护的模板补 `styles` 和标签：导入的 2057 个（2026-10-13 时平均 7.1 个英文标签，带风格词的约 8%，按 Claude 的一份约 40 词的风格词表统计）和 Codex 的 153 个。
   - 分工：这 2057 个和 153 个今后以 `main` 为准、由本机维护；Dot 负责它手上的 240 个和以后新做的模板。同一批文件只由一边落盘。
 - [x] 删除旧模板（2026-10-13）：3,369 个旧模板里你在勾选页（https://claude.ai/artifact/NU8UGiPudaF9ArGnhQfuWr ）保留 250 个，删除 3,119 个，连同只被它们用到的 36 张配图和源文件。全部 3,369 个连同配图和每页渲染图备份在仓库外 `../old-templates-backup-20261013`。现在共 2,470 个模板（31 类），其中保留的旧模板 84 个没有重制版。`remakes*.json` 里指向已删原版的条目保留，只作记录。git 历史不改写。
-- [ ] 往返测试发现、尚未修的问题：幻灯片里组合内的 SVG、OLE、图表图片在组合缩放或组内有改动时仍会改写成普通图片（单独移动、缩放、旋转，以及整组移动、旋转已原位保留）；Word 语料（LibreOffice QA 2,297 个、本机 273 个）不编辑保存已无改写，编辑后只剩 4 个已知差异：3 个是损坏或伪造的压缩包，`tdf171762` 是有意为之（Wingdings 等符号字体的私用区字符转成 Unicode 并去掉字体，Word 显示相同）；约 40 MB 以上的 CSV 仍打不开。
+- [ ] 往返测试发现、尚未修的问题：幻灯片里翻转过的组合，或组合自身属性（透明度、名称、动画、链接）有改动、组内增删了对象、组内的视频音频有改动时，组内的 SVG、OLE、图表仍会随整组改写成普通图片（组合缩放、组内对象的修改已只改写改动的那个，其余原位保留）；Word 语料（LibreOffice QA 2,297 个、本机 273 个）不编辑保存已无改写，编辑后只剩 4 个已知差异：3 个是损坏或伪造的压缩包，`tdf171762` 是有意为之（Wingdings 等符号字体的私用区字符转成 Unicode 并去掉字体，Word 显示相同）；约 40 MB 以上的 CSV 仍打不开。
 - [x] 对抗性审查（2026-10-12）：Codex（GPT-6 Astra xhigh）审查第三步的全部改动，报告 46 项（高 17、中 27、低 2），并由它修复；Claude 核实：每项都有修复前失败的测试（4 项另行核实），全套检查和 Chromium 全量 E2E 通过。要点：保存或 AI 编辑时手工输入被覆盖或误标已保存、图表工作表存出坏文件、CLI 写入失败损坏原件、设计校验可被绕过并触发第三方请求、加密 PDF 生成文件覆盖原件。
 - [x] 统一字体系统（2026-10-12，`docs/spec/fonts.md`）：新包 `packages/fonts`（`@gladoffice/fonts`）统一字体目录、加载器、设备字体和共用的 `FontPicker`；Docs、Sheets、PDF、设计、网页与 App、幻灯片的字体选择都分「本设备上」「GladOffice 字体」「本文档中」三组。本设备字体免授权探测常见约 40 种，Chromium 另有「显示本设备上的全部字体」，只在点击时请求权限，拒绝不记住。GladOffice 字体只加载需要的字重和分片。Sheets 打开、选字体、粘贴、AI 编辑、格式刷、加粗、撤销重做都会先加载 GladOffice 字体再重画。所有 PDF 导出和 PDF 编辑器用 `sfntBytes` 嵌入 GladOffice 字体或已授权设备字体的子集（WOFF2 解码不用 eval，许可证禁止嵌入时说明原因），CJK 后备统一改用 GladOffice 的 Noto Sans SC/TC/JP/KR，删掉 PDF 自带的 23.8 MB Noto CJK TTF；HTML/SVG 导出嵌入已授权设备字体；设计文件用设备字体给警告，模板仍只能用 GladOffice 字体。导出提示只列出既没有字体数据、也没有同尺寸替身（Carlito、Caladea、Liberation）的字体。新文字由 Sonnet 子代理译成 20 种语言。同时合入 Sheets 首次打开变小（见下），并修好它带来的问题：首页预取后离线新建表格失败。验证：类型检查、lint、全部单元测试、构建（首屏 58.3 KiB Brotli）、Chromium E2E 全量 585 通过，3 个失败重跑后全部通过（1 个真问题已修，2 个偶发）。
 - [x] 模板站（2026-10-13，你的决定：模板放到 `tmpl.gladoffice.org`，满 2 万个文件再开 `tmpl2`，规格见 `docs/spec/architecture.md`「Templates」）：设 `GLADOFFICE_TEMPLATES_URL` 构建时，模板 JSON 和图片写到 `dist-tmpl/`，不再进主站；不设时（开发、测试、CLI、桌面版）照旧打包。Service worker 把打开过的模板存进不随版本删除的缓存，离线也能再打开。`check-web-build` 现在真正检查两个站各自 2 万文件、25 MiB 的上限（规格早就这么写，代码之前没有）。本机实验：主站 127.0.0.1:4174、模板站 4175（同站不同源，与正式环境一致）；实验中发现并修掉 Firefox 下 SW 转发请求带上页面请求头、触发静态站点不应答的 CORS 预检的问题。验证：主站文件 8,176 → 4,713，模板站 3,465；`template-site.spec.ts` Chromium 5/5、Firefox 5/5、WebKit 4/4（离线一项 WebKit 无法模拟，跳过）；模板站模式下 `design.spec.ts` 和 `offline.spec.ts` Chromium 23/23。
-- [ ] 字体的后续小项：Docs 字体对话框和列表对话框不再列出本机没装的 Office 字体（Calibri 等只在文档用到时出现，功能区字体框仍可输入任意名称）；Docs 导出 PDF 时 CJK 子集为正文和页面图片各做一次，耗时未测；PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 要等有 GladOffice 字体覆盖后再删。
+- [ ] 字体的后续小项：PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 暂不能删（2026-10-14 核对，见 `docs/spec/fonts.md`）：自带 Noto Sans 的 3,094 个字符里 GladOffice 的 Noto Sans 缺 1,433 个（希腊文扩展、西里尔文、天城文、组合符号等），其中 538 个任何 GladOffice 字体都没有；Rare Han 的 60,317 个扩展 B–F 汉字有 32,212 个没有任何 GladOffice 字体覆盖（Noto Sans SC/TC/JP 只有 0/33/383 个）。要删就得另找覆盖这些字符的字体加入 GladOffice 字体，或接受这些字符无法输入。
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
 
 ## 需要你决定
@@ -64,7 +72,7 @@
   - Docs：打开设了打开密码的 docx（现在直接拒绝，可用 WebCrypto 解密）。
   - Docs：Word 文件里内嵌的 HTML（`w:altChunk`）只保存不显示（引擎没有装 HTML 转换器）。
   - Docs：AI 不能新建文档（`create_document` 已删；Sheets 已有开新标签页的做法可复用）。
-  - Sheets：另存为不能选类型（xls、ods、csv），Docs 和 Slides 已能通过转换器另存（对照表标 `drop?`，请你定）。
+  - Sheets：另存为已能选 xlsx（或 xlsm）、xls、ods（2026-10-14，经转换器）；CSV 仍只能「导出 CSV」，不在另存为里（对照表标 `drop?`，请你定要不要加）。
   - Slides：AI 一键检查拼写、一键翻译当前幻灯片（现在只能在 AI 面板里说）；把演示文稿的样式存成可复用的模板。
   - Slides：与 PowerPoint 的小差异：字号按 2 px 增减而非 PowerPoint 的档位；取色器没有主题色；⇧F5、⌘Enter 不能开始放映。
   - Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块，应转成图片（CLI 同样）。

@@ -16,9 +16,10 @@ import { spawnSync } from 'node:child_process'
 
 const HAN = /[\u3400-\u9fff]/
 
-const git = spawnSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+// the file list outgrows spawnSync's 1 MiB default buffer (thousands of templates and pictures)
+const git = spawnSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
 if (git.status !== 0) {
-  console.error(git.stderr)
+  console.error(git.error?.message ?? git.stderr)
   process.exit(git.status ?? 1)
 }
 const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim()

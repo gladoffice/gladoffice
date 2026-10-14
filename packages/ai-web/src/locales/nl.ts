@@ -47,4 +47,15 @@ export default {
     'Gebruik voor lokale HTTP-endpoints http://localhost of http://127.0.0.1. HTTP via IPv6 wordt geblokkeerd door het beveiligingsbeleid van de browser.',
   error_https: 'Aangepaste endpoints moeten HTTPS gebruiken (of HTTP op localhost).',
   error_endpointParts: 'Het endpoint mag geen inloggegevens, queryparameters of fragment bevatten.',
+  decisionsTitle: 'Beslissingen',
+  decisionsNote:
+    'Sommige stappen vragen om een keuze in plaats van tekst, bijvoorbeeld welke indeling past. Je chatmodel handelt deze af, tenzij je Jev, een beslismodel, via OpenRouter kiest.',
+  decisionsChatModel: 'Het chatmodel gebruiken',
+  decisionsJev: 'Jev via OpenRouter',
+  openRouterKey: 'OpenRouter-API-sleutel',
+  help_jev:
+    'Verzoeken om een beslissing gaan dan met deze sleutel naar openrouter.ai, alleen wanneer een stap een beslissing nodig heeft. De bovenstaande instelling voor het onthouden van sleutels geldt ook voor deze sleutel.',
+  error_decisionsKey: 'Voer je OpenRouter-API-sleutel voor Jev in.',
+  error_decisionsKeyRejected:
+    'OpenRouter heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
 } satisfies AiPanelStrings

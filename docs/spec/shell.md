@@ -166,18 +166,25 @@ saves`, `a late mounted report never clears an editor failure message`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
-  current format, and the selected type's caution (macros removed, formatting lost,
+  current format (the one the editor's title names, else the tab's file's: an editor
+  that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
+  an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
   converted). The chosen format travels in the capture request (`serialize.format`,
   `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place
-  (docs/spec/docs-format-entry.md). What that format changed (`EditorCapture.notices`,
+  (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
+  wrote, where the user picked it: its next Save writes there without asking, also in
+  Slides, whose import report otherwise makes an opened file's first save ask where
+  (PowerPoint files, below). Acceptance: `a tab reopened after a cross-format Save As
+saves in place`. What that format changed (`EditorCapture.notices`,
   already translated) is shown as shell notices once the file is written, since the
   editor's own status bar closes with the reopened tab; the notes are never written into
   the file. Acceptance: `the notes a cross-format capture carries are shown once the
-file is written`. Save, background recovery and editors without a format list are
-  unchanged. Docs is the only editor with a list today.
+file is written`, `Save As preselects the format the editor's title names`. Save,
+  background recovery and editors without a format list are unchanged. Docs and Sheets
+  have a list today.
 - **Exports.** Every editor export (PDF, images, HTML, CSV, Word, PowerPoint, zips…)
   goes through the shell: the editor calls `EditorContext.exportFile(file)`, which posts
   `{ type: 'export' }` to the shell, and the shell writes it with
@@ -241,8 +248,8 @@ files with the same name, time and size open in two tabs`.
     atomically checking its contents before removal. A copy written by another window
     survives. Acceptance: `closing a clean window preserves another window recovery`
     and `closing a clean tab preserves a newer recovery written by another window`. This includes a tab with no
-    saved file (a new document, or a converted copy of an opened CSV, XLS or ODS
-    file). Tests: `closing an untouched new document leaves no recovery copy`,
+    saved file (a new document, or a converted copy of an opened CSV or XLSB file, or
+    of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
 as newer`.
   - Discarding changes and reopening the file in its other editor (Markdown in Docs,
@@ -252,7 +259,9 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   export items.
 - **PowerPoint files** open in a Slides tab, with a strip above the editor when the
   import changed how something looks (docs/spec/editors.md, Opening PowerPoint files).
-  A `.pptx` rebuilt by Slides asks where on its first save.
+  A PowerPoint file Slides rebuilds (`.pptx`, and a `.ppt` or `.odp` it keeps as
+  itself) asks where on its first save, suggesting its own name, unless the tab was
+  just reopened on it after a cross-format Save As (Save as type).
 
 ## Notices
 

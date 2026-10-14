@@ -63,7 +63,13 @@ const TOKEN_DEF = /^\s*--[\w-]+:/
 const COMMENT_LINE = /^\s*(\/\*|\*)/
 
 function git(args) {
-  const result = spawnSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  const result = spawnSync('git', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    // the repository's file lists outgrow spawnSync's 1 MiB default buffer
+    maxBuffer: 256 * 1024 * 1024,
+  })
+  if (result.error) console.error(result.error.message)
   if (result.status !== 0) process.exit(result.status ?? 1)
   return result.stdout
 }

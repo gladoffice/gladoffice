@@ -241,3 +241,48 @@ it('a save that stops reporting progress still times out', async () => {
   expect(await saving).toBe(false)
   expect(f.files.save).not.toHaveBeenCalled()
 })
+
+it('Save As preselects the format the editor’s title names', async () => {
+  // an editor that opened its file as a copy in another format (Sheets' .xlsx of an .xls)
+  const tab = await mounted()
+  contexts[0]!.onTitle('Report.md')
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.md', formats, formats[1])
+  // the editor already writes that format: the tab stays mounted
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+})
+
+it('a tab reopened after a cross-format Save As saves in place', async () => {
+  // Slides reports what opening a PowerPoint file found: an opened file's first save asks
+  // where. A tab reopened on the file Slides just wrote was already asked.
+  const deck: OfficeFile = { ...source, id: 'talk', name: 'Talk.ppt', mimeType: 'ppt' }
+  const pptFormats: SaveFormat[] = [
+    { id: 'pptx', extensions: ['pptx'], mimeType: 'pptx' },
+    { id: 'ppt', extensions: ['ppt'], mimeType: 'ppt', notice: 'converter' },
+  ]
+  const slides = () => async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      context.onImportReport?.({ compat: [], items: [] })
+      return { save, saveFormats: () => pptFormats, dispose: vi.fn() }
+    },
+  })
+  save.mockImplementation(async (options?: EditorSaveOptions) => ({
+    ...deck,
+    name: `Talk.${options?.format ?? 'ppt'}`,
+  }))
+  const tab = workspace.createTab('slides', deck)
+  await workspace.mountInPage(tab, document.createElement('div'), slides())
+  expect(tab.saveAsFirst).toBe(true)
+  f.askSaveFormat.mockResolvedValueOnce(pptFormats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === 'talk')!
+  expect(reopened.file?.name).toBe('Talk.pptx')
+  await workspace.mountInPage(reopened, document.createElement('div'), slides())
+  expect(reopened.saveAsFirst).toBe(false)
+  f.files.save.mockClear()
+  expect(await workspace.saveTab(reopened)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), { saveAs: false })
+})

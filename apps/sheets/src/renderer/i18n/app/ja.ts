@@ -501,6 +501,12 @@ export const ja = {
   appBridgeUnavailable: 'ファイルを開けません。ページを再読み込みしてください。',
   appOpenCanceled: 'ブックの選択をキャンセルしました。',
   appOpeningWorkbook: 'ブックを開いています…',
+  appSheetsConverterDownload: 'スプレッドシートコンバーターをダウンロードしています… {percent}',
+  appSheetsConverterStart: 'スプレッドシートコンバーターを起動しています…',
+  appSheetsConverterConvert: 'ブックを変換しています… {percent}',
+  appSheetsConverterCancelled: 'ブックの変換をキャンセルしました。',
+  appSheetsConverterUnavailable:
+    '.xls または .ods として保存するにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
   appOpened: '{name} を開きました — セルの編集は ⌘S でファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
   appPageSetupNeedsFile: '先に XLSX ファイルを開いてください。ページ設定はファイルに保存されます。',

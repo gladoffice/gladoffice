@@ -471,6 +471,12 @@ export const id = {
   appBridgeUnavailable: 'Pembukaan file tidak tersedia. Muat ulang halaman.',
   appOpenCanceled: 'Pemilihan buku kerja dibatalkan.',
   appOpeningWorkbook: 'Membuka buku kerja…',
+  appSheetsConverterDownload: 'Mengunduh konverter spreadsheet… {percent}',
+  appSheetsConverterStart: 'Memulai konverter spreadsheet…',
+  appSheetsConverterConvert: 'Mengonversi buku kerja… {percent}',
+  appSheetsConverterCancelled: 'Konversi buku kerja dibatalkan.',
+  appSheetsConverterUnavailable:
+    'Menyimpan sebagai .xls atau .ods memerlukan konverter dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appPageSetupNeedsFile: 'Buka file XLSX dahulu — pengaturan halaman disimpan ke file.',

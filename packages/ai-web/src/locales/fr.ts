@@ -49,4 +49,15 @@ export default {
     'Les points de terminaison personnalisés doivent utiliser HTTPS (ou HTTP sur localhost).',
   error_endpointParts:
     'Le point de terminaison ne peut pas contenir d’identifiants, de paramètres de requête ni de fragment.',
+  decisionsTitle: 'Décisions',
+  decisionsNote:
+    'Certaines étapes consistent à choisir plutôt qu’à rédiger, par exemple la mise en page adaptée. Votre modèle de conversation s’en charge, sauf si vous choisissez Jev, un modèle de décision, via OpenRouter.',
+  decisionsChatModel: 'Utiliser le modèle de conversation',
+  decisionsJev: 'Jev via OpenRouter',
+  openRouterKey: 'Clé d’API OpenRouter',
+  help_jev:
+    'Les demandes de décision sont alors envoyées à openrouter.ai avec cette clé, uniquement lorsqu’une étape en a besoin. L’option de mémorisation ci-dessus s’applique aussi à cette clé.',
+  error_decisionsKey: 'Saisissez votre clé d’API OpenRouter pour Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
 } satisfies AiPanelStrings

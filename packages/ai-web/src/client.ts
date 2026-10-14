@@ -8,6 +8,7 @@ import {
   readProviderStream,
   toolInput,
   geminiToolInput,
+  usageOf,
   ProviderError,
   object,
   array,
@@ -89,6 +90,24 @@ function anthropicMessages(messages: Message[]): Json[] {
     return { role: m.role, content }
   })
 }
+const EPHEMERAL = { type: 'ephemeral' }
+/**
+ * Anthropic caches the prefix up to each `cache_control` breakpoint (at most four).
+ * Marked: the last tool, the system block and the last block of the last message;
+ * the next turn of the run reads the cache up to that message.
+ */
+function withLastBlockCached(messages: Json[]): Json[] {
+  const last = messages.at(-1)
+  const content = array(last?.content)
+  if (!last || !content.length) return messages
+  return [
+    ...messages.slice(0, -1),
+    {
+      ...last,
+      content: [...content.slice(0, -1), { ...object(content.at(-1)), cache_control: EPHEMERAL }],
+    },
+  ]
+}
 function geminiMessages(messages: Message[]): Json[] {
   return messages.map((m) => {
     if (m.role === 'tool')
@@ -135,19 +154,21 @@ export function buildRequest(
       },
       body: {
         model: config.model,
-        system: request.system,
-        messages: anthropicMessages(request.messages),
+        system: [{ type: 'text', text: request.system, cache_control: EPHEMERAL }],
+        messages: withLastBlockCached(anthropicMessages(request.messages)),
         max_tokens: limit,
         stream,
         ...(request.tools?.length
           ? {
-              tools: request.tools.map((t) => ({
+              tools: request.tools.map((t, i, all) => ({
                 name: t.name,
                 description: t.description,
                 input_schema: t.inputSchema,
+                ...(i === all.length - 1 ? { cache_control: EPHEMERAL } : {}),
               })),
             }
           : {}),
+        ...(request.toolChoice ? { tool_choice: { type: 'tool', name: request.toolChoice } } : {}),
       },
     }
   if (config.provider === 'gemini')
@@ -171,6 +192,13 @@ export function buildRequest(
               ],
             }
           : {}),
+        ...(request.toolChoice
+          ? {
+              toolConfig: {
+                functionCallingConfig: { mode: 'ANY', allowedFunctionNames: [request.toolChoice] },
+              },
+            }
+          : {}),
       },
     }
   return {
@@ -181,6 +209,11 @@ export function buildRequest(
       messages: openAiMessages(request),
       ...(config.provider === 'custom' ? { max_tokens: limit } : { max_completion_tokens: limit }),
       stream,
+      // OpenAI reports usage, cache hits included, in a stream only on request; custom
+      // endpoints may reject the field.
+      ...(stream && config.provider === 'openai'
+        ? { stream_options: { include_usage: true } }
+        : {}),
       ...(request.tools?.length
         ? {
             tools: request.tools.map((t) => ({
@@ -189,6 +222,9 @@ export function buildRequest(
             })),
           }
         : {}),
+      ...(request.toolChoice
+        ? { tool_choice: { type: 'function', function: { name: request.toolChoice } } }
+        : {}),
     },
   }
 }
@@ -196,9 +232,12 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
   const json = object(data)
   if (json.error || json.type === 'error')
     throw new ProviderError('endpoint', 'The provider returned an error response.')
+  const usage = usageOf(config.provider, json)
+  const withUsage = (completion: Completion): Completion =>
+    usage ? { ...completion, usage } : completion
   if (config.provider === 'anthropic') {
     const blocks = array(json.content).map(object)
-    return {
+    return withUsage({
       text: blocks
         .filter((b) => b.type === 'text')
         .map((b) => string(b.text))
@@ -207,7 +246,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .filter((b) => b.type === 'tool_use')
         .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
       stopReason: string(json.stop_reason),
-    }
+    })
   }
   if (config.provider === 'gemini') {
     const candidate = object(array(json.candidates)[0])
@@ -217,7 +256,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         'endpoint',
         'The provider returned no content. The response may have been blocked by its safety filters.',
       )
-    return {
+    return withUsage({
       text: blocks
         .filter((b) => !b.thought)
         .map((b) => string(b.text))
@@ -237,7 +276,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         candidate.finishReason === 'MAX_TOKENS'
           ? 'max_tokens'
           : string(candidate.finishReason).toLowerCase(),
-    }
+    })
   }
   const choice = object(array(json.choices)[0])
   if (!choice.message) throw new ProviderError('endpoint', 'The provider returned no completion.')
@@ -256,11 +295,11 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     }
     return { id: string(t.id), name: string(fn.name), input: toolInput(input) }
   })
-  return {
+  return withUsage({
     text: string(message.content),
     toolCalls,
     stopReason: choice.finish_reason === 'length' ? 'max_tokens' : string(choice.finish_reason),
-  }
+  })
 }
 interface RequestOptions {
   signal?: AbortSignal

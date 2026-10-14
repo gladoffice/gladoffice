@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -35,6 +36,7 @@ beforeAll(() => {
 afterEach(cleanup)
 
 const { default: TemplateCard } = await import('./TemplateCard.svelte')
+const { setLang } = await import('../i18n')
 
 function renderCard() {
   const library: TemplateLibrary = { index: [meta], load: vi.fn(async () => template) }
@@ -95,6 +97,25 @@ describe('TemplateCard', () => {
     await waitFor(() => expect(screen.getByText('Click to edit')).toBeTruthy())
     await fireEvent.click(card)
     expect(onOpen).toHaveBeenCalledTimes(2)
+  })
+
+  it('translated thumbnails: loads the template in the UI language, and again after a switch', async () => {
+    const translated = { ...meta, id: 'poster-tr', tr: ['fr', 'zh'] }
+    const load = vi.fn(async (id: string, lang?: string) => ({ ...template, id, lang }))
+    const library: TemplateLibrary = { index: [translated], load }
+    await setLang('fr')
+    try {
+      render(TemplateCard, { meta: translated, library, onOpen: vi.fn() })
+      await fireEvent.click(screen.getByRole('button', { name: 'Aperçu' }))
+      await waitFor(() => expect(load).toHaveBeenCalledWith('poster-tr', 'fr'))
+      await setLang('zh')
+      await waitFor(() => expect(load).toHaveBeenCalledWith('poster-tr', 'zh'))
+      // a language without a translation shows the template in its own language
+      await setLang('de')
+      await waitFor(() => expect(load).toHaveBeenLastCalledWith('poster-tr'))
+    } finally {
+      await setLang('en')
+    }
   })
 
   it('wraps itself in the stylesheet root class', () => {

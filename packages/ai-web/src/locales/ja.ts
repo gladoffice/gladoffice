@@ -48,4 +48,15 @@ export default {
   error_https: 'カスタムエンドポイントは HTTPS を使う必要があります（localhost では HTTP も可）。',
   error_endpointParts:
     'エンドポイントに認証情報、クエリパラメーター、フラグメントを含めることはできません。',
+  decisionsTitle: '判断',
+  decisionsNote:
+    '適したレイアウトを選ぶなど、文章を作らずに判断するステップもあります。通常はチャットモデルが対応しますが、OpenRouter 経由で判断用モデルの Jev を選ぶこともできます。',
+  decisionsChatModel: 'チャットモデルを使う',
+  decisionsJev: 'OpenRouter 経由で Jev を使う',
+  openRouterKey: 'OpenRouter API キー',
+  help_jev:
+    '判断が必要なステップでのみ、このキーを使って openrouter.ai にリクエストを送ります。キーの保存は上の「キーを記憶する」設定に従います。',
+  error_decisionsKey: 'Jev 用の OpenRouter API キーを入力してください。',
+  error_decisionsKeyRejected:
+    'OpenRouter が Jev の判断用キーを拒否しました。AI 設定でキーを確認してください。',
 } satisfies AiPanelStrings

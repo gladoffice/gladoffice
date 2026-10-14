@@ -183,6 +183,11 @@ const SCRIPT_CHECKS = [
   { re: /\p{Script=Cyrillic}/u, tags: ['cyrillic'], name: 'Cyrillic' },
 ]
 
+/** Whether a family with these catalog script tags draws every script in `text`. */
+export function fontCoversText(scripts, text) {
+  return SCRIPT_CHECKS.every((c) => !c.re.test(text) || c.tags.some((t) => scripts.has(t)))
+}
+
 /** Families left to the system on purpose (the system emoji font beats a 10 MB download). */
 export const SYSTEM_FONTS = ['Noto Color Emoji']
 

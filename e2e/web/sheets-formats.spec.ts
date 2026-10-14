@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Spreadsheet formats beyond xlsx (docs/spec/architecture.md, File formats): xlsm keeps
-// its macros; xls, ods, csv and tsv open as converted workbooks that save as xlsx.
+// its macros; xls, ods, csv and tsv open as converted workbooks that save as xlsx. On a
+// build with the office converter xls and ods go through it and stay themselves, so
+// xlsx is chosen in Save As (sheets-converter.spec.ts).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
-import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  closeActive,
+  converterManifest,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -31,6 +41,10 @@ const cell = (frame: FrameLocator, ref: string) =>
 
 async function openSheet(page: Page, path: string) {
   await openFile(page, path)
+  // an xls or ods may first download the office converter
+  await expect(
+    page.frameLocator('iframe[data-editor-kind="sheets"]').last().locator('#univer-container'),
+  ).toBeVisible({ timeout: 170_000 })
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   return frame
@@ -44,10 +58,23 @@ for (const format of ['xls', 'ods'] as const) {
     )
     await expect.poll(() => cell(frame, 'A1')).toBe('Old')
     await expect.poll(() => cell(frame, 'B1')).toBe(10)
-    const saved = await saveDownload(page, testInfo, `converted-${format}.xlsx`)
+    // with the converter the workbook is the file itself: xlsx is another format
+    const converter = !!(await converterManifest(page))
+    const saved = await saveDownload(
+      page,
+      testInfo,
+      `converted-${format}.xlsx`,
+      converter ? 'xlsx' : undefined,
+    )
     expect(saved.download.suggestedFilename()).toBe('legacy-workbook.xlsx')
     const zip = await JSZip.loadAsync(saved.bytes)
-    expect(await zip.file('xl/worksheets/sheet1.xml')?.async('string')).toContain('Old')
+    // inline (calamine) or shared (the office converter)
+    const text = await Promise.all(
+      ['xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml'].map(
+        (name) => zip.file(name)?.async('string') ?? '',
+      ),
+    )
+    expect(text.join('')).toContain('Old')
   })
 }
 

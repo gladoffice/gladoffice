@@ -47,4 +47,15 @@ export default {
     'สำหรับปลายทาง HTTP ในเครื่อง ให้ใช้ http://localhost หรือ http://127.0.0.1 นโยบายความปลอดภัยของเบราว์เซอร์บล็อก HTTP ผ่าน IPv6',
   error_https: 'ปลายทางที่กำหนดเองต้องใช้ HTTPS (หรือ HTTP บน localhost)',
   error_endpointParts: 'ปลายทางต้องไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์',
+  decisionsTitle: 'การตัดสินใจ',
+  decisionsNote:
+    'บางขั้นตอนเป็นการเลือกแทนการเขียน เช่น เลือกเค้าโครงที่เหมาะสม โมเดลแชตของคุณจะจัดการขั้นตอนเหล่านี้ เว้นแต่คุณจะเลือก Jev ซึ่งเป็นโมเดลสำหรับตัดสินใจผ่าน OpenRouter',
+  decisionsChatModel: 'ใช้โมเดลแชต',
+  decisionsJev: 'Jev ผ่าน OpenRouter',
+  openRouterKey: 'คีย์ API ของ OpenRouter',
+  help_jev:
+    'คำขอให้ตัดสินใจจะส่งไปที่ openrouter.ai ด้วยคีย์นี้ เฉพาะเมื่อขั้นตอนนั้นต้องการการตัดสินใจ คีย์จะใช้การตั้งค่าจดจำคีย์ด้านบน',
+  error_decisionsKey: 'โปรดป้อนคีย์ API ของ OpenRouter สำหรับ Jev',
+  error_decisionsKeyRejected:
+    'OpenRouter ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
 } satisfies AiPanelStrings

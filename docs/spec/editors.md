@@ -403,10 +403,60 @@ parts along`, `parts above the engine's entry limit cannot be patched`.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb, ods, csv and tsv open
     as new xlsx copies (the engine's calamine converter: values, formulas and date
     formats; csv and tsv through the text import), so the first save asks where and the
-    original stays as it is. `.csv` now opens in Sheets, not Code & Text.
+    original stays as it is. `.csv` now opens in Sheets, not Code & Text. (Where the
+    office converter writes them, xls and ods now open as themselves; below.)
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - Through the office converter (done, 2026-10-14; architecture.md, The converter):
+    - **Open.** `.xls` and `.ods` convert to `.xlsx` through LibreOffice's Calc module,
+      so styles, merged cells, column widths and the rest come along. The workbook stays
+      the file it was opened from, as Docs keeps a `.doc` (docs-format-entry.md) and as
+      Excel and Calc do: it keeps the file's id, name and handle, the tab is `x.xls`,
+      Save writes `x.xls` back in place (the workbook's xlsx converted), and Save As
+      preselects `.xls`. Keeping the format needs the converter to write it back here
+      (asked while the editor mounts, at most 5 s); where it can only read it, the
+      result is a new xlsx copy (`<stem>.xlsx`, a new id, the first save asks where).
+      `@gladoffice/office-convert` loads with a dynamic import when such a file opens,
+      never with Sheets itself. While it works, a status box over the editor names the
+      phase (downloading the converter with its percentage, starting it, converting)
+      and has Cancel; the editor tells the shell (`onOpeningProgress`) so its loading
+      screen does not cover the box. Cancel fails the opening with "The workbook
+      conversion was cancelled." in the interface language. Where the converter cannot
+      run (not deployed, the page not cross-origin isolated) the file opens through the
+      engine's calamine converter as before (values, formulas, date formats) as a new
+      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving.
+      `.xlsb` always goes through calamine into a new copy (LibreOffice has no xlsb
+      filter here). A dock attachment converts the same way, without the status box.
+    - **Save as type** ([shell.md](shell.md), Save as type): the workbook's own format
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
+      Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
+      converter caution. The last two are listed only when the converter can write them
+      here (asked once while the editor mounts, at most 5 s), so a build or page
+      without it shows no chooser. Saving in one writes the xlsx as usual, then
+      converts it; each converter step keeps the save alive (`onProgress`). A workbook
+      saved as `.xls` or `.ods` keeps saving in that format, and so does the tab the
+      shell reopens on the saved file, since that file opens as itself.
+    - **Recovery.** Recovery copies hold what Save writes (the `.xls` or `.ods`,
+      converted without the status box), as Docs' recovery copies of a `.doc` do: a
+      recovery copy is a file of its own name and format and reopens through the
+      converter like the file itself, with every edit the format holds.
+    - Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `xls opens through
+the converter as itself with its progress`, `an xls the converter cannot write back
+opens as a new xlsx copy`, `a cancelled conversion fails the opening in the interface
+language`, `without the converter xls opens through calamine as a new copy`, `xlsb never
+goes through the converter`, `Save as type lists xls and ods only when the converter
+can write them`, `the first format is the workbook's own`, `saving as xls converts the
+workbook and later saves keep xls`, `an opened ods saved as xlsx keeps saving xlsx`, `a
+recovery capture of an xls is an xls that reopens as itself`; (E2E, with the
+      converter, `e2e/web/sheets-converter.spec.ts`) `xls opens through the converter
+with its styles`, `ods opens through the converter with its styles`, `Save As xls
+writes an Excel 97 file that reopens`, `an xls edited and saved stays an xls and
+reopens with the edit`, `an ods edited and saved stays an ods and reopens with the
+edit`. The styled fixtures
+      (`fixtures/generated/styled-workbook.{xls,ods}`: A1 "Bold" in bold, B1 "Fill"
+      on a yellow fill) were made from `styled-workbook.fods` with LibreOffice 26.2
+      (`soffice --headless --convert-to xls` and `--convert-to ods`).
   - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
     `apps/sheets/tests/corpus-findings.test.ts`:
     - The text import writes text cells to a shared strings table, not as inline
@@ -677,27 +727,43 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
 lacks are named` (e2e/web/slides-import.spec.ts).
   - **`.ppt` and `.odp`** open through the office converter's Impress module
     (`@gladoffice/office-convert`, [architecture.md](architecture.md), The converter),
-    loaded only when such a file is opened: the converted `.pptx` opens as a new file
-    (`<name>.pptx`, a new id), so its first save asks where and the original stays as it
-    was. While it converts, the editor shows the phase (downloading the converter with
-    its percentage, starting it, converting) with Cancel, and tells the shell
-    (`onOpeningProgress`) so its loading screen does not cover them. Cancelling fails
-    the opening with "The presentation conversion was cancelled."; without the
-    converter (not deployed, or the page is not cross-origin isolated) the opening fails
-    with "Opening .ppt and .odp files needs the office converter, which is not available
-    here.", both in the interface language. Acceptance: `a .ppt opens through the
-converter as a new .pptx`, `a cancelled conversion fails the opening`, `without the
-converter a .ppt says so in the interface language` (`packages/artboard/src/mount.test.ts`),
-    and (E2E, with the converter) `a .ppt opens in Slides through the converter`.
+    loaded only when such a file is opened, and stay themselves, as Docs keeps a `.doc`
+    (docs-format-entry.md) and as PowerPoint and Impress do: the deck keeps the file's
+    id, name and handle, the tab is `x.ppt`, Save writes `x.ppt` (the deck's `.pptx`
+    converted back), and Save As preselects `.ppt`. Like every PowerPoint file Slides
+    rebuilds, its first save asks where, suggesting the file's own name; later saves
+    write there. Keeping the format needs the converter to write it back here (asked
+    while the editor mounts, at most 5 s): where it can only read it, the converted
+    `.pptx` opens as a new file (`<name>.pptx`, a new id), so its first save asks where
+    and the original stays as it was. While it converts, the editor shows the phase
+    (downloading the converter with its percentage, starting it, converting) with
+    Cancel, and tells the shell (`onOpeningProgress`) so its loading screen does not
+    cover them. Cancelling fails the opening with "The presentation conversion was
+    cancelled."; without the converter (not deployed, or the page is not cross-origin
+    isolated) the opening fails with "Opening .ppt and .odp files needs the office
+    converter, which is not available here.", both in the interface language.
+    Recovery copies hold what Save writes (the `.ppt` or `.odp`, converted without the
+    progress box), as Docs' recovery copies of a `.doc` do: a recovery copy is a file of
+    its own name and format and reopens through the converter like the file itself,
+    with every edit the format holds. Acceptance: `a .ppt opens through the converter
+and keeps its name, id and format`, `a .ppt the converter cannot write back opens as a
+new .pptx`, `a recovery capture of a .ppt is a .ppt that reopens with the edit`, `a
+cancelled conversion fails the opening`, `without the converter a .ppt says so in the
+interface language` (`packages/artboard/src/mount.test.ts`), and (E2E, with the
+    converter, `e2e/web/slides-convert.spec.ts`) `a .ppt opens in Slides through the
+converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
   - **Save as type** (a deck opened from a PowerPoint file, [shell.md](shell.md), Save as
     type): PowerPoint Presentation (`.pptx`), and, through the office converter, PowerPoint
-    97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`). The last two
-    are listed only when the converter can write them here (asked once while the editor
-    mounts, at most 5 s); a deck saved as `.ppt` or `.odp` keeps saving in that format.
-    The converter's download and conversion keep the save alive (`onProgress`); without
-    the converter the save fails with the same message as opening. Acceptance: `Save as
-type offers .ppt and .odp only when the converter can write them`, `saving as .ppt
-converts the deck and later saves keep .ppt` (`packages/artboard/src/mount.test.ts`).
+    97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`), with the
+    converter caution. The last two are listed only when the converter can write them
+    here (asked once while the editor mounts, at most 5 s); a deck saved as `.ppt` or
+    `.odp` keeps saving in that format, and so does the tab the shell reopens on the
+    saved file. The converter's download and conversion keep the save alive
+    (`onProgress`); without the converter the save fails with the same message as
+    opening. Acceptance: `Save as type offers .ppt and .odp only when the converter can
+write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
+saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving
+.ppt` (`packages/artboard/src/mount.test.ts`).
   - **Saving.** A `.pptx` edited in Slides saves as `.pptx` **onto the original
     file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
     keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and
@@ -888,7 +954,8 @@ extension of its own file`.
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
-it`.
+it`. A presentation template applied to a deck with content keeps the deck's content
+  ([template-semantics.md](template-semantics.md), Keeping content).
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one

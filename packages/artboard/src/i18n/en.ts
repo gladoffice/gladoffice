@@ -706,6 +706,17 @@ export const en = {
   'Replace the whole design': 'Replace the whole design',
   'Changes the size to {width} × {height} px': 'Changes the size to {width} × {height} px',
   'Template applied': 'Template applied',
+  'Apply to every slide': 'Apply to every slide',
+  'Apply to this slide': 'Apply to this slide',
+  'Keeps your content': 'Keeps your content',
+  'Use the template’s sample content': 'Use the template’s sample content',
+  'Replaces every slide': 'Replaces every slide',
+  'Template applied. Moved to the notes: {count}.':
+    'Template applied. Moved to the notes: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Template applied. Pictures or objects with no frame, kept at their size: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.',
   center: 'center',
   Templates: 'Templates',
   Elements: 'Elements',

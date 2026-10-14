@@ -449,6 +449,12 @@ export const th = {
   appBridgeUnavailable: 'ไม่สามารถเปิดไฟล์ได้ โปรดโหลดหน้าเว็บใหม่',
   appOpenCanceled: 'ยกเลิกการเลือกเวิร์กบุ๊กแล้ว',
   appOpeningWorkbook: 'กำลังเปิดสมุดงาน…',
+  appSheetsConverterDownload: 'กำลังดาวน์โหลดตัวแปลงสเปรดชีต… {percent}',
+  appSheetsConverterStart: 'กำลังเริ่มตัวแปลงสเปรดชีต…',
+  appSheetsConverterConvert: 'กำลังแปลงสมุดงาน… {percent}',
+  appSheetsConverterCancelled: 'ยกเลิกการแปลงสมุดงานแล้ว',
+  appSheetsConverterUnavailable:
+    'การบันทึกเป็น .xls หรือ .ods ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่พร้อมใช้งานที่นี่',
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดเวิร์กบุ๊กไม่ได้',
   appPageSetupNeedsFile: 'เปิดไฟล์ XLSX ก่อน — การตั้งค่าหน้ากระดาษจะถูกบันทึกลงไฟล์',

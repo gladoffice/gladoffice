@@ -1344,4 +1344,15 @@ export default {
   'The presentation conversion was cancelled.': 'प्रेज़ेंटेशन का रूपांतरण रद्द कर दिया गया।',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt और .odp फ़ाइलें खोलने के लिए ऑफ़िस कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
+  'Apply to every slide': 'हर स्लाइड पर लागू करें',
+  'Apply to this slide': 'इस स्लाइड पर लागू करें',
+  'Keeps your content': 'आपकी सामग्री बनी रहती है',
+  'Use the template’s sample content': 'टेम्पलेट की नमूना सामग्री इस्तेमाल करें',
+  'Replaces every slide': 'हर स्लाइड को बदल देता है',
+  'Template applied. Moved to the notes: {count}.':
+    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {count}।',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
 } satisfies Record<MessageKey, string>

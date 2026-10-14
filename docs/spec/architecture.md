@@ -128,7 +128,8 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the
-  editors and back on Save As. It does not yet list what did not carry over: its result
+  editors and back on Save and Save As: a file in one of these formats opens as itself
+  and saves in its own format (docs-format-entry.md; editors.md, Slides and Sheets). It does not yet list what did not carry over: its result
   has no warnings, and the editor's own import report covers only the OOXML it is
   given. LibreOffice is MPL-2.0; record it
   in NOTICE. First step: a spike that measures download size, start time and fidelity
@@ -162,8 +163,9 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
-  and also reads ods and xlsb, so Sheets wires it first; the converter later keeps
-  styles. GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
+  and also reads ods and xlsb, so Sheets wired it first. Sheets now opens xls and ods
+  through the converter (styles kept, saved back in their own format) and keeps calamine for xlsb and for pages where
+  the converter cannot run (editors.md, Sheets, Through the office converter). GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
   attachments).
 - **Workbook import and recalculation:** chart sheets are identified by their
   workbook relationship type regardless of the package path. They refuse cell edits
@@ -247,7 +249,9 @@ build check`).
   push the main site past the file limit, so the deployed build serves them from a
   template site on a subdomain of our own domain, `https://tmpl.gladoffice.org/`:
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
-    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture and a
+    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture, the
+    template text translations packed per language (`translations/<lang>/<xx>.json`,
+    256 shards a language; template-semantics.md, Translations) and a
     `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
 same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
     CSP adds the template origin to `img-src`; `connect-src` already allows `https:`.

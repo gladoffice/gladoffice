@@ -110,6 +110,10 @@ script fallbacks).
     keep that mapping, so existing documents paginate as before.
   - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
     one; embedding fonts in docx is not part of this spec.
+  - The font fields of the Font, Style and list dialogs are the shared picker, so they
+    list an Office family (Calibri, Cambria, …) only when the probe finds it installed
+    or the document names it (then under "In this document"). The ribbon's font box
+    still completes from the common Office families and applies any typed name.
 - **Sheets.**
   - The ribbon's font box and Format Cells' Font tab are the shared picker, loaded when
     one first opens (never in the first-open bundle). Opening Format Cells lists no
@@ -148,8 +152,18 @@ script fallbacks).
     `sfntBytes`. It never embeds a whole font file.
   - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
     `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
-    `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay until an GladOffice family covers
+    `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
     them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
+    Compared on 2026-10-14 (the fonts' cmaps at weight 400, read with fontTools):
+    - The bundled Noto Sans, the Latin fallback, maps 3,094 code points. The GladOffice
+      Noto Sans lacks 1,433 of them (Greek Extended 233, Cyrillic and Cyrillic
+      Supplement 204, Devanagari 128, combining marks 193, general and supplemental
+      punctuation 186, Cyrillic Extended A–C 137, Latin Extended D–E 92, and others),
+      and 538 are in no GladOffice family.
+    - Rare Han maps 60,317 ideographs of CJK Extensions B–F. The regional fallbacks
+      Noto Sans SC, TC and JP draw 0, 33 and 383 of them, the best single GladOffice
+      family (Cactus Classical Serif) 27,068, and all GladOffice families together
+      28,105; 32,212 are in none.
   - PDFium embeds one font program per PDF font, and the files of an GladOffice family
     cannot be merged, so each file the text touches is its own PDF font: text that
     spans files is drawn as consecutive text objects, one per file. Each file's subset
@@ -169,6 +183,9 @@ script fallbacks).
 Acceptance:
 
 - `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
+- `Docs font dialogs list an Office font only when it is installed or the document uses it`
+- `the marker font field lists the document's fonts and no uninstalled Office font`
+- `the ribbon font box applies an Office font that is not installed`
 - `Sheets redraws cells in an GladOffice font once it has loaded`
 - `a cell pasted in an GladOffice font draws in that font`
 - `a workbook naming an GladOffice font prints in that font`

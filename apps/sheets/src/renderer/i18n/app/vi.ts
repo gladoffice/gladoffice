@@ -463,6 +463,12 @@ export const vi = {
   appBridgeUnavailable: 'Không thể mở tệp. Hãy tải lại trang.',
   appOpenCanceled: 'Đã hủy chọn sổ làm việc.',
   appOpeningWorkbook: 'Đang mở sổ làm việc…',
+  appSheetsConverterDownload: 'Đang tải xuống trình chuyển đổi bảng tính… {percent}',
+  appSheetsConverterStart: 'Đang khởi động trình chuyển đổi bảng tính…',
+  appSheetsConverterConvert: 'Đang chuyển đổi sổ làm việc… {percent}',
+  appSheetsConverterCancelled: 'Đã hủy chuyển đổi sổ làm việc.',
+  appSheetsConverterUnavailable:
+    'Lưu dưới dạng .xls hoặc .ods cần trình chuyển đổi tài liệu, nhưng trình này không khả dụng ở đây.',
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',
   appOpenFailed: 'Không thể mở sổ làm việc.',
   appPageSetupNeedsFile: 'Trước tiên hãy mở tệp XLSX — thiết lập trang sẽ lưu vào tệp.',

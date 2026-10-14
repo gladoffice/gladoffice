@@ -45,4 +45,14 @@ export default {
     '本地 HTTP 端点请使用 http://localhost 或 http://127.0.0.1。浏览器安全策略会阻止 IPv6 HTTP。',
   error_https: '自定义端点必须使用 HTTPS（localhost 可用 HTTP）。',
   error_endpointParts: '端点不能包含凭据、查询参数或片段。',
+  decisionsTitle: '决策',
+  decisionsNote:
+    '有些步骤需要做选择，而不是写内容，例如选择合适的布局。默认由你的聊天模型处理，也可以选择通过 OpenRouter 使用决策模型 Jev。',
+  decisionsChatModel: '使用聊天模型',
+  decisionsJev: '通过 OpenRouter 使用 Jev',
+  openRouterKey: 'OpenRouter API 密钥',
+  help_jev:
+    '只有步骤需要决策时，才会使用此密钥向 openrouter.ai 发送请求。密钥遵循上方的“记住密钥”设置。',
+  error_decisionsKey: '请输入用于 Jev 的 OpenRouter API 密钥。',
+  error_decisionsKeyRejected: 'OpenRouter 拒绝了用于 Jev 决策的密钥。请在 AI 设置中检查密钥。',
 } satisfies AiPanelStrings

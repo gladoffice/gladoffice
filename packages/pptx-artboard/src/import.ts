@@ -136,6 +136,8 @@ export interface PptxSource {
     {
       slide: string
       elements: Record<string, number[] | 'decoration'>
+      /** each child of a top-level group: the shape ids of what it is in that group */
+      children?: Record<string, number[]>
       /** each comment's place in the slide's comments part */
       comments?: Record<string, CommentRef>
     }
@@ -195,6 +197,8 @@ interface SlideContext {
   pictures: Array<{ el: ImageElement; mediaRef: string; ctx: SlideContext }>
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
+  /** the children of a slide's groups by element id: their shape id in the group */
+  childSpids?: Map<string, number>
   /** element links of the slide's top-level elements, by engine element id */
   links: Map<string, LinkTarget>
   media: Map<string, Uint8Array>
@@ -976,7 +980,15 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
   const source = ctx.byId.get(node.sourceId)
   if (source?.type === 'passthrough' && source.kind === 'smartart')
     note(ctx, 'object.smartart', 'approx')
-  const children = node.children.map((c) => nodeElement(c, ctx)).filter((c) => c != null)
+  const children: CanvasElement[] = []
+  for (const c of node.children) {
+    const el = nodeElement(c, ctx)
+    if (!el) continue
+    children.push(el)
+    // a child's own shape id in the group, so a save can keep it (Saving onto the original)
+    const nvId = Number(ctx.byId.get(c.sourceId)?.nvId)
+    if (source?.type === 'group' && Number.isInteger(nvId)) ctx.childSpids?.set(el.id, nvId)
+  }
   if (!children.length) return null
   const { w, h } = node.box
   if (node.box.flipH || node.box.flipV) {
@@ -1512,6 +1524,7 @@ export async function importPptx(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
+      childSpids: new Map(),
       links: new Map(),
       size: { width, height },
       chartExXml: (el) => {
@@ -1551,6 +1564,11 @@ export async function importPptx(
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
+      if (el.type === 'group' && !node.decoration)
+        for (const c of el.children) {
+          const id = ctx.childSpids?.get(c.id)
+          if (id != null) (from.children ??= {})[c.id] = [id]
+        }
       elements.push(el)
     }
     glueConnectors(ctx, elements)

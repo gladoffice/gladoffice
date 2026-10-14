@@ -32,7 +32,8 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
     unencrypted in IndexedDB, and the UI says so.
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
-    Forget. It has no chat and never sends a request; conversations run in the agent panel.
+    Forget, and, once a provider is configured, the Decisions choice (below). It has no
+    chat and never sends a request; conversations run in the agent panel.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the
@@ -57,11 +58,85 @@ panel language, never as host text`.
   - Images are placeholders unless the user supplies them.
 - **Web & App.** "Generate semantic code" sends the design's structured description and
   a rendered PNG. It returns HTML and CSS, which open in Code & Text.
-- **Network.** The only outgoing request is the user's provider, after Send. Tests use a
-  mocked provider; real CORS against each provider is a manual release check.
+- **Prompt caching.** Requests keep a stable prefix and mark it for caching
+  (`requests mark a stable prefix for caching`):
+  - Order: tool definitions, then the system prompt, then the conversation, whose user
+    turns carry the document summary and selection as context. Tools keep the editor's
+    catalog order; the system prompt is the editor's prompt, the reply-language
+    directive and last the date, captured once per run (no time of day, no ids).
+  - History is append-only between turns and runs. A restored conversation keeps each
+    message as it was sent (an assistant turn with tool calls and no text stays without
+    text), so the next run reuses the previous run's prefix. Compaction rewrites it.
+  - Anthropic: `cache_control: {type: "ephemeral"}` on the last tool, on the system
+    block and on the last content block of the last message (three of the four
+    breakpoints allowed); the next turn reads the cache up to the previous last message.
+  - OpenAI, Gemini and custom endpoints cache stable prefixes automatically; no extra
+    field is sent, except `stream_options.include_usage` to OpenAI itself.
+  - Each completion reports its usage when the provider does: input and output tokens,
+    cache reads (Anthropic `cache_read_input_tokens`, OpenAI
+    `prompt_tokens_details.cached_tokens`, Gemini `cachedContentTokenCount`) and cache
+    writes (Anthropic `cache_creation_input_tokens`). There is no usage UI.
+- **Decisions.** Steps that choose rather than write (the user's intent, a page's role,
+  which template or layout fits, an element's role) go through one interface,
+  `decide(state, questions)` in `@gladoffice/ai-web/decide`. Questions and answers have
+  the shapes of TypeSafe's System One API (Jev):
+  - `noul` (yes/no, optional `criteria` `{true, false}`) answers `{type, noul}`, the
+    probability of yes; `choice` (`criteria` maps each option to a description or null)
+    answers `{type, choice, probabilities, confidence}`; `score` (`criteria` is the
+    ordered list of levels) answers `{type, score, legend, probabilities, confidence}`,
+    levels counted from 0.
+  - Default: the chat model answers all questions in one forced tool call. The chosen
+    option has probability 1 (`noul` is 1 or 0) and confidence is omitted
+    (`decisions answer with the user's model without a Jev key`).
+  - Jev through OpenRouter, when the user chose it in the settings dialog and gave an
+    OpenRouter key: `POST https://openrouter.ai/api/v1/systemone`,
+    `Authorization: Bearer <key>`, body `{model: "jev-latest", state, questions}`
+    (OpenRouter routes the bare id to `~typesafe/jev-latest`); the response is
+    `{model, answers, usage}` (`decisions call Jev through OpenRouter in the browser`).
+    TypeSafe's own API (`api.typesafe.ai/v1/systemone`) refuses browser origins (CORS,
+    checked 2026-10-14), so the browser never calls it.
+  - The OpenRouter key follows the main key's rules: in memory unless Remember is
+    ticked, cleared by Forget. Its section is hidden until a provider is configured.
+  - Errors: 401 or 403 is a configuration error in the panel's language
+    (`error_decisionsKeyRejected`); 429 and 529 are retried with exponential backoff (four
+    attempts in all) within the same user action, then reported; any other failure is
+    a fixed message, never the response body.
+  - Node: `packages/ai-web/src/jev.ts` has no runtime imports, so development scripts
+    import it directly and call `api.typesafe.ai` with a key from `TYPESAFE_API_KEY` or
+    `~/.config/typesafe/key`. `packages/templates/tools/decide-roles.mjs <id…>` asks
+    Jev each text and image element's role and prints where it disagrees with the
+    template's `role`; it exits with a message when there is no key, and `--dry-run`
+    prints the first request without sending it.
+- **Network.** The only outgoing requests are the user's provider, after Send, and Jev
+  through OpenRouter when the user chose it for decisions. Tests use a mocked provider;
+  real CORS against each provider is a manual release check.
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
 begin a run, execute a tool, end the run, undo the run.
+
+## Planned: content-first generation and template tools (2026-10-14)
+
+Owner decisions, 2026-10-14. To build once template roles and keeping content
+([template-semantics.md](template-semantics.md)) are in.
+
+- **Content first.** Generating a deck, design, website or app from a topic asks the
+  model for content only, by role: an outline, then each page's role and its titles,
+  body, lists, quotes, stats and collection items, never coordinates or styles. GladOffice
+  picks a template (the model searches the catalogue, or the user picks one), applies
+  the content with Keeping content and fits text with Pretext. Changing the look is
+  applying another template or restyling; the content stays. This replaces "Describe a
+  design" (`write_design`, the model laying out every element) as the default; it stays
+  for free-form requests.
+- **Template tools** for the in-app agent and MCP: `template_search {query, category?,
+kind?}` (the catalogue search, ids with names, categories, page roles and sizes) and
+  `apply_template {id, keepContent}`; `write_content {pages: [{role, content by role}]}`
+  for content-first generation.
+- **Pictures (optional).** Where the user's provider generates images (OpenAI, Gemini),
+  "Generate a picture" fills a picture frame on request; otherwise frames stay empty.
+- Content first and the template tools use decisions (In-app agent, Decisions) for the
+  steps that choose; prompt caching (In-app agent) keeps their prefix stable.
+- Acceptance (test names): `a deck generated from a topic is content applied to a
+template`, `the agent searches templates and applies one keeping the content`.
 
 ## Outside agents: CLI and MCP
 
@@ -189,3 +264,6 @@ begin a run, execute a tool, end the run, undo the run.
 - `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
 - `no request leaves the page without a configured provider`
+- `requests mark a stable prefix for caching`
+- `decisions answer with the user's model without a Jev key`
+- `decisions call Jev through OpenRouter in the browser`

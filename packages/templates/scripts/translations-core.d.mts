@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+// Types for translations-core.mjs (plain JavaScript, run by Node and bundled by the loader).
+
+/** A template's text in one language (docs/spec/template-semantics.md, Translations). */
+export interface TemplateTranslation {
+  /** `<page id>/<element id>` → the element's text in this language */
+  texts: Record<string, string>
+  /** a family where the element's own cannot draw the translation */
+  fonts?: Record<string, string>
+  /** a smaller font size where the translation does not fit at the original one */
+  sizes?: Record<string, number>
+  /** the template's name, in a generated translation (zh-TW) */
+  name?: string
+}
+
+interface TemplateLike {
+  name: string
+  i18n?: Record<string, { name?: string }>
+  pages: { id: string; elements: unknown[] }[]
+}
+
+interface FontFamilies {
+  [family: string]: { category: string; subsets: string[] }
+}
+
+export const TRANSLATED_LANGS: string[]
+export const READER_LANGS: string[]
+export const SHARDS: number
+export function shardOf(id: string): string
+export function textElements(template: TemplateLike): {
+  key: string
+  el: { id: string; text: string; fontFamily: string; fontSize: number; [k: string]: unknown }
+  page: { id: string }
+}[]
+export function applyTranslation<T extends TemplateLike>(
+  template: T,
+  translation: TemplateTranslation,
+  lang?: string,
+): T
+export function placeholders(text: string): string[]
+export function hasLanguage(text: string): boolean
+export const SHRINK_STEPS: number[]
+export const MIN_SCALE: number
+export function scaledSize(size: number, scale: number): number
+export const FONT_MAP: Record<
+  'zh' | 'zh-TW' | 'latin',
+  { needs: string; byCategory: Record<string, string>; byFamily: Record<string, string> }
+>
+export function needsFont(
+  family: string,
+  text: string,
+  lang: string,
+  families: FontFamilies,
+): boolean
+export function mapFont(family: string, lang: string, families: FontFamilies): string
+export function fontsFor(
+  template: TemplateLike,
+  texts: Record<string, string>,
+  lang: string,
+  families: FontFamilies,
+  base?: Record<string, string>,
+): Record<string, string>
+export function isSimplifiedChinese(
+  text: string,
+  toTraditional: (s: string) => string,
+  toSimplified: (s: string) => string,
+): boolean
+export function zhTwFromZh(
+  template: TemplateLike,
+  zh: TemplateTranslation,
+  toTw: (s: string) => string,
+  families: FontFamilies,
+): TemplateTranslation
+export function zhTwFromTemplate(
+  template: TemplateLike,
+  toTw: (s: string) => string,
+  families: FontFamilies,
+): TemplateTranslation | null

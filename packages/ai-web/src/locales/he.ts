@@ -45,4 +45,15 @@ export default {
     'לנקודות קצה HTTP מקומיות יש להשתמש ב-http://localhost או ב-http://127.0.0.1. מדיניות האבטחה של הדפדפן חוסמת HTTP ב-IPv6.',
   error_https: 'נקודות קצה מותאמות אישית חייבות להשתמש ב-HTTPS (או HTTP ב-localhost).',
   error_endpointParts: 'נקודת הקצה לא יכולה להכיל פרטי התחברות, פרמטרים של שאילתה או מקטע.',
+  decisionsTitle: 'החלטות',
+  decisionsNote:
+    'חלק מהשלבים דורשים בחירה במקום כתיבה, למשל איזו פריסה מתאימה. מודל הצ׳אט שלך מטפל בהם אלא אם בחרת ב-Jev, מודל לקבלת החלטות, דרך OpenRouter.',
+  decisionsChatModel: 'שימוש במודל הצ׳אט',
+  decisionsJev: 'Jev דרך OpenRouter',
+  openRouterKey: 'מפתח API של OpenRouter',
+  help_jev:
+    'בקשות לקבלת החלטות יישלחו אז אל openrouter.ai עם המפתח הזה, רק כששלב דורש החלטה. המפתח נשמר בהתאם להגדרת זכירת המפתח שלמעלה.',
+  error_decisionsKey: 'יש להזין את מפתח ה-API שלך ב-OpenRouter לשימוש ב-Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
 } satisfies AiPanelStrings

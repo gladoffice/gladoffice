@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { locale, localized, t } from '../i18n'
@@ -45,8 +45,9 @@
       [t('Size'), `${meta.width} × ${meta.height} px`],
       [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
     ]
-    if (meta.lang && meta.lang !== 'und')
-      list.push([t('Language'), languageName(meta.lang, locale.current)])
+    // a translated template is in the language it was translated to
+    const lang = template?.lang ?? meta.lang
+    if (lang && lang !== 'und') list.push([t('Language'), languageName(lang, locale.current)])
     list.push([t('Photos to add'), meta.photos ? String(meta.photos) : t('None — ready to edit')])
     if (meta.author) list.push([t('Made with'), meta.author])
     return list

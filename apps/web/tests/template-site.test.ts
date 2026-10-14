@@ -40,4 +40,16 @@ describe('template site build', () => {
     expect(headers['Access-Control-Allow-Origin']).toBe('*')
     expect(headers['Cross-Origin-Resource-Policy']).toBe('same-site')
   })
+
+  it('writes the translation shards (template-semantics.md, Translations)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
+    mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
+    writeFileSync(join(pkg, 'generated', 'translations', 'fr', 'a3.json'), '{}')
+    const out = join(root, 'dist-tmpl')
+    expect(writeTemplateSite(pkg, out)).toBe(2)
+    expect(readdirSync(join(out, 'translations', 'fr'))).toEqual(['a3.json'])
+  })
 })

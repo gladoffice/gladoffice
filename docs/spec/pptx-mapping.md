@@ -380,7 +380,9 @@ everything Slides does not change keeps its bytes.
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
-  text is one group; a table is one table; a chart is one picture).
+  text is one group; a table is one table; a chart is one picture). Each child of a
+  top-level PowerPoint group also gets the spid it has in that group (`children`); a
+  child a save wrote again maps to the shapes it became.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -407,16 +409,35 @@ table gets a shape id no shape on the slide has, group children included`). Back
 changes`, `a moved object without a picture stays on its slide`). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
-children, only its frame changes`). A resized group scales its children and is written
-     again. A changed element's
+children, only its frame changes`). Any other change to a group keeps the group and
+     every child the user did not change (an SVG picture with its PNG fallback, a chart
+     or OLE `p:graphicFrame` with its relationships): the group's frame moves by the
+     change; a child that a resized group scales along with it keeps its XML byte for
+     byte, because the group's `a:ext` against its unchanged `chOff`/`chExt` scales it;
+     a child moved, resized or turned on its own gets only its `xfrm` moved, in the
+     group's child space. Only changed children are written again, as in Export, in
+     their place in the group: written as if the group's box were the slide, their
+     frames are mapped into child space (`chOff + offset × chExt / ext`). Resizing a
+     group scales its text sizes too, so its text children are written again with the
+     new sizes (PowerPoint does not scale text with a group). The replaced child's
+     relationships go when nothing else uses them. A group whose own properties changed
+     (opacity, name, animation, link), whose children came or went, that is flipped or
+     has no `chOff`/`chExt`, or with a changed video or sound inside is written again
+     as a whole, flattened as in Export. Acceptance: `a scaled group keeps its SVG
+picture, chart and OLE object, only its frame changes`, `changing one child of a group
+keeps the others, only that child is written again`, `a child moved in its group keeps
+its object, only its frame changes`, `a group changed again after a save keeps its
+objects`. A changed element's
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
      (`a changed object without a picture stays, and the save says its change is lost`,
-     `a changed picture that cannot be loaded stays on its slide`). This applies to every child of a group:
-     a missing preview keeps the whole source group, and a partially written replacement
-     is removed before retaining the original group and its media. Acceptance:
-     `a changed group keeps unsupported pictures and their media`, `a moved group keeps
-all children when one picture cannot load`. Every object kept this way is in the save's
+     `a changed picture that cannot be loaded stays on its slide`). In a kept group this
+     applies child by child: an unchanged child without a preview simply stays, and a
+     changed child whose picture is missing or does not load keeps its original XML
+     (its partly written replacement is removed). A group written again as a whole
+     keeps the whole source group instead. Acceptance: `a changed group keeps
+unsupported pictures and their media`, `a moved group keeps all children when one
+picture cannot load`. Every object kept this way is in the save's
      notice, and a user save (not a background recovery capture) shows the count, as an
      export does (`saving onto a PowerPoint file says how many objects it could not hold`).
      A new stacking order moves unchanged elements too (bring to front, send to back),

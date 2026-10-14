@@ -56,3 +56,13 @@ licenses/THIRD-PARTY-NOTICES.txt already lists. Its tests compare the result wit
 woff2-encoder 2.0.0 (https://github.com/itskyedo/woff2-encoder, MIT, Copyright (c)
 2023-PRESENT Kyedo), a build of Google's woff2 library that is a test-only
 dependency and is not shipped.
+
+OpenCC
+
+Traditional Chinese (zh-TW) UI text and the zh-Hant template search terms are
+generated at build time from the Simplified Chinese text by tools/zh-tw.mjs with
+opencc-js 1.4.2 (https://github.com/nk2028/opencc-js, MIT AND Apache-2.0, Copyright
+(c) 2020-2021 The nk2028 Project). Its conversion dictionaries come from opencc-data
+(https://github.com/nk2028/opencc-data), Apache License 2.0, derived from OpenCC
+(https://github.com/BYVoid/OpenCC, Apache License 2.0). opencc-js is a build-time
+dependency and is not shipped; the generated text is.

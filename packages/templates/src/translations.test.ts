@@ -1,0 +1,435 @@
+// SPDX-License-Identifier: MIT
+// docs/spec/template-semantics.md, Translations: applying, loading, fonts, sizes, zh-TW.
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  FONT_MAP,
+  MIN_SCALE,
+  applyTranslation,
+  fontsFor,
+  hasLanguage,
+  needsFont,
+  shardOf,
+  textElements,
+  zhTwFromTemplate,
+  zhTwFromZh,
+  type TemplateTranslation,
+} from '../scripts/translations-core.mjs'
+import {
+  buildTranslations,
+  chineseConverters,
+  readFamilies,
+  readTemplate,
+  readerTranslation,
+} from '../scripts/build-translations.mjs'
+import {
+  apply,
+  batchOf,
+  extract,
+  itemProblems,
+  makeJob,
+  overflowOf,
+} from '../tools/translations.mjs'
+import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = join(here, '..')
+const families = readFamilies() as Record<string, { category: string; subsets: string[] }>
+
+type El = Record<string, unknown> & { id: string; type: string }
+const text = (id: string, value: string, extra: Record<string, unknown> = {}): El => ({
+  id,
+  type: 'text',
+  x: 0,
+  y: 0,
+  width: 400,
+  height: 60,
+  rotation: 0,
+  opacity: 1,
+  text: value,
+  fontFamily: 'Montserrat',
+  fontSize: 40,
+  fontWeight: 700,
+  lineHeight: 1.2,
+  letterSpacing: 0,
+  ...extra,
+})
+const fixture = () => ({
+  id: 'poster-fixture',
+  name: 'Spring Fair',
+  category: 'poster',
+  tags: ['a', 'b', 'c'],
+  width: 800,
+  height: 1000,
+  palette: ['#000', '#fff'],
+  i18n: { fr: { name: 'Foire de printemps' }, zh: { name: '春季集市' } },
+  pages: [
+    {
+      id: 'p1',
+      background: '#fff',
+      elements: [
+        text('t1', 'Spring Fair'),
+        text('t2', 'שלום', {
+          fontFamily: 'Heebo',
+          paragraphs: [{ runs: [{ text: 'שלום' }], rtl: true }],
+        }),
+        {
+          id: 'g',
+          type: 'group',
+          children: [text('t3', 'Open daily'), text('t4', '2026')],
+        },
+      ],
+    },
+  ],
+})
+
+describe('applying a translation', () => {
+  it('a template opens in the reader’s language: texts, then fonts and sizes', () => {
+    const t = fixture()
+    const out = applyTranslation(
+      t,
+      {
+        texts: { 'p1/t1': '春季集市', 'p1/t2': '你好', 'p1/t3': '每日开放' },
+        fonts: { 'p1/t1': 'Noto Sans SC', 'p1/t2': 'Noto Sans SC', 'p1/t3': 'Noto Sans SC' },
+        sizes: { 'p1/t1': 34 },
+      },
+      'zh',
+    )
+    const els = textElements(out)
+    const byKey = Object.fromEntries(els.map(({ key, el }) => [key, el]))
+    expect(byKey['p1/t1']).toMatchObject({
+      text: '春季集市',
+      fontFamily: 'Noto Sans SC',
+      fontSize: 34,
+    })
+    // the right-to-left paragraph setting goes with the text it described
+    expect(byKey['p1/t2']!.paragraphs).toBeUndefined()
+    expect(byKey['p1/t3']).toMatchObject({ text: '每日开放', fontSize: 40 })
+    expect(byKey['p1/t4']!.text).toBe('2026')
+    expect(out.name).toBe('春季集市')
+    expect((out as { lang?: string }).lang).toBe('zh')
+    // the source stays as it was (it is shared by every card)
+    expect(textElements(t)[0]!.el.text).toBe('Spring Fair')
+  })
+
+  it('names an English translation with the template’s own name', () => {
+    expect(applyTranslation(fixture(), { texts: {} }, 'en').name).toBe('Spring Fair')
+    expect(applyTranslation(fixture(), { texts: {}, name: '春季市集' }, 'zh-TW').name).toBe(
+      '春季市集',
+    )
+  })
+
+  it('knows which texts carry language', () => {
+    for (const s of ['Open daily', 'Hi', '春', 'No. 9', 'Café'])
+      expect(hasLanguage(s), s).toBe(true)
+    for (const s of ['2026', 'AJ', 'K & M', '€12 / 49%', 'hello@studio.com', '@studio', '{{name}}'])
+      expect(hasLanguage(s), s).toBe(false)
+  })
+})
+
+describe('fonts for a translation', () => {
+  it('a Chinese translation of a Latin-font template uses a CJK font', () => {
+    const t = fixture()
+    const fonts = fontsFor(t, { 'p1/t1': '春季集市', 'p1/t3': '每日开放' }, 'zh', families)
+    expect(fonts).toEqual({ 'p1/t1': 'Noto Sans SC', 'p1/t3': 'Noto Sans SC' })
+    // a serif and a heavy display face keep their kind
+    expect(needsFont('Playfair Display', '春', 'zh', families)).toBe(true)
+    const zhOf = (family: string) => {
+      const one = fixture()
+      ;(one.pages[0]!.elements[0] as El).fontFamily = family
+      return fontsFor(one, { 'p1/t1': '春' }, 'zh', families)['p1/t1']
+    }
+    expect(zhOf('Playfair Display')).toBe('Noto Serif SC')
+    expect(zhOf('Black Ops One')).toBe('ZCOOL QingKe HuangYou')
+    expect(zhOf('Caveat')).toBe('Ma Shan Zheng')
+    // Japanese and Korean faces lack Simplified glyphs; a Simplified face is kept
+    expect(zhOf('Noto Sans JP')).toBe('Noto Sans SC')
+    expect(zhOf('Noto Serif KR')).toBe('Noto Serif SC')
+    expect(zhOf('Noto Sans SC')).toBeUndefined()
+  })
+
+  it('an English or French translation of a CJK template takes a Latin face of its kind', () => {
+    const enOf = (family: string, value = 'Tea house') => {
+      const one = fixture()
+      ;(one.pages[0]!.elements[0] as El).fontFamily = family
+      return fontsFor(one, { 'p1/t1': value }, 'en', families)['p1/t1']
+    }
+    expect(enOf('Noto Sans JP')).toBe('Source Sans 3')
+    expect(enOf('Noto Serif SC')).toBe('Source Serif 4')
+    expect(enOf('IBM Plex Sans KR')).toBe('IBM Plex Sans')
+    // a Hebrew or Arabic face with Latin glyphs draws the translation itself
+    expect(enOf('Heebo')).toBeUndefined()
+    expect(enOf('Cairo')).toBeUndefined()
+    // French letters beyond the latin subset need latin-ext
+    expect(needsFont('Montserrat', 'Ÿ', 'fr', families)).toBe(false)
+  })
+
+  it('every family in the font table is hosted and draws its language', () => {
+    for (const [lang, table] of Object.entries(FONT_MAP))
+      for (const family of [...Object.values(table.byCategory), ...Object.values(table.byFamily)]) {
+        expect(families[family], family).toBeDefined()
+        expect(families[family]!.subsets, `${lang}: ${family}`).toContain(table.needs)
+      }
+  })
+})
+
+describe('zh-TW', () => {
+  it('zh-TW is generated from the zh translation', async () => {
+    const { toTw } = await chineseConverters()
+    const t = fixture()
+    const zh: TemplateTranslation = {
+      texts: { 'p1/t1': '春季软件集市', 'p1/t3': '每日开放' },
+      fonts: { 'p1/t1': 'Noto Sans SC', 'p1/t3': 'Ma Shan Zheng' },
+      sizes: { 'p1/t1': 36 },
+    }
+    const tw = zhTwFromZh(t, zh, toTw, families)
+    expect(tw.texts['p1/t1']).toBe('春季軟體集市')
+    expect(tw.texts['p1/t3']).toBe('每日開放')
+    expect(tw.fonts).toEqual({ 'p1/t1': 'Noto Sans TC', 'p1/t3': 'LXGW WenKai TC' })
+    expect(tw.sizes).toEqual({ 'p1/t1': 36 })
+    expect(tw.name).toBe('春季集市')
+  })
+
+  it('gives every Chinese text of a Simplified template a Traditional family', async () => {
+    const { toTw } = await chineseConverters()
+    const t = fixture()
+    const els = t.pages[0]!.elements as El[]
+    els[0] = text('t1', '新茶上市', { fontFamily: 'WDXL Lubrifont SC' })
+    els[1] = text('t2', '软件', { fontFamily: 'Noto Sans SC' })
+    const tw = zhTwFromTemplate(t, toTw, families)!
+    // only the changed text is stored; both take a Traditional family
+    expect(tw.texts).toEqual({ 'p1/t2': '軟體' })
+    expect(tw.fonts).toEqual({ 'p1/t1': 'WDXL Lubrifont TC', 'p1/t2': 'Noto Sans TC' })
+  })
+
+  it('a Simplified Chinese template gets a generated zh-TW translation', async () => {
+    const simplified = TEMPLATE_INDEX.find((m) => m.lang === 'zh' && m.tr?.includes('zh-TW'))!
+    const tw = await readerTranslation(readTemplate(simplified.id), 'zh-TW')
+    expect(tw && Object.keys(tw.texts).length).toBeGreaterThan(0)
+    // a template written in Traditional Chinese needs none
+    const traditional = TEMPLATE_INDEX.find(
+      (m) => m.lang === 'zh' && !m.tr?.includes('zh-TW') && /lunar-newyear-teahouse/.test(m.id),
+    )!
+    expect(await readerTranslation(readTemplate(traditional.id), 'zh-TW')).toBeNull()
+  })
+})
+
+describe('shards', () => {
+  it('a template’s shard is two hex digits of its id’s FNV-1a hash', () => {
+    expect(shardOf('')).toBe('c5') // 0x811c9dc5
+    expect(shardOf('poster-x')).toMatch(/^[0-9a-f]{2}$/)
+    expect(shardOf('poster-x')).toBe(shardOf('poster-x'))
+  })
+
+  it('packs each language into shards and generates zh-TW', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-'))
+    mkdirSync(join(dir, 'templates'))
+    mkdirSync(join(dir, 'translations', 'zh'), { recursive: true })
+    mkdirSync(join(dir, 'translations', 'fr'), { recursive: true })
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
+    const zh = { texts: { 'p1/t1': '春季软件集市' } }
+    writeFileSync(join(dir, 'translations', 'zh', 'poster-fixture.json'), JSON.stringify(zh))
+    writeFileSync(
+      join(dir, 'translations', 'fr', 'poster-fixture.json'),
+      JSON.stringify({ texts: { 'p1/t1': 'Foire' } }),
+    )
+    const out = join(dir, 'out')
+    expect(await buildTranslations({ root: dir, out })).toEqual({ en: 0, fr: 1, zh: 1, 'zh-TW': 1 })
+    const shard = `${shardOf('poster-fixture')}.json`
+    expect(readdirSync(join(out, 'zh-TW'))).toEqual([shard])
+    const tw = JSON.parse(readFileSync(join(out, 'zh-TW', shard), 'utf8'))
+    expect(tw['poster-fixture'].texts['p1/t1']).toBe('春季軟體集市')
+    expect(readdirSync(join(out, 'en'))).toEqual([])
+  })
+})
+
+describe('loading a translation', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  const withTr = TEMPLATE_INDEX.find((m) => m.tr?.includes('zh-TW'))!
+
+  it('a template without a translation opens in its own language', async () => {
+    expect(translationLang(withTr.id, 'de')).toBeNull()
+    const own = await loadTemplate(withTr.id, 'de')
+    expect(own).toEqual(await loadTemplate(withTr.id))
+  }, 60_000)
+
+  it('loads the shard from the template site only when the catalogue lists a translation', async () => {
+    const site = 'https://tmpl.example.test/'
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    const raw = readTemplate(withTr.id)
+    const key = textElements(raw)[0]!.key
+    const fetch = vi.fn(async (url: URL) =>
+      String(url).includes('/translations/')
+        ? new Response(JSON.stringify({ [withTr.id]: { texts: { [key]: '測試' } } }))
+        : new Response(JSON.stringify(raw)),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const tw = await loadTemplate(withTr.id, 'zh-TW')
+    expect(String(fetch.mock.calls[1]![0])).toBe(
+      `${site}translations/zh-TW/${shardOf(withTr.id)}.json`,
+    )
+    expect(textElements(tw)[0]!.el.text).toBe('測試')
+    fetch.mockClear()
+    await loadTemplate(withTr.id, 'ko')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('a translation that cannot load leaves the template in its own language', async () => {
+    const site = 'https://tmpl.example.test/'
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    // another shard than the test above fetched (shards are fetched once)
+    const other = TEMPLATE_INDEX.find(
+      (m) => m.tr?.includes('zh-TW') && shardOf(m.id) !== shardOf(withTr.id),
+    )!
+    const raw = readTemplate(other.id)
+    vi.stubGlobal('fetch', async (url: URL) =>
+      String(url).includes('/translations/')
+        ? new Response('', { status: 404 })
+        : new Response(JSON.stringify(raw)),
+    )
+    const own = await loadTemplate(other.id, 'zh-TW')
+    expect(textElements(own)[0]!.el.text).toBe(textElements(raw)[0]!.el.text)
+  })
+
+  describe('bundled', () => {
+    beforeAll(async () => {
+      await buildTranslations()
+    })
+
+    it('a template opens in the reader’s language from the bundled shards', async () => {
+      const tw = await loadTemplate(withTr.id, 'zh-TW')
+      const expected = (await readerTranslation(readTemplate(withTr.id), 'zh-TW'))!
+      const [key, value] = Object.entries(expected.texts)[0]!
+      expect(textElements(tw).find((e) => e.key === key)!.el.text).toBe(value)
+      expect(tw.lang).toBe('zh-TW')
+    }, 60_000)
+  })
+})
+
+describe('the translations tool', () => {
+  it('cuts stable batches from the sorted ids', () => {
+    const ids = ['d', 'a', 'c', 'b', 'e']
+    expect(batchOf(ids, '1/2')).toEqual(['a', 'c', 'e'])
+    expect(batchOf(ids, '2/2')).toEqual(['b', 'd'])
+    expect(() => batchOf(ids, '3/2')).toThrow()
+  })
+
+  it('extracts the texts to translate with their boxes, skipping numbers and monograms', () => {
+    const job = makeJob(fixture(), 'en', 'zh')!
+    expect(job.items.map((i: { key: string }) => i.key)).toEqual(['p1/t1', 'p1/t2', 'p1/t3'])
+    expect(job.items[0]).toEqual({
+      key: 'p1/t1',
+      text: 'Spring Fair',
+      boxWidth: 400,
+      boxHeight: 60,
+      fontSize: 40,
+      lines: 1,
+      maxChars: 10,
+    })
+  })
+
+  it('extracts, applies (with fonts) and refuses a job with problems', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tool-'))
+    mkdirSync(join(dir, 'templates'))
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
+    const jobs = join(dir, 'jobs')
+    expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(1)
+    const file = join(jobs, 'poster-fixture.zh.json')
+    const job = JSON.parse(readFileSync(file, 'utf8'))
+    job.items[0].translation = '春季集市'
+    job.items[1].translation = 'שלום' // kept as it is: left out of the file
+    writeFileSync(file, JSON.stringify(job))
+    expect(apply({ dir: jobs, root: dir })[0]!.problems).toEqual(['p1/t3: no translation'])
+    expect(existsSync(join(dir, 'translations', 'zh', 'poster-fixture.json'))).toBe(false)
+    job.items[2].translation = '每日开放'
+    writeFileSync(file, JSON.stringify(job))
+    expect(apply({ dir: jobs, root: dir })[0]).toMatchObject({ problems: [], written: true })
+    const written = JSON.parse(
+      readFileSync(join(dir, 'translations', 'zh', 'poster-fixture.json'), 'utf8'),
+    )
+    expect(written).toEqual({
+      texts: { 'p1/t1': '春季集市', 'p1/t3': '每日开放' },
+      fonts: { 'p1/t1': 'Noto Sans SC', 'p1/t3': 'Noto Sans SC' },
+    })
+    // a template already translated is not extracted again (unless --all)
+    expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(0)
+  })
+
+  it('reports text taller than its box and than the original, or a word wider than the box', () => {
+    const fits = { boxW: 100, boxH: 50, contentH: 48, widest: 90, nowrap: false, lineW: 0 }
+    expect(overflowOf(fits, null, 20)).toBeNull()
+    expect(overflowOf({ ...fits, widest: 150 }, null, 20)).toMatch(/^word 150px wider/)
+    expect(overflowOf({ ...fits, nowrap: true, lineW: 130 }, null, 20)).toMatch(/^line 130px/)
+    expect(overflowOf({ ...fits, contentH: 80 }, null, 20)).toMatch(
+      /^text 80px taller than its box/,
+    )
+    // an auto-height box that already grew in the source: only growth beyond it counts
+    expect(overflowOf({ ...fits, contentH: 80 }, { ...fits, contentH: 79 }, 20)).toBeNull()
+  })
+
+  it('checks placeholders and the target script', () => {
+    const item = { key: 'k', text: 'Hello and welcome, {{name}}' }
+    expect(itemProblems({ ...item, translation: 'Bonjour' }, 'fr')).toEqual([
+      'k: placeholders differ from the source',
+    ])
+    expect(itemProblems({ ...item, translation: '你好 {{name}}' }, 'fr')).toHaveLength(1)
+    expect(itemProblems({ ...item, translation: 'Hi there, welcome {{name}}' }, 'zh')).toHaveLength(
+      1,
+    )
+    // a text kept as it is (a brand name) or a romanized name is no problem
+    expect(itemProblems({ ...item, translation: item.text }, 'zh')).toEqual([])
+    expect(itemProblems({ key: 'n', text: '김도현', translation: 'Kim Do-hyun' }, 'zh')).toEqual([])
+    expect(itemProblems({ key: 'n', text: '김도현', translation: '김도현' }, 'fr')).toHaveLength(2)
+    expect(itemProblems({ ...item, translation: '你好 {{name}}' }, 'zh')).toEqual([])
+  })
+})
+
+describe('shipped translations', () => {
+  const shipped = ['en', 'fr', 'zh'].flatMap((lang) => {
+    const dir = join(root, 'translations', lang)
+    return existsSync(dir)
+      ? readdirSync(dir).map((f) => [lang, f.replace(/\.json$/, '')] as const)
+      : []
+  })
+  const byId = new Map(TEMPLATE_INDEX.map((m) => [m.id, m]))
+
+  it('shipped translations are listed in the catalogue', () => {
+    for (const [lang, id] of shipped) expect(byId.get(id)?.tr, id).toContain(lang)
+  })
+
+  it.skipIf(!shipped.length).each(shipped.length ? shipped : [['', '']])(
+    'shipped translations name existing texts, hosted fonts that draw them, and sizes no smaller than 70%: %s %s',
+    (lang, id) => {
+      const tr = JSON.parse(
+        readFileSync(join(root, 'translations', lang, `${id}.json`), 'utf8'),
+      ) as TemplateTranslation
+      const template = readTemplate(id)
+      const els = new Map(textElements(template).map(({ key, el }) => [key, el]))
+      expect(Object.keys(tr.texts).length).toBeGreaterThan(0)
+      for (const [key, value] of Object.entries(tr.texts)) {
+        expect(els.has(key), key).toBe(true)
+        const family = tr.fonts?.[key] ?? els.get(key)!.fontFamily
+        expect(needsFont(family, value, lang, families), `${key}: ${family}`).toBe(false)
+      }
+      for (const [key, size] of Object.entries(tr.sizes ?? {}))
+        expect(size, key).toBeGreaterThanOrEqual(els.get(key)!.fontSize * MIN_SCALE - 0.01)
+      // the catalogue lists it, and the template is not in that language itself
+      expect(byId.get(id)?.tr, id).toContain(lang)
+      expect(byId.get(id)?.lang).not.toBe(lang)
+    },
+  )
+})

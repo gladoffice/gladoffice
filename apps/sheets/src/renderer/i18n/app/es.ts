@@ -502,6 +502,12 @@ export const es = {
   appBridgeUnavailable: 'La apertura de archivos no está disponible. Recargue la página.',
   appOpenCanceled: 'Selección de libro cancelada.',
   appOpeningWorkbook: 'Abriendo libro…',
+  appSheetsConverterDownload: 'Descargando el convertidor de hojas de cálculo… {percent}',
+  appSheetsConverterStart: 'Iniciando el convertidor de hojas de cálculo…',
+  appSheetsConverterConvert: 'Convirtiendo el libro… {percent}',
+  appSheetsConverterCancelled: 'Se canceló la conversión del libro.',
+  appSheetsConverterUnavailable:
+    'Guardar como .xls o .ods requiere el convertidor de documentos, que no está disponible aquí.',
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',
   appOpenFailed: 'No se puede abrir el libro.',
   appPageSetupNeedsFile:

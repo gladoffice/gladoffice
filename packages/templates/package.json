@@ -18,7 +18,9 @@
     "img:import": "node tools/images/import.mjs",
     "audit": "node tools/audit.mjs",
     "lexicon": "node scripts/build-lexicon.mjs",
-    "fonts:fetch": "node tools/fonts/fetch.mjs"
+    "fonts:fetch": "node tools/fonts/fetch.mjs",
+    "translations": "node tools/translations.mjs",
+    "translations:build": "node scripts/build-translations.mjs"
   },
   "devDependencies": {
     "@gladoffice/artboard": "*",
@@ -26,6 +28,7 @@
     "@testing-library/svelte": "^5.4.2",
     "jsdom": "^28.1.0",
     "minisearch": "^7.2.0",
+    "opencc-js": "1.4.2",
     "playwright": "^1.61.1",
     "svelte": "^5.57.1",
     "svelte-check": "^4.7.6",

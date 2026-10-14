@@ -7,6 +7,13 @@ export interface AiConfiguration {
   /** Only custom endpoints accept a base URL, ending at the API version, e.g. /v1. */
   baseUrl?: string
   remember: boolean
+  /** Who answers decisions (docs/spec/ai.md, Decisions); absent, the chat model. */
+  decisions?: DecisionProvider
+}
+/** Jev through OpenRouter, with the user's OpenRouter key (same Remember and Forget). */
+export interface DecisionProvider {
+  via: 'jev-openrouter'
+  apiKey: string
 }
 export interface ToolDefinition {
   name: string
@@ -35,11 +42,23 @@ export interface CompletionRequest {
   system: string
   messages: Message[]
   tools?: ToolDefinition[] | undefined
+  /** Force a call of this tool (a structured answer); omitted, the model chooses. */
+  toolChoice?: string | undefined
   maxTokens?: number | undefined
+}
+/** Token counts as the provider reported them; a count it did not report is absent. */
+export interface CompletionUsage {
+  inputTokens?: number
+  outputTokens?: number
+  /** Prompt tokens read from the provider's prompt cache. */
+  cacheReadTokens?: number
+  /** Prompt tokens written to the cache (Anthropic only). */
+  cacheWriteTokens?: number
 }
 export interface Completion {
   text: string
   toolCalls: ToolCall[]
   stopReason: string
+  usage?: CompletionUsage
 }
 export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom']

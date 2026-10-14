@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { defineStrings } from '@gladoffice/i18n'
+import { zh } from './table/zh'
+import { zhTW } from './table/zh-TW'
 
 const en = {
   ribbonTableStyleOptions: 'Table Style Options',
@@ -29,31 +31,7 @@ const en = {
 }
 
 export const tableStrings = defineStrings({
-  zh: {
-    ribbonTableStyleOptions: '表格样式选项',
-    ribbonTableFirstRow: '标题行',
-    ribbonTableLastRow: '汇总行',
-    ribbonTableBandedRows: '镶边行',
-    ribbonTableFirstColumn: '第一列',
-    ribbonTableLastColumn: '最后一列',
-    ribbonTableBandedColumns: '镶边列',
-    ribbonTablePresetGrid: '简单网格',
-    ribbonTablePresetBlueHeader: '蓝色标题',
-    ribbonTablePresetBlueBanded: '蓝色镶边',
-    ribbonTablePresetGrayBanded: '灰色镶边',
-    ribbonTablePresetGreenHeader: '绿色标题',
-    ribbonAutoFit: '自动调整',
-    ribbonAutoFitContents: '根据内容自动调整表格',
-    ribbonAutoFitWindow: '根据窗口自动调整表格',
-    ribbonFixedColumnWidth: '固定列宽',
-    ribbonRepeatHeaderRows: '重复标题行',
-    ribbonTableProperties: '表格属性',
-    ribbonTableData: '表格',
-    ribbonHorizontalPosition: '水平位置',
-    ribbonVerticalPosition: '垂直位置',
-    ribbonDistanceFromText: '距正文',
-    ribbonCellMargins: '默认单元格边距',
-  },
+  zh,
   en,
   ja: {
     ribbonTableStyleOptions: '表スタイルのオプション',
@@ -480,31 +458,7 @@ export const tableStrings = defineStrings({
     ribbonDistanceFromText: 'पाठ से दूरी',
     ribbonCellMargins: 'डिफ़ॉल्ट सेल हाशिए',
   },
-  'zh-TW': {
-    ribbonTableStyleOptions: '表格樣式選項',
-    ribbonTableFirstRow: '標題列',
-    ribbonTableLastRow: '合計列',
-    ribbonTableBandedRows: '帶狀列',
-    ribbonTableFirstColumn: '第一欄',
-    ribbonTableLastColumn: '最後一欄',
-    ribbonTableBandedColumns: '帶狀欄',
-    ribbonTablePresetGrid: '簡單格線',
-    ribbonTablePresetBlueHeader: '藍色標題',
-    ribbonTablePresetBlueBanded: '藍色帶狀',
-    ribbonTablePresetGrayBanded: '灰色帶狀',
-    ribbonTablePresetGreenHeader: '綠色標題',
-    ribbonAutoFit: '自動調整',
-    ribbonAutoFitContents: '自動調整成內容大小',
-    ribbonAutoFitWindow: '自動調整成視窗大小',
-    ribbonFixedColumnWidth: '固定欄寬',
-    ribbonRepeatHeaderRows: '重複標題列',
-    ribbonTableProperties: '表格內容',
-    ribbonTableData: '表格',
-    ribbonHorizontalPosition: '水平位置',
-    ribbonVerticalPosition: '垂直位置',
-    ribbonDistanceFromText: '與文字的距離',
-    ribbonCellMargins: '預設儲存格邊界',
-  },
+  'zh-TW': zhTW,
   vi: {
     ribbonTableStyleOptions: 'Tùy chọn kiểu bảng',
     ribbonTableFirstRow: 'Hàng tiêu đề',

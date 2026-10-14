@@ -77,6 +77,24 @@ word is the run of letters the browser laid out on one line in reading order: a 
 wrapped in the middle is two words, and right-to-left text is placed letter by letter.
 Hangul and other scripts without a face stay in the picture.
 
+The page pictures replace the large bundled CJK faces with subsets of the same
+fallback (`picture-fonts.ts`), so the export cuts it once and shares it
+(`cjkFallback` in `export-fonts.ts`): the text's characters are cut first, a picture's
+request cuts only characters not asked for before, and each answer carries just the
+characters asked. The subsets are slightly larger than a cut per request (the picture
+stylesheet of the measured document grew 4.5%, from 2.14 to 2.24 MB); the PDF itself
+is unchanged, since its faces are cut again to the drawn characters.
+
+Measured on 2026-10-14 (the shared Linux development box, Chromium, Vite dev server,
+three runs each, wide spread from other load): 23 A4 pages of Chinese and Japanese
+text (interface strings and a glossary; 5,332 + 4,557 characters, 1,388 distinct CJK
+characters), East Asian fonts SimSun and MS Mincho. The text's cut decodes and
+subsets 76 of Noto Sans SC's files: 3.8–8.8 s (one run 26 s). Before sharing, each of
+the three large-CJK-face rules the sheets named cut 1,315 characters from 32 files
+again: 1.5–2.7 s per export. Now one extra cut of 112 characters (ASCII and
+punctuation, 7 files) takes 0.2–0.9 s and the other requests 1–3 ms. A whole export
+took 45–113 s, mostly the page pictures.
+
 A document family whose text is drawn in another face because no bytes were available
 (no Local Font Access, a license that forbids embedding, a calibrated stand-in, an
 unsupported browser) is named in the export's status notice.
@@ -120,6 +138,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `a PDF export writes GladOffice-font text as real text in that font`
 - `an export without a font's bytes names the font in its notice`
 - `the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets`
+- `the CJK fallback is cut once for the PDF text and the page pictures`
 - `Docs PDF pages keep each sheet's paper size and orientation`
 - `Docs PDF export writes rendered bytes through the shell export without save receipts`
 - `Docs PDF export returns cancellation without fallback`

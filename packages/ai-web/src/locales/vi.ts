@@ -48,4 +48,15 @@ export default {
   error_https: 'Điểm cuối tùy chỉnh phải dùng HTTPS (hoặc HTTP trên localhost).',
   error_endpointParts:
     'Điểm cuối không được chứa thông tin đăng nhập, tham số truy vấn hoặc phân đoạn.',
+  decisionsTitle: 'Quyết định',
+  decisionsNote:
+    'Một số bước cần lựa chọn thay vì viết nội dung, chẳng hạn chọn bố cục phù hợp. Mô hình trò chuyện của bạn xử lý các bước này, trừ khi bạn chọn Jev, mô hình ra quyết định, qua OpenRouter.',
+  decisionsChatModel: 'Dùng mô hình trò chuyện',
+  decisionsJev: 'Jev qua OpenRouter',
+  openRouterKey: 'Khóa API OpenRouter',
+  help_jev:
+    'Yêu cầu ra quyết định sẽ được gửi đến openrouter.ai bằng khóa này, chỉ khi một bước cần ra quyết định. Khóa tuân theo cài đặt Ghi nhớ ở trên.',
+  error_decisionsKey: 'Hãy nhập khóa API OpenRouter của bạn cho Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
 } satisfies AiPanelStrings
