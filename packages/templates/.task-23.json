@@ -11,11 +11,24 @@
       "width": 1055,
       "height": 1491,
       "bytes": 324496
+    },
+    "local1000-20953-sleepover-toybox.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original wordless playful illustration for a Y2K sleepover invitation. Overhead flat lay of a miniature toy-box sleepover: plush pink scalloped sleeping eye mask with satin elastic, pearlescent lavender unbranded chunky videogame controller with actual thumb sticks and simple blank geometric buttons, one tiny open pot of glittery cosmetic cream, a mint-green scrunchie and two translucent butterfly hair clips. Objects arranged like collectable small toys in a beautifully composed tight square still life, not a screenshot or interface. Flat deep dark plum #27132D background, lit softly from upper left as a nighttime tabletop. Bold pink #F5A8C8, lime #D9ED88, lavender #BDB3E5, plum shadow palette. Tactile painted resin and fabric surfaces, hand-painted digital gouache with irregular chalky edges and fine print grain, convincing object details, youthful nostalgic fun. Objects fill frame yet leave small clean breathing gaps around silhouettes, no large empty center, no lettering, logos, text, numbers, people or recognizable brands. Square artwork.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 299874
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "poster-juneteenth-freedom-day-cookout": "poster-local1000-juneteenth-freedom-day-cookout-g20853"
+      "poster-juneteenth-freedom-day-cookout": "poster-local1000-juneteenth-freedom-day-cookout-g20853",
+      "invitation-y2k-sleepover-glam": "invitation-local1000-y2k-sleepover-glam-g20953"
     }
   }
 }
