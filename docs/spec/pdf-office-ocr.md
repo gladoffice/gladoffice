@@ -40,12 +40,7 @@ Acceptance tests:
 - `cancelling scanned PDF conversion leaves the PDF unchanged and allows retry`
 - `OCR asset failure reports an error and allows conversion retry`
 
-The browser tests live in `apps/pdf/tests/e2e/` and retain downloaded Office files
-for independent rendering. The meeting-minutes case rasterizes the real
-LibreOffice PDF fixture before opening it in the editor. With this worktree's preview
-running on port 4190, run:
-
-```sh
-TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4190 \
-  bun run --filter @gladoffice/pdf test:e2e --project=chromium --max-failures=3
-```
+The unit tests live in `apps/pdf/tests/engine/officeOcr.test.ts` and
+`officeExport.test.ts`; the browser tests in `e2e/web/pdf-office-ocr.spec.ts`. The
+meeting-minutes case rasterizes the real LibreOffice PDF fixture before opening it in
+the editor.
