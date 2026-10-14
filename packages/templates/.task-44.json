@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20877-housewarming-key.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20877-housewarming-key.svg",
+      "description": "Original papercut key and climbing housewarming garden on raspberry and navy.",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 26596
+    },
+    "local1000-20985-midnight-projector.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20985-midnight-projector.svg",
+      "description": "Original cinema projector with pierced reels and evening beam on a midnight-blue field.",
+      "width": 1500,
+      "height": 500,
+      "bytes": 17586
+    },
+    "local1000-20988-jeju-volcanic-island.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20988-jeju-volcanic-island.svg",
+      "description": "Original layered Jeju volcanic headland illustration, dawn rim and contour-cut basalt above cobalt sea.",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 21884
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "quote-realestate-just-sold-luxe": "quote-local1000-realestate-just-sold-luxe-g20877",
+      "banner-stdout-berlin-devconf-g1996": "banner-local1000-stdout-berlin-devconf-g20985",
+      "photo-collage-travel-destination-editorial-magazine-g777": "photo-collage-local1000-travel-destination-editorial-magazine-g20988"
+    }
+  }
+}
