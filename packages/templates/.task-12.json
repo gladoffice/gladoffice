@@ -1,5 +1,17 @@
 {
   "assets": {
+    "local1000-20767-key.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20767-key.svg",
+      "width": 700,
+      "height": 240,
+      "bytes": 5835
+    },
     "local1000-20775-cordgrass.svg": {
       "kind": "illustration",
       "method": "code",
@@ -39,7 +51,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "presentation-tidal-marsh-restoration-report-g2262": "presentation-local1000-tidal-marsh-restoration-report-g20775"
+      "presentation-tidal-marsh-restoration-report-g2262": "presentation-local1000-tidal-marsh-restoration-report-g20775",
+      "infographic-crypto-wallet-safety-g1038": "infographic-local1000-crypto-wallet-safety-g20767"
     }
   }
 }
