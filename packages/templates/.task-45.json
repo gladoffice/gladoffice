@@ -12,11 +12,25 @@
       "width": 300,
       "height": 600,
       "bytes": 3217
+    },
+    "local1000-20889-packing-study.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20889-packing-study.svg",
+      "description": "A moving carton with an exercise book and unnumbered ruler, drawn with graphite-like contour and hatch lines.",
+      "width": 600,
+      "height": 660,
+      "bytes": 4678
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "business-card-bakery-cyberpunk-neon-g556": "business-card-local1000-bakery-cyberpunk-neon-g20886"
+      "business-card-bakery-cyberpunk-neon-g556": "business-card-local1000-bakery-cyberpunk-neon-g20886",
+      "infographic-checklist-moving-house": "infographic-local1000-checklist-moving-house-g20889"
     }
   }
 }
