@@ -189,6 +189,9 @@ export function itemProblems(item, lang) {
   const words = item.text.trim().split(/\s+/).length
   if (lang === 'zh' && !HAN.test(t) && hasLanguage(item.text) && words > 3 && t !== item.text)
     out.push(`${item.key}: no Chinese in the zh translation`)
+  // a handle, domain or e-mail address kept as it is
+  const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
+  if (identifier) return out
   if (
     (lang === 'en' || lang === 'fr') &&
     (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text)))
