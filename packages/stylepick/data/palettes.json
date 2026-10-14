@@ -1048,7 +1048,7 @@
       "primaryHue": 335,
       "contrast": {
         "textOnGround": 11.94,
-        "textOnPanel": 9.0,
+        "textOnPanel": 9,
         "primaryOnGround": 3.12
       },
       "regions": [
@@ -1103,7 +1103,7 @@
       "scheme": "triadic",
       "primaryHue": 52,
       "contrast": {
-        "textOnGround": 11.0,
+        "textOnGround": 11,
         "textOnPanel": 7.13,
         "primaryOnGround": 3.47
       },
@@ -1951,7 +1951,7 @@
       "scheme": "triadic",
       "primaryHue": 84,
       "contrast": {
-        "textOnGround": 15.0,
+        "textOnGround": 15,
         "textOnPanel": 11.41,
         "primaryOnGround": 7.36
       },
@@ -4817,6 +4817,6855 @@
       },
       "regions": [],
       "status": "seed"
+    },
+    {
+      "id": "dailan-yuebai",
+      "category": "chinese",
+      "name": {
+        "en": "Kohl blue on moon white",
+        "zh": "黛蓝月白",
+        "fr": "Bleu khôl sur blanc de lune"
+      },
+      "colors": {
+        "ground": "#F0F6FA",
+        "panel": "#D7E3EE",
+        "text": "#1E2227",
+        "primary": "#212949",
+        "secondary": "#E1AD57"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 272,
+      "contrast": {
+        "textOnGround": 14.67,
+        "textOnPanel": 12.27,
+        "primaryOnGround": 13.04
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "xuanqing-xiang",
+      "category": "chinese",
+      "name": {
+        "en": "Night black and pale silk yellow",
+        "zh": "玄青与缃色",
+        "fr": "Noir de nuit et jaune de soie"
+      },
+      "colors": {
+        "ground": "#0F1624",
+        "panel": "#1A2438",
+        "text": "#EFEBDD",
+        "primary": "#EBDFA6",
+        "secondary": "#D87A6B"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 98,
+      "contrast": {
+        "textOnGround": 15.16,
+        "textOnPanel": 13,
+        "primaryOnGround": 13.47
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "liuhuang",
+      "category": "chinese",
+      "name": {
+        "en": "Willow yellow",
+        "zh": "柳黄",
+        "fr": "Jaune de saule"
+      },
+      "colors": {
+        "ground": "#F8FAEF",
+        "panel": "#E5EDCB",
+        "text": "#202A15",
+        "primary": "#C2CD6F",
+        "secondary": "#36587B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 115,
+      "contrast": {
+        "textOnGround": 14.19,
+        "textOnPanel": 12.33,
+        "primaryOnGround": 1.62
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "zhuqing",
+      "category": "chinese",
+      "name": {
+        "en": "Bamboo green",
+        "zh": "竹青",
+        "fr": "Vert bambou"
+      },
+      "colors": {
+        "ground": "#EEF8F3",
+        "panel": "#CDE5D9",
+        "text": "#12261F",
+        "primary": "#015B4B",
+        "secondary": "#CEAC64"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "tetradic",
+      "primaryHue": 175,
+      "contrast": {
+        "textOnGround": 14.63,
+        "textOnPanel": 11.95,
+        "primaryOnGround": 7.45
+      },
+      "regions": [
+        "CN",
+        "TW"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ganghai-pinhong",
+      "category": "chinese",
+      "name": {
+        "en": "Harbour night magenta",
+        "zh": "港夜品红",
+        "fr": "Magenta de nuit portuaire"
+      },
+      "colors": {
+        "ground": "#181224",
+        "panel": "#281E39",
+        "text": "#F3EBF5",
+        "primary": "#FF6BE5",
+        "secondary": "#83E1DB"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 335,
+      "contrast": {
+        "textOnGround": 15.65,
+        "textOnPanel": 13.49,
+        "primaryOnGround": 7.37
+      },
+      "regions": [
+        "HK"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "feicui-mo",
+      "category": "chinese",
+      "name": {
+        "en": "Jade on ink",
+        "zh": "翡翠与墨",
+        "fr": "Jade sur encre"
+      },
+      "colors": {
+        "ground": "#0D1914",
+        "panel": "#13261E",
+        "text": "#DFECE1",
+        "primary": "#00EA79",
+        "secondary": "#DBB155"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "analogous",
+      "primaryHue": 152,
+      "contrast": {
+        "textOnGround": 14.77,
+        "textOnPanel": 13.01,
+        "primaryOnGround": 11.19
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ehuang-shiqing",
+      "category": "chinese",
+      "name": {
+        "en": "Gosling yellow and azurite",
+        "zh": "鹅黄与石青",
+        "fr": "Jaune oison et azurite"
+      },
+      "colors": {
+        "ground": "#FCF9EA",
+        "panel": "#F6E8B3",
+        "text": "#12253C",
+        "primary": "#DEBB19",
+        "secondary": "#2863AB"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 14.66,
+        "textOnPanel": 12.62,
+        "primaryOnGround": 1.77
+      },
+      "regions": [
+        "MO"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dingxiang-qinglian",
+      "category": "chinese",
+      "name": {
+        "en": "Lilac and blue lotus",
+        "zh": "丁香与青莲",
+        "fr": "Lilas et lotus bleu"
+      },
+      "colors": {
+        "ground": "#F7F3FC",
+        "panel": "#E6DCF5",
+        "text": "#271F35",
+        "primary": "#7A4ABA",
+        "secondary": "#D8AED3"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 14.38,
+        "textOnPanel": 11.94,
+        "primaryOnGround": 5.46
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mudan-shilv",
+      "category": "chinese",
+      "name": {
+        "en": "Peony and malachite",
+        "zh": "牡丹与石绿",
+        "fr": "Pivoine et malachite"
+      },
+      "colors": {
+        "ground": "#FEF4F8",
+        "panel": "#F8DCE8",
+        "text": "#301924",
+        "primary": "#CA358B",
+        "secondary": "#2D9570"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 15.12,
+        "textOnPanel": 12.71,
+        "primaryOnGround": 4.44
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cang-xing",
+      "category": "chinese",
+      "name": {
+        "en": "Slate black and apricot",
+        "zh": "苍黑与杏",
+        "fr": "Noir ardoise et abricot"
+      },
+      "colors": {
+        "ground": "#ECF4EE",
+        "panel": "#D3E3D5",
+        "text": "#1A211D",
+        "primary": "#153223",
+        "secondary": "#DE9A60"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 159,
+      "contrast": {
+        "textOnGround": 14.65,
+        "textOnPanel": 12.29,
+        "primaryOnGround": 12.39
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "goryeo-celadon",
+      "category": "east-asia",
+      "name": {
+        "en": "Kingfisher celadon",
+        "zh": "高丽青瓷",
+        "fr": "Céladon martin-pêcheur"
+      },
+      "colors": {
+        "ground": "#EBF6F4",
+        "panel": "#CDE8E2",
+        "text": "#132B2A",
+        "primary": "#62A097",
+        "secondary": "#976346"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 184,
+      "contrast": {
+        "textOnGround": 13.52,
+        "textOnPanel": 11.54,
+        "primaryOnGround": 2.72
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "yamabuki",
+      "category": "east-asia",
+      "name": {
+        "en": "Kerria yellow",
+        "zh": "山吹色",
+        "fr": "Jaune corète"
+      },
+      "colors": {
+        "ground": "#FDF8EB",
+        "panel": "#F7E7BB",
+        "text": "#30200D",
+        "primary": "#E3B916",
+        "secondary": "#2B568B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 92,
+      "contrast": {
+        "textOnGround": 14.8,
+        "textOnPanel": 12.78,
+        "primaryOnGround": 1.77
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "koubai",
+      "category": "east-asia",
+      "name": {
+        "en": "Red plum blossom",
+        "zh": "红梅",
+        "fr": "Fleur de prunier rouge"
+      },
+      "colors": {
+        "ground": "#FEF4F7",
+        "panel": "#F9DBE6",
+        "text": "#2E1C21",
+        "primary": "#D1528B",
+        "secondary": "#6D7840"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 355,
+      "contrast": {
+        "textOnGround": 14.95,
+        "textOnPanel": 12.5,
+        "primaryOnGround": 3.69
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "uguisu",
+      "category": "east-asia",
+      "name": {
+        "en": "Warbler olive",
+        "zh": "莺色",
+        "fr": "Olive fauvette"
+      },
+      "colors": {
+        "ground": "#F3F5EA",
+        "panel": "#DDE2C4",
+        "text": "#272816",
+        "primary": "#6B7939",
+        "secondary": "#CF7F7F"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "tetradic",
+      "primaryHue": 120,
+      "contrast": {
+        "textOnGround": 13.6,
+        "textOnPanel": 11.24,
+        "primaryOnGround": 4.31
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "gunjo",
+      "category": "east-asia",
+      "name": {
+        "en": "Ultramarine",
+        "zh": "群青",
+        "fr": "Outremer"
+      },
+      "colors": {
+        "ground": "#F2F5FC",
+        "panel": "#D5DEF6",
+        "text": "#13192D",
+        "primary": "#3C45B1",
+        "secondary": "#D09945"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 15.97,
+        "textOnPanel": 12.96,
+        "primaryOnGround": 7.18
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "tetsukon",
+      "category": "east-asia",
+      "name": {
+        "en": "Iron navy",
+        "zh": "铁绀",
+        "fr": "Bleu marine de fer"
+      },
+      "colors": {
+        "ground": "#EFF2F7",
+        "panel": "#D6DFEC",
+        "text": "#1D1F23",
+        "primary": "#1C2441",
+        "secondary": "#C5AA7B"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 271,
+      "contrast": {
+        "textOnGround": 14.71,
+        "textOnPanel": 12.28,
+        "primaryOnGround": 13.58
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "susutake",
+      "category": "east-asia",
+      "name": {
+        "en": "Smoked bamboo",
+        "zh": "煤竹",
+        "fr": "Bambou fumé"
+      },
+      "colors": {
+        "ground": "#F5F0E5",
+        "panel": "#E4DAC5",
+        "text": "#1E1A16",
+        "primary": "#332B0E",
+        "secondary": "#4B916E"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 94,
+      "contrast": {
+        "textOnGround": 15.21,
+        "textOnPanel": 12.46,
+        "primaryOnGround": 12.38
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "yozakura",
+      "category": "east-asia",
+      "name": {
+        "en": "Night cherry blossom",
+        "zh": "夜樱",
+        "fr": "Cerisiers de nuit"
+      },
+      "colors": {
+        "ground": "#141425",
+        "panel": "#222139",
+        "text": "#F4E7EC",
+        "primary": "#F7C8DD",
+        "secondary": "#E6B55D"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "tetradic",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 15.12,
+        "textOnPanel": 13.01,
+        "primaryOnGround": 12.33
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "fuji-yoru",
+      "category": "east-asia",
+      "name": {
+        "en": "Wisteria at night",
+        "zh": "夜藤",
+        "fr": "Glycine de nuit"
+      },
+      "colors": {
+        "ground": "#0C1A0F",
+        "panel": "#15291A",
+        "text": "#ECE9F4",
+        "primary": "#DCC5F9",
+        "secondary": "#84C177"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 14.98,
+        "textOnPanel": 12.85,
+        "primaryOnGround": 11.45
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "arcade-neon",
+      "category": "east-asia",
+      "name": {
+        "en": "Arcade neon",
+        "zh": "街机霓虹",
+        "fr": "Néon de salle d’arcade"
+      },
+      "colors": {
+        "ground": "#0F1528",
+        "panel": "#171F3E",
+        "text": "#ECEEF5",
+        "primary": "#ABF200",
+        "secondary": "#FC00B8"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 128,
+      "contrast": {
+        "textOnGround": 15.64,
+        "textOnPanel": 13.91,
+        "primaryOnGround": 13.32
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "bojagi",
+      "category": "east-asia",
+      "name": {
+        "en": "Patchwork wrapping cloth",
+        "zh": "拼布包袱",
+        "fr": "Carré de tissu en patchwork"
+      },
+      "colors": {
+        "ground": "#F8F7EE",
+        "panel": "#D5ECD9",
+        "text": "#14261D",
+        "primary": "#319751",
+        "secondary": "#DE6D9D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 14.74,
+        "textOnPanel": 12.7,
+        "primaryOnGround": 3.44
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "saekdong",
+      "category": "east-asia",
+      "name": {
+        "en": "Rainbow sleeve stripes",
+        "zh": "彩虹袖条",
+        "fr": "Manches à rayures arc-en-ciel"
+      },
+      "colors": {
+        "ground": "#FCFAF4",
+        "panel": "#FFDEE7",
+        "text": "#131E37",
+        "primary": "#E6C216",
+        "secondary": "#D4407C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "tetradic",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 15.86,
+        "textOnPanel": 13.29,
+        "primaryOnGround": 1.66
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "steppe-sky",
+      "category": "east-asia",
+      "name": {
+        "en": "Steppe sky",
+        "zh": "草原长天",
+        "fr": "Ciel de steppe"
+      },
+      "colors": {
+        "ground": "#F0F9FB",
+        "panel": "#DAECC9",
+        "text": "#0B2230",
+        "primary": "#07A1CB",
+        "secondary": "#4D8C3E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "tetradic",
+      "primaryHue": 225,
+      "contrast": {
+        "textOnGround": 15.28,
+        "textOnPanel": 13.08,
+        "primaryOnGround": 2.82
+      },
+      "regions": [
+        "MN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "gobi-night",
+      "category": "east-asia",
+      "name": {
+        "en": "Gobi night",
+        "zh": "戈壁夜",
+        "fr": "Nuit de Gobi"
+      },
+      "colors": {
+        "ground": "#0C1723",
+        "panel": "#19273A",
+        "text": "#F1EADC",
+        "primary": "#BCA1ED",
+        "secondary": "#E0BF89"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 15.09,
+        "textOnPanel": 12.6,
+        "primaryOnGround": 8.14
+      },
+      "regions": [
+        "MN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "firefly-night",
+      "category": "nature",
+      "name": {
+        "en": "Firefly night",
+        "zh": "萤火夜",
+        "fr": "Nuit de lucioles"
+      },
+      "colors": {
+        "ground": "#091A11",
+        "panel": "#0E271B",
+        "text": "#E9EDDF",
+        "primary": "#DBEC00",
+        "secondary": "#558AC0"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 115,
+      "contrast": {
+        "textOnGround": 15.11,
+        "textOnPanel": 13.32,
+        "primaryOnGround": 13.71
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "aurora",
+      "category": "nature",
+      "name": {
+        "en": "Aurora",
+        "zh": "极光",
+        "fr": "Aurore boréale"
+      },
+      "colors": {
+        "ground": "#091725",
+        "panel": "#0F253B",
+        "text": "#DDF0F0",
+        "primary": "#00F08C",
+        "secondary": "#C35DD9"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 155,
+      "contrast": {
+        "textOnGround": 15.33,
+        "textOnPanel": 13.2,
+        "primaryOnGround": 11.92
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "ice-cave",
+      "category": "nature",
+      "name": {
+        "en": "Ice cave",
+        "zh": "冰洞",
+        "fr": "Grotte de glace"
+      },
+      "colors": {
+        "ground": "#04191F",
+        "panel": "#052B36",
+        "text": "#E4F1F4",
+        "primary": "#A6E6E1",
+        "secondary": "#86A4E4"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 190,
+      "contrast": {
+        "textOnGround": 15.62,
+        "textOnPanel": 12.94,
+        "primaryOnGround": 12.91
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "peat-bog",
+      "category": "nature",
+      "name": {
+        "en": "Peat bog",
+        "zh": "泥炭沼",
+        "fr": "Tourbière"
+      },
+      "colors": {
+        "ground": "#F2F1E5",
+        "panel": "#DCDDC3",
+        "text": "#211C15",
+        "primary": "#262F15",
+        "secondary": "#AD524D"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 14.89,
+        "textOnPanel": 12.22,
+        "primaryOnGround": 12.33
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "heather-moor",
+      "category": "nature",
+      "name": {
+        "en": "Heather moor",
+        "zh": "石楠荒原",
+        "fr": "Lande de bruyère"
+      },
+      "colors": {
+        "ground": "#F7F1F8",
+        "panel": "#E7D8EB",
+        "text": "#2B1F2D",
+        "primary": "#9C789A",
+        "secondary": "#667953"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 328,
+      "contrast": {
+        "textOnGround": 14.13,
+        "textOnPanel": 11.54,
+        "primaryOnGround": 3.39
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mangrove",
+      "category": "nature",
+      "name": {
+        "en": "Mangrove",
+        "zh": "红树林",
+        "fr": "Mangrove"
+      },
+      "colors": {
+        "ground": "#EAF7F3",
+        "panel": "#C0E4D9",
+        "text": "#0B221D",
+        "primary": "#005A52",
+        "secondary": "#A37640"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 184,
+      "contrast": {
+        "textOnGround": 15.15,
+        "textOnPanel": 12.17,
+        "primaryOnGround": 7.39
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "canola-field",
+      "category": "nature",
+      "name": {
+        "en": "Canola field",
+        "zh": "油菜花田",
+        "fr": "Champ de colza"
+      },
+      "colors": {
+        "ground": "#FDFBEC",
+        "panel": "#F7EDAF",
+        "text": "#25260D",
+        "primary": "#DDC51E",
+        "secondary": "#3786C3"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 100,
+      "contrast": {
+        "textOnGround": 14.82,
+        "textOnPanel": 12.99,
+        "primaryOnGround": 1.67
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "wild-violets",
+      "category": "nature",
+      "name": {
+        "en": "Wild violets",
+        "zh": "紫花地丁",
+        "fr": "Violettes sauvages"
+      },
+      "colors": {
+        "ground": "#F5F4FD",
+        "panel": "#E3DDFA",
+        "text": "#231E33",
+        "primary": "#5A3097",
+        "secondary": "#66A159"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 298,
+      "contrast": {
+        "textOnGround": 14.74,
+        "textOnPanel": 12.25,
+        "primaryOnGround": 8.35
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "before-dawn",
+      "category": "light",
+      "name": {
+        "en": "Before dawn",
+        "zh": "破晓前",
+        "fr": "Avant l’aube"
+      },
+      "colors": {
+        "ground": "#111428",
+        "panel": "#212341",
+        "text": "#E9EAF5",
+        "primary": "#CCD1FC",
+        "secondary": "#EBA295"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 280,
+      "contrast": {
+        "textOnGround": 15.2,
+        "textOnPanel": 12.71,
+        "primaryOnGround": 12.21
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "moonlight",
+      "category": "light",
+      "name": {
+        "en": "Moonlight",
+        "zh": "月光",
+        "fr": "Clair de lune"
+      },
+      "colors": {
+        "ground": "#0A1820",
+        "panel": "#122733",
+        "text": "#E8F0F3",
+        "primary": "#B9E7F3",
+        "secondary": "#D4BC79"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 215,
+      "contrast": {
+        "textOnGround": 15.62,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 13.56
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "candlelight",
+      "category": "light",
+      "name": {
+        "en": "Candlelight",
+        "zh": "烛光",
+        "fr": "Lueur de bougie"
+      },
+      "colors": {
+        "ground": "#1E130A",
+        "panel": "#332214",
+        "text": "#F4EAD5",
+        "primary": "#EABF3A",
+        "secondary": "#C4685A"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 15.25,
+        "textOnPanel": 12.74,
+        "primaryOnGround": 10.42
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "polar-night",
+      "category": "light",
+      "name": {
+        "en": "Polar night",
+        "zh": "极夜",
+        "fr": "Nuit polaire"
+      },
+      "colors": {
+        "ground": "#081822",
+        "panel": "#0E2433",
+        "text": "#E1EEF2",
+        "primary": "#00B89A",
+        "secondary": "#9274C3"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 175,
+      "contrast": {
+        "textOnGround": 15.22,
+        "textOnPanel": 13.43,
+        "primaryOnGround": 7.15
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "sodium-streetlight",
+      "category": "light",
+      "name": {
+        "en": "Sodium streetlight",
+        "zh": "钠灯街夜",
+        "fr": "Lampadaire au sodium"
+      },
+      "colors": {
+        "ground": "#0F171F",
+        "panel": "#192532",
+        "text": "#F7E9D6",
+        "primary": "#F7A224",
+        "secondary": "#4989A7"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 70,
+      "contrast": {
+        "textOnGround": 15.12,
+        "textOnPanel": 13,
+        "primaryOnGround": 8.73
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "magenta-afterglow",
+      "category": "light",
+      "name": {
+        "en": "Magenta afterglow",
+        "zh": "紫红余晖",
+        "fr": "Dernières lueurs magenta"
+      },
+      "colors": {
+        "ground": "#211125",
+        "panel": "#361E3B",
+        "text": "#F8EAF3",
+        "primary": "#ED58A9",
+        "secondary": "#EFB062"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "tetradic",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 15.41,
+        "textOnPanel": 12.84,
+        "primaryOnGround": 5.61
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "violet-twilight",
+      "category": "light",
+      "name": {
+        "en": "Violet twilight",
+        "zh": "暮紫",
+        "fr": "Crépuscule violet"
+      },
+      "colors": {
+        "ground": "#F5EFFA",
+        "panel": "#E3D4EF",
+        "text": "#251D32",
+        "primary": "#904EBA",
+        "secondary": "#E59B5B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 310,
+      "contrast": {
+        "textOnGround": 14.31,
+        "textOnPanel": 11.48,
+        "primaryOnGround": 4.67
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "morning-mist",
+      "category": "light",
+      "name": {
+        "en": "Morning mist",
+        "zh": "晨雾",
+        "fr": "Brume matinale"
+      },
+      "colors": {
+        "ground": "#F1F6F7",
+        "panel": "#DCE7E8",
+        "text": "#223133",
+        "primary": "#68959B",
+        "secondary": "#CBA688"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 206,
+      "contrast": {
+        "textOnGround": 12.39,
+        "textOnPanel": 10.7,
+        "primaryOnGround": 3.03
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "evening-ash",
+      "category": "light",
+      "name": {
+        "en": "Evening ash",
+        "zh": "薄暮灰",
+        "fr": "Cendre du soir"
+      },
+      "colors": {
+        "ground": "#F4EEF5",
+        "panel": "#E2D6E5",
+        "text": "#1C191E",
+        "primary": "#30223B",
+        "secondary": "#CB7A5D"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 309,
+      "contrast": {
+        "textOnGround": 15.24,
+        "textOnPanel": 12.41,
+        "primaryOnGround": 12.98
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "rainy-window",
+      "category": "light",
+      "name": {
+        "en": "Rainy window",
+        "zh": "雨窗",
+        "fr": "Fenêtre sous la pluie"
+      },
+      "colors": {
+        "ground": "#E9F0F2",
+        "panel": "#CBDBE0",
+        "text": "#171B1E",
+        "primary": "#103038",
+        "secondary": "#BDA257"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 217,
+      "contrast": {
+        "textOnGround": 15.03,
+        "textOnPanel": 12.17,
+        "primaryOnGround": 12.13
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "midday-shade",
+      "category": "light",
+      "name": {
+        "en": "Midday shade",
+        "zh": "正午树荫",
+        "fr": "Ombre de midi"
+      },
+      "colors": {
+        "ground": "#EEF9EC",
+        "panel": "#CAE7CA",
+        "text": "#102515",
+        "primary": "#269143",
+        "secondary": "#E5CF4B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 148,
+      "contrast": {
+        "textOnGround": 14.95,
+        "textOnPanel": 12.17,
+        "primaryOnGround": 3.72
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "spring-morning",
+      "category": "light",
+      "name": {
+        "en": "Spring morning",
+        "zh": "春晨",
+        "fr": "Matin de printemps"
+      },
+      "colors": {
+        "ground": "#F9FCF1",
+        "panel": "#E5F0D4",
+        "text": "#22291A",
+        "primary": "#8EC13A",
+        "secondary": "#478EBC"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 128,
+      "contrast": {
+        "textOnGround": 14.44,
+        "textOnPanel": 12.67,
+        "primaryOnGround": 2.06
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "poolside-afternoon",
+      "category": "light",
+      "name": {
+        "en": "Poolside afternoon",
+        "zh": "泳池午后",
+        "fr": "Après-midi au bord de la piscine"
+      },
+      "colors": {
+        "ground": "#F0FBFC",
+        "panel": "#CAF0F5",
+        "text": "#092531",
+        "primary": "#01AAC6",
+        "secondary": "#E1C34B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 215,
+      "contrast": {
+        "textOnGround": 15.08,
+        "textOnPanel": 13.1,
+        "primaryOnGround": 2.63
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "snow-glare",
+      "category": "light",
+      "name": {
+        "en": "Snow glare",
+        "zh": "雪光",
+        "fr": "Éclat de neige"
+      },
+      "colors": {
+        "ground": "#F7FAFE",
+        "panel": "#E2ECF7",
+        "text": "#151D2B",
+        "primary": "#2171CC",
+        "secondary": "#63B4B8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 255,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 14.14,
+        "primaryOnGround": 4.67
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1900s-edwardian",
+      "category": "era",
+      "name": {
+        "en": "1900s Edwardian",
+        "zh": "爱德华时代",
+        "fr": "Époque édouardienne"
+      },
+      "colors": {
+        "ground": "#F5F2E3",
+        "panel": "#DCDEC0",
+        "text": "#1F2A1C",
+        "primary": "#44693C",
+        "secondary": "#BF8AB9"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 140,
+      "contrast": {
+        "textOnGround": 13.29,
+        "textOnPanel": 10.85,
+        "primaryOnGround": 5.61
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1930s-streamline",
+      "category": "era",
+      "name": {
+        "en": "1930s streamline",
+        "zh": "三十年代流线型",
+        "fr": "Aérodynamique des années 1930"
+      },
+      "colors": {
+        "ground": "#F6F2E7",
+        "panel": "#CAE5DF",
+        "text": "#162525",
+        "primary": "#689F93",
+        "secondary": "#BD6254"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 179,
+      "contrast": {
+        "textOnGround": 14.16,
+        "textOnPanel": 11.91,
+        "primaryOnGround": 2.69
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1940s-utility",
+      "category": "era",
+      "name": {
+        "en": "1940s utility",
+        "zh": "四十年代配给",
+        "fr": "Style utilitaire des années 1940"
+      },
+      "colors": {
+        "ground": "#F2EFE0",
+        "panel": "#DCD9BF",
+        "text": "#1C1B13",
+        "primary": "#2C3112",
+        "secondary": "#9C433F"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 117,
+      "contrast": {
+        "textOnGround": 14.97,
+        "textOnPanel": 12.11,
+        "primaryOnGround": 11.7
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1970s-disco",
+      "category": "era",
+      "name": {
+        "en": "1970s disco",
+        "zh": "七十年代迪斯科",
+        "fr": "Disco des années 1970"
+      },
+      "colors": {
+        "ground": "#1D0F27",
+        "panel": "#311B40",
+        "text": "#F4EEE0",
+        "primary": "#FDD500",
+        "secondary": "#E942A2"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 15.79,
+        "textOnPanel": 13.33,
+        "primaryOnGround": 12.78
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1980s-green-screen",
+      "category": "era",
+      "name": {
+        "en": "1980s green screen",
+        "zh": "八十年代绿屏",
+        "fr": "Écran vert des années 1980"
+      },
+      "colors": {
+        "ground": "#0C1A0F",
+        "panel": "#0E2513",
+        "text": "#C6E9C6",
+        "primary": "#00EC43",
+        "secondary": "#F7B83D"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "analogous",
+      "primaryHue": 145,
+      "contrast": {
+        "textOnGround": 13.56,
+        "textOnPanel": 12.28,
+        "primaryOnGround": 11.18
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1990s-rave",
+      "category": "era",
+      "name": {
+        "en": "1990s rave",
+        "zh": "九十年代锐舞",
+        "fr": "Rave des années 1990"
+      },
+      "colors": {
+        "ground": "#161227",
+        "panel": "#221C3C",
+        "text": "#EEEDF8",
+        "primary": "#BCF600",
+        "secondary": "#9A4CF6"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.74,
+        "textOnPanel": 13.93,
+        "primaryOnGround": 14.19
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "2000s-aqua",
+      "category": "era",
+      "name": {
+        "en": "2000s aqua gloss",
+        "zh": "千禧水光",
+        "fr": "Brillance aqua des années 2000"
+      },
+      "colors": {
+        "ground": "#F0FBFE",
+        "panel": "#C8ECF5",
+        "text": "#062437",
+        "primary": "#0DA2C6",
+        "secondary": "#93CC4B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "tetradic",
+      "primaryHue": 221,
+      "contrast": {
+        "textOnGround": 15.16,
+        "textOnPanel": 12.75,
+        "primaryOnGround": 2.85
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "2010s-vaporwave",
+      "category": "era",
+      "name": {
+        "en": "2010s vaporwave",
+        "zh": "一零年代蒸汽波",
+        "fr": "Vaporwave des années 2010"
+      },
+      "colors": {
+        "ground": "#1D102F",
+        "panel": "#2F1D4A",
+        "text": "#F7EAF5",
+        "primary": "#F4BFDC",
+        "secondary": "#6CD9D8"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "split-complementary",
+      "primaryHue": 345,
+      "contrast": {
+        "textOnGround": 15.46,
+        "textOnPanel": 12.93,
+        "primaryOnGround": 11.42
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "1810s-regency",
+      "category": "era",
+      "name": {
+        "en": "1810s Regency green",
+        "zh": "摄政时期淡绿",
+        "fr": "Vert d’eau de l’époque Regency"
+      },
+      "colors": {
+        "ground": "#FBF6EE",
+        "panel": "#D8EEE1",
+        "text": "#233226",
+        "primary": "#78AC94",
+        "secondary": "#E5A2AC"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 164,
+      "contrast": {
+        "textOnGround": 12.55,
+        "textOnPanel": 11.08,
+        "primaryOnGround": 2.4
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "medieval-lapis",
+      "category": "era",
+      "name": {
+        "en": "Medieval vellum and lapis",
+        "zh": "中世纪羊皮纸与青金",
+        "fr": "Vélin et lapis médiévaux"
+      },
+      "colors": {
+        "ground": "#F6EEDC",
+        "panel": "#E6D5BB",
+        "text": "#221811",
+        "primary": "#263D97",
+        "secondary": "#C79E41"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 268,
+      "contrast": {
+        "textOnGround": 15.07,
+        "textOnPanel": 12.1,
+        "primaryOnGround": 8.28
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "zangqing-nijin",
+      "category": "chinese",
+      "name": {
+        "en": "Navy and gold paint",
+        "zh": "藏青与泥金",
+        "fr": "Bleu marine et or moulu"
+      },
+      "colors": {
+        "ground": "#0C1628",
+        "panel": "#172641",
+        "text": "#F1EADC",
+        "primary": "#E5AC4C",
+        "secondary": "#CA564B"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 78,
+      "contrast": {
+        "textOnGround": 15.11,
+        "textOnPanel": 12.62,
+        "primaryOnGround": 8.9
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "najeon-lacquer",
+      "category": "east-asia",
+      "name": {
+        "en": "Mother-of-pearl lacquer",
+        "zh": "螺钿漆器",
+        "fr": "Laque incrustée de nacre"
+      },
+      "colors": {
+        "ground": "#20120D",
+        "panel": "#33211B",
+        "text": "#F0EAE0",
+        "primary": "#99DFE3",
+        "secondary": "#DCABD6"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 200,
+      "contrast": {
+        "textOnGround": 15.21,
+        "textOnPanel": 12.77,
+        "primaryOnGround": 12.15
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "rainforest-orchid",
+      "category": "nature",
+      "name": {
+        "en": "Rainforest night orchid",
+        "zh": "雨林夜兰",
+        "fr": "Orchidée de forêt nocturne"
+      },
+      "colors": {
+        "ground": "#041B12",
+        "panel": "#0D2D21",
+        "text": "#E4EFE2",
+        "primary": "#B775EC",
+        "secondary": "#B2CB5C"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 308,
+      "contrast": {
+        "textOnGround": 15.16,
+        "textOnPanel": 12.54,
+        "primaryOnGround": 5.78
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lightning-night",
+      "category": "light",
+      "name": {
+        "en": "Lightning night",
+        "zh": "闪电夜",
+        "fr": "Nuit d’éclairs"
+      },
+      "colors": {
+        "ground": "#141327",
+        "panel": "#242240",
+        "text": "#ECEEF9",
+        "primary": "#8080FC",
+        "secondary": "#EDE091"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 280,
+      "contrast": {
+        "textOnGround": 15.77,
+        "textOnPanel": 13.18,
+        "primaryOnGround": 5.56
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "hoi-an-lanterns",
+      "category": "world",
+      "name": {
+        "en": "Hoi An lanterns",
+        "zh": "会安灯河",
+        "fr": "Lanternes de Hoi An"
+      },
+      "colors": {
+        "ground": "#200E0C",
+        "panel": "#301B18",
+        "text": "#F1EADC",
+        "primary": "#F7D710",
+        "secondary": "#DB428C"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 98,
+      "contrast": {
+        "textOnGround": 15.53,
+        "textOnPanel": 13.54,
+        "primaryOnGround": 13
+      },
+      "regions": [
+        "VN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "javanese-batik",
+      "category": "world",
+      "name": {
+        "en": "Batik indigo and soga",
+        "zh": "蜡染靛与棕",
+        "fr": "Batik indigo et soga"
+      },
+      "colors": {
+        "ground": "#F9F1E3",
+        "panel": "#ECD7BF",
+        "text": "#1B110B",
+        "primary": "#222741",
+        "secondary": "#94582A"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "split-complementary",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 16.54,
+        "textOnPanel": 13.29,
+        "primaryOnGround": 13.05
+      },
+      "regions": [
+        "ID"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "thai-silk",
+      "category": "world",
+      "name": {
+        "en": "Thai silk",
+        "zh": "泰丝紫金",
+        "fr": "Soie thaïe"
+      },
+      "colors": {
+        "ground": "#FAF2FC",
+        "panel": "#EADBF2",
+        "text": "#1F1725",
+        "primary": "#623186",
+        "secondary": "#D4A73E"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 308,
+      "contrast": {
+        "textOnGround": 15.88,
+        "textOnPanel": 13.18,
+        "primaryOnGround": 8.32
+      },
+      "regions": [
+        "TH"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pandan-kaya",
+      "category": "world",
+      "name": {
+        "en": "Pandan and kaya",
+        "zh": "斑兰咖椰",
+        "fr": "Pandan et kaya"
+      },
+      "colors": {
+        "ground": "#0D1A0D",
+        "panel": "#192919",
+        "text": "#ECEDDE",
+        "primary": "#CCE1AB",
+        "secondary": "#E4B572"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.15,
+        "textOnPanel": 12.92,
+        "primaryOnGround": 12.75
+      },
+      "regions": [
+        "MY",
+        "SG"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "jodhpur-blue",
+      "category": "world",
+      "name": {
+        "en": "Blue city lanes",
+        "zh": "蓝城巷陌",
+        "fr": "Ruelles de la ville bleue"
+      },
+      "colors": {
+        "ground": "#EDF7FC",
+        "panel": "#C0E1EF",
+        "text": "#141F32",
+        "primary": "#007492",
+        "secondary": "#E48E26"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 224,
+      "contrast": {
+        "textOnGround": 15.18,
+        "textOnPanel": 12,
+        "primaryOnGround": 4.93
+      },
+      "regions": [
+        "IN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dhaka-rickshaw",
+      "category": "world",
+      "name": {
+        "en": "Rickshaw art",
+        "zh": "人力车彩绘",
+        "fr": "Peinture de rickshaw"
+      },
+      "colors": {
+        "ground": "#16111F",
+        "panel": "#251D32",
+        "text": "#F5EBF3",
+        "primary": "#FF73E6",
+        "secondary": "#EAD33F"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 335,
+      "contrast": {
+        "textOnGround": 15.92,
+        "textOnPanel": 13.89,
+        "primaryOnGround": 7.8
+      },
+      "regions": [
+        "BD"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pakistani-truck-art",
+      "category": "world",
+      "name": {
+        "en": "Truck art",
+        "zh": "卡车彩绘",
+        "fr": "Art des camions"
+      },
+      "colors": {
+        "ground": "#001B1C",
+        "panel": "#052A2C",
+        "text": "#F1EFE0",
+        "primary": "#37E96A",
+        "secondary": "#F072B3"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 148,
+      "contrast": {
+        "textOnGround": 15.48,
+        "textOnPanel": 13.22,
+        "primaryOnGround": 11.1
+      },
+      "regions": [
+        "PK"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ceylon-tea-hills",
+      "category": "world",
+      "name": {
+        "en": "Tea hill mist",
+        "zh": "茶山晨雾",
+        "fr": "Brume des collines de thé"
+      },
+      "colors": {
+        "ground": "#F2F7EE",
+        "panel": "#DCE6CD",
+        "text": "#182315",
+        "primary": "#6A9708",
+        "secondary": "#B95C3A"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 128,
+      "contrast": {
+        "textOnGround": 14.97,
+        "textOnPanel": 12.59,
+        "primaryOnGround": 3.2
+      },
+      "regions": [
+        "LK"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "samarkand-tile",
+      "category": "world",
+      "name": {
+        "en": "Samarkand tilework",
+        "zh": "撒马尔罕琉璃砖",
+        "fr": "Céramique de Samarcande"
+      },
+      "colors": {
+        "ground": "#0C152A",
+        "panel": "#192541",
+        "text": "#F2EEE3",
+        "primary": "#57D2E1",
+        "secondary": "#E0AE57"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 206,
+      "contrast": {
+        "textOnGround": 15.67,
+        "textOnPanel": 13.1,
+        "primaryOnGround": 10.13
+      },
+      "regions": [
+        "UZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "suzani-thread",
+      "category": "world",
+      "name": {
+        "en": "Suzani thread",
+        "zh": "苏扎尼绣线",
+        "fr": "Fils de suzani"
+      },
+      "colors": {
+        "ground": "#FAF0E3",
+        "panel": "#F3D8C4",
+        "text": "#271515",
+        "primary": "#D23C8D",
+        "secondary": "#17634E"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 352,
+      "contrast": {
+        "textOnGround": 15.48,
+        "textOnPanel": 12.81,
+        "primaryOnGround": 3.91
+      },
+      "regions": [
+        "UZ",
+        "TJ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "steppe-felt",
+      "category": "world",
+      "name": {
+        "en": "Steppe felt",
+        "zh": "草原毡房",
+        "fr": "Feutre des steppes"
+      },
+      "colors": {
+        "ground": "#F4EEE0",
+        "panel": "#E4D6BA",
+        "text": "#22110E",
+        "primary": "#312C0A",
+        "secondary": "#408FBA"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 101,
+      "contrast": {
+        "textOnGround": 15.72,
+        "textOnPanel": 12.67,
+        "primaryOnGround": 12.14
+      },
+      "regions": [
+        "KG",
+        "KZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "iznik-turquoise",
+      "category": "world",
+      "name": {
+        "en": "Iznik turquoise",
+        "zh": "伊兹尼克松石蓝",
+        "fr": "Turquoise d’Iznik"
+      },
+      "colors": {
+        "ground": "#EEF7F8",
+        "panel": "#C4E6E5",
+        "text": "#0D1B2D",
+        "primary": "#006359",
+        "secondary": "#D24F39"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 183,
+      "contrast": {
+        "textOnGround": 15.92,
+        "textOnPanel": 13.04,
+        "primaryOnGround": 6.59
+      },
+      "regions": [
+        "TR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "yerevan-tuff",
+      "category": "world",
+      "name": {
+        "en": "Pink tuff and apricot",
+        "zh": "粉凝灰岩与杏",
+        "fr": "Tuf rose et abricot"
+      },
+      "colors": {
+        "ground": "#FFEEE8",
+        "panel": "#F8D6C4",
+        "text": "#201610",
+        "primary": "#30223C",
+        "secondary": "#E09036"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 308,
+      "contrast": {
+        "textOnGround": 15.75,
+        "textOnPanel": 13.02,
+        "primaryOnGround": 13.13
+      },
+      "regions": [
+        "AM"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "georgian-amber-wine",
+      "category": "world",
+      "name": {
+        "en": "Amber wine and clay",
+        "zh": "琥珀酒与陶瓮",
+        "fr": "Vin ambré et jarre"
+      },
+      "colors": {
+        "ground": "#F8F1E3",
+        "panel": "#EDD7BB",
+        "text": "#26160E",
+        "primary": "#CC8800",
+        "secondary": "#416A38"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 74,
+      "contrast": {
+        "textOnGround": 15.52,
+        "textOnPanel": 12.5,
+        "primaryOnGround": 2.64
+      },
+      "regions": [
+        "GE"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "levant-zaatar",
+      "category": "world",
+      "name": {
+        "en": "Za’atar and olive oil",
+        "zh": "百里香与橄榄油",
+        "fr": "Za’atar et huile d’olive"
+      },
+      "colors": {
+        "ground": "#F3F3E4",
+        "panel": "#DFE1BF",
+        "text": "#191D0C",
+        "primary": "#5D6B2B",
+        "secondary": "#993845"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 120,
+      "contrast": {
+        "textOnGround": 15.34,
+        "textOnPanel": 12.81,
+        "primaryOnGround": 5.2
+      },
+      "regions": [
+        "LB",
+        "SY",
+        "JO"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "arabian-starlight",
+      "category": "world",
+      "name": {
+        "en": "Desert starlight",
+        "zh": "沙漠星夜",
+        "fr": "Nuit étoilée du désert"
+      },
+      "colors": {
+        "ground": "#0A121F",
+        "panel": "#151F30",
+        "text": "#F0EBDC",
+        "primary": "#E6D8A3",
+        "secondary": "#D29287"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 15.74,
+        "textOnPanel": 13.87,
+        "primaryOnGround": 13.15
+      },
+      "regions": [
+        "SA",
+        "OM",
+        "AE"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sidi-bou-said",
+      "category": "world",
+      "name": {
+        "en": "Blue doors and whitewash",
+        "zh": "蓝门白墙",
+        "fr": "Portes bleues et chaux"
+      },
+      "colors": {
+        "ground": "#F6F9FB",
+        "panel": "#D6E7F4",
+        "text": "#0D1B2D",
+        "primary": "#005B8B",
+        "secondary": "#D13D91"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 242,
+      "contrast": {
+        "textOnGround": 16.39,
+        "textOnPanel": 13.7,
+        "primaryOnGround": 6.92
+      },
+      "regions": [
+        "TN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nubian-walls",
+      "category": "world",
+      "name": {
+        "en": "Nubian village walls",
+        "zh": "努比亚彩墙",
+        "fr": "Murs de village nubien"
+      },
+      "colors": {
+        "ground": "#F9EDDD",
+        "panel": "#EBD3B4",
+        "text": "#2B1B12",
+        "primary": "#00707E",
+        "secondary": "#E3C23B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 210,
+      "contrast": {
+        "textOnGround": 14.34,
+        "textOnPanel": 11.44,
+        "primaryOnGround": 5.03
+      },
+      "regions": [
+        "EG",
+        "SD"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "kente-loom",
+      "category": "world",
+      "name": {
+        "en": "Kente loom",
+        "zh": "肯特彩布",
+        "fr": "Métier à kente"
+      },
+      "colors": {
+        "ground": "#1E1006",
+        "panel": "#2E1D10",
+        "text": "#F4EEE0",
+        "primary": "#CDA600",
+        "secondary": "#25984D"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 92,
+      "contrast": {
+        "textOnGround": 16.04,
+        "textOnPanel": 13.97,
+        "primaryOnGround": 8
+      },
+      "regions": [
+        "GH"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "adire-indigo",
+      "category": "world",
+      "name": {
+        "en": "Adire indigo",
+        "zh": "阿迪雷靛染",
+        "fr": "Indigo adire"
+      },
+      "colors": {
+        "ground": "#0F142A",
+        "panel": "#1D2441",
+        "text": "#E7EBF6",
+        "primary": "#C5CFF9",
+        "secondary": "#DCB87A"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 15.26,
+        "textOnPanel": 12.75,
+        "primaryOnGround": 11.85
+      },
+      "regions": [
+        "NG"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "bogolan-mud",
+      "category": "world",
+      "name": {
+        "en": "Mud cloth",
+        "zh": "泥染布",
+        "fr": "Bogolan"
+      },
+      "colors": {
+        "ground": "#F6EDE0",
+        "panel": "#E4D1B8",
+        "text": "#15110D",
+        "primary": "#3B270C",
+        "secondary": "#C5953B"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "monochromatic",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 16.2,
+        "textOnPanel": 12.62,
+        "primaryOnGround": 12.22
+      },
+      "regions": [
+        "ML"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "saint-louis-pirogue",
+      "category": "world",
+      "name": {
+        "en": "Painted pirogues",
+        "zh": "彩绘独木舟",
+        "fr": "Pirogues peintes"
+      },
+      "colors": {
+        "ground": "#F9F5EA",
+        "panel": "#E6DEC1",
+        "text": "#0D1C27",
+        "primary": "#03A14A",
+        "secondary": "#EFCC36"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 15.9,
+        "textOnPanel": 12.85,
+        "primaryOnGround": 3.11
+      },
+      "regions": [
+        "SN"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "kuba-raffia",
+      "category": "world",
+      "name": {
+        "en": "Raffia cloth",
+        "zh": "酒椰纤维布",
+        "fr": "Tissu de raphia"
+      },
+      "colors": {
+        "ground": "#F5EEDC",
+        "panel": "#E4D7B3",
+        "text": "#1D140D",
+        "primary": "#90782A",
+        "secondary": "#5E3729"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 92,
+      "contrast": {
+        "textOnGround": 15.67,
+        "textOnPanel": 12.67,
+        "primaryOnGround": 3.7
+      },
+      "regions": [
+        "CD"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "congo-canopy",
+      "category": "world",
+      "name": {
+        "en": "Canopy after rain",
+        "zh": "雨后林冠",
+        "fr": "Canopée après la pluie"
+      },
+      "colors": {
+        "ground": "#06180D",
+        "panel": "#102719",
+        "text": "#E9EDDF",
+        "primary": "#B2E71E",
+        "secondary": "#CF88C8"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.42,
+        "textOnPanel": 13.3,
+        "primaryOnGround": 12.53
+      },
+      "regions": [
+        "CD",
+        "CG",
+        "GA",
+        "CM"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sao-tome-cocoa",
+      "category": "world",
+      "name": {
+        "en": "Cocoa pod",
+        "zh": "可可果荚",
+        "fr": "Cabosse de cacao"
+      },
+      "colors": {
+        "ground": "#FBF0E4",
+        "panel": "#F3D5B9",
+        "text": "#26160F",
+        "primary": "#CF9100",
+        "secondary": "#833E2D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 78,
+      "contrast": {
+        "textOnGround": 15.52,
+        "textOnPanel": 12.48,
+        "primaryOnGround": 2.43
+      },
+      "regions": [
+        "ST"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ethiopian-basket",
+      "category": "world",
+      "name": {
+        "en": "Woven basket colours",
+        "zh": "草编彩篮",
+        "fr": "Couleurs de vannerie"
+      },
+      "colors": {
+        "ground": "#FAF5EA",
+        "panel": "#F0DFC4",
+        "text": "#1D1727",
+        "primary": "#A15ACF",
+        "secondary": "#409D48"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 310,
+      "contrast": {
+        "textOnGround": 16.04,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 3.96
+      },
+      "regions": [
+        "ET"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "baobab-dusk",
+      "category": "world",
+      "name": {
+        "en": "Baobab dusk",
+        "zh": "猴面包树暮色",
+        "fr": "Crépuscule des baobabs"
+      },
+      "colors": {
+        "ground": "#1F101E",
+        "panel": "#2F1D2D",
+        "text": "#F3E9E1",
+        "primary": "#DBC6F7",
+        "secondary": "#F0B788"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 304,
+      "contrast": {
+        "textOnGround": 15.25,
+        "textOnPanel": 13.15,
+        "primaryOnGround": 11.67
+      },
+      "regions": [
+        "MG"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "malawi-cichlid",
+      "category": "world",
+      "name": {
+        "en": "Lake cichlids",
+        "zh": "湖中慈鲷",
+        "fr": "Cichlidés du lac"
+      },
+      "colors": {
+        "ground": "#03172C",
+        "panel": "#0C2842",
+        "text": "#E5F1F7",
+        "primary": "#F6E12B",
+        "secondary": "#2696E4"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 102,
+      "contrast": {
+        "textOnGround": 15.7,
+        "textOnPanel": 13.06,
+        "primaryOnGround": 13.52
+      },
+      "regions": [
+        "MW"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ndebele-walls",
+      "category": "world",
+      "name": {
+        "en": "Ndebele painted walls",
+        "zh": "恩德贝勒彩墙",
+        "fr": "Murs peints ndébélés"
+      },
+      "colors": {
+        "ground": "#FAF8F5",
+        "panel": "#EBE5CF",
+        "text": "#101116",
+        "primary": "#303D92",
+        "secondary": "#EFCC36"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 272,
+      "contrast": {
+        "textOnGround": 17.79,
+        "textOnPanel": 14.94,
+        "primaryOnGround": 8.97
+      },
+      "regions": [
+        "ZA"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "makgadikgadi-dusk",
+      "category": "world",
+      "name": {
+        "en": "Salt pan dusk",
+        "zh": "盐沼黄昏",
+        "fr": "Salines au crépuscule"
+      },
+      "colors": {
+        "ground": "#F0F6F9",
+        "panel": "#F1D7D2",
+        "text": "#1C1412",
+        "primary": "#062E37",
+        "secondary": "#CF7F7F"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 217,
+      "contrast": {
+        "textOnGround": 16.63,
+        "textOnPanel": 13.29,
+        "primaryOnGround": 13.25
+      },
+      "regions": [
+        "BW"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "namib-dunes",
+      "category": "world",
+      "name": {
+        "en": "Namib dunes",
+        "zh": "纳米布沙丘",
+        "fr": "Dunes du Namib"
+      },
+      "colors": {
+        "ground": "#FCEFE5",
+        "panel": "#F6D3BC",
+        "text": "#271610",
+        "primary": "#DB6B25",
+        "secondary": "#0E5794"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 48,
+      "contrast": {
+        "textOnGround": 15.4,
+        "textOnPanel": 12.38,
+        "primaryOnGround": 3.03
+      },
+      "regions": [
+        "NA"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cape-fynbos",
+      "category": "world",
+      "name": {
+        "en": "Fynbos and protea",
+        "zh": "凡波斯与帝王花",
+        "fr": "Fynbos et protéas"
+      },
+      "colors": {
+        "ground": "#FCF2F6",
+        "panel": "#D1E0CD",
+        "text": "#141D16",
+        "primary": "#D8488C",
+        "secondary": "#6B7941"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 355,
+      "contrast": {
+        "textOnGround": 15.75,
+        "textOnPanel": 12.53,
+        "primaryOnGround": 3.67
+      },
+      "regions": [
+        "ZA"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "paris-zinc-roofs",
+      "category": "world",
+      "name": {
+        "en": "Zinc rooftops",
+        "zh": "锌皮屋顶",
+        "fr": "Toits de zinc"
+      },
+      "colors": {
+        "ground": "#EEF2F5",
+        "panel": "#CCDAE4",
+        "text": "#182029",
+        "primary": "#5E8894",
+        "secondary": "#BA673F"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 218,
+      "contrast": {
+        "textOnGround": 14.6,
+        "textOnPanel": 11.52,
+        "primaryOnGround": 3.44
+      },
+      "regions": [
+        "FR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "alpine-gentian",
+      "category": "world",
+      "name": {
+        "en": "Gentian meadow",
+        "zh": "龙胆草甸",
+        "fr": "Prairie de gentianes"
+      },
+      "colors": {
+        "ground": "#F1F7F0",
+        "panel": "#D6E7D2",
+        "text": "#141A29",
+        "primary": "#586DE3",
+        "secondary": "#539344"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 272,
+      "contrast": {
+        "textOnGround": 15.96,
+        "textOnPanel": 13.41,
+        "primaryOnGround": 4.1
+      },
+      "regions": [
+        "CH",
+        "AT"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "amsterdam-canal-doors",
+      "category": "world",
+      "name": {
+        "en": "Canal house doors",
+        "zh": "运河屋门",
+        "fr": "Portes des canaux"
+      },
+      "colors": {
+        "ground": "#F6F1ED",
+        "panel": "#E7D7D1",
+        "text": "#1A1512",
+        "primary": "#143320",
+        "secondary": "#9B4630"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 155,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 12.97,
+        "primaryOnGround": 12.28
+      },
+      "regions": [
+        "NL"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "wycinanki-cutout",
+      "category": "world",
+      "name": {
+        "en": "Folk paper cutouts",
+        "zh": "民间剪纸",
+        "fr": "Papiers découpés"
+      },
+      "colors": {
+        "ground": "#FAF9F1",
+        "panel": "#FBDAE8",
+        "text": "#1E1216",
+        "primary": "#D43691",
+        "secondary": "#3A9742"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 17.24,
+        "textOnPanel": 14.13,
+        "primaryOnGround": 4.2
+      },
+      "regions": [
+        "PL"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "gzhel-cobalt",
+      "category": "world",
+      "name": {
+        "en": "Cobalt on porcelain",
+        "zh": "白瓷钴蓝",
+        "fr": "Cobalt sur porcelaine"
+      },
+      "colors": {
+        "ground": "#F6F9FC",
+        "panel": "#DAE6F5",
+        "text": "#08152C",
+        "primary": "#003E70",
+        "secondary": "#D1A84B"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 250,
+      "contrast": {
+        "textOnGround": 17.22,
+        "textOnPanel": 14.4,
+        "primaryOnGround": 10.34
+      },
+      "regions": [
+        "RU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "bohemian-uranium-glass",
+      "category": "world",
+      "name": {
+        "en": "Uranium glass",
+        "zh": "铀玻璃",
+        "fr": "Verre à l’uranium"
+      },
+      "colors": {
+        "ground": "#13150B",
+        "panel": "#202413",
+        "text": "#ECEDDE",
+        "primary": "#C1EC00",
+        "secondary": "#DD3858"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 122,
+      "contrast": {
+        "textOnGround": 15.56,
+        "textOnPanel": 13.4,
+        "primaryOnGround": 13.39
+      },
+      "regions": [
+        "CZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "matyo-roses",
+      "category": "world",
+      "name": {
+        "en": "Embroidered roses",
+        "zh": "刺绣玫瑰",
+        "fr": "Roses brodées"
+      },
+      "colors": {
+        "ground": "#150F15",
+        "panel": "#261B25",
+        "text": "#F4EEE4",
+        "primary": "#ED46A5",
+        "secondary": "#688CDE"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 16.38,
+        "textOnPanel": 14.37,
+        "primaryOnGround": 5.42
+      },
+      "regions": [
+        "HU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "kazanlak-roses",
+      "category": "world",
+      "name": {
+        "en": "Rose valley",
+        "zh": "玫瑰谷",
+        "fr": "Vallée des roses"
+      },
+      "colors": {
+        "ground": "#0C1A0F",
+        "panel": "#17291B",
+        "text": "#F7EBF0",
+        "primary": "#F9C2DB",
+        "secondary": "#A2C580"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "split-complementary",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 15.46,
+        "textOnPanel": 13.21,
+        "primaryOnGround": 11.76
+      },
+      "regions": [
+        "BG"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "danube-delta",
+      "category": "world",
+      "name": {
+        "en": "Delta reeds",
+        "zh": "三角洲芦苇",
+        "fr": "Roseaux du delta"
+      },
+      "colors": {
+        "ground": "#F5F2E3",
+        "panel": "#DEDDBF",
+        "text": "#1F160F",
+        "primary": "#08302A",
+        "secondary": "#DC9A99"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 181,
+      "contrast": {
+        "textOnGround": 15.84,
+        "textOnPanel": 12.88,
+        "primaryOnGround": 12.75
+      },
+      "regions": [
+        "RO",
+        "UA"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "yukon-aurora",
+      "category": "world",
+      "name": {
+        "en": "Northern lights",
+        "zh": "北极光",
+        "fr": "Aurores boréales"
+      },
+      "colors": {
+        "ground": "#0C1021",
+        "panel": "#181E32",
+        "text": "#E0EEEF",
+        "primary": "#1FEA71",
+        "secondary": "#9E77DC"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 15.87,
+        "textOnPanel": 13.89,
+        "primaryOnGround": 11.75
+      },
+      "regions": [
+        "CA",
+        "US"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cascadia-rain",
+      "category": "world",
+      "name": {
+        "en": "Rainforest coast",
+        "zh": "雨林海岸",
+        "fr": "Côte pluvieuse"
+      },
+      "colors": {
+        "ground": "#E7F1F1",
+        "panel": "#C9DCDA",
+        "text": "#111810",
+        "primary": "#112B40",
+        "secondary": "#6C8C4A"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 245,
+      "contrast": {
+        "textOnGround": 15.71,
+        "textOnPanel": 12.68,
+        "primaryOnGround": 12.64
+      },
+      "regions": [
+        "US",
+        "CA"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "prairie-wheat",
+      "category": "world",
+      "name": {
+        "en": "Prairie wheat",
+        "zh": "草原麦浪",
+        "fr": "Blés de la prairie"
+      },
+      "colors": {
+        "ground": "#F9F5E6",
+        "panel": "#EBE2BC",
+        "text": "#25170C",
+        "primary": "#C4A11E",
+        "secondary": "#2677B2"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 92,
+      "contrast": {
+        "textOnGround": 15.94,
+        "textOnPanel": 13.37,
+        "primaryOnGround": 2.27
+      },
+      "regions": [
+        "CA",
+        "US"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "atitlan-weave",
+      "category": "world",
+      "name": {
+        "en": "Lakeside weaving",
+        "zh": "湖畔织锦",
+        "fr": "Tissage du lac"
+      },
+      "colors": {
+        "ground": "#F6F3FC",
+        "panel": "#E1D9F2",
+        "text": "#1A1828",
+        "primary": "#9859E1",
+        "secondary": "#0D9298"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 302,
+      "contrast": {
+        "textOnGround": 15.88,
+        "textOnPanel": 12.79,
+        "primaryOnGround": 3.95
+      },
+      "regions": [
+        "GT"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "monteverde-cloud",
+      "category": "world",
+      "name": {
+        "en": "Cloud forest",
+        "zh": "云雾林",
+        "fr": "Forêt de nuages"
+      },
+      "colors": {
+        "ground": "#ECF4EF",
+        "panel": "#CDE0D5",
+        "text": "#091A14",
+        "primary": "#0B5D2A",
+        "secondary": "#E48233"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 16.04,
+        "textOnPanel": 13.01,
+        "primaryOnGround": 7.18
+      },
+      "regions": [
+        "CR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "belize-blue-hole",
+      "category": "world",
+      "name": {
+        "en": "Blue hole reef",
+        "zh": "蓝洞珊瑚礁",
+        "fr": "Trou bleu du récif"
+      },
+      "colors": {
+        "ground": "#F1FBFB",
+        "panel": "#C0E7E8",
+        "text": "#05162C",
+        "primary": "#00527E",
+        "secondary": "#EB8373"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 242,
+      "contrast": {
+        "textOnGround": 17.22,
+        "textOnPanel": 13.68,
+        "primaryOnGround": 7.95
+      },
+      "regions": [
+        "BZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "havana-evening",
+      "category": "world",
+      "name": {
+        "en": "Havana evening",
+        "zh": "哈瓦那傍晚",
+        "fr": "Soir à La Havane"
+      },
+      "colors": {
+        "ground": "#221010",
+        "panel": "#331D1D",
+        "text": "#F4EEE4",
+        "primary": "#A0E5ED",
+        "secondary": "#F0AFC2"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "split-complementary",
+      "primaryHue": 205,
+      "contrast": {
+        "textOnGround": 15.83,
+        "textOnPanel": 13.64,
+        "primaryOnGround": 12.98
+      },
+      "regions": [
+        "CU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "haiti-tap-tap",
+      "category": "world",
+      "name": {
+        "en": "Painted buses",
+        "zh": "彩绘巴士",
+        "fr": "Bus peints"
+      },
+      "colors": {
+        "ground": "#FBF9F0",
+        "panel": "#EFE5C0",
+        "text": "#17141E",
+        "primary": "#D53DAF",
+        "secondary": "#00999F"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 340,
+      "contrast": {
+        "textOnGround": 17.23,
+        "textOnPanel": 14.4,
+        "primaryOnGround": 3.89
+      },
+      "regions": [
+        "HT"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "vieques-glow",
+      "category": "world",
+      "name": {
+        "en": "Glowing bay",
+        "zh": "荧光海湾",
+        "fr": "Baie lumineuse"
+      },
+      "colors": {
+        "ground": "#001321",
+        "panel": "#0A2435",
+        "text": "#DDF0EE",
+        "primary": "#68DCC7",
+        "secondary": "#779E4B"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 180,
+      "contrast": {
+        "textOnGround": 15.94,
+        "textOnPanel": 13.5,
+        "primaryOnGround": 11.34
+      },
+      "regions": [
+        "PR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "la-boca-tin",
+      "category": "world",
+      "name": {
+        "en": "Painted tin houses",
+        "zh": "彩色铁皮屋",
+        "fr": "Maisons de tôle peinte"
+      },
+      "colors": {
+        "ground": "#EFF6FD",
+        "panel": "#CBE1F8",
+        "text": "#101C28",
+        "primary": "#C9A90C",
+        "secondary": "#CB473D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 15.81,
+        "textOnPanel": 12.85,
+        "primaryOnGround": 2.1
+      },
+      "regions": [
+        "AR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "uyuni-mirror",
+      "category": "world",
+      "name": {
+        "en": "Salt flat mirror",
+        "zh": "盐湖天镜",
+        "fr": "Miroir de sel"
+      },
+      "colors": {
+        "ground": "#F7F8FD",
+        "panel": "#E4E3F1",
+        "text": "#181928",
+        "primary": "#8B7EA5",
+        "secondary": "#E48393"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 16.38,
+        "textOnPanel": 13.7,
+        "primaryOnGround": 3.52
+      },
+      "regions": [
+        "BO"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "lencois-lagoons",
+      "category": "world",
+      "name": {
+        "en": "Dune lagoons",
+        "zh": "沙丘湖泊",
+        "fr": "Lagunes des dunes"
+      },
+      "colors": {
+        "ground": "#FAF8F2",
+        "panel": "#CBEDEA",
+        "text": "#04191F",
+        "primary": "#005A4F",
+        "secondary": "#D5B36A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 181,
+      "contrast": {
+        "textOnGround": 16.99,
+        "textOnPanel": 14.47,
+        "primaryOnGround": 7.68
+      },
+      "regions": [
+        "BR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "guatape-zocalo",
+      "category": "world",
+      "name": {
+        "en": "Painted house reliefs",
+        "zh": "彩绘墙裙",
+        "fr": "Soubassements peints"
+      },
+      "colors": {
+        "ground": "#FDF3EF",
+        "panel": "#FBD8D2",
+        "text": "#101C28",
+        "primary": "#6BA211",
+        "secondary": "#385DB8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 130,
+      "contrast": {
+        "textOnGround": 15.79,
+        "textOnPanel": 13.01,
+        "primaryOnGround": 2.83
+      },
+      "regions": [
+        "CO"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "patagonia-glacier",
+      "category": "world",
+      "name": {
+        "en": "Glacier ice",
+        "zh": "冰川蓝冰",
+        "fr": "Glace de glacier"
+      },
+      "colors": {
+        "ground": "#ECF8FA",
+        "panel": "#C8E4E9",
+        "text": "#0D1C27",
+        "primary": "#005766",
+        "secondary": "#6C8C4A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 215,
+      "contrast": {
+        "textOnGround": 15.98,
+        "textOnPanel": 12.97,
+        "primaryOnGround": 7.58
+      },
+      "regions": [
+        "CL",
+        "AR"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "australian-gum",
+      "category": "world",
+      "name": {
+        "en": "Gum leaves",
+        "zh": "桉树叶",
+        "fr": "Feuilles d’eucalyptus"
+      },
+      "colors": {
+        "ground": "#F0F3E8",
+        "panel": "#C8DECC",
+        "text": "#101E1B",
+        "primary": "#669084",
+        "secondary": "#E1C34B"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 175,
+      "contrast": {
+        "textOnGround": 15.28,
+        "textOnPanel": 12.08,
+        "primaryOnGround": 3.17
+      },
+      "regions": [
+        "AU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "tekapo-lupins",
+      "category": "world",
+      "name": {
+        "en": "Lupins by the lake",
+        "zh": "湖畔鲁冰花",
+        "fr": "Lupins au bord du lac"
+      },
+      "colors": {
+        "ground": "#ECF8F8",
+        "panel": "#C4E6E5",
+        "text": "#181928",
+        "primary": "#8E64D7",
+        "secondary": "#41B2B2"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 298,
+      "contrast": {
+        "textOnGround": 16.01,
+        "textOnPanel": 13.07,
+        "primaryOnGround": 3.91
+      },
+      "regions": [
+        "NZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "rotorua-pool",
+      "category": "world",
+      "name": {
+        "en": "Geothermal pool",
+        "zh": "地热池",
+        "fr": "Source géothermale"
+      },
+      "colors": {
+        "ground": "#E8F5F2",
+        "panel": "#C2E3DE",
+        "text": "#051C1E",
+        "primary": "#CF8700",
+        "secondary": "#209993"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 15.76,
+        "textOnPanel": 12.87,
+        "primaryOnGround": 2.64
+      },
+      "regions": [
+        "NZ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "png-bilum",
+      "category": "world",
+      "name": {
+        "en": "String bag stripes",
+        "zh": "网袋条纹",
+        "fr": "Rayures de bilum"
+      },
+      "colors": {
+        "ground": "#F9F4EC",
+        "panel": "#F0DAC2",
+        "text": "#1E130F",
+        "primary": "#5F6BE2",
+        "secondary": "#EFA831"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 16.6,
+        "textOnPanel": 13.43,
+        "primaryOnGround": 4.09
+      },
+      "regions": [
+        "PG"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "new-caledonia-pines",
+      "category": "world",
+      "name": {
+        "en": "Red earth and pines",
+        "zh": "红土松林",
+        "fr": "Terre rouge et pins colonnaires"
+      },
+      "colors": {
+        "ground": "#FEEEE6",
+        "panel": "#F8D1C0",
+        "text": "#271512",
+        "primary": "#00572F",
+        "secondary": "#2CB3B3"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 155,
+      "contrast": {
+        "textOnGround": 15.46,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 7.73
+      },
+      "regions": [
+        "NC"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "fiji-sugarcane",
+      "category": "world",
+      "name": {
+        "en": "Sugarcane coast",
+        "zh": "甘蔗海岸",
+        "fr": "Côte sucrière"
+      },
+      "colors": {
+        "ground": "#F4F6EB",
+        "panel": "#DDE6C5",
+        "text": "#131E11",
+        "primary": "#7BA200",
+        "secondary": "#007CA5"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.74,
+        "textOnPanel": 13.26,
+        "primaryOnGround": 2.74
+      },
+      "regions": [
+        "FJ"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "vanuatu-ash-plain",
+      "category": "world",
+      "name": {
+        "en": "Ash plain and lava glow",
+        "zh": "火山灰原",
+        "fr": "Plaine de cendres"
+      },
+      "colors": {
+        "ground": "#13161A",
+        "panel": "#22272C",
+        "text": "#EEEBE5",
+        "primary": "#DF9200",
+        "secondary": "#73AEC6"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 15.25,
+        "textOnPanel": 12.66,
+        "primaryOnGround": 7.13
+      },
+      "regions": [
+        "VU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "palau-milky-lagoon",
+      "category": "world",
+      "name": {
+        "en": "Milky lagoon",
+        "zh": "乳白潟湖",
+        "fr": "Lagon laiteux"
+      },
+      "colors": {
+        "ground": "#001B18",
+        "panel": "#072A26",
+        "text": "#E4F2EF",
+        "primary": "#A5E7D7",
+        "secondary": "#F1AA92"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 178,
+      "contrast": {
+        "textOnGround": 15.6,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 12.83
+      },
+      "regions": [
+        "PW"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "kiribati-atoll",
+      "category": "world",
+      "name": {
+        "en": "Atoll shallows",
+        "zh": "环礁浅滩",
+        "fr": "Hauts-fonds d’atoll"
+      },
+      "colors": {
+        "ground": "#F8F5EA",
+        "panel": "#C0E7E8",
+        "text": "#081B23",
+        "primary": "#177F8E",
+        "secondary": "#8D9738"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 210,
+      "contrast": {
+        "textOnGround": 16.15,
+        "textOnPanel": 13.29,
+        "primaryOnGround": 4.31
+      },
+      "regions": [
+        "KI"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mariana-trench",
+      "category": "world",
+      "name": {
+        "en": "Ocean trench",
+        "zh": "海沟深蓝",
+        "fr": "Fosse océanique"
+      },
+      "colors": {
+        "ground": "#EEF2FA",
+        "panel": "#D3DAEF",
+        "text": "#0E101F",
+        "primary": "#2E2D7C",
+        "secondary": "#2BB3B9"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 278,
+      "contrast": {
+        "textOnGround": 16.82,
+        "textOnPanel": 13.52,
+        "primaryOnGround": 10.5
+      },
+      "regions": [
+        "MP",
+        "GU"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "tahiti-black-pearl",
+      "category": "world",
+      "name": {
+        "en": "Black pearl",
+        "zh": "黑珍珠",
+        "fr": "Perle noire"
+      },
+      "colors": {
+        "ground": "#0F171F",
+        "panel": "#1E2735",
+        "text": "#E6ECF2",
+        "primary": "#AF6DDB",
+        "secondary": "#3BB693"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 310,
+      "contrast": {
+        "textOnGround": 15.18,
+        "textOnPanel": 12.63,
+        "primaryOnGround": 5.19
+      },
+      "regions": [
+        "PF"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "samoa-sea-pool",
+      "category": "world",
+      "name": {
+        "en": "Sea cave pool",
+        "zh": "海蚀洞潭",
+        "fr": "Bassin de falaise"
+      },
+      "colors": {
+        "ground": "#EBF5ED",
+        "panel": "#C8E2D3",
+        "text": "#031A19",
+        "primary": "#005B4B",
+        "secondary": "#DB4B6D"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 175,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 13.1,
+        "primaryOnGround": 7.24
+      },
+      "regions": [
+        "WS"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "tonga-bark-cloth",
+      "category": "world",
+      "name": {
+        "en": "Bark cloth",
+        "zh": "树皮布",
+        "fr": "Étoffe d’écorce"
+      },
+      "colors": {
+        "ground": "#F9EDDD",
+        "panel": "#EACFB1",
+        "text": "#1E130F",
+        "primary": "#90502A",
+        "secondary": "#492A1F"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 50,
+      "contrast": {
+        "textOnGround": 15.74,
+        "textOnPanel": 12.17,
+        "primaryOnGround": 5.4
+      },
+      "regions": [
+        "TO"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dotted-daylight",
+      "category": "art",
+      "name": {
+        "en": "Dotted daylight",
+        "zh": "点彩日光",
+        "fr": "Lumière pointilliste"
+      },
+      "colors": {
+        "ground": "#F7F5EC",
+        "panel": "#CBE8E9",
+        "text": "#14242F",
+        "primary": "#10B1CA",
+        "secondary": "#EB883B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "split-complementary",
+      "primaryHue": 213,
+      "contrast": {
+        "textOnGround": 14.53,
+        "textOnPanel": 12.29,
+        "primaryOnGround": 2.36
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "cubist-ochre",
+      "category": "art",
+      "name": {
+        "en": "Cubist ochre",
+        "zh": "立体派赭石",
+        "fr": "Ocre cubiste"
+      },
+      "colors": {
+        "ground": "#EFEAE2",
+        "panel": "#DBCFBF",
+        "text": "#251E18",
+        "primary": "#A1885E",
+        "secondary": "#50606E"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 80,
+      "contrast": {
+        "textOnGround": 13.73,
+        "textOnPanel": 10.72,
+        "primaryOnGround": 2.83
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "futurist-velocity",
+      "category": "art",
+      "name": {
+        "en": "Futurist velocity",
+        "zh": "未来主义疾速",
+        "fr": "Vitesse futuriste"
+      },
+      "colors": {
+        "ground": "#12131D",
+        "panel": "#212232",
+        "text": "#EEEBE4",
+        "primary": "#F4D400",
+        "secondary": "#ED4B40"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "tetradic",
+      "primaryHue": 98,
+      "contrast": {
+        "textOnGround": 15.52,
+        "textOnPanel": 13.17,
+        "primaryOnGround": 12.55
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "suprematist-field",
+      "category": "art",
+      "name": {
+        "en": "Suprematist field",
+        "zh": "至上主义色块",
+        "fr": "Champ suprématiste"
+      },
+      "colors": {
+        "ground": "#F4F2EC",
+        "panel": "#DEDAD0",
+        "text": "#0E0F14",
+        "primary": "#373C8C",
+        "secondary": "#EBC831"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 276,
+      "contrast": {
+        "textOnGround": 17.1,
+        "textOnPanel": 13.71,
+        "primaryOnGround": 8.58
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "surreal-desert",
+      "category": "art",
+      "name": {
+        "en": "Surreal desert",
+        "zh": "超现实沙漠",
+        "fr": "Désert surréaliste"
+      },
+      "colors": {
+        "ground": "#E5F1F7",
+        "panel": "#E1D1C0",
+        "text": "#171A24",
+        "primary": "#20243C",
+        "secondary": "#D69F58"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "split-complementary",
+      "primaryHue": 276,
+      "contrast": {
+        "textOnGround": 15.09,
+        "textOnPanel": 11.64,
+        "primaryOnGround": 13.24
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "op-art-vibration",
+      "category": "art",
+      "name": {
+        "en": "Op art vibration",
+        "zh": "欧普错视",
+        "fr": "Vibration op art"
+      },
+      "colors": {
+        "ground": "#121016",
+        "panel": "#25222C",
+        "text": "#F2F1F5",
+        "primary": "#FF41F7",
+        "secondary": "#49D9B9"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 330,
+      "contrast": {
+        "textOnGround": 16.8,
+        "textOnPanel": 13.9,
+        "primaryOnGround": 6.61
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pre-raphaelite-jewels",
+      "category": "art",
+      "name": {
+        "en": "Pre-Raphaelite jewels",
+        "zh": "前拉斐尔宝石色",
+        "fr": "Joyaux préraphaélites"
+      },
+      "colors": {
+        "ground": "#F2EEE3",
+        "panel": "#DFD3BF",
+        "text": "#231814",
+        "primary": "#005B4D",
+        "secondary": "#A94524"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 178,
+      "contrast": {
+        "textOnGround": 14.94,
+        "textOnPanel": 11.72,
+        "primaryOnGround": 6.96
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "colour-field",
+      "category": "art",
+      "name": {
+        "en": "Colour field",
+        "zh": "色域绘画",
+        "fr": "Champs colorés"
+      },
+      "colors": {
+        "ground": "#181224",
+        "panel": "#2A203B",
+        "text": "#ECE9F4",
+        "primary": "#D9C7F8",
+        "secondary": "#DF6A55"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "drenched",
+      "primaryHue": 302,
+      "contrast": {
+        "textOnGround": 15.23,
+        "textOnPanel": 12.81,
+        "primaryOnGround": 11.71
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "minimalist-grid",
+      "category": "art",
+      "name": {
+        "en": "Minimalist grid",
+        "zh": "极简网格",
+        "fr": "Grille minimaliste"
+      },
+      "colors": {
+        "ground": "#F6F5F3",
+        "panel": "#E2E1DE",
+        "text": "#171614",
+        "primary": "#62908D",
+        "secondary": "#D87D4C"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 191,
+      "contrast": {
+        "textOnGround": 16.6,
+        "textOnPanel": 13.83,
+        "primaryOnGround": 3.27
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "romantic-sublime",
+      "category": "art",
+      "name": {
+        "en": "Romantic sublime",
+        "zh": "浪漫主义崇高",
+        "fr": "Sublime romantique"
+      },
+      "colors": {
+        "ground": "#E3E9ED",
+        "panel": "#C2CCD3",
+        "text": "#11171D",
+        "primary": "#1B3043",
+        "secondary": "#D77343"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "split-complementary",
+      "primaryHue": 247,
+      "contrast": {
+        "textOnGround": 14.73,
+        "textOnPanel": 11.06,
+        "primaryOnGround": 11.06
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "sea-glass",
+      "category": "material",
+      "name": {
+        "en": "Sea glass",
+        "zh": "海玻璃",
+        "fr": "Verre de mer"
+      },
+      "colors": {
+        "ground": "#E9F4F5",
+        "panel": "#C5E1E1",
+        "text": "#0C2328",
+        "primary": "#659DA5",
+        "secondary": "#9ECBA6"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 207,
+      "contrast": {
+        "textOnGround": 14.55,
+        "textOnPanel": 11.84,
+        "primaryOnGround": 2.71
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "enamel",
+      "category": "material",
+      "name": {
+        "en": "Enamel",
+        "zh": "珐琅",
+        "fr": "Émail"
+      },
+      "colors": {
+        "ground": "#F8F5EE",
+        "panel": "#CBE8E9",
+        "text": "#0A1D26",
+        "primary": "#008B91",
+        "secondary": "#D95544"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 200,
+      "contrast": {
+        "textOnGround": 15.85,
+        "textOnPanel": 13.36,
+        "primaryOnGround": 3.78
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "brass",
+      "category": "material",
+      "name": {
+        "en": "Brass",
+        "zh": "黄铜",
+        "fr": "Laiton"
+      },
+      "colors": {
+        "ground": "#F6F1E7",
+        "panel": "#E5D6BA",
+        "text": "#231B13",
+        "primary": "#BA882E",
+        "secondary": "#375E52"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "tetradic",
+      "primaryHue": 78,
+      "contrast": {
+        "textOnGround": 15.07,
+        "textOnPanel": 11.84,
+        "primaryOnGround": 2.81
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "gold-lacquer",
+      "category": "material",
+      "name": {
+        "en": "Gold lacquer",
+        "zh": "描金漆器",
+        "fr": "Laque et or"
+      },
+      "colors": {
+        "ground": "#200E0D",
+        "panel": "#3F1917",
+        "text": "#F2EADD",
+        "primary": "#E6B14E",
+        "secondary": "#CB4838"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 80,
+      "contrast": {
+        "textOnGround": 15.56,
+        "textOnPanel": 12.91,
+        "primaryOnGround": 9.52
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "cork",
+      "category": "material",
+      "name": {
+        "en": "Cork",
+        "zh": "软木",
+        "fr": "Liège"
+      },
+      "colors": {
+        "ground": "#F8F1E7",
+        "panel": "#E5CDB2",
+        "text": "#291C14",
+        "primary": "#9E7853",
+        "secondary": "#4A6838"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "tetradic",
+      "primaryHue": 65,
+      "contrast": {
+        "textOnGround": 14.74,
+        "textOnPanel": 10.79,
+        "primaryOnGround": 3.56
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "graphite",
+      "category": "material",
+      "name": {
+        "en": "Graphite",
+        "zh": "石墨",
+        "fr": "Graphite"
+      },
+      "colors": {
+        "ground": "#F7F5EF",
+        "panel": "#E1DED5",
+        "text": "#14161A",
+        "primary": "#18292F",
+        "secondary": "#EEC743"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 222,
+      "contrast": {
+        "textOnGround": 16.61,
+        "textOnPanel": 13.46,
+        "primaryOnGround": 13.79
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "indigo-dye",
+      "category": "material",
+      "name": {
+        "en": "Indigo dye",
+        "zh": "靛染布",
+        "fr": "Teinture indigo"
+      },
+      "colors": {
+        "ground": "#EEF2F9",
+        "panel": "#CDD7EF",
+        "text": "#13192D",
+        "primary": "#333C77",
+        "secondary": "#8BAFCF"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 15.53,
+        "textOnPanel": 12.09,
+        "primaryOnGround": 9.11
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "beeswax",
+      "category": "material",
+      "name": {
+        "en": "Beeswax",
+        "zh": "蜂蜡",
+        "fr": "Cire d’abeille"
+      },
+      "colors": {
+        "ground": "#FEF9E6",
+        "panel": "#F5E4B0",
+        "text": "#2B1F11",
+        "primary": "#DEA71D",
+        "secondary": "#9A5328"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 84,
+      "contrast": {
+        "textOnGround": 15.23,
+        "textOnPanel": 12.71,
+        "primaryOnGround": 2.06
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "malachite",
+      "category": "material",
+      "name": {
+        "en": "Malachite",
+        "zh": "孔雀石",
+        "fr": "Malachite"
+      },
+      "colors": {
+        "ground": "#041B12",
+        "panel": "#0A3123",
+        "text": "#E4EEE6",
+        "primary": "#63D99B",
+        "secondary": "#DCAF61"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "tetradic",
+      "primaryHue": 158,
+      "contrast": {
+        "textOnGround": 15.09,
+        "textOnPanel": 11.97,
+        "primaryOnGround": 10.19
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "anodised-titanium",
+      "category": "material",
+      "name": {
+        "en": "Anodised titanium",
+        "zh": "阳极氧化钛",
+        "fr": "Titane anodisé"
+      },
+      "colors": {
+        "ground": "#EBEFF4",
+        "panel": "#CBD1DB",
+        "text": "#151822",
+        "primary": "#8B4EC4",
+        "secondary": "#25AABE"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "tetradic",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.34,
+        "textOnPanel": 11.54,
+        "primaryOnGround": 4.56
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "blueberry",
+      "category": "food",
+      "name": {
+        "en": "Blueberry",
+        "zh": "蓝莓",
+        "fr": "Myrtille"
+      },
+      "colors": {
+        "ground": "#F0F1FA",
+        "panel": "#D2D6EF",
+        "text": "#19182C",
+        "primary": "#45418C",
+        "secondary": "#7BB76E"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 282,
+      "contrast": {
+        "textOnGround": 15.45,
+        "textOnPanel": 12.09,
+        "primaryOnGround": 7.82
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mulberry-jam",
+      "category": "food",
+      "name": {
+        "en": "Mulberry jam",
+        "zh": "桑葚酱",
+        "fr": "Confiture de mûres"
+      },
+      "colors": {
+        "ground": "#FBF2F8",
+        "panel": "#EDD7E4",
+        "text": "#291523",
+        "primary": "#71245F",
+        "secondary": "#6FAA62"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 338,
+      "contrast": {
+        "textOnGround": 15.63,
+        "textOnPanel": 12.6,
+        "primaryOnGround": 9.04
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "butterfly-pea-tea",
+      "category": "food",
+      "name": {
+        "en": "Butterfly pea tea",
+        "zh": "蝶豆花茶",
+        "fr": "Thé de pois papillon"
+      },
+      "colors": {
+        "ground": "#EEF2FA",
+        "panel": "#D2D6EF",
+        "text": "#17182D",
+        "primary": "#854ECE",
+        "secondary": "#E57DB1"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 15.53,
+        "textOnPanel": 12.12,
+        "primaryOnGround": 4.7
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lime-soda",
+      "category": "food",
+      "name": {
+        "en": "Lime soda",
+        "zh": "青柠苏打",
+        "fr": "Soda citron vert"
+      },
+      "colors": {
+        "ground": "#0F160D",
+        "panel": "#1C281A",
+        "text": "#ECF1E2",
+        "primary": "#A6EB00",
+        "secondary": "#2AC4CC"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "tetradic",
+      "primaryHue": 128,
+      "contrast": {
+        "textOnGround": 15.99,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 12.71
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "dragon-fruit",
+      "category": "food",
+      "name": {
+        "en": "Dragon fruit",
+        "zh": "火龙果",
+        "fr": "Fruit du dragon"
+      },
+      "colors": {
+        "ground": "#1B0C13",
+        "panel": "#361927",
+        "text": "#F7EBF0",
+        "primary": "#FF41E3",
+        "secondary": "#73D25D"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 335,
+      "contrast": {
+        "textOnGround": 16.32,
+        "textOnPanel": 13.66,
+        "primaryOnGround": 6.42
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mango-lassi",
+      "category": "food",
+      "name": {
+        "en": "Mango lassi",
+        "zh": "芒果拉西",
+        "fr": "Lassi à la mangue"
+      },
+      "colors": {
+        "ground": "#FEF8EA",
+        "panel": "#FDE4BB",
+        "text": "#261D16",
+        "primary": "#EE9E10",
+        "secondary": "#578F63"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "tetradic",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 15.62,
+        "textOnPanel": 13.38,
+        "primaryOnGround": 2.08
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pistachio",
+      "category": "food",
+      "name": {
+        "en": "Pistachio",
+        "zh": "开心果",
+        "fr": "Pistache"
+      },
+      "colors": {
+        "ground": "#F5F6EB",
+        "panel": "#DEE5CC",
+        "text": "#1A2213",
+        "primary": "#9CB66F",
+        "secondary": "#AB5061"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.03,
+        "textOnPanel": 12.62,
+        "primaryOnGround": 2.06
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "blackcurrant",
+      "category": "food",
+      "name": {
+        "en": "Blackcurrant",
+        "zh": "黑加仑",
+        "fr": "Cassis"
+      },
+      "colors": {
+        "ground": "#F7EFF6",
+        "panel": "#E2D6E5",
+        "text": "#18141B",
+        "primary": "#2F1F35",
+        "secondary": "#89B559"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 317,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 12.98,
+        "primaryOnGround": 13.62
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "steamed-mussels",
+      "category": "food",
+      "name": {
+        "en": "Steamed mussels",
+        "zh": "清蒸青口",
+        "fr": "Moules à la vapeur"
+      },
+      "colors": {
+        "ground": "#F8F1E3",
+        "panel": "#E9D8C2",
+        "text": "#13191F",
+        "primary": "#1C2A3C",
+        "secondary": "#E38D3D"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 255,
+      "contrast": {
+        "textOnGround": 15.75,
+        "textOnPanel": 12.7,
+        "primaryOnGround": 12.92
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "seaweed-wrap",
+      "category": "food",
+      "name": {
+        "en": "Seaweed wrap",
+        "zh": "海苔卷",
+        "fr": "Rouleau d’algue"
+      },
+      "colors": {
+        "ground": "#F6F5F1",
+        "panel": "#E0DED5",
+        "text": "#111815",
+        "primary": "#102D23",
+        "secondary": "#E4896C"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 168,
+      "contrast": {
+        "textOnGround": 16.52,
+        "textOnPanel": 13.37,
+        "primaryOnGround": 13.54
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "saffron-rice",
+      "category": "food",
+      "name": {
+        "en": "Saffron rice",
+        "zh": "藏红花饭",
+        "fr": "Riz au safran"
+      },
+      "colors": {
+        "ground": "#FAF5E6",
+        "panel": "#F0DCB1",
+        "text": "#281910",
+        "primary": "#E79700",
+        "secondary": "#9D352D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 15.58,
+        "textOnPanel": 12.6,
+        "primaryOnGround": 2.18
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "plum-compote",
+      "category": "food",
+      "name": {
+        "en": "Plum compote",
+        "zh": "糖渍李子",
+        "fr": "Compote de prunes"
+      },
+      "colors": {
+        "ground": "#1C111E",
+        "panel": "#311E36",
+        "text": "#F0E8F2",
+        "primary": "#E3C4F1",
+        "secondary": "#D4AB4F"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 315,
+      "contrast": {
+        "textOnGround": 15.27,
+        "textOnPanel": 12.8,
+        "primaryOnGround": 11.7
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "unhurried",
+      "category": "mood",
+      "name": {
+        "en": "Unhurried",
+        "zh": "从容",
+        "fr": "Sans hâte"
+      },
+      "colors": {
+        "ground": "#EEF7F9",
+        "panel": "#CCE3E7",
+        "text": "#0E222A",
+        "primary": "#6399A5",
+        "secondary": "#CDBD92"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 213,
+      "contrast": {
+        "textOnGround": 15.07,
+        "textOnPanel": 12.26,
+        "primaryOnGround": 2.91
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "hopeful",
+      "category": "mood",
+      "name": {
+        "en": "Hopeful",
+        "zh": "希望",
+        "fr": "Espoir"
+      },
+      "colors": {
+        "ground": "#FBF9ED",
+        "panel": "#F0E8CA",
+        "text": "#171F2E",
+        "primary": "#DCAD21",
+        "secondary": "#3080BC"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 88,
+      "contrast": {
+        "textOnGround": 15.63,
+        "textOnPanel": 13.45,
+        "primaryOnGround": 1.98
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "bittersweet",
+      "category": "mood",
+      "name": {
+        "en": "Bittersweet",
+        "zh": "苦乐参半",
+        "fr": "Doux-amer"
+      },
+      "colors": {
+        "ground": "#EFEDF4",
+        "panel": "#D6D1E3",
+        "text": "#231F2C",
+        "primary": "#87789F",
+        "secondary": "#B79876"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 302,
+      "contrast": {
+        "textOnGround": 13.87,
+        "textOnPanel": 10.81,
+        "primaryOnGround": 3.47
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "focused",
+      "category": "mood",
+      "name": {
+        "en": "Focused",
+        "zh": "专注",
+        "fr": "Concentration"
+      },
+      "colors": {
+        "ground": "#F3F5F9",
+        "panel": "#DADEE8",
+        "text": "#14161B",
+        "primary": "#222641",
+        "secondary": "#25A897"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "tetradic",
+      "primaryHue": 276,
+      "contrast": {
+        "textOnGround": 16.58,
+        "textOnPanel": 13.44,
+        "primaryOnGround": 13.53
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pensive",
+      "category": "mood",
+      "name": {
+        "en": "Pensive",
+        "zh": "沉思",
+        "fr": "Songeur"
+      },
+      "colors": {
+        "ground": "#EBEFF2",
+        "panel": "#CDD6DB",
+        "text": "#12171A",
+        "primary": "#122E2C",
+        "secondary": "#7196BC"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "analogous",
+      "primaryHue": 189,
+      "contrast": {
+        "textOnGround": 15.61,
+        "textOnPanel": 12.24,
+        "primaryOnGround": 12.5
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "composed",
+      "category": "mood",
+      "name": {
+        "en": "Composed",
+        "zh": "沉着",
+        "fr": "Posé"
+      },
+      "colors": {
+        "ground": "#ECEAF0",
+        "panel": "#D2CFDA",
+        "text": "#141318",
+        "primary": "#261C31",
+        "secondary": "#97845C"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "split-complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.49,
+        "textOnPanel": 12.04,
+        "primaryOnGround": 13.61
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "brooding",
+      "category": "mood",
+      "name": {
+        "en": "Brooding",
+        "zh": "郁结",
+        "fr": "Rumination"
+      },
+      "colors": {
+        "ground": "#0C121A",
+        "panel": "#1A222E",
+        "text": "#E0E5EB",
+        "primary": "#C4CCEF",
+        "secondary": "#C16048"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 14.84,
+        "textOnPanel": 12.63,
+        "primaryOnGround": 11.84
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mischievous",
+      "category": "mood",
+      "name": {
+        "en": "Mischievous",
+        "zh": "调皮",
+        "fr": "Espiègle"
+      },
+      "colors": {
+        "ground": "#1E1021",
+        "panel": "#331C38",
+        "text": "#F3EBF5",
+        "primary": "#E155FF",
+        "secondary": "#F2D935"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 320,
+      "contrast": {
+        "textOnGround": 15.65,
+        "textOnPanel": 13.21,
+        "primaryOnGround": 6.03
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "awe",
+      "category": "mood",
+      "name": {
+        "en": "Awe",
+        "zh": "敬畏",
+        "fr": "Émerveillement"
+      },
+      "colors": {
+        "ground": "#0F1321",
+        "panel": "#1C2338",
+        "text": "#E6ECF2",
+        "primary": "#A9E4EA",
+        "secondary": "#EBC57D"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "triadic",
+      "primaryHue": 204,
+      "contrast": {
+        "textOnGround": 15.54,
+        "textOnPanel": 13.1,
+        "primaryOnGround": 13.19
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "electric",
+      "category": "mood",
+      "name": {
+        "en": "Electric",
+        "zh": "亢奋",
+        "fr": "Électrique"
+      },
+      "colors": {
+        "ground": "#0E1611",
+        "panel": "#1C2721",
+        "text": "#E9F1EC",
+        "primary": "#00EB60",
+        "secondary": "#8362ED"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 148,
+      "contrast": {
+        "textOnGround": 15.99,
+        "textOnPanel": 13.41,
+        "primaryOnGround": 11.43
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "resolute",
+      "category": "mood",
+      "name": {
+        "en": "Resolute",
+        "zh": "坚定",
+        "fr": "Résolu"
+      },
+      "colors": {
+        "ground": "#F5F1EA",
+        "panel": "#DED6C9",
+        "text": "#11171D",
+        "primary": "#0C293D",
+        "secondary": "#E4A339"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 242,
+      "contrast": {
+        "textOnGround": 16.02,
+        "textOnPanel": 12.51,
+        "primaryOnGround": 13.32
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "gentle",
+      "category": "mood",
+      "name": {
+        "en": "Gentle",
+        "zh": "温柔",
+        "fr": "Douceur"
+      },
+      "colors": {
+        "ground": "#1F160F",
+        "panel": "#35251B",
+        "text": "#F0EAE0",
+        "primary": "#ECDFAA",
+        "secondary": "#E6A3A2"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "tetradic",
+      "primaryHue": 96,
+      "contrast": {
+        "textOnGround": 14.87,
+        "textOnPanel": 12.26,
+        "primaryOnGround": 13.31
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "laser-tag",
+      "category": "playful",
+      "name": {
+        "en": "Laser tag",
+        "zh": "激光对战",
+        "fr": "Laser game"
+      },
+      "colors": {
+        "ground": "#11101A",
+        "panel": "#202030",
+        "text": "#EDEEF5",
+        "primary": "#FF48C0",
+        "secondary": "#2AD5E5"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 345,
+      "contrast": {
+        "textOnGround": 16.31,
+        "textOnPanel": 13.85,
+        "primaryOnGround": 6.24
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "arcade",
+      "category": "playful",
+      "name": {
+        "en": "Arcade",
+        "zh": "街机厅",
+        "fr": "Salle d’arcade"
+      },
+      "colors": {
+        "ground": "#121027",
+        "panel": "#242142",
+        "text": "#EDEDF8",
+        "primary": "#F0D100",
+        "secondary": "#22CDE5"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 98,
+      "contrast": {
+        "textOnGround": 16,
+        "textOnPanel": 13.18,
+        "primaryOnGround": 12.24
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "slime",
+      "category": "playful",
+      "name": {
+        "en": "Slime",
+        "zh": "史莱姆",
+        "fr": "Slime"
+      },
+      "colors": {
+        "ground": "#181224",
+        "panel": "#2A203B",
+        "text": "#ECF1E2",
+        "primary": "#B7EF00",
+        "secondary": "#CC67E3"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 125,
+      "contrast": {
+        "textOnGround": 15.86,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 13.35
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "glitter-gel",
+      "category": "playful",
+      "name": {
+        "en": "Glitter gel",
+        "zh": "闪粉胶",
+        "fr": "Gel pailleté"
+      },
+      "colors": {
+        "ground": "#1E111C",
+        "panel": "#371F35",
+        "text": "#F5EBF3",
+        "primary": "#DE59FF",
+        "secondary": "#A9E4E7"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 319,
+      "contrast": {
+        "textOnGround": 15.68,
+        "textOnPanel": 12.81,
+        "primaryOnGround": 6.06
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "soap-bubbles",
+      "category": "playful",
+      "name": {
+        "en": "Soap bubbles",
+        "zh": "肥皂泡",
+        "fr": "Bulles de savon"
+      },
+      "colors": {
+        "ground": "#EDF7FB",
+        "panel": "#CCE7EC",
+        "text": "#132938",
+        "primary": "#22B8D1",
+        "secondary": "#DD96CD"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 213,
+      "contrast": {
+        "textOnGround": 13.77,
+        "textOnPanel": 11.56,
+        "primaryOnGround": 2.18
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "rubber-duck",
+      "category": "playful",
+      "name": {
+        "en": "Rubber duck",
+        "zh": "小黄鸭",
+        "fr": "Canard de bain"
+      },
+      "colors": {
+        "ground": "#FCF9E6",
+        "panel": "#F8E9A3",
+        "text": "#271E0E",
+        "primary": "#EB992E",
+        "secondary": "#0C8BBB"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 68,
+      "contrast": {
+        "textOnGround": 15.51,
+        "textOnPanel": 13.44,
+        "primaryOnGround": 2.17
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lemonade-stand",
+      "category": "playful",
+      "name": {
+        "en": "Lemonade stand",
+        "zh": "柠檬水摊",
+        "fr": "Stand de limonade"
+      },
+      "colors": {
+        "ground": "#FAFAEA",
+        "panel": "#FFDFE0",
+        "text": "#2C1919",
+        "primary": "#D0B400",
+        "secondary": "#E25273"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "tetradic",
+      "primaryHue": 98,
+      "contrast": {
+        "textOnGround": 15.81,
+        "textOnPanel": 13.4,
+        "primaryOnGround": 1.95
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "kite",
+      "category": "playful",
+      "name": {
+        "en": "Kite",
+        "zh": "风筝",
+        "fr": "Cerf-volant"
+      },
+      "colors": {
+        "ground": "#EEF6FD",
+        "panel": "#CDE1F0",
+        "text": "#141A29",
+        "primary": "#4B5DC3",
+        "secondary": "#F3821D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 272,
+      "contrast": {
+        "textOnGround": 15.9,
+        "textOnPanel": 12.92,
+        "primaryOnGround": 5.27
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "play-dough",
+      "category": "playful",
+      "name": {
+        "en": "Play dough",
+        "zh": "彩泥",
+        "fr": "Pâte à modeler"
+      },
+      "colors": {
+        "ground": "#FBF4EA",
+        "panel": "#EEDBC1",
+        "text": "#0B2425",
+        "primary": "#009585",
+        "secondary": "#F4514F"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 182,
+      "contrast": {
+        "textOnGround": 14.87,
+        "textOnPanel": 12.01,
+        "primaryOnGround": 3.41
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "bouncy-castle",
+      "category": "playful",
+      "name": {
+        "en": "Bouncy castle",
+        "zh": "充气城堡",
+        "fr": "Château gonflable"
+      },
+      "colors": {
+        "ground": "#FBF9F0",
+        "panel": "#CAE6FA",
+        "text": "#151D2B",
+        "primary": "#D84497",
+        "secondary": "#E9C944"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 16.02,
+        "textOnPanel": 13.05,
+        "primaryOnGround": 3.83
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "shadow-puppets",
+      "category": "playful",
+      "name": {
+        "en": "Shadow puppets",
+        "zh": "手影戏",
+        "fr": "Ombres chinoises"
+      },
+      "colors": {
+        "ground": "#FBF1DC",
+        "panel": "#F1D7AF",
+        "text": "#1D140D",
+        "primary": "#1F2032",
+        "secondary": "#E77F3E"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 281,
+      "contrast": {
+        "textOnGround": 16.16,
+        "textOnPanel": 13.02,
+        "primaryOnGround": 14.28
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "sidewalk-chalk",
+      "category": "playful",
+      "name": {
+        "en": "Sidewalk chalk",
+        "zh": "路边粉笔画",
+        "fr": "Craies de trottoir"
+      },
+      "colors": {
+        "ground": "#161B20",
+        "panel": "#262C33",
+        "text": "#EBEFF4",
+        "primary": "#A0E1CE",
+        "secondary": "#F4ACC7"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 174,
+      "contrast": {
+        "textOnGround": 15.01,
+        "textOnPanel": 12.2,
+        "primaryOnGround": 11.68
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "jelly-beans",
+      "category": "playful",
+      "name": {
+        "en": "Jelly beans",
+        "zh": "软糖豆",
+        "fr": "Bonbons gélifiés"
+      },
+      "colors": {
+        "ground": "#F9F3FA",
+        "panel": "#EBDBEE",
+        "text": "#1F1A29",
+        "primary": "#9554D2",
+        "secondary": "#99D352"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.53,
+        "textOnPanel": 12.84,
+        "primaryOnGround": 4.3
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pinwheel",
+      "category": "playful",
+      "name": {
+        "en": "Pinwheel",
+        "zh": "纸风车",
+        "fr": "Moulin à vent"
+      },
+      "colors": {
+        "ground": "#EDF8F7",
+        "panel": "#C5E6E1",
+        "text": "#071F20",
+        "primary": "#009B8E",
+        "secondary": "#F37344"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 184,
+      "contrast": {
+        "textOnGround": 15.8,
+        "textOnPanel": 12.87,
+        "primaryOnGround": 3.19
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "moth-wing",
+      "category": "dark",
+      "name": {
+        "en": "Moth wing",
+        "zh": "蛾翼",
+        "fr": "Aile de phalène"
+      },
+      "colors": {
+        "ground": "#17130E",
+        "panel": "#2F271F",
+        "text": "#ECE3D6",
+        "primary": "#E9D1A8",
+        "secondary": "#9F6C5B"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "analogous",
+      "primaryHue": 81,
+      "contrast": {
+        "textOnGround": 14.55,
+        "textOnPanel": 11.55,
+        "primaryOnGround": 12.46
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "reliquary-bone",
+      "category": "dark",
+      "name": {
+        "en": "Reliquary bone",
+        "zh": "骨龛",
+        "fr": "Os de reliquaire"
+      },
+      "colors": {
+        "ground": "#EEE7D9",
+        "panel": "#DCCFBC",
+        "text": "#201914",
+        "primary": "#372947",
+        "secondary": "#A67E44"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "triadic",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 14.1,
+        "textOnPanel": 11.31,
+        "primaryOnGround": 10.87
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "will-o-wisp",
+      "category": "dark",
+      "name": {
+        "en": "Will-o’-the-wisp",
+        "zh": "鬼火",
+        "fr": "Feu follet"
+      },
+      "colors": {
+        "ground": "#0C1711",
+        "panel": "#192B21",
+        "text": "#DEE9D4",
+        "primary": "#C4E621",
+        "secondary": "#7B5C82"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 120,
+      "contrast": {
+        "textOnGround": 14.58,
+        "textOnPanel": 11.86,
+        "primaryOnGround": 12.81
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lantern-fish",
+      "category": "dark",
+      "name": {
+        "en": "Lantern fish",
+        "zh": "灯笼鱼",
+        "fr": "Poisson-lanterne"
+      },
+      "colors": {
+        "ground": "#0A152A",
+        "panel": "#1A2844",
+        "text": "#D7E8EE",
+        "primary": "#6DD6E6",
+        "secondary": "#E9884D"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 208,
+      "contrast": {
+        "textOnGround": 14.45,
+        "textOnPanel": 11.65,
+        "primaryOnGround": 10.76
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "haunted-parlour",
+      "category": "dark",
+      "name": {
+        "en": "Haunted parlour",
+        "zh": "幽灵客厅",
+        "fr": "Salon hanté"
+      },
+      "colors": {
+        "ground": "#231413",
+        "panel": "#392525",
+        "text": "#F1E5E0",
+        "primary": "#DBC7F4",
+        "secondary": "#90CEAC"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 14.42,
+        "textOnPanel": 11.62,
+        "primaryOnGround": 11.42
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "plague-herbs",
+      "category": "dark",
+      "name": {
+        "en": "Plague herbs",
+        "zh": "疫病药草",
+        "fr": "Herbes de peste"
+      },
+      "colors": {
+        "ground": "#19160E",
+        "panel": "#2E2B20",
+        "text": "#E6E1CF",
+        "primary": "#89956C",
+        "secondary": "#9C433F"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 121,
+      "contrast": {
+        "textOnGround": 13.79,
+        "textOnPanel": 10.82,
+        "primaryOnGround": 5.66
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "faded-nursery",
+      "category": "dark",
+      "name": {
+        "en": "Faded nursery",
+        "zh": "褪色童房",
+        "fr": "Chambre d’enfant fanée"
+      },
+      "colors": {
+        "ground": "#F5E7E7",
+        "panel": "#E7D1D4",
+        "text": "#1F181B",
+        "primary": "#472739",
+        "secondary": "#83AAC7"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "split-complementary",
+      "primaryHue": 346,
+      "contrast": {
+        "textOnGround": 14.5,
+        "textOnPanel": 12.01,
+        "primaryOnGround": 10.8
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mausoleum-verdigris",
+      "category": "dark",
+      "name": {
+        "en": "Mausoleum verdigris",
+        "zh": "陵墓铜绿",
+        "fr": "Vert-de-gris du mausolée"
+      },
+      "colors": {
+        "ground": "#0E1817",
+        "panel": "#1D2C2B",
+        "text": "#DBE8E5",
+        "primary": "#64A094",
+        "secondary": "#C1A057"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 180,
+      "contrast": {
+        "textOnGround": 14.36,
+        "textOnPanel": 11.53,
+        "primaryOnGround": 6.02
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "nightshade",
+      "category": "dark",
+      "name": {
+        "en": "Nightshade",
+        "zh": "颠茄",
+        "fr": "Belladone"
+      },
+      "colors": {
+        "ground": "#170D1A",
+        "panel": "#2E1D32",
+        "text": "#EEE4F0",
+        "primary": "#9A5DD5",
+        "secondary": "#71B262"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.32,
+        "textOnPanel": 12.7,
+        "primaryOnGround": 4.42
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "brimstone",
+      "category": "dark",
+      "name": {
+        "en": "Brimstone",
+        "zh": "硫磺",
+        "fr": "Soufre"
+      },
+      "colors": {
+        "ground": "#1D140D",
+        "panel": "#35251B",
+        "text": "#F0E7D2",
+        "primary": "#F4D916",
+        "secondary": "#B8492E"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "analogous",
+      "primaryHue": 100,
+      "contrast": {
+        "textOnGround": 14.74,
+        "textOnPanel": 11.92,
+        "primaryOnGround": 12.76
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "liminal-pool",
+      "category": "dark",
+      "name": {
+        "en": "Liminal pool",
+        "zh": "空寂泳池",
+        "fr": "Piscine liminale"
+      },
+      "colors": {
+        "ground": "#EBF4F3",
+        "panel": "#C9E5E2",
+        "text": "#132A2F",
+        "primary": "#69D3C6",
+        "secondary": "#C4936B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 185,
+      "contrast": {
+        "textOnGround": 13.41,
+        "textOnPanel": 11.28,
+        "primaryOnGround": 1.6
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "insomnia",
+      "category": "dark",
+      "name": {
+        "en": "Insomnia",
+        "zh": "失眠蓝",
+        "fr": "Insomnie"
+      },
+      "colors": {
+        "ground": "#101321",
+        "panel": "#21253A",
+        "text": "#E5E7F2",
+        "primary": "#C1CBF9",
+        "secondary": "#7383BD"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "monochromatic",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 14.99,
+        "textOnPanel": 12.26,
+        "primaryOnGround": 11.59
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "instrument-graphite",
+      "category": "future",
+      "name": {
+        "en": "Instrument graphite",
+        "zh": "仪表石墨",
+        "fr": "Graphite d’instrument"
+      },
+      "colors": {
+        "ground": "#F3F5F8",
+        "panel": "#DDE2E6",
+        "text": "#13161A",
+        "primary": "#203244",
+        "secondary": "#F3680F"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 249,
+      "contrast": {
+        "textOnGround": 16.61,
+        "textOnPanel": 13.91,
+        "primaryOnGround": 12.01
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "fab-yellow-room",
+      "category": "future",
+      "name": {
+        "en": "Fab yellow room",
+        "zh": "黄光室",
+        "fr": "Salle jaune de fab"
+      },
+      "colors": {
+        "ground": "#FAF2D4",
+        "panel": "#EFDDA9",
+        "text": "#292010",
+        "primary": "#C9A300",
+        "secondary": "#305880"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 92,
+      "contrast": {
+        "textOnGround": 14.31,
+        "textOnPanel": 11.91,
+        "primaryOnGround": 2.15
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mission-control",
+      "category": "future",
+      "name": {
+        "en": "Mission control",
+        "zh": "指挥中心",
+        "fr": "Salle de contrôle"
+      },
+      "colors": {
+        "ground": "#0D1721",
+        "panel": "#1D2A37",
+        "text": "#E0E5EB",
+        "primary": "#F1AF57",
+        "secondary": "#E55551"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 72,
+      "contrast": {
+        "textOnGround": 14.27,
+        "textOnPanel": 11.52,
+        "primaryOnGround": 9.48
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "grow-light",
+      "category": "future",
+      "name": {
+        "en": "Grow light",
+        "zh": "补光灯",
+        "fr": "Lampe de culture"
+      },
+      "colors": {
+        "ground": "#1F111A",
+        "panel": "#382030",
+        "text": "#F5E6EF",
+        "primary": "#FF71EC",
+        "secondary": "#69BC57"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 333,
+      "contrast": {
+        "textOnGround": 15.13,
+        "textOnPanel": 12.31,
+        "primaryOnGround": 7.65
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "thermal-foil",
+      "category": "future",
+      "name": {
+        "en": "Thermal foil",
+        "zh": "隔热金箔",
+        "fr": "Feuille thermique"
+      },
+      "colors": {
+        "ground": "#F0EEEB",
+        "panel": "#DAD7D0",
+        "text": "#181B1F",
+        "primary": "#E5C057",
+        "secondary": "#2B568B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 14.92,
+        "textOnPanel": 12.02,
+        "primaryOnGround": 1.51
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "server-hall",
+      "category": "future",
+      "name": {
+        "en": "Server hall",
+        "zh": "机房",
+        "fr": "Salle des serveurs"
+      },
+      "colors": {
+        "ground": "#12171A",
+        "panel": "#222A30",
+        "text": "#E2E5E8",
+        "primary": "#A4B3F8",
+        "secondary": "#68D36F"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 14.28,
+        "textOnPanel": 11.52,
+        "primaryOnGround": 8.93
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mars-habitat",
+      "category": "future",
+      "name": {
+        "en": "Mars habitat",
+        "zh": "火星舱",
+        "fr": "Habitat martien"
+      },
+      "colors": {
+        "ground": "#F6E8DF",
+        "panel": "#E8CEC0",
+        "text": "#311F19",
+        "primary": "#5A928E",
+        "secondary": "#B95C3A"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 190,
+      "contrast": {
+        "textOnGround": 13.07,
+        "textOnPanel": 10.46,
+        "primaryOnGround": 2.95
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pearl-interface",
+      "category": "future",
+      "name": {
+        "en": "Pearl interface",
+        "zh": "珍珠界面",
+        "fr": "Interface nacrée"
+      },
+      "colors": {
+        "ground": "#F0F6F9",
+        "panel": "#D6E9EC",
+        "text": "#19232A",
+        "primary": "#A6E0EA",
+        "secondary": "#A66C83"
+      },
+      "mode": "light",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 209,
+      "contrast": {
+        "textOnGround": 14.64,
+        "textOnPanel": 12.72,
+        "primaryOnGround": 1.33
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "robot-cell",
+      "category": "future",
+      "name": {
+        "en": "Robot cell",
+        "zh": "机械臂黄",
+        "fr": "Cellule robotisée"
+      },
+      "colors": {
+        "ground": "#16191C",
+        "panel": "#2A2E33",
+        "text": "#E9E8E4",
+        "primary": "#F5CE0D",
+        "secondary": "#798898"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "neutral-accent",
+      "primaryHue": 95,
+      "contrast": {
+        "textOnGround": 14.39,
+        "textOnPanel": 11.14,
+        "primaryOnGround": 11.53
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lunar-regolith",
+      "category": "future",
+      "name": {
+        "en": "Lunar regolith",
+        "zh": "月壤",
+        "fr": "Régolithe lunaire"
+      },
+      "colors": {
+        "ground": "#E9E7E5",
+        "panel": "#CCCAC6",
+        "text": "#171614",
+        "primary": "#262C47",
+        "secondary": "#DBB155"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 14.66,
+        "textOnPanel": 11.05,
+        "primaryOnGround": 11.1
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "uv-curing",
+      "category": "future",
+      "name": {
+        "en": "UV curing",
+        "zh": "紫外固化",
+        "fr": "Polymérisation UV"
+      },
+      "colors": {
+        "ground": "#161021",
+        "panel": "#2A203B",
+        "text": "#EAE5F4",
+        "primary": "#BA7AFB",
+        "secondary": "#D8DA3C"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.05,
+        "textOnPanel": 12.43,
+        "primaryOnGround": 6.43
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "cryostat-frost",
+      "category": "future",
+      "name": {
+        "en": "Cryostat frost",
+        "zh": "低温霜",
+        "fr": "Givre cryogénique"
+      },
+      "colors": {
+        "ground": "#ECF8F8",
+        "panel": "#D3E6E6",
+        "text": "#101D21",
+        "primary": "#073232",
+        "secondary": "#BF6E3E"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 195,
+      "contrast": {
+        "textOnGround": 15.86,
+        "textOnPanel": 13.31,
+        "primaryOnGround": 12.8
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "asphalt-hi-vis",
+      "category": "future",
+      "name": {
+        "en": "Hi-vis on asphalt",
+        "zh": "柏油反光",
+        "fr": "Haute visibilité sur bitume"
+      },
+      "colors": {
+        "ground": "#191813",
+        "panel": "#2F2E27",
+        "text": "#E9E8E1",
+        "primary": "#C1EC16",
+        "secondary": "#F3680F"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "analogous",
+      "primaryHue": 122,
+      "contrast": {
+        "textOnGround": 14.47,
+        "textOnPanel": 11.09,
+        "primaryOnGround": 12.93
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "e-paper",
+      "category": "limited",
+      "name": {
+        "en": "E-paper",
+        "zh": "电子纸",
+        "fr": "Papier électronique"
+      },
+      "colors": {
+        "ground": "#E2E1DE",
+        "panel": "#CCCAC6",
+        "text": "#151618",
+        "primary": "#1F3137",
+        "secondary": "#767B80"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "bw",
+      "primaryHue": 221,
+      "contrast": {
+        "textOnGround": 13.85,
+        "textOnPanel": 11.06,
+        "primaryOnGround": 10.34
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "tracing-graphite",
+      "category": "limited",
+      "name": {
+        "en": "Graphite on tracing paper",
+        "zh": "硫酸纸铅笔",
+        "fr": "Graphite sur calque"
+      },
+      "colors": {
+        "ground": "#F4F2E9",
+        "panel": "#E2DED0",
+        "text": "#171612",
+        "primary": "#373321",
+        "secondary": "#D15D4D"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 97,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 13.44,
+        "primaryOnGround": 11.29
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "stencil-teal",
+      "category": "limited",
+      "name": {
+        "en": "Stencil teal",
+        "zh": "孔版青绿",
+        "fr": "Pochoir sarcelle"
+      },
+      "colors": {
+        "ground": "#F6F1E7",
+        "panel": "#C1E7E4",
+        "text": "#032729",
+        "primary": "#00837C",
+        "secondary": "#8AC4C0"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 188,
+      "contrast": {
+        "textOnGround": 14.07,
+        "textOnPanel": 11.93,
+        "primaryOnGround": 4.11
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "darkroom-safelight",
+      "category": "limited",
+      "name": {
+        "en": "Darkroom safelight",
+        "zh": "暗房安全灯",
+        "fr": "Lampe inactinique"
+      },
+      "colors": {
+        "ground": "#1C0E05",
+        "panel": "#331F10",
+        "text": "#F5E1C8",
+        "primary": "#ECA851",
+        "secondary": "#A15D3E"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "monochromatic",
+      "primaryHue": 70,
+      "contrast": {
+        "textOnGround": 14.79,
+        "textOnPanel": 12.26,
+        "primaryOnGround": 9.23
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "chrome-yellow-ink",
+      "category": "limited",
+      "name": {
+        "en": "Chrome yellow ink",
+        "zh": "铬黄单墨",
+        "fr": "Encre jaune de chrome"
+      },
+      "colors": {
+        "ground": "#F9F9F3",
+        "panel": "#F3EDBF",
+        "text": "#1F1A09",
+        "primary": "#D6BF1F",
+        "secondary": "#6C5D22"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "monochromatic",
+      "primaryHue": 100,
+      "contrast": {
+        "textOnGround": 16.42,
+        "textOnPanel": 14.61,
+        "primaryOnGround": 1.75
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "chartreuse-olive",
+      "category": "limited",
+      "name": {
+        "en": "Chartreuse on olive",
+        "zh": "橄榄嫩黄",
+        "fr": "Chartreuse sur olive"
+      },
+      "colors": {
+        "ground": "#141808",
+        "panel": "#262C11",
+        "text": "#E7F0D2",
+        "primary": "#C8E928",
+        "secondary": "#7E8F46"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "monochromatic",
+      "primaryHue": 120,
+      "contrast": {
+        "textOnGround": 15.29,
+        "textOnPanel": 12.26,
+        "primaryOnGround": 13.01
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "indigo-drench",
+      "category": "limited",
+      "name": {
+        "en": "Indigo drench",
+        "zh": "靛染",
+        "fr": "Bain d’indigo"
+      },
+      "colors": {
+        "ground": "#0F1533",
+        "panel": "#1F2750",
+        "text": "#E6EBF9",
+        "primary": "#A4B3F8",
+        "secondary": "#6679CD"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "drenched",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 14.99,
+        "textOnPanel": 12.03,
+        "primaryOnGround": 8.83
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "fluoro-pink-stencil",
+      "category": "limited",
+      "name": {
+        "en": "Fluorescent pink stencil",
+        "zh": "荧光粉孔版",
+        "fr": "Pochoir rose fluo"
+      },
+      "colors": {
+        "ground": "#FBF2F6",
+        "panel": "#FBDFEB",
+        "text": "#321727",
+        "primary": "#FF6FDC",
+        "secondary": "#9B3B6E"
+      },
+      "mode": "light",
+      "tone": "neon",
+      "scheme": "monochromatic",
+      "primaryHue": 338,
+      "contrast": {
+        "textOnGround": 14.86,
+        "textOnPanel": 13.09,
+        "primaryOnGround": 2.24
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "verdigris-monotone",
+      "category": "limited",
+      "name": {
+        "en": "Verdigris monotone",
+        "zh": "铜绿单色",
+        "fr": "Camaïeu vert-de-gris"
+      },
+      "colors": {
+        "ground": "#041A16",
+        "panel": "#0E2F2A",
+        "text": "#D3EFE8",
+        "primary": "#6FD3BE",
+        "secondary": "#4D8E82"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "monochromatic",
+      "primaryHue": 178,
+      "contrast": {
+        "textOnGround": 14.84,
+        "textOnPanel": 11.85,
+        "primaryOnGround": 10.08
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "kraft-and-black",
+      "category": "limited",
+      "name": {
+        "en": "Kraft and black",
+        "zh": "牛皮纸黑",
+        "fr": "Kraft et noir"
+      },
+      "colors": {
+        "ground": "#DFC6A8",
+        "panel": "#CDAE8B",
+        "text": "#1A1512",
+        "primary": "#342611",
+        "secondary": "#9B4630"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "neutral-accent",
+      "primaryHue": 76,
+      "contrast": {
+        "textOnGround": 11.02,
+        "textOnPanel": 8.64,
+        "primaryOnGround": 8.93
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "lilac-monotone",
+      "category": "limited",
+      "name": {
+        "en": "Lilac monotone",
+        "zh": "丁香单色",
+        "fr": "Camaïeu lilas"
+      },
+      "colors": {
+        "ground": "#1A1124",
+        "panel": "#2F213F",
+        "text": "#EEE8F6",
+        "primary": "#DFC9FA",
+        "secondary": "#9772C0"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "monochromatic",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 15.23,
+        "textOnPanel": 12.42,
+        "primaryOnGround": 12.07
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "highlighter-pens",
+      "category": "playful",
+      "name": {
+        "en": "Highlighter pens",
+        "zh": "荧光笔",
+        "fr": "Surligneurs"
+      },
+      "colors": {
+        "ground": "#F9F9F5",
+        "panel": "#EBE8DA",
+        "text": "#181B1F",
+        "primary": "#00F765",
+        "secondary": "#F45FB0"
+      },
+      "mode": "light",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 148,
+      "contrast": {
+        "textOnGround": 16.37,
+        "textOnPanel": 14.06,
+        "primaryOnGround": 1.37
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "chiaroscuro",
+      "category": "art",
+      "name": {
+        "en": "Chiaroscuro",
+        "zh": "明暗对照",
+        "fr": "Clair-obscur"
+      },
+      "colors": {
+        "ground": "#19120D",
+        "panel": "#2E241D",
+        "text": "#F1E2CF",
+        "primary": "#B29267",
+        "secondary": "#8C352A"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 74,
+      "contrast": {
+        "textOnGround": 14.57,
+        "textOnPanel": 11.92,
+        "primaryOnGround": 6.35
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "nocturne",
+      "category": "art",
+      "name": {
+        "en": "Nocturne",
+        "zh": "夜曲",
+        "fr": "Nocturne"
+      },
+      "colors": {
+        "ground": "#071A27",
+        "panel": "#182E3D",
+        "text": "#EAE4D6",
+        "primary": "#75A1AC",
+        "secondary": "#E3B667"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 215,
+      "contrast": {
+        "textOnGround": 13.97,
+        "textOnPanel": 11.07,
+        "primaryOnGround": 6.28
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "metaphysical-painting",
+      "category": "art",
+      "name": {
+        "en": "Metaphysical painting",
+        "zh": "形而上画派",
+        "fr": "Peinture métaphysique"
+      },
+      "colors": {
+        "ground": "#F6E6CB",
+        "panel": "#E2C69F",
+        "text": "#2E1D17",
+        "primary": "#0D362A",
+        "secondary": "#B95C3A"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 170,
+      "contrast": {
+        "textOnGround": 13.11,
+        "textOnPanel": 9.82,
+        "primaryOnGround": 10.83
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "tranquil-night",
+      "category": "mood",
+      "name": {
+        "en": "Tranquil night",
+        "zh": "静夜",
+        "fr": "Nuit paisible"
+      },
+      "colors": {
+        "ground": "#031A1B",
+        "panel": "#0B2F31",
+        "text": "#D9ECED",
+        "primary": "#B9E0C0",
+        "secondary": "#D2B27C"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 14.71,
+        "textOnPanel": 11.72,
+        "primaryOnGround": 12.41
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "unease",
+      "category": "mood",
+      "name": {
+        "en": "Unease",
+        "zh": "不安",
+        "fr": "Malaise"
+      },
+      "colors": {
+        "ground": "#E8E9DA",
+        "panel": "#D2D3B9",
+        "text": "#1D2111",
+        "primary": "#D1DFAB",
+        "secondary": "#8D4A6B"
+      },
+      "mode": "light",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 120,
+      "contrast": {
+        "textOnGround": 13.38,
+        "textOnPanel": 10.77,
+        "primaryOnGround": 1.15
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "sour-apple",
+      "category": "food",
+      "name": {
+        "en": "Sour apple",
+        "zh": "青苹果硬糖",
+        "fr": "Pomme acidulée"
+      },
+      "colors": {
+        "ground": "#F2F8E9",
+        "panel": "#DDEBC7",
+        "text": "#172614",
+        "primary": "#A2EB3C",
+        "secondary": "#B94642"
+      },
+      "mode": "light",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 130,
+      "contrast": {
+        "textOnGround": 14.64,
+        "textOnPanel": 12.68,
+        "primaryOnGround": 1.34
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "cotton-candy",
+      "category": "playful",
+      "name": {
+        "en": "Cotton candy",
+        "zh": "棉花糖",
+        "fr": "Barbe à papa"
+      },
+      "colors": {
+        "ground": "#FEF1F6",
+        "panel": "#F1DEEE",
+        "text": "#321F30",
+        "primary": "#F4BFDC",
+        "secondary": "#4188B6"
+      },
+      "mode": "light",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 345,
+      "contrast": {
+        "textOnGround": 13.92,
+        "textOnPanel": 11.95,
+        "primaryOnGround": 1.43
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "wax-museum",
+      "category": "dark",
+      "name": {
+        "en": "Wax museum",
+        "zh": "蜡像馆",
+        "fr": "Musée de cire"
+      },
+      "colors": {
+        "ground": "#F7E4D4",
+        "panel": "#E8CBB4",
+        "text": "#2A1B18",
+        "primary": "#452125",
+        "secondary": "#659EA1"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "complementary",
+      "primaryHue": 14,
+      "contrast": {
+        "textOnGround": 13.4,
+        "textOnPanel": 10.75,
+        "primaryOnGround": 11.36
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "fog-lamp",
+      "category": "dark",
+      "name": {
+        "en": "Fog lamp",
+        "zh": "雾灯",
+        "fr": "Feu de brouillard"
+      },
+      "colors": {
+        "ground": "#18160E",
+        "panel": "#2D2C20",
+        "text": "#EBE8DA",
+        "primary": "#E9E0A6",
+        "secondary": "#4B788E"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 100,
+      "contrast": {
+        "textOnGround": 14.73,
+        "textOnPanel": 11.45,
+        "primaryOnGround": 13.52
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "dead-channel",
+      "category": "dark",
+      "name": {
+        "en": "Dead channel",
+        "zh": "雪花屏",
+        "fr": "Neige cathodique"
+      },
+      "colors": {
+        "ground": "#141619",
+        "panel": "#2B2E32",
+        "text": "#E9EBEE",
+        "primary": "#AFD5E4",
+        "secondary": "#DE3B3D"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 224,
+      "contrast": {
+        "textOnGround": 15.18,
+        "textOnPanel": 11.42,
+        "primaryOnGround": 11.62
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "carrion-flower",
+      "category": "dark",
+      "name": {
+        "en": "Carrion flower",
+        "zh": "腐尸花",
+        "fr": "Fleur de charogne"
+      },
+      "colors": {
+        "ground": "#1F0E11",
+        "panel": "#371E22",
+        "text": "#F5E3E2",
+        "primary": "#9E2D52",
+        "secondary": "#AFC177"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 5,
+      "contrast": {
+        "textOnGround": 15.03,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 2.61
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "weather-radar",
+      "category": "future",
+      "name": {
+        "en": "Weather radar",
+        "zh": "气象雷达",
+        "fr": "Radar météo"
+      },
+      "colors": {
+        "ground": "#0A1820",
+        "panel": "#1A2B36",
+        "text": "#E2E9EE",
+        "primary": "#45F45C",
+        "secondary": "#F19B37"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "analogous",
+      "primaryHue": 145,
+      "contrast": {
+        "textOnGround": 14.71,
+        "textOnPanel": 11.87,
+        "primaryOnGround": 12.32
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "plasma-chamber",
+      "category": "future",
+      "name": {
+        "en": "Plasma chamber",
+        "zh": "等离子腔",
+        "fr": "Chambre à plasma"
+      },
+      "colors": {
+        "ground": "#161421",
+        "panel": "#282639",
+        "text": "#EBEAF5",
+        "primary": "#FF5AF6",
+        "secondary": "#F2AF48"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 330,
+      "contrast": {
+        "textOnGround": 15.24,
+        "textOnPanel": 12.35,
+        "primaryOnGround": 6.96
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "mri-suite",
+      "category": "future",
+      "name": {
+        "en": "MRI suite",
+        "zh": "核磁共振室",
+        "fr": "Salle d’IRM"
+      },
+      "colors": {
+        "ground": "#F3F5F8",
+        "panel": "#DDE6EE",
+        "text": "#141B24",
+        "primary": "#B4D5F8",
+        "secondary": "#D74745"
+      },
+      "mode": "light",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 250,
+      "contrast": {
+        "textOnGround": 15.86,
+        "textOnPanel": 13.72,
+        "primaryOnGround": 1.39
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "carbon-fibre",
+      "category": "future",
+      "name": {
+        "en": "Carbon fibre",
+        "zh": "碳纤维",
+        "fr": "Fibre de carbone"
+      },
+      "colors": {
+        "ground": "#0D1315",
+        "panel": "#1E282C",
+        "text": "#E0E5E7",
+        "primary": "#E94937",
+        "secondary": "#ADC2C9"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 30,
+      "contrast": {
+        "textOnGround": 14.75,
+        "textOnPanel": 11.85,
+        "primaryOnGround": 4.88
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "tintype",
+      "category": "limited",
+      "name": {
+        "en": "Tintype",
+        "zh": "锡版照相",
+        "fr": "Ferrotype"
+      },
+      "colors": {
+        "ground": "#171312",
+        "panel": "#2C2522",
+        "text": "#E5DCD4",
+        "primary": "#B5A89A",
+        "secondary": "#79543F"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "monochromatic",
+      "primaryHue": 69,
+      "contrast": {
+        "textOnGround": 13.63,
+        "textOnPanel": 11.13,
+        "primaryOnGround": 7.93
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "spirit-duplicator",
+      "category": "limited",
+      "name": {
+        "en": "Spirit duplicator",
+        "zh": "油印紫",
+        "fr": "Polycopie violette"
+      },
+      "colors": {
+        "ground": "#F1EFE6",
+        "panel": "#DFDBCC",
+        "text": "#261A3A",
+        "primary": "#7743B2",
+        "secondary": "#B4A4D4"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "monochromatic",
+      "primaryHue": 302,
+      "contrast": {
+        "textOnGround": 14.12,
+        "textOnPanel": 11.73,
+        "primaryOnGround": 5.64
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "carbon-copy",
+      "category": "limited",
+      "name": {
+        "en": "Carbon copy",
+        "zh": "复写纸",
+        "fr": "Papier carbone"
+      },
+      "colors": {
+        "ground": "#F3F2EC",
+        "panel": "#E0DED5",
+        "text": "#14161B",
+        "primary": "#222C4C",
+        "secondary": "#7786A5"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "monochromatic",
+      "primaryHue": 269,
+      "contrast": {
+        "textOnGround": 16.14,
+        "textOnPanel": 13.43,
+        "primaryOnGround": 12.22
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "pocket-lcd",
+      "category": "limited",
+      "name": {
+        "en": "Pocket LCD",
+        "zh": "液晶屏绿",
+        "fr": "Écran LCD de poche"
+      },
+      "colors": {
+        "ground": "#CBD7AC",
+        "panel": "#B3C290",
+        "text": "#16240D",
+        "primary": "#253317",
+        "secondary": "#68794B"
+      },
+      "mode": "light",
+      "tone": "dusk",
+      "scheme": "monochromatic",
+      "primaryHue": 131,
+      "contrast": {
+        "textOnGround": 10.72,
+        "textOnPanel": 8.54,
+        "primaryOnGround": 8.86
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "oxblood-monotone",
+      "category": "limited",
+      "name": {
+        "en": "Oxblood monotone",
+        "zh": "牛血红单色",
+        "fr": "Camaïeu sang-de-bœuf"
+      },
+      "colors": {
+        "ground": "#230C0C",
+        "panel": "#3B1C1C",
+        "text": "#F5E3E2",
+        "primary": "#F6C2C4",
+        "secondary": "#AC5154"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "monochromatic",
+      "primaryHue": 16,
+      "contrast": {
+        "textOnGround": 15.02,
+        "textOnPanel": 12.4,
+        "primaryOnGround": 11.89
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "wind-farm",
+      "category": "future",
+      "name": {
+        "en": "Wind farm",
+        "zh": "风电场",
+        "fr": "Parc éolien"
+      },
+      "colors": {
+        "ground": "#F2F6F8",
+        "panel": "#D7E4E8",
+        "text": "#131F25",
+        "primary": "#759A7C",
+        "secondary": "#E6443A"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 150,
+      "contrast": {
+        "textOnGround": 15.45,
+        "textOnPanel": 12.92,
+        "primaryOnGround": 2.9
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "ballpoint-blue",
+      "category": "limited",
+      "name": {
+        "en": "Ballpoint blue",
+        "zh": "圆珠笔蓝",
+        "fr": "Bleu stylo bille"
+      },
+      "colors": {
+        "ground": "#F7F5EF",
+        "panel": "#E7E5DA",
+        "text": "#142152",
+        "primary": "#2F4ABA",
+        "secondary": "#8C9EC5"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 268,
+      "contrast": {
+        "textOnGround": 14.07,
+        "textOnPanel": 12.14,
+        "primaryOnGround": 6.86
+      },
+      "regions": [],
+      "status": "draft"
+    },
+    {
+      "id": "bruise",
+      "category": "dark",
+      "name": {
+        "en": "Bruise",
+        "zh": "淤青",
+        "fr": "Ecchymose"
+      },
+      "colors": {
+        "ground": "#F1EFE4",
+        "panel": "#DCD8C2",
+        "text": "#211C2B",
+        "primary": "#60438D",
+        "secondary": "#B1B36F"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 14.39,
+        "textOnPanel": 11.57,
+        "primaryOnGround": 6.78
+      },
+      "regions": [],
+      "status": "draft"
     }
   ]
 }
