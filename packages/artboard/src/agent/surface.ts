@@ -484,8 +484,11 @@ export function createArtboardAgentSurface(
           const content = parsed.slides
           const questions: Record<string, DecisionQuestion> = { ...roleQuestions(content) }
           const wanted = typeof input.template === 'string' ? input.template : ''
-          if (wanted && !library!.index.some((m) => m.id === wanted))
+          const wantedMeta = wanted ? library!.index.find((m) => m.id === wanted) : undefined
+          if (wanted && !wantedMeta)
             return rejected({ error: `no template "${wanted}": use template_search` }, 'Rejected')
+          if (wantedMeta && docKindFor(wantedMeta.category) !== 'deck')
+            return rejected({ error: `"${wanted}" is not a presentation template` }, 'Rejected')
           // the template: the one asked for, else the open deck's design, else a pick
           const own = !wanted && store.doc.pages.some((p) => holdsContent(p.elements))
           const topic =

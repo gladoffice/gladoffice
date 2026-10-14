@@ -212,6 +212,8 @@ describe('artboard agent template tools', () => {
     )
     // slide 1 decided, slide 2 by the rules (the decision left it out)
     expect(result.roles).toEqual(['title', 'agenda', 'closing'])
+    const poster = await run.call('write_content', { template: 'garden-poster', pages: slides })
+    expect(poster.isError).toBe(true)
   })
 
   it('apply_template refuses to keep content outside a presentation', async () => {
