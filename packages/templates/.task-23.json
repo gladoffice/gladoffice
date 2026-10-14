@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20853-magnolia-cookout.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a wordless original American community folk relief-print illustration for a Juneteenth cookout poster, portrait 1240:1754 proportion. The composition is an intricate four-sided border of carved magnolia branches, broad leaves, small open magnolia flowers, and at the lower corners generous plates of grilled corn, watermelon wedges and barbecue food. Border occupies only outer 12 percent, center is completely plain flat deep brick red #A32922 with NO objects so editable typography can be placed separately. Frame motifs in forest green #174E38, warm gold #F3BF4C, and pale gold #FFE7A2. Hand-carved linocut grain, rough ink-cut edges, bold flat confident folk print, not photorealistic, no faux torn paper. Daylight implied, convivial celebration. Large calm blank center, richly crafted edge motifs. No text, letters, words, numbers, logos, people, flag, or existing artwork. Full bleed portrait image.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1055,
+      "height": 1491,
+      "bytes": 324496
+    },
+    "local1000-20953-sleepover-toybox.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original wordless playful illustration for a Y2K sleepover invitation. Overhead flat lay of a miniature toy-box sleepover: plush pink scalloped sleeping eye mask with satin elastic, pearlescent lavender unbranded chunky videogame controller with actual thumb sticks and simple blank geometric buttons, one tiny open pot of glittery cosmetic cream, a mint-green scrunchie and two translucent butterfly hair clips. Objects arranged like collectable small toys in a beautifully composed tight square still life, not a screenshot or interface. Flat deep dark plum #27132D background, lit softly from upper left as a nighttime tabletop. Bold pink #F5A8C8, lime #D9ED88, lavender #BDB3E5, plum shadow palette. Tactile painted resin and fabric surfaces, hand-painted digital gouache with irregular chalky edges and fine print grain, convincing object details, youthful nostalgic fun. Objects fill frame yet leave small clean breathing gaps around silhouettes, no large empty center, no lettering, logos, text, numbers, people or recognizable brands. Square artwork.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 299874
+    },
+    "local1000-20969-volleyball-illumination.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. An original manuscript illumination for a contemporary Brazilian women's beach-volleyball champion certificate. A tall exquisite wordless marginal miniature, a cream and gold volleyball floating above a carefully depicted beach volleyball net in the middle distance, two net posts, tiny sweeping dunes, a few tropical coastal palm fronds curling around the scene like calligraphic pen flourishes. No human figures. Framing is a slender vertically composed pointed oval vignette, with graceful hand-drawn foliage and gold ink hairlines spilling outside its sides. Genuine opaque gouache and fine pen line manuscript miniature technique, detailed gold brushwork, slight painterly texture, not a badge logo, no generic shapes. Palette: rich emerald #08704E, pale cool mint #EDF5DA, dark forest #123D2D, antique gold #D5AF4C. Soft warm seaside afternoon. Quiet triumphant mood, focal ball over the net, whole complete vignette isolated, no lettering, numbers, text, seals, ribbons, words, brands, people. Transparent background, portrait 4:5 composition. Leave enough clear space around all edges for the foliage tips.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 800,
+      "height": 1000,
+      "bytes": 304958
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "poster-juneteenth-freedom-day-cookout": "poster-local1000-juneteenth-freedom-day-cookout-g20853",
+      "invitation-y2k-sleepover-glam": "invitation-local1000-y2k-sleepover-glam-g20953",
+      "certificate-sports-competition-aurora-gradient-g824": "certificate-local1000-sports-competition-aurora-gradient-g20969"
+    }
+  }
+}
