@@ -23,12 +23,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 254304
+    },
+    "local1000-20936-earbud-playfield.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen (built-in native tool)",
+      "prompt": "Use case: stylized-concept. Create an original text-free all-over pattern illustration for a wireless-earbuds review thumbnail, visual world of colourful tabletop toys and games. Subject: richly drawn chunky wireless earbuds with silicon ear tips, open rounded charging cases, tiny inset charging contacts, hinges and speaker grilles, interspersed with wooden game tokens and tactile puzzle pieces. These are fictional unbranded objects, no actual product design. Pattern repeats at varied orientations with spacious deliberate rhythm, all objects recognizably earbuds and toy pieces, flat confidently drawn shapes with hand-cut contour detail, no simplistic generic circles. Medium: playful screenprinted gouache illustration, subtle dry brush edges and paper tooth, not photorealistic or plastic CGI. Composition: landscape 16:9 repeat pattern, evenly distributed objects across entire field with no title or panel drawn; final editable title panel will cover the center-left. Palette exactly four named roles: deep petrol teal #164A4D background, warm peach #FFDEBD light bodies, brick red #B83D31 accent objects, butter yellow #F4C958 details. Light: diffuse tabletop daylight translated into flat paint. Mood curious, playful. NO text, letters, numerals, symbols resembling type, brand, logo, watermark, people, faces, screenshots, poster frame, or typography.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1672,
+      "height": 941,
+      "bytes": 194466
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "flyer-product-launch-wabi-sabi-g450": "flyer-local1000-product-launch-wabi-sabi-g20916",
-      "tokyo-sound-engineer-cv-astra150": "resume-local1000-tokyo-sound-engineer-cv-astra150-g20933"
+      "tokyo-sound-engineer-cv-astra150": "resume-local1000-tokyo-sound-engineer-cv-astra150-g20933",
+      "youtube-thumbnail-tech-review": "youtube-local1000-thumbnail-tech-review-g20936"
     }
   }
 }
