@@ -12,11 +12,25 @@
       "width": 440,
       "height": 440,
       "bytes": 7358
+    },
+    "local1000-20836-chalk-pitcher.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20836-chalk-pitcher.svg",
+      "description": "Original classroom contour study of a tilted milk pitcher and a two-leaf motif, with chalk-like hatching.",
+      "width": 500,
+      "height": 400,
+      "bytes": 1697
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "logo-madhubani-sweets-confectionery": "logo-local1000-madhubani-sweets-confectionery-g20810"
+      "logo-madhubani-sweets-confectionery": "logo-local1000-madhubani-sweets-confectionery-g20810",
+      "youtube-specialty-coffee-latte-art-g1013": "youtube-local1000-specialty-coffee-latte-art-g20836"
     }
   }
 }
