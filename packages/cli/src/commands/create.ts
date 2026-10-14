@@ -344,7 +344,7 @@ async function createDocx(
   const ext = extname(source).toLowerCase()
   if (ext === '.md' || ext === '.markdown') {
     return {
-      bytes: await markdownToDocx(text, { file: source, ctx }),
+      bytes: await markdownToDocx(text, { file: source, ctx }, ctx.warn),
       detail: { source: 'markdown' },
     }
   }

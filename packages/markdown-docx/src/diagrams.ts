@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: Apache-2.0
+// Mermaid and WaveDrom diagrams, drawn in a browser page: the Code & Text preview and
+// Word export, and the CLI's headless Chrome. Mermaid needs a live DOM to measure text,
+// so it renders in the page (loaded on the first diagram, strict security level, plain
+// SVG labels); WaveDrom draws from its JSON5 source, parsed as data and never run.
+// Every drawing is sanitised. Diagrams are document content: they keep their own
+// default palette in both themes.
+import DOMPurify from 'dompurify'
+import type { NewImage } from '@gladoffice/docx-engine'
+import type { DiagramBlock, DiagramRenderer } from './diagrams-core'
+
+export * from './diagrams-core'
+
+type DrawSource = (source: string) => Promise<string>
+
+let mermaid: Promise<DrawSource> | undefined
+let wavedrom: Promise<DrawSource> | undefined
+let next = 0
+
+/** WaveDrom's renderer and a JSON5 parser, loaded once: the source is data, never code. */
+function loadWaveDrom(): Promise<DrawSource> {
+  wavedrom ??= Promise.all([
+    import('wavedrom/render-any'),
+    import('wavedrom/skins/default.js'),
+    import('onml/stringify.js'),
+    import('json5'),
+  ]).then(([render, skin, onml, json5]) => {
+    const renderAny = render.default
+    const waveSkin = skin.default
+    const stringify = onml.default
+    const JSON5 = json5.default
+    return async (source: string) => {
+      const parsed = JSON5.parse(source)
+      if (!parsed || typeof parsed !== 'object') throw new Error('Not a WaveDrom diagram')
+      const drawing = renderAny(0, parsed, waveSkin)
+      if (drawing[0] !== 'svg') throw new Error('Not a WaveDrom diagram')
+      return stringify(drawing)
+    }
+  })
+  return wavedrom
+}
+
+/** Mermaid itself, loaded and configured once. */
+function loadMermaid(): Promise<DrawSource> {
+  mermaid ??= import('mermaid').then(({ default: api }) => {
+    api.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'default',
+      htmlLabels: false,
+      flowchart: { htmlLabels: false },
+    })
+    return async (source: string) => (await api.render(`gladoffice-diagram-${++next}`, source)).svg
+  })
+  return mermaid
+}
+
+/** The diagram's SVG, unsanitised (callers sanitise every drawing with `sanitizeSvg`). */
+export async function drawDiagram({ lang, source }: DiagramBlock): Promise<string> {
+  return (await (lang === 'wavedrom' ? loadWaveDrom() : loadMermaid()))(source)
+}
+
+export const sanitizeSvg = (svg: string): string =>
+  DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } })
+
+/** Word page content width in CSS pixels (A4 or Letter less 2.5 cm margins, rounded down). */
+export const DIAGRAM_MAX_WIDTH_PX = 620
+/** The PNG has twice the picture's pixels, at most this many on a side. */
+const MAX_CANVAS_SIDE = 4096
+
+function base64(bytes: Uint8Array): string {
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
+
+/**
+ * A drawn diagram as a Word picture: its viewBox decides the size (at most the page
+ * width), the PNG is drawn at twice that, and the SVG goes beside it for Word 2016 and
+ * later. Null when it cannot be drawn (no viewBox, an image the browser will not
+ * decode or a canvas it will not read back): the caller keeps the source.
+ */
+export async function diagramImage(
+  svg: string,
+  maxWidthPx = DIAGRAM_MAX_WIDTH_PX,
+): Promise<NewImage | null> {
+  const box =
+    /<svg\b[^>]*?\bviewBox\s*=\s*["']\s*-?[\d.]+[\s,]+-?[\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/.exec(
+      svg,
+    )
+  const width = Number(box?.[1])
+  const height = Number(box?.[2])
+  if (!(width > 0 && height > 0)) return null
+  // Mermaid writes width="100%": an image would decode at the 300×150 default
+  const sized = svg.replace(/<svg\b[^>]*>/, (tag) =>
+    tag
+      .replace(/\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
+      .replace(/^<svg\b/, `<svg width="${width}" height="${height}"`),
+  )
+  const widthPx = Math.max(1, Math.min(Math.round(width), maxWidthPx))
+  const heightPx = Math.max(1, Math.round((height * widthPx) / width))
+  const fit = Math.min(1, MAX_CANVAS_SIDE / (2 * Math.max(widthPx, heightPx)))
+  const url = URL.createObjectURL(new Blob([sized], { type: 'image/svg+xml' }))
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(2 * widthPx * fit))
+    canvas.height = Math.max(1, Math.round(2 * heightPx * fit))
+    const context = canvas.getContext('2d')
+    if (!context) return null
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+    const png = canvas.toDataURL('image/png').split(',')[1]
+    if (!png) return null
+    return {
+      base64: png,
+      mime: 'image/png',
+      svg: base64(new TextEncoder().encode(sized)),
+      widthPx,
+      heightPx,
+    }
+  } catch {
+    return null
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** Draw, sanitise and picture a diagram; null when it does not parse or draw. */
+export const renderDiagramImage: DiagramRenderer = async (block) => {
+  try {
+    return await diagramImage(sanitizeSvg(await drawDiagram(block)))
+  } catch {
+    return null
+  }
+}

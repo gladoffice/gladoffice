@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// for the CLI, without the diagram renderer; shared with Code & Text as @gladoffice/markdown-docx.
+// for the CLI; shared with Code & Text as @gladoffice/markdown-docx. Diagram fences become
+// pictures through a renderer the host supplies (./diagrams in a browser page).
 import type { JSONContent } from '@tiptap/core'
 import {
   BLANK_BULLET_NUM_ID,
@@ -23,6 +24,7 @@ import type {
   TableModel,
   TableParagraph,
 } from '@gladoffice/docx-engine'
+import { isDiagramLang, type DiagramLang, type DiagramRenderer } from './diagrams-core'
 
 /** Resolve an authored image src to embeddable bytes; null → fall back to alt text */
 export type ImageLoader = (src: string) => Promise<NewImage | null>
@@ -92,6 +94,8 @@ interface WalkContext {
   restartNums: NonNullable<NonNullable<SaveOptions['numbering']>['restartNums']>
   nextOrderedNumId: number
   pendingImages: Array<{ index: number; src: string; alt: string }>
+  /** diagram fences, drawn after the walk; each keeps its code block if it cannot be */
+  pendingDiagrams: Array<{ index: number; lang: DiagramLang; source: string }>
 }
 
 function mergeFormat(base: ParaFormat | undefined, extra: ParaFormat): ParaFormat {
@@ -256,6 +260,9 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       break
     case 'codeBlock': {
       const source = plainText(node)
+      const lang = node.attrs?.language
+      if (isDiagramLang(lang))
+        ctx.pendingDiagrams.push({ index: ctx.blocks.length, lang: lang.trim() as DiagramLang, source })
       const code: GeneratedBlock = {
         type: 'paragraph',
         runs: [{ text: source, font: CODE_FONT, sizeHalfPoints: 19 }],
@@ -300,12 +307,14 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
 export async function mapDocToSaveBlocks(
   doc: JSONContent,
   loadImage: ImageLoader,
+  drawDiagram?: DiagramRenderer,
 ): Promise<DocxMapping> {
   const ctx: WalkContext = {
     blocks: [],
     restartNums: [],
     nextOrderedNumId: 100,
     pendingImages: [],
+    pendingDiagrams: [],
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
 
@@ -321,6 +330,12 @@ export async function mapDocToSaveBlocks(
     }
   }
 
+  // one at a time: Mermaid renders serially anyway
+  for (const { index, lang, source } of drawDiagram ? ctx.pendingDiagrams : []) {
+    const image = await drawDiagram!({ lang, source }).catch(() => null)
+    if (image) ctx.blocks[index] = { kind: 'image', image: { align: 'center', ...image } }
+  }
+
   const options: SaveOptions =
     ctx.restartNums.length > 0 ? { numbering: { restartNums: ctx.restartNums } } : {}
   return { blocks: ctx.blocks, options }
@@ -330,8 +345,9 @@ export async function mapDocToSaveBlocks(
 export async function exportDocxBytes(
   doc: JSONContent,
   loadImage: ImageLoader,
+  drawDiagram?: DiagramRenderer,
 ): Promise<Uint8Array> {
-  const mapping = await mapDocToSaveBlocks(doc, loadImage)
+  const mapping = await mapDocToSaveBlocks(doc, loadImage, drawDiagram)
   const parsed = await parseDocx(await buildBlankDocx())
   return saveDocx(parsed, mapping.blocks, mapping.options)
 }

@@ -6,12 +6,15 @@ import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ensureDom } from '../dom'
 import { assertAllowed, type PathContext } from '../fs'
+import type { Warning } from '../result'
+import { diagramSession } from './diagrams'
 import { imageSize } from './image-size'
 
 /**
  * Markdown ↔ HTML ↔ Word through @gladoffice/markdown-docx (a headless Tiptap editor,
  * shared with Code & Text) under jsdom. Local images next to the markdown file are
- * embedded (path policy applies); remote ones fall back to their alt text.
+ * embedded (path policy applies); remote ones fall back to their alt text. Mermaid and
+ * WaveDrom fences become pictures drawn in a local browser (./diagrams), else stay code.
  */
 async function pipeline() {
   await ensureDom()
@@ -27,8 +30,24 @@ export interface MarkdownImageSource {
 export async function markdownToDocx(
   markdown: string,
   images?: MarkdownImageSource,
+  warn?: (warning: Warning) => void,
+  diagrams = diagramSession(),
 ): Promise<Uint8Array> {
-  return (await pipeline()).markdownToDocx(markdown, async (src) => loadLocalImage(src, images))
+  try {
+    const bytes = await (
+      await pipeline()
+    ).markdownToDocx(markdown, async (src) => loadLocalImage(src, images), diagrams.draw)
+    const { fences, drawn, reason } = diagrams.report()
+    if (fences > drawn)
+      warn?.({
+        code: 'diagrams_kept_as_code',
+        message: `${fences - drawn} of ${fences} Mermaid or WaveDrom diagrams stayed code blocks: ${reason}`,
+        suggestion: 'install Chrome, Chromium or Edge, or set CHROME_PATH to one, then convert again',
+      })
+    return bytes
+  } finally {
+    await diagrams.close()
+  }
 }
 
 async function loadLocalImage(src: string, images?: MarkdownImageSource) {

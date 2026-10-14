@@ -74,11 +74,15 @@ export async function mountEditor(
     onSaveAs: () => context.request?.('save-as'),
     async onExportWord(markdown: string) {
       try {
-        const { markdownToDocx } = await import('@gladoffice/markdown-docx')
+        // Mermaid and WaveDrom fences become pictures (SVG with a PNG fallback)
+        const [{ markdownToDocx }, { renderDiagramImage }] = await Promise.all([
+          import('@gladoffice/markdown-docx'),
+          import('@gladoffice/markdown-docx/diagrams'),
+        ])
         const docx: OfficeFile = {
           id: crypto.randomUUID(),
           name: `${name.replace(/\.(md|markdown)$/i, '')}.docx`,
-          bytes: await markdownToDocx(markdown, inlineImage),
+          bytes: await markdownToDocx(markdown, inlineImage, renderDiagramImage),
           mimeType: DOCX_MIME,
           lastModified: Date.now(),
         }
