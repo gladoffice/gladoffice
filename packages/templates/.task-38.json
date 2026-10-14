@@ -23,12 +23,25 @@
       "width": 1100,
       "height": 240,
       "bytes": 23213
+    },
+    "local1000-20888-spending-bezel.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20888-spending-bezel.svg",
+      "width": 800,
+      "height": 550,
+      "bytes": 6045
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "photo-collage-wycinanki-easter-polish": "photo-collage-local1000-wycinanki-easter-polish-g20983",
-      "business-card-summit-roofing-shingle": "business-card-local1000-summit-roofing-shingle-g20885"
+      "business-card-summit-roofing-shingle": "business-card-local1000-summit-roofing-shingle-g20885",
+      "infographic-zh-weekly-spending-ledger-astra": "infographic-local1000-zh-weekly-spending-ledger-astra-g20888"
     }
   }
 }
