@@ -147,7 +147,8 @@ export async function previewPage(
   const page = doc.pages[index]
   if (!page || !holdsContent(page.elements) || !keepsContent(doc, template.category)) return null
   const { keepContent } = await import('../../keep/apply')
-  return keepContent(doc, template, { only: index }).pages[0] ?? null
+  const spill = resolveKind(doc) !== 'deck'
+  return keepContent(doc, template, { only: index, spill }).pages[0] ?? null
 }
 
 /** Ask how to use the template when the design already has content. */

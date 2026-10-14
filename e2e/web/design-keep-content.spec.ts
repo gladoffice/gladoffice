@@ -24,7 +24,11 @@ async function openDesign(page: Page, name: string, doc: unknown): Promise<Frame
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
   })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  // the pages bar, for the page thumbnails
+  const show = frame.getByTitle('Show pages')
+  if (await show.isVisible()) await show.click()
+  return frame
 }
 
 /** the Templates panel, searched for one template; its tile */

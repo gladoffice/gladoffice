@@ -176,6 +176,33 @@ function remove(list: CanvasElement[], el: CanvasElement) {
   if (i >= 0) list.splice(i, 1)
 }
 
+/**
+ * The shape right behind a removed text that holds nothing else (a button, a tag): it
+ * holds the text's box, is at most six times its area, and no other element's centre
+ * lies on it.
+ */
+function removeBacking(list: CanvasElement[], text: TextElement) {
+  const t = elementAabb(text)
+  const holds = (b: Box, x: number, y: number) =>
+    x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height
+  for (const el of [...list]) {
+    if (el.type !== 'shape' || el.master) continue
+    const b = elementAabb(el)
+    const around =
+      b.x <= t.x + 2 &&
+      b.y <= t.y + 2 &&
+      b.x + b.width >= t.x + t.width - 2 &&
+      b.y + b.height >= t.y + t.height - 2
+    if (!around || b.width * b.height > 6 * t.width * t.height) continue
+    const alone = list.every((o) => {
+      if (o === el) return true
+      const ob = elementAabb(o)
+      return !holds(b, ob.x + ob.width / 2, ob.y + ob.height / 2)
+    })
+    if (alone) remove(list, el)
+  }
+}
+
 /** what the filling did besides filling */
 export interface FillReport {
   /** text that found no slot, for the notes */
@@ -190,6 +217,8 @@ interface Context {
   page: { width: number; height: number }
   measurer?: LineMeasurer
   report: FillReport
+  /** an unused text's backing shape (a button) goes with it (designs, websites, apps) */
+  backings?: boolean
 }
 
 // ───────────────────────────── text
@@ -458,8 +487,10 @@ function fillLevel(
   const used = new Set(pairs.map(([, s]) => s))
   for (const slot of slots) {
     if (used.has(slot)) continue
-    if (dropsWhenUnused(slot)) remove(slot.list, slot.el)
-    else if (slot.el.type === 'text' && slot.el.placeholder) {
+    if (dropsWhenUnused(slot)) {
+      remove(slot.list, slot.el)
+      if (ctx.backings && slot.el.type === 'text') removeBacking(slot.list, slot.el)
+    } else if (slot.el.type === 'text' && slot.el.placeholder) {
       // an unused layout placeholder stays, empty, and shows its prompt
       delete slot.el.paragraphs
       slot.el.text = ''
@@ -520,10 +551,11 @@ export function fillPage(
   items: ContentItem[],
   size: { width: number; height: number },
   measurer?: LineMeasurer,
+  backings = false,
 ): FillReport {
   const report: FillReport = { notes: [], placed: [], fit: [] }
   const height = page.height ?? size.height
-  const ctx: Context = { page: { width: size.width, height }, measurer, report }
+  const ctx: Context = { page: { width: size.width, height }, measurer, report, backings }
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
   page.elements.push(...report.placed)
   return report

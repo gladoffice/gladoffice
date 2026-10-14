@@ -119,7 +119,10 @@ Web & App share it.
   video takes a slot of its role, else a picture slot's box. Template decoration stays
   as it is; unused text, chart, table and collection slots are removed, an unused
   layout placeholder stays empty (its prompt shows), and an unused picture keeps the
-  template's artwork (an empty frame is removed).
+  template's artwork (an empty frame is removed). In a design, website or app the shape
+  right behind an unused text goes with it when it holds nothing else (a button, a tag:
+  it holds the text's box, is at most six times its area, and no other element's centre
+  lies on it); a deck keeps the template's shapes.
 - **Text fit:** a filled text box may grow down to the next element below it (or the
   bottom of the panel or page it sits on). Text that still does not fit shrinks:
   PowerPoint's shrink-on-overflow steps (`text/autofit.ts`), the largest step whose
@@ -156,7 +159,8 @@ Web & App share it.
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a text box added to a page with
 roles is kept`, `a design with content is asked whether to keep it`, `applying a
-template to one page of a design is one undo step`, `a tile draws the template with the
+template to one page of a design is one undo step`, `a button keeps its backing when
+its text is filled`, `a tile draws the template with the
 page's own content`, `applying a design template keeps a design's content` (E2E),
   `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
 and pictures`, `a collection takes as many items as the content has`, `text that does

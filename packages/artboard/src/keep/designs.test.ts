@@ -4,7 +4,7 @@
 // new page instead of in the notes nobody sees there.
 import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer, posterTemplate, siteTemplate, textsOf } from '../agent/test-deck'
-import type { ImageElement, Page } from '../types'
+import type { CanvasElement, ImageElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { keepContent } from './apply'
 import { pageContent } from './content'
@@ -12,6 +12,8 @@ import { pageContent } from './content'
 const poster = posterTemplate('poster', 'Poster', '#aa3300')
 const site = siteTemplate('site', 'Site', '#0b6e4f')
 const textOf = (p: Page) => textsOf(p).map((t) => t.text)
+/** the poster template's button behind its cta */
+const isButton = (e: CanvasElement) => e.type === 'shape' && e.width === 420 && e.height === 80
 const page = (elements: Page['elements'], extra: Partial<Page> = {}): Page => ({
   id: `p${Math.random().toString(36).slice(2, 8)}`,
   background: '#ffffff',
@@ -62,6 +64,21 @@ describe('keeping content in designs, websites and apps', () => {
     expect([img.width, img.height]).toEqual([1080, 500])
     expect(p!.elements.some((e) => e.type === 'shape')).toBe(true)
     expect(result).toMatchObject({ moved: 0, placed: 0, added: 0 })
+    // the button without a text goes with it; the page's own decoration stays
+    expect(p!.elements.some((e) => isButton(e))).toBe(false)
+    expect(p!.elements.some((e) => e.type === 'shape' && e.height === 30)).toBe(true)
+  })
+
+  it('a button keeps its backing when its text is filled', () => {
+    const source = handmadePoster()
+    source.pages[0]!.elements.push(
+      createText({ role: 'cta', text: 'Get tickets', x: 60, y: 1200, width: 300, height: 50 }),
+    )
+    const [p] = keepContent(source, poster, { spill: true }).pages
+    expect(p!.elements.some((e) => isButton(e))).toBe(true)
+    // a deck keeps the template's shapes as they are
+    const deck = keepContent(handmadePoster(), poster).pages[0]!
+    expect(deck.elements.some((e) => isButton(e))).toBe(true)
   })
 
   it('a website page takes the template page with its own role', () => {

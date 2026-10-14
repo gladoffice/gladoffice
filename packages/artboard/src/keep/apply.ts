@@ -21,8 +21,9 @@ export interface KeepOptions {
   /** redesign this page only (an index into the deck's pages) */
   only?: number
   /**
-   * text with no slot goes to a new page after its page instead of the notes (designs,
-   * websites and apps, which show no notes)
+   * designs, websites and apps, which show no notes: text with no slot goes to a new
+   * page after its page instead of the notes, and an unused text's backing shape (a
+   * button) goes with it
    */
   spill?: boolean
 }
@@ -121,7 +122,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
 
     const page = clonePageWithNewIds(best.page)
     const roles = pageRoles(page, size, 'template', best.index, laid.length)
-    const report = fillPage(page, roles.slots, content.items, size, opts.measurer)
+    const report = fillPage(page, roles.slots, content.items, size, opts.measurer, opts.spill)
     const spilt = opts.spill && report.notes.length > 0
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
