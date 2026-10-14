@@ -1,0 +1,33 @@
+{
+  "assets": {
+    "local1000-20779-panel-detail.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20779-panel-detail.svg",
+      "width": 1000,
+      "height": 900,
+      "bytes": 12947
+    },
+    "local1000-20779-rooftops.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20779-rooftops.svg",
+      "width": 1000,
+      "height": 900,
+      "bytes": 25002
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "presentation-case-study-bauhaus-geometric-g268": "presentation-local1000-case-study-bauhaus-geometric-g20779"
+    }
+  }
+}
