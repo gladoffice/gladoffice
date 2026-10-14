@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Unbenannt.pdf",
     "largeFile": "„{{name}}“ ist eine große Datei ({{size}} MB). Das Öffnen und Bearbeiten kann langsam sein.",
-    "saveFailed": "Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet."
+    "saveFailed": "Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.",
+    "signedSaveUndo": "Als neue Revision des signierten PDFs gespeichert. Text- und Bildänderungen, die vor dem Speichern vorgenommen wurden, können nicht mehr rückgängig gemacht werden."
   },
   "welcome": {
     "open": "PDF öffnen",

@@ -2,7 +2,8 @@
   "app": {
     "untitled": "未命名.pdf",
     "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。",
-    "saveFailed": "无法保存PDF。你的编辑仍保持打开。"
+    "saveFailed": "无法保存PDF。你的编辑仍保持打开。",
+    "signedSaveUndo": "已保存为已签名PDF的新修订版本。保存前对文本和图像所做的编辑已无法撤销。"
   },
   "welcome": {
     "open": "打开PDF",

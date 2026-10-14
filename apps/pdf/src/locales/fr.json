@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Sans titre.pdf",
     "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes.",
-    "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours ouvertes."
+    "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours ouvertes.",
+    "signedSaveUndo": "Enregistré comme nouvelle révision du PDF signé. Les modifications du texte et des images effectuées avant l’enregistrement ne peuvent plus être annulées."
   },
   "welcome": {
     "open": "Ouvrir un PDF",

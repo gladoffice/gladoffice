@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Naamloos.pdf",
     "largeFile": "“{{name}}” is een groot bestand ({{size}} MB). Openen en bewerken kan traag zijn.",
-    "saveFailed": "De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend."
+    "saveFailed": "De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.",
+    "signedSaveUndo": "Opgeslagen als een nieuwe revisie van de ondertekende PDF. Bewerkingen van tekst en afbeeldingen die vóór het opslaan zijn uitgevoerd, kunnen niet meer ongedaan worden gemaakt."
   },
   "welcome": {
     "open": "PDF openen",

@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: Apache-2.0
+// Undo across Save (docs/spec/pdf-parity-plan.md, "Acceptance (2026-10-11)", ‡).
+import '../engine/helpers/pdfium';
+import { readFileSync } from 'node:fs';
+import { act, cleanup, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { EditorContext, OfficeFile } from '@gladoffice/platform';
+import { mountEditor, type PdfEditorHandle } from '@/web/index';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useUiStore } from '@/app/stores/uiStore';
+import { editorStore, enterEditMode, isEditorAttached } from '@/app/editor/editorSession';
+import { undoEditorOp } from '@/app/document/runDocumentOp';
+import { readPage } from '@/engine/text/session';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { extractPageText } from '@/engine/pdfium/text';
+import { countSignatures } from '@/engine/sign/verify';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
+
+vi.mock('@/app/App', () => ({ App: () => null }));
+// Identity checks compare with ===: a failed toBe diff would walk into the PDFium module.
+
+const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
+const NOTICE =
+  'Saved as a new revision of the signed PDF. Text and image edits made before saving can no longer be undone.';
+
+let handle: PdfEditorHandle | undefined;
+afterEach(() => {
+  cleanup();
+  act(() => handle?.dispose());
+  handle = undefined;
+  useUiStore.setState({ toasts: [] });
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+async function open(bytes: Uint8Array) {
+  const file: OfficeFile = {
+    id: 'source-id',
+    name: 'source.pdf',
+    bytes,
+    mimeType: 'application/pdf',
+    lastModified: 0,
+  };
+  const context: EditorContext = {
+    file,
+    platform: { files: { save: vi.fn(), export: vi.fn() } } as unknown as EditorContext['platform'],
+    exportFile: vi.fn(async () => true),
+    openNew: vi.fn(),
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+  };
+  handle = await act(() => mountEditor(document.createElement('div'), context));
+}
+
+/** Save through the host and report the shell's clean "saved" receipt. */
+async function save(): Promise<OfficeFile> {
+  const file = await handle!.save();
+  act(() =>
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file, clean: true } }),
+    ),
+  );
+  return file;
+}
+
+async function editFox() {
+  await enterEditMode();
+  expect(isEditorAttached()).toBe(true);
+  const fox = readPage(editorStore, 0).runs.find((run) => run.text.includes('lazy dog'))!;
+  editorStore.dispatch(
+    new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: fox.text.replace('dog', 'cat') }),
+  );
+  expect(useDocumentStore.getState().dirty).toBe(true);
+}
+
+async function text(bytes: Uint8Array): Promise<string> {
+  const doc = await PdfDocument.open(bytes);
+  try {
+    return extractPageText(doc, 0);
+  } finally {
+    doc.dispose();
+  }
+}
+
+async function signatures(bytes: Uint8Array): Promise<number> {
+  const doc = await PdfDocument.open(bytes);
+  try {
+    return countSignatures(doc);
+  } finally {
+    doc.dispose();
+  }
+}
+
+async function signed(): Promise<Uint8Array> {
+  const { id } = await createSelfSignedId({
+    name: 'Test Signer',
+    email: 'signer@example.com',
+    password: 'pw',
+    days: 30,
+  });
+  return signDocument(ORIGINAL, { id, pageIndex: 0 });
+}
+
+it('PDF Save keeps the text history of an unsigned document so Undo after Save restores the text and the next Save writes it', async () => {
+  await open(ORIGINAL);
+  await editFox();
+  const document = useDocumentStore.getState().doc;
+
+  const first = await save();
+  expect(await text(first.bytes)).toContain('lazy cat');
+  expect(useDocumentStore.getState().doc === document).toBe(true);
+  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(useDocumentStore.getState().file?.bytes).toEqual(first.bytes);
+  expect(editorStore.history.canUndo).toBe(true);
+
+  expect(await undoEditorOp()).toBe(true);
+  expect(useDocumentStore.getState().dirty).toBe(true);
+  const second = await save();
+  expect(await text(second.bytes)).toContain('lazy dog');
+  expect(await text(second.bytes)).not.toContain('lazy cat');
+  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(useUiStore.getState().toasts).toEqual([]);
+});
+
+it('PDF Save of a signed document appends an incremental update, restarts the text history and says so', async () => {
+  const original = await signed();
+  await open(original);
+  await editFox();
+  const document = useDocumentStore.getState().doc;
+
+  const file = await save();
+  expect(file.bytes.subarray(0, original.length)).toEqual(original);
+  expect(await signatures(file.bytes)).toBe(1);
+  expect(await text(file.bytes)).toContain('lazy cat');
+  await waitFor(() => expect(useDocumentStore.getState().doc === document).toBe(false));
+  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(useUiStore.getState().toasts.map((toast) => toast.message)).toEqual([NOTICE]);
+  await waitFor(() => expect(isEditorAttached()).toBe(true));
+  expect(editorStore.history.canUndo).toBe(false);
+});
+
+it('PDF Save of a signed document without text history shows no notice', async () => {
+  await open(await signed());
+  await enterEditMode();
+  const document = useDocumentStore.getState().doc;
+  await save();
+  await waitFor(() => expect(useDocumentStore.getState().doc === document).toBe(false));
+  expect(useUiStore.getState().toasts).toEqual([]);
+});

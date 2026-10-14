@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Tanpa Tajuk.pdf",
     "largeFile": "\"{{name}}\" ialah fail besar ({{size}} MB). Membuka dan menyuntingnya mungkin perlahan.",
-    "saveFailed": "PDF tidak dapat disimpan. Suntingan anda masih terbuka."
+    "saveFailed": "PDF tidak dapat disimpan. Suntingan anda masih terbuka.",
+    "signedSaveUndo": "Disimpan sebagai semakan baharu PDF yang ditandatangani. Suntingan teks dan imej yang dibuat sebelum penyimpanan tidak lagi boleh dibuat asal."
   },
   "welcome": {
     "open": "Buka PDF",

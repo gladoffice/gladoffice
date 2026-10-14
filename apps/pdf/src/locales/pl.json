@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Bez nazwy.pdf",
     "largeFile": "„{{name}}” to duży plik ({{size}} MB). Otwieranie i edycja mogą być wolne.",
-    "saveFailed": "Nie można zapisać pliku PDF. Wprowadzone zmiany pozostają otwarte."
+    "saveFailed": "Nie można zapisać pliku PDF. Wprowadzone zmiany pozostają otwarte.",
+    "signedSaveUndo": "Zapisano jako nową wersję podpisanego pliku PDF. Nie można już cofnąć zmian w tekście i obrazach wprowadzonych przed zapisaniem."
   },
   "welcome": {
     "open": "Otwórz PDF",

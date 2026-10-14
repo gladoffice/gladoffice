@@ -51,7 +51,7 @@
 
 ## 需要你决定
 
-- [ ] PDF：保存后，保存前做的文字和图片编辑不能再撤销（页面、表单、批注、装饰和 AI 编辑可以）。原因是保存会重建文档。要保留，得先定它和「已签名文件保存必须逐字节不变」怎么取舍，例如只对未签名文件保留，或保存后重放编辑。详见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」。
+- [x] PDF：保存后仍能撤销保存前的文字和图片编辑（2026-10-15）。未签名文件保存时不再重新打开写出的文件，编辑器和它的撤销历史原样保留，只记下保存点；撤销后再保存写出撤销后的内容。已签名文件照旧（增量保存保证原字节不变，文字和图片的撤销历史重新开始），并在丢掉撤销记录时提示用户。页面、表单、批注、装饰和 AI 编辑的撤销本来就能跨保存。决定写在 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」‡；新提示由 Codex Astra 翻译。验证：单元测试 `tests/app/save-undo.test.tsx`，E2E `pdf-acceptance-undo` 新用例（Chromium、Firefox、WebKit）。
 - [ ] 转换器发布：关于页里 LibreOffice 源码链接的措辞。打包好的 `convert/`（393 MB；Writer、Impress、Calc 三个模块各约 127 MB，Brotli 后各约 29 MB）定为放在公开的 GitHub Release 附件上（2026-10-14 你的决定），仓库等以后再建；在那之前放在 `../convert-release-2026-10-14/convert`（2026-10-14 用修好的 `runner.js`/`convert.js` 重新打包，LibreOffice 本身不变；旧的 `convert-release/convert` 约每十个新开的转换丢一个任务，停在“正在转换”，不要再用）。构建时设 `GLADOFFICE_CONVERT_DIR` 指向它。
 - [ ] npm 包 `gladoffice`（CLI 和 MCP，名字目前没人占）：是否发布；约 80 MB 的模板库是否随包（现在不随包，`design create --template <id>` 只在仓库里能用）。
 - [ ] 各功能对照表里的 `drop?` 提议（`docs/spec/parity/`：Docs 6、外壳与设计 18、Markdown/HTML 11、PDF 5、Sheets 6、Slides 5），每行写了理由。
