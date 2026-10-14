@@ -82,6 +82,7 @@
   - 外壳：最近文件不能单个移除、加星标、按名称排序，设计文件没有缩略图。
   - 外壳：标签页不能拖动排序；界面上看不到版本号。
   - 首页：没有模板搜索框；新建设计不能直接选尺寸（Instagram、海报、名片等，现在总是 1080×1080）；模板库没有可分享的链接（`#/templates/…`）。
+- [ ] Code & Text 的 HTML 预览框（`about:srcdoc`）仍会请求 HTML 里的远程图片，虽然它的 CSP 应当拦住（2026-10-14 做 HTML 转 Word 时发现）；违反「运行时不向第三方发请求」，要查明并修。
 - [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
 - [x] Sheets 里仍是 React 的部分（2026-10-14，`feat/sheets-svelte`）：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」都改为 Svelte 5（`apps/sheets/src/chrome/panels/`，字段选择框是 chrome 对话框，选择失败时说明原因），删掉对应的 React 组件和 `useModalDialog`。组件测试 `tests/sheets-panels.test.ts`，E2E `the floating panels open over the grid and act on the workbook`。首次打开 1,704.3 → 1,705.2 KiB Brotli；面板分块 9.4 → 13.6 KiB（按需加载）。React 仍留在 Sheets：控制器 `App.tsx`、网格浮层（图表、图片、交叉高亮、追踪箭头、验证列表）、选区提问，以及 Univer 自身的界面。
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
