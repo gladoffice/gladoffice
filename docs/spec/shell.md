@@ -139,8 +139,9 @@ tabs show` and `Clear history keeps starred files` (`apps/web/tests/workspace-re
 order`, `sorting by name follows the interface language`, `stars of forgotten files
 are dropped`. Acceptance (`e2e/web/shell.spec.ts`): `a recent file can be starred,
 sorted by name and removed on its own`.
-  - **Design thumbnails.** An `.gladoffice` entry shows a small picture of its first page
-    instead of the file-type tile. It is drawn in this browser, after Home has painted,
+  - **Design thumbnails.** An `.gladoffice` design (not a Slides deck, whose slides draw from
+    masters only the editor has) shows a small picture of its first page instead of the
+    file-type tile. It is drawn in this browser, after Home has painted,
     one file at a time, and cached in browser storage (`shell.thumbnails`, keyed by the
     file and its time of change; entries of files no longer in the list are dropped).
     Files over 20 MB keep the tile. Nothing is fetched to draw it. Test:

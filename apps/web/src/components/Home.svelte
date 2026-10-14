@@ -45,13 +45,15 @@
 
   // Design thumbnails, drawn after Home has painted, one at a time (docs/spec/shell.md).
   let thumbs = $state<Record<string, string>>({})
+  let sizesOpen = $state(false)
   let idle = $state(false)
   $effect(() => {
     if (!idle || !recent.loaded || workspace.active !== 'home') return
     const files = recent.files
     const thumbnails = designThumbnails()
     void thumbnails.prune(files.map((file) => file.id))
-    for (const file of files.filter((entry) => hasThumbnail(entry)))
+    // a Slides deck keeps its tile: its slides draw from masters only its editor has
+    for (const file of files.filter((entry) => hasThumbnail(entry) && kindOf(entry) === 'design'))
       void thumbnails.get(file).then((url) => {
         if (url && thumbs[file.id] !== url) thumbs[file.id] = url
       })
@@ -109,7 +111,11 @@
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
         {@const { id, kind, formats } = category}
-        <div class="create-slot">
+        <div
+          class="create-slot"
+          class:has-sizes={id === 'design'}
+          class:menu-open={id === 'design' && sizesOpen}
+        >
           <button
             class="create-card {id}"
             data-kind={id}
@@ -127,6 +133,7 @@
           >
           {#if id === 'design'}
             <DesignSizes
+              bind:open={sizesOpen}
               onCreate={(blank) =>
                 createTab('design', undefined, undefined, true, undefined, blank)}
             />

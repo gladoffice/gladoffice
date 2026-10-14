@@ -563,13 +563,13 @@ h2 {
 }
 /* the slot's lift makes it a stacking context: an open size menu lifts it above the
    template strip */
-.create-slot:has([aria-expanded='true']) {
+.create-slot.menu-open {
   z-index: 50;
 }
 .create-card:hover {
   border-color: var(--file-color);
 }
-.create-slot:has(.design-sizes) .create-card {
+.create-slot.has-sizes .create-card {
   padding-inline-end: 36px;
 }
 .design-size-button {

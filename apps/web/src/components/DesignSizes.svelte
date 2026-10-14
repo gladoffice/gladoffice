@@ -7,9 +7,10 @@
   import { DESIGN_SIZE_MAX, DESIGN_SIZE_MIN, designSizes } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
 
-  let { onCreate }: { onCreate(blank: DesignBlank): void } = $props()
-
-  let open = $state(false)
+  let {
+    onCreate,
+    open = $bindable(false),
+  }: { onCreate(blank: DesignBlank): void; open?: boolean } = $props()
   let root: HTMLElement
   let button = $state<HTMLButtonElement>()
   let list = $state<HTMLElement>()
