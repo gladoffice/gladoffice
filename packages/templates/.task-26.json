@@ -11,11 +11,24 @@
       "width": 1536,
       "height": 1024,
       "bytes": 378696
+    },
+    "local1000-20796-glazed-quotation.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. A text-free original gouache and glazed-ceramic still-life illustration for a writing workshop, wide 3:2 composition. Exactly two sculptural forms shaped like curved opening and closing quotation marks made of thick hand-built porcelain, arranged together as one central object, their tails curling toward each other. Hand-painted cobalt blue glaze pools in the curves, brilliant porcelain white rims with tiny pale-blue speckles, visible subtle crackle. A small unglazed foot on each sculpture touches a saturated matte cobalt #234BC2 surface; seamless same cobalt background. The paired object fills central 70 percent of width and height with generous clean blue negative space all around. Warm directional studio light from upper left, gentle short navy shadow below. Sophisticated editorial craft mood; painterly gouache texture with glaze sheen rather than photographic realism. Palette cobalt #234BC2, ice blue #BBDCF7, porcelain white #F2F8FF and navy #11265A. No words, letters, numbers, logos, brands, border, label, interface, circuit or neon effects.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 136714
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "quito-cloud-notebook-astra150": "mobile-video-local1000-quito-cloud-notebook-astra150-g20790"
+      "quito-cloud-notebook-astra150": "mobile-video-local1000-quito-cloud-notebook-astra150-g20790",
+      "social-post-llm-prompt-craft-workshop-g941": "social-post-local1000-llm-prompt-craft-workshop-g20796"
     }
   }
 }
