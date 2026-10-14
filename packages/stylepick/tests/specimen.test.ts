@@ -47,6 +47,8 @@ function differing(round: Round, cards: Candidate[], ctx: SpecimenContext): stri
 }
 
 describe('quiz cards vary only on the round dimension', () => {
+	// Every other run presses "show others" in each round that allows it.
+	const SWAP = ['1', '2', '3', '3b', '4', '5', '6', '7', '9'] as const;
 	const runs = Array.from({ length: 24 }, (_, i) => ({ seed: 1009 * (i + 1), user: i + 1 }));
 	for (const { seed, user } of runs) {
 		test(`seed ${seed}, user ${user}`, () => {
@@ -54,7 +56,11 @@ describe('quiz cards vary only on the round dimension', () => {
 				seed,
 				user,
 				{},
-				{ images: stimuli.images, available: stimuli.pictured }
+				{
+					images: stimuli.images,
+					available: stimuli.pictured,
+					...(user % 2 ? { swap: [...SWAP] } : {})
+				}
 			);
 			const played = play(session, stimuli.images, stimuli.pictured);
 			const ctx: SpecimenContext = {
@@ -65,6 +71,7 @@ describe('quiz cards vary only on the round dimension', () => {
 				stimuli
 			};
 			expect(played.rounds.length).toBeGreaterThan(8);
+			if (user % 2) expect(played.rounds.some((r) => r.swapCandidates?.length)).toBe(true);
 			for (const r of played.rounds) {
 				const allowed = new Set(VARIES_WITH[r.round.dimension]);
 				for (const set of [r.round.candidates, r.swapCandidates ?? []]) {

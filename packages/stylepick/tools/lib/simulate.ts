@@ -13,7 +13,13 @@ export function simulate(
 	seed: number,
 	userSeed: number,
 	opening: Partial<Opening> = {},
-	opts: { skip?: RoundId[]; images?: ImageLookup; available?: (style: string) => boolean } = {}
+	opts: {
+		skip?: RoundId[];
+		/** Rounds where the user presses "None of these, show others" before picking. */
+		swap?: RoundId[];
+		images?: ImageLookup;
+		available?: (style: string) => boolean;
+	} = {}
 ): Session {
 	const user = createRng(userSeed);
 	let session = newSession(seed, {
@@ -34,7 +40,22 @@ export function simulate(
 			};
 			continue;
 		}
-		const c = next.candidates;
+		let c = next.candidates;
+		let swapped = false;
+		if (next.canSwap && opts.swap?.includes(next.id)) {
+			const pending = {
+				...session,
+				picks: [
+					...session.picks,
+					{ round: next.id, primary: null, secondary: null, swapped: true, pending: true }
+				]
+			};
+			const shown = play(pending, opts.images, opts.available).nextSwap;
+			if (shown?.length) {
+				c = shown;
+				swapped = true;
+			}
+		}
 		const i = user.int(c.length);
 		const j = (i + 1 + user.int(c.length - 1)) % c.length;
 		session = {
@@ -45,6 +66,7 @@ export function simulate(
 					round: next.id,
 					primary: c[i]!.value,
 					secondary: c.length > 1 ? c[j]!.value : null,
+					...(swapped ? { swapped: true } : {}),
 					...(next.id === '8' ? { density: 'medium' as const } : {})
 				}
 			]
