@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20853-magnolia-cookout.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a wordless original American community folk relief-print illustration for a Juneteenth cookout poster, portrait 1240:1754 proportion. The composition is an intricate four-sided border of carved magnolia branches, broad leaves, small open magnolia flowers, and at the lower corners generous plates of grilled corn, watermelon wedges and barbecue food. Border occupies only outer 12 percent, center is completely plain flat deep brick red #A32922 with NO objects so editable typography can be placed separately. Frame motifs in forest green #174E38, warm gold #F3BF4C, and pale gold #FFE7A2. Hand-carved linocut grain, rough ink-cut edges, bold flat confident folk print, not photorealistic, no faux torn paper. Daylight implied, convivial celebration. Large calm blank center, richly crafted edge motifs. No text, letters, words, numbers, logos, people, flag, or existing artwork. Full bleed portrait image.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1055,
+      "height": 1491,
+      "bytes": 324496
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "poster-juneteenth-freedom-day-cookout": "poster-local1000-juneteenth-freedom-day-cookout-g20853"
+    }
+  }
+}
