@@ -108,8 +108,9 @@ export const OVERRIDES = [
   ['单行或单列', '單列或單欄'],
   ['行/列', '列/欄'],
   ['列', '欄', /apps\/code\//], // the status bar's line and column
-  // Sheets: a lone 行 is a row (Taiwan 列) and a lone 列 a column (欄); the words
-  // around them that are not rows or columns keep theirs (longest match wins)
+  // Sheets: the mainland row character alone becomes Taiwan's row word, and the
+  // mainland column character alone Taiwan's column word; the longer words below
+  // that are neither rows nor columns keep theirs (the longest match wins)
   ['行', '列', /apps\/sheets\//],
   ['列', '欄', /apps\/sheets\//],
   ['执行', '執行', /apps\/sheets\//],
