@@ -20,9 +20,9 @@
   },
   "ribbon": {
     "tabs": {
-      "home": "Início",
+      "home": "Página Inicial",
       "convert": "Converter",
-      "review": "Revisar",
+      "review": "Revisão",
       "forms": "Formulários",
       "protect": "Proteger",
       "layout": "Layout da Página",
@@ -48,7 +48,7 @@
       "formData": "Dados do formulário",
       "security": "Segurança",
       "signatures": "Assinaturas digitais",
-      "redaction": "Redação",
+      "redaction": "Tarjamento",
       "pages": "Páginas",
       "decorate": "Cabeçalho, rodapé e marca d'água",
       "navigation": "Navegação",
@@ -126,7 +126,7 @@
       "importData": "Importar dados",
       "exportData": "Exportar dados",
       "reset": "Redefinir",
-      "flatten": "Nivelar",
+      "flatten": "Achatar",
       "scripts": "Executar scripts"
     },
     "protect": {
@@ -160,7 +160,7 @@
       "reverse": "Inverter páginas",
       "pageSize": "Ajustar ao papel",
       "nup": "Várias páginas por folha",
-      "splitGrid": "Dividir em grelha"
+      "splitGrid": "Dividir em grade"
     }
   },
   "panels": {
@@ -276,7 +276,7 @@
       "medium": "Equilibrado (150 dpi)",
       "low": "Menor arquivo (96 dpi)",
       "removeMetadata": "Remover metadados do documento",
-      "flatten": "Nivelar anotações e campos de formulário",
+      "flatten": "Achatar anotações e campos de formulário",
       "submit": "Compactar",
       "result": "Compactado: {{before}} → {{after}}"
     },
@@ -372,7 +372,7 @@
       "mismatch": "As senhas não coincidem.",
       "ownerPassword": "Senha de permissões",
       "ownerHint": "Necessária para alterar permissões ou remover a segurança. Por padrão, é a senha de abertura.",
-      "permissions": "Permitir que os leitores",
+      "permissions": "Permissões dos leitores",
       "perm": {
         "print": "Imprimir",
         "printHighQuality": "Imprimir em alta qualidade",
@@ -395,14 +395,14 @@
       "done": "Segurança removida."
     },
     "applyRedactions": {
-      "title": "Aplicar redações",
-      "body": "{{count}} marca(s) de redação serão aplicadas.",
-      "none": "Nada está marcado para redação. Use primeiro Marcar texto ou Marcar área.",
+      "title": "Aplicar tarjamento",
+      "body": "Serão aplicadas {{count}} marcações de tarjamento.",
+      "none": "Nada está marcado para tarjamento. Use primeiro Marcar texto ou Marcar área.",
       "warning": "A aplicação remove permanentemente o conteúdo marcado, os campos de formulário afetados e os comentários vinculados. O arquivo é regravado e as assinaturas digitais existentes são invalidadas.",
       "rasterize": "Converter também as páginas afetadas em imagens",
       "rasterizeHint": "Remove todos os objetos de texto e vetoriais dessas páginas para que nada possa ser recuperado, ao custo de perder o texto pesquisável.",
       "submit": "Aplicar",
-      "done": "{{count}} redação(ões) aplicada(s)."
+      "done": "Tarjamento aplicado a {{count}} marcação(ões)."
     },
     "createId": {
       "title": "Nova ID digital",
@@ -556,7 +556,7 @@
       "alignRight": "Alinhar bordas direitas",
       "align": "Alinhar",
       "alignTop": "Alinhar bordas superiores",
-      "alignMiddle": "Alinhar meios",
+      "alignMiddle": "Centralizar verticalmente",
       "alignBottom": "Alinhar bordas inferiores",
       "distributeH": "Distribuir horizontalmente",
       "distributeV": "Distribuir verticalmente"
@@ -620,7 +620,7 @@
   },
   "comments": {
     "count": "{{count}} comentário(s)",
-    "empty": "Nenhum comentário ainda. Use as ferramentas de Revisar para adicionar realces, notas e formas.",
+    "empty": "Nenhum comentário ainda. Use as ferramentas de Revisão para adicionar realces, notas e formas.",
     "anonymous": "Anônimo",
     "noText": "(sem texto)",
     "reply": "Responder",
@@ -670,7 +670,7 @@
     "required": "Obrigatório",
     "multiline": "Várias linhas",
     "password": "Senha",
-    "comb": "Pente de caracteres",
+    "comb": "Caracteres em caixas separadas",
     "multiselect": "Seleção múltipla",
     "editable": "Editável",
     "maxLen": "Comprimento máximo",
@@ -721,8 +721,8 @@
     "alreadyEncrypted": "O documento já está protegido. Remova primeiro a segurança para alterá-la.",
     "signHint": "Arraste uma caixa para uma assinatura visível ou clique na página para uma invisível.",
     "certifyHint": "Certifique o documento e restrinja alterações posteriores.",
-    "redactTextHint": "Arraste sobre o texto para marcá-lo para redação.",
-    "redactAreaHint": "Arraste uma caixa para marcar uma área para redação."
+    "redactTextHint": "Arraste sobre o texto para marcá-lo para tarjamento.",
+    "redactAreaHint": "Arraste uma caixa para marcar uma área para tarjamento."
   },
   "signatures": {
     "none": "Este documento não tem assinaturas digitais.",
@@ -828,7 +828,7 @@
     "rotate": "Girar todas as páginas",
     "watermark": "Adicionar marca d'água de texto",
     "bates": "Numeração Bates contínua",
-    "flatten": "Nivelar anotações e formulários",
+    "flatten": "Achatar anotações e formulários",
     "compress": "Compactar imagens",
     "allowSigned": "Permitir invalidar assinaturas digitais (caso contrário, arquivos assinados são ignorados)",
     "done": "Concluído",
@@ -854,11 +854,11 @@
     "noImages": "Nenhuma imagem encontrada"
   },
   "imageTools": {
-    "crop": "Recortar imagem",
+    "crop": "Cortar imagem",
     "cutout": "Remover fundo",
     "opacity": "Opacidade da imagem",
     "cropHint": "Arraste as alças de recorte ou use as teclas de seta. Enter aplica; Escape cancela.",
-    "preview": "Pré-visualização da imagem",
+    "preview": "Visualização da imagem",
     "cropSelection": "Área de recorte",
     "topLeft": "Alça de recorte superior esquerda",
     "topRight": "Alça de recorte superior direita",
@@ -876,17 +876,17 @@
     "horizontal": "Horizontal",
     "vertical": "Vertical",
     "separator": "Mostrar linhas de separação",
-    "countError": "Introduza um número inteiro de 2 a 16.",
-    "gridHint": "Divide cada uma das {{count}} páginas numa grelha.",
+    "countError": "Digite um número inteiro de 2 a 16.",
+    "gridHint": "Divide cada uma das {{count}} páginas em uma grade.",
     "perPage": "Páginas por página de origem",
     "splitCount": "1 em {{count}}",
     "openResult": "Abrir resultado",
-    "preview": "Pré-visualização do esquema",
+    "preview": "Visualização do layout",
     "orientation": "Orientação",
     "portrait": "Retrato",
     "landscape": "Paisagem",
-    "letter": "Letter",
-    "legal": "Legal",
+    "letter": "Carta",
+    "legal": "Ofício",
     "formsHint": "No resultado, os campos de formulário passam a ser conteúdo da página. O documento de origem mantém os seus campos editáveis."
   },
   "view": {
