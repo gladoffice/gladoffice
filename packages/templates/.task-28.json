@@ -11,11 +11,24 @@
       "width": 1672,
       "height": 941,
       "bytes": 175518
+    },
+    "local1000-20914-cobalt-glaze.webp": {
+      "kind": "texture",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. A textless horizontal 3:1 decorative strip for a neighborhood brick-oven pizzeria flyer. Subject: close cropped handmade rectangular cobalt-blue glazed ceramic wall tiles, each bearing delicate hand-incised ears of wheat and olive sprigs in pale blue-white slip, subtle kiln pooling and small glaze crazing. No pizza, no plate, no food photograph; this is the ceramic material world behind a typographic promotion. Original contemporary ceramic craft, understated confident handwork, no borrowed known artwork. Composition: continuous edge-to-edge tile frieze, camera perpendicular, no surrounding room, no negative-space border, tile seams irregular but elegant. Palette only deep cobalt #184eb8, porcelain blue white #edf3f8, soft steel blue. Soft raking daylight reveals hand worked glaze relief. Mood lively artisanal. All detail should read at a shallow strip crop. NO letters, words, numbers, logos, people, watermark or UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 378638
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "youtube-tech-review-faceoff-g910": "youtube-local1000-tech-review-faceoff-g20837"
+      "youtube-tech-review-faceoff-g910": "youtube-local1000-tech-review-faceoff-g20837",
+      "flyer-pizza-two-for-tuesday": "flyer-local1000-pizza-two-for-tuesday-g20914"
     }
   }
 }
