@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20758-night-transit.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20758-night-transit.svg",
+      "description": "Original cut-paper collage of punched blank train tickets and a riveted night train window with stars, hills and distant rails.",
+      "width": 1100,
+      "height": 540,
+      "bytes": 27246
+    },
+    "local1000-20851-river-print.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20851-river-print.svg",
+      "description": "Original river-current guilloche engraved line pattern for dark charity ticket stock.",
+      "width": 240,
+      "height": 1400,
+      "bytes": 124570
+    },
+    "local1000-20862-quilt.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20862-quilt.svg",
+      "description": "Original vermilion quilt patchwork with sewn eight-point stars and branching botanical stitches.",
+      "width": 424,
+      "height": 794,
+      "bytes": 11683
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "poster-river-dash-charity-run": "poster-local1000-river-dash-charity-run-g20851",
+      "certificate-graduation-diploma": "certificate-local1000-graduation-diploma-g20862",
+      "quote-literary-quote-kawaii-pastel-g697": "quote-local1000-literary-quote-kawaii-pastel-g20758"
+    }
+  }
+}
