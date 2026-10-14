@@ -2,8 +2,8 @@
 import type { AgentPanelStrings } from '../agent-panel-strings'
 
 export default {
-  title: 'Assistente IA',
-  close: 'Chiudi il pannello IA',
+  title: 'Assistente AI',
+  close: 'Chiudi il pannello AI',
   conversation: 'Conversazione',
   you: 'Tu',
   assistant: 'Assistente',
@@ -33,28 +33,28 @@ export default {
   undoPending: 'Annullamento in corso…',
   undone: 'Annullato',
   undoConflict:
-    'Dopo questa esecuzione sono state fatte altre modifiche. Non è stato annullato nulla: usa prima Annulla dell’editor per annullarle, poi annulla il passaggio IA.',
+    'Dopo questa esecuzione sono state fatte altre modifiche. Non è stato annullato nulla: usa prima Annulla dell’editor per annullarle, poi annulla il passaggio AI.',
   undoExpired: 'Non è più possibile annullare queste modifiche.',
   requestFailed: 'Impossibile completare la richiesta. La bozza non inviata è stata conservata.',
   attachmentFailed: 'Impossibile preparare gli allegati.',
   actionFailed: 'Impossibile completare l’azione.',
   providerUnauthorized:
-    'Il fornitore ha rifiutato la chiave API. Controlla la chiave e le sue autorizzazioni nelle impostazioni dell’IA.',
+    'Il fornitore ha rifiutato la chiave API. Controlla la chiave e le sue autorizzazioni nelle impostazioni dell’AI.',
   providerRateLimited:
     'È stato raggiunto il limite di frequenza o la quota del fornitore. Attendi un momento o controlla il tuo piano, poi riprova.',
   providerUnreachable:
     'Impossibile raggiungere il fornitore. Controlla la connessione. Un endpoint personalizzato deve consentire le richieste da questa app (CORS).',
   providerError:
-    'Il fornitore ha restituito un errore. Controlla l’ID del modello e l’endpoint nelle impostazioni dell’IA.',
+    'Il fornitore ha restituito un errore. Controlla l’ID del modello e l’endpoint nelle impostazioni dell’AI.',
   providerUnavailable: 'Configura un fornitore nelle impostazioni per inviare una nuova richiesta.',
   tools: 'Attività degli strumenti',
   toolRunning: 'Esecuzione di {name}…',
   toolFailed: 'Errore dello strumento',
   keyboardHint: 'Enter per inviare · Shift+Enter per una nuova riga · Esc per interrompere',
-  noSaveNote: 'Le modifiche dell’IA non vengono salvate automaticamente.',
+  noSaveNote: 'Le modifiche dell’AI non vengono salvate automaticamente.',
   copyReply: 'Copia risposta',
   copied: 'Copiato',
   continue: 'Continua',
   incomplete: 'La risposta si è interrotta prima di essere completata.',
-  trackRevisions: 'Registra le modifiche dell’IA come revisioni',
+  trackRevisions: 'Registra le modifiche dell’AI come revisioni',
 } satisfies AgentPanelStrings
