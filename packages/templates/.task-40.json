@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20912-folk-garden.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20912-folk-garden.svg",
+      "description": "Original folk-print climbing flowers around a vermilion quotation field",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 17237
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "story-quote-of-the-day-minimal": "story-local1000-quote-of-the-day-minimal-g20912"
+    }
+  }
+}
