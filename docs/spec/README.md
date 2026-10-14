@@ -10,15 +10,16 @@ as a desktop app (Tauri).
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
 
-| Spec                               | Covers                                                            |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| [architecture.md](architecture.md) | Repository layout, editor contract, build, hosting, packaging     |
-| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, agent dock   |
-| [editors.md](editors.md)           | Each editor category: scope, sources, acceptance                  |
-| [i18n.md](i18n.md)                 | Languages, live switching, glossary, translation process          |
-| [fonts.md](fonts.md)               | Device and GladOffice fonts, one catalogue and picker, embedding     |
-| [ai.md](ai.md)                     | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
-| [quality.md](quality.md)           | Tests, CI, budgets, licensing, release checks                     |
+| Spec                                           | Covers                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging     |
+| [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock   |
+| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                  |
+| [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations   |
+| [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process          |
+| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding     |
+| [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
+| [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                     |
 
 ## Strategy: new shell, same engines
 
