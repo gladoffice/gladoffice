@@ -15,9 +15,8 @@ import {
 } from '@/engine/text/config';
 import { REGIONAL_FAMILIES } from '@/engine/fonts/fallback';
 
-const absolute = (url: string) => new URL(url, document.baseURI).href;
-
-export function configureFonts(cache?: FontProgramCache): void {
+export function configureFonts(cache?: FontProgramCache, baseUrl = document.baseURI): void {
+  const absolute = (url: string) => new URL(url, baseUrl).href;
   setFallbackFontSource({ url: absolute(latin) });
   for (const region of Object.keys(REGIONAL_FAMILIES) as CjkRegion[]) {
     setRegionalFontSource(region, { family: REGIONAL_FAMILIES[region] });

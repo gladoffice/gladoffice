@@ -8,6 +8,7 @@
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "test:watch": "vitest"
   },
   "dependencies": {

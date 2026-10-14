@@ -2,12 +2,14 @@
 /** Browser conversion of a PDF to an Office file; the work runs in office.worker.ts. */
 import { pdfiumSource } from '../pdfium/module';
 import type { OfficeRequest, OfficeResponse } from './office.worker';
+import { browserOcrAssets } from '../ocr/browserAssets';
 
 export type OfficeTarget = 'docx' | 'pptx' | 'xlsx';
 
 export interface OfficeConversionOptions {
   signal?: AbortSignal;
   onProgress?: (page: number, total: number) => void;
+  ocrLangs?: string[];
 }
 
 export interface OfficeConversion {
@@ -46,7 +48,19 @@ export function pdfToOffice(
       finish();
       reject(new Error(event.message || 'The conversion worker failed'));
     };
-    const request: OfficeRequest = { bytes, target, source: pdfiumSource() };
+    const request: OfficeRequest = {
+      bytes,
+      target,
+      source: pdfiumSource(),
+      ocr:
+        target === 'xlsx'
+          ? undefined
+          : {
+              assets: browserOcrAssets(),
+              langs: options.ocrLangs,
+              baseUrl: document.baseURI,
+            },
+    };
     worker.postMessage(request, [bytes.buffer as ArrayBuffer]);
   });
 }

@@ -16,7 +16,8 @@ import { captureCopySource } from '@/app/document/exportActions';
 import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { useUiStore } from '@/app/stores/uiStore';
-import { t } from 'i18next';
+import i18n, { t } from 'i18next';
+import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -114,7 +115,10 @@ export const convertActions = {
     const { pdfToOffice } = await import('@/engine/convert/office');
     if (!source.isCurrent()) return false;
     const out = await withCancellableBusy('toOffice', (options) =>
-      pdfToOffice(bytes, target, options),
+      pdfToOffice(bytes, target, {
+        ...options,
+        ocrLangs: officeOcrLanguages(i18n.language),
+      }),
     );
     if (!out || !source.isCurrent()) return false;
     if (out.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
