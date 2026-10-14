@@ -6,6 +6,18 @@
  * app's styles.css. Document content colors (paper, cells, exports, chart
  * palettes) never live here and never reference these tokens. */
 
+/* The interface puts a little space where CJK meets Latin or digits; document content
+   keeps the spacing its exports have (docs/spec/i18n.md, Chinese and Japanese
+   typography). */
+html {
+  text-autospace: normal;
+}
+[data-artboard-page],
+.ProseMirror,
+.cm-editor {
+  text-autospace: no-autospace;
+}
+
 :root {
   /* Sizes, shared by the shell and every Svelte editor; theme-independent.
      Modified by GladOffice. */

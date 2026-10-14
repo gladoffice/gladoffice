@@ -2,17 +2,17 @@
   "app": {
     "untitled": "未命名.pdf",
     "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。",
-    "saveFailed": "无法保存 PDF。你的编辑仍保持打开。"
+    "saveFailed": "无法保存PDF。你的编辑仍保持打开。"
   },
   "welcome": {
-    "open": "打开 PDF",
-    "new": "新建空白 PDF",
-    "dropHint": "或将 PDF 拖放到此窗口的任意位置"
+    "open": "打开PDF",
+    "new": "新建空白PDF",
+    "dropHint": "或将PDF拖放到此窗口的任意位置"
   },
   "file": {
     "print": "打印…",
     "properties": "属性…",
-    "cjkRegion": "CJK 字形",
+    "cjkRegion": "CJK字形",
     "cjkAuto": "自动",
     "cjkSC": "简体中文",
     "cjkTC": "繁体中文",
@@ -36,8 +36,8 @@
       "create": "创建",
       "markup": "标记",
       "find": "查找",
-      "toPdf": "转为 PDF",
-      "fromPdf": "从 PDF 转出",
+      "toPdf": "转为PDF",
+      "fromPdf": "从PDF转出",
       "ocr": "文字识别",
       "extract": "提取",
       "comments": "批注",
@@ -68,16 +68,16 @@
       "typeText": "添加文字",
       "quickSign": "快速签名",
       "combine": "合并",
-      "toWord": "转 Word",
+      "toWord": "转Word",
       "highlight": "高亮",
       "note": "便笺",
       "find": "查找"
     },
     "convert": {
       "fromImages": "从图像",
-      "toWord": "转 Word",
-      "toExcel": "转 Excel",
-      "toPowerPoint": "转 PowerPoint",
+      "toWord": "转Word",
+      "toExcel": "转Excel",
+      "toPowerPoint": "转PowerPoint",
       "toImages": "转图像",
       "toText": "转文本",
       "ocr": "文字识别",
@@ -171,14 +171,14 @@
     "comments": "批注",
     "properties": "属性",
     "empty": "此处暂无内容",
-    "bookmarkDefault": "第 {{page}} 页",
+    "bookmarkDefault": "第{{page}}页",
     "bookmarkAdd": "为当前页添加书签",
     "bookmarkRename": "重命名",
     "bookmarkSetTarget": "指向当前页",
     "bookmarkIndent": "降级（成为上一个书签的子项）",
     "bookmarkOutdent": "升级",
     "bookmarkDelete": "删除",
-    "bookmarksEmpty": "暂无书签。点击 + 为当前页添加一个。",
+    "bookmarksEmpty": "暂无书签。点击+为当前页添加一个。",
     "attachmentAdd": "添加附件…",
     "attachmentSave": "保存附件",
     "attachmentDelete": "删除附件",
@@ -206,7 +206,7 @@
       "fontDownload": "无法加载中文／日文字体，此次编辑未应用。请连接网络后重试。",
       "fontCoverage": "字体不支持输入的部分字符，此次编辑未应用。",
       "title": "出了点问题",
-      "invalidFile": "“{{name}}”不是有效的 PDF 文件。",
+      "invalidFile": "“{{name}}”不是有效的PDF文件。",
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
       "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。",
       "unexpected": "无法完成此操作，请重试。"
@@ -217,7 +217,7 @@
       "current": "当前页",
       "selected": "已选择（{{count}}）",
       "range": "范围",
-      "rangePlaceholder": "例如 1-3, 5, 8-"
+      "rangePlaceholder": "例如1-3, 5, 8-"
     },
     "text": {
       "font": "字体",
@@ -227,7 +227,7 @@
     "insert": {
       "title": "插入页面",
       "blank": "空白页",
-      "fromFile": "从 PDF 文件",
+      "fromFile": "从PDF文件",
       "count": "页数",
       "size": "页面大小",
       "sizeCurrent": "与当前页相同",
@@ -237,8 +237,8 @@
       "allPages": "所有页面",
       "position": "位置",
       "atStart": "在开头",
-      "beforeCurrent": "在第 {{page}} 页之前",
-      "afterCurrent": "在第 {{page}} 页之后",
+      "beforeCurrent": "在第{{page}}页之前",
+      "afterCurrent": "在第{{page}}页之后",
       "atEnd": "在末尾",
       "beforePage": "在指定页之前",
       "submit": "插入"
@@ -246,7 +246,7 @@
     "delete": {
       "title": "删除页面",
       "keepOne": "文档必须至少保留一页。",
-      "submit": "删除 {{count}} 页"
+      "submit": "删除{{count}}页"
     },
     "extract": {
       "title": "提取页面",
@@ -266,13 +266,13 @@
       "ranges": "自定义范围",
       "rangesLabel": "范围",
       "rangesHint": "用分号分隔各部分：1-3; 4-6; 7-",
-      "zipNote": "各部分将一起保存为一个 ZIP 文件。",
+      "zipNote": "各部分将一起保存为一个ZIP文件。",
       "submit": "拆分…"
     },
     "compress": {
       "title": "压缩",
       "currentSize": "当前大小：{{size}}",
-      "high": "高质量（图像最高 300 dpi）",
+      "high": "高质量（图像最高300 dpi）",
       "medium": "均衡（150 dpi）",
       "low": "文件最小（96 dpi）",
       "removeMetadata": "删除文档元数据",
@@ -319,7 +319,7 @@
       "image": "图像",
       "textLabel": "水印文字",
       "imageFile": "图像文件",
-      "scale": "宽度（占页面的 %）",
+      "scale": "宽度（占页面的%）",
       "opacity": "不透明度（%）",
       "rotation": "旋转角度（°）",
       "position": "位置",
@@ -355,7 +355,7 @@
       "file": "文件",
       "size": "大小",
       "pages": "页数",
-      "producer": "PDF 生成程序",
+      "producer": "PDF生成程序",
       "created": "创建时间",
       "modified": "修改时间",
       "security": "安全性",
@@ -365,7 +365,7 @@
     },
     "protect": {
       "title": "密码保护",
-      "body": "使用 AES-256 加密本文档。",
+      "body": "使用AES-256加密本文档。",
       "userPassword": "打开文档的密码",
       "userHint": "留空则无需密码即可打开。",
       "confirm": "确认密码",
@@ -396,17 +396,17 @@
     },
     "applyRedactions": {
       "title": "应用涂黑",
-      "body": "将应用 {{count}} 处涂黑标记。",
+      "body": "将应用{{count}}处涂黑标记。",
       "none": "尚未标记任何涂黑内容。请先使用“标记文本”或“标记区域”。",
       "warning": "应用后会永久删除标记内容、受影响的表单字段及相关批注，并重写文件，使已有数字签名失效。",
       "rasterize": "同时将受影响的页面转换为图像",
       "rasterizeHint": "删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。",
       "submit": "应用",
-      "done": "已应用 {{count}} 处涂黑。"
+      "done": "已应用{{count}}处涂黑。"
     },
     "createId": {
       "title": "新建数字身份",
-      "body": "创建自签名证书并保存为 .p12 文件。",
+      "body": "创建自签名证书并保存为.p12文件。",
       "name": "姓名",
       "email": "电子邮件",
       "organization": "组织",
@@ -423,7 +423,7 @@
       "digitalId": "数字身份",
       "selfSigned": "自签名",
       "change": "更改",
-      "chooseFile": "选择 .p12 文件…",
+      "chooseFile": "选择.p12文件…",
       "idPassword": "身份密码",
       "load": "加载",
       "createNew": "新建数字身份…",
@@ -455,13 +455,13 @@
       "downloadHint": "首次使用某种语言时会下载对应的语言数据。",
       "skip": "跳过已包含文本的页面",
       "submit": "识别",
-      "done": "文字识别完成：已处理 {{pages}} 页，跳过 {{skipped}} 页，共 {{words}} 个词。"
+      "done": "文字识别完成：已处理{{pages}}页，跳过{{skipped}}页，共{{words}}个词。"
     },
     "extractText": {
       "title": "提取文本",
       "submit": "提取",
       "copy": "复制",
-      "save": "保存为 .txt…",
+      "save": "保存为.txt…",
       "copied": "文本已复制到剪贴板。"
     },
     "print": {
@@ -473,7 +473,7 @@
       "hint": "页面将渲染为图像并交给系统打印对话框。",
       "submit": "打印…",
       "permissionDenied": "此文档不允许打印。",
-      "highQualityDenied": "此文档仅允许以 150 DPI 或更低的分辨率打印。"
+      "highQualityDenied": "此文档仅允许以150 DPI或更低的分辨率打印。"
     }
   },
   "common": {
@@ -508,15 +508,15 @@
       "outline": "轮廓",
       "picker": {
         "device": "此设备上",
-        "gladoffice": "GladOffice 字体",
+        "gladoffice": "GladOffice字体",
         "document": "此文档中",
         "listAll": "显示此设备上的所有字体",
         "unavailable": "此设备上不可用",
-        "search": "搜索 {{count}} 种字体…",
+        "search": "搜索{{count}}种字体…",
         "noMatch": "没有匹配的字体"
       },
-      "notEmbedded": "无法从此设备读取 {{family}}，因此改用标准字体。若要嵌入，请在字体列表中选择“显示此设备上的所有字体”并允许访问，或选择 GladOffice 字体。",
-      "restrictedLicense": "{{family}} 的许可不允许将其嵌入 PDF，因此改用标准字体。"
+      "notEmbedded": "无法从此设备读取{{family}}，因此改用标准字体。若要嵌入，请在字体列表中选择“显示此设备上的所有字体”并允许访问，或选择GladOffice字体。",
+      "restrictedLicense": "{{family}}的许可不允许将其嵌入PDF，因此改用标准字体。"
     },
     "align": {
       "left": "左对齐",
@@ -544,7 +544,7 @@
       "rotateCcw": "向左旋转",
       "flipH": "水平翻转",
       "flipV": "垂直翻转",
-      "transform": "旋转 / 翻转"
+      "transform": "旋转/翻转"
     },
     "arrange": {
       "front": "置于顶层",
@@ -568,7 +568,7 @@
     },
     "properties": {
       "nothing": "在页面上选择文本或图像即可查看其属性。",
-      "many": "已选择 {{count}} 个对象",
+      "many": "已选择{{count}}个对象",
       "type": "类型",
       "text": "文本",
       "image": "图像",
@@ -594,9 +594,9 @@
   },
   "layout": {
     "menu": {
-      "rotateRight": "向右旋转 90°",
-      "rotateLeft": "向左旋转 90°",
-      "rotate180": "旋转 180°",
+      "rotateRight": "向右旋转90°",
+      "rotateLeft": "向左旋转90°",
+      "rotate180": "旋转180°",
       "rotateAllRight": "所有页面向右旋转",
       "rotateAllLeft": "所有页面向左旋转",
       "insertBefore": "在此页前插入空白页",
@@ -619,7 +619,7 @@
     "annotation": "批注"
   },
   "comments": {
-    "count": "{{count}} 条批注",
+    "count": "{{count}}条批注",
     "empty": "暂无批注。使用“审阅”工具添加高亮、便笺和形状。",
     "anonymous": "匿名",
     "noText": "（无文本）",
@@ -635,7 +635,7 @@
   },
   "find": {
     "placeholder": "在文档中查找…",
-    "count": "第 {{current}} 项，共 {{total}} 项",
+    "count": "第{{current}}项，共{{total}}项",
     "none": "无匹配项",
     "prev": "上一个匹配项",
     "next": "下一个匹配项",
@@ -656,13 +656,13 @@
     "place": "放置签名",
     "blackAndWhite": "黑白",
     "fillField": "添加可视签名",
-    "visualHint": "这会在字段中放置一个可视标记，不会对 PDF 进行数字签名。"
+    "visualHint": "这会在字段中放置一个可视标记，不会对PDF进行数字签名。"
   },
   "forms": {
     "signatureHint": "拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。",
     "name": "名称",
     "tooltip": "提示文字",
-    "tooltipSigned": "此 PDF 已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。",
+    "tooltipSigned": "此PDF已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。",
     "value": "值",
     "options": "选项（每行一个）",
     "exportValue": "导出值",
@@ -678,7 +678,7 @@
     "background": "背景",
     "none": "无",
     "delete": "删除域",
-    "imported": "已填写 {{count}} 个字段",
+    "imported": "已填写{{count}}个字段",
     "fill": {
       "group": "填写表单",
       "previous": "上一个字段",
@@ -688,12 +688,12 @@
       "check": "对勾",
       "cross": "叉号",
       "complete": "所有必填字段均已填写。",
-      "missing_one": "请填写 {{count}} 个必填字段。",
-      "missing_other": "请填写 {{count}} 个必填字段。",
-      "missing_zero": "请填写 {{count}} 个必填字段。",
-      "missing_two": "请填写 {{count}} 个必填字段。",
-      "missing_few": "请填写 {{count}} 个必填字段。",
-      "missing_many": "请填写 {{count}} 个必填字段。",
+      "missing_one": "请填写{{count}}个必填字段。",
+      "missing_other": "请填写{{count}}个必填字段。",
+      "missing_zero": "请填写{{count}}个必填字段。",
+      "missing_two": "请填写{{count}}个必填字段。",
+      "missing_few": "请填写{{count}}个必填字段。",
+      "missing_many": "请填写{{count}}个必填字段。",
       "rejected": "字段值未被接受。请修正后再完成填写。",
       "unavailable": "目前无法填写此表单。"
     },
@@ -703,16 +703,16 @@
       "available": "此表单包含计算或验证脚本。开启“表单 ▸ 运行脚本”即可使用。",
       "invalidTitle": "无效的值",
       "invalidValue": "表单的验证脚本拒绝了此值。",
-      "rangeBoth": "值必须介于 {{min}} 和 {{max}} 之间。",
-      "rangeMin": "值必须大于或等于 {{min}}。",
-      "rangeMax": "值必须小于或等于 {{max}}。",
+      "rangeBoth": "值必须介于{{min}}和{{max}}之间。",
+      "rangeMin": "值必须大于或等于{{min}}。",
+      "rangeMax": "值必须小于或等于{{max}}。",
       "error": "字段“{{field}}”的表单脚本出错：{{message}}"
     },
     "xfa": {
-      "title": "XFA 表单",
-      "openMessage": "此 PDF 包含 XFA 表单。GladOffice 仅支持 AcroForm 字段；XFA 字段可能无法正常显示或工作。",
-      "saveTitle": "保存此 XFA 表单？",
-      "saveMessage": "保存此 PDF 可能导致 XFA 表单数据丢失。继续前请保留原始文件的副本。",
+      "title": "XFA表单",
+      "openMessage": "此PDF包含XFA表单。GladOffice仅支持AcroForm字段；XFA字段可能无法正常显示或工作。",
+      "saveTitle": "保存此XFA表单？",
+      "saveMessage": "保存此PDF可能导致XFA表单数据丢失。继续前请保留原始文件的副本。",
       "continueSave": "仍然保存"
     }
   },
@@ -749,16 +749,16 @@
       "3": "允许填写表单、签名和批注。"
     },
     "trustStore": "受信任证书",
-    "trustHelp": "请从可信来源导入证书，并核对 SHA-256 指纹后再添加。这些信任设置仅保存在本机。",
-    "expires": "有效期至 {{date}}",
+    "trustHelp": "请从可信来源导入证书，并核对SHA-256指纹后再添加。这些信任设置仅保存在本机。",
+    "expires": "有效期至{{date}}",
     "importCertificates": "选择证书…",
     "trustSelected": "信任选中的证书",
     "addTimestamp": "添加可信时间戳",
     "timestampServer": "时间戳服务器",
-    "timestampHelp": "请先在「保护 → 受信任证书」中导入时间戳机构的根证书。仅签名摘要会发送到此 HTTPS 服务器；服务器需允许浏览器访问。",
+    "timestampHelp": "请先在“保护 → 受信任证书”中导入时间戳机构的根证书。仅签名摘要会发送到此HTTPS服务器；服务器需允许浏览器访问。",
     "addValidationData": "添加验证资料…",
     "evidenceFiles": "个文件",
-    "validationHelp": "可选的 DER 证书、证书吊销列表和 OCSP 响应会嵌入文档，供离线验证使用。签名面板会显示资料是否完整并通过验证。",
+    "validationHelp": "可选的DER证书、证书吊销列表和OCSP响应会嵌入文档，供离线验证使用。签名面板会显示资料是否完整并通过验证。",
     "verifying": "正在验证签名…",
     "trustedChain": "证书链受信任",
     "untrustedChain": "证书链尚未受信任",
@@ -770,11 +770,11 @@
       "absent": "未嵌入吊销资料"
     },
     "certificateUnreadable": "此文件不包含可读取的证书。",
-    "certificateTooLarge": "证书文件大于 2 MB。",
-    "tooManyCertificates": "受信任证书最多 100 个。"
+    "certificateTooLarge": "证书文件大于2 MB。",
+    "tooManyCertificates": "受信任证书最多100个。"
   },
   "bates": {
-    "title": "Bates 编号",
+    "title": "Bates编号",
     "prefix": "前缀",
     "suffix": "后缀",
     "start": "起始编号",
@@ -782,10 +782,10 @@
   },
   "compare": {
     "title": "文档对比",
-    "choose": "选择第二个 PDF…",
-    "password": "第二个 PDF 的密码（如需要）",
+    "choose": "选择第二个PDF…",
+    "password": "第二个PDF的密码（如需要）",
     "run": "开始对比",
-    "summary": "共 {{total}} 页，其中 {{changed}} 页有差异",
+    "summary": "共{{total}}页，其中{{changed}}页有差异",
     "page": "页面",
     "view": "视图",
     "difference": "差异",
@@ -808,7 +808,7 @@
     "perimeter": "周长",
     "area": "面积",
     "unit": "单位",
-    "scale": "比例 1 :",
+    "scale": "比例1 :",
     "help": "距离测量请点击两个端点，周长或面积测量请依次点击闭合多边形的顶点。结果以批注和独立标签保存；之后修改形状不会重新计算数值。",
     "calibrate": "校准比例",
     "calibrationHelp": "点击已知距离的两个端点，输入实际长度后应用。此窗口中的测量共用该校准比例。",
@@ -819,45 +819,45 @@
   },
   "batch": {
     "title": "批量处理",
-    "help": "最多选择 100 个 PDF（合计 256 MB）。操作按下方顺序应用于每一页，Bates 编号按文件列表顺序在成功文件间连续递增。原文件不变，结果及报告可下载为 ZIP。",
-    "choose": "选择 PDF…",
-    "password": "PDF 密码",
+    "help": "最多选择100个PDF（合计256 MB）。操作按下方顺序应用于每一页，Bates编号按文件列表顺序在成功文件间连续递增。原文件不变，结果及报告可下载为ZIP。",
+    "choose": "选择PDF…",
+    "password": "PDF密码",
     "moveUp": "上移",
     "moveDown": "下移",
     "operations": "按以下顺序执行",
     "rotate": "旋转所有页面",
     "watermark": "添加文字水印",
-    "bates": "连续 Bates 编号",
+    "bates": "连续Bates编号",
     "flatten": "扁平化批注和表单",
     "compress": "压缩图片",
     "allowSigned": "允许使数字签名失效（否则跳过已签名文件）",
     "done": "已完成",
     "failed": "失败",
     "cancelled": "已取消",
-    "result": "已完成 {{count}} / {{total}} 个文件。ZIP 中的报告包含失败和取消记录。",
+    "result": "已完成{{count}} / {{total}}个文件。ZIP中的报告包含失败和取消记录。",
     "run": "开始处理",
-    "download": "下载 ZIP 和报告"
+    "download": "下载ZIP和报告"
   },
   "html": {
-    "title": "HTML 转 PDF",
-    "help": "将 UTF-8 HTML 文件或粘贴的代码转换为图片页面，保留基本布局、文字样式、表格和内嵌 PNG/JPEG 图片。脚本及外部资源会被忽略，输出中的文字不可选中；如有需要，可随后运行 OCR。最多 5 MB、100 页。",
-    "choose": "选择 HTML 文件…",
-    "source": "HTML 源码",
+    "title": "HTML转PDF",
+    "help": "将UTF-8 HTML文件或粘贴的代码转换为图片页面，保留基本布局、文字样式、表格和内嵌PNG/JPEG图片。脚本及外部资源会被忽略，输出中的文字不可选中；如有需要，可随后运行OCR。最多5 MB、100页。",
+    "choose": "选择HTML文件…",
+    "source": "HTML源码",
     "pageSize": "纸张大小",
     "margin": "页边距（pt）",
-    "convert": "生成 PDF",
-    "tooLarge": "HTML 文件不得超过 5 MB"
+    "convert": "生成PDF",
+    "tooLarge": "HTML文件不得超过5 MB"
   },
   "convert": {
-    "pageProgress": "第 {{page}} 页，共 {{total}} 页",
-    "scannedNotice": "大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行 OCR 以获得可编辑的文字。",
+    "pageProgress": "第{{page}}页，共{{total}}页",
+    "scannedNotice": "大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行OCR以获得可编辑的文字。",
     "noImages": "未找到图像"
   },
   "imageTools": {
     "crop": "裁剪图像",
     "cutout": "移除背景",
     "opacity": "图像不透明度",
-    "cropHint": "拖动裁剪手柄或使用方向键。Enter 应用；Escape 取消。",
+    "cropHint": "拖动裁剪手柄或使用方向键。Enter应用；Escape取消。",
     "preview": "图像预览",
     "cropSelection": "裁剪选区",
     "topLeft": "左上裁剪手柄",
@@ -869,17 +869,17 @@
     "unavailable": "此图像已无法编辑。请重新选择后重试。"
   },
   "pageTools": {
-    "paperHint": "将全部 {{count}} 页缩放至所选纸张尺寸。",
-    "nupHint": "将全部 {{count}} 页排入新的纸张。",
+    "paperHint": "将全部{{count}}页缩放至所选纸张尺寸。",
+    "nupHint": "将全部{{count}}页排入新的纸张。",
     "perSheet": "每张纸的页数",
     "direction": "页面排列顺序",
     "horizontal": "横向",
     "vertical": "纵向",
     "separator": "显示分隔线",
-    "countError": "请输入 2 到 16 之间的整数。",
-    "gridHint": "将 {{count}} 页中的每一页按网格拆分。",
+    "countError": "请输入2到16之间的整数。",
+    "gridHint": "将{{count}}页中的每一页按网格拆分。",
     "perPage": "每个源页面拆分页数",
-    "splitCount": "1 页拆为 {{count}} 页",
+    "splitCount": "1页拆为{{count}}页",
     "openResult": "打开结果",
     "preview": "布局预览",
     "orientation": "方向",

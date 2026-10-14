@@ -94,6 +94,26 @@ test.describe('Home on a desktop', () => {
   })
 })
 
+test('the interface autospaces CJK and Latin; document content does not', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const autospace = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('text-autospace'))
+  // browsers without the property report nothing; Chromium supports it
+  test.skip((await autospace('html')) === '', 'text-autospace is not supported here')
+  expect(await autospace('html')).toBe('normal')
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = page.frameLocator('iframe[data-editor-kind="slides"]').last()
+  const slide = frame.locator('[data-artboard-page]:not([data-page-thumb] *)').first()
+  await expect(slide).toBeVisible()
+  expect(
+    await slide.evaluate((el) => getComputedStyle(el).getPropertyValue('text-autospace')),
+  ).toBe('no-autospace')
+})
+
 // The longest translations, where editor chrome is most likely to run out of room.
 const longest = ['de', 'ru', 'fr', 'pl', 'nl', 'vi'] as const
 

@@ -35,10 +35,10 @@ describe('AI panel languages', () => {
 
   it('shows the panel and validation errors in the requested language', async () => {
     const root = await mount('zh')
-    expect(root.querySelector('summary')!.textContent).toBe('AI 服务商与本地密钥设置')
+    expect(root.querySelector('summary')!.textContent).toBe('AI服务商与本地密钥设置')
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
-      expect(root.getElementById('settings-status')!.textContent).toBe('请输入你自己的 API 密钥。'),
+      expect(root.getElementById('settings-status')!.textContent).toBe('请输入你自己的API密钥。'),
     )
   })
 

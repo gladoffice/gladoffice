@@ -2,17 +2,17 @@
   "app": {
     "untitled": "名称未設定.pdf",
     "largeFile": "「{{name}}」は大きなファイルです（{{size}} MB）。開いたり編集したりすると動作が遅くなる場合があります。",
-    "saveFailed": "PDF を保存できませんでした。編集内容は開いたままです。"
+    "saveFailed": "PDFを保存できませんでした。編集内容は開いたままです。"
   },
   "welcome": {
-    "open": "PDF を開く",
-    "new": "新規空白 PDF",
-    "dropHint": "または PDF をこのウィンドウのどこにでもドロップ"
+    "open": "PDFを開く",
+    "new": "新規空白PDF",
+    "dropHint": "またはPDFをこのウィンドウのどこにでもドロップ"
   },
   "file": {
     "print": "印刷…",
     "properties": "プロパティ…",
-    "cjkRegion": "CJK 字形",
+    "cjkRegion": "CJK字形",
     "cjkAuto": "自動",
     "cjkSC": "簡体字中国語",
     "cjkTC": "繁体字中国語",
@@ -36,8 +36,8 @@
       "create": "作成",
       "markup": "マークアップ",
       "find": "検索",
-      "toPdf": "PDF に変換",
-      "fromPdf": "PDF から変換",
+      "toPdf": "PDFに変換",
+      "fromPdf": "PDFから変換",
       "ocr": "OCR",
       "extract": "抽出",
       "comments": "コメント",
@@ -68,16 +68,16 @@
       "typeText": "テキストを入力",
       "quickSign": "QuickSign",
       "combine": "結合",
-      "toWord": "Word に変換",
+      "toWord": "Wordに変換",
       "highlight": "ハイライト",
       "note": "ノート",
       "find": "検索"
     },
     "convert": {
       "fromImages": "画像から",
-      "toWord": "Word に変換",
-      "toExcel": "Excel に変換",
-      "toPowerPoint": "PowerPoint に変換",
+      "toWord": "Wordに変換",
+      "toExcel": "Excelに変換",
+      "toPowerPoint": "PowerPointに変換",
       "toImages": "画像に変換",
       "toText": "テキストに変換",
       "ocr": "OCR",
@@ -135,7 +135,7 @@
       "sign": "署名",
       "certify": "認証",
       "validate": "検証",
-      "digitalId": "新しい電子 ID",
+      "digitalId": "新しい電子ID",
       "redactText": "テキストをマーク",
       "redactArea": "領域をマーク",
       "applyRedactions": "適用",
@@ -171,14 +171,14 @@
     "comments": "コメント",
     "properties": "プロパティ",
     "empty": "まだ何もありません",
-    "bookmarkDefault": "{{page}} ページ",
+    "bookmarkDefault": "{{page}}ページ",
     "bookmarkAdd": "現在のページのしおりを追加",
     "bookmarkRename": "名前の変更",
     "bookmarkSetTarget": "現在のページを指定",
     "bookmarkIndent": "インデント（前のしおりの子にする）",
     "bookmarkOutdent": "インデント解除",
     "bookmarkDelete": "削除",
-    "bookmarksEmpty": "しおりがありません。+ で現在のページのしおりを追加できます。",
+    "bookmarksEmpty": "しおりがありません。+で現在のページのしおりを追加できます。",
     "attachmentAdd": "ファイルを添付…",
     "attachmentSave": "添付ファイルを保存",
     "attachmentDelete": "添付ファイルを削除",
@@ -206,7 +206,7 @@
       "fontDownload": "中国語/日本語フォントを読み込めませんでした。編集は適用されていません。インターネットに接続して、もう一度お試しください。",
       "fontCoverage": "このフォントには、これらの文字がすべて含まれているわけではありません。編集は適用されていません。",
       "title": "問題が発生しました",
-      "invalidFile": "「{{name}}」は有効な PDF ファイルではありません。",
+      "invalidFile": "「{{name}}」は有効なPDFファイルではありません。",
       "unsupportedSecurity": "「{{name}}」はサポートされていないセキュリティ ハンドラーを使用しています。",
       "outOfMemory": "「{{name}}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。",
       "unexpected": "完了できませんでした。もう一度お試しください。"
@@ -227,7 +227,7 @@
     "insert": {
       "title": "ページを挿入",
       "blank": "空白ページ",
-      "fromFile": "PDF ファイルから",
+      "fromFile": "PDFファイルから",
       "count": "ページ数",
       "size": "ページ サイズ",
       "sizeCurrent": "現在のページと同じ",
@@ -237,16 +237,16 @@
       "allPages": "すべてのページ",
       "position": "位置",
       "atStart": "先頭",
-      "beforeCurrent": "{{page}} ページの前",
-      "afterCurrent": "{{page}} ページの後",
+      "beforeCurrent": "{{page}}ページの前",
+      "afterCurrent": "{{page}}ページの後",
       "atEnd": "末尾",
       "beforePage": "次のページの前",
       "submit": "挿入"
     },
     "delete": {
       "title": "ページを削除",
-      "keepOne": "ドキュメントには少なくとも 1 ページが必要です。",
-      "submit": "{{count}} ページを削除"
+      "keepOne": "ドキュメントには少なくとも1ページが必要です。",
+      "submit": "{{count}}ページを削除"
     },
     "extract": {
       "title": "ページを抽出",
@@ -266,13 +266,13 @@
       "ranges": "範囲を指定",
       "rangesLabel": "範囲",
       "rangesHint": "セミコロンで区切ります: 1-3; 4-6; 7-",
-      "zipNote": "分割したファイルは 1 つの ZIP ファイルにまとめて保存されます。",
+      "zipNote": "分割したファイルは1つのZIPファイルにまとめて保存されます。",
       "submit": "分割…"
     },
     "compress": {
       "title": "圧縮",
       "currentSize": "現在のサイズ: {{size}}",
-      "high": "高画質（画像は最大 300 dpi）",
+      "high": "高画質（画像は最大300 dpi）",
       "medium": "標準（150 dpi）",
       "low": "最小ファイル サイズ（96 dpi）",
       "removeMetadata": "ドキュメントのメタデータを削除",
@@ -319,7 +319,7 @@
       "image": "画像",
       "textLabel": "透かしのテキスト",
       "imageFile": "画像ファイル",
-      "scale": "幅（ページに対する %）",
+      "scale": "幅（ページに対する%）",
       "opacity": "不透明度（%）",
       "rotation": "回転（°）",
       "position": "位置",
@@ -339,7 +339,7 @@
     },
     "link": {
       "title": "リンクを追加",
-      "web": "Web アドレスを開く",
+      "web": "Webアドレスを開く",
       "url": "URL",
       "page": "このドキュメント内のページへ移動",
       "pageNumber": "ページ",
@@ -355,7 +355,7 @@
       "file": "ファイル",
       "size": "サイズ",
       "pages": "ページ数",
-      "producer": "PDF 変換",
+      "producer": "PDF変換",
       "created": "作成日",
       "modified": "更新日",
       "security": "セキュリティ",
@@ -365,7 +365,7 @@
     },
     "protect": {
       "title": "パスワード保護",
-      "body": "AES-256 でドキュメントを暗号化します。",
+      "body": "AES-256でドキュメントを暗号化します。",
       "userPassword": "開くためのパスワード",
       "userHint": "空のままにすると、パスワードなしで開けます。",
       "confirm": "パスワードの確認",
@@ -396,37 +396,37 @@
     },
     "applyRedactions": {
       "title": "墨消しを適用",
-      "body": "{{count}} 件の墨消しマークを適用します。",
+      "body": "{{count}}件の墨消しマークを適用します。",
       "none": "墨消し対象がマークされていません。先に「テキストをマーク」または「領域をマーク」を使用してください。",
       "warning": "適用すると、マークした内容、該当するフォーム フィールド、リンクされたコメントが完全に削除されます。ファイルが書き換えられ、既存の電子署名は無効になります。",
       "rasterize": "該当ページを画像に変換する",
       "rasterizeHint": "これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。",
       "submit": "適用",
-      "done": "{{count}} 件の墨消しを適用しました。"
+      "done": "{{count}}件の墨消しを適用しました。"
     },
     "createId": {
-      "title": "新しい電子 ID",
-      "body": "自己署名証明書を作成し、.p12 ファイルとして保存します。",
+      "title": "新しい電子ID",
+      "body": "自己署名証明書を作成し、.p12ファイルとして保存します。",
       "name": "名前",
       "email": "メール",
       "organization": "組織",
       "password": "パスワード",
       "confirm": "確認",
       "validity": "有効期間（年）",
-      "selfSignedNote": "自己署名 ID では、署名後にドキュメントが変更されていないことは証明できますが、他の閲覧者には署名者が検証済みとは表示されません。",
+      "selfSignedNote": "自己署名IDでは、署名後にドキュメントが変更されていないことは証明できますが、他の閲覧者には署名者が検証済みとは表示されません。",
       "submit": "作成",
-      "done": "電子 ID「{{name}}」を作成しました。"
+      "done": "電子ID「{{name}}」を作成しました。"
     },
     "sign": {
       "title": "ドキュメントに署名",
       "certifyTitle": "ドキュメントを認証",
-      "digitalId": "電子 ID",
+      "digitalId": "電子ID",
       "selfSigned": "自己署名",
       "change": "変更",
-      "chooseFile": ".p12 ファイルを選択…",
-      "idPassword": "ID のパスワード",
+      "chooseFile": ".p12ファイルを選択…",
+      "idPassword": "IDのパスワード",
       "load": "読み込む",
-      "createNew": "新しい電子 ID を作成…",
+      "createNew": "新しい電子IDを作成…",
       "visible": "ドラッグした枠内に目に見える署名が描画されます。",
       "invisible": "署名は表示されません。表示される署名を配置するには、署名ツールを使用してページ上で枠をドラッグしてください。",
       "reason": "理由（任意）",
@@ -455,13 +455,13 @@
       "downloadHint": "言語データは初回使用時にダウンロードされます。",
       "skip": "すでにテキストを含むページをスキップ",
       "submit": "認識",
-      "done": "OCR が完了しました: {{pages}} ページを処理、{{skipped}} ページをスキップ、{{words}} 語。"
+      "done": "OCRが完了しました: {{pages}}ページを処理、{{skipped}}ページをスキップ、{{words}}語。"
     },
     "extractText": {
       "title": "テキストを抽出",
       "submit": "抽出",
       "copy": "コピー",
-      "save": ".txt として保存…",
+      "save": ".txtとして保存…",
       "copied": "テキストをクリップボードにコピーしました。"
     },
     "print": {
@@ -508,15 +508,15 @@
       "outline": "輪郭",
       "picker": {
         "device": "このデバイス上",
-        "gladoffice": "GladOffice のフォント",
+        "gladoffice": "GladOfficeのフォント",
         "document": "このドキュメント内",
         "listAll": "このデバイスのフォントをすべて表示",
         "unavailable": "このデバイスでは利用できません",
-        "search": "{{count}} 個のフォントを検索…",
+        "search": "{{count}}個のフォントを検索…",
         "noMatch": "一致するフォントがありません"
       },
-      "notEmbedded": "{{family}} をこのデバイスから読み込めなかったため、代わりに標準フォントを使用します。埋め込むには、フォントの一覧で「このデバイスのフォントをすべて表示」を選んでアクセスを許可するか、GladOffice のフォントを選んでください。",
-      "restrictedLicense": "{{family}} のライセンスでは PDF への埋め込みが許可されていないため、代わりに標準フォントを使用します。"
+      "notEmbedded": "{{family}}をこのデバイスから読み込めなかったため、代わりに標準フォントを使用します。埋め込むには、フォントの一覧で「このデバイスのフォントをすべて表示」を選んでアクセスを許可するか、GladOfficeのフォントを選んでください。",
+      "restrictedLicense": "{{family}}のライセンスではPDFへの埋め込みが許可されていないため、代わりに標準フォントを使用します。"
     },
     "align": {
       "left": "左揃え",
@@ -526,8 +526,8 @@
     "paragraph": {
       "merge": "結合",
       "ungroup": "グループ解除",
-      "wrapOn": "折り返し: オン",
-      "wrapOff": "折り返し: オフ"
+      "wrapOn": "折り返し:オン",
+      "wrapOff": "折り返し:オフ"
     },
     "case": {
       "upper": "すべて大文字",
@@ -568,7 +568,7 @@
     },
     "properties": {
       "nothing": "ページ上のテキストまたは画像を選択すると、そのプロパティが表示されます。",
-      "many": "{{count}} 個のオブジェクトを選択中",
+      "many": "{{count}}個のオブジェクトを選択中",
       "type": "種類",
       "text": "テキスト",
       "image": "画像",
@@ -589,13 +589,13 @@
       "stamp": "スタンプ"
     },
     "run": {
-      "lockedTitle": "ロック中: 編集するにはロックを解除してください"
+      "lockedTitle": "ロック中:編集するにはロックを解除してください"
     }
   },
   "layout": {
     "menu": {
-      "rotateRight": "右に 90° 回転",
-      "rotateLeft": "左に 90° 回転",
+      "rotateRight": "右に90° 回転",
+      "rotateLeft": "左に90° 回転",
       "rotate180": "180° 回転",
       "rotateAllRight": "すべてのページを右に回転",
       "rotateAllLeft": "すべてのページを左に回転",
@@ -619,7 +619,7 @@
     "annotation": "注釈"
   },
   "comments": {
-    "count": "{{count}} 件のコメント",
+    "count": "{{count}}件のコメント",
     "empty": "コメントはまだありません。校閲ツールを使って、ハイライト、ノート、図形を追加できます。",
     "anonymous": "匿名",
     "noText": "（テキストなし）",
@@ -631,7 +631,7 @@
     "marginLabel": "ページのコメント",
     "edit": "コメントを編集",
     "saveFailed": "コメントを保存できませんでした。下書きはここに残っています。",
-    "unnamedThread": "このインポートされたコメントには永続的な ID がありません。ここで読むことができます。"
+    "unnamedThread": "このインポートされたコメントには永続的なIDがありません。ここで読むことができます。"
   },
   "find": {
     "placeholder": "ドキュメント内を検索…",
@@ -656,15 +656,15 @@
     "place": "署名を配置",
     "blackAndWhite": "白黒",
     "fillField": "署名画像を追加",
-    "visualHint": "フィールドに見た目の署名を配置します。PDF にデジタル署名は付きません。"
+    "visualHint": "フィールドに見た目の署名を配置します。PDFにデジタル署名は付きません。"
   },
   "forms": {
     "signatureHint": "ドラッグして空の署名フィールドを配置します。署名するには「保護 ▸ 署名」を使用します。",
     "name": "名前",
     "tooltip": "ヒント",
-    "tooltipSigned": "この PDF はデジタル署名されています。フィールドのヒントを変更すると署名が無効になるため、ヒントは変更されませんでした。",
+    "tooltipSigned": "このPDFはデジタル署名されています。フィールドのヒントを変更すると署名が無効になるため、ヒントは変更されませんでした。",
     "value": "値",
-    "options": "オプション（1 行に 1 つ）",
+    "options": "オプション（1行に1つ）",
     "exportValue": "書き出す値",
     "readOnly": "読み取り専用",
     "required": "必須",
@@ -678,7 +678,7 @@
     "background": "背景",
     "none": "なし",
     "delete": "フィールドを削除",
-    "imported": "{{count}} 個のフィールドに入力しました",
+    "imported": "{{count}}個のフィールドに入力しました",
     "fill": {
       "group": "フォームに入力",
       "previous": "前のフィールド",
@@ -688,12 +688,12 @@
       "check": "チェックマーク",
       "cross": "バツ印",
       "complete": "すべての必須フィールドに入力済みです。",
-      "missing_one": "必須フィールド {{count}} 個に入力してください。",
-      "missing_other": "必須フィールド {{count}} 個に入力してください。",
-      "missing_zero": "必須フィールド {{count}} 個に入力してください。",
-      "missing_two": "必須フィールド {{count}} 個に入力してください。",
-      "missing_few": "必須フィールド {{count}} 個に入力してください。",
-      "missing_many": "必須フィールド {{count}} 個に入力してください。",
+      "missing_one": "必須フィールド{{count}}個に入力してください。",
+      "missing_other": "必須フィールド{{count}}個に入力してください。",
+      "missing_zero": "必須フィールド{{count}}個に入力してください。",
+      "missing_two": "必須フィールド{{count}}個に入力してください。",
+      "missing_few": "必須フィールド{{count}}個に入力してください。",
+      "missing_many": "必須フィールド{{count}}個に入力してください。",
       "rejected": "フィールドの値が受け付けられませんでした。入力を完了する前に修正してください。",
       "unavailable": "現在、このフォームには入力できません。"
     },
@@ -703,16 +703,16 @@
       "available": "このフォームには計算スクリプトまたは検証スクリプトがあります。使用するには「フォーム ▸ スクリプトを実行」をオンにしてください。",
       "invalidTitle": "無効な値",
       "invalidValue": "フォームの検証スクリプトにより、この値は拒否されました。",
-      "rangeBoth": "値は {{min}} 以上 {{max}} 以下にしてください。",
-      "rangeMin": "値は {{min}} 以上にしてください。",
-      "rangeMax": "値は {{max}} 以下にしてください。",
+      "rangeBoth": "値は{{min}}以上{{max}}以下にしてください。",
+      "rangeMin": "値は{{min}}以上にしてください。",
+      "rangeMax": "値は{{max}}以下にしてください。",
       "error": "フィールド「{{field}}」のフォーム スクリプト エラー: {{message}}"
     },
     "xfa": {
-      "title": "XFA フォーム",
-      "openMessage": "この PDF には XFA フォームが含まれています。GladOffice は AcroForm フィールドにのみ対応しており、XFA フィールドは正しく表示・動作しない場合があります。",
-      "saveTitle": "この XFA フォームを保存しますか？",
-      "saveMessage": "この PDF を保存すると、XFA フォームのデータが失われる可能性があります。続行する前に元のファイルのコピーを残してください。",
+      "title": "XFAフォーム",
+      "openMessage": "このPDFにはXFAフォームが含まれています。GladOfficeはAcroFormフィールドにのみ対応しており、XFAフィールドは正しく表示・動作しない場合があります。",
+      "saveTitle": "このXFAフォームを保存しますか？",
+      "saveMessage": "このPDFを保存すると、XFAフォームのデータが失われる可能性があります。続行する前に元のファイルのコピーを残してください。",
       "continueSave": "そのまま保存"
     }
   },
@@ -749,16 +749,16 @@
       "3": "フォームへの入力、署名、注釈が許可されています。"
     },
     "trustStore": "信頼する証明書",
-    "trustHelp": "信頼できる提供元から証明書を読み込みます。追加する前に SHA-256 フィンガープリントを確認してください。これらの信頼設定はこのデバイスにのみ保存されます。",
+    "trustHelp": "信頼できる提供元から証明書を読み込みます。追加する前にSHA-256フィンガープリントを確認してください。これらの信頼設定はこのデバイスにのみ保存されます。",
     "expires": "有効期限: {{date}}",
     "importCertificates": "証明書を選択…",
     "trustSelected": "選択した証明書を信頼",
     "addTimestamp": "信頼できるタイムスタンプを追加",
     "timestampServer": "タイムスタンプ サーバー",
-    "timestampHelp": "まず「保護 → 信頼する証明書」で、認証局のルート証明書を読み込んでください。この HTTPS サーバーには署名のハッシュのみが送信されます。サーバーはブラウザーからのリクエストを許可している必要があります。",
+    "timestampHelp": "まず「保護 → 信頼する証明書」で、認証局のルート証明書を読み込んでください。このHTTPSサーバーには署名のハッシュのみが送信されます。サーバーはブラウザーからのリクエストを許可している必要があります。",
     "addValidationData": "検証ファイルを追加…",
     "evidenceFiles": "個のファイル",
-    "validationHelp": "オプションの DER 証明書、CRL、OCSP 応答を埋め込み、オフラインでの検証に使用します。署名パネルには、証拠が完全で検証済みかどうかが表示されます。",
+    "validationHelp": "オプションのDER証明書、CRL、OCSP応答を埋め込み、オフラインでの検証に使用します。署名パネルには、証拠が完全で検証済みかどうかが表示されます。",
     "verifying": "署名を検証しています…",
     "trustedChain": "証明書チェーンは信頼されています",
     "untrustedChain": "証明書チェーンは信頼されていません",
@@ -770,11 +770,11 @@
       "absent": "埋め込まれた失効確認の証拠がありません"
     },
     "certificateUnreadable": "このファイルには、読み取り可能な証明書が含まれていません。",
-    "certificateTooLarge": "証明書ファイルが 2 MB を超えています。",
-    "tooManyCertificates": "信頼する証明書は 100 件までです。"
+    "certificateTooLarge": "証明書ファイルが2 MBを超えています。",
+    "tooManyCertificates": "信頼する証明書は100件までです。"
   },
   "bates": {
-    "title": "Bates 番号",
+    "title": "Bates番号",
     "prefix": "接頭辞",
     "suffix": "接尾辞",
     "start": "開始番号",
@@ -782,18 +782,18 @@
   },
   "compare": {
     "title": "ドキュメントを比較",
-    "choose": "2 つ目の PDF を選択…",
-    "password": "2 つ目の PDF のパスワード（必要な場合）",
+    "choose": "2つ目のPDFを選択…",
+    "password": "2つ目のPDFのパスワード（必要な場合）",
     "run": "比較",
-    "summary": "{{total}} ページ中 {{changed}} ページに差異あり",
+    "summary": "{{total}}ページ中{{changed}}ページに差異あり",
     "page": "ページ",
     "view": "表示",
     "difference": "差異",
     "sideBySide": "並べて表示",
     "text": "抽出したテキスト",
     "before": "元のドキュメント",
-    "after": "2 つ目のドキュメント",
-    "legend": "ページはページ番号で対応付けられます。赤は元のドキュメントで濃いピクセル、青は 2 つ目のドキュメントで濃いピクセルを示します。レンダリングのわずかな違いが強調表示される場合があります。",
+    "after": "2つ目のドキュメント",
+    "legend": "ページはページ番号で対応付けられます。赤は元のドキュメントで濃いピクセル、青は2つ目のドキュメントで濃いピクセルを示します。レンダリングのわずかな違いが強調表示される場合があります。",
     "status": {
       "same": "変更なし",
       "changed": "変更あり",
@@ -808,10 +808,10 @@
     "perimeter": "周長",
     "area": "面積",
     "unit": "単位",
-    "scale": "縮尺 1 :",
-    "help": "距離を測るには 2 つの端点を、周長と面積を測るには閉じた多角形の角をクリックします。結果は別のラベル付きの注釈として保存されます。後から図形を編集しても値は再計算されません。",
+    "scale": "縮尺1 :",
+    "help": "距離を測るには2つの端点を、周長と面積を測るには閉じた多角形の角をクリックします。結果は別のラベル付きの注釈として保存されます。後から図形を編集しても値は再計算されません。",
     "calibrate": "縮尺を調整",
-    "calibrationHelp": "長さが分かっている 2 つの端点をクリックし、実際の長さを入力して適用します。調整した縮尺は、このダイアログ内の計測で共有されます。",
+    "calibrationHelp": "長さが分かっている2つの端点をクリックし、実際の長さを入力して適用します。調整した縮尺は、このダイアログ内の計測で共有されます。",
     "knownLength": "既知の長さ",
     "undoPoint": "点を元に戻す",
     "clear": "点をクリア",
@@ -819,45 +819,45 @@
   },
   "batch": {
     "title": "バッチ処理",
-    "help": "PDF を最大 100 個（合計 256 MB）まで選択できます。操作は表示された順序で、すべてのページに対して実行されます。Bates 番号は、成功したファイル間でリストの順に連番になります。元のファイルは変更されません。結果とレポートを含む ZIP をダウンロードしてください。",
-    "choose": "PDF を選択…",
-    "password": "PDF のパスワード",
+    "help": "PDFを最大100個（合計256 MB）まで選択できます。操作は表示された順序で、すべてのページに対して実行されます。Bates番号は、成功したファイル間でリストの順に連番になります。元のファイルは変更されません。結果とレポートを含むZIPをダウンロードしてください。",
+    "choose": "PDFを選択…",
+    "password": "PDFのパスワード",
     "moveUp": "上へ移動",
     "moveDown": "下へ移動",
     "operations": "操作（この順序で実行）",
     "rotate": "すべてのページを回転",
     "watermark": "テキスト透かしを追加",
-    "bates": "連続した Bates 番号",
+    "bates": "連続したBates番号",
     "flatten": "注釈とフォームを統合",
     "compress": "画像を圧縮",
     "allowSigned": "電子署名が無効になることを許可（署名済みファイルは、許可しない場合スキップされます）",
     "done": "完了",
     "failed": "失敗",
     "cancelled": "キャンセル済み",
-    "result": "{{total}} 個中 {{count}} 個のファイルが完了しました。ZIP のレポートには、失敗したファイルとキャンセルされたファイルが含まれます。",
+    "result": "{{total}}個中{{count}}個のファイルが完了しました。ZIPのレポートには、失敗したファイルとキャンセルされたファイルが含まれます。",
     "run": "バッチを実行",
-    "download": "ZIP とレポートをダウンロード"
+    "download": "ZIPとレポートをダウンロード"
   },
   "html": {
-    "title": "HTML から PDF",
-    "help": "UTF-8 の HTML ファイルまたは貼り付けたマークアップを、基本的なレイアウト、テキスト スタイル、表、埋め込みの PNG/JPEG 画像を保持したまま画像ページに変換します。スクリプトと外部リソースは除外されます。結果のテキストは選択できません。必要に応じて、後から OCR を実行してください。最大 5 MB、100 ページまで。",
-    "choose": "HTML ファイルを選択…",
-    "source": "HTML ソース",
+    "title": "HTMLからPDF",
+    "help": "UTF-8のHTMLファイルまたは貼り付けたマークアップを、基本的なレイアウト、テキスト スタイル、表、埋め込みのPNG/JPEG画像を保持したまま画像ページに変換します。スクリプトと外部リソースは除外されます。結果のテキストは選択できません。必要に応じて、後からOCRを実行してください。最大5 MB、100ページまで。",
+    "choose": "HTMLファイルを選択…",
+    "source": "HTMLソース",
     "pageSize": "ページ サイズ",
     "margin": "余白（pt）",
-    "convert": "PDF を作成",
-    "tooLarge": "HTML の入力は 5 MB 以下にしてください"
+    "convert": "PDFを作成",
+    "tooLarge": "HTMLの入力は5 MB以下にしてください"
   },
   "convert": {
-    "pageProgress": "{{page}} / {{total}} ページ",
-    "scannedNotice": "ほとんどのページはスキャンした画像のため、新しいファイルでも画像のままになります。編集可能なテキストにするには、先に OCR を実行してください。",
+    "pageProgress": "{{page}} / {{total}}ページ",
+    "scannedNotice": "ほとんどのページはスキャンした画像のため、新しいファイルでも画像のままになります。編集可能なテキストにするには、先にOCRを実行してください。",
     "noImages": "画像が見つかりません"
   },
   "imageTools": {
     "crop": "画像をトリミング",
     "cutout": "背景を削除",
     "opacity": "画像の不透明度",
-    "cropHint": "トリミングハンドルをドラッグするか、矢印キーを使います。Enter で適用、Escape でキャンセルします。",
+    "cropHint": "トリミングハンドルをドラッグするか、矢印キーを使います。Enterで適用、Escapeでキャンセルします。",
     "preview": "画像プレビュー",
     "cropSelection": "トリミング範囲",
     "topLeft": "左上のトリミングハンドル",
@@ -869,17 +869,17 @@
     "unavailable": "この画像は編集できなくなりました。選択し直して再試行してください。"
   },
   "pageTools": {
-    "paperHint": "全 {{count}} ページを選択した用紙サイズに合わせます。",
-    "nupHint": "全 {{count}} ページを新しい用紙に配置します。",
+    "paperHint": "全{{count}}ページを選択した用紙サイズに合わせます。",
+    "nupHint": "全{{count}}ページを新しい用紙に配置します。",
     "perSheet": "用紙あたりのページ数",
     "direction": "ページの配置順",
     "horizontal": "横方向",
     "vertical": "縦方向",
     "separator": "区切り線を表示",
-    "countError": "2 から 16 までの整数を入力してください。",
-    "gridHint": "{{count}} ページそれぞれをグリッドで分割します。",
+    "countError": "2から16までの整数を入力してください。",
+    "gridHint": "{{count}}ページそれぞれをグリッドで分割します。",
     "perPage": "元のページあたりの分割数",
-    "splitCount": "1 ページを {{count}} ページに",
+    "splitCount": "1ページを{{count}}ページに",
     "openResult": "結果を開く",
     "preview": "レイアウトプレビュー",
     "orientation": "用紙の向き",

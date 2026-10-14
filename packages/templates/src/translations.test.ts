@@ -38,6 +38,7 @@ import {
   extract,
   itemProblems,
   makeJob,
+  polish,
   overflowOf,
 } from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
@@ -432,4 +433,11 @@ describe('shipped translations', () => {
       expect(byId.get(id)?.lang).not.toBe(lang)
     },
   )
+})
+
+describe('Chinese typography in translations', () => {
+  it('a Chinese translation has no space between CJK and Latin and quotes with “”', () => {
+    expect(polish('使用 GladOffice 设计「12」页', 'zh')).toBe('使用GladOffice设计“12”页')
+    expect(polish('Save as « PDF » : 12 h', 'fr')).toBe('Save as « PDF » : 12 h')
+  })
 })

@@ -6,11 +6,11 @@ export default {
   colorOptions: '{label}のオプション',
   // the shared font picker
   'On this device': 'このデバイス上',
-  'GladOffice fonts': 'GladOffice のフォント',
+  'GladOffice fonts': 'GladOfficeのフォント',
   'In this document': 'このドキュメント内',
   'Show all fonts on this device': 'このデバイスのフォントをすべて表示',
   'Not available on this device': 'このデバイスでは利用できません',
-  'Search {count} fonts…': '{count} 個のフォントを検索…',
+  'Search {count} fonts…': '{count}個のフォントを検索…',
   'No fonts match': '一致するフォントがありません',
   'Font family': 'フォント',
 } satisfies ChromeStrings

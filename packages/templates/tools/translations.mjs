@@ -17,6 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { cjkSpacing, zhQuotes } from '../../../tools/cjk-typography.mjs'
 import { detectLanguage, templateText } from '../scripts/detect-lang.mjs'
 import {
   TEMPLATES_ROOT,
@@ -185,6 +186,14 @@ export function itemProblems(item, lang) {
   return out
 }
 
+/**
+ * A translation as it is stored: Chinese with no space between CJK and Latin or digits,
+ * and “” ‘’ quotes (docs/spec/i18n.md, Chinese and Japanese typography).
+ */
+export function polish(text, lang) {
+  return lang === 'zh' ? zhQuotes(cjkSpacing(text)) : text
+}
+
 /** A translation file from a translated job; `previous` keeps sizes of unchanged texts. */
 export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
@@ -193,8 +202,9 @@ export function translationFromJob(job, template, families, previous = null) {
   for (const item of job.items) {
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
-    if (typeof item.translation === 'string' && item.translation !== item.text)
-      texts[item.key] = item.translation
+    const value =
+      typeof item.translation === 'string' ? polish(item.translation, job.targetLang) : null
+    if (value !== null && value !== item.text) texts[item.key] = value
   }
   if (problems.length) return { problems }
   if (!Object.keys(texts).length) return { problems, translation: null }
