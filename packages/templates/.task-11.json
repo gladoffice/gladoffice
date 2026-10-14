@@ -1,5 +1,18 @@
 {
   "assets": {
+    "local1000-20765-market-training-cutouts.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: original square text-free cut-paper collage for an Indonesian personal fitness trainer's business card. Subject: one aubergine-purple kettlebell with a clearly open curved handle, a small bundle of crisp leafy greens from a Jakarta market, a cut papaya with tiny dark seeds and one lime wedge, arranged as a vigorous compact still life. Composition: diagonal collage with all recognizable objects contained in the square, large kettlebell at center-back, leafy greens sweeping upward right and sliced produce at lower left; little negative space, no people. Medium: handmade gouache-painted paper cutouts, beautiful irregular scissor edges, visible paper grain, flat confident shapes but anatomically convincing food and real equipment, thin off-white paper rims. Light/time: soft morning kitchen daylight rendered in flat ink shadow planes. Palette: coral #f27c65 background matching edge to edge, aubergine #39283f equipment and shadows, leaf green #567442 foliage and lime, warm white #fff5d8 paper rims. Mood: energetic everyday strength and fresh-market nutrition. No text, letters, numbers, brand, logo, watermark, labels, pattern border, dumbbell icons, generic shapes or photorealistic rendering.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Hand-cut paper still life of a kettlebell, leafy greens, papaya and lime.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 293958
+    },
     "local1000-20865-andean-market-print.webp": {
       "kind": "illustration",
       "method": "native",
@@ -30,7 +43,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "banner-feria-andina": "banner-local1000-feria-andina-g20865",
-      "photo-collage-fashion-drop-art-deco-g802": "photo-collage-local1000-fashion-drop-art-deco-g20872"
+      "photo-collage-fashion-drop-art-deco-g802": "photo-collage-local1000-fashion-drop-art-deco-g20872",
+      "business-card-fitness-coach-y2k-chrome-g545": "business-card-local1000-fitness-coach-y2k-chrome-g20765"
     }
   }
 }
