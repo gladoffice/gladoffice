@@ -25,12 +25,26 @@
       "width": 700,
       "height": 530,
       "bytes": 2885
+    },
+    "local1000-20803-night-curtain.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20803-night-curtain.svg",
+      "description": "Original screen-print stage curtain with carved fold lines and a flat diagonal spotlight.",
+      "width": 1000,
+      "height": 560,
+      "bytes": 2594
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "logo-coffee-roaster-badge": "logo-local1000-coffee-roaster-badge-g20704",
-      "menu-moroccan-tagine-zellige-riad": "menu-local1000-moroccan-tagine-zellige-riad-g20705"
+      "menu-moroccan-tagine-zellige-riad": "menu-local1000-moroccan-tagine-zellige-riad-g20705",
+      "flyer-coffee-cafe-aurora-gradient-g456": "flyer-local1000-coffee-cafe-aurora-gradient-g20803"
     }
   }
 }
