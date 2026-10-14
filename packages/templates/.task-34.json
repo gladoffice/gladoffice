@@ -12,11 +12,25 @@
       "width": 360,
       "height": 350,
       "bytes": 83060
+    },
+    "local1000-20838-cosmetics-parcel.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20838-cosmetics-parcel.svg",
+      "description": "Original oblique cosmetics parcel with folded flaps, lipstick, open compact and engraved cardboard creases.",
+      "width": 490,
+      "height": 450,
+      "bytes": 8769
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "logo-dongbaek-susan-wave-seal-g1961": "logo-local1000-dongbaek-susan-wave-seal-g20818"
+      "logo-dongbaek-susan-wave-seal-g1961": "logo-local1000-dongbaek-susan-wave-seal-g20818",
+      "youtube-product-unboxing-kawaii-pastel-g375": "youtube-local1000-product-unboxing-kawaii-pastel-g20838"
     }
   }
 }
