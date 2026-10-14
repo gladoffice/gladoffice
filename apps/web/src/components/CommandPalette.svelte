@@ -54,7 +54,7 @@
       {
         id: 'theme',
         label: t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark'),
-        run: toggleTheme,
+        run: () => toggleTheme(),
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
       ...(tab && (ai.available || agentDock.open)

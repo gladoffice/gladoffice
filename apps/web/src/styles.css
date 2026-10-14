@@ -1077,6 +1077,29 @@ h2 {
     margin-bottom: 8px;
   }
 }
+/* Theme toggle: the new theme spreads from the button (docs/spec/shell.md); the
+   clip-path is animated from script, which knows where the button is. */
+:root.theme-reveal::view-transition-old(root),
+:root.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+/* Tells the script where the button is among the transition's pseudo-elements; it
+   takes no part in the picture. */
+.theme-reveal-origin {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: theme-origin;
+}
+:root.theme-reveal::view-transition-group(theme-origin) {
+  animation: none;
+  opacity: 0;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { tick } from 'svelte'
 import { setTheme } from '../protocol'
+import { revealTheme } from './theme-reveal'
 
 export type ThemeChoice = 'light' | 'dark' | 'system'
 // The reader's explicit choice lives in localStorage so it applies before the
@@ -31,13 +33,25 @@ export const theme = {
   },
 }
 
-/** The two-state toggle: remember the opposite of what is showing now. */
-export function toggleTheme(): void {
-  choice = theme.effective === 'dark' ? 'light' : 'dark'
-  setTheme(choice)
-  try {
-    localStorage.setItem(themeKey, choice)
-  } catch {
-    /* Private modes may refuse storage; the choice still applies to this visit. */
-  }
+/**
+ * The two-state toggle: remember the opposite of what is showing now. The new theme
+ * spreads from `origin` (the toggle), or from the window's centre.
+ */
+export function toggleTheme(origin?: Element | null): void {
+  const next = theme.effective === 'dark' ? 'light' : 'dark'
+  revealTheme(
+    next,
+    async () => {
+      choice = next
+      setTheme(choice)
+      try {
+        localStorage.setItem(themeKey, choice)
+      } catch {
+        /* Private modes may refuse storage; the choice still applies to this visit. */
+      }
+      // the shell's effects send the theme to the editors
+      await tick()
+    },
+    origin,
+  )
 }

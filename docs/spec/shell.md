@@ -47,6 +47,14 @@ In right-to-left languages the order mirrors.
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The new theme spreads from the button in a growing circle (a View Transition, as
+    on fontpixel.com), open editors included: the shell waits for the editor frames
+    to take the theme before the new picture is taken. From the command palette the
+    circle starts at the window's centre. Without View Transitions, or with reduced
+    motion, the theme switches at once. Acceptance: `the theme spreads from the toggle
+in a circle`, `with reduced motion the theme switches without a transition`
+    (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
+    (`apps/web/tests/theme-reveal.test.ts`).
 
 ## Home
 

@@ -44,3 +44,67 @@ test('the open shortcut hint names Command on macOS', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.keyboard-hint')).toHaveText('⌘ O')
 })
+
+// Records each theme reveal: the circle's keyframes and the editors' themes at the moment
+// the new picture is taken (when the update callback settles).
+async function recordReveals(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => {
+    if (window !== window.top || typeof document.startViewTransition !== 'function') return
+    const log: { circle?: string; frames?: (string | undefined)[] }[] = []
+    Object.assign(window, { __reveals: log })
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = ((update: () => Promise<void> | void) => {
+      const entry: (typeof log)[number] = {}
+      log.push(entry)
+      return start(async () => {
+        await update()
+        entry.frames = [...document.querySelectorAll('iframe')].map(
+          (frame) => frame.contentDocument?.documentElement.dataset.theme,
+        )
+      })
+    }) as typeof document.startViewTransition
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (keyframes, options) {
+      const pseudo = typeof options === 'object' ? options.pseudoElement : undefined
+      if (pseudo === '::view-transition-new(root)')
+        log.at(-1)!.circle = String((keyframes as { clipPath: string[] }).clipPath[0])
+      return animate.call(this, keyframes, options)
+    }
+  })
+}
+
+test('the theme spreads from the toggle in a circle', async ({ page }) => {
+  await recordReveals(page)
+  await page.goto('/')
+  // an open editor takes the new theme before the new picture is taken
+  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await expect(page.locator('iframe[data-editor-kind="design"]')).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  const before = await page.locator('html').getAttribute('data-theme')
+  await page.locator('#theme-button').click()
+  const after = before === 'dark' ? 'light' : 'dark'
+  await expect(page.locator('html')).toHaveAttribute('data-theme', after)
+  const reveals = await page.evaluate(
+    () => (window as unknown as { __reveals: { circle?: string; frames?: string[] }[] }).__reveals,
+  )
+  expect(reveals).toHaveLength(1)
+  // the circle starts at the button, near the top right
+  const [, x, y] = /^circle\(0% at ([\d.]+)% ([\d.]+)%\)$/.exec(reveals[0]!.circle ?? '') ?? []
+  expect(Number(x)).toBeGreaterThan(80)
+  expect(Number(y)).toBeLessThan(15)
+  expect(reveals[0]!.frames?.length).toBeGreaterThan(0)
+  for (const theme of reveals[0]!.frames ?? []) expect(theme).toBe(after)
+})
+
+test('with reduced motion the theme switches without a transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await recordReveals(page)
+  await page.goto('/')
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/)
+  expect(
+    await page.evaluate(() => (window as unknown as { __reveals: unknown[] }).__reveals),
+  ).toEqual([])
+})

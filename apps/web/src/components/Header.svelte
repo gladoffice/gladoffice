@@ -92,7 +92,8 @@
       id="theme-button"
       aria-label={t(theme.effective === 'dark' ? 'themeIsDark' : 'themeIsLight')}
       title={t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark')}
-      onclick={toggleTheme}>{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
+      onclick={(event) => toggleTheme(event.currentTarget)}
+      >{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
     >
     {#if activeTab() && (ai.available || agentDock.open)}
       <button
