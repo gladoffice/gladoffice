@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Tanpa Judul.pdf",
     "largeFile": "\"{{name}}\" adalah file besar ({{size}} MB). Membuka dan mengeditnya mungkin lambat.",
-    "saveFailed": "PDF tidak dapat disimpan. Hasil edit Anda masih terbuka."
+    "saveFailed": "PDF tidak dapat disimpan. Hasil edit Anda masih terbuka.",
+    "signedSaveUndo": "Disimpan sebagai revisi baru PDF yang ditandatangani. Edit teks dan gambar yang dilakukan sebelum penyimpanan tidak dapat diurungkan lagi."
   },
   "welcome": {
     "open": "Buka PDF",

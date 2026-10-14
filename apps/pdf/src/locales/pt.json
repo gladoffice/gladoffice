@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Sem título.pdf",
     "largeFile": "\"{{name}}\" é um arquivo grande ({{size}} MB). Abri-lo e editá-lo pode ser lento.",
-    "saveFailed": "Não foi possível salvar o PDF. Suas edições continuam abertas."
+    "saveFailed": "Não foi possível salvar o PDF. Suas edições continuam abertas.",
+    "signedSaveUndo": "Salvo como uma nova revisão do PDF assinado. Não é mais possível desfazer as edições de texto e imagens feitas antes de salvar."
   },
   "welcome": {
     "open": "Abrir PDF",

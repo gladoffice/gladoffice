@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Bez názvu.pdf",
     "largeFile": "„{{name}}“ je velký soubor ({{size}} MB). Otevření a úpravy mohou být pomalé.",
-    "saveFailed": "Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené."
+    "saveFailed": "Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené.",
+    "signedSaveUndo": "Uloženo jako nová revize podepsaného PDF. Úpravy textu a obrázků provedené před uložením již nelze vrátit zpět."
   },
   "welcome": {
     "open": "Otevřít PDF",

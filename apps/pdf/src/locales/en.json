@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Untitled.pdf",
     "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow.",
-    "saveFailed": "The PDF could not be saved. Your edits are still open."
+    "saveFailed": "The PDF could not be saved. Your edits are still open.",
+    "signedSaveUndo": "Saved as a new revision of the signed PDF. Text and image edits made before saving can no longer be undone."
   },
   "welcome": {
     "open": "Open PDF",

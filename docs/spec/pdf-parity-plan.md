@@ -551,15 +551,35 @@ minimum after reload. A zero-width frame is now ignored
 The production run reproduces the bug (expected 200, received 120); Dev,
 Firefox and WebKit pass with the fix.
 
-‡ **Known limitation, PDF-099/100/101 (and every text/image edit):** Save adopts
-the written bytes as a new document, which starts a new text/image editor history.
-Edit ▸ Undo is therefore unavailable for edits made before a Save, while page,
-form, annotation, decoration and agent operations keep their Undo across Save
-(PDF-105/106/116/130/137/155 prove that). The behaviour is inherited from
-gladoffice-pdf (`cb677b18:apps/pdf/src/app/hooks/useFileActions.ts` re-adopts the saved
-bytes too); `EditorStore.markSaved` exists but is unused. The image specs prove
-Undo before Save, then apply again and save. Carrying editor history across the
-adoption needs a decision on signed and byte-preserving saves; it is not done here.
+‡ **Undo across Save (decided 2026-10-15; PDF-099/100/101 and every text/image
+edit).** Until then Save adopted the written bytes as a new document, which started a
+new text/image editor history, so Edit ▸ Undo lost every text and image edit made
+before a Save (inherited from gladoffice-pdf, `cb677b18:apps/pdf/src/app/hooks/useFileActions.ts`).
+Now the saved receipt is handled by whether the document is signed:
+
+- **Unsigned:** while the editor is attached, Save keeps the live document and its
+  editor history. `EditorStore.markSaved` marks the save point, the document store
+  records the written bytes and name as its file and is clean again. Undo after Save
+  reverts the edit in the live document and dirties it; the next Save serialises the
+  live document again (a full rewrite, as every unsigned save is). Without the
+  editor attached there is no command history, so the saved bytes are adopted as
+  before. The screen keeps showing the live document rather than a reopened copy of
+  the saved file; both have the same content.
+- **Signed:** unchanged. The edits are written as an incremental update (the
+  original bytes stay a byte-identical prefix, so the existing signatures still cover
+  them), the saved bytes are adopted, and the text/image history starts again. When
+  that drops editor steps, an info toast says that text and image edits made before
+  the save can no longer be undone (`app.signedSaveUndo`). Page, form, annotation,
+  decoration and agent operations keep their Undo across Save in both cases.
+
+Replaying commands on a reopened copy, or keeping the original and rebuilding each
+save, were rejected: both need a second document and redo work the live document
+already holds. Acceptance: `tests/app/save-undo.test.tsx` › `PDF Save keeps the text
+history of an unsigned document so Undo after Save restores the text and the next
+Save writes it`, `PDF Save of a signed document appends an incremental update,
+restarts the text history and says so`, `PDF Save of a signed document without text
+history shows no notice`; `e2e/web/pdf-acceptance-undo.spec.ts` › `PDF text edit
+undoes after Save and the next Save writes the original text`.
 
 Runs on 2026-10-11 (one worker, no retries):
 
