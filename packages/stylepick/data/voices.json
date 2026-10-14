@@ -140,7 +140,7 @@
         "body": "Alegreya Sans"
       },
       "cjk": {
-        "display": "Ma Shan Zheng 或 Zhi Mang Xing",
+        "display": "Ma Shan Zheng或Zhi Mang Xing",
         "body": "LXGW WenKai"
       }
     },
@@ -198,5 +198,5 @@
     "cjk": "Sarasa Mono SC",
     "use": "只用于代码、数据和测量，不算一种声音"
   },
-  "license": "全部字体必须是 SIL OFL 1.1；打包前逐个核对授权文件并随包附上。中文字体按固定文案和界面用到的字形做子集。"
+  "license": "全部字体必须是SIL OFL 1.1；打包前逐个核对授权文件并随包附上。中文字体按固定文案和界面用到的字形做子集。"
 }

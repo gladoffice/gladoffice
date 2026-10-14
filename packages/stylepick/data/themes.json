@@ -11,7 +11,7 @@
       "width": 600,
       "maxBytes": 50000
     },
-    "archive": "原图 PNG 存在 git 忽略的 stimuli/originals/，M9 经 Tom 同意后上传到 GitHub Release；不进 git 历史，也不放进网站"
+    "archive": "原图PNG存在git忽略的stimuli/originals/，M9经Tom同意后上传到GitHub Release；不进git历史，也不放进网站"
   },
   "themes": [
     {

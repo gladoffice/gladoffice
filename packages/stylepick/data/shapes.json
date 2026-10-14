@@ -3,7 +3,7 @@
     "id": "sharp",
     "zh": "锐利扁平",
     "radius": "0",
-    "border": "1 px 细线",
+    "border": "1 px细线",
     "shadow": "无",
     "surface": "平涂",
     "affinity": {
@@ -26,7 +26,7 @@
   {
     "id": "pill",
     "zh": "胶囊",
-    "radius": "控件全圆，卡片 20 px",
+    "radius": "控件全圆，卡片20 px",
     "border": "无",
     "shadow": "轻微",
     "surface": "平涂",
@@ -39,7 +39,7 @@
     "id": "ink",
     "zh": "粗墨边",
     "radius": "6 px",
-    "border": "2–3 px 深色",
+    "border": "2–3 px深色",
     "shadow": "无",
     "surface": "平涂",
     "affinity": {
@@ -51,8 +51,8 @@
     "id": "brutal",
     "zh": "新粗野",
     "radius": "0–4 px",
-    "border": "3 px 深色",
-    "shadow": "4 px 4 px 0 硬投影",
+    "border": "3 px深色",
+    "shadow": "4 px 4 px 0硬投影",
     "surface": "平涂，高饱和",
     "winsBack": [
       "hard-offset-shadow"
@@ -66,7 +66,7 @@
     "id": "paper",
     "zh": "纸感",
     "radius": "4 px",
-    "border": "带轻微不规则的细线（SVG 滤镜）",
+    "border": "带轻微不规则的细线（SVG滤镜）",
     "shadow": "很浅",
     "surface": "纸纹叠加",
     "affinity": {
@@ -78,10 +78,10 @@
     "id": "sketchy",
     "zh": "手绘",
     "radius": "不规则",
-    "border": "rough.js 画的抖动线",
+    "border": "rough.js画的抖动线",
     "shadow": "无",
     "surface": "纸纹叠加",
-    "note": "rough.js 只画组件边框，不算 SVG 插图",
+    "note": "rough.js只画组件边框，不算SVG插图",
     "affinity": {
       "maturity": 1,
       "fidelity": 1
@@ -92,7 +92,7 @@
     "zh": "像素",
     "radius": "阶梯切角（clip-path）",
     "border": "2 px",
-    "shadow": "2 px 像素硬投影",
+    "shadow": "2 px像素硬投影",
     "surface": "平涂",
     "winsBack": [
       "hard-offset-shadow"
@@ -106,7 +106,7 @@
     "id": "glass",
     "zh": "玻璃",
     "radius": "16 px",
-    "border": "1 px 半透明高光",
+    "border": "1 px半透明高光",
     "shadow": "柔和",
     "surface": "背景模糊加半透明",
     "winsBack": [

@@ -10,13 +10,13 @@
       "id": "smooth",
       "zh": "稳",
       "energy": 4,
-      "spec": "上移 12 px 加透明度，320 ms，cubic-bezier(0.22, 1, 0.36, 1)"
+      "spec": "上移12 px加透明度，320 ms，cubic-bezier(0.22, 1, 0.36, 1)"
     },
     {
       "id": "spring",
       "zh": "弹",
       "energy": 7,
-      "spec": "从 0.96 缩放到 1 并略微过冲，450 ms，弹簧曲线"
+      "spec": "从0.96缩放到1并略微过冲，450 ms，弹簧曲线"
     },
     {
       "id": "stop-motion",
@@ -28,14 +28,14 @@
       "id": "showcase",
       "zh": "表演",
       "energy": 9,
-      "spec": "一个招牌动效承担全部表现力，其余界面动效克制；加载、滚动、悬停编排成一个系统；招牌技法另选（见 signatureTechniques）"
+      "spec": "一个招牌动效承担全部表现力，其余界面动效克制；加载、滚动、悬停编排成一个系统；招牌技法另选（见signatureTechniques）"
     }
   ],
-  "reducedMotion": "开启 prefers-reduced-motion 时只保留透明度变化；表演档的招牌元素改为设计过的静态画面",
+  "reducedMotion": "开启prefers-reduced-motion时只保留透明度变化；表演档的招牌元素改为设计过的静态画面",
   "signatureTechniques": [
     {
       "id": "webgl",
-      "zh": "WebGL/three.js 场景",
+      "zh": "WebGL/three.js场景",
       "card": "webgl-3d"
     },
     {
@@ -64,6 +64,6 @@
       "card": "kinetic-type"
     }
   ],
-  "signatureRound": "第 10 轮选了 showcase 时追加一轮 10b:6 个招牌技法，各用一段程序绘制的小演示(不用测验图),按当前配色和气质着色；可跳过。选中的技法写进 STYLE.md 的动效一节，并推荐 3 条匹配的效果配方(recipes.json,按 technique 和气质轴打分)。",
+  "signatureRound": "第10轮选了showcase时追加一轮10b:6个招牌技法，各用一段程序绘制的小演示(不用测验图),按当前配色和气质着色；可跳过。选中的技法写进STYLE.md的动效一节，并推荐3条匹配的效果配方(recipes.json,按technique和气质轴打分)。",
   "demo": "卡片入场、按钮按下、列表依次出现"
 }

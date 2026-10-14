@@ -125,5 +125,5 @@
     -2,
     2
   ],
-  "note": "styles.json 里的 temperament 目前由标签自动生成（标到的极为 ±2，其余为 0），状态为 draft-from-tags。主 agent 逐个给 8 根轴打 −2 到 +2 的分后改为 draft-scored；Tom 抽查后改为 reviewed。"
+  "note": "styles.json里的temperament目前由标签自动生成（标到的极为 ±2，其余为0），状态为draft-from-tags。主agent逐个给8根轴打 −2到 +2的分后改为draft-scored；Tom抽查后改为reviewed。"
 }

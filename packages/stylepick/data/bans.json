@@ -1,5 +1,5 @@
 {
-  "source": "基础禁令整理自 taste-skill、impeccable 以及 Tom 提供的总结（见 reference/design-brief-from-taste-and-impeccable.md），并按 byeskills 设计模块的原则改写：用户选定的风格、配色和形状可以赢回任何一条",
+  "source": "基础禁令整理自taste-skill、impeccable以及Tom提供的总结（见reference/design-brief-from-taste-and-impeccable.md），并按byeskills设计模块的原则改写：用户选定的风格、配色和形状可以赢回任何一条",
   "base": [
     {
       "id": "eyebrow",
@@ -21,7 +21,7 @@
     },
     {
       "id": "dash-separators",
-      "zh": "英文文案里用长短破折号作分隔符；中文的「——」等原生标点不受限",
+      "zh": "英文文案里用长短破折号作分隔符；中文的“——”等原生标点不受限",
       "en": "Em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine",
       "fr": "Des tirets longs ou demi-cadratins comme séparateurs dans un texte anglais ; la ponctuation propre aux autres langues reste permise"
     },
@@ -69,7 +69,7 @@
     },
     {
       "id": "emoji-icons",
-      "zh": "用 emoji 或 Unicode 字形代替图标",
+      "zh": "用emoji或Unicode字形代替图标",
       "whenWonBack": "赢回时也必须保证在主流平台上都能正确显示，并有文字替代",
       "en": "Emoji or Unicode glyphs standing in for icons",
       "fr": "Des emoji ou des glyphes Unicode à la place des icônes"
@@ -82,7 +82,7 @@
     },
     {
       "id": "icon-card-grid",
-      "zh": "三张以上同款「图标加标题加正文」卡片作为主结构",
+      "zh": "三张以上同款“图标加标题加正文”卡片作为主结构",
       "en": "Three or more identical icon + heading + text cards as the main structure",
       "fr": "Trois cartes identiques ou plus « icône + titre + texte » comme structure principale"
     },
@@ -124,13 +124,13 @@
     },
     {
       "id": "pure-black",
-      "zh": "纯黑 #000000 底色",
+      "zh": "纯黑 #000000底色",
       "en": "A pure #000000 ground",
       "fr": "Un fond noir pur #000000"
     },
     {
       "id": "tasteful-ai-palette",
-      "zh": "所谓「有品位的 AI 配色」：奶油或米色底、高对比衬线字、陶土或黄铜或牛血红强调色",
+      "zh": "所谓“有品位的AI配色”：奶油或米色底、高对比衬线字、陶土或黄铜或牛血红强调色",
       "en": "The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent",
       "fr": "La palette « IA de bon goût » : fond crème ou beige, serif très contrasté, accent terre cuite, laiton ou sang-de-bœuf"
     },
@@ -142,7 +142,7 @@
     },
     {
       "id": "mono-costume",
-      "zh": "把等宽字体当作「科技感」装饰",
+      "zh": "把等宽字体当作“科技感”装饰",
       "en": "Monospace used as a costume for “technical”",
       "fr": "Une police à chasse fixe utilisée comme déguisement « technique »"
     },
@@ -189,14 +189,14 @@
     {
       "id": "asymmetry-first",
       "zh": "优先不对称；居中只用于宣言、邀请、证书",
-      "voidWhen": "版式选了 center，或风格本身讲究对称（年画、剪纸、伊斯兰几何、装饰艺术、风格派等）",
+      "voidWhen": "版式选了center，或风格本身讲究对称（年画、剪纸、伊斯兰几何、装饰艺术、风格派等）",
       "en": "Prefer asymmetry; centre only manifestos, invitations and certificates",
       "fr": "Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats"
     },
     {
       "id": "saturation-cap",
-      "zh": "饱和度控制在约 80% 以下",
-      "voidWhen": "色调为鲜艳或荧光，或气质 intensity ≥ 1",
+      "zh": "饱和度控制在约80% 以下",
+      "voidWhen": "色调为鲜艳或荧光，或气质intensity ≥ 1",
       "en": "Keep saturation below about 80%",
       "fr": "Garder la saturation sous environ 80 %"
     },
@@ -209,42 +209,42 @@
     },
     {
       "id": "svg-illustration",
-      "zh": "用 SVG 画插图",
-      "default": "默认不用 SVG 画插图（写实、绘画、摄影类风格尤其不要）",
-      "voidWhen": "所选风格的 winsBack 含 svg-illustration（扁平、卡通、涂鸦、几何、贴纸、可爱系、孟菲斯、单线等轻快风格）",
-      "alwaysApply": "即使允许，也必须通过 svgQualityGate；通不过就简化、改用位图或删掉",
+      "zh": "用SVG画插图",
+      "default": "默认不用SVG画插图（写实、绘画、摄影类风格尤其不要）",
+      "voidWhen": "所选风格的winsBack含svg-illustration（扁平、卡通、涂鸦、几何、贴纸、可爱系、孟菲斯、单线等轻快风格）",
+      "alwaysApply": "即使允许，也必须通过svgQualityGate；通不过就简化、改用位图或删掉",
       "en": "Illustrations drawn in SVG",
       "fr": "Des illustrations dessinées en SVG"
     },
     {
       "id": "one-dominant-move",
       "zh": "每个画面只有一个主导动作",
-      "voidWhen": "风格为极繁主义、贴纸轰炸、孟菲斯等以繁密为特征的风格时，改为「一个视觉中心」",
+      "voidWhen": "风格为极繁主义、贴纸轰炸、孟菲斯等以繁密为特征的风格时，改为“一个视觉中心”",
       "en": "One dominant move per view",
       "fr": "Un seul geste dominant par écran"
     }
   ],
   "rules": [
-    "最终禁令 = hard + (base − 用户选择所赢回的项) + 生效的 conditional + 所选取值各自的「避免」",
-    "winsBack 可以写 base 或 conditional 里的 ID，不能写 hard 里的 ID",
-    "赢回来源：风格片段 front matter 的 winsBack、shapes.json 的 winsBack、配色（用户亲自选定的颜色永远不受配色类禁令限制）",
-    "conditional 规则按 voidWhen 判断是否生效；real-imagery 一律按改写后的意思输出",
-    "hard 和排除清单 excluded 不能被任何选择赢回"
+    "最终禁令 = hard + (base − 用户选择所赢回的项) + 生效的conditional + 所选取值各自的“避免”",
+    "winsBack可以写base或conditional里的ID，不能写hard里的ID",
+    "赢回来源：风格片段front matter的winsBack、shapes.json的winsBack、配色（用户亲自选定的颜色永远不受配色类禁令限制）",
+    "conditional规则按voidWhen判断是否生效；real-imagery一律按改写后的意思输出",
+    "hard和排除清单excluded不能被任何选择赢回"
   ],
   "svgQualityGate": {
-    "why": "好模型画的 SVG 在轻快风格里可以很漂亮；问题出在数量太多、太琐碎、画得不好看。所以不一刀切禁止，而是生成后检查。",
-    "mustRender": "每张 SVG 插图生成后都要渲染出来，在原尺寸和 300 px 宽两种大小下实际看一遍；看不到渲染结果的环境里，只允许画简单的几何图形",
+    "why": "好模型画的SVG在轻快风格里可以很漂亮；问题出在数量太多、太琐碎、画得不好看。所以不一刀切禁止，而是生成后检查。",
+    "mustRender": "每张SVG插图生成后都要渲染出来，在原尺寸和300 px宽两种大小下实际看一遍；看不到渲染结果的环境里，只允许画简单的几何图形",
     "checks": [
-      "一眼能认出画的是什么，300 px 宽时仍然成立",
-      "数量克制：每个画面最多 1 张主插图加 3 张以内的小插图，不用 SVG 填满空白",
-      "不琐碎：没有大量细碎的小形状、零散的装饰点和无意义的曲线；单张插图的路径和形状总数一般不超过 60 个",
-      "颜色只来自当前配色，最多 5 种",
-      "线宽统一，整页最多 2 种线宽；线条端点和转角处理一致",
+      "一眼能认出画的是什么，300 px宽时仍然成立",
+      "数量克制：每个画面最多1张主插图加3张以内的小插图，不用SVG填满空白",
+      "不琐碎：没有大量细碎的小形状、零散的装饰点和无意义的曲线；单张插图的路径和形状总数一般不超过60个",
+      "颜色只来自当前配色，最多5种",
+      "线宽统一，整页最多2种线宽；线条端点和转角处理一致",
       "形状干净：没有破洞、错位、意外重叠、被截断的边缘",
       "画风与所选风格和整页其他元素一致，不像从别处拼来的剪贴画",
-      "单个文件一般不超过 30 KB，没有内嵌位图"
+      "单个文件一般不超过30 KB，没有内嵌位图"
     ],
-    "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的 SVG",
+    "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的SVG",
     "en": {
       "mustRender": "Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.",
       "checks": [
@@ -274,18 +274,18 @@
       "onFail": "Corrigez-la une fois puis vérifiez à nouveau. Si elle échoue encore, simplifiez-la, passez à une illustration bitmap ou supprimez-la. Ne laissez jamais un SVG laid."
     },
     "zh": {
-      "mustRender": "每张 SVG 插图生成后都要渲染出来，在原尺寸和 300 px 宽两种大小下实际看一遍；看不到渲染结果的环境里，只允许画简单的几何图形",
+      "mustRender": "每张SVG插图生成后都要渲染出来，在原尺寸和300 px宽两种大小下实际看一遍；看不到渲染结果的环境里，只允许画简单的几何图形",
       "checks": [
-        "一眼能认出画的是什么，300 px 宽时仍然成立",
-        "数量克制：每个画面最多 1 张主插图加 3 张以内的小插图，不用 SVG 填满空白",
-        "不琐碎：没有大量细碎的小形状、零散的装饰点和无意义的曲线；单张插图的路径和形状总数一般不超过 60 个",
-        "颜色只来自当前配色，最多 5 种",
-        "线宽统一，整页最多 2 种线宽；线条端点和转角处理一致",
+        "一眼能认出画的是什么，300 px宽时仍然成立",
+        "数量克制：每个画面最多1张主插图加3张以内的小插图，不用SVG填满空白",
+        "不琐碎：没有大量细碎的小形状、零散的装饰点和无意义的曲线；单张插图的路径和形状总数一般不超过60个",
+        "颜色只来自当前配色，最多5种",
+        "线宽统一，整页最多2种线宽；线条端点和转角处理一致",
         "形状干净：没有破洞、错位、意外重叠、被截断的边缘",
         "画风与所选风格和整页其他元素一致，不像从别处拼来的剪贴画",
-        "单个文件一般不超过 30 KB，没有内嵌位图"
+        "单个文件一般不超过30 KB，没有内嵌位图"
       ],
-      "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的 SVG"
+      "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的SVG"
     }
   },
   "winsBackExamples": {
@@ -381,7 +381,7 @@
     ]
   },
   "excluded": [
-    "与原住民宗教仪式或受限知识相关的图式：澳大利亚原住民的点画与圣图、毛利 tā moko 纹面、美洲原住民的沙画和羽冠等圣物、惠乔尔族的 nierika；唐卡等宗教绘画",
+    "与原住民宗教仪式或受限知识相关的图式：澳大利亚原住民的点画与圣图、毛利tā moko纹面、美洲原住民的沙画和羽冠等圣物、惠乔尔族的nierika；唐卡等宗教绘画",
     "把宗教圣像当装饰：圣像、佛像、神像、经文。敦煌、拜占庭、泰式装饰等只取用色、线条和纹饰，不画神佛人物",
     "仇恨与军国主义符号：纳粹标志及其变体、旭日旗光芒、邦联旗、被极端组织挪用的北欧符文",
     "政治宣传：政党标志和宣传口号。构成主义、社会现实主义、苏联马赛克等只取构图和配色",
@@ -403,7 +403,7 @@
       "Le style personnel d’artistes vivants, les personnages protégés et les marques réelles. Nommer des mouvements, des époques, des régions et des techniques, jamais des personnes"
     ],
     "zh": [
-      "与原住民宗教仪式或受限知识相关的图式：澳大利亚原住民的点画与圣图、毛利 tā moko 纹面、美洲原住民的沙画和羽冠等圣物、惠乔尔族的 nierika；唐卡等宗教绘画",
+      "与原住民宗教仪式或受限知识相关的图式：澳大利亚原住民的点画与圣图、毛利tā moko纹面、美洲原住民的沙画和羽冠等圣物、惠乔尔族的nierika；唐卡等宗教绘画",
       "把宗教圣像当装饰：圣像、佛像、神像、经文。敦煌、拜占庭、泰式装饰等只取用色、线条和纹饰，不画神佛人物",
       "仇恨与军国主义符号：纳粹标志及其变体、旭日旗光芒、邦联旗、被极端组织挪用的北欧符文",
       "政治宣传：政党标志和宣传口号。构成主义、社会现实主义、苏联马赛克等只取构图和配色",

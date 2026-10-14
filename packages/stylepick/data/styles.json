@@ -700,7 +700,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Children's picture-book illustration in colored pencil and wax crayon on toothy paper, visible strokes and paper grain, warm cheerful colors, gently naive proportions.",
-    "avoid": "矢量般光滑、3D 明暗、大眼吉祥物脸",
+    "avoid": "矢量般光滑、3D明暗、大眼吉祥物脸",
     "note": null,
     "method": "image",
     "regions": [],
@@ -1954,7 +1954,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Layered paper-cut art made of five to seven sheets of colored card stock with crisp cut edges, soft realistic shadows between layers creating depth, photographed straight on with even light.",
-    "avoid": "光面材质、3D 渲染感",
+    "avoid": "光面材质、3D渲染感",
     "note": null,
     "method": "image",
     "regions": [],
@@ -2018,7 +2018,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Chinese shadow-puppetry scene: translucent dyed-leather figures and props with intricate punched patterns and visible joints, backlit through a warm glowing screen, colored translucent fills, dark surround.",
-    "avoid": "写实 3D、正面人脸",
+    "avoid": "写实3D、正面人脸",
     "note": "生图；静物和小镇画成皮影道具与布景片",
     "method": "image",
     "regions": [
@@ -2052,7 +2052,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Plasticine stop-motion set: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field.",
-    "avoid": "光滑 CG、塑料反光",
+    "avoid": "光滑CG、塑料反光",
     "note": null,
     "method": "image",
     "regions": [],
@@ -2646,7 +2646,7 @@
     "id": "pixel",
     "family": "digital",
     "name": {
-      "zh": "16 位像素",
+      "zh": "16位像素",
       "en": "16-bit pixel art"
     },
     "core": true,
@@ -2667,7 +2667,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "16-bit pixel art with a limited palette of 16 colors, visible square pixels, no anti-aliasing, dithering for gradients.",
     "avoid": "假像素（模糊边缘、不规则格子）",
-    "note": "后处理：最近邻缩到 256×171，量化为 16 色，再最近邻放大 6 倍；运行时可按色板重映射",
+    "note": "后处理：最近邻缩到256×171，量化为16色，再最近邻放大6倍；运行时可按色板重映射",
     "method": "image+pixelate",
     "regions": [],
     "breadth": "general",
@@ -2678,7 +2678,7 @@
     "id": "soft-3d",
     "family": "digital",
     "name": {
-      "zh": "软萌 3D",
+      "zh": "软萌3D",
       "en": "Soft 3D"
     },
     "core": true,
@@ -2710,7 +2710,7 @@
     "id": "y2k",
     "family": "digital",
     "name": {
-      "zh": "千禧 Y2K",
+      "zh": "千禧Y2K",
       "en": "Y2K chrome"
     },
     "core": true,
@@ -2774,7 +2774,7 @@
     "id": "pixel-8bit",
     "family": "digital",
     "name": {
-      "zh": "8 位像素",
+      "zh": "8位像素",
       "en": "8-bit pixel art"
     },
     "core": false,
@@ -2795,7 +2795,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "8-bit pixel art with a 4-color-per-sprite palette, chunky pixels, flat backgrounds.",
     "avoid": null,
-    "note": "后处理同 `pixel`，缩到更低分辨率",
+    "note": "后处理同`pixel`，缩到更低分辨率",
     "method": "image+pixelate",
     "regions": [],
     "breadth": "general",
@@ -2870,7 +2870,7 @@
     "id": "retro-console-3d",
     "family": "digital",
     "name": {
-      "zh": "初代主机 3D",
+      "zh": "初代主机3D",
       "en": "Late-1990s console 3D"
     },
     "core": false,
@@ -2902,7 +2902,7 @@
     "id": "cel-3d",
     "family": "digital",
     "name": {
-      "zh": "卡通渲染 3D",
+      "zh": "卡通渲染3D",
       "en": "Cel-shaded 3D"
     },
     "core": false,
@@ -2934,7 +2934,7 @@
     "id": "photoreal-cgi",
     "family": "digital",
     "name": {
-      "zh": "写实 CG",
+      "zh": "写实CG",
       "en": "Photoreal CGI"
     },
     "core": false,
@@ -3158,7 +3158,7 @@
     "id": "wireframe",
     "family": "digital",
     "name": {
-      "zh": "线框 3D",
+      "zh": "线框3D",
       "en": "Vector wireframe"
     },
     "core": false,
@@ -6543,7 +6543,7 @@
     "id": "new-wave",
     "family": "design",
     "name": {
-      "zh": "80 年代新浪潮",
+      "zh": "80年代新浪潮",
       "en": "New wave"
     },
     "core": false,
@@ -6575,7 +6575,7 @@
     "id": "grunge",
     "family": "design",
     "name": {
-      "zh": "90 年代垃圾摇滚",
+      "zh": "90年代垃圾摇滚",
       "en": "Grunge"
     },
     "core": false,
@@ -7228,7 +7228,7 @@
     "id": "rubberhose",
     "family": "animation",
     "name": {
-      "zh": "30 年代橡皮管动画",
+      "zh": "30年代橡皮管动画",
       "en": "Rubber hose"
     },
     "core": false,
@@ -7263,7 +7263,7 @@
     "id": "upa",
     "family": "animation",
     "name": {
-      "zh": "50 年代简约动画",
+      "zh": "50年代简约动画",
       "en": "1950s limited animation"
     },
     "core": false,
@@ -7297,7 +7297,7 @@
     "id": "tv-cartoon",
     "family": "animation",
     "name": {
-      "zh": "90 年代电视卡通",
+      "zh": "90年代电视卡通",
       "en": "1990s TV cartoon"
     },
     "core": false,
@@ -7632,7 +7632,7 @@
     "id": "arcade",
     "family": "animation",
     "name": {
-      "zh": "80 年代街机",
+      "zh": "80年代街机",
       "en": "1980s arcade"
     },
     "core": false,
@@ -10719,7 +10719,7 @@
     "id": "prof-saas",
     "family": "profession",
     "name": {
-      "zh": "软件与 SaaS",
+      "zh": "软件与SaaS",
       "en": "Software and SaaS"
     },
     "core": false,
@@ -11937,7 +11937,7 @@
     "id": "prof-web3",
     "family": "profession",
     "name": {
-      "zh": "Web3 与加密",
+      "zh": "Web3与加密",
       "en": "Web3 and crypto"
     },
     "core": false,
@@ -11970,7 +11970,7 @@
     "id": "prof-ai-startup",
     "family": "profession",
     "name": {
-      "zh": "AI 创业公司",
+      "zh": "AI创业公司",
       "en": "AI startup"
     },
     "core": false,
@@ -27231,7 +27231,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Puerto Rican mid-century silkscreen poster: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, fishing boats, hills and farm tools, earthy ochre, olive, coral and black, lettering kept as blank blocks.",
     "avoid": null,
-    "note": "取 20 世纪中期社区教育海报的丝网技法和题材，不用政治标语",
+    "note": "取20世纪中期社区教育海报的丝网技法和题材，不用政治标语",
     "method": "image",
     "regions": [
       "PR"
@@ -30181,7 +30181,7 @@
     "id": "dither-1bit",
     "family": "digital",
     "name": {
-      "zh": "1 位抖动",
+      "zh": "1位抖动",
       "en": "1-bit dithering"
     },
     "core": false,
@@ -30202,7 +30202,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer patterns or error-diffusion speckle, crisp square pixels, early compact-computer screen feel.",
     "avoid": null,
-    "note": "后处理：最近邻缩小到约 512 像素宽，用误差扩散或有序抖动转为纯黑白两色，再最近邻放大。",
+    "note": "后处理：最近邻缩小到约512像素宽，用误差扩散或有序抖动转为纯黑白两色，再最近邻放大。",
     "method": "image+pixelate",
     "regions": [],
     "breadth": "general",
@@ -30590,7 +30590,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Early paint-program drawing: wobbly aliased mouse lines, bucket fills in bright default palette colours, spray-can dot clouds, perfect rectangles and ellipses from the shape tools, white canvas.",
     "avoid": null,
-    "note": "后处理：最近邻缩小到约 320 像素宽，量化到 16 色默认调色板，再最近邻放大。",
+    "note": "后处理：最近邻缩小到约320像素宽，量化到16色默认调色板，再最近邻放大。",
     "method": "image+pixelate",
     "regions": [],
     "breadth": "niche",
@@ -30601,7 +30601,7 @@
     "id": "led-matrix",
     "family": "digital",
     "name": {
-      "zh": "LED 点阵屏",
+      "zh": "LED点阵屏",
       "en": "LED dot-matrix display"
     },
     "core": false,
@@ -30794,7 +30794,7 @@
     "id": "cad-render",
     "family": "digital",
     "name": {
-      "zh": "CAD 视图渲染",
+      "zh": "CAD视图渲染",
       "en": "CAD viewport render"
     },
     "core": false,
@@ -31034,7 +31034,7 @@
     "id": "googie",
     "family": "design",
     "name": {
-      "zh": "Googie 公路建筑",
+      "zh": "Googie公路建筑",
       "en": "Googie architecture"
     },
     "core": false,
@@ -31407,7 +31407,7 @@
     "id": "silver-hifi",
     "family": "design",
     "name": {
-      "zh": "70 年代银面音响",
+      "zh": "70年代银面音响",
       "en": "1970s silver hi-fi"
     },
     "core": false,
@@ -31439,7 +31439,7 @@
     "id": "beige-electronics",
     "family": "design",
     "name": {
-      "zh": "80 年代米色电子产品",
+      "zh": "80年代米色电子产品",
       "en": "1980s beige electronics"
     },
     "core": false,
@@ -32061,7 +32061,7 @@
     "id": "vga-adventure",
     "family": "animation",
     "name": {
-      "zh": "90 年代点击冒险游戏",
+      "zh": "90年代点击冒险游戏",
       "en": "VGA adventure game"
     },
     "core": false,
@@ -33258,7 +33258,7 @@
     "id": "photo-lith-print",
     "family": "photo",
     "name": {
-      "zh": "Lith 暖调印相",
+      "zh": "Lith暖调印相",
       "en": "Lith print"
     },
     "core": false,
@@ -33715,7 +33715,7 @@
     "id": "photo-xray",
     "family": "photo",
     "name": {
-      "zh": "X 光片",
+      "zh": "X光片",
       "en": "X-ray radiograph"
     },
     "core": false,
@@ -35022,7 +35022,7 @@
     "id": "scenecore",
     "family": "genre",
     "name": {
-      "zh": "Scene 潮流风",
+      "zh": "Scene潮流风",
       "en": "Scenecore"
     },
     "core": false,
