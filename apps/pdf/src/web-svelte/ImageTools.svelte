@@ -308,10 +308,13 @@
 
 <style>
   .backdrop {
+    box-sizing: border-box;
     position: fixed;
     inset: 0;
     z-index: 200;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     padding: 12px;
     background: var(--color-bg-overlay);

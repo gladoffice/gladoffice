@@ -99,5 +99,24 @@
     .modal {
       padding: 16px;
     }
+
+    .modal :global(.font-dialog-row),
+    .modal :global(.modal-actions),
+    .modal :global(.pgnum-row),
+    .modal :global(.dlg-tabs) {
+      flex-wrap: wrap;
+    }
+
+    .modal :global(.font-dialog-row > label) {
+      flex-basis: 120px;
+    }
+
+    .modal :global(.font-check) {
+      white-space: normal;
+    }
+
+    .modal :global(.table-properties-grid) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

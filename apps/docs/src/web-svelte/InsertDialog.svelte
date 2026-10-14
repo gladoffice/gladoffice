@@ -380,31 +380,36 @@
         placeholder={t('ribbonChartTitlePh')}
       />
     </div>
-    <table class="chart-data-grid">
-      <thead
-        ><tr
-          ><th></th>{#each categories as _category, index (index)}<th
-              ><input
-                aria-label={t('ribbonCategoryN', { n: index + 1 })}
-                bind:value={categories[index]}
-              /></th
-            >{/each}</tr
-        ></thead
-      ><tbody
-        >{#each series as row, index (index)}<tr
-            ><th
-              ><input aria-label={t('ribbonSeriesN', { n: index + 1 })} bind:value={row.name} /></th
-            >{#each row.values as value, column (column)}<td
+    <div class="chart-data-scroll">
+      <table class="chart-data-grid">
+        <thead
+          ><tr
+            ><th></th>{#each categories as _category, index (index)}<th
                 ><input
-                  aria-label={`${row.name}: ${categories[column]}`}
-                  inputmode="decimal"
-                  bind:value={value.text}
-                  oninput={() => (value.locale = DATE_LOCALES[lang])}
-                /></td
+                  aria-label={t('ribbonCategoryN', { n: index + 1 })}
+                  bind:value={categories[index]}
+                /></th
               >{/each}</tr
-          >{/each}</tbody
-      >
-    </table>
+          ></thead
+        ><tbody
+          >{#each series as row, index (index)}<tr
+              ><th
+                ><input
+                  aria-label={t('ribbonSeriesN', { n: index + 1 })}
+                  bind:value={row.name}
+                /></th
+              >{#each row.values as value, column (column)}<td
+                  ><input
+                    aria-label={`${row.name}: ${categories[column]}`}
+                    inputmode="decimal"
+                    bind:value={value.text}
+                    oninput={() => (value.locale = DATE_LOCALES[lang])}
+                  /></td
+                >{/each}</tr
+            >{/each}</tbody
+        >
+      </table>
+    </div>
     <div class="modal-row">
       <button
         onclick={() => {
@@ -440,3 +445,16 @@
       >{/if}
   </div>
 </Dialog>
+
+<style>
+  .chart-data-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .chart-data-grid input {
+    box-sizing: border-box;
+    width: 90px;
+    min-width: 90px;
+  }
+</style>

@@ -124,6 +124,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Shared AI session and streaming contract](ai-session-runtime.md)
 - [Local attachment reader contract](ai-local-attachments.md)
 - [Reusable Docs writer controller](docs-writer-controller.md)
+- [Docs, PDF and Code & Text phone dialogs](narrow-editor-dialogs.md)
 - [Sheets agent](sheets-agent.md)
 - [Sheets action parity and one-step undo](sheets-priority-parity.md), with the
   [parity test coverage map](sheets-parity-test-inventory.md) and
