@@ -888,7 +888,8 @@ extension of its own file`.
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
-it`.
+it`. A presentation template applied to a deck with content keeps the deck's content
+  ([template-semantics.md](template-semantics.md), Keeping content).
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one

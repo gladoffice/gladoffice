@@ -51,30 +51,77 @@ the listed values`, `a collection holds items`.
 
 ## Keeping content
 
-Applying a template to a deck (Templates panel, "Replace the whole design" or "Apply
-to this page") keeps the deck's content and takes the template's design, as
-PowerPoint's Designer and layouts do.
+Applying a presentation template to a deck keeps the deck's content and takes the
+template's design, as PowerPoint's Designer and layouts do. The code is
+`packages/artboard/src/keep/`.
 
-- **Content of a page:** its elements with a role, in reading order: text with its
-  paragraphs, lists and inline emphasis (bold, italic, links; not fonts, sizes or
-  colours), pictures with their crop focus, tables, charts, media, and collections with
-  their items. Notes stay with the page.
-- **Choosing a layout:** for each page, the template page with the same page role;
-  otherwise the template page that best holds its content (each role's count, the
-  items in its collections, the amount of text).
+- **The choice:** a deck with content asks how to use the template (Templates panel,
+  "Use this template"):
+  - "Apply to every slide" (the default), hint "Keeps your content": every slide is
+    redesigned with its own content.
+  - "Apply to this slide", hint "Keeps your content": the current slide only.
+  - "Add as new pages": the template's slides with their sample content, after the
+    current one (unchanged).
+  - "Use the template's sample content", hint "Replaces every slide" (or the size it
+    changes to): the old "Replace the whole design".
+  An empty deck takes the template whole, as before. Designs, websites and apps keep
+  today's three choices ("Replace the current page", "Add as new pages", "Replace the
+  whole design").
+- **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
+  has its placeholder's role. A page that carries no element roles has them inferred
+  (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
+  upper two thirds is the title, the text right below it the subtitle, a list or long
+  text body, other text a label; pictures (also empty frames) are pictures; tables,
+  charts and media their own roles; a group of two or more like groups is a collection
+  of items. On a template page every text is a slot, so no sample copy survives; shapes,
+  lines, icons, fields and slide-master shapes are decoration. On a page with roles,
+  elements without one are decoration.
+- **Content of a page:** its elements with a role, in reading order (top to bottom,
+  then left to right): text with its paragraphs, list levels and inline emphasis (bold,
+  italic, underline, links; not fonts, sizes or colours), pictures with their crop
+  focus, tables, charts, media, and collections with their items. Notes, transitions,
+  comments, hidden state, name and the page id (links and sections) stay with the page.
+- **Choosing a layout:** for each page, the template page with the same page role when
+  both roles are the pages' own; otherwise the template page that best holds its
+  content: each role's count (a role filled by a related one, such as a list in a body
+  slot, counts a little less), the items in its collections, the amount of text its
+  slots hold, minus content left over and slots left empty, with a small bonus for the
+  first and last page and a small cost for using a template page again. A template
+  page may be used for several pages; the deck keeps its order and size (template
+  pages are laid out to fit it).
 - **Filling:** each content element takes the place and style of the template element
-  with the same role (the first title in the first title slot, and so on); a
-  collection repeats the template's item design for as many items as the content has,
-  reflowed in the template's grid. Text that does not fit shrinks (PowerPoint's
-  shrink-on-overflow steps), computed with Pretext (`@chenglou/pretext` 1.0.0) before the
-  page is drawn, then checked by the canvas's own shrink. Pictures fill their frame at
-  their focus.
-- **Nothing is lost:** content with no slot goes to the page's notes, and the result
-  says how many elements moved there. The change is one undo step.
-- **Preview:** the Templates panel can draw a template with the deck's own content.
-- Acceptance: `applying a template keeps titles, body text and pictures`, `a collection
-takes as many items as the content has`, `text that does not fit shrinks`, `content with
-no slot goes to the notes`, `applying a template is one undo step`.
+  with the same role (the first title in the first title slot, and so on). A text takes
+  the slot's style and the first sample paragraph's spacing; a list keeps its bullets or
+  numbers. A collection repeats the template's item design for as many items as the
+  content has (the template's own items first, then copies of the first), reflowed in
+  the template's grid and scaled down when a row would leave the page. A table, chart or
+  video takes a slot of its role, else a picture slot's box. Template decoration stays
+  as it is; unused text, chart, table and collection slots are removed, an unused
+  layout placeholder stays empty (its prompt shows), and an unused picture keeps the
+  template's artwork (an empty frame is removed).
+- **Text fit:** a filled text box may grow down to the next element below it (or the
+  bottom of the panel or page it sits on). Text that still does not fit shrinks:
+  PowerPoint's shrink-on-overflow steps (`text/autofit.ts`), the largest step whose
+  height fits computed with Pretext (`@chenglou/pretext` 1.0.0, loaded only when a
+  template is applied, after the template's fonts) before the page is drawn; the box
+  becomes `autofit: 'shrink'` with that `fontScale` and `lnSpcReduction`, and the
+  canvas's own shrink checks it once when the page is first shown.
+- **Pictures** cover their frame at their focus (the centre of what the original crop
+  showed).
+- **Nothing is lost:** text with no slot goes to the page's notes; a picture, table,
+  chart or video with no slot stays on the page at its own size (moved inside the page
+  when it was outside). The toast says how many items moved to the notes and how many
+  kept their size. The change is one undo step.
+- **Preview** (not yet): the Templates panel can draw a template with the deck's own
+  content.
+- Acceptance (`packages/artboard/src/keep/*.test.ts`,
+  `packages/artboard/src/components/panels/templates.test.ts`,
+  `e2e/web/slides-keep-content.spec.ts`): `applying a template keeps titles, body text
+and pictures`, `a collection takes as many items as the content has`, `text that does
+not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
+undo step`, `a page takes the template page with its own role`, `a deck with content
+is asked whether to keep it`, `applying a presentation template keeps a deck's content`
+  (E2E).
 
 ## Translations
 
