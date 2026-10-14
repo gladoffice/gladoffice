@@ -11,6 +11,8 @@ export interface ValidationCatalog {
   checkAsset?: (name: string, assets: ValidationCatalog['ASSETS']) => string[]
 }
 
+/** Whether a family with these catalog script tags draws every script in `text`. */
+export function fontCoversText(scripts: Set<string>, text: string): boolean
 /** Families left to the system on purpose (valid without a self-hosted file). */
 export const SYSTEM_FONTS: string[]
 export function checkColor(errors: string[], color: unknown, where: string): void

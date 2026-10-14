@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
@@ -8,7 +8,7 @@
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
-  import { cachedTemplate, fetchTemplate } from './templateCache'
+  import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
   import TemplatePreview from './TemplatePreview.svelte'
   import { BADGE_CLASS, DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
 
@@ -45,7 +45,9 @@
 
   const loc = $derived(localized(meta, locale.current))
   const category = $derived(t(library.categoryLabel?.(meta.category) ?? meta.category))
-  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id)))
+  /** the language the card shows the template's text in (its own: '') */
+  const lang = $derived(templateLang(meta, locale.current))
+  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
   let busy = $state(false)
   let previewing = $state(false)
   let width = $state(0)
@@ -53,12 +55,25 @@
   let near = $state(false)
 
   const ensureLoaded = async () => {
-    const loaded = await fetchTemplate(meta.id, (id) => library.load(id))
-    template ??= loaded
+    const wanted = lang
+    const loaded = await fetchTemplate(meta.id, wanted, (...args) => library.load(...args))
+    // a card whose language changed meanwhile keeps the newer load
+    if (wanted === lang) template = loaded
     return loaded
   }
 
-  const loadOnSight = () => {
+  // the UI language changed: show the template in the new one (drawn again when in view)
+  $effect(() => {
+    const now = lang
+    untrack(() => {
+      const cached = cachedTemplate(meta.id, now)
+      if (cached === template) return
+      template = cached
+      if (!cached && (near || previewing)) loadOnSight()
+    })
+  })
+
+  function loadOnSight() {
     if (template) return
     // make sure the fonts used by the preview are requested
     void ensureLoaded()

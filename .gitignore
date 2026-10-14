@@ -46,3 +46,5 @@ _scratch-*
 # Template tooling caches (renders, downloaded fonts)
 packages/templates/.cache/
 packages/templates/.render/
+# Template translation shards, zh-TW included (scripts/build-translations.mjs)
+packages/templates/generated/

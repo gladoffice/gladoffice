@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import type { SearchResources, Template, TemplateLibrary, TemplateMeta } from '@gladoffice/artboard'
 import metas from './index.json'
 import featured from './featured.json'
 import { resolveAssetRefs } from './assets'
+import {
+  applyTranslation,
+  shardOf,
+  type TemplateTranslation,
+} from '../scripts/translations-core.mjs'
 
 export { resolveAssetRefs } from './assets'
 
@@ -32,15 +38,57 @@ async function loadFromSite(id: string, site: string): Promise<Template> {
   )
 }
 
+type Shard = Record<string, TemplateTranslation>
+const siteShards = new Map<string, Promise<Shard>>()
+
+/** One shard of a language's translations from the template site, fetched once. */
+function siteShard(lang: string, shard: string, site: string): Promise<Shard> {
+  const key = `${lang}/${shard}`
+  let pending = siteShards.get(key)
+  if (!pending) {
+    pending = fetch(new URL(`translations/${key}.json`, site)).then((response) => {
+      if (!response.ok) throw new Error(`Translations ${key}: HTTP ${response.status}`)
+      return response.json() as Promise<Shard>
+    })
+    // a failed fetch must not stick: the next open tries again
+    pending.catch(() => siteShards.delete(key))
+    siteShards.set(key, pending)
+  }
+  return pending
+}
+
+const metaById = new Map(TEMPLATE_INDEX.map((meta) => [meta.id, meta]))
+
+/** The translation `load(id, lang)` applies: `lang` when the catalogue lists one, else null. */
+export function translationLang(id: string, lang: string | undefined): string | null {
+  return lang && metaById.get(id)?.tr?.includes(lang) ? lang : null
+}
+
+/** A template's translation (template-semantics.md, Translations), or null. */
+async function loadTranslation(id: string, lang: string): Promise<TemplateTranslation | null> {
+  const site = import.meta.env.GLADOFFICE_TEMPLATES_URL
+  const shard = site
+    ? await siteShard(lang, shardOf(id), site)
+    : await import('./bundled').then((m) => m.loadBundledShard(lang, shardOf(id)))
+  return shard?.[id] ?? null
+}
+
 /**
  * Full template content on demand, asset refs resolved: from the template site when
  * the build names one (docs/spec/architecture.md, Templates), else from the bundle.
- * The condition is a build-time constant, so a build keeps only one of the two.
+ * The condition is a build-time constant, so a build keeps only one of the two. With
+ * `lang` (the UI language), its text comes in that language when it has a translation;
+ * a translation that cannot be loaded leaves the template in its own language.
  */
-export function loadTemplate(id: string): Promise<Template> {
-  return import.meta.env.GLADOFFICE_TEMPLATES_URL
-    ? loadFromSite(id, import.meta.env.GLADOFFICE_TEMPLATES_URL)
-    : import('./bundled').then((m) => m.loadBundled(id))
+export async function loadTemplate(id: string, lang?: string): Promise<Template> {
+  const target = translationLang(id, lang)
+  const [template, translation] = await Promise.all([
+    import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? loadFromSite(id, import.meta.env.GLADOFFICE_TEMPLATES_URL)
+      : import('./bundled').then((m) => m.loadBundled(id)),
+    target ? loadTranslation(id, target).catch(() => null) : null,
+  ])
+  return translation ? applyTranslation(template, translation, target!) : template
 }
 
 let resources: Promise<SearchResources> | null = null

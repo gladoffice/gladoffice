@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -11,7 +11,7 @@
   import { toast } from '../overlays.svelte'
   import { chooseAndApply } from './templates'
   import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
-  import { cachedTemplate, fetchTemplate } from '../../gallery/templateCache'
+  import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
 
   /**
    * A template in the panel: its palette as a placeholder, a live render of its first page
@@ -21,7 +21,9 @@
   let { meta }: { meta: TemplateMeta } = $props()
 
   const loadTemplate = getEditorConfig().templates?.load
-  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id)))
+  /** the language the tile shows the template's text in (its own: '') */
+  const lang = $derived(templateLang(meta, locale.current))
+  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
   let near = $state(false)
   const loc = $derived(localized(meta, locale.current))
   const placeholder = $derived(
@@ -31,17 +33,31 @@
   )
 
   const load = () => {
+    const wanted = lang
     if (!template && loadTemplate)
-      fetchTemplate(meta.id, loadTemplate)
-        .then((tpl) => (template = tpl))
+      fetchTemplate(meta.id, wanted, loadTemplate)
+        .then((tpl) => {
+          if (wanted === lang) template = tpl
+        })
         .catch(() => undefined)
   }
+
+  // the UI language changed: show the template in the new one
+  $effect(() => {
+    const now = lang
+    untrack(() => {
+      const cached = cachedTemplate(meta.id, now)
+      if (cached === template) return
+      template = cached
+      if (near) load()
+    })
+  })
 
   const use = async () => {
     if (!loadTemplate || editor.masterView) return
     let full: Template
     try {
-      full = template ?? (await fetchTemplate(meta.id, loadTemplate))
+      full = template ?? (await fetchTemplate(meta.id, lang, loadTemplate))
     } catch {
       toast(t('Could not load template'))
       return

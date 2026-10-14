@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/template-semantics.md, Translations: a template's text shows in the
+// reader's language, in the gallery's thumbnails and in the design it opens as.
+import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { fallbackFileApis } from './helpers'
+
+const id = 'poster-atlas-two-tone-weather-g3285'
+const root = new URL('../../packages/templates/', import.meta.url)
+const template = JSON.parse(readFileSync(new URL(`templates/${id}.json`, root), 'utf8')) as {
+  name: string
+  i18n: { fr: { name: string } }
+}
+const french = JSON.parse(readFileSync(new URL(`translations/fr/${id}.json`, root), 'utf8')) as {
+  texts: Record<string, string>
+}
+// a body text (no capitals transform), its first words
+const body = french.texts['p1/e113']!.replace(/\s+/g, ' ').split(' ').slice(0, 3).join(' ')
+
+async function galleryCard(page: Page, name: string) {
+  await page.locator('.templates-section').getByRole('button', { name: /→/ }).click()
+  const gallery = page.locator('#template-gallery')
+  await expect(gallery).toBeVisible()
+  await gallery.locator('input').first().fill('Atlas')
+  const card = gallery.locator(`[data-testid="template-card"][title^="${name} — "]`)
+  await expect(card).toBeVisible({ timeout: 30_000 })
+  await card.scrollIntoViewIfNeeded()
+  return card
+}
+
+test.describe('a French reader', () => {
+  test.use({ locale: 'fr-FR' })
+
+  test('translated thumbnails, and a template opens in the reader’s language', async ({ page }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR')
+    const card = await galleryCard(page, template.i18n.fr.name)
+    // the live render of page 1 draws the French text
+    await expect(card.locator('[data-el-type="text"]').first()).toBeAttached({ timeout: 30_000 })
+    await expect(card).toContainText(body, { timeout: 30_000 })
+    await card.click()
+    const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+    await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+      timeout: 30_000,
+    })
+    await expect(frame.locator('[data-el-type="text"]').filter({ hasText: body })).toHaveCount(1, {
+      timeout: 30_000,
+    })
+    await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toContainText(
+      template.i18n.fr.name,
+    )
+  })
+})
+
+test('a template without a translation for the reader opens in its own language', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const card = await galleryCard(page, template.name)
+  await expect(card).toContainText('Forty portraits', { timeout: 30_000 })
+  await expect(card).not.toContainText(body)
+})

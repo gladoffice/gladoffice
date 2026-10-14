@@ -13,8 +13,11 @@ import type { SemanticRequest } from '../export/semantic'
 export interface TemplateLibrary {
   /** catalog metadata, one entry per template */
   index: TemplateMeta[]
-  /** full template content (images resolved to loadable URLs) */
-  load: (id: string) => Promise<Template>
+  /**
+   * full template content (images resolved to loadable URLs), its text in `lang` when
+   * the template has a translation for that UI language (`TemplateMeta.tr`)
+   */
+  load: (id: string, lang?: string) => Promise<Template>
   /** category ids in display order (default: order of first appearance in `index`) */
   categories?: string[]
   /** English display name of a category id; the UI translates it with t() */

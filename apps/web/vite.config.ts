@@ -21,6 +21,8 @@ import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
 import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
 import { serviceWorkerSource } from './config/service-worker'
+// Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
+import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
@@ -515,6 +517,7 @@ export default defineConfig({
   base: './',
   publicDir: resolve(appRoot, 'public'),
   plugins: [
+    translationsPlugin(),
     svelte(),
     ...gladofficePdf(),
     webBoundary(),
