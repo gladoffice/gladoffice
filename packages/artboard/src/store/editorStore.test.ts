@@ -284,6 +284,28 @@ describe('gesture history (lazy checkpoint)', () => {
 })
 
 describe('rich text editing', () => {
+  it('leaving an empty placeholder keeps its prompt and adds no undo step', () => {
+    const title = { ...createText({ text: '' }), placeholder: 'title' } as TextElement
+    store().addElements([title])
+    const steps = store().past.length
+    store().startTextEdit(title.id)
+    store().stopTextEdit()
+    expect(findElement(store().doc.pages[0], title.id)).toBeDefined()
+    expect(store().past.length).toBe(steps)
+    // typed and then cleared, it stays too: an empty placeholder shows its prompt again
+    store().startTextEdit(title.id)
+    store().setEditedText(title.id, [{ runs: [{ text: 'Q3' }] }])
+    store().setEditedText(title.id, [{ runs: [{ text: '' }] }])
+    store().stopTextEdit()
+    expect((findElement(store().doc.pages[0], title.id) as TextElement).text).toBe('')
+    // an ordinary text box left empty still goes away
+    const box = createText({ text: '' })
+    store().addElements([box])
+    store().startTextEdit(box.id)
+    store().stopTextEdit()
+    expect(findElement(store().doc.pages[0], box.id)).toBeUndefined()
+  })
+
   it('a text edit session with style commands is one undo step', () => {
     const el = createText({ text: 'Hello world' })
     store().addElements([el])

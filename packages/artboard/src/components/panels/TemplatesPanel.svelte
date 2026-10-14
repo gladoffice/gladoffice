@@ -7,7 +7,9 @@
   import type { TemplateSearch } from '../../search/templateSearch'
   import { basicSearch, getCatalogSearch } from '../../gallery/catalogSearch'
   import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
+  import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
+  import { panelTemplates, templateSizes } from './panelTemplates'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -16,7 +18,9 @@
   /** Template gallery: searchable, lazily-rendered thumbnails. */
   const PAGE = 60
   const library = getEditorConfig().templates
-  const templates = library?.index ?? []
+  // Slides offers presentations only, in every language (docs/spec/editors.md, Templates)
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
+  const templates = $derived(panelTemplates(library?.index ?? [], deck))
   const loadTemplate = library?.load
   const categoryLabel = library?.categoryLabel
 
@@ -24,6 +28,9 @@
   let category = $state('all')
   let lang = $state('mine')
   let sizeMode = $state<'this' | 'all'>('this')
+  // in Slides: one of the presentation sizes, or all
+  let deckSize = $state('all')
+  const deckSizes = $derived(deck ? templateSizes(templates) : [])
 
   // the basic index answers at once; the catalog's multilingual one (shared with the
   // gallery, its data heavy) loads after the first query and takes over when ready
@@ -43,8 +50,8 @@
   const docSize = $derived({ width: editor.doc.width, height: editor.doc.height })
   const sizeMatches = $derived(templates.filter((m) => sameAspect(m, docSize)).length)
   const onlyThisSize = $derived(sizeMode === 'this' && sizeMatches > 0)
-  const categories = [...new Set(templates.map((m) => m.category))]
-  const languages = catalogLanguages(templates)
+  const categories = $derived([...new Set(templates.map((m) => m.category))])
+  const languages = $derived(catalogLanguages(templates))
 
   const filtered = $derived.by(() => {
     const q = query.trim()
@@ -55,6 +62,10 @@
         .search(q)
         .map((id) => byId.get(id))
         .filter((meta): meta is TemplateMeta => meta !== undefined)
+    }
+    if (deck) {
+      if (deckSize !== 'all') list = list.filter((m) => `${m.width}×${m.height}` === deckSize)
+      return list
     }
     if (onlyThisSize) list = list.filter((m) => sameAspect(m, docSize))
     if (category !== 'all') list = list.filter((m) => m.category === category)
@@ -89,7 +100,23 @@
           class="w-full bg-transparent outline-none placeholder:text-ink-400"
         />
       </label>
-      {#if sizeMatches > 0}
+      {#if deck}
+        {#if deckSizes.length > 1}
+          <div class="mt-2">
+            <Segmented
+              options={[
+                { value: 'all', label: t('All sizes') },
+                ...deckSizes.map(({ size, count }) => ({
+                  value: size,
+                  label: `${size} (${count})`,
+                })),
+              ]}
+              value={deckSize}
+              onChange={(m) => (deckSize = m)}
+            />
+          </div>
+        {/if}
+      {:else if sizeMatches > 0}
         <div class="mt-2">
           <Segmented
             options={[
@@ -101,21 +128,23 @@
           />
         </div>
       {/if}
-      <div class="mt-2 grid grid-cols-2 gap-1.5">
-        <select bind:value={category} aria-label={t('Category')} class={SELECT}>
-          <option value="all">{t('All categories')}</option>
-          {#each categories as c (c)}
-            <option value={c}>{categoryLabel ? t(categoryLabel(c)) : c}</option>
-          {/each}
-        </select>
-        <select bind:value={lang} aria-label={t('Language of the design')} class={SELECT}>
-          <option value="mine">{t('My language first')}</option>
-          <option value="all">{t('All languages')}</option>
-          {#each languages as { code, count } (code)}
-            <option value={code}>{languageName(code, locale.current)} ({count})</option>
-          {/each}
-        </select>
-      </div>
+      {#if !deck}
+        <div class="mt-2 grid grid-cols-2 gap-1.5">
+          <select bind:value={category} aria-label={t('Category')} class={SELECT}>
+            <option value="all">{t('All categories')}</option>
+            {#each categories as c (c)}
+              <option value={c}>{categoryLabel ? t(categoryLabel(c)) : c}</option>
+            {/each}
+          </select>
+          <select bind:value={lang} aria-label={t('Language of the design')} class={SELECT}>
+            <option value="mine">{t('My language first')}</option>
+            <option value="all">{t('All languages')}</option>
+            {#each languages as { code, count } (code)}
+              <option value={code}>{languageName(code, locale.current)} ({count})</option>
+            {/each}
+          </select>
+        </div>
+      {/if}
     </div>
     {#if filtered.length === 0}
       <div class="px-6 py-10 text-center text-xs text-ink-400">

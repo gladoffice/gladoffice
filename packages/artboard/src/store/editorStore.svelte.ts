@@ -1045,7 +1045,8 @@ class EditorStore {
 
   // ───────────────────────── modes
 
-  /** text edit session = one undo step; empty text deletes the element */
+  /** text edit session = one undo step; empty text deletes the element, except a
+   *  placeholder, which shows its prompt again */
   startTextEdit(id: string) {
     this.beginGesture()
     // a table cell edits inside its table, which stays the selection
@@ -1064,7 +1065,7 @@ class EditorStore {
     this.textSelection = null
     const el = findElement(this.page, id)
     this.endGesture()
-    if (el?.type === 'text' && !el.text.trim()) this.deleteElements([id])
+    if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
   }
 
   startCrop(id: string) {

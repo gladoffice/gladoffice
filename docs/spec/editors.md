@@ -861,11 +861,17 @@ extension of its own file`.
     - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
     - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
-- **Templates:** 2,470 templates in 31 categories, searchable from Home and inside the
+- **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
 it`.
+  - The Templates panel in Slides offers presentation templates only, in every
+    language, so it has no category or language filter. It offers a size filter only
+    when those templates come in more than one size. Acceptance: `Slides offers only
+presentation templates, Design offers them all` (`panelTemplates.test.ts`), `the
+Slides Templates panel has no category, language or single-size filter`
+    (`e2e/web/slides-layouts.spec.ts`).
   - Search works in every UI language whatever the UI language is set to: a query word
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
     The lexicon covers every tag at least two templates share, so a template's subject
@@ -1179,14 +1185,18 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   the new layout's box for that role, adds the ones missing (empty) and leaves every
   other element where it is.
 - **Prompts:** an empty placeholder shows its prompt ("Click to add title") in grey on the
-  canvas only; thumbnails, the show and every export leave it out. Ctrl/⌘+Enter while
+  canvas only; thumbnails, the show and every export leave it out. A click on an empty
+  placeholder starts typing in it (a drag still moves it), as in PowerPoint. Left empty,
+  or emptied, a placeholder stays and shows its prompt again; leaving it untouched adds
+  no undo step (an ordinary text box left empty is removed). Ctrl/⌘+Enter while
   editing moves to the next placeholder; after the last one it adds a slide with the same
   layout (Title and Content after a title slide).
 - **PPTX:** import keeps the deck's layouts (from `slideLayoutN.xml`, their placeholders)
   and each slide's layout, and marks imported placeholder text boxes with their role.
 - **Acceptance:** `built-in layouts scale to the page`, `change layout moves placeholders
 by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
-and its prompts show on the canvas only`.
+and its prompts show on the canvas only`, `a click on an empty placeholder starts typing
+in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 
 ### Slide Master view (Slides P2)
 

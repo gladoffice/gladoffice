@@ -315,7 +315,22 @@
           { transient: true },
         )
       },
-      onEnd: () => editor.endGesture(),
+      onEnd: (moved, ev) => {
+        editor.endGesture()
+        // a click on an empty placeholder starts typing in it, as in PowerPoint
+        const el = findElement(editor.page, targetId)
+        if (
+          !moved &&
+          ev.type === 'pointerup' &&
+          ids.length === 1 &&
+          el?.type === 'text' &&
+          el.placeholder &&
+          !el.text &&
+          !el.locked &&
+          !el.field
+        )
+          editor.startTextEdit(targetId)
+      },
     })
   }
 
