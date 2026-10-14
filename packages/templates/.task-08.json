@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20805-basement-night.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI built-in image_gen",
+      "prompt": "Use case: illustration-story. Asset for a Tokyo jazz cafe reopening announcement. Original hand-painted gouache illustration of a narrow Japanese city basement stair entrance at night, angular stair treads descending diagonally from lower left into a small amber-lit doorway at upper right, iron handrail, brick/painted plaster walls, a single warm wall lamp, tiny rain reflections. No people. Composition landscape 3:2; architectural forms richly observed and tactile; quiet dark blue negative space at left edge, no words anywhere. Palette midnight ink blue #122B46 dominant, amber #F1BA62 light, pale blue #EAF3F4 marks. Soft amber night illumination, intimate and expectant. Flat gouache and dry-brush texture, not photography, not generic geometric clipart. No text, no logos, no signage lettering, no music symbols.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 341176
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-tokyo-jazz-kissa-reopen": "announcement-local1000-tokyo-jazz-kissa-reopen-g20805"
+    }
+  }
+}
