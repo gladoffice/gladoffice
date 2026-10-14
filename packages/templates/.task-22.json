@@ -13,6 +13,19 @@
       "height": 880,
       "bytes": 4700
     },
+    "local1000-20839-matchlight.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20839-matchlight.svg",
+      "description": "An original industrial illustration of a tilted stadium floodlight, with twenty detailed reflector lamps and a sculpted support.",
+      "width": 410,
+      "height": 248,
+      "bytes": 9791
+    },
     "local1000-20929-cloud-study.svg": {
       "kind": "illustration",
       "method": "code",
@@ -30,7 +43,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "resume-ward-handover-fob-g1966": "resume-local1000-ward-handover-fob-g20929",
-      "card-quinceanera-rosa-dorada": "card-local1000-quinceanera-rosa-dorada-g20834"
+      "card-quinceanera-rosa-dorada": "card-local1000-quinceanera-rosa-dorada-g20834",
+      "email-event-invite-glassmorphism-g769": "email-local1000-event-invite-glassmorphism-g20839"
     }
   }
 }
