@@ -12457,7 +12457,7 @@
   },
   {
     "id": "shweshwe",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "南非蓝印花布",
       "en": "Shweshwe print"
@@ -12834,7 +12834,7 @@
   },
   {
     "id": "delft",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "代尔夫特蓝陶",
       "en": "Delftware"
@@ -12970,7 +12970,7 @@
   },
   {
     "id": "dala",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "瑞典达拉纳民艺",
       "en": "Dalecarlian folk painting"
@@ -13038,7 +13038,7 @@
   },
   {
     "id": "turkish-ebru",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "土耳其水拓画",
       "en": "Ebru marbling"
@@ -13106,7 +13106,7 @@
   },
   {
     "id": "balkan-kilim",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "巴尔干基里姆",
       "en": "Balkan kilim"
@@ -13143,7 +13143,7 @@
   },
   {
     "id": "baltic-weave",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "波罗的海织纹",
       "en": "Baltic weaving"
@@ -13179,7 +13179,7 @@
   },
   {
     "id": "romanian-textile",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "罗马尼亚民间刺绣",
       "en": "Romanian folk embroidery"
@@ -13214,7 +13214,7 @@
   },
   {
     "id": "georgian-ornament",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "格鲁吉亚纹样",
       "en": "Georgian ornament"
@@ -13248,7 +13248,7 @@
   },
   {
     "id": "armenian-carpet",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "亚美尼亚地毯",
       "en": "Armenian carpet"
@@ -13282,7 +13282,7 @@
   },
   {
     "id": "suzani",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "苏扎尼刺绣",
       "en": "Suzani embroidery"
@@ -13317,7 +13317,7 @@
   },
   {
     "id": "shyrdak",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "吉尔吉斯毡毯",
       "en": "Shyrdak felt"
@@ -13352,7 +13352,7 @@
   },
   {
     "id": "turkmen-carpet",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "土库曼地毯",
       "en": "Turkmen carpet"
@@ -13386,7 +13386,7 @@
   },
   {
     "id": "mongol-zurag",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "蒙古画",
       "en": "Mongol zurag"
@@ -13420,7 +13420,7 @@
   },
   {
     "id": "tatreez",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "巴勒斯坦十字绣",
       "en": "Tatreez embroidery"
@@ -13455,7 +13455,7 @@
   },
   {
     "id": "asiri-painting",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "阿西尔墙绘",
       "en": "Al-Qatt Al-Asiri"
@@ -13489,7 +13489,7 @@
   },
   {
     "id": "yemeni-tower",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "也门塔楼",
       "en": "Yemeni tower houses"
@@ -13557,7 +13557,7 @@
   },
   {
     "id": "moroccan-zellige",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "摩洛哥泽利格",
       "en": "Zellige tilework"
@@ -13591,7 +13591,7 @@
   },
   {
     "id": "tunisian-doors",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "突尼斯门饰",
       "en": "Tunisian doors"
@@ -13625,7 +13625,7 @@
   },
   {
     "id": "ethiopian-weave",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "埃塞俄比亚织边",
       "en": "Ethiopian woven borders"
@@ -13659,7 +13659,7 @@
   },
   {
     "id": "madagascar-lamba",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "马达加斯加织物",
       "en": "Malagasy lamba"
@@ -13693,7 +13693,7 @@
   },
   {
     "id": "dong-ho",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "东湖木版画",
       "en": "Đông Hồ woodblock print"
@@ -13727,7 +13727,7 @@
   },
   {
     "id": "batik-java",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "爪哇蜡染",
       "en": "Javanese batik"
@@ -13762,7 +13762,7 @@
   },
   {
     "id": "wayang",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "哇扬皮影",
       "en": "Wayang kulit"
@@ -13796,7 +13796,7 @@
   },
   {
     "id": "thai-ornament",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "泰式装饰纹",
       "en": "Thai ornament"
@@ -13830,7 +13830,7 @@
   },
   {
     "id": "myanmar-lacquer",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "缅甸漆器",
       "en": "Myanmar lacquerware"
@@ -13864,7 +13864,7 @@
   },
   {
     "id": "peranakan",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "娘惹瓷砖",
       "en": "Peranakan tiles"
@@ -13899,7 +13899,7 @@
   },
   {
     "id": "lao-textile",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "老挝织锦",
       "en": "Lao silk weaving"
@@ -13933,7 +13933,7 @@
   },
   {
     "id": "miao-embroidery",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "苗绣",
       "en": "Miao embroidery"
@@ -13967,7 +13967,7 @@
   },
   {
     "id": "guizhou-batik",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "贵州蜡染",
       "en": "Guizhou wax-resist dyeing"
@@ -14001,7 +14001,7 @@
   },
   {
     "id": "cloisonne",
-    "family": "world-contemporary",
+    "family": "east-asian",
     "name": {
       "zh": "景泰蓝",
       "en": "Cloisonné"
@@ -14035,7 +14035,7 @@
   },
   {
     "id": "bojagi",
-    "family": "world-contemporary",
+    "family": "east-asian",
     "name": {
       "zh": "韩国褓子布",
       "en": "Bojagi patchwork"
@@ -14069,7 +14069,7 @@
   },
   {
     "id": "kamon",
-    "family": "world-contemporary",
+    "family": "east-asian",
     "name": {
       "zh": "日本家纹",
       "en": "Kamon crests"
@@ -14103,7 +14103,7 @@
   },
   {
     "id": "warli",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "沃利画",
       "en": "Warli painting"
@@ -14137,7 +14137,7 @@
   },
   {
     "id": "gond",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "贡德画",
       "en": "Gond painting"
@@ -14171,7 +14171,7 @@
   },
   {
     "id": "pattachitra",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "帕塔契特拉布画",
       "en": "Pattachitra"
@@ -14205,7 +14205,7 @@
   },
   {
     "id": "rajasthani-mirror",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "拉贾斯坦镜绣",
       "en": "Rajasthani mirror work"
@@ -14616,7 +14616,7 @@
   },
   {
     "id": "swiss-alpine",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "瑞士高山",
       "en": "Swiss alpine"
@@ -18796,6 +18796,879 @@
     "regions": [
       "CD",
       "ZM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kanga-cloth",
+    "family": "world-folk",
+    "name": {
+      "zh": "康加布",
+      "en": "Kanga cloth"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kanga cloth: a printed cotton rectangle with a wide patterned border framing one bold central motif, flat saturated black, red, yellow and emerald, and an empty band where the printed saying would sit.",
+    "avoid": null,
+    "note": "Takes the border, central motif and flat colour; the printed Swahili saying is left as an empty band, never invented text.",
+    "method": "image",
+    "regions": [
+      "KE",
+      "TZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kikoi-stripes",
+    "family": "world-folk",
+    "name": {
+      "zh": "基科伊条纹布",
+      "en": "Kikoi stripes"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kikoi stripes: handwoven cotton with bands of narrow and wide warp stripes in sea blue, coral, sand and white, a plain field and twisted fringes at both ends.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KE",
+      "TZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "swahili-carved-door",
+    "family": "world-folk",
+    "name": {
+      "zh": "斯瓦希里雕花木门",
+      "en": "Swahili carved doors"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Swahili carved doors: heavy dark hardwood doors with a deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in whitewashed coral-stone walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TZ",
+      "KE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "maasai-beadwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "马赛串珠",
+      "en": "Maasai beadwork"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Maasai beadwork: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide.",
+    "avoid": null,
+    "note": "Beaded collars and objects as pattern only; no costume, no warrior or tourist pictures of people.",
+    "method": "image",
+    "regions": [
+      "KE",
+      "TZ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ugandan-barkcloth",
+    "family": "world-folk",
+    "name": {
+      "zh": "乌干达树皮布",
+      "en": "Ugandan barkcloth"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ugandan barkcloth: beaten fig-tree bark felted into a soft fibrous sheet, terracotta to chestnut brown, irregular thin patches and seams, sometimes stamped with small black geometric motifs.",
+    "avoid": null,
+    "note": "Uses the cloth as material and surface; its royal and funeral uses are not depicted.",
+    "method": "image",
+    "regions": [
+      "UG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "imigongo",
+    "family": "world-folk",
+    "name": {
+      "zh": "伊米贡戈浮雕画",
+      "en": "Imigongo"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Imigongo: raised relief panels moulded from cow dung and ash into ridged spirals, zigzags and nested diamonds, painted matte black, white, rust red and ochre.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RW"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "agaseke-basket",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿加塞克编篮",
+      "en": "Agaseke coiled basket"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Agaseke coiled basket: tall sisal and sweetgrass baskets with a peaked conical lid, tight even stitches, fine black and rust zigzag and triangle bands on natural straw.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RW",
+      "BI"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "harari-house-interior",
+    "family": "world-folk",
+    "name": {
+      "zh": "哈勒尔民居内饰",
+      "en": "Harari house interior"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Harari house interior: whitewashed walls with stepped plaster platforms and niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ET"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ethiopian-harag-interlace",
+    "family": "world-folk",
+    "name": {
+      "zh": "埃塞俄比亚编结纹",
+      "en": "Ethiopian harag interlace"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ethiopian harag interlace: painted manuscript-style ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with black outlines on parchment.",
+    "avoid": null,
+    "note": "Colour, line and interlace pattern only; no saints, crosses, script or other sacred imagery.",
+    "method": "image",
+    "regions": [
+      "ET"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "zafimaniry-woodcarving",
+    "family": "world-folk",
+    "name": {
+      "zh": "扎菲曼尼里木雕",
+      "en": "Zafimaniry woodcarving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Zafimaniry woodcarving: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden house panels, shutters and stools, weathered silver-grey hardwood.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "antaimoro-paper",
+    "family": "world-folk",
+    "name": {
+      "zh": "安泰莫罗花草纸",
+      "en": "Antaimoro flower paper"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "温和",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Antaimoro flower paper: handmade bark-fibre paper with pressed dried flowers and leaves embedded in the sheet, soft deckle edges, cream and pale ochre with faded petal colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kisii-soapstone",
+    "family": "world-folk",
+    "name": {
+      "zh": "基西皂石雕",
+      "en": "Kisii soapstone carving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kisii soapstone carving: soft pink-white soapstone bowls and boxes, polished smooth, with incised geometric and leaf patterns, some dyed black and scratched through to the pale stone.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "creole-lambrequin-house",
+    "family": "world-folk",
+    "name": {
+      "zh": "克里奥尔花边木屋",
+      "en": "Creole lambrequin houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Creole lambrequin houses: island timber houses with deep verandas, lace-like fretwork trims along the eaves, white and pastel paint, corrugated roofs and tropical greenery.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MU",
+      "SC"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "asmara-modernism",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "阿斯马拉现代主义建筑",
+      "en": "Asmara modernist architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Asmara modernist architecture: 1930s streamlined buildings with curved corners, cantilevered wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco under high sun on palm-lined avenues.",
+    "avoid": null,
+    "note": "Draws on the buildings and streets only, not on the symbols of the colonial period.",
+    "method": "image",
+    "regions": [
+      "ER"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "great-zimbabwe-stonework",
+    "family": "world-folk",
+    "name": {
+      "zh": "大津巴布韦干砌石墙",
+      "en": "Great Zimbabwe dry-stone walling"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Great Zimbabwe dry-stone walling: mortarless granite blocks laid in long curving courses, chevron and herringbone bands near the top, grey and ochre stone with lichen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ZW"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wire-toy",
+    "family": "world-folk",
+    "name": {
+      "zh": "铁丝玩具车",
+      "en": "Wire toy vehicles"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wire toy vehicles: bent galvanised and recycled wire forming cars, bicycles and lorries like a drawing in the air, bottle-cap wheels, long steering rods, strips of coloured plastic wrapped on joints.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MW",
+      "ZW",
+      "MZ",
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "litema",
+    "family": "world-folk",
+    "name": {
+      "zh": "莱索托墙面刻纹",
+      "en": "Litema wall patterns"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Litema wall patterns: mud-plastered walls combed and incised by hand into repeating fields of grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "LS",
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "zulu-beadwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "祖鲁串珠",
+      "en": "Zulu beadwork"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Zulu beadwork: flat rectangular and triangular panels of glass seed beads in a tight grid, sharp triangles, diamonds and stripes in bright colour blocks on a white bead ground.",
+    "avoid": null,
+    "note": "Beaded panels and objects as pattern only; no costume or pictures of people.",
+    "method": "image",
+    "regions": [
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "telephone-wire-weave",
+    "family": "world-folk",
+    "name": {
+      "zh": "电话线编织",
+      "en": "Telephone-wire basketry"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Telephone-wire basketry: tightly coiled plates and bowls of plastic-coated copper wire, radiating concentric geometric patterns, glossy saturated colours like a woven target.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "botswana-basket",
+    "family": "world-folk",
+    "name": {
+      "zh": "博茨瓦纳编篮",
+      "en": "Botswana coiled basketry"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Botswana coiled basketry: wide shallow palm-leaf bowls, natural cream with chestnut and dark brown root-dyed zigzags, triangles and rings radiating from the centre.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BW",
+      "NA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bo-kaap-houses",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "开普敦彩色街屋",
+      "en": "Bo-Kaap painted houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bo-Kaap painted houses: rows of flat-roofed terraced houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard sun and deep blue sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cape-dutch",
+    "family": "world-folk",
+    "name": {
+      "zh": "开普荷兰式建筑",
+      "en": "Cape Dutch architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cape Dutch architecture: whitewashed homesteads with ornate curved gables, thick thatched roofs, green shutters, under oak trees with vineyards and mountains behind.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ZA"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "san-contemporary-print",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "桑人当代版画",
+      "en": "San contemporary prints"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "San contemporary prints: linocuts and screen prints of flat animal, plant, insect and everyday-object silhouettes packed edge to edge in bright flat colour, no perspective, on white paper.",
+    "avoid": null,
+    "note": "Follows the community's own contemporary print and painting practice; not rock art, healing-dance or trance imagery.",
+    "method": "image",
+    "regions": [
+      "BW",
+      "NA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "basotho-blanket",
+    "family": "world-folk",
+    "name": {
+      "zh": "巴索托毛毯",
+      "en": "Basotho blanket"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Basotho blanket: thick wool blankets with large symmetrical motifs such as maize cobs and stars around a central field, vertical pinstripes, in maroon, mustard, teal and black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "LS",
+      "ZA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ukhamba-pottery",
+    "family": "world-folk",
+    "name": {
+      "zh": "祖鲁黑陶罐",
+      "en": "Ukhamba pottery"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ukhamba pottery: round hand-built clay pots smoke-blackened and burnished to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ZA",
+      "SZ"
     ],
     "breadth": "niche",
     "stimulus": false,
