@@ -140,29 +140,43 @@ async function openDocument(
   context: ArtboardEditorContext,
   container: HTMLElement,
   language: Promise<void>,
-): Promise<{ doc: ArtboardDocument; pptx?: PptxImport; file?: OfficeFile }> {
+): Promise<{
+  doc: ArtboardDocument
+  pptx?: PptxImport
+  file?: OfficeFile
+  convertible: ConvertedFormat[]
+}> {
   let file = context.file
   const legacy = file && legacyPresentation(file)
+  // the formats Save as type lists besides .pptx, asked while the deck opens
+  const probing = file && (legacy || isPptx(file)) ? writableFormats(context) : undefined
   if (file && legacy) {
-    // the converted deck is a new file: its first save asks where, the original stays
     await language
     const bytes = await convertPresentation(context, container, file.bytes, legacy)
-    file = {
-      id: crypto.randomUUID(),
-      name: file.name.replace(/\.\w+$/, '.pptx'),
-      bytes,
-      mimeType: PPTX_MIME,
-      lastModified: Date.now(),
-    }
+    // a .ppt or .odp stays itself when the converter writes it back (editors.md):
+    // its id, name and handle, so Save writes it in its own format; else the
+    // converted deck is a new file, its first save asks where and the original stays
+    file = (await probing!).includes(legacy)
+      ? { ...file, bytes }
+      : {
+          id: crypto.randomUUID(),
+          name: file.name.replace(/\.\w+$/, '.pptx'),
+          bytes,
+          mimeType: PPTX_MIME,
+          lastModified: Date.now(),
+        }
   }
-  if (file && isPptx(file)) {
+  if (file && (isPptx(file) || legacyPresentation(file))) {
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
-    const name = file.name.replace(/\.(pptx|pptm|ppsx)$/i, '')
-    const pptx = await context.fromPptx(file.bytes, name)
+    const name = file.name.replace(/\.\w+$/, '')
+    const [pptx, convertible] = await Promise.all([
+      context.fromPptx(file.bytes, name),
+      probing ?? Promise.resolve([]),
+    ])
     context.onImportReport?.(pptx.report)
-    return { doc: pptx.doc, pptx, file }
+    return { doc: pptx.doc, pptx, file, convertible }
   }
-  return { doc: await openDesign(context) }
+  return { doc: await openDesign(context), convertible: [] }
 }
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
@@ -260,7 +274,7 @@ export async function mountEditor(
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
   const language = setLang(context.lang)
-  const [{ doc, pptx: source, file: opened }] = await Promise.all([
+  const [{ doc, pptx: source, file: opened, convertible }] = await Promise.all([
     openDocument(context, container, language),
     language,
   ])
@@ -273,8 +287,6 @@ export async function mountEditor(
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
-  // the formats Save as type lists besides .pptx: the shell reads them once mounted
-  const convertible = source ? await writableFormats(context) : []
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null
@@ -366,7 +378,8 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const { bytes, skipped } = await source.save(plain(editor.documentNow))
-        // a deck saved as .ppt or .odp keeps saving in that format
+        // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
+        // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
         const format = options?.format ?? current
         const stem = fileName!.replace(/\.\w+$/, '')
