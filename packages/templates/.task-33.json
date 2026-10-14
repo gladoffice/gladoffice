@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20899-speaking-stitches.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create an original textile illustration asset for Vietnamese English pronunciation study. A single large oval embroidered patch showing a playful open speaking mouth in coral pink, pale mint teeth and deep mulberry opening, with flowing teal thread air ribbons and a loose sewing needle/thread to its side. This is tactile embroidery art, not a labelled scientific diagram. Dense satin stitches and visible woven raspberry cloth fibers. Centered object, raspberry #9D2450 field around it, no letters, no text, no typography, no brands. Palette raspberry, coral, pale aqua #DDF0E9, mulberry #321C30. Even soft studio light, joyful crafted learning mood. Wide landscape 3:2 composition, full object visible, restrained negative space around patch.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 343898
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "social-post-vietnamese-english-pronunciation-g958": "social-post-local1000-vietnamese-english-pronunciation-g20899"
+    }
+  }
+}
