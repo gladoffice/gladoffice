@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20814-dong-garden.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: botanical illustration for Vietnamese Tet restaurant email. Primary request: a striking cut-paper botanical still life of broad dong leaves used to wrap banh chung, an elegant flowering yellow apricot branch, and a square leaf-wrapped banh chung parcel tied with pale plant fiber, no plate or food photography. Composition: portrait 2:3, leaves arranged in a strong rising diagonal from bottom left to upper right, botanical subjects concentrated right and bottom, quiet jade negative space on the upper left. Lighting: soft morning light, shallow layered paper shadows. Palette: deep jade #07594D ground, verdant green leaves, ochre #EAB544 flowers, small vermilion #C53627 accents. Medium: richly layered cut paper with slight visible fibers and clean botanical silhouettes, not primitive geometric clip art. Mood: festive and cultivated. No text, no lettering, no numbers, no logos, no real brands, no people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 262844
+    },
+    "local1000-20832-manuscript-desk.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: manuscript-inspired illustration for a professional consultant resume. Subject: a finely cut dark feather quill resting diagonally beside a squat black ink pot, a loose curl of blank white manuscript paper beneath it, with a small ochre wax sealing disk WITHOUT any mark. Composition: square close-up still life, centered low and right with extensive deep cobalt negative space at upper left; objects arranged as a tactile writing desk study. Light: soft afternoon studio light from left. Palette: saturated cobalt #1749AE background, white paper, dark ink #14213A, muted ochre #D7B468 accent. Medium: hand-painted gouache and fine ink, visible dry-brush texture and strong shape design, a sophisticated book illustration, no photo. Mood: deliberate, literate. No writing, no words, no letters, no numbers, no glyphs, no stamps, no real logo, no cultural symbol, no identifiable person. This is a generic writing-tool still life, not a claim of any specific historical manuscript tradition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 192910
+    },
+    "local1000-20835-package-cutaway.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: decisive architectural illustration for a product-unboxing YouTube thumbnail. Subject: a monumental opened corrugated cardboard shipping package rendered as a carefully constructed architectural cutaway, its folded flaps opening outward, clearly visible corrugation along the cut edges and one blank fitted dark paper-pulp insert inside, empty and unbranded. Composition: wide 4:3 image, three-quarter elevated view, sculptural package centered with ample charcoal negative space around edges, the open flaps express an opening action; no product depiction. Light: sharp upper-left workshop light, readable deep shadows. Palette: charcoal #1A2528 background, warm cardboard ochre #D9B27D, vivid orange #F07827 small accent on one folded packing sheet, soft white highlights. Medium: original tactile gouache architectural illustration, hand-painted grain and technical edge details, rich realistic material structure without photorealism or generic flat cubes. Mood: curious, physical, precise. No text, no lettering, no labels, no numbers, no brands, no logos, no people, no fake interface or screenshot.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 236566
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "email-vietnam-tet-restaurant-vn": "email-local1000-vietnam-tet-restaurant-vn-g20814",
+      "resume-nigerian-adinkra-consultant": "resume-local1000-nigerian-adinkra-consultant-g20832",
+      "youtube-product-unboxing-constructivist-poster-g385": "youtube-local1000-product-unboxing-constructivist-poster-g20835"
+    }
+  }
+}
