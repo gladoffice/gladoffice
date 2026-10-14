@@ -396,6 +396,11 @@ describe('the translations tool', () => {
     expect(itemProblems({ key: 'n', text: '김도현', translation: 'Kim Do-hyun' }, 'zh')).toEqual([])
     expect(itemProblems({ key: 'n', text: '김도현', translation: '김도현' }, 'fr')).toHaveLength(2)
     expect(itemProblems({ ...item, translation: '你好 {{name}}' }, 'zh')).toEqual([])
+    // a Greek word or symbol (a classics class, an axis named λ) may stay in en and fr
+    expect(itemProblems({ key: 'g', text: 'λόγος', translation: 'λόγος' }, 'fr')).toEqual([])
+    expect(itemProblems({ key: 'g', text: '波長', translation: 'λ' }, 'en')).toEqual([])
+    const sentence = 'Καλώς ήρθατε στο εργαστήριο μας'
+    expect(itemProblems({ key: 'g', text: sentence, translation: sentence }, 'fr')).toHaveLength(1)
   })
 })
 

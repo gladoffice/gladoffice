@@ -161,6 +161,7 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
 const HAN = /\p{Script=Han}/u
 const KANA_HANGUL = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const LATIN = /\p{Script=Latin}/u
+const GREEK_ONLY = /^[\p{Script=Greek}\P{L}]+$/u
 
 /** What is wrong with one translated item (empty when nothing). */
 export function itemProblems(item, lang) {
@@ -181,7 +182,9 @@ export function itemProblems(item, lang) {
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
   if (lang === 'zh' && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
-  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t))
+  // a short Greek word or symbol (a classics class, an axis named λ) may stay
+  const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3
+  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
     out.push(`${item.key}: no Latin letters in the ${lang} translation`)
   return out
 }
