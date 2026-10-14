@@ -11,8 +11,8 @@
   let { el }: { el: ShapeElement } = $props()
 
   const uid = $props.id()
-  const gradientId = `oabg-${uid}`
-  const shadowId = `oabs-${uid}`
+  const gradientId = `artboard-gradient-${uid}`
+  const shadowId = `artboard-shadow-${uid}`
   /** an outer shadow at full size is a CSS drop shadow; inner and perspective ones are layers */
   const special = $derived(el.shadow && !isPlainShadow(el.shadow) ? el.shadow : null)
   /** the outline in the element's px, flipped as the shape is */

@@ -13,7 +13,7 @@ import {
 } from './helpers'
 
 const blank = resolve(repoRoot, 'fixtures/blank/blank.pptx')
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -92,12 +92,12 @@ test('a by-paragraph build plays paragraph by paragraph in the show', async ({ p
   await panel.locator('[data-sequence]').getByRole('button', { name: 'By paragraph' }).click()
 
   await frame.getByRole('button', { name: 'Present', exact: true }).click()
-  const para = (i: number) => frame.locator(`.oab-tr [data-para-index="${i}"]`)
-  await expect(para(0)).toHaveClass(/oab-anim-hidden/)
-  await expect(para(1)).toHaveClass(/oab-anim-hidden/)
+  const para = (i: number) => frame.locator(`.artboard-tr [data-para-index="${i}"]`)
+  await expect(para(0)).toHaveClass(/artboard-anim-hidden/)
+  await expect(para(1)).toHaveClass(/artboard-anim-hidden/)
   await page.keyboard.press('ArrowRight')
-  await expect(para(0)).not.toHaveClass(/oab-anim-hidden/)
-  await expect(para(1)).toHaveClass(/oab-anim-hidden/)
+  await expect(para(0)).not.toHaveClass(/artboard-anim-hidden/)
+  await expect(para(1)).toHaveClass(/artboard-anim-hidden/)
   await page.keyboard.press('ArrowRight')
-  await expect(para(1)).not.toHaveClass(/oab-anim-hidden/)
+  await expect(para(1)).not.toHaveClass(/artboard-anim-hidden/)
 })

@@ -21,7 +21,7 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   editor.select(['a'])
   // the canvas, as the player finds it
   const viewport = document.body.appendChild(document.createElement('div'))
-  viewport.className = 'oab-viewport'
+  viewport.className = 'artboard-viewport'
   const node = viewport.appendChild(document.createElement('div'))
   node.dataset.elId = 'a'
   const styles = () => document.querySelectorAll('style').length
@@ -31,14 +31,14 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   flushSync()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
   // the entrance is playing: the element starts hidden or animating
-  expect(node.classList.contains('oab-anim-hidden') || !!node.style.animation).toBe(true)
+  expect(node.classList.contains('artboard-anim-hidden') || !!node.style.animation).toBe(true)
   pane.unmount()
-  expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+  expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
   expect(node.style.animation).toBe('')
   expect(styles()).toBe(before)
   // nothing of the preview runs on afterwards
   vi.advanceTimersByTime(10_000)
-  expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+  expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
   expect(node.style.animation).toBe('')
 })
 
@@ -49,7 +49,7 @@ it('closing a motion path preview restores the canvas position', async () => {
   editor.loadDoc(doc)
   editor.select(['moving'])
   const viewport = document.body.appendChild(document.createElement('div'))
-  viewport.className = 'oab-viewport'
+  viewport.className = 'artboard-viewport'
   const node = viewport.appendChild(document.createElement('div'))
   node.dataset.elId = 'moving'
   const pane = render(AnimatePanel)
@@ -60,7 +60,7 @@ it('closing a motion path preview restores the canvas position', async () => {
   expect(editor.page.elements[0]!.x).toBe(10)
   expect(node.style.translate).toBe('')
   expect(node.style.animation).toBe('')
-  expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+  expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
   vi.advanceTimersByTime(10_000)
   expect(node.style.translate).toBe('')
 })

@@ -70,7 +70,7 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   expect(Object.keys(files).filter((n) => /^assets\/\d+\.(webm|wav)$/.test(n))).toHaveLength(2)
   const exported = await context.newPage()
   await exported.goto(pathToFileURL(join(dir, 'index.html')).href)
-  const video = exported.locator('.oab-slide.is-current video')
+  const video = exported.locator('.artboard-slide.is-current video')
   await expect(video).toHaveAttribute('src', /^assets\/\d+\.webm$/)
   expect(await video.evaluate((v: HTMLVideoElement) => [v.loop, v.volume, v.controls])).toEqual([
     true,
@@ -82,9 +82,9 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
 
   // the next slide: the video stops, the audio there plays
   await exported.locator('body').press('ArrowRight')
-  await expect(exported.locator('.oab-slide.is-current audio')).toHaveCount(1)
+  await expect(exported.locator('.artboard-slide.is-current audio')).toHaveCount(1)
   expect(await exported.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
-  const audio = exported.locator('.oab-slide.is-current audio')
+  const audio = exported.locator('.artboard-slide.is-current audio')
   await audio.evaluate((a: HTMLAudioElement) => a.play())
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0)
 })

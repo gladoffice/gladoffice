@@ -25,7 +25,7 @@
     aria-hidden="true"
   ></div>
   <div
-    class="oab-sheet absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] min-h-[45%] flex-col rounded-t-2xl bg-surface shadow-[0_-12px_40px_-12px_rgba(31,35,45,0.35)]"
+    class="artboard-sheet absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] min-h-[45%] flex-col rounded-t-2xl bg-surface shadow-[0_-12px_40px_-12px_rgba(31,35,45,0.35)]"
   >
     <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-ink-200" aria-hidden="true"></div>
     <PanelContent id={editor.activePanel} />

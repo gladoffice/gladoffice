@@ -58,7 +58,7 @@
       aria-modal="true"
       aria-labelledby={headingId}
       tabindex="-1"
-      class="oab-pop max-h-[85vh] max-w-full overflow-auto rounded-2xl bg-surface p-5 shadow-2xl outline-none oab-scroll"
+      class="artboard-pop max-h-[85vh] max-w-full overflow-auto rounded-2xl bg-surface p-5 shadow-2xl outline-none artboard-scroll"
       style:width="{width}px"
     >
       <div class="mb-4 flex items-center justify-between">

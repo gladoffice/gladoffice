@@ -243,7 +243,7 @@ export function bindShortcuts(
     // ── Tab and Shift+Tab step through the page's elements in z-order (PowerPoint),
     // only while the canvas has the focus; past either end, and anywhere else, Tab
     // moves the keyboard focus as usual
-    const onCanvas = !!(e.target as HTMLElement).closest?.('.oab-viewport')
+    const onCanvas = !!(e.target as HTMLElement).closest?.('.artboard-viewport')
     if (e.key === 'Tab' && !mod && !e.altKey && onCanvas) {
       const els = editor.page.elements.filter((el) => !el.hidden)
       const at = els.findIndex((el) => el.id === editor.selection.at(-1))

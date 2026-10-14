@@ -107,7 +107,7 @@
     </p>
   {/if}
 
-  <div class="oab-scroll grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1">
+  <div class="artboard-scroll grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1">
     {#each presets as p (p.name)}
       {@const selected = mode === 'this' ? presetName === p.name : picked.has(p.name)}
       {@const k = 18 / Math.max(p.width, p.height)}

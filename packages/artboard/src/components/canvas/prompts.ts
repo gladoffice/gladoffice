@@ -2,7 +2,7 @@
 // Placeholder prompts (docs/spec/editors.md, Layouts): only the editing canvas shows them.
 import { getContext, setContext } from 'svelte'
 
-const KEY = Symbol('oab-prompts')
+const KEY = Symbol('artboard-prompts')
 
 /** the canvas shows prompts in empty placeholders, except the one being typed into */
 export const providePrompts = (shows: (id: string) => boolean) => setContext(KEY, shows)

@@ -236,7 +236,7 @@
             : 'border-ink-200 hover:border-brand-300'}"
         >
           <!-- each style drawn with this chart's own data, scaled down -->
-          <div class="oab-chart-preview" style:aspect-ratio="{el.width} / {el.height}">
+          <div class="artboard-chart-preview" style:aspect-ratio="{el.width} / {el.height}">
             {@html chartSvgNow(styled) ?? ''}
           </div>
         </button>

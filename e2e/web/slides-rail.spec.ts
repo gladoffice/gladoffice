@@ -42,9 +42,9 @@ test('the slide sorter reorders and opens slides', async ({ page }) => {
   await expect(grid).toHaveCount(0)
   // the title slide, now second, is the one being edited
   await expect(frame.getByRole('button', { name: 'Page 2 / 2' })).toBeVisible()
-  await expect(frame.locator('[data-oab-page]:not([data-page-thumb] *) [data-prompt]')).toHaveCount(
-    2,
-  )
+  await expect(
+    frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-prompt]'),
+  ).toHaveCount(2)
 })
 
 test('outline view lists the slides and reading view plays in the window', async ({ page }) => {
@@ -66,7 +66,7 @@ test('outline view lists the slides and reading view plays in the window', async
 
 test('the ruler and the gridlines show from the slide menu', async ({ page }) => {
   const frame = await editor(page, 'slides')
-  const shell = frame.locator('.oab-viewport')
+  const shell = frame.locator('.artboard-viewport')
   await shell.click({ button: 'right', position: { x: 8, y: 8 } })
   await frame.getByRole('menuitem', { name: 'Show gridlines' }).click()
   await expect(frame.locator('[data-gridlines]')).toBeVisible()
@@ -110,14 +110,16 @@ test('sections group slides in the rail and fold away', async ({ page }) => {
 
 test('guides drag, snap and drag off', async ({ page }) => {
   const frame = await editor(page, 'slides')
-  const shell = frame.locator('.oab-viewport')
+  const shell = frame.locator('.artboard-viewport')
   await shell.click({ button: 'right', position: { x: 8, y: 8 } })
   await frame.getByRole('menuitem', { name: 'Show guides' }).click()
   const guides = frame.locator('[data-guide]')
   await expect(guides).toHaveCount(2)
   const vertical = frame.locator('[data-guide="v"]')
   const box = (await vertical.boundingBox())!
-  const slide = (await frame.locator('[data-oab-page]:not([data-page-thumb] *)').boundingBox())!
+  const slide = (await frame
+    .locator('[data-artboard-page]:not([data-page-thumb] *)')
+    .boundingBox())!
   // move it, then drag it off the slide: gone
   await page.mouse.move(box.x + box.width / 2, slide.y + 40)
   await page.mouse.down()

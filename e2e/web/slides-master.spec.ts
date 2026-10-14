@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

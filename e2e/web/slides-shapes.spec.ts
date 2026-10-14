@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
 })
 
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test("the shape gallery offers PowerPoint's groups and inserts a cube", async ({ page }) => {
   const frame = await editor(page, 'slides')

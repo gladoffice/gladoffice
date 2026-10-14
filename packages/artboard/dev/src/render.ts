@@ -28,9 +28,9 @@ window.__renderPage = async (t, pageIndex) => {
   // long web pages are taller than the template's first screen
   const height = t.pages[pageIndex].height ?? t.height
   if (rendered) void unmount(rendered)
-  root.innerHTML = `<div id="oab-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
+  root.innerHTML = `<div id="artboard-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
   rendered = mount(PageRenderer, {
-    target: document.getElementById('oab-page')!,
+    target: document.getElementById('artboard-page')!,
     props: { page: t.pages[pageIndex], width: t.width, height },
   })
   flushSync()
@@ -63,7 +63,7 @@ window.__renderPage = async (t, pageIndex) => {
 window.__measure = () => {
   const out: MeasureItem[] = []
   if (!current) return out
-  const pageBox = document.getElementById('oab-page')!.getBoundingClientRect()
+  const pageBox = document.getElementById('artboard-page')!.getBoundingClientRect()
   const autoHeight = new Set<string>()
   const authoredLines = new Map<string, number>()
   const collect = (els: Template['pages'][number]['elements']) => {
@@ -102,7 +102,7 @@ window.__measure = () => {
       out.push({ id, kind: 'wrapped', detail: `${tops.size} lines rendered, ${authored} authored` })
   }
   for (const node of document.querySelectorAll<HTMLElement>(
-    '#oab-page > [data-oab-page] > [data-el-id]',
+    '#artboard-page > [data-artboard-page] > [data-el-id]',
   )) {
     const r = node.getBoundingClientRect()
     if (

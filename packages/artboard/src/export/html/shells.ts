@@ -63,19 +63,19 @@ export interface DeckSlide {
 
 const DECK_CSS = `
 html,body{height:100%;background:#000;overflow:hidden}
-body.oab-long{overflow-y:auto;overflow-x:hidden}
-.oab-stage{position:absolute;left:0;top:0;transform-origin:0 0}
-.oab-slide{position:absolute;left:0;top:0;display:none}
-.oab-slide.is-current{display:block}
-.oab-progress{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.12);z-index:2}
-.oab-progress i{display:block;height:100%;width:0;background:rgba(255,255,255,.75);transition:width .3s}
+body.artboard-long{overflow-y:auto;overflow-x:hidden}
+.artboard-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.artboard-slide{position:absolute;left:0;top:0;display:none}
+.artboard-slide.is-current{display:block}
+.artboard-progress{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.12);z-index:2}
+.artboard-progress i{display:block;height:100%;width:0;background:rgba(255,255,255,.75);transition:width .3s}
 `
 
 const DECK_RUNTIME = `
 (function () {
-  var slides = [].slice.call(document.querySelectorAll('.oab-slide'));
-  var stage = document.querySelector('.oab-stage');
-  var bar = document.querySelector('.oab-progress i');
+  var slides = [].slice.call(document.querySelectorAll('.artboard-slide'));
+  var stage = document.querySelector('.artboard-stage');
+  var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
   var index = -1, player = null, long = false;
   function fit() {
@@ -84,7 +84,7 @@ const DECK_RUNTIME = `
     var iw = document.documentElement.clientWidth, ih = innerHeight;
     long = h / W > (ih / iw) * 1.6;
     var k = long ? iw / W : Math.min(iw / W, ih / h);
-    document.body.classList.toggle('oab-long', long);
+    document.body.classList.toggle('artboard-long', long);
     stage.style.width = W + 'px';
     stage.style.height = h + 'px';
     stage.style.transform = 'scale(' + k + ')';
@@ -103,7 +103,7 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
-    player = oabPlayer(s, TIMELINES[i]);
+    player = artboardPlayer(s, TIMELINES[i]);
     if (how === 'back') player.finish();
     else {
       player.reset();
@@ -170,20 +170,20 @@ export function deckHtml(
   const sections = opts.slides
     .map(
       (s, i) =>
-        `<section class="oab-slide" data-index="${i}" data-height="${s.height}"${
+        `<section class="artboard-slide" data-index="${i}" data-height="${s.height}"${
           s.transition ? ` data-transition="${escapeHtml(s.transition)}"` : ''
         }>${s.markup}</section>`,
     )
     .join('\n')
   return `${head({ ...opts, css: DECK_CSS + opts.css })}
 <body>
-<div class="oab-stage" data-width="${opts.width}">
+<div class="artboard-stage" data-width="${opts.width}">
 ${sections}
 </div>
-<div class="oab-progress"><i></i></div>
+<div class="artboard-progress"><i></i></div>
 <script>
 var TIMELINES = ${json(opts.timelines)};
-var oabPlayer = ${PLAYER_SOURCE};
+var artboardPlayer = ${PLAYER_SOURCE};
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
@@ -199,27 +199,27 @@ export type PageMode = 'site' | 'app' | 'design'
 const PAGE_CSS: Record<PageMode, string> = {
   site: `
 html{overflow-x:hidden}
-.oab-frame{position:relative;overflow:hidden;width:100%}
-.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+.artboard-frame{position:relative;overflow:hidden;width:100%}
+.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 `,
   app: `
 body{background:#eceef3;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
-.oab-frame{position:relative;overflow:hidden;margin:24px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(20,24,40,.45)}
-.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
-@media (max-width:500px){.oab-frame{margin:0;border-radius:0;box-shadow:none}}
+.artboard-frame{position:relative;overflow:hidden;margin:24px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(20,24,40,.45)}
+.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+@media (max-width:500px){.artboard-frame{margin:0;border-radius:0;box-shadow:none}}
 `,
   design: `
 body{background:#eceef3;min-height:100vh}
-.oab-frame{position:relative;overflow:hidden;margin:32px auto;box-shadow:0 20px 60px -24px rgba(20,24,40,.35)}
-.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+.artboard-frame{position:relative;overflow:hidden;margin:32px auto;box-shadow:0 20px 60px -24px rgba(20,24,40,.35)}
+.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 `,
 }
 
 /** fits the page to the window width (sites fill it; apps and designs never upscale) */
 const PAGE_RUNTIME = `
 (function () {
-  var frame = document.querySelector('.oab-frame');
-  var inner = frame.querySelector('.oab-scale');
+  var frame = document.querySelector('.artboard-frame');
+  var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
   function fit() {
@@ -236,7 +236,7 @@ const PAGE_RUNTIME = `
   addEventListener('resize', fit);
   var steps = TIMELINE.auto.concat.apply(TIMELINE.auto, TIMELINE.clicks);
   if (mode !== 'site' || !('IntersectionObserver' in window)) {
-    var all = oabPlayer(inner, { auto: steps, clicks: [] });
+    var all = artboardPlayer(inner, { auto: steps, clicks: [] });
     all.reset();
     all.playAuto();
     return;
@@ -245,7 +245,7 @@ const PAGE_RUNTIME = `
   steps.forEach(function (step) {
     var el = inner.querySelector('[data-el-id="' + step.id + '"]');
     if (!el) return;
-    var p = oabPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph }], clicks: [] });
+    var p = artboardPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph }], clicks: [] });
     p.reset();
     var io = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
@@ -268,12 +268,12 @@ export function pageHtml(
 ): string {
   return `${head({ ...opts, css: PAGE_CSS[opts.mode] + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
 <body>
-<div class="oab-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
-<div class="oab-scale">${opts.markup}</div>
+<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
+<div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>
 var TIMELINE = ${json(opts.timeline)};
-var oabPlayer = ${PLAYER_SOURCE};
+var artboardPlayer = ${PLAYER_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
@@ -291,7 +291,7 @@ export function appOverviewHtml(
   const cards = opts.screens
     .map(
       (s, i) => `<figure>
-<a class="oab-screen" href="${escapeHtml(s.file)}" style="width:${opts.width * k}px;height:${Math.min(s.height, opts.width * 2.4) * k}px">
+<a class="artboard-screen" href="${escapeHtml(s.file)}" style="width:${opts.width * k}px;height:${Math.min(s.height, opts.width * 2.4) * k}px">
 <iframe src="${escapeHtml(s.file)}" title="${escapeHtml(s.name)}" loading="lazy" tabindex="-1" style="width:${opts.width}px;height:${s.height}px;transform:scale(${k})"></iframe>
 </a>
 <figcaption><a href="${escapeHtml(s.file)}">${i + 1}. ${escapeHtml(s.name)}</a></figcaption>
@@ -306,8 +306,8 @@ h1{font-size:20px;margin:32px 32px 8px}
 p.lede{margin:0 32px 24px;color:#5b6170}
 .grid{display:flex;flex-wrap:wrap;gap:28px;padding:0 32px 48px}
 figure{margin:0}
-.oab-screen{display:block;position:relative;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 18px 40px -20px rgba(20,24,40,.4)}
-.oab-screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+.artboard-screen{display:block;position:relative;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 18px 40px -20px rgba(20,24,40,.4)}
+.artboard-screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
 figcaption{margin-top:10px;font-weight:600}
 figcaption a{color:inherit;text-decoration:none}
 ${opts.css}`,

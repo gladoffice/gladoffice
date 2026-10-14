@@ -83,7 +83,7 @@
       bind:value={raw}
       {placeholder}
       spellcheck="false"
-      class="oab-scroll mt-2 h-36 w-full resize-none rounded-xl border border-ink-200 p-2.5 font-mono text-xs text-ink-800 outline-none focus:border-brand-400"
+      class="artboard-scroll mt-2 h-36 w-full resize-none rounded-xl border border-ink-200 p-2.5 font-mono text-xs text-ink-800 outline-none focus:border-brand-400"
     ></textarea>
     <div class="mt-2 flex items-center justify-between">
       <button

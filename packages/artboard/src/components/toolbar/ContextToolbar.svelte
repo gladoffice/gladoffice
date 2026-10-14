@@ -84,7 +84,7 @@
 </script>
 
 <div
-  class="oab-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-surface px-3"
+  class="artboard-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-surface px-3"
 >
   {#if !first}
     <PageControls />

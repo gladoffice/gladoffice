@@ -87,7 +87,7 @@
   <!-- interactive crop frame -->
   <div
     role="presentation"
-    class="oab-crop-frame"
+    class="artboard-crop-frame"
     style="position:absolute;{box}"
     style:transform={rotate}
     style:cursor="move"
@@ -100,7 +100,7 @@
   <div
     role="toolbar"
     tabindex="-1"
-    class="oab-crop-controls"
+    class="artboard-crop-controls"
     style:position="absolute"
     style:left="{pan.x + (place.x + place.width / 2) * zoom}px"
     style:top="{pan.y + place.y * zoom - 52}px"
@@ -117,7 +117,7 @@
       oninput={(e) => setCrop({ cropScale: parseFloat(e.currentTarget.value) })}
       title={t('Zoom')}
     />
-    <button type="button" class="oab-btn-ghost" onclick={cancel}>{t('Cancel')}</button>
-    <button type="button" class="oab-btn-primary" onclick={done}>{t('Done')}</button>
+    <button type="button" class="artboard-btn-ghost" onclick={cancel}>{t('Cancel')}</button>
+    <button type="button" class="artboard-btn-primary" onclick={done}>{t('Done')}</button>
   </div>
 {/if}

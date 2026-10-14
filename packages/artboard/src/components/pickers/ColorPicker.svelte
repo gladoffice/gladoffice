@@ -126,7 +126,7 @@
       <button
         type="button"
         title={c}
-        class="oab-checker h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
+        class="artboard-checker h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
         onclick={() => pick(c)}
       >
         <span class="block h-full w-full rounded-[5px]" style:background={c}></span>
@@ -183,12 +183,17 @@
         >
           <svg viewBox="0 0 16 16" class="block h-full w-full" aria-hidden="true">
             <defs>
-              <pattern id="oab-pattern-{preset}" patternUnits="userSpaceOnUse" width="8" height="8">
+              <pattern
+                id="artboard-pattern-{preset}"
+                patternUnits="userSpaceOnUse"
+                width="8"
+                height="8"
+              >
                 <rect width="8" height="8" fill={pattern.bg} />
                 <path d={patternPath(preset)} fill={pattern.fg} shape-rendering="crispEdges" />
               </pattern>
             </defs>
-            <rect width="16" height="16" fill="url(#oab-pattern-{preset})" />
+            <rect width="16" height="16" fill="url(#artboard-pattern-{preset})" />
           </svg>
         </button>
       {/each}

@@ -47,7 +47,7 @@ await withRenderPage(
         await page.setViewportSize({ width: t.width, height: t.pages[i].height ?? t.height })
         await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [t, i])
         const file = join(dir, `p${i + 1}.png`)
-        await page.locator('#oab-page').screenshot({ path: file, scale: 'device' })
+        await page.locator('#artboard-page').screenshot({ path: file, scale: 'device' })
         report[`p${i + 1}`] = await page.evaluate(() => window.__measure())
         problems += report[`p${i + 1}`].length
         console.log(

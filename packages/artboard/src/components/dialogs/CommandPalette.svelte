@@ -41,7 +41,7 @@
     role="dialog"
     aria-modal="true"
     aria-label={t('Commands')}
-    class="oab-pop flex max-h-[70vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
+    class="artboard-pop flex max-h-[70vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
   >
     <label class="flex items-center gap-2.5 border-b border-ink-100 px-4">
       <Icon icon={Search} size={16} class="shrink-0 text-ink-400" />
@@ -61,7 +61,7 @@
         class="h-12 w-full bg-transparent text-[15px] text-ink-900 outline-none placeholder:text-ink-400"
       />
     </label>
-    <div bind:this={list} class="oab-scroll min-h-0 flex-1 overflow-y-auto py-1.5">
+    <div bind:this={list} class="artboard-scroll min-h-0 flex-1 overflow-y-auto py-1.5">
       {#if results.length === 0}
         <p class="px-4 py-6 text-center text-sm text-ink-400">{t('No matching commands')}</p>
       {/if}

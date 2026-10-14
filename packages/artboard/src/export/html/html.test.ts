@@ -111,7 +111,7 @@ describe('renderPageMarkup', () => {
     expect(ext?.getAttribute('rel')).toBe('noopener')
     expect(ext?.getAttribute('target')).toBe('_blank')
     expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
-    expect(box.querySelector('[data-oab-page]')).not.toBeNull()
+    expect(box.querySelector('[data-artboard-page]')).not.toBeNull()
   })
 
   it('elements carry their layer name and a stable class for whoever rebuilds the page', () => {
@@ -124,8 +124,8 @@ describe('renderPageMarkup', () => {
     box.innerHTML = renderPageMarkup(d, 0, () => null)
     const h = box.querySelector('[data-el-id="h"]')!
     expect(h.getAttribute('data-name')).toBe('Hero title')
-    expect(h.classList.contains('oab-el')).toBe(true)
-    expect(h.classList.contains('oab-text')).toBe(true)
+    expect(h.classList.contains('artboard-el')).toBe(true)
+    expect(h.classList.contains('artboard-text')).toBe(true)
     expect(box.querySelector('[data-el-id="b"]')?.getAttribute('data-name')).toBe(
       'Body copy that goes on',
     )
@@ -235,9 +235,9 @@ describe('buildHtmlFiles', () => {
     ])
     expect(text(files, 'fonts/fonts.css')).toContain('src:url("inter/a.woff2")')
     const html = text(files, 'index.html')
-    expect(html.match(/<section class="oab-slide"/g)).toHaveLength(3)
-    expect(html).toContain('@keyframes oab-fly-up')
-    expect(html).toContain('function oabPlayer')
+    expect(html.match(/<section class="artboard-slide"/g)).toHaveLength(3)
+    expect(html).toContain('@keyframes artboard-fly-up')
+    expect(html).toContain('function artboardPlayer')
     expect(html).toContain('ArrowRight')
     expect(html).toContain('href="#3"')
     // fonts are files inside the export, never a third-party request
@@ -250,7 +250,7 @@ describe('buildHtmlFiles', () => {
     const d = deck()
     d.pages[1].hidden = true
     const html = text(buildHtmlFiles(d), 'index.html')
-    expect(html.match(/<section class="oab-slide"/g)).toHaveLength(2)
+    expect(html.match(/<section class="artboard-slide"/g)).toHaveLength(2)
     // the third slide is now the second
     expect(html).toContain('href="#2"')
     expect(html).not.toContain('href="#3"')

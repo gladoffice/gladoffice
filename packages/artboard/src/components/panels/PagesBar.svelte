@@ -268,7 +268,7 @@
   aria-label={vertical ? t('Slides') : undefined}
   tabindex={vertical ? 0 : undefined}
   onkeydown={railKey}
-  class="oab-scroll flex shrink-0 bg-surface {vertical
+  class="artboard-scroll flex shrink-0 bg-surface {vertical
     ? 'w-[196px] flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
     : 'items-end gap-2 overflow-x-auto border-t border-ink-100 px-3 py-2'}"
 >

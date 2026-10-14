@@ -89,7 +89,7 @@
         {#if template && fitW > 0 && longPage}
           <!-- a long web page: full width of the stage, scroll to read it all -->
           <div
-            class="oab-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
+            class="artboard-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
             style:max-height="{stageH}px"
             style:width="{stageW}px"
           >

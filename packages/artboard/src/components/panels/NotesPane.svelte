@@ -66,7 +66,7 @@
       onfocus={() => editor.beginGesture()}
       onblur={() => editor.endGesture()}
       oninput={(e) => editor.setPageNotes(e.currentTarget.value)}
-      class="oab-scroll min-h-0 flex-1 resize-none bg-transparent px-3 pb-2 text-sm leading-relaxed text-ink-800 outline-none placeholder:text-ink-300"
+      class="artboard-scroll min-h-0 flex-1 resize-none bg-transparent px-3 pb-2 text-sm leading-relaxed text-ink-800 outline-none placeholder:text-ink-300"
     ></textarea>
   {/if}
 </section>

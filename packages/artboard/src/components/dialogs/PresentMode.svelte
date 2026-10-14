@@ -8,7 +8,7 @@
   import { safeLinkUrl } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
-  import { oabPlayer } from '../../animation/player'
+  import { artboardPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
   import { morphPairs, playMorph } from '../../animation/morph'
   import type { Page } from '../../types'
@@ -42,7 +42,7 @@
   let root: HTMLElement
   /** the current page's node (a new one per page) */
   let pageNode = $state<HTMLElement>()
-  let player: ReturnType<typeof oabPlayer> | null = null
+  let player: ReturnType<typeof artboardPlayer> | null = null
   let hideTimer: ReturnType<typeof setTimeout> | undefined
   const tools = new ShowTools()
 
@@ -234,7 +234,7 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const p = oabPlayer(node, buildTimeline(page))
+      const p = artboardPlayer(node, buildTimeline(page))
       player = p
       // Morph: the elements both slides have travel from the old slide's places
       const from = morphFrom
@@ -327,7 +327,7 @@
 >
   {#key page.id}
     <div
-      class="oab-tr"
+      class="artboard-tr"
       style:position="relative"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
@@ -348,7 +348,7 @@
           style:inset="0"
           style:transform="scale({scale})"
           style:transform-origin="0 0"
-          style:animation="oab-tr-dissolve {page.transition.duration}ms ease-in reverse both"
+          style:animation="artboard-tr-dissolve {page.transition.duration}ms ease-in reverse both"
         >
           <PageRenderer
             page={{
@@ -484,7 +484,7 @@
       role="dialog"
       tabindex="-1"
       aria-label={t('See All Slides')}
-      class="oab-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-scrim/95 p-8"
+      class="artboard-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-scrim/95 p-8"
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.stopPropagation()}
     >

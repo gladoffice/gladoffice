@@ -22,7 +22,7 @@ type Player = {
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body (no imports, no helpers).
  */
-export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
+export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
   let clickIndex = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   const all = timeline.auto.concat(...timeline.clicks)
@@ -166,9 +166,9 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         }
         el.style.animation = 'none'
         void el.offsetWidth
-        el.style.animation = `oab-${s.effect} ${s.duration}ms ${easing} ${start}ms both`
+        el.style.animation = `artboard-${s.effect} ${s.duration}ms ${easing} ${start}ms both`
         // an entrance shows the element; an emphasis or an exit plays on what is there
-        if (kind === 'entrance') el.classList.remove('oab-anim-hidden')
+        if (kind === 'entrance') el.classList.remove('artboard-anim-hidden')
         // once played, drop the animation: its end state is the element itself, and a
         // lingering wipe would keep clipping shadows and italic overhangs
         const previous = ends.get(el)
@@ -176,7 +176,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         const done = (e: Event) => {
           if (e.target !== el) return
           // an exit leaves the element hidden
-          if (kind === 'exit') el.classList.add('oab-anim-hidden')
+          if (kind === 'exit') el.classList.add('artboard-anim-hidden')
           el.style.animation = ''
           el.removeEventListener('animationend', done)
           ends.delete(el)
@@ -210,8 +210,8 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
           }
           el.style.animation = ''
           // hidden until its entrance; shown when it starts with an emphasis or an exit
-          if (edgeKind(s, false) === 'entrance') el.classList.add('oab-anim-hidden')
-          else el.classList.remove('oab-anim-hidden')
+          if (edgeKind(s, false) === 'entrance') el.classList.add('artboard-anim-hidden')
+          else el.classList.remove('artboard-anim-hidden')
         }
       }
     },
@@ -239,7 +239,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       for (const s of all) {
         for (const el of nodes(s)) {
           el.style.animation = ''
-          el.classList.remove('oab-anim-hidden')
+          el.classList.remove('artboard-anim-hidden')
           if (kindOf(s.effect) === 'media') {
             const media = el.querySelector('video, audio') as HTMLMediaElement | null
             if (media) {
@@ -270,8 +270,8 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         for (const el of nodes(s)) {
           el.style.animation = ''
           // the end state: gone after an exit, there otherwise
-          if (edgeKind(s, true) === 'exit') el.classList.add('oab-anim-hidden')
-          else el.classList.remove('oab-anim-hidden')
+          if (edgeKind(s, true) === 'exit') el.classList.add('artboard-anim-hidden')
+          else el.classList.remove('artboard-anim-hidden')
         }
       }
     },
@@ -279,4 +279,4 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
 }
 
 /** the player's source, embedded in exported HTML */
-export const PLAYER_SOURCE = oabPlayer.toString()
+export const PLAYER_SOURCE = artboardPlayer.toString()

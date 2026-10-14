@@ -29,7 +29,7 @@
 
 <!-- document content: always left-to-right, whatever the UI language -->
 <div
-  data-oab-page
+  data-artboard-page
   dir="ltr"
   class={className}
   style:position="relative"

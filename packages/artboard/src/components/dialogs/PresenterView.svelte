@@ -255,7 +255,7 @@
         >
       </div>
       <div
-        class="oab-scroll min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-lg bg-ink-900 p-4 leading-relaxed"
+        class="artboard-scroll min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-lg bg-ink-900 p-4 leading-relaxed"
         style:font-size="{notesSize}px"
       >
         {page.notes || t('No notes for this slide')}
@@ -282,7 +282,7 @@
   </div>
   <!-- every slide: click one to show it -->
   <div
-    class="oab-scroll flex shrink-0 gap-2 overflow-x-auto border-t border-ink-800 px-4 py-2"
+    class="artboard-scroll flex shrink-0 gap-2 overflow-x-auto border-t border-ink-800 px-4 py-2"
     data-filmstrip
     role="toolbar"
     aria-label={t('Slides')}

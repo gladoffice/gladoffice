@@ -105,7 +105,7 @@
     {:else}
       <canvas
         bind:this={canvas}
-        class="oab-checker mx-auto max-h-72 max-w-full cursor-crosshair rounded-lg border border-ink-100"
+        class="artboard-checker mx-auto max-h-72 max-w-full cursor-crosshair rounded-lg border border-ink-100"
         title={t('Click the color to remove')}
         onclick={pick}
       ></canvas>

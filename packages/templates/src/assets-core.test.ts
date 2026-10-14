@@ -23,7 +23,7 @@ const WEBP_1x1 = Buffer.from(
 )
 
 function fixture(files: Record<string, Buffer | string>, manifest: Record<string, unknown>) {
-  const root = mkdtempSync(join(tmpdir(), 'oab-assets-'))
+  const root = mkdtempSync(join(tmpdir(), 'artboard-assets-'))
   mkdirSync(join(root, 'img'))
   mkdirSync(join(root, 'src'))
   for (const [name, body] of Object.entries(files)) writeFileSync(join(root, name), body)

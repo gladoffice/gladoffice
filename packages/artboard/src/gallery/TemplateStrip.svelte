@@ -111,7 +111,7 @@
         {/if}
       </div>
       {#if chips.length && onCategory}
-        <div class="strip-chips oab-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div class="strip-chips artboard-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
           {#each chips as id (id)}
             <button
               type="button"
@@ -128,7 +128,7 @@
           data-strip-row
           bind:this={row}
           onscroll={measure}
-          class="oab-scroll flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2"
+          class="artboard-scroll flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2"
         >
           {#each items as meta (meta.id)}
             <div class="shrink-0 snap-start">

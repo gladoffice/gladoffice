@@ -2,7 +2,7 @@
 /* Canvas-critical styles of the artboard editor (from artboard). Colors come from the
    tokens in theme.css; tools/build-css.mjs scopes every rule under .gladoffice-artboard. */
 
-.oab-viewport {
+.artboard-viewport {
   position: relative;
   width: 100%;
   height: 100%;
@@ -16,11 +16,11 @@
 }
 
 /* focused from code (EditorHandle.focus) to take the keyboard; the selection shows focus */
-.oab-viewport:focus {
+.artboard-viewport:focus {
   outline: none;
 }
 
-.oab-page-shell {
+.artboard-page-shell {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ab-shadow) 6%, transparent),
     0 12px 40px -12px color-mix(in srgb, var(--ab-shadow) 28%, transparent),
@@ -28,45 +28,45 @@
   border-radius: 1px;
 }
 
-.oab-world {
+.artboard-world {
   will-change: transform;
 }
 
 /* ───────── selection chrome */
 
-.oab-selection-frame {
+.artboard-selection-frame {
   border: 1.5px solid var(--ab-accent);
   border-radius: 1px;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ab-handle) 65%, transparent);
 }
 
-.oab-selection-frame.editing {
+.artboard-selection-frame.editing {
   border-style: dashed;
   border-color: var(--ab-accent-soft);
 }
 
-.oab-selection-frame.multi {
+.artboard-selection-frame.multi {
   border-style: solid;
 }
 
-.oab-selection-outline {
+.artboard-selection-outline {
   border: 1px solid color-mix(in srgb, var(--ab-accent) 55%, transparent);
 }
 
-.oab-hover-outline {
+.artboard-hover-outline {
   border: 1.5px solid color-mix(in srgb, var(--ab-accent) 65%, transparent);
   pointer-events: none;
   border-radius: 1px;
 }
 
-.oab-drop-target {
+.artboard-drop-target {
   border: 2.5px solid var(--ab-accent);
   background: color-mix(in srgb, var(--ab-accent) 12%, transparent);
   pointer-events: none;
   border-radius: 2px;
 }
 
-.oab-placeholder-upload {
+.artboard-placeholder-upload {
   position: absolute;
   z-index: 3;
   transform: translate(-50%, -50%);
@@ -84,11 +84,11 @@
   cursor: pointer;
 }
 
-.oab-placeholder-upload:hover {
+.artboard-placeholder-upload:hover {
   background: var(--ab-accent-stronger);
 }
 
-.oab-handle {
+.artboard-handle {
   background: var(--ab-handle);
   border: 1.5px solid var(--ab-accent);
   border-radius: 999px;
@@ -98,12 +98,12 @@
   transition: transform 0.08s ease;
 }
 
-.oab-handle:hover {
+.artboard-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
 }
 
-.oab-ink-preview {
+.artboard-ink-preview {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -112,7 +112,7 @@
   z-index: 10;
 }
 
-.oab-adjust-handle {
+.artboard-adjust-handle {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -125,18 +125,18 @@
   z-index: 3;
 }
 
-.oab-connector-end {
+.artboard-connector-end {
   position: absolute;
   cursor: move;
 }
 
 /* a glued end: filled, as PowerPoint marks it */
-.oab-connector-end.glued {
+.artboard-connector-end.glued {
   background: var(--ab-accent);
 }
 
 /* the connection site a dragged connector end will glue to */
-.oab-glue-site {
+.artboard-glue-site {
   position: absolute;
   border: 2px solid var(--ab-accent);
   border-radius: 999px;
@@ -144,7 +144,7 @@
   z-index: 3;
 }
 
-.oab-media-icon {
+.artboard-media-icon {
   display: flex;
   width: 100%;
   height: 100%;
@@ -155,7 +155,7 @@
   color: var(--color-ink-600);
 }
 
-.oab-media-play {
+.artboard-media-play {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -172,31 +172,31 @@
   pointer-events: auto;
 }
 
-.oab-media-play:hover {
+.artboard-media-play:hover {
   background: var(--ab-accent);
 }
 
-.oab-chart-preview {
+.artboard-chart-preview {
   width: 100%;
 }
 
-.oab-chart-preview svg {
+.artboard-chart-preview svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.oab-track-border {
+.artboard-track-border {
   position: absolute;
   pointer-events: auto;
   z-index: 1;
 }
 
-.oab-track-border:hover {
+.artboard-track-border:hover {
   background: color-mix(in srgb, var(--ab-accent) 35%, transparent);
 }
 
-.oab-rotate-handle {
+.artboard-rotate-handle {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -211,11 +211,11 @@
   z-index: 2;
 }
 
-.oab-rotate-handle:active {
+.artboard-rotate-handle:active {
   cursor: grabbing;
 }
 
-.oab-angle-badge {
+.artboard-angle-badge {
   position: absolute;
   transform: translateX(-50%);
   background: var(--ab-badge);
@@ -227,7 +227,7 @@
   white-space: nowrap;
 }
 
-.oab-lock-hint {
+.artboard-lock-hint {
   position: absolute;
   top: -26px;
   right: -2px;
@@ -237,7 +237,7 @@
 
 /* ───────── snap guides & marquee */
 
-.oab-gapline {
+.artboard-gapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: dashed;
@@ -246,7 +246,7 @@
   z-index: 4;
 }
 
-.oab-gap-label {
+.artboard-gap-label {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -259,7 +259,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.oab-empty-hint {
+.artboard-empty-hint {
   position: absolute;
   left: 0;
   top: 0;
@@ -271,18 +271,18 @@
   z-index: 1;
 }
 
-.oab-empty-title {
+.artboard-empty-title {
   font: 600 15px/1.4 var(--font-sans);
   color: var(--color-ink-500);
   margin-bottom: 6px;
 }
 
-.oab-empty-sub {
+.artboard-empty-sub {
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--color-ink-400);
 }
 
-.oab-size-badge {
+.artboard-size-badge {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -296,7 +296,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.oab-snapline {
+.artboard-snapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: solid;
@@ -305,7 +305,7 @@
   z-index: 4;
 }
 
-.oab-marquee {
+.artboard-marquee {
   background: color-mix(in srgb, var(--ab-accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--ab-accent) 70%, transparent);
   border-radius: 2px;
@@ -315,18 +315,18 @@
 
 /* ───────── ruler guides */
 
-.oab-guide {
+.artboard-guide {
   position: absolute;
   z-index: 4;
   touch-action: none;
 }
 
-.oab-guide-line {
+.artboard-guide-line {
   position: absolute;
   border: 0 dashed var(--ab-ruler-guide);
 }
 
-.oab-guide-label {
+.artboard-guide-label {
   position: absolute;
   transform-origin: 0 0;
   padding: 1px 4px;
@@ -340,13 +340,13 @@
 
 /* ───────── edit points */
 
-.oab-points-frame path {
+.artboard-points-frame path {
   stroke: var(--ab-accent);
   stroke-width: 1px;
   stroke-dasharray: 4 3;
 }
 
-.oab-point {
+.artboard-point {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -360,12 +360,12 @@
 
 /* ───────── crop */
 
-.oab-crop-frame {
+.artboard-crop-frame {
   border: 2px solid var(--ab-accent);
   box-shadow: 0 0 0 9999px var(--ab-crop-dim);
 }
 
-.oab-crop-controls {
+.artboard-crop-controls {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -375,12 +375,12 @@
   box-shadow: 0 6px 24px -6px color-mix(in srgb, var(--ab-shadow) 35%, transparent);
 }
 
-.oab-crop-controls input[type='range'] {
+.artboard-crop-controls input[type='range'] {
   width: 130px;
   accent-color: var(--ab-accent);
 }
 
-.oab-btn-primary {
+.artboard-btn-primary {
   background: var(--ab-accent-strong);
   color: var(--ab-on-dark);
   font: 600 12px/1 var(--font-sans);
@@ -390,11 +390,11 @@
   cursor: pointer;
 }
 
-.oab-btn-primary:hover {
+.artboard-btn-primary:hover {
   background: var(--ab-accent-stronger);
 }
 
-.oab-btn-ghost {
+.artboard-btn-ghost {
   background: transparent;
   color: var(--color-ink-600);
   font: 600 12px/1 var(--font-sans);
@@ -404,35 +404,35 @@
   cursor: pointer;
 }
 
-.oab-btn-ghost:hover {
+.artboard-btn-ghost:hover {
   background: var(--color-ink-100);
 }
 
 /* ───────── scrollbars (panels) */
 
-.oab-scroll {
+.artboard-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--ab-scrollbar) transparent;
 }
 
-.oab-scroll::-webkit-scrollbar {
+.artboard-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-.oab-scroll::-webkit-scrollbar-thumb {
+.artboard-scroll::-webkit-scrollbar-thumb {
   background: var(--ab-scrollbar);
   border-radius: 99px;
 }
 
 /* ───────── misc */
 
-.oab-checker {
+.artboard-checker {
   background: repeating-conic-gradient(var(--ab-checker-a) 0% 25%, var(--ab-checker-b) 0% 50%) 0 0 /
     14px 14px;
 }
 
-@keyframes oab-fade-up {
+@keyframes artboard-fade-up {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -443,13 +443,13 @@
   }
 }
 
-.oab-pop {
-  animation: oab-fade-up 0.14s ease;
+.artboard-pop {
+  animation: artboard-fade-up 0.14s ease;
 }
 
 /* ───────── keyboard focus (never shown for mouse clicks) */
 
-.oab-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
+.artboard-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
   outline: 2px solid var(--ab-accent);
   outline-offset: 2px;
 }

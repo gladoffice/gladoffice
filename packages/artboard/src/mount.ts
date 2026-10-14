@@ -265,7 +265,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose,
     focus() {
-      container.querySelector<HTMLElement>('.oab-viewport')?.focus({ preventScroll: true })
+      container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },
     setLang,
     setTheme,

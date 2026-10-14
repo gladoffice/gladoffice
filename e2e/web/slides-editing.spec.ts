@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
 })
 
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test('a text box takes Enter to edit, and superscript from the toolbar', async ({ page }) => {
   const frame = await editor(page, 'slides')
@@ -168,7 +168,7 @@ test('the Draw tab inks with a pen, erases strokes, and erases all ink', async (
   ])
   await expect(ink).toHaveCount(2)
   // the pen stays down: strokes are not selected, nothing moved
-  await expect(frame.locator('.oab-selection-frame')).toHaveCount(0)
+  await expect(frame.locator('.artboard-selection-frame')).toHaveCount(0)
 
   // the eraser removes the stroke it passes over, and only that one
   await frame.locator('[data-eraser]').click()
@@ -298,7 +298,7 @@ test('Tab steps through the elements and the Format Painter paints', async ({ pa
   // nothing selected, then Shift+Tab picks the topmost element (the shape toolbar shows)
   await page.keyboard.press('Escape')
   await expect(frame.getByRole('button', { name: 'Change shape', exact: true })).toHaveCount(0)
-  await frame.locator('.oab-viewport').focus()
+  await frame.locator('.artboard-viewport').focus()
   await page.keyboard.press('Shift+Tab')
   await expect(frame.getByRole('button', { name: 'Change shape', exact: true })).toBeVisible()
 
@@ -321,7 +321,7 @@ test('Tab steps through the elements and the Format Painter paints', async ({ pa
   expect(await size(n - 1)).not.toBe(heading)
   // the body text lies over the heading: pick the heading with Shift+Tab
   await page.keyboard.press('Escape')
-  await frame.locator('.oab-viewport').focus()
+  await frame.locator('.artboard-viewport').focus()
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Shift+Tab')
   await frame.locator('[data-format-painter] button').click()

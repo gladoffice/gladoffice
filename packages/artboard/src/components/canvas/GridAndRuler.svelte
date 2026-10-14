@@ -39,7 +39,7 @@
   >
     <defs>
       <pattern
-        id="oab-grid"
+        id="artboard-grid"
         width={PX_PER_INCH / 2}
         height={PX_PER_INCH / 2}
         patternUnits="userSpaceOnUse"
@@ -55,7 +55,7 @@
         />
       </pattern>
     </defs>
-    <rect width={W} {height} fill="url(#oab-grid)" />
+    <rect width={W} {height} fill="url(#artboard-grid)" />
   </svg>
 {/if}
 

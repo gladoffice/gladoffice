@@ -144,7 +144,7 @@ export default tseslint.config(
     rules: {
       // the editor's lists are keyed where identity matters; static lists render once
       'svelte/require-each-key': 'off',
-      // {@html} only injects the presenter's own animation keyframes (oab-* names)
+      // {@html} only injects the presenter's own animation keyframes (artboard-* names)
       'svelte/no-at-html-tags': 'off',
       // module-level caches and local scratch sets are not reactive state
       'svelte/prefer-svelte-reactivity': 'off',

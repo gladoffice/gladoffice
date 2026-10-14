@@ -44,6 +44,6 @@
     <Icon icon={X} size={14} />
   </button>
 </div>
-<div class="oab-scroll min-h-0 flex-1 overflow-y-auto">
+<div class="artboard-scroll min-h-0 flex-1 overflow-y-auto">
   <Panel />
 </div>

@@ -16,7 +16,7 @@ const WEBP_1x1 = Buffer.from(
   'base64',
 )
 const root = () => {
-  const r = mkdtempSync(join(tmpdir(), 'oab-img-'))
+  const r = mkdtempSync(join(tmpdir(), 'artboard-img-'))
   mkdirSync(join(r, 'img'))
   writeFileSync(join(r, 'manifest.json'), '{"version":1,"assets":{}}')
   return r

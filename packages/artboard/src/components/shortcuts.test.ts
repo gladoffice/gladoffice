@@ -78,7 +78,7 @@ describe('shortcuts', () => {
     editor.doc.pages[0]!.elements.push(createText({ id: 'second', text: 'Second' }))
     editor.clearSelection()
     const viewport = document.body.firstElementChild!.appendChild(document.createElement('div'))
-    viewport.className = 'oab-viewport'
+    viewport.className = 'artboard-viewport'
     expect(keyOn(viewport, 'Tab')).toBe(true)
     expect(editor.selection).toEqual(['keep'])
     expect(keyOn(viewport, 'Tab')).toBe(true)

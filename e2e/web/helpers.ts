@@ -159,7 +159,7 @@ export async function insertSlideShape(
   at: { x: number; y: number } = { x: 0.3, y: 0.3 },
 ): Promise<void> {
   await frame.locator(`[data-shape="${shapeId}"]`).first().click()
-  const slide = frame.locator('[data-oab-page]:not([data-page-thumb] *)').first()
+  const slide = frame.locator('[data-artboard-page]:not([data-page-thumb] *)').first()
   const box = (await slide.boundingBox())!
   await slide.click({ position: { x: box.width * at.x, y: box.height * at.y }, force: true })
 }

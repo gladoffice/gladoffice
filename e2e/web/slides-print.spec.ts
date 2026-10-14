@@ -50,12 +50,12 @@ test('print shows handouts, notes and ranges', async ({ page }) => {
   await expect.poll(() => frame.locator('body').evaluate(() => (window as Printed).printed)).toBe(1)
   // on paper only the sheets show
   await page.emulateMedia({ media: 'print' })
-  await expect(frame.locator('.oab-root')).toBeHidden()
+  await expect(frame.locator('.artboard-root')).toBeHidden()
   await expect(root.locator('[data-print-sheet]').first()).toBeVisible()
   await page.emulateMedia({ media: 'screen' })
 
   // notes pages for a custom range; the dialog remembers the layout choices
-  await frame.locator('.oab-root').click({ position: { x: 5, y: 200 } })
+  await frame.locator('.artboard-root').click({ position: { x: 5, y: 200 } })
   await page.keyboard.press('ControlOrMeta+p')
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Notes pages', exact: true }).click()

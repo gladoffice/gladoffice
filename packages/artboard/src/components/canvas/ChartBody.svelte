@@ -18,7 +18,7 @@
   const svg = $derived(ready ? chartSvgNow(el) : null)
 </script>
 
-<div class="oab-chart" style:width="100%" style:height="100%" data-chart>
+<div class="artboard-chart" style:width="100%" style:height="100%" data-chart>
   {#if svg}
     <!-- built from the chart's data by our own SVG writer, which escapes every text -->
     {@html svg}

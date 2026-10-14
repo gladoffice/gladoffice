@@ -49,10 +49,10 @@ test('a slide number and Enter jump; the show menu and its end', async ({ page }
   await expect(counter).toHaveText('3 / 3')
 
   // right-click: the show's own menu; Last Viewed goes back to slide 1
-  await frame.locator('.oab-tr').click({ button: 'right' })
+  await frame.locator('.artboard-tr').click({ button: 'right' })
   await frame.locator('[data-show-menu]').getByRole('menuitem', { name: 'Last Viewed' }).click()
   await expect(counter).toHaveText('1 / 3')
-  await frame.locator('.oab-tr').click({ button: 'right' })
+  await frame.locator('.artboard-tr').click({ button: 'right' })
   await frame.locator('[data-show-menu]').getByRole('menuitem', { name: 'See All Slides' }).click()
   await frame.locator('[data-show-grid] button').nth(2).click()
   await expect(counter).toHaveText('3 / 3')
@@ -112,7 +112,7 @@ test('a slide zoom jumps and returns in the show', async ({ page }) => {
   await frame.getByRole('button', { name: 'Slide Zoom', exact: true }).click()
   await frame.locator('[data-zoom-pick]').nth(2).click()
   await frame.locator('[data-zoom-insert]').click()
-  const zoom = frame.locator('[data-oab-page]:not([data-page-thumb] *) [data-zoom="slide"]')
+  const zoom = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-zoom="slide"]')
   await expect(zoom).toHaveCount(1)
   await frame.locator('[data-zoom-return-toggle]').click()
   await expect(frame.locator('[data-zoom-return-toggle]')).toHaveAttribute('aria-pressed', 'true')
@@ -120,7 +120,7 @@ test('a slide zoom jumps and returns in the show', async ({ page }) => {
   await frame.getByRole('button', { name: 'Present', exact: true }).click()
   const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 3/)
   await expect(counter).toHaveText('1 / 3')
-  await frame.locator('.oab-tr [data-zoom="slide"]').click()
+  await frame.locator('.artboard-tr [data-zoom="slide"]').click()
   await expect(counter).toHaveText('3 / 3')
   // Return to Zoom: after its slide, back to the zoom's
   await page.keyboard.press('ArrowRight')

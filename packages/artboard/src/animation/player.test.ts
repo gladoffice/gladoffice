@@ -3,7 +3,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 import type { Timeline } from './timeline'
-import { oabPlayer, PLAYER_SOURCE } from './player'
+import { artboardPlayer, PLAYER_SOURCE } from './player'
 
 function setup() {
   const root = document.createElement('div')
@@ -19,13 +19,13 @@ function setup() {
   return { root, timeline, el }
 }
 
-function run(make: typeof oabPlayer) {
+function run(make: typeof artboardPlayer) {
   it('reset hides every animated element and nothing else', () => {
     const { root, timeline, el } = setup()
     make(root, timeline).reset()
     for (const id of ['a', 'b', 'c'])
-      expect(el(id).classList.contains('oab-anim-hidden')).toBe(true)
-    expect(el('d').classList.contains('oab-anim-hidden')).toBe(false)
+      expect(el(id).classList.contains('artboard-anim-hidden')).toBe(true)
+    expect(el('d').classList.contains('artboard-anim-hidden')).toBe(false)
   })
 
   it('playAuto reveals auto steps with their animation, and resolves', async () => {
@@ -34,9 +34,9 @@ function run(make: typeof oabPlayer) {
     const p = make(root, timeline)
     p.reset()
     const done = p.playAuto()
-    expect(el('a').classList.contains('oab-anim-hidden')).toBe(false)
-    expect(el('a').style.animation).toContain('oab-fly-up')
-    expect(el('b').classList.contains('oab-anim-hidden')).toBe(true)
+    expect(el('a').classList.contains('artboard-anim-hidden')).toBe(false)
+    expect(el('a').style.animation).toContain('artboard-fly-up')
+    expect(el('b').classList.contains('artboard-anim-hidden')).toBe(true)
     vi.advanceTimersByTime(700)
     await done
     vi.useRealTimers()
@@ -54,9 +54,9 @@ function run(make: typeof oabPlayer) {
     }
     const p = make(root, timeline)
     p.reset()
-    expect(node.classList.contains('oab-anim-hidden')).toBe(true)
+    expect(node.classList.contains('artboard-anim-hidden')).toBe(true)
     expect(p.next()).toBe(true)
-    expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
   })
 
   it('next reveals click steps one at a time, then returns false', () => {
@@ -64,10 +64,10 @@ function run(make: typeof oabPlayer) {
     const p = make(root, timeline)
     p.reset()
     expect(p.next()).toBe(true)
-    expect(el('b').classList.contains('oab-anim-hidden')).toBe(false)
-    expect(el('c').classList.contains('oab-anim-hidden')).toBe(true)
+    expect(el('b').classList.contains('artboard-anim-hidden')).toBe(false)
+    expect(el('c').classList.contains('artboard-anim-hidden')).toBe(true)
     expect(p.next()).toBe(true)
-    expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
+    expect(el('c').classList.contains('artboard-anim-hidden')).toBe(false)
     expect(p.next()).toBe(false)
   })
 
@@ -77,10 +77,10 @@ function run(make: typeof oabPlayer) {
     p.reset()
     p.next()
     p.next()
-    expect(el('c').style.animation).toContain('oab-typewriter')
+    expect(el('c').style.animation).toContain('artboard-typewriter')
     el('c').dispatchEvent(new Event('animationend'))
     expect(el('c').style.animation).toBe('')
-    expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
+    expect(el('c').classList.contains('artboard-anim-hidden')).toBe(false)
   })
 
   it('a Play step starts its clip on its click and never hides it', () => {
@@ -95,7 +95,7 @@ function run(make: typeof oabPlayer) {
       clicks: [[{ id: 'm', effect: 'play', duration: 0, delay: 0 }]],
     })
     player.reset()
-    expect(root.firstElementChild!.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(root.firstElementChild!.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
     vi.runAllTimers()
     expect(play).toHaveBeenCalledOnce()
@@ -115,19 +115,19 @@ function run(make: typeof oabPlayer) {
     })
     // it starts with an emphasis: it is on the slide from the start
     player.reset()
-    expect(e.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
-    expect(e.style.animation).toContain('oab-pulse')
+    expect(e.style.animation).toContain('artboard-pulse')
     e.dispatchEvent(new Event('animationend'))
-    expect(e.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
-    expect(e.style.animation).toContain('oab-fade-out')
+    expect(e.style.animation).toContain('artboard-fade-out')
     e.dispatchEvent(new Event('animationend'))
-    expect(e.classList.contains('oab-anim-hidden')).toBe(true)
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
     // the end state after an exit: gone
     player.reset()
     player.finish()
-    expect(e.classList.contains('oab-anim-hidden')).toBe(true)
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
   })
 
   it('finish shows the end state immediately', () => {
@@ -136,18 +136,18 @@ function run(make: typeof oabPlayer) {
     p.reset()
     p.finish()
     for (const id of ['a', 'b', 'c']) {
-      expect(el(id).classList.contains('oab-anim-hidden')).toBe(false)
+      expect(el(id).classList.contains('artboard-anim-hidden')).toBe(false)
       expect(el(id).style.animation).toBe('')
     }
     expect(p.next()).toBe(false)
   })
 }
 
-describe('oabPlayer', () => run(oabPlayer))
+describe('artboardPlayer', () => run(artboardPlayer))
 
 describe('PLAYER_SOURCE (serialized, no closure)', () => {
   // biome-ignore lint/security/noGlobalEval: proves the player survives toString()
-  const revived = new Function(`return ${PLAYER_SOURCE}`)() as typeof oabPlayer
+  const revived = new Function(`return ${PLAYER_SOURCE}`)() as typeof artboardPlayer
   run(revived)
 })
 
@@ -159,13 +159,13 @@ describe('motion paths', () => {
     const m = root.firstElementChild as HTMLElement
     const animate = vi.fn(() => ({ cancel: vi.fn() }))
     Object.assign(m, { animate })
-    const player = oabPlayer(root, {
+    const player = artboardPlayer(root, {
       auto: [],
       clicks: [[{ id: 'm', effect: 'path', duration: 500, delay: 0, path: 'M0 0 L300 0' }]],
     })
     player.reset()
     // a path does not hide the element before it plays
-    expect(m.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(m.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
     expect(animate).toHaveBeenCalledOnce()
     const frames = (animate.mock.calls[0] as unknown as [{ translate: string }[]])[0]
@@ -186,7 +186,7 @@ describe('By Paragraph builds', () => {
       '<div data-el-id="t"><div data-para-index="0">One</div><div data-para-index="1">Two</div></div>'
     const para = (i: number) => root.querySelector(`[data-para-index="${i}"]`) as HTMLElement
     const box = root.querySelector('[data-el-id="t"]') as HTMLElement
-    const p = oabPlayer(root, {
+    const p = artboardPlayer(root, {
       auto: [],
       clicks: [
         [{ id: 't', effect: 'fade', duration: 400, delay: 0, paragraph: 0 }],
@@ -195,18 +195,18 @@ describe('By Paragraph builds', () => {
     })
     p.reset()
     // the paragraphs hide, the box stays
-    expect(box.classList.contains('oab-anim-hidden')).toBe(false)
-    expect(para(0).classList.contains('oab-anim-hidden')).toBe(true)
-    expect(para(1).classList.contains('oab-anim-hidden')).toBe(true)
+    expect(box.classList.contains('artboard-anim-hidden')).toBe(false)
+    expect(para(0).classList.contains('artboard-anim-hidden')).toBe(true)
+    expect(para(1).classList.contains('artboard-anim-hidden')).toBe(true)
     p.next()
-    expect(para(0).classList.contains('oab-anim-hidden')).toBe(false)
-    expect(para(0).style.animation).toContain('oab-fade')
-    expect(para(1).classList.contains('oab-anim-hidden')).toBe(true)
+    expect(para(0).classList.contains('artboard-anim-hidden')).toBe(false)
+    expect(para(0).style.animation).toContain('artboard-fade')
+    expect(para(1).classList.contains('artboard-anim-hidden')).toBe(true)
     p.next()
-    expect(para(1).classList.contains('oab-anim-hidden')).toBe(false)
+    expect(para(1).classList.contains('artboard-anim-hidden')).toBe(false)
     p.reset()
     p.finish()
-    expect(para(0).classList.contains('oab-anim-hidden')).toBe(false)
-    expect(para(1).classList.contains('oab-anim-hidden')).toBe(false)
+    expect(para(0).classList.contains('artboard-anim-hidden')).toBe(false)
+    expect(para(1).classList.contains('artboard-anim-hidden')).toBe(false)
   })
 })

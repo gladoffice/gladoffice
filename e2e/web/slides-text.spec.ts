@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
 })
 
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 async function addHeading(page: Page, frame: FrameLocator, lines: string[]) {
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()

@@ -32,7 +32,7 @@
   /** an envelope warp: each glyph stretched between the preset's lines */
   const glyphs = $derived(!editing && el.warp && !warp ? warpGlyphs(view) : null)
   const uid = $props.id()
-  const warpId = `oabw-${uid}`
+  const warpId = `artboard-warp-${uid}`
   /** styled paragraphs (null for plain text, which renders as one string) */
   const paragraphs = $derived(view.paragraphs ? textParagraphs(view) : null)
   /** a By Paragraph build: one block per paragraph, so the show can play each */
@@ -124,7 +124,7 @@
 
   /** measured rect is in screen px; divide out the page zoom (CSS transform scale) */
   function zoomCompensation(n: HTMLElement): number {
-    const page = n.closest<HTMLElement>('[data-oab-page]')
+    const page = n.closest<HTMLElement>('[data-artboard-page]')
     if (!page) return 1
     return page.getBoundingClientRect().width / page.offsetWidth || 1
   }

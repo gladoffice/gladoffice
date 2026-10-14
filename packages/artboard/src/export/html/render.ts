@@ -45,14 +45,14 @@ export function renderPageMarkup(
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
     const el = byId.get(node.getAttribute('data-el-id') ?? '')
     if (!el) continue
-    node.classList.add('oab-el', `oab-${el.type}`)
+    node.classList.add('artboard-el', `artboard-${el.type}`)
     node.setAttribute('data-name', layerName(el))
   }
   // a clip plays where the page is opened: the browser's own player, not the editor's
   // poster and play button (whose handler stays in the editor)
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
     const el = byId.get(node.getAttribute('data-el-id') ?? '')
-    const box = el?.type === 'media' ? node.querySelector('.oab-media') : null
+    const box = el?.type === 'media' ? node.querySelector('.artboard-media') : null
     if (!box || el?.type !== 'media') continue
     const player = document.createElement(el.kind)
     player.setAttribute('src', el.src)

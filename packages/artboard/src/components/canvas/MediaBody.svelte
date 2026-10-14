@@ -43,7 +43,7 @@
   const keep = (e: Event) => e.stopPropagation()
 </script>
 
-<div class="oab-media" style:width="100%" style:height="100%" data-media={el.kind}>
+<div class="artboard-media" style:width="100%" style:height="100%" data-media={el.kind}>
   {#if live}
     {#if el.kind === 'video'}
       <!-- svelte-ignore a11y_media_has_caption -->
@@ -87,13 +87,13 @@
         style:object-fit="cover"
       />
     {:else}
-      <div class="oab-media-icon">
+      <div class="artboard-media-icon">
         <Icon icon={el.kind === 'audio' ? Volume2 : Play} size={48} />
       </div>
     {/if}
     <button
       type="button"
-      class="oab-media-play"
+      class="artboard-media-play"
       data-media-play
       aria-label={t('Play')}
       title={t('Play')}

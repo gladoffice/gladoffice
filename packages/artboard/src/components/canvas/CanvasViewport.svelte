@@ -618,7 +618,8 @@
   /** the unlocked placeholder image under the pointer, if any */
   const placeholderAt = (target: EventTarget | null): string | null => {
     // the upload button floats over the selected placeholder
-    if ((target as HTMLElement).closest?.('.oab-placeholder-upload')) return selectedPlaceholderId()
+    if ((target as HTMLElement).closest?.('.artboard-placeholder-upload'))
+      return selectedPlaceholderId()
     const raw = (target as HTMLElement).closest?.<HTMLElement>('[data-el-id]')?.dataset.elId
     const el = raw ? findElement(editor.page, raw) : undefined
     return isImagePlaceholder(el) ? el.id : null
@@ -759,7 +760,7 @@
   {@attach wheel}
   role="application"
   tabindex="-1"
-  class="oab-viewport"
+  class="artboard-viewport"
   style:cursor={panning
     ? 'grabbing'
     : spaceDown
@@ -784,14 +785,14 @@
   ondrop={onDrop}
 >
   <div
-    class="oab-world"
+    class="artboard-world"
     style:position="absolute"
     style:left="{editor.pan.x}px"
     style:top="{editor.pan.y}px"
     style:transform="scale({editor.zoom})"
     style:transform-origin="0 0"
   >
-    <div class="oab-page-shell">
+    <div class="artboard-page-shell">
       <PageRenderer
         {page}
         width={editor.doc.width}
@@ -804,17 +805,17 @@
     <CommentBadges />
     {#if page.elements.length === 0}
       <div
-        class="oab-empty-hint"
+        class="artboard-empty-hint"
         style:width="{editor.doc.width}px"
         style:height="{currentHeight}px"
         aria-hidden="true"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <p class="oab-empty-title">{t('Your page is empty')}</p>
-          <p class="oab-empty-sub">
+          <p class="artboard-empty-title">{t('Your page is empty')}</p>
+          <p class="artboard-empty-sub">
             {t('Press T for text, R for a rectangle — or drop an image here')}
           </p>
-          <p class="oab-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
+          <p class="artboard-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
         </div>
       </div>
     {/if}
@@ -822,13 +823,13 @@
     {#each editor.snapLines as line, i (i)}
       {#if line.kind === 'gap'}
         <div
-          class="oab-gapline"
+          class="artboard-gapline"
           style={line.orientation === 'h'
             ? `left:${line.from}px;top:${line.position}px;width:${line.to - line.from}px;height:0;border-top-width:${1.25 / editor.zoom}px`
             : `top:${line.from}px;left:${line.position}px;height:${line.to - line.from}px;width:0;border-left-width:${1.25 / editor.zoom}px`}
         >
           <span
-            class="oab-gap-label"
+            class="artboard-gap-label"
             style:transform="translate(-50%, -50%) scale({1 / editor.zoom})"
           >
             {Math.round(line.to - line.from)}
@@ -836,7 +837,7 @@
         </div>
       {:else}
         <div
-          class="oab-snapline"
+          class="artboard-snapline"
           style={line.orientation === 'v'
             ? `left:${line.position}px;top:0;width:0;height:${currentHeight}px;border-left-width:${1.25 / editor.zoom}px`
             : `top:${line.position}px;left:0;height:0;width:${editor.doc.width}px;border-top-width:${1.25 / editor.zoom}px`}
@@ -847,7 +848,7 @@
 
   {#if hoverPlace}
     <div
-      class="oab-hover-outline"
+      class="artboard-hover-outline"
       style="position:absolute;{screenBox(hoverPlace)}"
       style:transform={hoverPlace.rotation ? `rotate(${hoverPlace.rotation}deg)` : undefined}
     ></div>
@@ -855,7 +856,7 @@
 
   {#if dropPlace}
     <div
-      class="oab-drop-target"
+      class="artboard-drop-target"
       style="position:absolute;{screenBox(dropPlace)}"
       style:transform={dropPlace.rotation ? `rotate(${dropPlace.rotation}deg)` : undefined}
     ></div>
@@ -867,7 +868,7 @@
   <PlaceholderUpload />
 
   {#if inking}
-    <svg class="oab-ink-preview" data-ink-preview aria-hidden="true">
+    <svg class="artboard-ink-preview" data-ink-preview aria-hidden="true">
       <polyline
         points={inking.points}
         fill="none"
@@ -881,7 +882,7 @@
   {/if}
   {#if marquee}
     <div
-      class="oab-marquee"
+      class="artboard-marquee"
       data-drawing={drawing || undefined}
       style:position="fixed"
       style:left="{marquee.x}px"

@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
 })
 
-const canvas = '[data-oab-page]:not([data-page-thumb] *)'
+const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test('a slide is added with a layout and its prompts show on the canvas only', async ({ page }) => {
   const frame = await editor(page, 'slides')

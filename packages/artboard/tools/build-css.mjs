@@ -69,7 +69,7 @@ export function scope(css) {
     else at.remove()
   })
   root.walkAtRules('keyframes', (at) => {
-    if (at.params.startsWith('oab-') || at.params.startsWith('ab-')) return
+    if (at.params.startsWith('artboard-') || at.params.startsWith('ab-')) return
     renamed.set(at.params, `ab-${at.params}`)
     at.params = `ab-${at.params}`
   })

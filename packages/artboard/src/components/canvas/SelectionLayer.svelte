@@ -403,7 +403,7 @@
     <div
       role="presentation"
       data-column-border={i}
-      class="oab-track-border"
+      class="artboard-track-border"
       style="left:{columnEdge(t, i) * editor.zoom -
         3}px;top:0;width:6px;height:100%;cursor:col-resize"
       onpointerdown={(e) => beginTrack(t, 'column', i, e)}
@@ -413,7 +413,7 @@
     <div
       role="presentation"
       data-row-border={i}
-      class="oab-track-border"
+      class="artboard-track-border"
       style="top:{t.rows.slice(0, i + 1).reduce((a, r) => a + r.height, 0) * editor.zoom -
         3}px;left:0;height:6px;width:100%;cursor:row-resize"
       onpointerdown={(e) => beginTrack(t, 'row', i, e)}
@@ -425,7 +425,7 @@
   {#each list as h (h)}
     <div
       role="presentation"
-      class="oab-handle"
+      class="artboard-handle"
       style={handleStyle(h)}
       onpointerdown={(e) => onDown(h, e)}
     ></div>
@@ -435,17 +435,17 @@
 {#if single && singleEl}
   {#if editor.editingTextId === single.id}
     <!-- thin frame only while editing text -->
-    <div class="oab-selection-frame editing" style={frame(single.p, single.p.rotation)}></div>
+    <div class="artboard-selection-frame editing" style={frame(single.p, single.p.rotation)}></div>
   {:else}
     {@const locked = singleEl.locked}
-    <div class="oab-selection-frame" style={frame(single.p, single.p.rotation)}>
+    <div class="artboard-selection-frame" style={frame(single.p, single.p.rotation)}>
       {#if !locked}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
         {#each adjustHandles as h (h.name)}
           <div
             role="presentation"
-            class="oab-adjust-handle"
+            class="artboard-adjust-handle"
             data-adjust={h.name}
             style="left:{singleEl.type === 'shape' && singleEl.flipH
               ? 100 - h.x
@@ -458,7 +458,7 @@
         {:else if singleEl.type === 'line'}
           <div
             role="presentation"
-            class="oab-rotate-handle"
+            class="artboard-rotate-handle"
             style="right:{-ROTATE_OFFSET}px;top:50%;margin-top:-9px"
             onpointerdown={beginRotate}
             title={t('Rotate')}
@@ -466,7 +466,7 @@
         {:else if !single.p.nested}
           <div
             role="presentation"
-            class="oab-rotate-handle"
+            class="artboard-rotate-handle"
             style="left:50%;margin-left:-9px;bottom:{-ROTATE_OFFSET}px"
             onpointerdown={beginRotate}
             title={t('Rotate')}
@@ -474,16 +474,16 @@
         {/if}
       {/if}
       {#if rotatingAngle !== null}
-        <div class="oab-angle-badge" style="left:50%;bottom:{-ROTATE_OFFSET - 26}px">
+        <div class="artboard-angle-badge" style="left:50%;bottom:{-ROTATE_OFFSET - 26}px">
           {rotatingAngle}°
         </div>
       {/if}
       {#if liveSize}
-        <div class="oab-size-badge" style="top:-30px">
+        <div class="artboard-size-badge" style="top:-30px">
           {Math.round(liveSize.width)} × {Math.round(liveSize.height)}
         </div>
       {/if}
-      {#if locked}<div class="oab-lock-hint">🔒</div>{/if}
+      {#if locked}<div class="artboard-lock-hint">🔒</div>{/if}
     </div>
   {/if}
   {#if singleEl.type === 'line' && singleEl.connector && !single.p.nested && !singleEl.locked}
@@ -491,7 +491,7 @@
     {#each [['start', ends.start] as const, ['end', ends.end] as const] as [which, at] (which)}
       <div
         role="presentation"
-        class="oab-handle oab-connector-end"
+        class="artboard-handle artboard-connector-end"
         class:glued={!!singleEl.connector[which]}
         data-connector-end={which}
         style="left:{editor.pan.x + at.x * editor.zoom - HANDLE / 2}px;top:{editor.pan.y +
@@ -503,7 +503,7 @@
   {/if}
   {#if glueAt}
     <div
-      class="oab-glue-site"
+      class="artboard-glue-site"
       data-glue-site
       style="left:{editor.pan.x + glueAt.x * editor.zoom - 8}px;top:{editor.pan.y +
         glueAt.y * editor.zoom -
@@ -512,10 +512,10 @@
   {/if}
 {:else if placements.length > 1}
   {#each placements as { id, p } (id)}
-    <div class="oab-selection-outline" style={frame(p, p.rotation)}></div>
+    <div class="artboard-selection-outline" style={frame(p, p.rotation)}></div>
   {/each}
   <div
-    class="oab-selection-frame multi"
+    class="artboard-selection-frame multi"
     style={frame(unionRects(placements.map(({ p }) => aabbOf(p))), 0)}
   >
     {@render handles(['nw', 'ne', 'se', 'sw'], beginMultiResize)}

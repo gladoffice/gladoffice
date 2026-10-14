@@ -57,7 +57,7 @@ const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your m
 const transcript = (page: Page) => dock(page).getByRole('log', { name: 'Conversation' })
 const changes = (page: Page) => dock(page).getByLabel('Changes', { exact: true })
 /** The page on the editing canvas (not a thumbnail or a template preview). */
-const canvas = '.oab-viewport [data-oab-page]'
+const canvas = '.artboard-viewport [data-artboard-page]'
 
 async function openDock(page: Page) {
   await page.locator('#agent-dock-button').click()

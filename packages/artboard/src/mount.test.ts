@@ -231,7 +231,7 @@ describe('mountEditor', () => {
     const el = container()
     const ctx = context()
     const handle = await mountEditor(el, ctx)
-    el.querySelector<HTMLElement>('.oab-viewport')!.dispatchEvent(
+    el.querySelector<HTMLElement>('.artboard-viewport')!.dispatchEvent(
       new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }),
     )
     expect(ctx.request).toHaveBeenCalledWith('save')

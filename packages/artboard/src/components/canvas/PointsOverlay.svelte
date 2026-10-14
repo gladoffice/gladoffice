@@ -37,7 +37,7 @@
 {#if el && place}
   {@const { zoom, pan } = editor}
   <div
-    class="oab-points-frame"
+    class="artboard-points-frame"
     data-edit-points
     style:position="absolute"
     style:left="{pan.x + place.x * zoom}px"
@@ -63,7 +63,7 @@
         type="button"
         aria-label={t('Point {n}', { n: v.index + 1 })}
         data-point={v.index}
-        class="oab-point"
+        class="artboard-point"
         style:left="{el.flipH ? 100 - v.x : v.x}%"
         style:top="{el.flipV ? 100 - v.y : v.y}%"
         onpointerdown={(e) => beginDrag(e, v.index, v.x, v.y)}

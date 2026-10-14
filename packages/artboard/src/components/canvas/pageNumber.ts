@@ -2,7 +2,7 @@
 // The number of the page being drawn, for slide number fields (docs/spec/editors.md).
 import { getContext, setContext } from 'svelte'
 
-const KEY = Symbol('oab-page-number')
+const KEY = Symbol('artboard-page-number')
 
 export const providePageNumber = (get: () => number | undefined) => setContext(KEY, get)
 export const pageNumber = (): (() => number | undefined) | undefined => getContext(KEY)

@@ -14,7 +14,7 @@
     setEffects,
     type AnimationKind,
   } from '../../animation/effects'
-  import { oabPlayer } from '../../animation/player'
+  import { artboardPlayer } from '../../animation/player'
   import { buildTimeline, listedSteps, moveStep, type Timeline } from '../../animation/timeline'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
@@ -95,9 +95,9 @@
   /** play a timeline on the canvas (the editor's own page view), then settle */
   function previewOnCanvas(timeline: Timeline) {
     stopPreview?.()
-    const root = document.querySelector<HTMLElement>('.oab-viewport')
+    const root = document.querySelector<HTMLElement>('.artboard-viewport')
     if (!root) return
-    const player = oabPlayer(root, timeline)
+    const player = artboardPlayer(root, timeline)
     let timer: ReturnType<typeof setTimeout> | undefined
     const stop = () => {
       if (stopPreview !== stop) return

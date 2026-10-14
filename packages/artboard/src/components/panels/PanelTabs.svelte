@@ -10,7 +10,7 @@
 
 <nav
   data-panel-tabs
-  class="oab-scroll flex shrink-0 items-stretch justify-around overflow-x-auto border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
+  class="artboard-scroll flex shrink-0 items-stretch justify-around overflow-x-auto border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
 >
   {#each TABS as tab (tab.id)}
     {@const active = editor.activePanel === tab.id}

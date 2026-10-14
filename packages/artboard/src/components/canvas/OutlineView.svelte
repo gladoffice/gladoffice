@@ -15,7 +15,7 @@
   }
 </script>
 
-<div class="oab-scroll h-full overflow-y-auto bg-surface px-8 py-6" data-outline-view>
+<div class="artboard-scroll h-full overflow-y-auto bg-surface px-8 py-6" data-outline-view>
   <ol class="mx-auto flex max-w-3xl flex-col gap-4">
     {#each editor.doc.pages as page, i (page.id)}
       {@const outline = outlineOf(page)}

@@ -20,13 +20,13 @@ test('format background applies a picture to all slides', async ({ page }, testI
   await expect(thumbs).toHaveCount(2)
   await thumbs.first().click()
   // nothing selected: the page toolbar
-  await frame.locator('.oab-page-shell').click({ position: { x: 5, y: 5 } })
+  await frame.locator('.artboard-page-shell').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Escape')
 
   await frame.locator('[data-format-background]').click()
   const panel = frame.locator('[data-background-panel]')
   await panel.locator('[data-background-file]').setInputFiles(picture)
-  const canvasBg = frame.locator('.oab-page-shell [data-bg-image]')
+  const canvasBg = frame.locator('.artboard-page-shell [data-bg-image]')
   await expect(canvasBg).toHaveAttribute('data-bg-image', 'stretch')
   await panel.getByRole('button', { name: 'Tile', exact: true }).click()
   await expect(canvasBg).toHaveAttribute('data-bg-image', 'tile')
@@ -46,7 +46,7 @@ test('format background applies a picture to all slides', async ({ page }, testI
   await closeActive(page)
   await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
-  await expect(reopened.locator('.oab-page-shell [data-bg-image]')).toHaveAttribute(
+  await expect(reopened.locator('.artboard-page-shell [data-bg-image]')).toHaveAttribute(
     'data-bg-image',
     'tile',
   )

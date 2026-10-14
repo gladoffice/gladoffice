@@ -18,7 +18,7 @@ type EditorDialog =
   | 'remove-background'
   | null
 
-const PAGES_KEY = 'oab:pages-collapsed'
+const PAGES_KEY = 'artboard:pages-collapsed'
 
 function readPagesCollapsed(): boolean {
   try {

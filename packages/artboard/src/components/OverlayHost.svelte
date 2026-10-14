@@ -59,7 +59,7 @@
   {#key overlays.toast.id}
     <div
       role="status"
-      class="oab-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
+      class="artboard-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
       style:padding-right={action ? '6px' : '16px'}
       style:pointer-events={action ? 'auto' : 'none'}
     >
@@ -93,7 +93,7 @@
       role="alertdialog"
       aria-modal="true"
       aria-label={dialog.title}
-      class="oab-pop w-full max-w-[420px] rounded-2xl bg-surface p-5 shadow-2xl"
+      class="artboard-pop w-full max-w-[420px] rounded-2xl bg-surface p-5 shadow-2xl"
     >
       <h2 class="text-base font-bold text-ink-900">{dialog.title}</h2>
       {#if dialog.message}
@@ -144,7 +144,7 @@
     bind:this={menuNode}
     role="menu"
     tabindex="-1"
-    class="oab-pop fixed z-[96] min-w-[220px] rounded-xl border border-ink-100 bg-surface py-1 shadow-[0_12px_40px_-8px_rgba(31,35,45,0.35)]"
+    class="artboard-pop fixed z-[96] min-w-[220px] rounded-xl border border-ink-100 bg-surface py-1 shadow-[0_12px_40px_-8px_rgba(31,35,45,0.35)]"
     style:left="{menuPos.left}px"
     style:top="{menuPos.top}px"
     oncontextmenu={(e) => e.preventDefault()}

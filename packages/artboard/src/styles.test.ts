@@ -22,7 +22,7 @@ describe('the artboard stylesheet', () => {
     root.walkAtRules((at) => {
       if (['font-face', 'property', 'layer', 'import'].includes(at.name))
         globals.push(`@${at.name}`)
-      if (/keyframes$/.test(at.name) && !/^(ab|oab)-/.test(at.params)) globals.push(at.params)
+      if (/keyframes$/.test(at.name) && !/^(ab|artboard)-/.test(at.params)) globals.push(at.params)
     })
     expect(outside).toEqual([])
     expect(globals).toEqual([])

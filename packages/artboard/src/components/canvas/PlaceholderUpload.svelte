@@ -39,7 +39,7 @@
 {#if id && button}
   <button
     type="button"
-    class="oab-placeholder-upload"
+    class="artboard-placeholder-upload"
     title={t('Upload image')}
     style:left="{button.left}px"
     style:top="{button.top}px"

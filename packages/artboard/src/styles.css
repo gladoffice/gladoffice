@@ -2234,7 +2234,7 @@
 /* Canvas-critical styles of the artboard editor (from artboard). Colors come from the
    tokens in theme.css; tools/build-css.mjs scopes every rule under .gladoffice-artboard. */
 
-.gladoffice-artboard .oab-viewport {
+.gladoffice-artboard .artboard-viewport {
   position: relative;
   width: 100%;
   height: 100%;
@@ -2248,11 +2248,11 @@
 }
 
 /* focused from code (EditorHandle.focus) to take the keyboard; the selection shows focus */
-.gladoffice-artboard .oab-viewport:focus {
+.gladoffice-artboard .artboard-viewport:focus {
   outline: none;
 }
 
-.gladoffice-artboard .oab-page-shell {
+.gladoffice-artboard .artboard-page-shell {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ab-shadow) 6%, transparent),
     0 12px 40px -12px color-mix(in srgb, var(--ab-shadow) 28%, transparent),
@@ -2260,45 +2260,45 @@
   border-radius: 1px;
 }
 
-.gladoffice-artboard .oab-world {
+.gladoffice-artboard .artboard-world {
   will-change: transform;
 }
 
 /* ───────── selection chrome */
 
-.gladoffice-artboard .oab-selection-frame {
+.gladoffice-artboard .artboard-selection-frame {
   border: 1.5px solid var(--ab-accent);
   border-radius: 1px;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ab-handle) 65%, transparent);
 }
 
-.gladoffice-artboard .oab-selection-frame.editing {
+.gladoffice-artboard .artboard-selection-frame.editing {
   border-style: dashed;
   border-color: var(--ab-accent-soft);
 }
 
-.gladoffice-artboard .oab-selection-frame.multi {
+.gladoffice-artboard .artboard-selection-frame.multi {
   border-style: solid;
 }
 
-.gladoffice-artboard .oab-selection-outline {
+.gladoffice-artboard .artboard-selection-outline {
   border: 1px solid color-mix(in srgb, var(--ab-accent) 55%, transparent);
 }
 
-.gladoffice-artboard .oab-hover-outline {
+.gladoffice-artboard .artboard-hover-outline {
   border: 1.5px solid color-mix(in srgb, var(--ab-accent) 65%, transparent);
   pointer-events: none;
   border-radius: 1px;
 }
 
-.gladoffice-artboard .oab-drop-target {
+.gladoffice-artboard .artboard-drop-target {
   border: 2.5px solid var(--ab-accent);
   background: color-mix(in srgb, var(--ab-accent) 12%, transparent);
   pointer-events: none;
   border-radius: 2px;
 }
 
-.gladoffice-artboard .oab-placeholder-upload {
+.gladoffice-artboard .artboard-placeholder-upload {
   position: absolute;
   z-index: 3;
   transform: translate(-50%, -50%);
@@ -2316,11 +2316,11 @@
   cursor: pointer;
 }
 
-.gladoffice-artboard .oab-placeholder-upload:hover {
+.gladoffice-artboard .artboard-placeholder-upload:hover {
   background: var(--ab-accent-stronger);
 }
 
-.gladoffice-artboard .oab-handle {
+.gladoffice-artboard .artboard-handle {
   background: var(--ab-handle);
   border: 1.5px solid var(--ab-accent);
   border-radius: 999px;
@@ -2330,12 +2330,12 @@
   transition: transform 0.08s ease;
 }
 
-.gladoffice-artboard .oab-handle:hover {
+.gladoffice-artboard .artboard-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
 }
 
-.gladoffice-artboard .oab-ink-preview {
+.gladoffice-artboard .artboard-ink-preview {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -2344,7 +2344,7 @@
   z-index: 10;
 }
 
-.gladoffice-artboard .oab-adjust-handle {
+.gladoffice-artboard .artboard-adjust-handle {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -2357,18 +2357,18 @@
   z-index: 3;
 }
 
-.gladoffice-artboard .oab-connector-end {
+.gladoffice-artboard .artboard-connector-end {
   position: absolute;
   cursor: move;
 }
 
 /* a glued end: filled, as PowerPoint marks it */
-.gladoffice-artboard .oab-connector-end.glued {
+.gladoffice-artboard .artboard-connector-end.glued {
   background: var(--ab-accent);
 }
 
 /* the connection site a dragged connector end will glue to */
-.gladoffice-artboard .oab-glue-site {
+.gladoffice-artboard .artboard-glue-site {
   position: absolute;
   border: 2px solid var(--ab-accent);
   border-radius: 999px;
@@ -2376,7 +2376,7 @@
   z-index: 3;
 }
 
-.gladoffice-artboard .oab-media-icon {
+.gladoffice-artboard .artboard-media-icon {
   display: flex;
   width: 100%;
   height: 100%;
@@ -2387,7 +2387,7 @@
   color: var(--color-ink-600);
 }
 
-.gladoffice-artboard .oab-media-play {
+.gladoffice-artboard .artboard-media-play {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2404,31 +2404,31 @@
   pointer-events: auto;
 }
 
-.gladoffice-artboard .oab-media-play:hover {
+.gladoffice-artboard .artboard-media-play:hover {
   background: var(--ab-accent);
 }
 
-.gladoffice-artboard .oab-chart-preview {
+.gladoffice-artboard .artboard-chart-preview {
   width: 100%;
 }
 
-.gladoffice-artboard .oab-chart-preview svg {
+.gladoffice-artboard .artboard-chart-preview svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.gladoffice-artboard .oab-track-border {
+.gladoffice-artboard .artboard-track-border {
   position: absolute;
   pointer-events: auto;
   z-index: 1;
 }
 
-.gladoffice-artboard .oab-track-border:hover {
+.gladoffice-artboard .artboard-track-border:hover {
   background: color-mix(in srgb, var(--ab-accent) 35%, transparent);
 }
 
-.gladoffice-artboard .oab-rotate-handle {
+.gladoffice-artboard .artboard-rotate-handle {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -2443,11 +2443,11 @@
   z-index: 2;
 }
 
-.gladoffice-artboard .oab-rotate-handle:active {
+.gladoffice-artboard .artboard-rotate-handle:active {
   cursor: grabbing;
 }
 
-.gladoffice-artboard .oab-angle-badge {
+.gladoffice-artboard .artboard-angle-badge {
   position: absolute;
   transform: translateX(-50%);
   background: var(--ab-badge);
@@ -2459,7 +2459,7 @@
   white-space: nowrap;
 }
 
-.gladoffice-artboard .oab-lock-hint {
+.gladoffice-artboard .artboard-lock-hint {
   position: absolute;
   top: -26px;
   right: -2px;
@@ -2469,7 +2469,7 @@
 
 /* ───────── snap guides & marquee */
 
-.gladoffice-artboard .oab-gapline {
+.gladoffice-artboard .artboard-gapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: dashed;
@@ -2478,7 +2478,7 @@
   z-index: 4;
 }
 
-.gladoffice-artboard .oab-gap-label {
+.gladoffice-artboard .artboard-gap-label {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -2491,7 +2491,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.gladoffice-artboard .oab-empty-hint {
+.gladoffice-artboard .artboard-empty-hint {
   position: absolute;
   left: 0;
   top: 0;
@@ -2503,18 +2503,18 @@
   z-index: 1;
 }
 
-.gladoffice-artboard .oab-empty-title {
+.gladoffice-artboard .artboard-empty-title {
   font: 600 15px/1.4 var(--font-sans);
   color: var(--color-ink-500);
   margin-bottom: 6px;
 }
 
-.gladoffice-artboard .oab-empty-sub {
+.gladoffice-artboard .artboard-empty-sub {
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--color-ink-400);
 }
 
-.gladoffice-artboard .oab-size-badge {
+.gladoffice-artboard .artboard-size-badge {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -2528,7 +2528,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.gladoffice-artboard .oab-snapline {
+.gladoffice-artboard .artboard-snapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: solid;
@@ -2537,7 +2537,7 @@
   z-index: 4;
 }
 
-.gladoffice-artboard .oab-marquee {
+.gladoffice-artboard .artboard-marquee {
   background: color-mix(in srgb, var(--ab-accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--ab-accent) 70%, transparent);
   border-radius: 2px;
@@ -2547,18 +2547,18 @@
 
 /* ───────── ruler guides */
 
-.gladoffice-artboard .oab-guide {
+.gladoffice-artboard .artboard-guide {
   position: absolute;
   z-index: 4;
   touch-action: none;
 }
 
-.gladoffice-artboard .oab-guide-line {
+.gladoffice-artboard .artboard-guide-line {
   position: absolute;
   border: 0 dashed var(--ab-ruler-guide);
 }
 
-.gladoffice-artboard .oab-guide-label {
+.gladoffice-artboard .artboard-guide-label {
   position: absolute;
   transform-origin: 0 0;
   padding: 1px 4px;
@@ -2572,13 +2572,13 @@
 
 /* ───────── edit points */
 
-.gladoffice-artboard .oab-points-frame path {
+.gladoffice-artboard .artboard-points-frame path {
   stroke: var(--ab-accent);
   stroke-width: 1px;
   stroke-dasharray: 4 3;
 }
 
-.gladoffice-artboard .oab-point {
+.gladoffice-artboard .artboard-point {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -2592,12 +2592,12 @@
 
 /* ───────── crop */
 
-.gladoffice-artboard .oab-crop-frame {
+.gladoffice-artboard .artboard-crop-frame {
   border: 2px solid var(--ab-accent);
   box-shadow: 0 0 0 9999px var(--ab-crop-dim);
 }
 
-.gladoffice-artboard .oab-crop-controls {
+.gladoffice-artboard .artboard-crop-controls {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2607,12 +2607,12 @@
   box-shadow: 0 6px 24px -6px color-mix(in srgb, var(--ab-shadow) 35%, transparent);
 }
 
-.gladoffice-artboard .oab-crop-controls input[type='range'] {
+.gladoffice-artboard .artboard-crop-controls input[type='range'] {
   width: 130px;
   accent-color: var(--ab-accent);
 }
 
-.gladoffice-artboard .oab-btn-primary {
+.gladoffice-artboard .artboard-btn-primary {
   background: var(--ab-accent-strong);
   color: var(--ab-on-dark);
   font: 600 12px/1 var(--font-sans);
@@ -2622,11 +2622,11 @@
   cursor: pointer;
 }
 
-.gladoffice-artboard .oab-btn-primary:hover {
+.gladoffice-artboard .artboard-btn-primary:hover {
   background: var(--ab-accent-stronger);
 }
 
-.gladoffice-artboard .oab-btn-ghost {
+.gladoffice-artboard .artboard-btn-ghost {
   background: transparent;
   color: var(--color-ink-600);
   font: 600 12px/1 var(--font-sans);
@@ -2636,35 +2636,35 @@
   cursor: pointer;
 }
 
-.gladoffice-artboard .oab-btn-ghost:hover {
+.gladoffice-artboard .artboard-btn-ghost:hover {
   background: var(--color-ink-100);
 }
 
 /* ───────── scrollbars (panels) */
 
-.gladoffice-artboard .oab-scroll {
+.gladoffice-artboard .artboard-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--ab-scrollbar) transparent;
 }
 
-.gladoffice-artboard .oab-scroll::-webkit-scrollbar {
+.gladoffice-artboard .artboard-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-.gladoffice-artboard .oab-scroll::-webkit-scrollbar-thumb {
+.gladoffice-artboard .artboard-scroll::-webkit-scrollbar-thumb {
   background: var(--ab-scrollbar);
   border-radius: 99px;
 }
 
 /* ───────── misc */
 
-.gladoffice-artboard .oab-checker {
+.gladoffice-artboard .artboard-checker {
   background: repeating-conic-gradient(var(--ab-checker-a) 0% 25%, var(--ab-checker-b) 0% 50%) 0 0 /
     14px 14px;
 }
 
-@keyframes oab-fade-up {
+@keyframes artboard-fade-up {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -2675,13 +2675,13 @@
   }
 }
 
-.gladoffice-artboard .oab-pop {
-  animation: oab-fade-up 0.14s ease;
+.gladoffice-artboard .artboard-pop {
+  animation: artboard-fade-up 0.14s ease;
 }
 
 /* ───────── keyboard focus (never shown for mouse clicks) */
 
-.gladoffice-artboard .oab-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
+.gladoffice-artboard .artboard-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
   outline: 2px solid var(--ab-accent);
   outline-offset: 2px;
 }

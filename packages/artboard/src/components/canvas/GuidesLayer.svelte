@@ -54,7 +54,7 @@
       aria-orientation={v ? 'vertical' : 'horizontal'}
       aria-label={v ? t('Vertical guide') : t('Horizontal guide')}
       data-guide={g.orient}
-      class="oab-guide"
+      class="artboard-guide"
       style:left="{v ? g.pos - 4 / z : 0}px"
       style:top="{v ? 0 : g.pos - 4 / z}px"
       style:width="{v ? 8 / z : W}px"
@@ -63,7 +63,7 @@
       onpointerdown={(e) => begin(e, i)}
     >
       <div
-        class="oab-guide-line"
+        class="artboard-guide-line"
         style:left="{v ? 4 / z : 0}px"
         style:top="{v ? 0 : 4 / z}px"
         style:width="{v ? 0 : W}px"
@@ -73,7 +73,7 @@
       ></div>
       {#if dragging?.i === i}
         <span
-          class="oab-guide-label"
+          class="artboard-guide-label"
           style:left="{v ? 8 / z : 4 / z}px"
           style:top="{v ? 4 / z : 8 / z}px"
           style:transform="scale({1 / z})">{inches(g.orient, dragging.pos)}</span

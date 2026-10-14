@@ -96,7 +96,7 @@
 
 <!-- the stylesheet is scoped to .gladoffice-artboard; this wrapper adds no box of its own -->
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
-  <div bind:this={root} class="oab-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
+  <div bind:this={root} class="artboard-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
     <TopBar />
     <ContextToolbar />
     <div class="relative flex min-h-0 flex-1">
