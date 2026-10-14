@@ -11,11 +11,24 @@
       "width": 1024,
       "height": 1536,
       "bytes": 262844
+    },
+    "local1000-20832-manuscript-desk.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: manuscript-inspired illustration for a professional consultant resume. Subject: a finely cut dark feather quill resting diagonally beside a squat black ink pot, a loose curl of blank white manuscript paper beneath it, with a small ochre wax sealing disk WITHOUT any mark. Composition: square close-up still life, centered low and right with extensive deep cobalt negative space at upper left; objects arranged as a tactile writing desk study. Light: soft afternoon studio light from left. Palette: saturated cobalt #1749AE background, white paper, dark ink #14213A, muted ochre #D7B468 accent. Medium: hand-painted gouache and fine ink, visible dry-brush texture and strong shape design, a sophisticated book illustration, no photo. Mood: deliberate, literate. No writing, no words, no letters, no numbers, no glyphs, no stamps, no real logo, no cultural symbol, no identifiable person. This is a generic writing-tool still life, not a claim of any specific historical manuscript tradition.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 192910
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "email-vietnam-tet-restaurant-vn": "email-local1000-vietnam-tet-restaurant-vn-g20814"
+      "email-vietnam-tet-restaurant-vn": "email-local1000-vietnam-tet-restaurant-vn-g20814",
+      "resume-nigerian-adinkra-consultant": "resume-local1000-nigerian-adinkra-consultant-g20832"
     }
   }
 }
