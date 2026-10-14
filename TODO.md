@@ -43,7 +43,7 @@
 ## 需要你决定
 
 - [ ] PDF：保存后，保存前做的文字和图片编辑不能再撤销（页面、表单、批注、装饰和 AI 编辑可以）。原因是保存会重建文档。要保留，得先定它和「已签名文件保存必须逐字节不变」怎么取舍，例如只对未签名文件保留，或保存后重放编辑。详见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」。
-- [ ] 转换器发布：关于页里 LibreOffice 源码链接的措辞；打包好的 `convert/`（约 330 MB）作为发布附件放在哪里。
+- [ ] 转换器发布：关于页里 LibreOffice 源码链接的措辞。打包好的 `convert/`（393 MB；Writer、Impress、Calc 三个模块各约 127 MB，Brotli 后各约 29 MB）定为放在公开的 GitHub Release 附件上（2026-10-14 你的决定），仓库等以后再建；在那之前放在 `../convert-release/convert`（从 `~/.cache/gladoffice-convert-font/convert` 复制，内容相同）。构建时设 `GLADOFFICE_CONVERT_DIR` 指向它。
 - [ ] npm 包 `gladoffice`（CLI 和 MCP，名字目前没人占）：是否发布；约 80 MB 的模板库是否随包（现在不随包，`design create --template <id>` 只在仓库里能用）。
 - [ ] 各功能对照表里的 `drop?` 提议（`docs/spec/parity/`：Docs 6、外壳与设计 18、Markdown/HTML 11、PDF 5、Sheets 6、Slides 5），每行写了理由。
 

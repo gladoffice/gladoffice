@@ -137,7 +137,9 @@ threaded build needs `SharedArrayBuffer`, so the whole site sends
 `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
 require-corp` (`apps/web/public/_headers`). The modules are not built in CI (about 75
 minutes and 4 GB each): build them on a build machine (`tools/lo-wasm/README.md`),
-keep the packaged `convert/` folder as a release asset outside git, and set
+keep the packaged `convert/` folder as a release asset outside git (a public GitHub
+Release asset, owner decision 2026-10-14; until the repository exists it lives in
+`../convert-release/convert` on the build machine), and set
 `GLADOFFICE_CONVERT_DIR` for the deploy build. Without it the build ships no converter
 and legacy formats say so. Each module folder carries LibreOffice's licences,
 `SOURCE.txt` and `patches/` (MPL-2.0).
