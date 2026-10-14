@@ -74,7 +74,7 @@ export const ms = {
   dlgHfTime: 'Masa',
   dlgHfFileName: 'Nama fail',
   dlgHfSheetName: 'Nama helaian',
-  dlgHfInsertCode: 'Selitkan {code}',
+  dlgHfInsertCode: 'Sisipkan {code}',
   dlgHfNote:
     'Dipaparkan di bahagian atas dan bawah setiap halaman cetakan/PDF. Kod medan: &P nombor halaman, &N jumlah halaman, &D tarikh, &T masa, &F nama fail, &A nama helaian; taip && untuk aksara & literal. Biarkan keenam-enam bahagian kosong untuk mengosongkan pengepala dan pengaki.',
 
@@ -127,7 +127,7 @@ export const ms = {
   dlgPivotBetweenFrom: 'Had bawah',
   dlgPivotBetweenTo: 'Had atas',
   dlgPivotAddValue: '+ Tambah medan nilai',
-  dlgPivotAddCalc: '+ Tambah medan terhitung',
+  dlgPivotAddCalc: '+ Tambah medan terkira',
   dlgPivotTargetCell: 'Sel destinasi',
   dlgPivotTargetPlaceholder: 'cth. F1',
   dlgPivotTargetLocked: 'Semasa mengedit, julat output mengekalkan sel kiri atasnya',
@@ -137,7 +137,7 @@ export const ms = {
   dlgPivotErrDupColField: 'Medan lajur tidak boleh memasukkan medan yang sama dua kali.',
   dlgPivotErrRowColOverlap: 'Satu medan tidak boleh menjadi medan baris dan medan lajur serentak.',
   dlgPivotErrColNeedsSingleValue: 'Hanya satu medan nilai disokong apabila terdapat medan lajur.',
-  dlgPivotErrCalcFieldIncomplete: 'Medan terhitung memerlukan nama dan formula.',
+  dlgPivotErrCalcFieldIncomplete: 'Medan terkira memerlukan nama dan formula.',
   dlgPivotErrRangeStep: 'Langkah pengumpulan julat mestilah nombor positif.',
   dlgPivotErrLabelFilterText: 'Penapis label memerlukan teks penapis.',
   dlgPivotErrOneValueFilter:
@@ -145,13 +145,13 @@ export const ms = {
   dlgPivotErrFilterConflict:
     'Penapis label dan penapis nilai tidak boleh ditetapkan serentak pada medan baris tahap 1.',
 
-  dlgSlicerInsertTitle: 'Selitkan Penghiris',
+  dlgSlicerInsertTitle: 'Sisipkan Penghiris',
   dlgSlicerPickNote:
     'Pilih medan untuk penghiris; klik ahli dalam penghiris untuk menapis Jadual Pangsi.',
   dlgSlicerAria: 'Penghiris {name}',
   dlgSlicerClear: 'Kosongkan penapis (pilih semua)',
   dlgSlicerRemove: 'Alih keluar penghiris (pulihkan semua ahli)',
-  dlgTimelineInsertTitle: 'Selitkan Garis Masa',
+  dlgTimelineInsertTitle: 'Sisipkan Garis Masa',
   dlgTimelinePickNote:
     'Pilih medan tarikh; klik bulan (Shift+klik untuk meluaskan julat) untuk menapis Jadual Pangsi mengikut julat tarikh.',
   dlgTimelineAria: 'Garis masa {name}',
@@ -159,7 +159,7 @@ export const ms = {
   dlgTimelineRemove: 'Alih keluar garis masa (pulihkan semua ahli)',
 
   dlgIconsTitle: 'Ikon',
-  dlgIconsSearch: 'Cari ikon (bahasa Inggeris)',
+  dlgIconsSearch: 'Cari ikon',
   dlgIconsColor: 'Warna ikon',
   dlgIconsNoResults: 'Tiada ikon yang sepadan.',
 
@@ -190,9 +190,9 @@ export const ms = {
   dlgSymbolCatArrows: 'Anak panah',
   dlgSymbolCatGreek: 'Yunani',
   dlgSymbolCatMisc: 'Bentuk & lain-lain',
-  dlgSymbolInsertHint: 'Selitkan {symbol}',
+  dlgSymbolInsertHint: 'Sisipkan {symbol}',
   dlgSymbolNote:
-    'Klik simbol untuk menambahkannya pada sel aktif — boleh selitkan beberapa berturut-turut, kemudian tutup.',
+    'Klik simbol untuk menambahkannya pada sel aktif — boleh sisipkan beberapa berturut-turut, kemudian tutup.',
 
   dlgFcTitle: 'Format Sel',
   dlgFcTabNumber: 'Nombor',
@@ -234,13 +234,13 @@ export const ms = {
   dlgFcFracTenth: 'Penyebut 10 (3/10)',
   dlgFcHorizontal: 'Mendatar',
   dlgFcVertical: 'Menegak',
-  dlgFcWrapText: 'Lilit teks',
+  dlgFcWrapText: 'Balut teks',
   dlgFcOrientation: 'Orientasi',
   dlgFcIndent: 'Inden',
   dlgFcAlignLeft: 'Kiri',
   dlgFcAlignCenter: 'Tengah',
   dlgFcAlignRight: 'Kanan',
-  dlgFcAlignJustify: 'Rata penuh',
+  dlgFcAlignJustify: 'Jajar penuh',
   dlgFcAlignDistributed: 'Teragih',
   dlgFcAlignTop: 'Atas',
   dlgFcAlignMiddle: 'Tengah',
@@ -256,7 +256,7 @@ export const ms = {
   dlgFcBold: 'Tebal',
   dlgFcItalic: 'Condong',
   dlgFcUnderline: 'Garis bawah',
-  dlgFcStrikethrough: 'Garis lorek',
+  dlgFcStrikethrough: 'Potong tengah',
   dlgFcColor: 'Warna',
   dlgFcBorderPresets: 'Pratetap',
   dlgFcBorderStyle: 'Gaya garisan',
@@ -280,7 +280,7 @@ export const ms = {
   dlgFcLocked: 'Dikunci',
   dlgFcHidden: 'Tersembunyi (formula)',
   dlgFcProtectionNote:
-    'Penguncian dan penyembunyian hanya berkesan apabila lembaran kerja dilindungi dalam Excel. Bendera ini disimpan ke dalam fail; editor sendiri tidak menguatkuasakannya.',
+    'Penguncian dan penyembunyian hanya berkesan apabila helaian kerja dilindungi dalam Excel. Tetapan ini disimpan ke dalam fail; editor sendiri tidak menguatkuasakannya.',
 
   dlgAdvFilterNeedCondition: 'Penapis lanjutan memerlukan sekurang-kurangnya satu syarat.',
   dlgAdvFilterMaxTwo: 'Penapis lanjutan menyokong paling banyak dua syarat.',
@@ -307,7 +307,7 @@ export const ms = {
   dlgSubtotalFunction: 'Guna fungsi',
   dlgSubtotalAddTo: 'Tambah subjumlah pada',
   dlgSubtotalNote:
-    'Menyelitkan baris SUBTOTAL selepas setiap jujukan nilai yang sama (isih data mengikut lajur kumpulan dahulu) dan jumlah keseluruhan di hujung.',
+    'Menyisipkan baris SUBTOTAL selepas setiap jujukan nilai yang sama (isih data mengikut lajur kumpulan dahulu) dan jumlah keseluruhan di hujung.',
 
   dlgNmTitle: 'Pengurus Nama',
   dlgNmName: 'Nama',
@@ -320,12 +320,12 @@ export const ms = {
   dlgNmAdd: 'Tambah',
   dlgNmUpdate: 'Kemas kini',
 
-  dlgFnTitle: 'Selitkan Fungsi — ke {target}',
+  dlgFnTitle: 'Sisipkan Fungsi — ke {target}',
   dlgFnSearchPlaceholder: 'Cari fungsi…',
   dlgFnNoMatch: 'Tiada fungsi yang sepadan.',
   dlgFnFormula: 'Formula',
   dlgFnFormulaPlaceholder: 'Pilih fungsi, kemudian lengkapkan argumen',
-  dlgFnInsert: 'Selitkan',
+  dlgFnInsert: 'Sisipkan',
   dlgFnCatAll: 'Semua',
   dlgFnCatMath: 'Matematik',
   dlgFnCatStatistical: 'Statistik',
@@ -435,7 +435,7 @@ export const ms = {
   dlgFrReplaceAll: 'Ganti Semua',
   dlgFrMatches: '{position} daripada {count}',
   dlgFrNoMatch: 'Tiada padanan ditemui',
-  dlgFrReplacedAll: '{count} kejadian diganti',
+  dlgFrReplacedAll: '{count} padanan diganti',
   dlgFrReplaceFailed: '{count} tidak dapat diganti',
   dlgFrResultSheet: 'Helaian',
   dlgFrResultCell: 'Sel',
