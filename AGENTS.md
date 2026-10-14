@@ -41,8 +41,8 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
   disjoint set of files; merge through commits, not by editing the same tree.
 - **Translations are never written or reviewed by the coordinating model.**
   Delegate them (owner decisions, 2026-10-14):
-  - the interface (UI dictionaries): a Sonnet 5.5 subagent at high effort
-    (`model: 'sonnet'`, `effort: 'high'`);
+  - the interface (UI dictionaries): Codex `gpt-6-astra` at high effort
+    (`codex exec -m gpt-6-astra -c model_reasoning_effort=high …`);
   - template text (`packages/templates/translations/`): Codex `gpt-6.1-sol` at
     xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`).
 
