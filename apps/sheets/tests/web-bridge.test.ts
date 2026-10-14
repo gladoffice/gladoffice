@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
+import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 
 const worker = vi.hoisted(() => ({
@@ -96,7 +97,7 @@ async function mount({
   container,
   onOpeningProgress = vi.fn(),
 }: {
-  file?: ReturnType<typeof book>
+  file?: OfficeFile
   converter?: Converter
   container?: HTMLElement
   onOpeningProgress?: (shown: boolean) => void

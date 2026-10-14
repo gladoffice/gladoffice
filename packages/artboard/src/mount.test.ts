@@ -798,7 +798,7 @@ describe('Save as type for PowerPoint decks', () => {
     })
     const reopened = await mountEditor(container(), ctx)
     expect(convertToPptx).toHaveBeenCalledWith(asPpt.bytes, 'ppt', expect.anything())
-    expect(ctx.onTitle.mock.lastCall?.[0]).toMatch(/\.ppt$/)
+    expect(ctx.onTitle).toHaveBeenLastCalledWith(expect.stringMatching(/\.ppt$/))
     const saved = await reopened.save()
     expect(saved).toMatchObject({ id: 'deck', name: 'Talk.ppt' })
     expect([...saved.bytes]).toEqual([0xd0, 0xcf, 2])
