@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: MIT
+/**
+ * Template text translations (docs/spec/template-semantics.md, Translations): applying
+ * a translation, its shard, which texts carry language, and the font table. Plain
+ * JavaScript without Node APIs: the loader in src/index.ts, the build script and
+ * tools/translations.mjs share it, so the tool checks exactly what the app shows.
+ */
+import { fontCoversText } from './validate-rules.mjs'
+
+/** Languages translators write; zh-TW is generated from zh. */
+export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
+/** Languages a reader can get a translation in. */
+export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW']
+
+/** How many shards each language's translations are packed into. */
+export const SHARDS = 256
+
+/** The shard of a template id: two hex digits of its 32-bit FNV-1a hash. */
+export function shardOf(id) {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return (hash % SHARDS).toString(16).padStart(2, '0')
+}
+
+/** Every text element of a template with its key `<page id>/<element id>`, groups included. */
+export function textElements(template) {
+  const out = []
+  for (const page of template.pages) {
+    const visit = (els) => {
+      for (const el of els) {
+        if (el.type === 'text') out.push({ key: `${page.id}/${el.id}`, el, page })
+        else if (el.type === 'group') visit(el.children)
+      }
+    }
+    visit(page.elements)
+  }
+  return out
+}
+
+/**
+ * A copy of `template` in the translation's language: texts (a paragraph setting such
+ * as right-to-left goes with the text it described), then fonts, then sizes; named
+ * with the template's name in that language.
+ */
+export function applyTranslation(template, translation, lang) {
+  const copy = JSON.parse(JSON.stringify(template))
+  const { texts = {}, fonts = {}, sizes = {} } = translation
+  for (const { key, el } of textElements(copy)) {
+    if (typeof texts[key] === 'string') {
+      el.text = texts[key]
+      delete el.paragraphs
+    }
+    if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
+    if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
+  }
+  const name = translation.name ?? (lang === 'en' ? undefined : template.i18n?.[lang]?.name)
+  if (name) copy.name = name
+  if (lang) copy.lang = lang
+  return copy
+}
+
+const PLACEHOLDER = /\{\{[^}]*\}\}/g
+/** The `{{placeholders}}` of a text, sorted. */
+export function placeholders(text) {
+  return (String(text).match(PLACEHOLDER) ?? []).sort()
+}
+
+const HAN = /\p{Script=Han}/u
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+const NOT_LANGUAGE =
+  /\{\{[^}]*\}\}|\S+@\S+\.\S+|https?:\/\/\S+|www\.\S+|\b[\w-]+\.(?:com|org|net|io|co|app|dev|me|fr|cn|uk|de)\b(?:\/\S*)?|@\w+/giu
+
+/**
+ * Whether a text carries language a reader reads: not only numbers, symbols, addresses,
+ * handles or a monogram (one or two capital letters, such as "AJ" or "K & M").
+ */
+export function hasLanguage(text) {
+  const rest = String(text).replace(NOT_LANGUAGE, ' ')
+  if (CJK.test(rest)) return true
+  const letters = rest.match(/\p{L}/gu) ?? []
+  if (letters.length === 0) return false
+  if (letters.length <= 2 && !/\p{Ll}/u.test(rest)) return false
+  return true
+}
+
+/** PowerPoint's shrink steps (artboard src/text/autofit.ts), down to the 70% floor. */
+export const SHRINK_STEPS = [0.925, 0.85, 0.775, 0.7]
+export const MIN_SCALE = 0.7
+/** A size `scale` times `size`, on half points, never below `scale` of it. */
+export const scaledSize = (size, scale) => Math.ceil(size * scale * 2) / 2
+
+/**
+ * Families for translated text (the spec's table): by the family's category in the
+ * fonts manifest, with named exceptions. `en` and `fr` share the Latin table.
+ */
+export const FONT_MAP = {
+  zh: {
+    needs: 'chinese-simplified',
+    byCategory: {
+      sans: 'Noto Sans SC',
+      serif: 'Noto Serif SC',
+      display: 'ZCOOL QingKe HuangYou',
+      handwriting: 'Ma Shan Zheng',
+      mono: 'Noto Sans SC',
+    },
+    byFamily: {
+      // heavy single-weight faces: a heavy Chinese face, not a regular-weight sans
+      Anton: 'ZCOOL QingKe HuangYou',
+      'Archivo Black': 'ZCOOL QingKe HuangYou',
+      'Bebas Neue': 'ZCOOL QingKe HuangYou',
+      'Black Han Sans': 'ZCOOL QingKe HuangYou',
+      'Do Hyeon': 'ZCOOL QingKe HuangYou',
+      'Russo One': 'ZCOOL QingKe HuangYou',
+      // rounded, playful faces
+      Jua: 'ZCOOL KuaiLe',
+      'Mochiy Pop One': 'ZCOOL KuaiLe',
+      'Hachi Maru Pop': 'ZCOOL KuaiLe',
+      Huninn: 'ZCOOL KuaiLe',
+      // light or geometric display faces read best as the sans
+      Comfortaa: 'Noto Sans SC',
+      'Funnel Display': 'Noto Sans SC',
+      MuseoModerno: 'Noto Sans SC',
+      Gabarito: 'Noto Sans SC',
+      'Baloo 2': 'Noto Sans SC',
+      Grandstander: 'Noto Sans SC',
+      Tektur: 'Noto Sans SC',
+      Oxanium: 'Noto Sans SC',
+      'Poiret One': 'Noto Sans SC',
+      'Nixie One': 'Noto Sans SC',
+      'Big Shoulders': 'Noto Sans SC',
+      // display faces with serifs
+      'Yeseva One': 'Noto Serif SC',
+      'Cinzel Decorative': 'Noto Serif SC',
+      Limelight: 'Noto Serif SC',
+      'Abril Fatface': 'Noto Serif SC',
+      Forum: 'Noto Serif SC',
+      Chonburi: 'Noto Serif SC',
+      // Traditional families' Simplified siblings
+      'Noto Sans TC': 'Noto Sans SC',
+      'Noto Serif TC': 'Noto Serif SC',
+      'WDXL Lubrifont TC': 'WDXL Lubrifont SC',
+    },
+  },
+  'zh-TW': {
+    needs: 'chinese-traditional',
+    byCategory: {
+      sans: 'Noto Sans TC',
+      serif: 'Noto Serif TC',
+      display: 'Noto Sans TC',
+      handwriting: 'LXGW WenKai TC',
+      mono: 'Noto Sans TC',
+    },
+    byFamily: {
+      'Noto Sans SC': 'Noto Sans TC',
+      'Noto Serif SC': 'Noto Serif TC',
+      'Ma Shan Zheng': 'LXGW WenKai TC',
+      'Long Cang': 'Iansui',
+      'Zhi Mang Xing': 'Iansui',
+      'Liu Jian Mao Cao': 'Iansui',
+      'ZCOOL KuaiLe': 'Huninn',
+      'ZCOOL XiaoWei': 'Noto Serif TC',
+      'ZCOOL QingKe HuangYou': 'LXGW Marker Gothic',
+      'WDXL Lubrifont SC': 'WDXL Lubrifont TC',
+    },
+  },
+  latin: {
+    needs: 'latin',
+    byCategory: {
+      sans: 'Source Sans 3',
+      serif: 'Source Serif 4',
+      display: 'Archivo Black',
+      handwriting: 'Caveat',
+      mono: 'IBM Plex Mono',
+    },
+    byFamily: {
+      'IBM Plex Sans JP': 'IBM Plex Sans',
+      'IBM Plex Sans KR': 'IBM Plex Sans',
+      'Black Han Sans': 'Archivo Black',
+      'ZCOOL QingKe HuangYou': 'Oswald',
+      'Do Hyeon': 'Oswald',
+      'Zen Maru Gothic': 'Nunito',
+      'M PLUS Rounded 1c': 'Nunito',
+      'Kosugi Maru': 'Nunito',
+      Jua: 'Nunito',
+      Huninn: 'Nunito',
+      'Chiron GoRound TC': 'Nunito',
+      'Mochiy Pop One': 'Nunito',
+      'ZCOOL KuaiLe': 'Nunito',
+      'Gowun Dodum': 'Nunito',
+      'Ma Shan Zheng': 'Caveat Brush',
+      'Nanum Brush Script': 'Caveat Brush',
+    },
+  },
+}
+
+const tableFor = (lang) => FONT_MAP[lang === 'en' || lang === 'fr' ? 'latin' : lang]
+const CJK_TAGS = [
+  'chinese-simplified',
+  'chinese-traditional',
+  'chinese-hongkong',
+  'japanese',
+  'korean',
+]
+// letters beyond Google Fonts' `latin` subset (which has œ, Œ and ı)
+const LATIN_EXT = /[Ā-İĲ-őŔ-ɏḀ-ỿ]/u
+
+/**
+ * Whether `family` cannot draw `text` in `lang`: it lacks the language's script
+ * (Simplified or Traditional Chinese, Latin with Latin Extended where needed), or, for
+ * English and French, it is a family made for Chinese, Japanese or Korean (unless the
+ * translation keeps CJK characters, such as a brand name). `families`
+ * is the fonts manifest's `families`.
+ */
+export function needsFont(family, text, lang, families) {
+  const meta = families[family]
+  if (!meta) return true
+  const subsets = new Set(meta.subsets)
+  const table = tableFor(lang)
+  if (!subsets.has(table.needs)) return true
+  if (table === FONT_MAP.latin) {
+    // a CJK family keeps text that still holds CJK characters (a brand kept as it is)
+    if (CJK_TAGS.some((tag) => subsets.has(tag)) && !CJK.test(text)) return true
+    if (LATIN_EXT.test(text) && !subsets.has('latin-ext')) return true
+  }
+  return !fontCoversText(subsets, text)
+}
+
+/** The family that replaces `family` for text in `lang`. */
+export function mapFont(family, lang, families) {
+  const table = tableFor(lang)
+  return (
+    table.byFamily[family] ?? table.byCategory[families[family]?.category] ?? table.byCategory.sans
+  )
+}
+
+/**
+ * `fonts` for translated `texts`: a family wherever the element's own (or `base`, an
+ * earlier translation's) family cannot draw its translation.
+ */
+export function fontsFor(template, texts, lang, families, base = {}) {
+  const fonts = {}
+  for (const { key, el } of textElements(template)) {
+    if (typeof texts[key] !== 'string') continue
+    const family = base[key] ?? el.fontFamily
+    if (needsFont(family, texts[key], lang, families)) fonts[key] = mapFont(family, lang, families)
+    else if (base[key]) fonts[key] = base[key]
+  }
+  return fonts
+}
+
+/** How many characters `convert` changes in `text`. */
+function changed(text, convert) {
+  const out = [...convert(text)]
+  return [...text].filter((ch, i) => ch !== out[i]).length
+}
+
+/**
+ * Whether Chinese `text` is Simplified: converting it to Traditional changes more
+ * characters than converting it to Simplified (character converters, no phrases).
+ */
+export function isSimplifiedChinese(text, toTraditional, toSimplified) {
+  return changed(text, toTraditional) > changed(text, toSimplified)
+}
+
+/** A zh-TW translation from a zh one: texts converted, sizes kept, fonts for Traditional. */
+export function zhTwFromZh(template, zh, toTw, families) {
+  const texts = Object.fromEntries(Object.entries(zh.texts).map(([k, v]) => [k, toTw(v)]))
+  const out = { texts }
+  const fonts = fontsFor(template, texts, 'zh-TW', families, zh.fonts ?? {})
+  if (Object.keys(fonts).length) out.fonts = fonts
+  if (zh.sizes && Object.keys(zh.sizes).length) out.sizes = zh.sizes
+  const name = template.i18n?.zh?.name
+  if (name) out.name = toTw(name)
+  return out
+}
+
+/**
+ * A zh-TW translation of a template written in Simplified Chinese, or null: texts
+ * OpenCC changes, and a Traditional family for every text with Chinese characters, so a
+ * page does not mix Simplified and Traditional glyph styles.
+ */
+export function zhTwFromTemplate(template, toTw, families) {
+  const texts = {}
+  const fonts = {}
+  for (const { key, el } of textElements(template)) {
+    const converted = toTw(el.text)
+    if (converted !== el.text) texts[key] = converted
+    if (HAN.test(converted) && needsFont(el.fontFamily, converted, 'zh-TW', families))
+      fonts[key] = mapFont(el.fontFamily, 'zh-TW', families)
+  }
+  if (!Object.keys(texts).length) return null
+  const out = { texts }
+  if (Object.keys(fonts).length) out.fonts = fonts
+  const name = template.i18n?.zh?.name
+  if (name) out.name = toTw(name)
+  return out
+}

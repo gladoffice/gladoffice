@@ -1,29 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 // Loaded template content, shared by every card and tile (the gallery and the editor's panel).
-import type { Template } from '../types'
+import type { Template, TemplateMeta } from '../types'
 
 const templateCache = new Map<string, Template>()
 const pendingLoads = new Map<string, Promise<Template>>()
 
-export const cachedTemplate = (id: string) => templateCache.get(id) ?? null
+/**
+ * The language a template's text loads in for a UI language: that language when the
+ * template has a translation for it (docs/spec/template-semantics.md, Translations),
+ * else its own ('').
+ */
+export const templateLang = (meta: Pick<TemplateMeta, 'tr'>, lang: string): string =>
+  meta.tr?.includes(lang) ? lang : ''
 
-/** A template's content, loaded once however many cards ask for it at the same time. */
+const cacheKey = (id: string, lang: string) => `${lang}:${id}`
+
+export const cachedTemplate = (id: string, lang = '') =>
+  templateCache.get(cacheKey(id, lang)) ?? null
+
+/**
+ * A template's content in `lang` (from `templateLang`), loaded once however many cards
+ * ask for it at the same time.
+ */
 export function fetchTemplate(
   id: string,
-  load: (id: string) => Promise<Template>,
+  lang: string,
+  load: (id: string, lang?: string) => Promise<Template>,
 ): Promise<Template> {
-  const cached = templateCache.get(id)
+  const key = cacheKey(id, lang)
+  const cached = templateCache.get(key)
   if (cached) return Promise.resolve(cached)
-  let pending = pendingLoads.get(id)
+  let pending = pendingLoads.get(key)
   if (!pending) {
-    pending = load(id)
+    pending = (lang ? load(id, lang) : load(id))
       .then((tpl) => {
-        templateCache.set(id, tpl)
+        templateCache.set(key, tpl)
         return tpl
       })
-      .finally(() => pendingLoads.delete(id))
-    pendingLoads.set(id, pending)
+      .finally(() => pendingLoads.delete(key))
+    pendingLoads.set(key, pending)
   }
   return pending
 }

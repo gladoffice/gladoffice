@@ -110,6 +110,7 @@
         },
         { noHistory: true },
       ),
+    takeTextFitCheck: (id) => editor.takeTextFitCheck(id),
     onImageAspect: (id, aspect) =>
       editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
         noHistory: true,

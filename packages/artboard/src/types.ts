@@ -833,6 +833,8 @@ export interface TemplateMeta {
   photos?: number
   /** image elements that already carry artwork (derived by the catalog build) */
   images?: number
+  /** languages the template's text has a translation in (derived by the catalog build) */
+  tr?: string[]
 }
 
 export interface Template extends TemplateMeta {

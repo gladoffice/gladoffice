@@ -166,7 +166,9 @@ saves`, `a late mounted report never clears an editor failure message`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
-  current format, and the selected type's caution (macros removed, formatting lost,
+  current format (the one the editor's title names, else the tab's file's: an editor
+  that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
+  an `.xls`, edits that copy), and the selected type's caution (macros removed, formatting lost,
   converted). The chosen format travels in the capture request (`serialize.format`,
   `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
@@ -176,8 +178,9 @@ saves`, `a late mounted report never clears an editor failure message`.
   already translated) is shown as shell notices once the file is written, since the
   editor's own status bar closes with the reopened tab; the notes are never written into
   the file. Acceptance: `the notes a cross-format capture carries are shown once the
-file is written`. Save, background recovery and editors without a format list are
-  unchanged. Docs is the only editor with a list today.
+file is written`, `Save As preselects the format the editor's title names`. Save,
+  background recovery and editors without a format list are unchanged. Docs and Sheets
+  have a list today.
 - **Exports.** Every editor export (PDF, images, HTML, CSV, Word, PowerPoint, zips…)
   goes through the shell: the editor calls `EditorContext.exportFile(file)`, which posts
   `{ type: 'export' }` to the shell, and the shell writes it with

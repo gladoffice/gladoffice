@@ -1346,4 +1346,15 @@ export default {
   'The presentation conversion was cancelled.': 'De presentatieconversie is geannuleerd.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Voor het openen van .ppt- en .odp-bestanden is de officeconverter nodig, die hier niet beschikbaar is.',
+  'Apply to every slide': 'Toepassen op alle dia’s',
+  'Apply to this slide': 'Toepassen op deze dia',
+  'Keeps your content': 'Behoudt je inhoud',
+  'Use the template’s sample content': 'Voorbeeldinhoud van het sjabloon gebruiken',
+  'Replaces every slide': 'Vervangt alle dia’s',
+  'Template applied. Moved to the notes: {count}.':
+    'Sjabloon toegepast. Verplaatst naar de notities: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
 } satisfies Record<MessageKey, string>

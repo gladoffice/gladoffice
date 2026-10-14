@@ -1342,4 +1342,15 @@ export default {
   'The presentation conversion was cancelled.': 'Převod prezentace byl zrušen.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otevření souborů .ppt a .odp vyžaduje kancelářský převodník, který zde není k dispozici.',
+  'Apply to every slide': 'Použít na všechny snímky',
+  'Apply to this slide': 'Použít na tento snímek',
+  'Keeps your content': 'Zachová váš obsah',
+  'Use the template’s sample content': 'Použít ukázkový obsah šablony',
+  'Replaces every slide': 'Nahradí všechny snímky',
+  'Template applied. Moved to the notes: {count}.':
+    'Šablona použita. Přesunuto do poznámek: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
 } satisfies Record<MessageKey, string>

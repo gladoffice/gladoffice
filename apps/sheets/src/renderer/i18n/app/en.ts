@@ -457,6 +457,12 @@ export const en = {
   appBridgeUnavailable: 'Opening files is unavailable. Reload the page.',
   appOpenCanceled: 'Workbook selection canceled.',
   appOpeningWorkbook: 'Opening workbook…',
+  appSheetsConverterDownload: 'Downloading the spreadsheet converter… {percent}',
+  appSheetsConverterStart: 'Starting the spreadsheet converter…',
+  appSheetsConverterConvert: 'Converting the workbook… {percent}',
+  appSheetsConverterCancelled: 'The workbook conversion was cancelled.',
+  appSheetsConverterUnavailable:
+    'Saving as .xls or .ods needs the office converter, which is not available here.',
   appOpened: 'Opened {name} — cell edits save back with ⌘S.',
   appOpenFailed: 'Unable to open the workbook.',
   appPageSetupNeedsFile: 'Open an XLSX file first — page setup saves into the file.',

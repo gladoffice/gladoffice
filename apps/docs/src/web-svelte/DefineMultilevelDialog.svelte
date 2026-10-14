@@ -208,7 +208,7 @@
             /></label
           >
         </div>
-        <MarkerFontFields {level} onChange={update} {lang} canEdit={allowed} />
+        <MarkerFontFields {level} onChange={update} {lang} canEdit={allowed} {editor} />
         <label class="font-check"
           ><input type="checkbox" bind:checked={legal} /><span
             >{t('ribbonLegalStyleNumbering')}</span

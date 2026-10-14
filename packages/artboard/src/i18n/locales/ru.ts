@@ -1346,4 +1346,15 @@ export default {
   'The presentation conversion was cancelled.': 'Преобразование презентации отменено.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Для открытия файлов .ppt и .odp нужен офисный конвертер, который здесь недоступен.',
+  'Apply to every slide': 'Применить ко всем слайдам',
+  'Apply to this slide': 'Применить к этому слайду',
+  'Keeps your content': 'Ваше содержимое сохраняется',
+  'Use the template’s sample content': 'Использовать образец содержимого шаблона',
+  'Replaces every slide': 'Заменяет все слайды',
+  'Template applied. Moved to the notes: {count}.':
+    'Шаблон применён. Перенесено в заметки: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
 } satisfies Record<MessageKey, string>

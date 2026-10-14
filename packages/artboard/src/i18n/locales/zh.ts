@@ -1331,4 +1331,14 @@ export default {
   'The presentation conversion was cancelled.': '演示文稿转换已取消。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '打开 .ppt 和 .odp 文件需要办公文档转换器，但此处不可用。',
+  'Apply to every slide': '应用到所有幻灯片',
+  'Apply to this slide': '应用到此幻灯片',
+  'Keeps your content': '保留你的内容',
+  'Use the template’s sample content': '使用模板的示例内容',
+  'Replaces every slide': '替换所有幻灯片',
+  'Template applied. Moved to the notes: {count}.': '已应用模板。已移至备注：{count}。',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    '已应用模板。无对应框架、保持原尺寸的图片或对象：{count}。',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    '已应用模板。已移至备注：{notes}。保持原尺寸的图片或对象：{placed}。',
 } satisfies Record<MessageKey, string>

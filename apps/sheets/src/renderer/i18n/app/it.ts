@@ -500,6 +500,12 @@ export const it = {
   appBridgeUnavailable: "L'apertura dei file non è disponibile. Ricarica la pagina.",
   appOpenCanceled: 'Selezione della cartella di lavoro annullata.',
   appOpeningWorkbook: 'Apertura della cartella di lavoro…',
+  appSheetsConverterDownload: 'Download del convertitore di fogli di calcolo… {percent}',
+  appSheetsConverterStart: 'Avvio del convertitore di fogli di calcolo…',
+  appSheetsConverterConvert: 'Conversione della cartella di lavoro… {percent}',
+  appSheetsConverterCancelled: 'La conversione della cartella di lavoro è stata annullata.',
+  appSheetsConverterUnavailable:
+    'Per salvare come .xls o .ods serve il convertitore di documenti, che qui non è disponibile.',
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
   appPageSetupNeedsFile:

@@ -444,6 +444,19 @@ class EditorStore {
     return true
   }
 
+  /** shrinking text boxes the canvas fits once when they are first shown */
+  #fitChecks = new Set<string>()
+
+  /** the canvas checks these boxes' shrink once (Keeping content: computed before drawing) */
+  checkTextFit(ids: string[]) {
+    for (const id of ids) this.#fitChecks.add(id)
+  }
+
+  /** true once for a box `checkTextFit` named */
+  takeTextFitCheck(id: string): boolean {
+    return this.#fitChecks.delete(id)
+  }
+
   /** rewrite the whole document (recolor, templates, animations) in one undo step */
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) {
     this.#mutate(fn, opts)

@@ -507,6 +507,12 @@ export const de = {
   appBridgeUnavailable: 'Das Öffnen von Dateien ist nicht verfügbar. Laden Sie die Seite neu.',
   appOpenCanceled: 'Arbeitsmappenauswahl abgebrochen.',
   appOpeningWorkbook: 'Arbeitsmappe wird geöffnet…',
+  appSheetsConverterDownload: 'Tabellenkonverter wird heruntergeladen… {percent}',
+  appSheetsConverterStart: 'Tabellenkonverter wird gestartet…',
+  appSheetsConverterConvert: 'Arbeitsmappe wird konvertiert… {percent}',
+  appSheetsConverterCancelled: 'Die Konvertierung der Arbeitsmappe wurde abgebrochen.',
+  appSheetsConverterUnavailable:
+    'Zum Speichern als .xls oder .ods wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
   appPageSetupNeedsFile:

@@ -1337,4 +1337,14 @@ export default {
   'The presentation conversion was cancelled.': 'ยกเลิกการแปลงงานนำเสนอแล้ว',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'การเปิดไฟล์ .ppt และ .odp ต้องใช้ตัวแปลงไฟล์สำนักงาน ซึ่งไม่มีให้ใช้งานที่นี่',
+  'Apply to every slide': 'ใช้กับทุกสไลด์',
+  'Apply to this slide': 'ใช้กับสไลด์นี้',
+  'Keeps your content': 'คงเนื้อหาของคุณไว้',
+  'Use the template’s sample content': 'ใช้เนื้อหาตัวอย่างของเทมเพลต',
+  'Replaces every slide': 'แทนที่ทุกสไลด์',
+  'Template applied. Moved to the notes: {count}.': 'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {count}',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
 } satisfies Record<MessageKey, string>

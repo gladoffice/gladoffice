@@ -1350,4 +1350,15 @@ export default {
   'The presentation conversion was cancelled.': 'Konwersja prezentacji została anulowana.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otwieranie plików .ppt i .odp wymaga konwertera plików biurowych, który nie jest tutaj dostępny.',
+  'Apply to every slide': 'Zastosuj do wszystkich slajdów',
+  'Apply to this slide': 'Zastosuj do tego slajdu',
+  'Keeps your content': 'Zachowuje Twoją treść',
+  'Use the template’s sample content': 'Użyj przykładowej treści szablonu',
+  'Replaces every slide': 'Zastępuje wszystkie slajdy',
+  'Template applied. Moved to the notes: {count}.':
+    'Zastosowano szablon. Przeniesiono do notatek: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'Zastosowano szablon. Obrazy lub obiekty bez ramki, zachowane w swoim rozmiarze: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'Zastosowano szablon. Przeniesiono do notatek: {notes}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
 } satisfies Record<MessageKey, string>

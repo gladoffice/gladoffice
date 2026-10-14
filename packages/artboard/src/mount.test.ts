@@ -194,7 +194,8 @@ describe('mountEditor', () => {
     const load = vi.fn(async () => template)
     const ctx = context({ template: 'poster-x', templates: { index: [template], load } })
     const handle = await mountEditor(container(), ctx)
-    expect(load).toHaveBeenCalledWith('poster-x')
+    // the library applies a translation for the reader's language when it has one
+    expect(load).toHaveBeenCalledWith('poster-x', 'en')
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Sale poster')
     expect(editor.doc.width).toBe(300)
     // a copy: new ids, the template data stays untouched

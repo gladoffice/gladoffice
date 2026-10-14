@@ -4,23 +4,32 @@
 // the shell's EditorHandle.save, and worker sessions are opened only when needed.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSheetsBridge } from '../src/web/bridge'
+import { setModuleLang } from '../src/renderer/i18n/locale'
+import type { SheetsConvertApi } from '../src/web/sheets-converter'
 
 const worker = vi.hoisted(() => ({
   opened: [] as string[],
   closed: [] as string[],
   failOpen: new Set<string>(),
+  files: [] as { name: string; bytes: Uint8Array }[],
+  calamine: [] as Uint8Array[],
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
   XlsxWorkerClient: class {
-    async open(_bytes: Uint8Array, name: string) {
+    async open(bytes: Uint8Array, name: string) {
       if (worker.failOpen.has(name)) throw new Error(`cannot open ${name}`)
+      worker.files.push({ name, bytes })
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
       return { sessionId, name, sheets: [] }
     }
     async close(sessionId: string) {
       worker.closed.push(sessionId)
+    }
+    async convertWorkbook(bytes: Uint8Array) {
+      worker.calamine.push(bytes)
+      return new Uint8Array([5, 5])
     }
     dispose() {}
   },
@@ -49,6 +58,30 @@ vi.mock('../src/shared/desktop-api', () => {
   return { workbookFileSchema: identity, workbookSaveRequestSchema: identity }
 })
 
+type Converter = SheetsConvertApi
+class Unavailable extends Error {}
+/** A fake office converter: it writes `[from, to]` markers and can be told what to do. */
+function fakeConverter({
+  writes = ['xls', 'ods'],
+  run,
+}: {
+  writes?: string[]
+  run?: (options: Parameters<Converter['convert']>[3]) => Promise<void>
+} = {}) {
+  const convert = vi.fn(async (_bytes: Uint8Array, from: string, to: string, options = {}) => {
+    await run?.(options)
+    return { bytes: new TextEncoder().encode(`${from}>${to}`), format: to }
+  })
+  return {
+    convert,
+    available: vi.fn(async (_from: string, to: string) => writes.includes(to)),
+    ConverterUnavailableError: Unavailable,
+  } as unknown as Converter & { convert: typeof convert }
+}
+const noConverter = () =>
+  fakeConverter({ writes: [], run: () => Promise.reject(new Unavailable()) })
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
+
 const book = (name = 'Book.xlsx') => ({
   id: name,
   name,
@@ -57,18 +90,35 @@ const book = (name = 'Book.xlsx') => ({
   lastModified: 1,
 })
 
-async function mount() {
+async function mount({
+  file = book(),
+  converter = noConverter(),
+  container,
+  onOpeningProgress = vi.fn(),
+}: {
+  file?: ReturnType<typeof book>
+  converter?: Converter
+  container?: HTMLElement
+  onOpeningProgress?: (shown: boolean) => void
+} = {}) {
   const put = vi.fn(async () => {})
   const onDirty = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
-  const bridge = await createSheetsBridge({
-    file: book(),
-    platform: { autosave: { put }, files: { open } } as never,
-    lang: 'en',
-    onDirty,
-    onTitle: vi.fn(),
-    exportFile: vi.fn(),
-  } as never)
+  const bridge = await createSheetsBridge(
+    {
+      file,
+      platform: { autosave: { put }, files: { open } } as never,
+      lang: 'en',
+      onDirty,
+      onTitle: vi.fn(),
+      onOpeningProgress,
+      exportFile: vi.fn(),
+    } as never,
+    {
+      converter: async () => converter,
+      ...(container ? { container } : {}),
+    },
+  )
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const api = (window as any).desktopApi
   const metadata = await api.selectWorkbook()
@@ -97,6 +147,8 @@ async function mount() {
 beforeEach(() => {
   worker.opened.length = 0
   worker.closed.length = 0
+  worker.files.length = 0
+  worker.calamine.length = 0
   worker.failOpen.clear()
 })
 
@@ -161,5 +213,144 @@ describe('saving through the shell', () => {
     expect(onDirty).not.toHaveBeenCalled()
     api.notifyPendingEdits(1)
     expect(onDirty).toHaveBeenCalledWith(true)
+  })
+})
+
+describe('the office converter', () => {
+  beforeEach(() => setModuleLang('en'))
+
+  it('xls opens through the converter as a new xlsx copy with its progress', async () => {
+    const container = document.createElement('div')
+    const onOpeningProgress = vi.fn()
+    const seen: string[] = []
+    const converter = fakeConverter({
+      run: async (options) => {
+        options?.onProgress?.('download', 0.42)
+        seen.push(container.querySelector('[role="status"]')!.textContent!)
+        options?.onProgress?.('convert')
+        seen.push(container.querySelector('[role="status"] p')!.textContent!)
+      },
+    })
+    const { bridge } = await mount({
+      file: book('Old.xls'),
+      converter,
+      container,
+      onOpeningProgress,
+    })
+    expect(converter.convert).toHaveBeenCalledWith(
+      new Uint8Array([1, 2, 3]),
+      'xls',
+      'xlsx',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+    expect(seen[0]).toMatch(/Downloading the spreadsheet converter… 42\s?%/)
+    expect(seen[0]).toContain('Cancel')
+    expect(seen[1]).toBe('Converting the workbook…')
+    expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
+    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(worker.calamine).toEqual([])
+    // a new copy: its own id and an .xlsx name, holding the converter's xlsx
+    expect(worker.files[0]!.name).toBe('Old.xlsx')
+    expect(text(worker.files[0]!.bytes)).toBe('xls>xlsx')
+    const saved = await bridge.save()
+    expect(saved.name).toBe('Old.xlsx')
+    expect(saved.id).not.toBe('Old.xls')
+  })
+
+  it('a cancelled conversion fails the opening in the interface language', async () => {
+    const container = document.createElement('div')
+    const onOpeningProgress = vi.fn()
+    const converter = fakeConverter({
+      run: (options) =>
+        new Promise((_resolve, reject) => {
+          options!.signal!.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          )
+          queueMicrotask(() => container.querySelector('button')!.click())
+        }),
+    })
+    await expect(
+      mount({ file: book('Old.ods'), converter, container, onOpeningProgress }),
+    ).rejects.toThrow('The workbook conversion was cancelled.')
+    expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
+    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(worker.files).toEqual([])
+  })
+
+  it('without the converter xls opens through calamine', async () => {
+    for (const name of ['Old.xls', 'Old.ods']) {
+      worker.files.length = 0
+      worker.calamine.length = 0
+      const { bridge } = await mount({ file: book(name), converter: noConverter() })
+      expect(worker.calamine).toEqual([new Uint8Array([1, 2, 3])])
+      expect(worker.files[0]).toEqual({ name: 'Old.xlsx', bytes: new Uint8Array([5, 5]) })
+      bridge.dispose()
+    }
+  })
+
+  it('xlsb never goes through the converter', async () => {
+    const converter = fakeConverter()
+    await mount({ file: book('Old.xlsb'), converter })
+    expect(converter.convert).not.toHaveBeenCalled()
+    expect(worker.calamine).toHaveLength(1)
+    expect(worker.files[0]!.name).toBe('Old.xlsx')
+  })
+
+  it('Save as type lists xls and ods only when the converter can write them', async () => {
+    const ids = async (converter: Converter) =>
+      (await mount({ converter })).bridge.saveFormats().map((format) => format.id)
+    expect(await ids(fakeConverter())).toEqual(['xlsx', 'xls', 'ods'])
+    expect(await ids(fakeConverter({ writes: ['ods'] }))).toEqual(['xlsx', 'ods'])
+    expect(await ids(noConverter())).toEqual(['xlsx'])
+    const [, xls] = (await mount({ converter: fakeConverter() })).bridge.saveFormats()
+    expect(xls).toEqual({
+      id: 'xls',
+      extensions: ['xls'],
+      mimeType: 'application/vnd.ms-excel',
+      notice: 'converter',
+    })
+  })
+
+  it('the first format is the workbook’s own', async () => {
+    const { bridge } = await mount({ file: book('Macros.xlsm'), converter: fakeConverter() })
+    expect(bridge.saveFormats()[0]).toEqual({
+      id: 'xlsm',
+      extensions: ['xlsm'],
+      mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+    })
+  })
+
+  it('saving as xls converts the workbook and later saves keep xls', async () => {
+    const converter = fakeConverter({
+      run: async (options) => options?.onProgress?.('start'),
+    })
+    const { bridge } = await mount({ converter })
+    const onProgress = vi.fn()
+    const saved = await bridge.save({ format: 'xls', onProgress })
+    expect(converter.convert).toHaveBeenLastCalledWith(
+      new Uint8Array([9, 9]),
+      'xlsx',
+      'xls',
+      expect.anything(),
+    )
+    expect(saved).toMatchObject({ name: 'Book.xls', mimeType: 'application/vnd.ms-excel' })
+    expect(text(saved.bytes)).toBe('xlsx>xls')
+    // started, three save steps, then the converter's step
+    expect(onProgress).toHaveBeenCalledTimes(5)
+    // the shell wrote it: the workbook is now Book.xls
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file: { ...saved, id: 'saved' } } }),
+    )
+    expect(text((await bridge.save()).bytes)).toBe('xlsx>xls')
+    expect((await bridge.save({ background: true })).name).toBe('Book.xls')
+    expect(converter.convert).toHaveBeenCalledTimes(3)
+    // and Save As back to xlsx writes the engine's bytes again
+    const back = await bridge.save({ format: 'xlsx' })
+    expect(back).toMatchObject({
+      name: 'Book.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+    expect(back.bytes).toEqual(new Uint8Array([9, 9]))
+    expect(converter.convert).toHaveBeenCalledTimes(3)
   })
 })

@@ -18,7 +18,7 @@ import {
   subsetter,
   type Word,
 } from '@gladoffice/pdf-text'
-import { cjkSubsets, exportFonts } from './export-fonts'
+import { exportFonts } from './export-fonts'
 import { faceChooser, type ExportFace } from './faces'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
@@ -61,8 +61,9 @@ export async function renderSheets(
   const chooseFaces = faceChooser(prepared.fonts)
   const load = faceLoader(async (url) => prepared.bytes.get(url) ?? (await fetchFace(url)))
   const subset = subsetter(fetchSubsetWasm)
-  // one font stylesheet for every page picture, cut to the document's characters
-  const fontCss = await pictureFontCss(sheets, load, subset, cjkSubsets)
+  // one font stylesheet for every page picture, cut to the document's characters; its
+  // CJK stand-ins share the subsets cut for the text
+  const fontCss = await pictureFontCss(sheets, load, subset, prepared.cjk)
   check()
   const font = fontCss ? { cssText: fontCss } : (false as const)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []

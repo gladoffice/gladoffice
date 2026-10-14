@@ -51,30 +51,79 @@ the listed values`, `a collection holds items`.
 
 ## Keeping content
 
-Applying a template to a deck (Templates panel, "Replace the whole design" or "Apply
-to this page") keeps the deck's content and takes the template's design, as
-PowerPoint's Designer and layouts do.
+Applying a presentation template to a deck keeps the deck's content and takes the
+template's design, as PowerPoint's Designer and layouts do. The code is
+`packages/artboard/src/keep/`.
 
-- **Content of a page:** its elements with a role, in reading order: text with its
-  paragraphs, lists and inline emphasis (bold, italic, links; not fonts, sizes or
-  colours), pictures with their crop focus, tables, charts, media, and collections with
-  their items. Notes stay with the page.
-- **Choosing a layout:** for each page, the template page with the same page role;
-  otherwise the template page that best holds its content (each role's count, the
-  items in its collections, the amount of text).
+- **The choice:** an empty deck, or one of empty placeholders, takes the template whole,
+  as before; designs, websites and apps keep today's three choices ("Replace the current
+  page", "Add as new pages", "Replace the whole design"). A deck with content asks how
+  to use a presentation template (Templates panel, "Use this template"):
+  - "Apply to every slide" (the default), hint "Keeps your content": every slide is
+    redesigned with its own content.
+  - "Apply to this slide", hint "Keeps your content": the current slide only.
+  - "Add as new pages": the template's slides with their sample content, after the
+    current one (unchanged).
+  - "Use the template's sample content", hint "Replaces every slide" (or the size it
+    changes to): the old "Replace the whole design".
+- **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
+  has its placeholder's role. A page that carries no element roles has them inferred
+  (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
+  upper two thirds is the title, the text right below it the subtitle, a list or long
+  text body, other text a label; pictures (also empty frames) are pictures; tables,
+  charts and media their own roles; a group of two or more like groups is a collection
+  of items; a template's first page is its cover. On a template page every text is a
+  slot, so no sample copy survives; shapes, lines, icons, fields and slide-master shapes
+  are decoration. On a page with roles, elements without one are decoration.
+- **Content of a page:** its elements with a role, in reading order (top to bottom,
+  then left to right): text with its paragraphs, list levels and inline emphasis (bold,
+  italic, underline, links; not fonts, sizes or colours), pictures with their crop
+  focus, tables, charts, media, and collections with their items. Notes, transitions,
+  comments, hidden state, name and the page id (links and sections) stay with the page.
+- **Choosing a layout:** for each page, the template page with the same page role when
+  both roles are the pages' own; otherwise the template page that best holds its
+  content: each role's count (a role filled by a related one, such as a list in a body
+  slot, counts a little less), the items in its collections, how far its text would
+  shrink in the room its slots have, minus text left over (more than any shrink) and
+  slots left empty, with a small bonus for an inferred page role that matches, for the
+  first and last page, and a small cost for using a template page again. A template
+  page may be used for several pages; the deck keeps its order and size (template
+  pages are laid out to fit it).
 - **Filling:** each content element takes the place and style of the template element
-  with the same role (the first title in the first title slot, and so on); a
-  collection repeats the template's item design for as many items as the content has,
-  reflowed in the template's grid. Text that does not fit shrinks (PowerPoint's
-  shrink-on-overflow steps), computed with Pretext (`@chenglou/pretext` 1.0.0) before the
-  page is drawn, then checked by the canvas's own shrink. Pictures fill their frame at
-  their focus.
-- **Nothing is lost:** content with no slot goes to the page's notes, and the result
-  says how many elements moved there. The change is one undo step.
-- **Preview:** the Templates panel can draw a template with the deck's own content.
-- Acceptance: `applying a template keeps titles, body text and pictures`, `a collection
-takes as many items as the content has`, `text that does not fit shrinks`, `content with
-no slot goes to the notes`, `applying a template is one undo step`.
+  with the same role (the first title in the first title slot, and so on; a text takes a
+  slot of a related role, such as a label, when that saves it a large shrink). A text
+  takes the slot's style and the first sample paragraph's spacing; a list keeps its
+  bullets or numbers. A collection repeats the template's item design for as many items as the
+  content has (the template's own items first, then copies of the first), reflowed in
+  the template's grid and scaled down when a row would leave the page. A table, chart or
+  video takes a slot of its role, else a picture slot's box. Template decoration stays
+  as it is; unused text, chart, table and collection slots are removed, an unused
+  layout placeholder stays empty (its prompt shows), and an unused picture keeps the
+  template's artwork (an empty frame is removed).
+- **Text fit:** a filled text box may grow down to the next element below it (or the
+  bottom of the panel or page it sits on). Text that still does not fit shrinks:
+  PowerPoint's shrink-on-overflow steps (`text/autofit.ts`), the largest step whose
+  height fits computed with Pretext (`@chenglou/pretext` 1.0.0, loaded only when a
+  template is applied, after the template's fonts) before the page is drawn; the box
+  becomes `autofit: 'shrink'` with that `fontScale` and `lnSpcReduction`, and the
+  canvas's own shrink checks it once when the page is first shown.
+- **Pictures** cover their frame at their focus (the centre of what the original crop
+  showed).
+- **Nothing is lost:** text with no slot goes to the page's notes; a picture, table,
+  chart or video with no slot stays on the page at its own size (moved inside the page
+  when it was outside). The toast says how many items moved to the notes and how many
+  kept their size. The change is one undo step.
+- **Preview** (not yet): the Templates panel can draw a template with the deck's own
+  content.
+- Acceptance (`packages/artboard/src/keep/*.test.ts`,
+  `packages/artboard/src/components/panels/templates.test.ts`,
+  `e2e/web/slides-keep-content.spec.ts`): `applying a template keeps titles, body text
+and pictures`, `a collection takes as many items as the content has`, `text that does
+not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
+undo step`, `a page takes the template page with its own role`, `a deck with content
+is asked whether to keep it`, `a deck with only empty placeholders takes the template
+whole`, `applying a presentation template keeps a deck's content`
+  (E2E).
 
 ## Translations
 
@@ -83,28 +132,96 @@ for it; otherwise in the template's own language.
 
 - **Languages:** English, French and Simplified Chinese are translated; Traditional
   Chinese is generated from Simplified Chinese with OpenCC at build time
-  ([i18n.md](i18n.md)). A template is not translated into its own language.
+  ([i18n.md](i18n.md)). A template is not translated into its own language (the
+  catalogue's detected `lang`; `zh` for both Chinese scripts). Readers of any other UI
+  language see the template's own text.
 - **Storage:** `packages/templates/translations/<lang>/<template id>.json`, one file per
   template and language, outside the template JSON so the catalogue stays small and a
   reader downloads only their language:
   `{ "texts": { "<page id>/<element id>": "…" }, "fonts": { "<page id>/<element id>":
-"<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. `texts` holds every
-  text element with a role, and every other text a reader reads (decoration that is a
-  word stays as it is only when it is not language: a monogram, a number). `fonts` is
-  set where the element's family has no glyphs for the translation's script (a Chinese
-  translation of a Latin-font template takes the GladOffice CJK family of the same
-  category: serif, sans or display). `sizes` is set where the translation would not
-  fit at the original size.
+"<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. Keys name a page
+  and an element in it, also an element inside a group (element ids are unique within
+  a page). `texts` holds every text a reader reads: every text element with a role, and
+  every other text with language in it. Text with no language content (numbers, dates,
+  prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
+  is, and so does a translation that came out the same as the source (a brand name).
+  `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
+  rules below; `fonts` and `sizes` are written by the tool, never by a translator.
+- **zh-TW** is generated, not stored, with OpenCC (`opencc-js` 1.4.2, `cn` → `twp`):
+  - A template with a `zh` translation: its texts converted, its `sizes` kept, each
+    family that lacks Traditional glyphs replaced (Fonts, below).
+  - A template written in Simplified Chinese: its own texts converted where OpenCC
+    changes them, with the same font rule, and its name from `i18n.zh` (the generated
+    translation then carries `"name"`).
+  - A template written in Traditional Chinese needs neither a `zh` translation nor a
+    `zh-TW` one. Which script a Chinese template uses is decided by OpenCC: Simplified
+    when converting it to Traditional changes more characters than the reverse.
+- **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
+  translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
+  when there is none). The loader fetches a translation only when the catalogue lists
+  it, so a gallery never asks for files that do not exist. Rebuild the index after
+  adding translations.
+- **Shards:** neither site may hold one file per translation (each holds at most
+  20,000 files; architecture.md, Templates), so `scripts/build-translations.mjs` packs
+  each language's translations, zh-TW generated on the way, into 256 shards,
+  `generated/translations/<lang>/<xx>.json` (`{ "<template id>": <translation> }`, `xx`
+  the two hex digits of the template id's 32-bit FNV-1a hash modulo 256; about 15
+  templates each). Git ignores `generated/`. A reader still downloads only their
+  language, and a gallery of many templates fetches fewer files. The bundled build
+  imports a shard on demand; the template site serves them as
+  `translations/<lang>/<xx>.json`. The script runs before the web build and the dev
+  servers (a Vite plugin, also when a translation changes), and on its own with
+  `bun run --filter @gladoffice/templates translations:build`.
+- **Fonts:** a translation keeps each element's family when that family draws the
+  translated text, and otherwise names one in `fonts`, chosen from a fixed table
+  (`scripts/translations-core.mjs`, `FONT_MAP`) by the family's own category in the
+  fonts manifest (`sans`, `serif`, `display`, `handwriting`, `mono`), with a few named
+  exceptions (heavy display faces, rounded faces, a family's own Latin or CJK sibling):
+
+  | Target | A family needs replacing when it lacks          | sans          | serif          | display               | handwriting    | mono          |
+  | ------ | ----------------------------------------------- | ------------- | -------------- | --------------------- | -------------- | ------------- |
+  | zh     | `chinese-simplified`                            | Noto Sans SC  | Noto Serif SC  | ZCOOL QingKe HuangYou | Ma Shan Zheng  | Noto Sans SC  |
+  | zh-TW  | `chinese-traditional`                           | Noto Sans TC  | Noto Serif TC  | Noto Sans TC          | LXGW WenKai TC | Noto Sans TC  |
+  | en, fr | `latin` (and `latin-ext` for letters beyond it) | Source Sans 3 | Source Serif 4 | Archivo Black         | Caveat         | IBM Plex Mono |
+
+  For English and French, a family made for Chinese, Japanese or Korean text is
+  replaced too even though it has Latin glyphs, so a translated CJK template takes a
+  Latin face of the same kind (Noto Sans CJK's Latin is Source Sans, Noto Serif CJK's is
+  Source Serif). Other scripts' coverage is the validator's check
+  (`fontCoversText` in `validate-rules.mjs`). Weights stay; a family without the
+  element's weight draws the nearest one.
+
+- **Sizes:** `sizes` is set where the translation does not fit at the original size:
+  PowerPoint's shrink steps (`text/autofit.ts`), 92.5%, 85%, 77.5% and 70% of the
+  original, never smaller. Text that still does not fit at 70% is shortened by the
+  translator.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
-  text it described), then the fonts and sizes. The gallery and the Templates panel
-  draw thumbnails the same way.
-- **Making translations:** `tools/translations.mjs extract <ids>` writes the texts to
-  translate with each element's role and box size; translators (Sonnet subagents,
-  AGENTS.md) write the translation files; `tools/translations.mjs check <ids>` renders
-  every translated page and reports text that overflows its box, which is then
-  shortened or given a `sizes` entry.
+  text it described), then the fonts and sizes; the document is named with the
+  template's name in that language. Alignment and layout stay as designed. The gallery,
+  the Templates panel and their previews draw thumbnails the same way, and draw them
+  again in the new language when the UI language changes.
+- **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
+  - `extract <ids…|--batch k/N> --lang en|fr|zh --out <dir>` writes one job file per
+    template that is not in that language and has no translation yet (`--all` includes
+    those): `<dir>/<id>.<lang>.json`, `{ id, sourceLang, targetLang, name, category,
+items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`.
+    `lines` is how many lines the box holds at its size, `maxChars` a rough capacity
+    of the box in the target language (its width over the script's average advance,
+    times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
+    k-th on, so N translators can each take one batch.
+  - Translators (Sonnet subagents, AGENTS.md) add `translation` to every item.
+  - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
+    the target script present) and writes the translation files with their `fonts`.
+  - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
+    with the editor's renderer and reports each text that overflows: taller than its
+    box (and than the original text) or with a word wider than the box. `--fix-sizes`
+    gives overflowing texts `sizes` in the steps above and reports what still
+    overflows; `--shots <dir>` keeps the renders. It runs one browser for all the ids
+    it is given.
 - Acceptance: `a template opens in the reader's language`, `a template without a
 translation opens in its own language`, `a Chinese translation of a Latin-font
-template uses a CJK font`, `translated thumbnails`, and the check reports no overflow
-  for the shipped translations.
+template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the zh
+translation`, `a Simplified Chinese template gets a generated zh-TW translation`,
+  `shipped translations name existing texts, hosted fonts that draw them, and sizes no
+smaller than 70%`, and `check` reports no overflow for the shipped translations.

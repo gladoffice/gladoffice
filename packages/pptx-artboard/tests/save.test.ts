@@ -237,11 +237,10 @@ describe('saving onto the original pptx', () => {
     const shape = group.children.find((el) => el.type === 'shape') as ShapeElement
     shape.fill = '#00ff00'
     const saved = await savePptxOnto(doc, base)
-    expect(saved.notice).toContainEqual({
-      page: 0,
-      kind: 'image-source',
-      element: group.name ?? group.id,
-    })
+    // only the changed shape is written again: the picture stays as it was
+    expect(saved.notice).toEqual([])
+    const [slide] = await slideXml(saved.bytes)
+    expect(slide).toContain('<a:srgbClr val="00FF00"/>')
     const back = await openPptx(saved.bytes)
     const elements = back.deck.slides[0]!.elements
     expect(elements).toHaveLength(1)

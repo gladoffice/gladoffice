@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
+import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import type { CustomNumberingLevel, StyleInfo } from '@gladoffice/docx-engine'
 import { createCustomListDef, type NumberingContext } from '../src/renderer/numbering-actions'
 import { EMPTY_PENDING_NUMBERING } from '../src/renderer/doc-state'
@@ -35,6 +36,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
   Reflect.deleteProperty(window, 'queryLocalFonts')
+  vi.unstubAllGlobals()
 })
 const base: CustomNumberingLevel = {
   numFmt: 'decimal',
@@ -710,6 +712,55 @@ it('the marker font field picks through the shared picker and Automatic clears i
   expect(document.activeElement).toBe(fontField)
   click(button(view.target, 'ribbonOk'))
   expect(apply.mock.calls[0][0][0]).toMatchObject({ font: 'Lato' })
+})
+
+it("the marker font field lists the document's fonts and no uninstalled Office font", async () => {
+  // only Arial is installed among the common families the picker probes
+  resetDeviceFonts()
+  vi.stubGlobal(
+    'FontFace',
+    class {
+      constructor(
+        _family: string,
+        private src: string,
+      ) {}
+      load() {
+        return this.src === 'local("Arial")'
+          ? Promise.resolve(this)
+          : Promise.reject(new Error('not installed'))
+      }
+    },
+  )
+  const editor = makeEditor()
+  editor.commands.selectAll()
+  editor.commands.setMark('docTextStyle', { fontAscii: 'Calibri' })
+  editor.commands.setTextSelection(2)
+  const view = render(DefineBulletDialog, {
+    editor,
+    onApply: vi.fn(),
+    onClose: vi.fn(),
+    lang: 'en',
+  } as ComponentProps<typeof DefineBulletDialog>)
+  click(
+    view.target.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${translate('en', 'ribbonBulletFont')}"]`,
+    )!,
+  )
+  /** The groups the open picker lists `family` in, found through its search box. */
+  const groupsOf = async (family: string) => {
+    type(view.target.querySelector<HTMLInputElement>('.font-field-pop input')!, family)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    return [
+      ...view.target.querySelectorAll<HTMLElement>(`[role="option"][data-font-family="${family}"]`),
+    ].map((row) => row.dataset.group)
+  }
+  await vi.waitFor(() =>
+    expect(view.target.querySelector('[data-font-family="Arial"]')).not.toBeNull(),
+  )
+  expect(await groupsOf('Arial')).toEqual(['device'])
+  expect(await groupsOf('Calibri')).toEqual(['document'])
+  for (const family of ['Cambria', 'Times New Roman', 'Aptos'])
+    expect(await groupsOf(family)).toEqual([])
 })
 
 it('Svelte list indents clears a custom tab stop when the suffix changes', () => {

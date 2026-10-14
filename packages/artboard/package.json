@@ -19,6 +19,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
+    "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",

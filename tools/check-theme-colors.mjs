@@ -63,12 +63,13 @@ const TOKEN_DEF = /^\s*--[\w-]+:/
 const COMMENT_LINE = /^\s*(\/\*|\*)/
 
 function git(args) {
-  // The file list of a checkout with thousands of templates is over spawnSync's 1 MiB default.
   const result = spawnSync('git', args, {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
-    maxBuffer: 64 * 1024 * 1024,
+    // the repository's file lists outgrow spawnSync's 1 MiB default buffer
+    maxBuffer: 256 * 1024 * 1024,
   })
+  if (result.error) console.error(result.error.message)
   if (result.status !== 0) process.exit(result.status ?? 1)
   return result.stdout
 }

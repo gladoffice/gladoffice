@@ -522,6 +522,12 @@ export const fr = {
   appBridgeUnavailable: "L'ouverture des fichiers est indisponible. Rechargez la page.",
   appOpenCanceled: 'Sélection du classeur annulée.',
   appOpeningWorkbook: 'Ouverture du classeur…',
+  appSheetsConverterDownload: 'Téléchargement du convertisseur de feuilles de calcul… {percent}',
+  appSheetsConverterStart: 'Démarrage du convertisseur de feuilles de calcul…',
+  appSheetsConverterConvert: 'Conversion du classeur… {percent}',
+  appSheetsConverterCancelled: 'La conversion du classeur a été annulée.',
+  appSheetsConverterUnavailable:
+    'L’enregistrement au format .xls ou .ods nécessite le convertisseur de documents, qui n’est pas disponible ici.',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',
   appOpenFailed: "Impossible d'ouvrir le classeur.",
   appPageSetupNeedsFile:

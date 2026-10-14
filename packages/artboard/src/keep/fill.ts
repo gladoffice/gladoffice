@@ -1,0 +1,528 @@
+// SPDX-License-Identifier: Apache-2.0
+// Filling a template page with a page's content (docs/spec/template-semantics.md, Keeping
+// content): each content element takes the place and style of the template element with
+// the same role, collections repeat the template's item design, text that does not fit
+// shrinks, and what finds no slot goes to the notes or stays at its own size.
+import type { ElementRole } from '../roles'
+import { paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
+import type {
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  Page,
+  TextElement,
+  TextParagraph,
+} from '../types'
+import { cloneElement } from '../utils/factory'
+import { elementAabb } from '../utils/geometry'
+import { scaleInternals } from '../utils/resize'
+import { scaleTable } from '../utils/table'
+import {
+  plainText,
+  type ContentCollection,
+  type ContentItem,
+  type ContentPicture,
+  type ContentText,
+} from './content'
+import { shrinkStep, textHeight, type LineMeasurer } from './fit'
+import { itemSlots, type Box, type Slot } from './infer'
+
+/**
+ * The slot roles a content role may take, best first: a related role counts a little
+ * less when a layout is chosen.
+ */
+const CHAINS: Partial<Record<ElementRole, ElementRole[]>> = {
+  title: ['title', 'heading'],
+  subtitle: ['subtitle', 'heading', 'eyebrow', 'label', 'body'],
+  heading: ['heading', 'subtitle', 'label', 'body'],
+  eyebrow: ['eyebrow', 'label', 'subtitle'],
+  body: ['body', 'list', 'quote', 'caption', 'label'],
+  list: ['list', 'body', 'label'],
+  quote: ['quote', 'body'],
+  attribution: ['attribution', 'caption', 'label'],
+  label: ['label', 'caption', 'stat-label', 'subtitle', 'heading', 'body'],
+  caption: ['caption', 'label', 'body'],
+  picture: ['picture'],
+  table: ['table', 'picture'],
+  chart: ['chart', 'picture'],
+  video: ['video', 'picture'],
+  collection: ['collection'],
+}
+
+function chainOf(item: ContentItem): ElementRole[] {
+  return CHAINS[item.role] ?? (item.kind === 'text' ? [item.role, 'label', 'body'] : [item.role])
+}
+
+/** the slot can hold the item */
+function fits(item: ContentItem, slot: Slot): boolean {
+  switch (item.kind) {
+    case 'text':
+      return slot.el.type === 'text'
+    case 'picture':
+      return slot.el.type === 'image'
+    case 'collection':
+      return !!slot.items?.length
+    case 'object':
+      // an icon, QR code or equation stays as it is
+      return slot.el.type !== 'text' && slot.el.type !== 'group' && item.role !== 'icon'
+  }
+}
+
+/** a collection with no slot: its items' text as a list, their pictures and objects loose */
+function flatten(c: ContentCollection): ContentItem[] {
+  const paragraphs = c.items
+    .map((parts) =>
+      parts
+        .filter((p): p is ContentText => p.kind === 'text')
+        .flatMap((p, i) => [
+          ...(i ? [{ text: ' — ' }] : []),
+          ...p.paragraphs.flatMap((q, j) => [...(j ? [{ text: ' ' }] : []), ...q.runs]),
+        ]),
+    )
+    .filter((runs) => runs.length)
+    .map((runs) => ({ runs }))
+  const rest = c.items.flat().filter((p) => p.kind !== 'text')
+  const list: ContentText[] = paragraphs.length
+    ? [
+        {
+          kind: 'text',
+          role: 'list',
+          box: c.box,
+          paragraphs,
+          text: paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n'),
+          list: { style: 'bullet' },
+        },
+      ]
+    : []
+  return [...list, ...rest]
+}
+
+export interface Assignment {
+  /** content, slot, and how far down the content's role chain the slot's role was (0: same) */
+  pairs: [ContentItem, Slot, number][]
+  rest: ContentItem[]
+}
+
+/** about how many characters a text slot holds at its size in `room` px of height */
+function capacity(slot: Slot, room: number): number {
+  const el = slot.el
+  if (el.type !== 'text') return Infinity
+  const size = el.fontSize || 16
+  const lines = Math.max(1, Math.floor(room / (size * (el.lineHeight || 1.2))))
+  return Math.max(1, (el.width / (size * 0.5)) * lines)
+}
+
+/**
+ * What putting the text in the slot costs: nothing while it fits, more the further it
+ * would shrink, at most 6 (less than losing it to the notes).
+ */
+export function overflowCost(item: ContentItem, slot: Slot, room: number): number {
+  if (item.kind !== 'text') return 0
+  const over = item.text.length / capacity(slot, room)
+  return over > 1 ? Math.min(6, 4 * Math.log2(over)) : 0
+}
+
+/**
+ * Content into slots: each item, in reading order, takes the first free slot of its best
+ * role; with `room` (each text slot's height to fill), a text takes a slot further down
+ * its role chain when that saves it a large shrink.
+ */
+export function assign(
+  items: ContentItem[],
+  slots: Slot[],
+  room?: (slot: Slot) => number,
+): Assignment {
+  const used = new Set<Slot>()
+  const pairs: Assignment['pairs'] = []
+  const rest: ContentItem[] = []
+  const place = (item: ContentItem): boolean => {
+    let best: { slot: Slot; rank: number; cost: number } | null = null
+    for (const [rank, role] of chainOf(item).entries()) {
+      for (const slot of slots) {
+        if (used.has(slot) || slot.role !== role || !fits(item, slot)) continue
+        const cost = rank + (room ? overflowCost(item, slot, room(slot)) : 0)
+        if (!best || cost < best.cost) best = { slot, rank, cost }
+        // without room, or when it fits, the first slot of a role is the one
+        if (!room || cost === rank) break
+      }
+      if (best && (!room || best.cost <= rank)) break
+    }
+    if (!best) return false
+    used.add(best.slot)
+    pairs.push([item, best.slot, best.rank])
+    return true
+  }
+  for (const item of items) {
+    if (place(item)) continue
+    if (item.kind === 'collection') {
+      for (const part of flatten(item)) if (!place(part)) rest.push(part)
+    } else rest.push(item)
+  }
+  return { pairs, rest }
+}
+
+/** an unused slot goes (sample text, data and collections) rather than staying */
+export function dropsWhenUnused(slot: Slot): boolean {
+  const { el } = slot
+  if (el.type === 'text') return !el.placeholder
+  if (el.type === 'image') return slot.role === 'picture' && !el.src
+  return el.type !== 'group' || !!slot.items
+}
+
+function remove(list: CanvasElement[], el: CanvasElement) {
+  const i = list.indexOf(el)
+  if (i >= 0) list.splice(i, 1)
+}
+
+/** what the filling did besides filling */
+export interface FillReport {
+  /** text that found no slot, for the notes */
+  notes: string[]
+  /** pictures and objects that found no slot, placed at their own size */
+  placed: CanvasElement[]
+  /** shrinking boxes the canvas checks once */
+  fit: string[]
+}
+
+interface Context {
+  page: { width: number; height: number }
+  measurer?: LineMeasurer
+  report: FillReport
+}
+
+// ───────────────────────────── text
+
+function fillText(el: TextElement, item: ContentText) {
+  // the template's first sample paragraph sets the spacing and alignment
+  const sample = textParagraphs(el)[0]
+  const { spaceBefore, spaceAfter, align } = paragraphProps(
+    sample as unknown as Record<string, unknown>,
+    el,
+  )
+  const props = {
+    ...(spaceBefore ? { spaceBefore } : {}),
+    ...(spaceAfter ? { spaceAfter } : {}),
+    ...(align ? { align } : {}),
+  }
+  const bold = el.fontWeight < 600 ? 700 : el.fontWeight
+  const paragraphs: TextParagraph[] = item.paragraphs.map((p) => ({
+    ...props,
+    ...(p.level ? { level: p.level } : {}),
+    ...(p.rtl ? { rtl: true } : {}),
+    runs: p.runs.length
+      ? p.runs.map((r) => ({
+          text: r.text,
+          ...(r.bold ? { fontWeight: bold } : {}),
+          ...(r.italic ? { italic: true } : {}),
+          ...(r.underline ? { underline: true } : {}),
+          ...(r.href ? { href: r.href } : {}),
+        }))
+      : [{ text: '' }],
+  }))
+  delete el.paragraphs
+  delete el.fontScale
+  delete el.lnSpcReduction
+  if (item.list) {
+    el.listStyle = item.list.style
+    if (item.list.numberStyle) el.numberStyle = item.list.numberStyle
+    else delete el.numberStyle
+    if (item.list.numberStart) el.numberStart = item.list.numberStart
+    else delete el.numberStart
+  } else if (el.listStyle && el.listStyle !== 'none' && item.paragraphs.length < 2)
+    delete el.listStyle
+  if (item.link) el.link = item.link
+  setParagraphs(el, paragraphs)
+}
+
+const right = (b: Box) => b.x + b.width
+const bottom = (b: Box) => b.y + b.height
+
+/**
+ * The height a filled text box may take: a fixed box its own; a growing one down to the
+ * next element below it, or the bottom of the panel it sits on (keeping the panel's top
+ * padding), or `limit`.
+ */
+function roomFor(
+  el: TextElement,
+  list: CanvasElement[],
+  limit: number,
+  full: Box,
+  ignore?: Set<CanvasElement>,
+): number {
+  if (el.autoHeight === false) return el.height
+  const b = { x: el.x, y: el.y, width: el.width, height: el.height }
+  const gap = el.fontSize * 0.3
+  let floor = limit
+  for (const o of list) {
+    if (o === el || o.hidden || ignore?.has(o)) continue
+    const ob = elementAabb(o)
+    if (Math.min(right(ob), right(b)) - Math.max(ob.x, b.x) <= 0) continue
+    const contains =
+      ob.x <= b.x + 1 && ob.y <= b.y + 1 && right(ob) >= right(b) - 1 && bottom(ob) >= bottom(b) - 1
+    if (contains) {
+      // a background is no panel
+      if (o.type === 'text' || ob.width * ob.height >= full.width * full.height * 0.9) continue
+      floor = Math.min(floor, bottom(ob) - Math.min(b.y - ob.y, ob.height * 0.25))
+    } else if (ob.y >= bottom(b) - 2) floor = Math.min(floor, ob.y - gap)
+  }
+  return Math.max(el.height, floor - b.y)
+}
+
+/** fit a filled box in its room: it grows while it fits, then shrinks */
+function fitText(el: TextElement, room: number, ctx: Context) {
+  const m = ctx.measurer
+  if (!m) return
+  delete el.fontScale
+  delete el.lnSpcReduction
+  const full = textHeight({ ...el, autofit: undefined }, m)
+  if (full <= room + 0.5) {
+    if (el.autoHeight !== false) el.height = Math.ceil(full)
+    else if (el.autofit === 'shrink') ctx.report.fit.push(el.id)
+    return
+  }
+  el.autoHeight = false
+  el.height = room
+  el.autofit = 'shrink'
+  const step = shrinkStep(el, room, m)
+  if (step) {
+    el.fontScale = step.fontScale
+    if (step.lnSpcReduction) el.lnSpcReduction = step.lnSpcReduction
+  }
+  ctx.report.fit.push(el.id)
+}
+
+// ───────────────────────────── pictures and objects
+
+/** the cover-fit crop that shows `focus` (fractions of the picture) as near the centre as it can */
+export function coverCrop(
+  frame: { width: number; height: number },
+  aspect: number,
+  focus: { x: number; y: number },
+): { cropX: number; cropY: number } {
+  if (!aspect || !frame.width || !frame.height) return { cropX: 0.5, cropY: 0.5 }
+  const wide = aspect > frame.width / frame.height
+  const imgW = wide ? frame.height * aspect : frame.width
+  const imgH = wide ? frame.height : frame.width / aspect
+  const axis = (f: number, img: number, box: number) =>
+    img - box > 0.5 ? Math.min(1, Math.max(0, (f * img - box / 2) / (img - box))) : 0.5
+  return { cropX: axis(focus.x, imgW, frame.width), cropY: axis(focus.y, imgH, frame.height) }
+}
+
+function fillPicture(el: ImageElement, item: ContentPicture) {
+  const src = item.el
+  let aspect = src.naturalAspect ?? 0
+  // a PowerPoint crop knows the picture's shape
+  if (!aspect && src.stretch) {
+    const { l, t, r, b } = src.stretch
+    aspect = (src.width / (1 - l - r) / src.height) * (1 - t - b)
+  }
+  el.src = src.src
+  delete el.generated
+  delete el.stretch
+  if (aspect) el.naturalAspect = aspect
+  else delete el.naturalAspect
+  el.cropScale = 1
+  Object.assign(el, coverCrop(el, aspect, item.focus))
+}
+
+/** a table, chart or video in a slot's box */
+function fillObject(slot: Slot, obj: CanvasElement): CanvasElement {
+  const { el } = slot
+  const out = { ...JSON.parse(JSON.stringify(obj)), x: el.x, y: el.y, rotation: 0 } as CanvasElement
+  out.width = el.width
+  out.height = el.height
+  if (out.type === 'table') scaleTable(out, el.width, el.height)
+  const i = slot.list.indexOf(el)
+  slot.list.splice(i, 1, out)
+  return out
+}
+
+/** a picture or object with no slot: at its own size and place, inside the page */
+function placeLoose(item: ContentItem, page: { width: number; height: number }): CanvasElement {
+  const el = JSON.parse(
+    JSON.stringify(item.kind === 'picture' || item.kind === 'object' ? item.el : null),
+  ) as CanvasElement
+  const k = Math.min(1, page.width / el.width, page.height / el.height)
+  if (k < 1) {
+    el.width *= k
+    el.height *= k
+    if (el.type === 'table') scaleTable(el, el.width, el.height)
+    else scaleInternals(el, k)
+  }
+  el.x = Math.min(Math.max(0, item.box.x), page.width - el.width)
+  el.y = Math.min(Math.max(0, item.box.y), page.height - el.height)
+  return el
+}
+
+// ───────────────────────────── collections
+
+const distinct = (vs: number[]) =>
+  vs
+    .slice()
+    .sort((a, b) => a - b)
+    .filter((v, i, all) => i === 0 || v - all[i - 1]! > 4)
+
+/**
+ * Where n items go in the template's grid (group coordinates) and the scale they take:
+ * the template's own places first, then the grid continued, in one row when the
+ * template is a row that the page has room to continue, scaled down to stay on the page.
+ */
+export function gridPlaces(
+  items: Box[],
+  n: number,
+  room: { width: number; height: number },
+): { places: { x: number; y: number }[]; scale: number } {
+  if (n <= items.length)
+    return { places: items.slice(0, n).map(({ x, y }) => ({ x, y })), scale: 1 }
+  const xs = distinct(items.map((b) => b.x))
+  const ys = distinct(items.map((b) => b.y))
+  const { width: w, height: h } = items[0]!
+  const px = xs.length > 1 ? xs[1]! - xs[0]! : w * 1.1
+  const py = ys.length > 1 ? ys[1]! - ys[0]! : h + (px - w)
+  const layout = (cols: number) => {
+    const rows = Math.ceil(n / cols)
+    const width = xs[0]! + (cols - 1) * px + w
+    const height = ys[0]! + (rows - 1) * py + h
+    const scale = Math.min(1, room.width / width, room.height / height)
+    return { cols, scale }
+  }
+  const grid = layout(Math.max(1, xs.length))
+  const row = ys.length === 1 ? layout(n) : grid
+  const { cols, scale } = row.scale >= grid.scale ? row : grid
+  const places = Array.from({ length: n }, (_, i) => ({
+    x: (xs[0]! + (i % cols) * px) * scale,
+    y: (ys[0]! + Math.floor(i / cols) * py) * scale,
+  }))
+  return { places, scale }
+}
+
+function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
+  const group = slot.el as GroupElement
+  const tpl = slot.items!
+  const n = item.items.length
+  // the room on the page right of and below the collection's start, as wide as its margin
+  const room = {
+    width: ctx.page.width - 2 * Math.max(0, slot.box.x),
+    height: ctx.page.height * 0.96 - slot.box.y,
+  }
+  const { places, scale } = gridPlaces(tpl, n, room)
+  const made = places.map((at, i) => {
+    const copy = cloneElement(tpl[i] ?? tpl[0]!) as GroupElement
+    if (scale < 1) {
+      scaleInternals(copy, scale)
+      copy.width *= scale
+      copy.height *= scale
+    }
+    return Object.assign(copy, at)
+  })
+  const first = Math.min(...tpl.map((t) => group.children.indexOf(t)))
+  group.children = group.children.filter((c) => !tpl.includes(c as GroupElement))
+  group.children.splice(first, 0, ...made)
+  const page = { x: 0, y: 0, ...ctx.page }
+  made.forEach((g, i) => {
+    const slots = itemSlots(g, { x: slot.box.x, y: slot.box.y }, 'template', page)
+    fillLevel(slots, item.items[i]!, g.children, g.height, ctx)
+  })
+  // the group's box holds its items
+  group.width = Math.max(...group.children.map((c) => c.x + c.width))
+  group.height = Math.max(...group.children.map((c) => c.y + c.height))
+}
+
+// ───────────────────────────── a page
+
+/**
+ * Fill one level (a page or a collection item): content into slots, unused slots out,
+ * the filled text fitted in its room. `list` and `limit` are the level's elements and
+ * its bottom, in its own coordinates.
+ */
+function fillLevel(
+  slots: Slot[],
+  items: ContentItem[],
+  list: CanvasElement[],
+  limit: number,
+  ctx: Context,
+  room?: (slot: Slot) => number,
+) {
+  const { pairs, rest } = assign(items, slots, room)
+  const texts: { el: TextElement; list: CanvasElement[] }[] = []
+  for (const [item, slot] of pairs) {
+    if (item.kind === 'text' && slot.el.type === 'text') {
+      fillText(slot.el, item)
+      texts.push({ el: slot.el, list: slot.list })
+    } else if (item.kind === 'picture' && slot.el.type === 'image') fillPicture(slot.el, item)
+    else if (item.kind === 'object') fillObject(slot, item.el)
+    else if (item.kind === 'collection') fillCollection(slot, item, ctx)
+  }
+  const used = new Set(pairs.map(([, s]) => s))
+  for (const slot of slots) {
+    if (used.has(slot)) continue
+    if (dropsWhenUnused(slot)) remove(slot.list, slot.el)
+    else if (slot.el.type === 'text' && slot.el.placeholder) {
+      // an unused layout placeholder stays, empty, and shows its prompt
+      delete slot.el.paragraphs
+      slot.el.text = ''
+    }
+  }
+  for (const item of rest) {
+    if (item.kind === 'picture' || item.kind === 'object')
+      ctx.report.placed.push(placeLoose(item, ctx.page))
+    else {
+      const text = plainText(item)
+      if (text) ctx.report.notes.push(text)
+    }
+  }
+  const full = { x: 0, y: 0, ...ctx.page }
+  for (const t of texts) {
+    // inside a group, the group's own elements bound the text
+    const floor = t.list === list ? limit : Math.max(...t.list.map((c) => c.y + c.height))
+    fitText(t.el, roomFor(t.el, t.list, floor, full), ctx)
+  }
+}
+
+/**
+ * The room a text slot of a page has when it is filled (as `fillLevel` measures it),
+ * not counting the `ignore`d elements (slots that go when they stay unused).
+ */
+export function slotRoom(
+  slot: Slot,
+  page: Page,
+  size: { width: number; height: number },
+  ignore?: Set<CanvasElement>,
+): number {
+  if (slot.el.type !== 'text') return 0
+  const height = page.height ?? size.height
+  const floor =
+    slot.list === page.elements
+      ? height - height * 0.04
+      : Math.max(...slot.list.map((c) => c.y + c.height))
+  return roomFor(slot.el, slot.list, floor, { x: 0, y: 0, width: size.width, height }, ignore)
+}
+
+/** each text slot's room on the page, the slots that go when unused leaving theirs */
+export function slotRooms(
+  slots: Slot[],
+  page: Page,
+  size: { width: number; height: number },
+): (slot: Slot) => number {
+  const loose = new Set(
+    slots.filter((s) => s.el.type === 'text' && dropsWhenUnused(s)).map((s) => s.el),
+  )
+  const rooms = new Map(slots.map((s) => [s, slotRoom(s, page, size, loose)]))
+  return (slot) => rooms.get(slot) ?? 0
+}
+
+/** Fill a template page (a fresh copy, in place) with a page's content. */
+export function fillPage(
+  page: Page,
+  slots: Slot[],
+  items: ContentItem[],
+  size: { width: number; height: number },
+  measurer?: LineMeasurer,
+): FillReport {
+  const report: FillReport = { notes: [], placed: [], fit: [] }
+  const height = page.height ?? size.height
+  const ctx: Context = { page: { width: size.width, height }, measurer, report }
+  fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
+  page.elements.push(...report.placed)
+  return report
+}

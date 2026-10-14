@@ -95,7 +95,7 @@
         oninput={(event) => patch({ lvlText: event.currentTarget.value })}
       /></label
     >
-    <MarkerFontFields {level} onChange={patch} {lang} canEdit={allowed} />
+    <MarkerFontFields {level} onChange={patch} {lang} canEdit={allowed} {editor} />
     <label class="fld"
       ><span>{t('ribbonListAlignment')}</span><Dropdown
         value={level.lvlJc ?? 'left'}

@@ -125,7 +125,7 @@
           }}
         /></label
       >
-      <MarkerFontFields {level} onChange={patch} {lang} canEdit={allowed} />
+      <MarkerFontFields {level} onChange={patch} {lang} canEdit={allowed} {editor} />
     {:else}
       <div class="list-dialog-picture">
         <label class="list-dialog-file"

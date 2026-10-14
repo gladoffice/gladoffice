@@ -233,7 +233,8 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   if (context.file) return parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
-    const template = await context.templates.load(context.template)
+    // in the reader's language when the template has a translation for it
+    const template = await context.templates.load(context.template, context.lang)
     return docFromTemplate(await inlineTemplateImages(template))
   }
   const blank = context.blank ?? DEFAULT_BLANK

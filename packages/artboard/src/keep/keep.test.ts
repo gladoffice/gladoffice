@@ -1,0 +1,570 @@
+// SPDX-License-Identifier: Apache-2.0
+// Keeping content when a template is applied (docs/spec/template-semantics.md).
+import { describe, expect, it } from 'vitest'
+import type { ElementRole, PageRole } from '../roles'
+import type {
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  Page,
+  TextElement,
+  TextParagraph,
+} from '../types'
+import { createImage, createShape, createText } from '../utils/factory'
+import { keepContent } from './apply'
+import { pageContent } from './content'
+import { coverCrop, gridPlaces } from './fill'
+import { shrinkStep, textHeight, type LineMeasurer } from './fit'
+import { pageRoles } from './infer'
+
+/** every character is half its font size wide; words never break */
+const measurer: LineMeasurer = {
+  lines(runs, maxWidth) {
+    let lines = 1
+    let x = 0
+    for (const r of runs) {
+      const size = Number(/([\d.]+)px/.exec(r.font)![1])
+      for (const word of r.text.split(/(?<= )/)) {
+        const w = word.length * size * 0.5
+        if (x + w > maxWidth + 0.01 && x > 0) {
+          lines++
+          x = 0
+        }
+        x += w
+      }
+    }
+    return lines
+  },
+}
+
+const W = 1920
+const H = 1080
+const SIZE = { width: W, height: H }
+
+const text = (role: ElementRole | undefined, value: string, extra: Partial<TextElement> = {}) =>
+  createText({ text: value, ...(role ? { role } : {}), ...extra })
+const picture = (src: string, extra: Partial<ImageElement> = {}) =>
+  createImage({ src, role: 'picture', ...extra })
+const page = (elements: CanvasElement[], extra: Partial<Page> = {}): Page => ({
+  id: `p${Math.random().toString(36).slice(2, 8)}`,
+  background: '#ffffff',
+  elements,
+  ...extra,
+})
+const group = (children: CanvasElement[], extra: Partial<GroupElement> = {}): GroupElement => ({
+  id: `g${Math.random().toString(36).slice(2, 8)}`,
+  type: 'group',
+  x: 0,
+  y: 0,
+  width: 400,
+  height: 300,
+  rotation: 0,
+  opacity: 1,
+  children,
+  ...extra,
+})
+const deck = (pages: Page[]) => ({ width: W, height: H, pages })
+
+const texts = (p: Page): TextElement[] => {
+  const out: TextElement[] = []
+  const walk = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') out.push(el)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  walk(p.elements)
+  return out
+}
+const textOf = (p: Page) => texts(p).map((t) => t.text)
+
+/** a three-page template with roles: title, content, picture */
+function template(roles: { title?: PageRole; content?: PageRole; picture?: PageRole } = {}) {
+  const title = page(
+    [
+      createShape({ id: 'deco-title', x: 0, y: 0, width: W, height: 40, fill: '#123456' }),
+      text('title', 'Sample deck title', {
+        x: 160,
+        y: 300,
+        width: 1600,
+        height: 120,
+        fontSize: 96,
+        fontFamily: 'Fraunces',
+        color: '#0b3d2e',
+      }),
+      text('subtitle', 'Sample subtitle', {
+        x: 160,
+        y: 460,
+        width: 1600,
+        height: 60,
+        fontSize: 40,
+      }),
+    ],
+    { ...(roles.title ? { role: roles.title } : {}), notes: 'Sample notes of the template' },
+  )
+  const content = page(
+    [
+      text('title', 'Sample content title', {
+        x: 120,
+        y: 80,
+        width: 1680,
+        height: 100,
+        fontSize: 72,
+      }),
+      text('body', 'Sample body text that explains the sample.', {
+        x: 120,
+        y: 240,
+        width: 1680,
+        height: 600,
+        fontSize: 40,
+        autoHeight: false,
+        paragraphs: [
+          { spaceAfter: 12, runs: [{ text: 'Sample body text that explains the sample.' }] },
+        ],
+      }),
+    ],
+    roles.content ? { role: roles.content } : {},
+  )
+  const pic = page(
+    [
+      picture('asset:sample.webp', { x: 960, y: 0, width: 960, height: 1080, naturalAspect: 1.5 }),
+      text('title', 'Sample picture title', {
+        x: 80,
+        y: 400,
+        width: 800,
+        height: 100,
+        fontSize: 64,
+      }),
+      createShape({ id: 'deco-pic', x: 80, y: 520, width: 200, height: 8, fill: '#bacb72' }),
+    ],
+    roles.picture ? { role: roles.picture } : {},
+  )
+  return { width: W, height: H, pages: [title, content, pic] }
+}
+
+/** a deck made in Slides: placeholders, no roles */
+function threeSlides() {
+  const title = page(
+    [
+      text(undefined, 'Annual report', {
+        placeholder: 'title',
+        x: 240,
+        y: 200,
+        width: 1440,
+        height: 400,
+        fontSize: 120,
+      }),
+      text(undefined, 'Fiscal year 2026', {
+        placeholder: 'subtitle',
+        x: 240,
+        y: 640,
+        width: 1440,
+        height: 200,
+      }),
+    ],
+    { layout: 'title-slide', notes: 'Welcome everyone' },
+  )
+  const bullets: TextParagraph[] = [
+    {
+      runs: [
+        { text: 'Revenue grew ' },
+        { text: 'twelve percent', fontWeight: 700, color: '#ff0000' },
+      ],
+    },
+    { runs: [{ text: 'Costs fell', italic: true }] },
+    { level: 1, runs: [{ text: 'mostly freight', href: 'https://example.com' }] },
+  ]
+  const body = text(undefined, '', {
+    placeholder: 'body',
+    x: 140,
+    y: 300,
+    width: 1640,
+    height: 700,
+    fontFamily: 'Comic Neue',
+    listStyle: 'bullet',
+  })
+  body.paragraphs = bullets
+  body.text = 'Revenue grew twelve percent\nCosts fell\nmostly freight'
+  const content = page(
+    [
+      text(undefined, 'Highlights', {
+        placeholder: 'title',
+        x: 140,
+        y: 60,
+        width: 1640,
+        height: 200,
+        fontSize: 88,
+      }),
+      body,
+    ],
+    { layout: 'title-content' },
+  )
+  const pic = page(
+    [
+      text(undefined, 'Our new depot', {
+        placeholder: 'title',
+        x: 140,
+        y: 60,
+        width: 1640,
+        height: 200,
+        fontSize: 88,
+      }),
+      createImage({
+        src: 'data:image/png;base64,AAAA',
+        x: 300,
+        y: 300,
+        width: 800,
+        height: 600,
+        naturalAspect: 2,
+        cropX: 0,
+        cropY: 0.5,
+      }),
+    ],
+    { layout: 'title-only' },
+  )
+  return deck([title, content, pic])
+}
+
+describe('roles at apply time', () => {
+  it('infers title, subtitle, body and label on a page without roles', () => {
+    const p = page([
+      text(
+        undefined,
+        'A long paragraph of body text that goes on for quite a while, more than sixty.',
+        {
+          x: 100,
+          y: 400,
+          fontSize: 30,
+        },
+      ),
+      text(undefined, 'Big title', { x: 100, y: 100, width: 800, height: 100, fontSize: 90 }),
+      text(undefined, 'Right below', { x: 100, y: 210, width: 800, height: 50, fontSize: 40 }),
+      text(undefined, 'Note', { x: 1500, y: 1000, fontSize: 20 }),
+      createImage({ src: 'x.png', x: 1000, y: 100, width: 600, height: 500 }),
+      createShape({ x: 0, y: 0, width: W, height: 20 }),
+    ])
+    const { slots } = pageRoles(page(p.elements), SIZE, 'source', 1, 3)
+    expect(slots.map((s) => s.role)).toEqual(['title', 'picture', 'subtitle', 'body', 'label'])
+  })
+
+  it('reads placeholder roles and a group of like groups as a collection', () => {
+    const item = (n: number) =>
+      group(
+        [
+          text(undefined, `Item ${n}`, { x: 0, y: 0, fontSize: 40 }),
+          text(undefined, 'Detail', { x: 0, y: 60, fontSize: 20 }),
+        ],
+        {
+          x: n * 450,
+        },
+      )
+    const p = page([
+      text(undefined, 'Agenda', { placeholder: 'title' }),
+      group([item(0), item(1), item(2)], { x: 100, y: 300, width: 1300 }),
+    ])
+    const { slots } = pageRoles(p, SIZE, 'template', 1, 3)
+    expect(slots.map((s) => s.role)).toEqual(['title', 'collection'])
+    expect(slots[1]!.items).toHaveLength(3)
+  })
+
+  it('on a page with roles, elements without one are decoration', () => {
+    const p = page([text('title', 'T'), text(undefined, 'A monogram'), createShape()])
+    expect(pageRoles(p, SIZE, 'template', 0, 1).slots.map((s) => s.role)).toEqual(['title'])
+  })
+})
+
+describe('keeping content', () => {
+  it('applying a template keeps titles, body text and pictures', () => {
+    const source = threeSlides()
+    const result = keepContent(source, template(), { measurer })
+    expect(result.pages).toHaveLength(3)
+    expect(result.chosen).toEqual([0, 1, 2])
+    const [title, content, pic] = result.pages
+    // ids, notes and order stay; the template's notes and sample text do not
+    expect(result.pages.map((p) => p.id)).toEqual(source.pages.map((p) => p.id))
+    expect(title!.notes).toBe('Welcome everyone')
+    expect(textOf(title!)).toEqual(['Annual report', 'Fiscal year 2026'])
+    // the text takes the template's style
+    const t = texts(title!)[0]!
+    expect([t.fontFamily, t.color, t.x, t.y]).toEqual(['Fraunces', '#0b3d2e', 160, 300])
+    // decoration stays
+    expect(title!.elements.some((e) => e.type === 'shape')).toBe(true)
+
+    // emphasis and links stay, fonts and colours do not; the list keeps its bullets
+    const body = texts(content!)[1]!
+    expect(body.text).toBe('Revenue grew twelve percent\nCosts fell\nmostly freight')
+    expect(body.fontFamily).not.toBe('Comic Neue')
+    expect(body.listStyle).toBe('bullet')
+    const runs = body.paragraphs!.flatMap((p) => p.runs)
+    expect(runs.find((r) => r.text === 'twelve percent')).toEqual({
+      text: 'twelve percent',
+      fontWeight: 700,
+    })
+    expect(runs.find((r) => r.text === 'Costs fell')?.italic).toBe(true)
+    expect(runs.find((r) => r.text === 'mostly freight')?.href).toBe('https://example.com')
+    expect(body.paragraphs![2]!.level).toBe(1)
+    // the template's paragraph spacing carries over
+    expect(body.paragraphs![0]!.spaceAfter).toBe(12)
+
+    // the picture fills the template's frame at its focus: the centre of what it showed
+    // (a third of the way across), so the frame pans as far left as that allows
+    const frame = pic!.elements.find((e): e is ImageElement => e.type === 'image')!
+    expect(frame.src).toBe('data:image/png;base64,AAAA')
+    expect([frame.x, frame.width, frame.height]).toEqual([960, 960, 1080])
+    expect(frame.naturalAspect).toBe(2)
+    expect(frame.cropX).toBeCloseTo(0.2)
+    expect(textOf(pic!)).toEqual(['Our new depot'])
+    expect(result.moved).toBe(0)
+    expect(result.placed).toBe(0)
+  })
+
+  it('a page takes the template page with its own role', () => {
+    const tpl = template({ title: 'title', content: 'content', picture: 'closing' })
+    // a closing page that holds only a title still takes the closing design
+    const source = deck([
+      page([text('title', 'Hello')], { role: 'title' }),
+      page([text('title', 'Thanks')], { role: 'closing' }),
+      page([text('title', 'Plan'), text('body', 'Do the work')], { role: 'content' }),
+    ])
+    expect(keepContent(source, tpl).chosen).toEqual([0, 2, 1])
+  })
+
+  it('a template page serves several pages, in the deck’s order', () => {
+    const source = deck([
+      page([text('title', 'One'), text('body', 'First body')]),
+      page([text('title', 'Two'), text('body', 'Second body')]),
+    ])
+    const { pages, chosen } = keepContent(source, template())
+    expect(chosen).toEqual([1, 1])
+    expect(pages.map(textOf)).toEqual([
+      ['One', 'First body'],
+      ['Two', 'Second body'],
+    ])
+    // every page has its own elements
+    expect(texts(pages[0]!)[0]!.id).not.toBe(texts(pages[1]!)[0]!.id)
+  })
+
+  it('a collection takes as many items as the content has', () => {
+    const tplItem = (n: number) =>
+      group(
+        [
+          createShape({ x: 0, y: 0, width: 400, height: 300 }),
+          text('heading', `Sample ${n}`, { x: 20, y: 20, width: 360, height: 50, fontSize: 36 }),
+          text('body', `Sample detail ${n}`, {
+            x: 20,
+            y: 90,
+            width: 360,
+            height: 40,
+            fontSize: 24,
+          }),
+        ],
+        { role: 'item', x: n * 450, y: 0, width: 400, height: 300 },
+      )
+    const tpl = {
+      width: W,
+      height: H,
+      pages: [
+        page([
+          text('title', 'Sample features', {
+            x: 100,
+            y: 60,
+            width: 1600,
+            height: 100,
+            fontSize: 72,
+          }),
+          group([tplItem(0), tplItem(1), tplItem(2)], {
+            role: 'collection',
+            x: 100,
+            y: 300,
+            width: 1300,
+            height: 300,
+          }),
+        ]),
+      ],
+    }
+    const srcItem = (n: number) =>
+      group([text('heading', `Feature ${n}`), text('body', `Why ${n} matters`, { y: 80 })], {
+        role: 'item',
+        x: n * 300,
+      })
+    const source = deck([
+      page([
+        text('title', 'Five features'),
+        group([0, 1, 2, 3, 4].map(srcItem), { role: 'collection', y: 300, width: 1500 }),
+      ]),
+    ])
+    const { pages } = keepContent(source, tpl, { measurer })
+    const coll = pages[0]!.elements.find((e): e is GroupElement => e.type === 'group')!
+    expect(coll.children).toHaveLength(5)
+    expect(textOf(pages[0]!)).toEqual([
+      'Five features',
+      ...[0, 1, 2, 3, 4].flatMap((n) => [`Feature ${n}`, `Why ${n} matters`]),
+    ])
+    // each item keeps the template's item design and the items stay on the page
+    for (const item of coll.children as GroupElement[]) {
+      expect(item.children[0]!.type).toBe('shape')
+      expect(coll.x + item.x + item.width).toBeLessThanOrEqual(W)
+      expect(coll.y + item.y + item.height).toBeLessThanOrEqual(H)
+    }
+  })
+
+  it('a collection with fewer items uses the template’s first places', () => {
+    const items = [0, 1, 2].map((n) => ({ x: n * 450, y: 0, width: 400, height: 300 }))
+    expect(gridPlaces(items, 2, SIZE)).toEqual({
+      places: [
+        { x: 0, y: 0 },
+        { x: 450, y: 0 },
+      ],
+      scale: 1,
+    })
+    // a row with room continues as a row; past the page it shrinks
+    const row = gridPlaces(items, 4, SIZE)
+    expect(row.places.map((p) => p.y)).toEqual([0, 0, 0, 0])
+    expect(row.scale).toBe(1)
+    const tight = gridPlaces(items, 6, { width: 1600, height: 400 })
+    expect(tight.scale).toBeLessThan(1)
+  })
+
+  it('text that does not fit shrinks', () => {
+    const long = Array.from({ length: 30 }, (_, i) => `Point number ${i} of the plan`).join('\n')
+    const source = deck([page([text('title', 'Plan'), text('body', long)])])
+    const { pages, fit } = keepContent(source, template(), { measurer })
+    const body = texts(pages[0]!)[1]!
+    expect(body.autofit).toBe('shrink')
+    expect(body.fontScale).toBeLessThan(1)
+    expect(body.height).toBe(600)
+    expect(fit).toContain(body.id)
+    // the largest step that fits: this one fits, the one above it does not
+    expect(textHeight(body, measurer)).toBeLessThanOrEqual(600.5)
+    const bigger = { ...body, fontScale: body.fontScale! + 0.075 }
+    expect(textHeight(bigger, measurer)).toBeGreaterThan(600)
+  })
+
+  it('a growing box takes the room down to the next element, then shrinks', () => {
+    const el = createText({ text: 'x', width: 400, fontSize: 40, lineHeight: 1 })
+    expect(textHeight(el, measurer)).toBe(40)
+    expect(shrinkStep(el, 40, measurer)).toBeNull()
+    const words = createText({ text: 'aaaa '.repeat(40), width: 400, fontSize: 40, lineHeight: 1 })
+    // 20 chars of 20 px per line: 10 lines
+    expect(textHeight(words, measurer)).toBe(400)
+    expect(shrinkStep(words, 200, measurer)).toEqual({ fontScale: 0.7, lnSpcReduction: 0.2 })
+
+    const tpl = {
+      width: W,
+      height: H,
+      pages: [
+        page([
+          text('title', 'Sample', {
+            x: 100,
+            y: 100,
+            width: 800,
+            height: 60,
+            fontSize: 48,
+            lineHeight: 1,
+          }),
+          createShape({ x: 100, y: 400, width: 800, height: 10 }),
+        ]),
+      ],
+    }
+    // three lines (144 px) fit above the rule at y 400: the box grows
+    const three = deck([
+      page([text('title', 'w'.repeat(33) + ' ' + 'w'.repeat(33) + ' ' + 'w'.repeat(33))]),
+    ])
+    const grown = texts(keepContent(three, tpl, { measurer }).pages[0]!)[0]!
+    expect(grown.autofit).toBeUndefined()
+    expect(grown.height).toBe(144)
+    // ten lines do not: the box stops at the rule and shrinks
+    const ten = deck([page([text('title', ('w'.repeat(33) + ' ').repeat(10))])])
+    const shrunk = texts(keepContent(ten, tpl, { measurer }).pages[0]!)[0]!
+    expect(shrunk.autofit).toBe('shrink')
+    expect(shrunk.height).toBeCloseTo(400 - 48 * 0.3 - 100)
+  })
+
+  it('content with no slot goes to the notes', () => {
+    const source = deck([
+      page(
+        [
+          text('title', 'Plan'),
+          text('body', 'First body'),
+          text('body', 'Second body', { y: 400 }),
+          text('quote', 'A quote', { y: 600 }),
+          createImage({ role: 'picture', src: 'a.png', x: 1800, y: 900, width: 300, height: 200 }),
+        ],
+        { notes: 'Speaker notes' },
+      ),
+    ])
+    const tpl = { width: W, height: H, pages: [template().pages[1]!] }
+    const result = keepContent(source, tpl)
+    const p = result.pages[0]!
+    expect(textOf(p)).toEqual(['Plan', 'First body'])
+    expect(p.notes).toBe('Speaker notes\n\nSecond body\n\nA quote')
+    expect(result.moved).toBe(2)
+    // a picture with no frame stays at its size, moved inside the page
+    const img = p.elements.find((e): e is ImageElement => e.type === 'image')!
+    expect([img.src, img.width, img.height, img.x, img.y]).toEqual([
+      'a.png',
+      300,
+      200,
+      W - 300,
+      H - 200,
+    ])
+    expect(result.placed).toBe(1)
+  })
+
+  it('unused sample text goes, an unused placeholder stays empty, sample artwork stays', () => {
+    const tpl = template()
+    tpl.pages[2]!.elements.push(
+      text(undefined, 'Sample caption', {
+        placeholder: 'body',
+        x: 80,
+        y: 600,
+        width: 800,
+        height: 80,
+      }),
+    )
+    const source = deck([page([text('title', 'Only a title')], { role: 'picture' })])
+    const p = keepContent(source, { ...tpl, pages: [tpl.pages[2]!] }).pages[0]!
+    expect(textOf(p)).toEqual(['Only a title', ''])
+    expect(texts(p)[1]!.placeholder).toBe('body')
+    expect(p.elements.some((e) => e.type === 'image' && e.src === 'asset:sample.webp')).toBe(true)
+  })
+
+  it('redesigns one page only', () => {
+    const source = threeSlides()
+    const result = keepContent(source, template(), { only: 2 })
+    expect(result.pages).toHaveLength(1)
+    expect(result.pages[0]!.id).toBe(source.pages[2]!.id)
+    expect(result.chosen).toEqual([2])
+  })
+
+  it('fits the template to the deck’s size', () => {
+    const source = { ...threeSlides(), width: 1440, height: 1080 }
+    const { pages } = keepContent(source, template())
+    for (const p of pages)
+      for (const el of p.elements) expect(el.x + el.width).toBeLessThanOrEqual(1440 + 1)
+  })
+})
+
+describe('content', () => {
+  it('extracts in reading order with emphasis only', () => {
+    const c = pageContent(threeSlides().pages[1]!, SIZE, 1, 3)
+    expect(c.role).toBe('content')
+    expect(c.items.map((i) => i.role)).toEqual(['title', 'body'])
+  })
+
+  it('a picture covers its frame at its focus', () => {
+    // a wide picture in a square frame: the focus decides the pan
+    expect(coverCrop({ width: 100, height: 100 }, 2, { x: 0.25, y: 0.5 })).toEqual({
+      cropX: 0,
+      cropY: 0.5,
+    })
+    expect(coverCrop({ width: 100, height: 100 }, 2, { x: 0.5, y: 0.5 })).toEqual({
+      cropX: 0.5,
+      cropY: 0.5,
+    })
+    expect(coverCrop({ width: 100, height: 100 }, 2, { x: 0.9, y: 0.5 })).toEqual({
+      cropX: 1,
+      cropY: 0.5,
+    })
+  })
+})
