@@ -47,7 +47,8 @@ import {
   type DocsLegacyConverter,
 } from './docs-formats'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
-import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
@@ -115,6 +116,9 @@ export async function mountEditor(
     if (failures.length) throw new AggregateError(failures, 'Failed to release the Docs editor')
   }
   try {
+    // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md)
+    setAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
+    cleanups.push(() => setAltChunkHtmlConverter(null))
     const mime = docsMimeType(sourceFormat)
     const markdownFile = sourceFormat === 'md'
     const textFile = markdownFile || sourceFormat === 'txt' || sourceFormat === 'html'

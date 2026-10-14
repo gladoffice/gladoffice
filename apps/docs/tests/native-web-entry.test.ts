@@ -1499,3 +1499,36 @@ it('late body failure becomes the shell failure panel and never saves', async ()
   expect(ctx.onDirty).not.toHaveBeenCalled()
   expect(ctx.platform.files.save).not.toHaveBeenCalled()
 })
+
+it('Docs browser entry shows an HTML altChunk', async () => {
+  const zip = await JSZip.loadAsync((await docx()).bytes)
+  const body = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    body.replace('<w:p><w:r><w:t>Original document.', '<w:altChunk r:id="rIdChunk"/>$&'),
+  )
+  zip.file(
+    'word/afchunk.htm',
+    '<html><body><h2>Embedded heading</h2><p>From HTML.</p></body></html>',
+  )
+  const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdChunk" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk" Target="afchunk.htm"/></Relationships>',
+    ),
+  )
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace('</Types>', '<Default Extension="htm" ContentType="text/html"/></Types>'),
+  )
+  const file = { ...(await docx()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+  const view = await open(file)
+  const editor = await editorReady()
+  expect(editor.state.doc.textContent).toContain('Embedded heading')
+  expect(editor.state.doc.textContent).toContain('From HTML.')
+  // untouched: the original bytes, chunk and all
+  expect((await view.handle.save()).bytes).toEqual(file.bytes)
+})
