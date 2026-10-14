@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20954-exercise-book-pomegranate.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create an original cut-paper collage asset for a Persian Yalda family invitation, no lettering of any kind. Subject: an open grey-green school exercise book with thin ruled lines and visibly cut uneven page edges; a beautiful crimson pomegranate made of layered torn paper grows diagonally from its central fold, with detailed seed clusters and leaves, a small pencil and loose crimson paper offcuts. Top-down view, asymmetrical diagonal composition centered on canvas, objects isolated with generous clear margins. Diffuse winter morning light, tactile paper fibers, subtle dimensional shadows. Restrained palette: pale sage grey #DDE5DE, dark green-grey #243B33, neutral off-white #F3F6F0, one crimson accent #963B47. Entire background transparent. Scholarly, intimate and festive; hand-cut editorial collage with realistic material texture, never generic geometric clip-art. No words, letters, numbers, watermark, brands, faces or additional motifs.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1374,
+      "height": 1145,
+      "bytes": 338570
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "invitation-yalda-night-pomegranate-g2239": "invitation-local1000-yalda-night-pomegranate-g20954"
+    }
+  }
+}
