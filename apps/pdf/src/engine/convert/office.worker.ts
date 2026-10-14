@@ -12,11 +12,13 @@ import {
 } from '@gladoffice/pdf2docx';
 import { configurePdfium, getPdfium, type PdfiumSource } from '../pdfium/module';
 import type { OfficeTarget } from './office';
+import type { OcrAssets } from '../ocr';
 
 export interface OfficeRequest {
   bytes: Uint8Array;
   target: OfficeTarget;
   source: PdfiumSource;
+  ocr?: { assets: OcrAssets; langs?: string[]; baseUrl: string };
 }
 
 export type OfficeResponse =
@@ -41,18 +43,27 @@ host.onmessage = async ({ data }) => {
       onProgress: (page: number, total: number) =>
         host.postMessage({ type: 'progress', page, total }),
     };
+    let bytes = data.bytes;
+    if (data.ocr) {
+      const [{ prepareOfficePdf }, { configureFonts }] = await Promise.all([
+        import('./officeOcr'),
+        import('../../web/fonts'),
+      ]);
+      configureFonts(undefined, data.ocr.baseUrl);
+      bytes = await prepareOfficePdf(bytes, { ...data.ocr, onProgress: options.onProgress });
+    }
     const result =
       data.target === 'docx'
-        ? await convertPdfToDocx(data.bytes, options).then((r) => ({
+        ? await convertPdfToDocx(bytes, options).then((r) => ({
             bytes: r.docx,
             scanned: r.scannedDocument,
           }))
         : data.target === 'pptx'
-          ? await convertPdfToPptx(data.bytes, options).then((r) => ({
+          ? await convertPdfToPptx(bytes, options).then((r) => ({
               bytes: r.pptx,
               scanned: r.scannedDocument,
             }))
-          : await convertPdfToXlsx(data.bytes, options).then((r) => ({
+          : await convertPdfToXlsx(bytes, options).then((r) => ({
               bytes: r.xlsx,
               scanned: r.scannedDocument,
             }));

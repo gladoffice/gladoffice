@@ -47,7 +47,7 @@ export async function createOcrWorker(
 }
 
 function imageInput(png: Uint8Array): Blob | Buffer {
-  if (typeof window !== 'undefined' && typeof Blob !== 'undefined')
+  if (typeof process === 'undefined' || !process.versions?.node)
     return new Blob([png as BlobPart], { type: 'image/png' });
   return Buffer.from(png.buffer, png.byteOffset, png.byteLength);
 }
