@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis, dropFile } from './helpers'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { closeActive, editor, fallbackFileApis, dropFile, repoRoot } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -120,4 +122,129 @@ test('settings stay local and AI settings require explicit intent', async ({ pag
   await expect(page.locator('#ai-panel')).not.toContainText('could not load')
   await page.getByRole('button', { name: 'Close AI settings' }).click()
   await expect(page.locator('#ai-dialog')).not.toBeVisible()
+})
+
+/** Save the active design by download and read its size. */
+async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number, number]> {
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 60_000,
+  })
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
+  const next = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  const doc = JSON.parse(await readFile(path, 'utf8')) as { width: number; height: number }
+  return [doc.width, doc.height]
+}
+
+test('New Design opens at a chosen size, or at a custom size', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const sizes = page.getByRole('button', { name: 'More design sizes' })
+  await sizes.click()
+  await page.getByRole('menuitem', { name: /^Instagram story/ }).click()
+  expect(await savedDesignSize(page, testInfo)).toEqual([1080, 1920])
+  await closeActive(page)
+  // the keyboard opens the menu and walks it
+  await sizes.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem').first()).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Custom size' })
+  await dialog.getByLabel('Width (px)').fill('600')
+  await dialog.getByLabel('Height (px)').fill('9000')
+  await expect(dialog.getByRole('button', { name: 'Create' })).toBeDisabled()
+  await dialog.getByLabel('Height (px)').fill('400')
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  expect(await savedDesignSize(page, testInfo)).toEqual([600, 400])
+})
+
+test('the Home template search opens the gallery with its results', async ({ page }) => {
+  await page.goto('/')
+  const search = page.locator('#template-search')
+  const gallery = page.locator('#template-gallery')
+  // words in other languages find templates too (the multilingual search data)
+  for (const words of ['poster', '海报']) {
+    await search.fill(words)
+    await search.press('Enter')
+    await expect(gallery).toBeVisible()
+    await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue(words)
+    // the multilingual search data is large: the first search waits for it
+    await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
+    await gallery.getByRole('button', { name: 'Close' }).first().click()
+    await expect(gallery).toBeHidden()
+  }
+})
+
+test('a template link opens its preview, and Copy link gives it back', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  const [first] = JSON.parse(
+    await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
+  ) as { id: string; name: string }[]
+  if (browserName === 'chromium')
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto(`/#/templates/${first!.id}`)
+  const preview = page.getByRole('dialog', { name: first!.name })
+  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await preview.getByRole('button', { name: 'Copy link' }).click()
+  await expect(preview.getByRole('button', { name: 'Link copied.' })).toBeVisible()
+  if (browserName === 'chromium')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
+      new RegExp(`#/templates/${first!.id}$`),
+    )
+  await preview.getByRole('button', { name: 'Close' }).click()
+  await expect(preview).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$/)
+  // a link to nothing says so
+  await page.goto('/#/templates/no-such-template')
+  await expect(page.locator('#notices')).toContainText('This template link leads nowhere')
+  await expect(page).toHaveURL(/#\/home$/)
+})
+
+test('a recent file can be starred, sorted by name and removed on its own', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const paths = ['b-notes.txt', 'a-notes.txt', 'c-notes.txt'].map((name) =>
+    testInfo.outputPath(name),
+  )
+  for (const path of paths) await writeFile(path, path)
+  for (const path of paths) {
+    const chooser = page.waitForEvent('filechooser')
+    if (await page.locator('.tab').count())
+      await page.getByRole('button', { name: 'GladOffice home' }).click()
+    await page.getByRole('button', { name: 'Open file', exact: false }).click()
+    await (await chooser).setFiles(path)
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
+      path.split(/[\\/]/).pop()!,
+    )
+    await closeActive(page)
+  }
+  await page
+    .getByRole('button', { name: 'GladOffice home' })
+    .click()
+    .catch(() => {})
+  const names = () => page.locator('.recent-file-name').allTextContents()
+  await expect(page.locator('.recent-file-name')).toHaveCount(3)
+  expect(await names()).toEqual(['c-notes.txt', 'a-notes.txt', 'b-notes.txt'])
+  await page.getByRole('combobox', { name: 'Sort recent files' }).selectOption('name')
+  expect(await names()).toEqual(['a-notes.txt', 'b-notes.txt', 'c-notes.txt'])
+  await page.getByRole('button', { name: 'Star “c-notes.txt”' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Remove the star from “c-notes.txt”' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  expect(await names()).toEqual(['c-notes.txt', 'a-notes.txt', 'b-notes.txt'])
+  await page.getByRole('button', { name: 'Remove “a-notes.txt” from the list' }).click()
+  await expect(page.locator('.recent-file-name')).toHaveCount(2)
+  // the order and the star are remembered
+  await page.reload()
+  await expect(page.locator('.recent-file-name')).toHaveCount(2)
+  expect(await names()).toEqual(['c-notes.txt', 'b-notes.txt'])
+  await expect(page.getByRole('combobox', { name: 'Sort recent files' })).toHaveValue('name')
 })

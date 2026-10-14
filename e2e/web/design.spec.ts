@@ -490,3 +490,36 @@ test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
   // shapes, lines and pictures (SVG rasterised) all made it into the file
   await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
 })
+
+test('a design in Recent files shows a thumbnail of its first page', async ({ page }) => {
+  const doc = createDocument({ width: 1080, height: 1080 })
+  doc.pages[0]!.background = '#d33922'
+  await dropFile(
+    page,
+    'Thumbnail.gladoffice',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  await designReady(page)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  const row = page.locator('.recent-files li', { hasText: 'Thumbnail.gladoffice' })
+  const thumbnail = row.locator('img.recent-thumbnail')
+  await expect(thumbnail).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 30_000 })
+  // drawn from the page: its middle is the page's red
+  const pixel = await thumbnail.evaluate(async (img: HTMLImageElement) => {
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    const context = canvas.getContext('2d')!
+    context.drawImage(img, 0, 0)
+    return [...context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data]
+  })
+  expect(pixel[0]).toBeGreaterThan(180)
+  expect(pixel[1]).toBeLessThan(110)
+  // a reload shows the stored picture
+  await page.reload()
+  await expect(
+    page.locator('.recent-files li', { hasText: 'Thumbnail.gladoffice' }).locator('img'),
+  ).toHaveAttribute('src', /^data:image\/jpeg/)
+})

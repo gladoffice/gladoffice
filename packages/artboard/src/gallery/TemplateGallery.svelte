@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { inView } from '@gladoffice/ui/in-view'
@@ -26,6 +27,7 @@
     category = $bindable(),
     query = $bindable(''),
     view = DEFAULT_TEMPLATE_VIEW,
+    previewActions,
   }: {
     library: TemplateLibrary
     /** open the template as a new design (the host decides how) */
@@ -36,6 +38,8 @@
     query?: string
     /** which facets filter the gallery and badge the cards */
     view?: TemplateView
+    /** the host's controls in a card's preview */
+    previewActions?: Snippet<[TemplateMeta]>
   } = $props()
 
   const index = $derived(library.index)
@@ -271,7 +275,7 @@
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} {library} {onOpen} badges={view.badges} />
+              <TemplateCard {meta} {library} {onOpen} badges={view.badges} {previewActions} />
             {/each}
           </div>
           {#if shown < results.length}

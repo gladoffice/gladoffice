@@ -1,10 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { gladofficeLogo } from '../brand'
+  import { tick } from 'svelte'
+  import { gladofficeLogo, version } from '../brand'
   import { fileTile, githubMark, icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import { workspace, ai, activate, activeTab, closeTab, type Tab } from '../lib/workspace.svelte'
+  import {
+    workspace,
+    ai,
+    activate,
+    activeTab,
+    closeTab,
+    moveTab,
+    type Tab,
+  } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import LanguageMenu from './LanguageMenu.svelte'
 
@@ -13,10 +22,79 @@
   let online = $state(navigator.onLine)
   let strip: HTMLElement
 
+  // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
+  let announcement = $state('')
+  async function move(tab: Tab, index: number, refocus: boolean): Promise<void> {
+    const before = workspace.tabs.indexOf(tab)
+    moveTab(tab, index)
+    const after = workspace.tabs.indexOf(tab)
+    if (after === before) return
+    announcement = t('tabMoved', { name: tab.title, n: after + 1, count: workspace.tabs.length })
+    // the strip moved the button, which takes its focus away
+    if (refocus) {
+      await tick()
+      document.getElementById(`tab-${tab.id}`)?.focus()
+    }
+  }
+
+  // A mouse or pen drag moves a tab; under 6 px a press stays a click. Touch scrolls.
+  let drag = $state<{ tab: Tab; pointer: number; x: number; moved: boolean }>()
+  let dragged = false
+  function pointerdown(event: PointerEvent, tab: Tab): void {
+    dragged = false
+    if (event.button !== 0 || event.pointerType === 'touch') return
+    if ((event.target as Element).closest('.tab-close')) return
+    drag = { tab, pointer: event.pointerId, x: event.clientX, moved: false }
+  }
+  function pointermove(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointer) return
+    const button = document.getElementById(`tab-${drag.tab.id}`)
+    if (!button) return
+    if (!drag.moved) {
+      if (Math.abs(event.clientX - drag.x) < 6) return
+      drag.moved = true
+      button.setPointerCapture(event.pointerId)
+    }
+    const own = button.getBoundingClientRect()
+    const buttons = [...strip.querySelectorAll<HTMLElement>('[role="tab"]')]
+    for (const [index, other] of buttons.entries()) {
+      if (other === button) continue
+      const rect = other.getBoundingClientRect()
+      if (event.clientX < rect.left || event.clientX > rect.right) continue
+      // past the middle of the tab it is dragged over, from either side
+      const middle = rect.left + rect.width / 2
+      const past = rect.left > own.left ? event.clientX > middle : event.clientX < middle
+      if (past) void move(drag.tab, index, false)
+      break
+    }
+  }
+  function pointerup(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointer) return
+    dragged = drag.moved
+    drag = undefined
+  }
+
   function tabKeydown(event: KeyboardEvent, tab: Tab): void {
     if (event.key === 'Delete') {
       event.preventDefault()
       void closeTab(tab)
+      return
+    }
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+    ) {
+      event.preventDefault()
+      const index = workspace.tabs.indexOf(tab)
+      const forward = (event.key === 'ArrowRight') !== (document.dir === 'rtl')
+      const target =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? workspace.tabs.length - 1
+            : index + (forward ? 1 : -1)
+      void move(tab, target, true)
       return
     }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -37,12 +115,19 @@
   }
 </script>
 
-<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
+<svelte:window
+  ononline={() => (online = true)}
+  onoffline={() => (online = false)}
+  onpointermove={pointermove}
+  onpointerup={pointerup}
+  onpointercancel={pointerup}
+/>
 
 <header class="shell-bar">
   <button
     class="brand"
     aria-label={t('brandHome')}
+    title="GladOffice {version}"
     aria-current={workspace.active === 'home' ? 'page' : undefined}
     onclick={() => activate('home')}>{@html gladofficeLogo}</button
   >
@@ -52,13 +137,20 @@
         id="tab-{tab.id}"
         class="tab {tab.kind}"
         class:is-dirty={tab.dirty}
+        class:is-dragged={drag?.moved && drag.tab === tab}
         role="tab"
         aria-controls="panel-{tab.id}"
         aria-selected={workspace.active === tab.id}
         tabindex={workspace.active === tab.id ? 0 : -1}
         title="{tab.title} — {tab.status}"
-        onclick={(event) =>
-          (event.target as Element).closest('.tab-close') ? closeTab(tab) : activate(tab.id)}
+        aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
+        onpointerdown={(event) => pointerdown(event, tab)}
+        onclick={(event) => {
+          // the click that ends a drag is not a click
+          if (dragged) return void (dragged = false)
+          if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
+          else activate(tab.id)
+        }}
         onauxclick={(event) => {
           if (event.button === 1) {
             event.preventDefault()
@@ -78,6 +170,7 @@
       >
     {/each}
   </div>
+  <span class="visually-hidden" role="status">{announcement}</span>
   <div class="shell-tools">
     <span
       class="connection"
