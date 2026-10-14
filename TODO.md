@@ -86,7 +86,7 @@
 - [ ] Sheets 里仍是 React 的部分：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」。
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。
-- [x] PDF 转 Office 时扫描页接已有的 OCR（2026-10-14）：Word/PowerPoint 使用同源 OCR，在临时副本上用可编辑文字替换扫描页图像，未识别出文字时保留图像；原 PDF 不变，规格见 `docs/spec/pdf-office-ocr.md`。4190 生产预览的 4 条 OCR 验收及 2 条 PDF 转换回归全部通过，覆盖混合页面、取消、资源失败后重试和真实会议纪要；下载的 Word/PowerPoint 经 LibreOffice 渲染检查可读。PDF 全包 1,319 条单测通过、1 条跳过（2 条超时隔离重跑通过，偶发），类型检查、lint 和格式检查通过。
+- [x] PDF 转 Office 时扫描页接已有的 OCR（2026-10-14）：Word/PowerPoint 使用同源 OCR，在临时副本上用可编辑文字替换扫描页图像，未识别出文字时保留图像；原 PDF 不变，规格见 `docs/spec/pdf-office-ocr.md`。4190 生产预览的 4 条 OCR 验收及 2 条 PDF 转换回归全部通过，覆盖混合页面、取消、资源失败后重试和真实会议纪要；下载的 Word/PowerPoint 经 LibreOffice 渲染检查可读。PDF 全包 1,319 条单测通过、1 条跳过（2 条超时隔离重跑通过，偶发），类型检查、lint 和格式检查通过。 生产构建及浏览器包图检查通过（首屏 59.9 KiB Brotli）。
 - [ ] 依赖告警（`bun audit`，2026-10-13 逐项按调用路径判断后暂留）：`node-forge` 1.4.0 没有修复版，PDF 签名验证已改为自己比对规范的 DigestInfo（`rsaSignatureVerifies`），出修复版后升级；`katex` 0.16→0.18 跨版本、只在已有原型污染时才有影响，下次升级 Docs 公式时一起升；`@grpc/grpc-js` 是 Univer 协议包的依赖，只在 Node 服务端用，不进网页包，随 Univer 升级；`brace-expansion`、`braces`、`source-map-js`、`image-size`（pptxgenjs 只在 Node 下读本地图片尺寸）是开发或构建工具链，修复版满两周后用 overrides 升级。
 - [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。
 
