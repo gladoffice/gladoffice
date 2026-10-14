@@ -120,7 +120,7 @@ export function SignDialog({
           </div>
           {id ? (
             <div className="flex items-center justify-between gap-2 text-[13px]">
-              <span data-testid="sign-id-label">
+              <span className="min-w-0 flex-1 break-words" data-testid="sign-id-label">
                 {idLabel}
                 {id.selfSigned && (
                   <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800">

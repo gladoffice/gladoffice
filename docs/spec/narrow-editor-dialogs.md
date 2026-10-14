@@ -14,8 +14,11 @@ retain a usable editing width when categories are added. Table, page, reference,
 formatting and preference dialogs retain all options, cancellation and undo.
 
 PDF dialogs wrap action rows and reflow multi-column forms. File selectors, long
-filenames and signature canvases fit their available width. Signing, page tools,
-decorations, printing, conversion and security retain their existing operations.
+filenames, loaded digital identity names and signature canvases fit their available
+width. Signing, page tools, decorations, printing, conversion and security retain
+their existing operations.
+The image crop, cutout and opacity cards constrain their grid to the viewport so
+the preview, all four crop handles and both footer actions stay reachable.
 
 Code & Text uses CodeMirror's Find/Replace and Go to Line panels. These fit the
 source pane, including when a preview is open, and scroll vertically if needed.
@@ -41,6 +44,7 @@ cancellation after checking dialog bounds, every enabled field/action and all ta
 - `PDF phone dialogs keep page tools and export settings reachable`
 - `PDF phone decoration dialogs apply and undo changes`
 - `PDF phone security and signature dialogs remain operable`
+- `PDF phone signing keeps a long loaded identity and its actions inside the dialog`
 - `PDF phone creation comparison and measurement dialogs cancel cleanly`
 - `PDF phone password prompts unlock and remove protection`
 - `PDF phone link and redaction dialogs cancel without changing pages`

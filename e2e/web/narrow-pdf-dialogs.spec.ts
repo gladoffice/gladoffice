@@ -146,6 +146,32 @@ test('PDF phone security and signature dialogs remain operable', async ({ page }
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
 
+test('PDF phone signing keeps a long loaded identity and its actions inside the dialog', async ({
+  page,
+}) => {
+  const { frame } = await openPdf(page)
+  await tab(frame, 'protect')
+  await clickReachable(frame.getByTestId('protect-create-id'))
+  const name = 'AlexandriaLongSignatureNameForPhoneLayout'
+  await frame.getByTestId('create-id-name').fill(name)
+  await frame.getByTestId('create-id-password').fill('phone-password')
+  await frame.getByTestId('create-id-confirm').fill('phone-password')
+  await inspectPhoneDialog(frame.getByTestId('create-id-dialog'))
+  const download = page.waitForEvent('download')
+  await clickReachable(frame.getByTestId('create-id-submit'))
+  await download
+  await expect(frame.getByTestId('create-id-dialog')).toBeHidden()
+  await clickReachable(frame.getByTestId('protect-certify'))
+  const dialog = frame.getByTestId('sign-dialog')
+  await expect(dialog.getByTestId('sign-id-label')).toContainText(name)
+  await inspectPhoneDialog(dialog)
+  await clickReachable(dialog.getByRole('button', { name: 'Change', exact: true }))
+  await expect(dialog.getByTestId('sign-id-label')).toHaveCount(0)
+  await inspectPhoneDialog(dialog)
+  await dismissPhoneDialog(dialog)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
 test('PDF phone creation comparison and measurement dialogs cancel cleanly', async ({ page }) => {
   const { frame, bytes } = await openPdf(page)
   await tab(frame, 'convert')
@@ -189,8 +215,16 @@ test('PDF phone creation comparison and measurement dialogs cancel cleanly', asy
   dialog = frame.getByRole('dialog')
   await expect(dialog.getByTestId('measure-canvas')).toBeVisible()
   await inspectPhoneDialog(dialog)
-  await dialog.getByTestId('measure-canvas').scrollIntoViewIfNeeded()
-  await expectChromeRegion(dialog.getByTestId('measure-canvas'))
+  const preview = dialog.getByTestId('measure-canvas').locator('../..')
+  await preview.scrollIntoViewIfNeeded()
+  await expectChromeRegion(preview)
+  const box = (await preview.boundingBox())!
+  await page.mouse.click(box.x + 30, box.y + 30)
+  await page.mouse.click(box.x + 100, box.y + 80)
+  await expect(dialog.getByTestId('measure-result')).toHaveText(/\d.*mm/)
+  await expect(
+    dialog.getByRole('button', { name: en.measure.undoPoint, exact: true }),
+  ).toBeEnabled()
   await clickReachable(dialog.getByRole('button', { name: 'Close', exact: true }).last())
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
