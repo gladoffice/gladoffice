@@ -23,12 +23,25 @@
       "width": 1254,
       "height": 1254,
       "bytes": 349790
+    },
+    "local1000-20852-market-ofrenda.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Create a wide panoramic text-free collage illustration for a Jalatlaco, Oaxaca community Day of the Dead procession poster. Original handmade cut-paper and gouache artwork: at left an abundant low bunch of detailed orange cempasuchil marigolds with narrow serrated green leaves and multiple ruffled petals; middle a pair of slender beeswax candles on a low terracotta dish, their small flames visible; at right three golden oval Oaxacan pan de yema breads in an open woven palm market basket, bread surface has fine hand-painted baked texture with sesame seed details and no faces. All these pieces form ONE loosely overlapping horizontal market-ofrenda still life, rather than isolated icons. Dark forest green #103D33 background, exactly flat edge background color so it visually joins the poster. Marigold orange #F2A623 main accent, bread ochre, pale yellow candlelight #FBE7BD, terracotta #D2643C secondary accent. Tangible irregular hand-cut edges, dense dry gouache/paper fiber texture, tiny lifted-paper shadows, striking artisanal printed collage. Composition in a very wide 3:1 panorama, objects fill middle 80% with modest green negative space at all outer edges. Eye-level market still-life view, dusk candlelight but no photographic glow. Festive and communal, no skulls, no people, no words, letters, numbers or logos, no frame.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 307016
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "card-nonprofit-charity-swiss-international-g737": "card-local1000-nonprofit-charity-swiss-international-g20833",
-      "invitation-korean-doljanchi-firstbirthday": "invitation-local1000-korean-doljanchi-firstbirthday-g20850"
+      "invitation-korean-doljanchi-firstbirthday": "invitation-local1000-korean-doljanchi-firstbirthday-g20850",
+      "poster-jalatlaco-muerteada-comparsa-g1964": "poster-local1000-jalatlaco-muerteada-comparsa-g20852"
     }
   }
 }
