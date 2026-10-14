@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20787-dawn-track.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a text-free original editorial gouache sports illustration, wide landscape 3:2. Subject: empty outdoor athletics running track just before sunrise, seen extremely low beside the starting blocks; a close cropped pair of unbranded worn running shoes and metal starting blocks occupy the lower right, track lanes converge towards a straight low horizon and small silhouetted stadium bleachers. Composition: sky is flat warm vermilion #DF5438 across the upper 35 percent, strong horizontal split to deep teal #123E45 ground, ivory #F4EEE2 lane markings sweep dramatically from foreground to distance; keep left upper sky calm. Light: low dawn side light, long shadows, no glowing lens effects. Medium: tactile opaque gouache with decisive brush strokes and scuffed sports-surface grain, restrained ochre highlights. Mood: quiet disciplined anticipation. No words, letters, numerals, logos, signs, people, watermark, or photorealism.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 333994
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "mobile-video-motivation-quote-flat-geometric-g254": "mobile-video-local1000-motivation-quote-flat-geometric-g20787"
+    }
+  }
+}
