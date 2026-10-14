@@ -1338,4 +1338,14 @@ export default {
   'The presentation conversion was cancelled.': 'تم إلغاء تحويل العرض التقديمي.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'يتطلب فتح ملفات .ppt و.odp محوّل ملفات المكتب، وهو غير متوفر هنا.',
+  'Apply to every slide': 'تطبيق على كل الشرائح',
+  'Apply to this slide': 'تطبيق على هذه الشريحة',
+  'Keeps your content': 'يحتفظ بمحتواك',
+  'Use the template’s sample content': 'استخدام المحتوى النموذجي للقالب',
+  'Replaces every slide': 'يستبدل كل الشرائح',
+  'Template applied. Moved to the notes: {count}.': 'تم تطبيق القالب. نُقل إلى الملاحظات: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
 } satisfies Record<MessageKey, string>

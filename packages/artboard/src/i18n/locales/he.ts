@@ -1336,4 +1336,14 @@ export default {
   'The presentation conversion was cancelled.': 'המרת המצגת בוטלה.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'פתיחת קבצי .ppt ו-.odp דורשת את ממיר קבצי המשרד, שאינו זמין כאן.',
+  'Apply to every slide': 'החלה על כל השקופיות',
+  'Apply to this slide': 'החלה על שקופית זו',
+  'Keeps your content': 'שומר על התוכן שלך',
+  'Use the template’s sample content': 'שימוש בתוכן הדוגמה של התבנית',
+  'Replaces every slide': 'מחליף את כל השקופיות',
+  'Template applied. Moved to the notes: {count}.': 'התבנית הוחלה. הועבר להערות: {count}.',
+  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+    'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
+  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+    'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
 } satisfies Record<MessageKey, string>
