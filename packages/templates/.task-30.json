@@ -11,11 +11,24 @@
       "width": 1374,
       "height": 1145,
       "bytes": 338570
+    },
+    "local1000-20970-relay-timekeeper.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create a sophisticated original cut-paper collage illustration for a trail relay champion certificate. A large analog sports stopwatch, angled subtly, behind one finely detailed trail-running shoe viewed from its outer side, with a loop of timekeeper lanyard and torn dark-green contour-map paper. The stopwatch dial has fine tick marks and two hands but absolutely NO numerals, words, letters or logo; small secondary dial also unnumbered. Palette: dark forest green #153D32, pale mint #C7E2CC, off-white #EEF3E8, brushed grey green. Tactile layered cut paper with crisp irregular edges, etched shoe tread, lace eyelets and dimensional assembly; highly specific, not icon geometry. Isolated on transparent background, objects centered in a portrait 4:5 silhouette with breathing room around all sides. Soft overcast outdoor light, restrained shadows, energetic sporting mood. No other subjects, no badges, no real brand, no text, no watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 351210
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "invitation-yalda-night-pomegranate-g2239": "invitation-local1000-yalda-night-pomegranate-g20954"
+      "invitation-yalda-night-pomegranate-g2239": "invitation-local1000-yalda-night-pomegranate-g20954",
+      "certificate-sports-competition-neo-brutalist-g809": "certificate-local1000-sports-competition-neo-brutalist-g20970"
     }
   }
 }
