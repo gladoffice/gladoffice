@@ -1,5 +1,17 @@
 {
   "assets": {
+    "local1000-20876-manuscript-margin.webp": {
+      "kind": "texture",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original narrow manuscript margin artwork. A single tall irregular brush drag in muted vermilion red #923F38 on a perfectly plain cool mist grey #E4E7E5 ground, with exquisitely detailed dry bristle trails, pigment pooling, torn fibrils and a thin grey ink wash spreading beside it. This is a non-letter calligraphic gesture: one uninterrupted vertical dragged mark, broader at the bottom, fine at the top; no loops, no glyphs, no symbols, no letters, no numbers. Macro close view of real sumi brush mark on smooth cool grey paper, diffused north daylight, restrained intimate mood. Full image portrait 1:3. Keep the pigment at the left third and a completely blank quiet right two thirds. Only grey ink, grey paper and this one vermilion accent. No pen, hand, objects, flowers, hearts, frame, typography or watermark. The artwork will sit as a slim outer margin beside very large editable Traditional Chinese typography; all final text is external.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 724,
+      "height": 2172,
+      "bytes": 93270
+    },
     "local1000-20979-eclair-relay.webp": {
       "kind": "illustration",
       "method": "native",
@@ -15,7 +27,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "email-french-patisserie-eclair-newsletter-g2098": "email-local1000-french-patisserie-eclair-newsletter-g20979"
+      "email-french-patisserie-eclair-newsletter-g2098": "email-local1000-french-patisserie-eclair-newsletter-g20979",
+      "quote-love-relationships-cutout-paper-g704": "quote-local1000-love-relationships-cutout-paper-g20876"
     }
   }
 }
