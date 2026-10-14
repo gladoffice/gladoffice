@@ -86,7 +86,7 @@ export const tableStrings = defineStrings({
   fr: {
     ribbonTableStyleOptions: 'Options de style de tableau',
     ribbonTableFirstRow: 'Ligne d’en-tête',
-    ribbonTableLastRow: 'Ligne Total',
+    ribbonTableLastRow: 'Ligne des totaux',
     ribbonTableBandedRows: 'Lignes à bandes',
     ribbonTableFirstColumn: 'Première colonne',
     ribbonTableLastColumn: 'Dernière colonne',
