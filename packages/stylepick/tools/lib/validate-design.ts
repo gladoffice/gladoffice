@@ -210,6 +210,26 @@ export function validateDesign(root: string): Issue[] {
 		if (cards.has(preset))
 			err('data/cards.json', `card id "${preset}" collides with /design/${preset}`);
 
+	// Concept-brief word lists (SPEC section 7): at least 60 per list, every language, techniques
+	// match the signature techniques the showcase card offers.
+	const brief = readJson<Record<string, unknown>>('data/brief-words.json', root);
+	for (const list of ['worlds', 'eras', 'purposes', 'signatures']) {
+		const items = (brief[list] ?? []) as Record<string, string>[];
+		if (items.length < 60)
+			err('data/brief-words.json', `${list}: ${items.length} entries, need 60`);
+		for (const dup of duplicates(items.map((x) => x.en ?? '')))
+			err('data/brief-words.json', `${list}: duplicate "${dup}"`);
+		items.forEach((x, i) => {
+			for (const lang of LANGS)
+				if (!x[lang]?.trim()) err('data/brief-words.json', `${list}[${i}]: no ${lang}`);
+		});
+	}
+	const techniques = j<{ signatureTechniques: Named[] }>('motion.json').signatureTechniques.map(
+		(t) => t.id
+	);
+	if (JSON.stringify(brief.techniques) !== JSON.stringify(techniques))
+		err('data/brief-words.json', `techniques must be ${techniques.join(', ')}`);
+
 	// Display names (names.json): every item of each list, in every language (B24).
 	const names = j<{ names: Record<string, Record<string, Record<string, string>>> }>(
 		'names.json'
