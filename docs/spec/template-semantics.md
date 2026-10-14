@@ -218,6 +218,9 @@ items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`
     original text, punctuation and spacing included (no Chinese commas inside Latin
     text). Acceptance: `a name or address kept in a zh translation keeps its original
 punctuation`.
+  - A zh item the check flags as having no Chinese (a romanized name, a reformatted
+    date) goes back to the translator, who either translates it or confirms it with
+    `"confirmed": true` on the job item; a confirmed item skips that check only.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
