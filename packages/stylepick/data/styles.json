@@ -4823,7 +4823,7 @@
   },
   {
     "id": "guochao",
-    "family": "east-asian",
+    "family": "world-contemporary",
     "name": {
       "zh": "国潮",
       "en": "Guochao"
@@ -4932,7 +4932,7 @@
     },
     "core": false,
     "tags": [
-      "克制",
+      "怀旧",
       "大胆"
     ],
     "temperament": {
@@ -5027,7 +5027,7 @@
   },
   {
     "id": "anime-cel",
-    "family": "east-asian",
+    "family": "animation",
     "name": {
       "zh": "赛璐璐动画",
       "en": "Cel animation"
@@ -5035,7 +5035,7 @@
     "core": false,
     "tags": [
       "怀旧",
-      "温和"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -5171,8 +5171,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "黑暗"
+      "老成",
+      "克制"
     ],
     "temperament": {
       "luminance": -1,
@@ -5274,7 +5274,6 @@
     "core": false,
     "tags": [
       "甜美",
-      "克制",
       "怀旧"
     ],
     "temperament": {
@@ -6104,7 +6103,7 @@
     "core": false,
     "tags": [
       "怀旧",
-      "克制"
+      "老成"
     ],
     "temperament": {
       "luminance": 0,
@@ -6157,7 +6156,9 @@
     "note": null,
     "method": "image",
     "regions": [
-      "NO"
+      "NO",
+      "SE",
+      "DK"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -29743,5 +29744,1133 @@
     "stimulus": false,
     "batch": null,
     "copyVoice": true
+  },
+  {
+    "id": "pop-up-book",
+    "family": "craft",
+    "name": {
+      "zh": "立体书",
+      "en": "Pop-up book"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pop-up book spread: printed card cut and folded into layered upright scenery rising from the centre fold, V-folds and paper tabs, crisp edges casting soft shadows across the open pages, bright flat printed colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "paper-sculpture",
+    "family": "craft",
+    "name": {
+      "zh": "白纸浮雕",
+      "en": "White paper sculpture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "White paper sculpture: heavy white paper scored, curled and folded into a shallow relief on a white ground, raking light turning every curve into graded shadow, no other colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "macrame",
+    "family": "craft",
+    "name": {
+      "zh": "绳结编织",
+      "en": "Macramé"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Macramé: natural cotton cord tied in square knots, half-hitch spirals and diamond lattices hanging from a wooden dowel, long combed fringe, cream cord against a warm plaster wall.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "woven-wall-hanging",
+    "family": "craft",
+    "name": {
+      "zh": "手织壁挂",
+      "en": "Woven wall hanging"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Contemporary woven wall hanging: weft-faced tapestry on a frame loom with soumak braids, rya knots and chunky roving, simplified shapes as colour blocks of arches and hills, warp ends and fringe visible.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "crochet",
+    "family": "craft",
+    "name": {
+      "zh": "钩针编织",
+      "en": "Crochet"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Crochet and amigurumi: tight single-crochet cotton yarn with visible V stitches, stuffed rounded forms, granny-square patches and picot edges, soft bright yarn colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "punch-needle",
+    "family": "craft",
+    "name": {
+      "zh": "戳绣与簇绒",
+      "en": "Punch needle and tufting"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Punch-needle and tufted rug: dense wool loops and cut pile in flat colour areas, a carved groove between colours, soft fuzzy surface, playful simplified shapes on a rug or hoop.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "spiral-tie-dye",
+    "family": "craft",
+    "name": {
+      "zh": "螺旋扎染",
+      "en": "Spiral tie-dye"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Spiral tie-dye: cotton twisted and bound into a spiral, rainbow dye wedges radiating from the centre with white resist veins and soft bleeding edges, crumpled cotton texture.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "drip-glaze-stoneware",
+    "family": "craft",
+    "name": {
+      "zh": "流釉粗陶",
+      "en": "Drip-glaze stoneware"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Studio stoneware with reactive drip glaze: speckled buff clay body, thick glossy glaze in two colours running down and pooling at the foot, iron flecks and variegation, wheel-thrown ridges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "terrazzo",
+    "family": "craft",
+    "name": {
+      "zh": "水磨石",
+      "en": "Terrazzo"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Terrazzo: polished pale cement ground scattered with angular chips of marble, glass and stone in three sizes, the subject laid out as zones of different chip mixes separated by thin brass divider strips.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sgraffito-pottery",
+    "family": "craft",
+    "name": {
+      "zh": "剔花陶",
+      "en": "Sgraffito pottery"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sgraffito pottery: a dark slip coat scratched through to the pale clay beneath, crisp carved lines and cleared areas forming bold motifs around a curved vessel, satin clear glaze.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "marquetry",
+    "family": "craft",
+    "name": {
+      "zh": "木片镶嵌画",
+      "en": "Pictorial marquetry"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pictorial marquetry: a picture assembled from cut wood veneers of different species and grain directions, sand-scorched shading at the edges, thin inlaid border stringing, satin finish.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pyrography",
+    "family": "craft",
+    "name": {
+      "zh": "烙画",
+      "en": "Pyrography"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pyrography: an image burned into pale birch wood with a hot pen, stippled and hatched browns from light toast to near black, natural wood grain showing through.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pressed-flowers",
+    "family": "craft",
+    "name": {
+      "zh": "压花",
+      "en": "Pressed flowers"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "甜美",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pressed-flower art: real petals, small flowers, leaves and ferns flattened and dried, arranged into the subject on textured cream paper, translucent veined petals, faded natural colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wire-sculpture",
+    "family": "craft",
+    "name": {
+      "zh": "铁丝线雕",
+      "en": "Wire line sculpture"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wire line sculpture: the subject drawn in the air with one bent black steel wire, hung in front of a white wall, a crisp cast shadow doubling every line.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fuse-beads",
+    "family": "craft",
+    "name": {
+      "zh": "拼豆",
+      "en": "Fuse beads"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fuse-bead craft: small plastic tube beads set on a square pegboard grid and ironed together, each bead a round cell with a centre hole and a soft melted sheen, bright flat pixel-like colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "dither-1bit",
+    "family": "digital",
+    "name": {
+      "zh": "1 位抖动",
+      "en": "1-bit dithering"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer patterns or error-diffusion speckle, crisp square pixels, early compact-computer screen feel.",
+    "avoid": null,
+    "note": "后处理：最近邻缩小到约 512 像素宽，用误差扩散或有序抖动转为纯黑白两色，再最近邻放大。",
+    "method": "image+pixelate",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "plotter-art",
+    "family": "digital",
+    "name": {
+      "zh": "绘图仪线稿",
+      "en": "Pen-plotter drawing"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pen-plotter drawing: thousands of thin, even ink lines drawn by machine on off-white paper, hatching, concentric offsets and wave fills building tone, one or two pen colours, slight ink bleed.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "truchet-tiles",
+    "family": "digital",
+    "name": {
+      "zh": "特吕谢拼砖",
+      "en": "Truchet tiles"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Truchet tile pattern: a square grid of identical tiles, each with quarter-circle arcs rotated by chance, joining into continuous meandering paths, the subject marked by a change of colour, two or three flat colours.",
+    "avoid": null,
+    "note": "优先用代码绘制：方格中每块砖放两段对角的四分之一圆弧，用带种子的伪随机决定旋转方向；主体轮廓内换颜色。",
+    "method": "code",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "voronoi-cells",
+    "family": "digital",
+    "name": {
+      "zh": "泰森多边形",
+      "en": "Voronoi cells"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Voronoi cell mosaic: the plane divided into irregular convex cells around scattered seed points, smaller cells along edges and details, each cell one flat colour sampled from the subject, thin pale gaps.",
+    "avoid": null,
+    "note": "优先用代码绘制：按主体边缘和细节密度撒种子点（带种子的伪随机），计算泰森多边形，每格填该处主体的平均色。",
+    "method": "code",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fractal-flame",
+    "family": "digital",
+    "name": {
+      "zh": "分形火焰",
+      "en": "Fractal flame"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fractal flame art: luminous wispy filaments folding into self-similar spirals and veils on a black ground, smooth colour ramp from deep blue through magenta to amber, fine detail repeating at every scale.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "point-cloud",
+    "family": "digital",
+    "name": {
+      "zh": "点云扫描",
+      "en": "Point-cloud scan"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "3D point-cloud scan: the subject built from millions of tiny dots captured by a laser scanner, hollow see-through surfaces, scan gaps and stray points, coloured by height, floating in a dark void.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "raymarch-shader",
+    "family": "digital",
+    "name": {
+      "zh": "光线步进着色器",
+      "en": "Raymarched shader art"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Raymarched shader art: smooth signed-distance shapes melting into each other, infinite repetition fading into coloured fog, soft shadows and ambient occlusion, clean real-time computer-graphics look.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fui-hud",
+    "family": "digital",
+    "name": {
+      "zh": "科幻界面图形",
+      "en": "Sci-fi interface graphics"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sci-fi interface graphics: thin-line schematic of the subject on a dark display, circular gauges, scan brackets, tick-marked rulers and data rings in one cool accent, glyphs as texture only, no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lcd-segment",
+    "family": "digital",
+    "name": {
+      "zh": "段码液晶屏",
+      "en": "Segment LCD"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghosts of unlit segments, inside a plastic bezel.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "early-raytrace",
+    "family": "digital",
+    "name": {
+      "zh": "早期光线追踪",
+      "en": "Early ray tracing"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early ray-traced computer graphics: perfect mirror spheres and glass solids on an infinite checkerboard plane, hard shadows, primary colours, empty blue gradient sky, slightly aliased edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "grain-vector",
+    "family": "digital",
+    "name": {
+      "zh": "颗粒矢量插画",
+      "en": "Grainy vector illustration"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Grainy vector illustration: simplified flat shapes with no outlines, shaded with fine noise grain instead of gradients, grain gathering on the shadow side of each shape, soft muted palette.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "auto-trace",
+    "family": "digital",
+    "name": {
+      "zh": "自动描摹色块",
+      "en": "Posterized auto-trace"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Posterized auto-trace: a photo converted to vector by automatic tracing, five to eight flat colour regions with blobby rounded contours, small islands and specks, no gradients, bold and slightly crude.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "paint-program",
+    "family": "digital",
+    "name": {
+      "zh": "早期画图软件涂鸦",
+      "en": "Early paint-program drawing"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "怀旧",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Early paint-program drawing: wobbly aliased mouse lines, bucket fills in bright default palette colours, spray-can dot clouds, perfect rectangles and ellipses from the shape tools, white canvas.",
+    "avoid": null,
+    "note": "后处理：最近邻缩小到约 320 像素宽，量化到 16 色默认调色板，再最近邻放大。",
+    "method": "image+pixelate",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "led-matrix",
+    "family": "digital",
+    "name": {
+      "zh": "LED 点阵屏",
+      "en": "LED dot-matrix display"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "LED dot-matrix display: the subject drawn by a grid of round glowing LEDs on a black panel, unlit diodes faintly visible, two or three bright colours, soft bloom around each lit dot.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "crt-screen",
+    "family": "digital",
+    "name": {
+      "zh": "显像管屏幕",
+      "en": "CRT screen"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "CRT screen look: the image seen on a curved cathode-ray tube, horizontal scanlines and RGB phosphor dots, soft bloom on bright areas, slight barrel distortion and darkened rounded corners.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "contour-lines",
+    "family": "digital",
+    "name": {
+      "zh": "等高线",
+      "en": "Topographic contour lines"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Topographic contour lines: the subject's form described by nested closed lines of equal height, tighter where steep, every fifth line heavier, thin brown and blue ink on a pale ground, no shading.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "reaction-diffusion",
+    "family": "digital",
+    "name": {
+      "zh": "反应扩散纹理",
+      "en": "Reaction-diffusion pattern"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Reaction-diffusion pattern: winding labyrinth stripes and splitting spots grown by simulation, like coral or animal markings, two contrasting colours with soft edges, filling the subject's silhouette.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "circle-packing",
+    "family": "digital",
+    "name": {
+      "zh": "圆形堆积",
+      "en": "Circle packing"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Circle packing: the subject's silhouette filled with non-overlapping flat circles of many sizes, large ones in open areas and tiny ones at the edges, a small even gap between circles, four or five colours.",
+    "avoid": null,
+    "note": "优先用代码绘制：在主体轮廓内用带种子的伪随机逐个放置互不重叠的圆，半径由大到小，颜色按位置取主体颜色。",
+    "method": "code",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "circuit-board",
+    "family": "digital",
+    "name": {
+      "zh": "电路板图形",
+      "en": "Circuit-board graphics"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Circuit-board graphics: the subject traced in copper paths on a green solder-mask board, straight runs with 45-degree bends, round vias and gold pads, white silkscreen outlines, flat top view.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cad-render",
+    "family": "digital",
+    "name": {
+      "zh": "CAD 视图渲染",
+      "en": "CAD viewport render"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "CAD viewport render: the subject as a clean solid model in matte light grey with dark edge lines, flat shading, axonometric three-quarter view, one section cut in an accent colour, pale grey background.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
   }
 ]
