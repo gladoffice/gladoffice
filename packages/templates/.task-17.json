@@ -13,6 +13,19 @@
       "height": 800,
       "bytes": 15380
     },
+    "local1000-20866-river-pattern.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20866-river-pattern.svg",
+      "description": "Original engraved repeat of shallow river skiffs carrying paprika garlands, with oars and running-water ripples.",
+      "width": 1500,
+      "height": 900,
+      "bytes": 19588
+    },
     "local1000-20965-market-bouquet.svg": {
       "kind": "illustration",
       "method": "code",
@@ -30,7 +43,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "certificate-sports-tournament": "certificate-local1000-sports-tournament-g20965",
-      "quote-literary-quote-monoline-line-g705": "quote-local1000-literary-quote-monoline-line-g20759"
+      "quote-literary-quote-monoline-line-g705": "quote-local1000-literary-quote-monoline-line-g20759",
+      "banner-hungarian-paprika-harvest-festival-szeged-g2101": "banner-local1000-hungarian-paprika-harvest-festival-szeged-g20866"
     }
   }
 }
