@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20787-dawn-track.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a text-free original editorial gouache sports illustration, wide landscape 3:2. Subject: empty outdoor athletics running track just before sunrise, seen extremely low beside the starting blocks; a close cropped pair of unbranded worn running shoes and metal starting blocks occupy the lower right, track lanes converge towards a straight low horizon and small silhouetted stadium bleachers. Composition: sky is flat warm vermilion #DF5438 across the upper 35 percent, strong horizontal split to deep teal #123E45 ground, ivory #F4EEE2 lane markings sweep dramatically from foreground to distance; keep left upper sky calm. Light: low dawn side light, long shadows, no glowing lens effects. Medium: tactile opaque gouache with decisive brush strokes and scuffed sports-surface grain, restrained ochre highlights. Mood: quiet disciplined anticipation. No words, letters, numerals, logos, signs, people, watermark, or photorealism.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 333994
+    },
+    "local1000-20793-theatre-light.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. A text-free original ink and coarse halftone illustration for a theatre-inspired design-school course announcement. Landscape 3:2, tightly composed. Subject: an antique theatrical Fresnel spotlight seen in three-quarter view at lower right, its barn doors, ribbed metal casing, adjustment wheel and cable drawn in precise expressive engraving strokes. A wide pale beam projects diagonally up-left through floating blank rectangular printing sorts and a few thin typographic grid lines; all sorts are blank, no characters. Composition focal light source on right, beam leads upward left, no room text needs to overlay. Light: theatrical single-source angular beam. Palette: mist blue grey #D9E2E5 background, graphite blue #243941 ink, subtle warm grey highlights, a single deep red #A5353A accent on the spotlight housing. Medium: hand-inked linelike engraving with visibly printed halftone dots and small edge imperfections, stylish theatre poster art, flat restrained colors, no photographic sheen. Mood: thoughtful and dramatic. Absolutely no words, letters, numerals, logos, people, watermark, faux interface, or generic floating cubes.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 378516
+    },
+    "local1000-20799-dance-route.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original text-free linocut illustration for a Korean dance-workshop editorial story inspired by studio wayfinding. Portrait 2:3. Subject: a dramatic close cropped pair of anonymous dancer legs in loose trousers and unbranded flat dance sneakers, caught in a confident syncopated crossing step above a studio floor. Show only legs from mid-thigh down, no head, no identifying features. Fine carved striations describe trouser folds, shoelaces and ribbed soles; accurate two-leg anatomy. Ground is a deep ink navy #14252D. Ivory #EEEDE5 and ochre #C4A457 printing inks form the figure and a few painted floor route arrows curving through the lower foreground, like choreography routes; these are visual movement marks with no lettering. Composition: strong diagonal legs fill the right two thirds, generous dark breathing room on upper left, subtle scuffed floor texture. Light: raking studio side light translated into bold cut shadows, no glow. Mood: assured and rhythmic. Medium: hand-carved linocut, tactile high-contrast crosshatching and imperfect ink coverage; sophisticated printmaking, not photo, no chrome, no gradients. Absolutely no text, words, letters, numerals, logos, real brands, real identifiable people, or watermarks.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 341134
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "mobile-video-motivation-quote-flat-geometric-g254": "mobile-video-local1000-motivation-quote-flat-geometric-g20787",
+      "social-post-education-course-retro-70s-g77": "social-post-local1000-education-course-retro-70s-g20793",
+      "story-kpop-dance-workshop-g966": "story-local1000-kpop-dance-workshop-g20799"
+    }
+  }
+}
