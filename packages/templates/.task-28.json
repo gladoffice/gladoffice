@@ -23,12 +23,25 @@
       "width": 2172,
       "height": 724,
       "bytes": 378638
+    },
+    "local1000-20930-city-signs.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: illustration-story. Create a textless panoramic 3:1 ORIGINAL fine-line architectural illustration for the header of a Mexican Spanish sales executive resume. Subject: a lively but restrained Mexico City night street, low Art Deco and modernist storefront facades, roof terraces, overhead utility wires and narrow vertical neon sign frames, based on generic local urban features rather than identifiable businesses or exact existing landmarks. Composition: architecture concentrated in LEFT and RIGHT thirds, CENTER 22 percent remains a clean empty blue-grey field for a native portrait frame to be added later. No drawn portrait or empty frame in artwork. Small coral neon tube outlines around blank shop signage connect the street, no glowing gradients. Medium precise hand-drawn drypoint ink lines with modest cross-hatching and sparse screen-print shading, not photograph, not 3D, not cartoon clipart. Thin charcoal slate #303b43 ink on a light blue grey #dfe6eb field; one restrained muted coral #aa5147 accent, no other colors. Night implied through lit window linework and sign forms, NOT dark background: this is an architectural line drawing on blue-grey paper. Ambient calm late-evening mood, professional and editorial. Let linework thin out at the bottom into the plain blue-grey ground. No people. NO letters, words, numbers, real brands, logos, watermarks, map labels or UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 274240
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "youtube-tech-review-faceoff-g910": "youtube-local1000-tech-review-faceoff-g20837",
-      "flyer-pizza-two-for-tuesday": "flyer-local1000-pizza-two-for-tuesday-g20914"
+      "flyer-pizza-two-for-tuesday": "flyer-local1000-pizza-two-for-tuesday-g20914",
+      "resume-sales-executive-pop-art-g606": "resume-local1000-sales-executive-pop-art-g20930"
     }
   }
 }
