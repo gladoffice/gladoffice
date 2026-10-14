@@ -598,6 +598,7 @@ export default {
   Width: 'Largura',
   Style: 'Estilo',
   'Decrease font size': 'Diminuir tamanho da fonte',
+  'Font size': 'Tamanho da fonte',
   'Increase font size': 'Aumentar tamanho da fonte',
   Bold: 'Negrito',
   Italic: 'Itálico',

@@ -593,6 +593,7 @@ export default {
   Width: 'Chiều rộng',
   Style: 'Kiểu',
   'Decrease font size': 'Giảm cỡ chữ',
+  'Font size': 'Cỡ chữ',
   'Increase font size': 'Tăng cỡ chữ',
   Bold: 'Đậm',
   Italic: 'Nghiêng',

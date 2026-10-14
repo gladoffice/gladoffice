@@ -593,6 +593,7 @@ export default {
   Width: 'Lebar',
   Style: 'Gaya',
   'Decrease font size': 'Kecilkan saiz fon',
+  'Font size': 'Saiz fon',
   'Increase font size': 'Besarkan saiz fon',
   Bold: 'Tebal',
   Italic: 'Italik',

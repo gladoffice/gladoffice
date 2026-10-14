@@ -597,6 +597,7 @@ export default {
   Width: 'Szerokość',
   Style: 'Styl',
   'Decrease font size': 'Zmniejsz rozmiar czcionki',
+  'Font size': 'Rozmiar czcionki',
   'Increase font size': 'Zwiększ rozmiar czcionki',
   Bold: 'Pogrubienie',
   Italic: 'Kursywa',

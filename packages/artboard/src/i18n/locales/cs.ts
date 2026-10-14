@@ -594,6 +594,7 @@ export default {
   Width: 'Šířka',
   Style: 'Styl',
   'Decrease font size': 'Zmenšit velikost písma',
+  'Font size': 'Velikost písma',
   'Increase font size': 'Zvětšit velikost písma',
   Bold: 'Tučné',
   Italic: 'Kurzíva',

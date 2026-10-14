@@ -595,6 +595,7 @@ export default {
   Width: 'चौड़ाई',
   Style: 'स्टाइल',
   'Decrease font size': 'फ़ॉन्ट आकार घटाएँ',
+  'Font size': 'फ़ॉन्ट आकार',
   'Increase font size': 'फ़ॉन्ट आकार बढ़ाएँ',
   Bold: 'बोल्ड',
   Italic: 'इटैलिक',

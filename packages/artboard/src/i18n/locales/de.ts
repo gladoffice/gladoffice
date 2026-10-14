@@ -595,6 +595,7 @@ export default {
   Width: 'Breite',
   Style: 'Stil',
   'Decrease font size': 'Schriftgröße verringern',
+  'Font size': 'Schriftgröße',
   'Increase font size': 'Schriftgröße erhöhen',
   Bold: 'Fett',
   Italic: 'Kursiv',

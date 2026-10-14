@@ -592,6 +592,7 @@ export default {
   Width: 'العرض',
   Style: 'النمط',
   'Decrease font size': 'تصغير حجم الخط',
+  'Font size': 'حجم الخط',
   'Increase font size': 'تكبير حجم الخط',
   Bold: 'غامق',
   Italic: 'مائل',

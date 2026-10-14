@@ -2137,6 +2137,13 @@ Templates panel and apply like library templates`.
   28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96 pt (one point is 2 px of a deck);
   a size between two steps goes to the next one, above 96 pt it moves 8 pt, below 8 pt one
   point (`stepFontSizePt`, `@gladoffice/pptx-ops/font-size`). Designs keep their 2 px steps.
+- **The size field** shows a deck's sizes in points, as PowerPoint does, and accepts
+  half points (10.5); a typed size is rounded to the nearest half point and stored as
+  px (2 per point), so a deck's model stays in px. A list beside it offers PowerPoint's
+  sizes, the same ones − and + step through. A design's field stays in px, without
+  the list. Acceptance: `a deck's size field
+shows points and accepts half points`, `the size list is PowerPoint's ladder`
+  (`packages/artboard/src/utils/fontSteps.test.ts`).
 - **Starting the show** (decks): F5 from the first slide and Shift+F5 from the current
   one (PowerPoint for Windows), ⌘+Shift+Return from the first slide and ⌘+Return from
   the current one (PowerPoint for Mac; Ctrl+Enter and Ctrl+Shift+Enter work the same on

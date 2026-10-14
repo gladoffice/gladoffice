@@ -594,6 +594,7 @@ export default {
   Width: 'Lebar',
   Style: 'Gaya',
   'Decrease font size': 'Perkecil ukuran font',
+  'Font size': 'Ukuran font',
   'Increase font size': 'Perbesar ukuran font',
   Bold: 'Tebal',
   Italic: 'Miring',

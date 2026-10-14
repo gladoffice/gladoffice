@@ -594,6 +594,7 @@ export default {
   Width: '너비',
   Style: '스타일',
   'Decrease font size': '글꼴 크기 줄이기',
+  'Font size': '글꼴 크기',
   'Increase font size': '글꼴 크기 키우기',
   Bold: '굵게',
   Italic: '기울임꼴',

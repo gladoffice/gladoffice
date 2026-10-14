@@ -595,6 +595,7 @@ export default {
   Width: 'Épaisseur',
   Style: 'Style',
   'Decrease font size': 'Réduire la taille du texte',
+  'Font size': 'Taille du texte',
   'Increase font size': 'Augmenter la taille du texte',
   Bold: 'Gras',
   Italic: 'Italique',

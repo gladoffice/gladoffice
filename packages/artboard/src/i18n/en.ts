@@ -940,6 +940,7 @@ export const en = {
   Width: 'Width',
   Style: 'Style',
   'Decrease font size': 'Decrease font size',
+  'Font size': 'Font size',
   'Increase font size': 'Increase font size',
   Bold: 'Bold',
   Italic: 'Italic',

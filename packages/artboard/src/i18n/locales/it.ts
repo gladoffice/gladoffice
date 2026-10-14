@@ -596,6 +596,7 @@ export default {
   Width: 'Larghezza',
   Style: 'Stile',
   'Decrease font size': 'Riduci dimensione carattere',
+  'Font size': 'Dimensione carattere',
   'Increase font size': 'Aumenta dimensione carattere',
   Bold: 'Grassetto',
   Italic: 'Corsivo',

@@ -47,6 +47,14 @@
   import { themeOf } from '../../utils/theme'
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
+  import { resolveKind } from '../../export/html/kind'
+  import {
+    FONT_PX_MAX,
+    FONT_PX_MIN,
+    FONT_SIZE_LIST,
+    fontSizeShown,
+    fontSizeTyped,
+  } from '../../utils/fontSteps'
   import {
     alignText,
     clearFormatting,
@@ -112,6 +120,10 @@
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
   const uppercase = $derived(shown.textTransform === 'uppercase')
   const hasRuns = $derived(els.some((el) => !!el.paragraphs))
+  /** a deck's sizes show in points, as PowerPoint's (docs/spec/editors.md); a design's in px */
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
+  const sizePx = $derived(shown.fontSize ?? tx.fontSize)
+  const setSize = (value: number) => styleText(ids, { fontSize: fontSizeTyped(value, deck) })
 
   const update = (fn: (el: TextElement) => void, transient = false) =>
     editor.updateElements(
@@ -136,12 +148,43 @@
   </IconBtn>
   <NumberField
     label=""
-    value={shown.fontSize ?? tx.fontSize}
-    min={4}
-    max={800}
+    value={fontSizeShown(sizePx, deck)}
+    min={fontSizeShown(FONT_PX_MIN, deck)}
+    max={fontSizeShown(FONT_PX_MAX, deck)}
     width={32}
-    onCommit={(v) => styleText(ids, { fontSize: v })}
+    onCommit={setSize}
   />
+  {#if deck}
+    <!-- PowerPoint's size list: the sizes − and + step through -->
+    <Popover width={72}>
+      {#snippet trigger(open)}
+        <IconBtn label={t('Font size')} active={open}>
+          <Icon icon={ChevronDown} size={13} />
+        </IconBtn>
+      {/snippet}
+      {#snippet children(close)}
+        <div class="max-h-72 overflow-y-auto p-1" data-font-size-list>
+          {#each FONT_SIZE_LIST as pt (pt)}
+            <button
+              type="button"
+              data-font-size={pt}
+              aria-pressed={fontSizeShown(sizePx, true) === pt}
+              class="block w-full rounded-md px-2.5 py-1 text-right text-xs hover:bg-ink-50 {fontSizeShown(
+                sizePx,
+                true,
+              ) === pt
+                ? 'font-semibold text-brand-700'
+                : 'text-ink-700'}"
+              onclick={() => {
+                setSize(pt)
+                close()
+              }}>{pt}</button
+            >
+          {/each}
+        </div>
+      {/snippet}
+    </Popover>
+  {/if}
   <IconBtn label={t('Increase font size')} onclick={() => stepFont(ids, 1)}>
     <Icon icon={Plus} size={14} />
   </IconBtn>
