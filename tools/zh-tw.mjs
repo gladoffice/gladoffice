@@ -106,6 +106,8 @@ export const OVERRIDES = [
   ['列维度', '欄維度'],
   ['行字段', '列欄位'],
   ['单行或单列', '單列或單欄'],
+  ['行/列', '列/欄'],
+  ['列', '欄', /apps\/code\//], // the status bar's line and column
   // general software words Taiwan says differently
   ['幻灯片', '投影片'],
   ['选区', '選取範圍'], // selection
