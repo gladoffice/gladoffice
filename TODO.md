@@ -78,7 +78,7 @@
   - Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块，应转成图片（CLI 同样）。
   - Code & Text：`.html` 转 Word：`.html` 只能在 Code & Text 打开，html2docx 没有接入。
   - Code & Text：新建 Markdown 按第一个标题自动命名。
-  - 外壳与首页（`feat/shell-gaps` 进行中）：最近文件单个移除、星标、按名称排序、设计缩略图；标签页拖动和 Ctrl+Shift+方向键排序；「关于 GladOffice」显示版本号；首页模板搜索框；新建设计选尺寸；`#/templates/<id>` 链接与「复制链接」。代码和测试已写，待：其他语言翻译、E2E 验证、对照表更新。
+  - 外壳与首页：已完成（2026-10-14，`feat/shell-gaps`）：最近文件单个移除、星标（清除历史时保留）、按名称排序、设计文件缩略图；标签页拖动和 Ctrl/⌘+Shift+方向键排序；「关于 GladOffice」（命令面板）和 Logo 提示显示版本号；首页模板搜索框；新建设计选尺寸（含自定义）；`#/templates/<id>` 链接与「复制链接」。只在 Chromium 上跑过新 E2E。
 - [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
 - [ ] Sheets 里仍是 React 的部分：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」。
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
