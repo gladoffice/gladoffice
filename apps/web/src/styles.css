@@ -763,8 +763,18 @@ h2 {
 }
 .recent-tools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+}
+/* Recent files' heading and tools wrap on a narrow window rather than overflow. */
+.recent-section .section-heading {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.recent-section .section-heading h2 {
+  white-space: nowrap;
 }
 .search-field {
   display: flex;
@@ -1268,6 +1278,7 @@ h2 {
   }
   .recent-tools {
     gap: 8px;
+    justify-content: flex-start;
   }
   .recent-file-meta {
     display: none;

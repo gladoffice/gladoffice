@@ -105,7 +105,7 @@
 {#if items.length}
   <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
     <section aria-labelledby={headingId}>
-      <div class="mb-3 flex items-center justify-between gap-x-4 gap-y-2">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id={headingId} class="text-xl font-bold text-ink-950">{title}</h2>
         <div class="flex min-w-0 items-center gap-4">
           {@render headingTools?.()}
