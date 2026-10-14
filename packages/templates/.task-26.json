@@ -23,12 +23,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 136714
+    },
+    "local1000-20802-garden-wayfinding.webp": {
+      "kind": "pattern",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create an original flat screen-printed pattern artwork for a spring gardening service story, portrait 9:16. Subject: botanical-garden wayfinding signs and gardening tools arranged in a lively repeating diagonal pattern: distinctive forked hand rakes, long-handled pruning shears with open curved blades, fan rakes, seedling leaves and simple unlettered directional sign arrows. Each tool has carefully observed anatomy and hand-cut contours, not generic abstract shapes. Signs are deliberately entirely blank. Palette exactly four flat confident inks: deep forest green #21543E, leaf green #8EB759, sunflower yellow #F7D86A, muted petal pink #E4A3B9. Leaf-green background; forest-green tools, pink and yellow arrows/signs. Fine imperfect ink texture, subtle print misregistration, no gradients, no faux shadows. Pattern continues to edges; objects are 140-250 px wide in a 1080x1920 composition, mix diagonal directions with regular spacing, calm open green gaps. Diffuse daylight translated into flat graphic color. Cheerful useful public-garden signage mood. No words, letters, numbers, logos, brands, people, photographs, UI, border, central label, or watermarks. The art will be used behind a separate editable central text panel.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 941,
+      "height": 1672,
+      "bytes": 220992
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "quito-cloud-notebook-astra150": "mobile-video-local1000-quito-cloud-notebook-astra150-g20790",
-      "social-post-llm-prompt-craft-workshop-g941": "social-post-local1000-llm-prompt-craft-workshop-g20796"
+      "social-post-llm-prompt-craft-workshop-g941": "social-post-local1000-llm-prompt-craft-workshop-g20796",
+      "story-landscaping-spring-cleanup": "story-local1000-landscaping-spring-cleanup-g20802"
     }
   }
 }
