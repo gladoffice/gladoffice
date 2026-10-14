@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20818-abalone.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20818-abalone.svg",
+      "description": "Original engraved abalone shell with asymmetric growth contours and five respiratory holes.",
+      "width": 360,
+      "height": 350,
+      "bytes": 83060
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "logo-dongbaek-susan-wave-seal-g1961": "logo-local1000-dongbaek-susan-wave-seal-g20818"
+    }
+  }
+}
