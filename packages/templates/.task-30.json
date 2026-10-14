@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20868-riverboat-woodcut.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original woodcut-style illustration for a German Oktoberfest event banner. A charming small Bavarian wooden riverboat, three-quarter side view, carrying a wicker basket of finely twisted pretzels and two plain ceramic steins, with a short mast flying a small blue-white diamond-pattern pennant. Behind it a few expressive river-wave gouges, no broad rectangular background. Scene is an artistic river-travel metaphor, no specific landmark. Thick and thin hand-carved lines, ink hatch detail in timber, basket weave, pretzel salt grains, ceramic handles and overlapping ripples; absolutely not a primitive icon. Four-color print palette: rich cobalt #2055A5, deep navy #183856, pale sky-blue #DCECF3, soft muted golden tan #C7A16D. Subtle relief-print ink texture, flat overcast daytime light, festive but composed. Isolated transparent background, roughly square compact silhouette with complete uncropped boat, mast and ripples visible, generous clear margins. No letters, numbers, typography, logo, watermark or real brands. No people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 390660
+    },
+    "local1000-20954-exercise-book-pomegranate.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create an original cut-paper collage asset for a Persian Yalda family invitation, no lettering of any kind. Subject: an open grey-green school exercise book with thin ruled lines and visibly cut uneven page edges; a beautiful crimson pomegranate made of layered torn paper grows diagonally from its central fold, with detailed seed clusters and leaves, a small pencil and loose crimson paper offcuts. Top-down view, asymmetrical diagonal composition centered on canvas, objects isolated with generous clear margins. Diffuse winter morning light, tactile paper fibers, subtle dimensional shadows. Restrained palette: pale sage grey #DDE5DE, dark green-grey #243B33, neutral off-white #F3F6F0, one crimson accent #963B47. Entire background transparent. Scholarly, intimate and festive; hand-cut editorial collage with realistic material texture, never generic geometric clip-art. No words, letters, numbers, watermark, brands, faces or additional motifs.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1374,
+      "height": 1145,
+      "bytes": 338570
+    },
+    "local1000-20970-relay-timekeeper.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create a sophisticated original cut-paper collage illustration for a trail relay champion certificate. A large analog sports stopwatch, angled subtly, behind one finely detailed trail-running shoe viewed from its outer side, with a loop of timekeeper lanyard and torn dark-green contour-map paper. The stopwatch dial has fine tick marks and two hands but absolutely NO numerals, words, letters or logo; small secondary dial also unnumbered. Palette: dark forest green #153D32, pale mint #C7E2CC, off-white #EEF3E8, brushed grey green. Tactile layered cut paper with crisp irregular edges, etched shoe tread, lace eyelets and dimensional assembly; highly specific, not icon geometry. Isolated on transparent background, objects centered in a portrait 4:5 silhouette with breathing room around all sides. Soft overcast outdoor light, restrained shadows, energetic sporting mood. No other subjects, no badges, no real brand, no text, no watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 351210
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "invitation-yalda-night-pomegranate-g2239": "invitation-local1000-yalda-night-pomegranate-g20954",
+      "certificate-sports-competition-neo-brutalist-g809": "certificate-local1000-sports-competition-neo-brutalist-g20970",
+      "banner-oktoberfest-muenchen": "banner-local1000-oktoberfest-muenchen-g20868"
+    }
+  }
+}
