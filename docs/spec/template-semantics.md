@@ -2,7 +2,7 @@
 
 # Template semantics, translations and keeping content
 
-Owner decisions, 2026-10-14 (TODO.md, "模板语义化和翻译"): every template element says
+Owner decisions, 2026-10-14 (TODO.md, the item on template semantics and translations): every template element says
 what it is, so a template can be applied to existing content (as PowerPoint applies a
 layout or a theme) and its text can be shown in the reader's language. Order of work:
 roles (this file, Roles), Slides keeps content (Keeping content), template text

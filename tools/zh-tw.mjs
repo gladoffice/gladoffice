@@ -1,0 +1,375 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Traditional Chinese (zh-TW) is generated from Simplified Chinese (zh), never
+ * written by hand (docs/spec/i18n.md → Traditional Chinese). Each zh dictionary in
+ * SOURCES gets a git-ignored zh-TW sibling; docs/i18n/README.zh-TW.md is written
+ * from README.zh-CN.md and committed, because a README must be in the repository.
+ *
+ * Conversion: OpenCC (opencc-js, Simplified → Taiwan with phrases, i.e. s2twp),
+ * then OVERRIDES. Only runs of non-ASCII text are converted, so placeholders,
+ * markup, URLs and shortcut names (all ASCII) pass through untouched. In .ts and
+ * .json dictionaries only the values change, never the keys.
+ *
+ *   node tools/zh-tw.mjs          write every target that differs
+ *   node tools/zh-tw.mjs --check  exit 1 when a target is missing or stale
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as OpenCC from 'opencc-js/cn2t'
+import ts from 'typescript'
+
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+/** zh dictionaries; each one's zh-TW sibling is generated (and listed in .gitignore) */
+export const SOURCES = [
+  'apps/code/src/i18n/zh.ts',
+  'apps/pdf/src/locales/zh.json',
+  'apps/sheets/src/chrome/i18n/zh.ts',
+  'apps/sheets/src/renderer/i18n/ai/zh.ts',
+  'apps/sheets/src/renderer/i18n/app/zh.ts',
+  'apps/sheets/src/renderer/i18n/dialogs/zh.ts',
+  'apps/web/src/i18n/zh.ts',
+  'packages/ai-web/src/agent-attachments-locales/zh.ts',
+  'packages/ai-web/src/agent-panel-locales/zh.ts',
+  'packages/ai-web/src/agent-panel-pdf-preset-locales/zh.ts',
+  'packages/ai-web/src/agent-panel-queue-locales/zh.ts',
+  'packages/ai-web/src/agent-panel-sheets-preset-locales/zh.ts',
+  'packages/ai-web/src/locales/zh.ts',
+  'packages/artboard/src/i18n/locales/zh.ts',
+  'packages/docs-core/src/i18n/ai/zh.ts',
+  'packages/docs-core/src/i18n/app/zh.ts',
+  'packages/docs-core/src/i18n/editor/zh.ts',
+  'packages/docs-core/src/i18n/ribbon/zh.ts',
+  'packages/docs-core/src/i18n/table/zh.ts',
+]
+
+export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
+
+/**
+ * Simplified phrase → Traditional phrase, used instead of OpenCC wherever the
+ * phrase occurs (longest first, all at once, so one never feeds another). Only
+ * for clear OpenCC mistakes in an office-suite UI for Taiwan. A third element
+ * limits an entry to sources whose path matches it.
+ */
+export const OVERRIDES = [
+  // Taiwan writes quotation marks as corner brackets
+  ['“', '「'],
+  ['”', '」'],
+  ['‘', '『'],
+  ['’', '』'],
+  // spreadsheet terms as Taiwan's spreadsheets name them (OpenCC keeps the mainland words)
+  ['单元格', '儲存格'],
+  ['工作簿', '活頁簿'],
+  ['撤销工作簿保护', '取消保護活頁簿'],
+  ['撤消工作表保护', '取消保護工作表'],
+  ['数据透视', '樞紐分析'],
+  ['透视表', '樞紐分析表'],
+  ['透视图', '樞紐分析圖'], // pivot chart; OpenCC splits the word wrongly
+  ['切片器', '交叉分析篩選器'],
+  ['日程表', '時間表'],
+  ['迷你图', '走勢圖'],
+  ['分类汇总', '小計'],
+  ['求和', '加總'],
+  ['函数', '函數'], // OpenCC writes the programming word
+  ['查找与引用', '查閱與參照'],
+  ['活动单元格', '作用中儲存格'],
+  ['柱形图', '直條圖'],
+  ['返回', '傳回', /apps\/sheets\//], // function help; elsewhere it can mean go back
+  ['区域', '範圍', /apps\/sheets\//], // a cell range; elsewhere it can mean an area
+  // rows and columns: Taiwan names a row with the mainland's column word and a column
+  // with a third word; only phrases that cannot mean a line of text
+  ['标题行', '標題列'],
+  ['汇总行', '合計列'],
+  ['合计行', '合計列'],
+  ['镶边行', '帶狀列'],
+  ['镶边列', '帶狀欄'],
+  ['第一列', '第一欄'],
+  ['最后一列', '最後一欄'],
+  ['插入行', '插入列'],
+  ['插入列', '插入欄'],
+  ['删除行', '刪除列'],
+  ['删除列', '刪除欄'],
+  ['选择行', '選取列'],
+  ['选择列', '選取欄'],
+  ['整行', '整列'],
+  ['整列', '整欄'],
+  ['调整', '調整'], // adjust: keeps the whole-row and whole-column phrases from matching inside it
+  ['列宽', '欄寬'],
+  ['行高', '列高', /apps\/sheets\/|packages\/docs-core\//], // elsewhere it is line height
+  ['行和列', '列和欄'],
+  ['行列', '列與欄'],
+  ['行号列标', '列號欄標'],
+  ['列标', '欄標'],
+  ['行维度', '列維度'],
+  ['列维度', '欄維度'],
+  ['行字段', '列欄位'],
+  ['单行或单列', '單列或單欄'],
+  ['行/列', '列/欄'],
+  ['列', '欄', /apps\/code\//], // the status bar's line and column
+  // Sheets: a lone 行 is a row (Taiwan 列) and a lone 列 a column (欄); the words
+  // around them that are not rows or columns keep theirs (longest match wins)
+  ['行', '列', /apps\/sheets\//],
+  ['列', '欄', /apps\/sheets\//],
+  ['执行', '執行', /apps\/sheets\//],
+  ['进行', '進行', /apps\/sheets\//],
+  ['运行', '執行', /apps\/sheets\//],
+  ['行为', '行為', /apps\/sheets\//],
+  ['行动', '行動', /apps\/sheets\//],
+  ['银行', '銀行', /apps\/sheets\//],
+  ['旅行', '旅行', /apps\/sheets\//],
+  ['出行', '出行', /apps\/sheets\//],
+  ['流行', '流行', /apps\/sheets\//],
+  ['发行', '發行', /apps\/sheets\//],
+  ['平行', '平行', /apps\/sheets\//],
+  ['换行', '換行', /apps\/sheets\//],
+  ['行距', '行距', /apps\/sheets\//],
+  ['自行', '自行', /apps\/sheets\//],
+  ['另行', '另行', /apps\/sheets\//],
+  ['可行', '可行', /apps\/sheets\//],
+  ['现行', '現行', /apps\/sheets\//],
+  ['实行', '實行', /apps\/sheets\//],
+  ['例行', '例行', /apps\/sheets\//],
+  ['行业', '行業', /apps\/sheets\//],
+  ['系列', '系列', /apps\/sheets\//],
+  ['排列', '排列', /apps\/sheets\//],
+  ['序列', '序列', /apps\/sheets\//],
+  ['并列', '並列', /apps\/sheets\//],
+  ['下列', '下列', /apps\/sheets\//],
+  ['列出', '列出', /apps\/sheets\//],
+  ['列举', '列舉', /apps\/sheets\//],
+  ['罗列', '羅列', /apps\/sheets\//],
+  ['队列', '佇列', /apps\/sheets\//],
+  ['数列', '數列', /apps\/sheets\//],
+  // Office words as Taiwan's Microsoft Office says them
+  ['替换', '取代'],
+  ['重做', '取消復原'],
+  ['当前', '目前'],
+  ['形状', '圖案'],
+  ['恢复副本', '復原副本'],
+  ['恢复', '還原'],
+  ['匹配', '符合'],
+  ['高亮', '醒目提示'],
+  ['演讲者备注', '講者備忘稿'],
+  ['箭头', '箭號'],
+  ['拆分', '分割'],
+  ['填充颜色', '填滿色彩'],
+  ['填充', '填滿'],
+  ['边框', '框線'],
+  ['主页', '首頁'],
+  ['文件名', '檔案名稱'],
+  ['更改', '變更'],
+  ['主题颜色', '佈景主題色彩'],
+  ['返回了错误', '傳回了錯誤'],
+  // general software words Taiwan says differently
+  ['幻灯片', '投影片'],
+  ['选区', '選取範圍'], // selection
+  ['所选区域', '所選範圍'], // these two read as selected + range, not selection
+  ['筛选区域', '篩選範圍'],
+  ['提取', '擷取'], // extract
+  ['文本框', '文字方塊'],
+  ['文本', '文字'],
+  ['模板', '範本'],
+  ['列表框', '清單方塊'],
+  ['列表', '清單'],
+  ['页面布局', '版面配置'],
+  ['布局', '版面配置'],
+  ['项目符号', '項目符號'], // bullets; OpenCC writes the word for project
+  ['脚注', '註腳'],
+  ['尾注', '章節附註'],
+  ['页边距', '邊界'],
+  ['边距', '邊界'],
+  ['下划线', '底線'],
+  ['字号', '字型大小'],
+  ['双击', '按兩下'],
+  ['单击', '按一下'],
+  ['拖动', '拖曳'],
+  ['滚动', '捲動'],
+  ['选中', '選取'],
+  ['新建', '新增'],
+  ['居中', '置中'],
+  ['纵向', '直向'],
+  ['证书', '憑證'],
+  ['批注', '註解'],
+  ['会话', '工作階段'],
+  ['捕获', '擷取'],
+  ['手柄', '控點'],
+  ['工具栏', '工具列'],
+  ['宏', '巨集'],
+  ['账号', '帳號'],
+  ['账户', '帳戶'],
+  ['质量', '品質'], // quality; OpenCC's word means mass in Taiwan
+  ['权限', '權限'], // permissions; OpenCC writes a rare longer word
+  ['快捷键', '快速鍵'],
+  ['自定义', '自訂'],
+  ['访问', '存取'], // access (a file, the network), not a visit
+  ['查找', '尋找'], // find; OpenCC writes the word for query
+  ['撤销', '復原'], // undo; unprotecting a workbook or sheet has its own phrases above
+  ['另存为', '另存新檔'],
+  ['另存为图片', '另存為圖片'],
+  ['图片另存为', '圖片另存為'],
+  ['无法另存为', '無法另存為'],
+  ['另存为 PDF', '另存為 PDF'],
+  // apply has its own word in Taiwan; the app (application) keeps the old one
+  ['应用', '套用'],
+  ['应用程序', '應用程式'],
+  ['应用服务器', '應用程式伺服器'],
+  ['网页与应用', '網頁與應用程式'],
+  ['手机应用', '手機應用程式'],
+  ['应用界面', '應用程式介面'],
+  ['此应用', '此應用程式'],
+  // group; combo chart, combo box, font pairing and combining pages keep their own words
+  ['组合', '群組'],
+  ['组合图', '組合圖'],
+  ['组合框', '下拉式方塊'],
+  ['字体组合', '字型組合'],
+  ['组合页面', '組合頁面'],
+]
+
+let converter
+const matchers = new Map()
+/** OVERRIDES that apply to `path`, as one longest-first alternation */
+function overridesFor(path) {
+  if (!matchers.has(path)) {
+    const entries = OVERRIDES.filter(([, , only]) => !only || only.test(path))
+    const table = new Map(entries.map(([from, to]) => [from, to]))
+    const keys = [...table.keys()].sort((a, b) => b.length - a.length)
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    matchers.set(path, { table, pattern: new RegExp(keys.map(escape).join('|'), 'g') })
+  }
+  return matchers.get(path)
+}
+
+/**
+ * OVERRIDES, then OpenCC s2twp on the non-ASCII runs of the rest of `text`.
+ * `path` is the source file, for overrides limited to some files.
+ */
+export function toTraditional(text, path = '') {
+  const { table, pattern } = overridesFor(path)
+  let out = ''
+  let last = 0
+  for (const match of text.matchAll(pattern)) {
+    out += s2twp(text.slice(last, match.index)) + table.get(match[0])
+    last = match.index + match[0].length
+  }
+  return out + s2twp(text.slice(last))
+}
+
+/** OpenCC s2twp alone, on the non-ASCII runs of `text` */
+export function s2twp(text) {
+  converter ??= OpenCC.Converter({ from: 'cn', to: 'twp' })
+  return text.replace(/\P{ASCII}+/gu, (run) => converter(run))
+}
+
+const notice = (from) => `Generated from ${from} by tools/zh-tw.mjs; do not edit.`
+
+/** The zh-TW form of a zh .ts dictionary: string values converted, keys kept */
+export function convertModule(source, path = 'zh.ts') {
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
+  const edits = []
+  let zhDeclaration
+  const isKey = (node) =>
+    (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
+    ts.isImportDeclaration(node.parent) ||
+    ts.isExportDeclaration(node.parent) ||
+    ts.isLiteralTypeNode(node.parent)
+  const visit = (node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === 'zh' &&
+      ts.isVariableStatement(node.parent.parent)
+    )
+      zhDeclaration = node
+    if (
+      (ts.isStringLiteral(node) ||
+        ts.isNoSubstitutionTemplateLiteral(node) ||
+        ts.isTemplateHead(node) ||
+        ts.isTemplateMiddle(node) ||
+        ts.isTemplateTail(node)) &&
+      !isKey(node)
+    ) {
+      const start = node.getStart(file)
+      const text = source.slice(start, node.getEnd())
+      const converted = toTraditional(text, path)
+      if (converted !== text) edits.push([start, node.getEnd(), converted])
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(file)
+  if (zhDeclaration) {
+    // `export const zh = {…}` shards export `zhTW` checked against zh's keys
+    const init = zhDeclaration.initializer
+    edits.push([init.getEnd(), init.getEnd(), ' satisfies Record<keyof typeof zh, string>'])
+    edits.push([zhDeclaration.name.getStart(file), zhDeclaration.name.getEnd(), 'zhTW'])
+  }
+  let out = source
+  for (const [start, end, text] of edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]))
+    out = out.slice(0, start) + text + out.slice(end)
+  // the notice goes right after the license lines
+  const header = /^(\/\/ SPDX-License-Identifier:[^\n]*\n(?:\/\/ Modified by GladOffice\.\n)?)/
+  out = out.replace(header, `$1// ${notice('zh.ts')}\n`)
+  // zh's own doc comment ("defines the key set") gives way to the import of zh
+  if (zhDeclaration)
+    out = out.replace(
+      /(?:\/\*\*[^\n]*\*\/\n)?export const zhTW = /,
+      "import type { zh } from './zh'\n\nexport const zhTW = ",
+    )
+  return out
+}
+
+/** The zh-TW form of a zh JSON dictionary (i18next): string values converted, keys kept */
+export function convertJson(source, path = 'zh.json') {
+  const walk = (value) =>
+    typeof value === 'string'
+      ? toTraditional(value, path)
+      : Array.isArray(value)
+        ? value.map(walk)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]))
+          : value
+  return `${JSON.stringify(walk(JSON.parse(source)), null, 2)}\n`
+}
+
+/** The zh-TW form of a Markdown document */
+export function convertMarkdown(source, from) {
+  const header = /^(<!-- SPDX-License-Identifier:[^\n]*-->\n)/
+  return toTraditional(source).replace(header, `$1<!-- ${notice(from)} -->\n`)
+}
+
+const targetOf = (source) => source.replace(/\/zh\.(ts|json)$/, '/zh-TW.$1')
+
+/** [target path, generated text] for every generated file */
+export function generated() {
+  const out = SOURCES.map((source) => {
+    const text = readFileSync(join(ROOT, source), 'utf8')
+    return [
+      targetOf(source),
+      source.endsWith('.json') ? convertJson(text, source) : convertModule(text, source),
+    ]
+  })
+  const [from, to] = README
+  const name = from.split('/').pop()
+  out.push([to, convertMarkdown(readFileSync(join(ROOT, from), 'utf8'), name)])
+  return out
+}
+
+function main() {
+  const check = process.argv.includes('--check')
+  const stale = []
+  for (const [target, text] of generated()) {
+    const path = join(ROOT, target)
+    if (existsSync(path) && readFileSync(path, 'utf8') === text) continue
+    stale.push(target)
+    // write only what changed, so Vite's watcher and HMR stay quiet otherwise
+    if (!check) writeFileSync(path, text)
+  }
+  if (check && stale.length) {
+    console.error(`zh-TW out of date (run node tools/zh-tw.mjs):\n  ${stale.join('\n  ')}`)
+    process.exit(1)
+  }
+  if (!check && stale.length) console.log(`zh-TW: wrote ${stale.length} file(s)`)
+}
+
+if (relative(fileURLToPath(import.meta.url), process.argv[1] ?? '') === '') main()
