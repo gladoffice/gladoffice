@@ -431,7 +431,7 @@ export const tableStrings = defineStrings({
     ribbonHorizontalPosition: 'מיקום אופקי',
     ribbonVerticalPosition: 'מיקום אנכי',
     ribbonDistanceFromText: 'מרחק מהטקסט',
-    ribbonCellMargins: 'שוליים ברירת מחדל של תא',
+    ribbonCellMargins: 'שולי תא כברירת מחדל',
   },
   hi: {
     ribbonTableStyleOptions: 'तालिका शैली विकल्प',
