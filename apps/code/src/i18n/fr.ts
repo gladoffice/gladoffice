@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Aucun titre pour l’instant',
   diagram: 'Diagramme',
   previewOf: 'Aperçu de {name}',
+  remoteNotLoaded: 'Le contenu provenant d’autres sites n’est pas chargé dans cet aperçu.',
   editorLabel: 'Texte de {name}',
   notText:
     '« {name} » n’est pas un fichier texte en UTF-8 ou UTF-16 ; il ne peut donc pas être modifié ici.',

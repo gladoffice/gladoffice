@@ -188,7 +188,7 @@ test('markdown diagrams export to Word as SVG pictures with a PNG fallback', asy
 test('an HTML file exports as a Word document through html2docx, loading nothing', async ({
   page,
 }) => {
-  // what the conversion frame asks for (the preview frame's own CSP is tested elsewhere)
+  // what the conversion frame asks for (the preview's part: preview-privacy.spec.ts)
   const remote: string[] = []
   page.on('request', (request) => {
     if (

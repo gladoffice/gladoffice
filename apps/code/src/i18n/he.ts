@@ -15,6 +15,7 @@ export default {
   noHeadings: 'אין כותרות עדיין',
   diagram: 'תרשים',
   previewOf: 'תצוגה מקדימה של {name}',
+  remoteNotLoaded: 'בתצוגה מקדימה זו לא נטען תוכן מאתרים אחרים.',
   editorLabel: 'הטקסט של {name}',
   notText: '„{name}” אינו קובץ טקסט בקידוד UTF-8 או UTF-16, ולכן אי אפשר לערוך אותו כאן.',
 } satisfies CodeStrings

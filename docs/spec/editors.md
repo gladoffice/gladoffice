@@ -2194,10 +2194,8 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
 - **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
   CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
   fields, semicolon CSV).
-  Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every
-  load except our own fonts. An HTML file's `http-equiv` meta elements (such as a
-  meta refresh, which the CSP does not cover) are removed before display and print,
-  so the frame cannot navigate to another site. SVG is sanitised before display. Markdown front matter is
+  Previews run in a sandboxed iframe with scripts disabled and request nothing from
+  another origin (Remote content, below). SVG is sanitised before display. Markdown front matter is
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
   fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
@@ -2205,6 +2203,46 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
   source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
+- **Remote content:** previews, printing and HTML to Word request nothing from another
+  origin, whatever the host serves (AGENTS.md: no third-party requests). The HTML of an
+  HTML file, and the HTML a Markdown file renders to, is made inert first
+  (`apps/code/src/inert-html.ts`):
+  - removed: `meta` (a meta refresh would navigate the frame), `base`, `link`
+    (stylesheets, preloads, and preconnect and DNS prefetch, which no CSP covers),
+    scripts, frames, objects, embeds and forms (their fields stay);
+  - URL attributes (`src`, `srcset`, `poster`, `background`, `data`, `action`, `ping`,
+    SVG `href` and `xlink:href`, …) keep only inline `data:` values and in-page `#`
+    references (a `srcset` always goes; the `src` beside it is enough); any other
+    attribute naming a `url()` that is not inline goes;
+  - CSS in style elements and attributes is read with the browser's own parser, so
+    escapes cannot hide a URL: `@import`s, and every declaration or rule that still
+    names a `url()`, `image-set()` or `src()` other than inline data, are dropped;
+  - in the preview, links open nowhere: a link to anywhere but `#…` loses its address
+    (kept in `data-href` and, when the link has no tooltip, shown as one; it still looks
+    like a link unless the page styles it), since clicking even a link the sandbox
+    refuses to follow makes WebKit open a connection to its host; `#…` links still
+    scroll the preview. HTML to Word keeps links: they become hyperlinks.
+
+  The frames' own CSP (only inline pictures and media, inline styles and our own fonts)
+  stays as a second wall. A remote picture shows its alternative text. When anything was
+  removed, a line above the preview says "Content from other sites is not loaded in this
+  preview." Finding (2026-10-14): the requests the browser's network panel showed were
+  ones the CSP refused (Chromium lists them as `blocked:csp`; they never left), but
+  without the app's response headers (the dev server, a host that drops `_headers`) the
+  meta CSP alone let Firefox fetch `srcset` pictures, WebKit open a preconnect, and a
+  link click navigate the frame to the remote page in every engine; HTML to Word let
+  Firefox fetch SVG pictures, `poster`s and `background`s. Acceptance (E2E
+  `e2e/web/preview-privacy.spec.ts`: a local server on another port counts every request
+  and connection, in all three engines):
+  - `the HTML preview requests nothing from another origin`
+  - `the Markdown preview requests nothing from another origin`
+  - `a preview without remote content shows no notice`
+  - `Export as Word of an HTML page requests nothing from another origin`
+  - `Markdown edited as a document requests nothing from another origin`
+  - Unit (`apps/code/tests/inert-html.test.ts`): `keeps inline data and drops every
+remote reference`, `reads CSS with the browser's parser`, `outside links open
+nowhere and in-page links still scroll`, `reports whether anything was removed`.
+
 - **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
   it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
@@ -2229,10 +2267,9 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
   would inject as text is assembled into code at build time
   (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
-  html2docx's `EXTRACTOR_SOURCE`). Sanitising drops scripts, frames, forms, `meta`,
-  `base` and `link` elements, pictures that are not inline `data:` images and CSS
-  `url()`s and `@import`s that are not inline data; the CSP blocks the rest, so the
-  conversion loads nothing. Acceptance: `an HTML file exports as a Word document through
+  html2docx's `EXTRACTOR_SOURCE`). The page is made inert exactly as for the preview
+  (above), so the conversion loads nothing, with or without the app's CSP: html2canvas
+  copies the page, and without it the copy would load what the page names. Acceptance: `an HTML file exports as a Word document through
 html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
 injects`.
   - **Decision (2026-10-14):** `.html` keeps one editor, Code & Text; it does not join

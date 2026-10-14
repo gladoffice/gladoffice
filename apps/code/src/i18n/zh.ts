@@ -15,6 +15,7 @@ export default {
   noHeadings: '暂无标题',
   diagram: '图示',
   previewOf: '{name}的预览',
+  remoteNotLoaded: '此预览不加载来自其他网站的内容。',
   editorLabel: '{name}的文本',
   notText: '“{name}”不是UTF-8或UTF-16编码的文本文件，因此无法在此编辑。',
 } satisfies CodeStrings

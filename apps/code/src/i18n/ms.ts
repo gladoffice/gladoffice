@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Belum ada pengepala',
   diagram: 'Rajah',
   previewOf: 'Pratonton {name}',
+  remoteNotLoaded: 'Kandungan daripada laman web lain tidak dimuatkan dalam pratonton ini.',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan fail teks dalam UTF-8 atau UTF-16, jadi tidak boleh disunting di sini.',
 } satisfies CodeStrings

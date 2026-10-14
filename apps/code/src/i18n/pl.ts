@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Nie ma jeszcze nagłówków',
   diagram: 'Diagram',
   previewOf: 'Podgląd: {name}',
+  remoteNotLoaded: 'W tym podglądzie treści z innych witryn nie są wczytywane.',
   editorLabel: 'Tekst: {name}',
   notText:
     '„{name}” nie jest plikiem tekstowym w UTF-8 ani UTF-16, więc nie można go tutaj edytować.',

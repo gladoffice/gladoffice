@@ -26,7 +26,7 @@
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import { diagramBlocks, diagramDrawer, type Diagrams } from './diagrams'
   import { containsMath, loadMath, type MathSupport } from './math'
-  import { previewDocument, previewKindFor, printDocument, svgImageUrl } from './preview'
+  import { previewKindFor, previewPage, printDocument, svgImageUrl } from './preview'
   import { codeHighlight, codeTheme } from './theme'
   import { translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
@@ -144,6 +144,12 @@
     void diagramsDrawn
     return { math, diagrams, diagramLabel: t('diagram') }
   })
+  // the frame's page, made inert; a note says when remote content was left out
+  const framed = $derived(
+    previewKind && previewKind !== 'svg' && showPreview
+      ? previewPage(previewKind, previewText, { ...extras, tsv: /\.tsv$/i.test(name) })
+      : null,
+  )
   let previewTimer: number | undefined
   $effect(() => {
     const value = current
@@ -403,14 +409,11 @@
       <div class="code-preview" role="region" aria-label={t('previewOf', { name })}>
         {#if previewKind === 'svg'}
           <img src={svgImageUrl(previewText)} alt={t('previewOf', { name })} />
-        {:else}
-          <iframe
-            title={t('previewOf', { name })}
-            sandbox="allow-same-origin"
-            srcdoc={previewDocument(previewKind, previewText, {
-              ...extras,
-              tsv: /\.tsv$/i.test(name),
-            })}
+        {:else if framed}
+          {#if framed.removed}
+            <p class="code-preview-notice">{t('remoteNotLoaded')}</p>
+          {/if}
+          <iframe title={t('previewOf', { name })} sandbox="allow-same-origin" srcdoc={framed.html}
           ></iframe>
         {/if}
       </div>

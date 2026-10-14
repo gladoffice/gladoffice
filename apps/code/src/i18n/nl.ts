@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Nog geen koppen',
   diagram: 'Diagram',
   previewOf: 'Voorbeeld van {name}',
+  remoteNotLoaded: 'In dit voorbeeld wordt inhoud van andere websites niet geladen.',
   editorLabel: 'Tekst van {name}',
   notText:
     '‘{name}’ is geen tekstbestand in UTF-8 of UTF-16, dus het kan hier niet worden bewerkt.',
