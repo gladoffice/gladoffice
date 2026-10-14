@@ -1,5 +1,29 @@
 {
   "assets": {
+    "local1000-20777-cheese-press.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original technical atelier illustration for a Swiss alpine cheesemaking cooperative annual report. A traditional mechanical cheese press, screw spindle and handwheel, wooden round cheese mold with cloth spilling over its edge, and one turned cheese wheel beside it; dramatic low three-quarter close view. A small workshop dial with fine unnumbered tick marks connects visually to the press but does not show quantitative data. Intricate elegant engineering linework and cross-hatching like an industrial manual interpreted as screen-print art, no labels, words, numbers or brands anywhere. Limited palette: saturated cobalt blue #2459C4 background, ice-white #F3F7FA lines, midnight navy #142A45 shadows, tiny pale copper details. Square composition, centered object, generous clean margin, upper corners negative space; flat diffuse daylight, precise robust mood. Not photorealistic, no people, no chart, no text.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 363606
+    },
+    "local1000-20777-kettle-instrument.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Original technical atelier illustration for a Swiss alpine cheesemaking cooperative annual report. One large traditional open copper cheese kettle suspended from its curved iron crane, circular vat lip seen in a dramatic high three-quarter angle, stirring harp beside it, and a separate small analog dairy thermometer with unnumbered tiny radial ticks. Intricate elegant drawn contours and fine cross-hatched copper shading, mid-century industrial instrument manual sensibility, but no labels or words or numbers anywhere. Limited palette: saturated cobalt blue #2459C4 background, ice-white linework #F3F7FA and midnight navy #142A45 shadow with tiny pale copper highlights. Square composition, vessel fills center and lower right, negative space upper left, crisp flat daylight, confident precise engineered mood. Not photorealistic, no gradients, no people, no logos, no charts, no decorative text.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 357544
+    },
     "local1000-20883-pineapple-chile-print.webp": {
       "kind": "illustration",
       "method": "native",
@@ -15,7 +39,8 @@
   },
   "remakes": {
     "local-codex-1000.json": {
-      "business-card-mexican-taqueria-papel": "business-card-local1000-mexican-taqueria-papel-g20883"
+      "business-card-mexican-taqueria-papel": "business-card-local1000-mexican-taqueria-papel-g20883",
+      "presentation-zurich-alpine-cheese-cooperative": "presentation-local1000-zurich-alpine-cheese-cooperative-g20777"
     }
   }
 }
