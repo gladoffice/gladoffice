@@ -125,7 +125,9 @@ export default {
   storageUnavailable: 'L’archiviazione del browser non è disponibile: {error}',
   languageSaveFailed: 'Questo browser non consente di salvare la scelta della lingua.',
   recoveryAvailable: 'È disponibile una copia di ripristino locale di «{name}».',
+  recoveryAvailableMany: 'Lavoro non salvato di una sessione precedente: {n} documenti.',
   restore: 'Ripristina',
+  discardRecovery: 'Elimina',
   restored:
     'File ripristinati dal ripristino locale: {n}. Salva una copia per conservare il lavoro fuori da questo browser.',
   restoreTabsFailed: 'Impossibile ripristinare le schede aperte: {error}',

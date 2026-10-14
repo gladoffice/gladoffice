@@ -129,7 +129,9 @@ export default {
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
+  recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',
   restore: 'Restaurer',
+  discardRecovery: 'Supprimer',
   restored:
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',

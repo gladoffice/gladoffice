@@ -125,7 +125,9 @@ export default {
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
+  recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n} 件のドキュメント。',
   restore: '復元',
+  discardRecovery: '破棄',
   restored:
     'ローカル復元から {n} 個のファイルを復元しました。このブラウザーの外にも作業を残すにはコピーを保存してください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',

@@ -123,7 +123,9 @@ export default {
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
+  recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
   restore: 'Khôi phục',
+  discardRecovery: 'Xóa',
   restored:
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',

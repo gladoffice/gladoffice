@@ -128,7 +128,9 @@ export default {
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
+  recoveryAvailableMany: 'Ungespeicherte Arbeit aus einer früheren Sitzung: {n} Dokumente.',
   restore: 'Wiederherstellen',
+  discardRecovery: 'Verwerfen',
   restored:
     'Aus der lokalen Wiederherstellung wiederhergestellte Dateien: {n}. Speichern Sie eine Kopie, um Ihre Arbeit außerhalb dieses Browsers zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',

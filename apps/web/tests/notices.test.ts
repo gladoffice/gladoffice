@@ -18,6 +18,6 @@ it('a notice that stays follows a language switch; an editor note stays as writt
   expect(noticeText(error!.message)).toBe('Could not save')
   lang = 'fr'
   expect(noticeText(error!.message)).toBe('Impossible d’enregistrer')
-  expect(noticeText(error!.action!.label)).toBe('Réessayer')
+  expect(noticeText(error!.actions[0]!.label)).toBe('Réessayer')
   expect(noticeText(note!.message)).toBe('Comments are not kept in Markdown.')
 })

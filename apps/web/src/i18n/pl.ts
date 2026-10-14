@@ -124,7 +124,9 @@ export default {
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
+  recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
   restore: 'Przywróć',
+  discardRecovery: 'Usuń',
   restored:
     'Pliki przywrócone z lokalnego odzyskiwania: {n}. Zapisz kopię, aby zachować swoją pracę poza tą przeglądarką.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',

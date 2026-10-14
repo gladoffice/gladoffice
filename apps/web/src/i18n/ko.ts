@@ -124,7 +124,9 @@ export default {
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
+  recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',
   restore: '복원',
+  discardRecovery: '버리기',
   restored:
     '로컬 복구에서 파일 {n}개를 복원했습니다. 이 브라우저 밖에도 작업을 보존하려면 사본을 저장하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',

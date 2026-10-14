@@ -124,7 +124,9 @@ export default {
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
+  recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
   restore: 'Pulihkan',
+  discardRecovery: 'Buang',
   restored:
     'File yang dipulihkan dari pemulihan lokal: {n}. Simpan salinan untuk menjaga pekerjaan Anda di luar browser ini.',
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',

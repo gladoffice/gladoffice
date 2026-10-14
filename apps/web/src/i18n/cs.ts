@@ -124,7 +124,9 @@ export default {
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
+  recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
   restore: 'Obnovit',
+  discardRecovery: 'Zahodit',
   restored:
     'Soubory obnovené z místního obnovení: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',

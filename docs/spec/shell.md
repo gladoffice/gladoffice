@@ -208,6 +208,13 @@ capture the editor cancels is not reported as a recovery failure`.
 window`, `discarding keeps a newer recovery written by another window`, `discarding
 removes the recovery copy this tab wrote`, `saving a tab restored from a recovery copy
 removes that copy`.
+  - Recovery copies no restored tab claims (another window's session, an interrupted
+    close) are offered once, in one notice for all of them, as Word's Document
+    Recovery and Chrome's Restore pages do: with one copy it names the file, with more
+    it counts them. **Restore** opens them all as unsaved tabs; **Discard** removes
+    them (each only if no window rewrote it since). Dismissing the notice keeps them for
+    the next start. Test: `recovery copies no tab claims are offered in one notice,
+to restore or discard`.
   - Declining a newer recovery copy when opening a file removes that copy (unless
     another window replaced it meanwhile), so a reload opens the saved file. Test:
     `a declined recovery copy is not restored after a reload`.
@@ -236,8 +243,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
-an error). Plain status messages leave after 7 s; errors and notices with an action stay
-until dismissed. A notice never takes focus. The shell's own notices are worded when
+an error). Plain status messages leave after 7 s; errors and notices with actions (one
+or more buttons) stay until dismissed. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
 is shown as written. Test: `a notice that stays follows a language switch; an editor
 note stays as written`.

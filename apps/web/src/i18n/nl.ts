@@ -125,7 +125,9 @@ export default {
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
+  recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
   restore: 'Herstellen',
+  discardRecovery: 'Verwijderen',
   restored:
     'Bestanden hersteld uit lokaal herstel: {n}. Sla een kopie op om je werk buiten deze browser te bewaren.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',

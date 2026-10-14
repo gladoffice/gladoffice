@@ -125,7 +125,9 @@ export default {
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
+  recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',
   restore: 'Pulihkan',
+  discardRecovery: 'Buang',
   restored:
     'Fail yang dipulihkan daripada pemulihan setempat: {n}. Simpan salinan untuk mengekalkan kerja anda di luar pelayar ini.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',

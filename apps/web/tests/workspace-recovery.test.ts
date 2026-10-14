@@ -393,3 +393,59 @@ it('two different files with the same name, time and size open in two tabs', asy
   await workspace.openFile({ ...officeFile('a2', 'Notes.txt', 'AAAA'), lastModified: 5 })
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
+
+it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
+  type Action = { label: () => string; run(): void }
+  const offer = () => {
+    const calls = f.notify.mock.calls.filter(([message]: unknown[]) =>
+      String(typeof message === 'function' ? message() : message).startsWith('recoveryAvailable'),
+    )
+    expect(calls).toHaveLength(1)
+    return calls[0]![2] as Action[]
+  }
+  const orphans = [
+    officeFile('a', 'Untitled.md', 'first'),
+    officeFile('b', 'Untitled.md', 'second'),
+    officeFile('report', 'Report.docx', 'unsaved work'),
+  ]
+  for (const orphan of orphans) await platform.autosave.put(orphan)
+
+  // Restore opens them all, unsaved
+  await workspace.restoreSession('home')
+  expect(f.notify.mock.calls.map(([m]: unknown[]) => (m as () => string)())).toContain(
+    'recoveryAvailableMany',
+  )
+  const [restore, discard] = offer()
+  expect([restore!.label(), discard!.label()]).toEqual(['restore', 'discardRecovery'])
+  restore!.run()
+  expect(workspace.workspace.tabs.map((tab) => tab.title).sort()).toEqual([
+    'Report.docx',
+    'Untitled.md',
+    'Untitled.md',
+  ])
+  expect(workspace.workspace.tabs.every((tab) => tab.dirty)).toBe(true)
+
+  // Discard removes them, except one another window rewrote since the offer (the next
+  // start has no tabs: the session the restored tabs saved is set aside)
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await platform.settings.set('shell.session', { tabs: [], active: 'home' })
+  vi.resetModules()
+  vi.clearAllMocks()
+  workspace = await import('../src/lib/workspace.svelte')
+  await workspace.restoreSession('home')
+  const [, discardAll] = offer()
+  await platform.autosave.put(officeFile('b', 'Untitled.md', 'newer'))
+  discardAll!.run()
+  await vi.waitFor(async () =>
+    expect((await platform.autosave.list()).map((file) => text(file))).toEqual(['newer']),
+  )
+
+  // one copy is named
+  vi.resetModules()
+  vi.clearAllMocks()
+  workspace = await import('../src/lib/workspace.svelte')
+  await workspace.restoreSession('home')
+  expect(f.notify.mock.calls.map(([m]: unknown[]) => (m as () => string)())).toContain(
+    'recoveryAvailable',
+  )
+})

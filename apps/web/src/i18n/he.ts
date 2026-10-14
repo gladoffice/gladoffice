@@ -117,7 +117,9 @@ export default {
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של „{name}”.',
+  recoveryAvailableMany: 'עבודה שלא נשמרה מהפעלה קודמת: {n} מסמכים.',
   restore: 'שחזור',
+  discardRecovery: 'מחיקה',
   restored:
     'קבצים ששוחזרו מהשחזור המקומי: {n}. כדאי לשמור עותק כדי לשמור על העבודה מחוץ לדפדפן הזה.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',

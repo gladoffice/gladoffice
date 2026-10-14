@@ -9,15 +9,15 @@
   {#each notices as notice (notice.id)}
     <div class="notice" class:notice-error={notice.error} role={notice.error ? 'alert' : 'status'}>
       <span>{noticeText(notice.message)}</span>
-      {#if notice.action}
+      {#each notice.actions as action, index (index)}
         <button
           class="quiet-button"
           onclick={() => {
-            notice.action!.run()
+            action.run()
             dismiss(notice.id)
-          }}>{noticeText(notice.action.label)}</button
+          }}>{noticeText(action.label)}</button
         >
-      {/if}
+      {/each}
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => dismiss(notice.id)}
         >{@html icon('close')}</button
       >

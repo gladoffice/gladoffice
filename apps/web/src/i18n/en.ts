@@ -140,7 +140,9 @@ export const en = {
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
+  recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
   restore: 'Restore',
+  discardRecovery: 'Discard',
   restored:
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',

@@ -120,7 +120,9 @@ export default {
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',
+  recoveryAvailableMany: 'งานที่ยังไม่บันทึกจากเซสชันก่อนหน้า: {n} เอกสาร',
   restore: 'กู้คืน',
+  discardRecovery: 'ลบทิ้ง',
   restored:
     'ไฟล์ที่กู้คืนจากการกู้คืนในเครื่อง: {n} บันทึกสำเนาไว้เพื่อเก็บงานของคุณนอกเบราว์เซอร์นี้',
   restoreTabsFailed: 'กู้คืนแท็บที่เปิดอยู่ไม่ได้: {error}',

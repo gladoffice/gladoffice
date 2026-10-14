@@ -978,6 +978,43 @@ export function startWorkspace(): void {
   })
 }
 
+/**
+ * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
+ * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
+ */
+function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]): void {
+  const [first] = unclaimed
+  notify(
+    () =>
+      unclaimed.length === 1
+        ? t('recoveryAvailable', { name: first!.recovery.name })
+        : t('recoveryAvailableMany', { n: unclaimed.length }),
+    false,
+    [
+      {
+        label: () => t('restore'),
+        run: () => {
+          for (const { recovery, kind } of unclaimed)
+            createTab(kind, recovery, {
+              id: crypto.randomUUID(),
+              kind,
+              fileId: recovery.id,
+              title: recovery.name,
+              dirty: true,
+            }).recoveryFile = recovery
+        },
+      },
+      {
+        label: () => t('discardRecovery'),
+        run: () => {
+          for (const { recovery } of unclaimed)
+            void platform.autosave.remove(recovery.id, recovery).catch(() => {})
+        },
+      },
+    ],
+  )
+}
+
 /** Restore the previous session after the home page has painted. */
 export async function restoreSession(startupRoute: string): Promise<void> {
   const navigationAtStart = navigationVersion
@@ -1005,24 +1042,15 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (recovery) tab.recoveryFile = recovery
       if (dirty) recovered += 1
     }
+    const unclaimed: { recovery: OfficeFile; kind: EditorKind }[] = []
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      notify(() => t('recoveryAvailable', { name: recovery.name }), false, {
-        label: () => t('restore'),
-        run: () => {
-          createTab(kind, recovery, {
-            id: crypto.randomUUID(),
-            kind,
-            fileId: recovery.id,
-            title: recovery.name,
-            dirty: true,
-          }).recoveryFile = recovery
-        },
-      })
+      unclaimed.push({ recovery, kind })
     }
+    if (unclaimed.length) offerRecovery(unclaimed)
     if (navigationVersion === navigationAtStart)
       activate(
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,

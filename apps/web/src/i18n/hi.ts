@@ -121,7 +121,9 @@ export default {
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सेव करने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
+  recoveryAvailableMany: 'पिछले सेशन का बिना सेव किया गया काम: {n} दस्तावेज़।',
   restore: 'वापस लाएँ',
+  discardRecovery: 'मिटाएँ',
   restored:
     'लोकल रिकवरी से वापस लाई गई फ़ाइलें: {n}। इस ब्राउज़र के बाहर अपना काम रखने के लिए एक कॉपी सेव करें।',
   restoreTabsFailed: 'खुले टैब वापस नहीं लाए जा सके: {error}',

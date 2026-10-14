@@ -15,7 +15,7 @@ export interface Notice {
   id: number
   message: NoticeText
   error: boolean
-  action?: NoticeAction
+  actions: NoticeAction[]
 }
 
 let nextId = 0
@@ -27,8 +27,13 @@ export function dismiss(id: number): void {
 }
 
 /** Show a message; plain status messages leave by themselves, errors and actions stay. */
-export function notify(message: NoticeText, error = false, action?: NoticeAction): void {
+export function notify(
+  message: NoticeText,
+  error = false,
+  action?: NoticeAction | NoticeAction[],
+): void {
   const id = ++nextId
-  notices.push({ id, message, error, action })
-  if (!error && !action) setTimeout(() => dismiss(id), 7000)
+  const actions = action ? [action].flat() : []
+  notices.push({ id, message, error, actions })
+  if (!error && !actions.length) setTimeout(() => dismiss(id), 7000)
 }

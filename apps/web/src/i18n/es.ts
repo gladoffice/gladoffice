@@ -126,7 +126,9 @@ export default {
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
+  recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',
   restore: 'Restaurar',
+  discardRecovery: 'Descartar',
   restored:
     'Archivos restaurados desde la recuperación local: {n}. Guarda una copia para conservar tu trabajo fuera de este navegador.',
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',

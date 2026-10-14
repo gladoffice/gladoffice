@@ -118,7 +118,9 @@ export default {
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
+  recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
   restore: 'استعادة',
+  discardRecovery: 'حذف',
   restored:
     'الملفات المستعادة من الاسترداد المحلي: {n}. احفظ نسخة للاحتفاظ بعملك خارج هذا المتصفح.',
   restoreTabsFailed: 'تعذّرت استعادة علامات التبويب المفتوحة: {error}',
