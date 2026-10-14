@@ -1336,4 +1336,12 @@ export default {
     'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'निर्यात हो गया। {fonts} में लिखा टेक्स्ट पेज की छवि का हिस्सा है, चुनने योग्य टेक्स्ट नहीं',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'प्रेज़ेंटेशन कनवर्टर डाउनलोड हो रहा है… {percent}',
+  'Starting the presentation converter…': 'प्रेज़ेंटेशन कनवर्टर शुरू हो रहा है…',
+  'Converting the presentation… {percent}': 'प्रेज़ेंटेशन को कनवर्ट किया जा रहा है… {percent}',
+  'The presentation conversion was cancelled.': 'प्रेज़ेंटेशन का रूपांतरण रद्द कर दिया गया।',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    '.ppt और .odp फ़ाइलें खोलने के लिए ऑफ़िस कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
 } satisfies Record<MessageKey, string>

@@ -22,6 +22,7 @@ import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate } from './utils/factory'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
+import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 
 /** Media type of `.gladoffice` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
@@ -46,6 +47,20 @@ const PPTX_TYPES: Record<string, string> = {
   ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
 }
 const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
+/** PowerPoint 97 and OpenDocument presentations, which open through the office converter */
+const legacyPresentation = (file: OfficeFile) =>
+  /\.(ppt|odp)$/i.exec(file.name)?.[1]!.toLowerCase() as 'ppt' | 'odp' | undefined
+
+/** The office converter cannot run here: not deployed, or the page is not isolated. */
+export class ConverterUnavailable extends Error {
+  constructor(options?: ErrorOptions) {
+    super('The office converter is not available here.', options)
+    this.name = 'ConverterUnavailable'
+  }
+}
+const CONVERTER_UNAVAILABLE =
+  'Opening .ppt and .odp files needs the office converter, which is not available here.'
+const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 
 export type Theme = 'light' | 'dark'
 export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
@@ -63,6 +78,15 @@ export interface ArtboardEditorContext extends EditorContext {
   toPptx?: EditorConfig['toPptx']
   /** PowerPoint import (the island provides it): a `.pptx` file opens as a deck */
   fromPptx?: (bytes: Uint8Array, name: string) => Promise<PptxImport>
+  /**
+   * `.ppt` and `.odp` as `.pptx` through the office converter (the island provides it,
+   * loading it on use); throws `ConverterUnavailable` where it cannot run
+   */
+  convertToPptx?: (
+    bytes: Uint8Array,
+    from: 'ppt' | 'odp',
+    options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
+  ) => Promise<Uint8Array>
   /** the user's AI provider, for "Generate semantic code" (the island provides it) */
   askAi?: (request: SemanticRequest) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
@@ -98,15 +122,59 @@ const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.strin
 
 async function openDocument(
   context: ArtboardEditorContext,
-): Promise<{ doc: ArtboardDocument; pptx?: PptxImport }> {
-  if (context.file && isPptx(context.file)) {
+  container: HTMLElement,
+  language: Promise<void>,
+): Promise<{ doc: ArtboardDocument; pptx?: PptxImport; file?: OfficeFile }> {
+  let file = context.file
+  const legacy = file && legacyPresentation(file)
+  if (file && legacy) {
+    // the converted deck is a new file: its first save asks where, the original stays
+    await language
+    const bytes = await convertPresentation(context, container, file.bytes, legacy)
+    file = {
+      id: crypto.randomUUID(),
+      name: file.name.replace(/\.\w+$/, '.pptx'),
+      bytes,
+      mimeType: PPTX_MIME,
+      lastModified: Date.now(),
+    }
+  }
+  if (file && isPptx(file)) {
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
-    const name = context.file.name.replace(/\.(pptx|pptm|ppsx)$/i, '')
-    const pptx = await context.fromPptx(context.file.bytes, name)
+    const name = file.name.replace(/\.(pptx|pptm|ppsx)$/i, '')
+    const pptx = await context.fromPptx(file.bytes, name)
     context.onImportReport?.(pptx.report)
-    return { doc: pptx.doc, pptx }
+    return { doc: pptx.doc, pptx, file }
   }
   return { doc: await openDesign(context) }
+}
+
+/** A .ppt or .odp through the office converter, its progress and Cancel over the editor. */
+async function convertPresentation(
+  context: ArtboardEditorContext,
+  container: HTMLElement,
+  bytes: Uint8Array,
+  from: 'ppt' | 'odp',
+): Promise<Uint8Array> {
+  if (!context.convertToPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
+  const operation = new AbortController()
+  const progress = showConversionProgress(container, () => operation.abort())
+  // the progress and Cancel stay in front of the shell's loading screen
+  context.onOpeningProgress?.(true)
+  try {
+    return await context.convertToPptx(bytes, from, {
+      signal: operation.signal,
+      onProgress: progress.update,
+    })
+  } catch (error) {
+    if (error instanceof ConverterUnavailable)
+      throw new Error(t(CONVERTER_UNAVAILABLE), { cause: error })
+    if (operation.signal.aborted) throw new DOMException(t(CONVERSION_CANCELLED), 'AbortError')
+    throw error
+  } finally {
+    progress.close()
+    context.onOpeningProgress?.(false)
+  }
 }
 
 async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
@@ -139,7 +207,11 @@ export async function mountEditor(
   context: ArtboardEditorContext,
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
-  const [{ doc, pptx: source }] = await Promise.all([openDocument(context), setLang(context.lang)])
+  const language = setLang(context.lang)
+  const [{ doc, pptx: source, file: opened }] = await Promise.all([
+    openDocument(context, container, language),
+    language,
+  ])
 
   active?.dispose()
 
@@ -147,8 +219,8 @@ export async function mountEditor(
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
   // A new design keeps one ID for its whole life, like every other editor's documents.
-  let fileId = context.file?.id ?? crypto.randomUUID()
-  let fileName = context.file?.name
+  let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
+  let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null

@@ -1337,4 +1337,12 @@ export default {
     'Dieksport. Tidak dibenamkan, jadi peranti lain mungkin memaparkan fon lain: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Dieksport. Teks dalam {fonts} ialah sebahagian daripada imej halaman, bukan teks yang boleh dipilih',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'Memuat turun penukar pembentangan… {percent}',
+  'Starting the presentation converter…': 'Memulakan penukar pembentangan…',
+  'Converting the presentation… {percent}': 'Menukar pembentangan… {percent}',
+  'The presentation conversion was cancelled.': 'Penukaran pembentangan telah dibatalkan.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Membuka fail .ppt dan .odp memerlukan penukar pejabat, yang tidak tersedia di sini.',
 } satisfies Record<MessageKey, string>

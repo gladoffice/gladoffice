@@ -1342,4 +1342,12 @@ export default {
     'Wyeksportowano. Nie osadzono, więc inne urządzenia mogą wyświetlić inną czcionkę: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Wyeksportowano. Tekst (czcionki: {fonts}) jest częścią obrazu strony i nie można go zaznaczyć',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'Pobieranie konwertera prezentacji… {percent}',
+  'Starting the presentation converter…': 'Uruchamianie konwertera prezentacji…',
+  'Converting the presentation… {percent}': 'Konwertowanie prezentacji… {percent}',
+  'The presentation conversion was cancelled.': 'Konwersja prezentacji została anulowana.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Otwieranie plików .ppt i .odp wymaga konwertera plików biurowych, który nie jest tutaj dostępny.',
 } satisfies Record<MessageKey, string>

@@ -1330,4 +1330,11 @@ export default {
     'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'ส่งออกแล้ว ข้อความในฟอนต์ {fonts} เป็นส่วนหนึ่งของภาพหน้า ไม่ใช่ข้อความที่เลือกได้',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': 'กำลังดาวน์โหลดตัวแปลงงานนำเสนอ… {percent}',
+  'Starting the presentation converter…': 'กำลังเริ่มตัวแปลงงานนำเสนอ…',
+  'Converting the presentation… {percent}': 'กำลังแปลงงานนำเสนอ… {percent}',
+  'The presentation conversion was cancelled.': 'ยกเลิกการแปลงงานนำเสนอแล้ว',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'การเปิดไฟล์ .ppt และ .odp ต้องใช้ตัวแปลงไฟล์สำนักงาน ซึ่งไม่มีให้ใช้งานที่นี่',
 } satisfies Record<MessageKey, string>

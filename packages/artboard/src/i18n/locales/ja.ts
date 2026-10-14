@@ -1335,4 +1335,12 @@ export default {
     'エクスポートしました。埋め込まれていないため、他のデバイスでは別のフォントで表示される場合があります: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'エクスポートしました。{fonts} のテキストはページ画像の一部で、選択できません',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'プレゼンテーションコンバーターをダウンロードしています… {percent}',
+  'Starting the presentation converter…': 'プレゼンテーションコンバーターを起動しています…',
+  'Converting the presentation… {percent}': 'プレゼンテーションを変換しています… {percent}',
+  'The presentation conversion was cancelled.': 'プレゼンテーションの変換がキャンセルされました。',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    '.ppt と .odp ファイルを開くにはオフィスコンバーターが必要ですが、ここでは利用できません。',
 } satisfies Record<MessageKey, string>

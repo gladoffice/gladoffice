@@ -106,7 +106,7 @@ tabs show` (`apps/web/tests/workspace-recovery.test.ts`).
   | ------------------------------------------------------------------ | ----------- |
   | docx, docm, dotx, dotm, doc, odt, rtf                              | Docs        |
   | xlsx                                                               | Sheets      |
-  | pptx                                                               | Slides      |
+  | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
   | pdf                                                                | PDF         |
   | gladoffice (`kind` deck)                                              | Slides      |
   | gladoffice (any other kind: design, site, app)                        | Design      |

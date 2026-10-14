@@ -1344,6 +1344,14 @@ export const en = {
   'Right-to-left': 'Right-to-left',
   // ── themes
   Themes: 'Themes',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'Downloading the presentation converter… {percent}',
+  'Starting the presentation converter…': 'Starting the presentation converter…',
+  'Converting the presentation… {percent}': 'Converting the presentation… {percent}',
+  'The presentation conversion was cancelled.': 'The presentation conversion was cancelled.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Opening .ppt and .odp files needs the office converter, which is not available here.',
 }
 
 export type MessageKey = keyof typeof en

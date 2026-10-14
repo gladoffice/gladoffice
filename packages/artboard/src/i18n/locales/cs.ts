@@ -1335,4 +1335,11 @@ export default {
     'Exportováno. Písmo není vloženo, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Exportováno. Text v písmech {fonts} je součástí obrázku stránky, nelze jej vybrat',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': 'Stahování převodníku prezentací… {percent}',
+  'Starting the presentation converter…': 'Spouštění převodníku prezentací…',
+  'Converting the presentation… {percent}': 'Převod prezentace… {percent}',
+  'The presentation conversion was cancelled.': 'Převod prezentace byl zrušen.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Otevření souborů .ppt a .odp vyžaduje kancelářský převodník, který zde není k dispozici.',
 } satisfies Record<MessageKey, string>

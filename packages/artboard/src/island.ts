@@ -6,7 +6,7 @@ import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import type { SemanticRequest } from './export/semantic'
 import type { ArtboardDocument } from './types'
-import type { ArtboardEditorHandle, PptxImport } from './mount'
+import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 
 export async function mountEditor(
   container: HTMLElement,
@@ -16,7 +16,34 @@ export async function mountEditor(
     import('./mount'),
     import('@gladoffice/templates'),
   ])
-  return mount(container, { ...context, templates: templateLibrary, askAi, toPptx, fromPptx })
+  return mount(container, {
+    ...context,
+    templates: templateLibrary,
+    askAi,
+    toPptx,
+    fromPptx,
+    convertToPptx,
+  })
+}
+
+/** A .ppt or .odp as .pptx: the office converter loads only when such a file opens. */
+const convertToPptx: NonNullable<ArtboardEditorContext['convertToPptx']> = async (
+  bytes,
+  from,
+  options,
+) => {
+  const [{ convert, ConverterUnavailableError }, { ConverterUnavailable }] = await Promise.all([
+    import('@gladoffice/office-convert'),
+    import('./mount'),
+  ])
+  try {
+    const result = await convert(bytes.slice(), from, 'pptx', options)
+    if (result.format !== 'pptx') throw new Error(`The converter returned ${result.format}.`)
+    return result.bytes
+  } catch (error) {
+    if (error instanceof ConverterUnavailableError) throw new ConverterUnavailable({ cause: error })
+    throw error
+  }
 }
 
 type Picture = { bytes: Uint8Array; ext: string } | null

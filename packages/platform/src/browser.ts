@@ -12,6 +12,8 @@ const mimeTypes: Record<string, string> = {
   rtf: 'application/rtf',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ppt: 'application/vnd.ms-powerpoint',
+  odp: 'application/vnd.oasis.opendocument.presentation',
   pdf: 'application/pdf',
   gladoffice: 'application/vnd.gladoffice+json',
   md: 'text/markdown',

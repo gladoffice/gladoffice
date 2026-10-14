@@ -1330,4 +1330,12 @@ export default {
     'تم التصدير. الخط غير مضمَّن، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'تم التصدير. النص بخط {fonts} جزء من صورة الصفحة وليس نصًا قابلًا للتحديد',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'جارٍ تنزيل محوّل العروض التقديمية… {percent}',
+  'Starting the presentation converter…': 'جارٍ تشغيل محوّل العروض التقديمية…',
+  'Converting the presentation… {percent}': 'جارٍ تحويل العرض التقديمي… {percent}',
+  'The presentation conversion was cancelled.': 'تم إلغاء تحويل العرض التقديمي.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'يتطلب فتح ملفات .ppt و.odp محوّل ملفات المكتب، وهو غير متوفر هنا.',
 } satisfies Record<MessageKey, string>

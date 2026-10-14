@@ -1340,4 +1340,13 @@ export default {
     'Esportato. Non incorporato, quindi altri dispositivi potrebbero mostrare un altro font: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Esportato. Il testo in {fonts} fa parte dell’immagine della pagina e non è selezionabile',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'Download del convertitore di presentazioni… {percent}',
+  'Starting the presentation converter…': 'Avvio del convertitore di presentazioni…',
+  'Converting the presentation… {percent}': 'Conversione della presentazione… {percent}',
+  'The presentation conversion was cancelled.':
+    'La conversione della presentazione è stata annullata.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Per aprire i file .ppt e .odp serve il convertitore per file d’ufficio, che qui non è disponibile.',
 } satisfies Record<MessageKey, string>

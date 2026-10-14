@@ -675,6 +675,20 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
     not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
 lacks are named` (e2e/web/slides-import.spec.ts).
+  - **`.ppt` and `.odp`** open through the office converter's Impress module
+    (`@gladoffice/office-convert`, [architecture.md](architecture.md), The converter),
+    loaded only when such a file is opened: the converted `.pptx` opens as a new file
+    (`<name>.pptx`, a new id), so its first save asks where and the original stays as it
+    was. While it converts, the editor shows the phase (downloading the converter with
+    its percentage, starting it, converting) with Cancel, and tells the shell
+    (`onOpeningProgress`) so its loading screen does not cover them. Cancelling fails
+    the opening with "The presentation conversion was cancelled."; without the
+    converter (not deployed, or the page is not cross-origin isolated) the opening fails
+    with "Opening .ppt and .odp files needs the office converter, which is not available
+    here.", both in the interface language. Acceptance: `a .ppt opens through the
+converter as a new .pptx`, `a cancelled conversion fails the opening`, `without the
+converter a .ppt says so in the interface language` (`packages/artboard/src/mount.test.ts`),
+    and (E2E, with the converter) `a .ppt opens in Slides through the converter`.
   - **Saving.** A `.pptx` edited in Slides saves as `.pptx` **onto the original
     file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
     keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and

@@ -1334,4 +1334,12 @@ export default {
     'Đã xuất. Chưa nhúng phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Đã xuất. Văn bản dùng {fonts} là một phần của ảnh trang, không thể chọn được',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}':
+    'Đang tải trình chuyển đổi bản trình bày… {percent}',
+  'Starting the presentation converter…': 'Đang khởi động trình chuyển đổi bản trình bày…',
+  'Converting the presentation… {percent}': 'Đang chuyển đổi bản trình bày… {percent}',
+  'The presentation conversion was cancelled.': 'Đã hủy chuyển đổi bản trình bày.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Mở tệp .ppt và .odp cần trình chuyển đổi tệp văn phòng, nhưng ở đây không có.',
 } satisfies Record<MessageKey, string>

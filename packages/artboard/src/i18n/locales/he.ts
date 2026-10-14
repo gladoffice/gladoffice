@@ -1329,4 +1329,11 @@ export default {
     'יוצא. הגופן לא מוטמע, ולכן מכשירים אחרים עשויים להציג גופן אחר: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'יוצא. הטקסט בגופן {fonts} הוא חלק מתמונת העמוד ואינו ניתן לבחירה',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': 'מוריד את ממיר המצגות… {percent}',
+  'Starting the presentation converter…': 'מפעיל את ממיר המצגות…',
+  'Converting the presentation… {percent}': 'ממיר את המצגת… {percent}',
+  'The presentation conversion was cancelled.': 'המרת המצגת בוטלה.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'פתיחת קבצי .ppt ו-.odp דורשת את ממיר קבצי המשרד, שאינו זמין כאן.',
 } satisfies Record<MessageKey, string>

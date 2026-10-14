@@ -35,7 +35,8 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   sheets: { extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
   // pptm keeps its macros and ppsx stays a show when saved
-  slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx'] },
+  // ppt and odp open through the office converter (docs/spec/editors.md)
+  slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx', 'ppt', 'odp'] },
   pdf: { extensions: ['pdf'] },
   design: { extensions: ['gladoffice'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
@@ -72,7 +73,7 @@ const binaryExtensions = new Set(
   (
     'zip gz tgz bz2 xz 7z rar exe dll so dylib bin iso dmg msi apk jar class wasm png jpg jpeg ' +
     'gif webp bmp ico tif tiff heic avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
-    'woff2 ttf otf ppt odp odg epub sqlite db'
+    'woff2 ttf otf odg epub sqlite db'
   ).split(' '),
 )
 // MIME types that still deserve a look at the bytes; any other declared type is not text.

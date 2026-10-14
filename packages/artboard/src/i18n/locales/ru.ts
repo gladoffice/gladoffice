@@ -1339,4 +1339,11 @@ export default {
     'Экспортировано. Не встроено, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Экспортировано. Текст со шрифтами {fonts} является частью изображения страницы и не выделяется',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': 'Загрузка конвертера презентаций… {percent}',
+  'Starting the presentation converter…': 'Запуск конвертера презентаций…',
+  'Converting the presentation… {percent}': 'Преобразование презентации… {percent}',
+  'The presentation conversion was cancelled.': 'Преобразование презентации отменено.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Для открытия файлов .ppt и .odp нужен офисный конвертер, который здесь недоступен.',
 } satisfies Record<MessageKey, string>

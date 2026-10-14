@@ -4,7 +4,12 @@ import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseGladOfficeFile } from './export/gladoffice-file'
-import { mountEditor, GLADOFFICE_MIME, type ArtboardEditorContext } from './mount'
+import {
+  ConverterUnavailable,
+  mountEditor,
+  GLADOFFICE_MIME,
+  type ArtboardEditorContext,
+} from './mount'
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
 import { overlays } from './components/overlays.svelte'
@@ -491,5 +496,86 @@ describe('saving and the unsaved state', () => {
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
+  })
+})
+
+describe('PowerPoint 97 and OpenDocument presentations', () => {
+  const legacy = (name: string): OfficeFile => ({
+    id: 'old',
+    name,
+    bytes: new Uint8Array([0xd0, 0xcf]),
+    mimeType: 'application/vnd.ms-powerpoint',
+    lastModified: 1,
+  })
+  const imported = () => ({
+    doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+    report: { compat: [], items: [] },
+    loaded() {},
+    save: async () => ({ bytes: new Uint8Array([9]), skipped: 0 }),
+  })
+
+  it('a .ppt opens through the converter as a new .pptx', async () => {
+    const box = container()
+    const seen: { from: string; progress: string | null; cancel: boolean }[] = []
+    const onOpeningProgress = vi.fn()
+    const fromPptx = vi.fn(async () => imported())
+    const ctx = context({
+      file: legacy('Old.ppt'),
+      onOpeningProgress,
+      fromPptx,
+      convertToPptx: async (_bytes, from, { onProgress }) => {
+        onProgress?.('download', 0.5)
+        seen.push({
+          from,
+          progress: box.querySelector('[role="status"]')?.textContent ?? null,
+          cancel: !!box.querySelector('[role="status"] button'),
+        })
+        return new Uint8Array([80, 75, 3, 4])
+      },
+    })
+    const handle = await mountEditor(box, ctx)
+    expect(seen).toEqual([{ from: 'ppt', progress: expect.stringContaining('50'), cancel: true }])
+    expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
+    expect(fromPptx).toHaveBeenCalledWith(new Uint8Array([80, 75, 3, 4]), 'Old')
+    const saved = await handle.save()
+    expect(saved.name).toBe('Old.pptx')
+    expect(saved.id).not.toBe('old')
+    expect(box.querySelector('[role="status"]')).toBeNull()
+    handle.dispose()
+  })
+
+  it('a cancelled conversion fails the opening', async () => {
+    const box = container()
+    const ctx = context({
+      file: legacy('Talk.odp'),
+      fromPptx: async () => imported(),
+      convertToPptx: (_bytes, _from, { signal }) =>
+        new Promise((_resolve, reject) =>
+          signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          ),
+        ),
+    })
+    const opening = mountEditor(box, ctx)
+    await vi.waitFor(() => expect(box.querySelector('[role="status"] button')).not.toBeNull())
+    box.querySelector<HTMLButtonElement>('[role="status"] button')!.click()
+    await expect(opening).rejects.toMatchObject({
+      name: 'AbortError',
+      message: 'The presentation conversion was cancelled.',
+    })
+    expect(box.querySelector('[role="status"]')).toBeNull()
+  })
+
+  it('without the converter a .ppt says so in the interface language', async () => {
+    const ctx = context({
+      file: legacy('Old.ppt'),
+      fromPptx: async () => imported(),
+      convertToPptx: async () => {
+        throw new ConverterUnavailable()
+      },
+    })
+    await expect(mountEditor(container(), ctx)).rejects.toThrow(
+      'Opening .ppt and .odp files needs the office converter, which is not available here.',
+    )
   })
 })

@@ -1324,4 +1324,11 @@ export default {
     '已匯出。字型未內嵌，其他裝置可能顯示為其他字型：{fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     '已匯出。{fonts} 的文字為頁面圖像的一部分，無法選取',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': '正在下載簡報轉換器… {percent}',
+  'Starting the presentation converter…': '正在啟動簡報轉換器…',
+  'Converting the presentation… {percent}': '正在轉換簡報… {percent}',
+  'The presentation conversion was cancelled.': '簡報轉換已取消。',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    '開啟 .ppt 和 .odp 檔案需要辦公文件轉換器，但此處無法使用。',
 } satisfies Record<MessageKey, string>

@@ -1339,4 +1339,11 @@ export default {
     'Geëxporteerd. Niet ingesloten, dus andere apparaten kunnen een ander lettertype tonen: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
     'Geëxporteerd. Tekst in {fonts} maakt deel uit van de paginaafbeelding en is niet selecteerbaar',
+  // ── opening .ppt and .odp through the office converter
+  'Downloading the presentation converter… {percent}': 'Presentatieconverter downloaden… {percent}',
+  'Starting the presentation converter…': 'Presentatieconverter starten…',
+  'Converting the presentation… {percent}': 'Presentatie converteren… {percent}',
+  'The presentation conversion was cancelled.': 'De presentatieconversie is geannuleerd.',
+  'Opening .ppt and .odp files needs the office converter, which is not available here.':
+    'Voor het openen van .ppt- en .odp-bestanden is de officeconverter nodig, die hier niet beschikbaar is.',
 } satisfies Record<MessageKey, string>

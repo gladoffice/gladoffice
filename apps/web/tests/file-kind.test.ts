@@ -21,6 +21,9 @@ describe('file routing', () => {
     ['MacroTemplate.dotm', 'docs'],
     ['Budget.xlsx', 'sheets'],
     ['Talk.pptx', 'slides'],
+    // through the office converter (docs/spec/editors.md, Opening PowerPoint files)
+    ['Old.ppt', 'slides'],
+    ['Deck.ODP', 'slides'],
     ['Notes.MD', 'code'],
     ['page.htm', 'code'],
     ['logo.svg', 'code'],
