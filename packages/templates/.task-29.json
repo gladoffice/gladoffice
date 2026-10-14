@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20840-giving-procession.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: illustration-story. Asset type: original editorial art for a Thai temple charity email, no words. A Thai folk-art night scene: graceful anonymous community figures in side profile carrying lotus offerings toward a small Thai temple roof at far right, with carved kranok foliage and warm hanging paper lanterns above. Wide horizontal composition, gentle procession left to right, dense decorative yet sophisticated gold linework, no photographic realism. Traditional lacquer-painting inspired flat gouache on near-black indigo #111832, rich lotus pink #ee96ab, warm gold #efc36b and muted teal #3a8a78. Soft candlelit evening conveyed through flat color, absolutely no glow effects. Hand-painted textured pigment and elegant organic forms, no generic circles or clipart. No text, letters, logos, numbers, watermarks or brands. Landscape 3:2 aspect; all important figures stay in central 85% for modest crop. Mood generous, communal, festive.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 353418
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "email-thai-temple-fair-charity-g1108": "email-local1000-thai-temple-fair-charity-g20840"
+    }
+  }
+}
