@@ -6,22 +6,31 @@ import {
   sectionRanges,
   type ArtboardDocument,
   type CanvasElement,
+  type GroupElement,
   type Page,
 } from '@gladoffice/artboard/model'
 import {
+  cleanupSupersededSlideResources,
+  cNvPrIdsInXml,
   deleteElement,
   deleteSlide,
   elementSpid,
+  groupChildSlices,
   insertBlankSlide,
   moveSlide,
   openPptx,
   parseMasterPart,
+  patchedElementXml,
+  patchElementXfrm,
+  patchGroupChildXml,
   patchSlideXml,
+  pruneTimingForSpids,
   reorderElement,
   savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideNotes,
+  type GroupElement as PptxGroup,
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
@@ -46,7 +55,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
-import { emu } from './units'
+import { emu, EMU_PER_PX } from './units'
 import {
   canonicalMediaTargetXml,
   patchMediaTimingXml,
@@ -208,6 +217,7 @@ export async function savePptxOnto(
     }
     if (same(page, old)) {
       Object.assign(map, from.elements)
+      if (from.children) entry.children = from.children
       if (from.comments) entry.comments = from.comments
       continue
     }
@@ -221,6 +231,17 @@ export async function savePptxOnto(
       ]),
     )
     const kept = new Set<string>()
+    /** the children of kept groups: their shape ids in the group */
+    const children: Record<string, number[]> = {}
+    const patched = new Set<string>()
+    const keepGroup = async (el: GroupElement, was: GroupElement, spid: number) => {
+      const live = findBySpid(opened, index, spid)
+      const ids =
+        live?.type === 'group' &&
+        (await patchGroup(opened, index, doc, el, was, live, from.children ?? {}, load, notice))
+      if (ids) Object.assign(children, ids)
+      return !!ids
+    }
     for (const el of page.elements) {
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
@@ -235,6 +256,18 @@ export async function savePptxOnto(
           kept.add(el.id)
         }
       }
+      // any other change to a group keeps the children the user did not change; only
+      // the others are written again, inside it
+      else if (
+        was?.type === 'group' &&
+        el.type === 'group' &&
+        Array.isArray(mapped) &&
+        mapped.length === 1 &&
+        (await keepGroup(el, was, mapped[0]!))
+      ) {
+        kept.add(el.id)
+        patched.add(el.id)
+      }
       // an object shown without a picture cannot be written again: its original stays
       // (a move or resize is lost, never the object), and the save says so
       else if (was && Array.isArray(mapped) && hasMissingPicture(el)) {
@@ -242,6 +275,13 @@ export async function savePptxOnto(
         notice.push({ page: index, kind: 'image-source', element: el.name ?? el.id })
       }
     }
+    for (const el of page.elements)
+      if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id))
+        for (const c of el.children) {
+          const ids = from.children?.[c.id]
+          if (ids) children[c.id] = ids
+        }
+    if (Object.keys(children).length) entry.children = children
     const decorationsChanged = old.elements.some(
       (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
     )
@@ -457,4 +497,175 @@ function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): v
     rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
   }
   live.dirtyTransform = true
+}
+
+/** An element apart from its place, size and turn; a group's children relative to its
+ * box, so a group scaled with its children has the same content. */
+function content(el: CanvasElement): unknown {
+  const own = { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 }
+  if (el.type !== 'group') return own
+  const part = (v: number, of: number) => Math.round((v / of) * 1e4)
+  return {
+    ...own,
+    children: el.children.map((c) => [
+      content(c),
+      part(c.x, el.width),
+      part(c.y, el.height),
+      part(c.width, el.width),
+      part(c.height, el.height),
+      c.rotation,
+    ]),
+  }
+}
+
+const hasMedia = (el: CanvasElement): boolean =>
+  el.type === 'group' ? el.children.some(hasMedia) : el.type === 'media'
+
+/**
+ * A changed group saved in place (docs/spec/pptx-mapping.md, Saving onto the original).
+ * The group keeps its XML and its frame moves by the change, as a moved group's does.
+ * Each child the user did not change keeps its XML too: a group scaled with its children
+ * scales them through its child space, and a child moved or turned on its own only gets
+ * its frame moved there. Only changed children are written again, as the export writes
+ * them, in their place in the group. Returns each child's shape ids in the group, or
+ * null when the group has to be written again as a whole: its own properties changed,
+ * children came or went, it is flipped or has no child space, or a video or sound in it
+ * changed.
+ */
+async function patchGroup(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  el: GroupElement,
+  was: GroupElement,
+  live: PptxGroup,
+  spids: Record<string, number[]>,
+  load: LoadImage,
+  notice: ExportNotice[],
+): Promise<Record<string, number[]> | null> {
+  const ch = live.childOffset
+  const spid = elementSpid(live)
+  if (!ch || spid == null || live.transform.flipH || live.transform.flipV) return null
+  const own = (g: GroupElement) => content({ ...g, children: [] })
+  if (!same(own(el), own(was))) return null
+  if (el.children.map((c) => c.id).join() !== was.children.map((c) => c.id).join()) return null
+  const inGroup = new Set(groupChildSlices(live.anchor.originalXml).map((s) => Number(s.nvId)))
+  if (!el.children.every((c) => spids[c.id]?.length && spids[c.id]!.every((id) => inGroup.has(id))))
+    return null
+  const changed = new Set(
+    el.children.filter((c, i) => !same(content(c), content(was.children[i]!))).map((c) => c.id),
+  )
+  if (el.children.some((c) => changed.has(c.id) && hasMedia(c))) return null
+
+  // how much slide one unit of the group's child space is, before and after
+  const g = live.transform.offset
+  const scale = (ext: number, chExt: number) => (chExt > 0 ? ext / chExt : 1)
+  const sx0 = scale(g.cx, ch.cx)
+  const sy0 = scale(g.cy, ch.cy)
+  const sx = scale(Math.max(1, g.cx + emu(el.width - was.width)), ch.cx)
+  const sy = scale(Math.max(1, g.cy + emu(el.height - was.height)), ch.cy)
+  // writing a child may parse the slide again: always the group as it is now
+  const group = () => findBySpid(opened, index, spid) as PptxGroup
+  const ids: Record<string, number[]> = {}
+  for (const [i, c] of el.children.entries()) {
+    const w = was.children[i]!
+    const pieces = spids[c.id]!
+    ids[c.id] = pieces
+    if (!changed.has(c.id)) {
+      const grp = group()
+      const child =
+        pieces.length === 1 ? grp.children.find((e) => e.nvId === String(pieces[0])) : undefined
+      if (!child) {
+        // several shapes for one child: kept while the group carries them as they were
+        if (same(c, w) && sx === sx0 && sy === sy0) continue
+      } else {
+        // where the child's frame now is, in child space: where it was plus its change
+        const o = child.transform.offset
+        const next = {
+          x: ch.x + ((o.x - ch.x) * sx0 + emu(c.x - w.x)) / sx,
+          y: ch.y + ((o.y - ch.y) * sy0 + emu(c.y - w.y)) / sy,
+          cx: (o.cx * sx0 + emu(c.width - w.width)) / sx,
+          cy: (o.cy * sy0 + emu(c.height - w.height)) / sy,
+        }
+        // within half a pixel on the slide, the group still puts it there
+        const near = (a: number, b: number, s: number) => Math.abs(a - b) * s <= EMU_PER_PX / 2
+        if (
+          near(next.x, o.x, sx) &&
+          near(next.y, o.y, sy) &&
+          near(next.cx, o.cx, sx) &&
+          near(next.cy, o.cy, sy) &&
+          c.rotation === w.rotation
+        )
+          continue
+        child.transform = {
+          ...child.transform,
+          offset: {
+            x: Math.round(next.x),
+            y: Math.round(next.y),
+            cx: Math.max(1, Math.round(next.cx)),
+            cy: Math.max(1, Math.round(next.cy)),
+          },
+          rot: (child.transform.rot ?? 0) + Math.round((c.rotation - w.rotation) * 60000),
+        }
+        if (patchGroupChildXml(grp, child, (xml) => patchElementXfrm(child, xml))) {
+          opened.deck.slides[index]!.structureDirty = true
+          continue
+        }
+      }
+    }
+    // an object shown without a picture cannot be written again: its original stays
+    if (hasMissingPicture(c)) {
+      notice.push({ page: index, kind: 'image-source', element: c.name ?? c.id })
+      continue
+    }
+    // written as on a slide the size of the group's box, then moved into its child space
+    const failures = notice.length
+    const written = await writeElements(
+      opened,
+      index,
+      [c],
+      load,
+      notice,
+      doc.pages.map((p) => p.id),
+    )
+    const slide = opened.deck.slides[index]!
+    const added = written.map((x) => findBySpid(opened, index, x.spid)!)
+    // a picture that does not load keeps the child as it was
+    if (notice.length > failures) {
+      for (const a of added) deleteElement(opened, slide, a.id)
+      continue
+    }
+    writeLinks(opened, index, doc, written)
+    let xml = ''
+    for (const a of added) {
+      const o = a.transform.offset
+      a.transform = {
+        ...a.transform,
+        offset: {
+          x: Math.round(ch.x + o.x / sx),
+          y: Math.round(ch.y + o.y / sy),
+          cx: Math.max(1, Math.round(o.cx / sx)),
+          cy: Math.max(1, Math.round(o.cy / sy)),
+        },
+      }
+      a.dirtyTransform = true
+      xml += patchedElementXml(a)
+      slide.elements.splice(slide.elements.indexOf(a), 1)
+    }
+    // the new shapes take the first old one's place; the old ones go with what only they used
+    const grp = group()
+    let grpXml = grp.anchor.originalXml
+    const old = groupChildSlices(grpXml).filter((s) => pieces.includes(Number(s.nvId)))
+    for (const [k, s] of [...old.entries()].reverse())
+      grpXml = grpXml.slice(0, s.start) + (k === 0 ? xml : '') + grpXml.slice(s.end)
+    grp.anchor.originalXml = grpXml
+    slide.structureDirty = true
+    const removed = old.map((s) => s.xml).join('')
+    cleanupSupersededSlideResources(opened, slide, removed, patchSlideXml(slide))
+    pruneTimingForSpids(slide, cNvPrIdsInXml(removed))
+    ids[c.id] = written.map((x) => x.spid)
+  }
+  moveFrame(group(), el, was)
+  opened.deck.slides[index]!.structureDirty = true
+  return ids
 }
