@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20916-kettle-woodcut.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen (built-in native tool)",
+      "prompt": "Use case: stylized-concept. Create an original text-free illustration for a Japanese Morioka artisan iron-kettle product launch, imagined as striking independent music record sleeve artwork. Subject: a richly detailed traditional cast-iron tetsubin kettle, low rounded belly with dense raised arare hobnail texture, curved short spout, tall arched forged handle and small lid knob; three-quarter view. Medium: vigorous hand-carved woodcut and two-colour silkscreen, confident irregular ink edges and dense engraved hatching, absolutely not a photograph or simple vector clipart. Composition: kettle fills central lower 80 percent, tall handle enters upper third, no text area needed inside this asset, silhouette clearly legible. Palette: warm vermilion #D94832 as flat ground, near-navy #142E38 for iron and deep engraved contours, pale ice #EDF5EE for carved highlights, restrained pale apricot. Light: upper left noon studio light interpreted as carved strokes. Mood: crafted, sonorous. No lettering, labels, numbers, seals, logos, real brands, people, watermarks, borders or presentation mockup. Square image.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 388886
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "flyer-product-launch-wabi-sabi-g450": "flyer-local1000-product-launch-wabi-sabi-g20916"
+    }
+  }
+}
