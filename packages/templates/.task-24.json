@@ -12,11 +12,25 @@
       "width": 1080,
       "height": 1080,
       "bytes": 2525
+    },
+    "local1000-20867-condenser.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20867-condenser.svg",
+      "description": "Technical engraving of a home air-conditioning condenser, with fan grille, coil fins and service pipes.",
+      "width": 300,
+      "height": 270,
+      "bytes": 3422
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "quote-faith-spiritual-pop-art-g698": "quote-local1000-faith-spiritual-pop-art-g20760"
+      "quote-faith-spiritual-pop-art-g698": "quote-local1000-faith-spiritual-pop-art-g20760",
+      "banner-hvac-home-services-web-strip": "banner-local1000-hvac-home-services-web-strip-g20867"
     }
   }
 }
