@@ -40,7 +40,10 @@ Each module goes into `convert/<module>.<hash>/`: the wasm in parts under 24 MiB
 Pages serves files up to 25 MiB), the trimmed data file, `runner.html`/`runner.js` (the
 hidden converter frame `packages/office-convert` opens, one per module and page) and
 `convert.js`, which runs on LibreOffice's main thread and converts each job the frame
-passes it over a BroadcastChannel (the export filter comes with the job). It also carries LibreOffice's licence files and `SOURCE.txt` with
+passes it on the message port LibreOffice opens between the frame and that thread
+(`Module.uno_main`, `Module.uno_mainPort`; the export filter comes with the job). The
+runtime files change without a LibreOffice build: package again from the same build
+directories to ship them. It also carries LibreOffice's licence files and `SOURCE.txt` with
 `patches/`: MPL-2.0 asks that whoever receives the program can get its source, so the
 folder names the LibreOffice commit built and holds our changes to it.
 `convert/manifest.json` lists the modules; packaging one module again keeps the others in
