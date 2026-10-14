@@ -46,4 +46,15 @@ export default {
     'لنقاط نهاية HTTP المحلية، استخدم http://localhost أو http://127.0.0.1. تحظر سياسة أمان المتصفح HTTP عبر IPv6.',
   error_https: 'يجب أن تستخدم نقاط النهاية المخصصة HTTPS (أو HTTP على localhost).',
   error_endpointParts: 'لا يمكن أن تحتوي نقطة النهاية على بيانات اعتماد أو معلمات استعلام أو جزء.',
+  decisionsTitle: 'القرارات',
+  decisionsNote:
+    'تتطلب بعض الخطوات الاختيار بدلًا من الكتابة، مثل تحديد التخطيط المناسب. يتولى نموذج المحادثة هذه الخطوات ما لم تختر Jev، وهو نموذج لاتخاذ القرارات، عبر OpenRouter.',
+  decisionsChatModel: 'استخدام نموذج المحادثة',
+  decisionsJev: 'Jev عبر OpenRouter',
+  openRouterKey: 'مفتاح API لـ OpenRouter',
+  help_jev:
+    'تُرسَل طلبات اتخاذ القرارات عندئذٍ إلى openrouter.ai باستخدام هذا المفتاح، فقط عندما تتطلب خطوة اتخاذ قرار. يخضع المفتاح لإعداد تذكّر المفتاح أعلاه.',
+  error_decisionsKey: 'أدخل مفتاح API الخاص بك لدى OpenRouter لاستخدام Jev.',
+  error_decisionsKeyRejected:
+    'رفض OpenRouter المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
 } satisfies AiPanelStrings

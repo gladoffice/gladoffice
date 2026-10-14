@@ -48,4 +48,15 @@ export default {
   error_https: 'Vlastní koncové body musí používat HTTPS (nebo HTTP na localhost).',
   error_endpointParts:
     'Koncový bod nesmí obsahovat přihlašovací údaje, parametry dotazu ani fragment.',
+  decisionsTitle: 'Rozhodnutí',
+  decisionsNote:
+    'V některých krocích se místo psaní vybírá, například vhodné rozvržení. Tyto úlohy řeší váš chatový model, pokud nezvolíte Jev, model pro rozhodování, přes OpenRouter.',
+  decisionsChatModel: 'Použít chatový model',
+  decisionsJev: 'Jev přes OpenRouter',
+  openRouterKey: 'Klíč API pro OpenRouter',
+  help_jev:
+    'Požadavky na rozhodnutí se pak posílají na openrouter.ai s tímto klíčem, jen když krok potřebuje rozhodnutí. Pro tento klíč platí výše uvedená volba zapamatování.',
+  error_decisionsKey: 'Zadejte svůj klíč API OpenRouter pro Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
 } satisfies AiPanelStrings

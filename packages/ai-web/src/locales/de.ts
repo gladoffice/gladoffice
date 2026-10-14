@@ -48,4 +48,15 @@ export default {
   error_https: 'Benutzerdefinierte Endpunkte müssen HTTPS verwenden (oder HTTP auf localhost).',
   error_endpointParts:
     'Der Endpunkt darf keine Anmeldedaten, Abfrageparameter oder Fragmente enthalten.',
+  decisionsTitle: 'Entscheidungen',
+  decisionsNote:
+    'Manche Schritte wählen etwas aus, statt Text zu schreiben, etwa ein passendes Layout. Ihr Chatmodell übernimmt diese Aufgaben, sofern Sie nicht Jev, ein Entscheidungsmodell, über OpenRouter wählen.',
+  decisionsChatModel: 'Chatmodell verwenden',
+  decisionsJev: 'Jev über OpenRouter',
+  openRouterKey: 'OpenRouter-API-Schlüssel',
+  help_jev:
+    'Entscheidungsanfragen gehen dann mit diesem Schlüssel an openrouter.ai, nur wenn ein Schritt eine Entscheidung benötigt. Die Option zum Merken des Schlüssels oben gilt auch für diesen Schlüssel.',
+  error_decisionsKey: 'Geben Sie Ihren OpenRouter-API-Schlüssel für Jev ein.',
+  error_decisionsKeyRejected:
+    'OpenRouter hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
 } satisfies AiPanelStrings

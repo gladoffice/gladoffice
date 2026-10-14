@@ -47,4 +47,15 @@ export default {
     'Untuk endpoint HTTP lokal, gunakan http://localhost atau http://127.0.0.1. HTTP melalui IPv6 diblokir oleh kebijakan keamanan browser.',
   error_https: 'Endpoint kustom harus menggunakan HTTPS (atau HTTP di localhost).',
   error_endpointParts: 'Endpoint tidak boleh berisi kredensial, parameter kueri, atau fragmen.',
+  decisionsTitle: 'Keputusan',
+  decisionsNote:
+    'Beberapa langkah memilih, bukan menulis, misalnya menentukan tata letak yang sesuai. Model percakapan Anda menanganinya kecuali Anda memilih Jev, model pengambil keputusan, melalui OpenRouter.',
+  decisionsChatModel: 'Gunakan model percakapan',
+  decisionsJev: 'Jev melalui OpenRouter',
+  openRouterKey: 'Kunci API OpenRouter',
+  help_jev:
+    'Permintaan keputusan lalu dikirim ke openrouter.ai dengan kunci ini, hanya saat suatu langkah memerlukannya. Kunci mengikuti pengaturan Ingat di atas.',
+  error_decisionsKey: 'Masukkan kunci API OpenRouter Anda untuk Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter menolak kunci untuk keputusan Jev. Periksa kunci di pengaturan AI.',
 } satisfies AiPanelStrings

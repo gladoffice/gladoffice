@@ -67,7 +67,6 @@
 
 ## 待做
 
-- [ ] AI 设置里「决策」部分的 8 个新词条只有英文（`packages/ai-web/src/locales/en.ts`：`decisionsTitle`、`decisionsNote`、`decisionsChatModel`、`decisionsJev`、`openRouterKey`、`help_jev`、`error_decisionsKey`、`error_decisionsKeyRejected`），交给翻译子代理补齐其他 20 种语言后，删掉同一文件里的 `Untranslated` 类型，让 `AiPanelStrings` 恢复为 `Record<AiPanelKey, string>`。
 - [ ] 模板超过约 7,000 个时，目录（`index.json`）和搜索数据要按类别拆分、按需加载，不再提高预算（`docs/spec/quality.md`）。
 - [ ] 功能对照表里仍缺的功能（`docs/spec/parity/`，2026-10-14 逐行复核后剩下的、用户会注意到的差距）：
   - Docs：打开设了打开密码的 docx（现在直接拒绝，可用 WebCrypto 解密）。

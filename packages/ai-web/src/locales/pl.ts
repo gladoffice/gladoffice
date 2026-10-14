@@ -48,4 +48,15 @@ export default {
   error_https: 'Własne punkty końcowe muszą używać HTTPS (lub HTTP na localhost).',
   error_endpointParts:
     'Punkt końcowy nie może zawierać danych logowania, parametrów zapytania ani fragmentu.',
+  decisionsTitle: 'Decyzje',
+  decisionsNote:
+    'Niektóre kroki wymagają wyboru zamiast pisania, na przykład dobrania odpowiedniego układu. Zajmuje się nimi Twój model czatu, chyba że wybierzesz Jev, model decyzyjny, przez OpenRouter.',
+  decisionsChatModel: 'Użyj modelu czatu',
+  decisionsJev: 'Jev przez OpenRouter',
+  openRouterKey: 'Klucz API OpenRouter',
+  help_jev:
+    'Prośby o podjęcie decyzji trafiają wtedy do openrouter.ai z tym kluczem, tylko gdy dany krok wymaga decyzji. Do tego klucza stosuje się powyższe ustawienie zapamiętywania.',
+  error_decisionsKey: 'Wpisz swój klucz API OpenRouter dla Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
 } satisfies AiPanelStrings

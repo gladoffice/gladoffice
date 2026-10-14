@@ -58,19 +58,5 @@ export const en = {
     'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
 }
 
-/**
- * English-only keys waiting for their translations; other dictionaries may omit them
- * and the panel shows English. Remove a key here once every language has it.
- */
-type Untranslated =
-  | 'decisionsTitle'
-  | 'decisionsNote'
-  | 'decisionsChatModel'
-  | 'decisionsJev'
-  | 'openRouterKey'
-  | 'help_jev'
-  | 'error_decisionsKey'
-  | 'error_decisionsKeyRejected'
 export type AiPanelKey = keyof typeof en
-export type AiPanelStrings = Omit<Record<AiPanelKey, string>, Untranslated> &
-  Partial<Record<Untranslated, string>>
+export type AiPanelStrings = Record<AiPanelKey, string>
