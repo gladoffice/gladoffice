@@ -1354,4 +1354,38 @@ export default {
     '템플릿을 적용했습니다. 프레임이 없어 원래 크기를 유지한 이미지 또는 개체: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     '템플릿을 적용했습니다. 노트로 이동됨: {notes}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': '테마 색',
+  'Background 1': '배경 1',
+  'Text 1': '텍스트 1',
+  'Background 2': '배경 2',
+  'Text 2': '텍스트 2',
+  'Accent {n}': '강조 {n}',
+  '{color}, Lighter {percent}%': '{color}, {percent}% 더 밝게',
+  '{color}, Darker {percent}%': '{color}, {percent}% 더 어둡게',
+  // ── Check spelling and Translate slide (AI)
+  Review: '검토',
+  'Spelling and translation (AI)': '맞춤법 검사 및 번역 (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    '사용 중인 AI 제공자로 이 슬라이드의 맞춤법을 검사하거나 번역합니다',
+  'Working…': '처리 중…',
+  'Check spelling': '맞춤법 검사',
+  'Translate slide': '슬라이드 번역',
+  'Spelling checked. Nothing to fix.': '맞춤법 검사를 마쳤습니다. 수정할 내용이 없습니다.',
+  'Nothing to translate.': '번역할 내용이 없습니다.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    '맞춤법 검사를 마쳤습니다. 변경한 단락: {count}개.',
+  'Slide translated. Paragraphs changed: {count}.':
+    '슬라이드를 번역했습니다. 변경한 단락: {count}개.',
+  // ── My templates
+  'My templates': '내 템플릿',
+  'Template name': '템플릿 이름',
+  'Save as template': '템플릿으로 저장',
+  Save: '저장',
+  'Save this presentation’s design as one of your templates':
+    '이 프레젠테이션의 디자인을 내 템플릿에 저장',
+  'Save this presentation’s design to reuse it in other presentations.':
+    '이 프레젠테이션의 디자인을 저장하여 다른 프레젠테이션에서 다시 사용하세요.',
+  'Delete template': '템플릿 삭제',
+  'Saved as a template: {name}': '템플릿으로 저장했습니다: {name}',
 } satisfies Record<MessageKey, string>

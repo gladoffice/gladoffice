@@ -595,6 +595,9 @@
 .gladoffice-artboard .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
+.gladoffice-artboard .max-h-64 {
+    max-height: calc(var(--spacing) * 64);
+  }
 .gladoffice-artboard .max-h-72 {
     max-height: calc(var(--spacing) * 72);
   }
@@ -845,6 +848,9 @@
 .gladoffice-artboard .grid-cols-8 {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
+.gladoffice-artboard .grid-cols-10 {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
 .gladoffice-artboard .grid-cols-\[1fr_auto_1fr\] {
     grid-template-columns: 1fr auto 1fr;
   }
@@ -920,6 +926,9 @@
 .gladoffice-artboard .gap-8 {
     gap: calc(var(--spacing) * 8);
   }
+.gladoffice-artboard .gap-px {
+    gap: 1px;
+  }
 .gladoffice-artboard :where(.space-y-1 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
     margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
@@ -944,6 +953,9 @@
     --tw-space-y-reverse: 0;
     margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
     margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+.gladoffice-artboard .gap-x-1 {
+    column-gap: var(--spacing);
   }
 .gladoffice-artboard .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
@@ -1852,6 +1864,9 @@
     }
     .gladoffice-artboard .group-hover\:ring-brand-300:is(:where(.group):hover *) {
       --tw-ring-color: var(--color-brand-300);
+    }
+    .gladoffice-artboard .group-hover\/my\:opacity-100:is(:where(.group\/my):hover *) {
+      opacity: 100%;
     }
   }
 .gladoffice-artboard .placeholder\:text-ink-300::placeholder {

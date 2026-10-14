@@ -1363,4 +1363,38 @@ export default {
     'Modelo aplicado. Imagens ou objetos sem moldura, mantidos no tamanho original: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Modelo aplicado. Movido para as notas: {notes}. Imagens ou objetos mantidos no tamanho original: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Cores do tema',
+  'Background 1': 'Plano de fundo 1',
+  'Text 1': 'Texto 1',
+  'Background 2': 'Plano de fundo 2',
+  'Text 2': 'Texto 2',
+  'Accent {n}': 'Ênfase {n}',
+  '{color}, Lighter {percent}%': '{color}, {percent}% mais claro',
+  '{color}, Darker {percent}%': '{color}, {percent}% mais escuro',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Revisão',
+  'Spelling and translation (AI)': 'Ortografia e tradução (IA)',
+  'Check spelling or translate this slide with your AI provider':
+    'Verificar a ortografia ou traduzir este slide com seu provedor de IA',
+  'Working…': 'Processando…',
+  'Check spelling': 'Verificar ortografia',
+  'Translate slide': 'Traduzir slide',
+  'Spelling checked. Nothing to fix.': 'Ortografia verificada. Nada a corrigir.',
+  'Nothing to translate.': 'Nada a traduzir.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Ortografia verificada. Parágrafos alterados: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Slide traduzido. Parágrafos alterados: {count}.',
+  // ── My templates
+  'My templates': 'Meus modelos',
+  'Template name': 'Nome do modelo',
+  'Save as template': 'Salvar como modelo',
+  Save: 'Salvar',
+  'Save this presentation’s design as one of your templates':
+    'Salvar o design desta apresentação como um dos seus modelos',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Salve o design desta apresentação para reutilizá-lo em outras apresentações.',
+  'Delete template': 'Excluir modelo',
+  'Saved as a template: {name}': 'Salvo como modelo: {name}',
 } satisfies Record<MessageKey, string>

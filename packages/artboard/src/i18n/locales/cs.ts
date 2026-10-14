@@ -1353,4 +1353,37 @@ export default {
     'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Barvy motivu',
+  'Background 1': 'Pozadí 1',
+  'Text 1': 'Text 1',
+  'Background 2': 'Pozadí 2',
+  'Text 2': 'Text 2',
+  'Accent {n}': 'Zvýraznění {n}',
+  '{color}, Lighter {percent}%': '{color}, světlejší o {percent} %',
+  '{color}, Darker {percent}%': '{color}, tmavší o {percent} %',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Revize',
+  'Spelling and translation (AI)': 'Pravopis a překlad (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Zkontrolovat pravopis nebo přeložit tento snímek pomocí vašeho poskytovatele AI',
+  'Working…': 'Zpracovávání…',
+  'Check spelling': 'Zkontrolovat pravopis',
+  'Translate slide': 'Přeložit snímek',
+  'Spelling checked. Nothing to fix.': 'Pravopis zkontrolován. Není co opravovat.',
+  'Nothing to translate.': 'Není co přeložit.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Pravopis zkontrolován. Změněné odstavce: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'Snímek přeložen. Změněné odstavce: {count}.',
+  // ── My templates
+  'My templates': 'Moje šablony',
+  'Template name': 'Název šablony',
+  'Save as template': 'Uložit jako šablonu',
+  Save: 'Uložit',
+  'Save this presentation’s design as one of your templates':
+    'Uložit návrh této prezentace jako jednu z vašich šablon',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Uložte návrh této prezentace pro použití v dalších prezentacích.',
+  'Delete template': 'Odstranit šablonu',
+  'Saved as a template: {name}': 'Uloženo jako šablona: {name}',
 } satisfies Record<MessageKey, string>

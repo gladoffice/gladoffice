@@ -72,8 +72,8 @@
 - [ ] 功能对照表里仍缺的功能（`docs/spec/parity/`，2026-10-14 逐行复核后剩下的、用户会注意到的差距）：
   - ~~Docs：打开密码、`w:altChunk` 内嵌 HTML、AI 新建文档~~（2026-10-14 已做：`docs-encrypted-files.md`、`docs-alt-chunks.md`、`docs-shared-agent.md`）。剩下：加密文件只在 msoffcrypto-tool 和本仓库里互相验证过，还没用 Word 打开过 GladOffice 重新加密保存的文件；altChunk 的 HTML 经 Markdown 导入，颜色、字体、对齐会丢（html2docx 需要执行脚本文本，CSP 不允许）。
   - Sheets：另存为已能选 xlsx（或 xlsm）、xls、ods（2026-10-14，经转换器）；CSV 仍只能「导出 CSV」，不在另存为里（对照表标 `drop?`，请你定要不要加）。
-  - Slides：AI 一键检查拼写、一键翻译当前幻灯片（现在只能在 AI 面板里说）；把演示文稿的样式存成可复用的模板。
-  - Slides：与 PowerPoint 的小差异：字号按 2 px 增减而非 PowerPoint 的档位；取色器没有主题色；⇧F5、⌘Enter 不能开始放映。
+  - Slides：AI 一键检查拼写、一键翻译当前幻灯片、把演示文稿的样式存成「我的模板」已完成（2026-10-14，`feat/slides-gaps`）。
+  - Slides：字号按 PowerPoint 档位增减、取色器的主题色（含深浅变化）、F5/⇧F5/⌘Return 开始放映已完成（2026-10-14）；剩下：字号框显示的是 px（每磅 2 px）而不是磅。
   - ~~Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块~~（2026-10-14 已完成：SVG 加 PNG 后备；CLI 用本机 Chrome、Chromium 或 Edge 画，没有时保留代码并给出警告）。
   - ~~Code & Text：`.html` 转 Word~~（2026-10-14 已完成：Code & Text「导出为 Word」经 html2docx 转换版式；`.html` 仍只在 Code & Text 打开，理由见 `docs/spec/editors.md`；CLI 的 HTML 转 Word 仍是 `unsupported`）。
   - ~~Code & Text：新建 Markdown 按第一个标题自动命名~~（2026-10-14 已完成：保存前按第一个标题命名为 `<标题>.md`，标签页标题仍是「未命名」直到保存）。

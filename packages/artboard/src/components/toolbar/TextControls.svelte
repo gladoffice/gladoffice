@@ -54,6 +54,7 @@
     indentText,
     shownParagraph,
     shownStyle,
+    stepFont,
     styleText,
     toggleText,
   } from './textStyle'
@@ -111,7 +112,6 @@
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
   const uppercase = $derived(shown.textTransform === 'uppercase')
   const hasRuns = $derived(els.some((el) => !!el.paragraphs))
-  const clampSize = (v: number) => Math.min(800, Math.max(4, v))
 
   const update = (fn: (el: TextElement) => void, transient = false) =>
     editor.updateElements(
@@ -131,10 +131,7 @@
 />
 
 <div class="flex shrink-0 items-center gap-0.5">
-  <IconBtn
-    label={t('Decrease font size')}
-    onclick={() => styleText(ids, (s) => ({ fontSize: clampSize(s.fontSize - 2) }))}
-  >
+  <IconBtn label={t('Decrease font size')} onclick={() => stepFont(ids, -1)}>
     <Icon icon={Minus} size={14} />
   </IconBtn>
   <NumberField
@@ -145,10 +142,7 @@
     width={32}
     onCommit={(v) => styleText(ids, { fontSize: v })}
   />
-  <IconBtn
-    label={t('Increase font size')}
-    onclick={() => styleText(ids, (s) => ({ fontSize: clampSize(s.fontSize + 2) }))}
-  >
+  <IconBtn label={t('Increase font size')} onclick={() => stepFont(ids, 1)}>
     <Icon icon={Plus} size={14} />
   </IconBtn>
 </div>

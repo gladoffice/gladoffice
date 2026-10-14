@@ -1363,6 +1363,40 @@ export const en = {
   'The presentation conversion was cancelled.': 'The presentation conversion was cancelled.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Opening .ppt and .odp files needs the office converter, which is not available here.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Theme colors',
+  'Background 1': 'Background 1',
+  'Text 1': 'Text 1',
+  'Background 2': 'Background 2',
+  'Text 2': 'Text 2',
+  'Accent {n}': 'Accent {n}',
+  '{color}, Lighter {percent}%': '{color}, Lighter {percent}%',
+  '{color}, Darker {percent}%': '{color}, Darker {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Review',
+  'Spelling and translation (AI)': 'Spelling and translation (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Check spelling or translate this slide with your AI provider',
+  'Working…': 'Working…',
+  'Check spelling': 'Check spelling',
+  'Translate slide': 'Translate slide',
+  'Spelling checked. Nothing to fix.': 'Spelling checked. Nothing to fix.',
+  'Nothing to translate.': 'Nothing to translate.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Spelling checked. Paragraphs changed: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Slide translated. Paragraphs changed: {count}.',
+  // ── My templates
+  'My templates': 'My templates',
+  'Template name': 'Template name',
+  'Save as template': 'Save as template',
+  Save: 'Save',
+  'Save this presentation’s design as one of your templates':
+    'Save this presentation’s design as one of your templates',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Save this presentation’s design to reuse it in other presentations.',
+  'Delete template': 'Delete template',
+  'Saved as a template: {name}': 'Saved as a template: {name}',
 }
 
 export type MessageKey = keyof typeof en

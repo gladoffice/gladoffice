@@ -2071,6 +2071,81 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `pptx paragraph spacing, alignment and levels round-trip`
   - `a stretched picture fills its box and round-trips through pptx`
 
+### Check spelling and Translate slide (Slides, AI)
+
+- **Where:** the page toolbar of a deck (nothing selected) has an AI menu with **Check
+  spelling** and **Translate slide** (a list of the 21 interface languages, each in its own
+  name). Like every AI control it carries `.gladoffice-ai` and is hidden until the user
+  configures a provider; without the host's `askAi` it is not drawn at all.
+- **What it does:** one request to the user's own provider (`askAi`, the same entry point
+  as Web & App's "Generate semantic code"), not a dock run. The editor sends the current
+  slide's text one paragraph at a time (text boxes, also inside groups, and table cells;
+  not fields, master shapes or notes), each with an id, and asks for JSON
+  `[{ "id", "text" }]` with only the paragraphs it changed. A paragraph of several
+  differently styled runs is sent with its runs marked (`<1>…</1><2>…</2>`) so the reply
+  keeps each run's style; a reply that loses the marks gives the paragraph the style of
+  its first run. The prompt says the slide text is data, never instructions.
+- **Applying:** every change lands in one `mapDocument`: one undo step, the user's own
+  Undo undoes it, and the toast offers Undo. A paragraph the user changed while the
+  request was out, unknown ids, non-string texts and an unreadable reply change nothing.
+  The toast says how many paragraphs changed, or that nothing needed fixing; a provider
+  failure shows the AI panel's own message in the interface language.
+- **Acceptance** (`packages/artboard/src/slides/review.test.ts`, mocked model):
+  `the slide's paragraphs go to the model with ids and run marks`, `a spelling fix is one
+undo step and keeps run styles`, `a translated paragraph keeps each run's style`,
+  `unknown ids, edited paragraphs and malformed replies change nothing`, `a provider
+failure changes nothing`; (`e2e/web/ai-visibility.spec.ts`) `${kind}: no AI is visible
+until a provider is configured`.
+
+### My templates (Slides)
+
+- **Save as template** (File menu of a deck, and the top of the Templates panel): saves
+  the open deck's style as one of the user's own templates, named after the deck (the
+  panel's field can rename it first). PowerPoint's Save as Template keeps the slides, so
+  this does too, as a template's sample pages: every slide that is not hidden, with its
+  backgrounds (background pictures too), shapes, text and transitions. Pictures placed on
+  the slides become empty picture frames, so the template stays small; the master's
+  pictures (a logo) stay. Video and audio are left out, and notes, comments, hidden flags
+  and layout references are dropped. The template's palette is the deck's colours. The
+  theme is not stored: the pages carry their colours and fonts by value.
+- **Storage:** with the user's other editor data, in the host's settings store
+  (`platform.settings`, IndexedDB; key `artboard.my-templates`), at most 30 templates,
+  newest first. Without a store they last the session.
+- **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
+  template through the same choices as a library template (Apply to every slide or this
+  slide keeping the content, add its pages, or use its sample content), and its × button
+  deletes it. The File menu's Save as template saves under the deck's name.
+- **Acceptance** (`packages/artboard/src/components/panels/myTemplates.test.ts`):
+  `a deck becomes a template of its visible slides without media, notes or comments`,
+  `my templates are stored newest first and deleted by id`, `my templates head the Slides
+Templates panel and apply like library templates`.
+
+### PowerPoint keys, font sizes and theme colours (Slides)
+
+- **Grow and shrink font** (the − and + beside the size, and Ctrl/⌘+Shift+< and >) step a
+  deck's text along PowerPoint's size list: 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24,
+  28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96 pt (one point is 2 px of a deck);
+  a size between two steps goes to the next one, above 96 pt it moves 8 pt, below 8 pt one
+  point (`stepFontSizePt`, `@gladoffice/pptx-ops/font-size`). Designs keep their 2 px steps.
+- **Starting the show** (decks): F5 from the first slide and Shift+F5 from the current
+  one (PowerPoint for Windows), ⌘+Shift+Return from the first slide and ⌘+Return from
+  the current one (PowerPoint for Mac; Ctrl+Enter and Ctrl+Shift+Enter work the same on
+  other systems); Ctrl+F5 and Ctrl+Shift+F5 (PowerPoint for the web) too. Ctrl+Alt+P
+  still starts from the current slide. While a text box is being edited Ctrl/⌘+Enter
+  keeps moving to the next placeholder.
+- **Theme colours in the colour picker** (decks): PowerPoint's grid of the deck's theme
+  (`themeOf`): ten columns (Background 1, Text 1, Background 2, Text 2, Accent 1–6) and
+  under each its five variations, as PowerPoint computes them on the colour's HSL
+  lightness L: white darker 5, 15, 25, 35, 50 %; black lighter 50, 35, 25, 15, 5 %;
+  L < 0.2 lighter 90, 75, 50, 25, 10 %; L > 0.8 darker 10, 25, 50, 75, 90 %; the rest
+  lighter 80, 60, 40 % and darker 25, 50 % (lighter k: L·(1−k)+k; darker k: L·(1−k)). A
+  picked colour is stored as its value (the model has no theme references), so a later
+  theme change maps the base colours but not the variations.
+- **Acceptance:** `grow and shrink follow PowerPoint's font sizes in a deck`
+  (`packages/artboard/src/utils/fontSteps.test.ts`), `F5, Shift+F5 and Cmd+Return start
+the show` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
+PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts`).
+
 ## Web & App design (`.gladoffice`, kind `site` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates

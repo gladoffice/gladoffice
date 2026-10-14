@@ -1347,4 +1347,36 @@ export default {
     'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
+  // ── theme colours in the colour picker
+  'Theme colors': 'สีของชุดรูปแบบ',
+  'Background 1': 'พื้นหลัง 1',
+  'Text 1': 'ข้อความ 1',
+  'Background 2': 'พื้นหลัง 2',
+  'Text 2': 'ข้อความ 2',
+  'Accent {n}': 'สีเน้น {n}',
+  '{color}, Lighter {percent}%': '{color} อ่อนลง {percent}%',
+  '{color}, Darker {percent}%': '{color} เข้มขึ้น {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'รีวิว',
+  'Spelling and translation (AI)': 'การสะกดและการแปล (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'ตรวจการสะกดหรือแปลสไลด์นี้ด้วยผู้ให้บริการ AI ของคุณ',
+  'Working…': 'กำลังดำเนินการ…',
+  'Check spelling': 'ตรวจการสะกด',
+  'Translate slide': 'แปลสไลด์',
+  'Spelling checked. Nothing to fix.': 'ตรวจการสะกดแล้ว ไม่มีคำที่ต้องแก้ไข',
+  'Nothing to translate.': 'ไม่มีเนื้อหาให้แปล',
+  'Spelling checked. Paragraphs changed: {count}.': 'ตรวจการสะกดแล้ว ย่อหน้าที่แก้ไข: {count}',
+  'Slide translated. Paragraphs changed: {count}.': 'แปลสไลด์แล้ว ย่อหน้าที่แก้ไข: {count}',
+  // ── My templates
+  'My templates': 'เทมเพลตของฉัน',
+  'Template name': 'ชื่อเทมเพลต',
+  'Save as template': 'บันทึกเป็นเทมเพลต',
+  Save: 'บันทึก',
+  'Save this presentation’s design as one of your templates':
+    'บันทึกการออกแบบงานนำเสนอนี้ไว้ในเทมเพลตของคุณ',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'บันทึกการออกแบบงานนำเสนอนี้เพื่อนำไปใช้ซ้ำในงานนำเสนออื่น',
+  'Delete template': 'ลบเทมเพลต',
+  'Saved as a template: {name}': 'บันทึกเป็นเทมเพลตแล้ว: {name}',
 } satisfies Record<MessageKey, string>

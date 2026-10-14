@@ -1348,4 +1348,37 @@ export default {
     'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'ألوان السمة',
+  'Background 1': 'خلفية 1',
+  'Text 1': 'نص 1',
+  'Background 2': 'خلفية 2',
+  'Text 2': 'نص 2',
+  'Accent {n}': 'تمييز {n}',
+  '{color}, Lighter {percent}%': '{color}، أفتح بنسبة {percent}%',
+  '{color}, Darker {percent}%': '{color}، أغمق بنسبة {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'مراجعة',
+  'Spelling and translation (AI)': 'التدقيق الإملائي والترجمة (الذكاء الاصطناعي)',
+  'Check spelling or translate this slide with your AI provider':
+    'تدقيق إملاء هذه الشريحة أو ترجمتها باستخدام مزوّد الذكاء الاصطناعي لديك',
+  'Working…': 'جارٍ العمل…',
+  'Check spelling': 'تدقيق إملائي',
+  'Translate slide': 'ترجمة الشريحة',
+  'Spelling checked. Nothing to fix.': 'تم التدقيق الإملائي. لا شيء يحتاج إلى تصحيح.',
+  'Nothing to translate.': 'لا يوجد ما يُترجم.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'تم التدقيق الإملائي. الفقرات المعدّلة: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'تمت ترجمة الشريحة. الفقرات المعدّلة: {count}.',
+  // ── My templates
+  'My templates': 'قوالبي',
+  'Template name': 'اسم القالب',
+  'Save as template': 'حفظ كقالب',
+  Save: 'حفظ',
+  'Save this presentation’s design as one of your templates':
+    'حفظ تصميم هذا العرض التقديمي ضمن قوالبك',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'احفظ تصميم هذا العرض التقديمي لإعادة استخدامه في عروض تقديمية أخرى.',
+  'Delete template': 'حذف القالب',
+  'Saved as a template: {name}': 'تم الحفظ كقالب: {name}',
 } satisfies Record<MessageKey, string>

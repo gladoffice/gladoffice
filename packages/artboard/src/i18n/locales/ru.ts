@@ -1357,4 +1357,37 @@ export default {
     'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Цвета темы',
+  'Background 1': 'Фон 1',
+  'Text 1': 'Текст 1',
+  'Background 2': 'Фон 2',
+  'Text 2': 'Текст 2',
+  'Accent {n}': 'Акцент {n}',
+  '{color}, Lighter {percent}%': '{color}, светлее на {percent}%',
+  '{color}, Darker {percent}%': '{color}, темнее на {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Рецензирование',
+  'Spelling and translation (AI)': 'Правописание и перевод (ИИ)',
+  'Check spelling or translate this slide with your AI provider':
+    'Проверить правописание или перевести этот слайд с помощью вашего ИИ-провайдера',
+  'Working…': 'Обработка…',
+  'Check spelling': 'Проверить правописание',
+  'Translate slide': 'Перевести слайд',
+  'Spelling checked. Nothing to fix.': 'Правописание проверено. Исправления не нужны.',
+  'Nothing to translate.': 'Нечего переводить.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Правописание проверено. Изменено абзацев: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'Слайд переведён. Изменено абзацев: {count}.',
+  // ── My templates
+  'My templates': 'Мои шаблоны',
+  'Template name': 'Название шаблона',
+  'Save as template': 'Сохранить как шаблон',
+  Save: 'Сохранить',
+  'Save this presentation’s design as one of your templates':
+    'Сохранить оформление этой презентации как один из ваших шаблонов',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Сохраните оформление этой презентации, чтобы использовать его в других презентациях.',
+  'Delete template': 'Удалить шаблон',
+  'Saved as a template: {name}': 'Сохранено как шаблон: {name}',
 } satisfies Record<MessageKey, string>

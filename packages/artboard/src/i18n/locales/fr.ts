@@ -1360,4 +1360,38 @@ export default {
     'Modèle appliqué. Images ou objets sans cadre, conservés à leur taille : {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Modèle appliqué. Déplacé dans les notes : {notes}. Images ou objets conservés à leur taille : {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Couleurs du thème',
+  'Background 1': 'Arrière-plan 1',
+  'Text 1': 'Texte 1',
+  'Background 2': 'Arrière-plan 2',
+  'Text 2': 'Texte 2',
+  'Accent {n}': 'Accentuation {n}',
+  '{color}, Lighter {percent}%': '{color}, plus clair {percent} %',
+  '{color}, Darker {percent}%': '{color}, plus foncé {percent} %',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Révision',
+  'Spelling and translation (AI)': 'Orthographe et traduction (IA)',
+  'Check spelling or translate this slide with your AI provider':
+    'Vérifier l’orthographe ou traduire cette diapositive avec votre fournisseur d’IA',
+  'Working…': 'Traitement en cours…',
+  'Check spelling': 'Vérifier l’orthographe',
+  'Translate slide': 'Traduire la diapositive',
+  'Spelling checked. Nothing to fix.': 'Orthographe vérifiée. Aucune correction nécessaire.',
+  'Nothing to translate.': 'Rien à traduire.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Orthographe vérifiée. Paragraphes modifiés : {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Diapositive traduite. Paragraphes modifiés : {count}.',
+  // ── My templates
+  'My templates': 'Mes modèles',
+  'Template name': 'Nom du modèle',
+  'Save as template': 'Enregistrer comme modèle',
+  Save: 'Enregistrer',
+  'Save this presentation’s design as one of your templates':
+    'Enregistrer la conception de cette présentation parmi vos modèles',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Enregistrez la conception de cette présentation pour la réutiliser dans d’autres présentations.',
+  'Delete template': 'Supprimer le modèle',
+  'Saved as a template: {name}': 'Enregistré comme modèle : {name}',
 } satisfies Record<MessageKey, string>

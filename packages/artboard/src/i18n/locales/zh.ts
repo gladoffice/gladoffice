@@ -1341,4 +1341,35 @@ export default {
     '已应用模板。无对应框架、保持原尺寸的图片或对象：{count}。',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     '已应用模板。已移至备注：{notes}。保持原尺寸的图片或对象：{placed}。',
+  // ── theme colours in the colour picker
+  'Theme colors': '主题颜色',
+  'Background 1': '背景1',
+  'Text 1': '文本1',
+  'Background 2': '背景2',
+  'Text 2': '文本2',
+  'Accent {n}': '强调色{n}',
+  '{color}, Lighter {percent}%': '{color}，调浅{percent}%',
+  '{color}, Darker {percent}%': '{color}，调深{percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: '审阅',
+  'Spelling and translation (AI)': '拼写检查与翻译（AI）',
+  'Check spelling or translate this slide with your AI provider':
+    '使用你的AI服务商检查此幻灯片的拼写或进行翻译',
+  'Working…': '处理中…',
+  'Check spelling': '检查拼写',
+  'Translate slide': '翻译幻灯片',
+  'Spelling checked. Nothing to fix.': '已检查拼写，无需修改。',
+  'Nothing to translate.': '没有可翻译的内容。',
+  'Spelling checked. Paragraphs changed: {count}.': '已检查拼写，修改了{count}个段落。',
+  'Slide translated. Paragraphs changed: {count}.': '已翻译幻灯片，修改了{count}个段落。',
+  // ── My templates
+  'My templates': '我的模板',
+  'Template name': '模板名称',
+  'Save as template': '另存为模板',
+  Save: '保存',
+  'Save this presentation’s design as one of your templates': '将此演示文稿的设计保存到我的模板',
+  'Save this presentation’s design to reuse it in other presentations.':
+    '保存此演示文稿的设计，以便在其他演示文稿中重复使用。',
+  'Delete template': '删除模板',
+  'Saved as a template: {name}': '已保存为模板：{name}',
 } satisfies Record<MessageKey, string>

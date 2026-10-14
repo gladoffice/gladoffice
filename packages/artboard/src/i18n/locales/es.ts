@@ -1361,4 +1361,38 @@ export default {
     'Plantilla aplicada. Imágenes u objetos sin marco, conservados con su tamaño: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Plantilla aplicada. Movido a las notas: {notes}. Imágenes u objetos conservados con su tamaño: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Colores del tema',
+  'Background 1': 'Fondo 1',
+  'Text 1': 'Texto 1',
+  'Background 2': 'Fondo 2',
+  'Text 2': 'Texto 2',
+  'Accent {n}': 'Énfasis {n}',
+  '{color}, Lighter {percent}%': '{color}, {percent} % más claro',
+  '{color}, Darker {percent}%': '{color}, {percent} % más oscuro',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Revisar',
+  'Spelling and translation (AI)': 'Ortografía y traducción (IA)',
+  'Check spelling or translate this slide with your AI provider':
+    'Revisar la ortografía o traducir esta diapositiva con tu proveedor de IA',
+  'Working…': 'Procesando…',
+  'Check spelling': 'Revisar ortografía',
+  'Translate slide': 'Traducir diapositiva',
+  'Spelling checked. Nothing to fix.': 'Ortografía revisada. No hay nada que corregir.',
+  'Nothing to translate.': 'No hay nada que traducir.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Ortografía revisada. Párrafos modificados: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Diapositiva traducida. Párrafos modificados: {count}.',
+  // ── My templates
+  'My templates': 'Mis plantillas',
+  'Template name': 'Nombre de la plantilla',
+  'Save as template': 'Guardar como plantilla',
+  Save: 'Guardar',
+  'Save this presentation’s design as one of your templates':
+    'Guardar el diseño de esta presentación como una de tus plantillas',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Guarda el diseño de esta presentación para reutilizarlo en otras presentaciones.',
+  'Delete template': 'Eliminar plantilla',
+  'Saved as a template: {name}': 'Guardado como plantilla: {name}',
 } satisfies Record<MessageKey, string>

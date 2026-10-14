@@ -1361,4 +1361,38 @@ export default {
     'Zastosowano szablon. Obrazy lub obiekty bez ramki, zachowane w swoim rozmiarze: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Zastosowano szablon. Przeniesiono do notatek: {notes}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Kolory motywu',
+  'Background 1': 'Tło 1',
+  'Text 1': 'Tekst 1',
+  'Background 2': 'Tło 2',
+  'Text 2': 'Tekst 2',
+  'Accent {n}': 'Akcent {n}',
+  '{color}, Lighter {percent}%': '{color}, jaśniejszy o {percent}%',
+  '{color}, Darker {percent}%': '{color}, ciemniejszy o {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Recenzja',
+  'Spelling and translation (AI)': 'Pisownia i tłumaczenie (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Sprawdź pisownię lub przetłumacz ten slajd za pomocą Twojego dostawcy AI',
+  'Working…': 'Przetwarzanie…',
+  'Check spelling': 'Sprawdź pisownię',
+  'Translate slide': 'Przetłumacz slajd',
+  'Spelling checked. Nothing to fix.': 'Sprawdzono pisownię. Nie ma nic do poprawienia.',
+  'Nothing to translate.': 'Nie ma nic do przetłumaczenia.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Sprawdzono pisownię. Zmienione akapity: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Przetłumaczono slajd. Zmienione akapity: {count}.',
+  // ── My templates
+  'My templates': 'Moje szablony',
+  'Template name': 'Nazwa szablonu',
+  'Save as template': 'Zapisz jako szablon',
+  Save: 'Zapisz',
+  'Save this presentation’s design as one of your templates':
+    'Zapisz projekt tej prezentacji jako jeden ze swoich szablonów',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Zapisz projekt tej prezentacji, aby użyć go ponownie w innych prezentacjach.',
+  'Delete template': 'Usuń szablon',
+  'Saved as a template: {name}': 'Zapisano jako szablon: {name}',
 } satisfies Record<MessageKey, string>

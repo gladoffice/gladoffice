@@ -1352,4 +1352,38 @@ export default {
     'テンプレートを適用しました。枠がなく元のサイズのままにした画像・オブジェクト：{count}。',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'テンプレートを適用しました。ノートに移動：{notes}。元のサイズのままにした画像・オブジェクト：{placed}。',
+  // ── theme colours in the colour picker
+  'Theme colors': 'テーマの色',
+  'Background 1': '背景1',
+  'Text 1': 'テキスト1',
+  'Background 2': '背景2',
+  'Text 2': 'テキスト2',
+  'Accent {n}': 'アクセント{n}',
+  '{color}, Lighter {percent}%': '{color}、{percent}%明るく',
+  '{color}, Darker {percent}%': '{color}、{percent}%暗く',
+  // ── Check spelling and Translate slide (AI)
+  Review: '校閲',
+  'Spelling and translation (AI)': 'スペルチェックと翻訳（AI）',
+  'Check spelling or translate this slide with your AI provider':
+    '利用中のAIプロバイダーでこのスライドのスペルチェックや翻訳を行います',
+  'Working…': '処理中…',
+  'Check spelling': 'スペルチェック',
+  'Translate slide': 'スライドを翻訳',
+  'Spelling checked. Nothing to fix.': 'スペルチェックが完了しました。修正はありません。',
+  'Nothing to translate.': '翻訳する内容がありません。',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'スペルチェックが完了しました。変更した段落：{count}。',
+  'Slide translated. Paragraphs changed: {count}.':
+    'スライドを翻訳しました。変更した段落：{count}。',
+  // ── My templates
+  'My templates': 'マイテンプレート',
+  'Template name': 'テンプレート名',
+  'Save as template': 'テンプレートとして保存',
+  Save: '保存',
+  'Save this presentation’s design as one of your templates':
+    'このプレゼンテーションのデザインをマイテンプレートに保存',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'このプレゼンテーションのデザインを保存して、他のプレゼンテーションで再利用できます。',
+  'Delete template': 'テンプレートを削除',
+  'Saved as a template: {name}': 'テンプレートとして保存しました：{name}',
 } satisfies Record<MessageKey, string>

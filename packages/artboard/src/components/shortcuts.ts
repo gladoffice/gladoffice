@@ -11,7 +11,10 @@ import {
   designScale,
   insertElements,
   pasteStyleAction,
+  startShow,
 } from './actions'
+import { stepFont } from './toolbar/textStyle'
+import { resolveKind } from '../export/html/kind'
 import { ui } from './uiState.svelte'
 import { t } from '../i18n'
 
@@ -69,7 +72,36 @@ export function bindShortcuts(
       return
     }
 
+    // ── Slide Show › Start, as PowerPoint: F5 from the beginning, Shift+F5 from here
+    // (Ctrl too, as PowerPoint for the web); ⌘Return and ⌘⇧Return below
+    const deck = resolveKind(editor.doc) === 'deck'
+    if (deck && e.key === 'F5' && !e.altKey) {
+      e.preventDefault()
+      startShow(e.shiftKey ? 'current' : 'beginning')
+      return
+    }
+
     if (isTypingTarget(e.target)) return
+
+    // PowerPoint for Mac: ⌘Return from the current slide, ⌘⇧Return from the beginning
+    // (Ctrl elsewhere); while a text box is edited Ctrl/⌘+Enter moves to the next placeholder
+    if (deck && mod && !e.altKey && e.key === 'Enter') {
+      e.preventDefault()
+      startShow(e.shiftKey ? 'beginning' : 'current')
+      return
+    }
+
+    // ── Grow and shrink font (Ctrl/⌘+Shift+> and <) on the selected text boxes
+    const grow = e.key === '>' || (e.shiftKey && e.code === 'Period')
+    const shrink = e.key === '<' || (e.shiftKey && e.code === 'Comma')
+    if (mod && !e.altKey && (grow || shrink)) {
+      const texts = editor.selectedElements.filter((el) => el.type === 'text').map((el) => el.id)
+      if (texts.length) {
+        e.preventDefault()
+        stepFont(texts, grow ? 1 : -1)
+        return
+      }
+    }
 
     if (e.key === 'Enter' && editor.pointsId) {
       e.preventDefault()

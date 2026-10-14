@@ -31,6 +31,8 @@ export interface RenderBridge {
   onTextNext?(id: string): boolean
   onTextSelection(id: string, range: { start: number; end: number }): void
   onTextToggle(id: string, style: TextToggle): void
+  /** Ctrl/⌘+Shift+> and <: grow or shrink the selected text */
+  onTextFontStep?(id: string, dir: 1 | -1): void
   /** Ctrl/⌘+L/E/R/J and Alt+Shift+Left/Right: the paragraphs at the selection */
   onTextParagraph?(id: string, command: { align: TextAlign } | { indent: 1 | -1 }): void
 }

@@ -1346,4 +1346,36 @@ export default {
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'צבעי ערכת נושא',
+  'Background 1': 'רקע 1',
+  'Text 1': 'טקסט 1',
+  'Background 2': 'רקע 2',
+  'Text 2': 'טקסט 2',
+  'Accent {n}': 'הדגשה {n}',
+  '{color}, Lighter {percent}%': '{color}, בהיר יותר ב-{percent}%',
+  '{color}, Darker {percent}%': '{color}, כהה יותר ב-{percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'סקירה',
+  'Spelling and translation (AI)': 'איות ותרגום (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'בדיקת איות או תרגום של השקופית הזו באמצעות ספק ה-AI שלך',
+  'Working…': 'מעבד…',
+  'Check spelling': 'בדיקת איות',
+  'Translate slide': 'תרגום שקופית',
+  'Spelling checked. Nothing to fix.': 'בדיקת האיות הושלמה. אין מה לתקן.',
+  'Nothing to translate.': 'אין מה לתרגם.',
+  'Spelling checked. Paragraphs changed: {count}.': 'בדיקת האיות הושלמה. פסקאות ששונו: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'השקופית תורגמה. פסקאות ששונו: {count}.',
+  // ── My templates
+  'My templates': 'התבניות שלי',
+  'Template name': 'שם התבנית',
+  'Save as template': 'שמירה כתבנית',
+  Save: 'שמירה',
+  'Save this presentation’s design as one of your templates':
+    'שמירת העיצוב של המצגת הזו בתבניות שלך',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'אפשר לשמור את העיצוב של המצגת הזו לשימוש חוזר במצגות אחרות.',
+  'Delete template': 'מחיקת תבנית',
+  'Saved as a template: {name}': 'נשמר כתבנית: {name}',
 } satisfies Record<MessageKey, string>

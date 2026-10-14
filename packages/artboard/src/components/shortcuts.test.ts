@@ -11,6 +11,7 @@ let unbind: (() => void) | undefined
 afterEach(() => {
   unbind?.()
   ui.presenter = false
+  ui.presenting = false
   document.body.replaceChildren()
 })
 
@@ -90,5 +91,48 @@ describe('shortcuts', () => {
     expect(editor.selection).toEqual(['keep'])
     expect(keyOn(viewport, 'Tab', { shiftKey: true })).toBe(false)
     expect(editor.selection).toEqual(['keep'])
+  })
+
+  it('F5, Shift+F5 and Cmd+Return start the show', () => {
+    deck()
+    editor.addPage()
+    editor.setPageIndex(1)
+    const start = (key: string, init: KeyboardEventInit, page: number) => {
+      ui.presenting = false
+      editor.setPageIndex(1)
+      expect(keyOn(document.body, key, init)).toBe(true)
+      expect(ui.presenting).toBe(true)
+      expect(editor.pageIndex).toBe(page)
+    }
+    // PowerPoint for Windows: from the beginning, from the current slide
+    start('F5', {}, 0)
+    start('F5', { shiftKey: true }, 1)
+    // PowerPoint for the web
+    start('F5', { ctrlKey: true }, 0)
+    start('F5', { ctrlKey: true, shiftKey: true }, 1)
+    // PowerPoint for Mac (and Ctrl elsewhere): ⌘Return from here, ⌘⇧Return from the start
+    start('Enter', { metaKey: true }, 1)
+    start('Enter', { metaKey: true, shiftKey: true }, 0)
+    start('Enter', { ctrlKey: true }, 1)
+  })
+
+  it('F5 leaves a design alone', () => {
+    deck()
+    editor.mapDocument((d) => {
+      d.kind = 'design'
+    })
+    expect(keyOn(document.body, 'F5')).toBe(false)
+    expect(ui.presenting).toBe(false)
+  })
+
+  it("Ctrl+Shift+> and < grow and shrink a deck's text along PowerPoint's sizes", () => {
+    deck()
+    editor.updateElements(['keep'], { fontSize: 36 })
+    const size = () => (editor.doc.pages[0]!.elements[0] as { fontSize: number }).fontSize
+    expect(keyOn(document.body, '>', { ctrlKey: true, shiftKey: true, code: 'Period' })).toBe(true)
+    expect(size()).toBe(40)
+    expect(keyOn(document.body, '<', { ctrlKey: true, shiftKey: true, code: 'Comma' })).toBe(true)
+    expect(keyOn(document.body, '<', { ctrlKey: true, shiftKey: true, code: 'Comma' })).toBe(true)
+    expect(size()).toBe(32)
   })
 })

@@ -1356,4 +1356,38 @@ export default {
     'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Warna tema',
+  'Background 1': 'Latar belakang 1',
+  'Text 1': 'Teks 1',
+  'Background 2': 'Latar belakang 2',
+  'Text 2': 'Teks 2',
+  'Accent {n}': 'Aksen {n}',
+  '{color}, Lighter {percent}%': '{color}, lebih terang {percent}%',
+  '{color}, Darker {percent}%': '{color}, lebih gelap {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Tinjau',
+  'Spelling and translation (AI)': 'Ejaan dan terjemahan (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Periksa ejaan atau terjemahkan slide ini dengan penyedia AI Anda',
+  'Working…': 'Sedang memproses…',
+  'Check spelling': 'Periksa ejaan',
+  'Translate slide': 'Terjemahkan slide',
+  'Spelling checked. Nothing to fix.': 'Ejaan diperiksa. Tidak ada yang perlu diperbaiki.',
+  'Nothing to translate.': 'Tidak ada yang perlu diterjemahkan.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Ejaan diperiksa. Paragraf yang diubah: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Slide diterjemahkan. Paragraf yang diubah: {count}.',
+  // ── My templates
+  'My templates': 'Template saya',
+  'Template name': 'Nama template',
+  'Save as template': 'Simpan sebagai template',
+  Save: 'Simpan',
+  'Save this presentation’s design as one of your templates':
+    'Simpan desain presentasi ini ke template Anda',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Simpan desain presentasi ini untuk digunakan kembali di presentasi lain.',
+  'Delete template': 'Hapus template',
+  'Saved as a template: {name}': 'Disimpan sebagai template: {name}',
 } satisfies Record<MessageKey, string>

@@ -1358,4 +1358,37 @@ export default {
     'Vorlage angewendet. Bilder oder Objekte ohne Rahmen, in ihrer Größe beibehalten: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Vorlage angewendet. In die Notizen verschoben: {notes}. Bilder oder Objekte in ihrer Größe beibehalten: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Designfarben',
+  'Background 1': 'Hintergrund 1',
+  'Text 1': 'Text 1',
+  'Background 2': 'Hintergrund 2',
+  'Text 2': 'Text 2',
+  'Accent {n}': 'Akzent {n}',
+  '{color}, Lighter {percent}%': '{color}, {percent} % heller',
+  '{color}, Darker {percent}%': '{color}, {percent} % dunkler',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Überprüfen',
+  'Spelling and translation (AI)': 'Rechtschreibung und Übersetzung (KI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Rechtschreibung prüfen oder diese Folie mit Ihrem KI-Anbieter übersetzen',
+  'Working…': 'Wird bearbeitet…',
+  'Check spelling': 'Rechtschreibung prüfen',
+  'Translate slide': 'Folie übersetzen',
+  'Spelling checked. Nothing to fix.': 'Rechtschreibung geprüft. Keine Korrekturen nötig.',
+  'Nothing to translate.': 'Nichts zu übersetzen.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Rechtschreibung geprüft. Geänderte Absätze: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'Folie übersetzt. Geänderte Absätze: {count}.',
+  // ── My templates
+  'My templates': 'Meine Vorlagen',
+  'Template name': 'Vorlagenname',
+  'Save as template': 'Als Vorlage speichern',
+  Save: 'Speichern',
+  'Save this presentation’s design as one of your templates':
+    'Das Design dieser Präsentation als eigene Vorlage speichern',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Speichern Sie das Design dieser Präsentation, um es in anderen Präsentationen wiederzuverwenden.',
+  'Delete template': 'Vorlage löschen',
+  'Saved as a template: {name}': 'Als Vorlage gespeichert: {name}',
 } satisfies Record<MessageKey, string>

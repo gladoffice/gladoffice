@@ -14,6 +14,7 @@
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'
+  import MyTemplates from './MyTemplates.svelte'
 
   /**
    * Template gallery: searchable, lazily-rendered thumbnails. Each editor offers its own
@@ -98,6 +99,8 @@
     'min-w-0 rounded-lg border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
 </script>
 
+<!-- Slides: the user's own templates first (Save as template) -->
+{#if kind === 'deck'}<MyTemplates />{/if}
 {#if !templates.length || !loadTemplate}
   <div class="px-6 py-10 text-center text-xs text-ink-400">{t('No templates available.')}</div>
 {:else}

@@ -1356,4 +1356,38 @@ export default {
     'Templat digunakan. Imej atau objek tanpa bingkai, dikekalkan pada saiznya: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Templat digunakan. Dialihkan ke nota: {notes}. Imej atau objek dikekalkan pada saiznya: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Warna tema',
+  'Background 1': 'Latar belakang 1',
+  'Text 1': 'Teks 1',
+  'Background 2': 'Latar belakang 2',
+  'Text 2': 'Teks 2',
+  'Accent {n}': 'Aksen {n}',
+  '{color}, Lighter {percent}%': '{color}, lebih cerah {percent}%',
+  '{color}, Darker {percent}%': '{color}, lebih gelap {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Semak',
+  'Spelling and translation (AI)': 'Ejaan dan terjemahan (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Semak ejaan atau terjemahkan slaid ini dengan penyedia AI anda',
+  'Working…': 'Sedang memproses…',
+  'Check spelling': 'Semak ejaan',
+  'Translate slide': 'Terjemahkan slaid',
+  'Spelling checked. Nothing to fix.': 'Ejaan telah disemak. Tiada pembetulan diperlukan.',
+  'Nothing to translate.': 'Tiada apa-apa untuk diterjemahkan.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Ejaan telah disemak. Perenggan diubah: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Slaid telah diterjemahkan. Perenggan diubah: {count}.',
+  // ── My templates
+  'My templates': 'Templat saya',
+  'Template name': 'Nama templat',
+  'Save as template': 'Simpan sebagai templat',
+  Save: 'Simpan',
+  'Save this presentation’s design as one of your templates':
+    'Simpan reka bentuk pembentangan ini dalam templat anda',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Simpan reka bentuk pembentangan ini untuk digunakan semula dalam pembentangan lain.',
+  'Delete template': 'Padam templat',
+  'Saved as a template: {name}': 'Disimpan sebagai templat: {name}',
 } satisfies Record<MessageKey, string>

@@ -1357,4 +1357,37 @@ export default {
     'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Themakleuren',
+  'Background 1': 'Achtergrond 1',
+  'Text 1': 'Tekst 1',
+  'Background 2': 'Achtergrond 2',
+  'Text 2': 'Tekst 2',
+  'Accent {n}': 'Accent {n}',
+  '{color}, Lighter {percent}%': '{color}, {percent}% lichter',
+  '{color}, Darker {percent}%': '{color}, {percent}% donkerder',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Controleren',
+  'Spelling and translation (AI)': 'Spelling en vertaling (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'De spelling controleren of deze dia vertalen met je AI-provider',
+  'Working…': 'Bezig…',
+  'Check spelling': 'Spelling controleren',
+  'Translate slide': 'Dia vertalen',
+  'Spelling checked. Nothing to fix.': 'Spelling gecontroleerd. Geen correcties nodig.',
+  'Nothing to translate.': 'Niets om te vertalen.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Spelling gecontroleerd. Gewijzigde alinea’s: {count}.',
+  'Slide translated. Paragraphs changed: {count}.': 'Dia vertaald. Gewijzigde alinea’s: {count}.',
+  // ── My templates
+  'My templates': 'Mijn sjablonen',
+  'Template name': 'Sjabloonnaam',
+  'Save as template': 'Opslaan als sjabloon',
+  Save: 'Opslaan',
+  'Save this presentation’s design as one of your templates':
+    'Het ontwerp van deze presentatie opslaan als een van je sjablonen',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Sla het ontwerp van deze presentatie op om het in andere presentaties te hergebruiken.',
+  'Delete template': 'Sjabloon verwijderen',
+  'Saved as a template: {name}': 'Opgeslagen als sjabloon: {name}',
 } satisfies Record<MessageKey, string>

@@ -1353,4 +1353,38 @@ export default {
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
+  // ── theme colours in the colour picker
+  'Theme colors': 'Màu chủ đề',
+  'Background 1': 'Nền 1',
+  'Text 1': 'Văn bản 1',
+  'Background 2': 'Nền 2',
+  'Text 2': 'Văn bản 2',
+  'Accent {n}': 'Màu nhấn {n}',
+  '{color}, Lighter {percent}%': '{color}, sáng hơn {percent}%',
+  '{color}, Darker {percent}%': '{color}, tối hơn {percent}%',
+  // ── Check spelling and Translate slide (AI)
+  Review: 'Xem lại',
+  'Spelling and translation (AI)': 'Chính tả và dịch thuật (AI)',
+  'Check spelling or translate this slide with your AI provider':
+    'Kiểm tra chính tả hoặc dịch trang chiếu này bằng nhà cung cấp AI của bạn',
+  'Working…': 'Đang xử lý…',
+  'Check spelling': 'Kiểm tra chính tả',
+  'Translate slide': 'Dịch trang chiếu',
+  'Spelling checked. Nothing to fix.': 'Đã kiểm tra chính tả. Không có gì cần sửa.',
+  'Nothing to translate.': 'Không có nội dung để dịch.',
+  'Spelling checked. Paragraphs changed: {count}.':
+    'Đã kiểm tra chính tả. Số đoạn đã thay đổi: {count}.',
+  'Slide translated. Paragraphs changed: {count}.':
+    'Đã dịch trang chiếu. Số đoạn đã thay đổi: {count}.',
+  // ── My templates
+  'My templates': 'Mẫu của tôi',
+  'Template name': 'Tên mẫu',
+  'Save as template': 'Lưu làm mẫu',
+  Save: 'Lưu',
+  'Save this presentation’s design as one of your templates':
+    'Lưu thiết kế bản trình bày này vào mẫu của bạn',
+  'Save this presentation’s design to reuse it in other presentations.':
+    'Lưu thiết kế bản trình bày này để dùng lại trong các bản trình bày khác.',
+  'Delete template': 'Xóa mẫu',
+  'Saved as a template: {name}': 'Đã lưu làm mẫu: {name}',
 } satisfies Record<MessageKey, string>
