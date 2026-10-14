@@ -5,11 +5,19 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement, GroupElement, TextElement } from '@gladoffice/artboard/model'
-import { groupChildSlices } from '@gladoffice/pptx-engine'
+import {
+  createShape,
+  type CanvasElement,
+  type GroupElement,
+  type MediaElement,
+  type ShapeElement,
+  type TextElement,
+} from '@gladoffice/artboard/model'
+import { addMedia, elementSpid, groupChildSlices, openPptx, savePptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { scaleRunSizes } from '../../artboard/src/text/runs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { patchMediaTimingXml } from '../src/media-timing'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const read = (path: string) => new Uint8Array(readFileSync(resolve(repo, path)))
@@ -24,6 +32,7 @@ const xfrm = (tag: string, x: number, y: number, cx: number, cy: number) =>
 const GROUP =
   '<a:xfrm><a:off x="914400" y="1828800"/><a:ext cx="7315200" cy="2743200"/>' +
   '<a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/></a:xfrm>'
+const FLIPPED = GROUP.replace('<a:xfrm>', '<a:xfrm flipH="1">')
 
 const SVG_PICTURE =
   '<p:pic><p:nvPicPr><p:cNvPr id="10" name="Graphic 10"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>' +
@@ -48,11 +57,16 @@ const CAPTION =
   `<p:spPr>${xfrm('a:xfrm', 0, 3657600, 3657600, 1828800)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>` +
   '<p:txBody><a:bodyPr wrap="square" rtlCol="0"/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2000"/><a:t>Caption</a:t></a:r></a:p></p:txBody></p:sp>'
 
+const BAR =
+  '<p:sp><p:nvSpPr><p:cNvPr id="13" name="Rectangle 13"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+  `<p:spPr>${xfrm('a:xfrm', 3657600, 3657600, 3657600, 1828800)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+  '<a:solidFill><a:srgbClr val="2E75B6"/></a:solidFill></p:spPr></p:sp>'
+
 /**
  * The chart deck with its chart moved into a group beside an SVG picture (with its PNG
- * fallback), an OLE object (with its preview) and a text box.
+ * fallback), an OLE object (with its preview), a text box and a rectangle.
  */
-function groupDeck(): Uint8Array {
+function groupDeck(frame = GROUP): Uint8Array {
   const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
   const slide = 'ppt/slides/slide1.xml'
   const xml = strFromU8(zip[slide]!)
@@ -61,7 +75,7 @@ function groupDeck(): Uint8Array {
     .replace(/<p:xfrm>[\s\S]*?<\/p:xfrm>/, xfrm('p:xfrm', 3657600, 0, 7315200, 5486400))
   const group =
     '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="20" name="Group 20"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
-    `<p:grpSpPr>${GROUP}</p:grpSpPr>${SVG_PICTURE}${chart}${OLE_OBJECT}${CAPTION}</p:grpSp>`
+    `<p:grpSpPr>${frame}</p:grpSpPr>${SVG_PICTURE}${chart}${OLE_OBJECT}${CAPTION}${BAR}</p:grpSp>`
   zip[slide] = strToU8(xml.replace(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/, group))
   const rels = 'ppt/slides/_rels/slide1.xml.rels'
   zip[rels] = strToU8(
@@ -88,6 +102,33 @@ function groupDeck(): Uint8Array {
         '<Default Extension="xml"',
     ),
   )
+  return zipSync(zip)
+}
+
+/** The group deck with a looping, muted video in the group, after the rectangle. */
+async function videoGroupDeck(): Promise<Uint8Array> {
+  const opened = await openPptx(groupDeck())
+  const added = addMedia(opened, 0, {
+    kind: 'video',
+    bytes: new Uint8Array([0, 1, 2, 3]),
+    ext: 'mp4',
+    offset: { x: 7315200, y: 3657600, cx: 3657600, cy: 1828800 },
+    name: 'Clip',
+  })!
+  const slide = opened.deck.slides[0]!
+  const spid = elementSpid(slide.elements.find((e) => e.id === added.elementId)!)!
+  slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, [
+    { spid, kind: 'video', loop: true },
+  ]).replace('<p:cMediaNode vol="80000">', '<p:cMediaNode vol="80000" mute="1">')
+  slide.structureDirty = true
+  const zip = unzipSync(await savePptx(opened))
+  const path = 'ppt/slides/slide1.xml'
+  const xml = strFromU8(zip[path]!)
+  const start = xml.lastIndexOf('<p:pic>')
+  const end = xml.indexOf('</p:pic>', start) + '</p:pic>'.length
+  const pic = xml.slice(start, end)
+  const out = xml.slice(0, start) + xml.slice(end)
+  zip[path] = strToU8(out.replace('</p:grpSp>', `${pic}</p:grpSp>`))
   return zipSync(zip)
 }
 
@@ -129,8 +170,29 @@ function setText(el: TextElement, text: string) {
 }
 const caption = (group: GroupElement) =>
   group.children.find((c) => c.type === 'text') as TextElement
+const bar = (group: GroupElement) =>
+  group.children.find((c) => c.type === 'shape') as ShapeElement
 /** the SVG picture, the chart and the OLE object, by shape id */
 const OBJECTS = ['10', '3', '11']
+/** the group's own shape: everything before its first child */
+const groupHead = (slide: string) => {
+  const group = /<p:grpSp>[\s\S]*<\/p:grpSp>/.exec(slide)![0]
+  return group.slice(0, groupChildSlices(group)[0]!.start)
+}
+/** the creation id a save gives a shape that has none */
+const withoutCreationId = (xml: string) =>
+  xml.replace(
+    /><a:extLst><a:ext uri="\{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236\}">[\s\S]*?<\/a:extLst><\/p:cNvPr>/,
+    '/>',
+  )
+const relsOf = (bytes: Uint8Array) =>
+  strFromU8(unzipSync(bytes)['ppt/slides/_rels/slide1.xml.rels']!)
+const valid = async (bytes: Uint8Array) => {
+  if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+}
+/** the next base after a save, as the editor keeps it */
+const rebase = (saved: { bytes: Uint8Array; source: PptxBase['source'] }, doc: PptxBase['snapshot']) =>
+  ({ bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }) satisfies PptxBase
 const media = (bytes: Uint8Array) => {
   const zip = unzipSync(bytes)
   return Object.keys(zip)
@@ -149,6 +211,7 @@ describe('a changed group saved onto the original pptx', () => {
       'image',
       'image',
       'text',
+      'shape',
     ])
   })
 
@@ -207,7 +270,7 @@ describe('a changed group saved onto the original pptx', () => {
     expect(after.get('10')).toBe(
       before.get('10')!.replace('<a:off x="0" y="0"/>', `<a:off x="${40 * 6350}" y="0"/>`),
     )
-    for (const id of ['3', '11', '12']) expect(after.get(id), id).toBe(before.get(id))
+    for (const id of ['3', '11', '12', '13']) expect(after.get(id), id).toBe(before.get(id))
   })
 
   it('a group changed again after a save keeps its objects', async () => {
@@ -227,5 +290,205 @@ describe('a changed group saved onto the original pptx', () => {
     const after = childrenOf(slideOf(saved.bytes))
     for (const id of OBJECTS) expect(after.get(id), id).toBe(before.get(id))
     expect([...after.values()].filter((xml) => xml.includes('Revenue by region'))).toHaveLength(1)
+  })
+
+  it('a flipped group keeps its objects, a child moved in it moves in mirrored child space', async () => {
+    const original = groupDeck(FLIPPED)
+    await valid(original)
+    const { doc, base, group } = await open(original)
+    group.children[0]!.x += 20
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slide)
+    // moved right on the slide is moved left in the flipped child space
+    expect(after.get('10')).toBe(
+      before.get('10')!.replace('<a:off x="0" y="0"/>', `<a:off x="${-40 * 6350}" y="0"/>`),
+    )
+    for (const id of ['3', '11', '12', '13']) expect(after.get(id), id).toBe(before.get(id))
+    expect(slide).toContain(`<p:grpSpPr>${FLIPPED}</p:grpSpPr>`)
+    expect(media(saved.bytes)).toEqual(media(original))
+    await valid(saved.bytes)
+  })
+
+  it('a changed child of a flipped group is written mirrored back', async () => {
+    const original = groupDeck(FLIPPED)
+    const { doc, base, group } = await open(original)
+    setText(caption(group), 'Revenue by region')
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slideOf(saved.bytes))
+    for (const id of [...OBJECTS, '13']) expect(after.get(id), id).toBe(before.get(id))
+    const text = [...after.values()].find((xml) => xml.includes('Revenue by region'))!
+    expect(text).toContain('<a:off x="0" y="3657600"/>')
+    expect(text).not.toContain('flipH')
+    const again = await open(saved.bytes)
+    expect(caption(again.group)).toMatchObject({ x: caption(group).x, y: caption(group).y })
+    await valid(saved.bytes)
+  })
+
+  it('renaming a group writes only its name', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.name = 'Sales & regions'
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    expect(withoutCreationId(groupHead(slide))).toBe(
+      groupHead(slideOf(original)).replace('name="Group 20"', 'name="Sales &amp; regions"'),
+    )
+    expect(childrenOf(slide)).toEqual(childrenOf(slideOf(original)))
+    expect((await open(saved.bytes)).group.name).toBe('Sales & regions')
+    await valid(saved.bytes)
+  })
+
+  it('a link on a group is written on the group, and removed again', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.link = { url: 'https://example.com/sales' }
+    const linked = await savePptxOnto(doc, base)
+    expect(linked.notice).toEqual([])
+    const head = groupHead(slideOf(linked.bytes))
+    const rid = /<a:hlinkClick\b[^>]*r:id="(rId\d+)"/.exec(head)?.[1]
+    expect(rid).toBeDefined()
+    expect(relsOf(linked.bytes)).toContain(`Id="${rid}"`)
+    expect(relsOf(linked.bytes)).toContain('https://example.com/sales')
+    expect(childrenOf(slideOf(linked.bytes))).toEqual(childrenOf(slideOf(original)))
+    expect((await open(linked.bytes)).group.link).toEqual({ url: 'https://example.com/sales' })
+    await valid(linked.bytes)
+
+    const next = rebase(linked, doc)
+    delete group.link
+    const unlinked = await savePptxOnto(doc, next)
+    expect(groupHead(slideOf(unlinked.bytes))).not.toContain('hlinkClick')
+    expect(relsOf(unlinked.bytes)).not.toContain('https://example.com/sales')
+    expect(childrenOf(slideOf(unlinked.bytes))).toEqual(childrenOf(slideOf(original)))
+    await valid(unlinked.bytes)
+  })
+
+  it('a changed child of a group keeps its animation', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0, order: 1 }
+    caption(group).animation = fade
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const after = childrenOf(slideOf(saved.bytes))
+    for (const id of [...OBJECTS, '13']) expect(after.get(id), id).toBe(childrenOf(slideOf(original)).get(id))
+    const again = await open(saved.bytes)
+    expect(caption(again.group).animation).toEqual(fade)
+    await valid(saved.bytes)
+  })
+
+  it('an animation on a group targets the group, its children keep theirs', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0, order: 1 }
+    caption(group).animation = fade
+    const first = await savePptxOnto(doc, base)
+    const next = rebase(first, doc)
+    const zoom = { effect: 'zoom' as const, trigger: 'click' as const, duration: 400, delay: 0, order: 2 }
+    group.animation = zoom
+    const saved = await savePptxOnto(doc, next)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    expect(slide).toContain('<p:spTgt spid="20"/>')
+    expect(childrenOf(slide)).toEqual(childrenOf(slideOf(first.bytes)))
+    const again = await open(saved.bytes)
+    expect(again.group.animation).toEqual(zoom)
+    expect(caption(again.group).animation).toEqual(fade)
+    await valid(saved.bytes)
+  })
+
+  it("changing a group's opacity keeps its SVG picture, chart and OLE object", async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.opacity = 0.5
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slide)
+    for (const id of [...OBJECTS, '12']) expect(after.get(id), id).toBe(before.get(id))
+    expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
+    // the rectangle takes the opacity in its fill, as Export writes it
+    expect(after.has('13')).toBe(false)
+    const rect = [...after.values()].find((xml) => /2E75B6/i.test(xml))
+    expect(rect).toMatch(/<a:alpha val="50\d{3}"\/>/)
+    expect(media(saved.bytes)).toEqual(media(original))
+    await valid(saved.bytes)
+  })
+
+  it('removing a child from a group removes only it and what only it used', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.children.splice(2, 1)
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slide)
+    expect([...after.keys()]).toEqual(['10', '3', '12', '13'])
+    for (const id of after.keys()) expect(after.get(id), id).toBe(before.get(id))
+    expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
+    const zip = unzipSync(saved.bytes)
+    expect(zip['ppt/embeddings/oleObject1.bin']).toBeUndefined()
+    expect(relsOf(saved.bytes)).not.toContain('oleObject1.bin')
+    // the PNG stays: the SVG picture's fallback uses it too
+    expect(zip['ppt/media/image1.png']).toBeDefined()
+    await valid(saved.bytes)
+  })
+
+  it("adding a child to a group writes only that child, in the group's child space", async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    const added = createShape({ shapeId: 'rect', fill: '#00b050', x: 10, y: 20, width: 50, height: 30 })
+    group.children.splice(1, 0, added)
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slide)
+    const ids = [...after.keys()]
+    expect(ids).toHaveLength(6)
+    expect(ids.filter((id) => id !== ids[1])).toEqual(['10', '3', '11', '12', '13'])
+    for (const id of before.keys()) expect(after.get(id), id).toBe(before.get(id))
+    // half size in the group: the new shape is written at twice its size in child space
+    expect(after.get(ids[1]!)).toContain(
+      `<a:off x="${20 * 6350}" y="${40 * 6350}"/><a:ext cx="${100 * 6350}" cy="${60 * 6350}"/>`,
+    )
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(media(saved.bytes)).toEqual(media(original))
+    const again = await open(saved.bytes)
+    expect(again.group.children[1]).toMatchObject({ type: 'shape', x: 10, y: 20, width: 50, height: 30 })
+    await valid(saved.bytes)
+  })
+
+  it('a changed video in a group keeps the other children and its playback options', async () => {
+    const original = await videoGroupDeck()
+    await valid(original)
+    const { doc, base, group } = await open(original)
+    const clip = group.children.find((c) => c.type === 'media') as MediaElement
+    expect(clip).toMatchObject({ kind: 'video', loop: true })
+    clip.loop = false
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slide)
+    for (const id of [...OBJECTS, '12', '13']) expect(after.get(id), id).toBe(before.get(id))
+    // the new clip is in the group, and its timing node keeps the mute
+    const spid = [...after.keys()].find((id) => !before.has(id))!
+    expect(after.get(spid)).toContain('<a:videoFile')
+    const node = /<p:video>[\s\S]*?<\/p:video>/.exec(slide)?.[0]
+    expect(node).toContain('mute="1"')
+    expect(node).toContain(`<p:spTgt spid="${spid}"/>`)
+    expect(node).not.toContain('repeatCount')
+    const again = await open(saved.bytes)
+    const back = again.group.children.find((c) => c.type === 'media') as MediaElement
+    expect(back.loop).toBeFalsy()
+    await valid(saved.bytes)
   })
 })

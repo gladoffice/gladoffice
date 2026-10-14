@@ -420,14 +420,35 @@ children, only its frame changes`). Any other change to a group keeps the group 
      frames are mapped into child space (`chOff + offset × chExt / ext`). Resizing a
      group scales its text sizes too, so its text children are written again with the
      new sizes (PowerPoint does not scale text with a group). The replaced child's
-     relationships go when nothing else uses them. A group whose own properties changed
-     (opacity, name, animation, link), whose children came or went, that is flipped or
-     has no `chOff`/`chExt`, or with a changed video or sound inside is written again
-     as a whole, flattened as in Export. Acceptance: `a scaled group keeps its SVG
+     relationships go when nothing else uses them. Children are matched by id: a removed
+     child's shapes go from the group (with what only they used and their timing); an
+     added child is written like a changed one and goes in right after the child before
+     it. A flipped group keeps its flip: the import mirrors its children, so the save
+     mirrors them back before it compares or writes them (a child moved right is moved
+     left in a group flipped horizontally). The group's own properties are written on
+     the group: its name on its `p:cNvPr`, its link as the `a:hlinkClick` there, its
+     animations onto the group's shape id (the slide's timing is rebuilt, with the
+     animations of its kept children on theirs). PowerPoint has no group opacity: as in
+     Export it is multiplied into the shapes in the group, which are written again;
+     the other children keep their XML (Export loses it on pictures and text too). A
+     changed video or sound in the group is written again like any other child and
+     keeps its playback options (mute, volume and the rest of its timing node), as on
+     the slide. Whenever a kept group's child is written again, the slide's timing is
+     rebuilt so its animations follow it. A group written again as a whole, flattened
+     as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
+     properties changed (hidden, locked), one whose kept children changed order, or
+     one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child is written again`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
-objects`. A changed element's
+objects`, `a flipped group keeps its objects, a child moved in it moves in mirrored child
+space`, `a changed child of a flipped group is written mirrored back`, `renaming a group
+writes only its name`, `a link on a group is written on the group, and removed again`,
+`an animation on a group targets the group, its children keep theirs`, `changing a
+group's opacity keeps its SVG picture, chart and OLE object`, `removing a child from a
+group removes only it and what only it used`, `adding a child to a group writes only that
+child, in the group's child space`, `a changed video in a group keeps the other children
+and its playback options`, `a changed child of a group keeps its animation`. A changed element's
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
      (`a changed object without a picture stays, and the save says its change is lost`,
