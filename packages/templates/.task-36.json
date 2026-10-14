@@ -11,11 +11,24 @@
       "width": 1254,
       "height": 1254,
       "bytes": 348438
+    },
+    "local1000-20956-congkak.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. An original hand-carved woodblock-style illustration of a Malaysian congkak game board, precisely two parallel rows of seven small playing cups plus two larger end stores, each store holding a few cowrie shells. Boat-shaped traditional carved wooden board with elegant floral scroll carving along its sides, no animal heads. Oblique top-down viewpoint, isolated horizontally across center, generous flat midnight teal #103c3d background. Coral peach #ffad92 carved highlights and pale #f3f0e6 shells, deepest teal shadow. Fine incised cross-hatching, tactile carved wood grain, warm family-celebration mood, diffuse evening lamplight from upper left. Landscape 3:2 composition. This will be a small supporting illustration on a Malay engagement typographic invitation. No text, no numerals, no lettering, no logos, no borders, no people, no photo, no generic primitive clip art.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 202870
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "announcement-tuscan-save-the-date-g931": "announcement-local1000-tuscan-save-the-date-g20941"
+      "announcement-tuscan-save-the-date-g931": "announcement-local1000-tuscan-save-the-date-g20941",
+      "invitation-songket-malay-engagement": "invitation-local1000-songket-malay-engagement-g20956"
     }
   }
 }
