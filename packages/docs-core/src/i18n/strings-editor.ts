@@ -886,7 +886,7 @@ export const editorStrings = defineStrings({
     editorRevNotItalic: 'Tidak Condong',
     editorRevHighlight: 'Serlahan',
     editorProtectedContent: 'Kandungan dilindungi',
-    editorOleExcel: 'Hamparan Excel (objek terbenam)',
+    editorOleExcel: 'Helaian kerja Excel (objek terbenam)',
     editorOleWord: 'Dokumen Word (objek terbenam)',
     editorOlePpt: 'Persembahan PowerPoint (objek terbenam)',
     editorOlePdf: 'Dokumen PDF (objek terbenam)',
