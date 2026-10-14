@@ -23,12 +23,25 @@
       "width": 941,
       "height": 1672,
       "bytes": 121810
+    },
+    "local1000-20795-center-court-creature.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original square editorial art of a single fantastical Oaxaca alebrije carved wooden creature, against a perfectly flat deep vermilion #ae321f background. Creature is an inventive crouching long-eared coyote with a curled serpent tail and small feathered bird wings, alert in profile facing left; visibly hand-carved wood grain and subtly irregular silhouette; intricately painted with original tiny dots, narrow stripes and leaf-like feather patterns, deep navy, pale pistachio, mustard yellow and soft pink. The entire animal contained in central 75 percent with clear empty margins; magnificent expressive silhouette, four sturdy paws grounded, fine hand-painted detail, no other props. Flat editorial screenprint and woodcut illustration hybrid with crisp dark outline, matte pigment, no photographic or 3D rendering. Diffuse warm afternoon light suggested only by cut shapes, energetic and proud mood. Background needs completely uniform #ae321f for placement onto a larger vermilion playing field. NO TEXT, NO NUMBERS, NO LOGOS, no human or real brand, no border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 214872
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "infographic-japanese-kintsugi-process-wabi": "infographic-local1000-japanese-kintsugi-process-wabi-g20774",
-      "mobile-video-shiori-weekend-bookshop-astra40": "mobile-video-local1000-shiori-weekend-bookshop-astra40-g20789"
+      "mobile-video-shiori-weekend-bookshop-astra40": "mobile-video-local1000-shiori-weekend-bookshop-astra40-g20789",
+      "social-post-oaxaca-alebrije-woodshop-g2175": "social-post-local1000-oaxaca-alebrije-woodshop-g20795"
     }
   }
 }
