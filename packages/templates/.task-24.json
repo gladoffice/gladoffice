@@ -25,12 +25,26 @@
       "width": 300,
       "height": 270,
       "bytes": 3422
+    },
+    "local1000-20874-sewing.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20874-sewing.svg",
+      "description": "Hand-wound blue and pink embroidery thread beside shaped tailor scissors and a threaded needle.",
+      "width": 360,
+      "height": 270,
+      "bytes": 10011
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "quote-faith-spiritual-pop-art-g698": "quote-local1000-faith-spiritual-pop-art-g20760",
-      "banner-hvac-home-services-web-strip": "banner-local1000-hvac-home-services-web-strip-g20867"
+      "banner-hvac-home-services-web-strip": "banner-local1000-hvac-home-services-web-strip-g20867",
+      "photo-collage-gender-reveal-bauhaus": "photo-collage-local1000-gender-reveal-bauhaus-g20874"
     }
   }
 }
