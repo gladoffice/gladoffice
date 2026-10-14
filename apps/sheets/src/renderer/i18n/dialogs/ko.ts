@@ -47,7 +47,7 @@ export const ko = {
   dlgAdvFilterOpLessThan: '보다 작음',
   dlgAdvFilterOpLessThanOrEqual: '작거나 같음',
 
-  dlgGoToTitle: '이동(Go To)',
+  dlgGoToTitle: '이동',
   dlgGoToRef: '참조',
   dlgGoToRefPlaceholder: '예: A1, B2:D5 또는 정의된 이름',
   dlgGoToNameHint: '두 번 클릭하면 {ref}(으)로 이동',
@@ -117,7 +117,7 @@ export const ko = {
   dlgPivotShowAsPctTotal: '총합계 비율',
   dlgPivotShowAsPctRow: '행 합계 비율',
   dlgPivotShowAsPctCol: '열 합계 비율',
-  dlgPivotValueFilter: '값 필터(이 값 필드로 1수준 행 필드의 구성원을 필터링)',
+  dlgPivotValueFilter: '값 필터(이 값 필드로 1수준 행 필드의 항목을 필터링)',
   dlgPivotFilterTopN: '상위 N개',
   dlgPivotFilterGreaterThan: '보다 큼',
   dlgPivotFilterBetween: '해당 범위',
@@ -131,7 +131,7 @@ export const ko = {
   dlgPivotTargetPlaceholder: '예: F1',
   dlgPivotTargetLocked: '피벗 테이블을 편집할 때 출력 범위의 왼쪽 위 셀은 유지됩니다',
   dlgPivotNote:
-    '피벗 테이블은 실제 OOXML PivotTable로 생성되며, 저장 후 Excel/WPS에서 바로 인식하고 새로 고칠 수 있습니다.',
+    '저장 후 Excel/WPS에서 인식하고 새로 고칠 수 있는 실제 OOXML 피벗 테이블을 만듭니다.',
   dlgPivotErrDupRowField: '행 필드에 같은 필드를 중복해서 선택할 수 없습니다.',
   dlgPivotErrDupColField: '열 필드에 같은 필드를 중복해서 선택할 수 없습니다.',
   dlgPivotErrRowColOverlap: '같은 필드를 행 필드와 열 필드로 동시에 사용할 수 없습니다.',
@@ -144,19 +144,19 @@ export const ko = {
 
   dlgSlicerInsertTitle: '슬라이서 삽입',
   dlgSlicerPickNote:
-    '슬라이서로 사용할 필드를 선택하세요. 슬라이서의 구성원을 클릭하면 피벗 테이블이 필터링됩니다.',
+    '슬라이서로 사용할 필드를 선택하세요. 슬라이서의 항목을 클릭하면 피벗 테이블이 필터링됩니다.',
   dlgSlicerAria: '슬라이서 {name}',
   dlgSlicerClear: '필터 지우기(모두 선택)',
-  dlgSlicerRemove: '슬라이서 제거(모든 구성원 복원)',
+  dlgSlicerRemove: '슬라이서 제거(모든 항목 복원)',
   dlgTimelineInsertTitle: '시간 표시 막대 삽입',
   dlgTimelinePickNote:
     '날짜 필드를 선택하세요. 월을 클릭(Shift+클릭으로 범위 확장)하면 날짜 범위로 피벗 테이블이 필터링됩니다.',
   dlgTimelineAria: '시간 표시 막대 {name}',
   dlgTimelineClear: '필터 지우기(모두 표시)',
-  dlgTimelineRemove: '시간 표시 막대 제거(모든 구성원 복원)',
+  dlgTimelineRemove: '시간 표시 막대 제거(모든 항목 복원)',
 
   dlgIconsTitle: '아이콘',
-  dlgIconsSearch: '아이콘 검색(영어)',
+  dlgIconsSearch: '아이콘 검색',
   dlgIconsColor: '아이콘 색',
   dlgIconsNoResults: '일치하는 아이콘이 없습니다.',
 
@@ -180,7 +180,7 @@ export const ko = {
   dlgRecoReasonComparison: '범주별 값 비교에 적합합니다',
   dlgRecoReasonManyPoints: '데이터 요소가 많으면 꺾은선이 읽기 좋습니다',
   dlgRecoReasonLongLabels: '레이블이 길면 가로 막대형이 읽기 좋습니다',
-  dlgRecoReasonMixedScales: '계열 규모 차이가 커서 콤보 차트가 적합합니다',
+  dlgRecoReasonMixedScales: '계열 규모 차이가 커서 혼합 차트가 적합합니다',
   dlgSymbolTitle: '기호 삽입',
   dlgSymbolCatCurrency: '통화/일반',
   dlgSymbolCatMath: '수학',
@@ -383,7 +383,7 @@ export const ko = {
   dlgFnDescMonth: '날짜의 월(1–12)을 반환합니다.',
   dlgFnDescDay: '날짜의 일(1–31)을 반환합니다.',
   dlgFnDescEdate: '지정한 개월 수 전이나 후의 날짜를 반환합니다.',
-  dlgFnDescPmt: '정기적으로 일정 금액을 지불하는 대출의 상환금을 계산합니다.',
+  dlgFnDescPmt: '고정 이자율과 일정한 정기 상환금을 기준으로 대출 상환금을 계산합니다.',
   dlgFnDescFv: '투자의 미래 가치를 반환합니다.',
   dlgFnDescPv: '투자의 현재 가치를 반환합니다.',
   dlgFnDescRate: '기간별 이자율을 반환합니다.',
