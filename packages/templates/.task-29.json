@@ -11,11 +11,24 @@
       "width": 1536,
       "height": 1024,
       "bytes": 353418
+    },
+    "local1000-20841-cassette-ribbon.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: illustration-story. Original hand-drawn screenprint illustration for a birthday mixtape record-sleeve greeting card. Landscape 3:2. On a flat cool warm-gray paper background close to #e7e3e0, draw a large unbranded charcoal audio cassette tilted slightly counterclockwise in the lower left quadrant. Coral-red #ae382e loose magnetic tape spills from the cassette and curls in generous musical loops across the lower half toward the right edge, ending in a few small torn paper confetti scraps. Detailed mechanical cassette reels and screws, rough brush outline, subtle screenprint registration and ink texture; no photorealism, no 3D. The entire upper half must remain quiet blank paper, for editable text added separately. Cassette occupies lower-left half, ribbon sweeps toward middle-right; keep lower-right corner relatively clear for an editable opening tab. Restrained palette only charcoal #272728, cool pale gray #e7e3e0 and one coral accent #ae382e. Light is flat print-studio illumination; mood exuberant and personal. Absolutely no text, letters, numbers, music notation, logos or watermarks.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 172326
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "email-thai-temple-fair-charity-g1108": "email-local1000-thai-temple-fair-charity-g20840"
+      "email-thai-temple-fair-charity-g1108": "email-local1000-thai-temple-fair-charity-g20840",
+      "card-greeting-birthday-confetti": "card-local1000-greeting-birthday-confetti-g20841"
     }
   }
 }
