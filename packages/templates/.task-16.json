@@ -11,11 +11,24 @@
       "width": 960,
       "height": 832,
       "bytes": 350842
+    },
+    "local1000-20850-birthday-record.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Text-free original editorial illustration for a Korean baby's first-birthday invitation interpreted as a cherished vinyl record sleeve. One large indigo vinyl record viewed perfectly face-on, visible delicate concentric hand-inked grooves, center label a simple pale sky-blue blank circle occupying one-third diameter. A graceful long ceremonial silk ribbon in vermilion red, coral, pale sky blue and indigo curls loosely around the bottom and sides of the record, with visible woven fibers, sharp folds and freely cut pointed tails. The ribbon is not a bow and has no symbol or text. Tangible collage of hand-cut colored paper and colored pencil rubbing, sophisticated playful print texture. Isolated on genuinely transparent background; entire record and ribbon visible with 5 percent padding; square format. Top-down soft daylight, joyful family keepsake mood. Palette indigo #202C63, vermilion #C63B2D, pale sky #DFECF1, coral #F49D80. No words, no letters, no numbers, no logos, no person, no photo, no fake interface. Leave the center blank, later an independent editable portrait frame will sit over it.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 349790
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "card-nonprofit-charity-swiss-international-g737": "card-local1000-nonprofit-charity-swiss-international-g20833"
+      "card-nonprofit-charity-swiss-international-g737": "card-local1000-nonprofit-charity-swiss-international-g20833",
+      "invitation-korean-doljanchi-firstbirthday": "invitation-local1000-korean-doljanchi-firstbirthday-g20850"
     }
   }
 }
