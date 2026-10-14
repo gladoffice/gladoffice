@@ -20,6 +20,7 @@ import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
 import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
+import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
@@ -522,6 +523,7 @@ export default defineConfig({
     ...gladofficePdf(),
     webBoundary(),
     precomputedCjkRegex(),
+    html2docxExtractor(),
     staticOutput(),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
@@ -551,7 +553,12 @@ export default defineConfig({
     sourcemap: false,
     manifest: true,
     rollupOptions: {
-      input: { home: resolve(appRoot, 'index.html'), editor: resolve(appRoot, 'editor.html') },
+      input: {
+        home: resolve(appRoot, 'index.html'),
+        editor: resolve(appRoot, 'editor.html'),
+        // Code & Text's HTML → Word (src/html2docx-host.ts)
+        html2docx: resolve(appRoot, 'html2docx.html'),
+      },
     },
   },
   server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },

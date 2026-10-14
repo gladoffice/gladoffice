@@ -57,7 +57,7 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
-    onExportWord: (markdown: string) => Promise<void>
+    onExportWord: (text: string) => Promise<void>
     onView: (view: EditorView) => void
   } = $props()
 
@@ -66,6 +66,8 @@
   const initialText = untrack(() => text)
   // A save under a new name (Untitled.txt → notes.md) changes the preview and syntax.
   const previewKind = $derived(previewKindFor(name))
+  // Markdown through @gladoffice/markdown-docx, HTML through html2docx
+  const wordExport = $derived(previewKind === 'markdown' || previewKind === 'html')
   let wrap = $state(false)
   // the browser's spelling check: off for code, a toggle for prose
   let spelling = $state(false)
@@ -291,7 +293,7 @@
       {onSave}
       {onSaveAs}
       extraItems={[
-        ...(previewKind === 'markdown'
+        ...(wordExport
           ? [
               {
                 label: t('exportWord'),
@@ -303,7 +305,7 @@
         {
           label: t('print'),
           shortcut: '⌘P',
-          separatorBefore: previewKind !== 'markdown',
+          separatorBefore: !wordExport,
           onSelect: () => void print(),
         },
       ]}
