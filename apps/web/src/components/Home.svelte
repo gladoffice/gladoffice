@@ -49,10 +49,8 @@
 >
   <div class="home-heading">
     <div>
-      <p class="eyebrow">{t('eyebrow')}</p>
-      <h1>{t('heading')}</h1>
-      <p class="subtitle">{t('slogan')}</p>
-      <p class="subtitle-note">{t('sloganNote')}</p>
+      <h1>{t('slogan')}</h1>
+      <p class="subtitle">{t('sloganNote')}</p>
     </div>
     <button class="primary-button" onclick={() => openFiles()}
       >{@html icon('open')}{t('openFile')}<span class="keyboard-hint" aria-hidden="true"
@@ -60,10 +58,9 @@
       ></button
     >
   </div>
-  <section aria-labelledby="new-heading">
+  <section class="create-section" aria-labelledby="new-heading">
     <div class="section-heading">
       <h2 id="new-heading">{t('startNew')}</h2>
-      <span>{t('sixTools')}</span>
     </div>
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
@@ -77,9 +74,7 @@
           onfocus={() => prefetchEditor(kind, true)}
           ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
             >{t(`label_${id}`)}</span
-          ><span class="card-description">{t(`description_${id}`)}</span><span class="card-action"
-            >{t(`action_${id}`)}<span aria-hidden="true">↗</span></span
-          ></button
+          ><span class="card-description">{t(`description_${id}`)}</span></button
         >
       {/each}
     </div>
@@ -136,20 +131,17 @@
       {/if}
     </div>
   </section>
-  <div class="drop-hint">
+  <!-- The whole hint browses for files, not only its button-like label. -->
+  <button
+    class="drop-hint"
+    aria-label={t('browseFiles')}
+    aria-describedby="drop-hint-text"
+    onclick={() => openFiles()}
+  >
     {@html icon('open')}
-    <div><strong>{t('dropTitle')}</strong><span>{t('dropText')}</span></div>
-    <button class="quiet-button" onclick={() => openFiles()}>{t('browseFiles')}</button>
-  </div>
-  <footer class="home-footer">
-    <span class="privacy-indicator"><span aria-hidden="true">◉</span> {t('footerPrivacy')}</span>
-    <span id="storage-note">{t('footerStorage')}</span>
-    <span class="license-links"
-      ><a href="./licenses/LICENSE" target="_blank" rel="noopener noreferrer">{t('licenses')}</a><a
-        href="./licenses/NOTICE"
-        target="_blank"
-        rel="noopener noreferrer">{t('attribution')}</a
-      ></span
+    <span id="drop-hint-text" class="drop-hint-text"
+      ><strong>{t('dropTitle')}</strong><span>{t('dropText')}</span></span
     >
-  </footer>
+    <span class="drop-hint-action quiet-button">{t('browseFiles')}</span>
+  </button>
 </section>

@@ -17,7 +17,11 @@ test('home is an immediately useful suite without accounts or external requests'
       external.push(request.url())
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Free Office directly in your browser, no account, no tracking.',
+    }),
+  ).toBeVisible()
   for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()

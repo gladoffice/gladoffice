@@ -20,7 +20,7 @@ async function problems(page: Page): Promise<string[]> {
       found.push(`page scrolls sideways: ${root.scrollWidth} > ${window.innerWidth}`)
     // card text wraps; a single word too long for its card shows as overflow
     for (const el of document.querySelectorAll<HTMLElement>(
-      '.create-card .card-title, .create-card .card-description, .create-card .card-action, .section-heading h2',
+      '.create-card .card-title, .create-card .card-description, .section-heading h2',
     )) {
       if (el.scrollWidth > el.clientWidth + 1)
         found.push(`cut off: "${el.textContent?.trim()}" (${el.scrollWidth} > ${el.clientWidth})`)
@@ -53,6 +53,41 @@ for (const viewport of viewports) {
     }
   })
 }
+
+test.describe('Home on a desktop', () => {
+  test('the create cards and template rows span the window on a wide screen', async ({ page }) => {
+    await page.setViewportSize({ width: 2560, height: 1300 })
+    await fallbackFileApis(page)
+    await page.goto('/')
+    await expect(page.locator('.strip-row [data-strip-row]')).toBeVisible()
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+    const panel = await box('.home-panel')
+    const heading = await box('.home-heading')
+    // the heading keeps to the centred column…
+    expect(heading.width).toBeLessThanOrEqual(1372 + 1)
+    // …while the cards and both template rows reach the gutter on either side
+    for (const selector of ['.create-grid', '.strip-chips', '.strip-row']) {
+      const row = await box(selector)
+      expect(row.x, selector).toBeLessThan(heading.x - 300)
+      expect(row.x + row.width, selector).toBeGreaterThan(heading.x + heading.width + 300)
+      expect(row.x + row.width, selector).toBeLessThanOrEqual(panel.x + panel.width + 1)
+    }
+    const cards = await page
+      .locator('.create-card')
+      .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))
+    expect(new Set(cards).size, 'seven cards in one row').toBe(1)
+  })
+
+  test('Templates show without scrolling on a laptop window', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 })
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const heading = page.locator('.templates-section h2')
+    await expect(heading).toBeVisible()
+    const top = (await heading.boundingBox())!
+    expect(top.y + top.height).toBeLessThan(657)
+  })
+})
 
 // The longest translations, where editor chrome is most likely to run out of room.
 const longest = ['de', 'ru', 'fr', 'pl', 'nl', 'vi'] as const

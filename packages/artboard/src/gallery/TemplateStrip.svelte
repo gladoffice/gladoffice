@@ -111,7 +111,7 @@
         {/if}
       </div>
       {#if chips.length && onCategory}
-        <div class="oab-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div class="strip-chips oab-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
           {#each chips as id (id)}
             <button
               type="button"
@@ -122,7 +122,7 @@
           {/each}
         </div>
       {/if}
-      <div class="relative">
+      <div class="strip-row relative">
         {#if canBack}{@render arrow(-1, t('Scroll back'))}{/if}
         <div
           data-strip-row

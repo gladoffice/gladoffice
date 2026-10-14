@@ -17,19 +17,14 @@ async function pickFiles(page: Page, paths: string[]): Promise<void> {
 
 const home = (page: Page) => page.getByRole('button', { name: 'GladOffice home' }).click()
 
-test('the drop hint browses for files; the footer states privacy and links the licences', async ({
-  page,
-}) => {
+test('the whole drop hint browses for files', async ({ page }) => {
+  const hint = page.getByRole('button', { name: 'Browse files', exact: true })
+  await expect(hint).toHaveAccessibleDescription(/A place for all your files/)
+  // the title, far from the button-like label, opens the picker too
   const chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Browse files', exact: true }).click()
+  await hint.getByText('A place for all your files').click()
   expect(await chooser).toBeTruthy()
-  const footer = page.locator('.home-footer')
-  await expect(footer).toContainText('Local files. No account. No tracking.')
-  for (const name of ['Licenses', 'Attribution']) {
-    const href = await footer.getByRole('link', { name }).getAttribute('href')
-    const response = await page.request.get(new URL(href!, page.url()).href)
-    expect(response.status(), name).toBe(200)
-  }
+  await expect(page.locator('footer')).toHaveCount(0)
 })
 
 test('recent files: a count, search by name and a no-match state', async ({ page }, testInfo) => {

@@ -93,7 +93,11 @@ test('loaded shell and editor reopen offline; service worker stores only build a
     await context.setOffline(false)
     await context.setOffline(true)
   }
-  await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Free Office directly in your browser, no account, no tracking.',
+    }),
+  ).toBeVisible()
   await page
     .getByRole('button')
     .filter({ has: page.locator('.recent-file-name', { hasText: 'offline.md' }) })

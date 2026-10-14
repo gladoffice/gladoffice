@@ -434,47 +434,62 @@ input:focus-visible {
   position: relative;
 }
 .home-panel {
+  --home-gutter: 54px;
   height: 100%;
   overflow: auto;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 54px 54px 24px;
+  /* Content keeps to a centred column; the create cards and the template rows span
+     the whole panel, inside the same gutter. */
+  --home-columns:
+    [full-start] minmax(var(--home-gutter), 1fr)
+    [content-start] minmax(0, 1372px)
+    [content-end] minmax(var(--home-gutter), 1fr)
+    [full-end];
+  display: grid;
+  grid-template-columns: var(--home-columns);
+  align-content: start;
+  padding: 36px 0 24px;
+}
+.home-panel[hidden] {
+  display: none;
+}
+.home-panel > * {
+  grid-column: content;
+}
+.home-panel > .create-section,
+.home-panel > .templates-section,
+.templates-section > div > section {
+  grid-column: full;
+  display: grid;
+  grid-template-columns: var(--home-columns);
+}
+.create-section > *,
+.templates-section > div > section > * {
+  grid-column: content;
+}
+.create-section > .create-grid,
+.templates-section > div > section > :is(.strip-chips, .strip-row) {
+  grid-column: full;
+  margin-inline: 0;
+  padding-inline: var(--home-gutter);
 }
 .home-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  margin-bottom: 44px;
-}
-.eyebrow {
-  font-size: 12px;
-  letter-spacing: 1.8px;
-  font-weight: 750;
-  color: var(--text-muted);
-  margin: 0 0 12px;
-}
-/* Tracking breaks the joins between Arabic letters. */
-:lang(ar) .eyebrow {
-  letter-spacing: 0;
+  margin-bottom: 30px;
 }
 h1 {
-  font-size: clamp(30px, 3.4vw, 44px);
-  line-height: 1.25;
-  letter-spacing: -1.1px;
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.3;
+  letter-spacing: -0.5px;
   font-weight: 650;
-  margin: 0 0 10px;
+  margin: 0 0 6px;
 }
 .subtitle {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0;
-  color: var(--text-secondary);
-}
-.subtitle-note {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--text-tertiary);
 }
 .section-heading {
@@ -490,14 +505,10 @@ h2 {
   letter-spacing: -0.1px;
   margin: 0;
 }
-.section-heading > span {
-  color: var(--text-tertiary);
-  font-size: 13.5px;
-}
 .create-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
 }
 .docs {
   --file-color: var(--gladoffice-docs);
@@ -535,13 +546,17 @@ h2 {
   --file-tile: var(--gladoffice-web-tile);
 }
 .create-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+  align-content: start;
   text-align: start;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface);
-  padding: 20px 16px 0;
+  padding: 14px;
   box-shadow: var(--gladoffice-shadow);
   transition:
     transform 140ms ease,
@@ -555,13 +570,12 @@ h2 {
 .file-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 24px;
+  width: 34px;
+  height: 34px;
 }
 .file-icon .icon {
-  width: 52px;
-  height: 52px;
+  width: 34px;
+  height: 34px;
 }
 .file-tile {
   color: var(--gladoffice-tile-glyph);
@@ -572,49 +586,22 @@ h2 {
 /* Long compound words (Dutch, German…) hyphenate in the page's language, and
    break anywhere as a last resort, instead of overflowing a narrow card. */
 .card-title,
-.card-description,
-.card-action {
+.card-description {
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 .card-title {
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 650;
-  margin-bottom: 8px;
 }
 .card-description {
-  font-size: 14px;
+  grid-column: 1 / -1;
+  font-size: 13px;
   color: var(--text-tertiary);
-  line-height: 1.55;
-  min-height: 43px;
-}
-.card-action {
-  width: calc(100% + 32px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 14px -16px 0;
-  padding: 13px 16px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 550;
-}
-.card-action > span {
-  color: var(--text-tertiary);
-  font-size: 17px;
-}
-/* The arrow points toward the end of the line. */
-[dir='rtl'] .card-action > span {
-  display: inline-block;
-  transform: scaleX(-1);
-}
-.create-card:hover .card-action {
-  color: var(--file-color);
-  background: var(--file-soft);
+  line-height: 1.45;
 }
 .recent-section {
-  margin-top: 43px;
+  margin-top: 30px;
 }
 .count {
   display: inline-block;
@@ -730,18 +717,28 @@ h2 {
   display: flex;
   gap: 17px;
   align-items: center;
+  width: 100%;
   margin-top: 24px;
   padding: 22px 24px;
   border: 1px dashed var(--border-strong);
   border-radius: 11px;
+  background: transparent;
   color: var(--text-secondary);
+  text-align: start;
+}
+.drop-hint:hover {
+  border-color: var(--accent);
+}
+.drop-hint:hover .drop-hint-action {
+  background: var(--hover);
+  border-color: var(--border-hover);
 }
 .drop-hint > .icon {
   width: 29px;
   height: 29px;
   color: var(--text-tertiary);
 }
-.drop-hint > div {
+.drop-hint-text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -751,27 +748,10 @@ h2 {
   font-size: 14px;
   font-weight: 550;
 }
-.drop-hint span {
+.drop-hint-text > span {
   font-size: 13px;
   color: var(--text-tertiary);
   line-height: 1.6;
-}
-.home-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 30px;
-  color: var(--text-tertiary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.privacy-indicator {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.privacy-indicator > span {
-  color: var(--success);
 }
 .editor-panel,
 .editor-frame,
@@ -1013,24 +993,18 @@ h2 {
 }
 @media (min-width: 1500px) {
   .home-panel {
-    padding-top: 72px;
+    padding-top: 48px;
   }
-  .create-card {
-    padding-top: 26px;
+}
+@media (max-width: 1100px) {
+  .create-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 1050px) {
   .home-panel {
-    padding: 36px 30px 22px;
-  }
-  .create-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .file-icon {
-    margin-bottom: 16px;
-  }
-  .card-description {
-    min-height: auto;
+    --home-gutter: 30px;
+    padding: 30px 0 22px;
   }
   .shell-bar {
     gap: 18px;
@@ -1057,11 +1031,12 @@ h2 {
     padding: 8px;
   }
   .home-panel {
-    padding: 29px 19px 20px;
+    --home-gutter: 19px;
+    padding: 26px 0 20px;
   }
   .home-heading {
     display: block;
-    margin-bottom: 29px;
+    margin-bottom: 24px;
   }
   .home-heading .primary-button {
     margin-top: 20px;
@@ -1071,18 +1046,7 @@ h2 {
     gap: 10px;
   }
   .create-card {
-    padding: 17px 14px 0;
-  }
-  .card-action {
-    width: calc(100% + 28px);
-    margin-inline: -14px;
-    padding-inline: 14px;
-  }
-  .card-description {
-    min-height: 34px;
-  }
-  .section-heading > span {
-    display: none;
+    padding: 12px;
   }
   .recent-section {
     margin-top: 30px;
@@ -1095,15 +1059,8 @@ h2 {
     padding: 19px 15px;
     gap: 12px;
   }
-  .drop-hint > button {
+  .drop-hint-action {
     display: none;
-  }
-  .home-footer {
-    display: block;
-    margin-top: 24px;
-  }
-  .home-footer > span {
-    margin-bottom: 7px;
   }
   .recent-file {
     grid-template-columns: 26px 1fr 60px;
@@ -1159,7 +1116,7 @@ h2 {
   display: block;
 }
 .templates-section {
-  margin-top: 43px;
+  margin-top: 28px;
 }
 .template-dialog {
   width: min(1180px, calc(100vw - 32px));

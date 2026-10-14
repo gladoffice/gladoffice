@@ -50,13 +50,21 @@ In right-to-left languages the order mirrors.
 
 ## Home
 
+- **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
+  and the template strip's category chips and card row span the whole panel, inside
+  the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
+  heading shows without scrolling. Acceptance: `the create cards and template rows
+span the window on a wide screen`, `Templates show without scrolling on a laptop
+window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
-  - Slogan: "Free Office directly in your browser, no account, no tracking."
-  - Note: "Open-source, local, optional AI with your own key."
+  - The slogan as the page heading: "Free Office directly in your browser, no account,
+    no tracking."
+  - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
-- **Create.** One card per category, in this order: Document, Spreadsheet, Presentation,
-  PDF, Design, Web & App, Code & Text.
-- **Templates.** A strip of artboard templates for the current language, with
+- **Create.** One compact card per category (icon, name, one-line description), in this
+  order: Document, Spreadsheet, Presentation, PDF, Design, Web & App, Code & Text; seven
+  across on a desktop.
+- **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation
   and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
@@ -65,6 +73,10 @@ In right-to-left languages the order mirrors.
   `e2e/web/long-lists.spec.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+- **Drop hint.** "A place for all your files": clicking anywhere on it browses for
+  files. Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
+- No footer (user decision, 2026-10-14): the licences and notices still ship with the
+  site under `licenses/`.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
   | Types                                                              | Editor      |
