@@ -655,3 +655,21 @@ it('keeps combobox drafts when only the suggestion caret closes', async () => {
   key(view.size(), 'Enter')
   expect(attrs(view.props.editor).sizeHalfPoints).toBe(27)
 })
+
+it('the ribbon font box applies an Office font that is not installed', async () => {
+  const view = ui()
+  view.font().focus()
+  await type(view.font(), 'a')
+  await probed(view.target)
+  // Cambria is not installed: the menu lists no such font, yet the box completes it
+  // from the common Office families
+  await type(view.font(), 'camb')
+  expect(view.font().value).toBe('Cambria')
+  expect(menuFamilies(view.target)).not.toContain('Cambria')
+  key(view.font(), 'Enter')
+  expect(attrs(view.props.editor).fontAscii).toBe('Cambria')
+  // and any typed name, listed nowhere
+  await type(view.font(), 'Studio Grotesk Text', { inputType: 'insertFromPaste' })
+  key(view.font(), 'Enter')
+  expect(attrs(view.props.editor).fontAscii).toBe('Studio Grotesk Text')
+})

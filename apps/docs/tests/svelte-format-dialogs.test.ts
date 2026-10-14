@@ -766,3 +766,59 @@ it('a click in the open font picker does not reach the field through its label',
   click(row.parentElement!)
   expect(latin.getAttribute('aria-expanded')).toBe('true')
 })
+
+it('Docs font dialogs list an Office font only when it is installed or the document uses it', async () => {
+  /** The groups the open picker lists `family` in, found through its search box. */
+  const groupsOf = async (target: HTMLElement, family: string) => {
+    const search = target.querySelector<HTMLInputElement>('.font-field-pop input')!
+    flushSync(() => {
+      search.value = family
+      search.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    return [
+      ...target.querySelectorAll<HTMLElement>(`[role="option"][data-font-family="${family}"]`),
+    ].map((row) => row.dataset.group)
+  }
+  const openLatin = async (target: HTMLElement) => {
+    click(
+      target.querySelector<HTMLElement>(
+        `.gs-dd-btn[aria-label="${translate('en', 'ribbonFontLatin')}"]`,
+      )!,
+    )
+    // the probe has run: the installed Arial is listed
+    await fontRow(target, 'Arial')
+  }
+  // only Arial is installed among the common families the probe asks for
+  const plain = font()
+  await openLatin(plain.target)
+  expect(await groupsOf(plain.target, 'Arial')).toEqual(['device'])
+  for (const family of ['Calibri', 'Cambria', 'Times New Roman', 'Aptos'])
+    expect(await groupsOf(plain.target, family)).toEqual([])
+  await plain.dispose()
+
+  // a document in Calibri and Cambria lists them, apart, as fonts this device lacks
+  const run = (text: string, fontAscii: string) => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'docTextStyle', attrs: { fontAscii } }],
+  })
+  const used = font(
+    makeEditor({
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          content: [run('Calibri text', 'Calibri'), run(' and Cambria text', 'Cambria')],
+        },
+      ],
+    }),
+  )
+  await openLatin(used.target)
+  expect(await groupsOf(used.target, 'Calibri')).toEqual(['document'])
+  expect(await groupsOf(used.target, 'Cambria')).toEqual(['document'])
+  expect(used.target.querySelector('[data-font-family="Cambria"]')!.getAttribute('title')).toBe(
+    translate('en', 'fontPickerUnavailable'),
+  )
+  expect(await groupsOf(used.target, 'Times New Roman')).toEqual([])
+})

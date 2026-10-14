@@ -110,6 +110,10 @@ script fallbacks).
     keep that mapping, so existing documents paginate as before.
   - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
     one; embedding fonts in docx is not part of this spec.
+  - The font fields of the Font, Style and list dialogs are the shared picker, so they
+    list an Office family (Calibri, Cambria, …) only when the probe finds it installed
+    or the document names it (then under "In this document"). The ribbon's font box
+    still completes from the common Office families and applies any typed name.
 - **Sheets.**
   - The ribbon's font box and Format Cells' Font tab are the shared picker, loaded when
     one first opens (never in the first-open bundle). Opening Format Cells lists no
@@ -169,6 +173,9 @@ script fallbacks).
 Acceptance:
 
 - `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
+- `Docs font dialogs list an Office font only when it is installed or the document uses it`
+- `the marker font field lists the document's fonts and no uninstalled Office font`
+- `the ribbon font box applies an Office font that is not installed`
 - `Sheets redraws cells in an GladOffice font once it has loaded`
 - `a cell pasted in an GladOffice font draws in that font`
 - `a workbook naming an GladOffice font prints in that font`
