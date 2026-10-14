@@ -140,3 +140,18 @@ it('applying a template is one undo step', async () => {
   editor.undo()
   expect(editor.doc).toBe(before)
 })
+
+it('a deck with only empty placeholders takes the template whole', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [
+    createText({ text: '', placeholder: 'title' }),
+    createText({ text: '', placeholder: 'subtitle' }),
+  ]
+  editor.loadDoc(doc)
+  await chooseAndApply(presentation())
+  expect(overlays.dialog).toBeNull()
+  expect(editor.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Sample title',
+    'Sample body',
+  ])
+})

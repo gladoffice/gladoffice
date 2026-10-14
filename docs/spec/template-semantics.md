@@ -55,10 +55,10 @@ Applying a presentation template to a deck keeps the deck's content and takes th
 template's design, as PowerPoint's Designer and layouts do. The code is
 `packages/artboard/src/keep/`.
 
-- **The choice:** an empty deck takes the template whole, as before; designs, websites
-  and apps keep today's three choices ("Replace the current page", "Add as new pages",
-  "Replace the whole design"). A deck with content asks how to use a presentation
-  template (Templates panel, "Use this template"):
+- **The choice:** an empty deck, or one of empty placeholders, takes the template whole,
+  as before; designs, websites and apps keep today's three choices ("Replace the current
+  page", "Add as new pages", "Replace the whole design"). A deck with content asks how
+  to use a presentation template (Templates panel, "Use this template"):
   - "Apply to every slide" (the default), hint "Keeps your content": every slide is
     redesigned with its own content.
   - "Apply to this slide", hint "Keeps your content": the current slide only.
@@ -121,7 +121,8 @@ template's design, as PowerPoint's Designer and layouts do. The code is
 and pictures`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
-is asked whether to keep it`, `applying a presentation template keeps a deck's content`
+is asked whether to keep it`, `a deck with only empty placeholders takes the template
+whole`, `applying a presentation template keeps a deck's content`
   (E2E).
 
 ## Translations

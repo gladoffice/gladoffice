@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { Template } from '../../types'
+import type { CanvasElement, Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { choiceDialog, toast } from '../overlays.svelte'
@@ -120,6 +120,16 @@ async function chooseForDeck(template: Template) {
   })
 }
 
+/** the elements hold something of the user's: more than empty placeholders and master shapes */
+function holdsContent(els: CanvasElement[]): boolean {
+  return els.some((e) => {
+    if (e.master) return false
+    if (e.type === 'text') return e.text.trim().length > 0
+    if (e.type === 'image') return !!e.src
+    return e.type !== 'group' || holdsContent(e.children)
+  })
+}
+
 /** Ask how to use the template when the design already has content. */
 export async function chooseAndApply(template: Template) {
   if (editor.masterView) return
@@ -129,7 +139,9 @@ export async function chooseAndApply(template: Template) {
     return
   }
   if (resolveKind(doc) === 'deck' && docKindFor(template.category) === 'deck') {
-    await chooseForDeck(template)
+    // a deck of empty placeholders has nothing to keep: it takes the template whole
+    if (doc.pages.some((p) => holdsContent(p.elements))) await chooseForDeck(template)
+    else applyTemplate(template, 'design')
     return
   }
   const n = template.pages.length

@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
-test('applying a presentation template keeps a deck’s content', async ({ page }, testInfo) => {
+test("applying a presentation template keeps a deck's content", async ({ page }, testInfo) => {
   test.setTimeout(120_000)
   const frame = await editor(page, 'slides')
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
