@@ -1,5 +1,17 @@
 {
   "assets": {
+    "local1000-20868-riverboat-woodcut.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original woodcut-style illustration for a German Oktoberfest event banner. A charming small Bavarian wooden riverboat, three-quarter side view, carrying a wicker basket of finely twisted pretzels and two plain ceramic steins, with a short mast flying a small blue-white diamond-pattern pennant. Behind it a few expressive river-wave gouges, no broad rectangular background. Scene is an artistic river-travel metaphor, no specific landmark. Thick and thin hand-carved lines, ink hatch detail in timber, basket weave, pretzel salt grains, ceramic handles and overlapping ripples; absolutely not a primitive icon. Four-color print palette: rich cobalt #2055A5, deep navy #183856, pale sky-blue #DCECF3, soft muted golden tan #C7A16D. Subtle relief-print ink texture, flat overcast daytime light, festive but composed. Isolated transparent background, roughly square compact silhouette with complete uncropped boat, mast and ripples visible, generous clear margins. No letters, numbers, typography, logo, watermark or real brands. No people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 390660
+    },
     "local1000-20954-exercise-book-pomegranate.webp": {
       "kind": "illustration",
       "method": "native",
@@ -28,7 +40,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "invitation-yalda-night-pomegranate-g2239": "invitation-local1000-yalda-night-pomegranate-g20954",
-      "certificate-sports-competition-neo-brutalist-g809": "certificate-local1000-sports-competition-neo-brutalist-g20970"
+      "certificate-sports-competition-neo-brutalist-g809": "certificate-local1000-sports-competition-neo-brutalist-g20970",
+      "banner-oktoberfest-muenchen": "banner-local1000-oktoberfest-muenchen-g20868"
     }
   }
 }
