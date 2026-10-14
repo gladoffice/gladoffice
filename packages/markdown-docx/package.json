@@ -4,9 +4,10 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Markdown ↔ HTML ↔ Word through a headless Tiptap editor, shared by the CLI and Code & Text",
+  "description": "Markdown ↔ HTML ↔ Word through a headless Tiptap editor, with Mermaid and WaveDrom drawn as pictures, shared by the CLI and Code & Text",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./diagrams": "./src/diagrams.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -21,7 +22,12 @@
     "@tiptap/extension-table": "3.31.0",
     "@tiptap/markdown": "3.31.0",
     "@tiptap/starter-kit": "3.31.0",
-    "katex": "^0.16.47"
+    "dompurify": "^3.4.16",
+    "json5": "2.2.3",
+    "katex": "^0.16.47",
+    "mermaid": "^11.17.2",
+    "onml": "2.3.0",
+    "wavedrom": "3.7.0"
   },
   "devDependencies": {
     "jsdom": "^30.1.2",

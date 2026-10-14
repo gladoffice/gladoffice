@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // @ts-nocheck — generation layer ported verbatim from untyped JS; it is typed
 // file by file without logic changes, and until then strict consumers
 // (apps/html, apps/shell) must not fail on it.
@@ -14,7 +16,6 @@ import {
 import { bidiLangOf, detectCJK, eastAsiaLangOf } from './document-meta'
 import { buildNumberingConfig } from './numbering'
 import { spacerParagraph } from './word-utils'
-import zlib from 'node:zlib'
 
 function partitionIr(ir) {
   const docSettings = ir.find((node) => node.type === 'docsettings')
@@ -45,25 +46,42 @@ function solidColorPng(hex) {
   const valid = parsePageBgColor(hex)
   if (!valid) return null
   const rgb = [0, 2, 4].map((i) => parseInt(valid.slice(i, i + 2), 16))
-  const chunk = (type, data) => {
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
-    const out = Buffer.alloc(body.length + 8)
-    out.writeUInt32BE(data.length, 0)
-    body.copy(out, 4)
-    out.writeUInt32BE(zlib.crc32(body) >>> 0, body.length + 4)
-    return out
+  // plain bytes (no Node Buffer or zlib), so this also runs in a browser
+  const crc32 = (bytes) => {
+    let crc = 0xffffffff
+    for (const byte of bytes) {
+      crc ^= byte
+      for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
+    }
+    return (crc ^ 0xffffffff) >>> 0
   }
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(1, 0)
-  ihdr.writeUInt32BE(1, 4)
-  ihdr[8] = 8 // bit depth
-  ihdr[9] = 2 // color type: RGB
-  const idat = zlib.deflateSync(Buffer.from([0, ...rgb]))
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', idat),
-    chunk('IEND', Buffer.alloc(0)),
+  const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]
+  const chunk = (type, data) => {
+    const body = [...type].map((c) => c.charCodeAt(0)).concat(data)
+    return [...u32(data.length), ...body, ...u32(crc32(body))]
+  }
+  const ihdr = [...u32(1), ...u32(1), 8 /* bit depth */, 2 /* color type: RGB */, 0, 0, 0]
+  // one scanline (filter byte + RGB) as a stored deflate block in a zlib stream
+  const raw = [0, ...rgb]
+  let a = 1
+  let b = 0
+  for (const byte of raw) {
+    a = (a + byte) % 65521
+    b = (b + a) % 65521
+  }
+  const idat = [0x78, 0x01, 1, raw.length, 0, ~raw.length & 255, 255, ...raw, ...u32((b << 16) | a)]
+  return new Uint8Array([
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+    ...chunk('IHDR', ihdr),
+    ...chunk('IDAT', idat),
+    ...chunk('IEND', []),
   ])
 }
 

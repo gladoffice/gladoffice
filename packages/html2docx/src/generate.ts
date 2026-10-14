@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // @ts-nocheck — generation layer ported verbatim from untyped JS; it is typed
 // file by file without logic changes, and until then strict consumers
 // (apps/html, apps/shell) must not fail on it.
@@ -26,7 +28,8 @@ async function generateDocx(ir, images, options = {}) {
   addPageBackgroundFloat(generator, parts.pageBgNode)
   const rendered = renderSection(generator, parts)
   const document = createDocument(context, parts, rendered, generator)
-  return Packer.toBuffer(document)
+  // bytes in a browser as in Node (Packer.toBuffer needs Node's Buffer)
+  return new Uint8Array(await Packer.toArrayBuffer(document))
 }
 
 export { generateDocx }

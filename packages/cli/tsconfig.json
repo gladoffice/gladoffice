@@ -13,6 +13,7 @@
     "paths": {
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
       "@gladoffice/markdown-docx": ["../markdown-docx/src/index.ts"],
+      "@gladoffice/markdown-docx/diagrams": ["../markdown-docx/src/diagrams.ts"],
       "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
       "@gladoffice/pdf2docx": ["../pdf2docx/src/index.ts"],
       "@gladoffice/pptx-ops": ["../pptx-ops/src/index.ts"],
@@ -29,5 +30,11 @@
     }
   },
   // Ambient module shims travel with the source packages the CLI reuses.
-  "include": ["src", "tests", "../pdf2docx/src/bidi-js.d.ts", "../pptx-ops/src/raw.d.ts"]
+  "include": [
+    "src",
+    "tests",
+    "../pdf2docx/src/bidi-js.d.ts",
+    "../pptx-ops/src/raw.d.ts",
+    "../markdown-docx/src/wavedrom.d.ts"
+  ]
 }

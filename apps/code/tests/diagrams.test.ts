@@ -26,6 +26,20 @@ describe('Diagrams in the Markdown preview', () => {
     expect(diagramBlocks('no diagrams')).toEqual([])
   })
 
+  it("keeps a drawing's own <use> references and drops ones to other files", async () => {
+    const diagrams: Diagrams = new Map()
+    await renderDiagrams([{ lang: 'wavedrom', source: WAVE }], diagrams, async () =>
+      [
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">',
+        '<defs><g id="pclk"><path d="M0 0h10"/></g></defs>',
+        '<use xlink:href="#pclk"/><use href="https://example.com/x.svg#a"/></svg>',
+      ].join(''),
+    )
+    const { svg } = diagrams.get(diagramKey({ lang: 'wavedrom', source: WAVE })) as { svg: string }
+    expect(svg).toContain('<use xlink:href="#pclk"')
+    expect(svg).not.toContain('example.com')
+  })
+
   it('renders each source once, keeping failures as messages', async () => {
     const render = vi.fn(async ({ source }: DiagramBlock) => {
       if (source === 'bad') throw new Error('Parse error on line 1')

@@ -2,6 +2,7 @@
 // Code & Text (docs/spec/editors.md): the plain-text editor, its previews and
 // the fallback for any text file no other editor claims.
 import { expect, test } from '@playwright/test'
+import JSZip from 'jszip'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
@@ -151,6 +152,82 @@ test('a Markdown file exports as a Word document', async ({ page }) => {
   const bytes = await readFile(await file.path())
   expect([...bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
   expect(bytes.includes(Buffer.from('word/document.xml'))).toBe(true)
+})
+
+test('markdown diagrams export to Word as SVG pictures with a PNG fallback', async ({ page }) => {
+  await dropFile(
+    page,
+    'flow.md',
+    Buffer.from(
+      '# Flow\n\n```mermaid\ngraph TD; Start-->Finish\n```\n\n' +
+        "```wavedrom\n{ signal: [{ name: 'clk', wave: 'p...' }] }\n```\n\n" +
+        '```mermaid\nnot a diagram ((\n```\n',
+    ),
+    'text/markdown',
+  )
+  const code = await editor(page, 'code')
+  const download = page.waitForEvent('download')
+  await code.locator('.gladoffice-file-menu-trigger').click()
+  await code.getByRole('menuitem', { name: /^Export as Word…/ }).click()
+  const zip = await JSZip.loadAsync(await readFile(await (await download).path()))
+  const xml = await zip.file('word/document.xml')!.async('string')
+  // two pictures, each a PNG with its SVG as the Office 2016 extension
+  expect(xml.match(/<w:drawing>/g)).toHaveLength(2)
+  expect(xml.match(/<asvg:svgBlip /g)).toHaveLength(2)
+  const media = Object.keys(zip.files).filter((path) => path.startsWith('word/media/'))
+  expect(media.filter((path) => path.endsWith('.png'))).toHaveLength(2)
+  const svgs = media.filter((path) => path.endsWith('.svg'))
+  expect(svgs).toHaveLength(2)
+  const drawings = await Promise.all(svgs.map((path) => zip.file(path)!.async('string')))
+  expect(drawings.join('')).toContain('Finish')
+  expect(drawings.join('')).not.toContain('<script')
+  // the fence Mermaid cannot parse stays code
+  expect(xml).toContain('not a diagram ((')
+})
+
+test('an HTML file exports as a Word document through html2docx, loading nothing', async ({
+  page,
+}) => {
+  // what the conversion frame asks for (the preview frame's own CSP is tested elsewhere)
+  const remote: string[] = []
+  page.on('request', (request) => {
+    if (
+      request.frame().url().includes('html2docx.html') &&
+      !request.url().startsWith(new URL(page.url()).origin) &&
+      !/^(?:data|blob):/.test(request.url())
+    )
+      remote.push(request.url())
+  })
+  await dropFile(
+    page,
+    'brochure.html',
+    Buffer.from(
+      '<!doctype html><html lang="en"><head><style>' +
+        '.card{background:#eef;border-left:4px solid #36c;padding:12px}' +
+        "body{background-image:url('https://example.com/bg.png')}</style></head><body>" +
+        '<h1>Spring brochure</h1><p>Hello <b>world</b>.</p>' +
+        '<div class="card"><p>Card text</p></div>' +
+        '<table><tr><th>Item</th><th>Price</th></tr><tr><td>Tea</td><td>3</td></tr></table>' +
+        '<img src="https://example.com/pixel.png" alt="remote pixel">' +
+        '<script>document.title = "ran"</script></body></html>',
+    ),
+    'text/html',
+  )
+  const code = await editor(page, 'code')
+  const download = page.waitForEvent('download')
+  await code.locator('.gladoffice-file-menu-trigger').click()
+  await code.getByRole('menuitem', { name: /^Export as Word…/ }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('brochure.docx')
+  const zip = await JSZip.loadAsync(await readFile(await file.path()))
+  const xml = await zip.file('word/document.xml')!.async('string')
+  expect(xml).toContain('Spring brochure')
+  expect(xml).toContain('Card text')
+  expect(xml).toContain('<w:tbl>')
+  expect(xml).not.toContain('document.title')
+  expect(remote).toEqual([])
+  // the conversion frame is gone
+  await expect(page.locator('iframe[src*="html2docx.html"]')).toHaveCount(0)
 })
 
 test('html preview cannot run scripts', async ({ page }) => {

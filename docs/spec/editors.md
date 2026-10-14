@@ -2128,18 +2128,65 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
   source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
-- **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
+- **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
   it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
   download or desktop dialog, never a recent file, and closing the dialog is not an
   error. Display and inline formulas become Word equations (inline ones within their
   line); LaTeX the converter cannot read keeps its source; inline (`data:`) images are embedded,
-  linked ones become their alt text, so nothing is fetched.
+  linked ones become their alt text, so nothing is fetched. ` ```mermaid ` and
+  ` ```wavedrom ` blocks become centred pictures, drawn as in the preview
+  (`@gladoffice/markdown-docx/diagrams`): the SVG as the Office 2016 `asvg:svgBlip` extension
+  over a PNG fallback at twice the picture's pixels (at most 4096 on a side), at most 620 px
+  (the page width) wide. A block that does not draw stays a code block. Drawings are
+  sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
+  The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
+- **HTML to Word:** File › Export as Word on an `.html` or `.htm` file converts the page's
+  layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
+  cards, KPI rows and page backgrounds become native Word content, and what Word cannot
+  express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
+  browser page, so the app runs it inside one: a hidden same-origin frame of
+  `html2docx.html` (`apps/web/src/html2docx-host.ts`) gets the source over a MessagePort,
+  replaces its own document with the sanitised page, runs the converter there, takes
+  screenshots with html2canvas and sends back the .docx, which goes to the shell's
+  export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
+  would inject as text is assembled into code at build time
+  (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
+  html2docx's `EXTRACTOR_SOURCE`). Sanitising drops scripts, frames, forms, `meta`,
+  `base` and `link` elements, pictures that are not inline `data:` images and CSS
+  `url()`s and `@import`s that are not inline data; the CSP blocks the rest, so the
+  conversion loads nothing. Acceptance: `an HTML file exports as a Word document through
+html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
+injects`.
+  - **Decision (2026-10-14):** `.html` keeps one editor, Code & Text; it does not join
+    the editor choice with Docs. html2docx is one-way: a Docs tab on an `.html` could
+    only save it back through the semantic HTML reader, silently dropping the layout
+    the conversion kept. The way to Docs is Export as Word, then open the .docx. The
+    CLI's `convert` still answers `unsupported` for HTML to Word (its `create docx --from
+page.html` reads HTML semantically); a layout conversion there would need a browser
+    driven like the diagram renderer and is not built.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
+- **Naming a new document:** a new document (not opened from a file, never saved) is
+  called `Untitled.txt` until its first non-blank line, after an optional front matter
+  block, is an ATX heading (`#` to `######`, then a space). It is then named
+  `<heading>.md`, so it becomes Markdown: the syntax and preview switch to Markdown, Save
+  suggests the name and Export as Word uses it. The heading text loses its closing `#`s,
+  its inline Markdown (emphasis and code marks; a link or picture keeps its text), the
+  characters file systems refuse (`\ / : * ? " < > |` and control characters) and
+  surrounding spaces and dots; runs of spaces become one; it is cut to 60 characters. The
+  name follows the heading while the user types and returns to `Untitled.txt` when the
+  heading goes. Saving gives the document its real name and ends this. The tab keeps
+  the shell's "Untitled text" until the first save (the shell ignores titles editors
+  send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
+  Save As picks any other name. Changing only the base name keeps the user's syntax
+  and preview choices; a new file type resets them. Acceptance (unit,
+  `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
+document from its first heading`, `leaves a document without a leading heading
+untitled`, `a new document is named from its first heading until it is saved`.
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled
@@ -2155,6 +2202,12 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
   - `a Markdown file exports as a Word document`
+  - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
+  - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
+    `diagram fences become pictures when a renderer draws them and stay code otherwise`
+    (markdown-docx), `keeps a drawing's own <use> references and drops ones to other files`,
+    and in the CLI `gladoffice convert md→docx draws diagrams in a local Chrome as SVG with a PNG
+fallback`, `diagrams stay code with a warning when no browser is found`.
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

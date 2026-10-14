@@ -72,6 +72,31 @@ describe('markdown pipeline', () => {
     expect(fallback).not.toContain('<w:drawing>')
   })
 
+  it('diagram fences become pictures when a renderer draws them and stay code otherwise', async () => {
+    const png = { base64: 'iVBORw0KGgo=', mime: 'image/png', widthPx: 40, heightPx: 20 } as const
+    const markdown =
+      '```mermaid\ngraph TD; A-->B\n```\n\n```wavedrom\n{ signal: [] }\n```\n\n```js\nx()\n```\n'
+    const drawn: string[] = []
+    const xml = documentXml(
+      await markdownToDocx(markdown, undefined, async ({ lang, source }) => {
+        drawn.push(`${lang}:${source}`)
+        return lang === 'mermaid' ? { ...png, svg: btoa('<svg/>') } : null
+      }),
+    )
+    // only diagram fences reach the renderer
+    expect(drawn).toEqual(['mermaid:graph TD; A-->B', 'wavedrom:{ signal: [] }'])
+    expect(xml.match(/<w:drawing>/g)).toHaveLength(1)
+    expect(xml).toContain('svgBlip')
+    expect(xml).not.toContain('graph TD; A--&gt;B')
+    // the one it could not draw keeps its source, as does ordinary code
+    expect(xml).toContain('{ signal: [] }')
+    expect(xml).toContain('x()')
+    // without a renderer every fence is code
+    const plain = documentXml(await markdownToDocx(markdown))
+    expect(plain).not.toContain('<w:drawing>')
+    expect(plain).toContain('graph TD; A--&gt;B')
+  })
+
   it('converts between Markdown and HTML', async () => {
     expect(await markdownToHtml('# Hi', 'Notes')).toContain('<h1>Hi</h1>')
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
