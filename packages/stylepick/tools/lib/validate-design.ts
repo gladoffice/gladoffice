@@ -206,7 +206,7 @@ export function validateDesign(root: string): Issue[] {
 	}
 
 	// Taste-test presets share /design/<slug> with design cards (design SPEC 12).
-	for (const preset of ['web', 'app', 'slides', 'poster', 'doc', 'styles', 'palettes'])
+	for (const preset of ['web', 'app', 'slides', 'poster', 'doc', 'styles', 'palettes', 'stimuli'])
 		if (cards.has(preset))
 			err('data/cards.json', `card id "${preset}" collides with /design/${preset}`);
 
