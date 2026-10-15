@@ -224,7 +224,7 @@ export function itemProblems(item, lang) {
   const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
   if (identifier) return out
   const latinTarget = LATIN_LANGS.includes(lang)
-  if (latinTarget && (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text))))
+  if (latinTarget && checked && (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text))))
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
   if (lang === 'zh' && checked && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
@@ -248,7 +248,7 @@ export function itemProblems(item, lang) {
     out.push(`${item.key}: a question or exclamation without its opening ¿ or ¡`)
   // a short Greek word or symbol (a classics class, an axis named λ) may stay
   const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3
-  if (latinTarget && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
+  if (latinTarget && checked && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
     out.push(`${item.key}: no Latin letters in the ${lang} translation`)
   return out
 }

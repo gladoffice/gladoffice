@@ -525,7 +525,7 @@ describe('loading a translation', () => {
     )
     expect(textElements(tw)[0]!.el.text).toBe('測試')
     fetch.mockClear()
-    await loadTemplate(withTr.id, 'ko')
+    await loadTemplate(withTr.id, 'de')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -857,6 +857,11 @@ describe('the translations tool', () => {
     }
     expect(itemProblems(lesson, 'zh')).toHaveLength(1)
     expect(itemProblems({ ...lesson, confirmed: true }, 'zh')).toEqual([])
+    // a confirmed Chinese character kept on purpose (a calligraphy design) in es, en, fr
+    const fu = { key: 'f', text: '福', translation: '福' }
+    expect(itemProblems(fu, 'es')).toHaveLength(1)
+    expect(itemProblems({ ...fu, confirmed: true }, 'es')).toEqual([])
+    expect(itemProblems({ ...fu, confirmed: true }, 'fr')).toEqual([])
     const sentence = 'Καλώς ήρθατε στο εργαστήριο μας'
     expect(itemProblems({ key: 'g', text: sentence, translation: sentence }, 'fr')).toHaveLength(1)
   })
