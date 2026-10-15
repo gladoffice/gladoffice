@@ -7,7 +7,7 @@ design (`.gladoffice`) and plain text files from the command line, and serves th
 same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
 Gemini CLI, …) can work on documents on disk. It runs the engines of the
 [GladOffice](https://gladoffice.org) office suite in plain Node: no desktop app, no
-account, no network.
+account, no AI service (unless you opt in to [decisions](#decisions-jev) by Jev).
 
 ## Install
 
@@ -63,6 +63,7 @@ gladoffice design check launch.gladoffice --json                   # the templat
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
 gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # pages by role, laid out with a template
+GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=… gladoffice design write deck.gladoffice --content slides.json --template <id>   # page roles decided by Jev
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -122,6 +123,25 @@ library (about 80 MB), so pass a template `.json` path elsewhere.
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
 mirror. `fillFields` preserves styles when each placeholder fits inside a run.
 A placeholder spanning runs uses the artboard's plain-text fallback.
+
+### Decisions (Jev)
+
+`design search` and `design write` make choices: which of the first hits fits
+the query (`detail.recommended`), and the role of each page the content leaves
+without one. By default the rules decide and nothing leaves the machine. To
+let Jev, TypeSafe's decision model, decide instead, set both:
+
+- `GLADOFFICE_DECISIONS=jev`, the opt-in (a key alone sends nothing), and
+- `TYPESAFE_API_KEY` (TypeSafe's own API, used first) or `OPENROUTER_API_KEY`
+  (Jev through OpenRouter).
+
+For the MCP server, put them in its entry's `env`. One request per command is
+sent, holding the query or the content's `topic` (else its first title) and,
+for `design write`, the text of the pages without a role. `detail.decisions`
+says who decided (`jev` or `rules`). Any failure (no key, a rejected key, an
+error after retries, no answer within 30 s) keeps the rules' answer and adds
+the warning `decision_failed`; the command still succeeds. The key is never
+printed or logged.
 
 ### Text files
 

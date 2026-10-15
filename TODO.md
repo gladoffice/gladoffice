@@ -21,7 +21,11 @@
   1. **演示文稿部分已完成（2026-10-14，分支 `feat/ai-content`）**：「内容优先」生成——模型用 `write_content` 按角色写每页内容（眉标、标题、副标题、日期、正文、要点、引言、署名、联系方式、数字、卡片、人物、备注），不排版；GladOffice 用指定模板、或当前演示文稿自己的设计、或按主题搜出并挑选的模板，用「保留内容」套用，Pretext 算字号；数字和卡片按行平铺（模板里还没有 `collection`）。原来的 `write_design` 保留给自由发挥的请求，系统提示说明何时用哪个。**单页设计、网站、App 也已完成（2026-10-15，分支 `feat/keep-content-web`）**：`write_content` 按文档类型取页面角色（网站的首页、价格、联系等，App 的屏幕角色，设计没有），新增品牌、导航、按钮、价格、时间、地点、页脚等字段，条目可带价格；网站的品牌、导航和页脚只写一次就重复到每页；只在同类模板里挑（设计优先同比例）；应用内、命令行 `design write` 和 MCP 都支持，单元测试用模拟模型。**还要做**：用真实服务商试跑一次整个流程；AI 生成的 E2E（模拟服务商）。
   2. **已完成**：新工具 `template_search`、`apply_template`（默认保留内容，`sampleContent` 用模板示例内容）、`write_content`，应用内（有模板库时）和 MCP 都有；命令行是 `design search`、`design apply-template`、`design write`（只在仓库里能用；不在浏览器时字号按估算缩小）。MCP 工具列表预算从 90 KiB 提到 95 KiB。
   3. 提示缓存：已完成（a3625e257，规格见 `docs/spec/ai.md`「Prompt caching」）。
-  4. 「做选择」：`decide()` 接口已完成（ed26ea685）。**已接入**：缺页面角色的幻灯片、搜模板时的推荐、`write_content` 没给模板时挑模板，都在一次 `decide()` 里问；失败或没配服务商就用规则。**还要做**：单独的「判断意图」步骤（现在由模型按系统提示选工具）；命令行和 MCP 的 Jev（现在只用规则，由外部代理自己选）。
+  4. 「做选择」：`decide()` 接口已完成（ed26ea685）。**已接入**：缺页面角色的幻灯片、搜模板时的推荐、`write_content` 没给模板时挑模板，都在一次 `decide()` 里问；失败或没配服务商就用规则。**命令行和 MCP 的 Jev 已完成（2026-10-15，分支 `feat/cli-jev`）**：设 `GLADOFFICE_DECISIONS=jev` 再加 `TYPESAFE_API_KEY`（直连 TypeSafe，优先）或 `OPENROUTER_API_KEY` 才会发请求（只有密钥不发）；`design search` 多了 `recommended`，`design write` 给没写角色的页面定角色；结果里 `detail.decisions` 标明是 `jev` 还是 `rules`；任何失败都用规则并给 `decision_failed` 警告；测试全用模拟的 fetch。**还要做**：单独的「判断意图」步骤（现在由模型按系统提示选工具）。
+     **要你用真密钥确认**（本机没有密钥，请求和返回的格式还没对真服务核对过）：
+     - [ ] 通过 OpenRouter 真调一次：`GLADOFFICE_DECISIONS=jev OPENROUTER_API_KEY=<你的 OpenRouter 密钥> node packages/cli/bin/gladoffice design search "annual report" --kind deck --json`，看 `detail.decisions` 是 `jev`、有 `recommended`、没有 `decision_failed` 警告。
+     - [ ] 直连 TypeSafe 真调一次：`GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=$(cat ~/.config/typesafe/key) node packages/cli/bin/gladoffice design write <deck.gladoffice> --content <content.json> --template <id> --json`（内容里留几页不写 `role`），看 `detail.decisions` 是 `jev`。
+     - [ ] 用 `node packages/templates/tools/decide-roles.mjs <模板 id…>` 让 Jev 复核几个模板的元素角色（先 `--dry-run` 看请求），不一致的再看渲染图核对。
   5. 开发阶段用 Jev 复核全部模板的元素角色：和规则推断不一致的交给大模型看渲染图复查。**要你做**：把 TypeSafe 密钥存进本机 `~/.config/typesafe/key`（命令见 2026-10-14 的对话，不要贴进对话或仓库）。
   6. 可选：用户的服务商能生图（OpenAI、Gemini）时，提供「生成配图」填进图片框。
   7. AI 现有的限制：不生成图片（图片框留空）、不联网搜索、没有服务器（页面关了任务就停）、大文档受输出长度限制要分步、各服务商的真实跨域还没用真密钥测过。
