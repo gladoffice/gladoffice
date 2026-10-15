@@ -90,10 +90,36 @@ in the shell's initial JavaScript.
 Acceptance:
 
 - `GladOffice fonts load only the faces and shards the text needs, from our origin`
+- `static CJK families keep Google's unicode-range slices`
+- `static CJK slices remain previewable and produce glyph-complete export subsets`
+- `a short Chinese title downloads only its static CJK slices`
 - `a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight`
 - `WOFF2 decoding rebuilds the same glyphs and tables as Google’s decoder`
 - `a device font inside a collection is read by its own face`
 - `a font whose license forbids embedding is not embedded and the reason is shown`
+
+### Fetching hosted fonts
+
+`node packages/templates/tools/fonts/fetch.mjs` downloads Google's WOFF2 files at
+build time. Static and variable CJK families both keep Google's complete set of
+unicode-range slices, including the separate Latin, kana and Hangul coverage. The
+old whole-file fallback for the hosting file budget is removed: the dedicated font
+site has room for the slices. A family stays `whole` only if Google's modern-browser
+CSS supplies no unicode-range slices; such exceptions are listed here after fetching.
+The picker previews every sliced family through the existing loader.
+
+Use `--whole` to refresh only the manifest's whole families, or repeat `--family NAME`
+to refresh selected families again; `--plan` lists the requested faces without writing
+assets. A selected refresh preserves all other families and the selected families'
+hosted weights. Obsolete font files are removed after each successful family refresh.
+WOFF2 bytes, OpenType features, hinting and font names stay exactly as Google serves
+them; no local subsetter or renaming is involved. Content hashes name the files,
+`faces.json` retains Google's range order, and each family retains its license.
+
+Subsetting is modification under the [OFL FAQ, sections 2.6–2.8](https://openfontlicense.org/ofl-faq/).
+We redistribute Google's existing webfont slices without altering them. Reserved
+Font Names found in the family licenses are recorded in `ASSET-MODIFICATIONS.md`;
+any future local modification or renaming needs a separate decision.
 
 ## Rendering and saving, per editor
 

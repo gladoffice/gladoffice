@@ -22,7 +22,7 @@
   3. 新 logo 与配色：`../GladOffice-logo-kit.zip`（Sky `#0EA5E9`、Coral `#FF5A5F`、Navy `#0C4A6E`、Paper `#F4F3EF`，字标字体 Outfit），换掉图标、favicon、PWA 图标、OG 图和界面配色。
   4. 子域名都带编号：模板站 `tmpl0.gladoffice.com`（满了用 `tmpl1`、`tmpl2`…），新建字体站 `font0.gladoffice.com`（`tmpl.`、`font.` 留给以后做网页）。
   5. 字体站（2026-10-15 已在三个浏览器实验：带 CORS 头能加载，Chromium/Firefox 不带会拒绝；Service Worker 可缓存、断网可用；`fetch` 读字体字节须 CORS）：构建输出 `dist-font/`，单独部署；`_headers` 设 `Access-Control-Allow-Origin: *`、`Cross-Origin-Resource-Policy: same-site`，带哈希的文件长期缓存；新增 `GLADOFFICE_FONTS_URL`，设了时构建检查确认主站不含字体；CSP 的 `font-src`/`connect-src` 加 `font0`，`img-src` 加 `tmpl0`；Service Worker 跨版本缓存字体（只缓存成功的 CORS 响应）；PDF 编辑器子集化和字体选择器预览从 `font0` 读取；桌面版把字体打进安装包；命令行照旧读本地磁盘；E2E 加字体站模式（独立端口）；部署顺序：先 `font0`、`tmpl0`，再主站。
-  6. 52 个整份下载的中日韩字体（71 个文件，127 MB）全部切片（约 7,800 片，交给 Codex），之后字体共约 11,400 个文件，全在 `font0`。
+  6. 52 个整份下载的中日韩字体改用 Google 原有切片（Codex）：抓取工具已支持定向刷新并保留现有字重；52 家族均有切片，计划 7,714 个 WOFF2；下载、模板渲染对比与字体／导出／Chromium 验证进行中，全在 `font0`。
   7. AGENTS.md：品牌、路径、命令、「字体从自己的源」改为「从自己的域名」——改前给你看原文。
   9. 新建文件的网址（2026-10-15 定）：用 `gladoffice.com/new/<类型>`，顶级路径留给以后的介绍页；`/new` 跳回首页。静态站用 Cloudflare `_redirects` 把 `/new/<类型>` 跳到 `/#/new/<类型>`，应用按它打开编辑器；Service Worker 处理离线时的 `/new/…`；`manifest.webmanifest` 加 `shortcuts`（新建文档、表格等）。
      - `/new/doc`（别名 `docs`、`docx`、`word`）→ Docs；`/new/sheet`（`sheets`、`xlsx`、`csv`、`xls`、`excel`）→ Sheets；`/new/slides`（`slide`、`pptx`、`ppt`、`powerpoint`）→ Slides；`/new/pdf` → PDF；`/new/design` → Design；`/new/site`、`/new/app` → Web & App 的网站、App；`/new/text`（`txt`、`md`、`html`）→ Code & Text；以后 `/new/svg` → SVG 编辑器。
