@@ -174,12 +174,21 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
 fn browser_streams_large_parts_but_refuses_large_allocations() {
     use std::io::Cursor;
     let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
-    writer.start_file("large.xml", zip::write::SimpleFileOptions::default()
-        .compression_method(zip::CompressionMethod::Deflated)).unwrap();
+    writer
+        .start_file(
+            "large.xml",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated),
+        )
+        .unwrap();
     let chunk = [b' '; 8192];
+    writer.write_all(b"<root>").unwrap();
     for _ in 0..browser::MAX_ENTRY_BYTES / chunk.len() as u64 + 1 {
+        writer.write_all(b"<data>").unwrap();
         writer.write_all(&chunk).unwrap();
+        writer.write_all(b"</data>").unwrap();
     }
+    writer.write_all(b"</root>").unwrap();
     let bytes = writer.finish().unwrap().into_inner();
     browser::open_archive(bytes.clone().into()).unwrap();
     assert!(browser::read_entries(&bytes, &["large.xml".into()]).is_err());
@@ -190,21 +199,110 @@ fn browser_streams_large_parts_but_refuses_large_allocations() {
 fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
     let xml = b"<worksheet><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c></row><row r=\"3\"><c r=\"A3\"><v>3</v></c></row></sheetData></worksheet>";
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    writer.start_file("sheet.xml", zip::write::SimpleFileOptions::default()).unwrap();
+    writer
+        .start_file("sheet.xml", zip::write::SimpleFileOptions::default())
+        .unwrap();
     writer.write_all(xml).unwrap();
     let bytes = writer.finish().unwrap().into_inner();
     let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2]).unwrap();
     assert_eq!(selected.rows.len(), 2);
     assert_eq!(selected.rows[1].start, selected.rows[1].end);
     let row = &selected.rows[0];
-    let patches = [browser::PartPatch { name: "sheet.xml".into(), patches: vec![
-        browser::BytePatch { start: row.start, end: row.end, bytes: b"<row r=\"1\"><c r=\"A1\"><v>42</v></c></row>".to_vec() },
-    ] }];
+    let patches = [browser::PartPatch {
+        name: "sheet.xml".into(),
+        patches: vec![browser::BytePatch {
+            start: row.start,
+            end: row.end,
+            bytes: b"<row r=\"1\"><c r=\"A1\"><v>42</v></c></row>".to_vec(),
+        }],
+    }];
     let saved = browser::save_archive_patched(&bytes, &[], &[], &[], &patches).unwrap();
     let result = browser::read_entries(&saved, &["sheet.xml".into()]).unwrap();
-    assert_eq!(String::from_utf8(result[0].bytes.clone()).unwrap(), String::from_utf8(xml.to_vec()).unwrap().replacen(">1<", ">42<", 1));
-    let bad = [browser::PartPatch { name: "sheet.xml".into(), patches: vec![
-        browser::BytePatch { start: 0, end: xml.len() as u64 + 1, bytes: vec![] },
-    ] }];
+    assert_eq!(
+        String::from_utf8(result[0].bytes.clone()).unwrap(),
+        String::from_utf8(xml.to_vec())
+            .unwrap()
+            .replacen(">1<", ">42<", 1)
+    );
+    let bad = [browser::PartPatch {
+        name: "sheet.xml".into(),
+        patches: vec![browser::BytePatch {
+            start: 0,
+            end: xml.len() as u64 + 1,
+            bytes: vec![],
+        }],
+    }];
     assert!(browser::save_archive_patched(&bytes, &[], &[], &[], &bad).is_err());
+}
+
+#[test]
+fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
+    let token = std::io::repeat(b'x').take(browser::MAX_ENTRY_BYTES + 1);
+    assert!(browser::part_stream::validate_xml_stream(token).is_err());
+    let mut bytes = FIXTURE.to_vec();
+    // The archive's total cap still applies before decompression.
+    for i in 0..bytes.len().saturating_sub(46) {
+        if &bytes[i..i + 4] == b"PK\x01\x02" {
+            bytes[i + 24..i + 28].copy_from_slice(
+                &((browser::MAX_TOTAL_UNCOMPRESSED_BYTES + 1) as u32).to_le_bytes(),
+            );
+            break;
+        }
+    }
+    assert!(browser::manifest(&bytes).is_err());
+    let total: u64 = browser::manifest(FIXTURE)
+        .unwrap()
+        .iter()
+        .map(|entry| entry.uncompressed_size)
+        .sum();
+    let mut at_limit = FIXTURE.to_vec();
+    for i in 0..at_limit.len().saturating_sub(46) {
+        if &at_limit[i..i + 4] == b"PK\x01\x02" {
+            let size = u32::from_le_bytes(at_limit[i + 24..i + 28].try_into().unwrap()) as u64;
+            let declared = size + browser::MAX_TOTAL_UNCOMPRESSED_BYTES - total;
+            at_limit[i + 24..i + 28].copy_from_slice(&(declared as u32).to_le_bytes());
+            break;
+        }
+    }
+    let error = browser::save_archive(
+        &at_limit,
+        &[],
+        &[],
+        &[BytesEntry {
+            name: "extra.xml".into(),
+            bytes: vec![0],
+        }],
+    )
+    .unwrap_err();
+    assert!(error.to_string().contains("256 MiB expanded limit"));
+    let name = "xl/worksheets/sheet1.xml";
+    let patch = browser::PartPatch {
+        name: name.into(),
+        patches: vec![browser::BytePatch {
+            start: 0,
+            end: 0,
+            bytes: vec![0; browser::MAX_ENTRY_BYTES as usize + 1],
+        }],
+    };
+    assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[], &[patch]).is_err());
+}
+
+#[test]
+fn browser_large_xml_allocation_guard_is_case_insensitive() {
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    writer
+        .start_file(
+            "large.XML",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated),
+        )
+        .unwrap();
+    writer.write_all(b"<root>").unwrap();
+    let chunk = [b'x'; 8192];
+    for _ in 0..browser::MAX_ENTRY_BYTES / chunk.len() as u64 + 1 {
+        writer.write_all(&chunk).unwrap();
+    }
+    writer.write_all(b"</root>").unwrap();
+    let bytes = writer.finish().unwrap().into_inner();
+    assert!(browser::open_archive(bytes.into()).is_err());
 }

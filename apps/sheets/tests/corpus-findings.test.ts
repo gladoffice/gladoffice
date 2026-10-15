@@ -15,10 +15,15 @@ import { workbookFileSchema, type WorkbookFile } from '../src/shared/desktop-api
 import { workbookMetadata } from '../src/web/bridge'
 import { save, saveRequest } from './helpers/browser-save'
 
+let peakWasmBytes = 0
+
 function nodeWorker(): Worker {
   const thread = new NodeWorker(new URL('./helpers/xlsx-node-worker.mjs', import.meta.url))
   const listeners: Array<(event: unknown) => void> = []
-  thread.on('message', (data) => listeners.forEach((fn) => fn({ data })))
+  thread.on('message', (data) => {
+    peakWasmBytes = Math.max(peakWasmBytes, data.wasmBytes ?? 0)
+    listeners.forEach((fn) => fn({ data }))
+  })
   return {
     addEventListener: (type: string, fn: (event: unknown) => void) => {
       if (type === 'message') listeners.push(fn)
@@ -83,36 +88,37 @@ describe('workbook corpus findings', () => {
       peakRss = Math.max(peakRss, process.memoryUsage().rss)
     }, 10)
     const started = performance.now()
-    const opened = await client.openCsv<Record<string, unknown>>(
-      new TextEncoder().encode(decodeCsvBuffer(bytes)),
-      new Uint8Array(await blankXlsxBuffer('ip-to-country')),
-      'ip-to-country.xlsx',
-    )
-    const elapsed = performance.now() - started
-    // the bridge's own check of the engine's result
-    const meta: WorkbookFile = await workbookMetadata(opened.metadata, {
-      id: 'ip',
-      name: 'ip-to-country.xlsx',
-      bytes: opened.bytes,
-    })
-    const sheet = meta.sheets[0]!
-    expect([sheet.name, sheet.rowCount, sheet.columnCount]).toEqual(['ip-to-country', rows, 5])
-    expect([opened.truncatedRows, opened.truncatedColumns]).toEqual([0, false])
-    // The worksheet is larger than one safe allocation.
-    expect(sheet.sourceXmlBytes).toBeGreaterThan(MAX_ENTRY_BYTES)
-    const last = await client.readRange<{ cells: Array<{ value: unknown }> }>({
-      sessionId: meta.sessionId,
-      sheetId: sheet.id,
-      range: { startRow: rows - 1, endRow: rows - 1, startColumn: 0, endColumn: 4 },
-    })
-    expect(last.cells.map((cell) => cell.value)).toEqual([
-      16777216 + (rows - 1) * 256,
-      16777471 + (rows - 1) * 256,
-      'AU',
-      'AUS',
-      'Australia',
-    ])
+    let elapsed = 0
     try {
+      const opened = await client.openCsv<Record<string, unknown>>(
+        new TextEncoder().encode(decodeCsvBuffer(bytes)),
+        new Uint8Array(await blankXlsxBuffer('ip-to-country')),
+        'ip-to-country.xlsx',
+      )
+      elapsed = performance.now() - started
+      // the bridge's own check of the engine's result
+      const meta: WorkbookFile = await workbookMetadata(opened.metadata, {
+        id: 'ip',
+        name: 'ip-to-country.xlsx',
+        bytes: opened.bytes,
+      })
+      const sheet = meta.sheets[0]!
+      expect([sheet.name, sheet.rowCount, sheet.columnCount]).toEqual(['ip-to-country', rows, 5])
+      expect([opened.truncatedRows, opened.truncatedColumns]).toEqual([0, false])
+      // The worksheet is larger than one safe allocation.
+      expect(sheet.sourceXmlBytes).toBeGreaterThan(MAX_ENTRY_BYTES)
+      const last = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+        sessionId: meta.sessionId,
+        sheetId: sheet.id,
+        range: { startRow: rows - 1, endRow: rows - 1, startColumn: 0, endColumn: 4 },
+      })
+      expect(last.cells.map((cell) => cell.value)).toEqual([
+        16777216 + (rows - 1) * 256,
+        16777471 + (rows - 1) * 256,
+        'AU',
+        'AUS',
+        'Australia',
+      ])
       const saveStarted = performance.now()
       const edits = [0, rows - 1].map((row) => ({
         sheetId: sheet.id,
@@ -141,13 +147,16 @@ describe('workbook corpus findings', () => {
         ])
       }
       console.info(
+        `large CSV: ${bytes.length} input bytes, ${sheet.sourceXmlBytes} sheet XML bytes, ${saved.length} saved bytes`,
+      )
+      console.info(
         `large CSV: open ${elapsed.toFixed(0)} ms, save ${saveMs.toFixed(0)} ms, reopen/read ${(performance.now() - reopenStarted).toFixed(0)} ms`,
       )
       await client.close(reopened.sessionId)
     } finally {
       clearInterval(sample)
       console.info(
-        `large CSV: open ${elapsed.toFixed(0)} ms, peak RSS ${(peakRss / 2 ** 20).toFixed(0)} MiB`,
+        `large CSV: open ${elapsed.toFixed(0)} ms, peak RSS ${(peakRss / 2 ** 20).toFixed(0)} MiB, WASM ${(peakWasmBytes / 2 ** 20).toFixed(0)} MiB`,
       )
     }
   })

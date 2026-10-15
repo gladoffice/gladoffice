@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import init, { XlsxEngine } from '../generated/gladoffice_xlsx_wasm.js'
 import type { WorkerRequest, WorkerResponse } from './protocol'
 
@@ -34,6 +35,7 @@ scope.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
         close: 'close',
         archiveManifest: 'archive_manifest',
         readEntries: 'read_entries',
+        readSheetRows: 'read_sheet_rows',
         scanEntries: 'scan_entries',
         saveArchive: 'save_archive',
         convertWorkbook: 'convert_workbook',

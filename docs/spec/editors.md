@@ -403,7 +403,7 @@ parses as the placeholder, never its address`.
   `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
   `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
   `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
-parts along`, `parts above the engine's entry limit cannot be patched`.
+parts along`, `whole-part reads above the engine's allocation limit are refused`.
 - **Phase 7:**
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.
@@ -506,11 +506,47 @@ edit`. The styled fixtures
       reopen. The save planner reads selected rows and worksheet metadata within the
       allocation limit; the archive writer copies untouched ranges in fixed buffers
       and streams the replacements into DEFLATE. Whole-part reads still refuse an
-      allocation over 64 MiB, before allocating. The 128 MiB input, 256 MiB expanded
+      allocation over 64 MiB, before allocating. The projection includes shared-formula
+      rows so overwriting a master preserves its followers, and its combined metadata
+      and rows must also fit within 64 MiB. The 128 MiB input, 256 MiB expanded
       archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
-      output expansion is metered as it is written. Acceptance (Rust):
+      output sizes are checked before writing and inflated byte counts are metered
+      while copying. Structural operations (row/column insertion, deletion and
+      whole-sheet bulk fills) still require the full-part planner and retain its
+      allocation limit; the existing AI size gate also remains.
+
+      Measured with Node 24 on the shared Linux machine, using the same generated
+      47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
+      199,252,868 bytes (190 MiB); the edited package is 23,965,421 bytes. The test
+      samples process RSS every 10 ms and records the WASM memory high-water mark.
+      Fixture generation is excluded; reopening includes reading the first and last
+      rows, which builds the worksheet index.
+
+      | Engine    | CSV open | Edited save       | Reopen and read   | Peak WASM | Peak process RSS |
+      | --------- | -------- | ----------------- | ----------------- | --------- | ---------------- |
+      | Before    | 11.36 s  | Refused at 64 MiB | Refused at 64 MiB | 516 MiB   | 1,115 MiB        |
+      | Streaming | 28.80 s  | 13.04 s           | 83.16 s           | 650 MiB   | 954 MiB          |
+
+      These wall times were collected under varying shared load and are not a speed
+      comparison: an earlier baseline open took 27.69 s at 1,074 MiB RSS. The new
+      path completes the round trip while retaining allocation limits. Memory includes
+      the cell index and compressed package; it is not just the streaming buffer.
+      The regression can run against a preserved pre-change WASM build via
+      `GLADOFFICE_TEST_XLSX_MODULE=file:///.../gladoffice_xlsx_wasm.js`.
+
+      Chromium on the production preview at port 4221 opened the same CSV in 9.78 s
+      and completed the UI edit, download, reopen and cell checks in 89.88 s. The
+      performance test disables Playwright trace recording to avoid measuring its
+      asset-capture and DOM-snapshot overhead. Traced runs took 30.61–39.90 s to open
+      under shared load. Its 25 s opening and 90 s round-trip assertions
+      remain in place. One unrelated Insert Icons unit test timed out under load
+      and passed in isolation (flaky).
+
+      Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
-      `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`;
+      `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
+      `browser_streaming_rejects_large_tokens_and_expanded_outputs`,
+      `browser_large_xml_allocation_guard_is_case_insensitive`;
       (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`;
       (E2E) `a 40 MB CSV edits saves and reopens within its time budget` (90 s for
       open, edit, save and reopen; the initial open retains its 25 s budget).
@@ -525,7 +561,8 @@ edit`. The styled fixtures
 reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
 MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
       `sheets-formats.spec.ts`) `a 40 MB CSV edits saves and reopens within its time budget`
-      (25 s), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+      (25 s open, 90 s round trip), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
       `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),

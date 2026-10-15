@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Largest decoded ZIP entry the engine reads or writes
+// Modified by GladOffice.
+/** Largest materialized XML buffer; larger worksheet parts use streams
  * (`MAX_ENTRY_BYTES` in apps/sheets/native/xlsx-engine/src/browser.rs). */
 export const MAX_ENTRY_BYTES = 64 * 1024 * 1024
 export interface CellRange {
@@ -38,7 +39,23 @@ export interface CsvOpenResult<T = unknown> {
   /** some row held data past Excel's last column */
   truncatedColumns: boolean
 }
+export interface XmlSlice {
+  start: number
+  end: number
+  xml: string
+}
+export interface SheetRows {
+  dimension: string
+  prefix: XmlSlice
+  suffix: XmlSlice
+  rows: Array<XmlSlice & { row: number }>
+}
+export interface PartPatch {
+  name: string
+  patches: Array<{ start: number; end: number; bytes: Uint8Array }>
+}
 export interface ArchiveChanges {
+  patches?: readonly PartPatch[]
   replacements?: readonly BytesEntry[]
   removals?: readonly string[]
   additions?: readonly BytesEntry[]
@@ -54,6 +71,7 @@ export type Command =
   | 'close'
   | 'archiveManifest'
   | 'readEntries'
+  | 'readSheetRows'
   | 'scanEntries'
   | 'saveArchive'
   | 'convertWorkbook'
