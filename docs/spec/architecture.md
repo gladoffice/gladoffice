@@ -169,6 +169,10 @@ never stall in Converting`.
   module downloads are 25.68 / 25.51 / 26.69 MB at Brotli quality 11
   (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
   the measurements and why further data trimming and code splitting were not kept.
+  The packaged release is
+  `../convert-release-2026-10-15/convert`; set
+  `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
+  remains the baseline for the browser comparison tests.
   Acceptance: `LibreOffice's main thread converts each job from its message port`,
   `a native conversion error reaches the frame and the next job still runs`,
   `the smaller converter preserves the previous release document content`, and

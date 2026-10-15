@@ -157,6 +157,13 @@ bytes for WASM, data, glue/metadata and their total. Chunk boundaries are includ
 compressing one concatenated WASM gives a different and misleading download total.
 Licences and source patches are distributed but not requested during conversion.
 
+The verified package is
+`../convert-release-2026-10-15/convert`. The previous
+2026-10-14 package is preserved. Validation passed: 16 office-convert unit tests,
+package and E2E typechecks, lint, formatting, English-comment and theme checks,
+the production web build and bundle graph, and 22 Chromium converter cases on
+port 4241 (including 20 fresh-tab workbook opens).
+
 The native-entry build, with exactly the previous data files:
 
 | Module    | Previous total (bytes) | Native total (bytes) | Saved (bytes) | Reduction |

@@ -3,7 +3,7 @@
  * Office format conversion in the browser (docs/spec/architecture.md, File formats, tier
  * 3): doc, rtf and odt through LibreOffice's Writer, ppt and odp through Impress, xls and
  * ods (with their styles) through Calc, each built for WebAssembly and served from our
- * own origin. A module downloads only when a file needs it (about 25 MB brotli each).
+ * own origin. A module downloads only when a file needs it (about 26 MB brotli each).
  *
  * Until the modules are deployed (`convert/manifest.json`) or where the page is not
  * cross-origin isolated (the build uses threads), `convert` rejects with
