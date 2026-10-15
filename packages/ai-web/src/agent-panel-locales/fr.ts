@@ -9,7 +9,7 @@ export default {
   assistant: 'Assistant',
   empty: 'Posez une question ou décrivez une modification de ce document.',
   prompt: 'Votre message',
-  placeholder: 'Que souhaitez-vous faire ?',
+  placeholder: 'Que souhaitez-vous faire ?',
   send: 'Envoyer',
   stop: 'Arrêter',
   preparing: 'Préparation de votre requête…',
@@ -28,12 +28,12 @@ export default {
   presets: 'Instructions suggérées',
   restorePrompt: 'Réutiliser la dernière instruction',
   changes: 'Modifications',
-  changeCount: 'Modifications : {count}',
+  changeCount: 'Modifications : {count}',
   undoRun: 'Annuler l’exécution',
   undoPending: 'Annulation en cours…',
   undone: 'Annulé',
   undoConflict:
-    'Des modifications ultérieures ont été apportées après cette exécution. Rien n’a été annulé : utilisez d’abord Annuler dans l’éditeur pour les annuler, puis annulez l’étape IA.',
+    'Des modifications ultérieures ont été apportées après cette exécution. Rien n’a été annulé : utilisez d’abord Annuler dans l’éditeur pour les annuler, puis annulez l’étape IA.',
   undoExpired: 'Ces modifications ne peuvent plus être annulées.',
   requestFailed:
     'La requête n’a pas pu être menée à bien. Votre brouillon non envoyé est conservé.',

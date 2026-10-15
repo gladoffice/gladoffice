@@ -2,30 +2,30 @@
 
 # GladOffice
 
-Une suite bureautique dans le navigateur, conçue pour travailler en local, pour les documents, feuilles de calcul, présentations, PDF, Markdown et HTML. La page d'accueil ouvre directement l'espace de travail. Ni compte, ni serveur applicatif, ni publicité, ni outil d'analyse ne sont nécessaires. L'AI est facultative et utilise une clé que vous fournissez directement au fournisseur de votre choix.
+Une suite bureautique dans le navigateur, conçue pour travailler en local, pour les documents, feuilles de calcul, présentations, PDF, Markdown et HTML. La page d'accueil ouvre directement l'espace de travail. Ni compte, ni serveur applicatif, ni publicité, ni outil d'analyse ne sont nécessaires. L'IA est facultative et utilise une clé que vous fournissez directement au fournisseur de votre choix.
 
-Basée sur GenOffice de Mainfunc, Inc., sous licence Apache-2.0. L'historique d'origine est conservé via le dépôt distant `upstream` ; consultez UPSTREAM.md pour connaître la version de référence exacte.
+Basée sur GenOffice de Mainfunc, Inc., sous licence Apache-2.0. L'historique d'origine est conservé via le dépôt distant `upstream` ; consultez UPSTREAM.md pour connaître la version de référence exacte.
 
 ## Compilation sur Ubuntu
 
-Utilisez Node 22.12+ (24 recommandé), Bun 1.4+, Rust stable, la cible wasm32 et wasm-bindgen-cli 0.2.114 :
+Utilisez Node 22.12+ (24 recommandé), Bun 1.4+, Rust stable, la cible wasm32 et wasm-bindgen-cli 0.2.114 :
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
     NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
-Le site statique est généré dans `dist/`. Servez-le via un serveur HTTP ; ouvrir index.html comme un fichier ne fournit pas les API de modules et de service workers nécessaires. La production nécessite HTTPS. Consultez apps/web/STATIC-HOSTING.md pour la configuration du cache, des types MIME et des en-têtes. Aucun site web n'a été déployé dans le cadre de cette tâche de projet.
+Le site statique est généré dans `dist/`. Servez-le via un serveur HTTP ; ouvrir index.html comme un fichier ne fournit pas les API de modules et de service workers nécessaires. La production nécessite HTTPS. Consultez apps/web/STATIC-HOSTING.md pour la configuration du cache, des types MIME et des en-têtes. Aucun site web n'a été déployé dans le cadre de cette tâche de projet.
 
 ## Fichiers et confidentialité
 
-Ouvrez des fichiers locaux ou déposez-les dans la suite. L'API File System Access du navigateur est utilisée lorsqu'elle est prise en charge ; Firefox/Safari utilisent sinon la sélection de fichiers et le téléchargement explicite. Les documents récents, les paramètres et les instantanés de récupération sont stockés dans IndexedDB, localement dans le navigateur. Le stockage du navigateur peut être effacé ou limité par un quota : conservez donc des copies téléchargées des documents importants. L'utilisation hors ligne nécessite que les ressources aient déjà été chargées et mises en cache ; la première ouverture d'un éditeur nécessite ses ressources.
+Ouvrez des fichiers locaux ou déposez-les dans la suite. L'API File System Access du navigateur est utilisée lorsqu'elle est prise en charge ; Firefox/Safari utilisent sinon la sélection de fichiers et le téléchargement explicite. Les documents récents, les paramètres et les instantanés de récupération sont stockés dans IndexedDB, localement dans le navigateur. Le stockage du navigateur peut être effacé ou limité par un quota : conservez donc des copies téléchargées des documents importants. L'utilisation hors ligne nécessite que les ressources aient déjà été chargées et mises en cache ; la première ouverture d'un éditeur nécessite ses ressources.
 
-Par défaut, les clés AI restent uniquement en mémoire et peuvent être mémorisées localement sur choix explicite. Elles ne sont jamais envoyées à un serveur GladOffice. Le fournisseur sélectionné reçoit le contenu que vous soumettez et peut facturer l'utilisation de son API. Les politiques CORS du navigateur ou du fournisseur peuvent bloquer certains points d'accès personnalisés. N'exposez pas votre clé sur un hébergement non fiable.
+Par défaut, les clés IA restent uniquement en mémoire et peuvent être mémorisées localement sur choix explicite. Elles ne sont jamais envoyées à un serveur GladOffice. Le fournisseur sélectionné reçoit le contenu que vous soumettez et peut facturer l'utilisation de son API. Les politiques CORS du navigateur ou du fournisseur peuvent bloquer certains points d'accès personnalisés. N'exposez pas votre clé sur un hébergement non fiable.
 
 ## Vérification et limites
 
-Il s'agit d'un portage en cours, sans garantie d'une équivalence complète dans le navigateur. Consultez docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md et le README web de chaque éditeur pour les mesures et les fonctionnalités natives explicitement non prises en charge. Le rapport final de transmission distingue les vérifications réussies, échouées et non exécutées. Les sources et tests natifs existants peuvent être conservés à des fins de comparaison en dehors du graphe de compilation imposé pour le navigateur ; Electron, la CLI native, les services de mise à jour et le code entreprise ne sont pas des dépendances web.
+Il s'agit d'un portage en cours, sans garantie d'une équivalence complète dans le navigateur. Consultez docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md et le README web de chaque éditeur pour les mesures et les fonctionnalités natives explicitement non prises en charge. Le rapport final de transmission distingue les vérifications réussies, échouées et non exécutées. Les sources et tests natifs existants peuvent être conservés à des fins de comparaison en dehors du graphe de compilation imposé pour le navigateur ; Electron, la CLI native, les services de mise à jour et le code entreprise ne sont pas des dépendances web.
 
     bun run check:web
     bun run test:e2e:web

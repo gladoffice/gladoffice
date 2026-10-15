@@ -1,7 +1,7 @@
 {
   "app": {
     "untitled": "Sans titre.pdf",
-    "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes.",
+    "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes.",
     "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours disponibles dans l’éditeur.",
     "signedSaveUndo": "Enregistré comme nouvelle révision du PDF signé. Les modifications du texte et des images effectuées avant l’enregistrement ne peuvent plus être annulées."
   },
@@ -198,7 +198,7 @@
   "dialogs": {
     "password": {
       "title": "Mot de passe requis",
-      "body": "« {{name}} » est protégé. Saisissez le mot de passe pour l'ouvrir.",
+      "body": "« {{name}} » est protégé. Saisissez le mot de passe pour l'ouvrir.",
       "wrong": "Le mot de passe est incorrect. Réessayez.",
       "label": "Mot de passe",
       "open": "Ouvrir"
@@ -207,9 +207,9 @@
       "fontDownload": "Impossible de charger la police chinoise/japonaise. La modification n’a pas été appliquée. Connectez-vous à Internet et réessayez.",
       "fontCoverage": "La police ne contient pas tous ces caractères. La modification n’a pas été appliquée.",
       "title": "Une erreur s'est produite",
-      "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
-      "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
-      "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
+      "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
+      "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
+      "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
       "unexpected": "L'opération n'a pas pu être terminée. Réessayez."
     },
     "scope": {
@@ -266,20 +266,20 @@
       "pages": "page(s)",
       "ranges": "Plages personnalisées",
       "rangesLabel": "Plages",
-      "rangesHint": "Séparez les parties par des points-virgules : 1-3; 4-6; 7-",
+      "rangesHint": "Séparez les parties par des points-virgules : 1-3; 4-6; 7-",
       "zipNote": "Les parties sont enregistrées ensemble dans un fichier ZIP.",
       "submit": "Fractionner…"
     },
     "compress": {
       "title": "Compresser",
-      "currentSize": "Taille actuelle : {{size}}",
+      "currentSize": "Taille actuelle : {{size}}",
       "high": "Haute qualité (images jusqu'à 300 dpi)",
       "medium": "Équilibré (150 dpi)",
       "low": "Fichier le plus léger (96 dpi)",
       "removeMetadata": "Supprimer les métadonnées du document",
       "flatten": "Aplatir les annotations et les champs de formulaire",
       "submit": "Compresser",
-      "result": "Compressé : {{before}} → {{after}}"
+      "result": "Compressé : {{before}} → {{after}}"
     },
     "crop": {
       "title": "Rogner les pages",
@@ -288,12 +288,12 @@
       "right": "Droite",
       "bottom": "Bas",
       "left": "Gauche",
-      "result": "Résultat : {{w}} × {{h}} {{unit}}",
+      "result": "Résultat : {{w}} × {{h}} {{unit}}",
       "reset": "Supprimer le rognage"
     },
     "headerFooter": {
       "title": "En-tête et pied de page",
-      "macros": "Macros : {page}, {total}, {date}, {time}, {year}, {file}",
+      "macros": "Macros : {page}, {total}, {date}, {time}, {year}, {file}",
       "headerLeft": "En-tête à gauche",
       "headerCenter": "En-tête au centre",
       "headerRight": "En-tête à droite",
@@ -416,7 +416,7 @@
       "validity": "Validité (années)",
       "selfSignedNote": "Les ID auto-signés prouvent qu'un document n'a pas été modifié depuis sa signature, mais les autres lecteurs ne verront pas le signataire comme vérifié.",
       "submit": "Créer",
-      "done": "ID numérique « {{name}} » créé."
+      "done": "ID numérique « {{name}} » créé."
     },
     "sign": {
       "title": "Signer le document",
@@ -437,8 +437,8 @@
       "level1": "Aucune modification",
       "level2": "Remplissage de formulaires et signature",
       "level3": "Remplissage de formulaires, signature et annotations",
-      "alreadySigned": "Le document est déjà signé ; ceci ajoute une signature supplémentaire.",
-      "locked": "Ce document restreint les modifications ; la signature peut être rejetée par les lecteurs stricts.",
+      "alreadySigned": "Le document est déjà signé ; ceci ajoute une signature supplémentaire.",
+      "locked": "Ce document restreint les modifications ; la signature peut être rejetée par les lecteurs stricts.",
       "submit": "Signer",
       "certifySubmit": "Certifier",
       "done": "Document signé."
@@ -456,7 +456,7 @@
       "downloadHint": "Les données linguistiques sont téléchargées lors de la première utilisation.",
       "skip": "Ignorer les pages contenant déjà du texte",
       "submit": "Reconnaître",
-      "done": "OCR terminée : {{pages}} page(s) traitée(s), {{skipped}} ignorée(s), {{words}} mots."
+      "done": "OCR terminée : {{pages}} page(s) traitée(s), {{skipped}} ignorée(s), {{words}} mots."
     },
     "extractText": {
       "title": "Extraire le texte",
@@ -516,8 +516,8 @@
         "search": "Rechercher parmi {{count}} polices…",
         "noMatch": "Aucune police trouvée"
       },
-      "notEmbedded": "{{family}} n’a pas pu être lue depuis cet appareil ; une police standard est donc utilisée à la place. Pour l’intégrer, choisissez « Afficher toutes les polices de cet appareil » dans la liste des polices et autorisez l’accès, ou choisissez une police GladOffice.",
-      "restrictedLicense": "La licence de {{family}} n’autorise pas son intégration dans un PDF ; une police standard est donc utilisée à la place."
+      "notEmbedded": "{{family}} n’a pas pu être lue depuis cet appareil ; une police standard est donc utilisée à la place. Pour l’intégrer, choisissez « Afficher toutes les polices de cet appareil » dans la liste des polices et autorisez l’accès, ou choisissez une police GladOffice.",
+      "restrictedLicense": "La licence de {{family}} n’autorise pas son intégration dans un PDF ; une police standard est donc utilisée à la place."
     },
     "align": {
       "left": "Aligner à gauche",
@@ -527,8 +527,8 @@
     "paragraph": {
       "merge": "Fusionner",
       "ungroup": "Dissocier",
-      "wrapOn": "Retour à la ligne : activé",
-      "wrapOff": "Retour à la ligne : désactivé"
+      "wrapOn": "Retour à la ligne : activé",
+      "wrapOff": "Retour à la ligne : désactivé"
     },
     "case": {
       "upper": "MAJUSCULES",
@@ -590,7 +590,7 @@
       "stamp": "Tampon"
     },
     "run": {
-      "lockedTitle": "Verrouillé : déverrouillez pour modifier"
+      "lockedTitle": "Verrouillé : déverrouillez pour modifier"
     }
   },
   "layout": {
@@ -660,7 +660,7 @@
     "visualHint": "Cela place une marque visuelle dans le champ. Le PDF n’est pas signé numériquement."
   },
   "forms": {
-    "signatureHint": "Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.",
+    "signatureHint": "Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.",
     "name": "Nom",
     "tooltip": "Info-bulle",
     "tooltipSigned": "Ce PDF est signé numériquement. Modifier l’info-bulle d’un champ invaliderait ses signatures, donc l’info-bulle n’a pas été modifiée.",
@@ -707,12 +707,12 @@
       "rangeBoth": "La valeur doit être comprise entre {{min}} et {{max}}.",
       "rangeMin": "La valeur doit être supérieure ou égale à {{min}}.",
       "rangeMax": "La valeur doit être inférieure ou égale à {{max}}.",
-      "error": "Erreur de script dans le champ « {{field}} » : {{message}}"
+      "error": "Erreur de script dans le champ « {{field}} » : {{message}}"
     },
     "xfa": {
       "title": "Formulaire XFA",
-      "openMessage": "Ce PDF contient un formulaire XFA. GladOffice ne prend en charge que les champs AcroForm ; les champs XFA risquent de ne pas s’afficher ou fonctionner correctement.",
-      "saveTitle": "Enregistrer ce formulaire XFA ?",
+      "openMessage": "Ce PDF contient un formulaire XFA. GladOffice ne prend en charge que les champs AcroForm ; les champs XFA risquent de ne pas s’afficher ou fonctionner correctement.",
+      "saveTitle": "Enregistrer ce formulaire XFA ?",
       "saveMessage": "L’enregistrement de ce PDF risque d’entraîner la perte des données du formulaire XFA. Conservez une copie du fichier original avant de continuer.",
       "continueSave": "Enregistrer quand même"
     }
@@ -731,11 +731,11 @@
       "valid": "Signature valide",
       "modified": "Document modifié après la signature",
       "invalid": "Signature non valide",
-      "untrusted": "Signature intacte ; signataire non approuvé"
+      "untrusted": "Signature intacte ; signataire non approuvé"
     },
     "certified": "Certifié",
     "unknownSigner": "Signataire inconnu",
-    "reason": "Motif : {{reason}}",
+    "reason": "Motif : {{reason}}",
     "intact": "Le contenu signé n'a pas été modifié.",
     "notIntact": "Le contenu signé a été modifié.",
     "unchanged": "Aucune modification depuis la signature.",
@@ -794,7 +794,7 @@
     "text": "Texte extrait",
     "before": "Document original",
     "after": "Second document",
-    "legend": "Les pages sont associées par leur numéro. Le rouge indique les pixels plus foncés dans l’original ; le bleu, ceux du second document. De faibles écarts de rendu peuvent être signalés.",
+    "legend": "Les pages sont associées par leur numéro. Le rouge indique les pixels plus foncés dans l’original ; le bleu, ceux du second document. De faibles écarts de rendu peuvent être signalés.",
     "status": {
       "same": "Identique",
       "changed": "Modifiée",
@@ -809,8 +809,8 @@
     "perimeter": "Périmètre",
     "area": "Aire",
     "unit": "Unité",
-    "scale": "Échelle 1 :",
-    "help": "Cliquez sur deux extrémités pour une distance, ou sur les sommets d’un polygone fermé pour son périmètre ou son aire. La mesure et son étiquette sont enregistrées comme annotations ; modifier ensuite la forme ne recalcule pas la valeur.",
+    "scale": "Échelle 1 :",
+    "help": "Cliquez sur deux extrémités pour une distance, ou sur les sommets d’un polygone fermé pour son périmètre ou son aire. La mesure et son étiquette sont enregistrées comme annotations ; modifier ensuite la forme ne recalcule pas la valeur.",
     "calibrate": "Étalonner l’échelle",
     "calibrationHelp": "Cliquez sur les deux extrémités d’une distance connue, saisissez sa longueur réelle, puis appliquez. L’étalonnage est partagé par les mesures de cette fenêtre.",
     "knownLength": "Longueur connue",
@@ -820,7 +820,7 @@
   },
   "batch": {
     "title": "Traitement par lots",
-    "help": "Choisissez jusqu’à 100 PDF (256 Mo au total). Les opérations s’appliquent dans l’ordre affiché à chaque page. La numérotation Bates se poursuit entre les fichiers traités avec succès, dans l’ordre de la liste. Les originaux sont conservés ; téléchargez les résultats et le rapport dans une archive ZIP.",
+    "help": "Choisissez jusqu’à 100 PDF (256 Mo au total). Les opérations s’appliquent dans l’ordre affiché à chaque page. La numérotation Bates se poursuit entre les fichiers traités avec succès, dans l’ordre de la liste. Les originaux sont conservés ; téléchargez les résultats et le rapport dans une archive ZIP.",
     "choose": "Choisir des PDF…",
     "password": "Mot de passe du PDF",
     "moveUp": "Monter",
@@ -841,7 +841,7 @@
   },
   "html": {
     "title": "HTML vers PDF",
-    "help": "Convertissez un fichier HTML UTF-8 ou du code collé en pages images, avec mise en page simple, styles de texte, tableaux et images PNG/JPEG intégrées. Les scripts et ressources externes sont omis. Le texte du résultat n’est pas sélectionnable ; lancez l’OCR si nécessaire. Maximum 5 Mo et 100 pages.",
+    "help": "Convertissez un fichier HTML UTF-8 ou du code collé en pages images, avec mise en page simple, styles de texte, tableaux et images PNG/JPEG intégrées. Les scripts et ressources externes sont omis. Le texte du résultat n’est pas sélectionnable ; lancez l’OCR si nécessaire. Maximum 5 Mo et 100 pages.",
     "choose": "Choisir un fichier HTML…",
     "source": "Code HTML",
     "pageSize": "Format de page",
@@ -851,14 +851,14 @@
   },
   "convert": {
     "pageProgress": "Page {{page}} sur {{total}}",
-    "scannedNotice": "La plupart des pages sont des images numérisées ; elles restent des images dans le nouveau fichier. Lancez d’abord l’OCR pour obtenir du texte modifiable.",
+    "scannedNotice": "La plupart des pages sont des images numérisées ; elles restent des images dans le nouveau fichier. Lancez d’abord l’OCR pour obtenir du texte modifiable.",
     "noImages": "Aucune image trouvée"
   },
   "imageTools": {
     "crop": "Recadrer l’image",
     "cutout": "Supprimer l’arrière-plan",
     "opacity": "Opacité de l’image",
-    "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Entrée pour appliquer ; Échap pour annuler.",
+    "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Entrée pour appliquer ; Échap pour annuler.",
     "preview": "Aperçu de l’image",
     "cropSelection": "Zone de recadrage",
     "topLeft": "Poignée de recadrage en haut à gauche",

@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const fr = {
   dlgAllowEditRangesTitle: 'Permettre la modification des plages',
   dlgAllowEditRangesHint:
-    "Ces plages restent modifiables quand la feuille est protégée. Écrites à l'enregistrement ; les mots de passe ne sont pas pris en charge.",
+    "Ces plages restent modifiables quand la feuille est protégée. Écrites à l'enregistrement ; les mots de passe ne sont pas pris en charge.",
   dlgRangeName: 'Titre',
   dlgRangeRef: 'Plage',
   dlgRangeAdd: 'Ajouter',
@@ -20,11 +20,11 @@ export const fr = {
   dlgGoalSeekToValue: 'Valeur à atteindre',
   dlgGoalSeekByCell: 'Cellule à modifier',
   dlgGoalSeekNote:
-    'La résolution réécrit la cellule à plusieurs reprises ; chaque étape est annulable.',
+    'La résolution réécrit la cellule à plusieurs reprises ; chaque étape est annulable.',
   dlgGoalSeekNeedNumber: 'La valeur cible doit être un nombre.',
-  dlgGoalSeekFound: 'Solution trouvée : cellule modifiée = {value} (valeur obtenue : {reached}).',
+  dlgGoalSeekFound: 'Solution trouvée : cellule modifiée = {value} (valeur obtenue : {reached}).',
   dlgGoalSeekNotFound:
-    'Aucune solution trouvée ; valeur d’origine restaurée (dernière valeur obtenue : {reached}).',
+    'Aucune solution trouvée ; valeur d’origine restaurée (dernière valeur obtenue : {reached}).',
   dlgGoalSeekSolve: 'Résoudre',
   dlgGoalSeekSolving: 'Résolution…',
   dlgApply: 'Appliquer',
@@ -40,7 +40,7 @@ export const fr = {
   dlgAdvFilterAnd: 'Et',
   dlgAdvFilterOr: 'Ou',
   dlgAdvFilterNote:
-    "Applique des critères personnalisés à la colonne sélectionnée ; seules les lignes correspondantes restent visibles. Laissez la deuxième condition vide pour n'utiliser que la première.",
+    "Applique des critères personnalisés à la colonne sélectionnée ; seules les lignes correspondantes restent visibles. Laissez la deuxième condition vide pour n'utiliser que la première.",
   dlgAdvFilterNeedValue1: 'Saisissez une valeur pour la condition 1.',
   dlgAdvFilterOpEqual: 'égal à',
   dlgAdvFilterOpNotEqual: 'différent de',
@@ -54,7 +54,7 @@ export const fr = {
   dlgGoToRefPlaceholder: 'p. ex. A1, B2:D5 ou un nom défini',
   dlgGoToNameHint: 'Double-cliquez pour atteindre {ref}',
   dlgGoToNote:
-    'Saisissez une référence de cellule ou choisissez une plage nommée ; Atteindre se déplace vers la cible et la sélectionne. Cliquez sur un nom pour le remplir, double-cliquez pour y aller directement.',
+    'Saisissez une référence de cellule ou choisissez une plage nommée ; Atteindre se déplace vers la cible et la sélectionne. Cliquez sur un nom pour le remplir, double-cliquez pour y aller directement.',
   dlgGoToGo: 'Atteindre',
   dlgZoomTitle: 'Zoom',
   dlgZoomMagnification: 'Agrandissement',
@@ -77,7 +77,7 @@ export const fr = {
   dlgHfSheetName: 'Nom de la feuille',
   dlgHfInsertCode: 'Insérer {code}',
   dlgHfNote:
-    "Affiché en haut et en bas de chaque page imprimée/PDF. Codes de champ : &P numéro de page, &N nombre de pages, &D date, &T heure, &F nom de fichier, &A nom de la feuille ; tapez && pour un & littéral. Laissez les six sections vides pour effacer l'en-tête et le pied de page.",
+    "Affiché en haut et en bas de chaque page imprimée/PDF. Codes de champ : &P numéro de page, &N nombre de pages, &D date, &T heure, &F nom de fichier, &A nom de la feuille ; tapez && pour un & littéral. Laissez les six sections vides pour effacer l'en-tête et le pied de page.",
 
   dlgPivotCreateTitle: 'Créer un tableau croisé dynamique',
   dlgPivotEditTitle: 'Modifier le tableau croisé dynamique',
@@ -152,7 +152,7 @@ export const fr = {
 
   dlgSlicerInsertTitle: 'Insérer un segment',
   dlgSlicerPickNote:
-    'Choisissez le champ du segment ; cliquer sur les membres du segment filtre le tableau croisé dynamique.',
+    'Choisissez le champ du segment ; cliquer sur les membres du segment filtre le tableau croisé dynamique.',
   dlgSlicerAria: 'Segment {name}',
   dlgSlicerClear: 'Effacer le filtre (tout sélectionner)',
   dlgSlicerRemove: 'Supprimer le segment (restaurer tous les membres)',
@@ -288,7 +288,7 @@ export const fr = {
   dlgFcLocked: 'Verrouillée',
   dlgFcHidden: 'Masquée (formule)',
   dlgFcProtectionNote:
-    "Le verrouillage et le masquage ne prennent effet que lorsque la feuille de calcul est protégée dans Excel. Ces indicateurs sont enregistrés dans le fichier ; l'éditeur lui-même ne les applique pas.",
+    "Le verrouillage et le masquage ne prennent effet que lorsque la feuille de calcul est protégée dans Excel. Ces indicateurs sont enregistrés dans le fichier ; l'éditeur lui-même ne les applique pas.",
 
   dlgAdvFilterNeedCondition: 'Le filtre avancé nécessite au moins une condition.',
   dlgAdvFilterMaxTwo: 'Le filtre avancé prend en charge au maximum deux conditions.',
@@ -300,12 +300,12 @@ export const fr = {
   dlgConsAllRefs: 'Toutes les références',
   dlgConsDelete: 'Supprimer',
   dlgConsDeleteRef: 'Supprimer {ref}',
-  dlgConsLeftLabels: 'Étiquettes dans : colonne de gauche',
+  dlgConsLeftLabels: 'Étiquettes dans : colonne de gauche',
   dlgConsNoteLabels:
-    'Les lignes sont mises en correspondance par la première colonne de chaque zone ; les résultats commencent en {target} sous forme de formules dynamiques référençant les sources.',
+    'Les lignes sont mises en correspondance par la première colonne de chaque zone ; les résultats commencent en {target} sous forme de formules dynamiques référençant les sources.',
   dlgConsNotePosition:
-    'Les zones sont combinées position par position ; les résultats commencent en {target} sous forme de formules dynamiques référençant les sources.',
-  dlgConsBadRef: 'Référence non valide : {ref} — utilisez la forme A1:C5 ou Sheet2!A1:C5.',
+    'Les zones sont combinées position par position ; les résultats commencent en {target} sous forme de formules dynamiques référençant les sources.',
+  dlgConsBadRef: 'Référence non valide : {ref} — utilisez la forme A1:C5 ou Sheet2!A1:C5.',
   dlgConsNeedOneRef: 'Ajoutez au moins une référence source.',
 
   dlgSubtotalTitle: 'Sous-total',
