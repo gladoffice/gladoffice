@@ -152,17 +152,21 @@ test('scanned meeting minutes export readable Word and PowerPoint documents', as
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/dirty/)
 })
 
-test('OCR asset failure reports an error and allows conversion retry', async ({ page }, info) => {
-  const frame = await openScan(page, info)
-  await page.route('**/eng.traineddata.gz', (route) => route.abort())
-  await frame.getByTestId('convert-to-powerpoint').click()
-  await expect(frame.getByText('This could not be completed. Try again.')).toBeVisible()
-  await expect(frame.getByTestId('busy')).toBeHidden()
-  await page.keyboard.press('Escape')
-  await page.unrouteAll()
-  await unchanged(page, frame)
-  const slides = await exportOffice(page, frame, 'powerpoint')
-  expect(strFromU8(slides['ppt/slides/slide1.xml']!).replace(/<[^>]+>/g, '')).toContain(
-    'Scanned words',
-  )
+test.describe('OCR failure recovery', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('OCR asset failure reports an error and allows conversion retry', async ({ page }, info) => {
+    const frame = await openScan(page, info)
+    await page.route('**/eng.traineddata.gz', (route) => route.abort())
+    await frame.getByTestId('convert-to-powerpoint').click()
+    await expect(frame.getByText('This could not be completed. Try again.')).toBeVisible()
+    await expect(frame.getByTestId('busy')).toBeHidden()
+    await page.keyboard.press('Escape')
+    await page.unrouteAll()
+    await unchanged(page, frame)
+    const slides = await exportOffice(page, frame, 'powerpoint')
+    expect(strFromU8(slides['ppt/slides/slide1.xml']!).replace(/<[^>]+>/g, '')).toContain(
+      'Scanned words',
+    )
+  })
 })
