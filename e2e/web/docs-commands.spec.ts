@@ -89,7 +89,7 @@ test.describe('during document hydration', () => {
     let blocked = false
     await page.context().route('**/parse-worker-*.js', async (route) => {
       // Let the shell download the script; pause only the parser's Worker request.
-      if (route.request().resourceType() !== 'script') return route.continue()
+      if (route.request().resourceType() === 'fetch') return route.continue()
       blocked = true
       await gate
       await route.continue()
@@ -124,7 +124,7 @@ test.describe('during document hydration', () => {
     let blocked = false
     await page.context().route('**/parse-worker-*.js', async (route) => {
       // Let the shell download the script; pause only the parser's Worker request.
-      if (route.request().resourceType() !== 'script') return route.continue()
+      if (route.request().resourceType() === 'fetch') return route.continue()
       blocked = true
       await gate
       await route.continue()
