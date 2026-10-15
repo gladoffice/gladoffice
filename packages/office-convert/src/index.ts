@@ -93,12 +93,13 @@ type Env = { base?: string; isolated?: boolean; runner?: Runner }
 
 let manifest: Promise<Manifest | null> | null = null
 
-/** The runner the app uses: a hidden converter frame in a browser (frame.ts). */
-let defaultRunner: Runner | undefined = typeof document === 'undefined' ? undefined : frameRunner()
-
-export function setRunner(runner: Runner | undefined): void {
-  defaultRunner = runner
-}
+// The shell imports this module before opening editor iframes. Its runner owns
+// the frames, listeners and idle timers, which survive closing an editor tab.
+const page =
+  typeof window === 'undefined'
+    ? undefined
+    : (window.top! as Window & { __gladofficeConverterRunner?: Runner })
+const defaultRunner = page && (page.__gladofficeConverterRunner ??= frameRunner())
 
 /** The deployed modules, read once per page; a request that failed is made again next time. */
 async function deployed(base: string): Promise<Manifest | null> {
@@ -159,7 +160,16 @@ export async function convert(
 ): Promise<ConvertResult> {
   const ready = await prepare(from, to, env)
   if (ready instanceof Error) throw ready
-  return ready.runner.run(ready.url, { bytes, from, to, filter: FILTERS[to] }, options)
+  const result = await ready.runner.run(
+    ready.url,
+    { bytes, from, to, filter: FILTERS[to] },
+    options,
+  )
+  // The shared runner returns a parent-realm array; parsers run in this editor's realm.
+  return {
+    bytes: new Uint8Array(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength),
+    format: result.format,
+  }
 }
 
 /** Forget the manifest (tests; a deployment changing under a long-lived page). */

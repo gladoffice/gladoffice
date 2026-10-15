@@ -136,16 +136,23 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
   in NOTICE. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
-  **One LibreOffice per module and page** (`packages/office-convert/src/frame.ts`,
+  **One LibreOffice per module and top-level page** (`packages/office-convert/src/frame.ts`,
   `tools/lo-wasm/runtime`): the first file of a family starts that module in a hidden
   frame; later files go to the same instance, one at a time, each with its own job id
   (its input and output files are named by it, and its document is closed once
-  stored). An instance holds a fixed 1 GiB of shared memory, and Firefox keeps it after
+  stored). The shell owns the runner and its hidden frames; same-origin editor tabs
+  share that runner, so closing an editor does not discard its converter. Returned
+  bytes use a typed-array view from the calling editor's realm so its file parsers
+  recognize them without copying the buffer. Acceptance: `converted bytes belong to
+the calling realm`. An instance
+  holds a fixed 1 GiB of shared memory, and Firefox keeps it after
   its frame is removed, so a fresh instance per file ran out of memory on the fourth.
   The frame is dropped after an error, a job that stops reporting, a cancellation, or
   ten minutes without work; the next file starts a fresh one. A file waiting behind a
   failed job goes to that fresh frame, and a file cancelled before its turn is dropped
-  without touching the frame. Acceptance: `files of one family share one converter
+  without touching the frame. Acceptance includes opening and closing fresh Sheets
+  tabs while retaining one shell-owned Calc frame: `workbooks opened one after another
+in fresh tabs never stall in Converting`. Other acceptance: `files of one family share one converter
 frame, one job at a time`, `a failed or cancelled job drops the frame and the next
 starts afresh`, `a job queued behind a failed job runs on a fresh frame`, `a queued
 job cancelled before its turn keeps the working frame`, `an idle converter frame is

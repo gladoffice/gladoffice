@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The runner the app uses: one LibreOffice per module and page, in a hidden same-origin
+ * The runner the app uses: one LibreOffice per module and top-level page, in a hidden same-origin
  * frame (`convert/<module>/runner.html`, tools/lo-wasm/runtime), converting the files of
  * its family one at a time (docs/spec/architecture.md, The converter). The site is
  * cross-origin isolated (docs/HANDOVER.md §3.6), so the frame can run LibreOffice's

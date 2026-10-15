@@ -222,6 +222,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/office-convert": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/zip-gate": "*",

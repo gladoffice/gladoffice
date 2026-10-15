@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The converter's hand-off to LibreOffice (docs/spec/architecture.md, The converter):
-// every Sheets tab starts its own Calc, so each workbook here is the first job of a fresh
-// LibreOffice, the case where a job used to be lost and sat in "Converting" until the
-// three-minute quiet timeout (about one in ten). Runs only on a build made with
+// Fresh Sheets tabs share the shell's Calc instance. Starting a converter in every
+// editor frame exhausted Firefox's shared memory after several closed tabs.
+// Runs only on a build made with
 // GLADOFFICE_CONVERT_DIR; GLADOFFICE_TEST_CONVERT_ROUNDS runs more rounds when hunting a stall.
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
@@ -29,7 +29,9 @@ test('workbooks opened one after another in fresh tabs never stall in Converting
   page.setDefaultTimeout(OPEN_MS)
   await fallbackFileApis(page)
   await page.goto('/')
-  test.skip(!(await converterManifest(page)), 'built without GLADOFFICE_CONVERT_DIR')
+  const manifest = await converterManifest(page)
+  test.skip(!manifest, 'built without GLADOFFICE_CONVERT_DIR')
+  const runnerUrl = new URL('runner.html', new URL(manifest!.modules.calc, page.url())).href
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)
 
   for (let round = 0; round < ROUNDS; round++)
@@ -45,6 +47,7 @@ test('workbooks opened one after another in fresh tabs never stall in Converting
       })
       await expect(frame.locator('.sheets-conversion')).toHaveCount(0, { timeout: OPEN_MS })
       await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(name)
+      await expect(page.locator(`iframe[src="${runnerUrl}"]`)).toHaveCount(1)
       await closeActive(page)
     }
   expect(errors).toEqual([])

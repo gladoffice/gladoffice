@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mount } from 'svelte'
+// Own the shared converter runner before any editor iframe imports it.
+import '@gladoffice/office-convert'
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'

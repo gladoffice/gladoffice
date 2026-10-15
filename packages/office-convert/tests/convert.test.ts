@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { runInNewContext } from 'node:vm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   available,
@@ -137,4 +138,25 @@ it('a transient HTTP failure does not prevent retrying office conversion', async
     expect.objectContaining({ bytes: input }),
     {},
   )
+})
+
+it('converted bytes belong to the calling realm', async () => {
+  manifest({ writer: 'convert/writer/' })
+  const foreignBytes = runInNewContext(
+    'new Uint8Array([99, 1, 2, 3, 99]).subarray(1, 4)',
+  ) as Uint8Array
+  const result = await convert(
+    new Uint8Array([1]),
+    'doc',
+    'docx',
+    {},
+    {
+      base: 'https://gladoffice.org/',
+      isolated: true,
+      runner: { run: async () => ({ bytes: foreignBytes, format: 'docx' }) },
+    },
+  )
+  expect(result.bytes).toBeInstanceOf(Uint8Array)
+  expect([...result.bytes]).toEqual([1, 2, 3])
+  expect(result.bytes.buffer).toBe(foreignBytes.buffer)
 })
