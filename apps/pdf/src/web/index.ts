@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The PDF editor as an GladOffice editor island. The shell loads this module in
+ * The PDF editor as a GladOffice editor island. The shell loads this module in
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */

@@ -204,7 +204,7 @@
         : { fontAscii: name },
       context,
     )
-    // after the mark: its chain is resolved before an GladOffice font's faces are declared
+    // after the mark: its chain is resolved before a GladOffice font's faces are declared
     if (applied) loadGladOfficeFonts([name])
   }
   async function fontTyped(event: Event) {

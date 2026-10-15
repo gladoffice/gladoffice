@@ -133,7 +133,7 @@ describe('two groups', () => {
     const current = document.querySelector('[data-font-family="Mystery Grotesk"]')!
     expect(current.getAttribute('aria-selected')).toBe('true')
     expect(current.getAttribute('title')).toBe('Not available on this device')
-    // an GladOffice or installed family is listed in its own group, not again
+    // a GladOffice or installed family is listed in its own group, not again
     expect(familiesIn('document')).not.toContain('Inter')
     expect(familiesIn('device')).toEqual(['Arial'])
   })

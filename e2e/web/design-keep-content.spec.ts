@@ -76,7 +76,7 @@ test("applying a design template keeps a design's content", async ({ page }, tes
     ),
     createImage({ src: PNG, x: 400, y: 240, width: 300, height: 300, naturalAspect: 1 }),
   ]
-  const frame = await openDesign(page, 'Jazz.gladoffice', doc)
+  const frame = await openDesign(page, 'Jazz.glad', doc)
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages).toHaveCount(1)
 
@@ -97,7 +97,7 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   await expect(pages.nth(0)).toContainText('Harbour Hall')
   await expect(pages.nth(0).locator(`img[src="${PNG}"]`)).toHaveCount(1)
   const saved = JSON.parse(
-    (await saveDownload(page, testInfo, 'kept.gladoffice')).bytes.toString('utf8'),
+    (await saveDownload(page, testInfo, 'kept.glad')).bytes.toString('utf8'),
   ) as Saved
   expect(saved.pages).toHaveLength(2)
   const all = [...savedTexts(saved, 0), ...savedTexts(saved, 1)].join('\n')
@@ -155,7 +155,7 @@ test("applying a website template keeps a site's content", async ({ page }, test
       }),
     ],
   })
-  const frame = await openDesign(page, 'Bakery.gladoffice', doc)
+  const frame = await openDesign(page, 'Bakery.glad', doc)
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages).toHaveCount(2)
 
@@ -169,7 +169,7 @@ test("applying a website template keeps a site's content", async ({ page }, test
   await expect(pages.nth(0)).toContainText('Bright Bakery')
   await expect(pages.nth(1)).toContainText('Visit us')
   const saved = JSON.parse(
-    (await saveDownload(page, testInfo, 'site.gladoffice')).bytes.toString('utf8'),
+    (await saveDownload(page, testInfo, 'site.glad')).bytes.toString('utf8'),
   ) as Saved & { pages: { height?: number }[] }
   expect(saved.kind).toBe('site')
   expect(savedTexts(saved, 0)).toEqual(

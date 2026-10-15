@@ -63,7 +63,7 @@ the heading outline, two-page view, night mode, last reading position, forms nav
 the required-field check, the XFA warning, and reverse / scale / N-up / split
 ([pdf-parity-plan.md](../pdf-parity-plan.md)); and earlier, Ctrl/⌘K reaching each editor
 first, resized design copies, the design File menu, front matter in the Markdown preview,
-`.gladoffice` in the PWA file handlers, offline prefetch of the design editor, the
+`.glad` in the PWA file handlers, offline prefetch of the design editor, the
 persistent-storage request, and design exports going through the shell's platform.
 
 The Markdown and HTML editors' features came back as planned: WYSIWYG Markdown in Docs

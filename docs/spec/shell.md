@@ -84,7 +84,7 @@ window` (`e2e/web/layout.spec.ts`).
   section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
   App, Code & Text; seven across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens: `.docx .doc
-.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.gladoffice` (Design and Web & App), `.md .txt
+.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.glad` (Design and Web & App), `.md .txt
 .html`.
   - A tag on the top edge of Presentation, Design and Web & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
@@ -139,7 +139,7 @@ tabs show` and `Clear history keeps starred files` (`apps/web/tests/workspace-re
 order`, `sorting by name follows the interface language`, `stars of forgotten files
 are dropped`. Acceptance (`e2e/web/shell.spec.ts`): `a recent file can be starred,
 sorted by name and removed on its own`.
-  - **Design thumbnails.** An `.gladoffice` design (not a Slides deck, whose slides draw from
+  - **Design thumbnails.** A `.glad` design (not a Slides deck, whose slides draw from
     masters only the editor has) shows a small picture of its first page instead of the
     file-type tile. It is drawn in this browser, after Home has painted,
     one file at a time, and cached in browser storage (`shell.thumbnails`, keyed by the

@@ -293,4 +293,4 @@ view and others). All of them are in Slides today except the Paste Options float
 
 ### Artboard features the original never had
 
-A layers panel (rename, hide, lock, reorder), a command palette (Ctrl+K), a shortcuts sheet, a template gallery, bulk create from a spreadsheet, resized copies, design-wide recolor and palettes, image filters, QR codes, 1,600+ icons, equal-spacing snapping, auto-animate, and export to HTML, SVG and `.gladoffice`. They are not acceptance rows, but phase 8b should keep them.
+A layers panel (rename, hide, lock, reorder), a command palette (Ctrl+K), a shortcuts sheet, a template gallery, bulk create from a spreadsheet, resized copies, design-wide recolor and palettes, image filters, QR codes, 1,600+ icons, equal-spacing snapping, auto-animate, and export to HTML, SVG and `.glad`. They are not acceptance rows, but phase 8b should keep them.

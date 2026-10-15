@@ -26,7 +26,7 @@ const slides = [
 ]
 
 async function blankDeck(dir: string) {
-  const file = join(dir, 'deck.gladoffice')
+  const file = join(dir, 'deck.glad')
   const r = await run([
     'design',
     'create',
@@ -114,7 +114,7 @@ describe('design template tools', () => {
 
   it("apply-template keeps a design's content", async () => {
     const dir = tempDir()
-    const file = join(dir, 'flyer.gladoffice')
+    const file = join(dir, 'flyer.glad')
     expect(
       (await run(['design', 'create', '--blank', '794x1123', '--out', file, '--json'])).code,
     ).toBe(0)
@@ -171,7 +171,7 @@ describe('design template tools', () => {
 
   it('design write lays a website out with a website template', async () => {
     const dir = tempDir()
-    const file = join(dir, 'site.gladoffice')
+    const file = join(dir, 'site.glad')
     const created = await run([
       'design',
       'create',

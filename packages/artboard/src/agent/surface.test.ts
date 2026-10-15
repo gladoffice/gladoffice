@@ -178,7 +178,7 @@ describe('artboard agent surface', () => {
     })
     expect(fonts.ok && fonts.value.isError).toBeFalsy()
     const fontWarnings = fonts.ok ? JSON.parse(fonts.value.output).warnings : []
-    expect(fontWarnings.join('\n')).toContain('"Comic Sans MS" is not an GladOffice font')
+    expect(fontWarnings.join('\n')).toContain('"Comic Sans MS" is not a GladOffice font')
   })
 
   it('design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill', async () => {
@@ -241,7 +241,7 @@ describe('artboard agent surface', () => {
   })
 
   it('design validation rejects invalid edits even when IDs or values contain warning text', async () => {
-    for (const id of ['off-page', 'likely overflows', 'is not an GladOffice font']) {
+    for (const id of ['off-page', 'likely overflows', 'is not a GladOffice font']) {
       const doc = design()
       doc.pages[0]!.elements[0]!.id = id
       const { begin } = open(doc)

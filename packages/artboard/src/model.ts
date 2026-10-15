@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The artboard document model without the editor: types, `.gladoffice` files, rich-text
+// The artboard document model without the editor: types, `.glad` files, rich-text
 // runs, templates as documents, crop geometry and ids. No Svelte, so PPTX import and
 // export and other tools can use it outside the editor.
 export * from './types'

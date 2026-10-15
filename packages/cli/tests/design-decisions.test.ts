@@ -66,7 +66,7 @@ const DECK = 'presentation-alberta-living-ornament-g7026'
 
 async function writeDeck(env: NodeJS.ProcessEnv, topic?: string) {
   const dir = tempDir()
-  const file = join(dir, 'deck.gladoffice')
+  const file = join(dir, 'deck.glad')
   const created = await run(
     ['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', file, '--json'],
     { env },

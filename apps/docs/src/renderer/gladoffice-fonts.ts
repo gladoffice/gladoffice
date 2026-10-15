@@ -21,7 +21,7 @@ export function hostedFamily(name: string): string | null {
 }
 
 /**
- * The GladOffice family Docs draws for a font name, or null: not an GladOffice font, or a
+ * The GladOffice family Docs draws for a font name, or null: not a GladOffice font, or a
  * family Docs draws with a calibrated stand-in.
  */
 export function gladofficeFamily(name: string): string | null {
@@ -30,7 +30,7 @@ export function gladofficeFamily(name: string): string | null {
 }
 
 /**
- * Whether Docs lets an GladOffice family load (the shared picker's `loads`): not a family
+ * Whether Docs lets a GladOffice family load (the shared picker's `loads`): not a family
  * drawn with a calibrated stand-in. Drawing only: the name's availability is measured
  * here, before its faces are declared, so its chain and line height stay as they were.
  */
@@ -48,7 +48,7 @@ export function loadGladOfficeFonts(names: Iterable<string>): void {
   for (const name of names) if (gladofficeFontLoads(name)) void ensureFont(gladofficeFamily(name)!)
 }
 
-/** A choice for both slots: an East Asian name, or an GladOffice font for Chinese, Japanese or Korean. */
+/** A choice for both slots: an East Asian name, or a GladOffice font for Chinese, Japanese or Korean. */
 export function isEastAsianChoice(name: string): boolean {
   if (isEastAsianFontName(name)) return true
   const family = gladofficeFamily(name)

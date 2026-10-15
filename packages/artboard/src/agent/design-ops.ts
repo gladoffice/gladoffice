@@ -17,7 +17,7 @@ import { setShapeFill } from '../utils/fills'
 
 /**
  * The design op catalog (docs/spec/ai.md, Operation catalogs): reading and editing an
- * GladOffice design (`.gladoffice`: Design, Web & App, Slides). Shared by the CLI and MCP
+ * GladOffice design (`.glad`: Design, Web & App, Slides). Shared by the CLI and MCP
  * server (`gladoffice design read|apply`) and the artboard editor's agent. DOM-free and
  * Node-free: only the editor's own pure modules (model, factory, text runs).
  */
@@ -162,7 +162,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
 const pageRef = z
   .union([z.number().int().min(0), z.string()])
   .describe('0-based page index or page id')
-/** a plain colour, nothing a stylesheet could load (as .gladoffice files take them) */
+/** a plain colour, nothing a stylesheet could load (as .glad files take them) */
 const color = z
   .string()
   .regex(/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i)

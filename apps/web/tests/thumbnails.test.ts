@@ -7,7 +7,7 @@ import { Thumbnails, type ThumbnailCache } from '../src/thumbnails'
 
 const design = (id: string, lastModified = 1, size = 10): OfficeFile => ({
   id,
-  name: `${id}.gladoffice`,
+  name: `${id}.glad`,
   bytes: new Uint8Array(size),
   mimeType: 'application/json',
   lastModified,

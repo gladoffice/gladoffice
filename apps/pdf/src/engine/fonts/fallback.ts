@@ -2,11 +2,11 @@
  * Font programs for editing, decorations and OCR (docs/spec/fonts.md, PDF editor).
  *
  * Every program a document embeds is a subset made for the text it draws, never a whole
- * font file. Subsets come from the family the user chose (an GladOffice or device font,
+ * font file. Subsets come from the family the user chose (a GladOffice or device font,
  * through `sfntBytes`), from the regional CJK fallback (the GladOffice Noto Sans SC, TC or
  * JP) and from two bundled programs cut here (the Latin Noto Sans, the Rare Han).
  *
- * An GladOffice family is cut by unicode-range into several files and a font cannot be
+ * A GladOffice family is cut by unicode-range into several files and a font cannot be
  * merged back from them (PDFium embeds one font program per font), so each file the
  * text touches gives its own subset and its own PDF font: text that spans files is drawn
  * as one object per file (`fallbackSegments`). A file's subset grows with the characters
@@ -79,7 +79,7 @@ const programShelves = new WeakMap<FallbackFontSource, Shelf>();
 const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families;
 const gladofficeFonts = () => import('@gladoffice/fonts');
 
-/** Whether `family` is an GladOffice font (served from our origin). */
+/** Whether `family` is a GladOffice font (served from our origin). */
 export function isGladOfficeFamily(family: string): boolean {
   return !!HOSTED[family];
 }
@@ -94,7 +94,7 @@ async function subsetOf(bytes: Uint8Array, chars: string): Promise<Uint8Array> {
 
 const oneFile: () => Promise<FileOf> = async () => () => '';
 
-/** An GladOffice family's files, chosen as `sfntBytes` and the browser choose them. */
+/** A GladOffice family's files, chosen as `sfntBytes` and the browser choose them. */
 async function gladofficeFiles(family: string, weight: number): Promise<FileOf | null> {
   const { facesForWeight, familyFaces, inRange } = await gladofficeFonts();
   const list = await familyFaces(family);
@@ -351,7 +351,7 @@ export async function ensureFontsForText(text: string): Promise<void> {
 }
 
 /**
- * Prepare subsets of the chosen `family` (an GladOffice or device font) for `text`. Null
+ * Prepare subsets of the chosen `family` (a GladOffice or device font) for `text`. Null
  * when they are ready, or nothing is needed (a standard PDF font); else why not:
  * `restricted-license` or `unavailable` (offline, or a device font without access).
  */
@@ -366,7 +366,7 @@ export function familyFontReady(family: string): boolean {
 }
 
 /**
- * Whether edits in `family` should complete from its own face: an GladOffice family, one
+ * Whether edits in `family` should complete from its own face: a GladOffice family, one
  * already embedded, or an installed one the user has listed. Never prompts.
  */
 export function canEmbedFamily(family: string): boolean {

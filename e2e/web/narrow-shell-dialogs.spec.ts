@@ -144,7 +144,7 @@ test('Shell phone custom sizes and save formats remain usable', async ({ page },
   const next = page.waitForEvent('download')
   await clickReachable(design.getByRole('menuitem', { name: /^Save As/ }))
   const saved = await next
-  const path = info.outputPath('phone.gladoffice')
+  const path = info.outputPath('phone.glad')
   await saved.saveAs(path)
   expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 600, height: 400 })
   await clickReachable(page.locator('.brand'))

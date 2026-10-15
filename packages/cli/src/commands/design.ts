@@ -32,9 +32,9 @@ const VERBS = ['read', 'apply', 'check', 'create', 'search', 'apply-template', '
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
+    'Read, edit, check or create a GladOffice design (.glad: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
   usage:
-    'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.gladoffice> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.gladoffice> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
     { name: 'page', value: 'n', description: 'read: only this 0-based page' },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
@@ -43,7 +43,7 @@ export const designCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply/apply-template/write: write here instead of in place; create: the new .gladoffice (required)',
+        'apply/apply-template/write: write here instead of in place; create: the new .glad (required)',
     },
     { name: 'force', description: 'overwrite an existing --out file' },
     {

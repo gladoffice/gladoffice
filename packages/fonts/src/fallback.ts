@@ -3,7 +3,7 @@ import { HOSTED } from './hosted'
 import { FALLBACK_ORDER, fallbacksFor, scriptRuns } from './scripts.mjs'
 
 /**
- * Script fallback (docs/spec/fonts.md): an GladOffice family's coverage is known from its
+ * Script fallback (docs/spec/fonts.md): a GladOffice family's coverage is known from its
  * catalogue tags, so text in a script it lacks draws in the GladOffice fallback for that
  * script. Other families keep the system's fallback.
  */
@@ -18,7 +18,7 @@ export function fallbackRuns(family: string, text: string): { text: string; fami
   }))
 }
 
-/** The fallbacks `text` set in `family` needs (none for a family that is not an GladOffice font). */
+/** The fallbacks `text` set in `family` needs (none for a family that is not a GladOffice font). */
 export function fallbackFamilies(family: string, text: string): string[] {
   const info = HOSTED[family]
   return info ? fallbacksFor(info.subsets, text) : []

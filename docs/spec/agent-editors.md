@@ -32,7 +32,7 @@ editor yet" state disappears for these editors because the handle now has a surf
   saved document of any kind (design, site, app, deck) may name fonts that are not
   GladOffice fonts, such as a device font ([fonts.md](fonts.md)): each is a warning
   (code `font`: the device face draws it where installed, others may see a
-  substitute) and its script coverage is not checked. An GladOffice font may keep words
+  substitute) and its script coverage is not checked. A GladOffice font may keep words
   in another script among letters it draws (the script fallback draws them,
   [fonts.md](fonts.md)). Templates still need GladOffice fonts: any other family is an
   error. Validation returns errors and warnings

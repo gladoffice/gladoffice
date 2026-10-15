@@ -111,8 +111,8 @@ mod tests {
     fn preserves_existing_supported_formats_and_argument_order() {
         let scratch = Scratch::new();
         let files: Vec<String> = [
-            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "gladoffice", "md", "markdown", "txt",
-            "html", "htm", "svg", "json",
+            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "glad", "gladoffice", "md", "markdown",
+            "txt", "html", "htm", "svg", "json",
         ]
         .into_iter()
         .map(|extension| scratch.file(&format!("document.{extension}")))
@@ -175,8 +175,8 @@ mod tests {
         let names = ["hello.py", "main.js", "style.css", "config.yaml", "README"];
         let files: Vec<String> = names.iter().map(|name| scratch.file(name)).collect();
         let opened = openable_files(files.iter().map(PathBuf::from));
-        let args =
-            std::iter::once("gladoffice".to_string()).chain(names.iter().map(|name| name.to_string()));
+        let args = std::iter::once("gladoffice".to_string())
+            .chain(names.iter().map(|name| name.to_string()));
         let launched = openable_paths(args, &scratch.0);
         let mut queue = LaunchQueue::default();
         assert_eq!(queue.deliver(opened), None);

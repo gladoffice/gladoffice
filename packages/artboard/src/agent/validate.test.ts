@@ -26,7 +26,7 @@ describe('design_check', () => {
       doc.kind = kind
       const verdict = checkDesign(doc)
       expect(verdict.errors, kind).toEqual([])
-      expect(verdict.warnings.join(), kind).toMatch(/"Segoe UI" is not an GladOffice font/)
+      expect(verdict.warnings.join(), kind).toMatch(/"Segoe UI" is not a GladOffice font/)
     }
   })
 })

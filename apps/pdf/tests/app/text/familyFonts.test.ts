@@ -85,7 +85,7 @@ describe('family subsets', { timeout: 30_000 }, () => {
     expect(familyNeeds('Helvetica', 'Hello')).toBe(false);
   });
 
-  it("text across an GladOffice family's files is one object per file, and only the grown file is cut again", async () => {
+  it("text across a GladOffice family's files is one object per file, and only the grown file is cut again", async () => {
     expect(await ensureFamilyFont('Inter', 'Hi Привет')).toBeNull();
     expect(fallbackSegments('HiПривет', 'Inter')).toEqual(['Hi', 'Привет']);
     const latin = familyFontFor('Inter', 'Hi')!;

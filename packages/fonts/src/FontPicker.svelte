@@ -64,7 +64,7 @@
     /** set by a host without the search box: the highlighted family */
     activeFamily?: string | null
     /**
-     * Asked before the picker loads an GladOffice family (to preview or pick it); false
+     * Asked before the picker loads a GladOffice family (to preview or pick it); false
      * leaves it unloaded and its row in the UI font. Docs keeps its calibrated families.
      */
     loads?: (family: string) => boolean

@@ -215,7 +215,7 @@ export default {
   'Best for sharing': 'Terbaik untuk perkongsian',
   'Smaller file': 'Fail lebih kecil',
   'Print & multi-page': 'Cetak & berbilang halaman',
-  'Re-editable .gladoffice': '.gladoffice boleh diedit semula',
+  'Re-editable .glad': '.glad boleh diedit semula',
   Redo: 'Buat semula',
   Insert: 'Sisip',
   Edit: 'Edit',

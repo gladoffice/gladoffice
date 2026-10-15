@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The faces Export PDF embeds (docs/spec/fonts.md, Exports). Each family the pages draw
- * takes its bytes from `sfntBytes`: an GladOffice font, or a device font once the user has
+ * takes its bytes from `sfntBytes`: a GladOffice font, or a device font once the user has
  * granted access and its license allows embedding. A family without bytes is drawn in
  * the metric-compatible face the app ships (Calibri and Aptos → Carlito, Arial →
  * Liberation Sans, Times New Roman → Liberation Serif, Cambria → Caladea, Courier New →

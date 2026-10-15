@@ -45,7 +45,7 @@ export waits or renders cancels it.
 ## Faces
 
 Before the pages are read, the export asks `sfntBytes` (`@gladoffice/fonts`,
-docs/spec/fonts.md) for the document's own families that the sheets draw: an GladOffice
+docs/spec/fonts.md) for the document's own families that the sheets draw: a GladOffice
 font (one Docs draws in its own face, not a calibrated stand-in) or a device font the
 user has already granted Local Font Access to (never a prompt), at the weight drawn
 (regular or bold; a device font's italic cut for italic text), cut to the characters
@@ -60,7 +60,7 @@ maps to a face family, in order:
 
 | Document family                                                   | Embedded face        |
 | ----------------------------------------------------------------- | -------------------- |
-| An GladOffice or granted, embeddable device font                     | that font (subsets)  |
+| A GladOffice or granted, embeddable device font                     | that font (subsets)  |
 | Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito              |
 | Cambria, Caladea                                                  | Caladea              |
 | Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono      |

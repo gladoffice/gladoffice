@@ -216,7 +216,7 @@ export default {
   'Best for sharing': 'Tốt nhất để chia sẻ',
   'Smaller file': 'Tệp nhỏ hơn',
   'Print & multi-page': 'In ấn & nhiều trang',
-  'Re-editable .gladoffice': '.gladoffice có thể chỉnh sửa lại',
+  'Re-editable .glad': '.glad có thể chỉnh sửa lại',
   Redo: 'Làm lại',
   Insert: 'Chèn',
   Edit: 'Chỉnh sửa',

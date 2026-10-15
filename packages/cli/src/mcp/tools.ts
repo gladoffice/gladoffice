@@ -411,8 +411,8 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of an GladOffice design (.gladoffice: Design, Web & App, Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
-    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
+      'Pages and elements of a GladOffice design (.glad: Design, Web & App, Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
+    positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: ['page'],
   },
   {
@@ -420,10 +420,10 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .gladoffice design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
+      'Edit a .glad design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
       READ_THEN_APPLY +
       'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
-    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
+    positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
         key: 'ops',
@@ -443,21 +443,21 @@ export const TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Validate a .gladoffice design with the validator the template library uses in CI: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), estimated text overflow and off-page elements are warnings.',
-    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
+      'Validate a .glad design with the validator the template library uses in CI: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), estimated text overflow and off-page elements are warnings.',
+    positionals: [{ key: 'file', description: 'path of the .glad' }],
   },
   {
     name: 'design_create',
     command: 'design',
     verb: 'create',
     description:
-      'Create a .gladoffice design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
       'name',
       { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
-      { key: 'out', description: 'output .gladoffice path (required)', required: true },
+      { key: 'out', description: 'output .glad path (required)', required: true },
       'force',
     ],
   },
@@ -490,8 +490,8 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .gladoffice design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sampleContent, or an empty design, takes the template whole.',
-    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
+      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sampleContent, or an empty design, takes the template whole.',
+    positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
         key: 'id',
@@ -510,7 +510,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'write',
     description:
       "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Pages without a role get one by Jev when configured, else by the rules. Replaces every page.",
-    positionals: [{ key: 'file', description: 'path of the .gladoffice document' }],
+    positionals: [{ key: 'file', description: 'path of the .glad document' }],
     options: [
       {
         key: 'pages',

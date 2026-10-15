@@ -115,13 +115,13 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
       run(['design', 'create', '--template', join(inside, 't.json'), '--out', out, '--json'], {
         env: e,
       })
-    const refused = await create(env({ GLADOFFICE_ALLOWED_ROOTS: inside }), join(inside, 'a.gladoffice'))
+    const refused = await create(env({ GLADOFFICE_ALLOWED_ROOTS: inside }), join(inside, 'a.glad'))
     expect(refused.code).toBe(2)
     expect(refused.json().message).toContain('refusing to read')
-    expect(existsSync(join(inside, 'a.gladoffice'))).toBe(false)
-    const ok = await create(env({ GLADOFFICE_ALLOWED_ROOTS: root }), join(inside, 'b.gladoffice'))
+    expect(existsSync(join(inside, 'a.glad'))).toBe(false)
+    const ok = await create(env({ GLADOFFICE_ALLOWED_ROOTS: root }), join(inside, 'b.glad'))
     expect(ok.code, ok.stdout).toBe(0)
-    expect(readFileSync(join(inside, 'b.gladoffice'), 'utf8')).toContain('data:image/svg+xml')
+    expect(readFileSync(join(inside, 'b.glad'), 'utf8')).toContain('data:image/svg+xml')
   })
 
   it('applies to image files referenced from slide ops', async () => {

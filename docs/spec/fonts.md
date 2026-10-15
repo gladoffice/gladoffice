@@ -26,7 +26,7 @@ visible):
   - Once access is granted, every installed family is listed, deduplicated with the
     probed ones. Code that must never prompt (exports, `sfntBytes`) reads device fonts
     only when access is already granted.
-  - A family that is also an GladOffice font is listed only under GladOffice fonts: that is
+  - A family that is also a GladOffice font is listed only under GladOffice fonts: that is
     the face the editors draw.
 - **GladOffice fonts**: the self-hosted families in `packages/fonts` (fetched from Google
   Fonts at authoring time only, served from our origin). They are always available and
@@ -68,7 +68,7 @@ Acceptance:
 - device fonts: the probe list, `queryLocalFonts` access and `FontData.blob()` bytes
   (moved from `apps/pdf/src/engine/text/util/localFonts.ts`), matching a face inside a
   collection (`.ttc`) by its PostScript name;
-- `sfntBytes(family, weight, text)`: the bytes PDF writers need. For an GladOffice font it
+- `sfntBytes(family, weight, text)`: the bytes PDF writers need. For a GladOffice font it
   decodes WOFF2 to TrueType/OpenType (`src/woff2.ts`: fontkit's WOFF2 reader and Brotli
   decoder, and our own rebuild of the transformed `glyf` and `loca` tables; a
   WebAssembly build of Google's woff2 cannot run under the app's CSP, since its embind
@@ -98,12 +98,12 @@ Acceptance:
 ## Rendering and saving, per editor
 
 A document always stores the family **name** the user chose. Editors render it with the
-GladOffice face when the name is an GladOffice family, with the device face when installed,
+GladOffice face when the name is a GladOffice family, with the device face when installed,
 and otherwise with the existing fallback rules (metric-compatible Office faces, then
 script fallbacks).
 
 - **Docs.**
-  - Picking an GladOffice font loads it and redraws the affected text. A document that
+  - Picking a GladOffice font loads it and redraws the affected text. A document that
     names one loads it on open.
   - Families that Docs already maps to calibrated, size-adjusted faces for Word layout
     parity (the `* GO` aliases, `lineHeightFactor` in `packages/docs-core/src/line-metrics.ts`)
@@ -118,7 +118,7 @@ script fallbacks).
   - The ribbon's font box and Format Cells' Font tab are the shared picker, loaded when
     one first opens (never in the first-open bundle). Opening Format Cells lists no
     device fonts by itself.
-  - Picking an GladOffice font awaits its load (regular and bold, for the characters the
+  - Picking a GladOffice font awaits its load (regular and bold, for the characters the
     selection holds) before the format applies, then clears Univer's font measurement
     cache and redraws the grid. Opening a workbook loads the GladOffice fonts its cells
     name, for the characters they hold, before the range paints. A cell that gets an
@@ -131,13 +131,13 @@ script fallbacks).
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
     uses.
-  - Export PDF takes each family's bytes from `sfntBytes` (an GladOffice font, or a
+  - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
     Text no face covers falls back to GladOffice Noto Sans SC, TC, JP and KR, the UI
     language's script first.
 - **Design, Web & App, Slides.**
-  - The picker adds the device group. `.gladoffice` stores the name.
+  - The picker adds the device group. `.glad` stores the name.
   - An installed family draws in its device face, also an Office family the editor
     would otherwise draw in its metric-compatible face (Calibri: Carlito). A deck's
     import report names only the families that neither a deck's own fonts, the
@@ -164,7 +164,7 @@ script fallbacks).
       Noto Sans SC, TC and JP draw 0, 33 and 383 of them, the best single GladOffice
       family (Cactus Classical Serif) 27,068, and all GladOffice families together
       28,105; 32,212 are in none.
-  - PDFium embeds one font program per PDF font, and the files of an GladOffice family
+  - PDFium embeds one font program per PDF font, and the files of a GladOffice family
     cannot be merged, so each file the text touches is its own PDF font: text that
     spans files is drawn as consecutive text objects, one per file. Each file's subset
     grows with the characters asked of it; a grown subset is a new PDF font, so text
@@ -173,7 +173,7 @@ script fallbacks).
   - The subsets are prepared before an edit applies: picking a family waits for them,
     and so does typing in a run already drawn in its family's own face. An existing
     text object keeps its own embedded font for the glyphs that font has; the rest come
-    from the run's family when it is an GladOffice font or an installed one the user has
+    from the run's family when it is a GladOffice font or an installed one the user has
     listed (prepared in the background once the run is selected, so typing never waits
     for it), else from the fallbacks.
   - A device font that cannot be read (Local Font Access not granted) or whose license
@@ -182,23 +182,23 @@ script fallbacks).
 
 Acceptance:
 
-- `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
+- `picking a GladOffice font in Docs renders it and keeps calibrated families' layout`
 - `Docs font dialogs list an Office font only when it is installed or the document uses it`
 - `the marker font field lists the document's fonts and no uninstalled Office font`
 - `the ribbon font box applies an Office font that is not installed`
-- `Sheets redraws cells in an GladOffice font once it has loaded`
-- `a cell pasted in an GladOffice font draws in that font`
-- `a workbook naming an GladOffice font prints in that font`
+- `Sheets redraws cells in a GladOffice font once it has loaded`
+- `a cell pasted in a GladOffice font draws in that font`
+- `a workbook naming a GladOffice font prints in that font`
 - `a design may use a device font with a warning; a template may not`
 - `an installed family draws in its device face and is not reported missing`
-- `the PDF editor embeds a subset of an GladOffice or device font, never the whole file`
+- `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
 
 ## Script fallback (Design, Web & App, Slides)
 
 A text box has one family, but its text may mix scripts: a Chinese translation keeps an
 Arabic shop name, Thai or Devanagari words, Greek letters or Arabic-Indic digits from
-the source. When the box's family is an GladOffice font and lacks a script the text uses,
+the source. When the box's family is a GladOffice font and lacks a script the text uses,
 the characters of that script draw in the GladOffice fallback for the script, on screen
 and in every export alike:
 
@@ -221,7 +221,7 @@ and in every export alike:
   Unicode `Script` property; a combining mark (`Inherited`) goes with the character
   before it, and punctuation, spaces and digits shared by all scripts (`Common`) stay in
   the box's own family. The fallbacks are sans faces whatever the family's category.
-- **Screen:** the CSS `font-family` of a run in an GladOffice family is the family, then
+- **Screen:** the CSS `font-family` of a run in a GladOffice family is the family, then
   the fallbacks in the order Noto Sans, Noto Sans Arabic, Heebo, Noto Sans Thai, Noto
   Sans Devanagari, Noto Sans SC, Noto Sans JP, Noto Sans KR, then `sans-serif`
   (`fontStack`). A fallback is declared (and its files fetched) only when some text on
@@ -270,11 +270,11 @@ and in every export alike:
   the missing-font notices never list them.
 - The template validator stays strict: a template's own text is set in a family that
   draws its scripts (one font per box, chosen for its script). A saved document (and
-  `design_check`) accepts a box in an GladOffice font that keeps words in another script
+  `design_check`) accepts a box in a GladOffice font that keeps words in another script
   among letters the family draws itself (the fallbacks draw them); a box whose letters
   are all in scripts its family lacks is still an error, so a font is chosen for the
   text's own script. A translation keeps a text when its family and the fallbacks draw
-  it (template-semantics.md, Translations). Acceptance: `a document in an GladOffice font
+  it (template-semantics.md, Translations). Acceptance: `a document in a GladOffice font
 may keep words in another script; a template may not`.
 
 Acceptance:
@@ -308,7 +308,7 @@ Acceptance:
   carries are not embedded either and are named too; the system emoji font and CSS
   generic families never are. The HTML export's README marks the families it does not
   carry.
-- **PDF** (Docs, Sheets, Design, Slides export, and the PDF editor): text in an GladOffice
+- **PDF** (Docs, Sheets, Design, Slides export, and the PDF editor): text in a GladOffice
   or embeddable device font is real, selectable text in a subset of that face. When no
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;

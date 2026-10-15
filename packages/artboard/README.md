@@ -8,9 +8,9 @@ artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in 
 ## Entry points
 
 - `@gladoffice/artboard/mount`: `mountEditor(container, context)`, the editor contract of
-  `docs/spec/architecture.md`. It opens `context.file` (`.gladoffice`), or a design made from
+  `docs/spec/architecture.md`. It opens `context.file` (`.glad`), or a design made from
   `context.template` (a template id, with `context.templates`), or a blank design
-  (`context.blank`). `save()` returns the `.gladoffice` bytes; one editor is mounted at a time.
+  (`context.blank`). `save()` returns the `.glad` bytes; one editor is mounted at a time.
 - `@gladoffice/artboard/gallery`: `TemplateGallery`, `TemplateStrip`, `pickOnePerCategory`,
   `setLang`, `setTheme`. They take a `TemplateLibrary` (`templateLibrary` from
   `@gladoffice/templates`) and an `onOpen` callback.
@@ -40,6 +40,6 @@ other 20 languages and load on demand. Template content stays in English, French
 
 ## Dev harness
 
-`bun run --filter @gladoffice/artboard dev` serves `dev/` on port 4177: blank, template and `.gladoffice`
+`bun run --filter @gladoffice/artboard dev` serves `dev/` on port 4177: blank, template and `.glad`
 documents, save and reopen, language and theme switches, and the template gallery.
 `dev/render.html` is the page `packages/templates/tools/render.mjs` drives.

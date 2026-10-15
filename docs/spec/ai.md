@@ -52,7 +52,7 @@ panel language, never as host text`.
     closed on its own.
   - The panel never saves files; saving stays a user action.
 - **Generation.**
-  - "Describe a design or deck" asks the provider for an `.gladoffice` document that follows
+  - "Describe a design or deck" asks the provider for a `.glad` document that follows
     the template schema in `packages/templates`.
   - The result is validated with the same validator CI uses.
   - Images are placeholders unless the user supplies them.
@@ -238,7 +238,7 @@ their page roles` (CLI).
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
     `still serves the MCP SDK client without a token`).
 - **Added:**
-  - `design read|apply|check|create` for `.gladoffice`. Ops: `addElement`, `updateElement`,
+  - `design read|apply|check|create` for `.glad`. Ops: `addElement`, `updateElement`,
     `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
     `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.

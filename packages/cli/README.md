@@ -3,7 +3,7 @@
 # gladoffice
 
 `gladoffice` reads, creates and edits Word, Excel, PowerPoint, PDF, GladOffice
-design (`.gladoffice`) and plain text files from the command line, and serves the
+design (`.glad`) and plain text files from the command line, and serves the
 same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
 Gemini CLI, …) can work on documents on disk. It runs the engines of the
 [GladOffice](https://gladoffice.com) office suite in plain Node: no desktop app, no
@@ -55,15 +55,15 @@ gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [-
 gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
 
-gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.gladoffice
-gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.gladoffice   # a library id (repository checkout) or a template .json
-gladoffice design read launch.gladoffice [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
-gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
-gladoffice design check launch.gladoffice --json                   # the template validator CI runs
+gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
+gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
+gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}; a legacy .gladoffice file reads the same
+gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
+gladoffice design check launch.glad --json                   # the template validator CI runs
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
-gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # keeps the content (a template of its kind)
-gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # pages by role, laid out with a template
-GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=… gladoffice design write deck.gladoffice --content slides.json --template <id>   # page roles decided by Jev
+gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
+gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
+GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=… gladoffice design write deck.glad --content slides.json --template <id>   # page roles decided by Jev
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -92,9 +92,9 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
 write what applied and answer `status: "partial"`.
 
-### Designs (`.gladoffice`)
+### Designs (`.glad`)
 
-`.gladoffice` is the JSON project the GladOffice Design, Web & App and Slides
+`.glad` is the JSON project the GladOffice Design, Web & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (atomic):
 
@@ -114,7 +114,7 @@ copy of the document (atomic):
 
 `page` is a 0-based index or a page id. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
-validator the template library runs in CI (a font that is not an GladOffice font,
+validator the template library runs in CI (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings). Template ids resolve inside
 a checkout of the GladOffice repository; the npm package does not carry the
 library (about 80 MB), so pass a template `.json` path elsewhere.

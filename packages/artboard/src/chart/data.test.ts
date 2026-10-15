@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Charts (docs/spec/editors.md, Charts): data edits, undo and the .gladoffice format.
+// Charts (docs/spec/editors.md, Charts): data edits, undo and the .glad format.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'

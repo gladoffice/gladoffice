@@ -109,7 +109,7 @@ test('opening a workbook loads the GladOffice fonts its cells name', async ({ pa
   for (const source of sources) expect(new URL(source).origin).toBe(new URL(page.url()).origin)
 })
 
-test('the ribbon font box picks an GladOffice font through the shared picker', async ({ page }) => {
+test('the ribbon font box picks a GladOffice font through the shared picker', async ({ page }) => {
   const { frame, sheets } = await openFontWorkbook(page)
   await frame
     .locator('canvas[id^="univer-sheet-main-canvas"]')
@@ -124,7 +124,7 @@ test('the ribbon font box picks an GladOffice font through the shared picker', a
   expect(await sheets.evaluate(() => document.fonts.check('11pt "Lobster Two"', 'A'))).toBe(true)
 })
 
-test('a cell pasted in an GladOffice font draws in that font', async ({ page, browserName }) => {
+test('a cell pasted in a GladOffice font draws in that font', async ({ page, browserName }) => {
   const { frame, sheets } = await openFontWorkbook(page)
   const html = `<table><tr><td style="font-family:'Lobster Two'">Pasted</td></tr></table>`
   if (browserName !== 'webkit') {
@@ -176,7 +176,7 @@ test('a cell pasted in an GladOffice font draws in that font', async ({ page, br
   )
 })
 
-test('a workbook naming an GladOffice font prints in that font', async ({ page }) => {
+test('a workbook naming a GladOffice font prints in that font', async ({ page }) => {
   const { frame } = await openFontWorkbook(page)
   await fileMenu(frame, /^Print/)
   const handle = await frame.locator('iframe.sheets-print').elementHandle()
@@ -230,6 +230,6 @@ test("an export without a font's bytes names the font in its notice", async ({ p
   const status = frame.locator('.status-msg')
   await expect(status).toContainText('fonts.pdf')
   await expect(status).toContainText(MISSING)
-  // an GladOffice font always has its bytes
+  // a GladOffice font always has its bytes
   await expect(status).not.toContainText('Pacifico')
 })

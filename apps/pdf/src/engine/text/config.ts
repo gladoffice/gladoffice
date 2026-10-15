@@ -10,7 +10,7 @@ export interface FontProgramCache {
 }
 
 export interface FallbackFontSource {
-  /** An GladOffice family, read through `sfntBytes` (the regional CJK fallbacks). */
+  /** A GladOffice family, read through `sfntBytes` (the regional CJK fallbacks). */
   family?: string;
   bytes?: Uint8Array;
   url?: string;

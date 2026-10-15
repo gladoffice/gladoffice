@@ -65,7 +65,7 @@ describe('validator: text runs (schema 2)', () => {
     const errors = verdict.errors.join('\n')
     // a saved document may name a device font: a warning
     expect(verdict.warnings.map((w: { message: string }) => w.message).join('\n')).toContain(
-      'run font "Comic Nope" is not an GladOffice font',
+      'run font "Comic Nope" is not a GladOffice font',
     )
     expect(errors).toContain('invalid color "reddish"')
     expect(errors).toContain('run fontSize out of range')

@@ -144,7 +144,7 @@ describe('fallbackFamilyFor', { timeout: 30_000 }, () => {
 });
 
 describe('canEmbedFamily', () => {
-  it("completes the document's own families from an GladOffice or listed device face, exactly", async () => {
+  it("completes the document's own families from a GladOffice or listed device face, exactly", async () => {
     expect(canEmbedFamily('Calibri')).toBe(false);
     stubQueryLocalFonts(CALIBRI);
     await listAllDeviceFonts();

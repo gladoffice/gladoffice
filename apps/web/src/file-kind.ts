@@ -18,12 +18,12 @@ export const homeCategories: {
   { id: 'sheets', kind: 'sheets', formats: ['.xlsx', '.csv', '.ods'] },
   { id: 'slides', kind: 'slides', formats: ['.pptx'] },
   { id: 'pdf', kind: 'pdf', formats: ['.pdf'] },
-  { id: 'design', kind: 'design', formats: ['.gladoffice'] },
+  { id: 'design', kind: 'design', formats: ['.glad'] },
   {
     id: 'web',
     kind: 'design',
     blank: { kind: 'site', width: 1440, height: 1024 },
-    formats: ['.gladoffice'],
+    formats: ['.glad'],
   },
   { id: 'code', kind: 'code', formats: ['.md', '.txt', '.html'] },
 ]
@@ -57,7 +57,8 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
   // ppt and odp open through the office converter (docs/spec/editors.md)
   slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx', 'ppt', 'odp'] },
   pdf: { extensions: ['pdf'] },
-  design: { extensions: ['gladoffice'] },
+  // .gladoffice is the format's name before GladOffice (docs/spec/editors.md, Design)
+  design: { extensions: ['glad', 'gladoffice'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     extensions: [
@@ -130,6 +131,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.ms-excel.template.macroenabled.12': 'sheets',
     'application/pdf': 'pdf',
     'application/vnd.gladoffice+json': 'design',
+    'application/vnd.gladoffice+json': 'design',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
@@ -182,7 +184,7 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
 }
 
 /**
- * Whether an .gladoffice file holds a deck (docs/spec/shell.md). Only the document's own
+ * Whether a .glad file holds a deck (docs/spec/shell.md). Only the document's own
  * `kind` takes this value; inside a text value the quotes would be escaped.
  */
 const isDeck = (bytes: Uint8Array) => /"kind"\s*:\s*"deck"/.test(new TextDecoder().decode(bytes))

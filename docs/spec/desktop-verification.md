@@ -31,7 +31,8 @@ resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
 
 - `resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
-  This package-owned shared-MIME definition binds `*.gladoffice` case-insensitively to
+  This package-owned shared-MIME definition binds `*.glad` and the legacy `*.gladoffice`
+  (the format's name before GladOffice) case-insensitively to
   `application/vnd.gladoffice+json`, with `application/json` as its superclass.
   It does not redefine system MIME types, install generated MIME caches, set a
   default application or add maintainer scripts. The distribution's shared-MIME
@@ -110,7 +111,7 @@ covers Linux; macOS/Windows remain pending their platform checks. The `.deb`
 inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
 Run it from the exact source/build checkout used for the artifact; an unrelated
 `dist/licenses` directory cannot establish provenance. Its tests create small synthetic packages with the host's existing `true` binary;
-they verify the inspector, not an GladOffice release artifact. The package is never
+they verify the inspector, not a GladOffice release artifact. The package is never
 installed and the copied binary is never executed.
 
 The coordinator may add the Node tests to desktop CI before the Cargo tests and

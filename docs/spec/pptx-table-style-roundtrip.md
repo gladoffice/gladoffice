@@ -131,7 +131,7 @@ These are package-level preservation checks, not new canvas image-fill rendering
 
 The recovered resource change is verified; the recovery WIP checkpoint is resolved.
 On the table worktree, the complete `pptx-artboard` suite passes 126 ordinary tests
-plus the one expected-failure reproduction of the pre-existing `.gladoffice` text sanitizer
+plus the one expected-failure reproduction of the pre-existing `.glad` text sanitizer
 issue above. This includes nine image resource tests and the enabled local fixture
 corpus. Real `xmllint` schema validation is available and used. Eight independent
 fresh/patch probes also verify image bytes, MIME types, separate slide/style scopes,

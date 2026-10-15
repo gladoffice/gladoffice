@@ -31,7 +31,7 @@ const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
-/** .gladoffice project files — plain JSON snapshots of the document model, schema 3. */
+/** .glad project files — plain JSON snapshots of the document model, schema 3. */
 
 /** Serialize a document for saving: an unchanged document gives the same text (edits stamp
  * `updatedAt`, saving does not). */
@@ -818,10 +818,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate an .gladoffice file. Throws on anything malformed. */
+/** Parse + validate a .glad file. Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
   const fail = (): never => {
-    throw new Error('Not a valid .gladoffice design file')
+    throw new Error('Not a valid .glad design file')
   }
 
   let raw: unknown

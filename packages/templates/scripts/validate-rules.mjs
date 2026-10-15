@@ -191,7 +191,7 @@ function checkFont(errors, family, where, cat, what = 'font') {
   if (cat.fallbackFonts && typeof family === 'string' && family)
     cat.warnings.push({
       code: 'font',
-      message: `${where}: ${what} "${family}" is not an GladOffice font; devices without it show a substitute`,
+      message: `${where}: ${what} "${family}" is not a GladOffice font; devices without it show a substitute`,
     })
   else errors.push(`${where}: unknown ${what} "${family}"`)
   return false
@@ -350,7 +350,7 @@ function checkElement(errors, el, W, H, path, cat) {
       checkColor(errors, el.color, where)
       // script/font coverage: a template's box is set in a family that draws its scripts
       const checkScripts = (family, text) => {
-        // a font that is not an GladOffice font has no script data here: nothing to check
+        // a font that is not a GladOffice font has no script data here: nothing to check
         if (cat.fallbackFonts && !cat.FONTS.has(family)) return
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
         // a document's box may keep words in another script among letters its family
@@ -641,7 +641,7 @@ export function validatePages(
   return { errors, warnings }
 }
 
-/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
+/** Validate one saved design document (.glad content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   const errors = []
   // schema 2 added text runs, schema 3 vertical alignment and hidden slides; older

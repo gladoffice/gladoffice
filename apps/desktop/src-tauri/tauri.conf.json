@@ -169,7 +169,7 @@
         "role": "Editor"
       },
       {
-        "ext": ["gladoffice"],
+        "ext": ["glad", "gladoffice"],
         "name": "GladOffice document",
         "mimeType": "application/vnd.gladoffice+json",
         "role": "Editor"

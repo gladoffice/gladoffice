@@ -8,7 +8,7 @@ import { createShape, createText } from '../../artboard/src/utils/factory'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
-  const file = join(dir, 'poster.gladoffice')
+  const file = join(dir, 'poster.glad')
   const r = await run([
     'design',
     'create',
@@ -346,6 +346,17 @@ describe('gladoffice design', () => {
     ).toEqual(['#ff2222', '#ff2222'])
   })
 
+  it('design read accepts a legacy .gladoffice file', async () => {
+    const dir = tempDir()
+    const legacy = join(dir, 'poster.gladoffice')
+    writeFileSync(legacy, readFileSync(await blank(dir)))
+    const detail = await read(legacy)
+    expect(detail.pages).toHaveLength(1)
+    const result = await apply(legacy, [{ op: 'setFill', page: 0, fill: '#101820' }])
+    expect(result.code, result.stdout).toBe(0)
+    expect((await run(['design', 'check', legacy, '--json'])).code).toBe(0)
+  })
+
   it('checks a design with the template validator', async () => {
     const dir = tempDir()
     const file = await blank(dir)
@@ -362,16 +373,16 @@ describe('gladoffice design', () => {
     expect(issues.counts.error).toBe(1)
     const messages = issues.issues.map((i: { message: string }) => i.message).join('\n')
     expect(messages).toContain('invalid color "reddish"')
-    // a font that is not an GladOffice font (a device font) is a warning
+    // a font that is not a GladOffice font (a device font) is a warning
     expect(issues.issues).toContainEqual(
       expect.objectContaining({
         code: 'font',
         level: 'warning',
-        message: expect.stringContaining('"Comic Nope" is not an GladOffice font'),
+        message: expect.stringContaining('"Comic Nope" is not a GladOffice font'),
       }),
     )
 
-    const broken = join(dir, 'broken.gladoffice')
+    const broken = join(dir, 'broken.glad')
     writeFileSync(broken, '{"schema":2}')
     const parsed = (await run(['design', 'check', broken, '--json'])).json().detail
     expect(parsed.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
@@ -391,7 +402,7 @@ describe('gladoffice design', () => {
 
   it('creates a design from a library template with its images inlined', async () => {
     const dir = tempDir()
-    const out = join(dir, 'app.gladoffice')
+    const out = join(dir, 'app.glad')
     const r = await run([
       'design',
       'create',
@@ -419,7 +430,7 @@ describe('gladoffice design', () => {
       '--template',
       'mobile-app-fitnes',
       '--out',
-      join(dir, 'x.gladoffice'),
+      join(dir, 'x.glad'),
       '--json',
     ])
     expect(typo.json()).toMatchObject({ error: 'file_not_found' })
@@ -431,7 +442,7 @@ describe('gladoffice design', () => {
       '--template',
       'x',
       '--out',
-      join(dir, 'y.gladoffice'),
+      join(dir, 'y.glad'),
       '--json',
     ])
     expect(both.code).toBe(1)
@@ -441,7 +452,7 @@ describe('gladoffice design', () => {
       '--blank',
       '10x10',
       '--out',
-      join(dir, 'z.gladoffice'),
+      join(dir, 'z.glad'),
       '--json',
     ])
     expect(size.json().error).toBe('invalid_argument')

@@ -37,5 +37,5 @@ export function validatePages(
     requireRoles?: boolean
   },
 ): ValidationResult
-/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
+/** Validate one saved design document (.glad content), separating errors from warnings. */
 export function validateDocument(doc: unknown, cat: ValidationCatalog): ValidationResult

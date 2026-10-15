@@ -424,7 +424,7 @@ describe('background pictures in SVG', () => {
 describe('untrusted numbers never reach markup', () => {
   const payload = '2"/><image href="x" onerror="window.__pwned=1"/><path d="'
 
-  it('a crafted stroke width in an .gladoffice file cannot inject markup into a connector', () => {
+  it('a crafted stroke width in a .glad file cannot inject markup into a connector', () => {
     const doc = createDocument({ width: 800, height: 600 })
     const line = createLine({ id: 'l', connector: { kind: 'straight' } })
     doc.pages[0].elements = [line]

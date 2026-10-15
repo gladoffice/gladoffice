@@ -7,7 +7,7 @@ archives omit a full conventional license file. `provenance.json` binds each
 supplement to its exact crate version, published Git revision, declared license
 expression and original text SHA-256. The generator verifies all four before using
 it and never fetches legal text during a build. Source texts are preserved as
-received; do not insert an GladOffice MIT header into third-party license files.
+received; do not insert a GladOffice MIT header into third-party license files.
 
 - alloc-stdlib 0.3.0: upstream repository-root BSD-3-Clause text at the published
   revision, fetched from the official Dropbox repository.

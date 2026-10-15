@@ -63,7 +63,7 @@ shape daily work:
 - **Tooling:** Bun is the package manager (2026-10-11); ESLint and Prettier stay,
   with caches (Biome cannot check Svelte templates or format Markdown yet).
 - **Never released**, so renamed formats, settings keys and providers are not
-  migrated (`.oab` → `.gladoffice`, `aidocs.*` → `gladoffice-docs.*`, the retired hosted
+  migrated (`.oab` → `.glad`, `aidocs.*` → `gladoffice-docs.*`, the retired hosted
   AI provider).
 
 ## 3. Subsystems: what is not obvious from the code

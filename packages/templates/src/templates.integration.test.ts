@@ -32,7 +32,7 @@ beforeEach(() => {
   editor.loadDoc(createDocument({ width: 100, height: 100 }))
 })
 
-describe('every template loads into the real editor store and survives an .gladoffice round-trip', () => {
+describe('every template loads into the real editor store and survives a .glad round-trip', () => {
   it.each(templates.map((t) => [t.id, t] as [string, Template]))('%s', (_id, template) => {
     const doc = docFromTemplate(template)
 
@@ -52,7 +52,7 @@ describe('every template loads into the real editor store and survives an .glado
       expect(countElements(p.elements)).toBe(countElements(template.pages[i].elements))
     })
 
-    // 3) .gladoffice serialize → parse is lossless for the document shape (and never throws)
+    // 3) .glad serialize → parse is lossless for the document shape (and never throws)
     const parsed = parseGladOfficeFile(serializeDoc(doc))
     expect(parsed.width).toBe(template.width)
     expect(parsed.height).toBe(template.height)

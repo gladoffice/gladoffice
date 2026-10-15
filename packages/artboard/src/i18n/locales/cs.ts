@@ -216,7 +216,7 @@ export default {
   'Best for sharing': 'Nejlepší pro sdílení',
   'Smaller file': 'Menší soubor',
   'Print & multi-page': 'Tisk a více stránek',
-  'Re-editable .gladoffice': 'Znovu upravitelný .gladoffice',
+  'Re-editable .glad': 'Znovu upravitelný .glad',
   Redo: 'Znovu',
   Insert: 'Vložit',
   Edit: 'Úpravy',

@@ -17,7 +17,7 @@ export const pickerTranslate =
     chrome.t(source as ChromeKey, params)
 
 /**
- * Loads an GladOffice family's faces for the selection's characters (regular and bold),
+ * Loads a GladOffice family's faces for the selection's characters (regular and bold),
  * so cells never lay out in the fallback face. Any other name returns at once.
  */
 export async function loadPickedFont(chrome: SheetsChrome, family: string): Promise<void> {

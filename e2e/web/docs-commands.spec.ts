@@ -217,7 +217,7 @@ test('Docs print shortcut reaches browser printing from the editor and the page 
   // over the lower-right dialog buttons. Close it through its visible control.
   const updateNotice = page
     .locator('#notices .notice')
-    .filter({ hasText: 'An GladOffice update is ready.' })
+    .filter({ hasText: 'A GladOffice update is ready.' })
   if (await updateNotice.isVisible()) {
     await updateNotice.getByRole('button', { name: 'Dismiss notification' }).click()
   }

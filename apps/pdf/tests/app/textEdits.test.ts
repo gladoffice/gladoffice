@@ -158,7 +158,7 @@ describe('edits waiting for a font', () => {
   it("typing in a document's own GladOffice family never waits; a chosen family does", async () => {
     resetFallbackFonts();
     serveOwnOrigin();
-    // a document run named after an GladOffice font: edited at once, its face warmed meanwhile
+    // a document run named after a GladOffice font: edited at once, its face warmed meanwhile
     const edit = vi.fn();
     withTextFonts('Grape', edit, 'Gap', 'Inter');
     expect(edit).toHaveBeenCalledTimes(1);

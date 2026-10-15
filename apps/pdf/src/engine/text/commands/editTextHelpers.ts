@@ -697,7 +697,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       return ptr;
     };
     const emitSubstitute = (): number => {
-      // A prepared subset of the chosen family (an GladOffice or device font)
+      // A prepared subset of the chosen family (a GladOffice or device font)
       // emits in its REAL face. Standard names skip this, and text no subset
       // draws returns 0, so the fallbacks below take over.
       if (embedFamily) {

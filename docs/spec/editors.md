@@ -878,7 +878,7 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     `packages/pptx-artboard`). Anything it cannot represent is listed in an import
     report. Opening a `.pptx` in Slides is step 5.
   - **PPTX export:** maps back through `pptx-engine` (`packages/pptx-artboard`, mapping
-    in [pptx-mapping.md](pptx-mapping.md)); `.gladoffice` stays the lossless format. A deck's
+    in [pptx-mapping.md](pptx-mapping.md)); `.glad` stays the lossless format. A deck's
     Export dialog starts on PowerPoint. Export writes the slide size and order,
     backgrounds, text boxes with every run's style, pictures with crop, flips and
     rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
@@ -891,19 +891,19 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
     reorder, duplicate, delete, add a slide) instead of the bottom page strip;
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
-    collapsible; notes are `Page.notes` (plain text) and travel in `.gladoffice`;
+    collapsible; notes are `Page.notes` (plain text) and travel in `.glad`;
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
-    deck saves as `.gladoffice`; Export writes PowerPoint. However it was started (Home,
+    deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
     the command palette), it is named as the shell's tab is, "Untitled presentation" in
-    the interface language, so its first save suggests `Untitled presentation.gladoffice`.
+    the interface language, so its first save suggests `Untitled presentation.glad`.
     Taking a template whole names a document that still has its untitled name after the
     template, as it does a design. Acceptance: `a new deck saves as Untitled
-presentation.gladoffice` (`e2e/web/design.spec.ts`), `a new Slides tab starts a named
+presentation.glad` (`e2e/web/design.spec.ts`), `a new Slides tab starts a named
 16:9 deck` (`apps/web/tests/workspace-tabs.test.ts`), `taking a template renames only
 an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
   - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
@@ -977,7 +977,7 @@ saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that
     embedded objects survive; only what the user changed is rewritten. The first save
     asks where, suggesting the original name, so the original file is never overwritten
     unless the user picks it; later saves write there (user decision, 2026-10-09).
-    Export still offers `.gladoffice`, the lossless format.
+    Export still offers `.glad`, the lossless format.
   - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
     `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
 original deck`, `a changed element keeps its place in the stacking order`.
@@ -1102,11 +1102,11 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
-## Design (`.gladoffice`)
+## Design (`.glad`)
 
 - **Source:** artboard's editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
-- **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
+- **Storage:** documents are files (`.glad`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),
     and only if it did not change since it was captured (a `.pptx` is written in a
@@ -1122,7 +1122,7 @@ the design unsaved`, `a save the host never confirms leaves the design unsaved`,
 display-only change during a save does not keep the design unsaved`, `an unchanged
 design serializes the same bytes every time`, `a PowerPoint tab and Save As keep the
 extension of its own file`.
-  - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
+  - `.glad` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type
     `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
@@ -1130,6 +1130,10 @@ extension of its own file`.
     or app canvas).
   - The format began as artboard's `.oab`; it was renamed before any release, so
     `.oab` files are not read.
+  - Before the product became GladOffice (2026-10-15) the format was `.gladoffice`
+    (`application/vnd.gladoffice+json`), with the same content. Such a file opens wherever a
+    `.glad` file opens (Open, drag and drop, the PWA and desktop file associations, the
+    CLI and MCP `design` commands); saving it writes `.glad`.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
@@ -1147,18 +1151,22 @@ extension of its own file`.
     crop; Set as Default Shape and ruler guides likewise, or they go. The SVG export writes weights and filters as numbers and the HTML export's
     `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
   - Acceptance:
-    - `an .gladoffice deck opens in Slides and every other kind in Design`
-    - `an .gladoffice file reopens in the editor its kind names`
-    - `a crafted stroke width in an .gladoffice file cannot inject markup into a connector`
+    - `a .glad deck opens in Slides and every other kind in Design`
+    - `a .glad file reopens in the editor its kind names`
+    - `a legacy .gladoffice file still opens in the editor its kind names` (E2E,
+      `e2e/web/design.spec.ts`); `a legacy .gladoffice file or type is a design file`
+      (`apps/web/tests/file-kind.test.ts`); `design read accepts a legacy .gladoffice file`
+      (`packages/cli/tests/design.test.ts`)
+    - `a crafted stroke width in a .glad file cannot inject markup into a connector`
     - `a picture loads only from the file itself or our origin, never from another site`
     - `a picture path with a tab or a newline cannot load from another site`
-    - `a crafted font weight in an .gladoffice file cannot inject markup into the SVG export`
-    - `crafted picture filters in an .gladoffice file cannot inject markup into the SVG export`
-    - `a crafted font family in an .gladoffice file is not a family`
+    - `a crafted font weight in a .glad file cannot inject markup into the SVG export`
+    - `crafted picture filters in a .glad file cannot inject markup into the SVG export`
+    - `a crafted font family in a .glad file is not a family`
     - `the SVG export writes font weights and picture filters as numbers`
     - `a hostile font family cannot break out of tokens.css`
-    - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
-    - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
+    - `every colour from a .glad file is a plain colour: a url() never reaches a style`
+    - `crafted text metrics, alignment and picture corners in a .glad file cannot break out of a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML. A JPG (and every other export without
   transparency: thumbnails, PDF page pictures) shows the page's own background; only
   what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
@@ -1226,7 +1234,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
     it is validated before it opens.
   - "Restyle" and "Fill content" are agent operations on the open design.
 - **Acceptance:**
-  - `a template opens as a design and saves as gladoffice`
+  - `a template opens as a design and saves as .glad`
   - `a design exports as PNG and JPG at its size, and copies as an image` (E2E)
   - `sizes every PDF page to that page's own height, at 144 px to the inch`
   - `fonts load only from our origin`
@@ -1237,7 +1245,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
 text model of Design, Web & App and Slides (PPTX text runs map onto it).
 
-- **Model** (`TextElement`, `.gladoffice` schema 3):
+- **Model** (`TextElement`, `.glad` schema 3):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
     `underline`, `strike`, `color`, `letterSpacing`, `baseline`, `textTransform`) and its
     box-level properties (`align`, `lineHeight`, `listStyle`, `shadow`, `backgroundColor`,
@@ -1251,7 +1259,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Reading files:** runs arrived with schema 2; `.gladoffice` files are schema 3 only
+- **Reading files:** runs arrived with schema 2; `.glad` files are schema 3 only
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Templates stay plain: their
@@ -2075,7 +2083,7 @@ slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E
   back, and outside the show (exported HTML, thumbnails), Morph is a fade.
 - **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
   exports; it no longer sends a deck to compatibility mode.
-- **Saved and templates:** an `.gladoffice` file keeps every transition the editor plays,
+- **Saved and templates:** a `.glad` file keeps every transition the editor plays,
   Morph included, and a template may use any of them.
 - **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
 tweens what the slides share and fades in the rest of the new one`, `morph round-trips
@@ -2363,7 +2371,7 @@ the show on a Mac`, `F5 and Shift+F5 start the show elsewhere, and Ctrl+Enter mo
 next placeholder` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
 PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts`).
 
-## Web & App design (`.gladoffice`, kind `site` or `app`)
+## Web & App design (`.glad`, kind `site` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
   and components. Home's Web & App card opens it on a blank 1440 × 1024 website
