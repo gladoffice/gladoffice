@@ -48,6 +48,31 @@ Google ships with it; `manifest.json` and `<family>/faces.json` record every fil
 unicode-range and sha256. Files are renamed after their content hash; their contents are
 not changed.
 
+On 2026-10-15, the fetcher replaced the 52 static CJK families' legacy whole WOFF2
+files with Google's own modern-browser unicode-range slices: 71 files became
+7,714. No local subsetting, hinting changes, OpenType edits or font renaming was
+performed. Every downloaded file is copied byte-for-byte and content-addressed;
+all 52 license files are unchanged. Reproduce the selected refresh with
+`node packages/templates/tools/fonts/fetch.mjs --whole` on the pre-refresh manifest,
+or `--family "Ma Shan Zheng"` (repeatable) afterward. Node 24.21.0 was used; the
+fetcher pins its browser user agent, and the manifests record the downloaded hashes.
+
+Reserved Font Names declared in those families' license preambles:
+
+- IBM Plex Sans JP and IBM Plex Sans KR reserve **Plex**.
+- Nanum Brush Script, Nanum Gothic, Nanum Gothic Coding, Nanum Myeongjo and Nanum
+  Pen Script reserve **Nanum, Naver Nanum, NanumGothic, Naver NanumGothic,
+  NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen,
+  Naver NanumPen**.
+
+The other 45 preambles declare no Reserved Font Name ("all rights reserved" in
+Gothic A1 is a copyright notice, not an RFN declaration). The
+[OFL FAQ, sections 2.6–2.8](https://openfontlicense.org/ofl-faq/) treats webfont
+subsetting as modification; this change redistributes Google's existing slices
+without modifying them or their names. Any future local modifications must revisit
+the RFN requirements with the owner. The upstream coverage differences are described
+in `docs/spec/fonts.md`.
+
 RTL PDF export reuses these faces without changing the stored assets. Shaping uses
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice

@@ -16,6 +16,19 @@ const facesOf = (slug: string) =>
   JSON.parse(readFileSync(join(FONTS, slug, 'faces.json'), 'utf8')) as HostedFaces
 
 describe('self-hosted fonts', () => {
+  it('every hosted CJK family has unicode ranges instead of whole files', () => {
+    for (const [family, info] of Object.entries(HOSTED)) {
+      if (!info.subsets.some((s) => /^(chinese|japanese|korean)/.test(s))) continue
+      expect(info.whole, family).toBeUndefined()
+      const { faces, ranges } = facesOf(info.slug)
+      expect(ranges.length, family).toBeGreaterThan(1)
+      expect(
+        faces.every((face) => face.r !== undefined && ranges[face.r]),
+        family,
+      ).toBe(true)
+    }
+  })
+
   it('every family has its files, with the recorded sha256, and its license', () => {
     const problems: string[] = []
     for (const [family, info] of Object.entries(HOSTED)) {

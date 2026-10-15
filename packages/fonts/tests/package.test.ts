@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { resetDeviceFonts } from '../src/device'
-import { ensureFont } from '../src/loader'
+import { ensureFont, previewable } from '../src/loader'
 import { sfntBytes } from '../src/sfnt-bytes'
 import { forbidsEmbedding, postscriptName } from '../src/sfnt'
 import {
@@ -40,6 +40,28 @@ const okFaces = async (result: ReturnType<typeof sfntBytes>) => {
 }
 
 describe('the package', () => {
+  it('static CJK slices remain previewable and produce glyph-complete export subsets', async () => {
+    const fontkit = await loadFontkit()
+    for (const family of [
+      'Ma Shan Zheng',
+      'ZCOOL QingKe HuangYou',
+      'LXGW WenKai TC',
+      'Cactus Classical Serif',
+    ]) {
+      expect(previewable(family), family).toBe(true)
+      const text = '春日山水 ABC'
+      const faces = await okFaces(sfntBytes(family, 400, text))
+      expect(faces.length, family).toBeGreaterThan(1)
+      expect(new Set(faces.flatMap((face) => [...face.text]))).toEqual(new Set(text))
+      for (const face of faces) {
+        const font = fontkit.create(face.bytes)
+        for (const char of face.text)
+          expect(font.hasGlyphForCodePoint(char.codePointAt(0)!)).toBe(true)
+        expect(font.layout(face.text).glyphs.every((glyph) => glyph.id !== 0)).toBe(true)
+      }
+    }
+  }, 60_000) // Cold import of the full font URL table and the subsetter on a shared machine.
+
   it('GladOffice fonts load only the faces and shards the text needs, from our origin', async () => {
     const load = vi.fn(async () => [])
     Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })

@@ -15,7 +15,7 @@ export interface HostedFamily {
   weights: number[]
   /** scripts covered (Google Fonts subset names) */
   subsets: string[]
-  /** one whole file per weight (static CJK): megabytes on first use */
+  /** Google supplies no unicode-range slices; do not preview the whole file */
   whole?: boolean
   license: string
   licenseFile: string

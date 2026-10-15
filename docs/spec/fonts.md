@@ -91,6 +91,7 @@ Acceptance:
 
 - `GladOffice fonts load only the faces and shards the text needs, from our origin`
 - `static CJK families keep Google's unicode-range slices`
+- `every hosted CJK family has unicode ranges instead of whole files`
 - `static CJK slices remain previewable and produce glyph-complete export subsets`
 - `a short Chinese title downloads only its static CJK slices`
 - `a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight`
@@ -105,7 +106,8 @@ build time. Static and variable CJK families both keep Google's complete set of
 unicode-range slices, including the separate Latin, kana and Hangul coverage. The
 old whole-file fallback for the hosting file budget is removed: the dedicated font
 site has room for the slices. A family stays `whole` only if Google's modern-browser
-CSS supplies no unicode-range slices; such exceptions are listed here after fetching.
+CSS supplies no unicode-range slices. The 2026-10-15 refresh found no exceptions:
+all 52 formerly whole families have slices, and no hosted family is now whole.
 The picker previews every sliced family through the existing loader.
 
 Use `--whole` to refresh only the manifest's whole families, or repeat `--family NAME`
@@ -120,6 +122,27 @@ Subsetting is modification under the [OFL FAQ, sections 2.6–2.8](https://openf
 We redistribute Google's existing webfont slices without altering them. Reserved
 Font Names found in the family licenses are recorded in `ASSET-MODIFICATIONS.md`;
 any future local modification or renaming needs a separate decision.
+
+The 2026-10-15 refresh used Node 24.21.0 and the Chrome 130 user agent in the fetcher.
+It replaced 71 WOFF2 files (126,508,132 bytes) with 7,714 upstream slices
+(156,778,040 bytes; median 15,886 bytes). Across all 356 families there are now
+10,573 WOFF2 files, totaling 272,005,184 bytes (11,286 hosted files including face
+lists and licenses). A Ma Shan Zheng title, `春日山水`, touches three slices totaling
+169,532 bytes. Measured Chromium first use in Design also loads the Latin slice:
+four files, 182,772 bytes instead of the former 3,247,616-byte file (94.4% less).
+The initial face-list request is additional (94,001 bytes before HTTP compression).
+
+Google's sliced webfonts have narrower character coverage than its legacy whole
+files in 43 of the 52 refreshed families. FontTools 4.63.0 cmap comparison found
+43,226 formerly mapped code points absent in Cactus Classical Serif, 20,799 in
+Chocolate Classical Sans, and smaller differences in other families. No affected
+character occurs in the source templates using these families. Google's slices
+retain the existing `vert`, `vrt2`, `palt`, `kern` and `vkrn` feature tags wherever
+the former whole faces had them. No local patch fills the upstream coverage gaps;
+characters absent from the selected family use the editor's existing fallback.
+Before/after renders of source templates using Ma Shan Zheng, ZCOOL QingKe HuangYou,
+LXGW WenKai TC and Cactus Classical Serif differ in at most 0.028% of pixels
+(LXGW is identical), with no new text overflow.
 
 ## Rendering and saving, per editor
 
@@ -180,7 +203,8 @@ script fallbacks).
     `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
     `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
     them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
-    Compared on 2026-10-14 (the fonts' cmaps at weight 400, read with fontTools):
+    Historical comparison on 2026-10-14, before the static CJK slice refresh above
+    (the fonts' cmaps at weight 400, read with fontTools):
     - The bundled Noto Sans, the Latin fallback, maps 3,094 code points. The GladOffice
       Noto Sans lacks 1,433 of them (Greek Extended 233, Cyrillic and Cyrillic
       Supplement 204, Devanagari 128, combining marks 193, general and supplemental
