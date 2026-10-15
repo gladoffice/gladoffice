@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Previews run in a sandboxed frame (Markdown, HTML) or as an image (SVG), so
-// a document can neither run scripts nor make network requests.
+// a document can neither run scripts nor make network requests: its HTML is made
+// inert first (inert-html.ts), and the frame's own CSP is the second wall.
 import DOMPurify from 'dompurify'
 import { Marked, marked } from 'marked'
 import { DIAGRAM_LANGS, diagramKey, type DiagramLang, type Diagrams } from './diagrams'
+import { inertHtml, type InertHtml } from './inert-html'
 import type { MathSupport } from './math'
 
 /** What the preview renders beyond plain Markdown, once loaded. */
@@ -55,7 +57,8 @@ const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeUR
 // Firefox does not match 'self' to it.
 const ownOrigin = typeof location === 'undefined' ? '' : ` ${location.origin}`
 const policy = `default-src 'none'; script-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; font-src data: 'self'${ownOrigin}`
-const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}">`
+// a link without its address (inert-html.ts) still looks like one, unless the page says otherwise
+const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:where(a[data-href]){color:LinkText;text-decoration:underline}</style>`
 const markdownStyle =
   '<style>body{font:15px/1.6 system-ui,sans-serif;margin:16px;color:#242424;background:#fff}img{max-width:100%}pre{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}</style>'
 
@@ -121,40 +124,37 @@ function tableDocument(text: string, tsv: boolean): string {
   return `<!doctype html><html><head>${head}${style}</head><body>${table}</body></html>`
 }
 
-/**
- * An HTML page without its http-equiv meta elements. The CSP does not cover the
- * frame's own navigation, so a meta refresh could load a third-party page, and
- * not every engine blocks it in a sandboxed frame. Parsed (inertly) rather than
- * matched, so entities and odd quoting cannot hide one; a page without the
- * attribute name is passed on as written.
- */
-function withoutHttpEquiv(html: string): string {
-  if (!/http-equiv/i.test(html)) return html
-  const page = new DOMParser().parseFromString(html, 'text/html')
-  for (const meta of page.querySelectorAll('meta[http-equiv]')) meta.remove()
-  return page.documentElement.outerHTML
-}
-
-/** A complete document for the preview frame's srcdoc. */
-export function previewDocument(
+/** A complete document for the preview frame's srcdoc, and whether remote content was left out. */
+export function previewPage(
   kind: 'markdown' | 'html' | 'table',
   text: string,
   { math, diagrams, diagramLabel = 'Diagram', tsv = false }: PreviewExtras = {},
-): string {
-  if (kind === 'html') return `<!doctype html>${head}${withoutHttpEquiv(text)}`
-  if (kind === 'table') return tableDocument(text, tsv)
+): InertHtml {
+  if (kind === 'html') {
+    const page = inertHtml(text, { wholeDocument: true, inertLinks: true })
+    return { html: `<!doctype html>${head}${page.html}`, removed: page.removed }
+  }
+  if (kind === 'table') return { html: tableDocument(text, tsv), removed: false }
   const parser = math || diagrams ? new Marked() : marked
   if (math) parser.use(math.extension)
   if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel))
   // KaTeX's MathML keeps the source formula in <annotation>, plain text; never
   // annotation-xml, which can carry HTML.
-  const html = DOMPurify.sanitize(parser.parse(text.replace(frontMatter, ''), { async: false }), {
-    ADD_TAGS: ['semantics', 'annotation'],
-    ADD_ATTR: ['encoding'],
+  const body = inertHtml(parser.parse(text.replace(frontMatter, ''), { async: false }), {
+    addTags: ['semantics', 'annotation'],
+    addAttr: ['encoding'],
+    inertLinks: true,
   })
   const mathStyle = math ? `<style>${math.css}</style>` : ''
-  return `<!doctype html><html><head>${head}${markdownStyle}${mathStyle}</head><body>${html}</body></html>`
+  return {
+    html: `<!doctype html><html><head>${head}${markdownStyle}${mathStyle}</head><body>${body.html}</body></html>`,
+    removed: body.removed,
+  }
 }
+
+/** A complete document for the preview frame's srcdoc. */
+export const previewDocument = (...args: Parameters<typeof previewPage>): string =>
+  previewPage(...args).html
 
 /** A sanitised SVG as a data URL; as an image it cannot run script or load anything. */
 export function svgImageUrl(text: string): string {

@@ -22,7 +22,6 @@
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/zip-gate": "*",
-    "dompurify": "^3.4.16",
     "html2canvas": "1.4.1",
     "svelte": "^5.57.2"
   },

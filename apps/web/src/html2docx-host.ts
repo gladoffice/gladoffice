@@ -6,7 +6,6 @@
 // functions run directly, the extractor is bundled code (no eval under the app's CSP)
 // and html2canvas takes the screenshots. Code & Text opens it in a hidden same-origin
 // frame and talks to it over a MessagePort.
-import DOMPurify from 'dompurify'
 import html2canvas from 'html2canvas'
 import {
   BROWSER_HELPER_SCRIPTS,
@@ -17,39 +16,21 @@ import {
   type Viewport,
 } from '@gladoffice/html2docx'
 import { extractIR, installHelpers } from 'virtual:html2docx-extractor'
+import { inertHtml } from '../../code/src/inert-html'
 
 export interface Html2DocxRequest {
   html: string
 }
 export type Html2DocxReply = { ok: true; docx: Uint8Array } | { ok: false; error: string }
 
-const remoteUrl = /url\(\s*(['"]?)(?!data:|#)[^)]*\1\s*\)/gi
-
 /**
- * Nothing in the page may run or fetch: scripts, frames, forms, meta refreshes and base
- * URLs go, and pictures or CSS URLs that are not inline data are dropped (the CSP blocks
- * them too). Styles stay, since the layout is what the conversion keeps.
+ * Nothing in the page may run or fetch: it is made inert as for the Code & Text preview
+ * (scripts, frames, forms, meta refreshes, base URLs and `link` elements go; pictures and
+ * CSS that are not inline data are dropped; links stay, as Word hyperlinks), and the
+ * app's CSP blocks the rest. Styles stay, since the layout is what the conversion keeps.
  */
 export function sanitizePage(html: string): Document {
-  const purify = DOMPurify(window)
-  purify.addHook('uponSanitizeAttribute', (_node, data) => {
-    if (data.attrName === 'style') data.attrValue = data.attrValue.replace(remoteUrl, 'none')
-    if (
-      (data.attrName === 'src' || data.attrName === 'srcset') &&
-      !/^data:image\//i.test(data.attrValue)
-    )
-      data.keepAttr = false
-  })
-  purify.addHook('uponSanitizeElement', (node) => {
-    if (node.nodeName.toLowerCase() === 'style' && node.textContent)
-      node.textContent = node.textContent.replace(/@import[^;]*;?/gi, '').replace(remoteUrl, 'none')
-  })
-  const clean = purify.sanitize(html, {
-    WHOLE_DOCUMENT: true,
-    ADD_TAGS: ['style'],
-    FORBID_TAGS: ['meta', 'base', 'link', 'iframe', 'frame', 'object', 'embed', 'form', 'script'],
-  })
-  return new DOMParser().parseFromString(clean, 'text/html')
+  return new DOMParser().parseFromString(inertHtml(html, { wholeDocument: true }).html, 'text/html')
 }
 
 function show(page: Document): void {

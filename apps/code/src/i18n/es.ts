@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Aún no hay títulos',
   diagram: 'Diagrama',
   previewOf: 'Vista previa de {name}',
+  remoteNotLoaded: 'En esta vista previa no se carga contenido de otros sitios web.',
   editorLabel: 'Texto de {name}',
   notText:
     '«{name}» no es un archivo de texto en UTF-8 o UTF-16, por lo que no se puede editar aquí.',

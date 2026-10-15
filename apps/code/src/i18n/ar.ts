@@ -15,6 +15,7 @@ export default {
   noHeadings: 'لا توجد عناوين بعد',
   diagram: 'مخطط',
   previewOf: 'معاينة {name}',
+  remoteNotLoaded: 'لا يتم تحميل محتوى من مواقع أخرى في هذه المعاينة.',
   editorLabel: 'نص {name}',
   notText: '«{name}» ليس ملفًا نصيًا بترميز UTF-8 أو UTF-16، لذا لا يمكن تحريره هنا.',
 } satisfies CodeStrings

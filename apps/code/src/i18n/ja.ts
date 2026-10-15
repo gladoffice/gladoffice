@@ -15,6 +15,7 @@ export default {
   noHeadings: '見出しはまだありません',
   diagram: 'ダイアグラム',
   previewOf: '{name}のプレビュー',
+  remoteNotLoaded: 'このプレビューでは、他のサイトのコンテンツは読み込まれません。',
   editorLabel: '{name}のテキスト',
   notText: '「{name}」はUTF-8またはUTF-16のテキストファイルではないため、ここでは編集できません。',
 } satisfies CodeStrings

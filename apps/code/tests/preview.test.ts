@@ -76,8 +76,10 @@ describe('previews', () => {
         expect(page).toContain('<p>hi</p>')
       }
     }
-    // A page without one is passed on as written.
-    expect(previewDocument('html', '<p a="1">hi</p>')).toMatch(/<p a="1">hi<\/p>$/)
+    // Ordinary markup and its attributes are kept.
+    expect(previewDocument('html', '<p class="a" lang="fr">hi</p>')).toContain(
+      '<p class="a" lang="fr">hi</p>',
+    )
   })
 
   it('sanitises SVG into an image', () => {

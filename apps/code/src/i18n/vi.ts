@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Chưa có tiêu đề',
   diagram: 'Sơ đồ',
   previewOf: 'Xem trước {name}',
+  remoteNotLoaded: 'Nội dung từ các trang web khác không được tải trong bản xem trước này.',
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải là tệp văn bản UTF-8 hoặc UTF-16 nên không thể chỉnh sửa tại đây.',
 } satisfies CodeStrings

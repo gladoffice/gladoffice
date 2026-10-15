@@ -15,6 +15,7 @@ export default {
   noHeadings: 'Belum ada judul',
   diagram: 'Diagram',
   previewOf: 'Pratinjau {name}',
+  remoteNotLoaded: 'Konten dari situs lain tidak dimuat dalam pratinjau ini.',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan file teks dalam UTF-8 atau UTF-16, sehingga tidak dapat diedit di sini.',
 } satisfies CodeStrings
