@@ -20,9 +20,10 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   the code. Acceptance criteria in the specs are phrased as test names.
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
   dependencies and files as soon as nothing uses them.
-- **No third-party requests at runtime.** Fonts and OCR data are served from our own
-  origin; templates from our own domain (the template site `tmpl0.gladoffice.com`,
-  `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
+- **No third-party requests at runtime.** Fonts are served from our own domain (the
+  font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
+  from our own origin; templates from our own domain (the template site
+  `tmpl0.gladoffice.com`, `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
   own AI provider, and only after they configure a key and press Send.
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
   first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
@@ -84,6 +85,16 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   node tools/serve-static.mjs dist-tmpl 4175 &
   GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
+
+- The font-site mode (`docs/spec/architecture.md` → Fonts site) works the same way,
+  with its own server on port 4176:
+
+  ```bash
+  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web
+  node tools/serve-static.mjs dist-font 4176 &
+  GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
   ```
 
 - Keep runs short: `--max-failures`, one project first, then the other engines.
