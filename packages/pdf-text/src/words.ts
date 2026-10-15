@@ -290,24 +290,32 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
     end: number
     chars: { at: number; char: string; rect: DOMRect }[]
   }[] = []
-  for (let at = 0; at < text.length;) {
-    const char = String.fromCodePoint(text.codePointAt(at)!)
-    range.setStart(node, at)
-    range.setEnd(node, at + char.length)
-    const measured = range.getClientRects()[0]
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  for (const { segment, index } of graphemes.segment(text)) {
+    range.setStart(node, index)
+    range.setEnd(node, index + segment.length)
+    const measured = range.getBoundingClientRect()
     const last = lines.at(-1)
     const previous = last?.chars.at(-1)?.rect
-    const rect = measured?.width ? measured : /[\p{M}\p{Cf}]/u.test(char) ? previous : undefined
-    if (rect) {
-      let line = last
-      if (!line || Math.abs(rect.top - line.chars[0]!.rect.top) > 1) {
-        line = { start: at, end: at, chars: [] }
-        lines.push(line)
-      }
-      line.end = at + char.length
-      line.chars.push({ at, char, rect })
+    // A browser can put a cluster's whole advance on its final mark or joiner.
+    // Measure the cluster together, then retain every code point for shaping.
+    const rect = measured?.width
+      ? measured
+      : /^[\p{M}\p{Cf}]+$/u.test(segment)
+        ? previous
+        : undefined
+    if (!rect) continue
+    let line = last
+    if (!line || Math.abs(rect.top - line.chars[0]!.rect.top) > 1) {
+      line = { start: index, end: index, chars: [] }
+      lines.push(line)
     }
-    at += char.length
+    line.end = index + segment.length
+    let at = index
+    for (const char of segment) {
+      line.chars.push({ at, char, rect })
+      at += char.length
+    }
   }
   const out: Piece[] = []
   for (const line of lines) {
@@ -324,9 +332,10 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
       let piece: Piece | null = null
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
-        if (/\s/u.test(char) && (!keepSpaces || /[\r\n]/.test(char))) {
+        const separateSpace = /\s/u.test(char) && !keepSpaces
+        if (separateSpace || /[\r\n]/.test(char)) {
           piece = null
-          continue
+          if (char !== ' ' && char !== '\u00a0') continue
         }
         const left = rect.left - origin.left
         const right = rect.right - origin.left
@@ -347,6 +356,8 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
         piece.width = Math.max(oldRight, right) - piece.x
         piece.text += char
         piece.edges.push([left, right])
+        // Explicit spaces preserve copied text without moving the adjacent words.
+        if (separateSpace) piece = null
       }
     }
   }

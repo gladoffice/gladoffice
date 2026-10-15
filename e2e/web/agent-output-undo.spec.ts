@@ -7,6 +7,9 @@ import { expect, test, type FrameLocator, type Page, type Route } from '@playwri
 import { editor, fallbackFileApis } from './helpers'
 import { configureProvider } from './agent-helpers'
 
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ serviceWorkers: 'block' })
+
 const cors = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',

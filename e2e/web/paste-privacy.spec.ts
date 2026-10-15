@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Pasted HTML and Markdown never reach another origin (docs/spec/docs-native-clipboard.md,
-// Remote pictures; AGENTS.md: no third-party requests at runtime). Run it on the dev
-// server, which sends none of the app's security headers: what is checked is the editors'
-// own behaviour, not the CSP. A local server on another port stands in for the web and
+// Remote pictures; AGENTS.md: no third-party requests at runtime). Remove the host's
+// CSP, so either a dev server or production preview checks the editors' own behaviour.
+// A local server on another port stands in for the web and
 // counts requests and bare connections. Pastes are real keyboard pastes, so a browser's
 // own paste into an editable field is exercised too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, withoutHostCsp } from './helpers'
+
+test.use({ serviceWorkers: 'block' })
 
 let server: Server
 let remote = ''
@@ -27,11 +29,12 @@ test.beforeAll(async () => {
   remote = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
 test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())))
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   hits = []
   connections = 0
   synthetic = null
   await fallbackFileApis(page)
+  await withoutHostCsp(page, baseURL!)
 })
 
 const GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='
@@ -66,7 +69,7 @@ const settle = (page: Page) => page.waitForTimeout(3000)
 const nothingLeft = () => expect({ hits, connections }).toEqual({ hits: [], connections: 0 })
 
 /**
- * The editor's page loads whatever it is asked to (no CSP on the dev server), so a clean
+ * The editor's page loads whatever it is asked to (the host's CSP is removed), so a clean
  * run means the editor never asked. Clears the counts afterwards.
  */
 async function controlLoads(page: Page, frame: FrameLocator) {

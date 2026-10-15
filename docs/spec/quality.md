@@ -16,7 +16,23 @@
 - **Shared-package gates.** Root test and typecheck commands include extracted
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
+- **Fresh-checkout templates.** Template tests generate translation shards before Vite
+  transforms their imports, using the same plugin as the web build and dev server.
+  Acceptance: `a template opens in the reader’s language from the bundled shards`
+  passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Clipboard round trips.** Tests use the real clipboard API with supported browser
+  permissions; Firefox uses its native async-clipboard testing preference. Clipboard
+  methods are never replaced with mocks.
+  Acceptance: `a citation in a Docs answer selects the cited paragraph; Copy reply
+copies it`, `Docs phone Paste Special applies real clipboard text and undoes it`.
+- **Privacy without hosting policy.** Browser privacy tests remove the host document's
+  CSP response header and block service workers, so the production preview tests the
+  editors' own handling of external content. A control image must reach the local
+  external-origin server before paste and document-import checks assert zero requests
+  and connections. Acceptance includes `pasting HTML into a document requests nothing
+from another origin`, `an opened workbook requests nothing from another origin`, and
+  `the HTML preview requests nothing from another origin`.
 - **Corpus acceptance.** Word, workbook and PDF corpus runs write their optional report
   before asserting that there are no crashes, timeouts or unedited/edited round-trip
   differences. A failing run names the affected files even without `CORPUS_REPORT`.

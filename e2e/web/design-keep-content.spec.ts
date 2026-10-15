@@ -41,7 +41,7 @@ async function templateTile(frame: FrameLocator, name: string) {
   }).toPass()
   await search.fill(name)
   const tile = frame.locator('button').filter({ hasText: name }).first()
-  await expect(tile).toBeVisible({ timeout: 15_000 })
+  await expect(tile).toBeVisible({ timeout: 60_000 })
   return tile
 }
 

@@ -402,7 +402,7 @@ export async function mountEditor(
         settle(captured, background)
         if (skipped && !background)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
-        const name = options?.format === 'pptx' ? `${stem}.pptx` : fileName!
+        const name = options?.format ? `${stem}.${options.format}` : fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const bytes = new TextEncoder().encode(serializeDoc(editor.documentNow))
@@ -417,8 +417,9 @@ export async function mountEditor(
     },
     saveFormats() {
       if (!source) return []
+      const native = /\.(pptm|ppsx)$/i.exec(fileName!)?.[1]?.toLowerCase() ?? 'pptx'
       return [
-        { id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME },
+        { id: native, extensions: [native], mimeType: pptxType(fileName!) },
         ...convertible.map((id) => ({
           id,
           extensions: [id],

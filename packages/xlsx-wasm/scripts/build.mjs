@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, copyFileSync, writeFileSync, cpSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +9,16 @@ const profiles = process.argv.includes('--all')
   ? ['release', 'small', 'speed']
   : [process.env.XLSX_WASM_PROFILE ?? 'speed']
 function run(command, args) {
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
+  const result = spawnSync(command, args, {
+    cwd: root,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      // All supported browsers provide SIMD; zlib-rs uses it for archive I/O.
+      CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS:
+        `${process.env.CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS ?? ''} -Ctarget-feature=+simd128`.trim(),
+    },
+  })
   if (result.error)
     throw new Error(
       `${command} is unavailable. Install the Rust wasm32 target and wasm-bindgen-cli 0.2.114.`,

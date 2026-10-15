@@ -86,7 +86,7 @@ export const id = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar',
-  ribbonPasteSpecialEmpty: 'Papan klip kosong.',
+  ribbonPasteSpecialPasteHere: 'Tekan {key} untuk menempelkan di sini.',
   ribbonFontEastAsia: 'Font Asia Timur',
   ribbonFontLatin: 'Font Latin',
   ribbonFontFamilyTip: 'Font',

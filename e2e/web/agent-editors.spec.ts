@@ -4,6 +4,9 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ serviceWorkers: 'block' })
+
 const cors = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',

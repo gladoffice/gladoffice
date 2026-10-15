@@ -338,7 +338,9 @@ test('mixed Chinese and Arabic or Thai text draws in the fallback fonts', async 
     .poll(
       () =>
         editorFrame.evaluate(() =>
-          [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
+          [...document.fonts]
+            .filter((f) => f.status === 'loaded')
+            .map((f) => f.family.replace(/^["']|["']$/g, '')),
         ),
       { timeout: 30_000 },
     )

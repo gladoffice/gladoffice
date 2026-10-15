@@ -87,11 +87,11 @@ test('Ctrl+Enter on a selected placeholder enters the next one and never starts 
   await page.keyboard.type('2026')
   await page.keyboard.press('Escape')
   await expect(frame.locator(`${canvas} [data-el-type="text"]`).nth(1)).toHaveText('2026')
-  // the last placeholder, selected: a new slide with the same layout, typing in its title
+  // The last placeholder creates the New Slide layout and starts typing in its title.
   await page.keyboard.press('Control+Enter')
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(2)
   await expect(frame.locator(`${canvas} [data-prompt]`)).toHaveCount(1)
-  await expect(frame.locator(`${canvas} [data-prompt]`)).toContainText('Click to add subtitle')
+  await expect(frame.locator(`${canvas} [data-prompt]`)).toContainText('Click to add text')
   await page.keyboard.type('Second title slide')
   await page.keyboard.press('Escape')
   await expect(frame.locator(`${canvas} [data-el-type="text"]`).first()).toHaveText(

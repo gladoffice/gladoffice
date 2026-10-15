@@ -85,7 +85,7 @@ export const de = {
   ribbonPasteFormatHtml: 'HTML-Format',
   ribbonPasteFormatText: 'Unformatierter Unicode-Text',
   ribbonPasteFormatPicture: 'Grafik',
-  ribbonPasteSpecialEmpty: 'Die Zwischenablage ist leer.',
+  ribbonPasteSpecialPasteHere: 'Drücken Sie {key}, um hier einzufügen.',
   ribbonFontEastAsia: 'Ostasiatische Schrift',
   ribbonFontLatin: 'Lateinische Schrift',
   ribbonFontFamilyTip: 'Schriftart',

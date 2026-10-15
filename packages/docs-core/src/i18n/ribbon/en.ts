@@ -84,7 +84,7 @@ export const en = {
   ribbonPasteFormatHtml: 'HTML Format',
   ribbonPasteFormatText: 'Unformatted Unicode Text',
   ribbonPasteFormatPicture: 'Picture',
-  ribbonPasteSpecialEmpty: 'The clipboard is empty.',
+  ribbonPasteSpecialPasteHere: 'Press {key} to paste here.',
   ribbonFontEastAsia: 'East Asian font',
   ribbonFontLatin: 'Latin font',
   ribbonFontFamilyTip: 'Font',

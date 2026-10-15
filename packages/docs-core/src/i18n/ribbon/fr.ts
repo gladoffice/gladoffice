@@ -86,7 +86,7 @@ export const fr = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Texte Unicode sans mise en forme',
   ribbonPasteFormatPicture: 'Image',
-  ribbonPasteSpecialEmpty: 'Le Presse-papiers est vide.',
+  ribbonPasteSpecialPasteHere: 'Appuyez sur {key} pour coller ici.',
   ribbonFontEastAsia: 'Police est-asiatique',
   ribbonFontLatin: 'Police latine',
   ribbonFontFamilyTip: 'Police',

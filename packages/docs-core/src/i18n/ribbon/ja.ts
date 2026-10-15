@@ -87,7 +87,7 @@ export const ja = {
   ribbonPasteFormatHtml: 'HTML形式',
   ribbonPasteFormatText: 'テキスト(Unicode)',
   ribbonPasteFormatPicture: '図',
-  ribbonPasteSpecialEmpty: 'クリップボードは空です。',
+  ribbonPasteSpecialPasteHere: '{key}を押すと、ここに貼り付けられます。',
   // Home · Font
   ribbonFontEastAsia: '東アジアのフォント',
   ribbonFontLatin: '英数字のフォント',

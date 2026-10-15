@@ -2,9 +2,12 @@
 // The shared agent panel in the shell dock (docs/spec/shell.md, Agent dock),
 // against a mocked Anthropic endpoint: no request leaves the machine.
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { configureProvider } from './agent-helpers'
+
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -420,7 +423,7 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await mockProvider(page, [text('The answer is in [the second paragraph](docnav://block/1).')])
   await configureProvider(page)
   const frame = await newDoc(page)
@@ -441,7 +444,9 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   await frame.locator('.ai-ask-pop-input').press('Escape')
   await transcript(page).getByRole('button', { name: 'Copy reply' }).click()
   await expect(transcript(page).getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+  await composer(page).focus()
+  await composer(page).press('ControlOrMeta+v')
+  await expect(composer(page)).toHaveValue(
     'The answer is in [the second paragraph](docnav://block/1).',
   )
 })

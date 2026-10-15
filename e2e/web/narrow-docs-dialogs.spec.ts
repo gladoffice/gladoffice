@@ -3,7 +3,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { hashProtectionPassword, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor } from './helpers'
+import { allowClipboard, clipboardTestOptions, dropFile, editor } from './helpers'
 import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
 import {
   clickReachable,
@@ -14,7 +14,12 @@ import {
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 5_000 })
+test.use({
+  ...clipboardTestOptions,
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  actionTimeout: 5_000,
+})
 
 async function openDocs(page: Page) {
   await startMobile(page, 'en')
@@ -192,13 +197,23 @@ test('Docs phone table dialogs keep every tab and action reachable', async ({ pa
 
 test('Docs phone formatting and preferences retain usable controls', async ({ page }) => {
   const { frame, content } = await openDocs(page)
-  for (const key of ['ControlOrMeta+d', 'ControlOrMeta+Alt+m', 'ControlOrMeta+/']) {
+  const paragraphs = content.locator(':scope > p')
+  const markup = () => paragraphs.evaluateAll((nodes) => nodes.map((node) => node.outerHTML))
+  const original = await markup()
+  for (const key of [
+    'ControlOrMeta+d',
+    'ControlOrMeta+Alt+m',
+    'ControlOrMeta+k',
+    'ControlOrMeta+/',
+  ]) {
     await content.getByText('Phone first page', { exact: true }).click()
     await page.keyboard.press(key)
     const dialog = frame.getByRole('dialog')
     await inspectPhoneDialog(dialog)
     await dialog.press('Escape')
     await expect(dialog).toBeHidden()
+    await expect.poll(markup).toEqual(original)
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   }
   await fileItem(frame, 'Preferences')
   let dialog = frame.getByRole('dialog')
@@ -402,7 +417,7 @@ test('Docs phone Paste Special applies real clipboard text and undoes it', async
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   const { frame, content } = await openDocs(page)
   await content.press('ControlOrMeta+End')
   await frame.locator('body').evaluate(() => navigator.clipboard.writeText('Phone clipboard text'))
@@ -412,6 +427,8 @@ test('Docs phone Paste Special applies real clipboard text and undoes it', async
   await frame.getByRole('menuitem', { name: 'Paste Special', exact: false }).click()
   const dialog = frame.getByRole('dialog', { name: 'Paste Special', exact: true })
   await inspectPhoneDialog(dialog)
+  const keyboardPaste = dialog.getByRole('textbox', { name: 'Paste', exact: true })
+  if (await keyboardPaste.isVisible()) await keyboardPaste.press('ControlOrMeta+v')
   await dismissPhoneDialog(dialog, 'OK')
   await expect(content).toContainText('Phone clipboard text')
   await frame.getByRole('button', { name: 'Undo', exact: true }).click()

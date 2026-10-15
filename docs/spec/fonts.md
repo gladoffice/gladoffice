@@ -235,6 +235,11 @@ and in every export alike:
   `@pdf-lib/fontkit` OpenType engine. Arabic, Persian and Urdu keep their contextual
   forms and mark positions; Hebrew, numbers and punctuation keep their bidi order.
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
+  DOM measurement reads the union bounds of complete grapheme clusters: Firefox may give a base letter
+  a zero-width range while its following mark carries the cluster width. Neither
+  the base letter nor joining controls may disappear from exported text, including
+  when a joining control contributes the first, empty rectangle. Acceptance:
+  `grapheme bounds preserve base letters and joining controls in PDF words`.
   The PDF draws the shaped glyph IDs with their advances and offsets. Separate PDF
   character codes map to the glyphs and their original Unicode sequences, including
   ligatures and glyphs shared by different characters. Each directional run uses

@@ -258,6 +258,7 @@ function productionPreviewHeaders(): Plugin {
 function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
+  let homeAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let firstOpenAssets: Record<string, string[]> = {}
@@ -279,6 +280,11 @@ function staticOutput(): Plugin {
         const runtime = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/editor.html'))
         if (!runtime) this.error('The isolated editor bootstrap entry is missing.')
         runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
+        const shelf = findSourceChunk(chunks, '/apps/web/src/components/TemplateShelf.svelte')
+        if (!shelf) this.error('The lazy template shelf entry is missing.')
+        homeAssets = [...chunksFor(bundle, shelf.fileName)].filter((file) =>
+          /\.(?:js|css)$/.test(file),
+        )
         moduleGraph = {
           ...workerModuleGraph,
           ...Object.fromEntries(
@@ -501,6 +507,8 @@ function staticOutput(): Plugin {
           // Fetching editor.html alone does not fetch its module script. Cache
           // the lightweight bootstrap too so prefetched editors can start offline.
           ...runtimeAssets,
+          // Home may load the shelf before the first worker controls the page.
+          ...homeAssets,
         ]),
       ]
       const allAssets = files

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   expect,
+  type BrowserContext,
   type Download,
   type FrameLocator,
   type Locator,
@@ -16,12 +17,41 @@ export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = ['code']
 export const repoRoot = resolve(__dirname, '../..')
 
+/** Firefox exposes native clipboard reads through its testing preference. */
+export const clipboardTestOptions = {
+  launchOptions: { firefoxUserPrefs: { 'dom.events.testing.asyncClipboard': true } },
+}
+
+export async function allowClipboard(context: BrowserContext): Promise<void> {
+  const browser = context.browser()!.browserType().name()
+  if (browser !== 'firefox')
+    await context.grantPermissions(
+      browser === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write'],
+    )
+}
+
 export async function fallbackFileApis(page: Page): Promise<void> {
   // Deliberately exercise the real input + download path on every engine.
   await page.addInitScript(() => {
     ;(window as Window & { __gladofficeDebugHooks?: boolean }).__gladofficeDebugHooks = true
     Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true })
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
+  })
+}
+
+/** Privacy suites test editor handling without the host's CSP masking a request. */
+export async function withoutHostCsp(page: Page, baseURL: string): Promise<void> {
+  // Fulfilled documents have no network address space; allow the local control server.
+  if (page.context().browser()!.browserType().name() !== 'webkit')
+    await page.context().grantPermissions(['local-network-access'], {
+      origin: new URL(baseURL).origin,
+    })
+  await page.context().route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue()
+    const response = await route.fetch()
+    const headers = response.headers()
+    delete headers['content-security-policy']
+    await route.fulfill({ response, headers })
   })
 }
 

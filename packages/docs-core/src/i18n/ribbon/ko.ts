@@ -86,7 +86,7 @@ export const ko = {
   ribbonPasteFormatHtml: 'HTML 형식',
   ribbonPasteFormatText: '서식 없는 유니코드 텍스트',
   ribbonPasteFormatPicture: '그림',
-  ribbonPasteSpecialEmpty: '클립보드가 비어 있습니다.',
+  ribbonPasteSpecialPasteHere: '여기에 붙여넣으려면 {key}를 누르세요.',
   // Home · Font
   ribbonFontEastAsia: '동아시아 글꼴',
   ribbonFontLatin: '라틴 문자 글꼴',

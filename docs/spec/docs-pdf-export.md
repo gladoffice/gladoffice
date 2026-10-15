@@ -32,7 +32,9 @@ export waits or renders cancels it.
   app's own document and drawn again until two drawings agree, so the picture's web
   fonts have loaded). The text is drawn over it as real PDF text with
   `@gladoffice/pdf-text`: selectable, searchable and sharp at any zoom, each word placed
-  and scaled to where the browser laid it out. Only words that show on the page are
+  and scaled to where the browser laid it out. Visible spaces are written explicitly,
+  so copying text does not depend on a PDF reader inferring gaps between words.
+  Only words that show on the page are
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
   nor found by search. Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
@@ -152,6 +154,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 
 - `reads only the words visible on the page and hides only those`
+- `measured spaces remain in PDF text without moving adjacent words`
 - `a word the browser wraps in the middle is read as two pieces`
 - `RTL words stay together with their browser bounds`
 - `draws the page picture in this document until two drawings match`

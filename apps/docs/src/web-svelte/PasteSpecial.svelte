@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import type { Editor } from '@tiptap/core'
-  import type { Lang } from '@gladoffice/i18n'
+  import { platformShortcuts, type Lang } from '@gladoffice/i18n'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import {
     readClipboardPayload,
@@ -31,14 +31,22 @@
   let payload = $state<ClipboardPayload | null>(null)
   let flavor = $state<PasteFlavor | null>(null)
   let editable = $state(false)
+  let pasteField = $state<HTMLTextAreaElement>()
+  let form = $state<HTMLFormElement>()
   const flavors = $derived(payload ? availableFlavors(payload) : [])
+
+  $effect(() => {
+    pasteField?.focus()
+  })
 
   onMount(() => {
     let alive = true
-    void readClipboardPayload().then((read) => {
-      if (!alive) return
+    void readClipboardPayload().then(async (read) => {
+      if (!alive || payload) return
       payload = read
       flavor = availableFlavors(read)[0] ?? null
+      await tick()
+      if (alive) form?.querySelector<HTMLInputElement>('input:checked')?.focus()
     })
     return () => {
       alive = false
@@ -63,6 +71,20 @@
   function confirm(choice = flavor) {
     if (payload && choice && applyPasteSpecial(editor, payload, choice)) onClose()
   }
+  async function receivePaste(event: ClipboardEvent) {
+    const data = event.clipboardData
+    if (!data) return
+    event.preventDefault()
+    event.stopPropagation()
+    payload = {
+      html: data.getData('text/html'),
+      text: data.getData('text/plain'),
+      image: Array.from(data.files).find((file) => file.type.startsWith('image/')) ?? null,
+    }
+    flavor = availableFlavors(payload)[0] ?? null
+    await tick()
+    form?.querySelector<HTMLInputElement>('input:checked')?.focus()
+  }
 </script>
 
 <Dialog
@@ -72,15 +94,24 @@
   {returnFocus}
 >
   <form
+    bind:this={form}
+    onpaste={receivePaste}
     onsubmit={(event) => {
       event.preventDefault()
       confirm()
     }}
   >
     <p class="modal-desc">{translate(lang, 'ribbonPasteSpecialAs')}</p>
-    {#if payload && flavors.length === 0}<p class="fld-hint">
-        {translate(lang, 'ribbonPasteSpecialEmpty')}
-      </p>{/if}
+    {#if flavors.length === 0}
+      <textarea
+        bind:this={pasteField}
+        aria-label={translate(lang, 'appPaste')}
+        placeholder={translate(lang, 'ribbonPasteSpecialPasteHere').replace(
+          '{key}',
+          platformShortcuts('⌘V', lang),
+        )}
+        rows="2"></textarea>
+    {/if}
     {#each flavors as value (value)}
       <label class="protect-check" ondblclick={() => confirm(value)}>
         <input type="radio" name="paste-special-flavor" {value} bind:group={flavor} />

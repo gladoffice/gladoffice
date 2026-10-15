@@ -195,6 +195,8 @@ test('Ctrl+Shift+Arrow moves the focused tab and the order survives a reload', a
   for (const path of paths) await writeFile(path, path)
   await pickFiles(page, paths)
   await expect(page.locator('.tab')).toHaveCount(3)
+  // Finish opening all files before moving keyboard focus away from their editors.
+  await expect(page.locator('.tab[aria-busy="true"]')).toHaveCount(0)
   await page.locator('.tab').first().focus()
   await page.keyboard.press('Control+Shift+ArrowRight')
   expect(await tabTitles(page)).toEqual(['second.txt', 'first.txt', 'third.txt'])

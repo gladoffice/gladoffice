@@ -84,7 +84,7 @@ export const ar = {
   ribbonPasteFormatHtml: 'تنسيق HTML',
   ribbonPasteFormatText: 'نص Unicode غير منسق',
   ribbonPasteFormatPicture: 'صورة',
-  ribbonPasteSpecialEmpty: 'الحافظة فارغة.',
+  ribbonPasteSpecialPasteHere: 'اضغط على {key} للصق هنا.',
   ribbonFontEastAsia: 'خط شرق آسيوي',
   ribbonFontLatin: 'خط لاتيني',
   ribbonFontFamilyTip: 'الخط',

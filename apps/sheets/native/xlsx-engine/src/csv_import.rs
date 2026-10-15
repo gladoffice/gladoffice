@@ -543,7 +543,7 @@ fn write_package(
     // 1.8 s at level 1 and 21 MB in 4.6 s at the default 6.
     let options = SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated)
-        .compression_level(Some(3));
+        .compression_level(Some(1));
     let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
     let mut texts = SharedTexts::default();
     let mut sheet_bytes = 0;

@@ -343,10 +343,6 @@ test('Sheets phone page setup print and exports retain real workbook content', a
   await clickReachable(frame.getByRole('option', { name: 'Landscape', exact: true }))
   await ribbon(frame, 'Page Layout', 'Page Setup', 'Margins')
   await clickReachable(frame.getByRole('option', { name: 'Narrow', exact: true }))
-  await fileMenu(frame, /^Print/)
-  const printed = frame.frameLocator('iframe.sheets-print')
-  await expect(printed.locator('.sheet-page').first()).toContainText('Phone report')
-  await expect(printed.locator('.sheet-page').first()).toContainText('apple')
   for (const kind of ['CSV', 'PDF']) {
     const next = page.waitForEvent('download')
     await fileMenu(frame, new RegExp(`^Export ${kind}`))
@@ -365,6 +361,39 @@ test('Sheets phone page setup print and exports retain real workbook content', a
     await clickReachable(notice.getByRole('button', { name: 'Dismiss' }))
   }
   await expectMobileShell(page, frame)
+  await frame.locator('body').evaluate((body) => {
+    const observer = new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLIFrameElement) || !node.classList.contains('sheets-print'))
+            continue
+          observer.disconnect()
+          // Observe the call from the editor realm; the sandbox disables frame callbacks.
+          node.addEventListener('load', () => {
+            const printWindow = node.contentWindow!
+            const nativePrint = printWindow.print.bind(printWindow)
+            printWindow.print = () => {
+              const sheet = printWindow.document.querySelector('.sheet-page')
+              if (sheet)
+                (window.top as Window & { __phoneSheetPrint?: string }).__phoneSheetPrint =
+                  sheet.textContent ?? ''
+              nativePrint()
+            }
+          })
+        }
+    })
+    observer.observe(body, { childList: true })
+  })
+  // Native printing blocks Firefox's page, so hand off after the interactive exports.
+  await fileMenu(frame, /^Print/)
+  const printed = frame.frameLocator('iframe.sheets-print')
+  await expect(printed.locator('.sheet-page').first()).toContainText('Phone report')
+  await expect(printed.locator('.sheet-page').first()).toContainText('apple')
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as Window & { __phoneSheetPrint?: string }).__phoneSheetPrint),
+    )
+    .toContain('Phone report')
 })
 
 test('Sheets phone full workbook prompt can be cancelled before loading and filtering', async ({

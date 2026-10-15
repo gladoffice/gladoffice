@@ -42,7 +42,7 @@ test('the open shortcut hint names Command on macOS', async ({ page }) => {
     Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })
   })
   await page.goto('/')
-  await expect(page.locator('.keyboard-hint')).toHaveText('⌘ O')
+  await expect(page.locator('.keyboard-hint')).toHaveText('⌘O')
 })
 
 // Records each theme reveal: the circle's keyframes and the editors' themes at the moment

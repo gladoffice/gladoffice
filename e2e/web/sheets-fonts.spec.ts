@@ -124,8 +124,25 @@ test('the ribbon font box picks an GladOffice font through the shared picker', a
   expect(await sheets.evaluate(() => document.fonts.check('11pt "Lobster Two"', 'A'))).toBe(true)
 })
 
-test('a cell pasted in an GladOffice font draws in that font', async ({ page }) => {
+test('a cell pasted in an GladOffice font draws in that font', async ({ page, browserName }) => {
   const { frame, sheets } = await openFontWorkbook(page)
+  const html = `<table><tr><td style="font-family:'Lobster Two'">Pasted</td></tr></table>`
+  if (browserName !== 'webkit') {
+    const source = await page.context().newPage()
+    await source.setContent('<p contenteditable="true">Pasted</p>')
+    await source.evaluate((html) => {
+      document.addEventListener('copy', (event) => {
+        event.preventDefault()
+        event.clipboardData!.setData('text/html', html)
+        event.clipboardData!.setData('text/plain', 'Pasted')
+      })
+    }, html)
+    await source.locator('p').click()
+    await source.keyboard.press('ControlOrMeta+a')
+    await source.keyboard.press('ControlOrMeta+c')
+    await source.close()
+    await page.bringToFront()
+  }
   await frame
     .locator('canvas[id^="univer-sheet-main-canvas"]')
     .click({ position: { x: 200, y: 120 } })
@@ -133,17 +150,17 @@ test('a cell pasted in an GladOffice font draws in that font', async ({ page }) 
   await expect
     .poll(() => sheets.evaluate(() => (document.activeElement as HTMLElement).dataset.uComp))
     .toBe('editor')
-  await sheets.evaluate(() => {
-    const data = new DataTransfer()
-    data.setData(
-      'text/html',
-      `<table><tr><td style="font-family:'Lobster Two'">Pasted</td></tr></table>`,
-    )
-    data.setData('text/plain', 'Pasted')
-    document.activeElement!.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-    )
-  })
+  // Linux WebKit drops clipboard HTML, so pass the same payload to its paste handler.
+  if (browserName === 'webkit') {
+    await sheets.evaluate((html) => {
+      const data = new DataTransfer()
+      data.setData('text/html', html)
+      data.setData('text/plain', 'Pasted')
+      document.activeElement!.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      )
+    }, html)
+  } else await page.keyboard.press('ControlOrMeta+v')
   await expect
     .poll(() =>
       sheets.evaluate(() =>
@@ -171,7 +188,10 @@ test('a workbook naming an GladOffice font prints in that font', async ({ page }
   // the face that drew it is our own file, declared in the frame
   expect(
     await printed.evaluate(() =>
-      [...document.fonts].some((face) => face.family === 'Pacifico' && face.status === 'loaded'),
+      [...document.fonts].some(
+        (face) =>
+          face.family.replace(/^["']|["']$/g, '') === 'Pacifico' && face.status === 'loaded',
+      ),
     ),
   ).toBe(true)
 })

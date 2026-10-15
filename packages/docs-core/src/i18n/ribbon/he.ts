@@ -83,7 +83,7 @@ export const he = {
   ribbonPasteFormatHtml: 'תבנית HTML',
   ribbonPasteFormatText: 'טקסט Unicode לא מעוצב',
   ribbonPasteFormatPicture: 'תמונה',
-  ribbonPasteSpecialEmpty: 'לוח הגזירים ריק.',
+  ribbonPasteSpecialPasteHere: 'הקש על {key} כדי להדביק כאן.',
   ribbonFontEastAsia: 'גופן מזרח אסייתי',
   ribbonFontLatin: 'גופן לטיני',
   ribbonFontFamilyTip: 'גופן',

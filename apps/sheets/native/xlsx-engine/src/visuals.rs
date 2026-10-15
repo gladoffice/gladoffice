@@ -803,6 +803,7 @@ pub fn read_visual_objects(
     sheets: &[SheetVisualSource],
     colors: &ColorContext,
     formats: &mut SourceFormats,
+    worksheet_metadata: &HashMap<String, crate::browser::SheetRows>,
 ) -> Result<Vec<VisualObject>, SidecarError> {
     // Warm the source-format cache for every chart reference first: the
     // per-lookup fallback reopens a sheet part and streams it from byte zero,
@@ -826,7 +827,12 @@ pub fn read_visual_objects(
     let mut ole_serial = 0usize;
     for sheet in sheets {
         let sheet_relationships = read_relationships(archive, &sheet.worksheet_path)?;
-        let ole_objects = read_ole_objects(archive, &sheet.worksheet_path, &sheet_relationships)?;
+        let ole_objects = read_ole_objects(
+            archive,
+            &sheet.worksheet_path,
+            &sheet_relationships,
+            worksheet_metadata,
+        )?;
         let ole_shape_ids: HashSet<u32> = ole_objects.iter().map(|ole| ole.shape_id).collect();
         let slicer_captions =
             read_slicer_captions(archive, &sheet.worksheet_path, &sheet_relationships);
@@ -1008,8 +1014,15 @@ pub(crate) fn read_ole_objects(
     archive: &mut ZipArchive<File>,
     worksheet_path: &str,
     sheet_relationships: &HashMap<String, Relationship>,
+    worksheet_metadata: &HashMap<String, crate::browser::SheetRows>,
 ) -> Result<Vec<OleObjectRecord>, SidecarError> {
-    let xml = crate::xml_util::read_worksheet_metadata(archive, worksheet_path)?;
+    let entry = crate::zip_entry(archive, worksheet_path)?;
+    let metadata = worksheet_metadata.get(entry.name());
+    drop(entry);
+    let xml = match metadata {
+        Some(metadata) => metadata.prefix.xml.clone() + &metadata.suffix.xml,
+        None => crate::xml_util::read_worksheet_metadata(archive, worksheet_path)?,
+    };
     if !xml.contains("oleObject") {
         return Ok(Vec::new());
     }

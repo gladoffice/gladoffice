@@ -204,12 +204,18 @@ provider is configured.
 - **Dialogs and menus.** Preserve existing formatting, page setup, table, picture,
   list, field, equation, protection, preferences, statistics and print actions.
   Modal dialogs expose their title, keep Tab inside, close with Escape and restore
-  focus. Paste Special offers only the clipboard's available HTML, unformatted
+  focus. Formatting-dialog shortcuts take precedence over the editor's deletion
+  key bindings; opening and cancelling a dialog leaves the document unchanged.
+  Paste Special offers only the clipboard's available HTML, unformatted
   Unicode text and picture flavors, in that order, with the first selected.
   HTML also permits a text-only paste. Confirm and double-click anywhere on a
   format's visible row use the existing paste pipeline and undo history;
   Cancel, Escape and backdrop dismissal leave
-  the document unchanged. Empty or denied clipboard reads disable confirmation.
+  the document unchanged. Empty or denied clipboard reads show a focused paste
+  field with the platform's keyboard shortcut. Pasting there supplies the actual
+  clipboard formats without changing the document until confirmation. A keyboard
+  paste takes precedence over an earlier pending clipboard read. Confirmation stays
+  disabled until a format is available.
   Closing during a read ignores its late result. A read-only or destroyed editor
   cannot accept a paste. Live language changes retain the chosen flavor and focus.
   All clipboard entry points recheck editor liveness and editability after an
@@ -302,6 +308,9 @@ parses as the placeholder, never its address`.
   - `Docs commands used while opening do not dirty the document`
   - `Docs dirty reporting preserves edits made before the serializer is ready`
   - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs phone formatting and preferences retain usable controls`
+  - `Docs Paste Special accepts a keyboard paste when clipboard access is denied`
+  - `Docs Paste Special accepts a keyboard paste when clipboard access is pending`
   - `Docs Paste Special offers available formats and selects the first`
   - `Docs Paste Special preserves formatting choices and undo`
   - `Docs Paste Special ignores clipboard completion after disposal`
@@ -504,8 +513,9 @@ edit`. The styled fixtures
       in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3.5 s with 577 MiB of
       engine memory; the owner's 211 MB, 3.2-million-row city table opens its first
       1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
-      6.1–8.2 s after it is chosen. Its package is 23 MB: the sheet part is deflated at
-      level 3, which for a 10 MB CSV is as small as the TypeScript import wrote it. A
+      6.1–8.2 s after it is chosen. CSV packages and streamed worksheet patches use
+      DEFLATE level 1 to reduce edit/save/reopen latency; untouched ZIP members keep
+      their original compressed bytes. A
       package whose sheet XML is larger than 64 MiB must also save cell edits and
       reopen. The save planner reads selected rows and worksheet metadata within the
       allocation limit; the archive writer copies untouched ranges in fixed buffers
@@ -515,7 +525,17 @@ edit`. The styled fixtures
       and rows must also fit within 64 MiB. The 128 MiB input, 256 MiB expanded
       archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
       output sizes are checked before writing and inflated byte counts are metered
-      while copying. Structural operations (row/column insertion, deletion and
+      while copying. Opening a large worksheet retains its bounded metadata and measured
+      extent from the archive validation pass, reusing them for dimensions, sparklines
+      and OLE objects instead of decompressing the same cell data for each reader.
+      This temporary metadata is released when opening finishes. Cell and row
+      attributes are decoded once, borrowing UTF-8 text until it enters the index.
+      XML tag names are resolved once per event. Numeric and shared-string cell
+      parsing reuses a scratch value buffer; metadata
+      scans do not allocate row fragments when no rows were requested.
+      The browser WASM build enables SIMD so the archive codec uses its vector paths.
+      Acceptance (Rust):
+      `browser_metadata_projection_preserves_the_used_extent`. Structural operations (row/column insertion, deletion and
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 
@@ -935,14 +955,19 @@ interface language` (`packages/artboard/src/mount.test.ts`), and (E2E, with the
     converter, `e2e/web/slides-convert.spec.ts`) `a .ppt opens in Slides through the
 converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
   - **Save as type** (a deck opened from a PowerPoint file, [shell.md](shell.md), Save as
-    type): PowerPoint Presentation (`.pptx`), and, through the office converter, PowerPoint
+    type): the current PowerPoint package type (`.pptx`, `.pptm` or `.ppsx`), and,
+    through the office converter, PowerPoint
     97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`), with the
     converter caution. The last two are listed only when the converter can write them
     here (asked once while the editor mounts, at most 5 s); a deck saved as `.ppt` or
     `.odp` keeps saving in that format, and so does the tab the shell reopens on the
     saved file. The converter's download and conversion keep the save alive
     (`onProgress`); without the converter the save fails with the same message as
-    opening. Acceptance: `Save as type offers .ppt and .odp only when the converter can
+    opening. Save and Save As preserve the package type and extension of macro-enabled
+    presentations and slide shows; selecting their native format never labels their
+    unchanged package as `.pptx`. Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
 saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving
 .ppt` (`packages/artboard/src/mount.test.ts`).
@@ -1095,7 +1120,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
 written stays unsaved and reaches the host`, `a background (recovery) capture leaves
 the design unsaved`, `a save the host never confirms leaves the design unsaved`, `a
 display-only change during a save does not keep the design unsaved`, `an unchanged
-design serializes the same bytes every time`, `a PowerPoint tab title keeps the
+design serializes the same bytes every time`, `a PowerPoint tab and Save As keep the
 extension of its own file`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model

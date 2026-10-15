@@ -73,8 +73,11 @@ for (const [help, input] of [
           })
           .first(),
       ).toBeVisible()
-      if (input === '=SUM') await page.keyboard.press('Tab')
-      else await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+      if (input === '=SUM') {
+        await page.keyboard.press('Tab')
+        await expect(frame.getByText(sum.abstract, { exact: true }).first()).toBeHidden()
+        await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
+      } else await frame.locator('#univer-container [contenteditable="true"]').first().focus()
       await page.keyboard.type('1,2)')
       await page.keyboard.press('Enter')
       await expect
@@ -85,16 +88,19 @@ for (const [help, input] of [
                 __gladofficeDebug: {
                   univerAPI: {
                     getActiveWorkbook(): {
-                      getActiveSheet(): { getRange(a1: string): { getValue(): unknown } }
+                      getActiveSheet(): {
+                        getRange(a1: string): { getValue(): unknown; getFormula(): string }
+                      }
                     }
                   }
                 }
               }
             ).__gladofficeDebug.univerAPI
-            return api.getActiveWorkbook().getActiveSheet().getRange('A1').getValue()
+            const cell = api.getActiveWorkbook().getActiveSheet().getRange('A1')
+            return { formula: cell.getFormula(), value: cell.getValue() }
           }),
         )
-        .toBe(3)
+        .toEqual({ formula: '=SUM(1,2)', value: 3 })
     } finally {
       release()
     }

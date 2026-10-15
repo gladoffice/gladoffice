@@ -9,6 +9,9 @@ import { closeActive, fallbackFileApis, saveDownload } from './helpers'
 import { dragPdf, inspectPdf, openPdf, pageCoordinates } from './pdf-helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ serviceWorkers: 'block' })
+
 const dock = (page: Page) => page.locator('#agent-dock')
 const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your message' })
 const transcript = (page: Page) => dock(page).getByRole('log', { name: 'Conversation' })

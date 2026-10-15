@@ -84,7 +84,7 @@ export const cs = {
   ribbonPasteFormatHtml: 'Formát HTML',
   ribbonPasteFormatText: 'Neformátovaný text Unicode',
   ribbonPasteFormatPicture: 'Obrázek',
-  ribbonPasteSpecialEmpty: 'Schránka je prázdná.',
+  ribbonPasteSpecialPasteHere: 'Stisknutím {key} vložíte obsah sem.',
   ribbonFontEastAsia: 'Východoasijské písmo',
   ribbonFontLatin: 'Latinské písmo',
   ribbonFontFamilyTip: 'Písmo',

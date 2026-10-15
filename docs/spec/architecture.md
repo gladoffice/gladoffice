@@ -118,7 +118,8 @@ LibreOffice do.
     Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
     content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
     the first save asks where. Acceptance: `templates open as new documents`, `a pptm
-keeps its macros and its type when edited`, `a potx opens as a new presentation`.
+keeps its macros and its type when edited`, `a ppsx keeps its slideshow type when edited`,
+    `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
     is unzipped: `a template whose part inflates past its declared size is refused
 before unzipping`. A directory entry carries no data; one that inflates to any byte is refused,
@@ -135,16 +136,23 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
   in NOTICE. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
-  **One LibreOffice per module and page** (`packages/office-convert/src/frame.ts`,
+  **One LibreOffice per module and top-level page** (`packages/office-convert/src/frame.ts`,
   `tools/lo-wasm/runtime`): the first file of a family starts that module in a hidden
   frame; later files go to the same instance, one at a time, each with its own job id
   (its input and output files are named by it, and its document is closed once
-  stored). An instance holds a fixed 1 GiB of shared memory, and Firefox keeps it after
+  stored). The shell owns the runner and its hidden frames; same-origin editor tabs
+  share that runner, so closing an editor does not discard its converter. Returned
+  bytes use a typed-array view from the calling editor's realm so its file parsers
+  recognize them without copying the buffer. Acceptance: `converted bytes belong to
+the calling realm`. An instance
+  holds a fixed 1 GiB of shared memory, and Firefox keeps it after
   its frame is removed, so a fresh instance per file ran out of memory on the fourth.
   The frame is dropped after an error, a job that stops reporting, a cancellation, or
   ten minutes without work; the next file starts a fresh one. A file waiting behind a
   failed job goes to that fresh frame, and a file cancelled before its turn is dropped
-  without touching the frame. Acceptance: `files of one family share one converter
+  without touching the frame. Acceptance includes opening and closing fresh Sheets
+  tabs while retaining one shell-owned Calc frame: `workbooks opened one after another
+in fresh tabs never stall in Converting`. Other acceptance: `files of one family share one converter
 frame, one job at a time`, `a failed or cancelled job drops the frame and the next
 starts afresh`, `a job queued behind a failed job runs on a fresh frame`, `a queued
 job cancelled before its turn keeps the working frame`, `an idle converter frame is
@@ -249,7 +257,11 @@ never stall in Converting`.
   the shell shows its download progress (docs/spec/shell.md, Opening).
   `tools/check-web-build.mjs` checks every recorded size against the file on disk:
   `the preload list records each editor file's size`.
-- **Service worker.** It precaches the shell, caches editor chunks after first use (it
+- **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
+  dependencies, so the first visit can reopen Home and its used categories offline
+  even when the shelf loaded before the worker took control (`a loaded category can
+be searched again offline`). The shelf still executes only after first paint;
+  template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`), and

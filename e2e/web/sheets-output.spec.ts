@@ -34,6 +34,9 @@ async function openSheet(page: Page, name: string, rows = 3): Promise<FrameLocat
   await openFile(page, path)
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  await expect(frame.locator('.status-msg')).toContainText(
+    /Streaming .+: \d+ rows available\.|Workbook fully loaded/,
+  )
   return frame
 }
 
@@ -122,7 +125,8 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
   const frame = await openSheet(page, 'shot.csv')
   await inEveryFrame(page, () => {
     // A 320×200 "screen": a canvas stream stands in for the browser's picker.
-    navigator.mediaDevices.getDisplayMedia = async () => {
+    // Keep the picker substitute stable across WebKit MediaDevices wrappers.
+    MediaDevices.prototype.getDisplayMedia = async () => {
       const canvas = document.createElement('canvas')
       canvas.width = 320
       canvas.height = 200
@@ -155,7 +159,8 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
 test('Insert › Screenshot does nothing when the picker is closed', async ({ page }) => {
   const frame = await openSheet(page, 'closed.csv')
   await inEveryFrame(page, () => {
-    navigator.mediaDevices.getDisplayMedia = async () => {
+    // Keep the picker substitute stable across WebKit MediaDevices wrappers.
+    MediaDevices.prototype.getDisplayMedia = async () => {
       ;(window.top as Window & { __asked?: number }).__asked = 1
       throw new DOMException('Permission denied', 'NotAllowedError')
     }
