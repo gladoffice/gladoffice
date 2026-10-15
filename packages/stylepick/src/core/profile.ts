@@ -5,7 +5,7 @@
 import { hexToOklch } from './color';
 import { AXES, DATA, styleById, type Vector } from './data';
 import { decodeShare, encodeShare, PROFILE_PREFIX } from '../../core/share';
-import { isLang, type Lang } from '../../core/i18n';
+import { isPromptLang, type PromptLang } from '../../core/i18n';
 import type { Format, Played, Session } from './session';
 import { dials, roundVector } from './temperament';
 
@@ -15,7 +15,7 @@ export interface Profile {
 	format: Format;
 	stack: string | null;
 	content: string;
-	lang: Lang;
+	lang: PromptLang;
 	industry: string | null;
 	style: { primary: string | null; secondary: string | null; p1: number };
 	temperament: Vector;
@@ -208,7 +208,7 @@ export function checkProfile(p: unknown): string[] {
 	if (typeof o.seed !== 'number') errs.push('seed must be a number');
 	if (!['web', 'app', 'slide', 'poster', 'doc'].includes(o.format as string))
 		errs.push('unknown format');
-	if (!isLang(o.lang)) errs.push('unknown language');
+	if (!isPromptLang(o.lang)) errs.push('unknown language');
 	const t = o.temperament as Record<string, unknown> | undefined;
 	if (
 		!t ||

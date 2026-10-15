@@ -6,7 +6,7 @@ import { prompt as generatedPrompt } from '../generated/strings.ts';
  * strings below and writing `<id>.<lang>.md` files. No other code changes.
  */
 
-/** Every language the site and the prompts ship in. */
+/** Every interface language. */
 export const LANGS = ['en', 'zh', 'fr', 'zh-Hant'] as const;
 
 /** Generated languages inherit authored content; only this registry defines the mapping. */
@@ -16,18 +16,33 @@ export type AuthoredLang = Exclude<Lang, GeneratedLang>;
 export const AUTHORED_LANGS = LANGS.filter((l): l is AuthoredLang => !(l in GENERATED_LANGUAGES));
 export const LANGUAGE_NAMES: Record<GeneratedLang, string> = { 'zh-Hant': '繁體中文' };
 
-export function contentLanguage(lang: Lang): AuthoredLang {
+export function contentLanguage(lang: PromptLang): AuthoredLang | PromptOnlyLang {
 	return lang in GENERATED_LANGUAGES
 		? GENERATED_LANGUAGES[lang as GeneratedLang]
-		: (lang as AuthoredLang);
+		: (lang as AuthoredLang | PromptOnlyLang);
 }
 export type Lang = (typeof LANGS)[number];
 
 /** The language prompts are authored in; its files carry the front matter (`<id>.md`). */
 export const SOURCE_LANG: Lang = 'en';
 
-/** Prompt-only languages (B37): prompts are translated, the UI is not. Being wired in. */
+/** Prompt-only languages (B37): prompts are translated, the UI is not. Loaded on demand. */
 export const PROMPT_ONLY_LANGS = ['es', 'ja', 'ko'] as const;
+export type PromptOnlyLang = (typeof PROMPT_ONLY_LANGS)[number];
+export const PROMPT_LANGS = [...LANGS, ...PROMPT_ONLY_LANGS] as const;
+export type PromptLang = (typeof PROMPT_LANGS)[number];
+export const AUTHORED_PROMPT_LANGS = [...AUTHORED_LANGS, ...PROMPT_ONLY_LANGS];
+export const PROMPT_LANGUAGE_NAMES: Record<PromptOnlyLang, string> = {
+	es: 'Español',
+	ja: '日本語',
+	ko: '한국어'
+};
+export function isPromptLang(v: unknown): v is PromptLang {
+	return typeof v === 'string' && (PROMPT_LANGS as readonly string[]).includes(v);
+}
+export function promptHtmlLang(lang: PromptLang): string {
+	return lang === 'zh' ? 'zh-Hans' : lang;
+}
 
 /** Reserved for later; routes and data shapes already leave room for them. */
 export const RESERVED_LANGS: readonly string[] = [];
@@ -45,7 +60,7 @@ export const ROUTE_PREFIX: Record<Lang, string> = {
 };
 
 /** File suffix of a content file in a language: `<id>.md` for the source language, else `<id>.<lang>.md`. */
-export function contentSuffix(lang: Lang): string {
+export function contentSuffix(lang: PromptLang): string {
 	const source = contentLanguage(lang);
 	return source === SOURCE_LANG ? '.md' : `.${source}.md`;
 }
@@ -65,7 +80,7 @@ export interface PromptStrings {
 	originalLine: (route: string) => string;
 }
 
-export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
+export const PROMPT_STRINGS = {
 	...generatedPrompt,
 	en: {
 		effectsHeading: '## Effects to include',
@@ -80,7 +95,7 @@ export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
 		effectsHeading: '## 要加入的效果',
 		stackHeading: '## 技术栈',
 		styleHeading: '## 视觉风格（由用户选定）',
-		part: (n, title) => `# 第 ${n} 部分：${title}`,
+		part: (n, title) => `# 第${n}部分：${title}`,
 		sourceLine: (route, sources) =>
 			`由 byeskills.com${route} 综合自 ${sources.map((s) => `${s.repo}（${s.license}）`).join('、')}。`,
 		originalLine: (route) => `由 byeskills.com${route} 原创。`
@@ -94,12 +109,17 @@ export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
 			`Synthétisé sur byeskills.com${route} à partir de ${sources.map((s) => `${s.repo} (${s.license})`).join(', ')}.`,
 		originalLine: (route) => `Rédigé par byeskills.com${route} (original).`
 	}
-};
+} as Record<PromptLang, PromptStrings>;
+
+/** Load fixed prompt-only copy together with the selected language’s content. */
+export async function loadPromptStrings(): Promise<void> {
+	Object.assign(PROMPT_STRINGS, (await import('./prompt-only-strings')).PROMPT_ONLY_STRINGS);
+}
 
 /**
  * Prompt language for a page: the user's explicit choice if it is a known language,
  * otherwise the UI language (B24).
  */
-export function promptLanguage(uiLang: Lang, chosen: unknown): Lang {
-	return isLang(chosen) ? chosen : uiLang;
+export function promptLanguage(uiLang: Lang, chosen: unknown): PromptLang {
+	return isPromptLang(chosen) ? chosen : uiLang;
 }

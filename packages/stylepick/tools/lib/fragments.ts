@@ -2,7 +2,7 @@ import { traditionalValue } from './traditional';
 /** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LANGS, contentLanguage, type Lang } from '../../src/core/i18n';
+import { PROMPT_LANGS, contentLanguage, isLang, type PromptLang } from '../../src/core/i18n';
 import {
 	HEADINGS,
 	requiredSections,
@@ -16,7 +16,7 @@ import { parse as parseYaml } from 'yaml';
 
 export const FRAGMENT_ROOT = 'data/design/fragments';
 
-export function parseFragment(text: string, lang: Lang): Fragment {
+export function parseFragment(text: string, lang: PromptLang): Fragment {
 	const { frontMatter, body } = splitFrontMatter(text);
 	const fm = (parseYaml(frontMatter) ?? {}) as Record<string, unknown>;
 	const byHeading = new Map(Object.entries(HEADINGS[lang]).map(([k, h]) => [h, k as SectionKey]));
@@ -58,7 +58,7 @@ export function parseFragment(text: string, lang: Lang): Fragment {
 /** Every fragment on disk, keyed `lang/dimension/id`. */
 export function loadFragments(root: string): Map<string, Fragment> {
 	const out = new Map<string, Fragment>();
-	for (const lang of LANGS) {
+	for (const lang of PROMPT_LANGS) {
 		const dir = join(root, FRAGMENT_ROOT, contentLanguage(lang));
 		if (!existsSync(dir)) continue;
 		for (const dim of readdirSync(dir)) {
@@ -125,9 +125,7 @@ export function checkFragment(
 	});
 	const got = f.sections.map((s) => s.key);
 	if (JSON.stringify(got) !== JSON.stringify(want))
-		err(
-			`sections must be ${want.map((k) => HEADINGS[f.lang][k]).join(', ')} (found ${got.map((k) => HEADINGS[f.lang][k]).join(', ')})`
-		);
+		err(`sections must be ${want.join(', ')} (found ${got.join(', ')})`);
 	for (const s of f.sections) if (!s.body) err(`section "${s.heading}" is empty`);
 	if (f.dimension === 'style') {
 		if (!f.tier) err('tier must be full or short');
@@ -148,6 +146,8 @@ export function checkFragment(
 		if (!prompt.includes('{subject}')) err('image prompt template must contain {subject}');
 		if (/[㐀-鿿]/.test(prompt)) err('image prompt template must be in English');
 	}
+	// Length budgets in FRAGMENTS.md apply to the authored UI languages only.
+	if (!isLang(f.lang)) return issues;
 	const kind =
 		f.dimension === 'style'
 			? `style-${f.tier}${f.tier === 'short' && (opts.copyVoice || opts.profession) ? '-plus' : ''}`

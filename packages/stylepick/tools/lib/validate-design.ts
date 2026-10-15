@@ -8,8 +8,10 @@ import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
 import { readJson, type RecipeEntry } from './data';
 import { checkFragment, loadFragments } from './fragments';
-import { AUTHORED_LANGS as LANGS } from '../../src/core/i18n';
-import type { Issue } from './validate';
+import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS, SOURCE_LANG } from '../../src/core/i18n';
+import { analyze, tagSignature } from '../../src/core/template';
+import { readBody } from './content';
+import type { Issue, ValidateOptions } from './validate';
 
 interface Style {
 	id: string;
@@ -48,7 +50,7 @@ function duplicates(ids: string[]): string[] {
 	return [...new Set(ids.filter((id) => (seen.has(id) ? true : (seen.add(id), false))))];
 }
 
-export function validateDesign(root: string): Issue[] {
+export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[] {
 	const issues: Issue[] = [];
 	const err = (where: string, message: string) => issues.push({ level: 'error', where, message });
 	const d = (f: string) => `data/design/${f}`;
@@ -287,7 +289,7 @@ export function validateDesign(root: string): Issue[] {
 				if (!(set[key] as Copy | undefined)?.[lang])
 					err(d('content.json'), `${String(set.id)}.${key}: no ${lang} text`);
 
-	checkFragments(root, issues, styleById);
+	checkFragments(root, issues, styleById, opts);
 	// Every catalogue style has a fragment in every language (M7; B24: no silent English fallback).
 	for (const s of styles)
 		for (const lang of LANGS)
@@ -301,11 +303,18 @@ export function validateDesign(root: string): Issue[] {
 }
 
 /** Fragment files: language parity, id/dimension, required sections, lengths (FRAGMENTS.md). */
-function checkFragments(root: string, issues: Issue[], styleById: Map<string, Style>): void {
+function checkFragments(
+	root: string,
+	issues: Issue[],
+	styleById: Map<string, Style>,
+	opts: ValidateOptions
+): void {
 	const base = join(root, 'data/design/fragments');
 	if (!existsSync(base)) return;
 	const all = new Map(
-		[...loadFragments(root)].filter(([, f]) => (LANGS as readonly string[]).includes(f.lang))
+		[...loadFragments(root)].filter(([, f]) =>
+			(AUTHORED_PROMPT_LANGS as readonly string[]).includes(f.lang)
+		)
 	);
 	const keysByLang = new Map<string, Set<string>>();
 	for (const key of all.keys()) {
@@ -315,12 +324,12 @@ function checkFragments(root: string, issues: Issue[], styleById: Map<string, St
 		keysByLang.set(lang!, set);
 	}
 	const union = new Set([...keysByLang.values()].flatMap((s) => [...s]));
-	for (const lang of LANGS) {
+	for (const lang of AUTHORED_PROMPT_LANGS) {
 		const have = keysByLang.get(lang) ?? new Set<string>();
 		for (const k of union) {
-			if (!have.has(k))
+			if (!have.has(k) && (opts.release || (LANGS as readonly string[]).includes(lang)))
 				issues.push({
-					level: 'warn',
+					level: opts.release ? 'error' : 'warn',
 					where: `data/design/fragments/${lang}/${k}.md`,
 					message: 'missing translation'
 				});
@@ -338,6 +347,23 @@ function checkFragments(root: string, issues: Issue[], styleById: Map<string, St
 		if (f.id !== id) issues.push({ level: 'error', where, message: 'id must match the file name' });
 		if (f.dimension !== dim)
 			issues.push({ level: 'error', where, message: `dimension must be ${dim}` });
+		const body = readBody(join(root, where));
+		const parsed = analyze(body);
+		for (const e of parsed.errors)
+			issues.push({ level: 'error', where, message: `template ${e.message}` });
+		if (f.lang !== SOURCE_LANG) {
+			const sourcePath = join(base, SOURCE_LANG, dim, `${id}.md`);
+			if (
+				existsSync(sourcePath) &&
+				JSON.stringify(tagSignature(parsed.tags)) !==
+					JSON.stringify(tagSignature(analyze(readBody(sourcePath)).tags))
+			)
+				issues.push({
+					level: 'error',
+					where,
+					message: 'template tags differ from the source fragment'
+				});
+		}
 		const style = dim === 'style' ? styleById.get(id) : undefined;
 		if (dim === 'style' && !style)
 			issues.push({ level: 'error', where, message: 'no such style in styles.json' });

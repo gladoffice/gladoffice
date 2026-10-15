@@ -89,7 +89,7 @@ describe('taste-test engine', () => {
 			if (played.scores.top('motion') === 'showcase') expect(ids).toContain('10b');
 			else expect(ids).not.toContain('10b');
 		}
-	}, 60_000);
+	});
 
 	test('skipping motion leaves it free', () => {
 		const played = play(simulate(5, 5, { skipMotion: true }));

@@ -4,17 +4,17 @@ import { href } from '../../lib/paths';
  * templates → STYLE.md, tokens.css, tokens.json, DESIGN.md, profile.json. No generation step:
  * the same profile always compiles to byte-identical files.
  */
-import type { Lang } from '../../core/i18n';
+import { isLang, SOURCE_LANG, type Lang, type PromptLang } from '../../core/i18n';
 import { describeOklch } from './color';
 import { DATA, styleById, type Vector } from './data';
 import { POLES, section, type Fragment, type FragmentLookup } from './fragments';
 import { derivePalette, type ColorChoice, type Palette, type Roles } from './palette';
 import type { Profile } from './profile';
-import { STRINGS } from './strings';
+import { STRINGS, PROMPT_ONLY_RULES } from './strings';
 
 /** A display name in `lang`, falling back to English (B24: no language is hard-coded). */
-function localName(names: { en?: string } | undefined, lang: Lang): string | undefined {
-	return (names as Partial<Record<Lang, string>> | undefined)?.[lang] ?? names?.en;
+function localName(names: { en?: string } | undefined, lang: PromptLang): string | undefined {
+	return (names as Partial<Record<PromptLang, string>> | undefined)?.[lang] ?? names?.en;
 }
 
 export interface RecipeInfo {
@@ -188,7 +188,7 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 
 function nameOf(
 	f: FragmentLookup,
-	lang: Lang,
+	lang: PromptLang,
 	dim: Parameters<FragmentLookup>[1],
 	id: string | null,
 	fallback?: string
@@ -197,7 +197,7 @@ function nameOf(
 	return f(lang, dim, id)?.name ?? fallback ?? id;
 }
 
-function styleName(f: FragmentLookup, lang: Lang, id: string | null): string {
+function styleName(f: FragmentLookup, lang: PromptLang, id: string | null): string {
 	if (!id) return '';
 	const s = styleById.get(id);
 	return f(lang, 'style', id)?.name ?? localName(s?.name, lang) ?? id;
@@ -279,7 +279,7 @@ export function recommendRecipes(
 		.slice(0, n);
 }
 
-function rolesTable(lang: Lang, r: Roles): string {
+function rolesTable(lang: PromptLang, r: Roles): string {
 	const S = STRINGS[lang];
 	const use: Record<keyof Roles, string> = {
 		ground: '60%',
@@ -324,7 +324,12 @@ export function compile(input: CompileInput): Compiled {
 		const a = section(f, 'avoid');
 		return a ? `${S.avoidLabel}${a}` : null;
 	};
-	const F = input.fragments;
+	const F: FragmentLookup = (l, dim, id) => {
+		if (!id) return null;
+		const f = input.fragments(l, dim, id);
+		if (!f && l === lang) throw new Error(`Missing ${l} design fragment: ${dim}/${id}`);
+		return f;
+	};
 	const origin = input.origin ?? 'https://byeskills.com';
 	const t = p.temperament;
 
@@ -423,12 +428,14 @@ export function compile(input: CompileInput): Compiled {
 			[]),
 		...(DATA.shapes.find((s) => s.id === p.shape.primary)?.winsBack ?? [])
 	]);
-	const gate = (
-		DATA.bans.svgQualityGate as unknown as Record<
-			Lang,
-			{ mustRender: string; checks: string[]; onFail: string }
-		>
-	)[lang];
+	const gate = !isLang(lang)
+		? PROMPT_ONLY_RULES[lang].svg
+		: (
+				DATA.bans.svgQualityGate as unknown as Record<
+					Lang,
+					{ mustRender: string; checks: string[]; onFail: string }
+				>
+			)[lang];
 	if (wonBack.has('svg-illustration')) {
 		out.push(
 			S.svgAllowed,
@@ -568,7 +575,7 @@ export function compile(input: CompileInput): Compiled {
 		out.push(
 			`- duration: ${motion.duration}`,
 			`- easing: \`${motion.easing}\``,
-			`- enter: ${motion.enter}`,
+			`- enter: ${p.motion.primary === 'showcase' && !isLang(lang) ? PROMPT_ONLY_RULES[lang].showcaseEnter : motion.enter}`,
 			''
 		);
 		if (p.motion.primary === 'showcase' && p.motion.signatureTechnique) {
@@ -584,7 +591,8 @@ export function compile(input: CompileInput): Compiled {
 					out.push(
 						S.recipes,
 						...recs.map(
-							(r) => `- ${r.title[lang] ?? r.title.en}: ${origin}${href(lang, `/recipes/${r.id}`)}`
+							(r) =>
+								`- ${isLang(lang) ? r.title[lang] : r.id}: ${origin}${href(isLang(lang) ? lang : SOURCE_LANG, `/recipes/${r.id}`)}`
 						),
 						''
 					);
@@ -661,11 +669,13 @@ export function compile(input: CompileInput): Compiled {
 
 	// 12 Bans
 	h2(S.sections.bans);
-	const banList = (l: Lang): string[] => {
-		const tr = (item: { zh: string; en?: string; fr?: string }) =>
-			l === 'zh'
-				? item.zh
-				: ((item as Record<string, string | undefined>)[l] ?? item.en ?? item.zh);
+	const banList = (l: PromptLang): string[] => {
+		const tr = (item: { id: string; zh: string; en?: string; fr?: string }) =>
+			!isLang(l)
+				? PROMPT_ONLY_RULES[l].bans[item.id]!
+				: l === 'zh'
+					? item.zh
+					: ((item as Record<string, string | undefined>)[l] ?? item.en ?? item.zh);
 		const list: string[] = [];
 		for (const b of DATA.bans.hard) list.push(tr(b));
 		for (const b of DATA.bans.base) {
@@ -692,9 +702,9 @@ export function compile(input: CompileInput): Compiled {
 	};
 	const bans = banList(lang);
 	out.push(...bans.map((b) => `- ${b}`), '');
-	const excluded = (DATA.bans as unknown as { excludedI18n: Record<Lang, string[]> }).excludedI18n[
-		lang
-	];
+	const excluded = !isLang(lang)
+		? PROMPT_ONLY_RULES[lang].excluded
+		: (DATA.bans as unknown as { excludedI18n: Record<Lang, string[]> }).excludedI18n[lang];
 	out.push(S.excluded, '', ...excluded.map((e) => `- ${e}`));
 
 	// 13 Reference images
@@ -757,7 +767,7 @@ export function compile(input: CompileInput): Compiled {
 			scale,
 			space,
 			shape,
-			styleName(F, 'en', p.style.primary),
+			styleName(input.fragments, SOURCE_LANG, p.style.primary),
 			lang === 'en' ? direction : '',
 			banList('en')
 		),

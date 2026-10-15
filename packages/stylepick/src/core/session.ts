@@ -16,7 +16,7 @@ import {
 	weightedMean,
 	ZERO
 } from './temperament';
-import type { Lang } from '../../core/i18n';
+import type { PromptLang } from '../../core/i18n';
 
 export type RoundId = '1' | '2' | '3' | '3b' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '10b';
 export type Dimension =
@@ -39,7 +39,7 @@ export type Format = 'web' | 'app' | 'slide' | 'poster' | 'doc';
 export interface Opening {
 	format: Format;
 	content: string;
-	lang: Lang;
+	lang: PromptLang;
 	industry: string | null;
 	stack: string | null;
 }

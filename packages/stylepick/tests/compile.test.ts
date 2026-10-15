@@ -1,4 +1,4 @@
-import { LANGS } from '../../src/core/i18n';
+import { PROMPT_LANGS, PROMPT_ONLY_LANGS } from '../../src/core/i18n';
 import { STRINGS } from '../../src/design/core/strings';
 import { describe, expect, test } from 'vitest';
 import { contrast } from '../../src/design/core/color';
@@ -48,16 +48,37 @@ describe('profile and compiler', () => {
 				expect(contrast(r.accent, r.ground)).toBeGreaterThanOrEqual(3);
 			}
 		}
-	}, 60_000);
+	});
 
 	test('profiles compile in every registered language', () => {
-		for (const lang of LANGS) {
+		for (const lang of PROMPT_LANGS) {
 			const session = simulate(99, 9, { lang });
 			const { files } = compile({ profile: buildProfile(session, play(session)), fragments });
 			expect(files['STYLE.md']).toContain(`# ${STRINGS[lang].title}\n`);
 			expect(files['DESIGN.md']).toContain('## Overview');
 		}
 	});
+
+	test.each(PROMPT_ONLY_LANGS)(
+		'%s compiles translated fragments and rules without English fallback',
+		(lang) => {
+			const session = simulate(99, 9, { lang });
+			const profile = buildProfile(session, play(session));
+			const result = compile({ profile, fragments });
+			const fragment = fragments(lang, 'style', profile.style.primary!)!;
+			expect(result.files['STYLE.md']).toContain(fragment.name);
+			expect(result.files['STYLE.md']).toContain(fragment.sections[0]!.body);
+			expect(result.compact).toContain(STRINGS[lang].mediumRule);
+			expect(result.files['STYLE.md']).not.toContain('undefined');
+			expect(result.files['STYLE.md']).not.toContain('Fake product screenshots');
+			expect(() =>
+				compile({
+					profile,
+					fragments: (l, dim, id) => (l === lang && dim === 'style' ? null : fragments(l, dim, id))
+				})
+			).toThrow(`Missing ${lang}`);
+		}
+	);
 
 	test('share code round-trips and rejects bad versions', async () => {
 		const session = simulate(5, 5);

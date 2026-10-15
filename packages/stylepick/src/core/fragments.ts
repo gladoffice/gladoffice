@@ -4,7 +4,7 @@ import { headings as generatedStrings } from '../../generated/strings';
  * compiled at build time into this shape. The compiler only concatenates fragments; it never
  * rewrites them.
  */
-import type { Lang } from '../../core/i18n';
+import type { PromptLang } from '../../core/i18n';
 
 export type FragmentDimension =
 	| 'style'
@@ -37,7 +37,7 @@ export type SectionKey =
 export interface Fragment {
 	id: string;
 	dimension: FragmentDimension;
-	lang: Lang;
+	lang: PromptLang;
 	name: string;
 	summary: string;
 	swatch?: string[];
@@ -49,7 +49,7 @@ export interface Fragment {
 }
 
 /** The fixed second-level headings per language (FRAGMENTS.md section 2). */
-export const HEADINGS: Record<Lang, Record<SectionKey, string>> = {
+export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
 	...generatedStrings,
 	en: {
 		how: 'How it works',
@@ -95,6 +95,51 @@ export const HEADINGS: Record<Lang, Record<SectionKey, string>> = {
 		composition: 'Composition',
 		must: 'Obligatoire',
 		defaults: 'Par défaut'
+	},
+	es: {
+		how: 'Cómo funciona',
+		texture: 'Textura y composición',
+		accent: 'Como acento',
+		avoid: 'Evita',
+		prompt: 'Plantilla de prompt de imagen',
+		code: 'Notas de código',
+		copyVoice: 'Tono del texto',
+		beyond: 'Más allá de lo convencional',
+		howToUse: 'Cómo usarlo',
+		tone: 'Tono y luz',
+		composition: 'Composición',
+		must: 'Obligatorio',
+		defaults: 'Por defecto'
+	},
+	ja: {
+		how: '表現方法',
+		texture: '質感と構図',
+		accent: 'アクセントとして',
+		avoid: '避けること',
+		prompt: '画像生成プロンプトのテンプレート',
+		code: 'コードに関する注意',
+		copyVoice: '文章の語り口',
+		beyond: '定番から一歩進めるには',
+		howToUse: '使い方',
+		tone: 'トーンと光',
+		composition: '構図',
+		must: '必須',
+		defaults: 'デフォルト'
+	},
+	ko: {
+		how: '표현 방법',
+		texture: '질감과 구도',
+		accent: '포인트로 활용할 때',
+		avoid: '피할 것',
+		prompt: '이미지 프롬프트 템플릿',
+		code: '코드 참고 사항',
+		copyVoice: '카피의 어조',
+		beyond: '관습에서 벗어나는 방법',
+		howToUse: '사용 방법',
+		tone: '톤과 빛',
+		composition: '구성',
+		must: '필수',
+		defaults: '기본값'
 	}
 };
 
@@ -134,7 +179,7 @@ export const POLES: Record<string, [negative: string, positive: string]> = {
 };
 
 export type FragmentLookup = (
-	lang: Lang,
+	lang: PromptLang,
 	dimension: FragmentDimension,
 	id: string
 ) => Fragment | null;
