@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Docs, PDF and Code & Text phone dialogs
+# Phone dialogs
 
 At 390 × 844, editor-owned dialogs fit inside the editor viewport, including the
 height left by the shell. Fields and actions remain reachable by scrolling within
@@ -56,5 +56,21 @@ cancellation after checking dialog bounds, every enabled field/action and all ta
 - `Code phone Markdown export produces Word and print content`
 
 The existing Docs phone list/formatting, navigation/Find and PDF mobile Find
-suites cover their additional states. The phone audit does not change Slides,
-Sheets, Design or the shell.
+suites cover their additional states.
+
+Shell dialogs follow the same rules. Long filenames wrap in confirmations and
+notices. The command palette supports touch dismissal and keeps its selected
+command in view. Theme and language are header controls, not a separate settings
+dialog. AI settings scroll through provider, custom endpoint and decision settings.
+Template gallery filters and preview navigation remain usable, with the preview
+and facts scrolling together on phones. Native file pickers are outside browser
+layout acceptance; their launch, selected files and in-app prompts are covered.
+
+Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
+
+- `Shell phone palette and About keep settings and dismissal reachable`
+- `Shell phone AI settings apply and forget a custom provider`
+- `Shell phone template gallery and preview keep filters pages and actions reachable`
+- `Shell phone file picker notices and close confirmation handle long names`
+- `Shell phone custom sizes and save formats remain usable`
+- `Shell phone save continuation and clear history can be cancelled`

@@ -209,7 +209,7 @@
               onchange={(event) => (choices[id] = event.currentTarget.value)}
               aria-label={t(filter.label)}
               title={t(filter.label)}
-              class="rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+              class="min-w-0 max-w-full rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
             >
               {#each options as option (option.value)}
                 <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>

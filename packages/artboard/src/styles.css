@@ -2739,3 +2739,16 @@
 .gladoffice-artboard .gladoffice-file-menu-trigger.open {
   background: var(--accent-dark);
 }
+
+/* Keep both ends of overflowing preview navigation reachable. */
+.gladoffice-artboard .template-preview-pages > :first-child {
+  margin-inline-start: auto;
+}
+.gladoffice-artboard .template-preview-pages > :last-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 767px) {
+  .gladoffice-artboard .template-preview-stage {
+    flex: none;
+  }
+}

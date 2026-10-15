@@ -17,6 +17,7 @@
   } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { ui } from '../lib/ui.svelte'
+  import { icon } from '../icons'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
 
@@ -93,6 +94,11 @@
     // Keep the highlight inside the list as the query narrows it.
     if (selected >= matches.length) selected = Math.max(0, matches.length - 1)
   })
+  $effect(() => {
+    const command = matches[selected]
+    if (open && command)
+      dialog?.querySelector(`#command-${command.id}`)?.scrollIntoView({ block: 'nearest' })
+  })
 
   function run(command: Command | undefined): void {
     if (!command) return
@@ -118,16 +124,21 @@
   bind:this={dialog}
   onclose={() => (open = false)}
 >
-  <input
-    type="search"
-    class="command-input"
-    placeholder={t('commandSearch')}
-    aria-label={t('commandSearch')}
-    aria-controls="command-list"
-    aria-activedescendant={matches[selected] ? `command-${matches[selected].id}` : undefined}
-    bind:value={query}
-    onkeydown={keydown}
-  />
+  <div class="command-heading">
+    <input
+      type="search"
+      class="command-input"
+      placeholder={t('commandSearch')}
+      aria-label={t('commandSearch')}
+      aria-controls="command-list"
+      aria-activedescendant={matches[selected] ? `command-${matches[selected].id}` : undefined}
+      bind:value={query}
+      onkeydown={keydown}
+    />
+    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
+      >{@html icon('close')}</button
+    >
+  </div>
   <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>
     {#each matches as command, index (command.id)}
       <li

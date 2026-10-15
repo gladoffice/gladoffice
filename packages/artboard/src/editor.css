@@ -476,3 +476,16 @@
 .gladoffice-file-menu-trigger.open {
   background: var(--accent-dark);
 }
+
+/* Keep both ends of overflowing preview navigation reachable. */
+.template-preview-pages > :first-child {
+  margin-inline-start: auto;
+}
+.template-preview-pages > :last-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 767px) {
+  .template-preview-stage {
+    flex: none;
+  }
+}
