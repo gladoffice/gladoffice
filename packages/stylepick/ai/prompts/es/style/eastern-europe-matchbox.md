@@ -1,0 +1,22 @@
+---
+id: eastern-europe-matchbox
+dimension: style
+name: "Etiquetas de cajas de fósforos de Europa del Este"
+summary: "Etiquetas diminutas de mediados del siglo XX impresas en dos o tres tintas planas: un pictograma ingenioso, un borde fino y un ligero desajuste de registro."
+swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Cómo hacerlo
+Diseña un rectángulo pequeño, de unos cinco por tres centímetros, impreso en dos o tres tintas planas sobre papel amarillento. Reduce el tema a unas pocas formas geométricas y una idea ingeniosa: una forma que a la vez represente otra cosa o una silueta rotunda recortada. Añade un borde fino y un bloque de color sólido para la zona de la etiqueta. Desajusta el registro de los colores un milímetro y deja la tinta desigual. Muestra de cuatro a seis etiquetas juntas en una lámina.
+
+## Como detalle
+Toma solo un pictograma de dos colores dentro de un pequeño rectángulo con borde fino.
+
+## Evita
+Degradados, detalles que desaparezcan a tamaño pequeño, emblemas o lemas políticos, acabado brillante.
+
+## Plantilla de prompt de imagen
+`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`

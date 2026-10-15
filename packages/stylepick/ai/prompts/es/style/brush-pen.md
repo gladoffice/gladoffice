@@ -1,0 +1,22 @@
+---
+id: brush-pen
+dimension: style
+name: "Boceto con rotulador de pincel"
+summary: "Trazos rápidos de pincel negro que pasan de muy finos a gruesos, con cortes de pincel seco y sombras negras sólidas sobre papel blanco."
+swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Cómo funciona
+Dibuja directamente con rotulador de pincel negro, sin boceto previo a lápiz: presiona para engrosar el trazo y levanta para volver a una línea fina en un solo gesto, dejando que los trazos rápidos terminen en colas de pincel seco. Resuelve las sombras como formas negras sólidas, sin tramado, y deja el lado iluminado solo a línea. Da un solo trazo por borde, sin repasarlo nunca. Añade como máximo un bloque plano gris o de color, ligeramente desajustado de la línea, y deja media hoja vacía.
+
+## Como detalle
+Toma solo una línea de pincel que engrose y termine en pincel seco.
+
+## Evita
+Líneas repasadas o uniformes, aguada gris, tramado, acabados minuciosos y varias tonalidades de acento.
+
+## Plantilla de prompt para imágenes
+`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`

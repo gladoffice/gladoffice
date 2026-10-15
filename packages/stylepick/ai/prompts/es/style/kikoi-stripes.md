@@ -1,0 +1,22 @@
+---
+id: kikoi-stripes
+dimension: style
+name: "Rayas kikoi"
+summary: "Algodón costero tejido a mano: un campo liso bordeado por bandas de rayas estrechas y anchas, rematado con flecos retorcidos."
+swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Cómo se hace
+Para un kikoi con bordes a rayas, usa algodón de ligamento tafetán visible. Mantén el centro como un campo liso, aproximadamente dos tercios de la superficie. Cerca de los lados largos, coloca bandas de rayas que mezclen grosores finos, medios y anchos con ritmo irregular, al menos cinco por banda. Colores: azul mar, coral, arena e índigo sobre blanco roto. Remata los extremos con flecos retorcidos bajo luz diurna intensa.
+
+## Como acento
+Toma solo una banda de rayas desiguales a lo largo de un borde.
+
+## Evita
+Rayas impresas sin hilos tejidos, límites de rayas borrosos, flecos unidos a los orillos largos.
+
+## Plantilla de prompt de imagen
+`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`

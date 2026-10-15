@@ -1,0 +1,22 @@
+---
+id: photo-photogram
+dimension: style
+name: "Fotograma"
+summary: "Copia sin cámara: objetos sobre papel fotográfico dejan siluetas blancas y grises sobre negro profundo."
+swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Cómo funciona
+Coloca los objetos directamente sobre el papel y expón desde arriba, para que todo sea plano, a tamaño real y visto justo desde encima. Lo opaco se vuelve blanco puro; vidrio, hojas y encaje se convierten en grises suaves con su estructura interna visible. El resto queda negro profundo. Organiza de tres a siete objetos con algo de superposición, deja que uno salga del borde y mantén negra al menos la mitad de la hoja.
+
+## Como detalle
+Toma solo una silueta blanca de objeto sobre negro.
+
+## Evita
+Perspectiva o sombras proyectadas desde un ángulo de cámara, color, virado azul de cianotipia y acumulaciones que llenen todos los rincones.
+
+## Plantilla de prompt para imágenes
+`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`

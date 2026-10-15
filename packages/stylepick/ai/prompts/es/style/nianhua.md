@@ -1,0 +1,28 @@
+---
+id: nianhua
+dimension: style
+name: "Estampa del Año Nuevo chino"
+summary: "Contornos negros marcados, rojo, verde y amarillo saturados y formas redondeadas de buen augurio, impresos con bloques de madera."
+swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
+winsBack: []
+finish: [matte]
+tier: full
+---
+
+## Cómo funciona
+Imprime primero un bloque clave negro marcado, con contornos firmes y uniformes, y añade después bloques de color plano en rojo, verde y amarillo saturados, con un poco de rosa o azul. Haz las formas redondas, llenas y alegres: frutas carnosas, flores abundantes, una casa sólida. La simetría y la abundancia son lo esencial; la imagen debe transmitir fiesta y buena suerte. Deja a veces los colores algo desplazados respecto a los contornos, como ocurre con el registro manual.
+
+## Textura y composición
+Usa color plano con una leve textura de veta de madera y papel. Sitúa el motivo en el centro o en parejas reflejadas, enmarcado por bordes decorativos de nubes, olas o flores. Llena el espacio con generosidad, pero reserva una banda lisa arriba o a un lado para el texto. Usa el rojo como color dominante y el verde como compañero.
+
+## Como detalle
+Toma solo un borde decorativo de nubes o flores en rojo y verde.
+
+## Evita
+Deidades religiosas o dioses de las puertas como decoración, escritura y dísticos, degradados, tonos apagados, perspectiva occidental.
+
+## Plantilla de prompt para imágenes
+`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+
+## Notas de código
+Las imágenes principales deben ser rásteres generados. Los bordes y motivos pequeños pueden ser SVG con un solo grosor de contorno, rellenos planos y menos de 50 trazados. Usa un fondo de papel cálido, texto negro y rojo como acento principal; las composiciones simétricas y centradas encajan con este estilo.
