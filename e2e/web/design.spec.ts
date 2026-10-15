@@ -322,6 +322,47 @@ test("an export without a font's bytes names the font in its notice", async ({
   ).toBeVisible()
 })
 
+test('mixed Chinese and Arabic or Thai text draws in the fallback fonts', async ({
+  page,
+}, testInfo) => {
+  // docs/spec/fonts.md, Script fallback: Noto Sans SC has no Arabic or Thai letters
+  const frame = await fontDesign(page, [
+    ['Noto Sans SC', '多哈滨海路١٤号'],
+    ['Noto Sans SC', '请给我一份米饭 ขอข้าวหนึ่งจาน'],
+  ])
+  const editorFrame = (await (await page
+    .locator('iframe[data-editor-kind="design"]')
+    .last()
+    .elementHandle())!.contentFrame())!
+  await expect
+    .poll(
+      () =>
+        editorFrame.evaluate(() =>
+          [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
+        ),
+      { timeout: 30_000 },
+    )
+    .toEqual(expect.arrayContaining(['Noto Sans Arabic', 'Noto Sans Thai']))
+  await page
+    .locator('iframe[data-editor-kind="design"]')
+    .last()
+    .screenshot({ path: testInfo.outputPath('mixed-scripts.png') })
+  // the PDF embeds the fallbacks for the characters they draw
+  const bytes = await exportDesign(page, frame, 'PDF', testInfo)
+  const pdf = await PDFDocument.load(bytes)
+  const fonts = pdf.context
+    .enumerateIndirectObjects()
+    .flatMap(([, object]) =>
+      object instanceof PDFDict && object.get(PDFName.of('Type')) === PDFName.of('Font')
+        ? [String(object.get(PDFName.of('BaseFont')))]
+        : [],
+    )
+    .join(' ')
+  expect(fonts).toMatch(/NotoSansArabic/)
+  expect(fonts).toMatch(/NotoSansThai/)
+  expect(await independentlyReadPdfText(bytes)).toContain('请给我一份米饭')
+})
+
 test('home lists the seven categories in order', async ({ page }) => {
   await expect(page.locator('.create-card .card-title')).toHaveText([
     'Document',

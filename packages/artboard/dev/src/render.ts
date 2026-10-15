@@ -4,7 +4,7 @@
 // production build (vite only builds index.html unless told otherwise).
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../src/components/canvas/PageRenderer.svelte'
-import { ensureDocumentFonts } from '../../src/fonts/loader'
+import { ensureDocumentFonts, textFallbacks } from '../../src/fonts/loader'
 import type { Template } from '../../src/types'
 import '../../src/styles.css'
 
@@ -42,7 +42,9 @@ window.__renderPage = async (t, pageIndex, opts = {}) => {
   const visit = (els: Template['pages'][number]['elements']) => {
     for (const el of els) {
       if (el.type === 'text')
-        wanted.add(`${el.italic ? 'italic ' : ''}${el.fontWeight} 32px "${el.fontFamily}"`)
+        // the box's family and the script fallbacks its text needs
+        for (const family of [el.fontFamily, ...textFallbacks(el)])
+          wanted.add(`${el.italic ? 'italic ' : ''}${el.fontWeight} 32px "${family}"`)
       if (el.type === 'group') visit(el.children)
     }
   }

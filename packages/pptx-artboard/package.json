@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-render": "*",
     "fast-xml-parser": "^5.3.4"

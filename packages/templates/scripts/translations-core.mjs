@@ -5,7 +5,6 @@
  * JavaScript without Node APIs: the loader in src/index.ts, the build script and
  * tools/translations.mjs share it, so the tool checks exactly what the app shows.
  */
-import { fontCoversText } from './validate-rules.mjs'
 
 /** Languages translators write; zh-TW is generated from zh. */
 export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
@@ -211,7 +210,8 @@ const LATIN_EXT = /[Ā-İĲ-őŔ-ɏḀ-ỿ]/u
  * Whether `family` cannot draw `text` in `lang`: it lacks the language's script
  * (Simplified or Traditional Chinese, Latin with Latin Extended where needed), or, for
  * English and French, it is a family made for Chinese, Japanese or Korean (unless the
- * translation keeps CJK characters, such as a brand name). `families`
+ * translation keeps CJK characters, such as a brand name). Other scripts kept from the
+ * source draw in the script fallbacks (docs/spec/fonts.md, Script fallback). `families`
  * is the fonts manifest's `families`.
  */
 export function needsFont(family, text, lang, families) {
@@ -225,7 +225,7 @@ export function needsFont(family, text, lang, families) {
     if (CJK_TAGS.some((tag) => subsets.has(tag)) && !CJK.test(text)) return true
     if (LATIN_EXT.test(text) && !subsets.has('latin-ext')) return true
   }
-  return !fontCoversText(subsets, text)
+  return false
 }
 
 /** The family that replaces `family` for text in `lang`. */

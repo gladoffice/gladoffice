@@ -43,7 +43,7 @@ export async function pretextMeasurer(): Promise<LineMeasurer> {
  */
 export async function loadTextFonts(pages: Page[]): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return
-  const { ensureFont } = await import('../fonts/loader')
+  const { ensureFont, textFallbacks } = await import('../fonts/loader')
   const wanted = new Map<string, string>()
   for (const page of pages)
     for (const el of texts(page.elements))
@@ -53,7 +53,11 @@ export async function loadTextFonts(pages: Page[]): Promise<void> {
           const font = cssFont({ ...s, fontSize: 16 })
           wanted.set(font, (wanted.get(font) ?? '') + r.text)
         }
-  const families = new Set(pages.flatMap((p) => texts(p.elements).flatMap(textFamilies)))
+  const families = new Set(
+    pages.flatMap((p) =>
+      texts(p.elements).flatMap((el) => [...textFamilies(el), ...textFallbacks(el)]),
+    ),
+  )
   await Promise.all([...families].map((f) => ensureFont(f).catch(() => undefined)))
   await Promise.all(
     [...wanted].map(([font, text]) => document.fonts.load(font, text || undefined).catch(() => [])),

@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./device": "./src/device.ts",
     "./urls": "./src/urls.ts",
+    "./fallback": "./src/fallback.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json"
   },

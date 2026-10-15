@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { fallbackFamilies, fallbackRuns, fontStack } from '../src/fallback'
+import { HOSTED } from '../src/hosted'
+import { FALLBACK_ORDER, SCRIPTS, coversText } from '../src/scripts.mjs'
+
+describe('script fallback', () => {
+  it('a run the element’s font cannot draw falls back to the hosted font for its script', () => {
+    expect(fallbackRuns('Noto Sans SC', '多哈滨海路١٤号')).toEqual([
+      { text: '多哈滨海路', family: 'Noto Sans SC' },
+      { text: '١٤', family: 'Noto Sans Arabic' },
+      { text: '号', family: 'Noto Sans SC' },
+    ])
+    // spaces and shared punctuation stay in the family; Thai marks go with their letter
+    expect(fallbackRuns('Noto Sans SC', '14:30·มล แสงทอง老师')).toEqual([
+      { text: '14:30·', family: 'Noto Sans SC' },
+      { text: 'มล', family: 'Noto Sans Thai' },
+      { text: ' ', family: 'Noto Sans SC' },
+      { text: 'แสงทอง', family: 'Noto Sans Thai' },
+      { text: '老师', family: 'Noto Sans SC' },
+    ])
+    // an Arabic vowel sign (a combining mark of no script) stays with its letter
+    expect(fallbackRuns('Noto Serif SC', 'كَتَبَ')).toEqual([
+      { text: 'كَتَبَ', family: 'Noto Sans Arabic' },
+    ])
+    expect(fallbackRuns('Noto Sans SC', 'Δ-7梯田')).toEqual([
+      { text: 'Δ', family: 'Noto Sans' },
+      { text: '-7梯田', family: 'Noto Sans SC' },
+    ])
+    expect(fallbackRuns('Playfair Display', 'Spring 春')).toEqual([
+      { text: 'Spring ', family: 'Playfair Display' },
+      { text: '春', family: 'Noto Sans SC' },
+    ])
+    // a family that draws the script keeps it
+    expect(fallbackRuns('Noto Sans Arabic', 'دبي ٢٠٢٦')).toEqual([
+      { text: 'دبي ٢٠٢٦', family: 'Noto Sans Arabic' },
+    ])
+    // a family that is not an GladOffice font has no known coverage: the system decides
+    expect(fallbackRuns('Calibri', 'دبي 春')).toEqual([{ text: 'دبي 春', family: 'Calibri' }])
+  })
+
+  it('the fallbacks a text needs, in stack order', () => {
+    expect(fallbackFamilies('Noto Sans SC', 'Δ ك ข 가 ॐ')).toEqual([
+      'Noto Sans',
+      'Noto Sans Arabic',
+      'Noto Sans Thai',
+      'Noto Sans Devanagari',
+      'Noto Sans KR',
+    ])
+    expect(fallbackFamilies('Noto Sans SC', '春季集市 2026')).toEqual([])
+    expect(fallbackFamilies('Calibri', 'ك')).toEqual([])
+  })
+
+  it('every fallback is hosted, draws its script and has a place in the stack', () => {
+    for (const script of SCRIPTS) {
+      const info = HOSTED[script.fallback]
+      expect(info, script.fallback).toBeDefined()
+      expect(
+        script.tags.some((t) => info!.subsets.includes(t)),
+        script.name,
+      ).toBe(true)
+      expect(FALLBACK_ORDER).toContain(script.fallback)
+    }
+    expect(coversText(HOSTED['Noto Sans SC']!.subsets, '春 ك')).toBe(false)
+    expect(new Set(FALLBACK_ORDER).size).toBe(new Set(SCRIPTS.map((s) => s.fallback)).size)
+  })
+
+  it('an GladOffice family’s font-family list names the fallbacks; others keep the system’s', () => {
+    expect(fontStack('Noto Sans SC')).toBe(
+      "'Noto Sans SC', 'Noto Sans', 'Noto Sans Arabic', 'Heebo', 'Noto Sans Thai', " +
+        "'Noto Sans Devanagari', 'Noto Sans JP', 'Noto Sans KR', sans-serif",
+    )
+    expect(fontStack('Calibri')).toBe("'Calibri', sans-serif")
+  })
+})

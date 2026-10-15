@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
+import { fontStack } from '@gladoffice/fonts/fallback'
 import { cropGeometry } from '../utils/crop'
 import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
@@ -474,7 +475,7 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     (s.letterSpacing !== 0 || el.letterSpacing !== 0)
   const script = s.baseline !== 'none'
   return [
-    style.fontFamily !== undefined && `font-family="'${esc(s.fontFamily)}', sans-serif"`,
+    style.fontFamily !== undefined && `font-family="${esc(fontStack(s.fontFamily))}"`,
     (style.fontSize !== undefined || script) &&
       `font-size="${n(script ? s.fontSize * SCRIPT_SIZE : s.fontSize)}"`,
     style.fontWeight !== undefined && `font-weight="${n(s.fontWeight)}"`,
@@ -506,7 +507,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${esc(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -518,7 +519,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
   return `<g${shadowFilter(defs, el.shadow)}>${glyphs
     .map(
       (g) =>
-        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="${esc(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
     )
     .join('')}</g>`
 }
@@ -542,7 +543,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
     ? ''
     : [el.underline ? 'underline' : '', el.strike ? 'line-through' : ''].filter(Boolean).join(' ')
   const attrs = [
-    `font-family="'${esc(el.fontFamily)}', sans-serif"`,
+    `font-family="${esc(fontStack(el.fontFamily))}"`,
     `font-size="${n(el.fontSize)}"`,
     `font-weight="${n(el.fontWeight)}"`,
     el.italic ? 'font-style="italic"' : '',

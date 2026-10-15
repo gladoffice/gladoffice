@@ -35,7 +35,6 @@ import {
   applyTranslation,
   fontsFor,
   hasLanguage,
-  needsFont,
   placeholders,
   scaledSize,
   textElements,
@@ -239,14 +238,6 @@ export function translationFromJob(job, template, families, previous = null) {
   if (problems.length) return { problems }
   if (!Object.keys(texts).length) return { problems, translation: null }
   const fonts = fontsFor(template, texts, job.targetLang, families)
-  // a text no hosted font draws in full (CJK mixed with Arabic, Thai…) shows the original
-  const own = new Map(textElements(template).map(({ key, el }) => [key, el.fontFamily]))
-  for (const [key, value] of Object.entries(texts))
-    if (needsFont(fonts[key] ?? own.get(key), value, job.targetLang, families)) {
-      delete texts[key]
-      delete fonts[key]
-    }
-  if (!Object.keys(texts).length) return { problems, translation: null }
   const translation = { texts }
   if (Object.keys(fonts).length) translation.fonts = fonts
   const sizes = {}

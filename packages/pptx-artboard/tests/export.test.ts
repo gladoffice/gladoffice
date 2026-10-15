@@ -97,6 +97,37 @@ describe('PPTX export', () => {
     expect(runs[3]!.letterSpacing).toBeCloseTo(3, 1)
   })
 
+  it('a PPTX export splits a run where the fallback face changes', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Mixed scripts' })
+    const text = createText({ text: '', fontFamily: 'Noto Sans SC', color: '#222222' })
+    text.paragraphs = [
+      { runs: [{ text: '多哈滨海路١٤号' }] },
+      { runs: [{ text: '14:30·' }, { text: 'มล老师', fontWeight: 700 }] },
+    ]
+    doc.pages[0]!.elements.push(
+      text,
+      // a family that is not an GladOffice font keeps its runs: PowerPoint falls back itself
+      createText({ text: 'دبي 春', fontFamily: 'Segoe UI' }),
+    )
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const [mixed, device] = opened.deck.slides[0]!.elements as PptxText[]
+    const runs = (p: number) =>
+      mixed!.text!.paragraphs[p]!.runs.map((r) => [r.text, r.fontFamily, !!r.bold])
+    expect(runs(0)).toEqual([
+      ['多哈滨海路', 'Noto Sans SC', false],
+      ['١٤', 'Noto Sans Arabic', false],
+      ['号', 'Noto Sans SC', false],
+    ])
+    expect(runs(1)).toEqual([
+      ['14:30·', 'Noto Sans SC', false],
+      ['มล', 'Noto Sans Thai', true],
+      ['老师', 'Noto Sans SC', true],
+    ])
+    // each part names its family in every script slot
+    expect(mixed!.text!.paragraphs[0]!.runs[1]).toMatchObject({ color: '#222222', fontSize: 12 })
+    expect(device!.text!.paragraphs[0]!.runs.map((r) => r.text)).toEqual(['دبي 春'])
+  })
+
   it('a device font is written by its name (docs/spec/fonts.md)', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Device font' })
     doc.pages[0]!.elements.push(createText({ text: 'Agenda', fontFamily: 'Segoe UI' }))

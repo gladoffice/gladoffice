@@ -4,7 +4,9 @@
  * per family and weight is read from the document before the pages render, and
  * `sfntBytes` gives subsets of the GladOffice font or of a granted, embeddable device font.
  * An Office family without device bytes draws in its metric-compatible face (office.ts).
- * CJK characters fall back to the GladOffice Noto CJK families. Text with no face (a deck's
+ * A character an GladOffice font lacks the script of draws in its script fallback (fonts.md,
+ * Script fallback; `usage` counts it there). CJK characters fall back to the GladOffice
+ * Noto CJK families. Text with no face (a deck's
  * own fonts, a device font without bytes) stays in the page picture, in its own look;
  * those families are `missing`, for the export notice.
  */
@@ -33,12 +35,9 @@ const CJK_FAMILIES = ['Noto Sans SC', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans
 
 const key = (family: string, weight: number) => `${family.toLowerCase()}\n${weight}`
 
-/** The first family of a computed `font-family`, unquoted. */
-const firstFamily = (fontFamily: string) =>
-  fontFamily
-    .split(',')[0]!
-    .trim()
-    .replace(/^["']|["']$/g, '')
+/** The families of a computed `font-family`, unquoted. */
+const familyList = (fontFamily: string) =>
+  fontFamily.split(',').map((f) => f.trim().replace(/^["']|["']$/g, ''))
 
 /** The faces a PDF of these pages draws its text in. */
 export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
@@ -85,13 +84,15 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
   const choose: FaceChooser = (style) => {
     const weight = Number(style.fontWeight)
     const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
-    const family = firstFamily(style.fontFamily)
+    const [family = '', ...rest] = familyList(style.fontFamily)
     if (isDeckFont(family)) return []
+    // the script fallbacks the list names (an GladOffice font's), at the run's weight
+    const fallbacks = rest.flatMap((f) => own.get(key(f, weight)) ?? [])
     // the subset faces are upright: italic text in them is drawn slanted, but an Office
     // family keeps its metric-compatible italic face
     const faces = own.get(key(family, weight))
     const office = officeFamily(family)
-    if (faces && (!italic || !office)) return [...faces, ...cjk]
+    if (faces && (!italic || !office)) return [...faces, ...fallbacks, ...cjk]
     if (!office) return []
     const bold = weight >= 600
     const face = OFFICE_FACES[office].find(

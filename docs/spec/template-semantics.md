@@ -256,8 +256,9 @@ words`.
   For English and French, a family made for Chinese, Japanese or Korean text is
   replaced too even though it has Latin glyphs, so a translated CJK template takes a
   Latin face of the same kind (Noto Sans CJK's Latin is Source Sans, Noto Serif CJK's is
-  Source Serif). Other scripts' coverage is the validator's check
-  (`fontCoversText` in `validate-rules.mjs`). Weights stay; a family without the
+  Source Serif). Text in another script kept from the source (an Arabic name, Thai
+  words, Greek letters, Arabic-Indic digits) keeps the family: its characters draw in
+  the script fallback (fonts.md, Script fallback). Weights stay; a family without the
   element's weight draws the nearest one.
 
 - **Sizes:** `sizes` is set where the translation does not fit at the original size:
@@ -288,10 +289,11 @@ punctuation`.
     date) goes back to the translator, who either translates it or confirms it with
     `"confirmed": true` on the job item; a confirmed item skips that check and the kana/hangul check (a Korean or Japanese
     lesson keeps its letters), nothing else.
-  - A text that no hosted font draws in full once translated (Chinese mixed with Arabic,
-    Thai or Devanagari kept from the source) is not stored: that box shows the
-    original. Acceptance: `a text no hosted font can draw in the target language shows
-the original`.
+  - A text that mixes the target script with another one kept from the source
+    (Chinese with Arabic, Thai or Devanagari) is stored like any other: the family and
+    the script fallbacks draw it together. Only a script neither has would make the box
+    show the original. Acceptance: `a text mixing scripts is kept and drawn with the
+script fallbacks`.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page

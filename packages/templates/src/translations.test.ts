@@ -407,7 +407,7 @@ describe('the translations tool', () => {
     expect(steps).toEqual([4, 3.5, 3])
   })
 
-  it('a text no hosted font can draw in the target language shows the original', () => {
+  it('a text mixing scripts is kept and drawn with the script fallbacks', () => {
     const t = fixture()
     const job = {
       id: t.id,
@@ -420,8 +420,11 @@ describe('the translations tool', () => {
     const { problems, translation } = translationFromJob(job, t, families)
     expect(problems).toEqual([])
     const tr = translation as TemplateTranslation
-    expect(Object.keys(tr.texts)).toEqual(['p1/t1'])
-    expect(tr.fonts?.['p1/t3']).toBeUndefined()
+    expect(tr.texts).toEqual({ 'p1/t1': '春季集市', 'p1/t3': 'ॐ 每日开放' })
+    // the Chinese family draws the Chinese; Devanagari falls back to Noto Sans Devanagari
+    expect(tr.fonts).toEqual({ 'p1/t1': 'Noto Sans SC', 'p1/t3': 'Noto Sans SC' })
+    expect(needsFont('Noto Sans SC', '多哈滨海路١٤号', 'zh', families)).toBe(false)
+    expect(needsFont('Noto Sans SC', 'ขาว（白色）', 'zh', families)).toBe(false)
   })
 
   it('a name or address kept in a zh translation keeps its original punctuation', () => {
