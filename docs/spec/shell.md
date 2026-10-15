@@ -30,7 +30,8 @@ In right-to-left languages the order mirrors.
   Navy `#0C4A6E` in the light theme (9.5:1 on white) and Sky Light `#38BDF8` in the
   dark one (7.8:1 on its surface); focus rings are `#0284C7` (4.1:1) and Sky Light.
   Sky `#0EA5E9` and Coral `#FF5A5F` are too light for text on white and appear only in
-  the logo and other graphics. Home's background is Paper `#F4F3EF`. These colours are
+  the logo and other graphics. Home's background is a near-white `#F8FAFC` (owner decision 2026-10-15: white or
+  near-white, not the kit's warm Paper). These colours are
   chrome only: document content never takes them.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
