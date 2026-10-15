@@ -239,6 +239,8 @@ export const en = {
   licenseLink: 'License',
   thirdPartyNotices: 'Third-party notices',
   sourceCode: 'Source code',
+  aboutPageLink: 'More about GladOffice',
+  privacyLink: 'Privacy',
 }
 
 export type ShellKey = keyof typeof en

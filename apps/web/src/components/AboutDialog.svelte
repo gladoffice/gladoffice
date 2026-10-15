@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  // About GladOffice (docs/spec/shell.md, About): the version, the licences shipped with
+  // About GladOffice (docs/spec/shell.md, About): the version, the About and Privacy
+  // pages in the interface language (docs/spec/site-pages.md), the licences shipped with
   // the site and the source.
   import { version } from '../brand'
   import { icon } from '../icons'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
+  import { sitePagePath } from '../site-links'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
@@ -30,6 +32,22 @@
   <p class="about-version" id="about-version">{t('versionLabel', { version })}</p>
   <p>{t('aboutText')}</p>
   <ul class="about-links">
+    <li>
+      <a
+        id="about-page-link"
+        href={sitePagePath('about', currentLang())}
+        target="_blank"
+        rel="noopener">{t('aboutPageLink')}</a
+      >
+    </li>
+    <li>
+      <a
+        id="privacy-page-link"
+        href={sitePagePath('privacy', currentLang())}
+        target="_blank"
+        rel="noopener">{t('privacyLink')}</a
+      >
+    </li>
     <li><a href="licenses/LICENSE" target="_blank" rel="noopener">{t('licenseLink')}</a></li>
     <li>
       <a href="licenses/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"

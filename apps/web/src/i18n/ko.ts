@@ -242,4 +242,7 @@ export default {
   licenseLink: '라이선스',
   thirdPartyNotices: '타사 고지 사항',
   sourceCode: '소스 코드',
+  // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
+  aboutPageLink: 'More about GladOffice',
+  privacyLink: 'Privacy',
 } satisfies ShellStrings
