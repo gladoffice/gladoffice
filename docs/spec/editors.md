@@ -935,14 +935,19 @@ interface language` (`packages/artboard/src/mount.test.ts`), and (E2E, with the
     converter, `e2e/web/slides-convert.spec.ts`) `a .ppt opens in Slides through the
 converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
   - **Save as type** (a deck opened from a PowerPoint file, [shell.md](shell.md), Save as
-    type): PowerPoint Presentation (`.pptx`), and, through the office converter, PowerPoint
+    type): the current PowerPoint package type (`.pptx`, `.pptm` or `.ppsx`), and,
+    through the office converter, PowerPoint
     97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`), with the
     converter caution. The last two are listed only when the converter can write them
     here (asked once while the editor mounts, at most 5 s); a deck saved as `.ppt` or
     `.odp` keeps saving in that format, and so does the tab the shell reopens on the
     saved file. The converter's download and conversion keep the save alive
     (`onProgress`); without the converter the save fails with the same message as
-    opening. Acceptance: `Save as type offers .ppt and .odp only when the converter can
+    opening. Save and Save As preserve the package type and extension of macro-enabled
+    presentations and slide shows; selecting their native format never labels their
+    unchanged package as `.pptx`. Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
 saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving
 .ppt` (`packages/artboard/src/mount.test.ts`).
@@ -1095,7 +1100,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
 written stays unsaved and reaches the host`, `a background (recovery) capture leaves
 the design unsaved`, `a save the host never confirms leaves the design unsaved`, `a
 display-only change during a save does not keep the design unsaved`, `an unchanged
-design serializes the same bytes every time`, `a PowerPoint tab title keeps the
+design serializes the same bytes every time`, `a PowerPoint tab and Save As keep the
 extension of its own file`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model

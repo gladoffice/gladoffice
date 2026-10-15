@@ -77,3 +77,18 @@ test('a potx opens as a new presentation', async ({ page }, testInfo) => {
   const zip = unzipSync(new Uint8Array(await readFile(await download.path())))
   expect(strFromU8(zip['[Content_Types].xml']!)).toContain(PRESENTATION)
 })
+
+test('a ppsx keeps its slideshow type when edited', async ({ page }, testInfo) => {
+  const slideshow =
+    'application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml'
+  const path = await variant(testInfo.outputPath('Show.ppsx'), slideshow)
+  await openFile(page, path)
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-insert-table]').click()
+  const saved = await saveDownload(page, testInfo, 'saved.ppsx')
+  expect(saved.download.suggestedFilename()).toBe('Show.ppsx')
+  const zip = unzipSync(new Uint8Array(saved.bytes))
+  expect(strFromU8(zip['[Content_Types].xml']!)).toContain(slideshow)
+  expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toContain('<a:tbl>')
+})

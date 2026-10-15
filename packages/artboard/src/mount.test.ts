@@ -478,7 +478,7 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
-  it('a PowerPoint tab title keeps the extension of its own file', async () => {
+  it('a PowerPoint tab and Save As keep the extension of its own file', async () => {
     const deck = (name: string) =>
       context({
         file: { id: 'd', name, bytes: new Uint8Array([80, 75]), mimeType: '', lastModified: 1 },
@@ -496,6 +496,11 @@ describe('saving and the unsaved state', () => {
       const ctx = deck(name)
       const handle = await mountEditor(container(), ctx)
       expect(ctx.onTitle).toHaveBeenLastCalledWith(name)
+      const format = handle.saveFormats!()[0]!
+      expect(format.extensions).toEqual([name.split('.').pop()])
+      const saved = await handle.save({ format: format.id })
+      expect(saved.name).toBe(name)
+      expect(saved.mimeType).toBe(format.mimeType)
       handle.dispose()
     }
   })

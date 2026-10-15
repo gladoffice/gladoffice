@@ -118,7 +118,8 @@ LibreOffice do.
     Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
     content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
     the first save asks where. Acceptance: `templates open as new documents`, `a pptm
-keeps its macros and its type when edited`, `a potx opens as a new presentation`.
+keeps its macros and its type when edited`, `a ppsx keeps its slideshow type when edited`,
+    `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
     is unzipped: `a template whose part inflates past its declared size is refused
 before unzipping`. A directory entry carries no data; one that inflates to any byte is refused,
