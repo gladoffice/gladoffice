@@ -1548,6 +1548,7 @@ it('Docs browser entry shows an HTML altChunk', async () => {
   expect((await view.handle.save()).bytes).toEqual(file.bytes)
 })
 
+// the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 function encryptedFile(): OfficeFile {
   const here = dirname(fileURLToPath(import.meta.url))

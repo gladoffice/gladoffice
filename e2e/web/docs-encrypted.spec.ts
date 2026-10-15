@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { closeActive, dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
 
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+// the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 const fixture = readFileSync(resolve(repoRoot, 'apps/docs/tests/fixtures/encrypted/agile.docx'))
 
