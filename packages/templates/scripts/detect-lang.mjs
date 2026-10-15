@@ -4,12 +4,17 @@
  * Deterministic language detection for template text (no models, no network).
  *
  * 1. The dominant writing system decides most languages outright (Arabic
- *    script → ar/fa/ur, Han without kana → zh, Hangul → ko, Devanagari → hi …).
+ *    script → ar/fa/ur, Han → zh/ja, Hangul → ko, Devanagari → hi …).
  * 2. Latin, Cyrillic and Arabic scripts are split further by frequent function
  *    words and letters that only one language uses.
  *
  * Returns an ISO 639-1 code, or 'und' when there is too little text to tell.
  */
+
+const HAN = /\p{Script=Han}/u
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
+// Japanese forms, distinct from the corresponding modern Chinese spellings.
+const JAPANESE_FORMS = /[働峠込榊畑辻栃畠匂塀躾鰯枠黒円図売駅発読気楽桜辺塩歯関広渋沢瀬浜]/u
 
 const SCRIPTS = [
   ['latin', /[A-Za-zÀ-ɏḀ-ỿ]/],
@@ -33,8 +38,8 @@ const SCRIPTS = [
   ['hangul', /[ᄀ-ᇿ㄰-㆏가-힯]/],
   ['ethiopic', /[ሀ-፿]/],
   ['khmer', /[ក-៿]/],
-  ['kana', /[぀-ヿ]/],
-  ['han', /[㐀-䶿一-鿿]/],
+  ['kana', KANA],
+  ['han', HAN],
   ['armenian', /[԰-֏]/],
 ]
 
@@ -119,6 +124,23 @@ export function templateText(template) {
   return out.join('\n').replace(/\{\{[^}]*\}\}/g, ' ')
 }
 
+/** The authored language, or detection using visible copy and its hosted fonts. */
+export function detectTemplateLanguage(template, families) {
+  if (template.lang) return template.lang.toLowerCase().split('-')[0]
+  const japaneseFont = (els) =>
+    els.some((el) =>
+      el.type === 'group'
+        ? japaneseFont(el.children)
+        : el.type === 'text' &&
+          HAN.test(el.text.replace(/\{\{[^}]*\}\}/g, ' ')) &&
+          families[el.fontFamily]?.subsets.includes('japanese'),
+    )
+  return detectLanguage(
+    templateText(template),
+    template.pages.some((p) => japaneseFont(p.elements)),
+  )
+}
+
 function latinLang(text) {
   // emails, URLs and handles are not prose ("studio.com" is not Portuguese "com")
   const lower = text
@@ -155,7 +177,7 @@ function arabicLang(text) {
   return 'ar'
 }
 
-export function detectLanguage(text) {
+export function detectLanguage(text, japaneseFont = false) {
   const counts = {}
   let total = 0
   for (const ch of text) {
@@ -167,14 +189,20 @@ export function detectLanguage(text) {
       }
     }
   }
-  if (total < 4) return 'und'
+  const japanese = !!counts.kana || JAPANESE_FORMS.test(text) || japaneseFont
+  if (total < 4) return japanese ? 'ja' : 'und'
+  // Kanji and kana belong to the same Japanese text, including bilingual designs.
+  const count = (name) =>
+    japanese && ['han', 'kana'].includes(name)
+      ? (counts.han ?? 0) + (counts.kana ?? 0)
+      : (counts[name] ?? 0)
   // CJK characters carry a word each; weigh them up against alphabetic letters
-  const weight = (name) => (counts[name] ?? 0) * (['han', 'kana', 'hangul'].includes(name) ? 3 : 1)
+  const weight = (name) => count(name) * (['han', 'kana', 'hangul'].includes(name) ? 3 : 1)
   const ranked = Object.keys(counts)
-    .filter((name) => counts[name] >= 4)
+    .filter((name) => count(name) >= 4)
     .sort((a, b) => weight(b) - weight(a))
   for (const top of ranked) {
-    const lang = scriptLanguage(top, text, counts)
+    const lang = scriptLanguage(top, text, japanese)
     // e.g. a Hebrew card with an English street address: the Latin part is
     // too thin to call, so the next script decides
     if (lang !== 'und') return lang
@@ -182,9 +210,9 @@ export function detectLanguage(text) {
   return 'und'
 }
 
-function scriptLanguage(script, text, counts) {
+function scriptLanguage(script, text, japanese) {
   if (script === 'han' || script === 'kana') {
-    return (counts.kana ?? 0) > (counts.han ?? 0) * 0.08 ? 'ja' : 'zh'
+    return japanese ? 'ja' : 'zh'
   }
   if (script === 'latin') return latinLang(text)
   if (script === 'cyrillic') return cyrillicLang(text)

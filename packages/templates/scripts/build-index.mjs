@@ -8,15 +8,16 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
   artworkKinds,
-  detectLanguage,
+  detectTemplateLanguage,
   imageCount,
   photoCount,
   templateText,
 } from './detect-lang.mjs'
-import { translationLangs } from './build-translations.mjs'
+import { readFamilies, translationLangs } from './build-translations.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
+const families = readFamilies()
 const manifest = JSON.parse(
   readFileSync(join(here, '..', 'assets', 'manifest.json'), 'utf8'),
 ).assets
@@ -161,7 +162,7 @@ for (const fname of readdirSync(templatesDir)
       Object.entries(t.i18n ?? {}).map(([loc, e]) => [loc, { name: e.name }]),
     ),
     // derived: the language the design is written in, and what the user must supply
-    lang: detectLanguage(text),
+    lang: detectTemplateLanguage(t, families),
     pageCount: t.pages.length,
     // long, scrolling web pages (taller than the first screen)
     scroll: t.pages.some((p) => (p.height ?? t.height) > t.height),

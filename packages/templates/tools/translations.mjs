@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cjkSpacing, zhQuotes } from '../../../tools/cjk-typography.mjs'
-import { detectLanguage, templateText } from '../scripts/detect-lang.mjs'
+import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 import {
   TEMPLATES_ROOT,
   readFamilies,
@@ -88,15 +88,6 @@ export function batchOf(ids, spec) {
   return [...ids].sort().filter((_, i) => i % n === k - 1)
 }
 
-/** The catalogue's detected language of each template (detected again when missing). */
-function languages(root) {
-  const index = join(root, 'src', 'index.json')
-  const langs = new Map()
-  if (existsSync(index))
-    for (const meta of JSON.parse(readFileSync(index, 'utf8'))) langs.set(meta.id, meta.lang)
-  return (template) => langs.get(template.id) ?? detectLanguage(templateText(template))
-}
-
 /** The language a translation is "into" when deciding whether a template is in it. */
 const base = (lang) => (lang === 'zh-TW' ? 'zh' : lang)
 
@@ -143,11 +134,11 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
     throw new Error(`--lang takes ${TRANSLATED_LANGS.join(', ')}`)
   if (!out) throw new Error('--out <dir> is required')
   mkdirSync(out, { recursive: true })
-  const langOf = languages(root)
+  const families = readFamilies()
   const written = []
   for (const id of ids) {
     const template = readTemplate(id, root)
-    const sourceLang = langOf(template)
+    const sourceLang = detectTemplateLanguage(template, families)
     if (base(sourceLang) === lang) continue
     if (!all && existsSync(translationPath(lang, id, root))) continue
     const job = makeJob(template, sourceLang, lang)
@@ -535,16 +526,6 @@ export async function check({
   return results
 }
 
-/** Templates with a translation to check in `lang` (zh-TW: generated ones too). */
-function checkable(lang, root) {
-  if (lang !== 'zh-TW') return translatedIds(lang, root)
-  const index = JSON.parse(readFileSync(join(root, 'src', 'index.json'), 'utf8'))
-  return index
-    .filter((m) => m.tr?.includes('zh-TW'))
-    .map((m) => m.id)
-    .sort()
-}
-
 async function main() {
   const { command, args, ids, flags } = parseArgs(process.argv.slice(2))
   const root = TEMPLATES_ROOT
@@ -581,7 +562,7 @@ async function main() {
   } else if (command === 'check') {
     const lang = flags.lang
     const results = await check({
-      ids: select(checkable(lang, root)),
+      ids: select(await translatedIds(lang, root)),
       lang,
       fixSizes: !!flags['fix-sizes'],
       shots: flags.shots && resolve(flags.shots),
@@ -595,12 +576,14 @@ async function main() {
     )
     if (over) process.exitCode = 1
   } else if (command === 'status') {
-    const langOf = languages(root)
+    const families = readFamilies()
     const ids = allIds(root)
     const templates = ids.map((id) => readTemplate(id, root))
     for (const lang of flags.lang ? [flags.lang] : TRANSLATED_LANGS) {
-      const done = new Set(translatedIds(lang, root))
-      const needed = templates.filter((t) => base(langOf(t)) !== lang && makeJob(t, '', lang))
+      const done = new Set(await translatedIds(lang, root))
+      const needed = templates.filter(
+        (t) => base(detectTemplateLanguage(t, families)) !== lang && makeJob(t, '', lang),
+      )
       const missing = needed.filter((t) => !done.has(t.id)).length
       console.log(`${lang}: ${done.size} translated, ${missing} to translate (of ${needed.length})`)
     }

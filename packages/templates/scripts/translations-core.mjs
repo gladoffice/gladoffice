@@ -7,6 +7,7 @@
  */
 
 import { coversText } from '../../fonts/src/scripts.mjs'
+import { detectTemplateLanguage } from './detect-lang.mjs'
 
 /** Languages translators write; zh-TW is generated from zh. */
 export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
@@ -290,6 +291,7 @@ export function zhTwFromZh(template, zh, toTw, families) {
  * page does not mix Simplified and Traditional glyph styles.
  */
 export function zhTwFromTemplate(template, toTw, families) {
+  if (detectTemplateLanguage(template, families) !== 'zh') return null
   const texts = {}
   const fonts = {}
   for (const { key, el } of textElements(template)) {

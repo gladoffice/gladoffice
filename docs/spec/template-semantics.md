@@ -201,6 +201,20 @@ for it; otherwise in the template's own language.
   ([i18n.md](i18n.md)). A template is not translated into its own language (the
   catalogue's detected `lang`; `zh` for both Chinese scripts). Readers of any other UI
   language see the template's own text.
+- **Source language:** the index, extraction and Chinese-script checks use the same
+  template-level detector. An authored `lang` wins (regional tags use their base
+  language, so `ja-JP` is `ja` and `zh-TW` is `zh`). Otherwise, Japanese kana,
+  including half-width kana, identify Japanese even when greatly outnumbered by
+  kanji. Kanji and kana count together when comparing Japanese with other scripts in
+  bilingual copy. Japanese-specific kanji/forms or a Japanese font on Han text also distinguish
+  Japanese from Chinese; the hosted font manifest supplies the font's script.
+  Japanese fonts on Latin text and shared CJK punctuation alone do not identify
+  Japanese. Short kana and kanji labels are translatable text, not Latin monograms.
+  Extraction reads the template itself, so an outdated index cannot suppress a job.
+  Acceptance: `recognizes Japanese with sparse kana and Japanese kanji forms`,
+  `uses declared language and Japanese fonts on Han text`, `keeps short Japanese
+labels in translation jobs`, `extracts Japanese sources even when the catalogue says
+Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
 - **Storage:** `packages/templates/translations/<lang>/<template id>.json`, one file per
   template and language, outside the template JSON so the catalogue stays small and a
   reader downloads only their language:
@@ -235,6 +249,15 @@ texts`.
   - A template written in Traditional Chinese needs neither a `zh` translation nor a
     `zh-TW` one. Which script a Chinese template uses is decided by OpenCC: Simplified
     when converting it to Traditional changes more characters than the reverse.
+  - Japanese originals never enter Chinese-script conversion. A Japanese template
+    gets zh-TW only from an actual `zh` translation; without one, a Traditional
+    Chinese reader sees its original Japanese text and fonts. Shard generation and
+    `check` select the same sources from existing translation files and templates,
+    including Simplified Chinese originals, without relying on the index's `lang`
+    or `tr` or treating a zh-TW size file as translated text. Acceptance: `Japanese
+originals never generate zh-TW without a zh translation`, `zh-TW source selection
+uses templates and zh translations instead of catalogue metadata`, `a Traditional
+Chinese reader opens a Japanese template without converting its text` (E2E).
 - **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
   translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
   when there is none). The loader fetches a translation only when the catalogue lists

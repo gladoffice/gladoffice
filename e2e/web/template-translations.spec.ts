@@ -55,6 +55,39 @@ test.describe('a French reader', () => {
   })
 })
 
+test.describe('a Traditional Chinese reader', () => {
+  test.use({ locale: 'zh-TW' })
+
+  test('a Traditional Chinese reader opens a Japanese template without converting its text', async ({
+    page,
+  }) => {
+    const japaneseId = 'logo-local1000-dental-clinic-gritty-textured-g20690'
+    const japanese = JSON.parse(readFileSync(join(root, 'templates', `${japaneseId}.json`), 'utf8'))
+    const original = japanese.pages[0].elements.find(
+      (el: { type: string; text?: string }) =>
+        el.type === 'text' && /\p{Script=Han}/u.test(el.text ?? ''),
+    )
+    await fallbackFileApis(page)
+    await page.goto(`/#/templates/${japaneseId}`)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+    const preview = page.getByRole('dialog', { name: japanese.name })
+    await expect(preview.locator(`[data-el-id="${original.id}"]`)).toHaveText(original.text, {
+      timeout: 120_000,
+    })
+    await page.keyboard.press('Enter')
+    const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+    const label = frame
+      .locator('.artboard-page-shell [data-el-type="text"]')
+      .filter({ hasText: original.text })
+      .first()
+    await expect(label).toHaveText(original.text)
+    await expect(label.locator(':scope > div').first()).toHaveCSS(
+      'font-family',
+      new RegExp(original.fontFamily),
+    )
+  })
+})
+
 test('a template without a translation for the reader opens in its own language', async ({
   page,
 }) => {
