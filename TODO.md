@@ -93,14 +93,29 @@
 - [x] 转换器缩小下载（2026-10-15）：用 C++ 转换入口替代生成的 JS↔UNO 绑定；Writer/Impress/Calc 总下载（Brotli q11）26.46/26.37/27.46 → 25.68/25.51/26.69 MB，合计少 2.41 MB（约 3%）。新包 `../convert-release-2026-10-15/convert`，原 2026-10-14 包保留；额外数据裁剪收益小，按需分拆因当前 Emscripten 线程加载器报错不采用，测量和复现见 `tools/lo-wasm/README.md`。16 条单测、类型检查、lint、格式、生产构建及包图检查通过；4241 端口 Chromium 的 22 条转换器用例通过，包括新旧文件内容对比和 20 次新标签页工作簿压力测试。
 - [x] PDF 转 Office 时扫描页接已有的 OCR（2026-10-14）：Word/PowerPoint 使用同源 OCR，在临时副本上用可编辑文字替换扫描页图像，未识别出文字时保留图像；原 PDF 不变，规格见 `docs/spec/pdf-office-ocr.md`。生产预览的 4 条 OCR 验收（`e2e/web/pdf-office-ocr.spec.ts`）及 2 条 PDF 转换回归全部通过，覆盖混合页面、取消、资源失败后重试和真实会议纪要；下载的 Word/PowerPoint 经 LibreOffice 渲染检查可读。PDF 全包 1,319 条单测通过、1 条跳过（2 条超时隔离重跑通过，偶发），类型检查、lint 和格式检查通过。 生产构建及浏览器包图检查通过（首屏 59.9 KiB Brotli）。
 - [ ] 依赖告警（2026-10-14）：可安全升级项已完成：`brace-expansion` 5.0.12、`source-map-js` 1.2.2、`katex` 0.18.2（含 Mermaid 的间接依赖）、`@grpc/grpc-js` 1.14.6、`image-size` 2.0.4；已用联网 `bun install` 更新锁文件，`bun audit` 仅余 2 条 high：`braces` 3.0.3（Tailwind CLI 的开发依赖，无官方修复版）和按决定保留的 `node-forge` 1.4.0（PDF 签名验证自行比对规范的 DigestInfo，3 条严格验证测试通过）；KaTeX、Markdown 转 Word、CLI、PPTX 及 Web 共 1,935 条单测通过、PPTX 17 条跳过，CLI 初始化超时单独重跑 2 条通过（偶发）；Code、Markdown、CLI、Web 类型检查及全仓 lint 通过（10 条既有警告）；4191 端口生产包的 Chromium 12 条用例及公式、图表目视检查通过；生产构建及产物检查通过（首屏 JS 59.9 KiB Brotli，gRPC 和 image-size 均未进入浏览器包）；预览已关闭，余下仅待上述两个包发布修复版。
-- [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。 全量复核（2026-10-15，进行中）：冻结锁文件安装、WASM 构建、全仓类型检查通过；单元测试合计 49,922 通过、14 跳过（含 Rust 227、Node 工具 48、总脚本漏掉而补跑的转换器 17；另补 `office-convert`、`pdf-text` 类型检查）。真实失败已修：新工作区模板测试在分片生成前加载目录（复用构建插件，空目录起跑 32,805 条通过）；PDF 多语言测试把同名对话框和数字框一起选中（按控件角色与名称定位，PDF 1,322 通过、1 跳过）。两处修复的包类型检查、lint 和格式通过（PDF 4 条既有 lint 警告）。偶发：CLI `mcp.test.ts`、`mcp-http.test.ts` 初始化在并发负载下超过 10 秒，各自单独重跑 20、13 条全部通过。默认与模板站两种生产构建、包图和预算检查通过（均带 2026-10-15 转换器，首屏 67.4 KiB Brotli；模板站 11,675 个文件）；Chromium 首轮 728 通过、19 失败、6 跳过，失败项已逐条隔离：18 条重现、1 条单跑通过；已修 Docs 加载测试误拦编辑器预下载，只暂停实际 Worker 请求，相关 2 条 Chromium 重跑通过。隐私验收移除宿主 CSP 并验证外链对照可达，粘贴、预览、外链文档共 17 条 Chromium 通过。Slides 的 Ctrl+Enter 验收已对齐现有“新建幻灯片”布局规则，相关 6 条 Chromium 通过。macOS 打开快捷键验收已对齐现有紧凑字形，主题套件 6 条 Chromium 通过。模板繁体用例首轮发生构建模块导入错误、单跑通过；已直接调用共用转换器避免加载构建依赖，模板语言 3 条 Chromium 通过。公式补全验收等待参数提示出现后再输入，保留精确公式与结果校验，公式套件 4 条 Chromium 通过。PPTM/PPSX 原生另存保持文件扩展名和包类型，相关真实文件 6 条 Chromium 通过；artboard 636 条单元、类型检查和 lint 通过，修改后的两种生产构建与预算检查通过。Chromium 原 19 个失败均已处理，新增 PPSX 通过；Firefox 首轮 730 通过、12 失败、12 跳过；引用跳转先交接焦点再定位，Chromium、Firefox 均通过；转换器连续开新标签页的 Firefox 内存不足已修：主页面持有共享实例，返回字节使用调用方上下文的视图；17 条单元与类型、lint 通过，Chromium、Firefox 各 5 条真实转换、重开及取消重试通过；web 单元 257 条首跑通过、1 条初始化超时单跑通过（偶发），类型检查与 lint 通过；已修字体验收未去掉 Firefox CSS 字体名引号，Chromium、Firefox 各 1 条真实渲染与 PDF 导出通过。剪贴板验收按浏览器配置真实 API：Docs 手机粘贴与撤销在 Chromium、Firefox 通过，Chromium 引用与复制通过；Firefox 引用焦点已在新构建通过。Shell 手机模板复制链接也复用原生剪贴板配置，Chromium、Firefox 各 1 条通过。Sheets 手机导出验收先完成 CSV/PDF，再调用会阻塞 Firefox 的原生打印，并核对真实 beforeprint 文档；Chromium、Firefox 各 1 条通过。Firefox 标签页键盘排序首轮焦点超时、单跑通过（偶发），已等全部文件打开后再操作，Chromium、Firefox 各 1 条通过。Sheets 字体验收在 Firefox 改用真实 HTML 复制粘贴（合成事件未写入单元格），打印按 CSS 字体名去除引号；Chromium、Firefox 各 2 条通过，E2E 类型、lint、格式通过。Slides 长大纲滚轮验收适配 Firefox 每次最多约一屏的行为，持续滚到末行并保留可见范围断言，Chromium、Firefox 各 1 条通过。PDF 导出按完整字素的联合边界测量，保留阿拉伯文基字母与波斯文连接控制符；16 条单元及类型、lint、格式通过，正式产物 Chromium、Firefox 各 1 条 PDF 真实导出通过。模板站专项 Chromium、Firefox 各 5 条通过，WebKit 4 条通过、1 条离线模拟限制跳过；大 CSV 重开性能已修：复用校验阶段的工作表元数据，减少 XML 标签、属性和文本的重复处理，复用缓冲并启用 WASM SIMD 与快速压缩；原有大小限制和 25/90 秒预算保留。Sheets 3,115 通过、1 跳过，Rust 227 与 WASM 5 条通过，类型、lint、格式通过；真实 47 MB 文件 Chromium 21.7 秒、Firefox 88.3 秒完成编辑保存重开。Firefox 原 12 个失败均已处理。WebKit 首次运行因 Service Worker 绕过模拟 AI 接口而出现 7 条失败，逐条单跑均重现，已在 5 个模拟接口套件禁用 Service Worker；Chromium 28 条通过，WebKit 原 7 条及跨文件输出撤销 2 条已通过，完整 754 条重新运行中。旧转换器包已不在本机，三条新旧版本对比用例按条件跳过，当前转换器用例照常跑。 WebKit 完整首轮 722 通过、13 失败、19 跳过；13 条逐项单跑后 11 条重现、模板搜索和截图取消 2 条单跑通过。大 CSV 23.7 秒完成编辑保存重开。Docs 加载测试按请求用途排除预下载 fetch，兼容 Worker 的 script/xhr 分类，三引擎共 6 条通过，E2E 类型、lint、格式通过。
+- [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。三引擎全量复核已完成（2026-10-15，`codex/full-e2e`）；Lighthouse、21 语言布局矩阵和本条其余发布事项仍待完成。
+
+  | 引擎 | 首轮通过 | 首轮失败 | 跳过 | 首次单跑通过（偶发） | 修复后累计通过 | 剩余失败 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Chromium | 728 | 19 | 6 | 1 | 748 | 0 |
+  | Firefox | 730 | 12 | 12 | 1 | 742 | 0 |
+  | WebKit | 722 | 13 | 19 | 2 | 735 | 0 |
+
+  全量只跑一次，失败逐项单跑，再按原因修复并复测相关用例；“修复后累计通过”不是第二次全量运行。Chromium 首轮 753 条，之后新增 PPSX 验收，最终三引擎各 754 条。偶发列是首轮失败的子集，不另加到总数：Chromium 模板转换模块导入、Firefox 标签页焦点、WebKit 模板搜索与截图取消首次单跑通过；已分别修正依赖导入、加载等待、搜索等待和 WebKit 选择器替身。WebKit 在完整首轮之前另有 7 条模拟 AI 接口失败，单跑均重现：Service Worker 绕过请求拦截，已限制到模拟接口套件并复测通过；中断的那次不计为完整运行或跳过。
+
+  冻结锁文件安装、WASM 构建、全仓类型检查通过；所有单元测试及新增回归累计 49,925 通过、14 跳过（含 Rust 227、Node 工具 48，以及总脚本漏掉而补跑的转换器 17）。单元真实失败：新工作区模板分片未生成便加载目录、PDF 多语言测试混淆同名对话框与数字框，均已修复。CLI 的 `mcp.test.ts`、`mcp-http.test.ts` 和 web 的一条初始化测试在并发负载下超时，单独重跑均通过，记为偶发。改动后的相关包单元、类型、lint、格式、英文注释与主题颜色检查通过；PDF 包保留 4 条既有 lint 警告。
+
+  产品修复：PPTM/PPSX 原生保存保持扩展名和包类型；AI 引用跳转先交接焦点；转换器实例由主页面共享，避免 Firefox 连续新标签页内存不足；PDF 导出保留完整 RTL 字素与显式空格；大 CSV 重开减少重复解析和压缩工作，真实 47 MB 文件编辑、保存、重开在 Chromium 21.7 秒、Firefox 88.3 秒、WebKit 23.7 秒完成，保留原有 25/90 秒预算；Docs 对话框快捷键不再触发编辑器删除；“选择性粘贴”在剪贴板读取被拒绝时支持真实键盘粘贴和撤销，提示覆盖 21 语言；首次访问即缓存首页模板区脚本与样式，关闭测试服务器后仍能刷新并搜索已用分类，三引擎通过。
+
+  测试修复：Docs 加载测试区分预下载与真实 Worker；隐私验收移除宿主 CSP 并保留可达外链对照；对齐现有 Slides 新建布局和 macOS 快捷键字形；等待公式补全与文件打开完成；规范 CSS 字体名引号；用真实键盘粘贴验证复制结果；适配 Firefox 长大纲滚动；先导出再执行会阻塞页面的原生打印，并从父页面记录真实打印调用；媒体音量按浮点精度比较；OCR 错误测试确保实际模型请求被拦截；截图测试将选择器替身装在 `MediaDevices.prototype`，避免 WebKit 丢失单实例覆盖。WebKit 的 Design 语义导出在完整运行中已通过，旧待查项移除。
+
+  默认和模板站两种生产构建、包图与预算检查通过（均带 2026-10-15 转换器；首屏默认 67.5 KiB、模板站模式 67.4 KiB Brotli；模板站 11,675 个文件）。模板站专项：Chromium 5 通过、Firefox 5 通过、WebKit 4 通过、1 跳过。全量中的跳过来自：旧转换器对比包缺失、当前转换器可用时不适用的“缺失转换器”分支、仅 Chromium 的 CDP 限速和性能检查、Linux WebKit 的 HTML 剪贴板与 MediaStream 限制，以及另跑的模板站模式和 WebKit 离线模拟限制。WebKit 的一般离线套件仅覆盖在线预取和缓存部分；本次分类搜索另用真实服务器停机验证离线刷新，没有新增跳过。测试服务器 4270、4271 已停止，默认构建目录已恢复。
 
 ## 已知限制
 
 - 跨格式另存会丢撤销历史和 AI 对话。
 - 幻灯片和设计里的视频、音频以 data URL 存在文档里，超过约 400 MB 的文件插入不了（提示「无法导入」）。要支持需改为单独存放媒体。
 - WebKit（Linux）的剪贴板不能带 HTML，对应测试跳过；Playwright WebKit 不能播放 MediaStream，也不能模拟离线导航。
-- 本机 WebKit 上 `design.spec.ts` 的「semantic export opens the generated code in Code & Text」失败（Chromium、Firefox 通过），待查。
 - 本机负载高时，个别 CPU 密集的单元测试偶尔超时，单独重跑能过。
 - Lighthouse 和测速都是在本机回环地址上测的，不代表公网速度。
 
