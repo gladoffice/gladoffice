@@ -32,6 +32,7 @@ export {
 export * from './device'
 export { sfntBytes, type SfntFace, type SfntRefusal, type SfntResult } from './sfnt-bytes'
 export { metricCompatible } from './metric-compatible'
+export { fallbackFamilies, fallbackRuns, fontStack } from './fallback'
 export {
   FONT_PICKER_STRINGS,
   GROUP_LABELS,

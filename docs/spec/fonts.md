@@ -194,6 +194,64 @@ Acceptance:
 - `the PDF editor embeds a subset of an GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
 
+## Script fallback (Design, Web & App, Slides)
+
+A text box has one family, but its text may mix scripts: a Chinese translation keeps an
+Arabic shop name, Thai or Devanagari words, Greek letters or Arabic-Indic digits from
+the source. When the box's family is an GladOffice font and lacks a script the text uses,
+the characters of that script draw in the GladOffice fallback for the script, on screen
+and in every export alike:
+
+| Script             | Fallback             |
+| ------------------ | -------------------- |
+| Greek, Cyrillic    | Noto Sans            |
+| Arabic             | Noto Sans Arabic     |
+| Hebrew             | Heebo                |
+| Thai               | Noto Sans Thai       |
+| Devanagari         | Noto Sans Devanagari |
+| Han                | Noto Sans SC         |
+| Hiragana, Katakana | Noto Sans JP         |
+| Hangul             | Noto Sans KR         |
+
+- The table (`packages/fonts/src/scripts.mjs`) is the one the template validator checks
+  coverage with (a script and the catalogue tags that cover it, `SCRIPTS`). Coverage is
+  decided by the family's tags in the manifest (Google Fonts subset names), which are
+  coarser than its files: Noto Sans SC's files hold Hangul, yet it has no `korean` tag,
+  so Hangul in it is written in Noto Sans KR. A character belongs to a script by its
+  Unicode `Script` property; a combining mark (`Inherited`) goes with the character
+  before it, and punctuation, spaces and digits shared by all scripts (`Common`) stay in
+  the box's own family. The fallbacks are sans faces whatever the family's category.
+- **Screen:** the CSS `font-family` of a run in an GladOffice family is the family, then
+  the fallbacks in the order Noto Sans, Noto Sans Arabic, Heebo, Noto Sans Thai, Noto
+  Sans Devanagari, Noto Sans SC, Noto Sans JP, Noto Sans KR, then `sans-serif`
+  (`fontStack`). A fallback is declared (and its files fetched) only when some text on
+  the page needs it: the editor, thumbnails, previews, print and text measuring
+  (Keeping content) ensure the fallbacks of the text they draw. Families that are not
+  GladOffice fonts (device, Office, a deck's own fonts) keep `'<family>', sans-serif` and the
+  system's fallback, since their coverage is unknown.
+- **PDF:** each character a fallback draws is embedded as a subset of that fallback, at
+  the run's weight. Right-to-left text stays placed letter by letter (docs-pdf-export.md).
+- **HTML and SVG:** the export carries the fallbacks' files for the characters they
+  draw, as it carries the box's own family, and uses the same `font-family` lists.
+- **PPTX:** a run is split where the drawing family changes, each part naming its own
+  family in `a:latin`, `a:ea` and `a:cs`, so PowerPoint draws what the editor drew.
+- The fallbacks are not fonts the user chose: the picker's "In this document" group and
+  the missing-font notices never list them.
+- The template validator stays strict: a template's own text is set in a family that
+  draws its scripts (one font per box, chosen for its script). The fallback serves
+  translations, which keep words from the source, and documents people write. A
+  translation keeps a text when its family and the fallbacks draw it
+  (template-semantics.md, Translations).
+
+Acceptance:
+
+- `a run the element's font cannot draw falls back to the hosted font for its script`
+- `the fallback is declared only for text that needs it`
+- `a PDF export embeds the fallback face for the characters it draws`
+- `an HTML export carries the fallback fonts' files`
+- `a PPTX export splits a run where the fallback face changes`
+- `mixed Chinese and Arabic or Thai text draws in the fallback fonts` (E2E)
+
 ## Exports
 
 - **PNG/JPG** (Design, Slides): GladOffice fonts are inlined as now; device fonts draw

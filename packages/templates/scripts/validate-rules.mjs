@@ -8,6 +8,7 @@
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
+import { SCRIPTS } from '../../fonts/src/scripts.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -163,29 +164,6 @@ function checkRole(errors, el, where) {
     !((el.children ?? []).filter((c) => c?.role === 'item').length >= 2)
   )
     errors.push(`${where}: a collection needs at least 2 children with role "item"`)
-}
-
-// Writing-system coverage: which catalog `s` script tags satisfy each script a
-// text run may contain. A font lacking the tag renders that text as tofu boxes.
-const SCRIPT_CHECKS = [
-  {
-    re: /\p{Script=Han}/u,
-    tags: ['chinese-simplified', 'chinese-traditional', 'japanese', 'korean'],
-    name: 'Han',
-  },
-  { re: /\p{Script=Hiragana}|\p{Script=Katakana}/u, tags: ['japanese'], name: 'Kana' },
-  { re: /\p{Script=Hangul}/u, tags: ['korean'], name: 'Hangul' },
-  { re: /\p{Script=Arabic}/u, tags: ['arabic'], name: 'Arabic' },
-  { re: /\p{Script=Thai}/u, tags: ['thai'], name: 'Thai' },
-  { re: /\p{Script=Devanagari}/u, tags: ['devanagari'], name: 'Devanagari' },
-  { re: /\p{Script=Hebrew}/u, tags: ['hebrew'], name: 'Hebrew' },
-  { re: /\p{Script=Greek}/u, tags: ['greek'], name: 'Greek' },
-  { re: /\p{Script=Cyrillic}/u, tags: ['cyrillic'], name: 'Cyrillic' },
-]
-
-/** Whether a family with these catalog script tags draws every script in `text`. */
-export function fontCoversText(scripts, text) {
-  return SCRIPT_CHECKS.every((c) => !c.re.test(text) || c.tags.some((t) => scripts.has(t)))
 }
 
 /** Families left to the system on purpose (the system emoji font beats a 10 MB download). */
@@ -367,12 +345,13 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof el.letterSpacing !== 'number')
         errors.push(`${where}: letterSpacing must be number`)
       checkColor(errors, el.color, where)
-      // script/font coverage: a font that can't render the text's script = tofu
+      // script/font coverage: a template's box is set in a family that draws its scripts
+      // (the editors' script fallback serves translations and documents, docs/spec/fonts.md)
       const checkScripts = (family, text) => {
         // a font that is not an GladOffice font has no script data here: nothing to check
         if (cat.fallbackFonts && !cat.FONTS.has(family)) return
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
-        for (const c of SCRIPT_CHECKS) {
+        for (const c of SCRIPTS) {
           if (c.re.test(text) && !c.tags.some((t) => scripts.has(t)))
             errors.push(
               `${where}: font "${family}" cannot render ${c.name} text "${text.slice(0, 24)}"`,
