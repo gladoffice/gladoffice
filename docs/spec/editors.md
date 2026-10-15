@@ -1376,7 +1376,8 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   new slide with the same slide layout as the original slide."): Ctrl+Enter, while a
   text box is edited or with a box selected, starts typing in the next placeholder of the
   slide (top to bottom, then left to right); from the last one it adds a slide with the
-  same layout and starts typing in its first placeholder. From any other box, or with
+  layout New Slide gives (the same layout, Title and Content after a title slide, as
+  PowerPoint does in practice) and starts typing in its first placeholder. From any other box, or with
   nothing selected, it goes to the slide's first placeholder; a slide without placeholders,
   and a table cell being edited, ignore it. On a Mac ⌘Return starts the show instead (below), except while a text box
   is edited, where ⌘Return (or Control+Return) moves to the next placeholder as above.

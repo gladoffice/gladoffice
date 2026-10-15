@@ -151,9 +151,8 @@ export function nextPlaceholder(
   editor.stopTextEdit()
   let next: TextElement | undefined = holders[at + 1]
   if (!next) {
-    const layouts = layoutsOf(editor.doc)
-    const own = layouts.find((l) => l.id === editor.page.layout)
-    editor.addPage(editor.pageIndex, own ?? nextLayout(layouts, editor.page.layout))
+    // the layout New Slide gives: the slide's own, Title and Content after a title slide
+    editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))
     next = editor.page.elements.find((e): e is TextElement => e.type === 'text' && !!e.placeholder)
     if (!next) return true
   }

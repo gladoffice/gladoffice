@@ -49,13 +49,13 @@ describe('next placeholder', () => {
     expect(editor.selection).toEqual([editor.editingTextId])
   })
 
-  it('the slide after a title slide has the same layout, as Microsoft documents', () => {
+  it('the slide after a title slide is Title and Content, as New Slide and PowerPoint do', () => {
     deck('title-slide')
     nextPlaceholder()
     nextPlaceholder()
     expect(roleOf(editor.editingTextId)).toBe('subtitle')
     nextPlaceholder()
-    expect(editor.page.layout).toBe('title-slide')
+    expect(editor.page.layout).toBe('title-content')
   })
 
   it('another box goes to the first placeholder; a slide without one ignores the key', () => {
