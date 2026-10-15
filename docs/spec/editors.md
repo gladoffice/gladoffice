@@ -568,8 +568,8 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `CSV opening keeps Unicode and stronger charset matches across UI languages`;
       E2E `CSV charset ties follow the UI language when opening a file`
       (`sheets-formats.spec.ts`); (E2E,
-      `sheets-formats.spec.ts`) `a 40 MB CSV edits saves and reopens within its time budget`
-      (25 s open, 90 s round trip), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+      `sheets-large-csv.spec.ts`, untraced) `a 40 MB CSV edits saves and reopens within its time budget`
+      (25 s open, 90 s round trip); (E2E, `sheets-formats.spec.ts`) `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
 
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
