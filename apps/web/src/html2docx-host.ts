@@ -25,9 +25,9 @@ export type Html2DocxReply = { ok: true; docx: Uint8Array } | { ok: false; error
 
 /**
  * Nothing in the page may run or fetch: it is made inert as for the Code & Text preview
- * (scripts, frames, forms, meta refreshes, base URLs and links go; pictures and CSS that
- * are not inline data are dropped), and the app's CSP blocks the rest. Styles stay, since
- * the layout is what the conversion keeps.
+ * (scripts, frames, forms, meta refreshes, base URLs and `link` elements go; pictures and
+ * CSS that are not inline data are dropped; links stay, as Word hyperlinks), and the
+ * app's CSP blocks the rest. Styles stay, since the layout is what the conversion keeps.
  */
 export function sanitizePage(html: string): Document {
   return new DOMParser().parseFromString(inertHtml(html, { wholeDocument: true }).html, 'text/html')
