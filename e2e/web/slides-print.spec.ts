@@ -90,9 +90,10 @@ test('a long outline preview lets the user scroll to its final line', async ({ p
   await expect(last).toHaveCount(1)
   expect(await scroll.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true)
   await scroll.hover()
-  await page.mouse.wheel(0, 3000)
   await expect
     .poll(async () => {
+      // Firefox limits each wheel event to roughly one viewport. Keep scrolling.
+      await page.mouse.wheel(0, 3000)
       const viewport = await scroll.boundingBox()
       const tail = await last.boundingBox()
       return (
