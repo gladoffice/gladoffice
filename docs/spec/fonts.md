@@ -251,6 +251,8 @@ and in every export alike:
   Arabic, Hebrew, Persian and Urdu phrases retain their spaces and reading order;
   PDFium also preserves the accented phrase exactly. Font subsets retain the blank
   space glyph for Unicode represented by positioned outlines and ligatures.
+  Zero-width joiners and non-joiners affect shaping and keep their original Unicode
+  mappings; they must not turn into word spaces when fontkit hides their outlines.
   Reader limitations: PDF.js may insert whitespace before a combining mark or
   omit it between directional runs; the mixed-line assertion compares its logical
   characters. PDFium guesses the base direction of mixed Latin/RTL lines and can
@@ -281,6 +283,7 @@ Acceptance:
 - `RTL words stay together with their browser bounds` (shared PDF DOM unit)
 - `Arabic words shape to contextual glyph sequences` (shared PDF unit)
 - `Persian and Urdu shape with joining and positioned marks` (shared PDF unit)
+- `Persian join controls retain their Unicode without drawing spaces` (shared PDF unit)
 - `bidi resolves mixed runs and wrapped lines without reversing numbers` (shared PDF unit)
 - `shaped RTL glyphs extract as the original Unicode text` (shared PDF unit)
 - `Slides PDF export preserves Arabic and Hebrew text in reading order` (E2E;

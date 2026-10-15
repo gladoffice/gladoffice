@@ -59,6 +59,23 @@ it('bidi resolves mixed runs and wrapped lines without reversing numbers', () =>
   expect(line.map((r) => wrapped.slice(r.start, r.end))).toEqual([' עולם', 'ABC'])
 })
 
+it('Persian join controls retain their Unicode without drawing spaces', () => {
+  for (const text of ['می\u200cرود', 'مي\u200dر', 'می\u200cرود مي\u200dر']) {
+    const shaped = shapeText(font, text, 'rtl')
+    expect(
+      [...shaped.glyphs]
+        .reverse()
+        .map((g) => g.text)
+        .join(''),
+    ).toBe(text)
+    const controls = shaped.glyphs.filter((g) => /[\u200c\u200d]/u.test(g.text))
+    expect(controls.every((g) => g.xAdvance === 0)).toBe(true)
+  }
+  expect(shapeText(font, 'می\u200cرود', 'rtl').glyphs.map((g) => g.id)).toEqual([
+    28, 96, 30, 3, 102, 79,
+  ])
+})
+
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([
     ['Arabic', await woff2ToSfnt(arabic)],

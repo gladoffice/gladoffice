@@ -60,14 +60,29 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
     undefined,
     direction,
   )
+  const texts = run.glyphs.map((glyph) => {
+    const unicode = String.fromCodePoint(...glyph.codePoints)
+    return direction === 'rtl' ? mirror(unicode) : unicode
+  })
+  // fontkit hides default-ignorable characters by replacing their glyph with a
+  // zero-advance space. Restore the source character for ToUnicode, in logical order.
+  const logical = run.glyphs.map((_, i) => i)
+  if (direction === 'rtl') logical.reverse()
+  let source = 0
+  for (const i of logical) {
+    if (texts[i] === ' ' && run.positions[i]!.xAdvance === 0) {
+      const control = /^\p{Default_Ignorable_Code_Point}/u.exec(text.slice(source))?.[0]
+      if (control) texts[i] = control
+    }
+    source += texts[i]!.length
+  }
   let x = 0
   let y = 0
   const glyphs = run.glyphs.map((glyph, i) => {
     const position = run.positions[i]!
-    const unicode = String.fromCodePoint(...glyph.codePoints)
     const shaped = {
       id: glyph.id,
-      text: direction === 'rtl' ? mirror(unicode) : unicode,
+      text: texts[i]!,
       x: x + position.xOffset,
       y: y + position.yOffset,
       xAdvance: position.xAdvance,

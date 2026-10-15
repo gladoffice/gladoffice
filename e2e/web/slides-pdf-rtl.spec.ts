@@ -17,8 +17,9 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
     'فارسی اردو',
     'بِسْمِ الله',
     'Invoice 123: مرحبا (456) שלום',
+    'می\u200cرود می\u200cروم',
   ]
-  const doc = createDocument({ width: 1440, height: 900 })
+  const doc = createDocument({ width: 1440, height: 1060 })
   doc.kind = 'deck'
   doc.pages[0]!.elements = lines.map((text, i) =>
     createText({
@@ -51,8 +52,11 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
   const pdfium = await inspectPdf(bytes, (document) => extractPageText(document, 0))
   for (const line of lines.slice(0, 3)) expect(pdfjs).toContain(line)
   for (const line of lines.slice(0, 4)) expect(pdfium).toContain(line)
+  expect(pdfium).toContain(lines[5]!)
   // PDF.js can insert a space before a combining mark and omit spaces between
   // bidi runs. PDFium's base-direction guess cannot recover this mixed line.
-  for (const line of lines) expect(pdfjs.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
+  // PDF.js omits invisible formatting controls from its text content.
+  for (const line of lines)
+    expect(pdfjs.replace(/[\s\p{Cf}]/gu, '')).toContain(line.replace(/[\s\p{Cf}]/gu, ''))
   await info.attach('Exported RTL slide', { path, contentType: 'application/pdf' })
 })
