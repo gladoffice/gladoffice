@@ -23,7 +23,7 @@ import type {
   TraceRefInfo,
 } from './tools'
 import type { WorkbookReadContext } from './workbook-readers'
-import { ERROR_VALUE_RE } from './workbook-search'
+import { ERROR_VALUE_RE } from '../workbook-scan'
 
 const MAX_REFS = 30
 const MAX_SAMPLE_CELLS = 12

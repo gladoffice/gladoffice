@@ -195,6 +195,7 @@ export interface ChromeActions {
   listDefinedNames(): readonly { name: string; ref: string }[]
   applyFormula(formula: string): string | null
   listFunctions(): readonly IFunctionInfo[]
+  loadFunctionDescriptions(): Promise<void>
   createSubtotal(config: SubtotalConfig): string | null
   createConsolidate(config: ConsolidateConfig): string | null
   consolidateDefault(): string

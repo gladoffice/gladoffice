@@ -27,7 +27,13 @@
       <LazyDialog load={() => import('./PivotDialog.svelte')} props={{ seed: dialog.seed }} />
     {:else if dialog.kind === 'insert-function'}
       <LazyDialog
-        load={() => import('./InsertFunctionDialog.svelte')}
+        load={async () => {
+          const [body] = await Promise.all([
+            import('./InsertFunctionDialog.svelte'),
+            chrome.actions.loadFunctionDescriptions(),
+          ])
+          return body
+        }}
         props={{ initialCategory: dialog.category }}
       />
     {:else if dialog.kind === 'goal-seek'}

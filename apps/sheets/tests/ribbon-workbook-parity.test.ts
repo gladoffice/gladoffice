@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { beginUndoBatch } from '../src/renderer/op-executor'
+import { beginUndoBatch } from '../src/renderer/undo-batch'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { parityWorkbook } from './parity-workbook'
 

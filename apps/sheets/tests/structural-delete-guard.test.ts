@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   structuralDeleteFormulaError,
   structuralDeleteFormulaErrorSync,
-} from '../src/renderer/plan-operations'
+} from '../src/renderer/structural-delete-formulas'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 /// The save aborts when a formula references only a deleted row/column span;

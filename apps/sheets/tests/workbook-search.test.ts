@@ -1,10 +1,7 @@
+import { ERROR_VALUE_RE } from '../src/renderer/workbook-scan'
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  ERROR_VALUE_RE,
-  findWorkbookCells,
-  selectWorkbookRange,
-} from '../src/renderer/ai/workbook-search'
+import { findWorkbookCells, selectWorkbookRange } from '../src/renderer/ai/workbook-search'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../src/renderer/univer-sync'
 import type { FindCellsOptions } from '../src/renderer/ai/tools'
 import type { WorkbookReadContext } from '../src/renderer/ai/workbook-readers'
