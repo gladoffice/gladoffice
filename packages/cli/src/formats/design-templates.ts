@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // The template tools outside the app (docs/spec/ai.md, Content first and template tools):
 // the catalogue search, applying a template and writing a document's content by role,
-// with the artboard's own modules. Templates are in a repository checkout only.
+// with the artboard's own modules, and their decisions (Jev when configured, else the
+// rules). Templates are in a repository checkout only.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseContent, slideRoles, writeContent } from '../../../artboard/src/agent/content'
 import {
+  decidedRoles,
+  parseContent,
+  roleQuestions,
+  slideRoles,
+  writeContent,
+} from '../../../artboard/src/agent/content'
+import {
+  CHOICE_HITS,
   hitOf,
+  pickTemplate,
   ROLE_HITS,
   templateHits,
+  templateQuestion,
   type TemplateHit,
   type TemplateQuery,
 } from '../../../artboard/src/agent/templates'
@@ -23,8 +33,9 @@ import type { ArtboardDocument, TemplateMeta } from '../../../artboard/src/types
 import { docKindFor } from '../../../artboard/src/utils/pages'
 import { holdsContent, keepsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
 import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
+import { decide } from '../decide'
 import { templatesDir } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { designFromTemplate, type LoadedTemplate } from './design'
 
 function libraryDir(): string {
@@ -63,14 +74,34 @@ function library() {
   return catalogue
 }
 
-/** `design search`: the hits, the first with their page roles. */
+/**
+ * `design search`: the hits, the first with their page roles; with more than one of
+ * the first hits to choose from, the decision (`decisions`) and, when Jev made it, the
+ * `recommended` hit.
+ */
 export async function searchTemplates(
   q: TemplateQuery,
   load: (id: string) => LoadedTemplate,
-): Promise<TemplateHit[]> {
+  env: NodeJS.ProcessEnv,
+): Promise<{
+  hits: TemplateHit[]
+  recommended?: string
+  decisions?: 'jev' | 'rules'
+  warning?: Warning
+}> {
   const { index, search } = await library()
   const metas = templateHits(index, q.query ? search(q.query) : null, q)
-  return metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
+  const hits = metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
+  const choices = metas.slice(0, CHOICE_HITS)
+  if (choices.length < 2) return { hits }
+  const request = q.query || q.category || ''
+  const decided = await decide(env, { request }, { template: templateQuestion(request, choices) })
+  return {
+    hits,
+    ...(decided.answers ? { recommended: pickTemplate(decided.answers, choices) } : {}),
+    decisions: decided.decisions,
+    ...(decided.warning ? { warning: decided.warning } : {}),
+  }
 }
 
 /** a library template with its pictures inlined, as a template to lay pages out with */
@@ -121,11 +152,12 @@ const report = (result: KeepResult) => ({
  * when it holds content. The kind is the file's, else the template's, else what the
  * file looks like.
  */
-export function writeContentTo(
+export async function writeContentTo(
   doc: ArtboardDocument,
   input: unknown,
   template: LoadedTemplate | undefined,
-): { doc: ArtboardDocument; detail: Record<string, unknown> } {
+  env: NodeJS.ProcessEnv,
+): Promise<{ doc: ArtboardDocument; detail: Record<string, unknown>; warning?: Warning }> {
   const kind = doc.kind ?? (template ? docKindFor(template.category) : resolveKind(doc))
   const parsed = parseContent(input, kind)
   if (!parsed.ok)
@@ -150,7 +182,13 @@ export function writeContentTo(
       { reason: 'invalid_argument' },
     )
   const slides = parsed.slides
-  const roles = slideRoles(slides, {}, kind)
+  // the pages without a role, decided in one request; the rules for what is not decided
+  const questions = roleQuestions(slides, kind)
+  const asked = Object.keys(questions).length > 0
+  const topic = (input as { topic?: unknown }).topic
+  const request = (typeof topic === 'string' && topic.trim()) || slides[0]!.title || ''
+  const decided = asked ? await decide(env, { request }, questions) : undefined
+  const roles = slideRoles(slides, decidedRoles(decided?.answers), kind)
   const size = { width: doc.width, height: doc.height }
   const result = writeContent(
     slides,
@@ -169,6 +207,8 @@ export function writeContentTo(
       moved: result.moved,
       added: result.added,
       placed: result.placed,
+      ...(decided ? { decisions: decided.decisions } : {}),
     },
+    ...(decided?.warning ? { warning: decided.warning } : {}),
   }
 }

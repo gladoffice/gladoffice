@@ -105,6 +105,15 @@ export function templateQuestion(request: string, hits: TemplateMeta[]): ChoiceQ
   }
 }
 
+/** The decided template among the hits, else the first (the rules). */
+export function pickTemplate(
+  answers: Record<string, unknown> | null | undefined,
+  hits: readonly Pick<TemplateMeta, 'id'>[],
+): string | undefined {
+  const answer = answers?.template as { choice?: unknown } | undefined
+  return hits.find((h) => h.id === answer?.choice)?.id ?? hits[0]?.id
+}
+
 export const TEMPLATE_SEARCH_INPUT = {
   type: 'object',
   properties: {

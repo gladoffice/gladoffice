@@ -236,6 +236,7 @@ function globalHelp(registry: CommandRegistry): string {
     'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
     'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): atomic by default; --best-effort / --stop-on-error write what applied and answer status "partial" with detail.batch counts',
+    'Decisions (design search, design write): the rules, or Jev with GLADOFFICE_DECISIONS=jev and TYPESAFE_API_KEY or OPENROUTER_API_KEY; nothing is sent without both',
   ].join('\n')
 }
 

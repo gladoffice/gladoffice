@@ -34,6 +34,7 @@ import {
   CHOICE_HITS,
   ROLE_HITS,
   hitOf,
+  pickTemplate,
   templateHits,
   templateQuery,
   templateQuestion,
@@ -150,11 +151,6 @@ export function createArtboardAgentSurface(
     } catch {
       return null
     }
-  }
-  /** the decided template among the hits, else the first (the rules) */
-  const pickTemplate = (answers: Record<string, unknown> | null, hits: TemplateMeta[]) => {
-    const answer = answers?.template as { choice?: unknown } | undefined
-    return hits.find((h) => h.id === answer?.choice)?.id ?? hits[0]?.id
   }
   const loadTemplate = (id: string) => fetchTemplate(id, '', library!.load)
   const search = async (query: string) =>

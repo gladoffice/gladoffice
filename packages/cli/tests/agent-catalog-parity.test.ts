@@ -3,7 +3,7 @@
 // docs/spec/agent-editors.md, Shared catalogs.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { artboardTools } from '../../artboard/src/agent/tools'
 import { defaultRegistry } from '../src/cli'
@@ -92,6 +92,56 @@ describe('agent catalog parity', () => {
           expect(remote.required).toContain('ops')
         }
       }
+    }
+  })
+
+  it('template_search answers a recommended hit by decision over MCP as in the app', async () => {
+    // docs/spec/ai.md, Outside agents: CLI and MCP, Decisions; a mocked Jev
+    const decided = createContext({
+      cwd: tempDir(),
+      env: {
+        ...process.env,
+        GLADOFFICE_AUDIT_LOG: 'off',
+        GLADOFFICE_DECISIONS: 'jev',
+        TYPESAFE_API_KEY: 'sk-test',
+      },
+      log: () => {},
+    })
+    const server = await createMcpServer(decided, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const jevClient = new Client({ name: 'parity-decisions', version: '0' })
+    await jevClient.connect(b)
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const { questions } = JSON.parse(String(init.body)) as {
+        questions: { template: { criteria: Record<string, unknown> } }
+      }
+      const options = Object.keys(questions.template.criteria)
+      const answer = {
+        type: 'choice',
+        choice: options[1],
+        probabilities: Object.fromEntries(options.map((o, i) => [o, i === 1 ? 1 : 0])),
+      }
+      return new Response(JSON.stringify({ answers: { template: answer } }), { status: 200 })
+    })
+    try {
+      const r = await jevClient.callTool({
+        name: 'template_search',
+        arguments: { query: 'annual report', kind: 'deck' },
+      })
+      const text = (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')
+      const { detail } = JSON.parse(text?.text ?? '{}')
+      expect(detail.recommended).toBe(detail.hits[1].id)
+      expect(detail.decisions).toBe('jev')
+      // both catalogs tell the agent about the recommended hit
+      const inApp = artboardTools().templates.find((t) => t.tool.name === 'template_search')!
+      expect(inApp.tool.description).toMatch(/recommended/)
+      const { tools } = await jevClient.listTools()
+      expect(tools.find((t) => t.name === 'template_search')?.description).toMatch(/recommended/)
+    } finally {
+      vi.unstubAllGlobals()
+      await jevClient.close()
+      disposeContext(decided)
     }
   })
 

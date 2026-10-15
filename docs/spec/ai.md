@@ -106,9 +106,11 @@ panel language, never as host text`.
     `~/.config/typesafe/key`. `packages/templates/tools/decide-roles.mjs <id…>` asks
     Jev each text and image element's role and prints where it disagrees with the
     template's `role`; it exits with a message when there is no key, and `--dry-run`
-    prints the first request without sending it.
+    prints the first request without sending it. The CLI and its MCP server ask Jev
+    only when configured for it (Outside agents: CLI and MCP, Decisions).
 - **Network.** The only outgoing requests are the user's provider, after Send, and Jev
-  through OpenRouter when the user chose it for decisions. Tests use a mocked provider;
+  through OpenRouter when the user chose it for decisions; the CLI's only request is
+  Jev when its environment opts in (Outside agents: CLI and MCP, Decisions). Tests use a mocked provider;
   real CORS against each provider is a manual release check.
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
@@ -194,12 +196,15 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
   top hits, described by name, category, description and tags; rule: the first hit).
   All open questions of one tool call go in one `decide()` call. A failed decision
   (no provider, an error, an invalid answer) keeps the rules' answer and never fails
-  the tool. The CLI and MCP use the rules only; the outside agent chooses itself.
+  the tool. The CLI and MCP decide the same way with Jev when it is configured
+  (Outside agents: CLI and MCP, Decisions), else by the rules; `design write` without
+  `--template` still needs a file with a design of its own, so there the outside agent
+  chooses the template (`design search` answers its `recommended` hit).
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
   Planned: where the user's provider generates images (OpenAI, Gemini), "Generate a
   picture" fills a picture frame on request.
 - **Planned:** a separate intent decision before a run (today the model's tool choice, by the
-  system prompt); Jev for the CLI's decisions.
+  system prompt).
 - Acceptance (test names): `a deck generated from a topic is content applied to a
 template`, `the agent searches templates and applies one keeping the content`,
   `write_content without a template uses the open deck's design`, `write_content picks
@@ -257,6 +262,28 @@ their page roles` (CLI).
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+  - **Decisions** (In-app agent, Decisions) with Jev, opt-in through the environment
+    only, so the MCP server's entry carries it too: `GLADOFFICE_DECISIONS=jev` plus
+    `TYPESAFE_API_KEY` (TypeSafe's own API, `api.typesafe.ai/v1/systemone`, preferred)
+    or `OPENROUTER_API_KEY` (`openrouter.ai/api/v1/systemone`), the request and answer
+    shapes above, model `jev-latest`. A key alone sends nothing (an OpenRouter key is
+    often set for other tools), and the development scripts' key file is not read;
+    without the opt-in the commands decide by the rules and make no request
+    (`the CLI sends no decision request unless Jev is configured`).
+    - `design search` with more than one of the first five hits asks which fits the
+      query and answers that hit's id as `recommended`
+      (`design search recommends a template by decision`).
+    - `design write` asks the role of every page without one, all in one request; the
+      state is `{request}`, the content's `topic` or else the first title
+      (`design write gives pages their roles by decision or by the rules`). The
+      questions carry those pages' text: this is when a file's content leaves the
+      machine.
+    - `detail.decisions` is `jev` when Jev answered and `rules` otherwise, present when
+      the command had a question. Any failure (no key, an error status after the
+      retries, an invalid answer, no answer within 30 s) keeps the rules' answer, never
+      fails the command and adds the warning `decision_failed` with a fixed message
+      (`a failed decision keeps the rules and warns`). The key is never printed,
+      logged or part of a result.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new

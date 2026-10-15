@@ -56,7 +56,7 @@ export const designCommand: CommandDef = {
       name: 'content',
       value: 'file',
       description:
-        'write: the pages as JSON, {"pages": [{role?, title, subtitle, body, bullets, cta, stats, items, people, notes, …}]}, or "-" for stdin',
+        'write: the pages as JSON, {"topic"?, "pages": [{role?, title, subtitle, body, bullets, cta, stats, items, people, notes, …}]}, or "-" for stdin; a page without role gets one by the rules, or by Jev with GLADOFFICE_DECISIONS=jev and TYPESAFE_API_KEY or OPENROUTER_API_KEY',
     },
     {
       name: 'sample-content',
@@ -335,13 +335,17 @@ async function search(
     throw new CliError(EXIT.usage, q, undefined, {
       reason: query === undefined ? 'missing_argument' : 'invalid_argument',
     })
-  const hits = await searchTemplates(q, (id) =>
-    loadTemplate(
-      id,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-    ),
+  const { hits, recommended, decisions, warning } = await searchTemplates(
+    q,
+    (id) =>
+      loadTemplate(
+        id,
+        (p) => resolveInput(p, ctx),
+        (p) => assertAllowed(p, ctx.env, 'read'),
+      ),
+    ctx.env,
   )
+  if (warning) ctx.warn(warning)
   return {
     summary: hits.length
       ? [
@@ -350,10 +354,13 @@ async function search(
             (h) =>
               `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r) => r ?? '-').join(' ')}` : ''}`,
           ),
+          ...(recommended ? [`recommended: ${recommended}`] : []),
         ].join('\n')
       : 'no template matched: try fewer or other words',
     detail: {
       hits,
+      ...(recommended ? { recommended } : {}),
+      ...(decisions ? { decisions } : {}),
       next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
     },
   }
@@ -379,7 +386,11 @@ function applyTemplate(
   }
 }
 
-function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function write(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
@@ -393,7 +404,8 @@ function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
       { reason: 'invalid_json' },
     )
   }
-  const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  const result = await writeContentTo(doc, input, templateFlag(args, ctx), ctx.env)
+  if (result.warning) ctx.warn(result.warning)
   const { output, errors } = save(path, result.doc, args, ctx)
   return {
     summary: `wrote ${String(result.detail.slides)} slide(s) to ${basename(output)}`,
