@@ -7,7 +7,8 @@ import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
-import { t } from '../renderer/i18n/locale'
+import { getLang, t } from '../renderer/i18n/locale'
+import { CSV_CHARSET_BY_LANG } from '../shared/csv-charset'
 import {
   CONVERTED_TYPES,
   convertThrough,
@@ -95,7 +96,7 @@ async function importable(
     const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
     bytes = new Uint8Array(await blankXlsxBuffer(sheet))
     csv = {
-      text: new TextEncoder().encode(decodeCsvBuffer(file.bytes)),
+      text: new TextEncoder().encode(decodeCsvBuffer(file.bytes, CSV_CHARSET_BY_LANG[getLang()])),
       skeleton: bytes,
       delimiter: extension === 'tsv' ? '\t' : undefined,
     }

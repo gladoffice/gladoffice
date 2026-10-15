@@ -9,6 +9,7 @@ import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import {
   closeActive,
+  dropFile,
   converterManifest,
   editor,
   fallbackFileApis,
@@ -77,6 +78,27 @@ for (const format of ['xls', 'ods'] as const) {
     expect(text.join('')).toContain('Old')
   })
 }
+
+test('CSV charset ties follow the UI language when opening a file', async ({ page }) => {
+  test.slow() // the dev server compiles each language on its first open
+  for (const [language, lang, hex, header, place] of [
+    ['日本語', 'ja-JP', '93738e732c906c8cfb0a938c8b9e2c33370a', '都市', '東京'],
+    ['简体中文', 'zh-CN', 'b3c7cad02cc8cbbfda0ab1b1bea92c33370a', '城市', '北京'],
+    ['繁體中文', 'zh-TW', 'b8eaaec62ca448a4660abb4fa55f2c33370a', '資料', '臺北'],
+  ] as const) {
+    await page.locator('#language-button').click()
+    await page.getByRole('menuitemradio', { name: language, exact: true }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await dropFile(page, `${language}.csv`, Buffer.from(hex, 'hex'), 'text/csv')
+    await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    const frame = await editor(page, 'sheets')
+    await expect.poll(() => cell(frame, 'A1')).toBe(header)
+    await expect.poll(() => cell(frame, 'A2')).toBe(place)
+    await expect.poll(() => cell(frame, 'B2')).toBe(37)
+  }
+})
 
 test('csv and tsv open as workbooks', async ({ page }, testInfo) => {
   for (const [name, text] of [

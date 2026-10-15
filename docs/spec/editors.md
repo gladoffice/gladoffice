@@ -483,7 +483,11 @@ edit`. The styled fixtures
       13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
       `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
       UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
-      winner decoding the whole file) and hands the engine the text as UTF-8 with the
+      winner decoding the whole file). When legacy charset scores tie, opening a CSV
+      or TSV uses the current UI language, as Data › From Text/CSV does: `ja` prefers
+      Shift_JIS, `zh` GBK (decoded with GB18030), `zh-TW` Big5, and `ko` EUC-KR.
+      This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
+      The bridge hands the engine the decoded text as UTF-8 with the
       blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
       the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
       20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
@@ -512,7 +516,11 @@ edit`. The styled fixtures
       `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV opens in Sheets`
       and `a CSV the engine built saves an edit and reopens` (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
 reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
-MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
+MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
+      `web-bridge.test.ts` › `CSV opening uses the current UI language to break charset ties`,
+      `CSV opening keeps Unicode and stronger charset matches across UI languages`;
+      E2E `CSV charset ties follow the UI language when opening a file`
+      (`sheets-formats.spec.ts`); (E2E,
       `sheets-formats.spec.ts`) `a 40 MB CSV opens in Sheets within its time budget`
       (25 s), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
     - The converter opens a file with calamine's reader for the format its content
