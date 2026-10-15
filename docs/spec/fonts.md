@@ -238,10 +238,13 @@ and in every export alike:
 - The fallbacks are not fonts the user chose: the picker's "In this document" group and
   the missing-font notices never list them.
 - The template validator stays strict: a template's own text is set in a family that
-  draws its scripts (one font per box, chosen for its script). The fallback serves
-  translations, which keep words from the source, and documents people write. A
-  translation keeps a text when its family and the fallbacks draw it
-  (template-semantics.md, Translations).
+  draws its scripts (one font per box, chosen for its script). A saved document (and
+  `design_check`) accepts a box in an GladOffice font that keeps words in another script
+  among letters the family draws itself (the fallbacks draw them); a box whose letters
+  are all in scripts its family lacks is still an error, so a font is chosen for the
+  text's own script. A translation keeps a text when its family and the fallbacks draw
+  it (template-semantics.md, Translations). Acceptance: `a document in an GladOffice font
+may keep words in another script; a template may not`.
 
 Acceptance:
 

@@ -8,7 +8,7 @@
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
-import { SCRIPTS } from '../../fonts/src/scripts.mjs'
+import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -346,11 +346,17 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: letterSpacing must be number`)
       checkColor(errors, el.color, where)
       // script/font coverage: a template's box is set in a family that draws its scripts
-      // (the editors' script fallback serves translations and documents, docs/spec/fonts.md)
       const checkScripts = (family, text) => {
         // a font that is not an GladOffice font has no script data here: nothing to check
         if (cat.fallbackFonts && !cat.FONTS.has(family)) return
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
+        // a document's box may keep words in another script among letters its family
+        // draws: the script fallbacks draw them (docs/spec/fonts.md, Script fallback)
+        if (
+          cat.fallbackFonts &&
+          scriptRuns(scripts, text).some((r) => r.fallback === null && /\p{L}/u.test(r.text))
+        )
+          return
         for (const c of SCRIPTS) {
           if (c.re.test(text) && !c.tags.some((t) => scripts.has(t)))
             errors.push(

@@ -165,6 +165,32 @@ describe('validator: fonts that are not GladOffice fonts', () => {
   it('a self-hosted font in a deck still has to cover the text', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })
+
+  it('a document in an GladOffice font may keep words in another script; a template may not', () => {
+    // the family draws the Chinese; the Arabic digits and Thai draw in the script fallbacks
+    const mixed = [
+      text('Noto Sans SC', '多哈滨海路١٤号'),
+      { ...text('Noto Sans SC', 'ขาว（白色）'), id: 'txt2', y: 400 },
+    ]
+    expect(errorsOf(doc(mixed, 'deck'))).toEqual([])
+    const template = {
+      id: 'poster-mixed-scripts',
+      name: 'Mixed scripts',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1920,
+      height: 1080,
+      palette: ['#000000', '#ffffff'],
+      i18n: {
+        zh: { name: '混排', tags: ['一', '二', '三'] },
+        fr: { name: 'Mixte', tags: ['a', 'b', 'c'] },
+      },
+      pages: [{ id: 'p1', background: '#ffffff', elements: mixed }],
+    }
+    const errors = validateTemplate(template, 'poster-mixed-scripts.json', cat).join('\n')
+    expect(errors).toMatch(/cannot render Arabic/)
+    expect(errors).toMatch(/cannot render Thai/)
+  })
 })
 
 describe('validator: text that wraps', () => {
