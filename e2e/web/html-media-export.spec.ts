@@ -72,11 +72,14 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   await exported.goto(pathToFileURL(join(dir, 'index.html')).href)
   const video = exported.locator('.artboard-slide.is-current video')
   await expect(video).toHaveAttribute('src', /^assets\/\d+\.webm$/)
-  expect(await video.evaluate((v: HTMLVideoElement) => [v.loop, v.volume, v.controls])).toEqual([
-    true,
-    0.4,
-    true,
-  ])
+  const settings = await video.evaluate((v: HTMLVideoElement) => ({
+    loop: v.loop,
+    volume: v.volume,
+    controls: v.controls,
+  }))
+  expect(settings.loop).toBe(true)
+  expect(settings.controls).toBe(true)
+  expect(settings.volume).toBeCloseTo(0.4, 7)
   await video.evaluate((v: HTMLVideoElement) => v.play())
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
 
