@@ -73,9 +73,8 @@ test.describe('a Traditional Chinese reader', () => {
     const original = japanese.pages[0].elements.find(
       (el: { id: string }) => el.id === key.split('/')[1],
     )
-    const { chineseConverters } =
-      await import('../../packages/templates/scripts/build-translations.mjs')
-    const { toTw } = await chineseConverters()
+    const { toTraditional } = await import('../../tools/zh-tw.mjs')
+    const toTw = (text: string) => toTraditional(text, 'packages/templates/translations/zh')
     const traditional = toTw(simplified)
     expect(traditional).not.toBe(original.text)
     await fallbackFileApis(page)
