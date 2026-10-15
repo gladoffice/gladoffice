@@ -67,13 +67,40 @@ describe('Export PDF page DOM', () => {
       async () => loaded,
     )
     // a word cut by the page edge still shows, so it is still text
-    expect(words.map((word) => word.text)).toEqual(['Shown', 'words', 'Edge'])
+    expect(words.map((word) => word.text)).toEqual(['Shown', ' ', 'words', 'Edge'])
     const holder = (id: string) => nodes.get(id)!.parentElement!.id
     // read text is hidden from the picture, text that never shows is left alone
     expect(holder('shown')).toBe('')
     expect(holder('edge')).toBe('')
     expect(holder('below')).toBe('below')
     expect(holder('clipped')).toBe('clipped')
+  })
+
+  it('measured spaces remain in PDF text without moving adjacent words', async () => {
+    layOut()
+    const value = 'draws this line'
+    const width = (char: string) => (char === ' ' ? 0.2 : 10)
+    Range.prototype.getClientRects = function (this: Range) {
+      const left = [...value.slice(0, this.startOffset)].reduce((x, char) => x + width(char), 0)
+      return [new DOMRect(left, 0, width(value[this.startOffset]!), 12)] as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="0,0,131,12" style="${text}">${value}</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text).join('')).toBe(value)
+    expect(words.filter((word) => word.text.trim()).map((word) => word.text)).toEqual([
+      'draws',
+      'this',
+      'line',
+    ])
+    const positions = words.filter((word) => word.text.trim()).map((word) => word.x)
+    for (const [index, expected] of [0, 50.2, 90.4].entries())
+      expect(positions[index]).toBeCloseTo(expected, 6)
   })
 
   it('a word the browser wraps in the middle is read as two pieces', async () => {
@@ -121,7 +148,7 @@ describe('Export PDF page DOM', () => {
       () => [face],
       async () => loaded,
     )
-    expect(words.map((word) => word.text)).toEqual(['e\u0301te\u0301', 'rose\u0301'])
+    expect(words.map((word) => word.text)).toEqual(['e\u0301te\u0301', ' ', 'rose\u0301'])
   })
 
   it('grapheme bounds preserve base letters and joining controls in PDF words', async () => {
@@ -189,7 +216,7 @@ describe('Export PDF page DOM', () => {
     const first: FaceSource = { url: 'first', bold: false, italic: false }
     const second: FaceSource = { url: 'second', bold: false, italic: false }
     const faces = new Map<string, LoadedFace>([
-      ['first', { ...loaded, has: (cp) => 'ab中'.includes(String.fromCodePoint(cp)) }],
+      ['first', { ...loaded, has: (cp) => 'ab中 '.includes(String.fromCodePoint(cp)) }],
       ['second', { ...loaded, has: (cp) => cp === '文'.codePointAt(0) }],
     ])
     document.body.innerHTML =
@@ -203,6 +230,7 @@ describe('Export PDF page DOM', () => {
     expect(words.map((word) => [word.text, word.face.url, word.x, word.width])).toEqual([
       ['ab中', 'first', 10, 30],
       ['文', 'second', 40, 10],
+      [' ', 'first', 50, 10],
       ['ab', 'first', 60, 20],
     ])
   })

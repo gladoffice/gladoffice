@@ -332,9 +332,10 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
       let piece: Piece | null = null
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
-        if (/\s/u.test(char) && (!keepSpaces || /[\r\n]/.test(char))) {
+        const separateSpace = /\s/u.test(char) && !keepSpaces
+        if (separateSpace || /[\r\n]/.test(char)) {
           piece = null
-          continue
+          if (char !== ' ' && char !== '\u00a0') continue
         }
         const left = rect.left - origin.left
         const right = rect.right - origin.left
@@ -355,6 +356,8 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
         piece.width = Math.max(oldRight, right) - piece.x
         piece.text += char
         piece.edges.push([left, right])
+        // Explicit spaces preserve copied text without moving the adjacent words.
+        if (separateSpace) piece = null
       }
     }
   }
