@@ -20,6 +20,14 @@ function rectOf(element: Element | null): DOMRect {
 
 /** Every character 10 px wide, from its element's left edge. */
 function layOut(): void {
+  Range.prototype.getBoundingClientRect = function (this: Range) {
+    const boxes = Array.from(this.getClientRects())
+    const left = Math.min(...boxes.map((box) => box.left))
+    const top = Math.min(...boxes.map((box) => box.top))
+    const right = Math.max(...boxes.map((box) => box.right))
+    const bottom = Math.max(...boxes.map((box) => box.bottom))
+    return new DOMRect(left, top, right - left, bottom - top)
+  }
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     return rectOf(this)
   })
@@ -114,6 +122,42 @@ describe('Export PDF page DOM', () => {
       async () => loaded,
     )
     expect(words.map((word) => word.text)).toEqual(['e\u0301te\u0301', 'rose\u0301'])
+  })
+
+  it('grapheme bounds preserve base letters and joining controls in PDF words', async () => {
+    layOut()
+    const value = 'بِسْمِ می\u200cرود'
+    const clusters = [...new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(value)]
+    Range.prototype.getClientRects = function (this: Range) {
+      const cluster = clusters.filter((part) => part.index <= this.startOffset).at(-1)!
+      const left = 150 - clusters.indexOf(cluster) * 10
+      // Firefox assigns the cluster's advance to its last code point.
+      const width = this.endOffset >= cluster.index + cluster.segment.length ? 10 : 0
+      const rect = {
+        x: left,
+        y: 0,
+        left,
+        top: 0,
+        width,
+        height: 12,
+        right: left + width,
+        bottom: 12,
+      }
+      // Chromium reports the joining control's empty box before its base letter.
+      return (cluster.segment.includes('\u200c')
+        ? [{ ...rect, width: 0, right: left }, rect]
+        : [rect]) as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span dir="rtl" data-rect="0,0,160,12" style="${text}">${value}</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text).join('')).toBe(value)
+    expect(words.map((word) => [word.x, word.width])).toEqual([[70, 90]])
   })
 
   it('RTL words stay together with their browser bounds', async () => {
