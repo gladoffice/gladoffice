@@ -93,6 +93,11 @@ test('Xiaolai SC applies from the picker and exports subset PDF text and PPTX na
   for (const font of programs) {
     expect(font.postscriptName).toMatch(/^Xiaolai/)
     expect(font.numGlyphs).toBeLessThan(80)
+    for (const cp of font.characterSet.filter((cp) => cp !== 32 && cp !== 0xffff))
+      expect(
+        font.glyphForCodePoint(cp).path.toSVG().length,
+        String.fromCodePoint(cp),
+      ).toBeGreaterThan(0)
   }
 
   // PPTX export is available for decks: reopen the saved sample as a deck.

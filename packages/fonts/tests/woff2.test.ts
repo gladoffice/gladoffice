@@ -44,6 +44,11 @@ async function expectSameFont(woff2: Uint8Array) {
 
 // a few hundred glyphs per file, compared outline by outline
 describe('WOFF2 decoding', { timeout: 60_000 }, () => {
+  it('Xiaolai Hangul outlines survive WOFF2 decoding when rebuilt glyph offsets need long loca', async () => {
+    const file = new Uint8Array(readFileSync(join(HOSTED, 'xiaolaisc', '9280cd1f469b4160.woff2')))
+    await expectSameFont(file)
+  })
+
   it('rebuilds the same glyphs and tables as Google’s decoder', async () => {
     // variable Latin with composites, a variable serif, a CJK shard
     for (const file of [...hosted('inter'), ...hosted('lora', 1), ...hosted('notosanssc', 1)])

@@ -70,7 +70,9 @@ Acceptance:
   collection (`.ttc`) by its PostScript name;
 - `sfntBytes(family, weight, text)`: the bytes PDF writers need. For an GladOffice font it
   decodes WOFF2 to TrueType/OpenType (`src/woff2.ts`: fontkit's WOFF2 reader and Brotli
-  decoder, and our own rebuild of the transformed `glyf` and `loca` tables; a
+  decoder, and our own rebuild of the transformed `glyf` and `loca` tables;
+  the rebuilt glyph data uses long offsets when it outgrows short `loca`, keeping
+  Hangul and other outlines intact. A
   WebAssembly build of Google's woff2 cannot run under the app's CSP, since its embind
   glue calls `new Function`), pins a variable font to the requested weight (its other axes to their
   defaults) and subsets it to `text` with the existing HarfBuzz subsetter. GladOffice fonts
@@ -196,6 +198,7 @@ Acceptance:
 
 - `Xiaolai families have pinned sources and Noto SC ranges with complete script slices`
 - `Xiaolai sample text loads only matching slices and exports glyph-complete subsets`
+- `Xiaolai Hangul outlines survive WOFF2 decoding when rebuilt glyph offsets need long loca`
 - `the picker filters and selects both Xiaolai families in GladOffice fonts`
 - `locally sliced font notices include the pinned source and modification`
 - `Xiaolai SC applies from the picker and exports subset PDF text and PPTX names` (Chromium)

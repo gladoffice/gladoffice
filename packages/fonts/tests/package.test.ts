@@ -56,6 +56,11 @@ describe('the package', () => {
         expect(font.numGlyphs).toBeLessThan(80)
         expect(font.layout(face.text).glyphs.every((glyph) => glyph.id !== 0)).toBe(true)
         for (const ch of face.text) expect(font.hasGlyphForCodePoint(ch.codePointAt(0)!)).toBe(true)
+        for (const ch of face.text.replace(/\s/g, ''))
+          expect(
+            font.glyphForCodePoint(ch.codePointAt(0)!).path.toSVG().length,
+            ch,
+          ).toBeGreaterThan(0)
       }
     }
   }, 60_000)
