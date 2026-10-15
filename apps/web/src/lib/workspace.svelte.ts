@@ -653,26 +653,33 @@ function stopLoading(tab: Tab): void {
 
 /**
  * Download the editor's code. Its share shows once the download has run for 300 ms and,
- * at its pace so far, has more than a second to go: a cached editor shows nothing.
+ * at its pace since its first bytes, has more than a second to go (with no bytes yet,
+ * after a second): an editor read from the browser's caches shows nothing.
  */
 function startDownload(tab: Tab): void {
   const started = performance.now()
   let share = 0
+  let first: { at: number; share: number } | undefined
   const update = () => {
-    const elapsed = performance.now() - started
-    if (tab.download === undefined && (elapsed < 300 || (elapsed * (1 - share)) / share < 1000))
-      return
+    const now = performance.now()
+    if (tab.download === undefined) {
+      if (now - started < 300) return
+      const moved = first && share > first.share
+      if (moved && ((now - first!.at) * (1 - share)) / (share - first!.share) < 1000) return
+      if (!moved && now - started < 1000) return
+    }
     tab.download = share
   }
-  const reveal = window.setTimeout(update, 300)
+  const timers = [300, 1000].map((delay) => window.setTimeout(update, delay))
   tab.downloaded = downloadEditor(tab.kind, (next) => {
+    if (!first && next > 0) first = { at: performance.now(), share: next }
     share = next
     update()
     if (tab.loadingTimer !== undefined) armLoading(tab)
   })
     .catch(() => {})
     .finally(() => {
-      clearTimeout(reveal)
+      timers.forEach((timer) => clearTimeout(timer))
       tab.download = undefined
     })
 }

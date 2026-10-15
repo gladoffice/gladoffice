@@ -191,8 +191,10 @@ it('the opening download waits 300 ms before showing its share and clears it whe
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   const download = controlledDownload()
   const tab = workspace.createTab('code', file)
+  download.report(0.02)
+  vi.advanceTimersByTime(250)
   download.report(0.1)
-  vi.advanceTimersByTime(299)
+  vi.advanceTimersByTime(49)
   expect(tab.download).toBeUndefined()
   expect(tab.status).toBe('statusOpening')
   vi.advanceTimersByTime(1)
@@ -230,6 +232,19 @@ it('a download about to end never shows its share', async () => {
   await tab.downloaded
   vi.useRealTimers()
   expect(tab.download).toBeUndefined()
+})
+
+it('a download with no bytes yet shows its empty bar after a second', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  download.report(0)
+  vi.advanceTimersByTime(999)
+  expect(tab.download).toBeUndefined()
+  vi.advanceTimersByTime(1)
+  vi.useRealTimers()
+  expect(tab.download).toBe(0)
+  download.finish()
 })
 
 it('a download that ends within 300 ms shows nothing', async () => {

@@ -70,6 +70,22 @@ describe('editor prefetch', () => {
     expect(browser.fetched).toHaveLength(2)
   })
 
+  it('a file the service worker already holds is counted, not fetched again', async () => {
+    const browser = installBrowser({ sheets: ['assets/held.js', 'assets/new.js'] }, undefined, {
+      'assets/held.js': 12,
+      'assets/new.js': 4,
+    })
+    vi.stubGlobal('caches', {
+      match: async (url: string) => (url.endsWith('held.js') ? new Response('cached') : undefined),
+    })
+    const { downloadEditor, startIdlePrefetch } = await import('../src/prefetch')
+    startIdlePrefetch()
+    const shares: number[] = []
+    await downloadEditor('sheets', (share) => shares.push(share))
+    expect(browser.fetched).toEqual([`${base}assets/new.js`])
+    expect(shares.at(-1)).toBe(1)
+  })
+
   it('an opening download reports its share as the bytes arrive', async () => {
     let push!: (bytes: number) => void
     let end!: () => void

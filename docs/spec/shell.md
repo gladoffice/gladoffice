@@ -170,7 +170,9 @@ sorted by name and removed on its own`.
 - After the first paint, the shell prefetches the editors' code (or on hover, for the
   one about to open), with same-origin fetches it reads to the end: each file is
   fetched once per page, by the prefetch or by an opening tab's download (Files,
-  Opening), whichever asks first. Engine WASM, once downloaded, is compiled in one
+  Opening), whichever asks first, and a file the service worker already holds is not
+  fetched again (test: `a file the service worker already holds is counted, not
+fetched again`). Engine WASM, once downloaded, is compiled in one
   worker, never on the page's thread, and that worker is closed once every compile it
   was given has finished. Test: `a file the prefetch and an opening tab both ask for
 is fetched once`.
@@ -209,10 +211,11 @@ saves`, `a late mounted report never clears an editor failure message`.
     `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
     current language and number format) that grows as the bytes arrive, counted
     against the sizes the build recorded. The bar appears only once a download has run
-    for 300 ms and, at its pace so far, has more than a second to go, so an editor
-    read from the browser's caches (which can take most of a second for Sheets on a
-    busy machine) shows nothing extra; once shown, it goes when the download ends or
-    the editor mounts. It lives in the tab's panel: the rest of the shell stays
+    for 300 ms and, at its pace since its first bytes, has more than a second to go
+    (with no bytes yet, after a second), so an editor read from the browser's caches
+    shows nothing extra, even when the service worker takes a few hundred
+    milliseconds to answer; once shown, it goes when the download ends or the editor
+    mounts. It lives in the tab's panel: the rest of the shell stays
     usable. The tab itself shows the same share as a 2 px line along its bottom edge,
     filling from its inline start (right to left in RTL languages), drawn over the
     tab's own border so the strip never moves: the download stays visible from Home or
@@ -222,7 +225,8 @@ saves`, `a late mounted report never clears an editor failure message`.
     progressbar. Without a preload list (the dev server) the editor loads its code
     itself, without a bar. Tests: `the opening download share counts each listed file up to its
 recorded size`, `the opening download waits 300 ms before showing its share and
-clears it when it ends`, `a download about to end never shows its share`, (E2E, `e2e/web/editor-download.spec.ts`) `a slow first
+clears it when it ends`, `a download about to end never shows its share`, `a download with no bytes yet shows
+its empty bar after a second`, (E2E, `e2e/web/editor-download.spec.ts`) `a slow first
 open shows a download bar that advances and is gone at mount`, `the tab's own
 download line advances while Home is shown`, `an editor opened from a warm cache
 never shows a download bar`.

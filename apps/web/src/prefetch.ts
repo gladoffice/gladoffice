@@ -10,6 +10,7 @@ interface PrefetchManifest {
 }
 /** One file's fetch, shared by the prefetch and every opening tab. */
 interface Download {
+  /** bytes read so far; Infinity for a file the service worker already holds */
   received: number
   /** false when it failed; a later request fetches it again */
   done: Promise<boolean>
@@ -19,8 +20,6 @@ const downloads = new Map<string, Download>()
 /** told whenever bytes arrive */
 const watchers = new Set<() => void>()
 let painted = false
-let markPainted!: () => void
-const firstPaint = new Promise<void>((resolve) => (markPainted = resolve))
 let compiler: Worker | undefined
 let compiling = 0
 
@@ -71,7 +70,19 @@ function getManifest(): Promise<PrefetchManifest> {
   return manifest
 }
 
-/** Fetch a same-origin file once per page, reading it to the end and counting its bytes. */
+/** Whether the service worker's caches already hold this build file. */
+async function held(href: string): Promise<boolean> {
+  try {
+    return 'caches' in globalThis && !!(await caches.match(href))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Fetch a same-origin file once per page, reading it to the end and counting its bytes.
+ * A file the service worker already holds is not read again: the editor gets it there.
+ */
 function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
   const known = downloads.get(href)
   if (known) return known
@@ -79,6 +90,10 @@ function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
   downloads.set(href, download)
   download.done = (async () => {
     try {
+      if (await held(href)) {
+        download.received = Infinity
+        return true
+      }
       // A plain fetch passes through the service worker, which caches the build file
       // for offline use, and fills the HTTP cache the editor's own imports then read.
       const response = await fetch(href, { priority } as RequestInit)
@@ -124,11 +139,13 @@ export async function prefetchEditor(kind: EditorKind, intent = false): Promise<
   }
   if (!intent && hasReducedData()) return
   try {
-    const assets = (await getManifest()).editors[kind] ?? []
-    for (const asset of assets) {
+    const preload = await getManifest()
+    // what the editor opens with comes first; its parts for later use stay at low priority
+    const opening = new Set(preload.opening?.[kind] ?? preload.editors[kind])
+    for (const asset of preload.editors[kind] ?? []) {
       const url = sameOrigin(asset)
       if (url.origin !== location.origin || downloads.has(url.href)) continue
-      const { done } = fetchOnce(url.href, intent ? 'auto' : 'low')
+      const { done } = fetchOnce(url.href, intent && opening.has(asset) ? 'auto' : 'low')
       // The compiler lives in a worker; no module evaluation or WASM compilation
       // happens on the home page's main thread.
       if (asset.endsWith('.wasm')) void done.then((ok) => ok && compileWasm(url.href))
@@ -147,7 +164,8 @@ export async function downloadEditor(
   kind: EditorKind,
   onProgress: (share: number) => void,
 ): Promise<void> {
-  await firstPaint
+  // Not held for the first paint like the prefetch: a tab is opening (or restored) and
+  // waits for this; a hidden page would never paint.
   let preload: PrefetchManifest
   try {
     preload = await getManifest()
@@ -176,7 +194,6 @@ export function startIdlePrefetch(): void {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       painted = true
-      markPainted()
       queued.forEach((kind) => void prefetchEditor(kind, true))
       queued.clear()
       const kinds: EditorKind[] = ['docs', 'sheets', 'slides', 'pdf', 'code']
