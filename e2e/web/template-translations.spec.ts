@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fallbackFileApis, repoRoot } from './helpers'
+import { chineseConverters } from '../../packages/templates/scripts/build-translations.mjs'
 
 const id = 'poster-atlas-two-tone-weather-g3285'
 const root = join(repoRoot, 'packages', 'templates')
@@ -58,33 +59,36 @@ test.describe('a French reader', () => {
 test.describe('a Traditional Chinese reader', () => {
   test.use({ locale: 'zh-TW' })
 
-  test('a Traditional Chinese reader opens a Japanese template without converting its text', async ({
+  // Every Japanese template has a zh translation now (2026-10-15); a Japanese template
+  // without one (unit: `Japanese originals never generate zh-TW without a zh translation`)
+  // keeps its original text.
+  test('a Traditional Chinese reader sees a Japanese template in its converted zh translation', async ({
     page,
   }) => {
     const japaneseId = 'logo-local1000-dental-clinic-gritty-textured-g20690'
     const japanese = JSON.parse(readFileSync(join(root, 'templates', `${japaneseId}.json`), 'utf8'))
+    const zh = JSON.parse(
+      readFileSync(join(root, 'translations', 'zh', `${japaneseId}.json`), 'utf8'),
+    ) as { texts: Record<string, string> }
+    const [key, simplified] = Object.entries(zh.texts)[0]!
     const original = japanese.pages[0].elements.find(
-      (el: { type: string; text?: string }) =>
-        el.type === 'text' && /\p{Script=Han}/u.test(el.text ?? ''),
+      (el: { id: string }) => el.id === key.split('/')[1],
     )
+    const { toTw } = await chineseConverters()
+    const traditional = toTw(simplified)
+    expect(traditional).not.toBe(original.text)
     await fallbackFileApis(page)
     await page.goto(`/#/templates/${japaneseId}`)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
     const preview = page.getByRole('dialog', { name: japanese.name })
-    await expect(preview.locator(`[data-el-id="${original.id}"]`)).toHaveText(original.text, {
+    await expect(preview.locator(`[data-el-id="${original.id}"]`)).toHaveText(traditional, {
       timeout: 120_000,
     })
     await page.keyboard.press('Enter')
     const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-    const label = frame
-      .locator('.artboard-page-shell [data-el-type="text"]')
-      .filter({ hasText: original.text })
-      .first()
-    await expect(label).toHaveText(original.text)
-    await expect(label.locator(':scope > div').first()).toHaveCSS(
-      'font-family',
-      new RegExp(original.fontFamily),
-    )
+    await expect(
+      frame.locator('.artboard-page-shell [data-el-type="text"]').filter({ hasText: traditional }),
+    ).toHaveCount(1, { timeout: 30_000 })
   })
 })
 
