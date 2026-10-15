@@ -29,7 +29,18 @@
      - `/new/doc`（别名 `docs`、`docx`、`word`）→ Docs；`/new/sheet`（`sheets`、`xlsx`、`csv`、`xls`、`excel`）→ Sheets；`/new/slides`（`slide`、`pptx`、`ppt`、`powerpoint`）→ Slides；`/new/pdf` → PDF；`/new/design` → Design；`/new/site`、`/new/app` → Web & App 的网站、App；`/new/text`（`txt`、`md`、`html`）→ Code & Text；以后 `/new/svg` → SVG 编辑器。
      - 按格式起的别名决定第一次保存的格式：`pptx`/`ppt`/`powerpoint` 存 `.pptx`，`xlsx`/`xls`/`excel` 存 `.xlsx`，`docx`/`word` 存 `.docx`，`md` 以 Markdown 开始；`/new/slides` 等存 `.glad`。老格式（`.ppt`、`.xls`、`.doc`）只能另存为。
      - Word、Excel、PowerPoint 只作网址别名（指明兼容），界面和页面标题不出现这些名称。
-  8. 改完后分片并行跑全量 E2E（2026-10-15 已跑：Chromium 全量分 4 片 726 通过，首轮 6 个失败——5 个是新工作树缺 `apps/sheets/fixtures/generated/`、1 个是已知的法语图库超时——重跑全过；Firefox、WebKit 冒烟各 149 通过；模板站模式三个引擎通过）；最后把 `~/githubprojects/gladoffice` 改名为 `~/githubprojects/gladoffice`（含仓库和工作树），复制 Claude 记忆到新路径，在新路径重开 Claude Code。
+  8. 改名及目录搬迁后复核（`codex/e2e-after-move`）：仓库已搬到 `../gladoffice`。搬迁后冻结锁文件安装、WASM 构建、全仓类型检查通过；指定单元套件 38,825 通过、1 跳过，无失败或偶发。修正转换器说明中的四处旧路径；遗留 Sheets 语料已核对并由生成器补到 `fixtures/generated/`。默认及部署构建、Chromium 四分片、Firefox/WebKit 冒烟、模板站与字体站专项待跑。4321 被其他项目占用，已询问；暂按模板站 4323、字体站 4322 准备。
+
+     | 套件 | 通过 | 失败 | 跳过 | 偶发 |
+     | --- | ---: | ---: | ---: | ---: |
+     | Web 单元（含共享包及 Node 工具） | 961 | 0 | 0 | 0 |
+     | Templates | 32,808 | 0 | 0 | 0 |
+     | Fonts | 33 | 0 | 0 | 0 |
+     | Artboard | 637 | 0 | 0 | 0 |
+     | Docs core | 577 | 0 | 0 | 0 |
+     | Sheets（含 Rust 227） | 3,342 | 0 | 1 | 0 |
+     | CLI | 467 | 0 | 0 | 0 |
+
 - [ ] **隐私说明（2026-10-15 你的决定，改名合并后做）**：不加 Cookie 弹窗（只存严格必需的数据和界面偏好，属于 ePrivacy 第 5(3) 条和 CNIL 指南的豁免项）。按你给的大纲写一页隐私说明（关于页链接过去），各节：**我们没有的**（统计、广告和社交插件追踪、账号、上传到服务器的 Cookie 或同类数据——本地数据都只是功能性的、只在浏览器里、不跨设备同步、清除浏览器数据即删除；外部字体——全部自托管，不用 Google Fonts；外部资源——模板等全部自托管，不热链接、不嵌入别站内容）；**文档**（不离开设备；最近文件和恢复副本在 IndexedDB；离线缓存只存应用、模板、字体）；**AI**（默认关闭；只有你配置自己的服务商并点击发送后，内容才从浏览器直连该服务商，适用其隐私政策；密钥只存在本机）；**文档里的外部内容**（别站图片不加载，只显示占位或链接）；**服务器日志**（照你给的英文段落：纯静态、托管在 Cloudflare、我们不留访问日志；Cloudflare 按其隐私政策处理 IP、浏览器信息，必要时设安全 Cookie；我们关闭了所有可选统计功能；`tmpl0`、`font0` 和转换器同样托管在 Cloudflare）；**桌面版和命令行**（不收集数据；命令行只在你配置了 Jev 时联网）；**变更**（更新本页日期）；**建议与疑问**（GitHub issue 和 discussion；联系邮箱 `contact@gladoffice.com`，2026-10-15 你的决定）；**日期**。英文为源文，界面文字交 Codex Astra 翻译成 21 种语言。部署检查清单加一条：在 Cloudflare 关闭 Web Analytics、浏览器性能洞察等全部可选统计。以后若加统计、广告或第三方嵌入，先评估是否需要征得同意。
   - 进度（2026-10-15，分支 `feat/privacy`）：关于页和隐私页已做成构建时生成的纯静态页（规格 `docs/spec/site-pages.md`）：英文在 `/about`、`/privacy`，其他语言在 `/<语言代码>/about`（现有 `zh`、`zh-TW`），有 canonical 和 hreflang，无脚本、只用同源资源、跟随系统深浅色；关于对话框链接两页（界面语言，没有该语言就用英文），页眉加了一个信息按钮打开关于对话框；部署检查清单已加关闭 Cloudflare 可选统计一条。按你的新决定暂时只有英文和简体中文（繁体自动生成），**等你审阅英文和中文后**再交 Codex Astra 翻译其余 18 种语言：页面文字在 `apps/web/site/`（加一个语言 = 加一个词典并在 `apps/web/site/index.ts` 登记），界面上的两条新字符串（`aboutPageLink`、`privacyLink`）在其余 18 个界面词典里暂为英文并加了注释。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
