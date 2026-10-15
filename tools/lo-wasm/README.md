@@ -231,7 +231,7 @@ GLADOFFICE_CONVERT_DIR=../convert-release-2026-10-15/convert \
 bunx vite preview --config apps/web/vite.config.ts --port 4241 --strictPort
 TMPDIR=$HOME/.cache/gladoffice-e2e-tmp \
 GLADOFFICE_TEST_URL=http://127.0.0.1:4241 \
-GLADOFFICE_TEST_CONVERT_BASELINE=../convert-release-2026-10-14/convert \
+GLADOFFICE_TEST_CONVERT_BASELINE=<the previous release>/convert \
 GLADOFFICE_TEST_CONVERT_ROUNDS=5 \
   bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --max-failures 3 \
   e2e/web/convert.spec.ts e2e/web/docs-converter.spec.ts e2e/web/slides-convert.spec.ts \

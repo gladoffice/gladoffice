@@ -81,7 +81,7 @@ for (const [help, input] of [
         .poll(() =>
           frame.locator('body').evaluate(() => {
             const api = (
-              window as Window & {
+              window as unknown as Window & {
                 __gladofficeDebug: {
                   univerAPI: {
                     getActiveWorkbook(): {
@@ -110,7 +110,7 @@ test('an existing formula opens help from the formula bar after language changes
   const frame = await editor(page, 'sheets')
   await frame.locator('body').evaluate(() => {
     const api = (
-      window as Window & {
+      window as unknown as Window & {
         __gladofficeDebug: {
           univerAPI: {
             getActiveWorkbook(): {
@@ -131,7 +131,7 @@ test('an existing formula opens help from the formula bar after language changes
     await page.getByRole('menuitemradio', { name: language, exact: true }).click()
     await frame.locator('body').evaluate(() => {
       const api = (
-        window as Window & {
+        window as unknown as Window & {
           __gladofficeDebug: {
             univerAPI: {
               getActiveWorkbook(): {
