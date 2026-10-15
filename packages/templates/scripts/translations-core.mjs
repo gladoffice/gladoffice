@@ -6,6 +6,8 @@
  * tools/translations.mjs share it, so the tool checks exactly what the app shows.
  */
 
+import { coversText } from '../../fonts/src/scripts.mjs'
+
 /** Languages translators write; zh-TW is generated from zh. */
 export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
 /** Languages a reader can get a translation in. */
@@ -222,7 +224,7 @@ export function needsFont(family, text, lang, families) {
   const subsets = new Set(meta.subsets)
   // zh-TW text without Chinese characters (a name in Latin letters) has nothing
   // Traditional to draw: the zh family, whose fit zh checked, stays if it draws it
-  if (lang === 'zh-TW' && !HAN.test(text)) return !fontCoversText(subsets, text)
+  if (lang === 'zh-TW' && !HAN.test(text)) return !coversText(subsets, text)
   const table = tableFor(lang)
   if (!subsets.has(table.needs)) return true
   if (table === FONT_MAP.latin) {
