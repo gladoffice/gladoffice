@@ -4,11 +4,11 @@
  * Template text translations (docs/spec/template-semantics.md, Translations;
  * AUTHORING.md, Translating):
  *
- *   node tools/translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh --out <dir> [--all]
+ *   node tools/translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all]
  *   node tools/translations.mjs apply <dir>
- *   node tools/translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|zh-TW
+ *   node tools/translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW
  *        [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
- *   node tools/translations.mjs status [--lang en|fr|zh]
+ *   node tools/translations.mjs status [--lang en|fr|zh|es|ja|ko]
  *
  * `--batch k/N` takes every N-th template of the sorted ids from the k-th on (k = 1…N),
  * so N translators can take one batch each. `check` runs one browser for all its ids;
@@ -17,8 +17,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cjkSpacing, zhQuotes } from '../../../tools/cjk-typography.mjs'
-import { detectLanguage, templateText } from '../scripts/detect-lang.mjs'
+import { cjkSpacing, jaQuotes, zhQuotes } from '../../../tools/cjk-typography.mjs'
+import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 import {
   TEMPLATES_ROOT,
   readFamilies,
@@ -29,7 +29,9 @@ import {
   translationPath,
 } from '../scripts/build-translations.mjs'
 import {
+  LATIN_LANGS,
   MIN_SCALE,
+  READER_LANGS,
   SHRINK_STEPS,
   TRANSLATED_LANGS,
   applyTranslation,
@@ -41,10 +43,10 @@ import {
 } from '../scripts/translations-core.mjs'
 
 const USAGE = `usage:
-  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh --out <dir> [--all]
+  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all]
   translations.mjs apply <dir>
-  translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|zh-TW [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
-  translations.mjs status [--lang en|fr|zh]`
+  translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
+  translations.mjs status [--lang en|fr|zh|es|ja|ko]`
 
 function fail(message) {
   console.error(message)
@@ -88,17 +90,20 @@ export function batchOf(ids, spec) {
   return [...ids].sort().filter((_, i) => i % n === k - 1)
 }
 
-/** The catalogue's detected language of each template (detected again when missing). */
-function languages(root) {
-  const index = join(root, 'src', 'index.json')
-  const langs = new Map()
-  if (existsSync(index))
-    for (const meta of JSON.parse(readFileSync(index, 'utf8'))) langs.set(meta.id, meta.lang)
-  return (template) => langs.get(template.id) ?? detectLanguage(templateText(template))
-}
-
 /** The language a translation is "into" when deciding whether a template is in it. */
 const base = (lang) => (lang === 'zh-TW' ? 'zh' : lang)
+
+/**
+ * The average advance of one character in em: full-width Chinese and Japanese, Korean
+ * a little less (syllables are full-width, the spaces between words are not), Latin
+ * (wider in capitals).
+ */
+export function advanceOf(lang, uppercase = false) {
+  const b = base(lang)
+  if (b === 'zh' || b === 'ja') return 1
+  if (b === 'ko') return 0.9
+  return uppercase ? 0.68 : 0.55
+}
 
 /** One text to translate, with what a translator needs to keep it in its box. */
 export function jobItem(key, el, targetLang) {
@@ -108,8 +113,7 @@ export function jobItem(key, el, targetLang) {
     Math.round(el.height / (el.fontSize * lineHeight)),
     1,
   )
-  // average advance of one character in em: full-width CJK, Latin (wider in capitals)
-  const advance = base(targetLang) === 'zh' ? 1 : el.textTransform === 'uppercase' ? 0.68 : 0.55
+  const advance = advanceOf(targetLang, el.textTransform === 'uppercase')
   const perLine = el.width / (el.fontSize * advance * (1 + (el.letterSpacing || 0)))
   const item = { key, text: el.text }
   if (el.role) item.role = el.role
@@ -122,12 +126,26 @@ export function jobItem(key, el, targetLang) {
   })
 }
 
+/** The job item that holds the template's name; text keys always hold a `/`. */
+export const NAME_KEY = 'name'
+
 /** The job for one template and language, or null when it has nothing to translate. */
 export function makeJob(template, sourceLang, targetLang) {
   const items = textElements(template)
     .filter(({ el }) => hasLanguage(el.text))
     .map(({ key, el }) => jobItem(key, el, targetLang))
   if (!items.length) return null
+  // the template's name (the gallery's and the document's), where it has none in `lang`
+  if (targetLang !== 'en' && !template.i18n?.[targetLang]?.name)
+    items.push({
+      key: NAME_KEY,
+      text: template.name,
+      lines: 1,
+      maxChars: Math.max(
+        8,
+        Math.round((template.name.length * advanceOf('en') * 1.3) / advanceOf(targetLang)),
+      ),
+    })
   return {
     id: template.id,
     sourceLang,
@@ -143,11 +161,11 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
     throw new Error(`--lang takes ${TRANSLATED_LANGS.join(', ')}`)
   if (!out) throw new Error('--out <dir> is required')
   mkdirSync(out, { recursive: true })
-  const langOf = languages(root)
+  const families = readFamilies()
   const written = []
   for (const id of ids) {
     const template = readTemplate(id, root)
-    const sourceLang = langOf(template)
+    const sourceLang = detectTemplateLanguage(template, families)
     if (base(sourceLang) === lang) continue
     if (!all && existsSync(translationPath(lang, id, root))) continue
     const job = makeJob(template, sourceLang, lang)
@@ -159,20 +177,31 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
 }
 
 const HAN = /\p{Script=Han}/u
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
+const HANGUL = /\p{Script=Hangul}/u
 const KANA_HANGUL = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu
 const LATIN = /\p{Script=Latin}/u
 const GREEK_ONLY = /^[\p{Script=Greek}\P{L}]+$/u
 
+/** The script a translation into Chinese, Japanese or Korean is written in, and its name. */
+const OWN_SCRIPT = {
+  zh: { re: HAN, name: 'Chinese' },
+  ja: { re: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, name: 'Japanese' },
+  ko: { re: HANGUL, name: 'Korean' },
+}
+
 const letters = (text) => text.toLowerCase().replace(/[^\p{L}]/gu, '')
+const count = (text, re) => text.match(re)?.length ?? 0
 
 /**
- * The text to store for a zh item: a name, address or handle kept in its own letters
- * keeps its original punctuation and spacing too (no Chinese commas or dropped spaces
- * inside Latin text); anything else is the translation as written.
+ * The text to store for a zh, ja or ko item: a name, address or handle kept in its own
+ * letters keeps its original punctuation and spacing too (no Chinese commas or dropped
+ * spaces inside Latin text); anything else is the translation as written.
  */
 export function keptOriginal(item, lang) {
   const t = item.translation
-  if (lang !== 'zh' || typeof t !== 'string' || HAN.test(t)) return t
+  if (!OWN_SCRIPT[lang] || typeof t !== 'string' || OWN_SCRIPT[lang].re.test(t)) return t
   const own = letters(t)
   return own && own === letters(item.text) ? item.text : t
 }
@@ -185,40 +214,67 @@ export function itemProblems(item, lang) {
   const t = keptOriginal(item, lang)
   if (placeholders(t).join() !== placeholders(item.text).join())
     out.push(`${item.key}: placeholders differ from the source`)
-  // a sentence left untranslated (a name or a short brand line may stay in Latin letters)
-  const words = item.text.trim().split(/\s+/).length
-  if (
-    lang === 'zh' &&
-    !item.confirmed &&
-    !HAN.test(t) &&
-    hasLanguage(item.text) &&
-    words > 3 &&
-    t !== item.text
-  )
-    out.push(`${item.key}: no Chinese in the zh translation`)
+  const checked = !item.confirmed
+  // a longer text left untranslated (a name or a short brand line may stay as it is)
+  const own = OWN_SCRIPT[lang]
+  const long = item.text.trim().split(/\s+/).length > 3 || count(item.text, CJK_CHAR) > 6
+  if (own && checked && !own.re.test(t) && hasLanguage(item.text) && long && t !== item.text)
+    out.push(`${item.key}: no ${own.name} in the ${lang} translation`)
   // a handle, domain or e-mail address kept as it is
   const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
   if (identifier) return out
-  if (
-    (lang === 'en' || lang === 'fr') &&
-    (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text)))
-  )
+  const latinTarget = LATIN_LANGS.includes(lang)
+  if (latinTarget && (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text))))
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
-  if (lang === 'zh' && !item.confirmed && KANA_HANGUL.test(t))
+  if (lang === 'zh' && checked && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
+  if (lang === 'ja' && checked && HANGUL.test(t))
+    out.push(`${item.key}: Korean hangul in the ja translation`)
+  if (
+    lang === 'ja' &&
+    checked &&
+    t === item.text &&
+    !KANA.test(t) &&
+    count(t, /\p{Script=Han}/gu) > 8
+  )
+    out.push(`${item.key}: Chinese text kept as it is in the ja translation`)
+  if (lang === 'ko' && checked && (KANA.test(t) || HAN.test(t)))
+    out.push(`${item.key}: Japanese kana or Chinese characters in the ko translation`)
+  if (
+    lang === 'es' &&
+    checked &&
+    (count(t, /\?/g) > count(t, /¿/g) || count(t, /!/g) > count(t, /¡/g))
+  )
+    out.push(`${item.key}: a question or exclamation without its opening ¿ or ¡`)
   // a short Greek word or symbol (a classics class, an axis named λ) may stay
   const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3
-  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
+  if (latinTarget && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
     out.push(`${item.key}: no Latin letters in the ${lang} translation`)
   return out
 }
 
+/** Curly double quotes “ ” and ‘ ’ instead of corner or straight ones, in Korean text. */
+export function koQuotes(text) {
+  if (!HANGUL.test(text)) return text
+  return text
+    .replace(/「/g, '“')
+    .replace(/」/g, '”')
+    .replace(/『/g, '‘')
+    .replace(/』/g, '’')
+    .replace(/"([^"\n]*)"/g, '“$1”')
+}
+
 /**
- * A translation as it is stored: Chinese with no space between CJK and Latin or digits,
- * and “” ‘’ quotes (docs/spec/i18n.md, Chinese and Japanese typography).
+ * A translation as it is stored (docs/spec/template-semantics.md, Translations,
+ * Typography): Chinese and Japanese with no space between CJK and Latin or digits,
+ * Chinese quotes “” ‘’, Japanese 「」『』, Korean “” ‘’, Spanish « ».
  */
 export function polish(text, lang) {
-  return lang === 'zh' ? zhQuotes(cjkSpacing(text)) : text
+  if (lang === 'zh') return zhQuotes(cjkSpacing(text))
+  if (lang === 'ja') return cjkSpacing(jaQuotes(text))
+  if (lang === 'ko') return koQuotes(text)
+  if (lang === 'es') return text.replace(/"([^"\n]*)"/g, '«$1»')
+  return text
 }
 
 /** A translation file from a translated job; `previous` keeps sizes of unchanged texts. */
@@ -226,20 +282,25 @@ export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
   const problems = []
   const texts = {}
+  let name = null
   for (const item of job.items) {
+    if (item.key === NAME_KEY) {
+      problems.push(...itemProblems(item, job.targetLang))
+      if (typeof item.translation === 'string') name = polish(item.translation, job.targetLang)
+      continue
+    }
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
-    const value =
-      typeof item.translation === 'string'
-        ? polish(keptOriginal(item, job.targetLang), job.targetLang)
-        : null
-    if (value !== null && value !== item.text) texts[item.key] = value
+    // a text kept as it is stays the source's, its quotes and spacing included
+    const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
+    if (kept !== null && kept !== item.text) texts[item.key] = polish(kept, job.targetLang)
   }
   if (problems.length) return { problems }
   if (!Object.keys(texts).length) return { problems, translation: null }
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
   if (Object.keys(fonts).length) translation.fonts = fonts
+  if (name) translation.name = name
   const sizes = {}
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
     if (previous.texts?.[key] === texts[key]) sizes[key] = size
@@ -469,8 +530,7 @@ export async function check({
   scale = 1,
   root = TEMPLATES_ROOT,
 }) {
-  if (![...TRANSLATED_LANGS, 'zh-TW'].includes(lang))
-    throw new Error('--lang takes en, fr, zh or zh-TW')
+  if (!READER_LANGS.includes(lang)) throw new Error(`--lang takes ${READER_LANGS.join(', ')}`)
   const { inlineAssetsForRender, withRenderPage } = await import('./lib/browser.mjs')
   const families = readFamilies()
   const results = []
@@ -535,16 +595,6 @@ export async function check({
   return results
 }
 
-/** Templates with a translation to check in `lang` (zh-TW: generated ones too). */
-function checkable(lang, root) {
-  if (lang !== 'zh-TW') return translatedIds(lang, root)
-  const index = JSON.parse(readFileSync(join(root, 'src', 'index.json'), 'utf8'))
-  return index
-    .filter((m) => m.tr?.includes('zh-TW'))
-    .map((m) => m.id)
-    .sort()
-}
-
 async function main() {
   const { command, args, ids, flags } = parseArgs(process.argv.slice(2))
   const root = TEMPLATES_ROOT
@@ -581,7 +631,7 @@ async function main() {
   } else if (command === 'check') {
     const lang = flags.lang
     const results = await check({
-      ids: select(checkable(lang, root)),
+      ids: select(await translatedIds(lang, root)),
       lang,
       fixSizes: !!flags['fix-sizes'],
       shots: flags.shots && resolve(flags.shots),
@@ -595,12 +645,14 @@ async function main() {
     )
     if (over) process.exitCode = 1
   } else if (command === 'status') {
-    const langOf = languages(root)
+    const families = readFamilies()
     const ids = allIds(root)
     const templates = ids.map((id) => readTemplate(id, root))
     for (const lang of flags.lang ? [flags.lang] : TRANSLATED_LANGS) {
-      const done = new Set(translatedIds(lang, root))
-      const needed = templates.filter((t) => base(langOf(t)) !== lang && makeJob(t, '', lang))
+      const done = new Set(await translatedIds(lang, root))
+      const needed = templates.filter(
+        (t) => base(detectTemplateLanguage(t, families)) !== lang && makeJob(t, '', lang),
+      )
       const missing = needed.filter((t) => !done.has(t.id)).length
       console.log(`${lang}: ${done.size} translated, ${missing} to translate (of ${needed.length})`)
     }

@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { detectLanguage, templateText } from './detect-lang.mjs'
+import { detectTemplateLanguage, templateText } from './detect-lang.mjs'
 import {
   READER_LANGS,
   TRANSLATED_LANGS,
@@ -24,9 +24,10 @@ const here = dirname(fileURLToPath(import.meta.url))
 export const TEMPLATES_ROOT = resolve(here, '..')
 
 /** The fonts manifest's families (category and script subsets of every hosted family). */
+let fontFamilies
 export function readFamilies() {
   const path = join(TEMPLATES_ROOT, '..', 'fonts', 'hosted', 'manifest.json')
-  return JSON.parse(readFileSync(path, 'utf8')).families
+  return (fontFamilies ??= JSON.parse(readFileSync(path, 'utf8')).families)
 }
 
 export function readTemplate(id, root = TEMPLATES_ROOT) {
@@ -42,8 +43,20 @@ export function readTranslation(lang, id, root = TEMPLATES_ROOT) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
 }
 
-/** Ids with a stored translation in `lang`, sorted. */
-export function translatedIds(lang, root = TEMPLATES_ROOT) {
+/** Ids with a reader translation, including generated zh-TW, sorted. */
+export async function translatedIds(lang, root = TEMPLATES_ROOT) {
+  if (lang === 'zh-TW') {
+    const ids = []
+    for (const file of readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.json'))) {
+      const id = file.slice(0, -'.json'.length)
+      if (
+        existsSync(translationPath('zh', id, root)) ||
+        (await isSimplifiedTemplate(readTemplate(id, root)))
+      )
+        ids.push(id)
+    }
+    return ids.sort()
+  }
   const dir = join(root, 'translations', lang)
   if (!existsSync(dir)) return []
   return readdirSync(dir)
@@ -73,10 +86,9 @@ export async function chineseConverters() {
 
 /** Whether a template's own text is Simplified Chinese. */
 export async function isSimplifiedTemplate(template) {
-  const text = templateText(template)
-  if (detectLanguage(text) !== 'zh') return false
+  if (detectTemplateLanguage(template, readFamilies()) !== 'zh') return false
   const { cnToTw, twToCn } = await chineseConverters()
-  return isSimplifiedChinese(text, cnToTw, twToCn)
+  return isSimplifiedChinese(templateText(template), cnToTw, twToCn)
 }
 
 /** The languages a template has a translation in (the catalogue's `tr`). */
@@ -120,19 +132,11 @@ export async function readerTranslation(
 /** Every translation of one reader language, by template id. */
 async function collect(lang, root, families) {
   const out = new Map()
-  if (lang !== 'zh-TW') {
-    for (const id of translatedIds(lang, root)) out.set(id, readTranslation(lang, id, root))
-    return out
-  }
-  const ids = new Set(translatedIds('zh', root))
-  // templates written in Chinese: the catalogue's detected language narrows the reads
-  const index = join(root, 'src', 'index.json')
-  if (existsSync(index))
-    for (const meta of JSON.parse(readFileSync(index, 'utf8')))
-      if (meta.lang === 'zh') ids.add(meta.id)
-  for (const id of [...ids].sort()) {
-    if (!existsSync(join(root, 'templates', `${id}.json`))) continue
-    const tr = await readerTranslation(readTemplate(id, root), 'zh-TW', root, families)
+  for (const id of await translatedIds(lang, root)) {
+    const tr =
+      lang === 'zh-TW'
+        ? await readerTranslation(readTemplate(id, root), lang, root, families)
+        : readTranslation(lang, id, root)
     if (tr) out.set(id, tr)
   }
   return out

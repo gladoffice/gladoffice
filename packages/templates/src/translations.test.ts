@@ -15,6 +15,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   FONT_MAP,
   MIN_SCALE,
+  TRANSLATED_LANGS,
   applyTranslation,
   fontsFor,
   hasLanguage,
@@ -29,15 +30,19 @@ import {
 import {
   buildTranslations,
   chineseConverters,
+  isSimplifiedTemplate,
   readFamilies,
   readTemplate,
   readerTranslation,
+  translatedIds,
+  translationLangs,
 } from '../scripts/build-translations.mjs'
 import {
   apply,
   batchOf,
   extract,
   itemProblems,
+  jobItem,
   makeJob,
   polish,
   overflowOf,
@@ -180,6 +185,42 @@ describe('fonts for a translation', () => {
     expect(needsFont('Montserrat', 'Ÿ', 'fr', families)).toBe(false)
   })
 
+  it('a Japanese or Korean translation takes a face of its kind with kana or hangul', () => {
+    const of = (family: string, lang: string, value: string) => {
+      const one = fixture()
+      ;(one.pages[0]!.elements[0] as El).fontFamily = family
+      return fontsFor(one, { 'p1/t1': value }, lang, families)['p1/t1']
+    }
+    expect(of('Montserrat', 'ja', '春のフェア')).toBe('Noto Sans JP')
+    expect(of('Playfair Display', 'ja', '春のフェア')).toBe('Noto Serif JP')
+    expect(of('Anton', 'ja', '春のフェア')).toBe('Dela Gothic One')
+    expect(of('Caveat', 'ja', '春のフェア')).toBe('Klee One')
+    expect(of('IBM Plex Mono', 'ja', '春のフェア')).toBe('Noto Sans JP')
+    expect(of('Noto Sans SC', 'ja', '春のフェア')).toBe('Noto Sans JP')
+    expect(of('Noto Serif KR', 'ja', '春のフェア')).toBe('Noto Serif JP')
+    expect(of('Ma Shan Zheng', 'ja', '春のフェア')).toBe('Yuji Syuku')
+    expect(of('Fredoka', 'ja', '春のフェア')).toBe('Zen Maru Gothic')
+    expect(of('Zen Kaku Gothic New', 'ja', '春のフェア')).toBeUndefined()
+    expect(of('Montserrat', 'ko', '봄 장터')).toBe('Noto Sans KR')
+    expect(of('Playfair Display', 'ko', '봄 장터')).toBe('Noto Serif KR')
+    expect(of('Archivo Black', 'ko', '봄 장터')).toBe('Black Han Sans')
+    expect(of('Bebas Neue', 'ko', '봄 장터')).toBe('Do Hyeon')
+    expect(of('Caveat', 'ko', '봄 장터')).toBe('Nanum Pen Script')
+    expect(of('IBM Plex Mono', 'ko', '봄 장터')).toBe('Nanum Gothic Coding')
+    expect(of('Noto Sans JP', 'ko', '봄 장터')).toBe('Noto Sans KR')
+    expect(of('IBM Plex Sans JP', 'ko', '봄 장터')).toBe('IBM Plex Sans KR')
+    expect(of('Gothic A1', 'ko', '봄 장터')).toBeUndefined()
+  })
+
+  it('a Spanish translation keeps a Latin family that draws its letters', () => {
+    expect(needsFont('Montserrat', '¡Feria de primavera! ¿Señal?', 'es', families)).toBe(false)
+    expect(needsFont('Nixie One', 'Año nuevo', 'es', families)).toBe(false)
+    // letters beyond the latin subset (a Polish name) need latin-ext
+    expect(needsFont('Nixie One', 'Łódź', 'es', families)).toBe(true)
+    expect(mapFont('Noto Serif JP', 'es', families)).toBe('Source Serif 4')
+    expect(needsFont('Noto Sans KR', 'Feria', 'es', families)).toBe(true)
+  })
+
   it('every family in the font table is hosted and draws its language', () => {
     for (const [lang, table] of Object.entries(FONT_MAP))
       for (const family of [...Object.values(table.byCategory), ...Object.values(table.byFamily)]) {
@@ -190,6 +231,23 @@ describe('fonts for a translation', () => {
 })
 
 describe('zh-TW', () => {
+  it('Japanese originals never generate zh-TW without a zh translation', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-ja-'))
+    const { toTw } = await chineseConverters()
+    for (const id of [
+      'business-card-coffee-roastery-swiss-international-g553',
+      'business-card-local1000-wagashi-hanagoromo-g20764',
+      'logo-kasumi-woven-whisk-g7008',
+      'logo-local1000-dental-clinic-gritty-textured-g20690',
+    ]) {
+      const t = readTemplate(id)
+      expect(await isSimplifiedTemplate(t), id).toBe(false)
+      expect(zhTwFromTemplate(t, toTw, families), id).toBeNull()
+      expect(await readerTranslation(t, 'zh-TW', dir, families), id).toBeNull()
+      expect(await translationLangs(t, dir), id).toEqual([])
+    }
+  })
+
   it('zh-TW is generated from the zh translation', async () => {
     const { toTw } = await chineseConverters()
     const t = fixture()
@@ -321,6 +379,85 @@ describe('zh-TW', () => {
 })
 
 describe('shards', () => {
+  it('zh-TW source selection uses templates and zh translations instead of catalogue metadata', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-'))
+    for (const sub of ['templates', 'src', 'translations/zh', 'translations/zh-TW'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const write = (path: string, value: unknown) =>
+      writeFileSync(join(dir, path), JSON.stringify(value))
+    const japanese = readTemplate('business-card-kuroba-roast-dial-g13021')
+    const translated = { ...japanese, id: 'translated-japanese' }
+    const simplified = fixture()
+    simplified.id = 'simplified'
+    simplified.pages[0]!.elements = [text('t1', '春季软件集市开幕了')]
+    for (const t of [japanese, translated, simplified]) write(`templates/${t.id}.json`, t)
+    const key = textElements(translated)[0]!.key
+    const zh = { texts: { [key]: '春季软件集市' } }
+    write(`translations/zh/${translated.id}.json`, zh)
+    write(`translations/zh-TW/${japanese.id}.json`, { sizes: { [key]: 30 } })
+    write('src/index.json', [
+      { id: japanese.id, lang: 'zh', tr: ['zh-TW'] },
+      { id: simplified.id, lang: 'ja' },
+    ])
+    expect(await translatedIds('zh-TW', dir)).toEqual(['simplified', 'translated-japanese'])
+    expect(await translationLangs(translated, dir)).toEqual(['zh', 'zh-TW'])
+    expect(await buildTranslations({ root: dir, out: join(dir, 'out') })).toEqual({
+      en: 0,
+      fr: 0,
+      zh: 1,
+      'zh-TW': 2,
+      es: 0,
+      ja: 0,
+      ko: 0,
+    })
+    const tw = Object.assign(
+      {},
+      ...readdirSync(join(dir, 'out', 'zh-TW')).map((file) =>
+        JSON.parse(readFileSync(join(dir, 'out', 'zh-TW', file), 'utf8')),
+      ),
+    )
+    expect(Object.keys(tw).sort()).toEqual(['simplified', 'translated-japanese'])
+    expect(tw[translated.id].texts[key]).toBe('春季軟體集市')
+    expect(tw.simplified.texts['p1/t1']).toBe('春季軟體集市開幕了')
+  })
+
+  it('a Spanish, Japanese or Korean reader gets the translation of their language', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-readers-'))
+    mkdirSync(join(dir, 'templates'))
+    const t = fixture()
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    const own = { es: 'Feria de primavera', ja: '春のフェア', ko: '봄 장터' }
+    for (const [lang, value] of Object.entries(own)) {
+      mkdirSync(join(dir, 'translations', lang), { recursive: true })
+      writeFileSync(
+        join(dir, 'translations', lang, `${t.id}.json`),
+        JSON.stringify({ texts: { 'p1/t1': value }, name: value }),
+      )
+    }
+    expect(await translationLangs(t, dir)).toEqual(['es', 'ja', 'ko'])
+    const out = join(dir, 'out')
+    expect(await buildTranslations({ root: dir, out })).toEqual({
+      en: 0,
+      fr: 0,
+      zh: 0,
+      'zh-TW': 0,
+      es: 1,
+      ja: 1,
+      ko: 1,
+    })
+    for (const [lang, value] of Object.entries(own)) {
+      const shard = JSON.parse(readFileSync(join(out, lang, `${shardOf(t.id)}.json`), 'utf8'))
+      const opened = applyTranslation(t, shard[t.id], lang)
+      expect(textElements(opened)[0]!.el.text).toBe(value)
+      expect(opened.name).toBe(value)
+    }
+    // the reader's UI language picks the translation of the same name, and no other
+    const listed = TEMPLATE_INDEX.find((m) => m.tr?.length)!
+    expect(translationLang(listed.id, 'ja')).toBe(listed.tr!.includes('ja') ? 'ja' : null)
+    expect(translationLang(listed.id, 'de')).toBeNull()
+    expect(translationLang(listed.id, 'pt')).toBeNull()
+  })
+
   it('a template’s shard is two hex digits of its id’s FNV-1a hash', () => {
     expect(shardOf('')).toBe('c5') // 0x811c9dc5
     expect(shardOf('poster-x')).toMatch(/^[0-9a-f]{2}$/)
@@ -340,7 +477,15 @@ describe('shards', () => {
       JSON.stringify({ texts: { 'p1/t1': 'Foire' } }),
     )
     const out = join(dir, 'out')
-    expect(await buildTranslations({ root: dir, out })).toEqual({ en: 0, fr: 1, zh: 1, 'zh-TW': 1 })
+    expect(await buildTranslations({ root: dir, out })).toEqual({
+      en: 0,
+      fr: 1,
+      zh: 1,
+      'zh-TW': 1,
+      es: 0,
+      ja: 0,
+      ko: 0,
+    })
     const shard = `${shardOf('poster-fixture')}.json`
     expect(readdirSync(join(out, 'zh-TW'))).toEqual([shard])
     const tw = JSON.parse(readFileSync(join(out, 'zh-TW', shard), 'utf8'))
@@ -417,6 +562,146 @@ describe('loading a translation', () => {
 })
 
 describe('the translations tool', () => {
+  it('keeps short Japanese labels in translation jobs', () => {
+    const t = fixture()
+    const labels = ['黒', '歯科', 'あ', 'ｶ', '茶']
+    t.pages[0]!.elements = labels.map((s, i) => text(`t${i}`, s))
+    expect(makeJob(t, 'ja', 'zh')!.items.map((i: { text: string }) => i.text)).toEqual(labels)
+    for (const s of ['{{黒}}', '03-6804-1192', 'hello@kuroba.jp', 'AJ'])
+      expect(hasLanguage(s), s).toBe(false)
+  })
+
+  it('extracts Japanese sources even when the catalogue says Chinese', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-extract-ja-'))
+    for (const sub of ['templates', 'src', 'translations/en'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const t = readTemplate('business-card-kuroba-roast-dial-g13021')
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    writeFileSync(join(dir, 'src', 'index.json'), JSON.stringify([{ id: t.id, lang: 'zh' }]))
+    for (const lang of ['zh', 'en', 'fr']) {
+      const out = join(dir, `jobs-${lang}`)
+      expect(extract({ ids: [t.id], lang, out, root: dir })).toHaveLength(1)
+      const job = JSON.parse(readFileSync(join(out, `${t.id}.${lang}.json`), 'utf8'))
+      expect(job).toMatchObject({ id: t.id, sourceLang: 'ja', targetLang: lang })
+      expect(job.items[0].text).toBe(textElements(t)[0]!.el.text)
+    }
+    writeFileSync(join(dir, 'translations', 'en', `${t.id}.json`), JSON.stringify({ texts: {} }))
+    expect(extract({ ids: [t.id], lang: 'en', out: join(dir, 'jobs-en'), root: dir })).toEqual([])
+  })
+
+  it('extracts Spanish, Japanese and Korean jobs, never for a template already in that language', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-esjako-'))
+    mkdirSync(join(dir, 'templates'))
+    const own = {
+      es: 'announcement-barrio-caballo-sleeve-g13087',
+      ja: 'announcement-danchi-cupboard-g7165',
+      ko: 'announcement-hanbit-woven-inquiry-g3194',
+    }
+    const t = fixture()
+    for (const id of [...Object.values(own), t.id])
+      writeFileSync(
+        join(dir, 'templates', `${id}.json`),
+        JSON.stringify(id === t.id ? t : readTemplate(id)),
+      )
+    for (const [lang, ownId] of Object.entries(own)) {
+      const jobs = extract({
+        ids: [...Object.values(own), t.id],
+        lang,
+        out: join(dir, lang),
+        root: dir,
+      })
+      expect(jobs.map((j: { id: string }) => j.id).sort(), lang).toEqual(
+        [...Object.values(own), t.id].filter((id) => id !== ownId).sort(),
+      )
+    }
+  })
+
+  it('a job asks for the template’s name where the template has none in that language', () => {
+    const t = fixture()
+    const ja = makeJob(t, 'en', 'ja')!
+    expect(ja.items.at(-1)).toMatchObject({ key: 'name', text: 'Spring Fair', lines: 1 })
+    expect(makeJob(t, 'en', 'zh')!.items.some((i: { key: string }) => i.key === 'name')).toBe(false)
+    expect(makeJob(t, 'zh', 'en')!.items.some((i: { key: string }) => i.key === 'name')).toBe(false)
+    const items = (ja.items as { key: string; text: string }[]).map((i) => ({
+      ...i,
+      translation: i.key === 'name' ? '春の GladOffice フェア' : i.key === 'p1/t2' ? i.text : '春の市',
+    }))
+    const job = { id: t.id, targetLang: 'ja', items }
+    const result = translationFromJob(job, t, families)
+    expect(result.problems).toEqual([])
+    const translation = result.translation as TemplateTranslation
+    expect(translation.name).toBe('春のGladOfficeフェア')
+    expect(applyTranslation(t, translation, 'ja').name).toBe('春のGladOfficeフェア')
+  })
+
+  it('a box holds about as many Japanese characters as Chinese, Korean a little more', () => {
+    const el = text('t', 'Spring Fair', { width: 400, fontSize: 40 })
+    expect(jobItem('k', el, 'ja').maxChars).toBe(jobItem('k', el, 'zh').maxChars)
+    expect(jobItem('k', el, 'ko').maxChars).toBe(11)
+    expect(jobItem('k', el, 'es').maxChars).toBe(jobItem('k', el, 'fr').maxChars)
+  })
+
+  it('checks the Spanish, Japanese and Korean scripts', () => {
+    const p = (text: string, translation: string, lang: string, confirmed = false) =>
+      itemProblems({ key: 'k', text, translation, ...(confirmed ? { confirmed } : {}) }, lang)
+    const sentence = 'Join us for a night of music'
+    // the target script of a longer text
+    expect(p(sentence, 'Únete a una noche de música', 'es')).toEqual([])
+    expect(p(sentence, '音楽の夜にご参加ください', 'ja')).toEqual([])
+    expect(p(sentence, '音楽夜会', 'ja')).toEqual([])
+    expect(p(sentence, 'Join us tonight for music', 'ja')).toEqual([
+      'k: no Japanese in the ja translation',
+    ])
+    expect(p(sentence, '음악의 밤에 함께해요', 'ko')).toEqual([])
+    expect(p(sentence, 'Join us tonight for music', 'ko')).toEqual([
+      'k: no Korean in the ko translation',
+    ])
+    expect(p('春季集市每日开放欢迎光临', 'Spring', 'ko')).toEqual([
+      'k: no Korean in the ko translation',
+    ])
+    // a name kept in Latin letters, and a confirmed item, are no problem
+    expect(p('Kim Do-hyun', 'Kim Do-hyun', 'ja')).toEqual([])
+    expect(p(sentence, 'Join us tonight for music', 'ko', true)).toEqual([])
+    // foreign scripts
+    expect(p('Spring Fair', '봄 フェア', 'ja')).toEqual(['k: Korean hangul in the ja translation'])
+    expect(p('Spring Fair', '봄 フェア', 'ja', true)).toEqual([])
+    expect(p('Spring Fair', '봄 フェア', 'ko')).toEqual([
+      'k: Japanese kana or Chinese characters in the ko translation',
+    ])
+    expect(p('小林直樹', '小林直樹', 'ko')).toEqual([
+      'k: Japanese kana or Chinese characters in the ko translation',
+    ])
+    expect(p('小林直樹', '고바야시 나오키', 'ko')).toEqual([])
+    expect(p('김도현', '김도현', 'es')).toHaveLength(2)
+    expect(p('春季集市', 'Feria de primavera', 'es')).toEqual([])
+    // Chinese left as it is in a Japanese translation
+    expect(p('春季软件集市每日开放欢迎光临', '春季软件集市每日开放欢迎光临', 'ja')).toEqual([
+      'k: Chinese text kept as it is in the ja translation',
+    ])
+    expect(p('张伟', '張偉', 'ja')).toEqual([])
+    // Spanish questions and exclamations open with ¿ and ¡
+    expect(p('Ready? Go!', '¿Listo? ¡Vamos!', 'es')).toEqual([])
+    expect(p('Ready? Go!', 'Listo? Vamos!', 'es')).toEqual([
+      'k: a question or exclamation without its opening ¿ or ¡',
+    ])
+    expect(p('Yahoo! Days', 'Días Yahoo!', 'es', true)).toEqual([])
+  })
+
+  it('a name kept in Latin letters in ja or ko keeps its original punctuation', () => {
+    const kept = (text: string, translation: string, lang: string) =>
+      keptOriginal({ key: 'k', text, translation }, lang)
+    expect(kept('8 rue des Lilas, Lyon', '8 rue des Lilas、Lyon', 'ja')).toBe(
+      '8 rue des Lilas, Lyon',
+    )
+    expect(kept('Python, TypeScript, Go', 'Python・TypeScript・Go', 'ja')).toBe(
+      'Python, TypeScript, Go',
+    )
+    expect(kept('Maya Chen, Studio', 'Maya Chen，Studio', 'ko')).toBe('Maya Chen, Studio')
+    expect(kept('Open daily', '毎日営業', 'ja')).toBe('毎日営業')
+    expect(kept('Open daily', '매일 영업', 'ko')).toBe('매일 영업')
+    expect(kept('A, B', 'A，B', 'es')).toBe('A，B')
+  })
+
   it('cuts stable batches from the sorted ids', () => {
     const ids = ['d', 'a', 'c', 'b', 'e']
     expect(batchOf(ids, '1/2')).toEqual(['a', 'c', 'e'])
@@ -578,7 +863,7 @@ describe('the translations tool', () => {
 })
 
 describe('shipped translations', () => {
-  const shipped = ['en', 'fr', 'zh'].flatMap((lang) => {
+  const shipped = TRANSLATED_LANGS.flatMap((lang) => {
     const dir = join(root, 'translations', lang)
     return existsSync(dir)
       ? readdirSync(dir).map((f) => [lang, f.replace(/\.json$/, '')] as const)
@@ -638,5 +923,33 @@ describe('Chinese typography in translations', () => {
   it('a Chinese translation has no space between CJK and Latin and quotes with “”', () => {
     expect(polish('使用 GladOffice 设计「12」页', 'zh')).toBe('使用GladOffice设计“12”页')
     expect(polish('Save as « PDF » : 12 h', 'fr')).toBe('Save as « PDF » : 12 h')
+  })
+})
+
+describe('Japanese, Korean and Spanish typography in translations', () => {
+  it('Japanese, Korean and Spanish translations take their own spacing and quotes', () => {
+    expect(polish('GladOffice で “デザイン” を 12 ページ', 'ja')).toBe(
+      'GladOfficeで「デザイン」を12ページ',
+    )
+    expect(polish('"春" と ‘夏’', 'ja')).toBe('「春」と『夏』')
+    expect(polish('Save as "PDF"', 'ja')).toBe('Save as "PDF"')
+    expect(polish('GladOffice 로 「디자인」 12 페이지', 'ko')).toBe('GladOffice 로 “디자인” 12 페이지')
+    expect(polish('"봄" 『여름』', 'ko')).toBe('“봄” ‘여름’')
+    expect(polish('Diseña con "GladOffice"', 'es')).toBe('Diseña con «GladOffice»')
+    expect(polish('Tom’s café', 'es')).toBe('Tom’s café')
+    // a text kept as it is keeps the source's quotes
+    const t = fixture()
+    ;(t.pages[0]!.elements[0] as El).text = '"Blue" Studio'
+    const job = {
+      id: t.id,
+      targetLang: 'es',
+      items: [
+        { key: 'p1/t1', text: '"Blue" Studio', translation: '"Blue" Studio' },
+        { key: 'p1/t3', text: 'Open "daily"', translation: 'Abierto "cada día"' },
+      ],
+    }
+    expect((translationFromJob(job, t, families).translation as TemplateTranslation).texts).toEqual(
+      { 'p1/t3': 'Abierto «cada día»' },
+    )
   })
 })

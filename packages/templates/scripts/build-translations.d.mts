@@ -10,12 +10,13 @@ export function readTemplate(
 ): {
   id: string
   name: string
+  lang?: string
   i18n?: Record<string, { name?: string }>
   pages: { id: string; elements: unknown[] }[]
 }
 export function translationPath(lang: string, id: string, root?: string): string
 export function readTranslation(lang: string, id: string, root?: string): TemplateTranslation | null
-export function translatedIds(lang: string, root?: string): string[]
+export function translatedIds(lang: string, root?: string): Promise<string[]>
 export function chineseConverters(): Promise<{
   toTw: (s: string) => string
   cnToTw: (s: string) => string

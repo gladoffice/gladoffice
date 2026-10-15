@@ -7,11 +7,12 @@
  */
 
 import { coversText } from '../../fonts/src/scripts.mjs'
+import { detectTemplateLanguage } from './detect-lang.mjs'
 
 /** Languages translators write; zh-TW is generated from zh. */
-export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
+export const TRANSLATED_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
 /** Languages a reader can get a translation in. */
-export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW']
+export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'es', 'ja', 'ko']
 
 /** How many shards each language's translations are packed into. */
 export const SHARDS = 256
@@ -95,7 +96,7 @@ export const scaledSize = (size, scale) => Math.ceil(size * scale * 2) / 2
 
 /**
  * Families for translated text (the spec's table): by the family's category in the
- * fonts manifest, with named exceptions. `en` and `fr` share the Latin table.
+ * fonts manifest, with named exceptions. `en`, `fr` and `es` share the Latin table.
  */
 export const FONT_MAP = {
   zh: {
@@ -168,6 +169,146 @@ export const FONT_MAP = {
       'WDXL Lubrifont SC': 'WDXL Lubrifont TC',
     },
   },
+  ja: {
+    needs: 'japanese',
+    byCategory: {
+      sans: 'Noto Sans JP',
+      serif: 'Noto Serif JP',
+      display: 'Dela Gothic One',
+      handwriting: 'Klee One',
+      mono: 'Noto Sans JP',
+    },
+    byFamily: {
+      // heavy single-weight faces: a heavy Japanese face
+      Anton: 'Dela Gothic One',
+      'Archivo Black': 'Dela Gothic One',
+      'Bebas Neue': 'Dela Gothic One',
+      'Black Han Sans': 'Dela Gothic One',
+      'Do Hyeon': 'Dela Gothic One',
+      'Russo One': 'Dela Gothic One',
+      'ZCOOL QingKe HuangYou': 'Dela Gothic One',
+      'WDXL Lubrifont SC': 'Dela Gothic One',
+      'WDXL Lubrifont TC': 'Dela Gothic One',
+      // rounded faces
+      Jua: 'Zen Maru Gothic',
+      Huninn: 'Zen Maru Gothic',
+      'ZCOOL KuaiLe': 'Zen Maru Gothic',
+      'Chiron GoRound TC': 'Zen Maru Gothic',
+      'Gowun Dodum': 'Zen Maru Gothic',
+      Comfortaa: 'Zen Maru Gothic',
+      Fredoka: 'Zen Maru Gothic',
+      Nunito: 'Zen Maru Gothic',
+      'Baloo 2': 'Zen Maru Gothic',
+      Grandstander: 'Zen Maru Gothic',
+      // light or geometric display faces read best as the sans
+      'Funnel Display': 'Noto Sans JP',
+      MuseoModerno: 'Noto Sans JP',
+      Gabarito: 'Noto Sans JP',
+      Tektur: 'Noto Sans JP',
+      Oxanium: 'Noto Sans JP',
+      'Poiret One': 'Noto Sans JP',
+      'Nixie One': 'Noto Sans JP',
+      'Big Shoulders': 'Noto Sans JP',
+      // display faces with serifs
+      'Yeseva One': 'Noto Serif JP',
+      'Cinzel Decorative': 'Noto Serif JP',
+      Limelight: 'Noto Serif JP',
+      'Abril Fatface': 'Noto Serif JP',
+      Forum: 'Noto Serif JP',
+      Chonburi: 'Noto Serif JP',
+      'ZCOOL XiaoWei': 'Noto Serif JP',
+      // brush faces
+      'Ma Shan Zheng': 'Yuji Syuku',
+      'Zhi Mang Xing': 'Yuji Syuku',
+      'Long Cang': 'Yuji Syuku',
+      'Liu Jian Mao Cao': 'Yuji Syuku',
+      'Nanum Brush Script': 'Yuji Syuku',
+      // pixel faces
+      'Jersey 25': 'DotGothic16',
+      'Pixelify Sans': 'DotGothic16',
+      'Press Start 2P': 'DotGothic16',
+      VT323: 'DotGothic16',
+      // other CJK languages' siblings
+      'Noto Sans SC': 'Noto Sans JP',
+      'Noto Sans TC': 'Noto Sans JP',
+      'Noto Sans KR': 'Noto Sans JP',
+      'Noto Serif SC': 'Noto Serif JP',
+      'Noto Serif TC': 'Noto Serif JP',
+      'Noto Serif KR': 'Noto Serif JP',
+      'IBM Plex Sans KR': 'IBM Plex Sans JP',
+      'Nanum Gothic Coding': 'Noto Sans JP',
+      // LXGW WenKai is drawn from Klee One
+      'LXGW WenKai TC': 'Klee One',
+      Iansui: 'Klee One',
+    },
+  },
+  ko: {
+    needs: 'korean',
+    byCategory: {
+      sans: 'Noto Sans KR',
+      serif: 'Noto Serif KR',
+      display: 'Black Han Sans',
+      handwriting: 'Nanum Pen Script',
+      mono: 'Nanum Gothic Coding',
+    },
+    byFamily: {
+      // heavy single-weight faces: a heavy Korean face, condensed ones a condensed one
+      'Archivo Black': 'Black Han Sans',
+      'Russo One': 'Black Han Sans',
+      'Dela Gothic One': 'Black Han Sans',
+      Anton: 'Do Hyeon',
+      'Bebas Neue': 'Do Hyeon',
+      'ZCOOL QingKe HuangYou': 'Do Hyeon',
+      'WDXL Lubrifont SC': 'Do Hyeon',
+      'WDXL Lubrifont TC': 'Do Hyeon',
+      // rounded faces: playful ones Jua, quiet ones Gowun Dodum
+      'Mochiy Pop One': 'Jua',
+      'Hachi Maru Pop': 'Jua',
+      'ZCOOL KuaiLe': 'Jua',
+      Fredoka: 'Jua',
+      'Baloo 2': 'Jua',
+      Grandstander: 'Jua',
+      Huninn: 'Gowun Dodum',
+      'Chiron GoRound TC': 'Gowun Dodum',
+      'Zen Maru Gothic': 'Gowun Dodum',
+      'M PLUS Rounded 1c': 'Gowun Dodum',
+      'Kosugi Maru': 'Gowun Dodum',
+      Comfortaa: 'Gowun Dodum',
+      Nunito: 'Gowun Dodum',
+      // light or geometric display faces read best as the sans
+      'Funnel Display': 'Noto Sans KR',
+      MuseoModerno: 'Noto Sans KR',
+      Gabarito: 'Noto Sans KR',
+      Tektur: 'Noto Sans KR',
+      Oxanium: 'Noto Sans KR',
+      'Poiret One': 'Noto Sans KR',
+      'Nixie One': 'Noto Sans KR',
+      'Big Shoulders': 'Noto Sans KR',
+      // display faces with serifs
+      'Yeseva One': 'Noto Serif KR',
+      'Cinzel Decorative': 'Noto Serif KR',
+      Limelight: 'Noto Serif KR',
+      'Abril Fatface': 'Noto Serif KR',
+      Forum: 'Noto Serif KR',
+      Chonburi: 'Noto Serif KR',
+      'ZCOOL XiaoWei': 'Noto Serif KR',
+      // brush faces
+      'Ma Shan Zheng': 'Nanum Brush Script',
+      'Zhi Mang Xing': 'Nanum Brush Script',
+      'Long Cang': 'Nanum Brush Script',
+      'Liu Jian Mao Cao': 'Nanum Brush Script',
+      'Caveat Brush': 'Nanum Brush Script',
+      'Yuji Syuku': 'Nanum Brush Script',
+      // other CJK languages' siblings
+      'Noto Sans SC': 'Noto Sans KR',
+      'Noto Sans TC': 'Noto Sans KR',
+      'Noto Sans JP': 'Noto Sans KR',
+      'Noto Serif SC': 'Noto Serif KR',
+      'Noto Serif TC': 'Noto Serif KR',
+      'Noto Serif JP': 'Noto Serif KR',
+      'IBM Plex Sans JP': 'IBM Plex Sans KR',
+    },
+  },
   latin: {
     needs: 'latin',
     byCategory: {
@@ -198,7 +339,9 @@ export const FONT_MAP = {
   },
 }
 
-const tableFor = (lang) => FONT_MAP[lang === 'en' || lang === 'fr' ? 'latin' : lang]
+/** Languages written in Latin letters; they share the Latin table. */
+export const LATIN_LANGS = ['en', 'fr', 'es']
+const tableFor = (lang) => FONT_MAP[LATIN_LANGS.includes(lang) ? 'latin' : lang]
 const CJK_TAGS = [
   'chinese-simplified',
   'chinese-traditional',
@@ -211,8 +354,8 @@ const LATIN_EXT = /[Ā-İĲ-őŔ-ɏḀ-ỿ]/u
 
 /**
  * Whether `family` cannot draw `text` in `lang`: it lacks the language's script
- * (Simplified or Traditional Chinese, Latin with Latin Extended where needed), or, for
- * English and French, it is a family made for Chinese, Japanese or Korean (unless the
+ * (Simplified or Traditional Chinese, Japanese, Korean, Latin with Latin Extended where
+ * needed), or, for English, French and Spanish, it is a family made for Chinese, Japanese or Korean (unless the
  * translation keeps CJK characters, such as a brand name). Other scripts kept from the
  * source draw in the script fallbacks (docs/spec/fonts.md, Script fallback). zh-TW text
  * without Chinese characters needs only a family that draws it. `families` is the fonts
@@ -290,6 +433,7 @@ export function zhTwFromZh(template, zh, toTw, families) {
  * page does not mix Simplified and Traditional glyph styles.
  */
 export function zhTwFromTemplate(template, toTw, families) {
+  if (detectTemplateLanguage(template, families) !== 'zh') return null
   const texts = {}
   const fonts = {}
   for (const { key, el } of textElements(template)) {
