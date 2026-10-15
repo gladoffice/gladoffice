@@ -57,7 +57,7 @@ async function gladofficeFaces(family: string, weight: number, text: string): Pr
     if (!woff2) return { ok: false, reason: 'unavailable' }
     const sfnt = await woff2ToSfnt(woff2)
     if (forbidsEmbedding(sfnt)) return { ok: false, reason: 'restricted-license' }
-    out.push({ bytes: await subset.subset(sfnt, chars, { weight }), text: chars })
+    out.push({ bytes: await subset.subset(sfnt, chars + ' ', { weight }), text: chars })
   }
   return { ok: true, faces: out }
 }
@@ -76,7 +76,7 @@ async function deviceFaces(family: string, weight: number, text: string): Promis
   if (forbidsEmbedding(file, faceIndex)) return { ok: false, reason: 'restricted-license' }
   return {
     ok: true,
-    faces: [{ bytes: await subset.subset(file, text, { weight, faceIndex }), text }],
+    faces: [{ bytes: await subset.subset(file, text + ' ', { weight, faceIndex }), text }],
   }
 }
 

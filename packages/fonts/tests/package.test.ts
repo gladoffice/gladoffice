@@ -78,6 +78,7 @@ describe('the package', () => {
     const r = fontkit.create(regular.bytes)
     expect(b.hasGlyphForCodePoint(72)).toBe(true) // H
     expect(b.hasGlyphForCodePoint(90)).toBe(false) // Z: cut away
+    expect(b.hasGlyphForCodePoint(32)).toBe(true) // Blank glyph for PDF cluster mappings.
     expect(b.numGlyphs).toBeLessThan(20)
     expect(b.glyphForCodePoint(72).advanceWidth).toBeGreaterThan(
       r.glyphForCodePoint(72).advanceWidth,
@@ -85,6 +86,7 @@ describe('the package', () => {
     // text across unicode-range files gives one subset per file
     const faces = await okFaces(sfntBytes('Inter', 400, 'Hi Привет'))
     expect(faces.map((f) => f.text).sort()).toEqual(['Hi ', 'Привет'].sort())
+    for (const face of faces) expect(fontkit.create(face.bytes).hasGlyphForCodePoint(32)).toBe(true)
   })
 
   it('a device font inside a collection is read by its own face', async () => {

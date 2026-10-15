@@ -2,8 +2,9 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { createDocument, createText } from '../../packages/artboard/src/model'
+import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { dropFile, editor, fallbackFileApis } from './helpers'
-import { independentlyReadPdfText } from './pdf-helpers'
+import { independentlyReadPdfText, inspectPdf } from './pdf-helpers'
 
 test('Slides PDF export preserves Arabic and Hebrew text in reading order', async ({
   page,
@@ -45,10 +46,13 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
   const download = await next
   const path = info.outputPath('rtl-slide.pdf')
   await download.saveAs(path)
-  const extracted = await independentlyReadPdfText(await readFile(path))
-  for (const line of lines) {
-    for (const word of line.split(' ')) expect(extracted).toContain(word)
-    expect(extracted.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
-  }
+  const bytes = await readFile(path)
+  const pdfjs = await independentlyReadPdfText(bytes)
+  const pdfium = await inspectPdf(bytes, (document) => extractPageText(document, 0))
+  for (const line of lines.slice(0, 3)) expect(pdfjs).toContain(line)
+  for (const line of lines.slice(0, 4)) expect(pdfium).toContain(line)
+  // PDF.js can insert a space before a combining mark and omit spaces between
+  // bidi runs. PDFium's base-direction guess cannot recover this mixed line.
+  for (const line of lines) expect(pdfjs.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
   await info.attach('Exported RTL slide', { path, contentType: 'application/pdf' })
 })

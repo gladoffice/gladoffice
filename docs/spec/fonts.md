@@ -237,19 +237,24 @@ and in every export alike:
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
   The PDF draws the shaped glyph IDs with their advances and offsets. Separate PDF
   character codes map to the glyphs and their original Unicode sequences, including
-  ligatures and glyphs shared by different characters. Glyphs are emitted in logical
-  order with marked-content boundaries, so readers keep accents in their original
-  order. Non-text components (such as separate Arabic dots) are drawn as vectors,
-  so readers cannot invent characters for unmapped glyphs. RTL word spaces are
-  written explicitly. Ligatures draw once and carry one Unicode code per logical
-  character, with the additional codes invisible at the ligature position.
+  ligatures and glyphs shared by different characters. Each directional run uses
+  one positioned text array in visual order, which readers resolve back to logical
+  text. Positioned marks and non-text components (such as separate Arabic dots)
+  have vector outlines; marks also carry their original Unicode in blank glyphs
+  at the baseline. Ligatures draw once and carry one Unicode code per character.
+  Blank glyphs have a minimal positive advance, cancelled by text positioning, so
+  readers retain the first character of a ligature. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
   already included in the generated third-party notices; the existing HarfBuzz
   subsetter retains layout glyphs. All code and font bytes come from our own origin.
-  The extraction acceptance uses PDF.js: each word must extract intact, and the
-  characters of each line must remain in logical order. Reader interoperability is
-  still incomplete: PDF.js can omit spaces between RTL words, and PDFium's raw text
-  reader can reorder mixed-direction lines and separate positioned accents.
+  Extraction acceptance uses both PDF.js and the repository's PDFium text reader:
+  Arabic, Hebrew, Persian and Urdu phrases retain their spaces and reading order;
+  PDFium also preserves the accented phrase exactly. Font subsets retain the blank
+  space glyph for Unicode represented by positioned outlines and ligatures.
+  Reader limitations: PDF.js may insert whitespace before a combining mark or
+  omit it between directional runs; the mixed-line assertion compares its logical
+  characters. PDFium guesses the base direction of mixed Latin/RTL lines and can
+  reorder their runs and punctuation, despite correct positions and Unicode maps.
 - **HTML and SVG:** the export carries the fallbacks' files for the characters they
   draw, as it carries the box's own family, and uses the same `font-family` lists.
 - **PPTX:** a run is split where the drawing family changes, each part naming its own

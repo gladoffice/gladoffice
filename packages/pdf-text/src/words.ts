@@ -324,18 +324,8 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
       let piece: Piece | null = null
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
-        if (/\s/u.test(char)) {
+        if (/\s/u.test(char) && (!keepSpaces || /[\r\n]/.test(char))) {
           piece = null
-          if (keepSpaces && !/[\r\n]/.test(char))
-            out.push({
-              text: ' ',
-              direction: run.direction,
-              x: rect.left - origin.left,
-              top: rect.top - origin.top,
-              height: rect.height,
-              width: rect.width,
-              edges: [[rect.left - origin.left, rect.right - origin.left]],
-            })
           continue
         }
         const left = rect.left - origin.left

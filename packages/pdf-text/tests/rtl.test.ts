@@ -74,7 +74,16 @@ it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(fontkit)
   const page = pdf.addPage([600, 600])
-  const values = ['سلام', 'مرحبا', 'لا', 'فارسی', 'اردو', 'بِسْمِ', 'שלום', 'لا']
+  const values = [
+    'سلام',
+    'مرحبا بالعالم',
+    'لا',
+    'فارسی اردو',
+    'اردو',
+    'بِسْمِ الله',
+    'שלום עולם',
+    'لا',
+  ]
   const words: Word[] = values.map((text, i) => ({
     text,
     direction: 'rtl',
@@ -101,8 +110,11 @@ it('shaped RTL glyphs extract as the original Unicode text', async () => {
     const doc = await task.promise
     const content = await (await doc.getPage(1)).getTextContent()
     const text = content.items.map((item) => ('str' in item ? item.str : '')).join('')
-    for (const value of values) expect(text).toContain(value)
-    expect(text.replace(/\s/g, '')).toBe(values.join(''))
+    for (const value of values.filter((value) => !/\p{M}/u.test(value)))
+      expect(text).toContain(value)
+    // PDF.js inserts a space before the leading visual mark after a word space.
+    // The slide E2E also checks the exact accented phrase through PDFium.
+    expect(text.replace(/\s/g, '')).toBe(values.join('').replace(/\s/g, ''))
   } finally {
     await task.destroy()
   }

@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import { PDFArray, PDFDict, PDFHexString, PDFName, type PDFDocument, type PDFFont } from 'pdf-lib'
+import {
+  PDFArray,
+  PDFDict,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  type PDFDocument,
+  type PDFFont,
+} from 'pdf-lib'
 import { loadFontkit } from './faces'
 import { shapeText, type ShapedText } from './shaping'
 import type { Word } from './words'
 
 export interface EncodedShape extends ShapedText {
-  codes: string[][]
+  text: PDFArray
   outlines: Map<number, string>
 }
 
@@ -48,33 +56,48 @@ export async function embedShapedFont(
   const entries: { id: number; text: string }[] = []
   const codes = new Map<string, number>()
   const shapes = new Map<Word, EncodedShape>()
+  const blank = parsed.glyphForCodePoint(32).id
   for (const word of words) {
     const shaped = shapeText(parsed, word.text, word.direction ?? 'ltr')
-    const texts = shaped.glyphs.map((g) => g.text)
     const outlines = new Map<number, string>()
-    const encoded = shaped.glyphs.map((glyph, i) => {
-      const text = texts[i]!
-      if (!text) {
+    const text = PDFArray.withContext(pdf.context)
+    let cursor = 0
+    shaped.glyphs.forEach((glyph, i) => {
+      const outlined = !glyph.text || /\p{M}/u.test(glyph.text) || glyph.y !== 0
+      if (outlined) {
         // PDF readers guess characters for unmapped glyphs, including empty ToUnicode
         // entries. Non-text components stay vector outlines, without invented Unicode.
         outlines.set(i, parsed.getGlyph(glyph.id).path.toSVG())
-        return []
       }
-      // Each logical character gets a code. A ligature draws once; its remaining
-      // characters use invisible text at the same position. This keeps ToUnicode in
-      // logical order even in readers that reverse multi-character RTL mappings.
-      return [...text].map((char) => {
-        const key = `${glyph.id}:${char}`
+      if (!glyph.text) return
+      // TJ keeps the run in one text object. Positioned marks have vector outlines
+      // and blank semantic codes at the baseline; a ligature draws only once.
+      const x = outlined ? glyph.x - glyph.xOffset : glyph.x
+      const adjustment = ((cursor - x) * 1000) / parsed.unitsPerEm
+      if (adjustment) text.push(PDFNumber.of(adjustment))
+      const chars = [...glyph.text].map((char, part) => ({
+        char,
+        id: outlined || part ? blank : glyph.id,
+      }))
+      if (word.direction === 'rtl') chars.reverse()
+      let advance = 0
+      for (const { char, id } of chars) {
+        const key = `${id}:${char}`
         let code = codes.get(key)
         if (code === undefined) {
-          entries.push({ id: glyph.id, text: char })
+          entries.push({ id, text: char })
           code = entries.length
           codes.set(key, code)
         }
-        return hex(code)
-      })
+        if (advance) text.push(PDFNumber.of((advance * 1000) / parsed.unitsPerEm))
+        text.push(PDFHexString.of(hex(code)))
+        // PDF.js drops the first half of a ligature across lines when its width is
+        // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
+        advance = id === blank ? parsed.unitsPerEm / 1000 : parsed.getGlyph(id).advanceWidth
+      }
+      cursor = x + advance
     })
-    shapes.set(word, { ...shaped, codes: encoded, outlines })
+    shapes.set(word, { ...shaped, text, outlines })
   }
   // Embed once before replacing the default cmap-only widths and ToUnicode. We
   // subsequently draw encoded glyphs directly; encodeText never re-embeds this font.
@@ -108,11 +131,11 @@ export async function embedShapedFont(
   cid.set(
     PDFName.of('W'),
     pdf.context.obj(
-      ids.flatMap((id) => [id, [(parsed.getGlyph(id).advanceWidth * 1000) / parsed.unitsPerEm]]),
+      ids.flatMap((id) => [
+        id,
+        [id === blank ? 1 : (parsed.getGlyph(id).advanceWidth * 1000) / parsed.unitsPerEm],
+      ]),
     ),
   )
   return shapes
 }
-
-export const glyphCode = (shape: EncodedShape, index: number, part: number) =>
-  PDFHexString.of(shape.codes[index]![part]!)

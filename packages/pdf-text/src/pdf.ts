@@ -8,7 +8,7 @@
 import type { PDFDocument, PDFFont, PDFName, PDFPage } from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, Word } from './words'
-import { embedShapedFont, glyphCode, type EncodedShape } from './shaped-font'
+import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
 export interface EmbeddedFace {
@@ -37,7 +37,7 @@ export async function embedFaces(
   for (const [url, text] of texts) {
     const face = await load(words.find((w) => w.face.url === url)!.face)
     if (!face) continue
-    const bytes = await subsetter.subset(face.bytes, [...new Set(text)].join(''))
+    const bytes = await subsetter.subset(face.bytes, [...new Set(text + ' ')].join(''))
     const font = await pdf.embedFont(bytes, { subset: false, features: NO_LIGATURES })
     const uses = words.filter((word) => word.face.url === url)
     faces.set(url, {
@@ -107,7 +107,7 @@ export async function drawWords(
       ops.setFillingRgbColor(r, g, b),
       ops.beginText(),
       ops.setFontAndSize(fontKey, sizePt),
-      ops.setCharacterSqueeze(Math.min(200, Math.max(50, squeeze))),
+      ops.setCharacterSqueeze(shape ? squeeze : Math.min(200, Math.max(50, squeeze))),
     )
     if (word.fakeBold)
       draw.push(
@@ -116,38 +116,10 @@ export async function drawWords(
         ops.setStrokingRgbColor(r, g, b),
       )
     if (shape) {
-      const horizontal = (word.width * pxToPt) / (shape.advance || 1)
-      const vertical = sizePt / shape.unitsPerEm
-      // Positions are visual, but content order is logical for extraction, including
-      // ligatures and marks. No Unicode presentation forms are written to ToUnicode.
-      const indices = shape.glyphs.map((_, i) => i)
-      if (word.direction === 'rtl') indices.reverse()
-      for (const index of indices) {
-        if (shape.outlines.has(index)) continue
-        const glyph = shape.glyphs[index]!
-        for (let part = 0; part < shape.codes[index]!.length; part++) {
-          draw.push(
-            ops.setTextRenderingMode(
-              part
-                ? ops.TextRenderingMode.Invisible
-                : word.fakeBold
-                  ? ops.TextRenderingMode.FillAndOutline
-                  : ops.TextRenderingMode.Fill,
-            ),
-            ops.beginMarkedContent('Span'),
-            ops.setTextMatrix(
-              1,
-              0,
-              word.fakeItalic ? 0.25 : 0,
-              1,
-              word.x * pxToPt + glyph.x * horizontal,
-              height - baseline + glyph.y * vertical,
-            ),
-            ops.showText(glyphCode(shape, index, part)),
-            ops.endMarkedContent(),
-          )
-        }
-      }
+      draw.push(
+        ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
+        ops.PDFOperator.of(ops.PDFOperatorNames.ShowTextAdjusted, [shape.text]),
+      )
     } else
       draw.push(
         // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
