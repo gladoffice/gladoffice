@@ -4,7 +4,7 @@
 
 How the Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
 `.pptx` through the upstream engines, what the import report lists, and what the editor
-cannot edit yet. `.gladoffice` stays the lossless format;
+cannot edit yet. `.glad` stays the lossless format;
 PPTX is an interchange format.
 
 Path shorthands: **E** = `packages/pptx-engine/src`, **R** = `packages/pptx-render/src`,
@@ -232,7 +232,7 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 The source is a `PictureElement` (E/types.ts:560). The render node is a `PictureRenderNode`
 (R/render-tree.ts:337). The target is an `ImageElement` (A/types.ts:160).
 
-- **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.gladoffice` is
+- **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.glad` is
   self-contained.
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
@@ -489,7 +489,7 @@ slide size is saved, whether or not the content was scaled`.
   missing, or the worker fails, saves run on the page from the base the page also
   keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
   (unit), and every Slides save E2E runs through the worker.
-- A deck without a source (blank, template, `.gladoffice`) exports from a blank package as
+- A deck without a source (blank, template, `.glad`) exports from a blank package as
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
   with no edit, keeps every slide, layout, master and theme part byte-identical.
@@ -621,7 +621,7 @@ Details for text elements:
 | `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table. `typewriter` → `wipe` (lossy). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev` with the cumulative delay. In each click step, the first is `onClick` and later ones are `withPrev` with `delayMs` = cumulative start offset. A `byParagraph` effect writes one effect per non-empty paragraph (`paragraph` = its index; the engine adds `bldP build="p"`): the first where the effect stands, the others after its group, each `onClick` (click) or `afterPrev` (auto).                                                                                                                                |
 | `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-### Lossy on export (kept only in `.gladoffice`)
+### Lossy on export (kept only in `.glad`)
 
 These cases go in a short export notice, not in the import report.
 
@@ -812,7 +812,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   or fall back to a preset (`donut`).
 - **Duplicated bytes per page.** Decorations (decision 4) and picture backgrounds become
   one element per page, each with its own `data:` URL. A 2 MB master photo on a 40-slide
-  deck becomes about 80 MB of `.gladoffice` JSON and memory, and the artboard has no shared media
+  deck becomes about 80 MB of `.glad` JSON and memory, and the artboard has no shared media
   table. Two ways out:
   - dedupe by hash into one URL per document (needs a document-level media map);
   - add a `Page.background` image fill, plus a page-level "master" layer.
@@ -849,7 +849,7 @@ Slides' owner.
   have a reproducible generator and schema tests. [Table round-trip](pptx-table-style-roundtrip.md) now retains styleId, six region
   flags and reversible table-level provenance. Independent review probes pass. The
   structural-edit provenance boundary remains explicit in the specification; the
-  `.gladoffice` table-cell sanitizer defect is fixed.
+  `.glad` table-cell sanitizer defect is fixed.
 
 - [Media timing](pptx-media-timing.md): existing media loop and play-animation auto
   trigger now import/export through PowerPoint timing. Source-preserving playback

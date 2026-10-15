@@ -2,7 +2,11 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import type { HfImage, HfTextBox } from '@gladoffice/docx-engine'
-import { hfFloatPagePos, hfTextBoxStyle, type HfStripGeom } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  hfFloatPagePos,
+  hfTextBoxStyle,
+  type HfStripGeom,
+} from '@gladoffice/docs-core/editor/hf-dom'
 
 /** Letter page, 1in margins, header/footer strips 0.5in from the edges (px) */
 const box = {

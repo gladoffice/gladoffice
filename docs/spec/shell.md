@@ -9,8 +9,11 @@ editor's document area.
 
 From the start of the line to the end:
 
-- the GladOffice logo, which goes to Home; its ribbon uses `#1257C5` blue with bright
-  highlights and deep folded faces, shared by the favicon and installed app icons;
+- the GladOffice logo, which goes to Home: the logo kit's horizontal lockup (2026-10-15),
+  a Sky ring with a Coral smile beside the wordmark in Navy; in the dark theme the ring is
+  Sky Light, the smile Coral Light and the wordmark white. The favicon (which follows the
+  system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
+  picture (`og-image.png`) and the desktop icons come from the same kit;
 - the open tabs;
 - the connection state, shown only when offline;
 - the language menu;
@@ -21,6 +24,14 @@ From the start of the line to the end:
 - the GitHub link (https://github.com/gladoffice/gladoffice).
 
 In right-to-left languages the order mirrors.
+
+- **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
+  shell's `styles.css`). The shell's accent (selected tab, primary buttons, links) is
+  Navy `#0C4A6E` in the light theme (9.5:1 on white) and Sky Light `#38BDF8` in the
+  dark one (7.8:1 on its surface); focus rings are `#0284C7` (4.1:1) and Sky Light.
+  Sky `#0EA5E9` and Coral `#FF5A5F` are too light for text on white and appear only in
+  the logo and other graphics. Home's background is Paper `#F4F3EF`. These colours are
+  chrome only: document content never takes them.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
@@ -84,7 +95,7 @@ window` (`e2e/web/layout.spec.ts`).
   section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
   App, Code & Text; seven across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens: `.docx .doc
-.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.gladoffice` (Design and Web & App), `.md .txt
+.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.glad` (Design and Web & App), `.md .txt
 .html`.
   - A tag on the top edge of Presentation, Design and Web & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
@@ -139,7 +150,7 @@ tabs show` and `Clear history keeps starred files` (`apps/web/tests/workspace-re
 order`, `sorting by name follows the interface language`, `stars of forgotten files
 are dropped`. Acceptance (`e2e/web/shell.spec.ts`): `a recent file can be starred,
 sorted by name and removed on its own`.
-  - **Design thumbnails.** An `.gladoffice` design (not a Slides deck, whose slides draw from
+  - **Design thumbnails.** A `.glad` design (not a Slides deck, whose slides draw from
     masters only the editor has) shows a small picture of its first page instead of the
     file-type tile. It is drawn in this browser, after Home has painted,
     one file at a time, and cached in browser storage (`shell.thumbnails`, keyed by the
@@ -160,8 +171,8 @@ sorted by name and removed on its own`.
   | xlsx                                                               | Sheets      |
   | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
   | pdf                                                                | PDF         |
-  | gladoffice (`kind` deck)                                              | Slides      |
-  | gladoffice (any other kind: design, site, app)                        | Design      |
+  | gladoffice (`kind` deck)                                           | Slides      |
+  | gladoffice (any other kind: design, site, app)                     | Design      |
   | md, txt, html, htm, svg, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
 
   Any other text file opens in Code & Text. Binary files that no editor supports are

@@ -39,7 +39,7 @@ describe('Univer measurements per font', () => {
 })
 
 describe('font load redraw', () => {
-  it('Sheets redraws cells in an GladOffice font once it has loaded', async () => {
+  it('Sheets redraws cells in a GladOffice font once it has loaded', async () => {
     const fonts = fontSet()
     const cache = measures('normal normal 11pt Pacifico, Noto Sans ')
     const redraw = vi.fn()

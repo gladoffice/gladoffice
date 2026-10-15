@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Video and audio (docs/spec/editors.md, Video and audio): the .gladoffice format.
+// Video and audio (docs/spec/editors.md, Video and audio): the .glad format.
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createDocument } from '../utils/factory'

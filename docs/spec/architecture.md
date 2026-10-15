@@ -19,10 +19,10 @@
 | `packages/i18n`           | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
 | `packages/office-convert` | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                | Apache-2.0              |
 | `packages/pdf-text`       | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                     | Apache-2.0              |
-| `packages/fonts`          | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                              | Apache-2.0              |
+| `packages/fonts`          | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                           | Apache-2.0              |
 | `packages/ai-web`         | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
 | `packages/agent-core`     | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`            | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
+| `packages/cli`            | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                               | Apache-2.0 + MIT |
 | `packages/markdown-docx`  | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                   | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
 | `apps/desktop`            | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
@@ -296,7 +296,9 @@ build check`).
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
 - **Templates** (decided 2026-10-13). Thousands of templates and their pictures would
   push the main site past the file limit, so the deployed build serves them from a
-  template site on a subdomain of our own domain, `https://tmpl.gladoffice.org/`:
+  template site on a subdomain of our own domain, `https://tmpl0.gladoffice.com/`.
+  Subdomains of this kind carry a number (`tmpl0`, `tmpl1`, ...) so that `tmpl.` stays
+  free for a future web page (decided 2026-10-15):
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
     `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture, the
     template text translations packed per language (`translations/<lang>/<xx>.json`,
@@ -349,12 +351,12 @@ templates in the template cache and serves them offline`). The files under
     from the catalogue stays on it for at least one release, for clients still on the
     previous version.
   - Each template site is one Cloudflare Pages project and holds at most 20,000 files,
-    about 8,000 templates with their pictures. When it is full, a second site
-    (`tmpl2.gladoffice.org`) takes new templates: the catalogue then records each
+    about 8,000 templates with their pictures. When it is full, the next site
+    (`tmpl1.gladoffice.com`, then `tmpl2`...) takes new templates: the catalogue then records each
     template's site, and existing templates never move.
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
     with its `_headers`; `127.0.0.1:4174` and `127.0.0.1:4175` are two origins of one
-    site, as `gladoffice.org` and `tmpl.gladoffice.org` are. A Cloudflare preview URL
+    site, as `gladoffice.com` and `tmpl0.gladoffice.com` are. A Cloudflare preview URL
     (`*.pages.dev`) is another site, so `same-site` does not hold there.
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
     checks the template site, without it the main site's `templates/`):
@@ -410,21 +412,21 @@ imports `@gladoffice/ui/<subpath>`, never the root barrel.** Each subpath below,
 everything it imports, is free of React and of the barrel
 (`packages/ui/tests/react-free-subpaths.test.ts`):
 
-| Subpath                                                | Contents                                                                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `@gladoffice/ui/svelte/Dropdown.svelte`                   | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
-| `@gladoffice/ui/svelte/MenuSelect.svelte`                 | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
-| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`         | Font name and size box; Enter or clicking away commits, Escape reverts                |
-| `@gladoffice/ui/svelte/ColorPicker.svelte`                | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
-| `@gladoffice/ui/svelte/ColorDropdown.svelte`              | Colour tool or well with the palette, optionally an Excel split button                |
-| `@gladoffice/ui/svelte/menu`                              | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
-| `@gladoffice/ui/FileMenu.svelte`                          | The shared File menu                                                                  |
-| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color-palette`                            | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
-| `@gladoffice/ui/shape-library`                            | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
-| `@gladoffice/ui/shape-clip`                               | `shapeClipCss`                                                                        |
-| `@gladoffice/ui/symbol-fonts`                             | `isSymbolFontFamily`                                                                  |
-| `@gladoffice/ui/wheel-zoom`                               | Wheel zoom and paging classifiers                                                     |
+| Subpath                                                      | Contents                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
+| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
+| `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
+| `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
+| `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
+| `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
+| `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
+| `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
+| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`                                                                        |
+| `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
+| `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |
 
 The Svelte controls carry no strings and no app context: every label comes in as a

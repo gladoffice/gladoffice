@@ -23,7 +23,7 @@ import { hasOfficeFace, officeFaceRules } from './office'
 
 const officeRequested = new Map<string, Promise<void>>()
 
-/** Ensure an GladOffice family, or an Office family's metric-compatible face, is available. */
+/** Ensure a GladOffice family, or an Office family's metric-compatible face, is available. */
 export function ensureFont(family: string): Promise<void> {
   if (!family || isDeckFont(family)) return Promise.resolve()
   if (HOSTED[family]) return ensureGladOfficeFont(family)
@@ -90,7 +90,7 @@ const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy
 export const isGenericFamily = (family: string): boolean => GENERIC.has(family.toLowerCase())
 
 /**
- * The families nothing on this machine draws: not a deck's own font, an GladOffice font, a
+ * The families nothing on this machine draws: not a deck's own font, a GladOffice font, a
  * metric-compatible face, nor installed (probed without a prompt, or listed once Local
  * Font Access is granted). The browser shows them in a similar font; the import report
  * names them.

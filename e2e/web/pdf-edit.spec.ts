@@ -48,7 +48,7 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
 })
 
 // docs/spec/fonts.md, PDF editor: the shared picker, and a subset of the GladOffice face.
-test('pdf font picker sets an GladOffice font and embeds a subset of it', async ({ page }, info) => {
+test('pdf font picker sets a GladOffice font and embeds a subset of it', async ({ page }, info) => {
   const frame = await openPdf(page, subsetPdf)
   await frame.getByTestId('home-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()

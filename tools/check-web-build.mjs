@@ -164,7 +164,8 @@ function main() {
     for (const folder of ['catalog', 'search'])
       if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
         errors.push(`Missing template ${folder}/${category}.json`)
-  if (!worker.includes("'gladoffice-templates'")) errors.push('Service worker has no template cache')
+  if (!worker.includes("'gladoffice-templates'"))
+    errors.push('Service worker has no template cache')
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

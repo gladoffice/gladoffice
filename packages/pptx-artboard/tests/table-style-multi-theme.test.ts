@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
-import { createDocument, createPage, createTable, type TableElement } from '@gladoffice/artboard/model'
+import {
+  createDocument,
+  createPage,
+  createTable,
+  type TableElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { tableStyleContext } from '../src/table-styles'

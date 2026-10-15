@@ -14,7 +14,7 @@ import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 
 const urlTable = () => import('./urls')
 
-/** Face list of an GladOffice family. */
+/** Face list of a GladOffice family. */
 export async function familyFaces(family: string): Promise<HostedFaces | null> {
   const info = HOSTED[family]
   if (!info) return null
@@ -129,7 +129,7 @@ async function declare(family: string): Promise<void> {
 const declared = new Map<string, Promise<void>>()
 
 /**
- * Make an GladOffice family ready to draw (other names are left alone). The first call
+ * Make a GladOffice family ready to draw (other names are left alone). The first call
  * declares its faces; the browser then downloads each file when text needs it. Given a
  * weight or text, it also waits until the files that text needs at that weight have
  * loaded (only those: a Cyrillic word never fetches the Greek file).

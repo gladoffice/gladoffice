@@ -21,7 +21,10 @@ let ready: Promise<unknown> | undefined
 export async function loadXlsxEngine(): Promise<XlsxEngine> {
   ready ??= initXlsxWasm({
     module_or_path: readFileSync(
-      new URL('../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm', import.meta.url),
+      new URL(
+        '../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm',
+        import.meta.url,
+      ),
     ),
   })
   await ready

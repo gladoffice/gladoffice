@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Drawing eligibility and identity follow docx-engine/src/generate.ts; the engine stays unchanged.
-import { applyShapeWrapAt, type ImageWrap, type ShapeDrawingLocation } from '@gladoffice/docx-engine'
+import {
+  applyShapeWrapAt,
+  type ImageWrap,
+  type ShapeDrawingLocation,
+} from '@gladoffice/docx-engine'
 
 /** The same top-level drawing scope as the engine, preserving all original bytes. */
 function drawings(xml: string): Array<{ from: number; to: number; xml: string }> {

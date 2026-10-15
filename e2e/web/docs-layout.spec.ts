@@ -319,7 +319,8 @@ for (const viewport of viewports) {
         check(
           await content.evaluate(
             (element, original) =>
-              (element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs!.editor === original,
+              (element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs!.editor ===
+              original,
             editorIdentity,
           ),
         ).toBe(true)

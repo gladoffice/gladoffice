@@ -21,7 +21,8 @@ vi.mock('@gladoffice/office-convert', async (importOriginal) => ({
 
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-const bridge = () => (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
+const bridge = () =>
+  (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
 // The host the entry hands its controller: View › New Window calls it.
 const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
 vi.mock('../src/renderer/document-controller.svelte', async (original) => {

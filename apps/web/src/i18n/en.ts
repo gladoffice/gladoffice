@@ -158,7 +158,7 @@ export const en = {
   restored:
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
-  updateReady: 'An GladOffice update is ready.',
+  updateReady: 'A GladOffice update is ready.',
   reload: 'Reload',
   reloadConfirm: 'Some files have unsaved changes. Save your work before reloading. Reload anyway?',
   offlineCacheFull:

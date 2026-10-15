@@ -41,7 +41,9 @@ describe('Docs PDF faces', () => {
     expect(files(`'Calibri','Carlito GO','Noto Sans CJK SC',sans-serif`)[0]).toMatch(
       /^Carlito-Regular\.ttf/,
     )
-    expect(files(`'Aptos','Aptos GO','GladOffice PUA Blank'`, '700')[0]).toMatch(/^Carlito-Bold\.ttf/)
+    expect(files(`'Aptos','Aptos GO','GladOffice PUA Blank'`, '700')[0]).toMatch(
+      /^Carlito-Bold\.ttf/,
+    )
     expect(files(`'Cambria','Caladea','Noto Serif CJK SC',serif`, '400', 'italic')[0]).toMatch(
       /^Caladea-Italic\.ttf/,
     )

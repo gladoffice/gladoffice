@@ -30,7 +30,7 @@ import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * GladOffice designs (`.gladoffice`, the artboard JSON project the Design, Web & App
+ * GladOffice designs (`.glad`, the artboard JSON project the Design, Web & App
  * and Slides editors save): read, edit with a small op set, validate with
  * the template validator CI runs (packages/templates/scripts/validate-core.mjs)
  * and create from a template or a blank size. The document model, factory, parser
@@ -50,7 +50,7 @@ export function parseDesign(text: string, file: string): ArtboardDocument {
   } catch (err) {
     throw new CliError(
       EXIT.file,
-      `${file} is not a valid .gladoffice design: ${err instanceof Error ? err.message : String(err)}`,
+      `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
       {
         reason: 'invalid_argument',
@@ -280,6 +280,6 @@ export function designGuideText(group?: string): string {
     ...renderGroups(designOpCatalog(), group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    '`gladoffice design check` validates the result (a font that is not an GladOffice font is a warning).',
+    '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning).',
   ].join('\n')
 }

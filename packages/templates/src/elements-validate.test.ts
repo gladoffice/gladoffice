@@ -117,7 +117,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
       const warnings = validateDocument(saved, cat).warnings
       expect(warnings.map((w: { code: string }) => w.code)).toEqual(['font', 'font'])
       expect(warnings.map((w: { message: string }) => w.message).join('\n')).toMatch(
-        /"Segoe UI" is not an GladOffice font[\s\S]*"Calibri" is not an GladOffice font/,
+        /"Segoe UI" is not a GladOffice font[\s\S]*"Calibri" is not a GladOffice font/,
       )
     }
     const template = {
@@ -166,7 +166,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })
 
-  it('a document in an GladOffice font may keep words in another script; a template may not', () => {
+  it('a document in a GladOffice font may keep words in another script; a template may not', () => {
     // the family draws the Chinese; the Arabic digits and Thai draw in the script fallbacks
     const mixed = [
       text('Noto Sans SC', '多哈滨海路١٤号'),

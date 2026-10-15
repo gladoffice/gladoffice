@@ -31,7 +31,9 @@ function design(...texts: [string, string, number?][]) {
 }
 
 const declared = () =>
-  [...document.querySelectorAll('style[data-gladoffice-fonts]')].map((s) => s.textContent).join('\n')
+  [...document.querySelectorAll('style[data-gladoffice-fonts]')]
+    .map((s) => s.textContent)
+    .join('\n')
 
 // WOFF2 decoding and the subsetter's wasm take seconds when the suite runs in parallel
 describe('script fallback', { timeout: 30_000 }, () => {
@@ -40,7 +42,7 @@ describe('script fallback', { timeout: 30_000 }, () => {
     expect(textCss(el)).toContain(`font-family:${fontStack('Noto Sans SC')};`)
     expect(fontStack('Noto Sans SC')).toContain("'Noto Sans Arabic'")
     expect(runCss(el, { fontFamily: 'Lora' })).toBe(`font-family:${fontStack('Lora')}`)
-    // a family that is not an GladOffice font keeps the system's fallback
+    // a family that is not a GladOffice font keeps the system's fallback
     expect(textCss({ ...el, fontFamily: 'Calibri' })).toContain(
       "font-family:'Calibri', sans-serif;",
     )

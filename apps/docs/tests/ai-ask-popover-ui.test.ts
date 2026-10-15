@@ -5,8 +5,16 @@ import { CellSelection } from '@tiptap/pm/tables'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { LANGS, type Lang } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { addQueueAnchor, AI_QUEUE_ANCHOR_CLICK } from '@gladoffice/docs-core/editor/ai-queue-anchors'
-import { getLang, setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import {
+  addQueueAnchor,
+  AI_QUEUE_ANCHOR_CLICK,
+} from '@gladoffice/docs-core/editor/ai-queue-anchors'
+import {
+  getLang,
+  setModuleLang,
+  translate,
+  type StringKey,
+} from '@gladoffice/docs-core/i18n/locale'
 import { EDIT_INSTRUCTION_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
 import AiAskPopover from '../src/web-svelte/AiAskPopover.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'

@@ -45,7 +45,7 @@ export waits or renders cancels it.
 ## Faces
 
 Before the pages are read, the export asks `sfntBytes` (`@gladoffice/fonts`,
-docs/spec/fonts.md) for the document's own families that the sheets draw: an GladOffice
+docs/spec/fonts.md) for the document's own families that the sheets draw: a GladOffice
 font (one Docs draws in its own face, not a calibrated stand-in) or a device font the
 user has already granted Local Font Access to (never a prompt), at the weight drawn
 (regular or bold; a device font's italic cut for italic text), cut to the characters
@@ -58,14 +58,14 @@ from our origin only when a page needs them; the build ships one copy of each, s
 with Sheets and the PDF editor. Each family in an element's computed `font-family`
 maps to a face family, in order:
 
-| Document family                                                   | Embedded face        |
-| ----------------------------------------------------------------- | -------------------- |
-| An GladOffice or granted, embeddable device font                     | that font (subsets)  |
-| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito              |
-| Cambria, Caladea                                                  | Caladea              |
-| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono      |
-| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans      |
-| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif     |
+| Document family                                                   | Embedded face           |
+| ----------------------------------------------------------------- | ----------------------- |
+| A GladOffice or granted, embeddable device font                   | that font (subsets)     |
+| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito                 |
+| Cambria, Caladea                                                  | Caladea                 |
+| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono         |
+| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans         |
+| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif        |
 | CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | GladOffice Noto Sans SC |
 
 The CJK face is the GladOffice Noto Sans SC through `sfntBytes`, cut to the document's

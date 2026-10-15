@@ -12,7 +12,9 @@ export async function loadDocumentSubsets(text: string): Promise<void> {
       let load = pending.get(family)
       if (!load) {
         load = document.fonts.load(`16px ${JSON.stringify(family)}`, text).catch(() => {
-          console.warn(`GladOffice: ${family} is unavailable; the browser will use a local fallback.`)
+          console.warn(
+            `GladOffice: ${family} is unavailable; the browser will use a local fallback.`,
+          )
           return []
         })
         pending.set(family, load)

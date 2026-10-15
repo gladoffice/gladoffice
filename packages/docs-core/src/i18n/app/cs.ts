@@ -521,7 +521,8 @@ export const cs = {
   appOpenPwdBody: '„{name}“ je chráněn heslem. Pro otevření zadejte heslo.',
   appOpenPwdPlaceholder: 'Zadejte heslo pro otevření',
   appDocsPasswordCancelled: 'Dokument nebyl otevřen: vyžaduje heslo.',
-  appDocsEncryptionUnsupported: 'Tento soubor Word používá šifrování, které GladOffice nepodporuje.',
+  appDocsEncryptionUnsupported:
+    'Tento soubor Word používá šifrování, které GladOffice nepodporuje.',
   appDocsSavedWithoutPassword:
     'Soubor {format} byl uložen bez hesla: heslo lze zachovat pouze ve formátech Word.',
   appDocsStillOpening: 'Dokument se ještě otevírá. Zkuste uložit znovu, až se načte.',

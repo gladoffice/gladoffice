@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app hosts the same static build as gladoffice.org. Native code only
+// The desktop app hosts the same static build as gladoffice.com. Native code only
 // reads and writes the files the user picked or opened from the system; every
 // editor runs in the webview.
 use std::path::{Path, PathBuf};

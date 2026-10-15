@@ -4,7 +4,7 @@
  * per family and weight is read from the document before the pages render, and
  * `sfntBytes` gives subsets of the GladOffice font or of a granted, embeddable device font.
  * An Office family without device bytes draws in its metric-compatible face (office.ts).
- * A character an GladOffice font lacks the script of draws in its script fallback (fonts.md,
+ * A character a GladOffice font lacks the script of draws in its script fallback (fonts.md,
  * Script fallback; `usage` counts it there). CJK characters fall back to the GladOffice
  * Noto CJK families. Text with no face (a deck's
  * own fonts, a device font without bytes) stays in the page picture, in its own look;
@@ -86,7 +86,7 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
     const [family = '', ...rest] = familyList(style.fontFamily)
     if (isDeckFont(family)) return []
-    // the script fallbacks the list names (an GladOffice font's), at the run's weight
+    // the script fallbacks the list names (a GladOffice font's), at the run's weight
     const fallbacks = rest.flatMap((f) => own.get(key(f, weight)) ?? [])
     // the subset faces are upright: italic text in them is drawn slanted, but an Office
     // family keeps its metric-compatible italic face

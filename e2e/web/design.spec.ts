@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Design (the artboard editor): templates on Home open as designs, a blank
-// design starts from Home, and both save as .gladoffice files.
+// design starts from Home, and both save as .glad files.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
@@ -40,7 +40,7 @@ async function saveDesign(page: Page, testInfo: import('@playwright/test').TestI
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
-  expect(download.suggestedFilename()).toMatch(/\.gladoffice$/)
+  expect(download.suggestedFilename()).toMatch(/\.glad$/)
   return JSON.parse(await readFile(path, 'utf8')) as { pages?: unknown[] }
 }
 
@@ -49,7 +49,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('a template opens as a design and saves as gladoffice', async ({ page }, testInfo) => {
+test('a template opens as a design and saves as .glad', async ({ page }, testInfo) => {
   const strip = page.locator('.templates-section')
   await expect(strip).toBeVisible({ timeout: 15_000 })
   await strip.getByTestId('template-card').first().click()
@@ -68,28 +68,54 @@ test('a blank design starts from Home', async ({ page }, testInfo) => {
   expect(saved.pages?.length).toBe(1)
 })
 
-test('a new deck saves as Untitled presentation.gladoffice', async ({ page }, testInfo) => {
+test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
   await editor(page, 'slides')
-  const saved = await saveDownload(page, testInfo, 'deck.gladoffice')
-  expect(saved.download.suggestedFilename()).toBe('Untitled presentation.gladoffice')
+  const saved = await saveDownload(page, testInfo, 'deck.glad')
+  expect(saved.download.suggestedFilename()).toBe('Untitled presentation.glad')
 })
 
-test('an .gladoffice file reopens in the editor its kind names', async ({ page }, testInfo) => {
+test('a .glad file reopens in the editor its kind names', async ({ page }, testInfo) => {
   for (const [button, kind, name] of [
-    ['New Slides', 'slides', 'Talk.gladoffice'],
-    ['New Design', 'design', 'Poster.gladoffice'],
+    ['New Slides', 'slides', 'Talk.glad'],
+    ['New Design', 'design', 'Poster.glad'],
   ] as const) {
     await page.getByRole('button', { name: button, exact: true }).click()
     await editor(page, kind)
     const saved = await saveDownload(page, testInfo, name)
-    expect(saved.download.suggestedFilename()).toMatch(/\.gladoffice$/)
+    expect(saved.download.suggestedFilename()).toMatch(/\.glad$/)
     const doc = JSON.parse(saved.bytes.toString('utf8')) as { kind?: string }
     expect(doc.kind === 'deck').toBe(kind === 'slides')
     await closeActive(page)
     await openFile(page, saved.path)
     await editor(page, kind)
     await expect(page.locator(`.tab.${kind}[aria-selected="true"]`)).toHaveCount(1)
+    await closeActive(page)
+  }
+})
+
+test('a legacy .gladoffice file still opens in the editor its kind names', async ({
+  page,
+}, testInfo) => {
+  for (const [kind, name] of [
+    ['slides', 'Talk.gladoffice'],
+    ['design', 'Poster.gladoffice'],
+  ] as const) {
+    const doc = {
+      ...createDocument({ name: name.replace('.gladoffice', ''), width: 1920, height: 1080 }),
+      ...(kind === 'slides' ? { kind: 'deck' } : {}),
+    }
+    await dropFile(page, name, Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+    await editor(page, kind)
+    await expect(page.locator(`.tab.${kind}[aria-selected="true"]`)).toHaveCount(1)
+    // saving writes the new format (docs/spec/editors.md, Design)
+    const next = page.waitForEvent('download')
+    await page.keyboard.press('Control+s')
+    const download = await next
+    expect(download.suggestedFilename()).toBe(name.replace('.gladoffice', '.glad'))
+    const path = testInfo.outputPath(download.suggestedFilename())
+    await download.saveAs(path)
+    expect(JSON.parse(await readFile(path, 'utf8')).kind === 'deck').toBe(kind === 'slides')
     await closeActive(page)
   }
 })
@@ -225,7 +251,7 @@ async function fontDesign(page: Page, texts: [string, string][]) {
   )
   await dropFile(
     page,
-    'Fonts.gladoffice',
+    'Fonts.glad',
     Buffer.from(JSON.stringify(doc)),
     'application/vnd.gladoffice+json',
   )
@@ -259,7 +285,7 @@ test("a JPG export shows the page's own background colour", async ({ page }, tes
   doc.pages[0]!.background = '#1d4ed8'
   await dropFile(
     page,
-    'Blue.gladoffice',
+    'Blue.glad',
     Buffer.from(JSON.stringify(doc)),
     'application/vnd.gladoffice+json',
   )
@@ -575,13 +601,13 @@ test('a design in Recent files shows a thumbnail of its first page', async ({ pa
   doc.pages[0]!.background = '#d33922'
   await dropFile(
     page,
-    'Thumbnail.gladoffice',
+    'Thumbnail.glad',
     Buffer.from(JSON.stringify(doc)),
     'application/vnd.gladoffice+json',
   )
   await designReady(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  const row = page.locator('.recent-files li', { hasText: 'Thumbnail.gladoffice' })
+  const row = page.locator('.recent-files li', { hasText: 'Thumbnail.glad' })
   const thumbnail = row.locator('img.recent-thumbnail')
   await expect(thumbnail).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 30_000 })
   // drawn from the page: its middle is the page's red
@@ -599,6 +625,6 @@ test('a design in Recent files shows a thumbnail of its first page', async ({ pa
   // a reload shows the stored picture
   await page.reload()
   await expect(
-    page.locator('.recent-files li', { hasText: 'Thumbnail.gladoffice' }).locator('img'),
+    page.locator('.recent-files li', { hasText: 'Thumbnail.glad' }).locator('img'),
   ).toHaveAttribute('src', /^data:image\/jpeg/)
 })

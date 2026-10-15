@@ -35,7 +35,7 @@ describe('file routing', () => {
     ['Binary.xlsb', 'sheets'],
     ['Libre.ods', 'sheets'],
     ['Scan.PDF', 'pdf'],
-    ['Poster.GLADOFFICE', 'design'],
+    ['Poster.GLAD', 'design'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
@@ -57,9 +57,9 @@ describe('file routing', () => {
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
   })
-  it('an .gladoffice deck opens in Slides and every other kind in Design', () => {
+  it('a .glad deck opens in Slides and every other kind in Design', () => {
     const file = (doc: object) => ({
-      name: 'Talk.gladoffice',
+      name: 'Talk.glad',
       mimeType: 'application/vnd.gladoffice+json',
       bytes: new TextEncoder().encode(JSON.stringify(doc)),
     })
@@ -69,6 +69,13 @@ describe('file routing', () => {
     // a text that only mentions a deck is not one
     const quoted = { schema: 3, pages: [{ elements: [{ text: '"kind":"deck"' }] }] }
     expect(kindForFile(file(quoted))).toBe('design')
+  })
+  it('a legacy .gladoffice file or type is a design file', () => {
+    expect(fileKind('Poster.gladoffice')).toBe('design')
+    expect(fileKind('poster', 'application/vnd.gladoffice+json')).toBe('design')
+    expect(supportedExtensions).toContain('.gladoffice')
+    const deck = new TextEncoder().encode(JSON.stringify({ schema: 3, kind: 'deck', pages: [] }))
+    expect(kindForFile({ name: 'Talk.gladoffice', mimeType: '', bytes: deck })).toBe('slides')
   })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
@@ -88,8 +95,8 @@ describe('file routing', () => {
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
-    expect(supportedExtensions).toContain('.gladoffice')
-    expect(fileKind('poster.gladoffice')).toBe('design')
+    expect(supportedExtensions).toContain('.glad')
+    expect(fileKind('poster.glad')).toBe('design')
   })
 })
 

@@ -32,7 +32,7 @@ the whole list. Device fonts follow fonts.md: common ones are found by the probe
 without a prompt, and every installed font is listed only after the "Show all fonts
 on this device" row is clicked; a denial is not remembered, so the next click asks
 again. Latin choices only change the Latin slot; East Asian choices (an East Asian
-name, or an GladOffice font for Chinese, Japanese or Korean) update both slots. Enter
+name, or a GladOffice font for Chinese, Japanese or Korean) update both slots. Enter
 on an unchanged font leaves latent Latin formatting intact. A size commit normalizes
 mixed runs. Text-style patches preserve unrelated per-run formatting.
 
@@ -78,7 +78,7 @@ Acceptance criteria (test names):
 - `the ribbon font box applies an Office font that is not installed`
 - delegates size steps to the persistent controller and preserves explicit size commits
 - keeps the font box focused while the shared picker is open
-- `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
+- `picking a GladOffice font in Docs renders it and keeps calibrated families' layout`
 - `a document naming GladOffice fonts loads them on open and leaves them out of the missing-font notice`
 - Docs font list previews only the rows near the viewport (browser guard)
 - Docs Font dialog font list previews only the rows near the viewport (browser guard)

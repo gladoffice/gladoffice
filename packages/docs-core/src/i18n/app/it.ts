@@ -528,7 +528,8 @@ export const it = {
   appOpenPwdBody: '«{name}» è protetto da una password. Inserisci la password per aprirlo.',
   appOpenPwdPlaceholder: 'Inserisci la password di apertura',
   appDocsPasswordCancelled: 'Il documento non è stato aperto: è necessaria la sua password.',
-  appDocsEncryptionUnsupported: 'Questo file Word usa una crittografia non supportata da GladOffice.',
+  appDocsEncryptionUnsupported:
+    'Questo file Word usa una crittografia non supportata da GladOffice.',
   appDocsSavedWithoutPassword:
     'Il file {format} è stato salvato senza password: solo i formati Word possono conservarla.',
   appDocsStillOpening:

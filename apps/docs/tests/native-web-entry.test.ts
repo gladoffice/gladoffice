@@ -486,7 +486,9 @@ it('Docs browser entry handles iframe saved events and rejects foreign acknowled
   expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Foreign.docx')
   const receipt = { ...captured, name: 'Event rename.docx', lastModified: 5678 }
   flushSync(() =>
-    window.dispatchEvent(new CustomEvent('gladoffice-save-complete', { detail: { file: receipt } })),
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file: receipt } }),
+    ),
   )
   await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith(receipt.name))
   expect(await view.handle.save()).toEqual(receipt)
@@ -551,7 +553,9 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   const editor = await editorReady()
   const captured = await view.handle.save()
   const hooks = addWindow.mock.calls.filter(([type]) =>
-    ['gladoffice-save-complete', 'gladoffice-lang-changed', 'gladoffice-theme-changed'].includes(type),
+    ['gladoffice-save-complete', 'gladoffice-lang-changed', 'gladoffice-theme-changed'].includes(
+      type,
+    ),
   )
   expect(hooks.length).toBeGreaterThan(0)
   await view.dispose()
@@ -1544,6 +1548,7 @@ it('Docs browser entry shows an HTML altChunk', async () => {
   expect((await view.handle.save()).bytes).toEqual(file.bytes)
 })
 
+// the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 function encryptedFile(): OfficeFile {
   const here = dirname(fileURLToPath(import.meta.url))

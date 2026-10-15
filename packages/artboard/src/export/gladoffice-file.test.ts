@@ -8,7 +8,7 @@ import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
 import type { ImageElement, LineElement, ShapeElement, TableElement, TextElement } from '../types'
 
-describe('.gladoffice round trip', () => {
+describe('.glad round trip', () => {
   it('serializes and parses back an equivalent document', () => {
     const doc = createDocument({ name: 'My Poster', width: 800, height: 600 })
     doc.pages[0].elements.push(createText({ text: 'hi' }), createShape({}))
@@ -73,7 +73,7 @@ describe('.gladoffice round trip', () => {
       }),
     ],
   ])('rejects %s', (_label, text) => {
-    expect(() => parseGladOfficeFile(text)).toThrow('Not a valid .gladoffice design file')
+    expect(() => parseGladOfficeFile(text)).toThrow('Not a valid .glad design file')
   })
 })
 
@@ -122,7 +122,7 @@ describe('parseGladOfficeFile drops unsafe or malformed new fields', () => {
   })
 })
 
-describe('page comments in .gladoffice', () => {
+describe('page comments in .glad', () => {
   it('keeps well-formed comments and drops malformed or far-off ones', () => {
     const doc = createDocument({ name: 'c', width: 100, height: 100 })
     const ok = { id: 'a', author: 'Ada', text: 'hi', at: '2026-10-01T00:00:00Z', x: 10, y: 20 }
@@ -148,7 +148,7 @@ describe('page comments in .gladoffice', () => {
   })
 })
 
-describe('pictures in .gladoffice', () => {
+describe('pictures in .glad', () => {
   it('a picture loads only from the file itself or our origin, never from another site', () => {
     const kept = ['', 'data:image/png;base64,AAAA', 'blob:http://x/1', '/templates/a.webp']
     const dropped = [
@@ -166,7 +166,7 @@ describe('pictures in .gladoffice', () => {
   })
 })
 
-describe('.gladoffice text runs', () => {
+describe('.glad text runs', () => {
   const textDoc = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({
       schema: 3,
@@ -255,7 +255,7 @@ describe('.gladoffice text runs', () => {
   })
 })
 
-describe('untrusted .gladoffice values that reach markup', () => {
+describe('untrusted .glad values that reach markup', () => {
   const evil = '400"/><script>alert(1)</script><x a="'
   const fileWith = (elements: unknown[], extra: Record<string, unknown> = {}) =>
     JSON.stringify({
@@ -267,7 +267,7 @@ describe('untrusted .gladoffice values that reach markup', () => {
       ...extra,
     })
 
-  it('a crafted font weight in an .gladoffice file cannot inject markup into the SVG export', () => {
+  it('a crafted font weight in a .glad file cannot inject markup into the SVG export', () => {
     const text = { ...createText({ id: 't', text: 'hi' }), fontWeight: evil }
     const table = { ...createTable({ rows: 1, cols: 1 }), fontWeight: evil }
     const layouts = [
@@ -292,7 +292,7 @@ describe('untrusted .gladoffice values that reach markup', () => {
     }
   })
 
-  it('crafted picture filters in an .gladoffice file cannot inject markup into the SVG export', () => {
+  it('crafted picture filters in a .glad file cannot inject markup into the SVG export', () => {
     const image = createImage({ id: 'i', src: 'data:image/png;base64,AAAA' })
     const filters = { ...image.filters, brightness: '1%" onload="alert(2)', blur: Infinity }
     const doc = parseGladOfficeFile(fileWith([{ ...image, filters }]))
@@ -303,7 +303,7 @@ describe('untrusted .gladoffice values that reach markup', () => {
     expect((junk.pages[0].elements[0] as ImageElement).filters).toEqual(image.filters)
   })
 
-  it('a crafted font family in an .gladoffice file is not a family', () => {
+  it('a crafted font family in a .glad file is not a family', () => {
     const family =
       "x', sans-serif; } body { background: url(https://evil.example/t.png) } :root { --z: 'y"
     const runs = [{ text: 'a', fontFamily: 'url(https://evil.example/f)' }, { text: 'b' }]
@@ -340,7 +340,7 @@ describe('untrusted .gladoffice values that reach markup', () => {
     expect((doc.pages[0].elements as ImageElement[]).map((el) => el.src)).toEqual(['', '', '', ''])
   })
 
-  it('crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style', () => {
+  it('crafted text metrics, alignment and picture corners in a .glad file cannot break out of a style', () => {
     const css = 'left;background:url(https://evil.example/t.png)'
     const text = {
       ...createText({ id: 't', text: 'x' }),
@@ -372,7 +372,7 @@ describe('untrusted .gladoffice values that reach markup', () => {
     expect(doc.guides).toEqual([{ orient: 'h', pos: 10 }])
   })
 
-  it('every colour from an .gladoffice file is a plain colour: a url() never reaches a style', () => {
+  it('every colour from a .glad file is a plain colour: a url() never reaches a style', () => {
     const url = 'url(https://evil.example/t.png)'
     const gradient = (color: string) => ({
       type: 'linear',

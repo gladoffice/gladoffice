@@ -621,7 +621,8 @@ describe('the translations tool', () => {
     expect(makeJob(t, 'zh', 'en')!.items.some((i: { key: string }) => i.key === 'name')).toBe(false)
     const items = (ja.items as { key: string; text: string }[]).map((i) => ({
       ...i,
-      translation: i.key === 'name' ? '春の GladOffice フェア' : i.key === 'p1/t2' ? i.text : '春の市',
+      translation:
+        i.key === 'name' ? '春の GladOffice フェア' : i.key === 'p1/t2' ? i.text : '春の市',
     }))
     const job = { id: t.id, targetLang: 'ja', items }
     const result = translationFromJob(job, t, families)
@@ -935,7 +936,9 @@ describe('Japanese, Korean and Spanish typography in translations', () => {
     )
     expect(polish('"春" と ‘夏’', 'ja')).toBe('「春」と『夏』')
     expect(polish('Save as "PDF"', 'ja')).toBe('Save as "PDF"')
-    expect(polish('GladOffice 로 「디자인」 12 페이지', 'ko')).toBe('GladOffice 로 “디자인” 12 페이지')
+    expect(polish('GladOffice 로 「디자인」 12 페이지', 'ko')).toBe(
+      'GladOffice 로 “디자인” 12 페이지',
+    )
     expect(polish('"봄" 『여름』', 'ko')).toBe('“봄” ‘여름’')
     expect(polish('Diseña con "GladOffice"', 'es')).toBe('Diseña con «GladOffice»')
     expect(polish('Tom’s café', 'es')).toBe('Tom’s café')

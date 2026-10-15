@@ -62,7 +62,7 @@ const run = (text: string, fonts = '') =>
   `<w:r><w:rPr>${fonts}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`
 const calibri = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="SimSun"/>'
 const times = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'
-// an GladOffice font (docs/spec/fonts.md): embedded as itself
+// a GladOffice font (docs/spec/fonts.md): embedded as itself
 const lato = '<w:rFonts w:ascii="Lato" w:hAnsi="Lato"/>'
 // a 2 × 1 inch red picture
 const picture =

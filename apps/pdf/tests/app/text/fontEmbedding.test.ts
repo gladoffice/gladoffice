@@ -89,7 +89,7 @@ afterEach(() => {
 
 // WOFF2 decoding and the subsetter's first load take seconds on a busy machine
 describe('PDF editor fonts', { timeout: 30_000 }, () => {
-  it('the PDF editor embeds a subset of an GladOffice or device font, never the whole file', async () => {
+  it('the PDF editor embeds a subset of a GladOffice or device font, never the whole file', async () => {
     serveOwnOrigin();
     const carlito = repoFont('Carlito-Regular.ttf');
     grantDeviceFonts([

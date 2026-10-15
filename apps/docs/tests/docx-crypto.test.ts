@@ -9,6 +9,7 @@ import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { decryptDocx, DocxCryptoError, isEncryptedPackage } from '../src/web/docx-crypto'
 
+// the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) =>

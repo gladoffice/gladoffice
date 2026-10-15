@@ -7,7 +7,11 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { updateSelectedTableAttrs } from '@gladoffice/docs-core/editor/table-properties'
   import { setSelectedColumnWidth } from '@gladoffice/docs-core/editor/table-sizing'
-  import { moveCaretInTable, setCellProps, setRowProps } from '@gladoffice/docs-core/editor/table-ops'
+  import {
+    moveCaretInTable,
+    setCellProps,
+    setRowProps,
+  } from '@gladoffice/docs-core/editor/table-ops'
   import {
     applyTableValue,
     rowPatchFor,

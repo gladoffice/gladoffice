@@ -215,7 +215,7 @@ export default {
   'Best for sharing': 'साझा करने के लिए सर्वोत्तम',
   'Smaller file': 'छोटी फ़ाइल',
   'Print & multi-page': 'प्रिंट और बहु-पेज',
-  'Re-editable .gladoffice': 'दोबारा संपादन योग्य .gladoffice',
+  'Re-editable .glad': 'दोबारा संपादन योग्य .glad',
   Redo: 'फिर से करें',
   Insert: 'सम्मिलित करें',
   Edit: 'संपादित करें',

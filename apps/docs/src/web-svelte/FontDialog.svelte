@@ -183,7 +183,7 @@
         chain = strike ? chain.setMark('strike') : chain.unsetMark('strike')
       chain.run()
       target.view.dispatch(closeHistory(target.state.tr))
-      // after the marks: their chains are resolved before an GladOffice font's faces are declared
+      // after the marks: their chains are resolved before a GladOffice font's faces are declared
       loadGladOfficeFonts([
         ...(touched.has('fontLatin') ? [fontLatin] : []),
         ...(touched.has('fontEastAsia') ? [fontEastAsia] : []),

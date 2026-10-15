@@ -5,7 +5,11 @@ import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { collectFields, fieldRangeAt, setFieldInstr } from '@gladoffice/docs-core/editor/field-codes'
+import {
+  collectFields,
+  fieldRangeAt,
+  setFieldInstr,
+} from '@gladoffice/docs-core/editor/field-codes'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import FieldDialog from '../src/web-svelte/FieldDialog.svelte'

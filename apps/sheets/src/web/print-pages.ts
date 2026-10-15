@@ -206,7 +206,10 @@ function round(value: number): number {
 }
 
 /** The GladOffice families a print layout names (each cell's family comes first and quoted). */
-export function gladofficeFamilies(html: string, hosted: Readonly<Record<string, unknown>>): string[] {
+export function gladofficeFamilies(
+  html: string,
+  hosted: Readonly<Record<string, unknown>>,
+): string[] {
   const named = new Set(Array.from(html.matchAll(/font-family:\s*'([^']+)'/g), (m) => m[1]!))
   return [...named].filter((family) => hosted[family])
 }

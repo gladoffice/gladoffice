@@ -214,7 +214,7 @@ export default {
   'Best for sharing': '适合分享',
   'Smaller file': '文件更小',
   'Print & multi-page': '打印与多页',
-  'Re-editable .gladoffice': '可再次编辑的.gladoffice',
+  'Re-editable .glad': '可再次编辑的.glad',
   Redo: '重做',
   Insert: '插入',
   Edit: '编辑',

@@ -99,7 +99,7 @@ export function buildCommands(): Command[] {
         const size = Math.round(240 * k())
         insertElements([
           createQrImage(
-            { text: 'https://gladoffice.org', color: '#1f232d', background: '#ffffff' },
+            { text: 'https://gladoffice.com', color: '#1f232d', background: '#ffffff' },
             { width: size, height: size },
           ),
         ])

@@ -119,11 +119,11 @@ async function pick(view: { target: HTMLElement; props: FontGroupProps }, family
 const drawn = (editor: Editor) =>
   editor.view.dom.querySelector<HTMLElement>('span[style*="font-family"]')!.style.fontFamily
 
-it("picking an GladOffice font in Docs renders it and keeps calibrated families' layout", async () => {
+it("picking a GladOffice font in Docs renders it and keeps calibrated families' layout", async () => {
   const editor = makeEditor()
   const view = fontGroup(editor)
 
-  // an GladOffice font: the text draws in it and Docs loads it
+  // a GladOffice font: the text draws in it and Docs loads it
   const lato = await pick(view, 'Lato')
   lato.click()
   await tick()

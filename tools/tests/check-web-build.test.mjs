@@ -86,7 +86,7 @@ test("a site over the host's file limits fails the build check", () => {
 
 test('template content in a chunk fails the build check', () => {
   // either build: with a template site, or serving dist/templates/ itself
-  for (const templateSite of ['https://tmpl.gladoffice.org/', null]) {
+  for (const templateSite of ['https://tmpl0.gladoffice.com/', null]) {
     const build = { ...report([]), templateSite }
     assert.deepEqual(checkModuleGraph(build), [])
     for (const id of [

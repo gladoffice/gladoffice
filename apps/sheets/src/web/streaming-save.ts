@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
-import { parseRelationships, parseSheetElements } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  parseRelationships,
+  parseSheetElements,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { PartPatch, SheetRows } from '@gladoffice/xlsx-wasm'
 

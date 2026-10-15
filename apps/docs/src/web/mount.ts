@@ -387,7 +387,9 @@ export async function mountEditor(
         else window.dispatchEvent(new CustomEvent('gladoffice-open-request'))
       },
       requestNew() {
-        window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }))
+        window.dispatchEvent(
+          new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }),
+        )
       },
       async openCopy() {
         if (disposed) return

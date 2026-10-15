@@ -4,7 +4,7 @@
 
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
-hosted as static files on Cloudflare Pages at https://gladoffice.org and is also packaged
+hosted as static files on Cloudflare Pages at https://gladoffice.com and is also packaged
 as a desktop app (Tauri).
 
 This directory is the source of truth for behaviour. Change a spec before changing the
@@ -17,7 +17,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                  |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations   |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process          |
-| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding     |
+| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding  |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                     |
 
@@ -90,7 +90,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 - **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
   Web & App, Code & Text.
 - **Storage model.** Every editor works on files.
-  - Design, Web & App and Slides documents are saved as `.gladoffice` (an artboard JSON
+  - Design, Web & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.
   - Recent files and recovery copies live in IndexedDB, through `@gladoffice/platform`.
 

@@ -53,7 +53,10 @@ export function buildReadme({
   const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
   const lines: string[] = []
   lines.push(`# ${doc.name}`, '')
-  lines.push(`Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`, '')
+  lines.push(
+    `Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
+    '',
+  )
 
   lines.push('## Files', '')
   lines.push('| File | Contents |', '| --- | --- |')

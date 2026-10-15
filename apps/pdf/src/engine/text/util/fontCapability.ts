@@ -84,7 +84,7 @@ export function canToggleItalic(
  * A subset-embedded face only carries the characters the original document
  * used, so typing a new letter drops out of the reuse path. Mapping the run
  * straight to Helvetica there costs the document its typeface for the sake of
- * one character; when the real family is an GladOffice font or an installed one the
+ * one character; when the real family is a GladOffice font or an installed one the
  * user granted, completing the subset from that face keeps it.
  */
 export function fallbackFamilyFor(fontId: string): string {

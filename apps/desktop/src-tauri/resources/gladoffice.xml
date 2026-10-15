@@ -3,6 +3,7 @@
   <mime-type type="application/vnd.gladoffice+json">
     <comment>GladOffice document</comment>
     <sub-class-of type="application/json"/>
+    <glob pattern="*.glad"/>
     <glob pattern="*.gladoffice"/>
   </mime-type>
 </mime-info>

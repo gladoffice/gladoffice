@@ -293,7 +293,8 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v)
 }
 
-const TOML_HEADER = /^\s*\[\s*mcp_servers\s*\.\s*(?:"gladoffice"|'gladoffice'|gladoffice)\s*(\.[^\]]*)?\]/
+const TOML_HEADER =
+  /^\s*\[\s*mcp_servers\s*\.\s*(?:"gladoffice"|'gladoffice'|gladoffice)\s*(\.[^\]]*)?\]/
 
 /** `env` becomes the `[mcp_servers.gladoffice.env]` sub-table Codex reads its `env` map from. */
 function tomlTable(launch: McpLaunch): string {

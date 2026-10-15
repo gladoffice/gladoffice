@@ -909,7 +909,7 @@ export function App({
     const gridGrowthDispose = installGridGrowth(runtime)
     // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
     const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
-    // an GladOffice font a paste, AI edit or format painter brings in loads too
+    // a GladOffice font a paste, AI edit or format painter brings in loads too
     const mutationFontsDispose = installMutationFontLoads(runtime)
     // Load-time wrap-row measures queue until Univer's auto-height
     // interceptor exists (lifecycle Rendered).
@@ -1217,7 +1217,8 @@ export function App({
       runtime.univerAPI.Event.SheetEditEnded,
       () => {
         editingCellRef.current = false
-        if ('gladofficeWeb' in window) window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
+        if ('gladofficeWeb' in window)
+          window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
       },
     )
     const sheetDisposable = runtime.univerAPI.addEvent(

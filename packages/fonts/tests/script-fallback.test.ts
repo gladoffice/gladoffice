@@ -35,7 +35,7 @@ describe('script fallback', () => {
     expect(fallbackRuns('Noto Sans Arabic', 'دبي ٢٠٢٦')).toEqual([
       { text: 'دبي ٢٠٢٦', family: 'Noto Sans Arabic' },
     ])
-    // a family that is not an GladOffice font has no known coverage: the system decides
+    // a family that is not a GladOffice font has no known coverage: the system decides
     expect(fallbackRuns('Calibri', 'دبي 春')).toEqual([{ text: 'دبي 春', family: 'Calibri' }])
   })
 
@@ -65,7 +65,7 @@ describe('script fallback', () => {
     expect(new Set(FALLBACK_ORDER).size).toBe(new Set(SCRIPTS.map((s) => s.fallback)).size)
   })
 
-  it('an GladOffice family’s font-family list names the fallbacks; others keep the system’s', () => {
+  it('a GladOffice family’s font-family list names the fallbacks; others keep the system’s', () => {
     expect(fontStack('Noto Sans SC')).toBe(
       "'Noto Sans SC', 'Noto Sans', 'Noto Sans Arabic', 'Heebo', 'Noto Sans Thai', " +
         "'Noto Sans Devanagari', 'Noto Sans JP', 'Noto Sans KR', sans-serif",

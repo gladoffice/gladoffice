@@ -35,7 +35,7 @@ copies of important documents. Offline use requires assets to have been loaded
 and cached previously; opening an editor for the first time needs its assets.
 
 AI keys default to memory-only and can be remembered locally by explicit choice.
-They are never sent to an GladOffice server. The selected provider receives the
+They are never sent to a GladOffice server. The selected provider receives the
 content you submit and may charge for API use. Browser/provider CORS policies
 may prevent some custom endpoints. Do not expose your key on an untrusted host.
 

@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { groupValue } from '@gladoffice/xlsx-gateway/domain/pivot-grouping'
-import { growPivotDefinition, recomputePivotData } from '@gladoffice/xlsx-gateway/domain/pivot-engine'
+import {
+  growPivotDefinition,
+  recomputePivotData,
+} from '@gladoffice/xlsx-gateway/domain/pivot-engine'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 describe('groupValue', () => {

@@ -52,7 +52,9 @@ describe('shadows', () => {
         shadow: { x: 1, y: 1, blur: 2, color: '#000', sx: 99, kx: 'a', align: 'x' } as never,
       }),
     )
-    const [a, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements as { shadow?: object }[]
+    const [a, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements as {
+      shadow?: object
+    }[]
     expect(a!.shadow).toMatchObject({ sy: -0.23, kx: 13.34, align: 'b', inner: false })
     expect(b!.shadow).toEqual({ x: 1, y: 1, blur: 2, color: '#000' })
   })

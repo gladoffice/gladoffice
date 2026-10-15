@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A cell that gets an GladOffice font from a mutation (paste, AI edits, the format painter,
+// A cell that gets a GladOffice font from a mutation (paste, AI edits, the format painter,
 // undo and redo) loads it (docs/spec/fonts.md, Sheets).
 import type { ICellData, IStyleData, Nullable } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
@@ -72,7 +72,7 @@ describe('fonts a mutation brings in', () => {
     ).toEqual([{ family: 'Noto Sans SC', bold: true, text: '你好' }])
   })
 
-  it('a cell made bold in an GladOffice font loads its bold face', () => {
+  it('a cell made bold in a GladOffice font loads its bold face', () => {
     // the family comes from the cell's resolved style, here the workbook default font
     const now = { cell: { v: 'Bold', s: 'boldOnly' }, style: { ff: 'Lobster Two', bl: 1 } }
     const rich: ICellData = {

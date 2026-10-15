@@ -126,7 +126,9 @@ it('sheet apply refreshes the caches of shared formula followers', async () => {
 
 it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {
   // B1 is independent; D1 depends on the edit through C1
-  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', '=A1*2', '=GLADOFFICE_UNKNOWN(C1)']])
+  const file = await book(tempDir(), [
+    [2, '=GLADOFFICE_UNKNOWN(5)', '=A1*2', '=GLADOFFICE_UNKNOWN(C1)'],
+  ])
   const zip = await JSZip.loadAsync(readFileSync(file))
   const name = 'xl/worksheets/sheet1.xml'
   let xml = await zip.file(name)!.async('string')

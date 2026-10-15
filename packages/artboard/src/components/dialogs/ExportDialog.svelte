@@ -40,7 +40,7 @@
     { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
-    { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .gladoffice', icon: FileBox },
+    { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
   ]
 
   /** what the HTML export becomes, by document kind */
@@ -171,7 +171,7 @@
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
-          `${name}.gladoffice`,
+          `${name}.glad`,
         )
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {

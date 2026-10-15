@@ -106,7 +106,7 @@ describe('PPTX export', () => {
     ]
     doc.pages[0]!.elements.push(
       text,
-      // a family that is not an GladOffice font keeps its runs: PowerPoint falls back itself
+      // a family that is not a GladOffice font keeps its runs: PowerPoint falls back itself
       createText({ text: 'دبي 春', fontFamily: 'Segoe UI' }),
     )
     const opened = await openPptx((await exportPptx(doc)).bytes)

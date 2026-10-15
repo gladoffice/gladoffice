@@ -2,7 +2,7 @@
 /**
  * The font bytes a Docs PDF export embeds besides its metric-compatible faces
  * (docs/spec/docs-pdf-export.md, Faces), from `sfntBytes`: subsets of the document's
- * own families that the sheets draw (an GladOffice font Docs draws, or a device font the
+ * own families that the sheets draw (a GladOffice font Docs draws, or a device font the
  * user has already granted Local Font Access to; never a prompt), and of the GladOffice
  * Noto Sans SC for the CJK fallback. Each subset becomes a face of its own, served to
  * the face loader from memory under its own URL. The CJK fallback's subsets are shared
@@ -44,7 +44,7 @@ function familyBytes(wanted: Wanted): Promise<SfntResult> | null {
   const text = [...wanted.text].join('')
   const gladoffice = gladofficeFamily(wanted.family)
   if (gladoffice) return sfntBytes(gladoffice, weight, text)
-  // an GladOffice name Docs draws with a calibrated stand-in: not the face on the page
+  // a GladOffice name Docs draws with a calibrated stand-in: not the face on the page
   if (hostedFamily(wanted.family)) return null
   // a device font: its italic cut by name, its bold cut by weight
   return sfntBytes(wanted.italic ? `${wanted.family} Italic` : wanted.family, weight, text)
@@ -91,7 +91,7 @@ export async function exportFonts(
   )
   for (const [key, entry, result] of results) {
     if (!result?.ok) continue
-    // an GladOffice family without a bold weight is drawn bold synthetically, as on the page
+    // a GladOffice family without a bold weight is drawn bold synthetically, as on the page
     const gladoffice = gladofficeFamily(entry.family)
     const bold = entry.bold && (!gladoffice || HOSTED[gladoffice]!.weights.some((w) => w >= 600))
     // GladOffice faces are upright: italic text in them is drawn slanted, as on the page

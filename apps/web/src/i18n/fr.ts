@@ -147,7 +147,7 @@ export default {
   restored:
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
-  updateReady: 'Une mise à jour d’GladOffice est prête.',
+  updateReady: 'Une mise à jour de GladOffice est prête.',
   reload: 'Recharger',
   reloadConfirm:
     'Certains fichiers ont des modifications non enregistrées. Enregistrez votre travail avant de recharger. Recharger quand même ?',
@@ -241,7 +241,7 @@ export default {
   linkCopied: 'Lien copié.',
   copyLinkFailed: 'Impossible de copier le lien : {link}',
   templateNotFound: 'Ce lien ne mène à aucun modèle. Le modèle a peut-être été supprimé.',
-  aboutGladOffice: 'À propos d’GladOffice',
+  aboutGladOffice: 'À propos de GladOffice',
   versionLabel: 'Version {version}',
   aboutText:
     'Une suite bureautique gratuite qui fonctionne dans votre navigateur. Vos fichiers restent sur votre appareil.',

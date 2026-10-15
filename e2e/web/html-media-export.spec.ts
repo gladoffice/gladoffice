@@ -44,7 +44,7 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   deck.pages.push(second)
   await dropFile(
     page,
-    'Media.gladoffice',
+    'Media.glad',
     Buffer.from(JSON.stringify(deck)),
     'application/vnd.gladoffice+json',
   )

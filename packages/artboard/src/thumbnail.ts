@@ -8,7 +8,7 @@ import { rasterizePage } from './export/rasterize'
 import { blobToDataUrl } from './export/images'
 import { ensureDocumentFonts } from './fonts/loader'
 
-/** A JPEG data URL of the first page of an `.gladoffice` file, `width` pixels wide. */
+/** A JPEG data URL of the first page of a `.glad` file, `width` pixels wide. */
 export async function designThumbnail(bytes: Uint8Array, width = 192): Promise<string> {
   const doc = parseGladOfficeFile(new TextDecoder().decode(bytes))
   const page = doc.pages[0]!

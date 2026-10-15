@@ -133,7 +133,9 @@ describe('service worker across a release', () => {
     // a missing template is never kept
     next.network.mockResolvedValue(new Response('', { status: 404 }))
     await next.get('templates/gone.json')
-    expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(false)
+    expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(
+      false,
+    )
   })
 
   it('answers a build file before its cached copy is stored', async () => {

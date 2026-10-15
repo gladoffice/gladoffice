@@ -14,7 +14,9 @@ vi.mock('react', () => {
   throw new Error('Svelte Paste Special must not load React')
 })
 const insertImage = vi.hoisted(() => vi.fn(async () => true))
-vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({ insertImageFromDataUrl: insertImage }))
+vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({
+  insertImageFromDataUrl: insertImage,
+}))
 const disposers: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   for (const dispose of disposers.splice(0).reverse()) await dispose()

@@ -75,7 +75,7 @@ export function pickerRows(input: PickerInput): PickerRow[] {
     for (const family of families) rows.push({ kind: 'font', group: name, family })
     rows.push(...extra)
   }
-  // an GladOffice family draws in its GladOffice face wherever it is installed too
+  // a GladOffice family draws in its GladOffice face wherever it is installed too
   for (const family of Object.keys(HOSTED)) seen.add(family.toLowerCase())
   const device = input.filtering
     ? []

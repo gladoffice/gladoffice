@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { appendEndnotesBlock, noteAreaPlacement, pageTextEnds } from '@gladoffice/docs-core/pagination'
+import {
+  appendEndnotesBlock,
+  noteAreaPlacement,
+  pageTextEnds,
+} from '@gladoffice/docs-core/pagination'
 import type { BlockBox, PageNoteItem, PageSlice } from '@gladoffice/docs-core/pagination-types'
 
 const el = (marginBottomPx = 0): HTMLElement => {

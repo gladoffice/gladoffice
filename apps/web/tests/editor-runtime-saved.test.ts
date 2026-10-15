@@ -49,14 +49,14 @@ it('an island editor hears about the saved file through its handle and the save 
     await vi.waitFor(() => expect(state.mounted).toBe(true))
     const file: OfficeFile = {
       id: 'poster',
-      name: 'Poster v2.gladoffice',
+      name: 'Poster v2.glad',
       bytes: new Uint8Array([123, 125]),
       mimeType: 'application/json',
       lastModified: 1,
     }
     channel.port1.postMessage({ type: 'saved', file, clean: true })
     await vi.waitFor(() => expect(state.saved).toHaveBeenCalledOnce())
-    expect(state.saved.mock.calls[0]![0]).toMatchObject({ id: 'poster', name: 'Poster v2.gladoffice' })
+    expect(state.saved.mock.calls[0]![0]).toMatchObject({ id: 'poster', name: 'Poster v2.glad' })
     // editors that listen for the event (Docs, Sheets, PDF) still get it, with `clean`
     expect(events).toEqual([expect.objectContaining({ clean: true })])
   } finally {

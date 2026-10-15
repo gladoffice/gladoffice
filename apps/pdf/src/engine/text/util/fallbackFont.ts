@@ -10,7 +10,7 @@ import { isBoldFamily, isItalicFamily } from '@/engine/text/util/fontFamily';
 import { setCharcodesOn } from '../charcode/charcodeRegistry';
 
 // Text in a subset the editor made (docs/spec/fonts.md, PDF editor): the chosen
-// family's face (an GladOffice or device font) or the Unicode fallback. Preparing a
+// family's face (a GladOffice or device font) or the Unicode fallback. Preparing a
 // subset is async (`ensureFamilyFont`, `ensureFontsForText`); emitting is not, so
 // it reads what was prepared and returns 0 when nothing draws the text.
 

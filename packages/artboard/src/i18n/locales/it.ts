@@ -216,7 +216,7 @@ export default {
   'Best for sharing': 'Ideale per condividere',
   'Smaller file': 'File più leggero',
   'Print & multi-page': 'Stampa e multipagina',
-  'Re-editable .gladoffice': '.gladoffice modificabile',
+  'Re-editable .glad': '.glad modificabile',
   Redo: 'Ripristina',
   Insert: 'Inserisci',
   Edit: 'Modifica',

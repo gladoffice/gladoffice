@@ -17,7 +17,7 @@ export interface ThumbnailCache {
 /** Larger designs keep the file-type tile: drawing them would take too long. */
 export const THUMBNAIL_MAX_BYTES = 20 * 1024 * 1024
 export const hasThumbnail = (file: OfficeFile, maxBytes = THUMBNAIL_MAX_BYTES) =>
-  /\.gladoffice$/i.test(file.name) && file.bytes.byteLength <= maxBytes
+  /\.(?:glad|gladoffice)$/i.test(file.name) && file.bytes.byteLength <= maxBytes
 const stampOf = (file: OfficeFile) => `${file.lastModified}:${file.bytes.byteLength}`
 
 export class Thumbnails {

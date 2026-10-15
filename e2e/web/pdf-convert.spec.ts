@@ -79,7 +79,9 @@ test('pdf images convert to a new file, export and print', async ({ page }) => {
   await expect(original.getByTestId('print-frame')).toBeAttached()
   await expect
     .poll(() =>
-      page.evaluate(() => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted),
+      page.evaluate(
+        () => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted,
+      ),
     )
     .toBe(1)
   await expect(

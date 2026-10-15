@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Charts (docs/spec/editors.md, Charts): data edits, undo and the .gladoffice format.
+// Charts (docs/spec/editors.md, Charts): data edits, undo and the .glad format.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
@@ -58,7 +58,8 @@ describe('gladoffice keeps charts and drops malformed data', () => {
     c.legend = 'sideways'
     c.palette = 'neon'
     c.title = { html: '<b>x</b>' }
-    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement).chart
+    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement)
+      .chart
     expect(fixed.series[0]!.values).toEqual([null, null, 3, null])
     expect(fixed.series[0]!.color).toBeUndefined()
     expect(fixed.legend).toBe('bottom')

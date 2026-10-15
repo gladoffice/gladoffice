@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The GladOffice editor contract for the artboard editor (docs/spec/architecture.md):
- * `mountEditor(container, context)` opens an `.gladoffice` file (or a blank design, or a design
+ * `mountEditor(container, context)` opens a `.glad` file (or a blank design, or a design
  * made from a template) in the host page and returns an `EditorHandle`.
  */
 import { layoutElements, layoutsOf } from './layouts/layouts'
@@ -24,7 +24,7 @@ import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 
-/** Media type of `.gladoffice` files (a JSON snapshot of the design). */
+/** Media type of `.glad` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 
@@ -127,10 +127,10 @@ const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080
 
 let active: { dispose: () => void } | null = null
 
-/** File name for a design title: the `.gladoffice` extension is added once. */
+/** File name for a design title: the `.glad` extension is added once. */
 export function gladofficeFileName(title: string): string {
   const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || UNTITLED_DESIGN
-  return /\.gladoffice$/i.test(cleaned) ? cleaned : `${cleaned}.gladoffice`
+  return /\.glad$/i.test(cleaned) ? cleaned : `${cleaned}.glad`
 }
 
 /** a plain copy of the store's document (no state proxies) */
@@ -289,7 +289,8 @@ export async function mountEditor(
   const pptx = !!source
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
-  let fileName = opened?.name ?? context.file?.name
+  // a file saved before GladOffice (.gladoffice) saves as .glad (docs/spec/editors.md, Design)
+  let fileName = (opened?.name ?? context.file?.name)?.replace(/\.gladoffice$/i, '.glad')
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null

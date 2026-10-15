@@ -35,7 +35,7 @@ async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
 }
 
 /**
- * An GladOffice family: its files are cut by unicode-range, so each file the text touches
+ * A GladOffice family: its files are cut by unicode-range, so each file the text touches
  * gives one subset (a font cannot be merged back from its shards). Each character goes
  * to the file the browser draws it from: the last declared one whose range covers it.
  */

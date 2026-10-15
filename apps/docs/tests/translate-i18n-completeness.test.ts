@@ -3,7 +3,11 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { TRANSLATE_LANGS, appLangKey, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
+import {
+  TRANSLATE_LANGS,
+  appLangKey,
+  ribbonLangKey,
+} from '@gladoffice/docs-core/ai/translate-langs'
 
 /**
  * The menu is driven by the key list, not by what the locale files contain, so

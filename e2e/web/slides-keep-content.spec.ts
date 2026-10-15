@@ -81,7 +81,7 @@ test("applying a presentation template keeps a deck's content", async ({ page },
 
   // the bullets were fitted before their slide was drawn: Pretext ran in the page (the
   // canvas shrinks only boxes that already shrink, and this slide was never shown)
-  const saved = await saveDownload(page, testInfo, 'kept.gladoffice')
+  const saved = await saveDownload(page, testInfo, 'kept.glad')
   type Text = { type: string; text?: string; autofit?: string; fontScale?: number }
   const doc = JSON.parse(saved.bytes.toString('utf8')) as { pages: { elements: Text[] }[] }
   const bullets = doc.pages[1]!.elements.find((e) => e.text?.includes('Point 20'))!

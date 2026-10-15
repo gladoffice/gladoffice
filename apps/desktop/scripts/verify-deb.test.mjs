@@ -24,6 +24,7 @@ const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
   <mime-type type="application/vnd.gladoffice+json">
     <comment>GladOffice document</comment>
     <sub-class-of type="application/json"/>
+    <glob pattern="*.glad"/>
     <glob pattern="*.gladoffice"/>
   </mime-type>
 </mime-info>
@@ -152,7 +153,7 @@ for (const [name, options, expected] of [
 
 for (const [name, customMime] of [
   ['missing', null],
-  ['wrong glob', mimeDefinition.replace('*.gladoffice', '*.json')],
+  ['wrong glob', mimeDefinition.replace('*.glad', '*.json')],
   ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice+json', 'json')],
   ['malformed XML', mimeDefinition.replace('</mime-info>', '')],
 ]) {
@@ -279,6 +280,10 @@ test(
         timeout: 10000,
       })
       assert.equal(result.status, 0, result.stderr)
+      assert.match(
+        readFileSync(join(directory, 'globs2'), 'utf8'),
+        /^50:application\/vnd\.gladoffice\+json:\*\.glad$/m,
+      )
       assert.match(
         readFileSync(join(directory, 'globs2'), 'utf8'),
         /^50:application\/vnd\.gladoffice\+json:\*\.gladoffice$/m,

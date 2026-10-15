@@ -289,7 +289,7 @@ export function tableGrid(t: TableElement): string {
   ])
 }
 
-/** Validate optional .gladoffice metadata here because the core .gladoffice reader treats it as opaque. */
+/** Validate optional .glad metadata here because the core .glad reader treats it as opaque. */
 function fragment(value: unknown, tags: readonly string[]): boolean {
   if (value === undefined) return true
   if (typeof value !== 'string' || XMLValidator.validate(value) !== true) return false

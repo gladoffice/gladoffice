@@ -70,7 +70,7 @@ function container() {
 }
 
 describe('mountEditor', () => {
-  it('mounts a blank design, edits it and saves it as .gladoffice bytes', async () => {
+  it('mounts a blank design, edits it and saves it as .glad bytes', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Flyer')
@@ -87,7 +87,7 @@ describe('mountEditor', () => {
     handle.saved?.(file)
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
-    expect(file.name).toBe('Flyer.gladoffice')
+    expect(file.name).toBe('Flyer.glad')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
     const doc = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
     expect(doc.width).toBe(800)
@@ -124,7 +124,7 @@ describe('mountEditor', () => {
     find(/Create copies \(1\)/).click()
     await vi.waitFor(() => expect(openNew).toHaveBeenCalledTimes(1))
     const file = openNew.mock.calls[0]![0] as OfficeFile
-    expect(file.name).toMatch(/^Post — .+\.gladoffice$/)
+    expect(file.name).toMatch(/^Post — .+\.glad$/)
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
     const copy = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
     expect([copy.width, copy.height]).toEqual([1080, 1920])
@@ -183,13 +183,13 @@ describe('mountEditor', () => {
     const saved = await first.save()
     first.dispose()
 
-    const file: OfficeFile = { ...saved, id: 'file-1', name: 'poster.gladoffice' }
+    const file: OfficeFile = { ...saved, id: 'file-1', name: 'poster.glad' }
     const ctx = context({ file })
     const handle = await mountEditor(container(), ctx)
     expect(editor.doc.pages[0].elements.map((e) => e.id)).toEqual(['kept'])
     const again = await handle.save()
     expect(again.id).toBe('file-1')
-    expect(again.name).toBe('poster.gladoffice')
+    expect(again.name).toBe('poster.glad')
     handle.dispose()
   })
 
@@ -219,16 +219,37 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('a legacy .gladoffice file opens and saves as .glad', async () => {
+    const first = await mountEditor(container(), context())
+    editor.addElements([createText({ id: 'kept', text: 'Kept' })])
+    const saved = await first.save()
+    first.dispose()
+
+    const file: OfficeFile = {
+      ...saved,
+      id: 'file-2',
+      name: 'poster.gladoffice',
+      mimeType: 'application/vnd.gladoffice+json',
+    }
+    const handle = await mountEditor(container(), context({ file }))
+    expect(editor.doc.pages[0].elements.map((e) => e.id)).toEqual(['kept'])
+    const again = await handle.save()
+    expect(again.id).toBe('file-2')
+    expect(again.name).toBe('poster.glad')
+    expect(again.mimeType).toBe(GLADOFFICE_MIME)
+    handle.dispose()
+  })
+
   it('rejects a file that is not a design', async () => {
     const bytes = new TextEncoder().encode('{"hello":1}')
     const file: OfficeFile = {
       id: 'x',
-      name: 'x.gladoffice',
+      name: 'x.glad',
       bytes,
       mimeType: GLADOFFICE_MIME,
       lastModified: 0,
     }
-    await expect(mountEditor(container(), context({ file }))).rejects.toThrow('.gladoffice')
+    await expect(mountEditor(container(), context({ file }))).rejects.toThrow('.glad')
   })
 
   it('switches language and theme live', async () => {
@@ -512,9 +533,9 @@ describe('saving and the unsaved state', () => {
     flushSync()
     const file = await handle.save({ background: true })
     flushSync()
-    expect(parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements).toHaveLength(
-      1,
-    )
+    expect(
+      parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements,
+    ).toHaveLength(1)
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()

@@ -12,7 +12,7 @@ const script = readFileSync(
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 it('the converter frame reports download progress as the bytes arrive', async () => {
-  const origin = 'https://gladoffice.org'
+  const origin = 'https://gladoffice.com'
   const parent = { postMessage: vi.fn() }
   const streams: Record<string, ReadableStreamDefaultController<Uint8Array>> = {}
   const part = (name: string) =>
@@ -70,7 +70,7 @@ it('the converter frame reports download progress as the bytes arrive', async ()
 })
 
 it('a job sent while LibreOffice starts reaches it on its message port', async () => {
-  const origin = 'https://gladoffice.org'
+  const origin = 'https://gladoffice.com'
   const parent = { postMessage: vi.fn() }
   const listeners: Array<(event: unknown) => void> = []
   // LibreOffice's end of the port: what the frame hands its main thread

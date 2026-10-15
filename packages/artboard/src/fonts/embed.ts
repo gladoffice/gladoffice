@@ -142,7 +142,7 @@ async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
   }
 }
 
-/** An GladOffice family: the faces of the weights used whose unicode-range covers the text. */
+/** A GladOffice family: the faces of the weights used whose unicode-range covers the text. */
 async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts): Promise<boolean> {
   const { fontFileUrl } = await import('@gladoffice/fonts/urls')
   const info = HOSTED[family]

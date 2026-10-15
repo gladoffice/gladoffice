@@ -76,7 +76,7 @@ test('a long outline preview lets the user scroll to its final line', async ({ p
   ]
   await dropFile(
     page,
-    'Long outline.gladoffice',
+    'Long outline.glad',
     Buffer.from(JSON.stringify(doc)),
     'application/vnd.gladoffice+json',
   )

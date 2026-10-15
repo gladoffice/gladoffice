@@ -7,7 +7,7 @@
  * drift. `validateTemplate` returns an array of human-readable error strings
  * (empty = valid) for a single parsed template; it does NOT prefix the filename
  * (callers add their own context). `validateDocument` applies the same page and
- * element rules to a saved design (.gladoffice), without the catalog metadata a
+ * element rules to a saved design (.glad), without the catalog metadata a
  * template needs (the gladoffice CLI's `design check`). The rules themselves are in
  * validate-rules.mjs (no Node APIs, shared with the browser); this module adds the
  * catalog read from the sources and the template-asset checks.
@@ -96,7 +96,7 @@ export function validateTemplate(t, fname, cat) {
   return errors
 }
 
-/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
+/** Validate one saved design document (.glad content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   return validateDocumentRules(doc, { checkAsset, ...cat })
 }

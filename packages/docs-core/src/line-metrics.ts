@@ -1000,9 +1000,19 @@ export function cssFontFamily(font: string, followAltName = true): string {
   // 'GladOffice *' entries are CJK-only local() aliases (fonts.css): the underlying
   // system faces draw Cyrillic/Greek fullwidth, so those scripts must pass through
   const JA_SANS = ['Yu Gothic', 'GladOffice Hiragino Sans', 'Meiryo', 'Noto Sans JP']
-  const JA_SERIF = ['Yu Mincho', 'GladOffice Hiragino Mincho', 'GladOffice MS Mincho', 'Noto Serif JP']
+  const JA_SERIF = [
+    'Yu Mincho',
+    'GladOffice Hiragino Mincho',
+    'GladOffice MS Mincho',
+    'Noto Serif JP',
+  ]
   const KO_SANS = ['Malgun Gothic', 'GladOffice Sans KR', 'Apple SD Gothic Neo', 'Noto Sans KR']
-  const KO_SERIF = ['GladOffice Batang', 'GladOffice Serif KR', 'GladOffice Myungjo', 'Noto Serif KR']
+  const KO_SERIF = [
+    'GladOffice Batang',
+    'GladOffice Serif KR',
+    'GladOffice Myungjo',
+    'Noto Serif KR',
+  ]
   const TC_SANS = ['Microsoft JhengHei', 'PingFang TC', 'GladOffice Heiti TC', 'Noto Sans TC']
   // 'GladOffice Fullwidth TC' (fonts.css): fullwidth U+FF0D/FF0F/FF3C/FF3F/FF5E whose Songti TC glyphs look half-width
   // 'GladOffice Songti TC' (fonts.css): weight-normal alias so bold synthesizes like Word's faux-bold PMingLiU

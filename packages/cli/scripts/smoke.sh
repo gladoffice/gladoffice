@@ -39,11 +39,11 @@ o slides read deck.pptx --json | node -e 'const r=JSON.parse(require("fs").readF
 o slides audit deck.pptx --json > /dev/null
 
 echo "== gladoffice"
-o design create --blank 1080x1080 --name Smoke --out s.gladoffice --json > /dev/null
+o design create --blank 1080x1080 --name Smoke --out s.glad --json > /dev/null
 echo '[{"op":"addElement","page":0,"element":{"type":"text","id":"t","text":"Hello {{Name}}","x":80,"y":80,"width":900}},{"op":"fillFields","values":{"Name":"Ada"}},{"op":"setFill","page":0,"fill":"#202830"}]' > o-ops.json
-o design apply s.gladoffice --ops o-ops.json --json > /dev/null
-o design read s.gladoffice --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.detail.pages[0].elements[0];if(e.text!=="Hello Ada")throw new Error(JSON.stringify(e));console.log("gladoffice ok:",e.text)'
-o design check s.gladoffice --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));if(r.detail.counts.error)throw new Error(JSON.stringify(r.detail));console.log("gladoffice check:",r.summary)'
+o design apply s.glad --ops o-ops.json --json > /dev/null
+o design read s.glad --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.detail.pages[0].elements[0];if(e.text!=="Hello Ada")throw new Error(JSON.stringify(e));console.log("gladoffice ok:",e.text)'
+o design check s.glad --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));if(r.detail.counts.error)throw new Error(JSON.stringify(r.detail));console.log("gladoffice check:",r.summary)'
 
 echo "== txt"
 printf 'alpha\r\nbeta\r\ngamma\r\n' > n.txt
@@ -91,7 +91,7 @@ const call = (method, params) =>
   for (const t of ['design_apply', 'text_apply', 'docs_apply', 'sheet_apply', 'slides_apply']) {
     if (!names.includes(t)) throw new Error(`missing tool ${t}`)
   }
-  const r = await call('tools/call', { name: 'design_read', arguments: { file: process.cwd() + '/s.gladoffice' } })
+  const r = await call('tools/call', { name: 'design_read', arguments: { file: process.cwd() + '/s.glad' } })
   const text = r.result.content[0].text
   const env = JSON.parse(text)
   if (env.status !== 'ok' || env.detail.pages[0].elements[0].text !== 'Hello Ada') throw new Error(text)

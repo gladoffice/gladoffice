@@ -634,7 +634,9 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.dirtyRef.current = false
     // The web edition hides AI until a provider is configured; the usual hint
     // points at the AI pane, so say nothing rather than send readers to it.
-    ctx.setStatus(document.documentElement.dataset.gladofficeAi === 'off' ? '' : t('appNewDocCreated'))
+    ctx.setStatus(
+      document.documentElement.dataset.gladofficeAi === 'off' ? '' : t('appNewDocCreated'),
+    )
     return true
   } catch (err) {
     if (ctx.editor.isDestroyed || generation !== lifecycle.openGeneration) return

@@ -33,7 +33,7 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
   )
   await dropFile(
     page,
-    'RTL.gladoffice',
+    'RTL.glad',
     Buffer.from(JSON.stringify(doc)),
     'application/vnd.gladoffice+json',
   )

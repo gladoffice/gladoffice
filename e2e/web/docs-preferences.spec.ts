@@ -34,7 +34,9 @@ test('Docs preferences browser changes units without dirtying document content',
     await unit.selectOption(value)
     await expect
       .poll(() =>
-        frame.locator('body').evaluate(() => localStorage.getItem('gladoffice-docs.measurementUnit')),
+        frame
+          .locator('body')
+          .evaluate(() => localStorage.getItem('gladoffice-docs.measurementUnit')),
       )
       .toBe(value)
   }

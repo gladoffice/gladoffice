@@ -28,6 +28,7 @@ import msoffcrypto
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from msoffcrypto.method.container.ecma376_encrypted import ECMA376Encrypted
 
+# The fixtures were encrypted before the product became GladOffice; the password stays.
 PASSWORD = "GladOffice pässwörd 1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"

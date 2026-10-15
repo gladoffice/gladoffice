@@ -3,7 +3,7 @@
   "productName": "GladOffice",
   "mainBinaryName": "gladoffice",
   "version": "0.1.0",
-  "identifier": "org.gladoffice.app",
+  "identifier": "com.gladoffice.app",
   "build": {
     "frontendDist": "../../../dist",
     "devUrl": "http://localhost:4173",
@@ -169,7 +169,7 @@
         "role": "Editor"
       },
       {
-        "ext": ["gladoffice"],
+        "ext": ["glad", "gladoffice"],
         "name": "GladOffice document",
         "mimeType": "application/vnd.gladoffice+json",
         "role": "Editor"

@@ -16,7 +16,10 @@ import {
   matchableCellText,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import type { WorkbookSnapshot, WorksheetState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type {
+  WorkbookSnapshot,
+  WorksheetState,
+} from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type {
   DefinedNameEntry,

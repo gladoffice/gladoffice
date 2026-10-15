@@ -227,7 +227,8 @@ async function nativeEntry() {
     flushSync()
   })
   const before = await handle.save()
-  const editor = (window as unknown as { __gladofficeDocs: { editor: Editor } }).__gladofficeDocs.editor
+  const editor = (window as unknown as { __gladofficeDocs: { editor: Editor } }).__gladofficeDocs
+    .editor
   return { api: hosts.last!, handle, before, editor }
 }
 function clipboard(write?: (items: ClipboardItem[]) => Promise<void>) {
