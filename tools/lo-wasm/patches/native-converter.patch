@@ -1,0 +1,354 @@
+# SPDX-License-Identifier: Apache-2.0
+# Native conversion entry; upstream file changes remain under MPL-2.0.
+diff --git a/desktop/CustomTarget_soffice_bin-emscripten-exports.mk b/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
+index db7294430..b2bc50fd3 100644
+--- a/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
++++ b/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
+@@ -1,6 +1,7 @@
+ # -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t; fill-column: 100 -*-
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -11,18 +12,25 @@ $(eval $(call gb_CustomTarget_CustomTarget,desktop/soffice_bin-emscripten-export
+ 
+ $(eval $(call gb_CustomTarget_register_targets,desktop/soffice_bin-emscripten-exports, \
+     exports \
++    optional-exports \
+ ))
+ 
+ $(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/exports: \
++        $(SRCDIR)/desktop/CustomTarget_soffice_bin-emscripten-exports.mk \
+         $(SRCDIR)/desktop/util/Executable_soffice_bin-emscripten-exports \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports
+ 	# Prior to <https://github.com/emscripten-core/emscripten/commit/
+ 	# 7baa690ed4bf801a411130c7137ce830b93120f3> "Allow comments in response files. (#21330)" towards
+ 	# emsdk 3.1.54, comment lines were not supported, so filter them out here for now:
+ 	grep -v '^#' $(SRCDIR)/desktop/util/Executable_soffice_bin-emscripten-exports >$@
+-	cat $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports >>$@
+ ifeq ($(ENABLE_QT6)-$(ENABLE_EMSCRIPTEN_JSPI)-$(ENABLE_EMSCRIPTEN_PROXY_TO_PTHREAD),TRUE-TRUE-)
+ 	printf '__ZN10emscripten8internal13MethodInvokerINS0_3rvp11default_tagEMN7qstdweb13EventListenerEFvNS_3valEEvPS5_JS6_EE6invokeERKS8_S9_PNS_7_EM_VALE\n' >>$@
+ endif
+ 
+ # vim: set noet sw=4 ts=4:
++
++# UNO exception types used by C++ stay exported; types only used by the removed
++# generated JS bindings need not exist. The bridge creates missing RTTI itself.
++$(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/optional-exports: \
++        $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports
++	sed 's/^_/--export-if-defined=/' $< >$@
+diff --git a/desktop/Executable_soffice_bin.mk b/desktop/Executable_soffice_bin.mk
+index 5987a9a4d..c39619f99 100644
+--- a/desktop/Executable_soffice_bin.mk
++++ b/desktop/Executable_soffice_bin.mk
+@@ -1,6 +1,7 @@
+ # -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t -*-
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -55,15 +56,14 @@ endif
+ endif
+ 
+ ifeq ($(OS),EMSCRIPTEN)
+-$(call gb_LinkTarget_get_target,$(call gb_Executable_get_linktarget,soffice_bin)) : $(call gb_StaticLibrary_get_linktarget_target,unoembind)
+-$(call gb_LinkTarget_get_headers_target,$(call gb_Executable_get_linktarget,soffice_bin)) : $(call gb_StaticLibrary_get_headers_target,unoembind)
+-$(call gb_LinkTarget__static_lib_dummy_depend,unoembind)
+ 
+ $(call gb_Executable_get_linktarget_target,soffice_bin): \
+-    $(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/exports
++    $(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/exports \
++    $(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/optional-exports
+ 
+ $(eval $(call gb_Executable_add_ldflags,soffice_bin,\
+-	-s EXPORTED_FUNCTIONS=@$(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/exports -Wl$(COMMA)--whole-archive $(call gb_StaticLibrary_get_target,unoembind) -Wl$(COMMA)--no-whole-archive \
++	-s EXPORTED_FUNCTIONS=@$(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/exports \
++    -Wl$(COMMA)@$(gb_CustomTarget_workdir)/desktop/soffice_bin-emscripten-exports/optional-exports \
+ 	$(if $(ENABLE_EMSCRIPTEN_PROXY_TO_PTHREAD), \
+ 	    -sPROXY_TO_PTHREAD=1 \
+ 	    $(if $(DISABLE_GUI),, \
+@@ -77,14 +77,12 @@ $(eval $(call gb_Executable_add_ldflags,soffice_bin, \
+ endif
+ 
+ $(call gb_Executable_get_linktarget_target,soffice_bin): \
+-    $(gb_CustomTarget_workdir)/static/unoembind/bindings_uno.js \
+     $(SRCDIR)/static/emscripten/uno.js \
+     $(EMSCRIPTEN_EXTRA_SOFFICE_PRE_JS)
+ 
+ $(eval $(call gb_Executable_add_prejs,soffice_bin,$(SRCDIR)/static/emscripten/script.js))
+ 
+ $(eval $(call gb_Executable_add_ldflags,soffice_bin, \
+-    --post-js $(gb_CustomTarget_workdir)/static/unoembind/bindings_uno.js \
+     --post-js $(SRCDIR)/static/emscripten/uno.js \
+     $(foreach i,$(EMSCRIPTEN_EXTRA_SOFFICE_PRE_JS),--pre-js $(i)) \
+ ))
+diff --git a/desktop/Library_sofficeapp.mk b/desktop/Library_sofficeapp.mk
+index 4e24628d9..b0da83a45 100644
+--- a/desktop/Library_sofficeapp.mk
++++ b/desktop/Library_sofficeapp.mk
+@@ -1,6 +1,7 @@
+ # -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t -*-
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -37,12 +38,6 @@ $(eval $(call gb_Library_use_custom_headers,sofficeapp,\
+ 	officecfg/registry \
+ ))
+ 
+-ifeq ($(OS),EMSCRIPTEN)
+-$(eval $(call gb_Library_use_custom_headers,sofficeapp, \
+-    static/unoembind \
+-))
+-endif
+-
+ $(eval $(call gb_Library_use_api,sofficeapp,\
+ 	udkapi \
+ 	offapi \
+diff --git a/desktop/source/app/initjsunoscripting.cxx b/desktop/source/app/initjsunoscripting.cxx
+index ec11e725e..82218f563 100644
+--- a/desktop/source/app/initjsunoscripting.cxx
++++ b/desktop/source/app/initjsunoscripting.cxx
+@@ -1,6 +1,7 @@
+ /* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+ /*
+  * This file is part of the LibreOffice project.
++ * Modified by GladOffice.
+  *
+  * This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -22,7 +23,11 @@
+ #include <emscripten/threading.h>
+ #include <emscripten/val.h>
+ 
+-#include <bindings_uno.hxx>
++#include <com/sun/star/frame/Desktop.hpp>
++#include <com/sun/star/frame/XStorable.hpp>
++#include <com/sun/star/util/XCloseable.hpp>
++#include <comphelper/processfactory.hxx>
++#include <comphelper/propertyvalue.hxx>
+ #include <config_emscripten.h>
+ #include <rtl/uri.hxx>
+ #include <rtl/ustring.hxx>
+@@ -101,7 +106,6 @@ extern "C" void resolveUnoMain(pthread_t id) {
+ }
+ 
+ void initJsUnoScripting() {
+-    init_unoembind_uno();
+     std::vector<std::u16string> urls;
+     emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI, getUnoScriptUrls, &urls);
+     runUnoScriptUrls(emscripten::val::array(urls).as_handle());
+@@ -109,6 +113,51 @@ void initJsUnoScripting() {
+     emscripten_async_run_in_main_runtime_thread(EM_FUNC_SIG_VI, resolveUnoMain, pthread_self());
+ }
+ 
++// The only document operation exposed to JS. All UNO references live on this thread
++// and are released before the next job; JS never owns an embind handle.
++extern "C" EMSCRIPTEN_KEEPALIVE const char* gladoffice_convert(
++    const char* input, const char* output, const char* filter)
++{
++    static OString error;
++    error.clear();
++    css::uno::Reference<css::lang::XComponent> doc;
++    try
++    {
++        auto desktop = css::frame::Desktop::create(comphelper::getProcessComponentContext());
++        doc = desktop->loadComponentFromURL(
++            OUString::fromUtf8(input), u"_blank"_ustr, 0,
++            { comphelper::makePropertyValue(u"Hidden"_ustr, true) });
++        if (!doc.is())
++            throw css::uno::RuntimeException(u"LibreOffice could not open the input document."_ustr);
++        css::uno::Reference<css::frame::XStorable>(doc, css::uno::UNO_QUERY_THROW)->storeToURL(
++            OUString::fromUtf8(output),
++            { comphelper::makePropertyValue(u"FilterName"_ustr, OUString::fromUtf8(filter)) });
++    }
++    catch (const css::uno::Exception& e)
++    {
++        error = OUStringToOString(e.Message, RTL_TEXTENCODING_UTF8);
++        if (error.isEmpty())
++            error = "LibreOffice could not convert the document.";
++    }
++    catch (const std::exception& e)
++    {
++        error = e.what();
++    }
++    if (doc.is())
++    {
++        try
++        {
++            css::uno::Reference<css::util::XCloseable>(doc, css::uno::UNO_QUERY_THROW)->close(true);
++        }
++        catch (const css::uno::Exception&)
++        {
++            try { doc->dispose(); }
++            catch (const css::uno::Exception&) {}
++        }
++    }
++    return error.getStr();
++}
++
+ #endif
+ 
+ /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
+diff --git a/static/Module_static.mk b/static/Module_static.mk
+index 4c57b94d7..d43279904 100644
+--- a/static/Module_static.mk
++++ b/static/Module_static.mk
+@@ -1,6 +1,7 @@
+ # -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t -*-
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -18,10 +19,7 @@ $(eval $(call gb_Module_add_targets,static,\
+ ifeq (EMSCRIPTEN,$(OS))
+ $(eval $(call gb_Module_add_targets,static,\
+     CustomTarget_emscripten_fs_image \
+-    CustomTarget_unoembind \
+     Package_favicon \
+-    Package_unoembind \
+-    StaticLibrary_unoembind \
+ ))
+ endif
+ 
+@@ -29,7 +27,6 @@ endif
+ 
+ ifneq ($(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),)
+ $(eval $(call gb_Module_add_targets,static, \
+-    Executable_embindmaker \
+     Executable_wasmbridgegen \
+ ))
+ endif
+diff --git a/static/emscripten/uno.js b/static/emscripten/uno.js
+index 714dbf20d..3e9d4a2ec 100644
+--- a/static/emscripten/uno.js
++++ b/static/emscripten/uno.js
+@@ -1,117 +1,19 @@
+ /* -*- Mode: JS; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+ /*
+  * This file is part of the LibreOffice project.
++ * Modified by GladOffice.
+  *
+  * This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+  */
+ 
+-Module.unoTagSymbol = Symbol('unoTag');
+-
++// GladOffice keeps the startup promises and message port without JS-to-UNO bindings.
+ Module.uno_init = new Promise(function (resolve, reject) {
+-    Module.uno_init$resolve = function() {
+-        Module.uno = init_unoembind_uno(Module, Module.unoTagSymbol);
+-        resolve();
+-    };
++    Module.uno_init$resolve = resolve;
+     Module.uno_init$reject = reject;
+ });
+-
+ Module.uno_main = new Promise(function (resolve, reject) {
+     Module.uno_main$resolve = resolve;
+     Module.uno_main$reject = reject;
+ });
+-
+-Module.catchUnoException = function(exception) {
+-    // Rethrow non-C++ exceptions (non-UNO C++ exceptions are mapped to css.uno.RuntimeException in
+-    // Module.getUnoExceptionFromCxaException):
+-    if (!(exception instanceof WebAssembly.Exception && exception.is(getCppExceptionTag()))) {
+-        throw exception;
+-    }
+-    const any = Module.getUnoExceptionFromCxaException(
+-        getCppExceptionThrownObjectFromWebAssemblyException(exception));
+-    decrementExceptionRefcount(exception);
+-    return any;
+-}
+-
+-Module.unoObject = function(interfaces, obj) {
+-    interfaces = ['com.sun.star.lang.XTypeProvider'].concat(interfaces);
+-    obj.impl_refcount = 0;
+-    obj.queryInterface = function(type) {
+-        for (const i in obj.impl_typemap) {
+-            if (i === type.toString()) {
+-                const ifc = Module['uno_Type_' + i.replace(/\./g, '$')].reference(
+-                    obj.impl_interfaces[obj.impl_typemap[i]]);
+-                try {
+-                    return new Module.uno_Any(type, ifc);
+-                } finally {
+-                    ifc.delete();
+-                }
+-            }
+-        }
+-        const ty = Module.uno_Type.Void();
+-        const ret = new Module.uno_Any(ty, undefined);
+-        ty.delete();
+-        return ret;
+-    };
+-    obj.acquire = function() { ++obj.impl_refcount; };
+-    obj.release = function() {
+-        if (--obj.impl_refcount === 0) {
+-            for (const i in obj.impl_interfaces) {
+-                obj.impl_interfaces[i].delete();
+-            }
+-        }
+-    };
+-    obj.getTypes = function() {
+-        const types = new Module.uno_Sequence_type(interfaces.length, Module.uno_Sequence.FromSize);
+-        for (let i = 0; i !== interfaces.length; ++i) {
+-            const type = Module.uno_Type.Interface(interfaces[i]);
+-            types.set(i, type);
+-            type.delete();
+-        }
+-        return types;
+-    };
+-    obj.getImplementationId = function() { return new Module.uno_Sequence_byte([]) };
+-    obj.impl_interfaces = {};
+-    interfaces.forEach((i) => {
+-        obj.impl_interfaces[i] = Module['uno_Type_' + i.replace(/\./g, '$')].implement(obj);
+-    });
+-    obj.impl_typemap = {};
+-    const walk = function(td, impl) {
+-        const name = td.getName();
+-        if (!Object.hasOwn(obj.impl_typemap, name)) {
+-            if (td.getTypeClass() != Module.uno.com.sun.star.uno.TypeClass.INTERFACE) {
+-                throw new Error('not a UNO interface type: ' + name);
+-            }
+-            obj.impl_typemap[name] = impl;
+-            const itd = Module.uno.com.sun.star.reflection.XInterfaceTypeDescription2.query(td);
+-            const bases = itd.getBaseTypes();
+-            itd.delete();
+-            for (let i = 0; i !== bases.size(); ++i) {
+-                walk(bases.get(i), impl);
+-            }
+-            bases.delete();
+-        }
+-        td.delete();
+-    };
+-    const ctx = Module.getUnoComponentContext();
+-    const tdmAny = ctx.getValueByName(
+-        '/singletons/com.sun.star.reflection.theTypeDescriptionManager');
+-    ctx.delete();
+-    const ifc = tdmAny.get();
+-    tdmAny.delete();
+-    const tdm = Module.uno.com.sun.star.container.XHierarchicalNameAccess.query(ifc);
+-    ifc.delete();
+-    interfaces.forEach((i) => {
+-        const td = tdm.getByHierarchicalName(i);
+-        const ifc = td.get();
+-        td.delete();
+-        walk(Module.uno.com.sun.star.reflection.XTypeDescription.query(ifc), i);
+-        ifc.delete();
+-    })
+-    tdm.delete();
+-    return Module.uno.com.sun.star.uno.XInterface.reference(
+-        obj.impl_interfaces[obj.impl_typemap['com.sun.star.uno.XInterface']]);
+-};
+-
+-/* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

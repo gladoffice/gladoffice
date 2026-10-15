@@ -17,7 +17,13 @@ test.setTimeout(300_000)
  * Converts a file (a fixture's path, or bytes) to `to` in the module's frame, opening the
  * frame on the module's first file and reusing it after.
  */
-async function convertIn(page: Page, dir: string, file: string | Uint8Array, to: ConvertFormat) {
+async function convertIn(
+  page: Page,
+  dir: string,
+  file: string | Uint8Array,
+  to: ConvertFormat,
+  filter = FILTERS[to],
+) {
   const input = typeof file === 'string' ? await readFile(resolve(repoRoot, file)) : file
   // files cross into the page as base64: arrays of numbers run Firefox out of memory
   const out = await page.evaluate(
@@ -61,7 +67,7 @@ async function convertIn(page: Page, dir: string, file: string | Uint8Array, to:
       frame.contentWindow!.postMessage({ type: 'job', id, bytes, to, filter }, location.origin)
       return result.finally(() => removeEventListener('message', onMessage))
     },
-    { dir, base64: Buffer.from(input).toString('base64'), to, filter: FILTERS[to] },
+    { dir, base64: Buffer.from(input).toString('base64'), to, filter },
   )
   return new Uint8Array(Buffer.from(out, 'base64'))
 }
@@ -88,6 +94,11 @@ test('one LibreOffice converts file after file', async ({ page }) => {
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)
   const { writer, impress, calc } = manifest!.modules
 
+  // The real C++ entry reports an export failure, closes its document, and clears
+  // the error before the next job on this same port.
+  await expect(
+    convertIn(page, writer!, 'fixtures/generated/simple.docx', 'doc', 'GladOffice invalid filter'),
+  ).rejects.toThrow()
   const doc = await convertIn(page, writer!, 'fixtures/generated/simple.docx', 'doc')
   expect([...doc.slice(0, 8)]).toEqual(OLE)
   // more files than Firefox held fresh LibreOffices for (it kept each one's memory)
@@ -122,3 +133,103 @@ test('one LibreOffice converts file after file', async ({ page }) => {
     [writer, impress, calc].filter(Boolean).length,
   )
 })
+
+// Opt-in comparison against a previous release. Both packages convert the same real
+// files in Chromium; compare document parts, excluding only volatile export metadata.
+const fidelityCases: Array<{
+  module: string
+  source: string
+  formats: ConvertFormat[]
+  target: ConvertFormat
+}> = [
+  {
+    module: 'writer',
+    source: 'fixtures/generated/kitchen-sink.docx',
+    formats: ['doc', 'odt', 'rtf'],
+    target: 'docx',
+  },
+  {
+    module: 'impress',
+    source: 'fixtures/generated/chart-deck.pptx',
+    formats: ['ppt', 'odp'],
+    target: 'pptx',
+  },
+  {
+    module: 'calc',
+    source: 'fixtures/generated/styled-workbook.xls',
+    formats: ['ods', 'xls'],
+    target: 'xlsx',
+  },
+]
+for (const { module, source, formats, target } of fidelityCases)
+  test.describe(module, () => {
+    test.use({ serviceWorkers: 'block' })
+    test('the smaller converter preserves the previous release document content', async ({
+      page,
+    }) => {
+      const baseline = process.env.GLADOFFICE_TEST_CONVERT_BASELINE
+      test.skip(!baseline, 'set GLADOFFICE_TEST_CONVERT_BASELINE to the previous convert folder')
+      await page.route('**/converter-baseline/**', async (route) => {
+        const relative = new URL(route.request().url()).pathname.split('/converter-baseline/')[1]!
+        await route.fulfill({
+          path: resolve(baseline!, relative),
+          headers: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
+        })
+      })
+      await page.goto('/')
+      const current = await page.evaluate(async () => (await fetch('convert/manifest.json')).json())
+      const previous = JSON.parse(await readFile(resolve(baseline!, 'manifest.json'), 'utf8'))
+      const oldDir = previous.modules[module].replace(/^convert\//, '/converter-baseline/')
+      const newDir = current.modules[module]
+      for (const format of formats) {
+        const oldExport = await convertIn(page, oldDir, source, format)
+        const newExport = await convertIn(page, newDir, source, format)
+        const oldParts = unzipSync(await convertIn(page, oldDir, oldExport, target))
+        const newParts = unzipSync(await convertIn(page, newDir, newExport, target))
+        // Export timestamps and chart axis identifiers vary between identical runs.
+        // Canonicalize the identifiers consistently, preserving every cross-axis link.
+        const contentParts = (parts: Record<string, Uint8Array>) => Object.keys(parts).sort()
+        const comparable = (name: string, bytes: Uint8Array) => {
+          if (name === 'docProps/core.xml')
+            return Buffer.from(
+              strFromU8(bytes).replace(
+                /<(dcterms:created|dcterms:modified)([^>]*)>[^<]*<\/\1>/g,
+                '<$1$2/>',
+              ),
+            )
+          if (/^(ppt|xl)\/charts\/chart\d+\.xml$/.test(name)) {
+            const ids = new Map<string, number>()
+            return Buffer.from(
+              strFromU8(bytes).replace(
+                /(<c:(?:axId|crossAx) val=")([0-9]+)(")/g,
+                (_, before, id: string, after) => {
+                  if (!ids.has(id)) ids.set(id, ids.size)
+                  return before + ids.get(id) + after
+                },
+              ),
+            )
+          }
+          return Buffer.from(bytes)
+        }
+        expect(contentParts(newParts), `${module} via ${format}: parts`).toEqual(
+          contentParts(oldParts),
+        )
+        for (const name of contentParts(oldParts)) {
+          if (!comparable(name, newParts[name]!).equals(comparable(name, oldParts[name]!))) {
+            await test.info().attach(`previous-${format}-${name.replaceAll('/', '-')}`, {
+              body: Buffer.from(oldParts[name]!),
+              contentType: 'application/octet-stream',
+            })
+            await test.info().attach(`current-${format}-${name.replaceAll('/', '-')}`, {
+              body: Buffer.from(newParts[name]!),
+              contentType: 'application/octet-stream',
+            })
+          }
+          expect(
+            comparable(name, newParts[name]!).equals(comparable(name, oldParts[name]!)),
+            `${module} via ${format}: ${name}`,
+          ).toBe(true)
+        }
+      }
+    })
+  })

@@ -44,9 +44,7 @@ test('workbooks opened one after another in fresh tabs never stall in Converting
         timeout: OPEN_MS,
       })
       await expect(frame.locator('.sheets-conversion')).toHaveCount(0, { timeout: OPEN_MS })
-      await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
-        name.replace(/\.\w+$/, '.xlsx'),
-      )
+      await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(name)
       await closeActive(page)
     }
   expect(errors).toEqual([])

@@ -205,7 +205,12 @@ test.describe(() => {
     // hold the last part of the module, so the download stays in progress until Cancel
     let release!: () => void
     const held = new Promise<void>((resolve) => (release = resolve))
-    const part = /\/convert\/writer[^/]*\/soffice\.4\.[^/]*\.wasm$/
+    const lastPart = await page.evaluate(async () => {
+      const { modules } = await (await fetch('convert/manifest.json')).json()
+      const { wasm } = await (await fetch(`${modules.writer}parts.json`)).json()
+      return new URL(modules.writer + wasm.at(-1), location.href).href
+    })
+    const part = lastPart
     await page.route(part, async (route) => {
       await held
       await route.continue().catch(() => {})

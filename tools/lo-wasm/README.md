@@ -20,19 +20,42 @@ formats; the measurements are under "Measurements (2026-10-10)" below).
 
 ## Patches
 
-`patches/*.patch` are applied to the LibreOffice checkout by `build-writer.sh` (the other
-modules reuse that checkout); one already applied is skipped, and one that conflicts
-stops the build. `no-dynamic-execution.patch` links with
+`apply-patches.sh`, called by both full-build scripts and `relink.sh`, applies
+`patches/*.patch` to the shared LibreOffice checkout. An already applied patch is
+skipped; a conflicting patch stops the build. `no-dynamic-execution.patch` links with
 `-sDYNAMIC_EXECUTION=0`: embind then calls through closures instead of `new Function`, so
 the converter runs under the site's Content-Security-Policy, which has no `'unsafe-eval'`.
+
+`native-converter.patch` replaces the generated JS-to-UNO API with one C++
+`gladoffice_convert(inputUrl, outputUrl, filter)` entry. It uses the same hidden load,
+export filter and close/dispose sequence. JavaScript only passes UTF-8 strings and
+receives an error string. The existing startup promises and MessagePort remain;
+Emscripten's small `val` support is still used to load the startup scripts, but the
+`unoembind` library, generated bindings and binding generator are no longer built.
+UNO exception RTTI is exported only when it exists in the linked application (the
+native bridge already constructs missing RTTI).
+
+For the existing build trees, apply the patches and relink without configuring or
+rebuilding the already trimmed ICU data:
+
+```bash
+bash tools/lo-wasm/relink.sh writer
+bash tools/lo-wasm/relink.sh impress
+bash tools/lo-wasm/relink.sh calc
+```
+
+Wait for each command to exit before packaging: Emscripten writes an intermediate
+WASM before Binaryen finishes optimizing it. `BINARYEN_CORES` defaults to 4 for these
+incremental relinks to avoid taking every CPU on the shared build machine.
+Packaging rejects an old binary without the native conversion entry.
 
 ## Package for the web build
 
 ```bash
-node package.mjs out/convert source=~/build/lo-wasm/core \
-  writer=~/build/lo-wasm/core/instdir:~/build/lo-wasm/trimmed3 \
-  impress=~/build/lo-wasm/build-impress/instdir:~/build/lo-wasm/trimmed-impress \
-  calc=~/build/lo-wasm/build-calc/instdir:~/build/lo-wasm/trimmed-calc
+node tools/lo-wasm/package.mjs out/convert source=~/build/lo-wasm/core \
+  writer=~/build/lo-wasm/core/instdir:~/build/lo-wasm/trimmed4 \
+  impress=~/build/lo-wasm/build-impress/instdir:~/build/lo-wasm/trimmed-impress2 \
+  calc=~/build/lo-wasm/build-calc/instdir:~/build/lo-wasm/trimmed-calc2
 GLADOFFICE_CONVERT_DIR=$PWD/out/convert bun run build:web
 ```
 
@@ -64,7 +87,7 @@ its default, and a Word 97 export marks the text's fonts as symbol fonts (a docu
 as doc twice comes back as symbol characters):
 
 ```bash
-node trim-data.mjs ~/build/lo-wasm/core > trimmed.filelist
+node tools/lo-wasm/trim-data.mjs ~/build/lo-wasm/core > trimmed.filelist
 python3 ~/build/lo-wasm/emsdk/upstream/emscripten/tools/file_packager.py \
   trimmed/soffice.data --preload $(cat trimmed.filelist) \
   --js-output=trimmed/soffice.data.js --separate-metadata
@@ -118,3 +141,96 @@ and ods → xlsx: every cell value identical, formulas kept (LibreOffice writes 
 formulas out in full), about 1.6 s from cold. Still to do: the same ICU trim for both,
 and the converter in the app (a lazy worker per module, our fonts mounted into its file
 system; COOP/COEP for the page that runs it).
+
+## Size experiments (2026-10-15)
+
+Use the deployed 2026-10-14 package as the baseline, not the earlier untrimmed
+127 MB builds. It already has the ICU and font/data trims. Reproduce download
+measurements with:
+
+```bash
+node tools/lo-wasm/measure.mjs /path/to/convert
+```
+
+The command compresses each HTTP file separately at Brotli quality 11 and reports
+bytes for WASM, data, glue/metadata and their total. Chunk boundaries are included;
+compressing one concatenated WASM gives a different and misleading download total.
+Licences and source patches are distributed but not requested during conversion.
+
+The native-entry build, with exactly the previous data files:
+
+| Module    | Previous total (bytes) | Native total (bytes) | Saved (bytes) | Reduction |
+| --------- | ---------------------- | -------------------- | ------------- | --------- |
+| Writer    | 26,462,585             | 25,675,699           | 786,886       | 2.97%     |
+| Impress   | 26,365,341             | 25,508,823           | 856,518       | 3.25%     |
+| Calc      | 27,462,336             | 26,692,477           | 769,859       | 2.80%     |
+| All three | 80,290,262             | 77,876,999           | 2,413,263     | 3.01%     |
+
+WASM alone, compressed per part, falls from 24,947,657 to 24,223,997 bytes
+(Writer), 24,896,476 to 24,103,249 (Impress), and 26,010,084 to 25,303,415
+(Calc). The unchanged data contributes 1,387,689 / 1,344,001 / 1,327,736 bytes.
+JavaScript and metadata fall from 124–127 KB to 61–64 KB. Raw WASM shrinks from
+107,890,490 / 108,382,433 / 112,473,872 bytes to
+100,755,376 / 101,317,923 / 105,391,536 bytes. Keep the native entry: the
+per-family download saves 0.77–0.86 MB, and each WASM is about 7 MB smaller before
+compression, without changing the conversion filters or adding another loader.
+
+Other cuts investigated:
+
+- **Data:** notebookbar descriptions are 4.23/7.47/3.06 MB raw for
+  Writer/Impress/Calc, but only 59,355/62,690/48,008 bytes when compressed as a
+  separate group at quality 11. The other widget descriptions are
+  358,161/302,272/319,009 bytes. These are standalone group sizes, not measured
+  savings from the packed data file. The earlier all-widget trim breaks
+  hidden loading; retain the data rather than maintain a fragile widget allowlist
+  for such a small gain. Liberation Sans must also stay (the symbol-font regression
+  described above). No extra data trim is shipped.
+- **Filters/components:** the per-application configuration already strips other
+  applications, database access, canvas, EPUB and many optional import filters.
+  AbiWord, MS Works, MWAW and WordPerfect are absent from the Writer constructor
+  map even though their archives occur on the linker command line: unreferenced
+  archives are not included. Retain the remaining shared layout, chart, drawing,
+  image and font components, since supported documents use them.
+- **On-demand code:** Emscripten 4.0.10's `SPLIT_MODULE` was tried with a small
+  `-pthread -sPROXY_TO_PTHREAD=1 -fwasm-exceptions -sDYNAMIC_EXECUTION=0` program,
+  moving one exported function with `wasm-split --split-funcs=cold`. In both Node
+  and isolated Chromium, the first deferred call throws
+  `TypeError: Cannot read properties of undefined (reading 'slice')` at
+  `wasmBinaryFile.slice(...)` in the worker. This is the upstream
+  [threaded split-loader issue](https://github.com/emscripten-core/emscripten/issues/27064).
+  A mechanical split of the old Writer module produces valid WASM files of
+  39,951,008 and 73,146,237 bytes (113,097,245 combined versus 107,890,490 before),
+  but moves all code to the deferred module, which startup would immediately need.
+  It is a structural experiment, not a measured usable download reduction.
+  No split loader or deferred module is shipped. Revisit only with a working
+  threaded loader and representative profiles from all conversion formats;
+  [Emscripten's profiling workflow](https://emscripten.org/docs/optimizing/Module-Splitting.html)
+  needs profile data shared between threads.
+
+### Verify the packaged converter
+
+The baseline comparison in `e2e/web/convert.spec.ts` runs real files through both
+releases: `kitchen-sink.docx` via doc/odt/rtf, `chart-deck.pptx` via ppt/odp, and
+`styled-workbook.xls` via ods/xls. It compares every resulting OOXML part, with
+only export timestamps and LibreOffice's randomly generated chart axis IDs
+normalized (cross-axis references are preserved). The normal converter test also
+checks that a failed export reports its error and the same instance then converts
+successfully. The editor tests open, edit, save and reopen the legacy formats.
+
+```bash
+GLADOFFICE_CONVERT_DIR=../convert-release-2026-10-15/convert \
+  bun run build:web
+# Start the preview on the port assigned to this worktree.
+bunx vite preview --config apps/web/vite.config.ts --port 4241 --strictPort
+TMPDIR=$HOME/.cache/gladoffice-e2e-tmp \
+GLADOFFICE_TEST_URL=http://127.0.0.1:4241 \
+GLADOFFICE_TEST_CONVERT_BASELINE=../convert-release-2026-10-14/convert \
+GLADOFFICE_TEST_CONVERT_ROUNDS=5 \
+  bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --max-failures 3 \
+  e2e/web/convert.spec.ts e2e/web/docs-converter.spec.ts e2e/web/slides-convert.spec.ts \
+  e2e/web/sheets-converter.spec.ts e2e/web/converter-stress.spec.ts
+```
+
+Run the preview in a separate terminal; stop it after testing. Five stress rounds
+open 20 workbooks in fresh tabs. The baseline option is only for release comparison;
+the other converter tests run with any deployed package.

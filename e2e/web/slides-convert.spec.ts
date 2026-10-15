@@ -110,7 +110,7 @@ test('a .ppt edited and saved stays a .ppt and reopens with the edit', async ({
   // Save (not Save As): the file's own format, under its own name
   const next = page.waitForEvent('download')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Save(?! As)/ }).click()
+  await frame.getByRole('menuitem', { name: /^Save(?! [Aa]s)/ }).click()
   const download = await next
   expect(download.suggestedFilename()).toBe('legacy-sample.ppt')
   const path = testInfo.outputPath('saved.ppt')
