@@ -2,7 +2,7 @@
 // Templates load as files (docs/spec/architecture.md, Templates). With
 // GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL) they come from the
 // template site, a same-site subdomain: locally the main site runs on 4174 and the
-// template site on 4175, two origins of one site, as gladoffice.org and tmpl.gladoffice.org
+// template site on 4175, two origins of one site, as gladoffice.com and tmpl0.gladoffice.com
 // are. Without it they come from the main site's own templates/ folder.
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'

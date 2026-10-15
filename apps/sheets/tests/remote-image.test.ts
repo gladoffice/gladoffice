@@ -7,13 +7,13 @@ import {
   remotePicturePlaceholder,
 } from '../src/renderer/remote-image'
 
-const HERE = 'https://gladoffice.org/sheets/index.html'
+const HERE = 'https://gladoffice.com/sheets/index.html'
 
 describe('IMAGE() pictures from other sites', () => {
   it('a picture on another site is remote', () => {
     expect(isRemotePicture('https://example.com/a.png', HERE)).toBe(true)
-    expect(isRemotePicture('http://gladoffice.org/a.png', HERE)).toBe(true)
-    expect(isRemotePicture('https://gladoffice.org:8443/a.png', HERE)).toBe(true)
+    expect(isRemotePicture('http://gladoffice.com/a.png', HERE)).toBe(true)
+    expect(isRemotePicture('https://gladoffice.com:8443/a.png', HERE)).toBe(true)
     expect(isRemotePicture('//example.com/a.png', HERE)).toBe(true)
     // the URL parser drops a tab: still another site
     expect(isRemotePicture('ht\ttps://example.com/a.png', HERE)).toBe(true)
@@ -24,8 +24,8 @@ describe('IMAGE() pictures from other sites', () => {
 
   it('data, blob and same-origin pictures are not remote', () => {
     expect(isRemotePicture('data:image/png;base64,AAAA', HERE)).toBe(false)
-    expect(isRemotePicture('blob:https://gladoffice.org/7f0e', HERE)).toBe(false)
-    expect(isRemotePicture('https://gladoffice.org/a.png', HERE)).toBe(false)
+    expect(isRemotePicture('blob:https://gladoffice.com/7f0e', HERE)).toBe(false)
+    expect(isRemotePicture('https://gladoffice.com/a.png', HERE)).toBe(false)
     expect(isRemotePicture('/templates/a.webp', HERE)).toBe(false)
     expect(isRemotePicture('a.png', HERE)).toBe(false)
   })

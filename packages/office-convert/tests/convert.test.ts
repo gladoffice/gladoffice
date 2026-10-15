@@ -43,7 +43,7 @@ describe('office format conversion', () => {
       'docx',
       {},
       {
-        base: 'https://gladoffice.org/',
+        base: 'https://gladoffice.com/',
         isolated: true,
       },
     ).catch((e) => e)
@@ -59,7 +59,7 @@ describe('office format conversion', () => {
       'docx',
       {},
       {
-        base: 'https://gladoffice.org/',
+        base: 'https://gladoffice.com/',
         isolated: false,
       },
     ).catch((e) => e)
@@ -75,14 +75,14 @@ describe('office format conversion', () => {
       'pptx',
       {},
       {
-        base: 'https://gladoffice.org/',
+        base: 'https://gladoffice.com/',
         isolated: true,
         runner: { run },
       },
     )
     expect(result.format).toBe('pptx')
     expect(run).toHaveBeenCalledWith(
-      'https://gladoffice.org/convert/impress/',
+      'https://gladoffice.com/convert/impress/',
       expect.objectContaining({
         from: 'ppt',
         to: 'pptx',
@@ -98,7 +98,7 @@ describe('office format conversion', () => {
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValue(new Response(JSON.stringify({ modules: { writer: 'convert/writer/' } })))
     vi.stubGlobal('fetch', fetch)
-    const env = { base: 'https://gladoffice.org/', isolated: true, runner: { run: vi.fn() } }
+    const env = { base: 'https://gladoffice.com/', isolated: true, runner: { run: vi.fn() } }
     expect(await available('docx', 'doc', env)).toBe(false)
     expect(await available('docx', 'doc', env)).toBe(true)
     // a list that loaded is kept for the page
@@ -109,7 +109,7 @@ describe('office format conversion', () => {
   it('says whether a pair can run here: deployed, isolated and with a runner', async () => {
     manifest({ writer: 'convert/writer/' })
     const runner: Runner = { run: vi.fn() }
-    const env = { base: 'https://gladoffice.org/', isolated: true, runner }
+    const env = { base: 'https://gladoffice.com/', isolated: true, runner }
     expect(await available('docx', 'doc', env)).toBe(true)
     expect(await available('docx', 'doc', { ...env, isolated: false })).toBe(false)
     expect(await available('docx', 'doc', { ...env, runner: undefined })).toBe(false)
@@ -125,7 +125,7 @@ it('a transient HTTP failure does not prevent retrying office conversion', async
     .mockResolvedValueOnce(new Response(JSON.stringify({ modules: { writer: 'convert/writer/' } })))
   vi.stubGlobal('fetch', fetch)
   const run = vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
-  const env = { base: 'https://gladoffice.org/', isolated: true, runner: { run } }
+  const env = { base: 'https://gladoffice.com/', isolated: true, runner: { run } }
   const input = new Uint8Array([1, 2, 3])
   await expect(convert(input, 'doc', 'docx', {}, env)).rejects.toBeInstanceOf(
     ConverterUnavailableError,
@@ -134,7 +134,7 @@ it('a transient HTTP failure does not prevent retrying office conversion', async
   expect(await available('docx', 'odt', env)).toBe(true)
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(run).toHaveBeenCalledExactlyOnceWith(
-    'https://gladoffice.org/convert/writer/',
+    'https://gladoffice.com/convert/writer/',
     expect.objectContaining({ bytes: input }),
     {},
   )
@@ -151,7 +151,7 @@ it('converted bytes belong to the calling realm', async () => {
     'docx',
     {},
     {
-      base: 'https://gladoffice.org/',
+      base: 'https://gladoffice.com/',
       isolated: true,
       runner: { run: async () => ({ bytes: foreignBytes, format: 'docx' }) },
     },

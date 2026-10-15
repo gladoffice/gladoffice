@@ -66,7 +66,7 @@ export const convertCommand: CommandDef = {
           reason: 'unsupported',
           suggestion:
             to === 'pdf'
-              ? 'export to PDF from the GladOffice app (https://gladoffice.org)'
+              ? 'export to PDF from the GladOffice app (https://gladoffice.com)'
               : 'pick a route from detail.supported',
         },
       )

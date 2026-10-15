@@ -14,17 +14,17 @@ import {
 
 describe('template site build', () => {
   it('ends the template site address with one slash', () => {
-    expect(templateSiteBase('https://tmpl.gladoffice.org')).toBe('https://tmpl.gladoffice.org/')
-    expect(templateSiteBase('https://tmpl.gladoffice.org//')).toBe('https://tmpl.gladoffice.org/')
+    expect(templateSiteBase('https://tmpl0.gladoffice.com')).toBe('https://tmpl0.gladoffice.com/')
+    expect(templateSiteBase('https://tmpl0.gladoffice.com//')).toBe('https://tmpl0.gladoffice.com/')
     expect(templateSiteBase('http://127.0.0.1:4175/')).toBe('http://127.0.0.1:4175/')
   })
 
   it('lets the main site show pictures from the template origin only', () => {
     const csp = "default-src 'self'; img-src 'self' data: blob:; media-src 'self'"
-    expect(allowTemplateImages(csp, 'https://tmpl.gladoffice.org/')).toBe(
-      "default-src 'self'; img-src 'self' data: blob: https://tmpl.gladoffice.org; media-src 'self'",
+    expect(allowTemplateImages(csp, 'https://tmpl0.gladoffice.com/')).toBe(
+      "default-src 'self'; img-src 'self' data: blob: https://tmpl0.gladoffice.com; media-src 'self'",
     )
-    expect(() => allowTemplateImages("default-src 'self'", 'https://tmpl.gladoffice.org/')).toThrow()
+    expect(() => allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/')).toThrow()
   })
 
   it('writes every template, every picture and public headers', () => {

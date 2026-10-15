@@ -46,7 +46,7 @@ const job = (to: 'docx' | 'odt' = 'docx') => ({
   to,
   filter: 'MS Word 2007 XML',
 })
-const BASE = 'https://gladoffice.org/convert/writer.abc/'
+const BASE = 'https://gladoffice.com/convert/writer.abc/'
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 /** the id of the last job a frame was sent */
 const lastId = (posted: unknown[]) => (posted.at(-1) as { id: string }).id
@@ -86,7 +86,7 @@ describe('the converter frame', () => {
     frames[0]!.send({ type: 'done', id: lastId(frames[0]!.posted), bytes: new Uint8Array([7]) })
     await third
     // another family has a frame of its own
-    void runner.run('https://gladoffice.org/convert/impress.def/', job(), {})
+    void runner.run('https://gladoffice.com/convert/impress.def/', job(), {})
     await settle()
     expect(frames).toHaveLength(2)
     expect(frames[0]!.removed).toBe(false)
