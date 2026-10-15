@@ -204,7 +204,9 @@ provider is configured.
 - **Dialogs and menus.** Preserve existing formatting, page setup, table, picture,
   list, field, equation, protection, preferences, statistics and print actions.
   Modal dialogs expose their title, keep Tab inside, close with Escape and restore
-  focus. Paste Special offers only the clipboard's available HTML, unformatted
+  focus. Formatting-dialog shortcuts take precedence over the editor's deletion
+  key bindings; opening and cancelling a dialog leaves the document unchanged.
+  Paste Special offers only the clipboard's available HTML, unformatted
   Unicode text and picture flavors, in that order, with the first selected.
   HTML also permits a text-only paste. Confirm and double-click anywhere on a
   format's visible row use the existing paste pipeline and undo history;
@@ -302,6 +304,7 @@ parses as the placeholder, never its address`.
   - `Docs commands used while opening do not dirty the document`
   - `Docs dirty reporting preserves edits made before the serializer is ready`
   - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs phone formatting and preferences retain usable controls`
   - `Docs Paste Special offers available formats and selects the first`
   - `Docs Paste Special preserves formatting choices and undo`
   - `Docs Paste Special ignores clipboard completion after disposal`

@@ -197,13 +197,23 @@ test('Docs phone table dialogs keep every tab and action reachable', async ({ pa
 
 test('Docs phone formatting and preferences retain usable controls', async ({ page }) => {
   const { frame, content } = await openDocs(page)
-  for (const key of ['ControlOrMeta+d', 'ControlOrMeta+Alt+m', 'ControlOrMeta+/']) {
+  const paragraphs = content.locator(':scope > p')
+  const markup = () => paragraphs.evaluateAll((nodes) => nodes.map((node) => node.outerHTML))
+  const original = await markup()
+  for (const key of [
+    'ControlOrMeta+d',
+    'ControlOrMeta+Alt+m',
+    'ControlOrMeta+k',
+    'ControlOrMeta+/',
+  ]) {
     await content.getByText('Phone first page', { exact: true }).click()
     await page.keyboard.press(key)
     const dialog = frame.getByRole('dialog')
     await inspectPhoneDialog(dialog)
     await dialog.press('Escape')
     await expect(dialog).toBeHidden()
+    await expect.poll(markup).toEqual(original)
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   }
   await fileItem(frame, 'Preferences')
   let dialog = frame.getByRole('dialog')

@@ -4664,6 +4664,30 @@ export function createDocumentController(options: DocumentControllerOptions) {
         if (!el || el === document.body) return true
         return !!(el as HTMLElement).closest('.ProseMirror, td[contenteditable]')
       }
+      // Dialog shortcuts run before ProseMirror's platform editing keymap.
+      const dialogShortcut = (e: KeyboardEvent) => {
+        if (
+          !ownsKeyboardEvent(e) ||
+          !doc ||
+          !editor?.isEditable ||
+          !focusInEditor() ||
+          !(e.metaKey || e.ctrlKey) ||
+          e.shiftKey
+        )
+          return
+        const open =
+          !e.altKey && e.key === 'd'
+            ? () => setShowFontDialog(true)
+            : e.altKey && e.code === 'KeyM'
+              ? () => setShowParaDialog(true)
+              : !e.altKey && e.key === 'k'
+                ? () => setShowLinkModal(true)
+                : null
+        if (!open) return
+        e.preventDefault()
+        e.stopPropagation()
+        open()
+      }
       const handler = (e: KeyboardEvent) => {
         if (!ownsKeyboardEvent(e)) return
         const canEdit = !!editor?.isEditable && focusInEditor()
@@ -4696,33 +4720,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
           e.preventDefault()
           setShowFind(true)
           setFindFocusGoTo((n) => n + 1)
-        }
-        // Word dialog shortcuts: Font ⌘D / Paragraph ⌥⌘M / Hyperlink ⌘K
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          !e.altKey &&
-          e.key === 'd' &&
-          doc &&
-          canEdit
-        ) {
-          e.preventDefault()
-          setShowFontDialog(true)
-        }
-        if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyM' && doc && canEdit) {
-          e.preventDefault()
-          setShowParaDialog(true)
-        }
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          !e.altKey &&
-          e.key === 'k' &&
-          doc &&
-          canEdit
-        ) {
-          e.preventDefault()
-          setShowLinkModal(true)
         }
         if (e.key === 'F9' && e.altKey && doc && editor) {
           e.preventDefault()
@@ -4901,8 +4898,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
           runAiProofread()
         }
       }
+      window.addEventListener('keydown', dialogShortcut, true)
       window.addEventListener('keydown', handler)
-      return () => window.removeEventListener('keydown', handler)
+      return () => {
+        window.removeEventListener('keydown', dialogShortcut, true)
+        window.removeEventListener('keydown', handler)
+      }
     })
   })
 
