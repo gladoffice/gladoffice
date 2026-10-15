@@ -587,6 +587,18 @@ passes the strict metadata check`.
     `first-page and even-page headers replace the default one`,
     `paper size follows the orientation`; `global-shortcuts.test.ts` ›
     `Ctrl/⌘P prints the workbook`.
+- **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
+  headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
+  converter then puts the HTML's `<style>` into the live page to read the rules, and an
+  `@import` there was fetched (Chromium, dev server). Before the converter runs
+  (`_pasteExternal`, where keyboard, ribbon and Paste Special pastes end;
+  `apps/sheets/src/renderer/paste-privacy.ts`), the HTML goes through
+  `@gladoffice/ui/pasted-html`: style imports go and remote pictures become links as in Docs
+  (docs-native-clipboard.md, Remote pictures). A text box's in-place editor takes the
+  clipboard's plain text only; the browser's own paste there loaded every picture,
+  poster and background in the HTML. Acceptance: E2E `pasting HTML into a sheet requests
+nothing from another origin` (the grid, and a cell being edited), `pasting HTML into a
+sheet's text box requests nothing from another origin`.
 - **Acceptance:**
   - `xlsx opens, edits and saves`
   - `formulas recalculate`

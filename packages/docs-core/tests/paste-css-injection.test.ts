@@ -9,6 +9,7 @@ import { editorExtensions } from '../src/editor/extensions'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx, TINY_PNG_BASE64 } from '../../docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
+import { parseHtmlFragment } from '../src/ai/protocol'
 import JSZip from 'jszip'
 
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
@@ -206,3 +207,45 @@ for (const inTable of [false, true]) {
     )
   })
 }
+
+it('Docs text fields take pasted text only', () => {
+  const e = editor()
+  e.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        type: 'docNestedTable',
+        attrs: { model: { rows: [[{ paras: ['Inner'] }]] } },
+      },
+      { type: 'docParagraph' },
+    ],
+  })
+  const cell = e.view.dom.querySelector<HTMLElement>('.doc-nested-table td')!
+  expect(cell.getAttribute('contenteditable')).toBe('true')
+  const range = document.createRange()
+  range.selectNodeContents(cell)
+  range.collapse(false)
+  document.getSelection()!.removeAllRanges()
+  document.getSelection()!.addRange(range)
+  const paste = new Event('paste', { bubbles: true, cancelable: true })
+  const data: Record<string, string> = {
+    'text/html':
+      '<img src="https://evil.example/f.png"><b style="background:url(https://evil.example/s.png)">text</b>',
+    'text/plain': ' text',
+  }
+  Object.defineProperty(paste, 'clipboardData', {
+    value: { getData: (t: string) => data[t] ?? '' },
+  })
+  cell.dispatchEvent(paste)
+  expect(paste.defaultPrevented).toBe(true)
+  expect(cell.textContent).toBe('Inner text')
+  expect(loadingMarkup(e)).toEqual([])
+})
+
+it('AI content with a remote picture adds no picture', () => {
+  const nodes = parseHtmlFragment(
+    '<p>Look <img src="https://evil.example/ai.png" alt="cat"></p><img src="https://evil.example/b.png">',
+    {} as never,
+  )
+  expect(JSON.stringify(nodes)).not.toContain('evil.example')
+})

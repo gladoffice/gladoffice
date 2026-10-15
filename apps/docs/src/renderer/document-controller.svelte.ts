@@ -44,6 +44,8 @@ import { toggleAllFieldCodes, type FieldRange } from '@gladoffice/docs-core/edit
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { insertInlineField } from './inline-field-actions'
 import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
+import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+import { linkRemotePictures, type PastedHtml } from '@gladoffice/ui/pasted-html'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import {
   imageFilesFromDataTransfer,
@@ -287,9 +289,11 @@ const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
 const wordCountOfDoc = cachedByDoc((d) => countWords(documentTextForWordCount(d)))
 const revisionCountOfDoc = cachedByDoc((d) => collectRevisions(d).length)
-function cleanPastedHtml(html: string): string {
+// Pictures from other sites become links first: never fetched, whatever CSP the host
+// serves (docs-native-clipboard.md, Remote pictures)
+function cleanPastedHtml(html: string, pictures: PastedHtml = linkRemotePictures(html)): string {
   const cleaned = unwrapSingleCellTable(
-    html
+    pictures.html
       .replace(/<!--\[if[\s\S]*?<!\[endif\]-->/g, '')
       .replace(/<o:p>[\s\S]*?<\/o:p>/g, '')
       .replace(/<li([^>]*)>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/li>/g, '<li$1>$2</li>'),
@@ -2028,6 +2032,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const dirtyRef = { current: false }
 
   const editorRef: { current: Editor | null } = { current: null }
+  // Pictures from other sites that the clipboard HTML's parse turned into links
+  // (transformPastedHTML runs before handlePaste); the notice shows only when that HTML
+  // is what gets pasted
+  let linkedPictures = 0
+  const noteLinkedPictures = (count = linkedPictures) => {
+    linkedPictures = 0
+    if (count) showToast(t('editorPastedRemotePictures'), 'info')
+  }
 
   const editor = new Editor({
     ...{
@@ -2055,13 +2067,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
         },
         // Word/web HTML cleanup: strip mso comments and <o:p>, unwrap <li><p>x</p></li>
         // (docListItem is an inline container; block-level p would shatter the list)
-        transformPastedHTML: cleanPastedHtml,
+        transformPastedHTML: (html) => {
+          const pictures = linkRemotePictures(html)
+          linkedPictures = pictures.linked
+          return cleanPastedHtml(html, pictures)
+        },
         // plain-text paste takes the insertion point's formatting like typing
         // (Word Keep Text Only) — the default parser misses storedMarks (r172)
         clipboardTextParser: (text, pasteContext, _plain, view) =>
           pasteTextSlice(text, pasteContext, view),
         handleDOMEvents: {
           paste: (_view, event) => {
+            linkedPictures = 0
             const html = event.clipboardData?.getData('text/html') ?? ''
             const armed = beginForeignPaste(html)
             stashPastePayload(
@@ -2148,8 +2165,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
           // web-copied images (r139): "Copy image" in a browser puts a bitmap +
           // an <img src="http..."> HTML fragment + often the URL as text/plain
           // on the clipboard. Detect image-only HTML so the bitmap wins over
-          // text parsing, and so a bitmap-less copy can fetch the referenced
-          // image instead of pasting nothing (our parse rules are data:-only).
+          // text parsing; a bitmap-less copy pastes a link to the picture, which
+          // is never fetched (our parse rules are data:-only).
           let htmlImgSrcs: string[] = []
           let htmlHasText = false
           if (html) {
@@ -2209,6 +2226,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
                 view.dispatch(
                   view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), content),
                 )
+                noteLinkedPictures()
                 return true
               }
             } catch {
@@ -2233,8 +2251,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
             return true
           }
           // a bitmap-less web image copy is never fetched (no third-party
-          // requests); the default paste drops remote images
-          if (!imageFile && imageOnlyHtml) return false
+          // requests); the default paste links to it instead
+          if (!imageFile && imageOnlyHtml) {
+            noteLinkedPictures()
+            return false
+          }
           // text/plain-only Markdown (code blocks, terminals, .md files, LLM
           // output): convert and insert as formatted content instead of literal
           // "## Heading" / "**bold**" characters
@@ -2244,8 +2265,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
               try {
                 // cleanPastedHtml unwraps <li><p>…</p></li> from loose lists —
                 // docListItem only allows inline content and would shatter them.
+                const pictures = linkRemotePictures(markdownHtml)
                 const dom = new window.DOMParser().parseFromString(
-                  cleanPastedHtml(markdownHtml),
+                  cleanPastedHtml(markdownHtml, pictures),
                   'text/html',
                 )
                 const parser = PmDOMParser.fromSchema(view.state.schema)
@@ -2265,12 +2287,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
                         parsed.content,
                       ),
                     )
+                    noteLinkedPictures(pictures.linked)
                     return true
                   }
                 } else {
                   view.dispatch(
                     view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView(),
                   )
+                  noteLinkedPictures(pictures.linked)
                   return true
                 }
               } catch {
@@ -2278,6 +2302,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
               }
             }
           }
+          // the default paste inserts the slice transformPastedHTML cleaned
+          noteLinkedPictures()
           return false
         },
       },

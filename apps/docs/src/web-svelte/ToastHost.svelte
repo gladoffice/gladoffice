@@ -23,7 +23,7 @@
           visible = true
         })
       })
-      const duration = next.kind === 'error' ? 4000 : 2000
+      const duration = next.kind === 'success' ? 2000 : 4000
       hideTimer = window.setTimeout(() => {
         visible = false
       }, duration)

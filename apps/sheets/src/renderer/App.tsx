@@ -261,6 +261,7 @@ import {
   type DataToolsContext,
 } from './data-tools-actions'
 import { installTsvClipboardFix } from './clipboard-tsv'
+import { installPastePrivacy } from './paste-privacy'
 import { installFilteredCopyHook } from './filtered-copy'
 import { installFilterRangeOutlineSuppression } from './filter-range-outline'
 import { installFormulaBarAutosize } from './formula-bar-autosize'
@@ -1072,6 +1073,8 @@ export function App({
     const filteredCopyDisposable = installFilteredCopyHook(runtime)
     // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
     const tsvClipboardDisposable = installTsvClipboardFix(runtime)
+    // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).
+    const pastePrivacyDisposable = installPastePrivacy(runtime)
     // Formula view: swap formula cells to their formula text per sheet.
     const formulaViewDisposable = installFormulaViewInterceptor(runtime, lazyWorkbookRef)
     // Formula bar shows harvested formula text on streamed workbooks whose
@@ -2335,6 +2338,7 @@ export function App({
       dateTextDisposable.dispose()
       filteredCopyDisposable.dispose()
       tsvClipboardDisposable.dispose()
+      pastePrivacyDisposable.dispose()
       formulaViewDisposable.dispose()
       formulaTextDisposable.dispose()
       formulaBarAutosizeDisposable.dispose()

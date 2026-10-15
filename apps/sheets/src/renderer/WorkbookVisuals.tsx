@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { BooleanNumber, numfmt } from '@univerjs/core'
 import { mediaDataUrl } from './media-data-url'
 import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
+import { pastePlainText } from '@gladoffice/ui/pasted-html'
 
 import type { createUniver } from './create-univer'
 
@@ -1223,6 +1224,9 @@ function EditableShapeVisual({
           contentEditable
           suppressContentEditableWarning
           role="textbox"
+          // the text only: the browser's own paste would put the clipboard's HTML,
+          // remote pictures included, into the page
+          onPaste={(event) => pastePlainText(event.nativeEvent)}
           ref={(node) => {
             if (!node || editorRef.current === node) return
             editorRef.current = node
