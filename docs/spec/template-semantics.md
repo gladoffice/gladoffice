@@ -205,7 +205,8 @@ for it; otherwise in the template's own language.
   template-level detector. An authored `lang` wins (regional tags use their base
   language, so `ja-JP` is `ja` and `zh-TW` is `zh`). Otherwise, Japanese kana,
   including half-width kana, identify Japanese even when greatly outnumbered by
-  kanji. Japanese-specific kanji/forms or a Japanese font on Han text also distinguish
+  kanji. Kanji and kana count together when comparing Japanese with other scripts in
+  bilingual copy. Japanese-specific kanji/forms or a Japanese font on Han text also distinguish
   Japanese from Chinese; the hosted font manifest supplies the font's script.
   Japanese fonts on Latin text and shared CJK punctuation alone do not identify
   Japanese. Short kana and kanji labels are translatable text, not Latin monograms.

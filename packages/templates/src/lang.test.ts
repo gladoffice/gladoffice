@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { detectLanguage } from '../scripts/detect-lang.mjs'
+import { detectLanguage, detectTemplateLanguage, templateText } from '../scripts/detect-lang.mjs'
+import { readFamilies, readTemplate } from '../scripts/build-translations.mjs'
 import index from './index.json'
 
 describe('template language detection', () => {
@@ -40,9 +41,59 @@ describe('template language detection', () => {
   it('returns und when there is nothing to judge', () => {
     expect(detectLanguage('2026 · 01')).toBe('und')
   })
+
+  it('recognizes Japanese with sparse kana and Japanese kanji forms', () => {
+    expect(detectLanguage('東京都千代田区神田神保町'.repeat(10) + 'の')).toBe('ja')
+    expect(detectLanguage('ｺｰﾋｰ')).toBe('ja')
+    expect(detectLanguage('黒葉 自家焙煎 珈琲')).toBe('ja')
+    expect(detectLanguage('静月歯科')).toBe('ja')
+    expect(detectLanguage('新茶上市・每日开放')).toBe('zh')
+    expect(detectLanguage('黑葉 自家烘焙 咖啡')).toBe('zh')
+    expect(
+      detectLanguage(
+        templateText(readTemplate('photo-collage-local1000-kissaten-showa-cafe-g20478')),
+      ),
+    ).toBe('ja')
+  })
+
+  it('uses declared language and Japanese fonts on Han text', () => {
+    const families = readFamilies()
+    const t = readTemplate('logo-kasumi-woven-whisk-g7008')
+    expect(detectTemplateLanguage(t, families)).toBe('ja')
+    expect(detectTemplateLanguage({ ...t, lang: 'ja-JP' }, {})).toBe('ja')
+    expect(detectTemplateLanguage({ ...t, lang: 'zh-TW' }, families)).toBe('zh')
+    expect(detectTemplateLanguage({ ...t, lang: 'zh-CN' }, families)).toBe('zh')
+    expect(detectTemplateLanguage({ ...t, lang: 'en' }, families)).toBe('en')
+    const grouped = {
+      pages: [
+        {
+          elements: [
+            { type: 'group', children: [{ type: 'text', text: '霞茶寮', fontFamily: 'Yuji Mai' }] },
+          ],
+        },
+      ],
+    }
+    expect(detectTemplateLanguage(grouped, families)).toBe('ja')
+    grouped.pages[0]!.elements[0]!.children[0]!.text = 'Join us for a night of music'
+    expect(detectTemplateLanguage(grouped, families)).toBe('en')
+  })
 })
 
 describe('catalog index', () => {
+  it('the catalogue identifies the Kanji-heavy Japanese templates', () => {
+    for (const id of [
+      'business-card-coffee-roastery-swiss-international-g553',
+      'business-card-kuroba-roast-dial-g13021',
+      'business-card-local1000-wagashi-hanagoromo-g20764',
+      'business-card-seitodo-night-bookplate-g13124',
+      'logo-kasumi-woven-whisk-g7008',
+      'logo-local1000-dental-clinic-gritty-textured-g20690',
+    ]) {
+      expect(detectTemplateLanguage(readTemplate(id), readFamilies()), id).toBe('ja')
+      expect(index.find((m) => m.id === id)?.lang, id).toBe('ja')
+    }
+  })
+
   it('carries derived language, page count and photo-frame count for every template', () => {
     for (const m of index as { id: string; lang?: string; pageCount?: number; photos?: number }[]) {
       expect(typeof m.lang, m.id).toBe('string')

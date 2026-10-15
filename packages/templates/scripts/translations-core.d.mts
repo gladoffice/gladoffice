@@ -15,6 +15,7 @@ export interface TemplateTranslation {
 
 interface TemplateLike {
   name: string
+  lang?: string
   i18n?: Record<string, { name?: string }>
   pages: { id: string; elements: unknown[] }[]
 }

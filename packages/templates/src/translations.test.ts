@@ -29,9 +29,12 @@ import {
 import {
   buildTranslations,
   chineseConverters,
+  isSimplifiedTemplate,
   readFamilies,
   readTemplate,
   readerTranslation,
+  translatedIds,
+  translationLangs,
 } from '../scripts/build-translations.mjs'
 import {
   apply,
@@ -190,6 +193,23 @@ describe('fonts for a translation', () => {
 })
 
 describe('zh-TW', () => {
+  it('Japanese originals never generate zh-TW without a zh translation', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-ja-'))
+    const { toTw } = await chineseConverters()
+    for (const id of [
+      'business-card-coffee-roastery-swiss-international-g553',
+      'business-card-local1000-wagashi-hanagoromo-g20764',
+      'logo-kasumi-woven-whisk-g7008',
+      'logo-local1000-dental-clinic-gritty-textured-g20690',
+    ]) {
+      const t = readTemplate(id)
+      expect(await isSimplifiedTemplate(t), id).toBe(false)
+      expect(zhTwFromTemplate(t, toTw, families), id).toBeNull()
+      expect(await readerTranslation(t, 'zh-TW', dir, families), id).toBeNull()
+      expect(await translationLangs(t, dir), id).toEqual([])
+    }
+  })
+
   it('zh-TW is generated from the zh translation', async () => {
     const { toTw } = await chineseConverters()
     const t = fixture()
@@ -321,6 +341,45 @@ describe('zh-TW', () => {
 })
 
 describe('shards', () => {
+  it('zh-TW source selection uses templates and zh translations instead of catalogue metadata', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-'))
+    for (const sub of ['templates', 'src', 'translations/zh', 'translations/zh-TW'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const write = (path: string, value: unknown) =>
+      writeFileSync(join(dir, path), JSON.stringify(value))
+    const japanese = readTemplate('business-card-kuroba-roast-dial-g13021')
+    const translated = { ...japanese, id: 'translated-japanese' }
+    const simplified = fixture()
+    simplified.id = 'simplified'
+    simplified.pages[0]!.elements = [text('t1', '春季软件集市开幕了')]
+    for (const t of [japanese, translated, simplified]) write(`templates/${t.id}.json`, t)
+    const key = textElements(translated)[0]!.key
+    const zh = { texts: { [key]: '春季软件集市' } }
+    write(`translations/zh/${translated.id}.json`, zh)
+    write(`translations/zh-TW/${japanese.id}.json`, { sizes: { [key]: 30 } })
+    write('src/index.json', [
+      { id: japanese.id, lang: 'zh', tr: ['zh-TW'] },
+      { id: simplified.id, lang: 'ja' },
+    ])
+    expect(await translatedIds('zh-TW', dir)).toEqual(['simplified', 'translated-japanese'])
+    expect(await translationLangs(translated, dir)).toEqual(['zh', 'zh-TW'])
+    expect(await buildTranslations({ root: dir, out: join(dir, 'out') })).toEqual({
+      en: 0,
+      fr: 0,
+      zh: 1,
+      'zh-TW': 2,
+    })
+    const tw = Object.assign(
+      {},
+      ...readdirSync(join(dir, 'out', 'zh-TW')).map((file) =>
+        JSON.parse(readFileSync(join(dir, 'out', 'zh-TW', file), 'utf8')),
+      ),
+    )
+    expect(Object.keys(tw).sort()).toEqual(['simplified', 'translated-japanese'])
+    expect(tw[translated.id].texts[key]).toBe('春季軟體集市')
+    expect(tw.simplified.texts['p1/t1']).toBe('春季軟體集市開幕了')
+  })
+
   it('a template’s shard is two hex digits of its id’s FNV-1a hash', () => {
     expect(shardOf('')).toBe('c5') // 0x811c9dc5
     expect(shardOf('poster-x')).toMatch(/^[0-9a-f]{2}$/)
@@ -417,6 +476,33 @@ describe('loading a translation', () => {
 })
 
 describe('the translations tool', () => {
+  it('keeps short Japanese labels in translation jobs', () => {
+    const t = fixture()
+    const labels = ['黒', '歯科', 'あ', 'ｶ', '茶']
+    t.pages[0]!.elements = labels.map((s, i) => text(`t${i}`, s))
+    expect(makeJob(t, 'ja', 'zh')!.items.map((i: { text: string }) => i.text)).toEqual(labels)
+    for (const s of ['{{黒}}', '03-6804-1192', 'hello@kuroba.jp', 'AJ'])
+      expect(hasLanguage(s), s).toBe(false)
+  })
+
+  it('extracts Japanese sources even when the catalogue says Chinese', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-extract-ja-'))
+    for (const sub of ['templates', 'src', 'translations/en'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const t = readTemplate('business-card-kuroba-roast-dial-g13021')
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    writeFileSync(join(dir, 'src', 'index.json'), JSON.stringify([{ id: t.id, lang: 'zh' }]))
+    for (const lang of ['zh', 'en', 'fr']) {
+      const out = join(dir, `jobs-${lang}`)
+      expect(extract({ ids: [t.id], lang, out, root: dir })).toHaveLength(1)
+      const job = JSON.parse(readFileSync(join(out, `${t.id}.${lang}.json`), 'utf8'))
+      expect(job).toMatchObject({ id: t.id, sourceLang: 'ja', targetLang: lang })
+      expect(job.items[0].text).toBe(textElements(t)[0]!.el.text)
+    }
+    writeFileSync(join(dir, 'translations', 'en', `${t.id}.json`), JSON.stringify({ texts: {} }))
+    expect(extract({ ids: [t.id], lang: 'en', out: join(dir, 'jobs-en'), root: dir })).toEqual([])
+  })
+
   it('cuts stable batches from the sorted ids', () => {
     const ids = ['d', 'a', 'c', 'b', 'e']
     expect(batchOf(ids, '1/2')).toEqual(['a', 'c', 'e'])
