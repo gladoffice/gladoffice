@@ -368,19 +368,17 @@ test('Sheets phone page setup print and exports retain real workbook content', a
           if (!(node instanceof HTMLIFrameElement) || !node.classList.contains('sheets-print'))
             continue
           observer.disconnect()
-          // The sandboxed print frame runs no scripts; observe its native event from the editor.
+          // Observe the call from the editor realm; the sandbox disables frame callbacks.
           node.addEventListener('load', () => {
             const printWindow = node.contentWindow!
-            printWindow.addEventListener(
-              'beforeprint',
-              () => {
-                const sheet = printWindow.document.querySelector('.sheet-page')
-                if (sheet)
-                  (window.top as Window & { __phoneSheetPrint?: string }).__phoneSheetPrint =
-                    sheet.textContent ?? ''
-              },
-              { once: true },
-            )
+            const nativePrint = printWindow.print.bind(printWindow)
+            printWindow.print = () => {
+              const sheet = printWindow.document.querySelector('.sheet-page')
+              if (sheet)
+                (window.top as Window & { __phoneSheetPrint?: string }).__phoneSheetPrint =
+                  sheet.textContent ?? ''
+              nativePrint()
+            }
           })
         }
     })
