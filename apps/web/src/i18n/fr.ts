@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'IA avec votre propre clé d’API',
   github: 'GladOffice sur GitHub',
   home: 'Accueil',
-  pageTitle: 'GladOffice — Une suite bureautique gratuite directement dans votre navigateur',
+  pageTitle: 'GladOffice : Une suite bureautique gratuite directement dans votre navigateur',
   slogan:
     'Une suite bureautique gratuite directement dans votre navigateur, sans compte, sans pistage.',
   sloganNote: 'Open source, locale (statique), IA facultative avec votre propre clé.',

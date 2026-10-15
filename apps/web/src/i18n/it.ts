@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI con la tua chiave API',
   github: 'GladOffice su GitHub',
   home: 'Home',
-  pageTitle: 'GladOffice — Office gratuito direttamente nel browser',
+  pageTitle: 'GladOffice: Office gratuito direttamente nel browser',
   slogan: 'Office gratuito direttamente nel browser, senza account, senza tracciamento.',
   sloganNote: 'Open source, locale (statico), AI facoltativa con la tua chiave.',
   openFile: 'Apri file',

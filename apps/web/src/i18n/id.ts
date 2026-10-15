@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI dengan kunci API Anda sendiri',
   github: 'GladOffice di GitHub',
   home: 'Beranda',
-  pageTitle: 'GladOffice — Office gratis langsung di browser Anda',
+  pageTitle: 'GladOffice: Office gratis langsung di browser Anda',
   slogan: 'Office gratis langsung di browser Anda, tanpa akun, tanpa pelacakan.',
   sloganNote: 'Sumber terbuka, lokal (statis), AI opsional dengan kunci Anda sendiri.',
   openFile: 'Buka file',

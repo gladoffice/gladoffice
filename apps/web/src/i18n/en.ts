@@ -15,7 +15,7 @@ export const en = {
   aiSettingsTip: 'AI with your own API key',
   github: 'GladOffice on GitHub',
   home: 'Home',
-  pageTitle: 'GladOffice — Free Office directly in your browser',
+  pageTitle: 'GladOffice: Free Office directly in your browser',
   slogan: 'Free Office directly in your browser, no account, no tracking.',
   sloganNote: 'Open-source, local (static), optional AI with your own key.',
   openFile: 'Open file',

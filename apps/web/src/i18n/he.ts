@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI עם מפתח API משלך',
   github: 'GladOffice ב-GitHub',
   home: 'בית',
-  pageTitle: 'GladOffice — חבילה משרדית חינמית ישירות בדפדפן',
+  pageTitle: 'GladOffice: חבילה משרדית חינמית ישירות בדפדפן',
   slogan: 'חבילה משרדית חינמית ישירות בדפדפן, בלי חשבון, בלי מעקב.',
   sloganNote: 'קוד פתוח, מקומי (סטטי), AI אופציונלי עם מפתח משלך.',
   openFile: 'פתיחת קובץ',

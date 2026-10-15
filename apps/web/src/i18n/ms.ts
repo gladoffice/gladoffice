@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI dengan kunci API anda sendiri',
   github: 'GladOffice di GitHub',
   home: 'Laman utama',
-  pageTitle: 'GladOffice — Office percuma terus dalam pelayar anda',
+  pageTitle: 'GladOffice: Office percuma terus dalam pelayar anda',
   slogan: 'Office percuma terus dalam pelayar anda, tanpa akaun, tanpa penjejakan.',
   sloganNote: 'Sumber terbuka, setempat (statik), AI pilihan dengan kunci anda sendiri.',
   openFile: 'Buka fail',

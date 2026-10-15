@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'ИИ с вашим собственным API-ключом',
   github: 'GladOffice на GitHub',
   home: 'Главная',
-  pageTitle: 'GladOffice — Бесплатный офис прямо в браузере',
+  pageTitle: 'GladOffice: Бесплатный офис прямо в браузере',
   slogan: 'Бесплатный офис прямо в браузере, без аккаунта и без слежки.',
   sloganNote: 'Открытый исходный код, локально (статически), ИИ по желанию с вашим ключом.',
   openFile: 'Открыть файл',

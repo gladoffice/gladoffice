@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'ذكاء اصطناعي بمفتاح API الخاص بك',
   github: 'GladOffice على GitHub',
   home: 'الرئيسية',
-  pageTitle: 'GladOffice — حزمة مكتبية مجانية مباشرة في متصفحك',
+  pageTitle: 'GladOffice: حزمة مكتبية مجانية مباشرة في متصفحك',
   slogan: 'حزمة مكتبية مجانية مباشرة في متصفحك، بلا حساب وبلا تتبع.',
   sloganNote: 'مفتوحة المصدر، محلية (ثابتة)، وذكاء اصطناعي اختياري بمفتاحك الخاص.',
   openFile: 'فتح ملف',

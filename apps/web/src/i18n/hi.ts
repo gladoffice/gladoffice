@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'अपनी API कुंजी के साथ AI',
   github: 'GitHub पर GladOffice',
   home: 'होम',
-  pageTitle: 'GladOffice — सीधे आपके ब्राउज़र में मुफ़्त ऑफ़िस',
+  pageTitle: 'GladOffice: सीधे आपके ब्राउज़र में मुफ़्त ऑफ़िस',
   slogan: 'सीधे आपके ब्राउज़र में मुफ़्त ऑफ़िस, बिना खाते के, बिना ट्रैकिंग के।',
   sloganNote: 'ओपन-सोर्स, लोकल (स्टैटिक), अपनी कुंजी के साथ वैकल्पिक AI।',
   openFile: 'फ़ाइल खोलें',

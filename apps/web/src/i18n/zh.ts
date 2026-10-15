@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: '使用自己的API密钥调用AI',
   github: 'GitHub上的GladOffice',
   home: '主页',
-  pageTitle: 'GladOffice — 直接在浏览器中使用的免费办公套件',
+  pageTitle: 'GladOffice：直接在浏览器中使用的免费办公套件',
   slogan: '直接在浏览器中使用的免费办公套件，无需账号，没有跟踪。',
   sloganNote: '开源、本地（静态）运行，AI可选，使用你自己的密钥。',
   openFile: '打开文件',

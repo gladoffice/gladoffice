@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI z własnym kluczem API',
   github: 'GladOffice w serwisie GitHub',
   home: 'Strona główna',
-  pageTitle: 'GladOffice — Darmowy pakiet biurowy prosto w przeglądarce',
+  pageTitle: 'GladOffice: Darmowy pakiet biurowy prosto w przeglądarce',
   slogan: 'Darmowy pakiet biurowy prosto w przeglądarce, bez konta, bez śledzenia.',
   sloganNote:
     'Otwarty kod źródłowy, działanie lokalne (strona statyczna), opcjonalna AI z własnym kluczem.',

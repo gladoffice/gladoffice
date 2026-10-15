@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'AI s vlastním klíčem API',
   github: 'GladOffice na GitHubu',
   home: 'Domů',
-  pageTitle: 'GladOffice — Bezplatný kancelářský balík přímo v prohlížeči',
+  pageTitle: 'GladOffice: Bezplatný kancelářský balík přímo v prohlížeči',
   slogan: 'Bezplatný kancelářský balík přímo v prohlížeči, bez účtu, bez sledování.',
   sloganNote:
     'Otevřený zdrojový kód, místní provoz (statický web), volitelná AI s vlastním klíčem.',

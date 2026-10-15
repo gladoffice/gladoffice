@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'IA con tu propia clave de API',
   github: 'GladOffice en GitHub',
   home: 'Inicio',
-  pageTitle: 'GladOffice — Ofimática gratuita directamente en tu navegador',
+  pageTitle: 'GladOffice: Ofimática gratuita directamente en tu navegador',
   slogan: 'Ofimática gratuita directamente en tu navegador, sin cuenta y sin rastreo.',
   sloganNote: 'Código abierto, local (estático), IA opcional con tu propia clave.',
   openFile: 'Abrir archivo',
