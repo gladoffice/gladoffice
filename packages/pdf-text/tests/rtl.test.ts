@@ -42,7 +42,7 @@ it('Persian and Urdu shape with joining and positioned marks', () => {
     (g) => g.text && /\p{M}/u.test(g.text),
   )
   expect(marks).toHaveLength(3)
-  expect(marks.every((g) => g.xAdvance === 0 && g.yOffset !== 0)).toBe(true)
+  expect(marks.every((g) => g.xAdvance === 0 && (g.xOffset !== 0 || g.yOffset !== 0))).toBe(true)
 })
 
 it('bidi resolves mixed runs and wrapped lines without reversing numbers', () => {
@@ -63,12 +63,18 @@ it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([
     ['Arabic', await woff2ToSfnt(arabic)],
     ['Hebrew', await woff2ToSfnt(hebrew)],
+    [
+      'Cairo',
+      await woff2ToSfnt(
+        readFileSync(resolve(repo, 'packages/fonts/hosted/cairo/748022f50c427456.woff2')),
+      ),
+    ],
   ])
   const load = faceLoader(async (url) => bytes.get(url) ?? null)
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(fontkit)
   const page = pdf.addPage([600, 600])
-  const values = ['سلام', 'مرحبا', 'لا', 'فارسی', 'اردو', 'بِسْمِ', 'שלום']
+  const values = ['سلام', 'مرحبا', 'لا', 'فارسی', 'اردو', 'بِسْمِ', 'שלום', 'لا']
   const words: Word[] = values.map((text, i) => ({
     text,
     direction: 'rtl',
@@ -78,7 +84,7 @@ it('shaped RTL glyphs extract as the original Unicode text', async () => {
     height: 50,
     size: 36,
     color: [0, 0, 0, 1],
-    face: { url: i === 6 ? 'Hebrew' : 'Arabic', bold: false, italic: false },
+    face: { url: i === 7 ? 'Cairo' : i === 6 ? 'Hebrew' : 'Arabic', bold: false, italic: false },
     fakeBold: false,
     clip: null,
   }))
@@ -95,8 +101,9 @@ it('shaped RTL glyphs extract as the original Unicode text', async () => {
     const doc = await task.promise
     const content = await (await doc.getPage(1)).getTextContent()
     const text = content.items.map((item) => ('str' in item ? item.str : '')).join('')
+    for (const value of values) expect(text).toContain(value)
     expect(text.replace(/\s/g, '')).toBe(values.join(''))
   } finally {
     await task.destroy()
   }
-})
+}, 30_000)

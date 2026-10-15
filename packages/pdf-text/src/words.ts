@@ -6,6 +6,7 @@
  * real PDF text. Text no embeddable face can draw, rotated text and text in SVG stays in
  * the picture.
  */
+import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
 export interface FaceSource {
@@ -17,6 +18,7 @@ export interface FaceSource {
 /** One word to draw, in CSS px from the page's top left. */
 export interface Word {
   text: string
+  direction?: Direction
   x: number
   /** the line box of the word's characters */
   top: number
@@ -68,11 +70,12 @@ export async function readWords(
   const view = doc.defaultView!
   const origin = page.getBoundingClientRect()
   const words: Word[] = []
+  const contexts = new Map<Element, TextContext>()
   const hide: Text[] = []
   const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const text = node.data
-    if (!text.trim()) continue
+    if (!text) continue
     const element = node.parentElement
     if (!element || element.closest('svg')) continue
     const style = view.getComputedStyle(element)
@@ -80,8 +83,10 @@ export async function readWords(
     const color = rgba(style.color)
     if (!color || color[3] === 0) continue
     const clip = clipOf(element, page, view, origin)
-    // pieces as laid out: a word wrapped mid-word or right-to-left text splits further
-    const pieces = measureWords(node, origin).filter((word) => showsOnPage(word, clip, origin))
+    const context = textContext(node, page, view, contexts)
+    const pieces = measureWords(node, origin, context).filter((word) =>
+      showsOnPage(word, clip, origin),
+    )
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
     const runs = await faceRuns(
@@ -98,14 +103,16 @@ export async function readWords(
     const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
     for (const word of pieces) {
       for (const run of runs.get(word.text) ?? []) {
-        const from = word.edges[run.from]!
-        const to = word.edges[run.from + run.length - 1]!
+        const edges = word.edges.slice(run.from, run.from + run.length)
+        const left = Math.min(...edges.map((e) => e[0]))
+        const right = Math.max(...edges.map((e) => e[1]))
         words.push({
           text: run.text,
-          x: from[0],
+          direction: word.direction,
+          x: left,
           top: word.top,
           height: word.height,
-          width: to[1] - from[0],
+          width: right - left,
           size,
           color,
           face: run.face,
@@ -182,7 +189,7 @@ async function faceRuns(
     if (out.has(piece)) continue
     const chars = Array.from(piece)
     const whole = await firstFace(sources, load, (face) =>
-      chars.every((c) => face.has(c.codePointAt(0)!)),
+      chars.every((c) => /\p{Cf}/u.test(c) || face.has(c.codePointAt(0)!)),
     )
     if (whole) {
       out.set(piece, [{ text: piece, from: 0, length: chars.length, face: whole }])
@@ -190,7 +197,10 @@ async function faceRuns(
     }
     const runs: FaceRun[] = []
     for (const [at, char] of chars.entries()) {
-      const face = await firstFace(sources, load, (f) => f.has(char.codePointAt(0)!))
+      const face =
+        /\p{Cf}/u.test(char) && runs.length
+          ? runs.at(-1)!.face
+          : await firstFace(sources, load, (f) => f.has(char.codePointAt(0)!))
       if (!face) return null
       const last = runs.at(-1)
       if (last?.face === face) {
@@ -218,6 +228,7 @@ async function firstFace(
 /** A word as laid out; `edges` holds each code point's left and right edge, in page px. */
 interface Piece {
   text: string
+  direction: Direction
   x: number
   top: number
   height: number
@@ -225,61 +236,130 @@ interface Piece {
   edges: [number, number][]
 }
 
+interface TextContext {
+  text: string
+  offsets: Map<Text, number>
+  direction: Direction
+  rtl: boolean
+}
+
+/** Inline style spans share paragraph bidi context; isolates start their own. */
+function textContext(
+  node: Text,
+  page: HTMLElement,
+  view: Window,
+  cache: Map<Element, TextContext>,
+) {
+  let root = node.parentElement!
+  while (root !== page && root.parentElement) {
+    const style = view.getComputedStyle(root)
+    if (style.unicodeBidi.includes('isolate')) break
+    if (style.display && !['inline', 'contents'].includes(style.display)) break
+    root = root.parentElement
+  }
+  let context = cache.get(root)
+  if (!context) {
+    context = {
+      text: '',
+      offsets: new Map(),
+      direction: view.getComputedStyle(root).direction === 'rtl' ? 'rtl' : 'ltr',
+      rtl: false,
+    }
+    const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    for (
+      let child = walker.nextNode() as Text | null;
+      child;
+      child = walker.nextNode() as Text | null
+    ) {
+      context.offsets.set(child, context.text.length)
+      context.text += child.data
+    }
+    context.rtl = bidiRuns(context.text, context.direction).some((run) => run.direction === 'rtl')
+    cache.set(root, context)
+  }
+  return context
+}
+
 /** The node's words as the browser laid them out, split where a line wraps. */
-function measureWords(node: Text, origin: DOMRect): Piece[] {
+function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[] {
   const range = node.ownerDocument.createRange()
-  const out: Piece[] = []
   const text = node.data
-  let current: {
-    text: string
-    x: number
-    top: number
-    height: number
-    right: number
-    edges: [number, number][]
-  } | null = null
-  const flush = () => {
-    if (current?.text)
-      out.push({
-        text: current.text,
-        x: current.x - origin.left,
-        top: current.top - origin.top,
-        height: current.height,
-        width: current.right - current.x,
-        edges: current.edges.map(([left, right]) => [left - origin.left, right - origin.left]),
-      })
-    current = null
-  }
-  for (let i = 0; i < text.length;) {
-    const cp = text.codePointAt(i)!
-    const length = cp > 0xffff ? 2 : 1
-    const char = text.slice(i, i + length)
-    if (/\s/.test(char)) {
-      flush()
-      i += length
-      continue
-    }
-    range.setStart(node, i)
-    range.setEnd(node, i + length)
-    const rect = range.getClientRects()[0]
-    i += length
-    if (!rect || rect.width === 0) {
-      // a combining mark has no advance of its own: it draws over the letter before it
-      if (current && /\p{M}/u.test(char)) {
-        current.text += char
-        current.edges.push(current.edges.at(-1)!)
+  const offset = context.offsets.get(node)!
+  const lines: {
+    start: number
+    end: number
+    chars: { at: number; char: string; rect: DOMRect }[]
+  }[] = []
+  for (let at = 0; at < text.length;) {
+    const char = String.fromCodePoint(text.codePointAt(at)!)
+    range.setStart(node, at)
+    range.setEnd(node, at + char.length)
+    const measured = range.getClientRects()[0]
+    const last = lines.at(-1)
+    const previous = last?.chars.at(-1)?.rect
+    const rect = measured?.width ? measured : /[\p{M}\p{Cf}]/u.test(char) ? previous : undefined
+    if (rect) {
+      let line = last
+      if (!line || Math.abs(rect.top - line.chars[0]!.rect.top) > 1) {
+        line = { start: at, end: at, chars: [] }
+        lines.push(line)
       }
-      continue
+      line.end = at + char.length
+      line.chars.push({ at, char, rect })
     }
-    // a new line, or a gap the layout put in (justified text)
-    if (current && (Math.abs(rect.top - current.top) > 1 || rect.left < current.right - 1)) flush()
-    if (!current)
-      current = { text: '', x: rect.left, top: rect.top, height: rect.height, right: 0, edges: [] }
-    current.text += char
-    current.right = rect.right
-    current.edges.push([rect.left, rect.right])
+    at += char.length
   }
-  flush()
+  const out: Piece[] = []
+  for (const line of lines) {
+    // UBA resolves the entire paragraph, then reorders this wrapped line. PDF content
+    // is emitted in logical order; the browser's rectangles provide visual placement.
+    const runs = bidiRuns(
+      context.text,
+      context.direction,
+      offset + line.start,
+      offset + line.end,
+    ).sort((a, b) => a.start - b.start)
+    const keepSpaces = context.rtl
+    for (const run of runs) {
+      let piece: Piece | null = null
+      for (const { at, char, rect } of line.chars) {
+        if (offset + at < run.start || offset + at >= run.end) continue
+        if (/\s/u.test(char)) {
+          piece = null
+          if (keepSpaces && !/[\r\n]/.test(char))
+            out.push({
+              text: ' ',
+              direction: run.direction,
+              x: rect.left - origin.left,
+              top: rect.top - origin.top,
+              height: rect.height,
+              width: rect.width,
+              edges: [[rect.left - origin.left, rect.right - origin.left]],
+            })
+          continue
+        }
+        const left = rect.left - origin.left
+        const right = rect.right - origin.left
+        if (!piece) {
+          piece = {
+            text: '',
+            direction: run.direction,
+            x: left,
+            top: rect.top - origin.top,
+            height: rect.height,
+            width: 0,
+            edges: [],
+          }
+          out.push(piece)
+        }
+        const oldRight = piece.x + piece.width
+        piece.x = Math.min(piece.x, left)
+        piece.width = Math.max(oldRight, right) - piece.x
+        piece.text += char
+        piece.edges.push([left, right])
+      }
+    }
+  }
   return out
 }
 

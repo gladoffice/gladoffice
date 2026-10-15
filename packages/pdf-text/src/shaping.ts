@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { Font, GlyphRun } from '@pdf-lib/fontkit'
+import bidiFactory from 'bidi-js'
+
+const bidi = bidiFactory()
+export type Direction = 'ltr' | 'rtl'
+
+/** UTF-16 ranges in visual order, with logical text inside each directional run. */
+export function bidiRuns(text: string, direction?: Direction, start = 0, end = text.length) {
+  const embedding = bidi.getEmbeddingLevels(text, direction)
+  const indices = Array.from({ length: end - start }, (_, i) => start + i)
+  for (const [from, to] of bidi.getReorderSegments(text, embedding, start, end - 1)) {
+    const reversed = indices.slice(from - start, to - start + 1).reverse()
+    indices.splice(from - start, reversed.length, ...reversed)
+  }
+  const runs: { start: number; end: number; direction: Direction; level: number }[] = []
+  for (const i of indices) {
+    const level = embedding.levels[i]!
+    const last = runs.at(-1)
+    if (last && last.level === level && (i === last.end || i === last.start - 1)) {
+      last.start = Math.min(last.start, i)
+      last.end = Math.max(last.end, i + 1)
+    } else runs.push({ start: i, end: i + 1, direction: level & 1 ? 'rtl' : 'ltr', level })
+  }
+  return runs
+}
+
+export interface ShapedGlyph {
+  id: number
+  text: string
+  x: number
+  y: number
+  xAdvance: number
+  xOffset: number
+  yOffset: number
+}
+
+export interface ShapedText {
+  glyphs: ShapedGlyph[]
+  advance: number
+  unitsPerEm: number
+}
+
+/** fontkit's OpenType GSUB/GPOS engine, already loaded for font embedding. */
+export function shapeText(font: Font, text: string, direction: Direction): ShapedText {
+  const mirror = (value: string) =>
+    [...value].map((c) => bidi.getMirroredCharacter(c) ?? c).join('')
+  // The pinned fontkit types omit the supported script/language/direction arguments.
+  const layout = font.layout.bind(font) as (
+    text: string,
+    features: Record<string, boolean>,
+    script?: string,
+    language?: string,
+    direction?: Direction,
+  ) => GlyphRun
+  const run = layout(
+    direction === 'rtl' ? mirror(text) : text,
+    { liga: false, clig: false, dlig: false, hlig: false },
+    undefined,
+    undefined,
+    direction,
+  )
+  let x = 0
+  let y = 0
+  const glyphs = run.glyphs.map((glyph, i) => {
+    const position = run.positions[i]!
+    const unicode = String.fromCodePoint(...glyph.codePoints)
+    const shaped = {
+      id: glyph.id,
+      text: direction === 'rtl' ? mirror(unicode) : unicode,
+      x: x + position.xOffset,
+      y: y + position.yOffset,
+      xAdvance: position.xAdvance,
+      xOffset: position.xOffset,
+      yOffset: position.yOffset,
+    }
+    x += position.xAdvance
+    y += position.yAdvance
+    return shaped
+  })
+  return { glyphs, advance: x, unitsPerEm: font.unitsPerEm }
+}

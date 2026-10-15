@@ -48,6 +48,13 @@ Google ships with it; `manifest.json` and `<family>/faces.json` record every fil
 unicode-range and sha256. Files are renamed after their content hash; their contents are
 not changed.
 
+RTL PDF export reuses these faces without changing the stored assets. Shaping uses
+the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
+the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice
+generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
+tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
+new runtime downloads are added.
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in

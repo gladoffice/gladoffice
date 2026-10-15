@@ -46,6 +46,9 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
   const path = info.outputPath('rtl-slide.pdf')
   await download.saveAs(path)
   const extracted = await independentlyReadPdfText(await readFile(path))
-  for (const line of lines) expect(extracted.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
+  for (const line of lines) {
+    for (const word of line.split(' ')) expect(extracted).toContain(word)
+    expect(extracted.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
+  }
   await info.attach('Exported RTL slide', { path, contentType: 'application/pdf' })
 })

@@ -237,10 +237,19 @@ and in every export alike:
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
   The PDF draws the shaped glyph IDs with their advances and offsets. Separate PDF
   character codes map to the glyphs and their original Unicode sequences, including
-  ligatures and glyphs shared by different characters; decorative glyphs add no text.
+  ligatures and glyphs shared by different characters. Glyphs are emitted in logical
+  order with marked-content boundaries, so readers keep accents in their original
+  order. Non-text components (such as separate Arabic dots) are drawn as vectors,
+  so readers cannot invent characters for unmapped glyphs. RTL word spaces are
+  written explicitly. Ligatures draw once and carry one Unicode code per logical
+  character, with the additional codes invisible at the ligature position.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
   already included in the generated third-party notices; the existing HarfBuzz
   subsetter retains layout glyphs. All code and font bytes come from our own origin.
+  The extraction acceptance uses PDF.js: each word must extract intact, and the
+  characters of each line must remain in logical order. Reader interoperability is
+  still incomplete: PDF.js can omit spaces between RTL words, and PDFium's raw text
+  reader can reorder mixed-direction lines and separate positioned accents.
 - **HTML and SVG:** the export carries the fallbacks' files for the characters they
   draw, as it carries the box's own family, and uses the same `font-family` lists.
 - **PPTX:** a run is split where the drawing family changes, each part naming its own

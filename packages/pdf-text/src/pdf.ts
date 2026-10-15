@@ -8,11 +8,13 @@
 import type { PDFDocument, PDFFont, PDFName, PDFPage } from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, Word } from './words'
+import { embedShapedFont, glyphCode, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
 export interface EmbeddedFace {
   font: PDFFont
   baseline: number
+  shapes?: Map<Word, EncodedShape>
 }
 
 /**
@@ -36,9 +38,14 @@ export async function embedFaces(
     const face = await load(words.find((w) => w.face.url === url)!.face)
     if (!face) continue
     const bytes = await subsetter.subset(face.bytes, [...new Set(text)].join(''))
+    const font = await pdf.embedFont(bytes, { subset: false, features: NO_LIGATURES })
+    const uses = words.filter((word) => word.face.url === url)
     faces.set(url, {
-      font: await pdf.embedFont(bytes, { subset: false, features: NO_LIGATURES }),
+      font,
       baseline: face.baseline,
+      shapes: uses.some((word) => word.direction === 'rtl')
+        ? await embedShapedFont(pdf, font, bytes, uses)
+        : undefined,
     })
   }
   return faces
@@ -66,7 +73,10 @@ export async function drawWords(
       fontKeys.set(font, fontKey)
     }
     const sizePt = word.size * pxToPt
-    const natural = font.widthOfTextAtSize(word.text, sizePt)
+    const shape = face.shapes?.get(word)
+    const natural = shape
+      ? (shape.advance * sizePt) / shape.unitsPerEm
+      : font.widthOfTextAtSize(word.text, sizePt)
     const squeeze = natural > 0 ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * face.baseline) * pxToPt
     const [r, g, b, a] = word.color
@@ -105,13 +115,74 @@ export async function drawWords(
         ops.setLineWidth(sizePt / 30),
         ops.setStrokingRgbColor(r, g, b),
       )
-    draw.push(
-      // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
-      ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
-      ops.showText(font.encodeText(word.text)),
-      ops.endText(),
-      ops.popGraphicsState(),
-    )
+    if (shape) {
+      const horizontal = (word.width * pxToPt) / (shape.advance || 1)
+      const vertical = sizePt / shape.unitsPerEm
+      // Positions are visual, but content order is logical for extraction, including
+      // ligatures and marks. No Unicode presentation forms are written to ToUnicode.
+      const indices = shape.glyphs.map((_, i) => i)
+      if (word.direction === 'rtl') indices.reverse()
+      for (const index of indices) {
+        if (shape.outlines.has(index)) continue
+        const glyph = shape.glyphs[index]!
+        for (let part = 0; part < shape.codes[index]!.length; part++) {
+          draw.push(
+            ops.setTextRenderingMode(
+              part
+                ? ops.TextRenderingMode.Invisible
+                : word.fakeBold
+                  ? ops.TextRenderingMode.FillAndOutline
+                  : ops.TextRenderingMode.Fill,
+            ),
+            ops.beginMarkedContent('Span'),
+            ops.setTextMatrix(
+              1,
+              0,
+              word.fakeItalic ? 0.25 : 0,
+              1,
+              word.x * pxToPt + glyph.x * horizontal,
+              height - baseline + glyph.y * vertical,
+            ),
+            ops.showText(glyphCode(shape, index, part)),
+            ops.endMarkedContent(),
+          )
+        }
+      }
+    } else
+      draw.push(
+        // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
+        ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
+        ops.showText(font.encodeText(word.text)),
+      )
+    draw.push(ops.endText())
+    if (shape) {
+      const horizontal = (word.width * pxToPt) / (shape.advance || 1)
+      const vertical = sizePt / shape.unitsPerEm
+      for (const [index, path] of shape.outlines) {
+        const glyph = shape.glyphs[index]!
+        draw.push(
+          ops.pushGraphicsState(),
+          ops.concatTransformationMatrix(
+            horizontal,
+            0,
+            word.fakeItalic ? -0.25 * vertical : 0,
+            -vertical,
+            word.x * pxToPt + glyph.x * horizontal,
+            height - baseline + glyph.y * vertical,
+          ),
+          ...ops.drawSvgPath(path, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            color: ops.rgb(r, g, b),
+            borderColor: word.fakeBold ? ops.rgb(r, g, b) : undefined,
+            borderWidth: word.fakeBold ? shape.unitsPerEm / 30 : 0,
+          }),
+          ops.popGraphicsState(),
+        )
+      }
+    }
+    draw.push(ops.popGraphicsState())
     page.pushOperators(...draw)
   }
 }
