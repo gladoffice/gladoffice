@@ -4,11 +4,15 @@
 // drives the picker without its search box.
 import { cleanup, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import FontPicker from '../src/FontPicker.svelte'
 import { resetDeviceFonts } from '../src/device'
 import { serveOwnOrigin } from './helpers'
 
+// Load the URL table (thousands of font files Vitest transforms one by one, seconds on a
+// busy machine) before the tests, so their waits measure the picker, not the transform.
+// Only the table: a family declared here would hide the fetches the tests look for.
+beforeAll(() => import('../src/urls'), 60_000)
 beforeEach(() => resetDeviceFonts())
 afterEach(() => {
   cleanup()
