@@ -1370,9 +1370,21 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   canvas only; thumbnails, the show and every export leave it out. A click on an empty
   placeholder starts typing in it (a drag still moves it), as in PowerPoint. Left empty,
   or emptied, a placeholder stays and shows its prompt again; leaving it untouched adds
-  no undo step (an ordinary text box left empty is removed). Ctrl/⌘+Enter while
-  editing moves to the next placeholder; after the last one it adds a slide with the same
-  layout (Title and Content after a title slide).
+  no undo step (an ordinary text box left empty is removed).
+- **Next placeholder** (PowerPoint for Windows' Ctrl+Enter: "Move to the next title or
+  body text placeholder. If it is the last placeholder on a slide, this action inserts a
+  new slide with the same slide layout as the original slide."): Ctrl+Enter, while a
+  text box is edited or with a box selected, starts typing in the next placeholder of the
+  slide (top to bottom, then left to right); from the last one it adds a slide with the
+  layout New Slide gives (the same layout, Title and Content after a title slide, as
+  PowerPoint does in practice) and starts typing in its first placeholder. From any other box, or with
+  nothing selected, it goes to the slide's first placeholder; a slide without placeholders,
+  and a table cell being edited, ignore it. On a Mac ⌘Return starts the show instead (below), except while a text box
+  is edited, where ⌘Return (or Control+Return) moves to the next placeholder as above.
+  Acceptance: `Ctrl+Enter moves to the next placeholder and adds a slide after the last`
+  (`packages/artboard/src/components/actions.test.ts`), `Ctrl+Enter moves to the next
+placeholder, then to a new slide`, `Ctrl+Enter on a selected placeholder enters the next
+one and never starts the show` (`e2e/web/slides-layouts.spec.ts`).
 - **PPTX:** import keeps the deck's layouts (from `slideLayoutN.xml`, their placeholders)
   and each slide's layout, and marks imported placeholder text boxes with their role.
 - **Acceptance:** `built-in layouts scale to the page`, `change layout moves placeholders
@@ -2199,12 +2211,13 @@ Templates panel and apply like library templates`.
   the list. Acceptance: `a deck's size field
 shows points and accepts half points`, `the size list is PowerPoint's ladder`
   (`packages/artboard/src/utils/fontSteps.test.ts`).
-- **Starting the show** (decks): F5 from the first slide and Shift+F5 from the current
-  one (PowerPoint for Windows), ⌘+Shift+Return from the first slide and ⌘+Return from
-  the current one (PowerPoint for Mac; Ctrl+Enter and Ctrl+Shift+Enter work the same on
-  other systems); Ctrl+F5 and Ctrl+Shift+F5 (PowerPoint for the web) too. Ctrl+Alt+P
-  still starts from the current slide. While a text box is being edited Ctrl/⌘+Enter
-  keeps moving to the next placeholder.
+- **Starting the show** (decks) follows PowerPoint on each system (owner decision,
+  2026-10-15). Everywhere: F5 from the first slide and Shift+F5 from the current one
+  (PowerPoint for Windows), Ctrl+F5 and Ctrl+Shift+F5 (PowerPoint for the web), and
+  Ctrl+Alt+P from the current slide. On a Mac also ⌘+Shift+Return from the first slide
+  and ⌘+Return from the current one (PowerPoint for Mac). On other systems Ctrl+Enter is
+  Next placeholder (Slides layouts) and never starts the show; Ctrl+Shift+Enter is no
+  longer a show key. The keyboard list (`?`) shows a deck's show keys for the system it runs on.
 - **Theme colours in the colour picker** (decks): PowerPoint's grid of the deck's theme
   (`themeOf`): ten columns (Background 1, Text 1, Background 2, Text 2, Accent 1–6) and
   under each its five variations, as PowerPoint computes them on the colour's HSL
@@ -2215,7 +2228,8 @@ shows points and accepts half points`, `the size list is PowerPoint's ladder`
   theme change maps the base colours but not the variations.
 - **Acceptance:** `grow and shrink follow PowerPoint's font sizes in a deck`
   (`packages/artboard/src/utils/fontSteps.test.ts`), `F5, Shift+F5 and Cmd+Return start
-the show` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
+the show on a Mac`, `F5 and Shift+F5 start the show elsewhere, and Ctrl+Enter moves to the
+next placeholder` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
 PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts`).
 
 ## Web & App design (`.gladoffice`, kind `site` or `app`)

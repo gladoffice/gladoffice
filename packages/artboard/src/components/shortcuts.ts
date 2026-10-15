@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { tick } from 'svelte'
+import { IS_MAC } from '@gladoffice/i18n'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
 import { createLine, createShape, createText } from '../utils/factory'
@@ -10,6 +11,7 @@ import {
   deleteWithUndo,
   designScale,
   insertElements,
+  nextPlaceholder,
   pasteStyleAction,
   startShow,
 } from './actions'
@@ -46,10 +48,12 @@ function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
   return !(target instanceof Node) || target === document.body || root.contains(target)
 }
 
-/** Full Canva-style keyboard map on window; returns the cleanup. */
+/** Full Canva-style keyboard map on window; returns the cleanup. `mac` picks PowerPoint
+ *  for Mac's keys over PowerPoint for Windows' where they differ. */
 export function bindShortcuts(
   config: Pick<EditorConfig, 'request'>,
   root: HTMLElement,
+  mac = IS_MAC,
 ): () => void {
   // first arrow press opens one undo step, closed on keyup
   let nudging = false
@@ -73,7 +77,7 @@ export function bindShortcuts(
     }
 
     // ── Slide Show › Start, as PowerPoint: F5 from the beginning, Shift+F5 from here
-    // (Ctrl too, as PowerPoint for the web); ⌘Return and ⌘⇧Return below
+    // (Ctrl too, as PowerPoint for the web); on a Mac ⌘Return and ⌘⇧Return below
     const deck = resolveKind(editor.doc) === 'deck'
     if (deck && e.key === 'F5' && !e.altKey) {
       e.preventDefault()
@@ -83,12 +87,19 @@ export function bindShortcuts(
 
     if (isTypingTarget(e.target)) return
 
-    // PowerPoint for Mac: ⌘Return from the current slide, ⌘⇧Return from the beginning
-    // (Ctrl elsewhere); while a text box is edited Ctrl/⌘+Enter moves to the next placeholder
-    if (deck && mod && !e.altKey && e.key === 'Enter') {
-      e.preventDefault()
-      startShow(e.shiftKey ? 'beginning' : 'current')
-      return
+    // PowerPoint for Mac: ⌘Return from the current slide, ⌘⇧Return from the beginning.
+    // PowerPoint for Windows: Ctrl+Enter goes to the next placeholder (while a text box
+    // is edited, on every system, TextBody does the same)
+    if (deck && !e.altKey && e.key === 'Enter') {
+      if (mac && e.metaKey) {
+        e.preventDefault()
+        startShow(e.shiftKey ? 'beginning' : 'current')
+        return
+      }
+      if (!mac && e.ctrlKey && !e.shiftKey && nextPlaceholder()) {
+        e.preventDefault()
+        return
+      }
     }
 
     // ── Grow and shrink font (Ctrl/⌘+Shift+> and <) on the selected text boxes

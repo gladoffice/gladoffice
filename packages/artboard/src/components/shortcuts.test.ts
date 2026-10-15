@@ -3,6 +3,7 @@
 // The editor's keyboard map (docs/spec/editors.md, Slides layout: presenter view).
 import { afterEach, describe, expect, it } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
+import { builtinLayouts } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { bindShortcuts } from './shortcuts'
 import { ui } from './uiState.svelte'
@@ -15,13 +16,13 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-function deck() {
+function deck(mac = true) {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   doc.pages[0]!.elements = [createText({ id: 'keep', text: 'Keep me' })]
   editor.loadDoc(doc)
   editor.select(['keep'])
   const root = document.body.appendChild(document.createElement('div'))
-  unbind = bindShortcuts({}, root)
+  unbind = bindShortcuts({}, root, mac)
 }
 const press = (key: string, mod = false) =>
   window.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: mod, bubbles: true }))
@@ -93,27 +94,50 @@ describe('shortcuts', () => {
     expect(editor.selection).toEqual(['keep'])
   })
 
-  it('F5, Shift+F5 and Cmd+Return start the show', () => {
-    deck()
+  /** a deck of two slides on slide 2; `start` presses a key that must start the show */
+  function twoSlides(mac: boolean) {
+    deck(mac)
     editor.addPage()
     editor.setPageIndex(1)
-    const start = (key: string, init: KeyboardEventInit, page: number) => {
+    return (key: string, init: KeyboardEventInit, page: number) => {
       ui.presenting = false
       editor.setPageIndex(1)
       expect(keyOn(document.body, key, init)).toBe(true)
       expect(ui.presenting).toBe(true)
       expect(editor.pageIndex).toBe(page)
     }
+  }
+
+  it('F5, Shift+F5 and Cmd+Return start the show on a Mac', () => {
+    const start = twoSlides(true)
     // PowerPoint for Windows: from the beginning, from the current slide
     start('F5', {}, 0)
     start('F5', { shiftKey: true }, 1)
     // PowerPoint for the web
     start('F5', { ctrlKey: true }, 0)
     start('F5', { ctrlKey: true, shiftKey: true }, 1)
-    // PowerPoint for Mac (and Ctrl elsewhere): ⌘Return from here, ⌘⇧Return from the start
+    // PowerPoint for Mac: ⌘Return from here, ⌘⇧Return from the start
     start('Enter', { metaKey: true }, 1)
     start('Enter', { metaKey: true, shiftKey: true }, 0)
-    start('Enter', { ctrlKey: true }, 1)
+  })
+
+  it('F5 and Shift+F5 start the show elsewhere, and Ctrl+Enter moves to the next placeholder', () => {
+    const start = twoSlides(false)
+    start('F5', {}, 0)
+    start('F5', { shiftKey: true }, 1)
+    start('F5', { ctrlKey: true }, 0)
+    ui.presenting = false
+    // PowerPoint for Windows: Ctrl+Enter is Next placeholder, never the show
+    editor.applyPageLayout(builtinLayouts(1920, 1080)[1]!)
+    editor.clearSelection()
+    expect(keyOn(document.body, 'Enter', { ctrlKey: true })).toBe(true)
+    expect(ui.presenting).toBe(false)
+    const editing = editor.page.elements.find((e) => e.id === editor.editingTextId)
+    expect(editing).toMatchObject({ placeholder: 'title' })
+    editor.stopTextEdit()
+    // Ctrl+Shift+Enter is not a show key here
+    expect(keyOn(document.body, 'Enter', { ctrlKey: true, shiftKey: true })).toBe(false)
+    expect(ui.presenting).toBe(false)
   })
 
   it('F5 leaves a design alone', () => {

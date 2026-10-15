@@ -1,11 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { IS_MAC } from '@gladoffice/i18n'
   import { t } from '../../i18n'
+  import { resolveKind } from '../../export/html/kind'
+  import { editor } from '../../store/editorStore.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
 
+  type Group = { title: string; rows: [string, string][] }
+
   /** "?" — the keyboard cheat sheet */
-  const SHORTCUT_GROUPS: { title: string; rows: [string, string][] }[] = [
+  const SHORTCUT_GROUPS: Group[] = [
     {
       title: 'Insert',
       rows: [
@@ -54,6 +59,33 @@
       ],
     },
   ]
+
+  /** a deck adds its keys, as PowerPoint has them on this system (docs/spec/editors.md):
+   *  the show, and on Windows and Linux Ctrl+Enter for the next placeholder */
+  const PRESENT: Group = {
+    title: 'Present',
+    rows: IS_MAC
+      ? [
+          ['F5 / Ctrl+Shift+Enter', 'From beginning'],
+          ['Shift+F5 / Ctrl+Enter', 'From current slide'],
+        ]
+      : [
+          ['F5', 'From beginning'],
+          ['Shift+F5', 'From current slide'],
+        ],
+  }
+  const groups = $derived(
+    resolveKind(editor.doc) !== 'deck'
+      ? SHORTCUT_GROUPS
+      : [
+          ...SHORTCUT_GROUPS.map((g) =>
+            g.title === 'Edit' && !IS_MAC
+              ? { ...g, rows: [...g.rows, ['Ctrl+Enter', 'Next placeholder'] as [string, string]] }
+              : g,
+          ),
+          PRESENT,
+        ],
+  )
 </script>
 
 <Modal
@@ -63,7 +95,7 @@
   width={640}
 >
   <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-    {#each SHORTCUT_GROUPS as g (g.title)}
+    {#each groups as g (g.title)}
       <div>
         <h3 class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
           {t(g.title)}

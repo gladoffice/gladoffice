@@ -982,6 +982,7 @@ export default {
   'Slide show options': 'Tùy chọn trình chiếu',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
+  'Next placeholder': 'Chỗ dành sẵn tiếp theo',
   'Custom slide show…': 'Trình chiếu tùy chỉnh…',
   'Custom Shows': 'Trình chiếu tùy chỉnh',
   'Custom Show': 'Trình chiếu tùy chỉnh',

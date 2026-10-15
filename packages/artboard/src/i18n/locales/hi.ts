@@ -986,6 +986,7 @@ export default {
   'Slide show options': 'स्लाइड शो विकल्प',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
+  'Next placeholder': 'अगला प्लेसहोल्डर',
   'Custom slide show…': 'कस्टम स्लाइड शो…',
   'Custom Shows': 'कस्टम शो',
   'Custom Show': 'कस्टम शो',

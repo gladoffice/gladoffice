@@ -987,6 +987,7 @@ export default {
   'Slide show options': 'Opzioni presentazione',
   'From beginning': 'Dall’inizio',
   'From current slide': 'Dalla diapositiva corrente',
+  'Next placeholder': 'Segnaposto successivo',
   'Custom slide show…': 'Presentazione personalizzata…',
   'Custom Shows': 'Presentazioni personalizzate',
   'Custom Show': 'Presentazione personalizzata',

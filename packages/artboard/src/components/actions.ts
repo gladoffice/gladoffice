@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { CanvasElement } from '../types'
+import type { CanvasElement, TextElement } from '../types'
+import { layoutsOf, nextLayout } from '../layouts/layouts'
+import { parseCellId } from '../utils/table'
 import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
@@ -128,6 +130,35 @@ export function pickBackgroundPicture() {
       ...(image?.transparency ? { transparency: image.transparency } : {}),
     })
   })
+}
+
+/**
+ * PowerPoint for Windows' Ctrl+Enter: start typing in the slide's next placeholder (top
+ * to bottom, then left to right) after `from` (the edited or selected box); from the
+ * last one, a new slide with the same layout. From another box, or none, the first
+ * placeholder. False when the slide has none, or in a table cell, so the key is left alone.
+ */
+export function nextPlaceholder(
+  from = editor.editingTextId ?? (editor.selection.length === 1 ? editor.selection[0] : null),
+): boolean {
+  // a table cell keeps Ctrl+Enter to itself
+  if (editor.masterView || (from && parseCellId(from))) return false
+  const holders = editor.page.elements
+    .filter((e): e is TextElement => e.type === 'text' && !!e.placeholder && !e.locked)
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+  if (!holders.length) return false
+  const at = holders.findIndex((e) => e.id === from)
+  editor.stopTextEdit()
+  let next: TextElement | undefined = holders[at + 1]
+  if (!next) {
+    // the layout New Slide gives: the slide's own, Title and Content after a title slide
+    editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))
+    next = editor.page.elements.find((e): e is TextElement => e.type === 'text' && !!e.placeholder)
+    if (!next) return true
+  }
+  editor.select([next.id])
+  editor.startTextEdit(next.id)
+  return true
 }
 
 /** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */

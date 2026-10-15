@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Layouts and placeholders (docs/spec/editors.md): a new deck starts on a Title Slide,
 // prompts show on the canvas only, slides are added with a layout, Change Layout moves
-// placeholders by role and Ctrl+Enter goes to the next placeholder.
+// placeholders by role and Ctrl+Enter goes to the next placeholder (PowerPoint for Windows).
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
@@ -69,6 +69,35 @@ test('Ctrl+Enter moves to the next placeholder, then to a new slide', async ({ p
   await page.keyboard.type('Agenda')
   await page.keyboard.press('Escape')
   await expect(frame.locator(`${canvas} [data-el-type="text"]`).first()).toHaveText('Agenda')
+})
+
+test('Ctrl+Enter on a selected placeholder enters the next one and never starts the show', async ({
+  page,
+}) => {
+  // PowerPoint for Windows' key; on a Mac ⌘Return starts the show (shortcuts.test.ts)
+  test.skip(await page.evaluate(() => /mac/i.test(navigator.platform)), 'not a Mac key')
+  const frame = await editor(page, 'slides')
+  const show = frame.locator('[data-show-ink]')
+  await frame.locator(`${canvas} [data-prompt]`).first().dblclick()
+  await page.keyboard.type('Annual report')
+  // the title stays selected, no longer edited
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Control+Enter')
+  await expect(show).toHaveCount(0)
+  await page.keyboard.type('2026')
+  await page.keyboard.press('Escape')
+  await expect(frame.locator(`${canvas} [data-el-type="text"]`).nth(1)).toHaveText('2026')
+  // the last placeholder, selected: a new slide with the same layout, typing in its title
+  await page.keyboard.press('Control+Enter')
+  await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(2)
+  await expect(frame.locator(`${canvas} [data-prompt]`)).toHaveCount(1)
+  await expect(frame.locator(`${canvas} [data-prompt]`)).toContainText('Click to add subtitle')
+  await page.keyboard.type('Second title slide')
+  await page.keyboard.press('Escape')
+  await expect(frame.locator(`${canvas} [data-el-type="text"]`).first()).toHaveText(
+    'Second title slide',
+  )
+  await expect(show).toHaveCount(0)
 })
 
 test('the Slides Templates panel has no category, language or single-size filter', async ({

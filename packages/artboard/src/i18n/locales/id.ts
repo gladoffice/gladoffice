@@ -985,6 +985,7 @@ export default {
   'Slide show options': 'Opsi tayangan slide',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slide saat ini',
+  'Next placeholder': 'Tempat penampung berikutnya',
   'Custom slide show…': 'Tayangan slide kustom…',
   'Custom Shows': 'Tayangan Kustom',
   'Custom Show': 'Tayangan Kustom',

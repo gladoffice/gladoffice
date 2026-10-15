@@ -980,6 +980,7 @@ export default {
   'Slide show options': 'ตัวเลือกการนำเสนอสไลด์',
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
+  'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',
   'Custom slide show…': 'การนำเสนอสไลด์แบบกำหนดเอง…',
   'Custom Shows': 'การนำเสนอแบบกำหนดเอง',
   'Custom Show': 'การนำเสนอแบบกำหนดเอง',

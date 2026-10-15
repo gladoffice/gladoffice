@@ -990,6 +990,7 @@ export default {
   'Slide show options': 'Opciones de presentación con diapositivas',
   'From beginning': 'Desde el principio',
   'From current slide': 'Desde la diapositiva actual',
+  'Next placeholder': 'Siguiente marcador de posición',
   'Custom slide show…': 'Presentación personalizada…',
   'Custom Shows': 'Presentaciones personalizadas',
   'Custom Show': 'Presentación personalizada',

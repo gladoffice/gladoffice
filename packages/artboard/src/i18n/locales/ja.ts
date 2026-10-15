@@ -984,6 +984,7 @@ export default {
   'Slide show options': 'スライドショーのオプション',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
+  'Next placeholder': '次のプレースホルダー',
   'Custom slide show…': '目的別スライドショー…',
   'Custom Shows': '目的別スライドショー',
   'Custom Show': '目的別スライドショー',
