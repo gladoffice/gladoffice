@@ -109,8 +109,9 @@ panel language, never as host text`.
     prints the first request without sending it. The CLI and its MCP server ask Jev
     only when configured for it (Outside agents: CLI and MCP, Decisions).
 - **Network.** The only outgoing requests are the user's provider, after Send, and Jev
-  through OpenRouter when the user chose it for decisions; the CLI's only request is
-  Jev when its environment opts in (Outside agents: CLI and MCP, Decisions). Tests use a mocked provider;
+  through OpenRouter when the user chose it for decisions. The CLI calls no AI or
+  decision service except Jev, when its environment opts in (Outside agents: CLI and
+  MCP, Decisions). Tests use a mocked provider;
   real CORS against each provider is a manual release check.
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
@@ -283,7 +284,11 @@ their page roles` (CLI).
       retries, an invalid answer, no answer within 30 s) keeps the rules' answer, never
       fails the command and adds the warning `decision_failed` with a fixed message
       (`a failed decision keeps the rules and warns`). The key is never printed,
-      logged or part of a result.
+      logged or part of a result. Over MCP, `template_search` answers the same
+      `recommended` as the in-app tool
+      (`template_search answers a recommended hit by decision over MCP as in the app`).
+      The CLI's tests run with `GLADOFFICE_DECISIONS=rules`, so a key in the shell never
+      reaches a real endpoint.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
