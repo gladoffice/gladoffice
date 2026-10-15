@@ -65,19 +65,12 @@ export function contentSuffix(lang: PromptLang): string {
 	return source === SOURCE_LANG ? '.md' : `.${source}.md`;
 }
 
-export interface SourceCredit {
-	repo: string;
-	license: string;
-}
-
 /** Fixed text the assembler inserts into prompts (SPEC sections 5.2 and 6). */
 export interface PromptStrings {
 	effectsHeading: string;
 	stackHeading: string;
 	styleHeading: string;
 	part: (n: number, title: string) => string;
-	sourceLine: (route: string, sources: readonly SourceCredit[]) => string;
-	originalLine: (route: string) => string;
 }
 
 export const PROMPT_STRINGS = {
@@ -86,28 +79,19 @@ export const PROMPT_STRINGS = {
 		effectsHeading: '## Effects to include',
 		stackHeading: '## Stack',
 		styleHeading: '## Visual style (chosen by the user)',
-		part: (n, title) => `# Part ${n}: ${title}`,
-		sourceLine: (route, sources) =>
-			`Distilled at byeskills.com${route} from ${sources.map((s) => `${s.repo} (${s.license})`).join(', ')}.`,
-		originalLine: (route) => `Written by byeskills.com${route} (original).`
+		part: (n, title) => `# Part ${n}: ${title}`
 	},
 	zh: {
 		effectsHeading: '## 要加入的效果',
 		stackHeading: '## 技术栈',
 		styleHeading: '## 视觉风格（由用户选定）',
-		part: (n, title) => `# 第${n}部分：${title}`,
-		sourceLine: (route, sources) =>
-			`由 byeskills.com${route} 综合自 ${sources.map((s) => `${s.repo}（${s.license}）`).join('、')}。`,
-		originalLine: (route) => `由 byeskills.com${route} 原创。`
+		part: (n, title) => `# 第${n}部分：${title}`
 	},
 	fr: {
 		effectsHeading: '## Effets à inclure',
 		stackHeading: '## Stack technique',
 		styleHeading: '## Style visuel (choisi par l’utilisateur)',
-		part: (n, title) => `# Partie ${n}\u00a0: ${title}`,
-		sourceLine: (route, sources) =>
-			`Synthétisé sur byeskills.com${route} à partir de ${sources.map((s) => `${s.repo} (${s.license})`).join(', ')}.`,
-		originalLine: (route) => `Rédigé par byeskills.com${route} (original).`
+		part: (n, title) => `# Partie ${n}\u00a0: ${title}`
 	}
 } as Record<PromptLang, PromptStrings>;
 
