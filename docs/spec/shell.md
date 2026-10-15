@@ -119,6 +119,8 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
   and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
+  Preview widths come from resize observations, without forcing a layout for each
+  newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
   - **Search.** A search box in the strip's heading searches every template: Enter

@@ -69,10 +69,12 @@ Acceptance:
 - `ensureFont(family, weight?, text?)`, which loads only the faces and
   unicode-range shards needed, through the CSS Font Loading API (never blob URLs: the
   desktop CSP has no `blob:` in `font-src`). The faces are declared as `@font-face`
-  rules with our own URLs in one stylesheet and loaded with `document.fonts.load()`,
+  rules with our own URLs in stylesheets and loaded with `document.fonts.load()`,
   not as `FontFace` objects: the PNG export, the PDF page picture and the presenter's
   audience window read `document.styleSheets` to carry fonts along, and `FontFace`
-  objects cannot be read back or cross into another document;
+  objects cannot be read back or cross into another document. Each batch adds a
+  stylesheet without reparsing earlier declarations, so loading
+  more families preserves the faces already drawing text;
 - device fonts: the probe list, `queryLocalFonts` access and `FontData.blob()` bytes
   (moved from `apps/pdf/src/engine/text/util/localFonts.ts`), matching a face inside a
   collection (`.ttc`) by its PostScript name;
@@ -100,6 +102,7 @@ in the shell's initial JavaScript.
 Acceptance:
 
 - `GladOffice fonts load only the faces and shards the text needs, from our own domain`
+- `scrolling templates keeps earlier fonts loaded`
 - `fonts load from the font base URL`
 - `static CJK families keep Google's unicode-range slices`
 - `every hosted CJK family has unicode ranges instead of whole files`

@@ -218,3 +218,28 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
   expect(result.nodes).toBeLessThan(10_000)
   expect(Math.max(...result.steps)).toBeLessThan(400)
 })
+
+test('scrolling templates keeps earlier fonts loaded', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /See all/ }).click()
+  const gallery = page.locator('#template-gallery')
+  const first = gallery.getByTestId('template-card').first().locator('[data-artboard-page]')
+  await expect(first).toBeVisible()
+  const earlier = await page.evaluateHandle(async () => {
+    await document.fonts.ready
+    return new Set([...document.fonts].filter((face) => face.status === 'loaded'))
+  })
+  expect(await earlier.evaluate((faces) => faces.size)).toBeGreaterThan(0)
+  const count = await page.evaluate(() => document.fonts.size)
+  const scroller = gallery.locator('.template-gallery-body')
+  await scrollAndTime(scroller, 3)
+  await expect.poll(() => page.evaluate(() => document.fonts.size)).toBeGreaterThan(count)
+  expect(
+    await earlier.evaluate((faces) =>
+      [...faces].every((face) => document.fonts.has(face) && face.status === 'loaded'),
+    ),
+  ).toBe(true)
+  await scroller.evaluate((element) => (element.scrollTop = 0))
+  await expect(first).toBeVisible()
+  await earlier.dispose()
+})
