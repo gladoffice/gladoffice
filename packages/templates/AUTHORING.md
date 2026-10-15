@@ -530,10 +530,11 @@ template content — never write them in a template file:
 | `images`    | image elements that already carry artwork (`asset:` or `data:`) |
 | `scroll`    | some pages are taller than the first screen (long web pages)    |
 
-Search data is derived too: `build-index.mjs` also writes `src/search-data.json` (descriptions,
-i18n tags, on-canvas text excerpt, facet keywords), loaded on the first search. The multilingual
-concept lexicon lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`);
-after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-lexicon.json`.
+Search data is derived too: `build-index.mjs` writes `src/search/<category>.json`
+(descriptions, i18n tags, on-canvas text excerpts, facet keywords and relevant lexicon
+concepts), loaded on the first search in that category. The multilingual concept lexicon
+lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`); after editing
+it run `node scripts/build-lexicon.mjs` to regenerate the category search files.
 
 ## Pre-flight checklist (run mentally before validating)
 

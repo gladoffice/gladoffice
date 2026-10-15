@@ -72,13 +72,14 @@
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
 - Template catalogue and search data are split by category before the planned 7,750
-  templates. The existing ceilings remain 700 KiB Brotli for a catalogue load and
-  1,800 KiB for a search load (quality 11); never raise them to fit growth. The global
-  summary contains only id, category and available text translations, with a separate small set
-  of Home shelf candidates. Together these must stay below 250 KiB Brotli. Each
+  templates. The existing file ceilings remain 700 KiB Brotli for catalogue data and
+  1,800 KiB for search data (quality 11); never raise them to fit growth. The global
+  summary contains only id, category and available text translations, with a separate
+  small set of Home shelf candidates. Together these must stay below 250 KiB Brotli. Each
   category catalogue must stay below 100 KiB and each category search resource below
-  512 KiB. Unit acceptance: `category files cover every template without duplicate
-metadata`, `catalogue payloads stay within their Brotli budgets`. The build checker
+  512 KiB. Unit acceptance:
+  `category files cover every template without duplicate metadata`,
+  `catalogue payloads stay within their Brotli budgets`. The build checker
   rejects category data bundled as JavaScript and missing category files in either mode.
   With 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
   search extras were 884.5 KiB and the lexicon 364.8 KiB. The summary and Home shelf

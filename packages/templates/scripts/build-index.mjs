@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-/** Regenerates src/index.json (template metadata catalog) from templates/*.json */
+/** Regenerates the summary, shelf and category files from templates/*.json. */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -158,7 +158,7 @@ for (const fname of readdirSync(templatesDir)
     height: t.height,
     palette: t.palette,
     author: t.author,
-    // only names stay in the eager index; descriptions and i18n tags live in search-data.json
+    // Category metadata keeps names; descriptions and i18n tags go in its search file.
     i18n: Object.fromEntries(
       Object.entries(t.i18n ?? {}).map(([loc, e]) => [loc, { name: e.name }]),
     ),

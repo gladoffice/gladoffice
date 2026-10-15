@@ -291,7 +291,8 @@ the build check`), and when a build without the variable has no `dist/templates/
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
-  - The main site imports only `src/index.json`, a summary of ids, categories and available text translations, and a small set of Home shelf candidates. Full metadata
+  - The main site imports only `src/index.json`, a summary of ids, categories and
+    available text translations, and a small set of Home shelf candidates. Full metadata
     lives in `catalog/<category>.json`; descriptions, excerpts, facets and the relevant
     multilingual lexicon live in `search/<category>.json`. Both are served alongside
     templates in either build mode and cached by the template service worker on use.

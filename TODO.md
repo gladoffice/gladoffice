@@ -72,7 +72,7 @@
 
 ## 待做
 
-- [ ] 模板目录和搜索数据按 31 个类别拆分、按需加载（2026-10-15，`codex/catalog-split`）：Home 只载摘要和展示候选，画廊、编辑器面板、AI `template_search`、CLI 按所选类别载入；跨类别搜索显式载入对应全部类别。Brotli：初始目录 404.8 → 77.8 KiB，海报搜索 1,249.3 → 273.0 KiB，首屏 JS 65.6 KiB，预算不提高。四个包的单元测试、类型检查、lint、默认构建和 Chromium 14 项通过；偶发超时单独重跑通过。剩模板站模式构建、4224/4225 双站验收。
+- [x] 模板目录和搜索数据按 31 个类别拆分、按需加载（2026-10-15，`codex/catalog-split`）：Home 只载摘要和展示候选，画廊、编辑器面板、AI `template_search`、CLI 按所选类别载入；跨类别搜索显式载入对应全部类别。Brotli：初始目录 404.8 → 77.8 KiB，海报搜索 1,249.3 → 273.0 KiB，首屏 JS 65.6 KiB，预算不提高。验证：模板 18,305、Artboard 636、CLI 466、Web 258 项单元测试通过，偶发超时单独重跑通过；包类型检查、lint、6 项构建检查测试、两种构建和预算检查通过。Chromium：默认模式 14 项、4224/4225 模板站模式 13 项通过，覆盖中文搜索、全部面板、重试、离线缓存和真实 PPTX 导出；CLI 构建后“海报”查询返回 8 个海报结果。
 - [ ] 功能对照表里仍缺的功能（`docs/spec/parity/`，2026-10-14 逐行复核后剩下的、用户会注意到的差距）：
   - ~~Docs：打开密码、`w:altChunk` 内嵌 HTML、AI 新建文档~~（2026-10-14 已做：`docs-encrypted-files.md`、`docs-alt-chunks.md`、`docs-shared-agent.md`）。剩下：加密文件只在 msoffcrypto-tool 和本仓库里互相验证过，还没用 Word 打开过 GladOffice 重新加密保存的文件；altChunk 的 HTML 经 Markdown 导入，颜色、字体、对齐会丢（html2docx 需要执行脚本文本，CSP 不允许）。
   - Sheets：另存为已能选 xlsx（或 xlsm）、xls、ods（2026-10-14，经转换器）；CSV 仍只能「导出 CSV」，不在另存为里（对照表标 `drop?`，请你定要不要加）。
