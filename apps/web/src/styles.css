@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 :root {
-  --accent: #3558df;
-  --accent-dark: #2343bf;
-  --accent-soft: #edf1ff;
-  --gladoffice-home: #f8f9fc;
+  /* the brand's Navy (text 9.5:1 on white) with a Sky tint (docs/spec/shell.md, Brand colours) */
+  --accent: #0c4a6e;
+  --accent-dark: #082f49;
+  --accent-soft: #e0f2fe;
+  --gladoffice-home: #f4f3ef;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
-  --gladoffice-focus: #3558df;
+  --gladoffice-focus: #0284c7;
   --gladoffice-docs: #3f63d8;
   --gladoffice-docs-soft: #eef2ff;
   --gladoffice-sheets: #21826b;
@@ -39,12 +40,12 @@
   -webkit-font-smoothing: antialiased;
 }
 [data-theme='dark'] {
-  --accent: #8ca3ff;
-  --accent-dark: #aec0ff;
-  --accent-soft: #273557;
+  --accent: #38bdf8;
+  --accent-dark: #7dd3fc;
+  --accent-soft: #0c4a6e;
   --gladoffice-home: #191c23;
   --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-  --gladoffice-focus: #8ca3ff;
+  --gladoffice-focus: #38bdf8;
   --gladoffice-docs: #9cb1ff;
   --gladoffice-docs-soft: #29334d;
   --gladoffice-sheets: #88cbb4;
@@ -70,12 +71,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
-    --accent: #8ca3ff;
-    --accent-dark: #aec0ff;
-    --accent-soft: #273557;
+    --accent: #38bdf8;
+    --accent-dark: #7dd3fc;
+    --accent-soft: #0c4a6e;
     --gladoffice-home: #191c23;
     --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-    --gladoffice-focus: #8ca3ff;
+    --gladoffice-focus: #38bdf8;
     --gladoffice-docs: #9cb1ff;
     --gladoffice-docs-soft: #29334d;
     --gladoffice-sheets: #88cbb4;
@@ -182,8 +183,17 @@ input:focus-visible {
 }
 .gladoffice-logo {
   display: block;
-  height: 42px;
+  height: 28px;
   width: auto;
+}
+.gladoffice-logo-ring {
+  stroke: var(--brand-ring);
+}
+.gladoffice-logo-smile {
+  stroke: var(--brand-smile);
+}
+.gladoffice-logo-word {
+  fill: var(--brand-wordmark);
 }
 .tab-strip {
   align-self: stretch;
@@ -1279,7 +1289,7 @@ h2 {
     padding: 0 12px;
   }
   .gladoffice-logo {
-    height: 34px;
+    height: 24px;
   }
   .shell-tools {
     gap: 2px;

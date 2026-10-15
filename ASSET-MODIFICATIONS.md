@@ -11,7 +11,20 @@ Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF brandin
 
 ## GladOffice logo
 
-`apps/web/public/gladoffice-logo.svg` (horizontal) and `gladoffice-logo-v.svg` (vertical) are the GladOffice logo, optimized with svgo 4.1.0 (pixel-identical to the originals at 710 px wide). `favicon.svg` is the emblem alone, cropped square from the same artwork. The header inlines the horizontal logo with its wordmark in the current text colour. All variants now use the owner's `#1257C5` blue palette with brighter highlights and deeper folded faces; the PWA PNGs and desktop PNG/ICO/ICNS icons are rendered from the updated favicon. No license is stated for the logo here; it is the project's own mark.
+The GladOffice logo kit (owner-provided, 2026-10-15; the smiling O and the wordmark set in
+Outfit, converted to outlines) is copied unchanged:
+
+- `apps/web/public/gladoffice-logo.svg` (kit `svg/lockup/gladoffice-horizontal-color.svg`)
+  and `gladoffice-logo-v.svg` (`svg/lockup/gladoffice-stacked-color.svg`);
+- `apps/web/public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`,
+  `icon-512.png`, `icon-maskable-512.png` and `og-image.png` (kit `web/`);
+- `apps/desktop/scripts/app-icon.svg` (kit `svg/app-icon/gladoffice-app-icon-dark.svg`),
+  from which `apps/desktop/scripts/icons.mjs` renders the desktop PNG, ICO and ICNS icons.
+
+The header inlines the horizontal lockup (`apps/web/src/brand.ts`) with coordinates
+rounded to two decimals, the wordmark's paths merged into one, and its colours taken from
+the brand tokens in `packages/ui/src/tokens.css`, so it follows the theme. The kit states
+no license; it is the project's own mark, provided by the owner.
 
 ## Web shell editor tiles
 

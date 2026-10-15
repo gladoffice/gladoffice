@@ -90,7 +90,7 @@ html {
   --color-ai-action: #e8663f;
   --color-ai-action-hover: #d4552f;
   --color-ai-action-text: #ffffff;
-  --color-brand-secondary: #0f7fff;
+  --color-brand-secondary: #0284c7;
   --color-text-primary: #232425;
   --color-text-secondary: #606366;
   --color-text-tertiary: #909499;
@@ -98,9 +98,20 @@ html {
   --color-bg-subtle: #f5f5f5;
   --color-border-default: #eaeaea;
   --color-border-strong: #d0d3d8;
-  --color-border-brand: #0f7fff;
+  --color-border-brand: #0284c7;
   --color-error: #ef4444;
   --color-error-hover: #dc2626;
+
+  /* GladOffice brand (the logo kit). Sky and Coral are for graphics and accents, never
+     text; text in the brand colour is Navy. Chrome only, never document content. */
+  --brand-sky: #0ea5e9;
+  --brand-coral: #ff5a5f;
+  --brand-navy: #0c4a6e;
+  --brand-paper: #f4f3ef;
+  /* the logo: ring, smile and wordmark */
+  --brand-ring: #0ea5e9;
+  --brand-smile: #ff5a5f;
+  --brand-wordmark: #0c4a6e;
 
   /* non-color */
   --radius-6: 6px;
@@ -161,7 +172,7 @@ html {
   --color-ai-action: #e8663f;
   --color-ai-action-hover: #f07a55;
   --color-ai-action-text: #ffffff;
-  --color-brand-secondary: #4a9eff;
+  --color-brand-secondary: #38bdf8;
   --color-text-primary: #e4e4e4;
   --color-text-secondary: #a0a0a0;
   --color-text-tertiary: #8a8a8a;
@@ -169,7 +180,10 @@ html {
   --color-bg-subtle: #2a2a2a;
   --color-border-default: #3a3a3a;
   --color-border-strong: #555;
-  --color-border-brand: #4a9eff;
+  --color-border-brand: #38bdf8;
+  --brand-ring: #38bdf8;
+  --brand-smile: #ff7a7e;
+  --brand-wordmark: #ffffff;
 
   color-scheme: dark;
 }
@@ -220,7 +234,7 @@ html {
     --color-ai-action: #e8663f;
     --color-ai-action-hover: #f07a55;
     --color-ai-action-text: #ffffff;
-    --color-brand-secondary: #4a9eff;
+    --color-brand-secondary: #38bdf8;
     --color-text-primary: #e4e4e4;
     --color-text-secondary: #a0a0a0;
     --color-text-tertiary: #8a8a8a;
@@ -228,7 +242,10 @@ html {
     --color-bg-subtle: #2a2a2a;
     --color-border-default: #3a3a3a;
     --color-border-strong: #555;
-    --color-border-brand: #4a9eff;
+    --color-border-brand: #38bdf8;
+    --brand-ring: #38bdf8;
+    --brand-smile: #ff7a7e;
+    --brand-wordmark: #ffffff;
 
     color-scheme: dark;
   }

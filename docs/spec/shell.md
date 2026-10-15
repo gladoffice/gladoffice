@@ -9,8 +9,11 @@ editor's document area.
 
 From the start of the line to the end:
 
-- the GladOffice logo, which goes to Home; its ribbon uses `#1257C5` blue with bright
-  highlights and deep folded faces, shared by the favicon and installed app icons;
+- the GladOffice logo, which goes to Home: the logo kit's horizontal lockup (2026-10-15),
+  a Sky ring with a Coral smile beside the wordmark in Navy; in the dark theme the ring is
+  Sky Light, the smile Coral Light and the wordmark white. The favicon (which follows the
+  system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
+  picture (`og-image.png`) and the desktop icons come from the same kit;
 - the open tabs;
 - the connection state, shown only when offline;
 - the language menu;
@@ -21,6 +24,14 @@ From the start of the line to the end:
 - the GitHub link (https://github.com/gladoffice/gladoffice).
 
 In right-to-left languages the order mirrors.
+
+- **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
+  shell's `styles.css`). The shell's accent (selected tab, primary buttons, links) is
+  Navy `#0C4A6E` in the light theme (9.5:1 on white) and Sky Light `#38BDF8` in the
+  dark one (7.8:1 on its surface); focus rings are `#0284C7` (4.1:1) and Sky Light.
+  Sky `#0EA5E9` and Coral `#FF5A5F` are too light for text on white and appear only in
+  the logo and other graphics. Home's background is Paper `#F4F3EF`. These colours are
+  chrome only: document content never takes them.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
