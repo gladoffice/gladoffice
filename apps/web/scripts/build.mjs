@@ -7,9 +7,9 @@ import { spawnSync } from 'node:child_process'
 const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
-// the full office-engine bundle needs a large heap; a build with bundled templates and
-// their translations peaks near 11.5 GB until they are served as files (TODO.md)
-const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '12288'
+// the full office-engine bundle needs a large heap (templates are files, never modules:
+// docs/spec/architecture.md, Templates)
+const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '8192'
 const result = spawnSync(
   process.execPath,
   [

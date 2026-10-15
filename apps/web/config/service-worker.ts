@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The service worker the build writes to dist/sw.js (docs/spec/architecture.md, Service
- * worker), generated from the exact build graph.
+ * worker), generated from the exact build graph. `templates` is where the build serves
+ * template files: the template site, or `templates/` under the worker's scope.
  */
 export function serviceWorkerSource(
   version: string,
@@ -18,8 +19,9 @@ const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
 const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
 // Not versioned: templates opened once stay available offline across releases.
 const TEMPLATE_CACHE = 'gladoffice-templates';
-const TEMPLATES = ${JSON.stringify(templates)};
 const SCOPE = new URL(self.registration.scope);
+// the template site, or the build's own templates/ folder
+const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
 // the build's content-hashed or versioned folders: a file there never changes
@@ -34,7 +36,8 @@ async function warnCacheUnavailable() {
   } catch { /* Reporting cannot break an otherwise usable online editor. */ }
 }
 // Stale-while-revalidate: a cached template answers at once (offline too) and the
-// network refreshes it. Only successful CORS responses are kept, never opaque ones.
+// network refreshes it. Only successful CORS or same-origin responses are kept, never
+// opaque ones.
 // A fresh request by URL carries none of the page's headers, so it never needs a
 // CORS preflight, which a static host does not answer.
 function fromTemplateSite(event) {
@@ -42,7 +45,7 @@ function fromTemplateSite(event) {
   const cache = caches.open(TEMPLATE_CACHE).catch(() => { void warnCacheUnavailable(); });
   let stored = Promise.resolve();
   const network = fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
-    if (response.ok && response.type === 'cors') {
+    if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
     }

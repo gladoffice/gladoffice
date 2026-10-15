@@ -5,7 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
-import { allowTemplateImages, templateSiteBase, writeTemplateSite } from '../config/template-site'
+import {
+  allowTemplateImages,
+  templateSiteBase,
+  writeTemplateFiles,
+  writeTemplateSite,
+} from '../config/template-site'
 
 describe('template site build', () => {
   it('ends the template site address with one slash', () => {
@@ -51,5 +56,19 @@ describe('template site build', () => {
     const out = join(root, 'dist-tmpl')
     expect(writeTemplateSite(pkg, out)).toBe(2)
     expect(readdirSync(join(out, 'translations', 'fr'))).toEqual(['a3.json'])
+  })
+
+  it("writes the main site's templates folder without headers of its own", () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
+    mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
+    writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
+    writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
+    writeFileSync(join(pkg, 'generated', 'translations', 'fr', 'a3.json'), '{}')
+    const out = join(root, 'dist', 'templates')
+    expect(writeTemplateFiles(pkg, out)).toBe(3)
+    expect(readdirSync(out).sort()).toEqual(['a.json', 'img', 'translations'])
   })
 })

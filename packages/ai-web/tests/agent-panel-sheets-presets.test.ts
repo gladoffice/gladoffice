@@ -37,7 +37,7 @@ it('Sheets presets keep the old prompts in every language', async () => {
     }
   }
   const chinese = await loadSheetsAgentPresets('zh')
-  expect(chinese[1].prompt).toBe('分析这个表格的数据,总结关键发现、趋势和异常')
+  expect(chinese[1].prompt).toBe('分析这个表格的数据，总结关键发现、趋势和异常')
   expect((await loadSheetsAgentPresets('../x')).map((preset) => preset.prompt)).toEqual(
     english.map((preset) => preset.prompt),
   )

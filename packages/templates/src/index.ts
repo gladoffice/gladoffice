@@ -28,7 +28,17 @@ export const FEATURED = featured as {
   more: string[]
 }
 
-/** One template from the template site at `site`, its pictures pointed there too */
+/**
+ * Where the build serves template files (docs/spec/architecture.md, Templates): the
+ * template site, or a folder relative to the page (`templates/`). Read only behind the
+ * `import.meta.env.GLADOFFICE_TEMPLATES_URL` condition itself: a build folds that constant
+ * and never loads `./bundled`; through a variable it would load all of it.
+ */
+function filesBase(): string {
+  return new URL(import.meta.env.GLADOFFICE_TEMPLATES_URL, globalThis.document?.baseURI).href
+}
+
+/** One template from the template files at `site`, its pictures pointed there too */
 async function loadFromSite(id: string, site: string): Promise<Template> {
   const response = await fetch(new URL(`${encodeURIComponent(id)}.json`, site))
   if (!response.ok) throw new Error(`Template ${id}: HTTP ${response.status}`)
@@ -66,17 +76,17 @@ export function translationLang(id: string, lang: string | undefined): string | 
 
 /** A template's translation (template-semantics.md, Translations), or null. */
 async function loadTranslation(id: string, lang: string): Promise<TemplateTranslation | null> {
-  const site = import.meta.env.GLADOFFICE_TEMPLATES_URL
-  const shard = site
-    ? await siteShard(lang, shardOf(id), site)
+  const shard = import.meta.env.GLADOFFICE_TEMPLATES_URL
+    ? await siteShard(lang, shardOf(id), filesBase())
     : await import('./bundled').then((m) => m.loadBundledShard(lang, shardOf(id)))
   return shard?.[id] ?? null
 }
 
 /**
- * Full template content on demand, asset refs resolved: from the template site when
- * the build names one (docs/spec/architecture.md, Templates), else from the bundle.
- * The condition is a build-time constant, so a build keeps only one of the two. With
+ * Full template content on demand, asset refs resolved: in a build, from its template
+ * files (the template site, or its own `templates/` folder; docs/spec/architecture.md,
+ * Templates); in dev servers and unit tests, from the package through `./bundled`.
+ * The condition is a build-time constant, so a build keeps only the first. With
  * `lang` (the UI language), its text comes in that language when it has a translation;
  * a translation that cannot be loaded leaves the template in its own language.
  */
@@ -84,7 +94,7 @@ export async function loadTemplate(id: string, lang?: string): Promise<Template>
   const target = translationLang(id, lang)
   const [template, translation] = await Promise.all([
     import.meta.env.GLADOFFICE_TEMPLATES_URL
-      ? loadFromSite(id, import.meta.env.GLADOFFICE_TEMPLATES_URL)
+      ? loadFromSite(id, filesBase())
       : import('./bundled').then((m) => m.loadBundled(id)),
     target ? loadTranslation(id, target).catch(() => null) : null,
   ])

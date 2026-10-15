@@ -60,9 +60,19 @@ test("a site over the host's file limits fails the build check", () => {
   )
 })
 
-test('a template-site build keeps template files out of the main site', () => {
-  const site = { ...report([]), templateSite: 'https://tmpl.gladoffice.org/' }
-  assert.deepEqual(checkModuleGraph(site), [])
-  site.modules['assets/poster.js'] = ['packages/templates/templates/poster.json']
-  assert.match(checkModuleGraph(site).join(), /bundled with a template site/)
+test('template content in a chunk fails the build check', () => {
+  // either build: with a template site, or serving dist/templates/ itself
+  for (const templateSite of ['https://tmpl.gladoffice.org/', null]) {
+    const build = { ...report([]), templateSite }
+    assert.deepEqual(checkModuleGraph(build), [])
+    for (const id of [
+      'packages/templates/templates/poster.json',
+      '/repo/packages/templates/assets/img/sea.webp?url',
+      '/repo/packages/templates/generated/translations/fr/a3.json',
+      'C:\\repo\\packages\\templates\\src\\bundled.ts',
+    ]) {
+      build.modules = { ...report([]).modules, 'assets/poster.js': [id] }
+      assert.match(checkModuleGraph(build).join(), /has template content/, id)
+    }
+  }
 })

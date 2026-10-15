@@ -20,7 +20,12 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
-import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
+import {
+  allowTemplateImages,
+  templateSiteBase,
+  writeTemplateFiles,
+  writeTemplateSite,
+} from './config/template-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
@@ -39,6 +44,9 @@ const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
   ? templateSiteBase(process.env.GLADOFFICE_TEMPLATES_URL)
   : undefined
+// Without a template site, a build serves the template files from dist/templates/,
+// relative to the page; dev servers read the package's own files.
+const ownTemplates = 'templates/'
 // The version the shell shows (docs/spec/shell.md, About): the release, and the commit
 // when the build runs in a git checkout.
 function buildVersion(): string {
@@ -480,7 +488,7 @@ function staticOutput(): Plugin {
         .filter((file) => !file.startsWith('.') && !file.endsWith('.map'))
       writeFileSync(
         resolve(outDir, 'sw.js'),
-        serviceWorkerSource(hash, shellFiles, allAssets, templatesUrl),
+        serviceWorkerSource(hash, shellFiles, allAssets, templatesUrl ?? ownTemplates),
       )
       const sizes = files
         .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
@@ -524,6 +532,16 @@ function staticOutput(): Plugin {
       console.log(
         `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
       )
+      // The template files, when there is no template site: written last, like the
+      // converter below, so they are neither precached nor hashed into the version nor
+      // measured; the service worker keeps them in its template cache once fetched.
+      if (!templatesUrl) {
+        const count = writeTemplateFiles(
+          resolve(repoRoot, 'packages/templates'),
+          resolve(outDir, ownTemplates),
+        )
+        console.log(`Templates: ${count} files in ${resolve(outDir, ownTemplates)}`)
+      }
       // The office-format converter (tools/lo-wasm/package.mjs output), when given: copied
       // last, so it is not precached for offline use, not hashed into the build version
       // and not measured (hundreds of MB, loaded only when a legacy file is opened).
@@ -540,7 +558,7 @@ function staticOutput(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: appRoot,
   base: './',
   publicDir: resolve(appRoot, 'public'),
@@ -567,7 +585,9 @@ export default defineConfig({
     conditions: ['browser', 'module', 'import', 'default', 'development|production'],
   },
   define: {
-    'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(templatesUrl ?? ''),
+    'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
+      templatesUrl ?? (command === 'build' ? ownTemplates : ''),
+    ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
   },
   esbuild: { jsx: 'automatic' },
@@ -591,4 +611,4 @@ export default defineConfig({
   },
   server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
-})
+}))
