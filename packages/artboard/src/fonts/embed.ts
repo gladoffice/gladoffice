@@ -9,6 +9,7 @@ import {
   sfntBytes,
   type HostedFace,
 } from '@gladoffice/fonts'
+import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { allRuns, resolveStyle } from '../text/runs'
 import { toBase64 } from '../utils/base64'
 import { isDeckFont } from './deck-fonts'
@@ -63,18 +64,26 @@ export interface FamilyUsage {
 }
 
 /**
- * Text and weights per family on the given pages (each run counts in its own font). A
- * text box that changes case counts both cases, as the page may draw either.
+ * Text and weights per family on the given pages (each run counts in its own font, each
+ * character in the script fallback that draws it, docs/spec/fonts.md). A text box that
+ * changes case counts both cases, as the page may draw either.
  */
 export function usage(pages: Page[]): Map<string, FamilyUsage> {
   const out = new Map<string, FamilyUsage>()
   const add = (family: string, weight: number, text: string, cased = false) => {
     if (!namedFamily(family)) return
-    let u = out.get(family)
-    if (!u) out.set(family, (u = { weights: new Set(), chars: new Set() }))
-    u.weights.add(weight)
+    const entry = (f: string) => {
+      let u = out.get(f)
+      if (!u) out.set(f, (u = { weights: new Set(), chars: new Set() }))
+      u.weights.add(weight)
+      return u
+    }
+    entry(family)
     const all = cased ? `${text}${text.toUpperCase()}${text.toLowerCase()}` : text
-    for (const ch of all) u.chars.add(ch.codePointAt(0)!)
+    for (const piece of fallbackRuns(family, all)) {
+      const u = entry(piece.family)
+      for (const ch of piece.text) u.chars.add(ch.codePointAt(0)!)
+    }
   }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {

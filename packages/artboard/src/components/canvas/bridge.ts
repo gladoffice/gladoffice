@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { createContext } from 'svelte'
+import { fontStack } from '@gladoffice/fonts/fallback'
 import type { TextAlign, TextElement, TextParagraph } from '../../types'
 import { verticalShift } from '../../text/runs'
 
@@ -50,7 +51,7 @@ export function textCss(el: TextElement): string {
       [el.underline && 'underline', el.strike && 'line-through'].filter(Boolean).join(' ')) ||
     'none'
   return [
-    `font-family:'${el.fontFamily}', sans-serif`,
+    `font-family:${fontStack(el.fontFamily)}`,
     `font-size:${el.fontSize}px`,
     `font-weight:${el.fontWeight}`,
     `font-style:${el.italic ? 'italic' : 'normal'}`,

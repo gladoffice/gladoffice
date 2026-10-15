@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
+import { fontStack } from '@gladoffice/fonts/fallback'
 import { describe, expect, it } from 'vitest'
 import { createText } from '../utils/factory'
 import { readEditorDom, runCss, selectionOffsets, selectOffsets, writeEditorDom } from './dom'
@@ -114,7 +115,7 @@ describe('the editor DOM serializes to runs and back', () => {
     const el = createText({ text: 'ab', underline: true })
     expect(runCss(el, { color: '#ff0000' })).toBe('color:#ff0000;text-decoration:underline')
     expect(runCss(el, { underline: false, fontFamily: 'Lora' })).toBe(
-      "font-family:'Lora', sans-serif",
+      `font-family:${fontStack('Lora')}`,
     )
   })
 })

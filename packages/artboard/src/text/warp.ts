@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { presetPolylines } from '../data/ooxml-geometry'
+import { fontStack } from '@gladoffice/fonts/fallback'
 import { OOXML_WARPS } from '../data/ooxml-warps'
 import type { TextElement } from '../types'
 import { resolveStyle, textParagraphs, type ResolvedRunStyle } from './runs'
@@ -155,7 +156,7 @@ function advanceOf(char: string, style: ResolvedRunStyle): number {
             }
           })()
   if (!context) return style.fontSize * (char === ' ' ? 0.3 : 0.6)
-  context.font = `${style.italic ? 'italic ' : ''}${style.fontWeight} ${style.fontSize}px '${style.fontFamily}', sans-serif`
+  context.font = `${style.italic ? 'italic ' : ''}${style.fontWeight} ${style.fontSize}px ${fontStack(style.fontFamily)}`
   return context.measureText(char).width || style.fontSize * 0.3
 }
 

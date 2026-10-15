@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { fontStack } from '@gladoffice/fonts/fallback'
 import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
 import {
   hasOverrides,
@@ -30,7 +31,7 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     .filter(Boolean)
     .join(' ')
   return [
-    r.fontFamily !== undefined && `font-family:'${r.fontFamily}', sans-serif`,
+    r.fontFamily !== undefined && `font-family:${fontStack(r.fontFamily)}`,
     r.fontSize !== undefined && `font-size:${r.fontSize}px`,
     r.fontWeight !== undefined && `font-weight:${r.fontWeight}`,
     r.italic !== undefined && `font-style:${r.italic ? 'italic' : 'normal'}`,

@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { fontStack } from '@gladoffice/fonts/fallback'
   import type { TextAlign, TextElement } from '../../types'
-  import { ensureFont } from '../../fonts/loader'
+  import { ensureFont, textFallbacks } from '../../fonts/loader'
   import { resolveStyle, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import {
     readEditorDom,
@@ -61,7 +62,7 @@
   let node = $state<HTMLElement>()
 
   $effect(() => {
-    for (const family of textFamilies(el)) void ensureFont(family)
+    for (const family of [...textFamilies(el), ...textFallbacks(el)]) void ensureFont(family)
   })
 
   // live canvas: keep the model height in sync with the rendered content (auto-height boxes).
@@ -344,7 +345,7 @@
   >
     <defs><path id={warpId} d={warp} /></defs>
     <text
-      font-family="'{view.fontFamily}', sans-serif"
+      font-family={fontStack(view.fontFamily)}
       font-size={view.fontSize}
       font-weight={view.fontWeight}
       font-style={view.italic ? 'italic' : 'normal'}
@@ -383,7 +384,7 @@
     {#each glyphs as g, i (i)}
       <text
         transform="matrix({g.matrix.join(' ')})"
-        font-family="'{g.style.fontFamily}', sans-serif"
+        font-family={fontStack(g.style.fontFamily)}
         font-size={g.style.fontSize}
         font-weight={g.style.fontWeight}
         font-style={g.style.italic ? 'italic' : 'normal'}

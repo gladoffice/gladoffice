@@ -549,6 +549,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/pptx-render": "*",
         "fast-xml-parser": "^5.3.4",

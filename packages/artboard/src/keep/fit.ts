@@ -3,6 +3,7 @@
 // largest of PowerPoint's shrink steps whose height fits, measured before the page is
 // drawn. The measurer is injected: Pretext in the browser, a fixed one in unit tests.
 import { SHRINK_STEPS, fitted } from '../text/autofit'
+import { fontStack } from '@gladoffice/fonts/fallback'
 import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
 import type { TextElement } from '../types'
 
@@ -26,7 +27,7 @@ const INDENT_EM = 1.4
 export function cssFont(
   s: Pick<ResolvedRunStyle, 'italic' | 'fontWeight' | 'fontSize' | 'fontFamily'>,
 ) {
-  return `${s.italic ? 'italic ' : ''}${s.fontWeight} ${s.fontSize}px ${JSON.stringify(s.fontFamily)}`
+  return `${s.italic ? 'italic ' : ''}${s.fontWeight} ${s.fontSize}px ${fontStack(s.fontFamily)}`
 }
 
 function transform(text: string, how: ResolvedRunStyle['textTransform']): string {

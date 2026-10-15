@@ -69,6 +69,7 @@ import {
   type SlideElement,
   type TextRun,
 } from '@gladoffice/pptx-engine'
+import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
@@ -649,10 +650,11 @@ export function paragraphs(
           },
         }
       : {}),
-    runs: paragraph.runs.map((run): TextRun => {
+    // a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback)
+    runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
-      return {
+      const written: TextRun = {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
         ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
@@ -681,6 +683,11 @@ export function paragraphs(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
+      return fallbackRuns(style.fontFamily, run.text).map((piece) => ({
+        ...written,
+        text: piece.text,
+        fontFamily: piece.family,
+      }))
     }),
   }))
 }
@@ -692,7 +699,8 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
   const written = el.field
     ? paragraphs(shown).map((p) => ({
         ...p,
-        runs: p.runs.map((r) => ({
+        // one field run: its text is the number or date PowerPoint fills in
+        runs: p.runs.slice(0, 1).map((r) => ({
           ...r,
           text: shown.text,
           field: el.field === 'date' ? (el.fieldType ?? 'datetime1') : 'slidenum',

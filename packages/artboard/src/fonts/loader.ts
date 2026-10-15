@@ -7,9 +7,10 @@ import {
   grantedDeviceFonts,
   probeDeviceFonts,
 } from '@gladoffice/fonts'
+import { fallbackFamilies } from '@gladoffice/fonts/fallback'
 import { isDeckFont } from './deck-fonts'
-import type { CanvasElement, Page } from '../types'
-import { textFamilies } from '../text/runs'
+import type { CanvasElement, Page, TextElement } from '../types'
+import { allRuns, resolveStyle, textFamilies } from '../text/runs'
 import { tableTexts } from '../utils/table'
 import { hasOfficeFace, officeFaceRules } from './office'
 
@@ -58,6 +59,31 @@ export function documentFamilies(doc: { pages: Page[] }): Set<string> {
   return families
 }
 
+/**
+ * The script fallbacks a text box's runs need: GladOffice fonts that draw the scripts its
+ * own families lack (docs/spec/fonts.md, Script fallback). Not fonts the user chose.
+ */
+export function textFallbacks(el: TextElement): string[] {
+  const out = new Set<string>()
+  for (const run of allRuns(el))
+    for (const f of fallbackFamilies(resolveStyle(el, run).fontFamily, run.text)) out.add(f)
+  return [...out]
+}
+
+/** The script fallbacks the pages' text needs (`textFallbacks`). */
+export function documentFallbacks(doc: { pages: Page[] }): Set<string> {
+  const out = new Set<string>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') for (const f of textFallbacks(el)) out.add(f)
+      if (el.type === 'group') visit(el.children)
+      if (el.type === 'table') visit(tableTexts(el))
+    }
+  }
+  doc.pages.forEach((p) => visit(p.elements))
+  return out
+}
+
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'])
 
 /** A CSS generic family: the browser's choice, never a font a document names. */
@@ -81,9 +107,10 @@ export async function unavailableFamilies(doc: { pages: Page[] }): Promise<strin
   return names.filter((f) => !installed.has(f.toLowerCase())).sort((a, b) => a.localeCompare(b))
 }
 
-/** Walk pages and request every font they use. */
+/** Walk pages and request every font they use, and the script fallbacks their text needs. */
 export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
-  return Promise.all([...documentFamilies(doc)].map(ensureFont)).then(() => undefined)
+  const families = new Set([...documentFamilies(doc), ...documentFallbacks(doc)])
+  return Promise.all([...families].map(ensureFont)).then(() => undefined)
 }
 
 /** Resolve when the browser has loaded (or failed) currently-pending fonts. */
