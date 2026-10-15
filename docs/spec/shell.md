@@ -26,15 +26,13 @@ From the start of the line to the end:
 In right-to-left languages the order mirrors.
 
 - **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
-  shell's `styles.css`). The shell's accent (selected tab, primary buttons, links) is
-  Navy `#0C4A6E` in the light theme (9.5:1 on white) and Sky Light `#38BDF8` in the
-  dark one (7.8:1 on its surface); focus rings are `#0284C7` (4.1:1) and Sky Light.
-  Sky `#0EA5E9` and Coral `#FF5A5F` are too light for text on white and appear only in
-  the logo and other graphics. The wordmark is `#0082D6` (Sky Light `#38BDF8`
-  in the dark theme), and Home's Open button is a deeper Coral `#D63A40` (hover
-  `#C2353A`; owner decisions 2026-10-15); other primary buttons keep the accent. Home's background is a near-white `#F8FAFC` (owner decision 2026-10-15: white or
-  near-white, not the kit's warm Paper). These colours are
-  chrome only: document content never takes them.
+  shell's `styles.css`). One brand blue, `#3276CD`, is the shell's accent (selected
+  tab, primary buttons including Home's Open, links, focus rings; white text 4.56:1;
+  hover `#2A63AD`) and the wordmark's colour; the dark theme uses `#6EA8F0` for both
+  (6.8:1 on its surface; hover `#8AB8F5`). Sky `#0EA5E9` and Coral `#FF5A5F` are too
+  light for text on white and appear only in the logo's mark and other graphics.
+  Home's background is a near-white `#F8FAFC` (owner decisions 2026-10-15). These
+  colours are chrome only: document content never takes them.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the

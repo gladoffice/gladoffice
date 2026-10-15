@@ -1,15 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 :root {
-  /* the brand's Navy (text 9.5:1 on white) with a Sky tint (docs/spec/shell.md, Brand colours) */
-  --accent: #0c4a6e;
-  --accent-dark: #082f49;
-  --accent-soft: #e0f2fe;
+  /* the brand blue (white text 4.56:1; docs/spec/shell.md, Brand colours) */
+  --accent: #3276cd;
+  --accent-dark: #2a63ad;
+  --accent-soft: #e8f0fb;
   --gladoffice-home: #f8fafc;
-  /* Home's Open button: the logo's deeper Coral (white text 4.6:1; hover 5.4:1) */
-  --gladoffice-cta: #d63a40;
-  --gladoffice-cta-hover: #c2353a;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
-  --gladoffice-focus: #0284c7;
+  --gladoffice-focus: #3276cd;
   --gladoffice-docs: #3f63d8;
   --gladoffice-docs-soft: #eef2ff;
   --gladoffice-sheets: #21826b;
@@ -43,12 +40,12 @@
   -webkit-font-smoothing: antialiased;
 }
 [data-theme='dark'] {
-  --accent: #38bdf8;
-  --accent-dark: #7dd3fc;
-  --accent-soft: #0c4a6e;
+  --accent: #6ea8f0;
+  --accent-dark: #8ab8f5;
+  --accent-soft: #1e3a5f;
   --gladoffice-home: #191c23;
   --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-  --gladoffice-focus: #38bdf8;
+  --gladoffice-focus: #6ea8f0;
   --gladoffice-docs: #9cb1ff;
   --gladoffice-docs-soft: #29334d;
   --gladoffice-sheets: #88cbb4;
@@ -74,12 +71,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
-    --accent: #38bdf8;
-    --accent-dark: #7dd3fc;
-    --accent-soft: #0c4a6e;
+    --accent: #6ea8f0;
+    --accent-dark: #8ab8f5;
+    --accent-soft: #1e3a5f;
     --gladoffice-home: #191c23;
     --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-    --gladoffice-focus: #38bdf8;
+    --gladoffice-focus: #6ea8f0;
     --gladoffice-docs: #9cb1ff;
     --gladoffice-docs-soft: #29334d;
     --gladoffice-sheets: #88cbb4;
@@ -444,14 +441,6 @@ input:focus-visible {
 .primary-button:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
-}
-.open-file-button {
-  background: var(--gladoffice-cta);
-  border-color: var(--gladoffice-cta);
-}
-.open-file-button:hover {
-  background: var(--gladoffice-cta-hover);
-  border-color: var(--gladoffice-cta-hover);
 }
 .keyboard-hint {
   opacity: 0.85;
