@@ -111,7 +111,7 @@ html {
   /* the logo: ring, smile and wordmark */
   --brand-ring: #0ea5e9;
   --brand-smile: #ff5a5f;
-  --brand-wordmark: #0c4a6e;
+  --brand-wordmark: #0284c7;
 
   /* non-color */
   --radius-6: 6px;
@@ -183,7 +183,7 @@ html {
   --color-border-brand: #38bdf8;
   --brand-ring: #38bdf8;
   --brand-smile: #ff7a7e;
-  --brand-wordmark: #ffffff;
+  --brand-wordmark: #38bdf8;
 
   color-scheme: dark;
 }
@@ -245,7 +245,7 @@ html {
     --color-border-brand: #38bdf8;
     --brand-ring: #38bdf8;
     --brand-smile: #ff7a7e;
-    --brand-wordmark: #ffffff;
+    --brand-wordmark: #38bdf8;
 
     color-scheme: dark;
   }

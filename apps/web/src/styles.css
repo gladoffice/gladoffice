@@ -5,6 +5,9 @@
   --accent-dark: #082f49;
   --accent-soft: #e0f2fe;
   --gladoffice-home: #f8fafc;
+  /* Home's Open button: the logo's deeper Coral (white text 4.6:1; hover 5.4:1) */
+  --gladoffice-cta: #d63a40;
+  --gladoffice-cta-hover: #c2353a;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
   --gladoffice-focus: #0284c7;
   --gladoffice-docs: #3f63d8;
@@ -441,6 +444,14 @@ input:focus-visible {
 .primary-button:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
+}
+.open-file-button {
+  background: var(--gladoffice-cta);
+  border-color: var(--gladoffice-cta);
+}
+.open-file-button:hover {
+  background: var(--gladoffice-cta-hover);
+  border-color: var(--gladoffice-cta-hover);
 }
 .keyboard-hint {
   opacity: 0.85;

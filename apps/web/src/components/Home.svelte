@@ -105,7 +105,7 @@
       <h1>{t('slogan')}</h1>
       <p class="subtitle">{t('sloganNote')}</p>
     </div>
-    <button class="primary-button" onclick={() => openFiles()}
+    <button class="primary-button open-file-button" onclick={() => openFiles()}
       >{@html icon('open')}{t('openFile')}<span class="keyboard-hint" aria-hidden="true"
         >{openShortcut}</span
       ></button
