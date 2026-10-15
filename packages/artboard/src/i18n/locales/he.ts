@@ -980,6 +980,7 @@ export default {
   'Slide show options': 'אפשרויות מצגת',
   'From beginning': 'מההתחלה',
   'From current slide': 'מהשקופית הנוכחית',
+  'Next placeholder': 'מציין המיקום הבא',
   'Custom slide show…': 'מצגת מותאמת אישית…',
   'Custom Shows': 'מצגות מותאמות אישית',
   'Custom Show': 'מצגת מותאמת אישית',

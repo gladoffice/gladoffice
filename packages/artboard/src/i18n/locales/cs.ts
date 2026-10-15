@@ -983,6 +983,7 @@ export default {
   'Slide show options': 'Možnosti prezentace',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
+  'Next placeholder': 'Další zástupný symbol',
   'Custom slide show…': 'Vlastní prezentace…',
   'Custom Shows': 'Vlastní prezentace',
   'Custom Show': 'Vlastní prezentace',

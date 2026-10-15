@@ -976,6 +976,7 @@ export default {
   'Slide show options': '幻灯片放映选项',
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
+  'Next placeholder': '下一个占位符',
   'Custom slide show…': '自定义幻灯片放映…',
   'Custom Shows': '自定义放映',
   'Custom Show': '自定义放映',

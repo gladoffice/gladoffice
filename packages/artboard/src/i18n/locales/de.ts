@@ -986,6 +986,7 @@ export default {
   'Slide show options': 'Optionen für Bildschirmpräsentation',
   'From beginning': 'Von Anfang an',
   'From current slide': 'Ab aktueller Folie',
+  'Next placeholder': 'Nächster Platzhalter',
   'Custom slide show…': 'Benutzerdefinierte Präsentation…',
   'Custom Shows': 'Benutzerdefinierte Präsentationen',
   'Custom Show': 'Benutzerdefinierte Präsentation',

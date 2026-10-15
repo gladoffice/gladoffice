@@ -988,6 +988,7 @@ export default {
   'Slide show options': 'Opcje pokazu slajdów',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
+  'Next placeholder': 'Następny symbol zastępczy',
   'Custom slide show…': 'Pokaz niestandardowy…',
   'Custom Shows': 'Pokazy niestandardowe',
   'Custom Show': 'Pokaz niestandardowy',

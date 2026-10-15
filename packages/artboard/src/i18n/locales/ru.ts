@@ -987,6 +987,7 @@ export default {
   'Slide show options': 'Параметры показа слайдов',
   'From beginning': 'С начала',
   'From current slide': 'С текущего слайда',
+  'Next placeholder': 'Следующий заполнитель',
   'Custom slide show…': 'Произвольный показ…',
   'Custom Shows': 'Произвольные показы',
   'Custom Show': 'Произвольный показ',

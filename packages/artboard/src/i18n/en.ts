@@ -616,6 +616,7 @@ export const en = {
   'Slide show options': 'Slide show options',
   'From beginning': 'From beginning',
   'From current slide': 'From current slide',
+  'Next placeholder': 'Next placeholder',
   'Custom slide show…': 'Custom slide show…',
   'Custom Shows': 'Custom Shows',
   'Custom Show': 'Custom Show',

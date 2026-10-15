@@ -987,6 +987,7 @@ export default {
   'Slide show options': 'Options du diaporama',
   'From beginning': 'Depuis le début',
   'From current slide': 'À partir de la diapositive actuelle',
+  'Next placeholder': 'Espace réservé suivant',
   'Custom slide show…': 'Diaporama personnalisé…',
   'Custom Shows': 'Diaporamas personnalisés',
   'Custom Show': 'Diaporama personnalisé',

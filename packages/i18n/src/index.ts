@@ -176,7 +176,8 @@ export function macShortcutsToWin(text: string, lang: Lang = 'en'): string {
     .replace(/[⌫⌦⏎↩␣⎋]/g, (glyph) => KEY_NAMES[lang][MAC_KEY_NAMES[glyph]!])
 }
 
-const IS_MAC = (() => {
+/** Whether this runs on a Mac, where shortcuts use ⌘ and some keys differ */
+export const IS_MAC = (() => {
   const g = globalThis as {
     navigator?: { platform?: string }
     process?: { platform?: string }

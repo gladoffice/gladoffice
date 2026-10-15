@@ -989,6 +989,7 @@ export default {
   'Slide show options': 'Opções da apresentação de slides',
   'From beginning': 'Do começo',
   'From current slide': 'Do slide atual',
+  'Next placeholder': 'Próximo espaço reservado',
   'Custom slide show…': 'Apresentação de slides personalizada…',
   'Custom Shows': 'Apresentações de slides personalizadas',
   'Custom Show': 'Apresentação de slides personalizada',

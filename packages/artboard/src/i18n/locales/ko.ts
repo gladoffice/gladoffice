@@ -984,6 +984,7 @@ export default {
   'Slide show options': '슬라이드 쇼 옵션',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
+  'Next placeholder': '다음 자리 표시자',
   'Custom slide show…': '쇼 재구성…',
   'Custom Shows': '쇼 재구성',
   'Custom Show': '쇼 재구성',

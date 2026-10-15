@@ -980,6 +980,7 @@ export default {
   'Slide show options': 'خيارات عرض الشرائح',
   'From beginning': 'من البداية',
   'From current slide': 'من الشريحة الحالية',
+  'Next placeholder': 'العنصر النائب التالي',
   'Custom slide show…': 'عرض شرائح مخصص…',
   'Custom Shows': 'عروض الشرائح المخصصة',
   'Custom Show': 'عرض شرائح مخصص',

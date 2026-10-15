@@ -988,6 +988,7 @@ export default {
   'Slide show options': 'Opties voor diavoorstelling',
   'From beginning': 'Vanaf begin',
   'From current slide': 'Vanaf huidige dia',
+  'Next placeholder': 'Volgende tijdelijke aanduiding',
   'Custom slide show…': 'Aangepaste diavoorstelling…',
   'Custom Shows': 'Aangepaste diavoorstellingen',
   'Custom Show': 'Aangepaste diavoorstelling',
