@@ -14,6 +14,9 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
+// scripts written without spaces between words; browsers wrap them between dictionary words
+const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
 const ANIMATION_EFFECTS = new Set([
   'fade',
   'fly-left',
@@ -382,8 +385,13 @@ function checkElement(errors, el, W, H, path, cat) {
         return w * el.fontSize * (1 + (el.letterSpacing || 0))
       }
       const lines = String(el.text).split('\n')
-      // CJK breaks between any two characters; other scripts between words
-      const words = lines.flatMap((line) => line.split(/[\s぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/))
+      // CJK breaks between any two characters; Thai, Lao, Khmer and Burmese between
+      // dictionary words (written without spaces); other scripts between words
+      const words = lines
+        .flatMap((line) => line.split(/[\s぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/))
+        .flatMap((word) =>
+          NO_SPACE_SCRIPTS.test(word) ? Array.from(WORDS.segment(word), (s) => s.segment) : [word],
+        )
       const widestWord = Math.max(0, ...words.map(lineWidth))
       if (widestWord > el.width * 1.45)
         cat.warnings.push({
