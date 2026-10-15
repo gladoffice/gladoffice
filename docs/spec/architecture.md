@@ -269,19 +269,32 @@ build check`).
 same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
     CSP adds the template origin to `img-src`; `connect-src` already allows `https:`.
     The template JSON files and pictures are then not in `dist` at all.
-  - Without the variable (development, tests, the CLI, the desktop app) the templates
-    are bundled into `dist` as before, loaded with `import()`. Only the deploy build sets
-    it; if it is forgotten, `check-web-build` fails on the main site's file count.
+  - Without the variable (local and CI builds, E2E, the desktop app) `bun run build:web`
+    writes the same files into the main site, `dist/templates/` (no `_headers` of its
+    own), and the app fetches them from there exactly as from a template site, relative
+    to the page. No build turns templates, pictures or translation shards into modules:
+    bundling them as JavaScript peaked at about 11.5 GB of memory. With files, both
+    builds peak at about 6.8 GB under the default 8 GB heap of `apps/web/scripts/build.mjs`
+    (2026-10-15). `check-web-build` fails when a chunk of either build holds template
+    content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
+the build check`). Only the deploy build sets the variable; a `dist` without it has
+    about 14,500 files (2026-10-15), under the host's limit but not meant to be deployed.
+  - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
+    own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
+    loads one template at a time. The CLI reads the template folder from disk.
   - The catalogue (`index.json`) and the search data stay in the main site: the gallery
     lists and searches without touching the template site. `loadTemplate` fetches
     `<site><id>.json` and points `asset:` pictures at `<site>img/<name>`. Opening a
     template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
     exports and saves never refer to the template site; gallery previews load pictures
     by URL with `crossorigin="anonymous"`.
-  - The service worker answers template-site requests from an unversioned cache,
-    `gladoffice-templates`, and refreshes it from the network (stale-while-revalidate), so
-    a template opened once opens again offline and across releases. It keeps only
-    successful CORS responses. It fetches each URL afresh, with no credentials and none
+  - The service worker answers template-site requests, and `templates/` requests on its
+    own origin, from an unversioned cache, `gladoffice-templates`, and refreshes it from the
+    network (stale-while-revalidate), so a template opened once opens again offline and
+    across releases. It keeps only successful CORS or same-origin responses, never
+    opaque ones (`apps/web/tests/service-worker-cache.test.ts`: `keeps same-origin
+templates in the template cache and serves them offline`). The files under
+    `dist/templates/` are not in its precache or asset list. It fetches each URL afresh, with no credentials and none
     of the page's headers, so the request never needs a CORS preflight, which a static
     host does not answer.
   - Deploy the template site before the main site: a new id in the main site's
@@ -296,14 +309,17 @@ same-site`, `Cache-Control: no-cache`). Templates are public data. The main site
     with its `_headers`; `127.0.0.1:4174` and `127.0.0.1:4175` are two origins of one
     site, as `gladoffice.org` and `tmpl.gladoffice.org` are. A Cloudflare preview URL
     (`*.pages.dev`) is another site, so `same-site` does not hold there.
-  - Acceptance (`e2e/web/template-site.spec.ts`, run with `GLADOFFICE_TEST_TEMPLATES_URL`):
-    `the template site serves templates and pictures to the main site`,
-    `gallery previews and opened templates load their pictures from the template site`,
-    `a deck from the template site exports to PowerPoint with its pictures`,
+  - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
+    checks the template site, without it the main site's `templates/`):
+    `the template site serves templates and pictures to the main site` (template site
+    only), `gallery previews and opened templates load their pictures from the template
+site`, `a deck from the template site exports to PowerPoint with its pictures`,
     `a template opened once opens again offline`,
     `a template missing from the template site says it could not open`. Unit:
-    `loads a template and its pictures from the template site`
-    (`packages/templates/src/template-site.test.ts`) and `apps/web/tests/template-site.test.ts`.
+    `loads a template and its pictures from the template site`,
+    `loads a template and its pictures from the build's own templates folder`
+    (`packages/templates/src/template-site.test.ts`) and `apps/web/tests/template-site.test.ts`
+    (`writes the main site's templates folder without headers of its own`).
 - **Large data.** The template catalogue has a compact search index.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 

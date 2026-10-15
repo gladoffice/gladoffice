@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-// Templates come from the template site, a same-site subdomain (docs/spec/architecture.md,
-// Templates). Locally the main site runs on 4174 and the template site on 4175: two
-// origins of one site, as gladoffice.org and tmpl.gladoffice.org are.
+// Templates load as files (docs/spec/architecture.md, Templates). With
+// GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL) they come from the
+// template site, a same-site subdomain: locally the main site runs on 4174 and the
+// template site on 4175, two origins of one site, as gladoffice.org and tmpl.gladoffice.org
+// are. Without it they come from the main site's own templates/ folder.
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fallbackFileApis, repoRoot } from './helpers'
 
-const site = process.env.GLADOFFICE_TEST_TEMPLATES_URL
-test.skip(!site, 'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)')
+const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
+let site = templateSite
+test.skip(
+  !!process.env.GLADOFFICE_TEST_DEV && !templateSite,
+  'The dev server reads templates from the package, not as files',
+)
 
 const templates = resolve(repoRoot, 'packages/templates')
 const firstId = (
@@ -82,11 +88,13 @@ async function serviceWorkerInControl(page: Page) {
   })
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
+  site = templateSite ?? new URL('templates/', `${baseURL!.replace(/\/*$/, '')}/`).href
   await fallbackFileApis(page)
 })
 
 test('the template site serves templates and pictures to the main site', async ({ request }) => {
+  test.skip(!templateSite, 'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)')
   for (const path of [`${firstId}.json`, `img/${firstPicture}`]) {
     const response = await request.get(new URL(path, site).href)
     expect(response.status(), path).toBe(200)

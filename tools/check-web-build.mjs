@@ -16,8 +16,9 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1792 * 1024
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
 const HOST_FILE_BYTES = 25 * 1024 * 1024
-// template content, which a build with a template site must leave out of dist
-const templateContent = /packages\/templates\/(?:templates|assets\/img|generated)\//
+// template content: every build serves it as files (docs/spec/architecture.md, Templates)
+const templateContent =
+  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/bundled\.ts)/
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
@@ -57,8 +58,8 @@ export function checkModuleGraph(report) {
   for (const [chunk, modules] of Object.entries(report.modules)) {
     for (const id of modules) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
-      if (report.templateSite && templateContent.test(id.replaceAll('\\', '/')))
-        errors.push(`${chunk} has template content ${id}, bundled with a template site`)
+      if (templateContent.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has template content ${id}; templates are served as files`)
     }
   }
   for (const initial of report.initialJavaScript) {
@@ -118,9 +119,9 @@ function main() {
     if (!existsSync(resolve(site, '_headers')))
       errors.push('Missing template site dist-tmpl/_headers')
     else errors.push(...hostLimitErrors('dist-tmpl', siteFiles(site)))
-    if (!worker.includes("'gladoffice-templates'"))
-      errors.push('Service worker has no template cache for the template site')
-  }
+  } else if (!existsSync(resolve(dist, 'templates', 'img')))
+    errors.push('Missing the template files in dist/templates/')
+  if (!worker.includes("'gladoffice-templates'")) errors.push('Service worker has no template cache')
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

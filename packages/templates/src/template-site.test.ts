@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// docs/spec/architecture.md, Templates: the deployed build loads templates from the
-// template site instead of its own bundle.
+// docs/spec/architecture.md, Templates: a build loads templates as files, from the
+// template site or from its own templates/ folder.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadTemplate } from './index'
 
@@ -24,6 +24,19 @@ describe('template site', () => {
     expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(`${site}poster-x.json`)
     const image = loaded.pages[0]!.elements[0] as { src: string }
     expect(image.src).toBe(`${site}img/sea%20view.webp`)
+  })
+
+  it("loads a template and its pictures from the build's own templates folder", async () => {
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'templates/')
+    vi.stubGlobal('document', { baseURI: 'https://gladoffice.test/app/editor.html' })
+    const fetch = vi.fn(async () => new Response(JSON.stringify(template)))
+    vi.stubGlobal('fetch', fetch)
+    const loaded = await loadTemplate('poster-x')
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
+      'https://gladoffice.test/app/templates/poster-x.json',
+    )
+    const image = loaded.pages[0]!.elements[0] as { src: string }
+    expect(image.src).toBe('https://gladoffice.test/app/templates/img/sea%20view.webp')
   })
 
   it('says which template the template site could not serve', async () => {

@@ -80,8 +80,8 @@
   2026-10-13).
 - Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
   file over 25 MiB, for the main site (`dist`) and the template site (`dist-tmpl`).
-  Checked by `tools/check-web-build.mjs`. The default E2E run uses a build with bundled
-  templates; the deployed template-site mode is covered by `e2e/web/template-site.spec.ts`
+  Checked by `tools/check-web-build.mjs`. The default E2E run uses a build that serves
+  the templates from its own `templates/` folder; the deployed template-site mode is covered by `e2e/web/template-site.spec.ts`
   and by any suite run against a build with `GLADOFFICE_TEMPLATES_URL`
   (`docs/spec/architecture.md`, Templates).
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.

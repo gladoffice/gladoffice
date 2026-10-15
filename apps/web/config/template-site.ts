@@ -23,9 +23,11 @@ export function templateSiteBase(url: string): string {
 
 /**
  * Writes `<id>.json` for every template, `img/<name>` for every picture and the
- * translation shards (`translations/<lang>/<xx>.json`, built by the translations plugin).
+ * translation shards (`translations/<lang>/<xx>.json`, built by the translations plugin)
+ * into `outDir`: the template site, or the main site's own `templates/` folder.
+ * Returns the number of files.
  */
-export function writeTemplateSite(templatesPackage: string, outDir: string): number {
+export function writeTemplateFiles(templatesPackage: string, outDir: string): number {
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(resolve(outDir, 'img'), { recursive: true })
   let files = 0
@@ -47,6 +49,12 @@ export function writeTemplateSite(templatesPackage: string, outDir: string): num
         files++
       }
     }
+  return files
+}
+
+/** The template site: the template files and public headers. Returns the number of files. */
+export function writeTemplateSite(templatesPackage: string, outDir: string): number {
+  const files = writeTemplateFiles(templatesPackage, outDir)
   writeFileSync(resolve(outDir, '_headers'), TEMPLATE_SITE_HEADERS)
   return files + 1
 }

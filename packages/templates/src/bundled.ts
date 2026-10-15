@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-// Templates bundled into the build: development, tests, the CLI and the desktop app.
-// Reached only through import(), so a build with a template site never includes it
-// (docs/spec/architecture.md, Templates).
+// The package's own template files for dev servers and unit tests, which have no built
+// templates folder. Reached only through import() behind a build-time constant, so no
+// build includes it (docs/spec/architecture.md, Templates; check-web-build).
 import type { Template } from '@gladoffice/artboard'
 import { resolveAssetRefs } from './assets'
 import type { TemplateTranslation } from '../scripts/translations-core.mjs'

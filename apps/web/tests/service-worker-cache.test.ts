@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The generated service worker (config/service-worker.ts), run against in-memory caches:
 // a window still on the previous release loads that release's lazy chunks from the
-// cache the new worker kept for it (docs/spec/architecture.md, Service worker).
+// cache the new worker kept for it (docs/spec/architecture.md, Service worker); templates
+// stay in their unversioned cache (docs/spec/architecture.md, Templates).
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
 import { serviceWorkerSource } from '../config/service-worker'
@@ -23,11 +24,19 @@ class MemoryCache {
 }
 
 /** a worker of `version` with `caches` already holding what earlier releases stored */
-function worker(version: string, assets: string[], stores: Map<string, MemoryCache>) {
+function worker(
+  version: string,
+  assets: string[],
+  stores: Map<string, MemoryCache>,
+  templates = '',
+) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
     const url = typeof request === 'string' ? request : request.url
-    return new Response(`network ${url}`, { status: url.includes('gone') ? 404 : 200 })
+    const response = new Response(`network ${url}`, { status: url.includes('gone') ? 404 : 200 })
+    // what a browser reports for a same-origin response
+    Object.defineProperty(response, 'type', { value: 'basic' })
+    return response
   })
   const caches = {
     open: async (name: string) => {
@@ -50,7 +59,7 @@ function worker(version: string, assets: string[], stores: Map<string, MemoryCac
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: () => {},
   }
-  runInNewContext(serviceWorkerSource(version, ['index.html'], assets), {
+  runInNewContext(serviceWorkerSource(version, ['index.html'], assets, templates), {
     self,
     caches,
     fetch: network,
@@ -61,12 +70,15 @@ function worker(version: string, assets: string[], stores: Map<string, MemoryCac
   /** what the worker answers for a GET of `path`, or undefined if it lets it through */
   const get = async (path: string) => {
     let answer: Promise<Response> | undefined
+    let after: Promise<unknown> = Promise.resolve()
     listeners.get('fetch')!({
       request: new Request(new URL(path, SCOPE).href),
       respondWith: (response: Promise<Response>) => (answer = response),
-      waitUntil: () => {},
+      waitUntil: (work: Promise<unknown>) => (after = work),
     })
-    return answer && (await (await answer).text())
+    const text = answer && (await (await answer).text())
+    await after
+    return text
   }
   const activate = async () => {
     let done: Promise<unknown> = Promise.resolve()
@@ -102,5 +114,22 @@ describe('service worker across a release', () => {
     // nothing outside the build's assets folder, and no query, is answered from a cache
     expect(await next.get('report.docx')).toBeUndefined()
     expect(await next.get('assets/sheets-OLD1.js?x=1')).toBeUndefined()
+  })
+
+  it('keeps same-origin templates in the template cache and serves them offline', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores, 'templates/')
+    await next.activate()
+    const url = `${SCOPE}templates/poster-x.json`
+    expect(await next.get('templates/poster-x.json')).toBe(`network ${url}`)
+    expect(stores.get('gladoffice-templates')?.entries.has(url)).toBe(true)
+    expect(stores.get('gladoffice-assets-v2')?.entries.has(url)).toBeFalsy()
+    // offline: the cached copy answers
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await next.get('templates/poster-x.json')).toBe(`network ${url}`)
+    // a missing template is never kept
+    next.network.mockResolvedValue(new Response('', { status: 404 }))
+    await next.get('templates/gone.json')
+    expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(false)
   })
 })

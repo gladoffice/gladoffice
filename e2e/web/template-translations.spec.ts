@@ -45,9 +45,10 @@ test.describe('a French reader', () => {
     await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
       timeout: 30_000,
     })
-    await expect(frame.locator('[data-el-type="text"]').filter({ hasText: body })).toHaveCount(1, {
-      timeout: 30_000,
-    })
+    // the canvas only: the editor's template panel previews other layouts with this text
+    await expect(
+      frame.locator('.artboard-page-shell [data-el-type="text"]').filter({ hasText: body }),
+    ).toHaveCount(1, { timeout: 30_000 })
     await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toContainText(
       template.i18n.fr.name,
     )
