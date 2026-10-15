@@ -136,7 +136,7 @@ it(
   { timeout: 30_000 },
   async () => {
     const { ui, props } = setup('nup');
-    const count = ui.getByLabelText('Pages per sheet');
+    const count = ui.getByRole('spinbutton', { name: 'Pages per sheet' });
     change(count, '13');
     count.focus();
     for (const lang of LANGS) {
@@ -145,7 +145,7 @@ it(
         props.lang = lang;
       });
       expect(ui.getByRole('dialog')).toHaveAttribute('dir', htmlDir(lang));
-      expect(ui.getByLabelText(i18next.t('pageTools.perSheet'))).toBe(count);
+      expect(ui.getByRole('spinbutton', { name: i18next.t('pageTools.perSheet') })).toBe(count);
       expect(count).toHaveValue(13);
       expect(count).toHaveFocus();
     }
