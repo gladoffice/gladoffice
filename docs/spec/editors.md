@@ -273,8 +273,8 @@ provider is configured.
   `v:imagedata`) is not downloaded, as Word would on open: it shows as a grey frame with
   a picture sign (`LINKED_PICTURE_PLACEHOLDER` in `docx-engine`), a notice says "Linked
   pictures are not loaded. Saving keeps the links.", and saving keeps the link as it was
-  (the paragraph's original XML); an HTML export shows the placeholder too. Finding (dev server, Chromium and Firefox): the engine
-  handed the link's address to an `<img>`. Found to request nothing: an `INCLUDEPICTURE`
+  (the paragraph's original XML); an HTML export shows the placeholder too. Finding
+  (dev server, Chromium and Firefox): the engine handed the link's address to an `<img>`. Found to request nothing: an `INCLUDEPICTURE`
   field (its stored result shows), hyperlinks, and an SVG picture whose own references
   point elsewhere (drawn as an `<img>`). Acceptance: E2E `an opened document requests
 nothing from another origin and keeps its linked pictures`
