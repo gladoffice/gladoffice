@@ -1,8 +1,8 @@
 ---
 id: prof-library
 dimension: style
-name: “公共图书馆”
-summary: “日光充足的阅览室、索书号、卡片目录抽屉和分色区域，对所有人开放。”
+name: "公共图书馆"
+summary: "日光充足的阅览室、索书号、卡片目录抽屉和分色区域，对所有人开放。"
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
 winsBack: []
 finish: [matte]

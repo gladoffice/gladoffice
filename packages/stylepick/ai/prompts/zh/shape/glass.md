@@ -1,8 +1,8 @@
 ---
 id: glass
 dimension: shape
-name: “玻璃”
-summary: “背景模糊加半透明的面板，带一道细亮边。”
+name: "玻璃"
+summary: "背景模糊加半透明的面板，带一道细亮边。"
 ---
 
 ## 怎么用

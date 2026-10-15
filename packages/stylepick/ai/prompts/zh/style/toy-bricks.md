@@ -1,8 +1,8 @@
 ---
 id: toy-bricks
 dimension: style
-name: “积木拼搭”
-summary: “用塑料积木搭出的主体：顶面带凸点，三原色，玩具摄影的浅景深。”
+name: "积木拼搭"
+summary: "用塑料积木搭出的主体：顶面带凸点，三原色，玩具摄影的浅景深。"
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]

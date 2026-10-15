@@ -1,8 +1,8 @@
 ---
 id: mughal
 dimension: style
-name: “莫卧儿细密画”
-summary: “极细的不透明水彩、平面倾斜的空间、宝石色，外围画线框和宽金色花边。”
+name: "莫卧儿细密画"
+summary: "极细的不透明水彩、平面倾斜的空间、宝石色，外围画线框和宽金色花边。"
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
 winsBack: []
 finish: [matte]

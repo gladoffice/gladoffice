@@ -1,8 +1,8 @@
 ---
 id: barjeel-windtower
 dimension: style
-name: “海湾风塔民居”
-summary: “珊瑚石方形风塔，竖向长槽开口，立在浅色灰泥小巷上方。”
+name: "海湾风塔民居"
+summary: "珊瑚石方形风塔，竖向长槽开口，立在浅色灰泥小巷上方。"
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
 winsBack: []
 finish: [matte]

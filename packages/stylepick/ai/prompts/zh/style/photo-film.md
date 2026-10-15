@@ -1,8 +1,8 @@
 ---
 id: photo-film
 dimension: style
-name: “彩色胶片”
-summary: “温暖的35毫米彩色负片质感：细颗粒、柔和反差、轻微光晕、抓拍式构图。”
+name: "彩色胶片"
+summary: "温暖的35毫米彩色负片质感：细颗粒、柔和反差、轻微光晕、抓拍式构图。"
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]

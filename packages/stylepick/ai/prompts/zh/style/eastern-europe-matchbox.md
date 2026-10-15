@@ -1,8 +1,8 @@
 ---
 id: eastern-europe-matchbox
 dimension: style
-name: “东欧火柴盒贴画”
-summary: “上世纪中叶的火柴盒小贴画：两三种专色平印，一个机智的图形，细边框，轻微错版。”
+name: "东欧火柴盒贴画"
+summary: "上世纪中叶的火柴盒小贴画：两三种专色平印，一个机智的图形，细边框，轻微错版。"
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]

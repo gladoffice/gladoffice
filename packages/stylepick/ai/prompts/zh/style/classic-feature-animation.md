@@ -1,8 +1,8 @@
 ---
 id: classic-feature-animation
 dimension: style
-name: “经典手绘动画长片”
-summary: “手工描线上色的赛璐珞，柔和的彩色轮廓线，叠在丰润的水彩背景上，分层如多平面摄影。”
+name: "经典手绘动画长片"
+summary: "手工描线上色的赛璐珞，柔和的彩色轮廓线，叠在丰润的水彩背景上，分层如多平面摄影。"
 swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]

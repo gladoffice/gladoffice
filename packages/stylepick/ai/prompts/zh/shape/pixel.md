@@ -1,8 +1,8 @@
 ---
 id: pixel
 dimension: shape
-name: “像素”
-summary: “阶梯切角、2 px边框和像素投影。”
+name: "像素"
+summary: "阶梯切角、2 px边框和像素投影。"
 ---
 
 ## 怎么用

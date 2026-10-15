@@ -2,7 +2,7 @@
 id: signature-canvas
 dimension: motion
 name: "canvas 2D"
-summary: “在2D画布上做粒子、物理或生成式绘画。”
+summary: "在2D画布上做粒子、物理或生成式绘画。"
 ---
 
 ## 怎么用

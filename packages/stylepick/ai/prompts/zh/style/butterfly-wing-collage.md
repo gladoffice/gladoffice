@@ -1,8 +1,8 @@
 ---
 id: butterfly-wing-collage
 dimension: style
-name: “蝴蝶翅贴画”
-summary: “用剪碎的蝴蝶翅膀小片像马赛克一样拼贴成画，黑卡纸上闪着光。”
+name: "蝴蝶翅贴画"
+summary: "用剪碎的蝴蝶翅膀小片像马赛克一样拼贴成画，黑卡纸上闪着光。"
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]

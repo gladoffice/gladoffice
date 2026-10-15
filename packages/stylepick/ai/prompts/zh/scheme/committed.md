@@ -1,8 +1,8 @@
 ---
 id: committed
 dimension: scheme
-name: “单色大面积”
-summary: “中性底加一整块主色，主色占页面三到六成。”
+name: "单色大面积"
+summary: "中性底加一整块主色，主色占页面三到六成。"
 ---
 
 ## 怎么用

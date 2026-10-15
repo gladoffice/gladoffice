@@ -1,8 +1,8 @@
 ---
 id: rounded
 dimension: voice
-name: “圆润”
-summary: “圆润的笔画末端，友好亲切。”
+name: "圆润"
+summary: "圆润的笔画末端，友好亲切。"
 ---
 
 ## 怎么用

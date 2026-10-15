@@ -1,8 +1,8 @@
 ---
 id: macchiaioli
 dimension: style
-name: “斑痕画派”
-summary: “小幅横板上用平涂的光斑和影斑拼成：白墙、尘土路，明暗对比强烈。”
+name: "斑痕画派"
+summary: "小幅横板上用平涂的光斑和影斑拼成：白墙、尘土路，明暗对比强烈。"
 swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]

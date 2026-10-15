@@ -1,8 +1,8 @@
 ---
 id: nanduti
 dimension: style
-name: “尼扬杜蒂花边”
-summary: “放射经线上织出的圆形蛛网花边，一圈圈细小的花瓣和结，彩线衬在深色底上。”
+name: "尼扬杜蒂花边"
+summary: "放射经线上织出的圆形蛛网花边，一圈圈细小的花瓣和结，彩线衬在深色底上。"
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]

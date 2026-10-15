@@ -1,8 +1,8 @@
 ---
 id: song-academy
 dimension: style
-name: “宋代院体画”
-summary: “旧绢上的一柄团扇或一开册页：一只精确的鸟、一枝花或一角山水，其余交给雾气。”
+name: "宋代院体画"
+summary: "旧绢上的一柄团扇或一开册页：一只精确的鸟、一枝花或一角山水，其余交给雾气。"
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-funeral
 dimension: style
-name: “殡葬服务”
-summary: “浅石色与石板灰，静止的自然，平静的衬线姓名，步骤和价格写得清楚公开。”
+name: "殡葬服务"
+summary: "浅石色与石板灰，静止的自然，平静的衬线姓名，步骤和价格写得清楚公开。"
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
 winsBack: []
 finish: [matte]

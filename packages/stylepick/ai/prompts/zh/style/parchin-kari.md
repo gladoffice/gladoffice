@@ -1,8 +1,8 @@
 ---
 id: parchin-kari
 dimension: style
-name: “白大理石宝石镶嵌”
-summary: “用彩色宝石切出花草，平嵌进抛光的白大理石，接缝细如发丝，构图严格对称。”
+name: "白大理石宝石镶嵌"
+summary: "用彩色宝石切出花草，平嵌进抛光的白大理石，接缝细如发丝，构图严格对称。"
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]

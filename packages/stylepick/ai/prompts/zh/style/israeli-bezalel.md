@@ -1,8 +1,8 @@
 ---
 id: israeli-bezalel
 dimension: style
-name: “贝扎雷尔学派”
-summary: “二十世纪初的花丝金工和墨线花边，藤蔓与石榴，沙黄、橄榄绿和旧黄铜。”
+name: "贝扎雷尔学派"
+summary: "二十世纪初的花丝金工和墨线花边，藤蔓与石榴，沙黄、橄榄绿和旧黄铜。"
 swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]

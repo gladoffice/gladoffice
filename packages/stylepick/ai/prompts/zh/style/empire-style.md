@@ -1,8 +1,8 @@
 ---
 id: empire-style
 dimension: style
-name: “帝政风格”
-summary: “深色桃花心木配镀金青铜月桂与棕叶饰件，祖母绿与深红丝绸，一切严格对称。”
+name: "帝政风格"
+summary: "深色桃花心木配镀金青铜月桂与棕叶饰件，祖母绿与深红丝绸，一切严格对称。"
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]

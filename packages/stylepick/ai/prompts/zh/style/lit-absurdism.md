@@ -1,8 +1,8 @@
 ---
 id: lit-absurdism
 dimension: style
-name: “荒诞派”
-summary: “空舞台、乡间路和一棵秃树，平板无影的光，一本正经地静止着。”
+name: "荒诞派"
+summary: "空舞台、乡间路和一棵秃树，平板无影的光，一本正经地静止着。"
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
 winsBack: []
 finish: [matte]

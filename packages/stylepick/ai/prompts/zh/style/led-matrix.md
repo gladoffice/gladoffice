@@ -1,8 +1,8 @@
 ---
 id: led-matrix
 dimension: style
-name: “LED点阵屏”
-summary: “黑色面板上一格格圆形LED，主体用两三种亮色点亮，带柔和光晕。”
+name: "LED点阵屏"
+summary: "黑色面板上一格格圆形LED，主体用两三种亮色点亮，带柔和光晕。"
 swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]

@@ -1,8 +1,8 @@
 ---
 id: prof-school
 dimension: style
-name: “中小学教育”
-summary: “明亮的三原色、亲切的圆体字和俏皮的涂鸦，为家长和学生排得清清楚楚。”
+name: "中小学教育"
+summary: "明亮的三原色、亲切的圆体字和俏皮的涂鸦，为家长和学生排得清清楚楚。"
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]

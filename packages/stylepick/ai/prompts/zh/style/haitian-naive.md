@@ -1,8 +1,8 @@
 ---
 id: haitian-naive
 dimension: style
-name: “海地素人画”
-summary: “密密的热带集市和风景，饱和平涂，每片叶子、每个果子、每个屋顶都一一画出。”
+name: "海地素人画"
+summary: "密密的热带集市和风景，饱和平涂，每片叶子、每个果子、每个屋顶都一一画出。"
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
 winsBack: []
 finish: [matte]

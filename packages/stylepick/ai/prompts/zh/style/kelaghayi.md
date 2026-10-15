@@ -1,8 +1,8 @@
 ---
 id: kelaghayi
 dimension: style
-name: “克拉哈伊丝巾”
-summary: “方形丝巾，用木模蘸蜡防染出成排的小水滴形布塔纹，染成深红、藏红花黄或黑。”
+name: "克拉哈伊丝巾"
+summary: "方形丝巾，用木模蘸蜡防染出成排的小水滴形布塔纹，染成深红、藏红花黄或黑。"
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]

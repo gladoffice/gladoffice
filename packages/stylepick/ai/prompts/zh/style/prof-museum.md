@@ -1,8 +1,8 @@
 ---
 id: prof-museum
 dimension: style
-name: “博物馆与美术馆”
-summary: “大片留白，作品是页面上唯一的颜色，严格的网格字体，图注按展签格式写。”
+name: "博物馆与美术馆"
+summary: "大片留白，作品是页面上唯一的颜色，严格的网格字体，图注按展签格式写。"
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]

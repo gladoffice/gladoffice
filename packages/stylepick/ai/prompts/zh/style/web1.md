@@ -1,8 +1,8 @@
 ---
 id: web1
 dimension: style
-name: “早期网页”
-summary: “平铺星空底、硬边剪贴画、斜面灰按钮，低分辨率的抖动像素感。”
+name: "早期网页"
+summary: "平铺星空底、硬边剪贴画、斜面灰按钮，低分辨率的抖动像素感。"
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]

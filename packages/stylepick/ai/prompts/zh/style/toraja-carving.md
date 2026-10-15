@@ -1,8 +1,8 @@
 ---
 id: toraja-carving
 dimension: style
-name: “托拉查雕绘纹板”
-summary: “浅刻的木板上满是相扣的螺旋和素几何带，涂赭红、黑、白和土黄。”
+name: "托拉查雕绘纹板"
+summary: "浅刻的木板上满是相扣的螺旋和素几何带，涂赭红、黑、白和土黄。"
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]

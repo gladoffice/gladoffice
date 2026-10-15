@@ -1,8 +1,8 @@
 ---
 id: collage
 dimension: style
-name: “拼贴”
-summary: “撕开的彩纸、带网点的印刷碎片、颜料和胶带，略带角度地手工叠放。”
+name: "拼贴"
+summary: "撕开的彩纸、带网点的印刷碎片、颜料和胶带，略带角度地手工叠放。"
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]

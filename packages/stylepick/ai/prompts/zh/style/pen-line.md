@@ -1,8 +1,8 @@
 ---
 id: pen-line
 dimension: style
-name: “钢笔线描淡彩”
-summary: “笃定的墨线、交叉排线的阴影，再上一层淡淡的双色水彩。”
+name: "钢笔线描淡彩"
+summary: "笃定的墨线、交叉排线的阴影，再上一层淡淡的双色水彩。"
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]

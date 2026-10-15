@@ -1,8 +1,8 @@
 ---
 id: photo-gum-bichromate
 dimension: style
-name: “树胶重铬酸盐印相”
-summary: “用颜料和阿拉伯树胶逐层刷印在水彩纸上的照片，柔和如画，涂布边缘留着刷痕。”
+name: "树胶重铬酸盐印相"
+summary: "用颜料和阿拉伯树胶逐层刷印在水彩纸上的照片，柔和如画，涂布边缘留着刷痕。"
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]

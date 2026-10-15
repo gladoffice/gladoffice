@@ -1,8 +1,8 @@
 ---
 id: ethiopian-harag-interlace
 dimension: style
-name: “埃塞俄比亚哈拉格编结纹”
-summary: “手抄本边饰里的彩绘编结带：缎带上下交织，平涂红黄绿蓝，黑线勾边。”
+name: "埃塞俄比亚哈拉格编结纹"
+summary: "手抄本边饰里的彩绘编结带：缎带上下交织，平涂红黄绿蓝，黑线勾边。"
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]

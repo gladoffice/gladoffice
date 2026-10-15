@@ -1,8 +1,8 @@
 ---
 id: kisii-soapstone
 dimension: style
-name: “基西皂石雕”
-summary: “柔软的粉白皂石雕成抛光的碗和盒，刻有纹样，有的染黑后刮出浅色石纹。”
+name: "基西皂石雕"
+summary: "柔软的粉白皂石雕成抛光的碗和盒，刻有纹样，有的染黑后刮出浅色石纹。"
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: color-field
 dimension: style
-name: “色域绘画”
-summary: “两三块边缘柔和的大色域浮在底色上，明度接近，安静。”
+name: "色域绘画"
+summary: "两三块边缘柔和的大色域浮在底色上，明度接近，安静。"
 swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]

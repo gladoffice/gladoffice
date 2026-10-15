@@ -1,8 +1,8 @@
 ---
 id: muqarnas
 dimension: style
-name: “穆卡纳斯钟乳拱”
-summary: “成层的小凹龛像蜂巢一样逐级升起合成穹顶，石膏雕刻，阴影层层叠叠。”
+name: "穆卡纳斯钟乳拱"
+summary: "成层的小凹龛像蜂巢一样逐级升起合成穹顶，石膏雕刻，阴影层层叠叠。"
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]

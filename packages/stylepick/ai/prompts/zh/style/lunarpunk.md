@@ -1,8 +1,8 @@
 ---
 id: lunarpunk
 dimension: style
-name: “月光朋克”
-summary: “太阳朋克的夜晚：月下的绿色城市，照明来自发光的植物，而不是路灯。”
+name: "月光朋克"
+summary: "太阳朋克的夜晚：月下的绿色城市，照明来自发光的植物，而不是路灯。"
 swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]

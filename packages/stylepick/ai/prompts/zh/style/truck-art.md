@@ -1,8 +1,8 @@
 ---
 id: truck-art
 dimension: style
-name: “卡车彩绘”
-summary: “每一面都分格填满饱和的花卉、孔雀和边饰，再加反光贴条和镜片。”
+name: "卡车彩绘"
+summary: "每一面都分格填满饱和的花卉、孔雀和边饰，再加反光贴条和镜片。"
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
 winsBack: []
 finish: [matte, metallic]

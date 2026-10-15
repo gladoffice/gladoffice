@@ -1,8 +1,8 @@
 ---
 id: nalichniki
 dimension: style
-name: “木刻窗饰”
-summary: “深色原木墙上的小窗，四周围着白色和天蓝色的镂空雕花木窗套。”
+name: "木刻窗饰"
+summary: "深色原木墙上的小窗，四周围着白色和天蓝色的镂空雕花木窗套。"
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: glassmorphism
 dimension: style
-name: “玻璃拟态”
-summary: “几块半透明磨砂玻璃板浮在柔和模糊的色团之上，靠透出的颜色交代层次。”
+name: "玻璃拟态"
+summary: "几块半透明磨砂玻璃板浮在柔和模糊的色团之上，靠透出的颜色交代层次。"
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
 winsBack: [glassmorphism]
 finish: [gradient]

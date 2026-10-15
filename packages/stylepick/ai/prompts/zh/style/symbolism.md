@@ -1,8 +1,8 @@
 ---
 id: symbolism
 dimension: style
-name: “象征主义”
-summary: “靛蓝、紫与暗金的静止暮色，像梦，一处淡光，几枝程式化的花。”
+name: "象征主义"
+summary: "靛蓝、紫与暗金的静止暮色，像梦，一处淡光，几枝程式化的花。"
 swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]

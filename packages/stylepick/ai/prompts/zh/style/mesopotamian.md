@@ -1,8 +1,8 @@
 ---
 id: mesopotamian
 dimension: style
-name: “美索不达米亚釉砖”
-summary: “青金蓝釉砖上凸起黄白两色的狮与牛，玫瑰花饰带，砖缝始终看得见。”
+name: "美索不达米亚釉砖"
+summary: "青金蓝釉砖上凸起黄白两色的狮与牛，玫瑰花饰带，砖缝始终看得见。"
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]

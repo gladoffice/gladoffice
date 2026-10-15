@@ -1,8 +1,8 @@
 ---
 id: greek-geometric
 dimension: style
-name: “希腊几何纹”
-summary: “浅色陶土上的深色泥釉横带，回纹、折线与同心圆层层叠成饰带。”
+name: "希腊几何纹"
+summary: "浅色陶土上的深色泥釉横带，回纹、折线与同心圆层层叠成饰带。"
 swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
 winsBack: []
 finish: [matte]

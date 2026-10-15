@@ -1,8 +1,8 @@
 ---
 id: lit-chinese-avant-garde
 dimension: style
-name: “先锋小说”
-summary: “雾中潮湿的南方小镇，同一座石桥错位重复两次，桥头的路通向不同的墙。”
+name: "先锋小说"
+summary: "雾中潮湿的南方小镇，同一座石桥错位重复两次，桥头的路通向不同的墙。"
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-devtools
 dimension: style
-name: “开发者工具”
-summary: “暗色主题、真实的代码块和终端元素，等宽字体只留给代码。”
+name: "开发者工具"
+summary: "暗色主题、真实的代码块和终端元素，等宽字体只留给代码。"
 swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]

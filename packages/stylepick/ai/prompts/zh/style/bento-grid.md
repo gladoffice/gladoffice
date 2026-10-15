@@ -1,8 +1,8 @@
 ---
 id: bento-grid
 dimension: style
-name: “便当格界面”
-summary: “浅灰底上大小不一的圆角格子拼成马赛克，每格只讲一件事，间距一致。”
+name: "便当格界面"
+summary: "浅灰底上大小不一的圆角格子拼成马赛克，每格只讲一件事，间距一致。"
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
 winsBack: []
 finish: [matte]

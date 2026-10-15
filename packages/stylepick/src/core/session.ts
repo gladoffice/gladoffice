@@ -72,7 +72,6 @@ export interface Candidate {
 	/** Stimulus image to show (style and theme), when the card shows an illustration. */
 	image?: { style: string; theme: Theme } | null;
 	/** True for catalogue styles without an image (round 3 text cards). */
-	textCard?: boolean;
 }
 
 export interface Round {
@@ -480,8 +479,7 @@ export function play(
 	const styleCard = (st: Style, theme: Theme, surprise = false): Candidate => ({
 		value: st.id,
 		...(surprise ? { surprise } : {}),
-		image: pictured(st) ? { style: st.id, theme } : null,
-		...(pictured(st) ? {} : { textCard: true })
+		image: pictured(st) ? { style: st.id, theme } : null
 	});
 	const mkRound = (
 		id: RoundId,

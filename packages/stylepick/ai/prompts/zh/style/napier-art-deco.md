@@ -1,8 +1,8 @@
 ---
 id: napier-art-deco
 dimension: style
-name: “纳皮尔装饰艺术”
-summary: “一座在三十年代重建的海滨小城：低矮的粉彩灰泥店面，锯齿纹、放射纹和阶梯式女儿墙。”
+name: "纳皮尔装饰艺术"
+summary: "一座在三十年代重建的海滨小城：低矮的粉彩灰泥店面，锯齿纹、放射纹和阶梯式女儿墙。"
 swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]

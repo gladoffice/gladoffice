@@ -1,8 +1,8 @@
 ---
 id: kiwiana
 dimension: style
-name: “新西兰怀旧风物”
-summary: “上世纪中叶的新西兰日常风物：鲍鱼贝、红花、蕨叶、人字拖和海边小屋，复古印刷感。”
+name: "新西兰怀旧风物"
+summary: "上世纪中叶的新西兰日常风物：鲍鱼贝、红花、蕨叶、人字拖和海边小屋，复古印刷感。"
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
 winsBack: []
 finish: [matte, iridescent]

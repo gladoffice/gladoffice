@@ -1,8 +1,8 @@
 ---
 id: suwer
 dimension: style
-name: “塞内加尔玻璃背画”
-summary: “在玻璃背面平涂亮色，黑色粗勾线，画生动的日常场景，隔着光亮的玻璃观看。”
+name: "塞内加尔玻璃背画"
+summary: "在玻璃背面平涂亮色，黑色粗勾线，画生动的日常场景，隔着光亮的玻璃观看。"
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]

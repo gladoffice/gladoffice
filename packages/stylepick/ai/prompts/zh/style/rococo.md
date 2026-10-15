@@ -1,8 +1,8 @@
 ---
 id: rococo
 dimension: style
-name: “洛可可”
-summary: “粉红粉蓝、羽毛般的笔触、不对称的贝壳卷涡和细细的描金装饰，轻盈通透。”
+name: "洛可可"
+summary: "粉红粉蓝、羽毛般的笔触、不对称的贝壳卷涡和细细的描金装饰，轻盈通透。"
 swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]

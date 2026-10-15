@@ -1,8 +1,8 @@
 ---
 id: andean-textile
 dimension: style
-name: “安第斯织纹”
-summary: “经面羊毛织物：阶梯菱形和锯齿纹，排成胭脂红、黄、蓝、绿的条带。”
+name: "安第斯织纹"
+summary: "经面羊毛织物：阶梯菱形和锯齿纹，排成胭脂红、黄、蓝、绿的条带。"
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]

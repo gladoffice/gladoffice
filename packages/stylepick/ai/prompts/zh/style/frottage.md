@@ -1,8 +1,8 @@
 ---
 id: frottage
 dimension: style
-name: “拓印擦画”
-summary: “用石墨在木纹、树叶、织物上拓擦，再把拓出的纹理拼成奇异的风景和生物。”
+name: "拓印擦画"
+summary: "用石墨在木纹、树叶、织物上拓擦，再把拓出的纹理拼成奇异的风景和生物。"
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]

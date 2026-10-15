@@ -1,8 +1,8 @@
 ---
 id: sharp
 dimension: shape
-name: “锐利扁平”
-summary: “直角、细线、平涂表面。”
+name: "锐利扁平"
+summary: "直角、细线、平涂表面。"
 ---
 
 ## 怎么用

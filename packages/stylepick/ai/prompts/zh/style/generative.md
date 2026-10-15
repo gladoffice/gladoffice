@@ -1,8 +1,8 @@
 ---
 id: generative
 dimension: style
-name: “流场生成艺术”
-summary: “数千条细线沿带种子的流场延伸，疏密之间勾出主体的轮廓。”
+name: "流场生成艺术"
+summary: "数千条细线沿带种子的流场延伸，疏密之间勾出主体的轮廓。"
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]

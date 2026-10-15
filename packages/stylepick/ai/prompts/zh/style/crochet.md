@@ -1,8 +1,8 @@
 ---
 id: crochet
 dimension: style
-name: “钩针编织”
-summary: “紧密的棉线钩针：填充的圆润造型、祖母方格和狗牙边，柔亮的毛线色。”
+name: "钩针编织"
+summary: "紧密的棉线钩针：填充的圆润造型、祖母方格和狗牙边，柔亮的毛线色。"
 swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]

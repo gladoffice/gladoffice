@@ -1,8 +1,8 @@
 ---
 id: retro-console-3d
 dimension: style
-name: “初代主机3D”
-summary: “低分辨率贴图在抖动的多边形上扭曲，加上抖色和远景雾，像九十年代末的家用游戏机。”
+name: "初代主机3D"
+summary: "低分辨率贴图在抖动的多边形上扭曲，加上抖色和远景雾，像九十年代末的家用游戏机。"
 swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]

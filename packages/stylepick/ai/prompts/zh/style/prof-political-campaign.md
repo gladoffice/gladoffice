@@ -1,8 +1,8 @@
 ---
 id: prof-political-campaign
 dimension: style
-name: “政治竞选”
-summary: “草坪牌、徽章和门把挂牌，两三种实色，一条粗重的名字横带和投票日期。”
+name: "政治竞选"
+summary: "草坪牌、徽章和门把挂牌，两三种实色，一条粗重的名字横带和投票日期。"
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
 winsBack: []
 finish: [matte]

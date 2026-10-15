@@ -1,8 +1,8 @@
 ---
 id: fidelity-distorted
 dimension: temperament
-name: “扭曲”
-summary: “弯折、夸张或抽象的形，表达感受多于事实。”
+name: "扭曲"
+summary: "弯折、夸张或抽象的形，表达感受多于事实。"
 ---
 
 ## 语气与光线

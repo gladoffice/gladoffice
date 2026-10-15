@@ -1,8 +1,8 @@
 ---
 id: kassena-painted-walls
 dimension: style
-name: “卡塞纳彩绘土屋”
-summary: “圆润的土墙被一圈圈手绘的三角、人字和棋盘格包住，用红土、石墨黑和高岭土白。”
+name: "卡塞纳彩绘土屋"
+summary: "圆润的土墙被一圈圈手绘的三角、人字和棋盘格包住，用红土、石墨黑和高岭土白。"
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: oldstyle
 dimension: voice
-name: “古典衬线”
-summary: “经典的书籍衬线，从容而有书卷气。”
+name: "古典衬线"
+summary: "经典的书籍衬线，从容而有书卷气。"
 ---
 
 ## 怎么用

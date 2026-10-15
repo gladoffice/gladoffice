@@ -1,8 +1,8 @@
 ---
 id: retro-os
 dimension: style
-name: “复古操作系统”
-summary: “灰色斜面面板、像素小图标和抖动渐变，九十年代桌面电脑的样子。”
+name: "复古操作系统"
+summary: "灰色斜面面板、像素小图标和抖动渐变，九十年代桌面电脑的样子。"
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]

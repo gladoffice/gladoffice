@@ -1,8 +1,8 @@
 ---
 id: wycinanki
 dimension: style
-name: “波兰剪纸”
-summary: “对称的剪纸纹样用鲜亮颜色层层叠贴，剪刀边，纸层间有淡影。”
+name: "波兰剪纸"
+summary: "对称的剪纸纹样用鲜亮颜色层层叠贴，剪刀边，纸层间有淡影。"
 swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]

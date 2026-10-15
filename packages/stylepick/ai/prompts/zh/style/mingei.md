@@ -1,8 +1,8 @@
 ---
 id: mingei
 dimension: style
-name: “民艺”
-summary: “朴素的手工炻器、靛染布和木器，手作痕迹清楚，侧窗光柔和。”
+name: "民艺"
+summary: "朴素的手工炻器、靛染布和木器，手作痕迹清楚，侧窗光柔和。"
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: tachisme
 dimension: style
-name: “塔希主义”
-summary: “浅色底子上随兴散落的色斑、色点和泼溅，不经规划。”
+name: "塔希主义"
+summary: "浅色底子上随兴散落的色斑、色点和泼溅，不经规划。"
 swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
 winsBack: []
 finish: [matte]

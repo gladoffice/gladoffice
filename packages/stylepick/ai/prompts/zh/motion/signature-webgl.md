@@ -1,8 +1,8 @@
 ---
 id: signature-webgl
 dimension: motion
-name: “WebGL/three.js场景”
-summary: “以实时3D场景作招牌元素。”
+name: "WebGL/three.js场景"
+summary: "以实时3D场景作招牌元素。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: cottagecore
 dimension: style
-name: “田园核”
-summary: “野花、亚麻、阳光照进的乡村厨房和手作面包，柔和温暖的怀旧。”
+name: "田园核"
+summary: "野花、亚麻、阳光照进的乡村厨房和手作面包，柔和温暖的怀旧。"
 swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lit-yuan-qu
 dimension: style
-name: “元曲”
-summary: “热闹市镇里的露天戏台，红柱和彩绘布景，像一张分版套色木刻。”
+name: "元曲"
+summary: "热闹市镇里的露天戏台，红柱和彩绘布景，像一张分版套色木刻。"
 swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]

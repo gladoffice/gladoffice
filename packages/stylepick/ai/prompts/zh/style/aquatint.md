@@ -1,8 +1,8 @@
 ---
 id: aquatint
 dimension: style
-name: “飞尘腐蚀版画”
-summary: “用细密颗粒的色调面，从浅灰到黑分级腐蚀，像从金属版上印出来的水墨晕染。”
+name: "飞尘腐蚀版画"
+summary: "用细密颗粒的色调面，从浅灰到黑分级腐蚀，像从金属版上印出来的水墨晕染。"
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: mexican-color-walls
 dimension: style
-name: “墨西哥情感建筑”
-summary: “围合庭院的高大素墙涂成玫红、赭黄、紫和陶红，开口克制，阴影深重，没有装饰。”
+name: "墨西哥情感建筑"
+summary: "围合庭院的高大素墙涂成玫红、赭黄、紫和陶红，开口克制，阴影深重，没有装饰。"
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]

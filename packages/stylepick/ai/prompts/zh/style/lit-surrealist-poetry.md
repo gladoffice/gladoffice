@@ -1,8 +1,8 @@
 ---
 id: lit-surrealist-poetry
 dimension: style
-name: “超现实主义诗歌”
-summary: “一张折成三段的“精致尸体”画，互不相干的部分只在折痕处相接。”
+name: "超现实主义诗歌"
+summary: "一张折成三段的“精致尸体”画，互不相干的部分只在折痕处相接。"
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
 winsBack: []
 finish: [matte]

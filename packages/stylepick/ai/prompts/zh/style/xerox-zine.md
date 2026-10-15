@@ -1,8 +1,8 @@
 ---
 id: xerox-zine
 dimension: style
-name: “复印小志”
-summary: “高反差的碳粉、斑点和剪贴的边，在复印机上又快又便宜地做出来。”
+name: "复印小志"
+summary: "高反差的碳粉、斑点和剪贴的边，在复印机上又快又便宜地做出来。"
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]

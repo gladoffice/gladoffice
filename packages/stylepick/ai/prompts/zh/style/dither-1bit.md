@@ -1,8 +1,8 @@
 ---
 id: dither-1bit
 dimension: style
-name: “1位抖动”
-summary: “只有黑白两色像素，所有灰都由规则网点或误差扩散的噪点组成。”
+name: "1位抖动"
+summary: "只有黑白两色像素，所有灰都由规则网点或误差扩散的噪点组成。"
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]

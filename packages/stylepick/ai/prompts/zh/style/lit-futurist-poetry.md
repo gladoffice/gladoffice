@@ -1,8 +1,8 @@
 ---
 id: lit-futurist-poetry
 dimension: style
-name: “未来主义诗歌”
-summary: “像被炸开的一页：不构成字形的黑红实心墨块、粗线和箭头沿陡斜线甩出去。”
+name: "未来主义诗歌"
+summary: "像被炸开的一页：不构成字形的黑红实心墨块、粗线和箭头沿陡斜线甩出去。"
 swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]

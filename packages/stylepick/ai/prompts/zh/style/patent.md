@@ -1,8 +1,8 @@
 ---
 id: patent
 dimension: style
-name: “专利线图”
-summary: “白底细匀黑线，点刻与线条表现明暗，零件沿虚线轴拉开成爆炸图。”
+name: "专利线图"
+summary: "白底细匀黑线，点刻与线条表现明暗，零件沿虚线轴拉开成爆炸图。"
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]

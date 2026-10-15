@@ -1,8 +1,8 @@
 ---
 id: comic-3d-hybrid
 dimension: style
-name: “漫画质感三维动画”
-summary: “看起来像印出来的三维场景：暗部是网点和排线，套色错位，手绘墨线和效果线。”
+name: "漫画质感三维动画"
+summary: "看起来像印出来的三维场景：暗部是网点和排线，套色错位，手绘墨线和效果线。"
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]

@@ -1,8 +1,8 @@
 ---
 id: latte-stone
 dimension: style
-name: “拉提石柱”
-summary: “新建建筑里的混凝土拉提柱：收分柱身顶着宽大的半球形柱冠。”
+name: "拉提石柱"
+summary: "新建建筑里的混凝土拉提柱：收分柱身顶着宽大的半球形柱冠。"
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]

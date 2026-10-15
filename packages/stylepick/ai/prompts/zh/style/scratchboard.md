@@ -1,8 +1,8 @@
 ---
 id: scratchboard
 dimension: style
-name: “刮画”
-summary: “从整块黑底上刮出细白线，排线顺形体如版刻，黑白分明。”
+name: "刮画"
+summary: "从整块黑底上刮出细白线，排线顺形体如版刻，黑白分明。"
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]

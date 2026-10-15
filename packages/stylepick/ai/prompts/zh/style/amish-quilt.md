@@ -1,8 +1,8 @@
 ---
 id: amish-quilt
 dimension: style
-name: “阿米什拼布被”
-summary: “黑底上深色素色毛料或棉布拼成的大块几何，布面缝满细密的手工绗缝。”
+name: "阿米什拼布被"
+summary: "黑底上深色素色毛料或棉布拼成的大块几何，布面缝满细密的手工绗缝。"
 swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]

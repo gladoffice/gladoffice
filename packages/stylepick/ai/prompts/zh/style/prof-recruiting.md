@@ -1,8 +1,8 @@
 ---
 id: prof-recruiting
 dimension: style
-name: “招聘”
-summary: “一种饱和品牌色、直白的大标题、标签清楚的职位卡片，每屏都以明确的下一步收尾。”
+name: "招聘"
+summary: "一种饱和品牌色、直白的大标题、标签清楚的职位卡片，每屏都以明确的下一步收尾。"
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]

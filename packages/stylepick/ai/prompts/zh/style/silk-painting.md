@@ -1,8 +1,8 @@
 ---
 id: silk-painting
 dimension: style
-name: “古塔丝绸画”
-summary: “在绷紧的白丝绸上用透亮的染料作画，颜色被细细的阻染线围住，在每个形里柔和交融。”
+name: "古塔丝绸画"
+summary: "在绷紧的白丝绸上用透亮的染料作画，颜色被细细的阻染线围住，在每个形里柔和交融。"
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]

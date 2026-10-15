@@ -1,8 +1,8 @@
 ---
 id: circle-packing
 dimension: style
-name: “圆形堆积”
-summary: “主体剪影里塞满互不重叠的圆，空处大，边角处小。”
+name: "圆形堆积"
+summary: "主体剪影里塞满互不重叠的圆，空处大，边角处小。"
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

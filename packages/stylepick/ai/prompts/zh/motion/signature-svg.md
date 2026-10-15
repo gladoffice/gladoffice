@@ -1,8 +1,8 @@
 ---
 id: signature-svg
 dimension: motion
-name: “SVG描线、变形、遮罩”
-summary: “用SVG做描线、变形和遮罩。”
+name: "SVG描线、变形、遮罩"
+summary: "用SVG做描线、变形和遮罩。"
 ---
 
 ## 怎么用

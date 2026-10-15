@@ -1,8 +1,8 @@
 ---
 id: alcohol-ink
 dimension: style
-name: “酒精墨水画”
-summary: “透明的宝石色墨水在光滑的合成纸上晕开，每一朵晕的边缘都有一道深色硬圈。”
+name: "酒精墨水画"
+summary: "透明的宝石色墨水在光滑的合成纸上晕开，每一朵晕的边缘都有一道深色硬圈。"
 swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]

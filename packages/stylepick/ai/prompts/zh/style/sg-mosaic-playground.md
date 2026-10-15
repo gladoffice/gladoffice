@@ -1,8 +1,8 @@
 ---
 id: sg-mosaic-playground
 dimension: style
-name: “新加坡马赛克游乐场”
-summary: “水泥塑成的游乐雕塑，贴满小方块马赛克和水磨石，橙红黄白，烈日当头。”
+name: "新加坡马赛克游乐场"
+summary: "水泥塑成的游乐雕塑，贴满小方块马赛克和水磨石，橙红黄白，烈日当头。"
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]

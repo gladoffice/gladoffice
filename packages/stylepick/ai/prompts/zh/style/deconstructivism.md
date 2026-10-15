@@ -1,8 +1,8 @@
 ---
 id: deconstructivism
 dimension: style
-name: “解构主义建筑”
-summary: “破碎的倾斜板面与碎片体块相互碰撞，角度不稳，拉丝钢、锌板和白色抹灰。”
+name: "解构主义建筑"
+summary: "破碎的倾斜板面与碎片体块相互碰撞，角度不稳，拉丝钢、锌板和白色抹灰。"
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]

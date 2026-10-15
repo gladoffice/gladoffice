@@ -1,8 +1,8 @@
 ---
 id: prof-wedding
 dimension: style
-name: “婚礼”
-summary: “象牙白与淡粉的配色，柔和逆光的花艺，高对比衬线点缀少量手写体，居中通透的版式。”
+name: "婚礼"
+summary: "象牙白与淡粉的配色，柔和逆光的花艺，高对比衬线点缀少量手写体，居中通透的版式。"
 swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: adire
 dimension: style
-name: “阿迪雷淀粉防染布”
-summary: “深靛蓝棉布上留出浅色的淀粉防染线条和圆点，排成像拼布一样的方格。”
+name: "阿迪雷淀粉防染布"
+summary: "深靛蓝棉布上留出浅色的淀粉防染线条和圆点，排成像拼布一样的方格。"
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]

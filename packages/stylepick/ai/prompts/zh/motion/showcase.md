@@ -1,8 +1,8 @@
 ---
 id: showcase
 dimension: motion
-name: “表演”
-summary: “一个招牌动效承担全部表现力，其余保持安静。”
+name: "表演"
+summary: "一个招牌动效承担全部表现力，其余保持安静。"
 ---
 
 ## 怎么用

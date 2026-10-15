@@ -1,8 +1,8 @@
 ---
 id: mecha
 dimension: style
-name: “机甲”
-summary: “有人驾驶的巨型机器人：硬表面装甲、分件线和警示条纹，从低处仰望它的体量。”
+name: "机甲"
+summary: "有人驾驶的巨型机器人：硬表面装甲、分件线和警示条纹，从低处仰望它的体量。"
 swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]

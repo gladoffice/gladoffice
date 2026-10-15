@@ -1,8 +1,8 @@
 ---
 id: realism
 dimension: style
-name: “现实主义”
-summary: “照原样画一个平常的场景：土色调、平淡的日光、直接的笔触和磨旧的材料。”
+name: "现实主义"
+summary: "照原样画一个平常的场景：土色调、平淡的日光、直接的笔触和磨旧的材料。"
 swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: sand-bottle-art
 dimension: style
-name: “约旦彩沙瓶”
-summary: “透明小玻璃瓶里装满彩沙，一层层波浪堆出沙丘、天空和棕榈。”
+name: "约旦彩沙瓶"
+summary: "透明小玻璃瓶里装满彩沙，一层层波浪堆出沙丘、天空和棕榈。"
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]

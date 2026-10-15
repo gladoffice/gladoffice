@@ -1,8 +1,8 @@
 ---
 id: transit-wayfinding
 dimension: style
-name: “交通导视设计”
-summary: “按线路配色的色带、大箭头和图标，排在深色搪瓷牌上，组成严格的模块化标识系统。”
+name: "交通导视设计"
+summary: "按线路配色的色带、大箭头和图标，排在深色搪瓷牌上，组成严格的模块化标识系统。"
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]

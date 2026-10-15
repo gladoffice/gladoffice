@@ -1,8 +1,8 @@
 ---
 id: ralli-quilt
 dimension: style
-name: “拉利拼布被”
-summary: “红黑白黄的小方块和三角拼布、镂空贴布，用一行行平针缝起。”
+name: "拉利拼布被"
+summary: "红黑白黄的小方块和三角拼布、镂空贴布，用一行行平针缝起。"
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]

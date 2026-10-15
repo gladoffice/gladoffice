@@ -1,8 +1,8 @@
 ---
 id: guilloche
 dimension: style
-name: “扭索纹防伪雕刻”
-summary: “细密的机雕线组成交织的花环和波纹带，交叉处生出波纹干涉，像钞票和证书上那样。”
+name: "扭索纹防伪雕刻"
+summary: "细密的机雕线组成交织的花环和波纹带，交叉处生出波纹干涉，像钞票和证书上那样。"
 swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]

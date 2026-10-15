@@ -1,8 +1,8 @@
 ---
 id: thai-ornament
 dimension: style
-name: “泰式装饰纹”
-summary: “深红或黑漆底上的金箔火焰卷草，在框格里严格对称地重复。”
+name: "泰式装饰纹"
+summary: "深红或黑漆底上的金箔火焰卷草，在框格里严格对称地重复。"
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]

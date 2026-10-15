@@ -1,8 +1,8 @@
 ---
 id: sarchi-oxcart
 dimension: style
-name: “萨尔奇牛车彩绘”
-summary: “实心木车轮画成放射状星形花盘，红橙底配黄、蓝、白、黑，侧板画卷草花和小风景。”
+name: "萨尔奇牛车彩绘"
+summary: "实心木车轮画成放射状星形花盘，红橙底配黄、蓝、白、黑，侧板画卷草花和小风景。"
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
 winsBack: []
 finish: [matte]

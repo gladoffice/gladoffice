@@ -1,8 +1,8 @@
 ---
 id: alebrije
 dimension: style
-name: “奇幻木雕彩绘”
-summary: “手工雕刻的奇幻木头生物，先上一种亮色底，再满布对比强烈的圆点和条纹。”
+name: "奇幻木雕彩绘"
+summary: "手工雕刻的奇幻木头生物，先上一种亮色底，再满布对比强烈的圆点和条纹。"
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]

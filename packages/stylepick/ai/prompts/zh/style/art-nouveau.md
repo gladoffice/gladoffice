@@ -1,8 +1,8 @@
 ---
 id: art-nouveau
 dimension: style
-name: “新艺术”
-summary: “流动的鞭线、装饰性的花卉边框，以及暗金、鼠尾草绿和灰玫瑰色。”
+name: "新艺术"
+summary: "流动的鞭线、装饰性的花卉边框，以及暗金、鼠尾草绿和灰玫瑰色。"
 swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]

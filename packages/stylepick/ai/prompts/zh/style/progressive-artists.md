@@ -1,8 +1,8 @@
 ---
 id: progressive-artists
 dimension: style
-name: “孟买进步艺术家团体”
-summary: “二十世纪中叶的印度现代主义：粗黑轮廓、碎裂的块面，血红、赭黄和钴蓝的厚涂。”
+name: "孟买进步艺术家团体"
+summary: "二十世纪中叶的印度现代主义：粗黑轮廓、碎裂的块面，血红、赭黄和钴蓝的厚涂。"
 swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]

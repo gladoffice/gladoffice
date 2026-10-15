@@ -1,8 +1,8 @@
 ---
 id: karesansui
 dimension: style
-name: “枯山水”
-summary: “耙成直线和同心圆的白砂环绕几块风化石头和低矮苔藓，背后一道素土墙。”
+name: "枯山水"
+summary: "耙成直线和同心圆的白砂环绕几块风化石头和低矮苔藓，背后一道素土墙。"
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]

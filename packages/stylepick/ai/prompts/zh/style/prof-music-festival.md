@@ -1,8 +1,8 @@
 ---
 id: prof-music-festival
 dimension: style
-name: “音乐节”
-summary: “荧光色块、分级阵容海报、黄昏的草地和手绘场地地图。”
+name: "音乐节"
+summary: "荧光色块、分级阵容海报、黄昏的草地和手绘场地地图。"
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]

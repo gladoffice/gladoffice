@@ -1,8 +1,8 @@
 ---
 id: prof-web3
 dimension: style
-name: “Web3与加密”
-summary: “近黑底色、幻彩的抽象3D物体、细线网络网格，宽体大标题压在实时数据上。”
+name: "Web3与加密"
+summary: "近黑底色、幻彩的抽象3D物体、细线网络网格，宽体大标题压在实时数据上。"
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]

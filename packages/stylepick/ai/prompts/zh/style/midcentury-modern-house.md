@@ -1,8 +1,8 @@
 ---
 id: midcentury-modern-house
 dimension: style
-name: “世纪中叶现代住宅”
-summary: “平屋顶梁柱式单层住宅，整面玻璃墙，胡桃木护墙板，芥末黄与橄榄绿家具。”
+name: "世纪中叶现代住宅"
+summary: "平屋顶梁柱式单层住宅，整面玻璃墙，胡桃木护墙板，芥末黄与橄榄绿家具。"
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]

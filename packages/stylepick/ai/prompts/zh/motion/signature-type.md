@@ -1,8 +1,8 @@
 ---
 id: signature-type
 dimension: motion
-name: “动态文字”
-summary: “让文字本身动起来，承担招牌效果。”
+name: "动态文字"
+summary: "让文字本身动起来，承担招牌效果。"
 ---
 
 ## 怎么用

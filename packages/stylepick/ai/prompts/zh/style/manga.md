@@ -1,8 +1,8 @@
 ---
 id: manga
 dimension: style
-name: “黑白日漫”
-summary: “利落的墨线、网点纸和速度线，像一格漫画那样戏剧地取景。”
+name: "黑白日漫"
+summary: "利落的墨线、网点纸和速度线，像一格漫画那样戏剧地取景。"
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]

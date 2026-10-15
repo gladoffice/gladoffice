@@ -1,8 +1,8 @@
 ---
 id: bo-kaap-houses
 dimension: style
-name: “开普敦博卡普彩色街屋”
-summary: “一排平顶连排房，饱和的青柠、粉、湖蓝和黄色，白色线脚，鹅卵石坡道，烈日当空。”
+name: "开普敦博卡普彩色街屋"
+summary: "一排平顶连排房，饱和的青柠、粉、湖蓝和黄色，白色线脚，鹅卵石坡道，烈日当空。"
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]

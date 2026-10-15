@@ -1,8 +1,8 @@
 ---
 id: neo-expressionism
 dimension: style
-name: “新表现主义”
-summary: “画得又快又粗：笨拙的形、涂抹的黑轮廓、在生画布上冲撞的红黄钴蓝。”
+name: "新表现主义"
+summary: "画得又快又粗：笨拙的形、涂抹的黑轮廓、在生画布上冲撞的红黄钴蓝。"
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]

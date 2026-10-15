@@ -1,8 +1,8 @@
 ---
 id: arpillera
 dimension: style
-name: “阿皮耶拉布贴画”
-summary: “粗麻布上用各色碎布缝成的小画：层叠的山、房子、太阳和晾衣绳，毛线锁边。”
+name: "阿皮耶拉布贴画"
+summary: "粗麻布上用各色碎布缝成的小画：层叠的山、房子、太阳和晾衣绳，毛线锁边。"
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]

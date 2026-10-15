@@ -1,8 +1,8 @@
 ---
 id: onggi
 dimension: style
-name: “韩国瓮器”
-summary: “一排排圆肚褐釉酱缸，釉面上用手指快速划出草叶纹，立在阳光下的院子里。”
+name: "韩国瓮器"
+summary: "一排排圆肚褐釉酱缸，釉面上用手指快速划出草叶纹，立在阳光下的院子里。"
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]

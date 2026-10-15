@@ -1,8 +1,8 @@
 ---
 id: dumbara-weaving
 dimension: style
-name: “敦巴拉编织”
-summary: “手织的哈纳植物叶纤维席上，用黑和土红织出阶梯状的鸟、象和菱形纹带。”
+name: "敦巴拉编织"
+summary: "手织的哈纳植物叶纤维席上，用黑和土红织出阶梯状的鸟、象和菱形纹带。"
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]

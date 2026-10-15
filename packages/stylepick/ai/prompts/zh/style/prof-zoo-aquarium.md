@@ -1,8 +1,8 @@
 ---
 id: prof-zoo-aquarium
 dimension: style
-name: “动物园与水族馆”
-summary: “穿过水族箱玻璃的蓝光、种满植物的展区、动物剪影图标和一张手绘园区地图。”
+name: "动物园与水族馆"
+summary: "穿过水族箱玻璃的蓝光、种满植物的展区、动物剪影图标和一张手绘园区地图。"
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
 winsBack: []
 finish: [matte]

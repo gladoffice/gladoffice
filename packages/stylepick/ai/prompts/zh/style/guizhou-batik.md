@@ -1,8 +1,8 @@
 ---
 id: guizhou-batik
 dimension: style
-name: “贵州蜡染”
-summary: “铜蜡刀画出的细白线在深靛蓝布上盘成螺旋、鸟和鱼，带细碎冰纹。”
+name: "贵州蜡染"
+summary: "铜蜡刀画出的细白线在深靛蓝布上盘成螺旋、鸟和鱼，带细碎冰纹。"
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
 winsBack: []
 finish: [matte]

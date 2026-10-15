@@ -1,8 +1,8 @@
 ---
 id: lalava
 dimension: style
-name: “椰绳绑扎纹”
-summary: “椰壳纤维绳紧紧缠在梁柱上，绕出菱形和人字纹：浅褐配黑。”
+name: "椰绳绑扎纹"
+summary: "椰壳纤维绳紧紧缠在梁柱上，绕出菱形和人字纹：浅褐配黑。"
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]

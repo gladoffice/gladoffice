@@ -1,8 +1,8 @@
 ---
 id: mooi-indie
 dimension: style
-name: “美丽东印度画派”
-summary: “理想化的热带风景：梯田上方的火山、椰子树、平静的水面和柔和的金色晨光。”
+name: "美丽东印度画派"
+summary: "理想化的热带风景：梯田上方的火山、椰子树、平静的水面和柔和的金色晨光。"
 swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]

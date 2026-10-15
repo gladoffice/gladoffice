@@ -1,8 +1,8 @@
 ---
 id: lit-griot-oral-epic
 dimension: style
-name: “曼德格里奥口述史诗”
-summary: “黄昏的泥砖墙边靠着一把科拉琴，猴面包树下的夜火，萨赫勒辽阔的地平线。”
+name: "曼德格里奥口述史诗"
+summary: "黄昏的泥砖墙边靠着一把科拉琴，猴面包树下的夜火，萨赫勒辽阔的地平线。"
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
 winsBack: []
 finish: [matte]

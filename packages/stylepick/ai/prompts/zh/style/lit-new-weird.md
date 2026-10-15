@@ -1,8 +1,8 @@
 ---
 id: lit-new-weird
 dimension: style
-name: “新怪谭”
-summary: “建筑和活体组织长在一起的庞大城市，用密集钢笔线和病态的水彩晕染。”
+name: "新怪谭"
+summary: "建筑和活体组织长在一起的庞大城市，用密集钢笔线和病态的水彩晕染。"
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
 winsBack: []
 finish: [matte]

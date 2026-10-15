@@ -1,8 +1,8 @@
 ---
 id: lowbrow
 dimension: style
-name: “波普超现实”
-summary: “光滑如喷枪的绘画，糖果色里的可爱生物，藏着一处安静的诡异。”
+name: "波普超现实"
+summary: "光滑如喷枪的绘画，糖果色里的可爱生物，藏着一处安静的诡异。"
 swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: photo-editorial
 dimension: style
-name: “自然光编辑摄影”
-summary: “窗边自然光下安静、真实的照片，看得见材料，阴影柔和。”
+name: "自然光编辑摄影"
+summary: "窗边自然光下安静、真实的照片，看得见材料，阴影柔和。"
 swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]

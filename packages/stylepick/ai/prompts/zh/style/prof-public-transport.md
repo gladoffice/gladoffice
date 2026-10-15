@@ -1,8 +1,8 @@
 ---
 id: prof-public-transport
 dimension: style
-name: “公共交通”
-summary: “四十五度角的线路示意图，每条线一种饱和色，圆形换乘点，瓷砖墙上的象形标识。”
+name: "公共交通"
+summary: "四十五度角的线路示意图，每条线一种饱和色，圆形换乘点，瓷砖墙上的象形标识。"
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: regionalism
 dimension: style
-name: “美国地方主义”
-summary: “圆润起伏的农田山丘、条纹田垄与胖树，麦金、灰绿与谷仓红。”
+name: "美国地方主义"
+summary: "圆润起伏的农田山丘、条纹田垄与胖树，麦金、灰绿与谷仓红。"
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
 winsBack: []
 finish: [matte]

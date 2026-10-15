@@ -1,8 +1,8 @@
 ---
 id: photoreal-cgi
 dimension: style
-name: “写实CG”
-summary: “无瑕的产品级三维渲染：完美的影棚光、清晰的反射，干净得不像真实物件。”
+name: "写实CG"
+summary: "无瑕的产品级三维渲染：完美的影棚光、清晰的反射，干净得不像真实物件。"
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]

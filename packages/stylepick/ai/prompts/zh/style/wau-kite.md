@@ -1,8 +1,8 @@
 ---
 id: wau-kite
 dimension: style
-name: “马来月亮风筝”
-summary: “新月形尾翼的风筝，多层彩纸镂刻叠贴，红黄绿蓝的藤花左右对称。”
+name: "马来月亮风筝"
+summary: "新月形尾翼的风筝，多层彩纸镂刻叠贴，红黄绿蓝的藤花左右对称。"
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: italian-modern-graphics
 dimension: style
-name: “意大利现代主义平面设计”
-summary: “上世纪中叶的海报与包装：物体简化成朱红、黑、赭黄的几块平面，外加一个视觉玩笑。”
+name: "意大利现代主义平面设计"
+summary: "上世纪中叶的海报与包装：物体简化成朱红、黑、赭黄的几块平面，外加一个视觉玩笑。"
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]

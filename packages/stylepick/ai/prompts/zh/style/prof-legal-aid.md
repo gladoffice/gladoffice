@@ -1,8 +1,8 @@
 ---
 id: prof-legal-aid
 dimension: style
-name: “法律援助与公证”
-summary: “朴素的表格、钢印和编号步骤，只用一种稳重的颜色：把法律讲给任何人听。”
+name: "法律援助与公证"
+summary: "朴素的表格、钢印和编号步骤，只用一种稳重的颜色：把法律讲给任何人听。"
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]

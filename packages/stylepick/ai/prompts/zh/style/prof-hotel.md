@@ -1,8 +1,8 @@
 ---
 id: prof-hotel
 dimension: style
-name: “酒店”
-summary: “安静的室内摄影、中性暖色调和精致的字体，让入住显得安宁。”
+name: "酒店"
+summary: "安静的室内摄影、中性暖色调和精致的字体，让入住显得安宁。"
 swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: rinpa
 dimension: style
-name: “琳派金屏”
-summary: “金箔底上平涂的程式化波浪与花草，矿物绿和蓝，大片金地留空。”
+name: "琳派金屏"
+summary: "金箔底上平涂的程式化波浪与花草，矿物绿和蓝，大片金地留空。"
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]

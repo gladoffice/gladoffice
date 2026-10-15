@@ -1,8 +1,8 @@
 ---
 id: guochao
 dimension: style
-name: “国潮”
-summary: “传统纹样改画成粗线平面图形，大红、玉绿、明黄，用潮牌海报的方式排版。”
+name: "国潮"
+summary: "传统纹样改画成粗线平面图形，大红、玉绿、明黄，用潮牌海报的方式排版。"
 swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]

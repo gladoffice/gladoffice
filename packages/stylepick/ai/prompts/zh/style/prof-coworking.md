@@ -1,8 +1,8 @@
 ---
 id: prof-coworking
 dimension: style
-name: “联合办公”
-summary: “日光充足、有绿植和共享长桌的室内，奶油底上一两种明快颜色的粗体友好字。”
+name: "联合办公"
+summary: "日光充足、有绿植和共享长桌的室内，奶油底上一两种明快颜色的粗体友好字。"
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]

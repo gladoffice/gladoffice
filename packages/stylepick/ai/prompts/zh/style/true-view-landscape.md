@@ -1,8 +1,8 @@
 ---
 id: true-view-landscape
 dimension: style
-name: “真景山水”
-summary: “以有力墨笔画真实的朝鲜半岛山岳：竖扫笔触的花岗岩峰、深色点染的松林和升腾的雾。”
+name: "真景山水"
+summary: "以有力墨笔画真实的朝鲜半岛山岳：竖扫笔触的花岗岩峰、深色点染的松林和升腾的雾。"
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
 winsBack: []
 finish: [matte]

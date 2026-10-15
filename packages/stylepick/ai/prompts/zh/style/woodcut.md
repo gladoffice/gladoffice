@@ -1,8 +1,8 @@
 ---
 id: woodcut
 dimension: style
-name: “木刻麻胶版”
-summary: “刻刀刻出的大块黑白、看得见刀痕，黑加一种专色，手工拓印。”
+name: "木刻麻胶版"
+summary: "刻刀刻出的大块黑白、看得见刀痕，黑加一种专色，手工拓印。"
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]

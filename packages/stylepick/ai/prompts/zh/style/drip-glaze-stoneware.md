@@ -1,8 +1,8 @@
 ---
 id: drip-glaze-stoneware
 dimension: style
-name: “流釉炻器”
-summary: “带斑点的炻器上一层厚厚的窑变釉，在棱线处发白，往下流淌，在露胎圈足上方积成深色。”
+name: "流釉炻器"
+summary: "带斑点的炻器上一层厚厚的窑变釉，在棱线处发白，往下流淌，在露胎圈足上方积成深色。"
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]

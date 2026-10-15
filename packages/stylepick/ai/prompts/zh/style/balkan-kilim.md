@@ -1,8 +1,8 @@
 ---
 id: balkan-kilim
 dimension: style
-name: “巴尔干与安纳托利亚基里姆”
-summary: “通经断纬平织毛毯，阶梯菱形、钩边菱形与梳齿纹，茜红底配靛蓝、本白、藏红花黄。”
+name: "巴尔干与安纳托利亚基里姆"
+summary: "通经断纬平织毛毯，阶梯菱形、钩边菱形与梳齿纹，茜红底配靛蓝、本白、藏红花黄。"
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]

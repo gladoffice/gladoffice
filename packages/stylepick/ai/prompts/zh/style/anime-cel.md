@@ -1,8 +1,8 @@
 ---
 id: anime-cel
 dimension: style
-name: “赛璐璐动画”
-summary: “九十年代的赛璐璐定格：干净的墨线、平涂加一层硬边阴影，衬在手绘背景上。”
+name: "赛璐璐动画"
+summary: "九十年代的赛璐璐定格：干净的墨线、平涂加一层硬边阴影，衬在手绘背景上。"
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]

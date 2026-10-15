@@ -1,8 +1,8 @@
 ---
 id: papier-mache
 dimension: style
-name: “纸浆塑型”
-summary: “用纸条糊出的块状造型，凹凸不平，刷上鲜亮的民间配色，笔触可见。”
+name: "纸浆塑型"
+summary: "用纸条糊出的块状造型，凹凸不平，刷上鲜亮的民间配色，笔触可见。"
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]

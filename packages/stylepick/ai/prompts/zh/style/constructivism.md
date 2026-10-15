@@ -1,8 +1,8 @@
 ---
 id: constructivism
 dimension: style
-name: “构成主义”
-summary: “红、黑、米白压在强烈的斜线上，网点照片剪成楔形和圆形。”
+name: "构成主义"
+summary: "红、黑、米白压在强烈的斜线上，网点照片剪成楔形和圆形。"
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]

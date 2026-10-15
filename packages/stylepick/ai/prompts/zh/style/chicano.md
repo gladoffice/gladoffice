@@ -1,8 +1,8 @@
 ---
 id: chicano
 dimension: style
-name: “奇卡诺艺术”
-summary: “壁画尺度的平涂与流畅轮廓，配上改装车的拉线、糖果漆和喷枪晚霞。”
+name: "奇卡诺艺术"
+summary: "壁画尺度的平涂与流畅轮廓，配上改装车的拉线、糖果漆和喷枪晚霞。"
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]

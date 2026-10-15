@@ -1,8 +1,8 @@
 ---
 id: orphism
 dimension: style
-name: “奥费主义”
-summary: “交叠的圆盘与圆环，纯粹的光谱色，互补色并置而颤动。”
+name: "奥费主义"
+summary: "交叠的圆盘与圆环，纯粹的光谱色，互补色并置而颤动。"
 swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

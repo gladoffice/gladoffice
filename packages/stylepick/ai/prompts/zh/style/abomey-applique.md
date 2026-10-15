@@ -1,8 +1,8 @@
 ---
 id: abomey-applique
 dimension: style
-name: “阿波美贴布”
-summary: “红黄绿白的平面剪布剪影，缝在黑色或金色底布上，间距宽松。”
+name: "阿波美贴布"
+summary: "红黄绿白的平面剪布剪影，缝在黑色或金色底布上，间距宽松。"
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
 winsBack: [svg-illustration]
 finish: [matte]

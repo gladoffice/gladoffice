@@ -1,8 +1,8 @@
 ---
 id: new-khmer-architecture
 dimension: style
-name: “新高棉建筑”
-summary: “二十世纪六十年代的热带现代主义：折板屋顶、深遮阳格栅、架空楼层和强烈的格状阴影。”
+name: "新高棉建筑"
+summary: "二十世纪六十年代的热带现代主义：折板屋顶、深遮阳格栅、架空楼层和强烈的格状阴影。"
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
 winsBack: []
 finish: [matte]

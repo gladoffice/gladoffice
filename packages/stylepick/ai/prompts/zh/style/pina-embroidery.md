@@ -1,8 +1,8 @@
 ---
 id: pina-embroidery
 dimension: style
-name: “菲律宾菠萝纤维绣”
-summary: “近乎透明的象牙色菠萝纤维布，白上绣白的花枝与镂空格网，透光而轻。”
+name: "菲律宾菠萝纤维绣"
+summary: "近乎透明的象牙色菠萝纤维布，白上绣白的花枝与镂空格网，透光而轻。"
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]

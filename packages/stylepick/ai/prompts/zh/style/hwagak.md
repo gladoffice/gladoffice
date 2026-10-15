@@ -1,8 +1,8 @@
 ---
 id: hwagak
 dimension: style
-name: “华角”
-summary: “在半透明的薄牛角片背面彩绘红、黄、绿色纹样，拼成小格贴在箱盒上。”
+name: "华角"
+summary: "在半透明的薄牛角片背面彩绘红、黄、绿色纹样，拼成小格贴在箱盒上。"
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]

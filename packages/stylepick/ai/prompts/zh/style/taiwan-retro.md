@@ -1,8 +1,8 @@
 ---
 id: taiwan-retro
 dimension: style
-name: “台湾复古”
-summary: “磨石子地、海棠花压花玻璃、铁窗花，加上褪色的薄荷绿与粉色油漆。”
+name: "台湾复古"
+summary: "磨石子地、海棠花压花玻璃、铁窗花，加上褪色的薄荷绿与粉色油漆。"
 swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]

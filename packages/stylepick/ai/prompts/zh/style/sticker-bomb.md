@@ -1,8 +1,8 @@
 ---
 id: sticker-bomb
 dimension: style
-name: “贴纸轰炸”
-summary: “几十张带白边的模切卡通贴纸互相压叠，从边到边铺满。”
+name: "贴纸轰炸"
+summary: "几十张带白边的模切卡通贴纸互相压叠，从边到边铺满。"
 swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]

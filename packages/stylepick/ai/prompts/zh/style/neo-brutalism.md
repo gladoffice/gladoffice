@@ -1,8 +1,8 @@
 ---
 id: neo-brutalism
 dimension: style
-name: “新粗野”
-summary: “粗黑描边、硬偏移投影和平涂的饱和色块，响亮直接。”
+name: "新粗野"
+summary: "粗黑描边、硬偏移投影和平涂的饱和色块，响亮直接。"
 swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
 winsBack: [hard-offset-shadow]
 finish: [matte]

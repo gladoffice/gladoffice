@@ -1,8 +1,8 @@
 ---
 id: rave-flyer
 dimension: style
-name: “锐舞传单”
-summary: “黑底上漂浮的镀铬液滴和三维形体，衬着酸性绿与洋红的迷幻渐变。”
+name: "锐舞传单"
+summary: "黑底上漂浮的镀铬液滴和三维形体，衬着酸性绿与洋红的迷幻渐变。"
 swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]

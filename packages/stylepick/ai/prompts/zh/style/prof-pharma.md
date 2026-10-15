@@ -1,8 +1,8 @@
 ---
 id: prof-pharma
 dimension: style
-name: “医药”
-summary: “白与冷色调、分子或细胞的抽象图形、精确的临床式版式。”
+name: "医药"
+summary: "白与冷色调、分子或细胞的抽象图形、精确的临床式版式。"
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
 winsBack: []
 finish: [matte]

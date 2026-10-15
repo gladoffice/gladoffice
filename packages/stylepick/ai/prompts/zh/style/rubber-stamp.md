@@ -1,8 +1,8 @@
 ---
 id: rubber-stamp
 dimension: style
-name: “橡皮章”
-summary: “拇指大小的手刻图章，用一两种印泥反复盖印，墨色不匀、位置微斜。”
+name: "橡皮章"
+summary: "拇指大小的手刻图章，用一两种印泥反复盖印，墨色不匀、位置微斜。"
 swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]

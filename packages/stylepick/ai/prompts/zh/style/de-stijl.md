@@ -1,8 +1,8 @@
 ---
 id: de-stijl
 dimension: style
-name: “风格派”
-summary: “粗黑的横竖线分割白底，几块原色红、蓝、黄的长方形。”
+name: "风格派"
+summary: "粗黑的横竖线分割白底，几块原色红、蓝、黄的长方形。"
 swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

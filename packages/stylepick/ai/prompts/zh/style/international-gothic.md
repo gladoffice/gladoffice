@@ -1,8 +1,8 @@
 ---
 id: international-gothic
 dimension: style
-name: “国际哥特式”
-summary: “宫廷月令图般的风景：带塔楼的城堡、图案化的田地、群青天空和压花金饰，处处精细。”
+name: "国际哥特式"
+summary: "宫廷月令图般的风景：带塔楼的城堡、图案化的田地、群青天空和压花金饰，处处精细。"
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]

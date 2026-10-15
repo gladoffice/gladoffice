@@ -1,8 +1,8 @@
 ---
 id: pixel
 dimension: voice
-name: “像素”
-summary: “看得见网格的点阵字，数码而怀旧。”
+name: "像素"
+summary: "看得见网格的点阵字，数码而怀旧。"
 ---
 
 ## 怎么用

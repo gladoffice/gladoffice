@@ -1,8 +1,8 @@
 ---
 id: prof-real-estate
 dimension: style
-name: “房地产”
-summary: “暖阳下明亮的室内与外立面，通透的版式，一种稳定的颜色留给搜索和联系。”
+name: "房地产"
+summary: "暖阳下明亮的室内与外立面，通透的版式，一种稳定的颜色留给搜索和联系。"
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
 winsBack: []
 finish: [matte]

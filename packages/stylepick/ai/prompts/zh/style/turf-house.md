@@ -1,8 +1,8 @@
 ---
 id: turf-house
 dimension: style
-name: “草皮屋”
-summary: “草皮石块垒成的厚墙长满青草，前面露出几座低矮木山墙，头顶是北方的大天空。”
+name: "草皮屋"
+summary: "草皮石块垒成的厚墙长满青草，前面露出几座低矮木山墙，头顶是北方的大天空。"
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]

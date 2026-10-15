@@ -1,8 +1,8 @@
 ---
 id: rishtan-ceramics
 dimension: style
-name: “里什坦陶器”
-summary: “施白色化妆土的红陶盘碗，钴蓝、松石蓝画放射团花、石榴和杏仁纹，罩透明碱釉。”
+name: "里什坦陶器"
+summary: "施白色化妆土的红陶盘碗，钴蓝、松石蓝画放射团花、石榴和杏仁纹，罩透明碱釉。"
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]

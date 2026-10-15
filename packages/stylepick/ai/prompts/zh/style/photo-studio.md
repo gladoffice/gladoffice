@@ -1,8 +1,8 @@
 ---
 id: photo-studio
 dimension: style
-name: “棚拍色纸背景”
-summary: “一整张饱和色无缝背景纸，一盏硬光，几件物体投下利落的图形影子。”
+name: "棚拍色纸背景"
+summary: "一整张饱和色无缝背景纸，一盏硬光，几件物体投下利落的图形影子。"
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]

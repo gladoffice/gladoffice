@@ -1,8 +1,8 @@
 ---
 id: photo-slide-film
 dimension: style
-name: “彩色反转片”
-summary: “色彩浓郁的彩色反转片：饱和的原色、深沉的阴影、细腻的颗粒。”
+name: "彩色反转片"
+summary: "色彩浓郁的彩色反转片：饱和的原色、深沉的阴影、细腻的颗粒。"
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]

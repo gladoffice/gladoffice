@@ -1,8 +1,8 @@
 ---
 id: prof-tea-house
 dimension: style
-name: “茶馆”
-summary: “陶瓷器皿的静物、深色木桌上的干茶与湿茶，茶绿、青瓷色和焙火棕，页边宽而安静。”
+name: "茶馆"
+summary: "陶瓷器皿的静物、深色木桌上的干茶与湿茶，茶绿、青瓷色和焙火棕，页边宽而安静。"
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]

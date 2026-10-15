@@ -1,8 +1,8 @@
 ---
 id: lit-wei-jin
 dimension: style
-name: “魏晋风度”
-summary: “竹林里一张琴搁在石上，一只酒瓮、几卷散书，山间雾气浮动。”
+name: "魏晋风度"
+summary: "竹林里一张琴搁在石上，一只酒瓮、几卷散书，山间雾气浮动。"
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
 winsBack: []
 finish: [matte]

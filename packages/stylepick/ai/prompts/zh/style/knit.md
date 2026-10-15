@@ -1,8 +1,8 @@
 ---
 id: knit
 dimension: style
-name: “编织”
-summary: “主体用看得见针目的编织呈现：粗毛线、V形平针行和柔和的羊毛色。”
+name: "编织"
+summary: "主体用看得见针目的编织呈现：粗毛线、V形平针行和柔和的羊毛色。"
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: arte-povera
 dimension: style
-name: “贫穷艺术”
-summary: “石头、布、土、蜡等朴素原材料，简单摆在裸地上，如实拍下。”
+name: "贫穷艺术"
+summary: "石头、布、土、蜡等朴素原材料，简单摆在裸地上，如实拍下。"
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]

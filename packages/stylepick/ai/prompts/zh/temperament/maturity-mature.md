@@ -1,8 +1,8 @@
 ---
 id: maturity-mature
 dimension: temperament
-name: “老成”
-summary: “成熟、讲究、见过世面；精致胜过玩闹。”
+name: "老成"
+summary: "成熟、讲究、见过世面；精致胜过玩闹。"
 ---
 
 ## 语气与光线

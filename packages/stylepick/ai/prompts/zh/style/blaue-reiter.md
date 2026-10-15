@@ -1,8 +1,8 @@
 ---
 id: blaue-reiter
 dimension: style
-name: “青骑士”
-summary: “动物和山丘化入钴蓝、明黄与深红的棱镜般色面，用颜色表达感受，接近抽象。”
+name: "青骑士"
+summary: "动物和山丘化入钴蓝、明黄与深红的棱镜般色面，用颜色表达感受，接近抽象。"
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: painted-bd
 dimension: style
-name: “欧洲彩绘漫画”
-summary: “用水粉和丙烯直接画满的画格：电影感宽画幅，阴郁的光，细致场景，低饱和的大地色。”
+name: "欧洲彩绘漫画"
+summary: "用水粉和丙烯直接画满的画格：电影感宽画幅，阴郁的光，细致场景，低饱和的大地色。"
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]

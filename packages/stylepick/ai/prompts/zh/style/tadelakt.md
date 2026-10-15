@@ -1,8 +1,8 @@
 ---
 id: tadelakt
 dimension: style
-name: “摩洛哥抛光灰泥”
-summary: “石块压磨、橄榄油皂养护的无缝石灰灰泥，一室一种土色，柔和光泽，边角圆润。”
+name: "摩洛哥抛光灰泥"
+summary: "石块压磨、橄榄油皂养护的无缝石灰灰泥，一室一种土色，柔和光泽，边角圆润。"
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]

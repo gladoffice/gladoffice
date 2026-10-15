@@ -1,8 +1,8 @@
 ---
 id: pixel-8bit
 dimension: style
-name: “8位像素”
-summary: “粗大的可见像素、每个角色寥寥几色、平涂背景，像八十年代中期的家用游戏机。”
+name: "8位像素"
+summary: "粗大的可见像素、每个角色寥寥几色、平涂背景，像八十年代中期的家用游戏机。"
 swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]

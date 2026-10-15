@@ -1,8 +1,8 @@
 ---
 id: lit-magic-realism
 dimension: style
-name: “魔幻现实主义文学”
-summary: “一座潮湿平常的小镇，发生了一件不可能的事，却没有人觉得惊奇。”
+name: "魔幻现实主义文学"
+summary: "一座潮湿平常的小镇，发生了一件不可能的事，却没有人觉得惊奇。"
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: trois-crayons
 dimension: style
-name: “色纸三色粉笔素描”
-summary: “在中间调色纸上用红、黑、白三色粉笔排线，纸色本身就是中间调。”
+name: "色纸三色粉笔素描"
+summary: "在中间调色纸上用红、黑、白三色粉笔排线，纸色本身就是中间调。"
 swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]

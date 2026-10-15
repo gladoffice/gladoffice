@@ -1,8 +1,8 @@
 ---
 id: cuban-cigar-label
 dimension: style
-name: “古巴雪茄标签”
-summary: “烫金浮凸的花边框和钱币般的印章，围着一小幅热带风景，深红、金和墨绿石印。”
+name: "古巴雪茄标签"
+summary: "烫金浮凸的花边框和钱币般的印章，围着一小幅热带风景，深红、金和墨绿石印。"
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
 winsBack: []
 finish: [matte, metallic]

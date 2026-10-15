@@ -1,8 +1,8 @@
 ---
 id: byzantine-ornament
 dimension: style
-name: “拜占庭装饰”
-summary: “金底玻璃马赛克，颗粒闪烁，交织纹、孔雀与藤蔓用青金蓝、深红与祖母绿。”
+name: "拜占庭装饰"
+summary: "金底玻璃马赛克，颗粒闪烁，交织纹、孔雀与藤蔓用青金蓝、深红与祖母绿。"
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
 winsBack: []
 finish: [metallic]

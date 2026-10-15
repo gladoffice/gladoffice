@@ -1,8 +1,8 @@
 ---
 id: zhostovo
 dimension: style
-name: “若斯托沃漆托盘”
-summary: “亮黑漆金属托盘上分层画出的玫瑰牡丹花束，外围一道细金边。”
+name: "若斯托沃漆托盘"
+summary: "亮黑漆金属托盘上分层画出的玫瑰牡丹花束，外围一道细金边。"
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]

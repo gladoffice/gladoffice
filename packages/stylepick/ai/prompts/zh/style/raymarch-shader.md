@@ -1,8 +1,8 @@
 ---
 id: raymarch-shader
 dimension: style
-name: “光线步进着色器”
-summary: “平滑融合的形体无限重复，没入彩色雾中，带柔和阴影和环境光遮蔽。”
+name: "光线步进着色器"
+summary: "平滑融合的形体无限重复，没入彩色雾中，带柔和阴影和环境光遮蔽。"
 swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]

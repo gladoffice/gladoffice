@@ -1,8 +1,8 @@
 ---
 id: photo-gel-light
 dimension: style
-name: “彩色滤光片布光”
-summary: “两盏硬光各加一片饱和滤色片，把主体染成冲突的两种颜色，影子也带色。”
+name: "彩色滤光片布光"
+summary: "两盏硬光各加一片饱和滤色片，把主体染成冲突的两种颜色，影子也带色。"
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]

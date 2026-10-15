@@ -1,8 +1,8 @@
 ---
 id: dutch-still
 dimension: style
-name: “荷兰黄金时代静物”
-summary: “桌沿上的器物从近黑的褐色里浮出，一扇窗照亮，每处反光和水珠都画到。”
+name: "荷兰黄金时代静物"
+summary: "桌沿上的器物从近黑的褐色里浮出，一扇窗照亮，每处反光和水珠都画到。"
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]

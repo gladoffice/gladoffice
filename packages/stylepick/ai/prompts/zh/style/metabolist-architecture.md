@@ -1,8 +1,8 @@
 ---
 id: metabolist-architecture
 dimension: style
-name: “新陈代谢派建筑”
-summary: “预制胶囊单元插挂在混凝土巨构核心筒上，圆形舷窗，模块层层堆叠。”
+name: "新陈代谢派建筑"
+summary: "预制胶囊单元插挂在混凝土巨构核心筒上，圆形舷窗，模块层层堆叠。"
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: puerto-rican-silkscreen
 dimension: style
-name: “波多黎各丝网海报”
-summary: “手刻漏版的四到六色丝网套印，棕榈、山丘和渔船，赭、橄榄绿、珊瑚和黑。”
+name: "波多黎各丝网海报"
+summary: "手刻漏版的四到六色丝网套印，棕榈、山丘和渔船，赭、橄榄绿、珊瑚和黑。"
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]

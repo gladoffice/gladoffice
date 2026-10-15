@@ -1,8 +1,8 @@
 ---
 id: asiri-painting
 dimension: style
-name: “阿西尔墙绘”
-summary: “白墙上手绘的横向饰带：三角、折线、菱形和条纹，黑线勾边，填红、蓝、黄、绿。”
+name: "阿西尔墙绘"
+summary: "白墙上手绘的横向饰带：三角、折线、菱形和条纹，黑线勾边，填红、蓝、黄、绿。"
 swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

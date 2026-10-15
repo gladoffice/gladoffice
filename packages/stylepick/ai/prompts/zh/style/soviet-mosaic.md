@@ -1,8 +1,8 @@
 ---
 id: soviet-mosaic
 dimension: style
-name: “苏联现代主义马赛克”
-summary: “混凝土墙上的巨幅几何马赛克，轨道、太阳和波浪，砖红、钴蓝、赭黄。”
+name: "苏联现代主义马赛克"
+summary: "混凝土墙上的巨幅几何马赛克，轨道、太阳和波浪，砖红、钴蓝、赭黄。"
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]

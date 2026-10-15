@@ -1,8 +1,8 @@
 ---
 id: surf-retro
 dimension: style
-name: “复古冲浪”
-summary: “被太阳晒褪色的六十年代冲浪文化：条纹长板、手绘卷浪、青绿、珊瑚红和沙色。”
+name: "复古冲浪"
+summary: "被太阳晒褪色的六十年代冲浪文化：条纹长板、手绘卷浪、青绿、珊瑚红和沙色。"
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]

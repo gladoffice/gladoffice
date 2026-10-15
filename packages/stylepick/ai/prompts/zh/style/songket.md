@@ -1,8 +1,8 @@
 ---
 id: songket
 dimension: style
-name: “宋吉金线锦”
-summary: “深色丝底上浮起金银线，密排几何纹带，马来世界的节庆织锦。”
+name: "宋吉金线锦"
+summary: "深色丝底上浮起金银线，密排几何纹带，马来世界的节庆织锦。"
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]

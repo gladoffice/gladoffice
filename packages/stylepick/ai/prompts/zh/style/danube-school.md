@@ -1,8 +1,8 @@
 ---
 id: danube-school
 dimension: style
-name: “多瑙河画派”
-summary: “荒野般茂密的冷杉林，挂满长苔、枝干扭曲，衬着发亮的晚霞。”
+name: "多瑙河画派"
+summary: "荒野般茂密的冷杉林，挂满长苔、枝干扭曲，衬着发亮的晚霞。"
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: jamaican-dancehall
 dimension: style
-name: “牙买加舞厅海报”
-summary: “手绘在木板上的粗轮廓色块和音箱堆，荧光粉、黄、绿压在黑底上。”
+name: "牙买加舞厅海报"
+summary: "手绘在木板上的粗轮廓色块和音箱堆，荧光粉、黄、绿压在黑底上。"
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]

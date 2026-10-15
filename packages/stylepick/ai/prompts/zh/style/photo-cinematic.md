@@ -1,8 +1,8 @@
 ---
 id: photo-cinematic
 dimension: style
-name: “电影感剧照”
-summary: “像片场一样打光的宽银幕画面：变形镜头的椭圆光斑、场景内光源和克制的双色调色。”
+name: "电影感剧照"
+summary: "像片场一样打光的宽银幕画面：变形镜头的椭圆光斑、场景内光源和克制的双色调色。"
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]

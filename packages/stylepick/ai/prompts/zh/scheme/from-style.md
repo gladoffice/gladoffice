@@ -1,8 +1,8 @@
 ---
 id: from-style
 dimension: scheme
-name: “风格自带配色”
-summary: “颜色来自所选风格自己的传统。”
+name: "风格自带配色"
+summary: "颜色来自所选风格自己的传统。"
 ---
 
 ## 怎么用

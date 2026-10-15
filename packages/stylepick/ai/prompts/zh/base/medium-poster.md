@@ -1,8 +1,8 @@
 ---
 id: medium-poster
 dimension: base
-name: “海报和社交图”
-summary: “必须一眼看懂的单张图的规则。”
+name: "海报和社交图"
+summary: "必须一眼看懂的单张图的规则。"
 ---
 
 ## 必须

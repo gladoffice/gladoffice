@@ -1,8 +1,8 @@
 ---
 id: airbrush
 dimension: style
-name: “喷枪插画”
-summary: “超平滑的喷绘渐变、镀铬倒影和小星芒，造型光滑而理想化。”
+name: "喷枪插画"
+summary: "超平滑的喷绘渐变、镀铬倒影和小星芒，造型光滑而理想化。"
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]

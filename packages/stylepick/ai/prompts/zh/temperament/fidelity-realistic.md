@@ -1,8 +1,8 @@
 ---
 id: fidelity-realistic
 dimension: temperament
-name: “写实”
-summary: “忠于现实：比例、光线和材质都正确。”
+name: "写实"
+summary: "忠于现实：比例、光线和材质都正确。"
 ---
 
 ## 语气与光线

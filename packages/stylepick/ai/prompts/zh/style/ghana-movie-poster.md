@@ -1,8 +1,8 @@
 ---
 id: ghana-movie-poster
 dimension: style
-name: “加纳手绘电影海报”
-summary: “缝起来的面粉袋上用油彩画出艳俗的画面：虚构英雄、怪物与闪电挤满一个夸张场景。”
+name: "加纳手绘电影海报"
+summary: "缝起来的面粉袋上用油彩画出艳俗的画面：虚构英雄、怪物与闪电挤满一个夸张场景。"
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
 winsBack: []
 finish: [matte]

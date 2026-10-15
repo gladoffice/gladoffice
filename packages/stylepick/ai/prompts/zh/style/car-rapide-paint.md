@@ -1,8 +1,8 @@
 ---
 id: car-rapide-paint
 dimension: style
-name: “塞内加尔快车彩绘”
-summary: “旧小巴刷成葵花黄和天蓝，边上手绘条纹、星星、小花和小幅风景。”
+name: "塞内加尔快车彩绘"
+summary: "旧小巴刷成葵花黄和天蓝，边上手绘条纹、星星、小花和小幅风景。"
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: circuit-board
 dimension: style
-name: “电路板图形”
-summary: “主体被描成绿色电路板上的铜线，直线走、四十五度转弯，末端是圆焊盘。”
+name: "电路板图形"
+summary: "主体被描成绿色电路板上的铜线，直线走、四十五度转弯，末端是圆焊盘。"
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
 winsBack: []
 finish: [metallic]

@@ -1,8 +1,8 @@
 ---
 id: curiosity-cabinet
 dimension: style
-name: “珍奇柜”
-summary: “深色木柜和玻璃罩里挤满贝壳、矿石、昆虫标本、珊瑚和黄铜仪器。”
+name: "珍奇柜"
+summary: "深色木柜和玻璃罩里挤满贝壳、矿石、昆虫标本、珊瑚和黄铜仪器。"
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
 winsBack: []
 finish: [matte]

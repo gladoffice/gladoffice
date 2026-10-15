@@ -1,8 +1,8 @@
 ---
 id: lit-roots-seeking
 dimension: style
-name: “寻根文学”
-summary: “黄土沟壑和窑洞，村口一棵老树，像一张粗砺的土黄与黑色木刻。”
+name: "寻根文学"
+summary: "黄土沟壑和窑洞，村口一棵老树，像一张粗砺的土黄与黑色木刻。"
 swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
 winsBack: []
 finish: [matte]

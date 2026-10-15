@@ -1,8 +1,8 @@
 ---
 id: metallic
 dimension: finish
-name: “金属”
-summary: “金、银或铜，用于标题、线条和小装饰。”
+name: "金属"
+summary: "金、银或铜，用于标题、线条和小装饰。"
 ---
 
 ## 怎么用

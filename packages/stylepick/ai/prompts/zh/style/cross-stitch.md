@@ -1,8 +1,8 @@
 ---
 id: cross-stitch
 dimension: style
-name: “十字绣”
-summary: “十字格布上一格一针的小叉，几种平涂线色，形状像粗像素一样成阶梯状。”
+name: "十字绣"
+summary: "十字格布上一格一针的小叉，几种平涂线色，形状像粗像素一样成阶梯状。"
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]

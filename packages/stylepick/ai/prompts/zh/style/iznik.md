@@ -1,8 +1,8 @@
 ---
 id: iznik
 dimension: style
-name: “伊兹尼克瓷砖”
-summary: “亮白釉砖上的郁金香、康乃馨和锯齿长叶，钴蓝、绿松石色和微凸的番茄红。”
+name: "伊兹尼克瓷砖"
+summary: "亮白釉砖上的郁金香、康乃馨和锯齿长叶，钴蓝、绿松石色和微凸的番茄红。"
 swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]

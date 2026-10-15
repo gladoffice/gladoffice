@@ -1,8 +1,8 @@
 ---
 id: neon
 dimension: tone
-name: “荧光”
-summary: “屏幕能显示的最饱和的颜色，通常配深色底。”
+name: "荧光"
+summary: "屏幕能显示的最饱和的颜色，通常配深色底。"
 ---
 
 ## 怎么用

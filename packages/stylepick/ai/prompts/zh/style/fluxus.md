@@ -1,8 +1,8 @@
 ---
 id: fluxus
 dimension: style
-name: “激浪派”
-summary: “一只自制小盒，装着廉价现成物、卡片和盖章纸片：拿在手里的游戏式艺术。”
+name: "激浪派"
+summary: "一只自制小盒，装着廉价现成物、卡片和盖章纸片：拿在手里的游戏式艺术。"
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
 winsBack: []
 finish: [matte]

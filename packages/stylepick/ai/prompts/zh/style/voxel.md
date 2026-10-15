@@ -1,8 +1,8 @@
 ---
 id: voxel
 dimension: style
-name: “体素”
-summary: “整个场景由大小一致的小方块搭成，环境光遮蔽柔和，等距视角观看。”
+name: "体素"
+summary: "整个场景由大小一致的小方块搭成，环境光遮蔽柔和，等距视角观看。"
 swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
 winsBack: []
 finish: [matte]

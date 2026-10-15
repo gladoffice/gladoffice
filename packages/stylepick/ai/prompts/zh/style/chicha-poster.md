@@ -1,8 +1,8 @@
 ---
 id: chicha-poster
 dimension: style
-name: “秘鲁奇查海报”
-summary: “黑底或白底上的荧光油墨，字形色块边贴边排满，高能量的丝网印刷版式。”
+name: "秘鲁奇查海报"
+summary: "黑底或白底上的荧光油墨，字形色块边贴边排满，高能量的丝网印刷版式。"
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]

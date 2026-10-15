@@ -1,8 +1,8 @@
 ---
 id: persian-miniature
 dimension: style
-name: “波斯细密画”
-summary: “倾斜的透视、繁密的纹样、青金石蓝和金色，精致的花园场景。”
+name: "波斯细密画"
+summary: "倾斜的透视、繁密的纹样、青金石蓝和金色，精致的花园场景。"
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]

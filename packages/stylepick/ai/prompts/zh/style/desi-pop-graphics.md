@@ -1,8 +1,8 @@
 ---
 id: desi-pop-graphics
 dimension: style
-name: “南亚当代波普”
-summary: “南亚当代平面重组街头装饰，以桃红、藏红花黄、松石绿配网点拼贴和招牌花边。”
+name: "南亚当代波普"
+summary: "南亚当代平面重组街头装饰，以桃红、藏红花黄、松石绿配网点拼贴和招牌花边。"
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]

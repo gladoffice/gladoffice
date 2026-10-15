@@ -1,8 +1,8 @@
 ---
 id: neon
 dimension: style
-name: “霓虹灯管”
-summary: “一两种颜色的弯折玻璃灯管勾出主体轮廓，贴在暗色砖墙上，光晕柔和，支架可见。”
+name: "霓虹灯管"
+summary: "一两种颜色的弯折玻璃灯管勾出主体轮廓，贴在暗色砖墙上，光晕柔和，支架可见。"
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
 winsBack: [glow]
 finish: [fluorescent]

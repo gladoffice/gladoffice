@@ -1,8 +1,8 @@
 ---
 id: maturity-childlike
 dimension: temperament
-name: “幼稚”
-summary: “好玩、简单、睁大眼睛看世界，像绘本或玩具。”
+name: "幼稚"
+summary: "好玩、简单、睁大眼睛看世界，像绘本或玩具。"
 ---
 
 ## 语气与光线

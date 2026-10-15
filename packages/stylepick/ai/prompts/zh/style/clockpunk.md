@@ -1,8 +1,8 @@
 ---
 id: clockpunk
 dimension: style
-name: “发条朋克”
-summary: “靠发条驱动的文艺复兴发明：胡桃木、青铜齿轮、亚麻翼面和羊皮纸上的棕墨草图。”
+name: "发条朋克"
+summary: "靠发条驱动的文艺复兴发明：胡桃木、青铜齿轮、亚麻翼面和羊皮纸上的棕墨草图。"
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]

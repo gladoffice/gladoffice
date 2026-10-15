@@ -1,8 +1,8 @@
 ---
 id: yerevan-tuff
 dimension: style
-name: “埃里温凝灰岩建筑”
-summary: “粉色与杏色火山凝灰岩立面，深拱廊和浅浮雕饰带，强烈日光。”
+name: "埃里温凝灰岩建筑"
+summary: "粉色与杏色火山凝灰岩立面，深拱廊和浅浮雕饰带，强烈日光。"
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]

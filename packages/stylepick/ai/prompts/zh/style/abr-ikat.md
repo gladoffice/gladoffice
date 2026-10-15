@@ -1,8 +1,8 @@
 ---
 id: abr-ikat
 dimension: style
-name: “中亚扎经丝绸”
-summary: “经线扎染的丝绸以洋红、藏红花黄、翠绿和靛蓝组成大纹样，边缘晕成短竖纹。”
+name: "中亚扎经丝绸"
+summary: "经线扎染的丝绸以洋红、藏红花黄、翠绿和靛蓝组成大纹样，边缘晕成短竖纹。"
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]

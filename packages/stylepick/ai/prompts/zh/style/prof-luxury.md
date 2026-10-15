@@ -1,8 +1,8 @@
 ---
 id: prof-luxury
 dimension: style
-name: “奢侈品”
-summary: “克制，深色或纯象牙白，字距宽的字标，一件物品在精心布置的影棚光里。”
+name: "奢侈品"
+summary: "克制，深色或纯象牙白，字距宽的字标，一件物品在精心布置的影棚光里。"
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]

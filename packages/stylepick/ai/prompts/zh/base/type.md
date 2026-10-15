@@ -1,8 +1,8 @@
 ---
 id: type
 dimension: base
-name: “字体”
-summary: “可读性规则是硬性的；字体习惯让位于所选的字体声音。”
+name: "字体"
+summary: "可读性规则是硬性的；字体习惯让位于所选的字体声音。"
 ---
 
 ## 必须

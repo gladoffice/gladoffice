@@ -1,8 +1,8 @@
 ---
 id: naive-doodle
 dimension: style
-name: “稚拙涂鸦”
-summary: “马克笔画的抖线和潦草填色，像一页速写本那样轻松快活。”
+name: "稚拙涂鸦"
+summary: "马克笔画的抖线和潦草填色，像一页速写本那样轻松快活。"
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

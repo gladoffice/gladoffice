@@ -1,8 +1,8 @@
 ---
 id: botswana-basket
 dimension: style
-name: “博茨瓦纳编篮”
-summary: “棕榈叶条缠草芯盘成的宽浅碗，奶油色底上栗色和深褐的锯齿、三角和圆环从中心放射。”
+name: "博茨瓦纳编篮"
+summary: "棕榈叶条缠草芯盘成的宽浅碗，奶油色底上栗色和深褐的锯齿、三角和圆环从中心放射。"
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]

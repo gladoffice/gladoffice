@@ -1,8 +1,8 @@
 ---
 id: matte
 dimension: finish
-name: “哑光平涂”
-summary: “没有光泽的纯色平涂。”
+name: "哑光平涂"
+summary: "没有光泽的纯色平涂。"
 ---
 
 ## 怎么用

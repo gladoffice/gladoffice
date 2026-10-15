@@ -1,8 +1,8 @@
 ---
 id: maki-e
 dimension: style
-name: “莳绘”
-summary: “金银粉撒在黑漆上：秋草、波浪和梅枝，金色微微隆起。”
+name: "莳绘"
+summary: "金银粉撒在黑漆上：秋草、波浪和梅枝，金色微微隆起。"
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]

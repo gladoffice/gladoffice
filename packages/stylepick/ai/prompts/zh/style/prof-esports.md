@@ -1,8 +1,8 @@
 ---
 id: prof-esports
 dimension: style
-name: “电竞”
-summary: “锐利的切角、黑底上的霓虹色和凶猛的窄体字，围绕战队配色展开。”
+name: "电竞"
+summary: "锐利的切角、黑底上的霓虹色和凶猛的窄体字，围绕战队配色展开。"
 swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]

@@ -1,8 +1,8 @@
 ---
 id: brazilian-modernist-architecture
 dimension: style
-name: “巴西现代主义建筑”
-summary: “细柱托起自由曲线的白色混凝土，遮阳板和镂空砌块投下花影，配蓝白瓷砖壁画。”
+name: "巴西现代主义建筑"
+summary: "细柱托起自由曲线的白色混凝土，遮阳板和镂空砌块投下花影，配蓝白瓷砖壁画。"
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]

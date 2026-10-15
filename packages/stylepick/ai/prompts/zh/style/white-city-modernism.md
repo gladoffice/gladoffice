@@ -1,8 +1,8 @@
 ---
 id: white-city-modernism
 dimension: style
-name: “特拉维夫白城现代主义”
-summary: “白色抹灰公寓楼，弧形长阳台和带形窗，被强烈日光和棕榈影切开。”
+name: "特拉维夫白城现代主义"
+summary: "白色抹灰公寓楼，弧形长阳台和带形窗，被强烈日光和棕榈影切开。"
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: composition
 dimension: base
-name: “构图”
-summary: “让任何风格都可读的结构，以及风格可以推翻的构图习惯。”
+name: "构图"
+summary: "让任何风格都可读的结构，以及风格可以推翻的构图习惯。"
 ---
 
 ## 必须

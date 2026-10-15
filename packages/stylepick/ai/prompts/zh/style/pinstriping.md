@@ -1,8 +1,8 @@
 ---
 id: pinstriping
 dimension: style
-name: “手绘拉线装饰”
-summary: “手工拉出的细长瓷漆线条，在亮面漆上组成左右对称的卷草和水滴形。”
+name: "手绘拉线装饰"
+summary: "手工拉出的细长瓷漆线条，在亮面漆上组成左右对称的卷草和水滴形。"
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
 finish: [matte]

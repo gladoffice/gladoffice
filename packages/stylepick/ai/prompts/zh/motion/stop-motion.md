@@ -1,8 +1,8 @@
 ---
 id: stop-motion
 dimension: motion
-name: “手作”
-summary: “逐格的阶梯动画，400毫秒，入场带带种子的一度左右旋转。”
+name: "手作"
+summary: "逐格的阶梯动画，400毫秒，入场带带种子的一度左右旋转。"
 ---
 
 ## 怎么用

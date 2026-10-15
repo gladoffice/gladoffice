@@ -1,8 +1,8 @@
 ---
 id: silleta-flowers
 dimension: style
-name: “麦德林花架拼画”
-summary: “鲜花一朵挨一朵塞进木框，拼出平面图案，红黄白紫色块分明，绿叶镶边。”
+name: "麦德林花架拼画"
+summary: "鲜花一朵挨一朵塞进木框，拼出平面图案，红黄白紫色块分明，绿叶镶边。"
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
 winsBack: []
 finish: [matte]

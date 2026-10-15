@@ -1,8 +1,8 @@
 ---
 id: light-space
 dimension: style
-name: “光与空间”
-summary: “空房间与半透明形体里充满柔和的有色光，边缘发光，表面与光融为一体。”
+name: "光与空间"
+summary: "空房间与半透明形体里充满柔和的有色光，边缘发光，表面与光融为一体。"
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
 finish: [gradient]

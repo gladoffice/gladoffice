@@ -1,8 +1,8 @@
 ---
 id: imagery
 dimension: base
-name: “图像”
-summary: “图像跟随所选风格的媒介；诚实规则是硬性的。”
+name: "图像"
+summary: "图像跟随所选风格的媒介；诚实规则是硬性的。"
 ---
 
 ## 必须

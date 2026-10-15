@@ -1,8 +1,8 @@
 ---
 id: prof-early-childhood
 dimension: style
-name: “幼教”
-summary: “柔和的粉彩、胖乎乎的圆润形状和友善的小动物角色，安静得适合幼儿和家长。”
+name: "幼教"
+summary: "柔和的粉彩、胖乎乎的圆润形状和友善的小动物角色，安静得适合幼儿和家长。"
 swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]

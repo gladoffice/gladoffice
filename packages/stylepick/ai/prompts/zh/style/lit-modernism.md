@@ -1,8 +1,8 @@
 ---
 id: lit-modernism
 dimension: style
-name: “现代主义文学”
-summary: “二十年代的城市被拆成斜向叠压的平面，像意识流，灰与奶油色加铁锈红。”
+name: "现代主义文学"
+summary: "二十年代的城市被拆成斜向叠压的平面，像意识流，灰与奶油色加铁锈红。"
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
 winsBack: []
 finish: [matte]

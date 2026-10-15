@@ -1,8 +1,8 @@
 ---
 id: brush-pen
 dimension: style
-name: “软头笔速写”
-summary: “黑色软头笔快速挥写，线条由细到粗，笔尾带飞白，阴影是整块的实黑，白纸为底。”
+name: "软头笔速写"
+summary: "黑色软头笔快速挥写，线条由细到粗，笔尾带飞白，阴影是整块的实黑，白纸为底。"
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: kawaii
 dimension: style
-name: “可爱系”
-summary: “圆胖的形、物件上的小点点脸、粉彩色，外加几颗闪光。”
+name: "可爱系"
+summary: "圆胖的形、物件上的小点点脸、粉彩色，外加几颗闪光。"
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]

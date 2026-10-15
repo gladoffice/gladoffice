@@ -1,8 +1,8 @@
 ---
 id: gara-tie-dye
 dimension: style
-name: “加拉扎染”
-summary: “棉提花布经扎缝与蜡防染呈现放射圆圈和斑驳纹样，色彩层层叠加。”
+name: "加拉扎染"
+summary: "棉提花布经扎缝与蜡防染呈现放射圆圈和斑驳纹样，色彩层层叠加。"
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
 winsBack: []
 finish: [matte]

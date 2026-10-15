@@ -1,8 +1,8 @@
 ---
 id: yuefenpai
 dimension: style
-name: “月份牌”
-summary: “擦笔炭粉打底、水彩薄染，过渡细腻如瓷，外围金色装饰艺术边框。”
+name: "月份牌"
+summary: "擦笔炭粉打底、水彩薄染，过渡细腻如瓷，外围金色装饰艺术边框。"
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: gouache-flat
 dimension: style
-name: “水粉平涂”
-summary: “不透明、哑光的几块颜色，像五六十年代绘本那样简化。”
+name: "水粉平涂"
+summary: "不透明、哑光的几块颜色，像五六十年代绘本那样简化。"
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]

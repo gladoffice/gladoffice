@@ -1,8 +1,8 @@
 ---
 id: fachwerk
 dimension: style
-name: “德式半木构架”
-summary: “浅色灰泥上的深色橡木框架，交叉斜撑、外挑楼层和陡峭屋顶。”
+name: "德式半木构架"
+summary: "浅色灰泥上的深色橡木框架，交叉斜撑、外挑楼层和陡峭屋顶。"
 swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]

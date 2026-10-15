@@ -1,8 +1,8 @@
 ---
 id: danish-modern
 dimension: style
-name: “丹麦现代”
-summary: “柚木与橡木、柔和圆角的家具、燕麦色与橄榄绿的织物，低角度的暖色日光。”
+name: "丹麦现代"
+summary: "柚木与橡木、柔和圆角的家具、燕麦色与橄榄绿的织物，低角度的暖色日光。"
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]

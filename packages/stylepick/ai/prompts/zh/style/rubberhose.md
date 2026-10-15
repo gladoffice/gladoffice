@@ -1,8 +1,8 @@
 ---
 id: rubberhose
 dimension: style
-name: “30年代橡皮管动画”
-summary: “三十年代卡通的弹跳感：面条般弯曲的四肢、物件上的饼切眼，黑白胶片颗粒。”
+name: "30年代橡皮管动画"
+summary: "三十年代卡通的弹跳感：面条般弯曲的四肢、物件上的饼切眼，黑白胶片颗粒。"
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]

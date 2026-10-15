@@ -1,8 +1,8 @@
 ---
 id: pearl-inlay-woodwork
 dimension: style
-name: “黎凡特贝母镶嵌木器”
-summary: “深色胡桃木上嵌满细小的贝母、骨片和浅色木，拼成星形和人字边。”
+name: "黎凡特贝母镶嵌木器"
+summary: "深色胡桃木上嵌满细小的贝母、骨片和浅色木，拼成星形和人字边。"
 swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
 winsBack: []
 finish: [iridescent]

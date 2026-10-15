@@ -1,8 +1,8 @@
 ---
 id: outback-vernacular
 dimension: style
-name: “澳洲内陆乡土”
-summary: “生锈的波纹铁皮、风车和褪色的手绘招牌，立在红土上，头顶是硬朗的蓝天。”
+name: "澳洲内陆乡土"
+summary: "生锈的波纹铁皮、风车和褪色的手绘招牌，立在红土上，头顶是硬朗的蓝天。"
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]

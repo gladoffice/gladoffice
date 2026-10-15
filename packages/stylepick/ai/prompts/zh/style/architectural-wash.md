@@ -1,8 +1,8 @@
 ---
 id: architectural-wash
 dimension: style
-name: “建筑淡墨渲染图”
-summary: “用尺规墨线画出精确的立面，阴影按45度投射，用层层渐变的透明淡墨渲染。”
+name: "建筑淡墨渲染图"
+summary: "用尺规墨线画出精确的立面，阴影按45度投射，用层层渐变的透明淡墨渲染。"
 swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]

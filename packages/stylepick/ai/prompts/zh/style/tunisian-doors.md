@@ -1,8 +1,8 @@
 ---
 id: tunisian-doors
 dimension: style
-name: “突尼斯门饰”
-summary: “白墙上的拱形木门，刷成饱和的蓝或黄，钉满黑色圆钉排成的拱形和花环。”
+name: "突尼斯门饰"
+summary: "白墙上的拱形木门，刷成饱和的蓝或黄，钉满黑色圆钉排成的拱形和花环。"
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]

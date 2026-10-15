@@ -1,8 +1,8 @@
 ---
 id: lit-pastoral
 dimension: style
-name: “田园诗”
-summary: “草地、吃草的羊群和缓缓的溪流，浸在柔和的金色光线里，悠闲安宁。”
+name: "田园诗"
+summary: "草地、吃草的羊群和缓缓的溪流，浸在柔和的金色光线里，悠闲安宁。"
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]

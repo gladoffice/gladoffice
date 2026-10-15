@@ -1,8 +1,8 @@
 ---
 id: bulgarian-revival
 dimension: style
-name: “保加利亚复兴时期民居”
-summary: “石砌底层上用弧形木托挑出的木构上层，对称凸窗、宽檐，立面刷深蓝、牛血红或赭黄。”
+name: "保加利亚复兴时期民居"
+summary: "石砌底层上用弧形木托挑出的木构上层，对称凸窗、宽檐，立面刷深蓝、牛血红或赭黄。"
 swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]

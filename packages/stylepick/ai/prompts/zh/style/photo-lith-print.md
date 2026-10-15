@@ -1,8 +1,8 @@
 ---
 id: photo-lith-print
 dimension: style
-name: “Lith暖调印相”
-summary: “颗粒粗砺的黑白照片：煤黑色的阴影配上柔和的桃粉色高光。”
+name: "Lith暖调印相"
+summary: "颗粒粗砺的黑白照片：煤黑色的阴影配上柔和的桃粉色高光。"
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]

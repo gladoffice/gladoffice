@@ -1,8 +1,8 @@
 ---
 id: company-painting
 dimension: style
-name: “公司画派”
-summary: “奶白纸上单独一只鸟、一株植物或一只动物，细密画笔法配水彩柔和明暗，精确如博物画。”
+name: "公司画派"
+summary: "奶白纸上单独一只鸟、一株植物或一只动物，细密画笔法配水彩柔和明暗，精确如博物画。"
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]

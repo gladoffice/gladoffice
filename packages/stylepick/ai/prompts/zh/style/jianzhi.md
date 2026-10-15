@@ -1,8 +1,8 @@
 ---
 id: jianzhi
 dimension: style
-name: “红纸剪纸”
-summary: “一张红纸剪出对称的民间纹样，线条细密相连，平铺在浅色底上。”
+name: "红纸剪纸"
+summary: "一张红纸剪出对称的民间纹样，线条细密相连，平铺在浅色底上。"
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]

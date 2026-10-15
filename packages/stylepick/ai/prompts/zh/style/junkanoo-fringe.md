@@ -1,8 +1,8 @@
 ---
 id: junkanoo-fringe
 dimension: style
-name: “容卡努皱纹纸流苏”
-summary: “纸板铁丝骨架上贴满成千上万条手剪皱纹纸流苏，像羽毛层层叠起，饱和的几何色块。”
+name: "容卡努皱纹纸流苏"
+summary: "纸板铁丝骨架上贴满成千上万条手剪皱纹纸流苏，像羽毛层层叠起，饱和的几何色块。"
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
 winsBack: []
 finish: [matte]

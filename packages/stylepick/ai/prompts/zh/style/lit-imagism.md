@@ -1,8 +1,8 @@
 ---
 id: lit-imagism
 dimension: style
-name: “意象派”
-summary: “一个精确的意象，硬朗清亮的光：边缘锐利，底子素净，没有装饰。”
+name: "意象派"
+summary: "一个精确的意象，硬朗清亮的光：边缘锐利，底子素净，没有装饰。"
 swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
 winsBack: []
 finish: [matte]

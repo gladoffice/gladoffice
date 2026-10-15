@@ -1,8 +1,8 @@
 ---
 id: silhouette-animation
 dimension: style
-name: “剪影动画”
-summary: “边缘精细如蕾丝的黑色剪纸剪影，衬在发光的彩色背景前。”
+name: "剪影动画"
+summary: "边缘精细如蕾丝的黑色剪纸剪影，衬在发光的彩色背景前。"
 swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
 winsBack: []
 finish: [gradient]

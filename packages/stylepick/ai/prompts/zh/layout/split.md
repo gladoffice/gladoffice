@@ -1,8 +1,8 @@
 ---
 id: split
 dimension: layout
-name: “左右分栏”
-summary: “文字一栏、图片一栏，约五比七。”
+name: "左右分栏"
+summary: "文字一栏、图片一栏，约五比七。"
 ---
 
 ## 怎么用

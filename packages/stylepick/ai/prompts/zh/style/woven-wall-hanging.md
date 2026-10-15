@@ -1,8 +1,8 @@
 ---
 id: woven-wall-hanging
 dimension: style
-name: “手织壁挂”
-summary: “框式织机织成的挂毯，大色块拼成，平织、辫纹和粗羊毛绒团交错。”
+name: "手织壁挂"
+summary: "框式织机织成的挂毯，大色块拼成，平织、辫纹和粗羊毛绒团交错。"
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]

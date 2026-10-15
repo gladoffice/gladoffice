@@ -1,8 +1,8 @@
 ---
 id: film-noir
 dimension: style
-name: “黑色电影”
-summary: “高反差黑白、百叶窗的条纹影子和烟雾弥漫的夜。”
+name: "黑色电影"
+summary: "高反差黑白、百叶窗的条纹影子和烟雾弥漫的夜。"
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]

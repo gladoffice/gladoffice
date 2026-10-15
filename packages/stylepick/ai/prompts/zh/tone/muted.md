@@ -1,8 +1,8 @@
 ---
 id: muted
 dimension: tone
-name: “灰调”
-summary: “带灰、柔和的低彩度颜色。”
+name: "灰调"
+summary: "带灰、柔和的低彩度颜色。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: dusk
 dimension: tone
-name: “暗沉”
-summary: “很暗、低彩度的颜色，像傍晚最后的光。”
+name: "暗沉"
+summary: "很暗、低彩度的颜色，像傍晚最后的光。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: millefiori
 dimension: style
-name: “威尼斯千花玻璃”
-summary: “带花纹的玻璃棒切片像小花小星一样密排，熔成一整片透光的亮面。”
+name: "威尼斯千花玻璃"
+summary: "带花纹的玻璃棒切片像小花小星一样密排，熔成一整片透光的亮面。"
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: bandhani
 dimension: style
-name: “班达尼扎染”
-summary: “细小的浅色扎染点，在大红、藏红花黄或绿底上排成波浪、菱形和团花。”
+name: "班达尼扎染"
+summary: "细小的浅色扎染点，在大红、藏红花黄或绿底上排成波浪、菱形和团花。"
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]

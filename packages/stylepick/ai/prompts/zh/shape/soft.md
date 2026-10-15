@@ -1,8 +1,8 @@
 ---
 id: soft
 dimension: shape
-name: “柔和”
-summary: “圆角和柔和的投影。”
+name: "柔和"
+summary: "圆角和柔和的投影。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: bengal-school
 dimension: style
-name: “孟加拉画派”
-summary: “纸上层层渲染的柔和水色，轮廓化开，赭黄、灰绿与土红沉成一片朦胧。”
+name: "孟加拉画派"
+summary: "纸上层层渲染的柔和水色，轮廓化开，赭黄、灰绿与土红沉成一片朦胧。"
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]

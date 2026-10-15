@@ -1,8 +1,8 @@
 ---
 id: light-academia
 dimension: style
-name: “明亮学院”
-summary: “暗黑学院的明亮版：晨光照着亚麻、浅色橡木、摊开的书和压花。”
+name: "明亮学院"
+summary: "暗黑学院的明亮版：晨光照着亚麻、浅色橡木、摊开的书和压花。"
 swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]

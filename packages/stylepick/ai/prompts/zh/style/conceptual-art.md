@@ -1,8 +1,8 @@
 ---
 id: conceptual-art
 dimension: style
-name: “观念艺术”
-summary: “想法高于物件：一条简单规则，用一排同样大小的黑白记录照片呈现在白墙上。”
+name: "观念艺术"
+summary: "想法高于物件：一条简单规则，用一排同样大小的黑白记录照片呈现在白墙上。"
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]

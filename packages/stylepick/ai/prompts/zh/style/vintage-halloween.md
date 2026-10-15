@@ -1,8 +1,8 @@
 ---
 id: vintage-halloween
 dimension: style
-name: “复古万圣节”
-summary: “二十世纪中叶的纸质派对装饰：模切的南瓜灯、黑猫、蝙蝠和月亮，旧卡纸上的橙与黑。”
+name: "复古万圣节"
+summary: "二十世纪中叶的纸质派对装饰：模切的南瓜灯、黑猫、蝙蝠和月亮，旧卡纸上的橙与黑。"
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]

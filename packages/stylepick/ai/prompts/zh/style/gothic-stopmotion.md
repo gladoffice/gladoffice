@@ -1,8 +1,8 @@
 ---
 id: gothic-stopmotion
 dimension: style
-name: “哥特定格动画”
-summary: “细长的人偶、条纹、歪斜的建筑和月光般的蓝灰色调，古怪又阴森。”
+name: "哥特定格动画"
+summary: "细长的人偶、条纹、歪斜的建筑和月光般的蓝灰色调，古怪又阴森。"
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]

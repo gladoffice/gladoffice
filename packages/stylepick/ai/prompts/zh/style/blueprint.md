@@ -1,8 +1,8 @@
 ---
 id: blueprint
 dimension: style
-name: “蓝图”
-summary: “深蓝纸上的白色细线工程图，带构造线，正投影一样精确。”
+name: "蓝图"
+summary: "深蓝纸上的白色细线工程图，带构造线，正投影一样精确。"
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]

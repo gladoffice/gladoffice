@@ -1,8 +1,8 @@
 ---
 id: lit-sturm-und-drang
 dimension: style
-name: “狂飙突进”
-summary: “暴风撕扯橡树林，下方急流轰鸣，闪电劈在山岩上，全是剧烈的斜线。”
+name: "狂飙突进"
+summary: "暴风撕扯橡树林，下方急流轰鸣，闪电劈在山岩上，全是剧烈的斜线。"
 swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
 winsBack: []
 finish: [matte]

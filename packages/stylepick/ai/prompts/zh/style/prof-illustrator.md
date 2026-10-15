@@ -1,8 +1,8 @@
 ---
 id: prof-illustrator
 dimension: style
-name: “插画师与艺术家”
-summary: “作品完整地放在浅色底上，旁边是速写本，界面里有几处手绘痕迹。”
+name: "插画师与艺术家"
+summary: "作品完整地放在浅色底上，旁边是速写本，界面里有几处手绘痕迹。"
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]

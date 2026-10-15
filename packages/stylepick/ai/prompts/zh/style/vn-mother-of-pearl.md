@@ -1,8 +1,8 @@
 ---
 id: vn-mother-of-pearl
 dimension: style
-name: “越南螺钿镶嵌”
-summary: “细碎的彩光贝片平嵌在黑漆木上，拼出花枝、禽鸟和竹。”
+name: "越南螺钿镶嵌"
+summary: "细碎的彩光贝片平嵌在黑漆木上，拼出花枝、禽鸟和竹。"
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]

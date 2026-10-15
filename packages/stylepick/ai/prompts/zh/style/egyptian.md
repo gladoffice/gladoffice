@@ -1,8 +1,8 @@
 ---
 id: egyptian
 dimension: style
-name: “古埃及壁画”
-summary: “严格侧面的平面形象排成一道道水平带，用赭石、青金和孔雀石绿画在灰泥上。”
+name: "古埃及壁画"
+summary: "严格侧面的平面形象排成一道道水平带，用赭石、青金和孔雀石绿画在灰泥上。"
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
 winsBack: []
 finish: [matte]

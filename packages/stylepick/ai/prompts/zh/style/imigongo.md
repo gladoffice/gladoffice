@@ -1,8 +1,8 @@
 ---
 id: imigongo
 dimension: style
-name: “伊米贡戈浮雕画”
-summary: “凸起的几何浮雕板：螺旋、锯齿、套叠菱形，涂哑光黑白、锈红和赭黄。”
+name: "伊米贡戈浮雕画"
+summary: "凸起的几何浮雕板：螺旋、锯齿、套叠菱形，涂哑光黑白、锈红和赭黄。"
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]

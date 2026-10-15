@@ -1,8 +1,8 @@
 ---
 id: barbizon
 dimension: style
-name: “巴比松画派”
-summary: “户外写生的普通林边与田野，土绿与赭褐，笼在柔和的阴天光里。”
+name: "巴比松画派"
+summary: "户外写生的普通林边与田野，土绿与赭褐，笼在柔和的阴天光里。"
 swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
 winsBack: []
 finish: [matte]

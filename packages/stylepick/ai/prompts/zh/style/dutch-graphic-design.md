@@ -1,8 +1,8 @@
 ---
 id: dutch-graphic-design
 dimension: style
-name: “荷兰当代平面设计”
-summary: “严格网格被故意打破，超大字形裁切，橙蓝荧光黄平涂，加一个冷幽默。”
+name: "荷兰当代平面设计"
+summary: "严格网格被故意打破，超大字形裁切，橙蓝荧光黄平涂，加一个冷幽默。"
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]

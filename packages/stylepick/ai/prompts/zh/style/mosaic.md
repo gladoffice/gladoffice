@@ -1,8 +1,8 @@
 ---
 id: mosaic
 dimension: style
-name: “马赛克”
-summary: “细小的石块和玻璃块嵌出画面，灰缝处处可见，排列顺着主体轮廓走。”
+name: "马赛克"
+summary: "细小的石块和玻璃块嵌出画面，灰缝处处可见，排列顺着主体轮廓走。"
 swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]

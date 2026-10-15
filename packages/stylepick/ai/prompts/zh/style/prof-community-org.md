@@ -1,8 +1,8 @@
 ---
 id: prof-community-org
 dimension: style
-name: “社区组织”
-summary: “软木板上的双色传单、手绘街区地图和可撕的联系方式条：花钱少，由邻居做给邻居。”
+name: "社区组织"
+summary: "软木板上的双色传单、手绘街区地图和可撕的联系方式条：花钱少，由邻居做给邻居。"
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]

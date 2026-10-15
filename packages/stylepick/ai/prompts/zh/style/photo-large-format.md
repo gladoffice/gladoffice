@@ -1,8 +1,8 @@
 ---
 id: photo-large-format
 dimension: style
-name: “大画幅黑白风光”
-summary: “全色阶黑白风光：从近处岩石到远山都清晰，天空压暗，云层立体。”
+name: "大画幅黑白风光"
+summary: "全色阶黑白风光：从近处岩石到远山都清晰，天空压暗，云层立体。"
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
 winsBack: []
 finish: [matte]

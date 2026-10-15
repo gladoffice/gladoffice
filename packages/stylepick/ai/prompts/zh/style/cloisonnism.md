@@ -1,8 +1,8 @@
 ---
 id: cloisonnism
 dimension: style
-name: “分隔主义与综合主义”
-summary: “粗重的深色轮廓里平涂饱和色块，像景泰蓝或铅条彩色玻璃。”
+name: "分隔主义与综合主义"
+summary: "粗重的深色轮廓里平涂饱和色块，像景泰蓝或铅条彩色玻璃。"
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
 winsBack: []
 finish: [matte]

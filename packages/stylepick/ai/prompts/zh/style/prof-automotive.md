@@ -1,8 +1,8 @@
 ---
 id: prof-automotive
 dimension: style
-name: “汽车”
-summary: “暗色摄影棚、沿车漆延伸的长条反光和流畅的动势线条，配一种深沉的品牌色。”
+name: "汽车"
+summary: "暗色摄影棚、沿车漆延伸的长条反光和流畅的动势线条，配一种深沉的品牌色。"
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]

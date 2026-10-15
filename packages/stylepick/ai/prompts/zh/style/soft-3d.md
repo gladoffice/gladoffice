@@ -1,8 +1,8 @@
 ---
 id: soft-3d
 dimension: style
-name: “软萌3D”
-summary: “圆鼓鼓的柔软形体，哑光粉彩材质，光线柔和，像可爱的玩具。”
+name: "软萌3D"
+summary: "圆鼓鼓的柔软形体，哑光粉彩材质，光线柔和，像可爱的玩具。"
 swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]

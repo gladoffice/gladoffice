@@ -1,8 +1,8 @@
 ---
 id: toghu-embroidery
 dimension: style
-name: “托古刺绣”
-summary: “黑色棉绒上以黄、橙、红、白链式针脚绣出锯齿和菱形纹带。”
+name: "托古刺绣"
+summary: "黑色棉绒上以黄、橙、红、白链式针脚绣出锯齿和菱形纹带。"
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]

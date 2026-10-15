@@ -1,8 +1,8 @@
 ---
 id: ndebele
 dimension: style
-name: “恩德贝勒彩绘”
-summary: “粗黑线把白墙分成阶梯状的几何区块，平涂鲜亮颜色。”
+name: "恩德贝勒彩绘"
+summary: "粗黑线把白墙分成阶梯状的几何区块，平涂鲜亮颜色。"
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]

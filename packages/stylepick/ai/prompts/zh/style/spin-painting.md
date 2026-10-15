@@ -1,8 +1,8 @@
 ---
 id: spin-painting
 dimension: style
-name: “旋转甩画”
-summary: “颜料滴在高速旋转的画面上被甩出去：放射状的拖痕、飞溅和围着中心的色环。”
+name: "旋转甩画"
+summary: "颜料滴在高速旋转的画面上被甩出去：放射状的拖痕、飞溅和围着中心的色环。"
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]

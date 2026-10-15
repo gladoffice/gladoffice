@@ -1,8 +1,8 @@
 ---
 id: lit-sufi-poetry
 dimension: style
-name: “苏菲诗歌”
-summary: “暗室里一只飞蛾绕着一支烛火，一支芦笛、一只空酒杯，窗外是星空下的沙漠。”
+name: "苏菲诗歌"
+summary: "暗室里一只飞蛾绕着一支烛火，一支芦笛、一只空酒杯，窗外是星空下的沙漠。"
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
 winsBack: []
 finish: [matte]

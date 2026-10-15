@@ -1,8 +1,8 @@
 ---
 id: net-art
 dimension: style
-name: “网络艺术”
-summary: “以截屏记录的浏览器作品：框架切开窗口，低清图像碎片、破图图标和链接蓝边框。”
+name: "网络艺术"
+summary: "以截屏记录的浏览器作品：框架切开窗口，低清图像碎片、破图图标和链接蓝边框。"
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]

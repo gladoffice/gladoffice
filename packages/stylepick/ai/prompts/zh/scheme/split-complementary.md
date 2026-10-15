@@ -1,8 +1,8 @@
 ---
 id: split-complementary
 dimension: scheme
-name: “分裂互补”
-summary: “主色加补色两侧各30度的两个色。”
+name: "分裂互补"
+summary: "主色加补色两侧各30度的两个色。"
 ---
 
 ## 怎么用

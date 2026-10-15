@@ -1,8 +1,8 @@
 ---
 id: khayamiya
 dimension: style
-name: “开罗帐篷贴布”
-summary: “手缝棉布贴布，星形与莲花纹样，红、赭、青绿和黑配象牙白。”
+name: "开罗帐篷贴布"
+summary: "手缝棉布贴布，星形与莲花纹样，红、赭、青绿和黑配象牙白。"
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]

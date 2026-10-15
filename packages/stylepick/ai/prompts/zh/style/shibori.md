@@ -1,8 +1,8 @@
 ---
 id: shibori
 dimension: style
-name: “日本绞染”
-summary: “靠捆扎、折叠和缝缩布料做出的靛蓝防染：斜纹、方格和小点，边缘柔和晕开。”
+name: "日本绞染"
+summary: "靠捆扎、折叠和缝缩布料做出的靛蓝防染：斜纹、方格和小点，边缘柔和晕开。"
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
 winsBack: []
 finish: [matte]

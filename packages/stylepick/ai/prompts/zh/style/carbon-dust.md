@@ -1,8 +1,8 @@
 ---
 id: carbon-dust
 dimension: style
-name: “碳粉医学插画”
-summary: “用笔刷把碳粉揉进有纹理的纸面，灰调柔和如丝绒，钢笔勾出利落边缘，像经典解剖图版。”
+name: "碳粉医学插画"
+summary: "用笔刷把碳粉揉进有纹理的纸面，灰调柔和如丝绒，钢笔勾出利落边缘，像经典解剖图版。"
 swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
 winsBack: []
 finish: [matte]

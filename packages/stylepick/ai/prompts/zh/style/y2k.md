@@ -1,8 +1,8 @@
 ---
 id: y2k
 dimension: style
-name: “千禧Y2K”
-summary: “液态铬、珍珠般幻彩渐变和光亮的半透明气泡，像两千年前后的三维渲染。”
+name: "千禧Y2K"
+summary: "液态铬、珍珠般幻彩渐变和光亮的半透明气泡，像两千年前后的三维渲染。"
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]

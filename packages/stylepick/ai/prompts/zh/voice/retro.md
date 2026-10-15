@@ -1,8 +1,8 @@
 ---
 id: retro
 dimension: voice
-name: “复古展示”
-summary: “有个性的粗壮复古展示字。”
+name: "复古展示"
+summary: "有个性的粗壮复古展示字。"
 ---
 
 ## 怎么用

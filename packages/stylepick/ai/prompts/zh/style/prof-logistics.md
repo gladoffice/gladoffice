@@ -1,8 +1,8 @@
 ---
 id: prof-logistics
 dimension: style
-name: “物流”
-summary: “一种强烈的颜色，集装箱、卡车和地图，用箭头和线路表现流动。”
+name: "物流"
+summary: "一种强烈的颜色，集装箱、卡车和地图，用箭头和线路表现流动。"
 swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
 winsBack: []
 finish: [matte]

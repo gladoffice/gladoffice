@@ -1,8 +1,8 @@
 ---
 id: seapunk
 dimension: style
-name: “海洋朋克”
-summary: “2010年代初的网络审美：水波贴图、海豚、贝壳和亮面三维渲染，青绿配荧光绿。”
+name: "海洋朋克"
+summary: "2010年代初的网络审美：水波贴图、海豚、贝壳和亮面三维渲染，青绿配荧光绿。"
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]

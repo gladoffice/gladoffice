@@ -1,8 +1,8 @@
 ---
 id: clay
 dimension: style
-name: “黏土定格”
-summary: “手捏的橡皮泥模型，带指纹和工具痕，像微缩片场那样打光。”
+name: "黏土定格"
+summary: "手捏的橡皮泥模型，带指纹和工具痕，像微缩片场那样打光。"
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]

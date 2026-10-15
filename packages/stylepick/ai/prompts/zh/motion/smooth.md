@@ -1,8 +1,8 @@
 ---
 id: smooth
 dimension: motion
-name: “稳”
-summary: “上移12 px加透明度，320毫秒，柔和缓出。”
+name: "稳"
+summary: "上移12 px加透明度，320毫秒，柔和缓出。"
 ---
 
 ## 怎么用

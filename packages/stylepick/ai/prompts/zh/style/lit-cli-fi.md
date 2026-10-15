@@ -1,8 +1,8 @@
 ---
 id: lit-cli-fi
 dimension: style
-name: “气候小说”
-summary: “正午被淹的城市街道，船系在路灯杆上，墙上盐渍斑斑，屋顶花园在热浪里。”
+name: "气候小说"
+summary: "正午被淹的城市街道，船系在路灯杆上，墙上盐渍斑斑，屋顶花园在热浪里。"
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
 winsBack: []
 finish: [matte]

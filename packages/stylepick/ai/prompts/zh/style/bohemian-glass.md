@@ -1,8 +1,8 @@
 ---
 id: bohemian-glass
 dimension: style
-name: “波希米亚雕花玻璃”
-summary: “厚重水晶外套宝石红或钴蓝色层，切穿成透明的深刻面和星纹，再刻细叶卷草。”
+name: "波希米亚雕花玻璃"
+summary: "厚重水晶外套宝石红或钴蓝色层，切穿成透明的深刻面和星纹，再刻细叶卷草。"
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]

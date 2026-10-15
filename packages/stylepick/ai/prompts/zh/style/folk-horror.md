@@ -1,8 +1,8 @@
 ---
 id: folk-horror
 dimension: style
-name: “民俗恐怖”
-summary: “光天化日下的不安：高草、倾斜的篱笆桩、空木椅与破旧田门，七十年代胶片的褪色调。”
+name: "民俗恐怖"
+summary: "光天化日下的不安：高草、倾斜的篱笆桩、空木椅与破旧田门，七十年代胶片的褪色调。"
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]

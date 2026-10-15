@@ -1,8 +1,8 @@
 ---
 id: armenian-carpet
 dimension: style
-name: “亚美尼亚地毯”
-summary: “深茜红底上的大阶梯团花和龙形、鸟形纹，靛蓝、象牙白和琥珀色羊毛。”
+name: "亚美尼亚地毯"
+summary: "深茜红底上的大阶梯团花和龙形、鸟形纹，靛蓝、象牙白和琥珀色羊毛。"
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]

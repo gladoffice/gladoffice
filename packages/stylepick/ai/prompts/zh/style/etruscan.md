@@ -1,8 +1,8 @@
 ---
 id: etruscan
 dimension: style
-name: “伊特鲁里亚墓室壁画”
-summary: “奶白灰泥上的红褐色快线与平涂土色：跃起的海豚、飞鸟和细瘦的树。”
+name: "伊特鲁里亚墓室壁画"
+summary: "奶白灰泥上的红褐色快线与平涂土色：跃起的海豚、飞鸟和细瘦的树。"
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]

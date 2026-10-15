@@ -1,8 +1,8 @@
 ---
 id: signature-scroll
 dimension: motion
-name: “滚动叙事”
-summary: “读者滚动时页面讲出一个故事。”
+name: "滚动叙事"
+summary: "读者滚动时页面讲出一个故事。"
 ---
 
 ## 怎么用

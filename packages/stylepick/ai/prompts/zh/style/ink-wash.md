@@ -1,8 +1,8 @@
 ---
 id: ink-wash
 dimension: style
-name: “水墨”
-summary: “以墨色浓淡和大片留白造境，笔少而意足。”
+name: "水墨"
+summary: "以墨色浓淡和大片留白造境，笔少而意足。"
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]

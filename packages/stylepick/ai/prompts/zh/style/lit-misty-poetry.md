@@ -1,8 +1,8 @@
 ---
 id: lit-misty-poetry
 dimension: style
-name: “朦胧诗”
-summary: “黄昏的空地，黑墙上一扇亮着的窗，一条搁浅在泥滩上的船，颗粒粗的阴影。”
+name: "朦胧诗"
+summary: "黄昏的空地，黑墙上一扇亮着的窗，一条搁浅在泥滩上的船，颗粒粗的阴影。"
 swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
 winsBack: []
 finish: [matte]

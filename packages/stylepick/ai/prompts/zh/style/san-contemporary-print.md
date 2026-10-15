@@ -1,8 +1,8 @@
 ---
 id: san-contemporary-print
 dimension: style
-name: “桑人当代版画”
-summary: “当代油毡版画与石版画：动物、植物、昆虫和日常器物的平面剪影，平涂鲜色。”
+name: "桑人当代版画"
+summary: "当代油毡版画与石版画：动物、植物、昆虫和日常器物的平面剪影，平涂鲜色。"
 swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]

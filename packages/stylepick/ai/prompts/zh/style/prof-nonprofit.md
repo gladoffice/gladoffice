@@ -1,8 +1,8 @@
 ---
 id: prof-nonprofit
 dimension: style
-name: “公益组织”
-summary: “有希望的纪实摄影，温暖明亮的底色，一种行动色留给捐款按钮，成效用几个大数字说话。”
+name: "公益组织"
+summary: "有希望的纪实摄影，温暖明亮的底色，一种行动色留给捐款按钮，成效用几个大数字说话。"
 swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: shadow-puppet
 dimension: style
-name: “皮影”
-summary: “染色的半透明皮革人偶和道具，镂空花纹，在温暖发光的幕后透光。”
+name: "皮影"
+summary: "染色的半透明皮革人偶和道具，镂空花纹，在温暖发光的幕后透光。"
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]

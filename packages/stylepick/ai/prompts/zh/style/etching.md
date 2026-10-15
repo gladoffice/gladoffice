@@ -1,8 +1,8 @@
 ---
 id: etching
 dimension: style
-name: “铜版蚀刻”
-summary: “暖黑墨里细密的排线和点刻，像老科学图版一样精确。”
+name: "铜版蚀刻"
+summary: "暖黑墨里细密的排线和点刻，像老科学图版一样精确。"
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]

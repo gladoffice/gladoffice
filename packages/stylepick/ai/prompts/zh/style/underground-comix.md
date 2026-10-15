@@ -1,8 +1,8 @@
 ---
 id: underground-comix
 dimension: style
-name: “地下漫画”
-summary: “密集的钢笔交叉排线，疙瘩般的橡胶状形体，怪诞夸张，挤在廉价新闻纸的格子里。”
+name: "地下漫画"
+summary: "密集的钢笔交叉排线，疙瘩般的橡胶状形体，怪诞夸张，挤在廉价新闻纸的格子里。"
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]

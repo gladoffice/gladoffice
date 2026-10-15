@@ -1,8 +1,8 @@
 ---
 id: neo-geo
 dimension: style
-name: “新几何”
-summary: “硬边几何色板与无品牌批量产品并置：平涂饱和色、光滑人造表面、冷静的陈列。”
+name: "新几何"
+summary: "硬边几何色板与无品牌批量产品并置：平涂饱和色、光滑人造表面、冷静的陈列。"
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]

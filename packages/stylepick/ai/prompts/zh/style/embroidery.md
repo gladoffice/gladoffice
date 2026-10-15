@@ -1,8 +1,8 @@
 ---
 id: embroidery
 dimension: style
-name: “刺绣”
-summary: “亚麻布上的手工针迹：缎面绣填色、法式结粒，布面微微起皱。”
+name: "刺绣"
+summary: "亚麻布上的手工针迹：缎面绣填色、法式结粒，布面微微起皱。"
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]

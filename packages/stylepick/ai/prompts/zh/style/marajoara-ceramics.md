@@ -1,8 +1,8 @@
 ---
 id: marajoara-ceramics
 dimension: style
-name: “当代马拉若风格陶器”
-summary: “米色化妆土上的红黑迷宫几何：回旋和阶梯回纹，画在当代磨光陶碗陶盘上。”
+name: "当代马拉若风格陶器"
+summary: "米色化妆土上的红黑迷宫几何：回旋和阶梯回纹，画在当代磨光陶碗陶盘上。"
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
 winsBack: []
 finish: [matte]

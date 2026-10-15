@@ -1,8 +1,8 @@
 ---
 id: lit-postmodern
 dimension: style
-name: “后现代文学”
-summary: “不相配的碎片拼贴、框中套框，一幅知道自己是画的画。”
+name: "后现代文学"
+summary: "不相配的碎片拼贴、框中套框，一幅知道自己是画的画。"
 swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
 winsBack: []
 finish: [matte]

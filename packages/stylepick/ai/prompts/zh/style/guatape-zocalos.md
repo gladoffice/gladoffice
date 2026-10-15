@@ -1,8 +1,8 @@
 ---
 id: guatape-zocalos
 dimension: style
-name: “瓜塔佩墙裙浮雕”
-summary: “白墙底部一米高的彩绘水泥浮雕板，动物、水果、船和几何框，颜色鲜亮对比。”
+name: "瓜塔佩墙裙浮雕"
+summary: "白墙底部一米高的彩绘水泥浮雕板，动物、水果、船和几何框，颜色鲜亮对比。"
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]

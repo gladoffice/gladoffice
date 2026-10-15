@@ -1,8 +1,8 @@
 ---
 id: lowpoly
 dimension: style
-name: “低多边形”
-summary: “由几百个三角面构成的多面体三维造型，平面着色，背景是柔和的渐变天空。”
+name: "低多边形"
+summary: "由几百个三角面构成的多面体三维造型，平面着色，背景是柔和的渐变天空。"
 swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]

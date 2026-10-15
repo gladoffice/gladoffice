@@ -1,8 +1,8 @@
 ---
 id: engraved-calabash
 dimension: style
-name: “雕刻葫芦器”
-summary: “剖开的葫芦上刻划、烙出几何团花、锯齿和鸟纹，蜂蜜黄底上的深色线。”
+name: "雕刻葫芦器"
+summary: "剖开的葫芦上刻划、烙出几何团花、锯齿和鸟纹，蜂蜜黄底上的深色线。"
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: al-sadu
 dimension: style
-name: “萨杜贝都因织物”
-summary: “经面显花的贝都因羊毛窄带，三角和菱形，红、黑、白、橙。”
+name: "萨杜贝都因织物"
+summary: "经面显花的贝都因羊毛窄带，三角和菱形，红、黑、白、橙。"
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]

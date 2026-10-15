@@ -1,8 +1,8 @@
 ---
 id: paper
 dimension: shape
-name: “纸感”
-summary: “带轻微不规则的细边和纸纹。”
+name: "纸感"
+summary: "带轻微不规则的细边和纸纹。"
 ---
 
 ## 怎么用

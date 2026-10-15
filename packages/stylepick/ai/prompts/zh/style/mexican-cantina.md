@@ -1,8 +1,8 @@
 ---
 id: mexican-cantina
 dimension: style
-name: “墨西哥小酒馆”
-summary: “粗黑描边的平涂小图，像旧印刷纸牌，剪纸彩旗的颜色，油漆磨到露出灰泥。”
+name: "墨西哥小酒馆"
+summary: "粗黑描边的平涂小图，像旧印刷纸牌，剪纸彩旗的颜色，油漆磨到露出灰泥。"
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]

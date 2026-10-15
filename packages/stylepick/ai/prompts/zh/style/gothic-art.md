@@ -1,8 +1,8 @@
 ---
 id: gothic-art
 dimension: style
-name: “哥特艺术”
-summary: “尖拱、窗花格和玫瑰窗的几何，红宝石红、群青和金在深色石头间发光。”
+name: "哥特艺术"
+summary: "尖拱、窗花格和玫瑰窗的几何，红宝石红、群青和金在深色石头间发光。"
 swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]

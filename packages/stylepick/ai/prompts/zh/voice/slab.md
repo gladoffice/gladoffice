@@ -1,8 +1,8 @@
 ---
 id: slab
 dimension: voice
-name: “粗衬线”
-summary: “方块般的粗衬线，结实直接。”
+name: "粗衬线"
+summary: "方块般的粗衬线，结实直接。"
 ---
 
 ## 怎么用

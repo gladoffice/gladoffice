@@ -1,8 +1,8 @@
 ---
 id: mzab-architecture
 dimension: style
-name: “姆扎卜谷地建筑”
-summary: “手抹的立方体房屋，浅色石灰水刷成，层层叠上山坡，边角圆软，阴影浓重。”
+name: "姆扎卜谷地建筑"
+summary: "手抹的立方体房屋，浅色石灰水刷成，层层叠上山坡，边角圆软，阴影浓重。"
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]

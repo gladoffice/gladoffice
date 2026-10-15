@@ -1,8 +1,8 @@
 ---
 id: fijian-pottery
 dimension: style
-name: “斐济树脂釉陶”
-summary: “手工成型的红褐陶器，带深色烟熏斑，趁热涂上树脂，形成琥珀色的光泽。”
+name: "斐济树脂釉陶"
+summary: "手工成型的红褐陶器，带深色烟熏斑，趁热涂上树脂，形成琥珀色的光泽。"
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]

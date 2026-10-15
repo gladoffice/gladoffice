@@ -1,8 +1,8 @@
 ---
 id: palauan-storyboard
 dimension: style
-name: “帕劳故事板”
-summary: “长条硬木板上用浅浮雕从左到右讲一段日常场景：简化人形、房屋、独木舟、渔具和鱼。”
+name: "帕劳故事板"
+summary: "长条硬木板上用浅浮雕从左到右讲一段日常场景：简化人形、房屋、独木舟、渔具和鱼。"
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: hand
 dimension: voice
-name: “手写”
-summary: “随手的笔迹，带来温度和个人味道。”
+name: "手写"
+summary: "随手的笔迹，带来温度和个人味道。"
 ---
 
 ## 怎么用

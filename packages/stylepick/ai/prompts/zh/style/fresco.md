@@ -1,8 +1,8 @@
 ---
 id: fresco
 dimension: style
-name: “湿壁画”
-summary: “石灰墙上的粉质哑光土色，壁画尺度的大块面，柔和褪色的边和细裂纹。”
+name: "湿壁画"
+summary: "石灰墙上的粉质哑光土色，壁画尺度的大块面，柔和褪色的边和细裂纹。"
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]

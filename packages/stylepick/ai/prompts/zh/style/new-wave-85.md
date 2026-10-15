@@ -1,8 +1,8 @@
 ---
 id: new-wave-85
 dimension: style
-name: “八五新潮理性绘画”
-summary: “八五新潮中的理性绘画一脉：冷灰蓝、空旷平原、雕塑感形体、带哲思的寂静。”
+name: "八五新潮理性绘画"
+summary: "八五新潮中的理性绘画一脉：冷灰蓝、空旷平原、雕塑感形体、带哲思的寂静。"
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []
 finish: [matte]

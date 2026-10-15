@@ -1,8 +1,8 @@
 ---
 id: theatre-backdrop
 dimension: style
-name: “舞台布景画”
-summary: “一大幅布上画的房间或风景，宽大的哑光笔触、夸张的透视，是画给远处看的。”
+name: "舞台布景画"
+summary: "一大幅布上画的房间或风景，宽大的哑光笔触、夸张的透视，是画给远处看的。"
 swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
 winsBack: []
 finish: [matte]

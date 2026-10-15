@@ -1,8 +1,8 @@
 ---
 id: hurufiyya
 dimension: style
-name: “字母艺术”
-summary: “用不成字的书法笔势构成抽象画，土色底子上点缀金箔。”
+name: "字母艺术"
+summary: "用不成字的书法笔势构成抽象画，土色底子上点缀金箔。"
 swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]

@@ -1,8 +1,8 @@
 ---
 id: kanga-cloth
 dimension: style
-name: “康加布”
-summary: “一块印花棉布：宽花边框住满铺纹样或一个大团花，平涂饱和色，留一条空白格言带。”
+name: "康加布"
+summary: "一块印花棉布：宽花边框住满铺纹样或一个大团花，平涂饱和色，留一条空白格言带。"
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
 winsBack: []
 finish: [matte]

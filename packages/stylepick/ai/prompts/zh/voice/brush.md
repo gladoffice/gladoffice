@@ -1,8 +1,8 @@
 ---
 id: brush
 dimension: voice
-name: “书法毛笔”
-summary: “标题用毛笔字，写意而不潦草。”
+name: "书法毛笔"
+summary: "标题用毛笔字，写意而不潦草。"
 ---
 
 ## 怎么用

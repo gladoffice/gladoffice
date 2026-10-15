@@ -1,8 +1,8 @@
 ---
 id: prof-desserts
 dimension: style
-name: “甜品”
-summary: “粉、开心果绿和柠檬黄等粉彩色，切面和淋面的光泽特写，圆体字，菜单像甜品展示柜。”
+name: "甜品"
+summary: "粉、开心果绿和柠檬黄等粉彩色，切面和淋面的光泽特写，圆体字，菜单像甜品展示柜。"
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
 winsBack: []
 finish: [matte]

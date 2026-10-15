@@ -1,8 +1,8 @@
 ---
 id: charcoal
 dimension: style
-name: “炭笔”
-summary: “揉擦出的暗部、擦出来的高光，在粗纹纸上画出强烈的明暗。”
+name: "炭笔"
+summary: "揉擦出的暗部、擦出来的高光，在粗纹纸上画出强烈的明暗。"
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]

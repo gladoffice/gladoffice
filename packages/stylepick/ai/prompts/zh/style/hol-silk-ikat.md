@@ -1,8 +1,8 @@
 ---
 id: hol-silk-ikat
 dimension: style
-name: “柬埔寨霍尔丝绸”
-summary: “纬絣丝绸：细小菱格与网纹斜向重复，深红、赭黄、墨绿和黑，边缘有纱线级的细微错位。”
+name: "柬埔寨霍尔丝绸"
+summary: "纬絣丝绸：细小菱格与网纹斜向重复，深红、赭黄、墨绿和黑，边缘有纱线级的细微错位。"
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: primitivism
 dimension: style
-name: “现代主义原始主义”
-summary: “欧洲现代主义的形式简化：木雕感粗重体块、浅空间，赤陶、赭黄和黑的土色调。”
+name: "现代主义原始主义"
+summary: "欧洲现代主义的形式简化：木雕感粗重体块、浅空间，赤陶、赭黄和黑的土色调。"
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]

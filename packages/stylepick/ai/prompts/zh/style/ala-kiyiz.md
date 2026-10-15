@@ -1,8 +1,8 @@
 ---
 id: ala-kiyiz
 dimension: style
-name: “阿拉齐叶兹彩毡”
-summary: “彩色散羊毛与底层一起擀毡，形成边缘柔软模糊的卷纹和羊角纹。”
+name: "阿拉齐叶兹彩毡"
+summary: "彩色散羊毛与底层一起擀毡，形成边缘柔软模糊的卷纹和羊角纹。"
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]

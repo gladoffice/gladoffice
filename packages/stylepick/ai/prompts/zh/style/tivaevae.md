@@ -1,8 +1,8 @@
 ---
 id: tivaevae
 dimension: style
-name: “库克群岛贴布绣”
-summary: “手缝贴布绣被面：一整块布剪出的大朵对称花叶藤蔓，饱和的颜色贴在对比色的素底上。”
+name: "库克群岛贴布绣"
+summary: "手缝贴布绣被面：一整块布剪出的大朵对称花叶藤蔓，饱和的颜色贴在对比色的素底上。"
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]

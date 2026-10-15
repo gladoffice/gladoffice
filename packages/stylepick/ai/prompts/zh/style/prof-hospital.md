@@ -1,8 +1,8 @@
 ---
 id: prof-hospital
 dimension: style
-name: “医院与诊所”
-summary: “明亮安静的室内、柔和的蓝绿、清楚的导视和亲和的圆角造型。”
+name: "医院与诊所"
+summary: "明亮安静的室内、柔和的蓝绿、清楚的导视和亲和的圆角造型。"
 swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
 winsBack: []
 finish: [matte]

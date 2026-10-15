@@ -1,8 +1,8 @@
 ---
 id: rajput
 dimension: style
-name: “拉杰普特绘画”
-summary: “大块平涂的热红、明黄与绿，圆团般的程式化树木，白色亭阁和翻卷的季风云。”
+name: "拉杰普特绘画"
+summary: "大块平涂的热红、明黄与绿，圆团般的程式化树木，白色亭阁和翻卷的季风云。"
 swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]

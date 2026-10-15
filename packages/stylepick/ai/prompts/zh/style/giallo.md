@@ -1,8 +1,8 @@
 ---
 id: giallo
 dimension: style
-name: “铅黄惊悚”
-summary: “七十年代意大利惊悚片的艳异画面：红蓝绿色片光打在亮黑表面、镜子和现代主义房间上。”
+name: "铅黄惊悚"
+summary: "七十年代意大利惊悚片的艳异画面：红蓝绿色片光打在亮黑表面、镜子和现代主义房间上。"
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
 winsBack: []
 finish: [matte]

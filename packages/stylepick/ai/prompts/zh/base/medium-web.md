@@ -1,8 +1,8 @@
 ---
 id: medium-web
 dimension: base
-name: “网站”
-summary: “屏幕页面的可用性规则。”
+name: "网站"
+summary: "屏幕页面的可用性规则。"
 ---
 
 ## 必须

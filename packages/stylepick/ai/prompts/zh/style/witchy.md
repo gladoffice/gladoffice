@@ -1,8 +1,8 @@
 ---
 id: witchy
 dimension: style
-name: “女巫小屋”
-summary: “有人生活的小屋工作间：干草药、玻璃瓶和蜡烛，暖琥珀光配暮紫。”
+name: "女巫小屋"
+summary: "有人生活的小屋工作间：干草药、玻璃瓶和蜡烛，暖琥珀光配暮紫。"
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]

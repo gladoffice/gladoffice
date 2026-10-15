@@ -1,8 +1,8 @@
 ---
 id: prof-dentistry
 dimension: style
-name: “牙科”
-summary: “白色和浅薄荷绿、圆润的无衬线字、诊所实景的柔和日光，先让紧张的病人放松。”
+name: "牙科"
+summary: "白色和浅薄荷绿、圆润的无衬线字、诊所实景的柔和日光，先让紧张的病人放松。"
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
 winsBack: []
 finish: [matte]

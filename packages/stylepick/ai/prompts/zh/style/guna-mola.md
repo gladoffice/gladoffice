@@ -1,8 +1,8 @@
 ---
 id: guna-mola
 dimension: style
-name: “古纳莫拉布贴”
-summary: “多层彩布层层剪开露出下层颜色，主体外一圈圈平行沟槽，像迷宫。”
+name: "古纳莫拉布贴"
+summary: "多层彩布层层剪开露出下层颜色，主体外一圈圈平行沟槽，像迷宫。"
 swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
 winsBack: []
 finish: [matte]

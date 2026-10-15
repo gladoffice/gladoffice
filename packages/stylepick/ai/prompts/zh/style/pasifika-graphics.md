@@ -1,8 +1,8 @@
 ---
 id: pasifika-graphics
 dimension: style
-name: “太平洋裔当代平面设计”
-summary: “城市太平洋裔平面设计：三角、菱形与阶梯带的原创几何重复，黑配赭黄和海蓝。”
+name: "太平洋裔当代平面设计"
+summary: "城市太平洋裔平面设计：三角、菱形与阶梯带的原创几何重复，黑配赭黄和海蓝。"
 swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
 winsBack: ["basic-shape-clipart", "svg-illustration"]
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: techwear
 dimension: style
-name: “机能风”
-summary: “哑光黑的机能服装和装备：压胶接缝、织带、卡扣和挂包，背景是雨夜城市。”
+name: "机能风"
+summary: "哑光黑的机能服装和装备：压胶接缝、织带、卡扣和挂包，背景是雨夜城市。"
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
 winsBack: []
 finish: [matte]

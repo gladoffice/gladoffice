@@ -1,8 +1,8 @@
 ---
 id: gradient
 dimension: finish
-name: “渐变”
-summary: “两三个相邻色的平滑过渡，或柔和的弥散渐变。”
+name: "渐变"
+summary: "两三个相邻色的平滑过渡，或柔和的弥散渐变。"
 ---
 
 ## 怎么用

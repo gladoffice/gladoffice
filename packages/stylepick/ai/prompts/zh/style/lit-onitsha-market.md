@@ -1,8 +1,8 @@
 ---
 id: lit-onitsha-market
 dimension: style
-name: “奥尼查市场文学”
-summary: “阳光下市场摊位上一摞摞五六十年代的廉价小册子，鲜艳双色封面、粗线和不匀的油墨。”
+name: "奥尼查市场文学"
+summary: "阳光下市场摊位上一摞摞五六十年代的廉价小册子，鲜艳双色封面、粗线和不匀的油墨。"
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: bauhaus
 dimension: style
-name: “包豪斯”
-summary: “红黄蓝的圆、方、三角配粗黑条，沿对角线排在米白纸上。”
+name: "包豪斯"
+summary: "红黄蓝的圆、方、三角配粗黑条，沿对角线排在米白纸上。"
 swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: pochoir
 dimension: style
-name: “镂板手工上色”
-summary: “黑色细线稿上，透过一层层镂板手工上色，水粉色块边缘平整，内部有柔和的拍染过渡。”
+name: "镂板手工上色"
+summary: "黑色细线稿上，透过一层层镂板手工上色，水粉色块边缘平整，内部有柔和的拍染过渡。"
 swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
 winsBack: []
 finish: [matte]

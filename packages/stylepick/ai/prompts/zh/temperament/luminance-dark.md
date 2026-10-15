@@ -1,8 +1,8 @@
 ---
 id: luminance-dark
 dimension: temperament
-name: “黑暗”
-summary: “光线稀少，阴影主导情绪。”
+name: "黑暗"
+summary: "光线稀少，阴影主导情绪。"
 ---
 
 ## 语气与光线

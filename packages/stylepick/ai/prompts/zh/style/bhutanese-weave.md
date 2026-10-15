@@ -1,8 +1,8 @@
 ---
 id: bhutanese-weave
 dimension: style
-name: “不丹腰机织物”
-summary: “几条窄幅腰机布拼接成一块，细条纹之间排满挑织的菱形和阶梯十字。”
+name: "不丹腰机织物"
+summary: "几条窄幅腰机布拼接成一块，细条纹之间排满挑织的菱形和阶梯十字。"
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]

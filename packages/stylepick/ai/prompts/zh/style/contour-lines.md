@@ -1,8 +1,8 @@
 ---
 id: contour-lines
 dimension: style
-name: “等高线”
-summary: “只用一圈圈等高的闭合线讲出主体的形状，陡处密，缓处疏。”
+name: "等高线"
+summary: "只用一圈圈等高的闭合线讲出主体的形状，陡处密，缓处疏。"
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]

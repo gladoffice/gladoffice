@@ -1,8 +1,8 @@
 ---
 id: prof-research-lab
 dimension: style
-name: “科研机构”
-summary: “大片留白、精确的无衬线字和真实的科学图像与数据图，颜色只用来表示数据。”
+name: "科研机构"
+summary: "大片留白、精确的无衬线字和真实的科学图像与数据图，颜色只用来表示数据。"
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]

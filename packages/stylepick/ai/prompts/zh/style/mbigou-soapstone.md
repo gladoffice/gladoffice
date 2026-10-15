@@ -1,8 +1,8 @@
 ---
 id: mbigou-soapstone
 dimension: style
-name: “姆比古皂石雕”
-summary: “手工打磨的软石，灰、绿、玫瑰色，天然纹理贯穿简化的圆润形体。”
+name: "姆比古皂石雕"
+summary: "手工打磨的软石，灰、绿、玫瑰色，天然纹理贯穿简化的圆润形体。"
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]

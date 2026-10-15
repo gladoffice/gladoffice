@@ -1,8 +1,8 @@
 ---
 id: amazigh-pottery
 dimension: style
-name: “北非山区手捏陶”
-summary: “泥条盘筑的红陶，挂奶白化妆土，用黑红两色细笔画三角和菱形。”
+name: "北非山区手捏陶"
+summary: "泥条盘筑的红陶，挂奶白化妆土，用黑红两色细笔画三角和菱形。"
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]

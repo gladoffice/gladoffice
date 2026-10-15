@@ -1,8 +1,8 @@
 ---
 id: parametric-architecture
 dimension: style
-name: “参数化建筑”
-summary: “一整片流动的白色曲面壳体，肋片和开孔在表面上平滑渐变。”
+name: "参数化建筑"
+summary: "一整片流动的白色曲面壳体，肋片和开孔在表面上平滑渐变。"
 swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]

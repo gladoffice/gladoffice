@@ -1,8 +1,8 @@
 ---
 id: pixacao
 dimension: style
-name: “皮夏桑”
-summary: “自拟的非文字笔画：长竖线、尖角钩形和短横线，一行行爬满灰色混凝土高楼。”
+name: "皮夏桑"
+summary: "自拟的非文字笔画：长竖线、尖角钩形和短横线，一行行爬满灰色混凝土高楼。"
 swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]

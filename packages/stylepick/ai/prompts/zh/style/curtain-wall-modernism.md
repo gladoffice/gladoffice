@@ -1,8 +1,8 @@
 ---
 id: curtain-wall-modernism
 dimension: style
-name: “玻璃幕墙现代主义”
-summary: “茶色玻璃与细钢竖梃组成的板式高楼，前面一片空旷的石材广场。”
+name: "玻璃幕墙现代主义"
+summary: "茶色玻璃与细钢竖梃组成的板式高楼，前面一片空旷的石材广场。"
 swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
 winsBack: []
 finish: [matte]

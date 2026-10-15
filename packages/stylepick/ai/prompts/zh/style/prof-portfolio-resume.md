@@ -1,8 +1,8 @@
 ---
 id: prof-portfolio-resume
 dimension: style
-name: “个人作品集与简历”
-summary: “一栏清楚的正文、醒目的姓名行、一种点缀色，几个项目讲成简短的案例。”
+name: "个人作品集与简历"
+summary: "一栏清楚的正文、醒目的姓名行、一种点缀色，几个项目讲成简短的案例。"
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
 winsBack: []
 finish: [matte]

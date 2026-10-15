@@ -1,8 +1,8 @@
 ---
 id: felt
 dimension: style
-name: “羊毛毡”
-summary: “用戳针戳出的小羊毛毡造型，表面毛茸茸，形体圆润，手作感柔软。”
+name: "羊毛毡"
+summary: "用戳针戳出的小羊毛毡造型，表面毛茸茸，形体圆润，手作感柔软。"
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-footwear
 dimension: style
-name: “鞋履”
-summary: “一次一只鞋，侧面轮廓配大胆的纯色底，鞋底和缝线特写，粗窄体字排在动感网格上。”
+name: "鞋履"
+summary: "一次一只鞋，侧面轮廓配大胆的纯色底，鞋底和缝线特写，粗窄体字排在动感网格上。"
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
 winsBack: []
 finish: [matte]

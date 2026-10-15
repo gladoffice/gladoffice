@@ -1,8 +1,8 @@
 ---
 id: psychedelic
 dimension: style
-name: “迷幻艺术”
-summary: “融化的液态形、旋转的纹样和互相振动的补色，六十年代海报风格。”
+name: "迷幻艺术"
+summary: "融化的液态形、旋转的纹样和互相振动的补色，六十年代海报风格。"
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]

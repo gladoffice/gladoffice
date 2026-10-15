@@ -1,8 +1,8 @@
 ---
 id: pill
 dimension: shape
-name: “胶囊”
-summary: “控件全圆，卡片大圆角。”
+name: "胶囊"
+summary: "控件全圆，卡片大圆角。"
 ---
 
 ## 怎么用

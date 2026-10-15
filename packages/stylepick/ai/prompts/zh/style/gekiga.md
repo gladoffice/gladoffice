@@ -1,8 +1,8 @@
 ---
 id: gekiga
 dimension: style
-name: “剧画”
-summary: “六七十年代日本写实剧画：浓黑墨，写实比例，粗糙笔刷阴影，夜晚街道，电影角度。”
+name: "剧画"
+summary: "六七十年代日本写实剧画：浓黑墨，写实比例，粗糙笔刷阴影，夜晚街道，电影角度。"
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]

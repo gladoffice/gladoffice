@@ -1,8 +1,8 @@
 ---
 id: long-shadow-flat
 dimension: style
-name: “长投影扁平”
-summary: “饱和色方形或圆形底上的扁平图标，各自拖出一道45度长硬投影，直出边缘。”
+name: "长投影扁平"
+summary: "饱和色方形或圆形底上的扁平图标，各自拖出一道45度长硬投影，直出边缘。"
 swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]

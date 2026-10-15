@@ -1,8 +1,8 @@
 ---
 id: rioplatense-silverwork
 dimension: style
-name: “拉普拉塔银器”
-summary: “马黛茶杯、腰带银币、刀鞘和马镫上的锤揲錾花银器，茂密卷叶，点缀小金饰。”
+name: "拉普拉塔银器"
+summary: "马黛茶杯、腰带银币、刀鞘和马镫上的锤揲錾花银器，茂密卷叶，点缀小金饰。"
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
 winsBack: []
 finish: [metallic]

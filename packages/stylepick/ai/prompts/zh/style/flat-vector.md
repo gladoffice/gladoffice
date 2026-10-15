@@ -1,8 +1,8 @@
 ---
 id: flat-vector
 dimension: style
-name: “扁平矢量”
-summary: “简化的几何形，无描边、无渐变，五种颜色和从容的留白。”
+name: "扁平矢量"
+summary: "简化的几何形，无描边、无渐变，五种颜色和从容的留白。"
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

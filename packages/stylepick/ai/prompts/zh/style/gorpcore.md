@@ -1,8 +1,8 @@
 ---
 id: gorpcore
 dimension: style
-name: “山系户外”
-summary: “把户外机能装备穿成日常：格纹尼龙、抓绒、织带和登山扣，橄榄绿、岩石灰和焦橙。”
+name: "山系户外"
+summary: "把户外机能装备穿成日常：格纹尼龙、抓绒、织带和登山扣，橄榄绿、岩石灰和焦橙。"
 swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]

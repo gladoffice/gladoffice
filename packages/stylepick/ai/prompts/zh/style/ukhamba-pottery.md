@@ -1,8 +1,8 @@
 ---
 id: ukhamba-pottery
 dimension: style
-name: “祖鲁黑陶罐”
-summary: “泥条盘筑的圆肚陶罐，磨光后烟熏成黑色，石墨般柔光，肩部有凸点群或刻划人字纹。”
+name: "祖鲁黑陶罐"
+summary: "泥条盘筑的圆肚陶罐，磨光后烟熏成黑色，石墨般柔光，肩部有凸点群或刻划人字纹。"
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]

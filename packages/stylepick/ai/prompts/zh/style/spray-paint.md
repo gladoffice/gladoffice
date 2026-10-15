@@ -1,8 +1,8 @@
 ---
 id: spray-paint
 dimension: style
-name: “喷漆”
-summary: “粗糙墙面上的喷漆：层叠平色、柔和飞雾、几处模板般锐利的边和几道流痕。”
+name: "喷漆"
+summary: "粗糙墙面上的喷漆：层叠平色、柔和飞雾、几处模板般锐利的边和几道流痕。"
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: blaudruck
 dimension: style
-name: “中欧蓝印布”
-summary: “深靛蓝麻布上留白的木模小花、圆点和花边，中欧的防染印花。”
+name: "中欧蓝印布"
+summary: "深靛蓝麻布上留白的木模小花、圆点和花边，中欧的防染印花。"
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]

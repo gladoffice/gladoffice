@@ -1,8 +1,8 @@
 ---
 id: rosemaling
 dimension: style
-name: “挪威玫瑰彩绘”
-summary: “在木头上画流动的C形、S形卷涡、莨苕叶和程式化花朵，用沉稳的民间色。”
+name: "挪威玫瑰彩绘"
+summary: "在木头上画流动的C形、S形卷涡、莨苕叶和程式化花朵，用沉稳的民间色。"
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]

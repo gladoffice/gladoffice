@@ -1,8 +1,8 @@
 ---
 id: nabis
 dimension: style
-name: “纳比派”
-summary: “私密的室内被压平成并置的图案，柔和的宝石色，哑光如纸板上的胶彩。”
+name: "纳比派"
+summary: "私密的室内被压平成并置的图案，柔和的宝石色，哑光如纸板上的胶彩。"
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]

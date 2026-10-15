@@ -1,8 +1,8 @@
 ---
 id: graffiti
 dimension: style
-name: “街头涂鸦”
-summary: “砖墙上的喷漆形块：粗双层轮廓、流淌的颜料和热烈的填色，没有能读的字母。”
+name: "街头涂鸦"
+summary: "砖墙上的喷漆形块：粗双层轮廓、流淌的颜料和热烈的填色，没有能读的字母。"
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]

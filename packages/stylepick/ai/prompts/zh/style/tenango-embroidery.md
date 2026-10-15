@@ -1,8 +1,8 @@
 ---
 id: tenango-embroidery
 dimension: style
-name: “特南戈刺绣”
-summary: “白棉布上满铺动物、鸟和花草，用特南戈交叉针密绣，每个图案一色，没有勾边。”
+name: "特南戈刺绣"
+summary: "白棉布上满铺动物、鸟和花草，用特南戈交叉针密绣，每个图案一色，没有勾边。"
 swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]

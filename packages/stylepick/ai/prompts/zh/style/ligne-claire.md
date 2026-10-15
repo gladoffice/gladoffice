@@ -1,8 +1,8 @@
 ---
 id: ligne-claire
 dimension: style
-name: “欧洲清线漫画”
-summary: “均匀干净的轮廓、平涂颜色和细致的背景，没有排线也没有阴影。”
+name: "欧洲清线漫画"
+summary: "均匀干净的轮廓、平涂颜色和细致的背景，没有排线也没有阴影。"
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]

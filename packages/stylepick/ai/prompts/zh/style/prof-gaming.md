@@ -1,8 +1,8 @@
 ---
 id: prof-gaming
 dimension: style
-name: “游戏行业”
-summary: “戏剧化的主视觉、发光效果和暗底上的粗大标题字，一切围绕一个游戏世界展开。”
+name: "游戏行业"
+summary: "戏剧化的主视觉、发光效果和暗底上的粗大标题字，一切围绕一个游戏世界展开。"
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]

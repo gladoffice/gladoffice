@@ -1,8 +1,8 @@
 ---
 id: spring
 dimension: motion
-name: “弹”
-summary: “从0.96缩放到1，带一点过冲，450毫秒。”
+name: "弹"
+summary: "从0.96缩放到1，带一点过冲，450毫秒。"
 ---
 
 ## 怎么用

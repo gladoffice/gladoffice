@@ -1,8 +1,8 @@
 ---
 id: biedermeier
 dimension: style
-name: “毕德麦雅风格”
-summary: “安静的居家小屋：浅色樱桃木和桦木家具，简单弧线，条纹墙纸，柔和的绿与奶油黄。”
+name: "毕德麦雅风格"
+summary: "安静的居家小屋：浅色樱桃木和桦木家具，简单弧线，条纹墙纸，柔和的绿与奶油黄。"
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]

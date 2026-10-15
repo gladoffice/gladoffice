@@ -1,8 +1,8 @@
 ---
 id: blind-emboss
 dimension: style
-name: “无色压凸”
-summary: “不用油墨，把图形从厚白纸上压凸出来，只在侧光下靠浮雕边缘的柔和阴影显形。”
+name: "无色压凸"
+summary: "不用油墨，把图形从厚白纸上压凸出来，只在侧光下靠浮雕边缘的柔和阴影显形。"
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
 winsBack: []
 finish: [matte]

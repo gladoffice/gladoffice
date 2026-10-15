@@ -1,8 +1,8 @@
 ---
 id: hudson-river
 dimension: style
-name: “哈德逊河画派”
-summary: “从岩台俯瞰的辽阔河谷，前景细腻，远方笼着金色雾霭。”
+name: "哈德逊河画派"
+summary: "从岩台俯瞰的辽阔河谷，前景细腻，远方笼着金色雾霭。"
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]

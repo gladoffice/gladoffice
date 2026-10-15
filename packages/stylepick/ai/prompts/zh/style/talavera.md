@@ -1,8 +1,8 @@
 ---
 id: talavera
 dimension: style
-name: “塔拉韦拉陶”
-summary: “锡釉陶器：乳白釉面上厚涂钴蓝，配黄、绿的民间花样。”
+name: "塔拉韦拉陶"
+summary: "锡釉陶器：乳白釉面上厚涂钴蓝，配黄、绿的民间花样。"
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]

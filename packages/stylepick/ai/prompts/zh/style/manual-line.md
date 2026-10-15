@@ -1,8 +1,8 @@
 ---
 id: manual-line
 dimension: style
-name: “说明书线图”
-summary: “粗细统一、无明暗的轮廓线，简化的物体，用粗箭头在白底上标出每一步。”
+name: "说明书线图"
+summary: "粗细统一、无明暗的轮廓线，简化的物体，用粗箭头在白底上标出每一步。"
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]

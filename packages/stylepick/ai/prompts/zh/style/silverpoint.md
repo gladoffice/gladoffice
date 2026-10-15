@@ -1,8 +1,8 @@
 ---
 id: silverpoint
 dimension: style
-name: “银尖笔素描”
-summary: “金属笔在有底色的涂层纸上画出发丝般的灰线，靠细密的平行排线塑形，从不到黑。”
+name: "银尖笔素描"
+summary: "金属笔在有底色的涂层纸上画出发丝般的灰线，靠细密的平行排线塑形，从不到黑。"
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]

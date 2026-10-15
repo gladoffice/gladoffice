@@ -1,8 +1,8 @@
 ---
 id: lit-epic
 dimension: style
-name: “史诗”
-summary: “浩瀚的海、山与天空铺成长长的横幅，渺小的行旅者置身英雄的尺度中。”
+name: "史诗"
+summary: "浩瀚的海、山与天空铺成长长的横幅，渺小的行旅者置身英雄的尺度中。"
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
 winsBack: []
 finish: [matte]

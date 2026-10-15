@@ -1,8 +1,8 @@
 ---
 id: gallery
 dimension: layout
-name: “图像主导”
-summary: “图片占约八成；文字缩成角落里的一小组。”
+name: "图像主导"
+summary: "图片占约八成；文字缩成角落里的一小组。"
 ---
 
 ## 怎么用

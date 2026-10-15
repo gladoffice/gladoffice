@@ -1,8 +1,8 @@
 ---
 id: lianhuanhua
 dimension: style
-name: “连环画”
-summary: “钢笔细线加排线，黑墨落在米白纸上，构图像电影镜头，一页一幅。”
+name: "连环画"
+summary: "钢笔细线加排线，黑墨落在米白纸上，构图像电影镜头，一页一幅。"
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
 winsBack: []
 finish: [matte]

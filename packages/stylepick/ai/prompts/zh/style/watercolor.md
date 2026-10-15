@@ -1,8 +1,8 @@
 ---
 id: watercolor
 dimension: style
-name: “透明水彩”
-summary: “白纸上透明、湿润的水彩，有水渍、晕边，留白处就是光。”
+name: "透明水彩"
+summary: "白纸上透明、湿润的水彩，有水渍、晕边，留白处就是光。"
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]

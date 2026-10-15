@@ -1,8 +1,8 @@
 ---
 id: fuse-beads
 dimension: style
-name: “拼豆”
-summary: “塑料管珠排在方格板上用熨斗烫合，拼成鲜艳的像素图，每颗豆中间有孔。”
+name: "拼豆"
+summary: "塑料管珠排在方格板上用熨斗烫合，拼成鲜艳的像素图，每颗豆中间有孔。"
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
 winsBack: []
 finish: [matte]

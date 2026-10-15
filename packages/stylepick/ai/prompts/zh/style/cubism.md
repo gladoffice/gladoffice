@@ -1,8 +1,8 @@
 ---
 id: cubism
 dimension: style
-name: “立体主义”
-summary: “物件被拆成重叠的切面，同时从几个角度看，用低饱和的赭石和灰。”
+name: "立体主义"
+summary: "物件被拆成重叠的切面，同时从几个角度看，用低饱和的赭石和灰。"
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]

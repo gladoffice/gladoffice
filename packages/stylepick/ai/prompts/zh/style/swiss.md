@@ -1,8 +1,8 @@
 ---
 id: swiss
 dimension: style
-name: “瑞士国际主义”
-summary: “严格的网格、不对称的平衡、裁成块的摄影和冷静的克制。”
+name: "瑞士国际主义"
+summary: "严格的网格、不对称的平衡、裁成块的摄影和冷静的克制。"
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]

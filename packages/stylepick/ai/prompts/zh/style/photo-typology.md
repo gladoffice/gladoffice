@@ -1,8 +1,8 @@
 ---
 id: photo-typology
 dimension: style
-name: “类型学网格摄影”
-summary: “同类事物的正面照片排成网格：一样的平光、一样的取景、一样的距离。”
+name: "类型学网格摄影"
+summary: "同类事物的正面照片排成网格：一样的平光、一样的取景、一样的距离。"
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-cybersecurity
 dimension: style
-name: “网络安全”
-summary: “深藏青底色、冷蓝配一种警示色、网络拓扑图，数据比插画占更多位置。”
+name: "网络安全"
+summary: "深藏青底色、冷蓝配一种警示色、网络拓扑图，数据比插画占更多位置。"
 swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]

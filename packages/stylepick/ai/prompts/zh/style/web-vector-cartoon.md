@@ -1,8 +1,8 @@
 ---
 id: web-vector-cartoon
 dimension: style
-name: “2000年代初网页矢量动画”
-summary: “矢量木偶：粗而均匀的轮廓线、平涂加简单线性渐变，背后是呆板的分层背景。”
+name: "2000年代初网页矢量动画"
+summary: "矢量木偶：粗而均匀的轮廓线、平涂加简单线性渐变，背后是呆板的分层背景。"
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
 winsBack: [svg-illustration]
 finish: [matte]

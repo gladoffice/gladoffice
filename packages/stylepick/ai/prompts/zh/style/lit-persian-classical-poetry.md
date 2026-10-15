@@ -1,8 +1,8 @@
 ---
 id: lit-persian-classical-poetry
 dimension: style
-name: “波斯古典诗歌”
-summary: “深色亮漆上近景画一枝玫瑰和一只夜莺，细金线勾叶脉，漆面带细微裂纹。”
+name: "波斯古典诗歌"
+summary: "深色亮漆上近景画一枝玫瑰和一只夜莺，细金线勾叶脉，漆面带细微裂纹。"
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
 finish: [metallic]

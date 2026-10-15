@@ -1,8 +1,8 @@
 ---
 id: vejigante-mask
 dimension: style
-name: “维希甘特狂欢面具”
-summary: “纸浆面具上长满弯角，涂满红、黄、黑、绿的圆点和条纹，挂在墙上当物件。”
+name: "维希甘特狂欢面具"
+summary: "纸浆面具上长满弯角，涂满红、黄、黑、绿的圆点和条纹，挂在墙上当物件。"
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
 winsBack: []
 finish: [matte]

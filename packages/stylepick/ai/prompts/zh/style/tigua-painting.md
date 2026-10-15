@@ -1,8 +1,8 @@
 ---
 id: tigua-painting
 dimension: style
-name: “蒂瓜羊皮画”
-summary: “羊皮亮漆画：拼布田块、雪顶火山、农舍、美洲驼和安第斯神鹫，细小清晰。”
+name: "蒂瓜羊皮画"
+summary: "羊皮亮漆画：拼布田块、雪顶火山、农舍、美洲驼和安第斯神鹫，细小清晰。"
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]

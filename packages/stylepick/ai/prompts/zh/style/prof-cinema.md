@@ -1,8 +1,8 @@
 ---
 id: prof-cinema
 dimension: style
-name: “电影院”
-summary: “深色底、丝绒红和门廊灯泡的暖金色，粗壮的节目海报字体，清楚的场次表是核心。”
+name: "电影院"
+summary: "深色底、丝绒红和门廊灯泡的暖金色，粗壮的节目海报字体，清楚的场次表是核心。"
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]

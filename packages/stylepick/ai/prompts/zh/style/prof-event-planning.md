@@ -1,8 +1,8 @@
 ---
 id: prof-event-planning
 dimension: style
-name: “活动策划”
-summary: “俯拍的情绪板、布样和平面图，再接布置好的场地在傍晚暖光里的样子。”
+name: "活动策划"
+summary: "俯拍的情绪板、布样和平面图，再接布置好的场地在傍晚暖光里的样子。"
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]

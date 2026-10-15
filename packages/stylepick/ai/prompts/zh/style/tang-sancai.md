@@ -1,8 +1,8 @@
 ---
 id: tang-sancai
 dimension: style
-name: “唐三彩”
-summary: “琥珀黄、绿和米白的铅釉在模制陶器上彼此流淌，釉面光亮，底足露胎。”
+name: "唐三彩"
+summary: "琥珀黄、绿和米白的铅釉在模制陶器上彼此流淌，釉面光亮，底足露胎。"
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]

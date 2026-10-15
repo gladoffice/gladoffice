@@ -1,8 +1,8 @@
 ---
 id: prof-jewelry
 dimension: style
-name: “珠宝”
-summary: “深色中性底上闪光克制的微距照片，金属与宝石的颜色，细致的字体，每件作品四周留宽。”
+name: "珠宝"
+summary: "深色中性底上闪光克制的微距照片，金属与宝石的颜色，细致的字体，每件作品四周留宽。"
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
 winsBack: []
 finish: [matte]

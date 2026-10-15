@@ -1,8 +1,8 @@
 ---
 id: balloon
 dimension: style
-name: “气球造型”
-summary: “用长条气球拧出的主体：一节节光亮的香肠段、糖果般鲜艳的颜色、关节处紧紧拧结。”
+name: "气球造型"
+summary: "用长条气球拧出的主体：一节节光亮的香肠段、糖果般鲜艳的颜色、关节处紧紧拧结。"
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
 winsBack: []
 finish: [matte]

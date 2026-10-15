@@ -1,8 +1,8 @@
 ---
 id: grunge
 dimension: style
-name: “90年代垃圾摇滚”
-summary: “反差拉满的复印纹理、撕边纸片和胶带层层叠压，以脏黑与报纸灰为主。”
+name: "90年代垃圾摇滚"
+summary: "反差拉满的复印纹理、撕边纸片和胶带层层叠压，以脏黑与报纸灰为主。"
 swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]

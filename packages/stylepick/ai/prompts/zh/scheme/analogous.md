@@ -1,8 +1,8 @@
 ---
 id: analogous
 dimension: scheme
-name: “类似色”
-summary: “主色加左右相邻30到60度的两个色。”
+name: "类似色"
+summary: "主色加左右相邻30到60度的两个色。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: futurism
 dimension: style
-name: “未来主义”
-summary: “看得见的速度：形体错位重叠，被斜向的力线切开，热红配钢灰。”
+name: "未来主义"
+summary: "看得见的速度：形体错位重叠，被斜向的力线切开，热红配钢灰。"
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
 winsBack: []
 finish: [matte]

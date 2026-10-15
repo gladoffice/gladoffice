@@ -1,8 +1,8 @@
 ---
 id: oil-classical
 dimension: style
-name: “古典油画罩染”
-summary: “薄层罩染、过渡平滑、带暖色光油的光泽，古典大师的路子。”
+name: "古典油画罩染"
+summary: "薄层罩染、过渡平滑、带暖色光油的光泽，古典大师的路子。"
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]

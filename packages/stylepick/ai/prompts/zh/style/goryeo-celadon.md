@@ -1,8 +1,8 @@
 ---
 id: goryeo-celadon
 dimension: style
-name: “高丽镶嵌青瓷”
-summary: “翠青釉下，白土和黑土镶嵌出仙鹤、云纹和花草。”
+name: "高丽镶嵌青瓷"
+summary: "翠青釉下，白土和黑土镶嵌出仙鹤、云纹和花草。"
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: kolam
 dimension: style
-name: “科拉姆点阵绕线画”
-summary: “白色米粉线绕着点阵盘成一个连续、对称的结，画在扫净的深色地面上。”
+name: "科拉姆点阵绕线画"
+summary: "白色米粉线绕着点阵盘成一个连续、对称的结，画在扫净的深色地面上。"
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
 winsBack: []
 finish: [matte]

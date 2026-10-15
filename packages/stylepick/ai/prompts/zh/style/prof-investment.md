@@ -1,8 +1,8 @@
 ---
 id: prof-investment
 dimension: style
-name: “投资与资管”
-summary: “深绿或藏青、沉稳的衬线标题、严格网格上的细线图表，用安静的建筑代替交易屏幕。”
+name: "投资与资管"
+summary: "深绿或藏青、沉稳的衬线标题、严格网格上的细线图表，用安静的建筑代替交易屏幕。"
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]

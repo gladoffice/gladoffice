@@ -1,8 +1,8 @@
 ---
 id: sahel-earthen-architecture
 dimension: style
-name: “萨赫勒土坯建筑”
-summary: “手抹的赭色泥墙、伸出墙面的棕榈木梁和锥形尖顶，在强光下投出硬朗的影子。”
+name: "萨赫勒土坯建筑"
+summary: "手抹的赭色泥墙、伸出墙面的棕榈木梁和锥形尖顶，在强光下投出硬朗的影子。"
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]

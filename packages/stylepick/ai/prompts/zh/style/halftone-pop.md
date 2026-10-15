@@ -1,8 +1,8 @@
 ---
 id: halftone-pop
 dimension: style
-name: “波普半调网点”
-summary: “大颗可见的半调网点、浓烈的平涂和粗黑线，带漫画印刷的劲头。”
+name: "波普半调网点"
+summary: "大颗可见的半调网点、浓烈的平涂和粗黑线，带漫画印刷的劲头。"
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]

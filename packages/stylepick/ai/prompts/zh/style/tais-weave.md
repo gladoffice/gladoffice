@@ -1,8 +1,8 @@
 ---
 id: tais-weave
 dimension: style
-name: “帝汶泰斯织布”
-summary: “腰机织的棉布：红、靛、黑长条纹，间以窄窄的絣染钩纹与菱纹带。”
+name: "帝汶泰斯织布"
+summary: "腰机织的棉布：红、靛、黑长条纹，间以窄窄的絣染钩纹与菱纹带。"
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]

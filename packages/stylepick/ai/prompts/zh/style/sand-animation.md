@@ -1,8 +1,8 @@
 ---
 id: sand-animation
 dimension: style
-name: “沙画动画”
-summary: “在背光玻璃台上用手指画沙：薄处透出暖琥珀色光，厚处是深色颗粒团块，边缘柔软。”
+name: "沙画动画"
+summary: "在背光玻璃台上用手指画沙：薄处透出暖琥珀色光，厚处是深色颗粒团块，边缘柔软。"
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]

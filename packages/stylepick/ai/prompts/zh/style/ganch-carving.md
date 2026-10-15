@@ -1,8 +1,8 @@
 ---
 id: ganch-carving
 dimension: style
-name: “刚奇石膏雕”
-summary: “白色石膏黏土灰泥上深刻缠枝花和团花，凹处投下清晰的阴影，点缀淡蓝和金。”
+name: "刚奇石膏雕"
+summary: "白色石膏黏土灰泥上深刻缠枝花和团花，凹处投下清晰的阴影，点缀淡蓝和金。"
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]

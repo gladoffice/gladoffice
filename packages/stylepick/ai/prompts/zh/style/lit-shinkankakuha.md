@@ -1,8 +1,8 @@
 ---
 id: lit-shinkankakuha
 dimension: style
-name: “新感觉派”
-summary: “二十年代东京电车、无字的发光招牌和百货橱窗，剪成蒙太奇条带，配锐利的感官特写。”
+name: "新感觉派"
+summary: "二十年代东京电车、无字的发光招牌和百货橱窗，剪成蒙太奇条带，配锐利的感官特写。"
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]

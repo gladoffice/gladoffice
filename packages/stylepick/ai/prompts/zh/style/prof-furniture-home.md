@@ -1,8 +1,8 @@
 ---
 id: prof-furniture-home
 dimension: style
-name: “家具与家居”
-summary: “暖日光下的整间场景配白底抠图单品，暖中性色，目录网格上总写着名称、尺寸和价格。”
+name: "家具与家居"
+summary: "暖日光下的整间场景配白底抠图单品，暖中性色，目录网格上总写着名称、尺寸和价格。"
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]

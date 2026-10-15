@@ -1,8 +1,8 @@
 ---
 id: bistre-wash
 dimension: style
-name: “鹅毛笔棕墨淡彩”
-summary: “米色纸上，鹅毛笔快速勾出棕色线条，再用同一种墨大片淡染，亮处留纸。”
+name: "鹅毛笔棕墨淡彩"
+summary: "米色纸上，鹅毛笔快速勾出棕色线条，再用同一种墨大片淡染，亮处留纸。"
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]

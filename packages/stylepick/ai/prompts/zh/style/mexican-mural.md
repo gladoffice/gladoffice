@@ -1,8 +1,8 @@
 ---
 id: mexican-mural
 dimension: style
-name: “墨西哥壁画运动”
-summary: “纪念碑般的圆厚形体、温暖的土色调和墙面的尺度。”
+name: "墨西哥壁画运动"
+summary: "纪念碑般的圆厚形体、温暖的土色调和墙面的尺度。"
 swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]

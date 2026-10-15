@@ -1,8 +1,8 @@
 ---
 id: harakeke-weaving
 dimension: style
-name: “新西兰麻编织”
-summary: “新西兰麻编成的平面：金绿、米白和黑三色，斜向方格和阶梯斜纹。”
+name: "新西兰麻编织"
+summary: "新西兰麻编成的平面：金绿、米白和黑三色，斜向方格和阶梯斜纹。"
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]

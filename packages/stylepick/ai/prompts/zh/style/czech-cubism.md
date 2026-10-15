@@ -1,8 +1,8 @@
 ---
 id: czech-cubism
 dimension: style
-name: “捷克立体主义”
-summary: “像水晶一样折叠的棱面，金字塔与斜脊，在侧光下投出锐利的三角形阴影。”
+name: "捷克立体主义"
+summary: "像水晶一样折叠的棱面，金字塔与斜脊，在侧光下投出锐利的三角形阴影。"
 swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: geo-abstract
 dimension: style
-name: “抽象几何”
-summary: “圆、半圆、矩形和粗线条，三原色加黑，平涂、有力。”
+name: "抽象几何"
+summary: "圆、半圆、矩形和粗线条，三原色加黑，平涂、有力。"
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: kalamkari
 dimension: style
-name: “卡拉姆卡里”
-summary: “笔绘黑线勾形，填茜草红、靛蓝和芥末黄，布满本色棉布的繁密花纹。”
+name: "卡拉姆卡里"
+summary: "笔绘黑线勾形，填茜草红、靛蓝和芥末黄，布满本色棉布的繁密花纹。"
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]

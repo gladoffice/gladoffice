@@ -1,8 +1,8 @@
 ---
 id: zulu-beadwork
 dimension: style
-name: “祖鲁串珠”
-summary: “白珠底的平展串珠片，尖三角、菱形和条纹组成鲜明色块。”
+name: "祖鲁串珠"
+summary: "白珠底的平展串珠片，尖三角、菱形和条纹组成鲜明色块。"
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
 winsBack: []
 finish: [matte]

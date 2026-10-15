@@ -1,8 +1,8 @@
 ---
 id: prof-driving-school
 dimension: style
-name: “驾校”
-summary: “交通标志的红黄蓝、粗壮的窄体字和标志式图标，套餐和价格排成大色块。”
+name: "驾校"
+summary: "交通标志的红黄蓝、粗壮的窄体字和标志式图标，套餐和价格排成大色块。"
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
 winsBack: []
 finish: [matte]

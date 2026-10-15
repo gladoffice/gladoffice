@@ -1,8 +1,8 @@
 ---
 id: post-apocalyptic
 dimension: style
-name: “末世废土”
-summary: “被杂草和尘沙收回的废墟，生锈的机器和废料搭的棚屋，头顶是昏黄的天。”
+name: "末世废土"
+summary: "被杂草和尘沙收回的废墟，生锈的机器和废料搭的棚屋，头顶是昏黄的天。"
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]

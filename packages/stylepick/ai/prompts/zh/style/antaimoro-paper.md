@@ -1,8 +1,8 @@
 ---
 id: antaimoro-paper
 dimension: style
-name: “安泰莫罗花草纸”
-summary: “树皮纤维手工纸，干花和叶片压进纸里，毛边，奶油色配褪淡的花瓣色。”
+name: "安泰莫罗花草纸"
+summary: "树皮纤维手工纸，干花和叶片压进纸里，毛边，奶油色配褪淡的花瓣色。"
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]

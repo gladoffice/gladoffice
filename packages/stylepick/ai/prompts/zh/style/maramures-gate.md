@@ -1,8 +1,8 @@
 ---
 id: maramures-gate
 dimension: style
-name: “马拉穆列什木门”
-summary: “木瓦小顶下的巨大风化橡木门楼，门柱从上到下浮雕绳纹、太阳花结和折线。”
+name: "马拉穆列什木门"
+summary: "木瓦小顶下的巨大风化橡木门楼，门柱从上到下浮雕绳纹、太阳花结和折线。"
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]

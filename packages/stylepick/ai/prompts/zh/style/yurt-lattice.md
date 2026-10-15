@@ -1,8 +1,8 @@
 ---
 id: yurt-lattice
 dimension: style
-name: “毡房木构”
-summary: “红漆柳木网格墙和放射状的椽杆升向圆形天窗，周身缠着红、赭、黑的编织带。”
+name: "毡房木构"
+summary: "红漆柳木网格墙和放射状的椽杆升向圆形天窗，周身缠着红、赭、黑的编织带。"
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]

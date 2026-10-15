@@ -1,8 +1,8 @@
 ---
 id: nsukka-school
 dimension: style
-name: “恩苏卡画派”
-summary: “稀疏而起伏的曲线与螺旋，黑墨或土色，漂浮在大片空白里。”
+name: "恩苏卡画派"
+summary: "稀疏而起伏的曲线与螺旋，黑墨或土色，漂浮在大片空白里。"
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
 winsBack: []
 finish: [matte]

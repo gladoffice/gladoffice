@@ -1,8 +1,8 @@
 ---
 id: phulkari
 dimension: style
-name: “普尔卡里刺绣”
-summary: “未加捻的丝线以长长的织补针排出几何菱形，在粗糙的铁锈红棉布上闪着光。”
+name: "普尔卡里刺绣"
+summary: "未加捻的丝线以长长的织补针排出几何菱形，在粗糙的铁锈红棉布上闪着光。"
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]

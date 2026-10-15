@@ -1,8 +1,8 @@
 ---
 id: lit-golden-age-sf
 dimension: style
-name: “黄金时代科幻”
-summary: “太空时代的平装书封面画：带尾翼的银色火箭、环状行星、自信的橙蓝天空。”
+name: "黄金时代科幻"
+summary: "太空时代的平装书封面画：带尾翼的银色火箭、环状行星、自信的橙蓝天空。"
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
 winsBack: []
 finish: [matte]

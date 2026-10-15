@@ -1,8 +1,8 @@
 ---
 id: color
 dimension: base
-name: “配色”
-summary: “可读的对比度是硬性的；配色习惯让位于所选的配色。”
+name: "配色"
+summary: "可读的对比度是硬性的；配色习惯让位于所选的配色。"
 ---
 
 ## 必须

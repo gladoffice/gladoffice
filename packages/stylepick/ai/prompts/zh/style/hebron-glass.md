@@ -1,8 +1,8 @@
 ---
 id: hebron-glass
 dimension: style
-name: “希伯伦吹制玻璃”
-summary: “手工吹制的钴蓝、松石绿与琥珀色玻璃，满含气泡，迎光发亮。”
+name: "希伯伦吹制玻璃"
+summary: "手工吹制的钴蓝、松石绿与琥珀色玻璃，满含气泡，迎光发亮。"
 swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]

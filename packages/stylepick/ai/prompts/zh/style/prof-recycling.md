@@ -1,8 +1,8 @@
 ---
 id: prof-recycling
 dimension: style
-name: “环保与回收”
-summary: “叶绿和土色印在再生纸纹理上，分拣材料特写、循环流程图，每类垃圾一种固定颜色。”
+name: "环保与回收"
+summary: "叶绿和土色印在再生纸纹理上，分拣材料特写、循环流程图，每类垃圾一种固定颜色。"
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
 winsBack: []
 finish: [matte]

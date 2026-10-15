@@ -1,8 +1,8 @@
 ---
 id: upa
 dimension: style
-name: “50年代简约动画”
-summary: “平面、带棱角的简化形体，色块故意错开细线，背景只有一两块颜色。”
+name: "50年代简约动画"
+summary: "平面、带棱角的简化形体，色块故意错开细线，背景只有一两块颜色。"
 swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]

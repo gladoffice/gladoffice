@@ -1,8 +1,8 @@
 ---
 id: barniz-de-pasto
 dimension: style
-name: “帕斯托树脂漆”
-summary: “木器上贴着拉成薄膜的彩色树脂，刀刻出平面的鸟、花和几何边，部分衬银箔。”
+name: "帕斯托树脂漆"
+summary: "木器上贴着拉成薄膜的彩色树脂，刀刻出平面的鸟、花和几何边，部分衬银箔。"
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]

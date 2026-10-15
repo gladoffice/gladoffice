@@ -1,8 +1,8 @@
 ---
 id: bannai-brickwork
 dimension: style
-name: “釉砖砌纹”
-summary: “土黄砖墙里嵌入松石绿和深蓝的釉砖，顺着砖缝砌出巨大的阶梯回纹和菱形。”
+name: "釉砖砌纹"
+summary: "土黄砖墙里嵌入松石绿和深蓝的釉砖，顺着砖缝砌出巨大的阶梯回纹和菱形。"
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]

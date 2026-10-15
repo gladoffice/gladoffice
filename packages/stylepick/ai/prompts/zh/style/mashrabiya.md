@@ -1,8 +1,8 @@
 ---
 id: mashrabiya
 dimension: style
-name: “马什拉比亚木格窗”
-summary: “车削木珠串成的密格窗屏，把强烈日光筛成细碎的光点。”
+name: "马什拉比亚木格窗"
+summary: "车削木珠串成的密格窗屏，把强烈日光筛成细碎的光点。"
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lacquer
 dimension: style
-name: “漆画”
-summary: “层层黑漆朱漆研磨推光如镜，嵌碎蛋壳与金箔。”
+name: "漆画"
+summary: "层层黑漆朱漆研磨推光如镜，嵌碎蛋壳与金箔。"
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]

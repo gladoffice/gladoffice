@@ -1,8 +1,8 @@
 ---
 id: prof-bookstore
 dimension: style
-name: “书店”
-summary: “木书架、手写推荐卡、盖章的牛皮纸袋，还有读书椅上方的一盏灯。”
+name: "书店"
+summary: "木书架、手写推荐卡、盖章的牛皮纸袋，还有读书椅上方的一盏灯。"
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
 winsBack: []
 finish: [matte]

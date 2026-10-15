@@ -1,8 +1,8 @@
 ---
 id: prof-human-resources
 dimension: style
-name: “人力资源”
-summary: “暖白底配珊瑚色和蓝绿、亲和的圆体字、自然抓拍的办公照，制度排成清楚的步骤。”
+name: "人力资源"
+summary: "暖白底配珊瑚色和蓝绿、亲和的圆体字、自然抓拍的办公照，制度排成清楚的步骤。"
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
 winsBack: []
 finish: [matte]

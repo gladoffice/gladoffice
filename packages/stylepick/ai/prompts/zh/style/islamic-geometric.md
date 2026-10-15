@@ -1,8 +1,8 @@
 ---
 id: islamic-geometric
 dimension: style
-name: “伊斯兰几何纹”
-summary: “在圆规网格上构造的交织星形和花结，满铺无缝，绿松石蓝、钴蓝和白。”
+name: "伊斯兰几何纹"
+summary: "在圆规网格上构造的交织星形和花结，满铺无缝，绿松石蓝、钴蓝和白。"
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]

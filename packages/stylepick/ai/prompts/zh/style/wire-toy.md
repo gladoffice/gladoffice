@@ -1,8 +1,8 @@
 ---
 id: wire-toy
 dimension: style
-name: “铁丝玩具车”
-summary: “铁丝在空中画出车子：镂空框架、瓶盖轮子、长长的方向杆，接头缠着彩色塑料条。”
+name: "铁丝玩具车"
+summary: "铁丝在空中画出车子：镂空框架、瓶盖轮子、长长的方向杆，接头缠着彩色塑料条。"
 swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]

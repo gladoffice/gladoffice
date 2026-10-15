@@ -1,8 +1,8 @@
 ---
 id: bobbin-lace
 dimension: style
-name: “棒槌花边”
-summary: “细白亚麻线编结成密实纹样，衬在通透网底上，扇贝形花边，平铺在深色丝绒上。”
+name: "棒槌花边"
+summary: "细白亚麻线编结成密实纹样，衬在通透网底上，扇贝形花边，平铺在深色丝绒上。"
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]

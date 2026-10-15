@@ -1,8 +1,8 @@
 ---
 id: boho
 dimension: style
-name: “波西米亚风”
-summary: “叠铺的地毯、绳结挂毯、藤编、陶盆和干蒲苇，暖锈红、沙色和橄榄绿。”
+name: "波西米亚风"
+summary: "叠铺的地毯、绳结挂毯、藤编、陶盆和干蒲苇，暖锈红、沙色和橄榄绿。"
 swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
 winsBack: []
 finish: [matte]

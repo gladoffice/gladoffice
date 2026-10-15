@@ -1,8 +1,8 @@
 ---
 id: newsprint
 dimension: style
-name: “报纸网点”
-summary: “泛黄新闻纸上单一黑色的粗网点，墨点洇开、背面透印、网屏略虚。”
+name: "报纸网点"
+summary: "泛黄新闻纸上单一黑色的粗网点，墨点洇开、背面透印、网屏略虚。"
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: signature-shader
 dimension: motion
-name: “着色器表面或背景”
-summary: “用片元着色器做一块活的表面或背景。”
+name: "着色器表面或背景"
+summary: "用片元着色器做一块活的表面或背景。"
 ---
 
 ## 怎么用

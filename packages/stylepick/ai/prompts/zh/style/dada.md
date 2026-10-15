@@ -1,8 +1,8 @@
 ---
 id: dada
 dimension: style
-name: “达达”
-summary: “荒诞的照片蒙太奇：剪碎的网点照片、版画和机器零件，比例错乱，歪着粘上。”
+name: "达达"
+summary: "荒诞的照片蒙太奇：剪碎的网点照片、版画和机器零件，比例错乱，歪着粘上。"
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]

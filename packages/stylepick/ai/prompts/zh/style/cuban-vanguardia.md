@@ -1,8 +1,8 @@
 ---
 id: cuban-vanguardia
 dimension: style
-name: “古巴先锋派”
-summary: “热带立体主义：碎裂块面里交织半月形彩窗、锻铁花栏和棕榈，青绿、明黄与珊瑚红。”
+name: "古巴先锋派"
+summary: "热带立体主义：碎裂块面里交织半月形彩窗、锻铁花栏和棕榈，青绿、明黄与珊瑚红。"
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]

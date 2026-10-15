@@ -1,8 +1,8 @@
 ---
 id: dark-fantasy
 dimension: style
-name: “黑暗奇幻”
-summary: “废墟、扭曲的树和冷雾，低饱和的灰绿，一处暗淡余烬红，微弱的散光。”
+name: "黑暗奇幻"
+summary: "废墟、扭曲的树和冷雾，低饱和的灰绿，一处暗淡余烬红，微弱的散光。"
 swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]

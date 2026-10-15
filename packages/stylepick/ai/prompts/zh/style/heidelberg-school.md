@@ -1,8 +1,8 @@
 ---
 id: heidelberg-school
 dimension: style
-name: “海德堡画派”
-summary: “干草与桉树上刺眼的户外阳光：金黄草色、淡紫阴影和远处的蓝色热雾。”
+name: "海德堡画派"
+summary: "干草与桉树上刺眼的户外阳光：金黄草色、淡紫阴影和远处的蓝色热雾。"
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]

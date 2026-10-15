@@ -1,8 +1,8 @@
 ---
 id: synthwave
 dimension: style
-name: “合成波”
-summary: “霓虹品红和青、镀铬、激光网格地平线，以及夜里的条纹落日。”
+name: "合成波"
+summary: "霓虹品红和青、镀铬、激光网格地平线，以及夜里的条纹落日。"
 swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [chrome, gradient]

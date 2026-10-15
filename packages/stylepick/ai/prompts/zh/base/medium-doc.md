@@ -1,8 +1,8 @@
 ---
 id: medium-doc
 dimension: base
-name: “文档”
-summary: “报告、信件和印刷页面的规则。”
+name: "文档"
+summary: "报告、信件和印刷页面的规则。"
 ---
 
 ## 必须

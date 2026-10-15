@@ -1,8 +1,8 @@
 ---
 id: khokhloma
 dimension: style
-name: “霍赫洛玛漆绘”
-summary: “暖金色漆底上，用红与黑画盘旋的浆果、叶子和草茎卷。”
+name: "霍赫洛玛漆绘"
+summary: "暖金色漆底上，用红与黑画盘旋的浆果、叶子和草茎卷。"
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]

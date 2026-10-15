@@ -1,8 +1,8 @@
 ---
 id: nature-artificial
 dimension: temperament
-name: “人造”
-summary: “制造的、设计出来的、合成的：塑料、屏幕、玻璃和精确的几何。”
+name: "人造"
+summary: "制造的、设计出来的、合成的：塑料、屏幕、玻璃和精确的几何。"
 ---
 
 ## 语气与光线

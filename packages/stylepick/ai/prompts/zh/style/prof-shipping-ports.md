@@ -1,8 +1,8 @@
 ---
 id: prof-shipping-ports
 dimension: style
-name: “航运与港口”
-summary: “深藏青、信号橙和钢灰，俯拍的集装箱堆场，大号航线数字铺在横向宽幅的版面上。”
+name: "航运与港口"
+summary: "深藏青、信号橙和钢灰，俯拍的集装箱堆场，大号航线数字铺在横向宽幅的版面上。"
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]

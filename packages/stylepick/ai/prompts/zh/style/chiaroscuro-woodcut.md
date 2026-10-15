@@ -1,8 +1,8 @@
 ---
 id: chiaroscuro-woodcut
 dimension: style
-name: “明暗套色木刻”
-summary: “同一色相的三四块木版叠印出深浅层次，高光处刻掉见纸。”
+name: "明暗套色木刻"
+summary: "同一色相的三四块木版叠印出深浅层次，高光处刻掉见纸。"
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
 winsBack: []
 finish: [matte]

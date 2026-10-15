@@ -1,8 +1,8 @@
 ---
 id: prof-outdoor
 dimension: style
-name: “户外装备”
-summary: “山野和步道摄影、大地色配一种亮色，以及粗粝、真实的质感。”
+name: "户外装备"
+summary: "山野和步道摄影、大地色配一种亮色，以及粗粝、真实的质感。"
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]

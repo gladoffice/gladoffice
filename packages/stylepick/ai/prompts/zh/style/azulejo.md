@@ -1,8 +1,8 @@
 ---
 id: azulejo
 dimension: style
-name: “葡萄牙瓷砖”
-summary: “白釉方砖上钴蓝绘制的场景，砖缝网格始终看得见。”
+name: "葡萄牙瓷砖"
+summary: "白釉方砖上钴蓝绘制的场景，砖缝网格始终看得见。"
 swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]

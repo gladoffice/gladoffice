@@ -1,8 +1,8 @@
 ---
 id: lit-autofiction
 dimension: style
-name: “自小说”
-summary: “出租屋里杂乱的书桌、扣着的手机、吃了一半的饭，平淡日光像随手快照。”
+name: "自小说"
+summary: "出租屋里杂乱的书桌、扣着的手机、吃了一半的饭，平淡日光像随手快照。"
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
 winsBack: []
 finish: [matte]

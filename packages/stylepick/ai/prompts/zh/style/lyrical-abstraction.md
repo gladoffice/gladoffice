@@ -1,8 +1,8 @@
 ---
 id: lyrical-abstraction
 dimension: style
-name: “抒情抽象”
-summary: “稀薄的颜料倒入生画布、渗染开来，半透明的色层边缘柔和晕开。”
+name: "抒情抽象"
+summary: "稀薄的颜料倒入生画布、渗染开来，半透明的色层边缘柔和晕开。"
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]

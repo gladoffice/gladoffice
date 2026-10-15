@@ -1,8 +1,8 @@
 ---
 id: medium-app
 dimension: base
-name: “手机App”
-summary: “App界面的可用性规则。”
+name: "手机App"
+summary: "App界面的可用性规则。"
 ---
 
 ## 必须

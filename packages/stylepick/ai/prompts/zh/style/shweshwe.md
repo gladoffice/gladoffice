@@ -1,8 +1,8 @@
 ---
 id: shweshwe
 dimension: style
-name: “南非蓝印花布”
-summary: “靛蓝、棕或红底棉布上的白色细小几何拔染图案，清晰规整。”
+name: "南非蓝印花布"
+summary: "靛蓝、棕或红底棉布上的白色细小几何拔染图案，清晰规整。"
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]

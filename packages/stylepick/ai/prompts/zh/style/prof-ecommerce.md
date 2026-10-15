@@ -1,8 +1,8 @@
 ---
 id: prof-ecommerce
 dimension: style
-name: “电商”
-summary: “商品网格、促销横幅和醒目的行动按钮色，放在干净的白底上。”
+name: "电商"
+summary: "商品网格、促销横幅和醒目的行动按钮色，放在干净的白底上。"
 swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
 winsBack: []
 finish: [matte]

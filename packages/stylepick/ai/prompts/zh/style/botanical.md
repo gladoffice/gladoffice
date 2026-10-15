@@ -1,8 +1,8 @@
 ---
 id: botanical
 dimension: style
-name: “博物画”
-summary: “精确墨线加透明水彩，标本及其局部像图版一样排在白底上。”
+name: "博物画"
+summary: "精确墨线加透明水彩，标本及其局部像图版一样排在白底上。"
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]

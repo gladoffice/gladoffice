@@ -1,8 +1,8 @@
 ---
 id: condensed
 dimension: voice
-name: “窄体粗标题”
-summary: “又高又窄、很响亮的标题，能装下大字。”
+name: "窄体粗标题"
+summary: "又高又窄、很响亮的标题，能装下大字。"
 ---
 
 ## 怎么用

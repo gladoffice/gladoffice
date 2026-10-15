@@ -1,8 +1,8 @@
 ---
 id: prof-publishing
 dimension: style
-name: “出版”
-summary: “以书封为主角，经典书籍衬线配真斜体，非涂布纸的底色，书页一样从容的边距。”
+name: "出版"
+summary: "以书封为主角，经典书籍衬线配真斜体，非涂布纸的底色，书页一样从容的边距。"
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: ukiyo-e
 dimension: style
-name: “浮世绘”
-summary: “平涂色块、粗轮廓线和普鲁士蓝渐变，由雕版拓印而成。”
+name: "浮世绘"
+summary: "平涂色块、粗轮廓线和普鲁士蓝渐变，由雕版拓印而成。"
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: damascene-ajami
 dimension: style
-name: “大马士革阿杰米彩绘木作”
-summary: “木板上石膏堆起浮雕，涂深红、深绿与蓝，凸起处贴金。”
+name: "大马士革阿杰米彩绘木作"
+summary: "木板上石膏堆起浮雕，涂深红、深绿与蓝，凸起处贴金。"
 swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
 winsBack: []
 finish: [metallic]

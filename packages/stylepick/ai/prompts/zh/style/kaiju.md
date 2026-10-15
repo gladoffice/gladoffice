@@ -1,8 +1,8 @@
 ---
 id: kaiju
 dimension: style
-name: “怪兽特摄”
-summary: “用皮套和微缩模型拍的巨型怪兽片：模型城市、实拍的烟雾与火花、略显平板的摄影棚光。”
+name: "怪兽特摄"
+summary: "用皮套和微缩模型拍的巨型怪兽片：模型城市、实拍的烟雾与火花、略显平板的摄影棚光。"
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
 winsBack: []
 finish: [matte]

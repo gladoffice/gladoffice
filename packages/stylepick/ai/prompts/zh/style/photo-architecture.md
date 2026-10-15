@@ -1,8 +1,8 @@
 ---
 id: photo-architecture
 dimension: style
-name: “建筑摄影”
-summary: “垂直线笔直、几何干净、材质精确，光线均匀，天空平静。”
+name: "建筑摄影"
+summary: "垂直线笔直、几何干净、材质精确，光线均匀，天空平静。"
 swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]

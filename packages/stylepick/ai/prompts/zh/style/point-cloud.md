@@ -1,8 +1,8 @@
 ---
 id: point-cloud
 dimension: style
-name: “点云扫描”
-summary: “千万个扫描点勾出主体的表面，空心、带缺口，漂在暗色虚空里。”
+name: "点云扫描"
+summary: "千万个扫描点勾出主体的表面，空心、带缺口，漂在暗色虚空里。"
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
 winsBack: []
 finish: [matte]

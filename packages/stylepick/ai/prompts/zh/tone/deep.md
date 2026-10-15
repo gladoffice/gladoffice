@@ -1,8 +1,8 @@
 ---
 id: deep
 dimension: tone
-name: “浓郁”
-summary: “浓重的深色，比如酒红、墨绿和藏青。”
+name: "浓郁"
+summary: "浓重的深色，比如酒红、墨绿和藏青。"
 ---
 
 ## 怎么用

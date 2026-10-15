@@ -1,8 +1,8 @@
 ---
 id: geometric
 dimension: voice
-name: “几何无衬线”
-summary: “干净的圆形和均匀的笔画；现代、有秩序。”
+name: "几何无衬线"
+summary: "干净的圆形和均匀的笔画；现代、有秩序。"
 ---
 
 ## 怎么用

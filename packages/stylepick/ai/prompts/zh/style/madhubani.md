@@ -1,8 +1,8 @@
 ---
 id: madhubani
 dimension: style
-name: “马杜巴尼画”
-summary: “双线轮廓里填满细密排线，鱼、鸟和藤蔓铺满每个空隙。”
+name: "马杜巴尼画"
+summary: "双线轮廓里填满细密排线，鱼、鸟和藤蔓铺满每个空隙。"
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]

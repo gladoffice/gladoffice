@@ -1,8 +1,8 @@
 ---
 id: continuous-line
 dimension: style
-name: “一笔画”
-summary: “一根粗细均匀、不断开的线画出整个主体，有时衬一块柔和平涂色。”
+name: "一笔画"
+summary: "一根粗细均匀、不断开的线画出整个主体，有时衬一块柔和平涂色。"
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]

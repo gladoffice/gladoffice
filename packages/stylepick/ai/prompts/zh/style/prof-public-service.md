@@ -1,8 +1,8 @@
 ---
 id: prof-public-service
 dimension: style
-name: “政府公共服务”
-summary: “无障碍的高对比版面，平实的语言，一种公共色，带文字的简单图标和编号步骤。”
+name: "政府公共服务"
+summary: "无障碍的高对比版面，平实的语言，一种公共色，带文字的简单图标和编号步骤。"
 swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lit-chuci
 dimension: style
-name: “楚辞体（骚体）”
-summary: “雾气中的南方江边长着兰草，云和风像楚国漆器上红黑两色的卷纹。”
+name: "楚辞体（骚体）"
+summary: "雾气中的南方江边长着兰草，云和风像楚国漆器上红黑两色的卷纹。"
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
 winsBack: []
 finish: [matte]

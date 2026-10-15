@@ -1,8 +1,8 @@
 ---
 id: stipple-dotwork
 dimension: style
-name: “针管笔点描”
-summary: “只用黑色墨点在白纸上堆出明暗，暗处密集，亮处稀疏到露出纸白。”
+name: "针管笔点描"
+summary: "只用黑色墨点在白纸上堆出明暗，暗处密集，亮处稀疏到露出纸白。"
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
 winsBack: []
 finish: [matte]

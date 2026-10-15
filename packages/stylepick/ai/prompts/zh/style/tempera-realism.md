@@ -1,8 +1,8 @@
 ---
 id: tempera-realism
 dimension: style
-name: “蛋彩写实画”
-summary: “用细密排线一层层画出的干燥精准的画：低饱和的土色、平光和白垩般的哑光面。”
+name: "蛋彩写实画"
+summary: "用细密排线一层层画出的干燥精准的画：低饱和的土色、平光和白垩般的哑光面。"
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]

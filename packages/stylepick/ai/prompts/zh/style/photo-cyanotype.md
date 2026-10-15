@@ -1,8 +1,8 @@
 ---
 id: photo-cyanotype
 dimension: style
-name: “蓝晒”
-summary: “深普鲁士蓝上晒出的白色剪影，边缘柔和，留着刷药痕迹和纸边。”
+name: "蓝晒"
+summary: "深普鲁士蓝上晒出的白色剪影，边缘柔和，留着刷药痕迹和纸边。"
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]

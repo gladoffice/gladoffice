@@ -1,8 +1,8 @@
 ---
 id: analog-horror
 dimension: style
-name: “模拟恐怖”
-summary: “录在劣化录像带上的寻常地点：跟踪线、串色、磁带噪点，还有一处不对劲的小细节。”
+name: "模拟恐怖"
+summary: "录在劣化录像带上的寻常地点：跟踪线、串色、磁带噪点，还有一处不对劲的小细节。"
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: lit-arabic-frame-tales
 dimension: style
-name: “阿拉伯框架故事”
-summary: “穿过一道道门洞，三座庭院层层相套，各在一天中的不同时辰，细墨线配赭黄和靛蓝淡彩。”
+name: "阿拉伯框架故事"
+summary: "穿过一道道门洞，三座庭院层层相套，各在一天中的不同时辰，细墨线配赭黄和靛蓝淡彩。"
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]

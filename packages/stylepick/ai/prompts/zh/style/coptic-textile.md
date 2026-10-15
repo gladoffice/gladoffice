@@ -1,8 +1,8 @@
 ---
 id: coptic-textile
 dimension: style
-name: “科普特织物”
-summary: “褪色亚麻残片，织入羊毛圆章：交织结、藤蔓和小动物，紫色与茜草红。”
+name: "科普特织物"
+summary: "褪色亚麻残片，织入羊毛圆章：交织结、藤蔓和小动物，紫色与茜草红。"
 swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]

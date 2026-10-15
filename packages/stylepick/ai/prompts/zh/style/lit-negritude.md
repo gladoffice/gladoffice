@@ -1,8 +1,8 @@
 ---
 id: lit-negritude
 dimension: style
-name: “黑人性运动”
-summary: “火山岛悬崖和红土路，头顶巨大的太阳，用赭黄与靛蓝的二十世纪中期现代主义节奏画出。”
+name: "黑人性运动"
+summary: "火山岛悬崖和红土路，头顶巨大的太阳，用赭黄与靛蓝的二十世纪中期现代主义节奏画出。"
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
 winsBack: []
 finish: [matte]

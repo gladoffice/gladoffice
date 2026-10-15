@@ -1,8 +1,8 @@
 ---
 id: photo-bw
 dimension: style
-name: “黑白纪实”
-summary: “现成光、银盐质感的黑白照片，黑是真黑，朴素诚实。”
+name: "黑白纪实"
+summary: "现成光、银盐质感的黑白照片，黑是真黑，朴素诚实。"
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: prof-mother-baby
 dimension: style
-name: “母婴”
-summary: “暖白底配蜜桃、薄荷和奶油黄，圆体字，晨光里的婴儿房和织物，安全信息平静列出。”
+name: "母婴"
+summary: "暖白底配蜜桃、薄荷和奶油黄，圆体字，晨光里的婴儿房和织物，安全信息平静列出。"
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]

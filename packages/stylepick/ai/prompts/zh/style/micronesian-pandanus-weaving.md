@@ -1,8 +1,8 @@
 ---
 id: micronesian-pandanus-weaving
 dimension: style
-name: “密克罗尼西亚露兜叶编织”
-summary: “细密编织的浅色露兜树叶，褐与黑的菱形边饰，边上缀一排小宝螺贝。”
+name: "密克罗尼西亚露兜叶编织"
+summary: "细密编织的浅色露兜树叶，褐与黑的菱形边饰，边上缀一排小宝螺贝。"
 swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]

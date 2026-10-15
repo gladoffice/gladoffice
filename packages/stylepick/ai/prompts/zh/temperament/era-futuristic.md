@@ -1,8 +1,8 @@
 ---
 id: era-futuristic
 dimension: temperament
-name: “未来”
-summary: “向前看：新材料、新技术和想象中的明天。”
+name: "未来"
+summary: "向前看：新材料、新技术和想象中的明天。"
 ---
 
 ## 语气与光线

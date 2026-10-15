@@ -1,8 +1,8 @@
 ---
 id: oil-impasto
 dimension: style
-name: “油画厚涂”
-summary: “厚厚堆起的油彩，看得见笔触和刮刀痕，颜色丰富叠加。”
+name: "油画厚涂"
+summary: "厚厚堆起的油彩，看得见笔触和刮刀痕，颜色丰富叠加。"
 swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]

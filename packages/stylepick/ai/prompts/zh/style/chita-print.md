@@ -1,8 +1,8 @@
 ---
 id: chita-print
 dimension: style
-name: “巴西奇塔花布”
-summary: “上浆的粗织平纹棉布上满铺黑线勾边的大朵热带花叶，红黄粉压在鲜蓝或大红底上。”
+name: "巴西奇塔花布"
+summary: "上浆的粗织平纹棉布上满铺黑线勾边的大朵热带花叶，红黄粉压在鲜蓝或大红底上。"
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]

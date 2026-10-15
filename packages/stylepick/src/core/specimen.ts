@@ -42,6 +42,8 @@ export interface Spec {
 	mode: 'light' | 'dark';
 	/** Stimulus image id (`<style>--<theme>`), or null for cards without an illustration. */
 	image: string | null;
+	/** Without an image, the style's own swatch fills the picture area (no text, no fake image). */
+	swatch: string[] | null;
 	treatment: ImageTreatment;
 	/** Number of list items the density shows. */
 	listItems: number;
@@ -233,6 +235,7 @@ function dress(
 		finish: finish ?? ((style && ctx.finishOf(style)?.[0]) || 'matte'),
 		mode,
 		image: imageId,
+		swatch: imageId || !style ? null : ctx.swatchOf(style),
 		treatment,
 		listItems: dens.listItems
 	};
@@ -298,7 +301,7 @@ const COLOUR_KEYS = [
 /** What may differ between the cards of a round of each dimension (SPEC 15, control variables). */
 export const VARIES_WITH: Record<Dimension, string[]> = {
 	// Rounds 1–3 take colours from each card's own image (from-image).
-	style: [...COLOUR_KEYS, 'style', 'image', 'finish'],
+	style: [...COLOUR_KEYS, 'style', 'image', 'swatch', 'finish'],
 	scheme: COLOUR_KEYS,
 	tone: COLOUR_KEYS,
 	hue: COLOUR_KEYS,

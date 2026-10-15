@@ -1,8 +1,8 @@
 ---
 id: cardboard
 dimension: style
-name: “纸板手作”
-summary: “用瓦楞纸板手工搭出的小场景：切口、胶带、胶水和几处手绘细节。”
+name: "纸板手作"
+summary: "用瓦楞纸板手工搭出的小场景：切口、胶带、胶水和几处手绘细节。"
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: pattern-doodle
 dimension: style
-name: “图案填充涂鸦”
-summary: “把形体分成若干区块，每块用手画的黑墨重复纹样填满：回环、鳞片、条纹、圆点。”
+name: "图案填充涂鸦"
+summary: "把形体分成若干区块，每块用手画的黑墨重复纹样填满：回环、鳞片、条纹、圆点。"
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]

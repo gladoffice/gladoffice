@@ -1,8 +1,8 @@
 ---
 id: matchbox-label
 dimension: style
-name: “印度火柴盒贴画”
-summary: “三四种平涂套色印刷的小标签，略有错版，中央一个图案，外加装饰边框。”
+name: "印度火柴盒贴画"
+summary: "三四种平涂套色印刷的小标签，略有错版，中央一个图案，外加装饰边框。"
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]

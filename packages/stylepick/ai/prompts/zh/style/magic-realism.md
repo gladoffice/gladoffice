@@ -1,8 +1,8 @@
 ---
 id: magic-realism
 dimension: style
-name: “魔幻现实”
-summary: “平静、精确的日常场景里，藏着一处没有人在意的、不可能的事。”
+name: "魔幻现实"
+summary: "平静、精确的日常场景里，藏着一处没有人在意的、不可能的事。"
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]

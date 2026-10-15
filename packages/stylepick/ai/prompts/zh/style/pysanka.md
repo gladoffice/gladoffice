@@ -1,8 +1,8 @@
 ---
 id: pysanka
 dimension: style
-name: “中东欧蜡染彩蛋”
-summary: “白到黑层层染色上的发丝细蜡线：分带分区排满星形、螺旋、麦穗和回纹。”
+name: "中东欧蜡染彩蛋"
+summary: "白到黑层层染色上的发丝细蜡线：分带分区排满星形、螺旋、麦穗和回纹。"
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
 winsBack: []
 finish: [matte]

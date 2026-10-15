@@ -1,8 +1,8 @@
 ---
 id: asmara-modernism
 dimension: style
-name: “阿斯马拉现代主义建筑”
-summary: “二十世纪三十年代的流线型建筑：圆角、悬挑翼、舷窗，粉彩灰泥墙，高原烈日。”
+name: "阿斯马拉现代主义建筑"
+summary: "二十世纪三十年代的流线型建筑：圆角、悬挑翼、舷窗，粉彩灰泥墙，高原烈日。"
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]

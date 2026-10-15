@@ -1,8 +1,8 @@
 ---
 id: curated
 dimension: scheme
-name: “精选配色”
-summary: “整套选定的五色配色，角色固定。”
+name: "精选配色"
+summary: "整套选定的五色配色，角色固定。"
 ---
 
 ## 怎么用

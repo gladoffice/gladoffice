@@ -1,8 +1,8 @@
 ---
 id: lit-zhiguai
 dimension: style
-name: “志怪”
-summary: “月下荒野、废弃的院落、一盏纸灯笼和草里的狐狸：安静而诡异的夜。”
+name: "志怪"
+summary: "月下荒野、废弃的院落、一盏纸灯笼和草里的狐狸：安静而诡异的夜。"
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
 winsBack: []
 finish: [matte]

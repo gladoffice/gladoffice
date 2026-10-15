@@ -1,8 +1,8 @@
 ---
 id: fair-isle
 dimension: style
-name: “费尔岛提花”
-summary: “羊毛提花针织，横向一道道大小几何纹样，每行只用两色，逐带变换深浅。”
+name: "费尔岛提花"
+summary: "羊毛提花针织，横向一道道大小几何纹样，每行只用两色，逐带变换深浅。"
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: gothic
 dimension: style
-name: “哥特”
-summary: “竖向的尖拱、铸铁和黑蕾丝，月光烛光下黑底配深绯红。”
+name: "哥特"
+summary: "竖向的尖拱、铸铁和黑蕾丝，月光烛光下黑底配深绯红。"
 swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]

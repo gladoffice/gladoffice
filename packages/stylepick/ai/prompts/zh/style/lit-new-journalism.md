@@ -1,8 +1,8 @@
 ---
 id: lit-new-journalism
 dimension: style
-name: “新新闻主义”
-summary: “六十年代末杂志特稿版面：闪光灯快照里的汽车旅馆泳池、敞篷车和拥挤的记者室。”
+name: "新新闻主义"
+summary: "六十年代末杂志特稿版面：闪光灯快照里的汽车旅馆泳池、敞篷车和拥挤的记者室。"
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]

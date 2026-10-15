@@ -1,8 +1,8 @@
 ---
 id: telephone-wire-weave
 dimension: style
-name: “电话线编织”
-summary: “彩色电话线盘绕成的盘和碗，放射状的圆环、星形和锯齿，颜色饱和有光泽。”
+name: "电话线编织"
+summary: "彩色电话线盘绕成的盘和碗，放射状的圆环、星形和锯齿，颜色饱和有光泽。"
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: canadian-north
 dimension: style
-name: “加拿大北方”
-summary: “白桦、云杉、冷蓝的湖，配红格子呢和木屋的琥珀色暖光。”
+name: "加拿大北方"
+summary: "白桦、云杉、冷蓝的湖，配红格子呢和木屋的琥珀色暖光。"
 swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]

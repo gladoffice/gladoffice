@@ -1,8 +1,8 @@
 ---
 id: patola-ikat
 dimension: style
-name: “帕托拉双絣丝绸”
-summary: “经纬双向扎染后织成的丝绸，大象、鹦鹉和花卉都由细小的阶梯色块拼成。”
+name: "帕托拉双絣丝绸"
+summary: "经纬双向扎染后织成的丝绸，大象、鹦鹉和花卉都由细小的阶梯色块拼成。"
 swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: postmodern-architecture
 dimension: style
-name: “后现代主义建筑”
-summary: “把古典构件压扁放大：剪影式山花、巨柱和拱心石，粉、薄荷绿和赤陶色抹灰。”
+name: "后现代主义建筑"
+summary: "把古典构件压扁放大：剪影式山花、巨柱和拱心石，粉、薄荷绿和赤陶色抹灰。"
 swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
 winsBack: []
 finish: [matte]

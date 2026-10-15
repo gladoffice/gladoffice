@@ -1,8 +1,8 @@
 ---
 id: humanist
 dimension: voice
-name: “人文无衬线”
-summary: “温暖易读、带书写痕迹的无衬线。”
+name: "人文无衬线"
+summary: "温暖易读、带书写痕迹的无衬线。"
 ---
 
 ## 怎么用

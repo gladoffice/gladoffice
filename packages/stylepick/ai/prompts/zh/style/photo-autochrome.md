@@ -1,8 +1,8 @@
 ---
 id: photo-autochrome
 dimension: style
-name: “奥托克罗姆彩色干版”
-summary: “早期彩色玻璃干版：染色淀粉颗粒拼出柔和色彩与低反差影像。”
+name: "奥托克罗姆彩色干版"
+summary: "早期彩色玻璃干版：染色淀粉颗粒拼出柔和色彩与低反差影像。"
 swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
 winsBack: []
 finish: [matte]

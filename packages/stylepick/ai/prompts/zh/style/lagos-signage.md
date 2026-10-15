@@ -1,8 +1,8 @@
 ---
 id: lagos-signage
 dimension: style
-name: “拉各斯手绘招牌”
-summary: “手绘的店铺和服务招牌：平涂亮色、朴拙的商品图，字形块面却没有可读的字。”
+name: "拉各斯手绘招牌"
+summary: "手绘的店铺和服务招牌：平涂亮色、朴拙的商品图，字形块面却没有可读的字。"
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]

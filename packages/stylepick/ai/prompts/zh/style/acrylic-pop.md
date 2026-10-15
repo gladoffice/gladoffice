@@ -1,8 +1,8 @@
 ---
 id: acrylic-pop
 dimension: style
-name: “丙烯平涂”
-summary: “鲜亮不透明的平涂色块，边缘像贴胶带般利落，留轻微笔刷纹理，不做过渡。”
+name: "丙烯平涂"
+summary: "鲜亮不透明的平涂色块，边缘像贴胶带般利落，留轻微笔刷纹理，不做过渡。"
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]

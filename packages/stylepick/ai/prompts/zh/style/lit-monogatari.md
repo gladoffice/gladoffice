@@ -1,8 +1,8 @@
 ---
 id: lit-monogatari
 dimension: style
-name: “物语”
-summary: “从上方俯看的月下檐廊、屏风和层层叠叠的丝衣：带着怅惘的宫廷世界。”
+name: "物语"
+summary: "从上方俯看的月下檐廊、屏风和层层叠叠的丝衣：带着怅惘的宫廷世界。"
 swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: rickshaw-art
 dimension: style
-name: “人力车彩绘”
-summary: “色彩明亮的手绘铁皮画板，画花鸟、河景和城市，四周饰以圆点花边和亮面搪瓷。”
+name: "人力车彩绘"
+summary: "色彩明亮的手绘铁皮画板，画花鸟、河景和城市，四周饰以圆点花边和亮面搪瓷。"
 swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]

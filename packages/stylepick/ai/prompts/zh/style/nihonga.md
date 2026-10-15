@@ -1,8 +1,8 @@
 ---
 id: nihonga
 dimension: style
-name: “日本画”
-summary: “矿物颜料在绢上画出平整雅致的四季风物，衬金银箔底。”
+name: "日本画"
+summary: "矿物颜料在绢上画出平整雅致的四季风物，衬金银箔底。"
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
 winsBack: []
 finish: [matte, metallic]

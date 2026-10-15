@@ -1,8 +1,8 @@
 ---
 id: wood-engraving
 dimension: style
-name: “木口木刻”
-summary: “小幅精细的版画，黑色版面上刻出的细白线构成所有色调，从挑刻高光到成排平行线。”
+name: "木口木刻"
+summary: "小幅精细的版画，黑色版面上刻出的细白线构成所有色调，从挑刻高光到成排平行线。"
 swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]

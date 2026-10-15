@@ -1,8 +1,8 @@
 ---
 id: tv-cartoon
 dimension: style
-name: “90年代电视卡通”
-summary: “粗而微抖的黑描边、饱和平涂色和夸张的挤压拉伸。”
+name: "90年代电视卡通"
+summary: "粗而微抖的黑描边、饱和平涂色和夸张的挤压拉伸。"
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]

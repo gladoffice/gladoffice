@@ -1,8 +1,8 @@
 ---
 id: luminance-light
 dimension: temperament
-name: “光明”
-summary: “明亮、通透、开阔，光充满画面。”
+name: "光明"
+summary: "明亮、通透、开阔，光充满画面。"
 ---
 
 ## 语气与光线

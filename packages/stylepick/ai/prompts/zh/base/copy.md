@@ -1,8 +1,8 @@
 ---
 id: copy
 dimension: base
-name: “文案”
-summary: “诚实、具体的文字；语体跟随所选气质。”
+name: "文案"
+summary: "诚实、具体的文字；语体跟随所选气质。"
 ---
 
 ## 必须

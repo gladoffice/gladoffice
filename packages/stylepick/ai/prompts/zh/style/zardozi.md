@@ -1,8 +1,8 @@
 ---
 id: zardozi
 dimension: style
-name: “扎尔多兹金线绣”
-summary: “在深红或深绿天鹅绒上用垫高的金银线钉绣出花枝和佩斯利纹，缀满亮片。”
+name: "扎尔多兹金线绣"
+summary: "在深红或深绿天鹅绒上用垫高的金银线钉绣出花枝和佩斯利纹，缀满亮片。"
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]

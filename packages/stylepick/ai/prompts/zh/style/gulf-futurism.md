@@ -1,8 +1,8 @@
 ---
 id: gulf-futurism
 dimension: style
-name: “海湾未来主义”
-summary: “沙尘雾中的镜面高楼、空荡的高速路和冷光的金色镀铬中庭。”
+name: "海湾未来主义"
+summary: "沙尘雾中的镜面高楼、空荡的高速路和冷光的金色镀铬中庭。"
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
 winsBack: []
 finish: [chrome]

@@ -1,8 +1,8 @@
 ---
 id: baltic-weave
 dimension: style
-name: “波罗的海织纹”
-summary: “白亚麻上的红色细密几何织纹，菱形、八角星和太阳纹排成窄带。”
+name: "波罗的海织纹"
+summary: "白亚麻上的红色细密几何织纹，菱形、八角星和太阳纹排成窄带。"
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: googie
 dimension: style
-name: “Googie公路建筑”
-summary: “上翘挑出的屋顶、回旋镖形塔架、星芒招牌，湛蓝天空下的青绿和珊瑚红。”
+name: "Googie公路建筑"
+summary: "上翘挑出的屋顶、回旋镖形塔架、星芒招牌，湛蓝天空下的青绿和珊瑚红。"
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]

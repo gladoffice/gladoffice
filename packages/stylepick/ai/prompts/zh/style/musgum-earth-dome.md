@@ -1,8 +1,8 @@
 ---
 id: musgum-earth-dome
 dimension: style
-name: “穆斯古姆土屋”
-summary: “高耸的贝壳形泥屋，通身凸起倒V形棱纹，浅赭色，平而亮的光线。”
+name: "穆斯古姆土屋"
+summary: "高耸的贝壳形泥屋，通身凸起倒V形棱纹，浅赭色，平而亮的光线。"
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]

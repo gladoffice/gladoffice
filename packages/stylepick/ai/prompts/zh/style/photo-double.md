@@ -1,8 +1,8 @@
 ---
 id: photo-double
 dimension: style
-name: “双重曝光”
-summary: “简单的剪影里透出第二层影像，如树叶、海浪或天空，背景浅而空。”
+name: "双重曝光"
+summary: "简单的剪影里透出第二层影像，如树叶、海浪或天空，背景浅而空。"
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]

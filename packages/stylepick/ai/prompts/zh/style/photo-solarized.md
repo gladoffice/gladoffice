@@ -1,8 +1,8 @@
 ---
 id: photo-solarized
 dimension: style
-name: “中途曝光反转”
-summary: “部分色调反转的黑白照片，每一条轮廓旁都有一道细亮的晕线。”
+name: "中途曝光反转"
+summary: "部分色调反转的黑白照片，每一条轮廓旁都有一道细亮的晕线。"
 swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]

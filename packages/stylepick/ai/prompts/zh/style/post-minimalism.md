@@ -1,8 +1,8 @@
 ---
 id: post-minimalism
 dimension: style
-name: “后极简主义”
-summary: “柔软下垂的材料和略有差异的手工重复：毛毡、乳胶、树脂和绳索挂在白房间里。”
+name: "后极简主义"
+summary: "柔软下垂的材料和略有差异的手工重复：毛毡、乳胶、树脂和绳索挂在白房间里。"
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]

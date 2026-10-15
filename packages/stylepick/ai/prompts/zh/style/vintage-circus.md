@@ -1,8 +1,8 @@
 ---
 id: vintage-circus
 dimension: style
-name: “复古马戏团”
-summary: “红白条纹大帐篷、金色卷草边框、跑马灯泡和彩绘篷车，旧海报的颜色。”
+name: "复古马戏团"
+summary: "红白条纹大帐篷、金色卷草边框、跑马灯泡和彩绘篷车，旧海报的颜色。"
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: trinidad-carnival
 dimension: style
-name: “特立尼达狂欢节”
-summary: “铁丝骨架撑起的羽毛与亮片造型，热粉、金、湖蓝，在正午强光下张开。”
+name: "特立尼达狂欢节"
+summary: "铁丝骨架撑起的羽毛与亮片造型，热粉、金、湖蓝，在正午强光下张开。"
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]

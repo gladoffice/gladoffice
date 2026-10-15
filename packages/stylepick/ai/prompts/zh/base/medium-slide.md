@@ -1,8 +1,8 @@
 ---
 id: medium-slide
 dimension: base
-name: “幻灯片”
-summary: “在屏幕上演示的幻灯片规则。”
+name: "幻灯片"
+summary: "在屏幕上演示的幻灯片规则。"
 ---
 
 ## 必须

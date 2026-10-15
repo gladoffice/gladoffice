@@ -1,8 +1,8 @@
 ---
 id: lit-early-chinese-four-character-verse
 dimension: style
-name: “先秦四言诗”
-summary: “河边带霜的芦苇、桑树和成熟的黍，生绢上疏淡的墨线和浅石绿。”
+name: "先秦四言诗"
+summary: "河边带霜的芦苇、桑树和成熟的黍，生绢上疏淡的墨线和浅石绿。"
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
 winsBack: []
 finish: [matte]

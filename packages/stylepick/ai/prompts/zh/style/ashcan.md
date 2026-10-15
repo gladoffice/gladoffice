@@ -1,8 +1,8 @@
 ---
 id: ashcan
 dimension: style
-name: “垃圾箱画派”
-summary: “粗粝的城市街巷与廉租楼，深暗松散的油画笔触，赭褐与煤灰中透出暖灯。”
+name: "垃圾箱画派"
+summary: "粗粝的城市街巷与廉租楼，深暗松散的油画笔触，赭褐与煤灰中透出暖灯。"
 swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
 winsBack: []
 finish: [matte]

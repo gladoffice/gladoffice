@@ -1,8 +1,8 @@
 ---
 id: zafimaniry-woodcarving
 dimension: style
-name: “扎菲曼尼里木雕”
-summary: “风化木板和窗板上的三角刻几何纹：蜂巢、星形、放射圆和交错方格。”
+name: "扎菲曼尼里木雕"
+summary: "风化木板和窗板上的三角刻几何纹：蜂巢、星形、放射圆和交错方格。"
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]

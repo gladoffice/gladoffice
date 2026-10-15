@@ -1,8 +1,8 @@
 ---
 id: lit-new-wave-sf
 dimension: style
-name: “新浪潮科幻”
-summary: “从外太空转向内心空间：融化的地平线、梦的逻辑、迷幻的色块。”
+name: "新浪潮科幻"
+summary: "从外太空转向内心空间：融化的地平线、梦的逻辑、迷幻的色块。"
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
 winsBack: []
 finish: [matte]

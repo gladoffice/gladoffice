@@ -1,8 +1,8 @@
 ---
 id: nouveau-realisme
 dimension: style
-name: “新现实主义”
-summary: “用真实日常物当材料：塞满盒子的同一种物件、压扁的金属、撕开的层层街头海报。”
+name: "新现实主义"
+summary: "用真实日常物当材料：塞满盒子的同一种物件、压扁的金属、撕开的层层街头海报。"
 swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]

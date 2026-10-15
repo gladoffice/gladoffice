@@ -1,8 +1,8 @@
 ---
 id: creole-lambrequin-house
 dimension: style
-name: “克里奥尔花边木屋”
-summary: “海岛木屋：深檐廊，檐口挂镂空花边，白色或粉彩墙面，波纹铁皮屋顶。”
+name: "克里奥尔花边木屋"
+summary: "海岛木屋：深檐廊，檐口挂镂空花边，白色或粉彩墙面，波纹铁皮屋顶。"
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]

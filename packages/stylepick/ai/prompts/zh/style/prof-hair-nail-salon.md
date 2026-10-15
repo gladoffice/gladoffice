@@ -1,8 +1,8 @@
 ---
 id: prof-hair-nail-salon
 dimension: style
-name: “美发与美甲”
-summary: “浅底配腮红粉、裸色和淡紫，发丝和指甲的近景，现代衬线的店名和清楚的价目表。”
+name: "美发与美甲"
+summary: "浅底配腮红粉、裸色和淡紫，发丝和指甲的近景，现代衬线的店名和清楚的价目表。"
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]

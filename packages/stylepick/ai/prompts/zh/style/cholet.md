@@ -1,8 +1,8 @@
 ---
 id: cholet
 dimension: style
-name: “玻利维亚新安第斯建筑”
-summary: “五六层高的窄立面，镜面玻璃加镀铬边，叠上荧光绿、玫红、橙和金的阶梯几何纹。”
+name: "玻利维亚新安第斯建筑"
+summary: "五六层高的窄立面，镜面玻璃加镀铬边，叠上荧光绿、玫红、橙和金的阶梯几何纹。"
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
 winsBack: []
 finish: [matte, chrome]

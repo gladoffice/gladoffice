@@ -1,8 +1,8 @@
 ---
 id: carpathian-slipware
 dimension: style
-name: “霍雷祖彩陶”
-summary: “霍雷祖陶器：红陶盘上以奶白泥浆勾线，公鸡、星形、螺旋和波浪带，罩透明釉。”
+name: "霍雷祖彩陶"
+summary: "霍雷祖陶器：红陶盘上以奶白泥浆勾线，公鸡、星形、螺旋和波浪带，罩透明釉。"
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
 winsBack: []
 finish: [matte]

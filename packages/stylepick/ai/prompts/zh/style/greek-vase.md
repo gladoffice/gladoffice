@@ -1,8 +1,8 @@
 ---
 id: greek-vase
 dimension: style
-name: “希腊黑绘陶瓶”
-summary: “橙红陶土上的黑色剪影，刻线露出细节，回纹带环绕弧形瓶身。”
+name: "希腊黑绘陶瓶"
+summary: "橙红陶土上的黑色剪影，刻线露出细节，回纹带环绕弧形瓶身。"
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
 winsBack: []
 finish: [matte]

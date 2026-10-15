@@ -1,8 +1,8 @@
 ---
 id: vienna-secession
 dimension: style
-name: “维也纳分离派”
-summary: “严格方格网里平铺金箔、棋盘格与方形螺旋，大片素面与密集纹饰并置。”
+name: "维也纳分离派"
+summary: "严格方格网里平铺金箔、棋盘格与方形螺旋，大片素面与密集纹饰并置。"
 swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]

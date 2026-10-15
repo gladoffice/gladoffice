@@ -1,8 +1,8 @@
 ---
 id: inuit-stonecut-print
 dimension: style
-name: “因纽特石刻版画”
-summary: “纤维白纸上的北极动物平面剪影，黑色石刻版加一两种柔和镂版色，大片留白。”
+name: "因纽特石刻版画"
+summary: "纤维白纸上的北极动物平面剪影，黑色石刻版加一两种柔和镂版色，大片留白。"
 swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]

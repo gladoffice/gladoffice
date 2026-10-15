@@ -1,8 +1,8 @@
 ---
 id: triadic
 dimension: scheme
-name: “三角色”
-summary: “色环上相隔120度的三个色，一主两辅。”
+name: "三角色"
+summary: "色环上相隔120度的三个色，一主两辅。"
 ---
 
 ## 怎么用

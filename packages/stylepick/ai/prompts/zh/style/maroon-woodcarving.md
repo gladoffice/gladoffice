@@ -1,8 +1,8 @@
 ---
 id: maroon-woodcarving
 dimension: style
-name: “马龙人木雕”
-summary: “对称交织的平带浅浮雕，丝带般的弧线和绳结，刷红黄白黑，嵌铜钉。”
+name: "马龙人木雕"
+summary: "对称交织的平带浅浮雕，丝带般的弧线和绳结，刷红黄白黑，嵌铜钉。"
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]

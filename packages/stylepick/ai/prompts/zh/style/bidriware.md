@@ -1,8 +1,8 @@
 ---
 id: bidriware
 dimension: style
-name: “比德里银嵌黑器”
-summary: “哑光漆黑的金属器上嵌亮银丝和银片，纹样是罂粟花枝、卷草和人字纹带。”
+name: "比德里银嵌黑器"
+summary: "哑光漆黑的金属器上嵌亮银丝和银片，纹样是罂粟花枝、卷草和人字纹带。"
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]

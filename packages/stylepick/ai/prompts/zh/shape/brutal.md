@@ -1,8 +1,8 @@
 ---
 id: brutal
 dimension: shape
-name: “新粗野”
-summary: “粗深色边框加硬偏移投影，平涂饱和色块。”
+name: "新粗野"
+summary: "粗深色边框加硬偏移投影，平涂饱和色块。"
 ---
 
 ## 怎么用

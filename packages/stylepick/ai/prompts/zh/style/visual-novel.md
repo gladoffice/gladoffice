@@ -1,8 +1,8 @@
 ---
 id: visual-novel
 dimension: style
-name: “视觉小说背景”
-summary: “视平线高度的无人动画场景，柔和渐变加暖色轮廓光，下方留给对话框。”
+name: "视觉小说背景"
+summary: "视平线高度的无人动画场景，柔和渐变加暖色轮廓光，下方留给对话框。"
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]

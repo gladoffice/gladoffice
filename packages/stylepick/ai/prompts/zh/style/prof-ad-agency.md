@@ -1,8 +1,8 @@
 ---
 id: prof-ad-agency
 dimension: style
-name: “广告公司”
-summary: “高饱和色块上的一句大话，大幅广告剧照，快而俏皮的动效，简单的字号层级。”
+name: "广告公司"
+summary: "高饱和色块上的一句大话，大幅广告剧照，快而俏皮的动效，简单的字号层级。"
 swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]

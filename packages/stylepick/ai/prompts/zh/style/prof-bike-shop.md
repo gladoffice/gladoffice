@@ -1,8 +1,8 @@
 ---
 id: prof-bike-shop
 dimension: style
-name: “自行车店”
-summary: “正侧面车身，中性灰配一种大胆的车架色，实在的维修间照片和标出爬升的路线图。”
+name: "自行车店"
+summary: "正侧面车身，中性灰配一种大胆的车架色，实在的维修间照片和标出爬升的路线图。"
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]

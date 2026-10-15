@@ -1,8 +1,8 @@
 ---
 id: dense
 dimension: density
-name: “密”
-summary: “紧凑的间距和大量信息。”
+name: "密"
+summary: "紧凑的间距和大量信息。"
 ---
 
 ## 怎么用

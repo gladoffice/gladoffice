@@ -1,8 +1,8 @@
 ---
 id: prof-tattoo-studio
 dimension: style
-name: “纹身工作室”
-summary: “粗黑线条加红黄绿平涂的图样纸，昏暗的工作室和一尘不染的不锈钢工作台。”
+name: "纹身工作室"
+summary: "粗黑线条加红黄绿平涂的图样纸，昏暗的工作室和一尘不染的不锈钢工作台。"
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]

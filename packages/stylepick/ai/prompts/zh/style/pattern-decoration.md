@@ -1,8 +1,8 @@
 ---
 id: pattern-decoration
 dimension: style
-name: “图案与装饰运动”
-summary: “碎花、拼布与蕾丝般的图案层层叠压，热闹地铺满整个画面。”
+name: "图案与装饰运动"
+summary: "碎花、拼布与蕾丝般的图案层层叠压，热闹地铺满整个画面。"
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
 winsBack: []
 finish: [matte]

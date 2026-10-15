@@ -1,8 +1,8 @@
 ---
 id: sketchy
 dimension: shape
-name: “手绘”
-summary: “组件上手绘般抖动的轮廓。”
+name: "手绘"
+summary: "组件上手绘般抖动的轮廓。"
 ---
 
 ## 怎么用

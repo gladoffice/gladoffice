@@ -1,8 +1,8 @@
 ---
 id: showa-retro
 dimension: style
-name: “昭和复古”
-summary: “六七十年代的日本日常插画：褪色专色、圆润简形，印刷略微套不准。”
+name: "昭和复古"
+summary: "六七十年代的日本日常插画：褪色专色、圆润简形，印刷略微套不准。"
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]

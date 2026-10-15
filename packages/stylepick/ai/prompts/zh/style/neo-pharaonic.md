@@ -1,8 +1,8 @@
 ---
 id: neo-pharaonic
 dimension: style
-name: “埃及新法老风格”
-summary: “二十世纪初埃及复兴式建筑：莲花与纸莎草柱、凹弧檐口，砂岩配青金与金。”
+name: "埃及新法老风格"
+summary: "二十世纪初埃及复兴式建筑：莲花与纸莎草柱、凹弧檐口，砂岩配青金与金。"
 swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]

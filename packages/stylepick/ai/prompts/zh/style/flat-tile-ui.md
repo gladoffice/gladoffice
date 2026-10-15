@@ -1,8 +1,8 @@
 ---
 id: flat-tile-ui
 dimension: style
-name: “扁平磁贴界面”
-summary: “满铺的方形和宽幅纯色磁贴排成紧密网格，细白线图标，无阴影，无圆角。”
+name: "扁平磁贴界面"
+summary: "满铺的方形和宽幅纯色磁贴排成紧密网格，细白线图标，无阴影，无圆角。"
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]

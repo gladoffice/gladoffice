@@ -1,8 +1,8 @@
 ---
 id: ink
 dimension: shape
-name: “粗墨边”
-summary: “2到3 px的深色边框和适中的圆角。”
+name: "粗墨边"
+summary: "2到3 px的深色边框和适中的圆角。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: metaphysical
 dimension: style
-name: “形而上画派”
-summary: “深绿天空下空无一人的拱廊广场，长长的斜影，几件互不相干的物体，静得发怵。”
+name: "形而上画派"
+summary: "深绿天空下空无一人的拱廊广场，长长的斜影，几件互不相干的物体，静得发怵。"
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
 winsBack: []
 finish: [matte]

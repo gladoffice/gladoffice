@@ -1,8 +1,8 @@
 ---
 id: thundu-kunaa
 dimension: style
-name: “马尔代夫细草席”
-summary: “用染色莎草细条编成的草席，黑、金褐和本色排出精确的小方格、折线和菱形带。”
+name: "马尔代夫细草席"
+summary: "用染色莎草细条编成的草席，黑、金褐和本色排出精确的小方格、折线和菱形带。"
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]

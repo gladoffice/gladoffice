@@ -1,8 +1,8 @@
 ---
 id: lokta-paper
 dimension: style
-name: “洛克塔树皮纸”
-summary: “厚而粗的手工树皮纤维纸，纤维和毛边清晰，染色纸上用木版印一两种颜色。”
+name: "洛克塔树皮纸"
+summary: "厚而粗的手工树皮纤维纸，纤维和毛边清晰，染色纸上用木版印一两种颜色。"
 swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
 winsBack: []
 finish: [matte]

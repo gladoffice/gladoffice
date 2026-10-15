@@ -1,8 +1,8 @@
 ---
 id: lebanese-triple-arch
 dimension: style
-name: “黎巴嫩三拱窗老宅”
-summary: “砂岩老宅，正面三联尖拱窗，红瓦四坡顶，绿色百叶窗，海边亮光。”
+name: "黎巴嫩三拱窗老宅"
+summary: "砂岩老宅，正面三联尖拱窗，红瓦四坡顶，绿色百叶窗，海边亮光。"
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]

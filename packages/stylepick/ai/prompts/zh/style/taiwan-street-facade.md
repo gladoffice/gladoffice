@@ -1,8 +1,8 @@
 ---
 id: taiwan-street-facade
 dimension: style
-name: “台湾老街立面”
-summary: “二十世纪初的红砖街屋，骑楼拱廊，灰色洗石子山墙上塑着瓜果花草。”
+name: "台湾老街立面"
+summary: "二十世纪初的红砖街屋，骑楼拱廊，灰色洗石子山墙上塑着瓜果花草。"
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]

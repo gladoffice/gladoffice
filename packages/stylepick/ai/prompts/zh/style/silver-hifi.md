@@ -1,8 +1,8 @@
 ---
 id: silver-hifi
 dimension: style
-name: “70年代银面音响”
-summary: “拉丝铝面板，一排滚花旋钮和拨杆，琥珀色背光指针表，胡桃木侧板。”
+name: "70年代银面音响"
+summary: "拉丝铝面板，一排滚花旋钮和拨杆，琥珀色背光指针表，胡桃木侧板。"
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
 winsBack: []
 finish: [metallic]

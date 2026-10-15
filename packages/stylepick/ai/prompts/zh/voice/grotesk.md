@@ -1,8 +1,8 @@
 ---
 id: grotesk
 dimension: voice
-name: “怪诞无衬线”
-summary: “结实、略带怪癖的无衬线，有个性也有冲劲。”
+name: "怪诞无衬线"
+summary: "结实、略带怪癖的无衬线，有个性也有冲劲。"
 ---
 
 ## 怎么用

@@ -1,8 +1,8 @@
 ---
 id: tetradic
 dimension: scheme
-name: “四角色”
-summary: “两对互补色；一个主色，其余三个面积递减。”
+name: "四角色"
+summary: "两对互补色；一个主色，其余三个面积递减。"
 ---
 
 ## 怎么用

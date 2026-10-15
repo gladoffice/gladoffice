@@ -1,8 +1,8 @@
 ---
 id: lit-aestheticism
 dimension: style
-name: “唯美主义”
-summary: “青花瓶里一枝百合、一根孔雀羽、几块金箔墙板，只为美而陈列。”
+name: "唯美主义"
+summary: "青花瓶里一枝百合、一根孔雀羽、几块金箔墙板，只为美而陈列。"
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]

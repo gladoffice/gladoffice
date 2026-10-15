@@ -1,8 +1,8 @@
 ---
 id: neoclassical
 dimension: style
-name: “新古典主义”
-summary: “清晰的轮廓、浮雕带般的排布、大理石般的冷光，石白石灰配一块沉稳的红或蓝。”
+name: "新古典主义"
+summary: "清晰的轮廓、浮雕带般的排布、大理石般的冷光，石白石灰配一块沉稳的红或蓝。"
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]

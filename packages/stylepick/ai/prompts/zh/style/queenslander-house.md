@@ -1,8 +1,8 @@
 ---
 id: queenslander-house
 dimension: style
-name: “昆士兰高脚木屋”
-summary: “亚热带的木屋架在木桩上，四周是遮阴的游廊、板条格栅和波纹铁皮屋顶。”
+name: "昆士兰高脚木屋"
+summary: "亚热带的木屋架在木桩上，四周是遮阴的游廊、板条格栅和波纹铁皮屋顶。"
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]

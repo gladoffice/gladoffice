@@ -1,8 +1,8 @@
 ---
 id: gutai
 dimension: style
-name: “具体派”
-summary: “颜料被泼、倒、用身体涂抹，厚重的原色，每道动作痕迹都留着。”
+name: "具体派"
+summary: "颜料被泼、倒、用身体涂抹，厚重的原色，每道动作痕迹都留着。"
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]

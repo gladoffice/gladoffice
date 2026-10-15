@@ -1,8 +1,8 @@
 ---
 id: lit-modernismo
 dimension: style
-name: “西语美洲现代主义”
-summary: “大理石栏杆下蔚蓝湖上的一只白天鹅，百合与珍珠，世纪末的鎏金装饰。”
+name: "西语美洲现代主义"
+summary: "大理石栏杆下蔚蓝湖上的一只白天鹅，百合与珍珠，世纪末的鎏金装饰。"
 swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
 winsBack: []
 finish: [matte, metallic]

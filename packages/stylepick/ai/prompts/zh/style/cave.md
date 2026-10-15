@@ -1,8 +1,8 @@
 ---
 id: cave
 dimension: style
-name: “洞穴壁画”
-summary: “粗糙岩壁上用赭石和木炭画出的动物，简化的剪影顺着洞壁的起伏生长。”
+name: "洞穴壁画"
+summary: "粗糙岩壁上用赭石和木炭画出的动物，简化的剪影顺着洞壁的起伏生长。"
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: dark-academia
 dimension: style
-name: “暗黑学院”
-summary: “烛光下木护墙板的图书馆和成摞旧书，深棕配墨绿。”
+name: "暗黑学院"
+summary: "烛光下木护墙板的图书馆和成摞旧书，深棕配墨绿。"
 swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
 winsBack: []
 finish: [matte]

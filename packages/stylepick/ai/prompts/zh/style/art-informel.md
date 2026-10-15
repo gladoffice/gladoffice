@@ -1,8 +1,8 @@
 ---
 id: art-informel
 dimension: style
-name: “非形式艺术”
-summary: “混入沙和石膏的厚颜料，被刮擦、结壳，成为无形的姿态性物质，色调土暗。”
+name: "非形式艺术"
+summary: "混入沙和石膏的厚颜料，被刮擦、结壳，成为无形的姿态性物质，色调土暗。"
 swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: impressionism
 dimension: style
-name: “印象派”
-summary: “看得见的碎笔触、户外阳光和带颜色的阴影，现场一气画成。”
+name: "印象派"
+summary: "看得见的碎笔触、户外阳光和带颜色的阴影，现场一气画成。"
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]

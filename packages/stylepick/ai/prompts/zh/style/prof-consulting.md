@@ -1,8 +1,8 @@
 ---
 id: prof-consulting
 dimension: style
-name: “管理咨询”
-summary: “藏青、白和一种锐利的强调色，图表干净，先给结论再给细节。”
+name: "管理咨询"
+summary: "藏青、白和一种锐利的强调色，图表干净，先给结论再给细节。"
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]

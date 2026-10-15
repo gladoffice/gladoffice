@@ -1,8 +1,8 @@
 ---
 id: hauntology
 dimension: style
-name: “幽灵学美学”
-summary: “七十年代公益宣传和学校小册子的诡异残影：褪色的芥末黄与青绿、空无一人的地方。”
+name: "幽灵学美学"
+summary: "七十年代公益宣传和学校小册子的诡异残影：褪色的芥末黄与青绿、空无一人的地方。"
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]

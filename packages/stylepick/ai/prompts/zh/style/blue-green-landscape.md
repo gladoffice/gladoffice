@@ -1,8 +1,8 @@
 ---
 id: blue-green-landscape
 dimension: style
-name: “青绿山水”
-summary: “暖色绢底上勾线分明的山峦，填石青石绿，金线描脊，白云成带。”
+name: "青绿山水"
+summary: "暖色绢底上勾线分明的山峦，填石青石绿，金线描脊，白云成带。"
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
 winsBack: []
 finish: [matte]

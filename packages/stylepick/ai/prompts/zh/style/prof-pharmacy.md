@@ -1,8 +1,8 @@
 ---
 id: prof-pharmacy
 dimension: style
-name: “药店”
-summary: “白底配清新的绿和一种暖色，整齐的货架、清楚的分类标识，日常健康建议写得平实。”
+name: "药店"
+summary: "白底配清新的绿和一种暖色，整齐的货架、清楚的分类标识，日常健康建议写得平实。"
 swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]

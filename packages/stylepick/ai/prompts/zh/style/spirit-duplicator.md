@@ -1,8 +1,8 @@
 ---
 id: spirit-duplicator
 dimension: style
-name: “紫色酒精复印”
-summary: “廉价白纸上柔和的紫色线条，边缘发虚，整张纸深浅不均，像旧时的课堂讲义。”
+name: "紫色酒精复印"
+summary: "廉价白纸上柔和的紫色线条，边缘发虚，整张纸深浅不均，像旧时的课堂讲义。"
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
 winsBack: []
 finish: [matte]

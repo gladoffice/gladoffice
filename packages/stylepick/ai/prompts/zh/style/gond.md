@@ -1,8 +1,8 @@
 ---
 id: gond
 dimension: style
-name: “贡德画”
-summary: “鲜亮平面的动物和树，内部用一种点或短划反复填满，衬在米白素底上。”
+name: "贡德画"
+summary: "鲜亮平面的动物和树，内部用一种点或短划反复填满，衬在米白素底上。"
 swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]

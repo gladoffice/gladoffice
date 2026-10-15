@@ -1,8 +1,8 @@
 ---
 id: space-opera
 dimension: style
-name: “太空歌剧”
-summary: “浪漫的星际大场面：华丽的巨型星舰、带环行星、双日和油画般的彩色星云。”
+name: "太空歌剧"
+summary: "浪漫的星际大场面：华丽的巨型星舰、带环行星、双日和油画般的彩色星云。"
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]

@@ -1,8 +1,8 @@
 ---
 id: ethiopian-modernism
 dimension: style
-name: “埃塞俄比亚现代主义”
-summary: “饱和的红、黄、绿与靛蓝组成半抽象块面，用粗深线框住，颜料层层叠加又刮开。”
+name: "埃塞俄比亚现代主义"
+summary: "饱和的红、黄、绿与靛蓝组成半抽象块面，用粗深线框住，颜料层层叠加又刮开。"
 swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]

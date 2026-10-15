@@ -1,8 +1,8 @@
 ---
 id: didone
 dimension: voice
-name: “高对比衬线”
-summary: “粗细对比锐利，优雅而有戏剧性。”
+name: "高对比衬线"
+summary: "粗细对比锐利，优雅而有戏剧性。"
 ---
 
 ## 怎么用

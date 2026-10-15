@@ -1,8 +1,8 @@
 ---
 id: prairie-school
 dimension: style
-name: “草原学派建筑”
-summary: “长而低矮的住宅，深远挑檐，成排几何彩色玻璃窗，土色砖贴着平坦大地。”
+name: "草原学派建筑"
+summary: "长而低矮的住宅，深远挑檐，成排几何彩色玻璃窗，土色砖贴着平坦大地。"
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []
 finish: [matte]

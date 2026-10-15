@@ -1,8 +1,8 @@
 ---
 id: kintsugi
 dimension: style
-name: “金缮”
-summary: “深色哑光陶器，沿真实裂纹用微凸的金漆修补，近景、暗光。”
+name: "金缮"
+summary: "深色哑光陶器，沿真实裂纹用微凸的金漆修补，近景、暗光。"
 swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]

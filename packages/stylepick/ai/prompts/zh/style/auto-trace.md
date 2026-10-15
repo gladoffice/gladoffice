@@ -1,8 +1,8 @@
 ---
 id: auto-trace
 dimension: style
-name: “自动描摹色块”
-summary: “照片被压成几种平涂色，再描成边缘圆钝的矢量色块，留着零星碎点。”
+name: "自动描摹色块"
+summary: "照片被压成几种平涂色，再描成边缘圆钝的矢量色块，留着零星碎点。"
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]

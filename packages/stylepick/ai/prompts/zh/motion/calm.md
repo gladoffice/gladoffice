@@ -1,8 +1,8 @@
 ---
 id: calm
 dimension: motion
-name: “静”
-summary: “只做透明度，200毫秒，缓出。”
+name: "静"
+summary: "只做透明度，200毫秒，缓出。"
 ---
 
 ## 怎么用

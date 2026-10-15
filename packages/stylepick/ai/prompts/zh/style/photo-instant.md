@@ -1,8 +1,8 @@
 ---
 id: photo-instant
 dimension: style
-name: “拍立得”
-summary: “方形、略虚的快照，褪色的粉彩偏青偏品红，装在白色相框里。”
+name: "拍立得"
+summary: "方形、略虚的快照，褪色的粉彩偏青偏品红，装在白色相框里。"
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
