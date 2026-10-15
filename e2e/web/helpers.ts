@@ -25,6 +25,22 @@ export async function fallbackFileApis(page: Page): Promise<void> {
   })
 }
 
+/** Privacy suites test editor handling without the host's CSP masking a request. */
+export async function withoutHostCsp(page: Page, baseURL: string): Promise<void> {
+  // Fulfilled documents have no network address space; allow the local control server.
+  if (page.context().browser()!.browserType().name() !== 'webkit')
+    await page.context().grantPermissions(['local-network-access'], {
+      origin: new URL(baseURL).origin,
+    })
+  await page.context().route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue()
+    const response = await route.fetch()
+    const headers = response.headers()
+    delete headers['content-security-policy']
+    await route.fulfill({ response, headers })
+  })
+}
+
 // The editor shown in the active tab.
 async function activeEditor(page: Page): Promise<EditorRoot> {
   const panel = page.locator('.editor-panel:not([hidden])')

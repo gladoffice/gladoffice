@@ -21,6 +21,13 @@
   Acceptance: `a template opens in the reader’s language from the bundled shards`
   passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Privacy without hosting policy.** Browser privacy tests remove the host document's
+  CSP response header and block service workers, so the production preview tests the
+  editors' own handling of external content. A control image must reach the local
+  external-origin server before paste and document-import checks assert zero requests
+  and connections. Acceptance includes `pasting HTML into a document requests nothing
+from another origin`, `an opened workbook requests nothing from another origin`, and
+  `the HTML preview requests nothing from another origin`.
 - **Corpus acceptance.** Word, workbook and PDF corpus runs write their optional report
   before asserting that there are no crashes, timeouts or unedited/edited round-trip
   differences. A failing run names the affected files even without `CORPUS_REPORT`.

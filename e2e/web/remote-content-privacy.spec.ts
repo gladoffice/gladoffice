@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // An opened file or a formula never makes an editor ask another site for anything
 // (docs/spec/editors.md: Sheets › Pictures from other sites, Docs › Linked pictures,
-// Slides › Opening PowerPoint files; AGENTS.md: no third-party requests at runtime). Run
-// it on the dev server, which sends none of the app's security headers: what is checked
-// is the editors' own behaviour, not the CSP. A local server on another port stands in
+// Slides › Opening PowerPoint files; AGENTS.md: no third-party requests at runtime).
+// Remove the host's CSP, so a dev server or production preview checks the editors'
+// own behaviour. A local server on another port stands in
 // for the web and counts requests and bare connections.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createServer, type Server } from 'node:http'
@@ -13,7 +13,16 @@ import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { LINKED_PICTURE_PLACEHOLDER } from '../../packages/docx-engine/src/linked-picture'
-import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  repoRoot,
+  saveDownload,
+  withoutHostCsp,
+} from './helpers'
+
+test.use({ serviceWorkers: 'block' })
 
 let server: Server
 let remote = ''
@@ -35,12 +44,13 @@ test.beforeAll(async () => {
   remote = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
 test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())))
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   // opening files compiles editors on the dev server
   test.slow()
   hits = []
   connections = 0
   await fallbackFileApis(page)
+  await withoutHostCsp(page, baseURL!)
 })
 
 /** Lets late loads have their chance. */
@@ -49,7 +59,7 @@ const settle = (page: Page) => page.waitForTimeout(3000)
 const nothingLeft = () => expect({ hits, connections }).toEqual({ hits: [], connections: 0 })
 
 /**
- * The editor's page loads whatever it is asked to (no CSP on the dev server), so a clean
+ * The editor's page loads whatever it is asked to (the host's CSP is removed), so a clean
  * run means the editor never asked. Clears the counts afterwards.
  */
 async function controlLoads(page: Page, frame: FrameLocator) {

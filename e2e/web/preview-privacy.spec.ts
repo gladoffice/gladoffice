@@ -7,7 +7,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, withoutHostCsp } from './helpers'
+
+test.use({ serviceWorkers: 'block' })
 
 let server: Server
 let remote = ''
@@ -25,11 +27,12 @@ test.beforeAll(async () => {
   remote = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
 test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())))
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   hits = []
   connections = 0
   // Chromium's save picker would take the export's download
   await fallbackFileApis(page)
+  await withoutHostCsp(page, baseURL!)
 })
 
 /** Every way a page can ask for something, each URL naming its way. */
