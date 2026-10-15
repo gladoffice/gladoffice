@@ -15,12 +15,20 @@ export interface HostedFamily {
   weights: number[]
   /** scripts covered (Google Fonts subset names) */
   subsets: string[]
-  /** one whole file per weight (static CJK): megabytes on first use */
+  /** Google supplies no unicode-range slices; do not preview the whole file */
   whole?: boolean
   license: string
   licenseFile: string
   files: number
   bytes: number
+  /** Pinned non-Google source and local modifications, used by third-party notices. */
+  source?: {
+    url: string
+    version: string
+    file: string
+    sha256: string
+    modification: string
+  }
 }
 
 export const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families

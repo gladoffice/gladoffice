@@ -4,15 +4,15 @@
  *
  *   node tools/fonts/fetch.mjs            download into packages/fonts/hosted/
  *   node tools/fonts/fetch.mjs --plan     only fetch the CSS: list families, faces and files
+ *   node tools/fonts/fetch.mjs --whole    refresh only whole families in the manifest
+ *   node tools/fonts/fetch.mjs --family "Ma Shan Zheng"  refresh one family (repeatable)
  *
  * For every family used by a template (plus the editor's own defaults) it asks Google
  * Fonts for the CSS a current Chrome gets (woff2 files split by unicode-range), keeps
  *   - latin, latin-ext, cyrillic, greek and vietnamese,
  *   - any other named subset the templates' text in that family needs (arabic, thai, …),
- *   - every numbered slice of variable CJK families (Noto Sans/Serif SC, TC, JP, KR, …),
- * and, for static CJK families, one whole file per weight (the CSS an old browser without
- * unicode-range gets): Google cuts each CJK weight into about 110 slices, and the static
- * CJK families alone would need more than 11,000 files, over the hosting budget.
+ *   - every slice of static and variable CJK families, including kana and Hangul.
+ * The dedicated font site has room for all slices; never request legacy whole-file CSS.
  * It downloads each file once (content-addressed), fetches the family's license from the
  * google/fonts repository and writes
  *   hosted/manifest.json          family → slug, category, weights, license, file count
@@ -21,15 +21,16 @@
  *   hosted/<slug>/<license file>
  * Variable families are requested as a weight range (one file per subset for every weight);
  * static families get the weights templates use, plus 400 and 700 when the family has them
- * (static CJK families: only the most used regular and bold weight, since each weight is
- * a whole file of megabytes; other weights render with the nearest hosted one).
+ * (static CJK families: the most used regular and bold weight). Selected refreshes keep
+ * the existing hosted weights. Other weights render with the nearest hosted one.
  * Italics are not fetched (no template uses them; the browser slants the upright face).
  * This is the only place that talks to Google; the app loads fonts from its own origin.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TEMPLATES = join(here, '..', '..', 'templates')
@@ -37,13 +38,9 @@ const OUT = join(here, '..', '..', '..', 'fonts', 'hosted')
 const CACHE = join(here, '..', '..', '.cache', 'fonts')
 /** Google Fonts family metadata: category, weights, popularity, subsets (tool input only) */
 const CATALOG = JSON.parse(readFileSync(join(here, 'catalog.json'), 'utf8'))
-const PLAN = process.argv.includes('--plan')
-const SIZES = process.argv.includes('--sizes')
 
 const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
-/** woff2 but no unicode-range support: Google answers with one whole file per face */
-const WHOLE_UA = 'Mozilla/5.0 (Windows NT 6.1; WOW64; rv:40.0) Gecko/20100101 Firefox/40.0'
 const BASE_SUBSETS = new Set(['latin', 'latin-ext', 'cyrillic', 'greek', 'vietnamese'])
 /** families the editor inserts by itself (new text, the text panel's font pairings) */
 const EDITOR_FAMILIES = {
@@ -111,9 +108,9 @@ async function get(url, init = {}) {
 
 // ───────────────────────────── Google Fonts CSS
 
-async function css(query, ua = UA) {
+async function css(query) {
   const res = await get(`https://fonts.googleapis.com/css2?${query}&display=swap`, {
-    headers: { 'user-agent': ua },
+    headers: { 'user-agent': UA },
   })
   return res.ok ? res.text() : null
 }
@@ -156,7 +153,7 @@ function inRange(range, cp) {
 const fam = (family) => family.replace(/ /g, '+')
 
 /** Faces for a family: a weight range first (variable fonts), discrete weights otherwise. */
-async function familyFaces(family, info, used, cjk) {
+export async function familyFaces(family, info, used, cjk, hostedWeights) {
   const all = info.w
   const min = Math.min(...all)
   const max = Math.max(...all)
@@ -167,21 +164,20 @@ async function familyFaces(family, info, used, cjk) {
   // used: weight → number of text elements
   let want = new Set(used.keys())
   if (!cjk) for (const w of [400, 700]) if (all.includes(w)) want.add(w)
-  // a CJK weight is a whole file of megabytes: keep the most used regular (<= 500) and
-  // bold (>= 600) weight; text in other weights renders with the nearest one
+  // Keep the existing choice of regular and bold CJK weights for new families.
   if (cjk) {
     const ranked = [...used].filter(([w]) => all.includes(w)).sort((a, b) => b[1] - a[1])
     const regular = ranked.find(([w]) => w <= 500)?.[0]
     const bold = ranked.find(([w]) => w >= 600)?.[0]
     want = new Set([regular, bold].filter((w) => w !== undefined))
   }
+  if (hostedWeights) want = new Set(hostedWeights)
   const weights = [...want].filter((w) => all.includes(w)).sort((a, b) => a - b)
   if (!weights.length) weights.push(all.includes(400) ? 400 : all[0])
   const text = await css(
     weights.length === 1 && weights[0] === 400
       ? `family=${fam(family)}`
       : `family=${fam(family)}:wght@${weights.join(';')}`,
-    cjk ? WHOLE_UA : UA,
   )
   if (!text) throw new Error(`Google Fonts has no CSS for ${family} ${weights}`)
   return { variable: false, faces: parseFaces(text), weights }
@@ -222,6 +218,16 @@ async function download(url) {
 
 // ───────────────────────────── main
 
+/** A full Google refresh retains families built by the local slicing tool. */
+export function refreshManifest(manifest, selected) {
+  return selected
+    ? manifest
+    : {
+        ...manifest,
+        families: Object.fromEntries(Object.entries(manifest.families).filter(([, f]) => f.source)),
+      }
+}
+
 async function pool(items, size, fn) {
   const queue = [...items]
   await Promise.all(
@@ -232,7 +238,31 @@ async function pool(items, size, fn) {
 }
 
 async function main() {
+  const { values: options } = parseArgs({
+    options: {
+      plan: { type: 'boolean' },
+      sizes: { type: 'boolean' },
+      whole: { type: 'boolean' },
+      family: { type: 'string', multiple: true },
+    },
+  })
+  const selected = options.whole || options.family?.length
+  const manifest = refreshManifest(
+    JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')),
+    selected,
+  )
+  const families = new Set(options.family ?? [])
+  if (options.whole)
+    for (const [family, info] of Object.entries(manifest.families))
+      if (info.whole) families.add(family)
   const fams = usage()
+  for (const family of families) {
+    if (fams.has(family)) continue
+    const hosted = manifest.families[family]
+    if (!hosted) throw new Error(`Unknown hosted family: ${family}`)
+    fams.set(family, { weights: new Map(hosted.weights.map((w) => [w, 1])), chars: new Set() })
+  }
+  if (selected) for (const family of fams.keys()) if (!families.has(family)) fams.delete(family)
   const plan = []
   const missing = []
   await pool(
@@ -241,13 +271,21 @@ async function main() {
     async ([family, u]) => {
       const info = byName.get(family)
       if (SKIP.has(family)) return
+      if (manifest.families[family]?.source) return
       if (!info) return void missing.push(family)
       const cjk = isCjk(info)
-      const { variable, faces, weights } = await familyFaces(family, info, u.weights, cjk)
+      const { variable, faces, weights } = await familyFaces(
+        family,
+        info,
+        u.weights,
+        cjk,
+        manifest.families[family]?.weights,
+      )
       const kept = faces.filter((f) => {
         if (f.style !== 'normal') return false
         if (!f.unicodeRange) return true // a whole face
-        if (f.subset.startsWith('[')) return cjk
+        if (cjk) return true // retain the complete upstream CJK family
+        if (f.subset.startsWith('[')) return false
         if (BASE_SUBSETS.has(f.subset)) return true
         return [...u.chars].some((cp) => inRange(f.unicodeRange, cp))
       })
@@ -262,9 +300,9 @@ async function main() {
     `${plan.length} families, ${plan.filter((p) => p.variable).length} variable, ` +
       `${plan.filter((p) => p.cjk).length} CJK, ${plan.reduce((n, p) => n + p.faces.length, 0)} faces, ${urls.size} files`,
   )
-  if (PLAN) {
+  if (options.plan) {
     const size = new Map()
-    if (SIZES)
+    if (options.sizes)
       await pool([...urls], 24, async (url) => {
         const res = await get(url, { method: 'HEAD' })
         size.set(url, Number(res.headers.get('content-length') ?? 0))
@@ -278,20 +316,25 @@ async function main() {
         `${p.family}\t${p.variable ? 'var' : p.weights.join(',')}\t${files.length} files\t${(bytes / 1048576).toFixed(2)} MiB\t${p.cjk ? 'cjk' : ''}`,
       )
     }
-    if (SIZES) console.log(`total ${(total / 1048576).toFixed(1)} MiB`)
+    if (options.sizes) console.log(`total ${(total / 1048576).toFixed(1)} MiB`)
     return
   }
 
-  rmSync(OUT, { recursive: true, force: true })
+  if (!selected) {
+    const local = new Set(Object.values(manifest.families).map((f) => f.slug))
+    for (const dir of readdirSync(OUT, { withFileTypes: true }))
+      if (dir.isDirectory() && !local.has(dir.name))
+        rmSync(join(OUT, dir.name), { recursive: true })
+  }
   mkdirSync(OUT, { recursive: true })
   mkdirSync(CACHE, { recursive: true })
-  const manifest = { version: 1, families: {} }
   let bytes = 0
   let files = 0
   for (const p of plan) {
     const slug = slugOf(p.family)
     const dir = join(OUT, slug)
     mkdirSync(dir, { recursive: true })
+    const lic = await license(p.family)
     const byUrl = new Map()
     await pool([...new Set(p.faces.map((f) => f.url))], 8, async (url) => {
       const buf = await download(url)
@@ -316,7 +359,6 @@ async function main() {
         faces.set(got.file, r < 0 ? face : { ...face, r })
       }
     }
-    const lic = await license(p.family)
     writeFileSync(join(dir, lic.file), lic.text)
     writeFileSync(
       join(dir, 'faces.json'),
@@ -343,18 +385,29 @@ async function main() {
       files: byUrl.size,
       bytes: size,
     }
-    console.log(`${p.family}: ${byUrl.size} files, ${(size / 1024).toFixed(0)} KiB`)
+    const keptFiles = new Set([...byUrl.values()].map((f) => f.file))
+    for (const file of readdirSync(dir))
+      if (file.endsWith('.woff2') && !keptFiles.has(file)) rmSync(join(dir, file))
+    writeManifest(manifest)
+    console.log(
+      `${p.family}: ${byUrl.size} files, ${(size / 1024).toFixed(0)} KiB${whole ? ' (whole: no upstream slices)' : ''}`,
+    )
   }
+  console.log(`total ${files} font files, ${(bytes / 1024 / 1024).toFixed(1)} MiB in ${OUT}`)
+}
+
+function writeManifest(manifest) {
   // one family per line: compact, and a re-run diffs by family
-  const lines = Object.entries(manifest.families).map(
-    ([family, m]) => `${JSON.stringify(family)}:${JSON.stringify(m)}`,
-  )
+  const lines = Object.entries(manifest.families)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([family, m]) => `${JSON.stringify(family)}:${JSON.stringify(m)}`)
   writeFileSync(
     join(OUT, 'manifest.json'),
     `{"version":${manifest.version},"families":{\n${lines.join(',\n')}\n}}\n`,
   )
-  console.log(`total ${files} font files, ${(bytes / 1024 / 1024).toFixed(1)} MiB in ${OUT}`)
 }
 
-if (!existsSync(TEMPLATES)) throw new Error(`no templates at ${TEMPLATES}`)
-await main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (!existsSync(TEMPLATES)) throw new Error(`no templates at ${TEMPLATES}`)
+  await main()
+}

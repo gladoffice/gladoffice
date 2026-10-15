@@ -3,6 +3,7 @@
 // design starts from Home, and both save as .glad files.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import {
@@ -12,6 +13,7 @@ import {
   fallbackFileApis,
   keepColorScheme,
   openFile,
+  repoRoot,
   saveDownload,
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
@@ -259,6 +261,40 @@ async function fontDesign(page: Page, texts: [string, string][]) {
   await expect(frame.getByText(texts[0]![1]).first()).toBeVisible()
   return frame
 }
+
+test('a short Chinese title downloads only its static CJK slices', async ({ page }, testInfo) => {
+  const faces = JSON.parse(
+    await readFile(resolve(repoRoot, 'packages/fonts/hosted/mashanzheng/faces.json'), 'utf8'),
+  ) as { faces: { file: string }[] }
+  const hashes = new Set(faces.faces.map((face) => face.file.slice(0, 16)))
+  const downloaded = new Map<string, number>()
+  page.on('response', (response) => {
+    const hash = /\/([a-f0-9]{16})(?:-[^/]+)?\.woff2$/.exec(new URL(response.url()).pathname)?.[1]
+    if (hash && hashes.has(hash))
+      downloaded.set(response.url(), Number(response.headers()['content-length']))
+  })
+  const title = '春日山水'
+  const frame = await fontDesign(page, [['Ma Shan Zheng', title]])
+  const text = frame.locator('[data-el-type="text"]').filter({ hasText: title }).last()
+  await expect
+    .poll(() =>
+      text.evaluate(async () => {
+        await document.fonts.ready
+        return [...document.fonts].filter(
+          (f) => f.family.replace(/["']/g, '') === 'Ma Shan Zheng' && f.status === 'loaded',
+        ).length
+      }),
+    )
+    .toBeGreaterThan(1)
+  expect(downloaded.size).toBeGreaterThan(1)
+  expect(downloaded.size).toBeLessThan(10)
+  const bytes = [...downloaded.values()].reduce((sum, size) => sum + size, 0)
+  expect(bytes).toBeGreaterThan(0)
+  expect(bytes).toBeLessThan(300_000)
+  console.log('Ma Shan Zheng first use', JSON.stringify({ title, files: downloaded.size, bytes }))
+  const pdf = await exportDesign(page, frame, 'PDF', testInfo)
+  expect((await independentlyReadPdfText(pdf)).replace(/\s/g, '')).toContain(title)
+})
 
 async function exportDesign(
   page: Page,

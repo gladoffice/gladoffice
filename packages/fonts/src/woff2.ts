@@ -157,12 +157,16 @@ const HAVE_2X2 = 0x0080
 const HAVE_INSTRUCTIONS = 0x0100
 
 /** The transformed `glyf` table back to `glyf` and `loca`. */
-function rebuildGlyf(data: Uint8Array): { glyf: Uint8Array; loca: Uint8Array } {
+function rebuildGlyf(data: Uint8Array): {
+  glyf: Uint8Array
+  loca: Uint8Array
+  indexFormat: number
+} {
   const head = new Reader(data)
   head.u16() // reserved
   head.u16() // optionFlags (an overlap bitmap may follow the streams: not needed)
   const numGlyphs = head.u16()
-  const indexFormat = head.u16()
+  let indexFormat = head.u16()
   const sizes = Array.from({ length: 7 }, () => head.u32())
   const streams = sizes.map((size) => new Reader(head.take(size)))
   const [nContours, nPoints, flags, glyphs, composites, bboxes, instructions] = streams as [
@@ -244,12 +248,15 @@ function rebuildGlyf(data: Uint8Array): { glyf: Uint8Array; loca: Uint8Array } {
     glyf.pad(4)
   }
   offsets.push(glyf.length)
+  // Our uncompressed point encoding can outgrow the original short loca offsets.
+  // Short offsets store half the byte offset in a uint16; use long offsets then.
+  if (glyf.length > 0x1fffe) indexFormat = 1
   const loca = new Writer()
   for (const offset of offsets) {
     if (indexFormat) loca.u32(offset)
     else loca.u16(offset / 2)
   }
-  return { glyf: glyf.done(), loca: loca.done() }
+  return { glyf: glyf.done(), loca: loca.done(), indexFormat }
 }
 
 function checksum(table: Uint8Array): number {
@@ -309,16 +316,23 @@ export async function woff2ToSfnt(woff2: Uint8Array): Promise<Uint8Array> {
   const entries = Object.values(font.directory.tables)
   const raw = (e: Woff2Entry) => data.subarray(e.offset, e.offset + (e.transformLength ?? e.length))
   const tables = new Map<string, Uint8Array>()
+  let indexFormat: number | undefined
   for (const e of entries) {
     if (!e.transformed) tables.set(e.tag, raw(e))
     else if (e.tag === 'glyf') {
       const rebuilt = rebuildGlyf(raw(e))
       tables.set('glyf', rebuilt.glyf)
       tables.set('loca', rebuilt.loca)
+      indexFormat = rebuilt.indexFormat
     } else if (e.tag !== 'loca') {
       // no GladOffice font uses the hmtx transform (a test checks every file)
       throw new Error(`WOFF2: the ${e.tag} transform is not read`)
     }
+  }
+  if (indexFormat !== undefined) {
+    const head = tables.get('head')!.slice()
+    new DataView(head.buffer, head.byteOffset, head.byteLength).setInt16(50, indexFormat)
+    tables.set('head', head)
   }
   return sfnt(font.directory.flavor, tables)
 }

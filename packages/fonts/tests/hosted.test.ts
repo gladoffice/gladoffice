@@ -16,6 +16,45 @@ const facesOf = (slug: string) =>
   JSON.parse(readFileSync(join(FONTS, slug, 'faces.json'), 'utf8')) as HostedFaces
 
 describe('self-hosted fonts', () => {
+  it('Xiaolai families have pinned sources and Noto SC ranges with complete script slices', () => {
+    const reference = facesOf('notosanssc').ranges
+    for (const [family, category] of [
+      ['Xiaolai SC', 'handwriting'],
+      ['Xiaolai Mono SC', 'mono'],
+    ]) {
+      const info = HOSTED[family!]
+      expect(info, family).toBeDefined()
+      expect(info).toMatchObject({
+        category,
+        weights: [400],
+        license: 'OFL-1.1',
+        source: { version: 'v3.126' },
+      })
+      expect(info!.subsets).toEqual(
+        expect.arrayContaining(['chinese-simplified', 'latin', 'japanese', 'korean']),
+      )
+      const { ranges, faces } = facesOf(info!.slug)
+      expect(ranges.slice(0, reference.length)).toEqual(reference)
+      expect(ranges.length).toBeGreaterThan(reference.length)
+      expect(
+        faces.every((f) => f.r !== undefined && f.file === `${f.sha256.slice(0, 16)}.woff2`),
+      ).toBe(true)
+    }
+  })
+
+  it('every hosted CJK family has unicode ranges instead of whole files', () => {
+    for (const [family, info] of Object.entries(HOSTED)) {
+      if (!info.subsets.some((s) => /^(chinese|japanese|korean)/.test(s))) continue
+      expect(info.whole, family).toBeUndefined()
+      const { faces, ranges } = facesOf(info.slug)
+      expect(ranges.length, family).toBeGreaterThan(1)
+      expect(
+        faces.every((face) => face.r !== undefined && ranges[face.r]),
+        family,
+      ).toBe(true)
+    }
+  })
+
   it('every family has its files, with the recorded sha256, and its license', () => {
     const problems: string[] = []
     for (const [family, info] of Object.entries(HOSTED)) {

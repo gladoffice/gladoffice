@@ -160,7 +160,7 @@ export function previewable(family: string): boolean {
 
 /**
  * Load a family to preview its name in a font picker. Families shipped as whole files
- * (static CJK, megabytes each) are not previewed; their name shows in the UI font.
+ * (when Google supplies no slices) are not previewed; their name shows in the UI font.
  */
 export function ensurePreviewFont(family: string): void {
   if (previewable(family)) void ensureFont(family)

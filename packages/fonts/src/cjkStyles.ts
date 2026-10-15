@@ -87,6 +87,8 @@ const CJK_STYLES: Record<string, CjkStyle> = {
 
   // ── Calligraphy / handwriting / brush
   'Ma Shan Zheng': 'calligraphy',
+  'Xiaolai SC': 'calligraphy',
+  'Xiaolai Mono SC': 'calligraphy',
   'Zhi Mang Xing': 'calligraphy',
   'Liu Jian Mao Cao': 'calligraphy',
   'Long Cang': 'calligraphy',

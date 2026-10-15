@@ -71,12 +71,62 @@ Google ships with it; `manifest.json` and `<family>/faces.json` record every fil
 unicode-range and sha256. Files are renamed after their content hash; their contents are
 not changed.
 
+On 2026-10-15, the fetcher replaced the 52 static CJK families' legacy whole WOFF2
+files with Google's own modern-browser unicode-range slices: 71 files became
+7,714. No local subsetting, hinting changes, OpenType edits or font renaming was
+performed. Every downloaded file is copied byte-for-byte and content-addressed;
+all 52 license files are unchanged. Reproduce the selected refresh with
+`node packages/templates/tools/fonts/fetch.mjs --whole` on the pre-refresh manifest,
+or `--family "Ma Shan Zheng"` (repeatable) afterward. Node 24.21.0 was used; the
+fetcher pins its browser user agent, and the manifests record the downloaded hashes.
+
+Reserved Font Names declared in those families' license preambles:
+
+- IBM Plex Sans JP and IBM Plex Sans KR reserve **Plex**.
+- Nanum Brush Script, Nanum Gothic, Nanum Gothic Coding, Nanum Myeongjo and Nanum
+  Pen Script reserve **Nanum, Naver Nanum, NanumGothic, Naver NanumGothic,
+  NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen,
+  Naver NanumPen**.
+
+The other 45 preambles declare no Reserved Font Name ("all rights reserved" in
+Gothic A1 is a copyright notice, not an RFN declaration). The
+[OFL FAQ, sections 2.6–2.8](https://openfontlicense.org/ofl-faq/) treats webfont
+subsetting as modification; this change redistributes Google's existing slices
+without modifying them or their names. Any future local modifications must revisit
+the RFN requirements with the owner. The upstream coverage differences are described
+in `docs/spec/fonts.md`.
+
 RTL PDF export reuses these faces without changing the stored assets. Shaping uses
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice
 generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
 tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
 new runtime downloads are added.
+
+## Locally sliced Xiaolai fonts
+
+Owner request, 2026-10-15. Source: [lxgw/kose-font, v3.126](https://github.com/lxgw/kose-font/releases/tag/v3.126)
+(the latest release checked on that date). Downloaded assets and SHA-256:
+
+- `Xiaolai-Regular.ttf`: `e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2`
+- `XiaolaiMono-Regular.ttf`: `802b658db492e02ae5b659f5b56d7d4ef8f77609515bdcc82f462ae912888c33`
+- Tag's `OFL.txt`: `0df7e09be4c2c850a48bd8beb9cd64b343aad49cd5d3f6cfb2ad2e3d28a56ca4`
+
+The latest assets replace the old XiaolaiSC-Regular and XiaolaiMonoSC-Regular
+filenames. GladOffice displays **Xiaolai SC** and **Xiaolai Mono SC** while retaining
+the internal upstream names Xiaolai and Xiaolai Mono. The unmaintained Japanese
+variant is not shipped. Copyright 2020–2024 LXGW and 2014 Nozomi Seto; OFL-1.1.
+The release's OFL.txt copyright preamble declares no Reserved Font Name.
+
+Modification: locally sliced to unicode-range WOFF2 with FontTools 4.63.0
+pyftsubset and Brotli 1.2.0. The Noto Sans SC range table is reused, with extra
+ranges preserving all source characters. All layout features, hinting and name
+records are retained; this includes vertical substitutions, and kerning where
+present. These are modified font files under OFL-1.1. Each hosted directory,
+`packages/fonts/hosted/xiaolaisc/` and `xiaolaimonosc/`, carries the unmodified
+OFL.txt, and faces.json records every output SHA-256. Reproduction:
+`packages/fonts/tools/slice.py packages/fonts/tools/xiaolai.json`, using the venv
+and pinned requirements documented in `docs/spec/fonts.md`.
 
 ## Design templates
 
