@@ -31,7 +31,11 @@ export async function hasLinkedPictures(zip: {
     if (!/^word\/(?:.*\/)?_rels\/[^/]+\.rels$/.test(file.name)) continue
     const xml = await file.async('string')
     for (const [tag] of xml.matchAll(/<Relationship\b[^>]*>/g))
-      if (/\/image["']/.test(tag) && /TargetMode\s*=\s*["']External["']/i.test(tag)) return true
+      if (
+        /\/image["']/.test(tag) &&
+        /TargetMode\s*=\s*["']External["']|Target\s*=\s*["']https?:\/\//i.test(tag)
+      )
+        return true
   }
   return false
 }
