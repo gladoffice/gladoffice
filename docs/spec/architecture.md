@@ -381,7 +381,7 @@ same-site`, `Cache-Control: no-cache`). Templates are public data. The main site
     (2026-10-15). `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
 the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable. A `dist` without it or
-    `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,673
+    `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,674
     templates, 12,360 fonts), over the host's limit and not meant to be deployed; the
     deploy build's `dist` has 1,174, `dist-tmpl` 11,675 and `dist-font` 12,361.
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
