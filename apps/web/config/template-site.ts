@@ -49,6 +49,13 @@ export function writeTemplateFiles(templatesPackage: string, outDir: string): nu
         files++
       }
     }
+  for (const folder of ['catalog', 'search']) {
+    mkdirSync(resolve(outDir, folder), { recursive: true })
+    for (const name of readdirSync(resolve(templatesPackage, 'src', folder))) {
+      cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, folder, name))
+      files++
+    }
+  }
   return files
 }
 

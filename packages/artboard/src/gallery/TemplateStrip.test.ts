@@ -37,6 +37,7 @@ const meta = (id: string, category: string): TemplateMeta => ({
 const items = [meta('a', 'poster'), meta('b', 'flyer'), meta('c', 'resume')]
 const library: TemplateLibrary = {
   index: items,
+  loadCategory: async (category) => items.filter((m) => m.category === category),
   load: vi.fn(),
   categoryLabel: (id) => ({ poster: 'Poster', flyer: 'Flyer', resume: 'Resume' })[id] ?? id,
 }

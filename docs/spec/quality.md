@@ -61,7 +61,7 @@
 
 ## Budgets
 
-- Initial shell JavaScript: at most 150 KB Brotli. It was 58.4 KiB on 2026-10-13. Record the
+- Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
@@ -71,13 +71,22 @@
   prefetches them (`editors.sheets`, the same list as `editor-preload.json`). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
-- Template catalogue, measured as Brotli at quality 11 (what the browser downloads;
-  `packages/templates/src/templates.test.ts`): `index.json`, loaded with the gallery, at
-  most 700 KiB, and `search-data.json`, loaded on the first search, at most 1,800 KiB.
-  On 2026-10-13 they were about 100 and 250 bytes per template (345 and 855 KiB for
-  3,532 templates), so the budgets hold about 7,000 templates. Beyond that the catalogue
-  must be split and loaded by category instead of raising the budgets (owner decision,
-  2026-10-13).
+- Template catalogue and search data are split by category before the planned 7,750
+  templates. The existing ceilings remain 700 KiB Brotli for a catalogue load and
+  1,800 KiB for a search load (quality 11); never raise them to fit growth. The global
+  summary contains only id, category and available text translations, with a separate small set
+  of Home shelf candidates. Together these must stay below 250 KiB Brotli. Each
+  category catalogue must stay below 100 KiB and each category search resource below
+  512 KiB. Unit acceptance: `category files cover every template without duplicate
+metadata`, `catalogue payloads stay within their Brotli budgets`. The build checker
+  rejects category data bundled as JavaScript and missing category files in either mode.
+  With 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
+  search extras were 884.5 KiB and the lexicon 364.8 KiB. The summary and Home shelf
+  candidates now total 77.8 KiB. Opening Poster adds 22.2 KiB of metadata; searching
+  that category adds 273.0 KiB, including its lexicon. The largest category,
+  Presentation, is 49.2 KiB of metadata and 380.0 KiB of search data. These are JSON
+  bytes compressed at Brotli quality 11. All-category browsing/searching explicitly
+  requests every category in scope; it is not part of Home's initial data load.
 - Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
   file over 25 MiB, for the main site (`dist`) and the template site (`dist-tmpl`).
   Checked by `tools/check-web-build.mjs`. The default E2E run uses a build that serves

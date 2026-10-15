@@ -3,7 +3,7 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 /** Regenerates src/index.json (template metadata catalog) from templates/*.json */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
@@ -13,6 +13,8 @@ import {
   photoCount,
   templateText,
 } from './detect-lang.mjs'
+import { buildLexicon } from './build-lexicon.mjs'
+import { writeCatalog } from './catalog-files.mjs'
 import { translationLangs } from './build-translations.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -190,6 +192,5 @@ for (const fname of readdirSync(templatesDir)
   }
 }
 
-writeFileSync(join(here, '..', 'src', 'index.json'), JSON.stringify(metas))
-writeFileSync(join(here, '..', 'src', 'search-data.json'), JSON.stringify(search))
+writeCatalog(join(here, '..'), metas, search, buildLexicon())
 console.log(`✓ indexed ${metas.length} templates`)

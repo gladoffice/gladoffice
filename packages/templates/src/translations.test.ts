@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // docs/spec/template-semantics.md, Translations: applying, loading, fonts, sizes, zh-TW.
+import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
 import {
   existsSync,
   mkdirSync,
@@ -46,7 +47,7 @@ import {
   smallerSize,
   translationFromJob,
 } from '../tools/translations.mjs'
-import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
+import { loadTemplate, translationLang } from './index'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')

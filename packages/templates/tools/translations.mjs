@@ -14,6 +14,7 @@
  * so N translators can take one batch each. `check` runs one browser for all its ids;
  * run at most two at once.
  */
+import { readCatalog } from '../scripts/catalog-files.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -90,10 +91,9 @@ export function batchOf(ids, spec) {
 
 /** The catalogue's detected language of each template (detected again when missing). */
 function languages(root) {
-  const index = join(root, 'src', 'index.json')
+  const index = join(root, 'src', 'catalog')
   const langs = new Map()
-  if (existsSync(index))
-    for (const meta of JSON.parse(readFileSync(index, 'utf8'))) langs.set(meta.id, meta.lang)
+  if (existsSync(index)) for (const meta of readCatalog(root)) langs.set(meta.id, meta.lang)
   return (template) => langs.get(template.id) ?? detectLanguage(templateText(template))
 }
 
@@ -538,7 +538,7 @@ export async function check({
 /** Templates with a translation to check in `lang` (zh-TW: generated ones too). */
 function checkable(lang, root) {
   if (lang !== 'zh-TW') return translatedIds(lang, root)
-  const index = JSON.parse(readFileSync(join(root, 'src', 'index.json'), 'utf8'))
+  const index = readCatalog(root)
   return index
     .filter((m) => m.tr?.includes('zh-TW'))
     .map((m) => m.id)

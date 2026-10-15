@@ -23,13 +23,7 @@ const templates = files.map((f) => ({
   file: f,
   data: JSON.parse(readFileSync(join(templatesDir, f), 'utf8')),
 }))
-const index = JSON.parse(readFileSync(join(here, 'index.json'), 'utf8')) as {
-  id: string
-  name: string
-  tags: string[]
-  category: string
-  author?: string
-}[]
+import { TEST_INDEX as index, TEST_SEARCH } from './test-catalog'
 
 const catalog = loadCatalog()
 
@@ -69,21 +63,21 @@ describe('template catalog', () => {
     expect(new Set(moreCats).size).toBe(moreCats.length)
   })
 
-  it('index.json marks long, scrolling pages; every website scrolls', () => {
+  it('category metadata marks long, scrolling pages; every website scrolls', () => {
     for (const m of index as unknown as { id: string; category: string; scroll?: boolean }[]) {
       expect(typeof m.scroll, m.id).toBe('boolean')
       if (m.category === 'website') expect(m.scroll, m.id).toBe(true)
     }
   })
 
-  it('index.json carries images (filled frames) separately from photos (empty frames)', () => {
+  it('category metadata carries images (filled frames) separately from photos (empty frames)', () => {
     for (const m of index as unknown as { id: string; photos?: number; images?: number }[]) {
       expect(typeof m.photos, m.id).toBe('number')
       expect(typeof m.images, m.id).toBe('number')
     }
   })
 
-  it('index.json is in sync with template files', () => {
+  it('category metadata is in sync with template files', () => {
     const fileIds = new Set(files.map((f) => f.replace(/\.json$/, '')))
     const indexIds = new Set(index.map((m) => m.id))
     expect(indexIds).toEqual(fileIds)
@@ -151,12 +145,11 @@ describe('catalog payloads', () => {
     expect(brotliBytes('index.json')).toBeLessThanOrEqual(700 * 1024)
   }, 30_000)
   // one Brotli pass at quality 11 over several megabytes takes seconds
-  it('puts heavy search fields in search-data.json, one entry per template', () => {
-    const data = JSON.parse(readFileSync(join(here, 'search-data.json'), 'utf8')) as Record<
-      string,
-      { x?: string }
-    >
-    expect(brotliBytes('search-data.json')).toBeLessThanOrEqual(1_800 * 1024)
+  it('puts heavy search fields in category search data, one entry per template', () => {
+    const data = TEST_SEARCH.extras as Record<string, { x?: string }>
+    expect(
+      brotliCompressSync(Buffer.from(JSON.stringify(TEST_SEARCH.extras))).length,
+    ).toBeLessThanOrEqual(1_800 * 1024)
     expect(Object.keys(data).sort()).toEqual(index.map((m) => m.id).sort())
     for (const [id, e] of Object.entries(data))
       expect((e.x ?? '').length, id).toBeLessThanOrEqual(200)

@@ -1387,6 +1387,9 @@
 .gladoffice-artboard .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+.gladoffice-artboard .py-4 {
+    padding-block: calc(var(--spacing) * 4);
+  }
 .gladoffice-artboard .py-6 {
     padding-block: calc(var(--spacing) * 6);
   }

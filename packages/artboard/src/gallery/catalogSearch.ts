@@ -1,45 +1,56 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
-import type { TemplateLibrary } from '../components/config'
+import type { TemplateCatalog } from '../components/config'
 import {
-  buildTemplateSearch,
   buildTemplateSearchAsync,
+  type SearchResources,
   type TemplateSearch,
 } from '../search/templateSearch'
 
-// one multilingual engine per library, built when the heavy search data arrives
-const engines = new WeakMap<TemplateLibrary, Promise<TemplateSearch>>()
-const basics = new WeakMap<TemplateLibrary, TemplateSearch>()
-
-/** The basic search engine of the eager index: answers at once, in the catalog's languages. */
-export function basicSearch(library: TemplateLibrary): TemplateSearch {
-  let basic = basics.get(library)
-  if (!basic) basics.set(library, (basic = buildTemplateSearch(library.index)))
-  return basic
+export function catalogCategories(library: TemplateCatalog): string[] {
+  return library.categories ?? [...new Set(library.index.map((m) => m.category))]
 }
 
-/** The catalog search engine: multilingual once its data has loaded, basic before that. */
-export function getCatalogSearch(library: TemplateLibrary): Promise<TemplateSearch> {
-  let engine = engines.get(library)
-  if (engine) return engine
-  const load = library.loadSearchResources
-  if (!load) return Promise.resolve(basicSearch(library))
-  engine = load()
-    .then((r) => buildTemplateSearchAsync(library.index, r))
-    .catch((err) => {
-      // offline, or a redeploy removed the hashed chunk: answer from the eager index
-      // now and try the full data again on the next search
-      console.warn('[artboard] multilingual search data unavailable:', err)
-      engines.delete(library)
-      return basicSearch(library)
+/** Load only the requested scope; All is an explicit request for every category. */
+export async function loadCatalog(
+  library: TemplateCatalog,
+  categories = catalogCategories(library),
+) {
+  const metas = (
+    await Promise.all(categories.map((category) => library.loadCategory(category)))
+  ).flat()
+  const byId = new Map(metas.map((meta) => [meta.id, meta]))
+  return library.index.flatMap(({ id }) => (byId.has(id) ? [byId.get(id)!] : []))
+}
+
+const engines = new WeakMap<TemplateCatalog, Map<string, Promise<TemplateSearch>>>()
+
+export function getCatalogSearch(
+  library: TemplateCatalog,
+  categories = catalogCategories(library),
+): Promise<TemplateSearch> {
+  let scopes = engines.get(library)
+  if (!scopes) engines.set(library, (scopes = new Map()))
+  const key = [...categories].sort().join(',')
+  let engine = scopes.get(key)
+  if (!engine) {
+    engine = Promise.all([
+      loadCatalog(library, categories),
+      Promise.all(
+        categories.map(
+          (category) => library.loadSearchResources?.(category) ?? ({} as SearchResources),
+        ),
+      ),
+    ]).then(([index, parts]) => {
+      const resources: SearchResources = { extras: {}, lexicon: {}, categoryTerms: {} }
+      for (const part of parts) {
+        Object.assign(resources.extras!, part.extras)
+        Object.assign(resources.lexicon!, part.lexicon)
+        Object.assign(resources.categoryTerms!, part.categoryTerms)
+      }
+      return buildTemplateSearchAsync(index, resources)
     })
-  engines.set(library, engine)
+    scopes.set(key, engine)
+    void engine.catch(() => scopes!.delete(key))
+  }
   return engine
-}
-
-/** Warm the search engine while the user is idle (e.g. once they focus a search box) */
-export function prefetchCatalogSearch(library: TemplateLibrary) {
-  const go = () => void getCatalogSearch(library)
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 })
-  else setTimeout(go, 1500)
 }

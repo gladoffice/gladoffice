@@ -7,6 +7,7 @@
  * Run before the web build and the dev servers (`translationsPlugin`), or on its own:
  *   node scripts/build-translations.mjs
  */
+import { readCatalog } from './catalog-files.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -126,10 +127,9 @@ async function collect(lang, root, families) {
   }
   const ids = new Set(translatedIds('zh', root))
   // templates written in Chinese: the catalogue's detected language narrows the reads
-  const index = join(root, 'src', 'index.json')
+  const index = join(root, 'src', 'catalog')
   if (existsSync(index))
-    for (const meta of JSON.parse(readFileSync(index, 'utf8')))
-      if (meta.lang === 'zh') ids.add(meta.id)
+    for (const meta of readCatalog(root)) if (meta.lang === 'zh') ids.add(meta.id)
   for (const id of [...ids].sort()) {
     if (!existsSync(join(root, 'templates', `${id}.json`))) continue
     const tr = await readerTranslation(readTemplate(id, root), 'zh-TW', root, families)

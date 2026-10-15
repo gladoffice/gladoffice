@@ -4,7 +4,10 @@ import type { DocKind, TemplateMeta } from '../../types'
 import { docKindFor } from '../../utils/pages'
 
 /** Slides offers presentations; Web & App websites and app screens; Design the rest. */
-export function panelTemplates(all: TemplateMeta[], kind: DocKind): TemplateMeta[] {
+export function panelTemplates<T extends Pick<TemplateMeta, 'category'>>(
+  all: T[],
+  kind: DocKind,
+): T[] {
   const web = (k: DocKind) => k === 'site' || k === 'app'
   return all.filter((meta) => {
     const own = docKindFor(meta.category)

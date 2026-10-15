@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import { buildTemplateSearch } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const read = (f: string) => JSON.parse(readFileSync(join(here, f), 'utf8'))
-const index = read('index.json') as { id: string; category: string; tags: string[] }[]
-const engine = buildTemplateSearch(index as never, {
-  extras: read('search-data.json'),
-  lexicon: read('search-lexicon.json'),
-  categoryTerms: CATEGORY_SYNONYMS,
-})
+const index = TEST_INDEX
+const engine = buildTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
 const byId = new Map(index.map((m) => [m.id, m]))
 const top = (q: string, n = 20) =>
   engine
@@ -101,7 +93,7 @@ describe('search in any language (real catalog)', () => {
     expect(engine.search('resume').slice(0, 10)).toEqual(engine.search('résumé').slice(0, 10))
   })
   it('indexes on-canvas text: a distinctive word from a design finds that design', () => {
-    const data = read('search-data.json') as Record<string, { x?: string }>
+    const data = TEST_SEARCH.extras as Record<string, { x?: string }>
     const sample = index.filter((_, i) => i % 170 === 0) // deterministic ~20
     let hits = 0
     for (const m of sample) {

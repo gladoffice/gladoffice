@@ -2,7 +2,7 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { detectLanguage } from '../scripts/detect-lang.mjs'
-import index from './index.json'
+import { TEST_INDEX as index } from './test-catalog'
 
 describe('template language detection', () => {
   it.each([

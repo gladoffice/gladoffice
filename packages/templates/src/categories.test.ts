@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
+import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import { en } from '../../artboard/src/i18n/en'
 import { TEMPLATE_CATEGORIES, categoryLabel } from './categories'
-import { TEMPLATE_INDEX, templateLibrary } from './index'
+import { templateLibrary } from './index'
 
 describe('template categories', () => {
   it('every category name is a UI string the artboard translates', () => {
