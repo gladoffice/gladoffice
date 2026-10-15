@@ -50,6 +50,21 @@ afterEach(() => {
 })
 
 describe('two groups', () => {
+  it('the picker filters and selects both Xiaolai families in GladOffice fonts', async () => {
+    installed('Arial')
+    const picked = vi.fn()
+    render(FontPicker, { value: 'Inter', onPick: picked })
+    await settle()
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    await fireEvent.input(search, { target: { value: 'Xiaolai' } })
+    expect(familiesIn('gladoffice').sort()).toEqual(['Xiaolai Mono SC', 'Xiaolai SC'])
+    expect(familiesIn('device')).toEqual([])
+    for (const family of ['Xiaolai SC', 'Xiaolai Mono SC']) {
+      await fireEvent.click(document.querySelector(`[data-font-family="${family}"]`)!)
+      expect(picked).toHaveBeenLastCalledWith(family)
+    }
+  })
+
   it("every editor's font picker lists device fonts and GladOffice fonts in the same groups", async () => {
     installed('Arial', 'Georgia')
     render(FontPicker, { value: 'Inter', onPick: () => {} })

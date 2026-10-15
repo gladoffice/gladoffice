@@ -23,6 +23,10 @@ const HOST_FILE_BYTES = 25 * 1024 * 1024
 const templateContent =
   /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/))/
 
+// hosted font files other than the catalogue: every build serves them as files
+// (docs/spec/architecture.md, Fonts site)
+const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -35,12 +39,53 @@ export function hostLimitErrors(site, files) {
   return errors
 }
 
+/**
+ * The host's limits for `dist` (`files`: every path and size). `ownSites` are its folders
+ * that a deploy serves from a site of their own (`templates/`, `fonts/` in a build without
+ * that site): each is counted as that site, and `dist` without them as the main site.
+ */
+export function siteLimitErrors(files, ownSites) {
+  const inside = (folder) => (file) => file.path.startsWith(folder)
+  const errors = hostLimitErrors(
+    'dist',
+    files.filter((file) => !ownSites.some((folder) => inside(folder)(file))),
+  )
+  for (const folder of ownSites)
+    errors.push(
+      ...hostLimitErrors(
+        `dist/${folder.replace(/\/$/, '')}`,
+        files
+          .filter(inside(folder))
+          .map((file) => ({ ...file, path: file.path.slice(folder.length) })),
+      ),
+    )
+  return errors
+}
+
+/**
+ * Hosted font files in a main site that has a font site: its `fonts/` folder, or a file
+ * named after a hosted one (`hosted`: their names), with or without the bundler's hash.
+ */
+export function fontsInSiteErrors(files, hosted) {
+  const errors = []
+  for (const { path } of files) {
+    const name = path.split('/').pop()
+    const unhashed = name.replace(/^([a-f0-9]{16})-[\w-]+(\.woff2)$/, '$1$2')
+    if (path.startsWith('fonts/')) errors.push(`dist/${path}: fonts belong on the font site`)
+    else if (hosted.has(unhashed)) errors.push(`dist/${path} is a hosted font file`)
+  }
+  return errors
+}
+
 function siteFiles(root) {
   const walk = (directory) =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
       entry.isDirectory() ? walk(resolve(directory, entry.name)) : [resolve(directory, entry.name)],
     )
-  return walk(root).map((path) => ({ path: relative(root, path), size: statSync(path).size }))
+  return walk(root).map((path) => ({
+    path: relative(root, path).replaceAll('\\', '/'),
+    size: statSync(path).size,
+  }))
 }
 
 /** The module graph rules of quality.md (Budgets) for an gladoffice-build.json report. */
@@ -67,6 +112,8 @@ export function checkModuleGraph(report) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
       if (templateContent.test(id.replaceAll('\\', '/')))
         errors.push(`${chunk} has template content ${id}; templates are served as files`)
+      if (hostedFontFile.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has font file ${id}; fonts are served as files`)
     }
   }
   for (const initial of report.initialJavaScript) {
@@ -146,7 +193,13 @@ function main() {
   ])
     if (!worker.includes(requirement))
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
-  errors.push(...hostLimitErrors('dist', siteFiles(dist)))
+  const distFiles = siteFiles(dist)
+  errors.push(
+    ...siteLimitErrors(
+      distFiles,
+      [!report.templateSite && 'templates/', !report.fontSite && 'fonts/'].filter(Boolean),
+    ),
+  )
   if (report.templateSite) {
     const site = resolve(dist, '..', 'dist-tmpl')
     if (!existsSync(resolve(site, '_headers')))
@@ -154,6 +207,18 @@ function main() {
     else errors.push(...hostLimitErrors('dist-tmpl', siteFiles(site)))
   } else if (!existsSync(resolve(dist, 'templates', 'img')))
     errors.push('Missing the template files in dist/templates/')
+  if (report.fontSite) {
+    const site = resolve(dist, '..', 'dist-font')
+    if (!existsSync(resolve(site, '_headers'))) errors.push('Missing font site dist-font/_headers')
+    else errors.push(...hostLimitErrors('dist-font', siteFiles(site)))
+    const hosted = new Set(
+      siteFiles(resolve(root, 'packages/fonts/hosted'))
+        .map((file) => file.path.split('/').pop())
+        .filter((name) => name.endsWith('.woff2')),
+    )
+    errors.push(...fontsInSiteErrors(distFiles, hosted))
+  } else if (!existsSync(resolve(dist, 'fonts', 'manifest.json')))
+    errors.push('Missing the font files in dist/fonts/')
   const templateRoot = report.templateSite
     ? resolve(dist, '..', 'dist-tmpl')
     : resolve(dist, 'templates')
@@ -166,6 +231,7 @@ function main() {
         errors.push(`Missing template ${folder}/${category}.json`)
   if (!worker.includes("'gladoffice-templates'"))
     errors.push('Service worker has no template cache')
+  if (!worker.includes("'gladoffice-fonts'")) errors.push('Service worker has no font cache')
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

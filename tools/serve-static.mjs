@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Serves a static directory with the headers of its `_headers` file, the way the
- * host does. For local runs of the template site (docs/spec/architecture.md, Templates):
+ * host does. For local runs of the template site and the font site
+ * (docs/spec/architecture.md, Templates and Fonts site):
  *   node tools/serve-static.mjs dist-tmpl 4175
+ *   node tools/serve-static.mjs dist-font 4176
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -20,6 +22,8 @@ const types = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 }
 
 createServer((request, response) => {
@@ -35,6 +39,7 @@ createServer((request, response) => {
   const etag = `"${createHash('sha1').update(body).digest('hex')}"`
   response.setHeader('ETag', etag)
   response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+  response.setHeader('Content-Length', body.length)
   if (request.headers['if-none-match'] === etag) response.writeHead(304).end()
   else response.writeHead(200).end(request.method === 'HEAD' ? undefined : body)
 }).listen(Number(port), '127.0.0.1', () => console.log(`${root} on http://127.0.0.1:${port}`))

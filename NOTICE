@@ -66,3 +66,12 @@ opencc-js 1.4.2 (https://github.com/nk2028/opencc-js, MIT AND Apache-2.0, Copyri
 (https://github.com/nk2028/opencc-data), Apache License 2.0, derived from OpenCC
 (https://github.com/BYVoid/OpenCC, Apache License 2.0). opencc-js is a build-time
 dependency and is not shipped; the generated text is.
+
+Xiaolai SC and Xiaolai Mono SC are derived from lxgw/kose-font v3.126
+(https://github.com/lxgw/kose-font/releases/tag/v3.126), copyright 2020-2024 LXGW
+and 2014 Nozomi Seto, under SIL OFL 1.1, with no Reserved Font Name declared.
+GladOffice slices the upstream TrueType files into unicode-range WOFF2 files;
+upstream internal names, layout features and hinting are retained. Source hashes
+and reproduction are in ASSET-MODIFICATIONS.md. The complete OFL.txt is beside
+each family in packages/fonts/hosted/xiaolaisc and xiaolaimonosc, and is included
+in the generated web third-party notices.

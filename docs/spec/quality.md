@@ -121,11 +121,13 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   `an existing formula opens help from the formula bar after language changes`, and
   `Insert Function loads descriptions before browsing and applies the formula`.
 - Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
-  file over 25 MiB, for the main site (`dist`) and the template site (`dist-tmpl`).
-  Checked by `tools/check-web-build.mjs`. The default E2E run uses a build that serves
-  the templates from its own `templates/` folder; the deployed template-site mode is covered by `e2e/web/template-site.spec.ts`
-  and by any suite run against a build with `GLADOFFICE_TEMPLATES_URL`
-  (`docs/spec/architecture.md`, Templates).
+  file over 25 MiB, for the main site (`dist`), the template site (`dist-tmpl`) and the
+  font site (`dist-font`). Checked by `tools/check-web-build.mjs`. The default E2E run
+  uses a build that serves the templates and fonts from its own `templates/` and
+  `fonts/` folders; the deployed modes are covered by `e2e/web/template-site.spec.ts`
+  and `e2e/web/font-site.spec.ts`, and by any suite run against a build with
+  `GLADOFFICE_TEMPLATES_URL` or `GLADOFFICE_FONTS_URL` (`docs/spec/architecture.md`,
+  Templates and Fonts site).
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.
 - CI checks the paint and Lighthouse budgets with `tools/check-web-performance.mjs` on
   its Lighthouse report (`tools/tests/check-web-performance.test.mjs`), and the

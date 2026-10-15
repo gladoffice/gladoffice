@@ -44,9 +44,9 @@ function textsAt(directory, recursive = false) {
 }
 
 /**
- * The design editor's self-hosted Google Fonts: every file is listed with its
+ * The design editor's self-hosted fonts: every file is listed with its
  * sha256 in packages/fonts/hosted/<family>/faces.json and each family keeps
- * the license Google ships with it (Modified by GladOffice).
+ * upstream license and any recorded local modifications.
  */
 function designFontCatalog(root) {
   const fonts = join(root, 'packages/fonts/hosted')
@@ -61,6 +61,7 @@ function designFontCatalog(root) {
         slug: family.slug,
         license: family.license,
         licenseFile: family.licenseFile,
+        source: family.source,
       })
   }
   return byHash
@@ -262,6 +263,9 @@ export function generateWebNotices({
   graph,
   output,
   dist = join(root, 'dist'),
+  // the GladOffice font files the build serves outside dist (the font site, or the
+  // dist/fonts/ folder written after the notices; docs/spec/architecture.md, Fonts site)
+  fonts,
 }) {
   root = resolve(root)
   dist = resolve(dist)
@@ -329,6 +333,7 @@ export function generateWebNotices({
   const fontAssets = files.filter(
     (path) => FONT.test(path) && !slash(relative(dist, path)).startsWith('pdfjs/'),
   )
+  if (fonts) fontAssets.push(...sorted(walk(resolve(fonts))).filter((path) => FONT.test(path)))
   if (fontAssets.length) {
     const catalog = json(join(HERE, 'web-notices/font-provenance.json'))
     const byHash = new Map(catalog.fonts.map((font) => [font.sha256, font]))
@@ -372,7 +377,10 @@ export function generateWebNotices({
         family.license,
         directory,
         [{ file: family.licenseFile, text: read(join(root, directory, family.licenseFile)) }],
-        'Unmodified Google Fonts files, verified by the sha256 in faces.json.',
+        family.source
+          ? `Source: ${family.source.url}, ${family.source.version}, ${family.source.file}\n` +
+              `Source SHA-256: ${family.source.sha256}\n${family.source.modification}`
+          : 'Unmodified Google Fonts files, verified by the sha256 in faces.json.',
       )
     }
   }
@@ -471,9 +479,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const options = {}
   for (let index = 2; index < process.argv.length; index += 2) {
     const flag = process.argv[index]
-    if (!['--root', '--graph', '--output', '--dist'].includes(flag) || !process.argv[index + 1]) {
+    if (
+      !['--root', '--graph', '--output', '--dist', '--fonts'].includes(flag) ||
+      !process.argv[index + 1]
+    ) {
       console.error(
-        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--output FILE]',
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE]',
       )
       process.exit(1)
     }

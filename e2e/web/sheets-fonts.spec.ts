@@ -106,7 +106,9 @@ test('opening a workbook loads the GladOffice fonts its cells name', async ({ pa
       .filter((name) => name.endsWith('.woff2')),
   )
   expect(sources.length).toBeGreaterThan(0)
-  for (const source of sources) expect(new URL(source).origin).toBe(new URL(page.url()).origin)
+  // our origin, or our font site (docs/spec/architecture.md, Fonts site)
+  const own = process.env.GLADOFFICE_TEST_FONTS_URL ?? new URL(page.url()).origin
+  for (const source of sources) expect(source.startsWith(own)).toBe(true)
 })
 
 test('the ribbon font box picks a GladOffice font through the shared picker', async ({ page }) => {
