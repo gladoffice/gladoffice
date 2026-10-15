@@ -26,6 +26,9 @@ export type Lang = (typeof LANGS)[number];
 /** The language prompts are authored in; its files carry the front matter (`<id>.md`). */
 export const SOURCE_LANG: Lang = 'en';
 
+/** Prompt-only languages (B37): prompts are translated, the UI is not. Being wired in. */
+export const PROMPT_ONLY_LANGS = ['es', 'ja', 'ko'] as const;
+
 /** Reserved for later; routes and data shapes already leave room for them. */
 export const RESERVED_LANGS: readonly string[] = [];
 
