@@ -8,10 +8,8 @@ import { closeActive, editor, fallbackFileApis } from './helpers'
 const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) [role="progressbar"]')
 const valueOf = async (page: Page) => Number(await panelBar(page).getAttribute('aria-valuenow'))
 
-/** Open Home, then slow the network to about 3 MB/s (Chromium's DevTools protocol). */
+/** Throttle before Home can prefetch editor files (Chromium's DevTools protocol). */
 async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
-  await page.goto('/')
-  await expect(page.getByRole('button', { name: 'New Sheet', exact: true })).toBeVisible()
   const cdp = await context.newCDPSession(page)
   await cdp.send('Network.enable')
   await cdp.send('Network.emulateNetworkConditions', {
@@ -20,6 +18,8 @@ async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
     downloadThroughput: 3_000_000,
     uploadThroughput: 1_000_000,
   })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'New Sheet', exact: true })).toBeVisible()
 }
 
 test.describe('a first open over a slow connection', () => {
