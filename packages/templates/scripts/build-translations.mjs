@@ -36,7 +36,7 @@ export function readTemplate(id, root = TEMPLATES_ROOT) {
 export const translationPath = (lang, id, root = TEMPLATES_ROOT) =>
   join(root, 'translations', lang, `${id}.json`)
 
-/** A stored translation (en, fr or zh), or null. */
+/** A stored translation (en, fr or zh; zh-TW holds only its own `sizes`), or null. */
 export function readTranslation(lang, id, root = TEMPLATES_ROOT) {
   const path = translationPath(lang, id, root)
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
@@ -88,7 +88,10 @@ export async function translationLangs(template, root = TEMPLATES_ROOT) {
   return langs
 }
 
-/** A template's translation for a reader's language (zh-TW generated), or null. */
+/**
+ * A template's translation for a reader's language, or null. zh-TW is generated, with
+ * zh-TW's own sizes (`translations/zh-TW/<id>.json`, `{ sizes }`) over the zh ones.
+ */
 export async function readerTranslation(
   template,
   lang,
@@ -98,9 +101,14 @@ export async function readerTranslation(
   if (lang !== 'zh-TW') return readTranslation(lang, template.id, root)
   const { toTw } = await chineseConverters()
   const zh = readTranslation('zh', template.id, root)
-  if (zh) return zhTwFromZh(template, zh, toTw, families)
-  if (await isSimplifiedTemplate(template)) return zhTwFromTemplate(template, toTw, families)
-  return null
+  const tw = zh
+    ? zhTwFromZh(template, zh, toTw, families)
+    : (await isSimplifiedTemplate(template))
+      ? zhTwFromTemplate(template, toTw, families)
+      : null
+  const own = tw && readTranslation('zh-TW', template.id, root)?.sizes
+  if (own && Object.keys(own).length) tw.sizes = { ...tw.sizes, ...own }
+  return tw
 }
 
 /** Every translation of one reader language, by template id. */

@@ -162,7 +162,8 @@ export const FONT_MAP = {
       'Liu Jian Mao Cao': 'Iansui',
       'ZCOOL KuaiLe': 'Huninn',
       'ZCOOL XiaoWei': 'Noto Serif TC',
-      'ZCOOL QingKe HuangYou': 'LXGW Marker Gothic',
+      // the same condensed design and advances (Marker Gothic is a third wider)
+      'ZCOOL QingKe HuangYou': 'WDXL Lubrifont TC',
       'WDXL Lubrifont SC': 'WDXL Lubrifont TC',
     },
   },
@@ -211,13 +212,17 @@ const LATIN_EXT = /[Ā-İĲ-őŔ-ɏḀ-ỿ]/u
  * Whether `family` cannot draw `text` in `lang`: it lacks the language's script
  * (Simplified or Traditional Chinese, Latin with Latin Extended where needed), or, for
  * English and French, it is a family made for Chinese, Japanese or Korean (unless the
- * translation keeps CJK characters, such as a brand name). `families`
- * is the fonts manifest's `families`.
+ * translation keeps CJK characters, such as a brand name). zh-TW text without Chinese
+ * characters needs only a family that draws it. `families` is the fonts manifest's
+ * `families`.
  */
 export function needsFont(family, text, lang, families) {
   const meta = families[family]
   if (!meta) return true
   const subsets = new Set(meta.subsets)
+  // zh-TW text without Chinese characters (a name in Latin letters) has nothing
+  // Traditional to draw: the zh family, whose fit zh checked, stays if it draws it
+  if (lang === 'zh-TW' && !HAN.test(text)) return !fontCoversText(subsets, text)
   const table = tableFor(lang)
   if (!subsets.has(table.needs)) return true
   if (table === FONT_MAP.latin) {

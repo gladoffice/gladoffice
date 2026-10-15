@@ -14,7 +14,7 @@
  * so N translators can take one batch each. `check` runs one browser for all its ids;
  * run at most two at once.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cjkSpacing, zhQuotes } from '../../../tools/cjk-typography.mjs'
@@ -262,6 +262,25 @@ export function writeTranslation(lang, id, translation, root = TEMPLATES_ROOT) {
   writeFileSync(path, JSON.stringify(translation, null, 2) + '\n')
 }
 
+/** zh-TW's own sizes: those of `sizes` that differ from the inherited zh ones. */
+export function ownSizes(sizes, inherited = {}) {
+  return Object.fromEntries(Object.entries(sizes).filter(([key, size]) => size !== inherited[key]))
+}
+
+/**
+ * Keeps zh-TW's own sizes only for texts whose zh text did not change (`previous` and
+ * `current` are the zh translation before and after); the file goes when none is left.
+ */
+function pruneZhTwSizes(id, previous, current, root) {
+  const path = translationPath('zh-TW', id, root)
+  if (!existsSync(path)) return
+  const sizes = {}
+  for (const [key, size] of Object.entries(JSON.parse(readFileSync(path, 'utf8')).sizes ?? {}))
+    if (previous?.texts?.[key] === current.texts[key]) sizes[key] = size
+  if (Object.keys(sizes).length) writeTranslation('zh-TW', id, { sizes }, root)
+  else rmSync(path)
+}
+
 export function apply({ dir, root = TEMPLATES_ROOT }) {
   const families = readFamilies()
   const results = []
@@ -286,7 +305,10 @@ export function apply({ dir, root = TEMPLATES_ROOT }) {
     const template = readTemplate(job.id, root)
     const previous = readTranslation(job.targetLang, job.id, root)
     const { problems, translation } = translationFromJob(job, template, families, previous)
-    if (!problems.length && translation) writeTranslation(job.targetLang, job.id, translation, root)
+    if (!problems.length && translation) {
+      writeTranslation(job.targetLang, job.id, translation, root)
+      if (job.targetLang === 'zh') pruneZhTwSizes(job.id, previous, translation, root)
+    }
     results.push({
       file: name,
       id: job.id,
@@ -372,6 +394,11 @@ export function smallerSize(own, current) {
     .find((size) => size < current)
 }
 
+/** Every key a translation changes: its text, family or size. */
+const changedKeys = (translation) => [
+  ...new Set(['texts', 'fonts', 'sizes'].flatMap((field) => Object.keys(translation[field] ?? {}))),
+]
+
 async function checkTemplate(page, template, translation, lang, { fixSizes, shots, inline }) {
   const sizes = { ...(translation.sizes ?? {}) }
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
@@ -379,7 +406,7 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
   const fixed = []
   for (let index = 0; index < template.pages.length; index++) {
     const pageId = template.pages[index].id
-    const keys = Object.keys(translation.texts).filter((k) => byKey.get(k)?.page.id === pageId)
+    const keys = changedKeys(translation).filter((k) => byKey.get(k)?.page.id === pageId)
     if (!keys.length) continue
     const elementIds = keys.map((k) => byKey.get(k).el.id)
     const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
@@ -422,7 +449,7 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
       over = await problems()
     }
     for (const [key, problem] of over)
-      remaining.push({ key, problem, text: translation.texts[key] })
+      remaining.push({ key, problem, text: translation.texts[key] ?? byKey.get(key).el.text })
     if (shots) {
       await renderAndMeasure(
         page,
@@ -453,8 +480,6 @@ export async function check({
 }) {
   if (![...TRANSLATED_LANGS, 'zh-TW'].includes(lang))
     throw new Error('--lang takes en, fr, zh or zh-TW')
-  if (fixSizes && lang === 'zh-TW')
-    throw new Error('zh-TW is generated from zh: fix sizes with --lang zh')
   const { inlineAssetsForRender, withRenderPage } = await import('./lib/browser.mjs')
   const families = readFamilies()
   const results = []
@@ -485,11 +510,22 @@ export async function check({
           shots,
           inline,
         })
-        if (fixSizes && result.fixed.length) writeTranslation(lang, id, result.translation, root)
+        if (fixSizes && result.fixed.length)
+          writeTranslation(
+            lang,
+            id,
+            // zh-TW is generated: only its own sizes are stored
+            lang === 'zh-TW'
+              ? {
+                  sizes: ownSizes(result.translation.sizes, readTranslation('zh', id, root)?.sizes),
+                }
+              : result.translation,
+            root,
+          )
         results.push({
           id,
           lang,
-          texts: Object.keys(translation.texts).length,
+          texts: changedKeys(translation).length,
           ...result,
           translation: undefined,
         })
@@ -497,7 +533,7 @@ export async function check({
         const fix = result.fixed.length ? `, ${result.fixed.length} size(s) set` : ''
         const seconds = ((Date.now() - started) / 1000).toFixed(1)
         console.log(
-          `${tag}  ${id} (${lang}, ${Object.keys(translation.texts).length} texts${fix}, ${seconds} s)`,
+          `${tag}  ${id} (${lang}, ${changedKeys(translation).length} texts${fix}, ${seconds} s)`,
         )
         for (const r of result.remaining)
           console.log(`     ${r.key}: ${r.problem} — ${JSON.stringify(r.text).slice(0, 80)}`)
