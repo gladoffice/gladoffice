@@ -30,6 +30,7 @@ export const SOURCES = [
   'apps/sheets/src/renderer/i18n/ai/zh.ts',
   'apps/sheets/src/renderer/i18n/app/zh.ts',
   'apps/sheets/src/renderer/i18n/dialogs/zh.ts',
+  'apps/web/site/zh.ts',
   'apps/web/src/i18n/zh.ts',
   'packages/ai-web/src/agent-attachments-locales/zh.ts',
   'packages/ai-web/src/agent-panel-locales/zh.ts',

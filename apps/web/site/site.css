@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The About and Privacy pages (docs/spec/site-pages.md), after packages/ui/src/tokens.css.
+   No data-theme attribute: the tokens follow prefers-color-scheme. Links are Navy in the
+   light theme and Sky Light in the dark one, as in the shell. */
+:root {
+  --site-link: var(--brand-navy);
+  --site-paper: var(--brand-paper);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --site-link: var(--color-brand-secondary);
+    --site-paper: var(--bg-content);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--site-paper);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: var(--site-link);
+  text-underline-offset: 2px;
+}
+a:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.site-header,
+main,
+.site-footer {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px;
+}
+.site-logo {
+  display: block;
+  line-height: 0;
+}
+.gladoffice-logo {
+  height: 28px;
+  width: auto;
+}
+.gladoffice-logo-ring {
+  stroke: var(--brand-ring);
+}
+.gladoffice-logo-smile {
+  stroke: var(--brand-smile);
+}
+.gladoffice-logo-word {
+  fill: var(--brand-wordmark);
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.site-nav a {
+  text-decoration: none;
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  text-decoration: underline;
+}
+main {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  padding-block: 8px 24px;
+}
+@media (min-width: 720px) {
+  main {
+    padding-inline: 40px;
+  }
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 24px 0 16px;
+}
+h2 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 28px 0 8px;
+}
+p,
+ul {
+  margin: 0 0 12px;
+}
+ul {
+  padding-inline-start: 1.25rem;
+}
+li + li {
+  margin-top: 6px;
+}
+.site-lead {
+  font-size: 1.1rem;
+}
+.site-updated {
+  margin-top: 28px;
+  color: var(--text-secondary);
+}
+.site-footer {
+  padding-block: 20px 32px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+}
+.site-footer li + li {
+  margin-top: 0;
+}

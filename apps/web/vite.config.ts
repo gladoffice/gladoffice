@@ -28,6 +28,7 @@ import {
 } from './config/template-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
+import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
@@ -597,6 +598,11 @@ export default defineConfig(({ command }) => ({
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
+    // About and Privacy (docs/spec/site-pages.md)
+    sitePages({
+      version: buildVersion(),
+      siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
+    }),
     staticOutput(),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
@@ -617,6 +623,7 @@ export default defineConfig(({ command }) => ({
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
     ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
+    'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },

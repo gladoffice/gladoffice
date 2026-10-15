@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The About and Privacy pages (docs/spec/site-pages.md): plain HTML per page language,
+ * emitted into the build (`about.html`, `zh/privacy.html`, …) and served by the dev
+ * server at the same clean URLs. No script; the style and the logo are inline.
+ */
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+// relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
+import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i18n/src/index'
+import type { Plugin } from 'vite'
+import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
+import { nativeLanguageNames } from '../src/language-names'
+import { gladofficeLogo } from '../src/logo'
+import { sitePagePath, type SitePage } from '../src/site-links'
+
+export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy']
+/** the day the privacy text last changed; update it with the text, never per build */
+export const PRIVACY_UPDATED = '2026-10-15'
+export const CONTACT = 'contact@gladoffice.com'
+export const GITHUB = 'https://github.com/gladoffice/gladoffice'
+export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
+export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
+
+const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const style = () =>
+  [
+    readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
+    readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
+  ].join('\n')
+
+export interface SiteOptions {
+  /** the build's version with its commit, as the shell shows it */
+  version: string
+  /** the production origin with a trailing slash, for canonical and alternate links */
+  siteUrl: string
+  dictionaries?: Partial<Record<Lang, SiteStrings>>
+}
+
+/** the page languages: those with a dictionary, in the language menu's order */
+export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
+  return LANGS.filter((lang) => dictionaries[lang])
+}
+
+const escape = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
+// hreflang: the region-neutral code, except the two Chinese scripts
+const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
+
+function renderPage(
+  page: SitePage,
+  lang: Lang,
+  langs: Lang[],
+  strings: SiteStrings,
+  options: SiteOptions,
+  css: string,
+): string {
+  const path = sitePagePath(page, lang, langs)
+  const root = path.includes('/') ? '../' : ''
+  const here = (target: SitePage, other = lang) => root + sitePagePath(target, other, langs)
+  /** dictionary text, escaped, with its {placeholders} filled by trusted HTML */
+  const text = (key: SiteKey, params: Record<string, string> = {}) =>
+    format(escape(strings[key]), params)
+  const email = link(`mailto:${CONTACT}`, CONTACT)
+  const github = link(GITHUB, GITHUB.replace(/^https:\/\//, ''))
+  const p = (body: string, className = '') =>
+    `<p${className ? ` class="${className}"` : ''}>${body}</p>`
+  const h2 = (key: SiteKey) => `<h2>${text(key)}</h2>`
+  const list = (keys: SiteKey[]) =>
+    `<ul>${keys.map((key) => `<li>${text(key)}</li>`).join('')}</ul>`
+
+  const date = new Intl.DateTimeFormat(htmlLang(lang), {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`))
+  const body =
+    page === 'about'
+      ? [
+          `<h1>${text('aboutTitle')}</h1>`,
+          p(text('aboutIntro'), 'site-lead'),
+          p(text('aboutApps')),
+          list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
+          h2('versionHeading'),
+          p(text('version', { version: escape(options.version) })),
+          h2('sourceHeading'),
+          p(text('sourceText', { github })),
+          p(text('licenseText')),
+          `<ul>${[
+            link(`${root}licenses/LICENSE`, strings.licenseLink),
+            link(`${root}licenses/THIRD-PARTY-NOTICES.txt`, strings.thirdPartyNotices),
+            link(`${root}licenses/NOTICE`, strings.noticeLink),
+          ]
+            .map((item) => `<li>${item}</li>`)
+            .join('')}</ul>`,
+          h2('contactHeading'),
+          p(text('contactText', { email })),
+          p(text('privacyPointer', { privacy: link(here('privacy'), strings.navPrivacy) })),
+        ]
+      : [
+          `<h1>${text('privacyTitle')}</h1>`,
+          p(text('privacyIntro'), 'site-lead'),
+          h2('noneHeading'),
+          list([
+            'noneAnalytics',
+            'noneTracking',
+            'noneAccounts',
+            'noneCookies',
+            'noneFonts',
+            'noneResources',
+          ]),
+          h2('documentsHeading'),
+          p(text('documentsText')),
+          h2('aiHeading'),
+          p(text('aiText')),
+          h2('externalHeading'),
+          p(text('externalText')),
+          h2('logsHeading'),
+          p(
+            text('logsText', {
+              cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
+            }),
+          ),
+          p(
+            text('logsOtherSites', {
+              templates: 'tmpl0.gladoffice.com',
+              fonts: 'font0.gladoffice.com',
+            }),
+          ),
+          h2('desktopHeading'),
+          p(text('desktopText')),
+          h2('changesHeading'),
+          p(text('changesText')),
+          h2('questionsHeading'),
+          p(text('questionsText', { github, email })),
+          p(
+            text('updated', { date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>` }),
+            'site-updated',
+          ),
+        ]
+  const title = page === 'about' ? strings.aboutTitle : `${strings.privacyTitle} · GladOffice`
+  const description = page === 'about' ? strings.aboutDescription : strings.privacyDescription
+  const others = langs.filter((other) => other !== lang)
+  const nav = (target: SitePage, key: SiteKey) =>
+    `<a href="${here(target)}"${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
+  return `<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>${escape(title)}</title>
+<meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${options.siteUrl}${path}">
+${langs
+  .map(
+    (other) =>
+      `<link rel="alternate" hreflang="${hreflang(other)}" href="${options.siteUrl}${sitePagePath(page, other, langs)}">`,
+  )
+  .join('\n')}
+<link rel="alternate" hreflang="x-default" href="${options.siteUrl}${page}">
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<style>
+${css}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="site-logo" href="${root || './'}" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
+<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}<a href="${root || './'}">${text('openApp')}</a></nav>
+</header>
+<main>
+${body.join('\n')}
+</main>
+<footer class="site-footer">
+${
+  others.length
+    ? `<nav aria-label="${escape(strings.otherLanguages)}"><ul>${others
+        .map(
+          (other) =>
+            `<li><a href="${here(page, other)}" hreflang="${hreflang(other)}" lang="${htmlLang(other)}">${escape(nativeLanguageNames[other])}</a></li>`,
+        )
+        .join('')}</ul></nav>`
+    : ''
+}
+</footer>
+</body>
+</html>
+`
+}
+
+/** every page of every page language: output path (`zh/about.html`) → HTML */
+export function sitePageFiles(options: SiteOptions): Record<string, string> {
+  const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
+  const langs = siteLangs(dictionaries)
+  const css = style()
+  const files: Record<string, string> = {}
+  for (const lang of langs)
+    for (const page of SITE_PAGES)
+      files[`${sitePagePath(page, lang, langs)}.html`] = renderPage(
+        page,
+        lang,
+        langs,
+        dictionaries[lang]!,
+        options,
+        css,
+      )
+  return files
+}
+
+/** Emits the pages into the build and serves them from the dev server. */
+export function sitePages(options: SiteOptions): Plugin {
+  return {
+    name: 'gladoffice-site-pages',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        const html = sitePageFiles(options)[`${pathname.slice(1)}.html`]
+        if (!html) return next()
+        response.setHeader('Content-Type', 'text/html; charset=utf-8')
+        response.end(html)
+      })
+    },
+    generateBundle() {
+      for (const [fileName, source] of Object.entries(sitePageFiles(options)))
+        this.emitFile({ type: 'asset', fileName, source })
+    },
+  }
+}

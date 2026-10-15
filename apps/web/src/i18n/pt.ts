@@ -245,4 +245,7 @@ export default {
   licenseLink: 'Licença',
   thirdPartyNotices: 'Avisos de terceiros',
   sourceCode: 'Código-fonte',
+  // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
+  aboutPageLink: 'More about GladOffice',
+  privacyLink: 'Privacy',
 } satisfies ShellStrings

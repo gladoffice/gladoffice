@@ -154,3 +154,6 @@ from another origin`, `an opened workbook requests nothing from another origin`,
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.
 - Desktop bundles install and open files on Windows, macOS and Linux (deb).
+- In Cloudflare, every optional statistics feature (Web Analytics, browser performance
+  insights) is off for gladoffice.com and its template and font sites, as the Privacy
+  page says ([site-pages.md](site-pages.md)).

@@ -55,6 +55,7 @@ packages/templates/.render/
 /apps/sheets/src/renderer/i18n/ai/zh-TW.ts
 /apps/sheets/src/renderer/i18n/app/zh-TW.ts
 /apps/sheets/src/renderer/i18n/dialogs/zh-TW.ts
+/apps/web/site/zh-TW.ts
 /apps/web/src/i18n/zh-TW.ts
 /packages/ai-web/src/agent-attachments-locales/zh-TW.ts
 /packages/ai-web/src/agent-panel-locales/zh-TW.ts

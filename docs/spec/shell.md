@@ -21,7 +21,9 @@ From the start of the line to the end:
 - the AI assistant toggle, shown only while a provider is configured and an editor tab
   is active (see Agent dock);
 - AI settings;
-- the GitHub link (https://github.com/gladoffice/gladoffice).
+- About GladOffice (an info icon), which opens the About dialog;
+- the GitHub link (https://github.com/gladoffice/gladoffice), left out at 380 px and
+  narrower, where the buttons would not fit (the About dialog links the source).
 
 In right-to-left languages the order mirrors.
 
@@ -402,10 +404,12 @@ note stays as written`.
 The build carries its version: the root `package.json` version and, when the build
 ran in a git checkout, the short commit (`import.meta.env.GLADOFFICE_VERSION`, set in
 `apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the **About
-GladOffice** dialog, opened from the command palette, which also links to the licences
-shipped with the site (`licenses/`) and to the source on GitHub. It names GladOffice
-only; attribution stays in NOTICE. Acceptance: `About GladOffice shows the version`
-(`e2e/web/shell-basics.spec.ts`).
+GladOffice** dialog, opened from the command palette or the header's info button, which
+also links to the About and Privacy pages in the interface language ([site-pages.md](site-pages.md)),
+the licences shipped with the site (`licenses/`) and the source on GitHub. It names
+GladOffice only; attribution stays in NOTICE. Acceptance: `About GladOffice shows the version`
+(`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
+language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
 ## Focus
 

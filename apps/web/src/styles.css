@@ -355,6 +355,13 @@ input:focus-visible {
     height: 20px;
   }
 }
+/* The narrowest phones have no room for every header button: the GitHub link goes, and
+   the About dialog still links the source (docs/spec/shell.md, Header). */
+@media (max-width: 380px) {
+  #github-link {
+    display: none;
+  }
+}
 .command-palette {
   width: min(560px, calc(100vw - 32px));
   padding: 0;

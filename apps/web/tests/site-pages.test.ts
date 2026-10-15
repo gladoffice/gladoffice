@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/site-pages.md: the static About and Privacy pages the build writes.
+import { LANGS, type Lang } from '@gladoffice/i18n'
+import { describe, expect, it } from 'vitest'
+import {
+  CLOUDFLARE_PRIVACY,
+  CONTACT,
+  GITHUB,
+  PRIVACY_UPDATED,
+  SITE_PAGES,
+  siteLangs,
+  sitePageFiles,
+} from '../config/site-pages'
+import { SITE_DICTIONARIES, type SiteStrings } from '../site'
+import { en } from '../site/en'
+import { sitePagePath } from '../src/site-links'
+
+const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
+const files = sitePageFiles(options)
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+const attributes = (html: string, name: string) =>
+  [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]!)
+const unescape = (text: string) =>
+  text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+
+describe('site pages', () => {
+  it('every page language has every English key with the same placeholders', () => {
+    for (const [lang, strings] of Object.entries(SITE_DICTIONARIES)) {
+      expect(Object.keys(strings).sort(), lang).toEqual(Object.keys(en).sort())
+      for (const key of Object.keys(en) as (keyof SiteStrings)[]) {
+        expect(strings[key].trim(), `${lang}.${key}`).not.toBe('')
+        expect(placeholders(strings[key]), `${lang}.${key}`).toEqual(placeholders(en[key]))
+      }
+    }
+  })
+
+  it('each page is written once per page language at its clean URL', () => {
+    const langs = siteLangs()
+    expect(langs[0]).toBe('en')
+    expect(langs).toEqual(LANGS.filter((lang) => SITE_DICTIONARIES[lang]))
+    expect(Object.keys(files).sort()).toEqual(
+      langs
+        .flatMap((lang) => SITE_PAGES.map((page) => `${sitePagePath(page, lang, langs)}.html`))
+        .sort(),
+    )
+    expect(files['about.html']).toContain('<html lang="en-US" dir="ltr">')
+    expect(files['zh/privacy.html']).toContain('<html lang="zh-CN" dir="ltr">')
+    // a language is a dictionary: adding one adds its pages and nothing else
+    const withFrench = sitePageFiles({
+      ...options,
+      dictionaries: { en, fr: { ...en, navAbout: 'À propos' } },
+    })
+    expect(Object.keys(withFrench).sort()).toEqual([
+      'about.html',
+      'fr/about.html',
+      'fr/privacy.html',
+      'privacy.html',
+    ])
+    expect(withFrench['fr/about.html']).toContain('<html lang="fr-FR" dir="ltr">')
+  })
+
+  it('each page has a canonical link and hreflang alternates for every page language', () => {
+    const langs = siteLangs()
+    for (const [file, html] of Object.entries(files)) {
+      const path = file.replace(/\.html$/, '')
+      const page = path.split('/').pop()!
+      expect(html, file).toContain(`<link rel="canonical" href="https://gladoffice.com/${path}">`)
+      const alternates = [
+        ...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g),
+      ].map((m) => [m[1], m[2]])
+      expect(alternates.length, file).toBe(langs.length + 1)
+      expect(alternates, file).toContainEqual(['x-default', `https://gladoffice.com/${page}`])
+      for (const lang of langs)
+        expect(
+          alternates.map(([, href]) => href),
+          `${file} ${lang}`,
+        ).toContain(`https://gladoffice.com/${sitePagePath(page as 'about', lang, langs)}`)
+    }
+  })
+
+  it("pages link to no other site except Cloudflare's privacy policy, GitHub and the contact address", () => {
+    const allowed = new Set([CLOUDFLARE_PRIVACY, GITHUB, `mailto:${CONTACT}`])
+    for (const [file, html] of Object.entries(files)) {
+      const depth = file.split('/').length - 1
+      const base = new URL(file, 'https://gladoffice.com/')
+      for (const raw of [...attributes(html, 'href'), ...attributes(html, 'src')]) {
+        const value = unescape(raw)
+        if (/^https:\/\/gladoffice\.com\//.test(value)) continue
+        if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(value)) {
+          expect(allowed.has(value), `${file}: ${value}`).toBe(true)
+          continue
+        }
+        // relative and inside the site
+        expect(value.startsWith('/'), `${file}: ${value}`).toBe(false)
+        expect(new URL(value, base).origin, `${file}: ${value}`).toBe('https://gladoffice.com')
+        expect(value.split('/').filter((part) => part === '..').length).toBeLessThanOrEqual(depth)
+      }
+      // nothing else reaches out: no stylesheet, font or picture from elsewhere
+      expect(html, file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\//)
+      expect(html, file).not.toMatch(/@import|<link rel="stylesheet"|<img|<iframe/)
+      expect(html.includes(`href="mailto:${CONTACT}"`), file).toBe(true)
+    }
+    expect(files['privacy.html']).toContain(`href="${CLOUDFLARE_PRIVACY}"`)
+    expect(files['about.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
+    expect(files['zh/about.html']).toContain('href="../licenses/THIRD-PARTY-NOTICES.txt"')
+    expect(files['zh/about.html']).toContain('href="../"')
+  })
+
+  it('pages need no script and name no upstream project', () => {
+    for (const [file, html] of Object.entries(files)) {
+      expect(html, file).not.toMatch(/<script|\son[a-z]+=/i)
+      expect(html, file).not.toMatch(/genoffice|genspark|gladoffice-pdf|artboard/i)
+      expect(html, file).toMatch(/@media \(prefers-color-scheme: dark\)/)
+      expect(html, file).toContain(
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      )
+    }
+    expect(files['about.html']).toContain('Version 1.2.3 (abc1234)')
+  })
+
+  it('the privacy page ends with its date in the page language', () => {
+    expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    const last = (html: string) => html.slice(html.lastIndexOf('<p'), html.indexOf('</main>'))
+    expect(last(files['privacy.html']!)).toContain(
+      `<time datetime="${PRIVACY_UPDATED}">October 15, 2026</time>`,
+    )
+    expect(last(files['zh/privacy.html']!)).toContain('2026年10月15日')
+    expect(files['about.html']).not.toContain('<time')
+  })
+
+  it('the app links a page in the interface language or else in English', () => {
+    const langs: Lang[] = ['en', 'zh', 'zh-TW']
+    expect(sitePagePath('about', 'en', langs)).toBe('about')
+    expect(sitePagePath('privacy', 'zh', langs)).toBe('zh/privacy')
+    expect(sitePagePath('privacy', 'zh-TW', langs)).toBe('zh-TW/privacy')
+    expect(sitePagePath('about', 'fr', langs)).toBe('about')
+  })
+})

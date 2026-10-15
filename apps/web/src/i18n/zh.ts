@@ -226,4 +226,6 @@ export default {
   licenseLink: '许可证',
   thirdPartyNotices: '第三方声明',
   sourceCode: '源代码',
+  aboutPageLink: '进一步了解GladOffice',
+  privacyLink: '隐私',
 } satisfies ShellStrings

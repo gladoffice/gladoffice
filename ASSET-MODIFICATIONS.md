@@ -21,10 +21,11 @@ Outfit, converted to outlines) is copied unchanged:
 - `apps/desktop/scripts/app-icon.svg` (kit `svg/app-icon/gladoffice-app-icon-dark.svg`),
   from which `apps/desktop/scripts/icons.mjs` renders the desktop PNG, ICO and ICNS icons.
 
-The header inlines the horizontal lockup (`apps/web/src/brand.ts`) with coordinates
-rounded to two decimals, the wordmark's paths merged into one, and its colours taken from
-the brand tokens in `packages/ui/src/tokens.css`, so it follows the theme. The kit states
-no license; it is the project's own mark, provided by the owner.
+The header and the About and Privacy pages inline the horizontal lockup
+(`apps/web/src/logo.ts`) with coordinates rounded to two decimals, the wordmark's paths
+merged into one, and its colours taken from the brand tokens in
+`packages/ui/src/tokens.css`, so it follows the theme. The kit states no license; it is
+the project's own mark, provided by the owner.
 
 ## Web shell editor tiles
 

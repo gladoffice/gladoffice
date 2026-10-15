@@ -17,7 +17,7 @@
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import LanguageMenu from './LanguageMenu.svelte'
 
-  let { onAiSettings }: { onAiSettings(): void } = $props()
+  let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
 
   let online = $state(navigator.onLine)
   let strip: HTMLElement
@@ -221,6 +221,14 @@
       aria-label={t('aiSettings')}
       title={t('aiSettingsTip')}
       onclick={onAiSettings}>{@html icon('ai')}</button
+    >
+    <button
+      class="icon-button"
+      id="about-button"
+      aria-label={t('aboutGladOffice')}
+      title={t('aboutGladOffice')}
+      aria-haspopup="dialog"
+      onclick={onAbout}>{@html icon('info')}</button
     >
     <a
       class="icon-button"
