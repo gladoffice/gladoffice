@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { createDocument, createText } from '../../packages/artboard/src/model'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
+
+test('Slides PDF export preserves Arabic and Hebrew text in reading order', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const lines = [
+    'مرحبا بالعالم',
+    'שלום עולם',
+    'فارسی اردو',
+    'بِسْمِ الله',
+    'Invoice 123: مرحبا (456) שלום',
+  ]
+  const doc = createDocument({ width: 1440, height: 900 })
+  doc.kind = 'deck'
+  doc.pages[0]!.elements = lines.map((text, i) =>
+    createText({
+      text,
+      fontFamily: 'Noto Sans',
+      fontSize: 64,
+      x: 80,
+      y: 40 + i * 160,
+      width: 1280,
+    }),
+  )
+  await dropFile(
+    page,
+    'RTL.gladoffice',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'slides')
+  await expect(frame.getByText(lines[0]!).first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as PDF').click()
+  const next = page.waitForEvent('download', { timeout: 150_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = info.outputPath('rtl-slide.pdf')
+  await download.saveAs(path)
+  const extracted = await independentlyReadPdfText(await readFile(path))
+  for (const line of lines) expect(extracted.replace(/\s/g, '')).toContain(line.replace(/\s/g, ''))
+  await info.attach('Exported RTL slide', { path, contentType: 'application/pdf' })
+})

@@ -229,8 +229,18 @@ and in every export alike:
   (Keeping content) ensure the fallbacks of the text they draw. Families that are not
   GladOffice fonts (device, Office, a deck's own fonts) keep `'<family>', sans-serif` and the
   system's fallback, since their coverage is unknown.
-- **PDF:** each character a fallback draws is embedded as a subset of that fallback, at
-  the run's weight. Right-to-left text stays placed letter by letter (docs-pdf-export.md).
+- **PDF:** each fallback is embedded as a subset at the run's weight. The shared
+  `@gladoffice/pdf-text` writer keeps RTL words together, resolves Unicode bidi levels
+  with `bidi-js` for each laid-out line, and shapes directional runs with the existing
+  `@pdf-lib/fontkit` OpenType engine. Arabic, Persian and Urdu keep their contextual
+  forms and mark positions; Hebrew, numbers and punctuation keep their bidi order.
+  Browser line breaks, alignment and fallback-face geometry remain authoritative.
+  The PDF draws the shaped glyph IDs with their advances and offsets. Separate PDF
+  character codes map to the glyphs and their original Unicode sequences, including
+  ligatures and glyphs shared by different characters; decorative glyphs add no text.
+  Text stays selectable and searchable in logical order. Both libraries are MIT,
+  already included in the generated third-party notices; the existing HarfBuzz
+  subsetter retains layout glyphs. All code and font bytes come from our own origin.
 - **HTML and SVG:** the export carries the fallbacks' files for the characters they
   draw, as it carries the box's own family, and uses the same `font-family` lists.
 - **PPTX:** a run is split where the drawing family changes, each part naming its own
@@ -254,6 +264,13 @@ Acceptance:
 - `an HTML export carries the fallback fonts' files`
 - `a PPTX export splits a run where the fallback face changes`
 - `mixed Chinese and Arabic or Thai text draws in the fallback fonts` (E2E)
+- `RTL words stay together with their browser bounds` (shared PDF DOM unit)
+- `Arabic words shape to contextual glyph sequences` (shared PDF unit)
+- `Persian and Urdu shape with joining and positioned marks` (shared PDF unit)
+- `bidi resolves mixed runs and wrapped lines without reversing numbers` (shared PDF unit)
+- `shaped RTL glyphs extract as the original Unicode text` (shared PDF unit)
+- `Slides PDF export preserves Arabic and Hebrew text in reading order` (E2E;
+  exported PDF also rasterized for visual inspection)
 
 ## Exports
 
