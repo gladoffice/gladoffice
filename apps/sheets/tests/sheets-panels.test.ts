@@ -299,7 +299,7 @@ describe('slicers and timelines', () => {
       removeSlicer: vi.fn(),
     }
     mounted = mountChromePart(SlicerPanels, { slicers: [slicer] }, { actions })
-    const panel = mounted.target.querySelector<HTMLElement>('.slicer-stack .slicer-panel')!
+    const panel = mounted.target.querySelector<HTMLElement>('.slicer-panel')!
     expect(panel.getAttribute('aria-label')).toBe(en('dlgSlicerAria', { name: 'Region' }))
     const members = [...panel.querySelectorAll<HTMLButtonElement>('.slicer-member')]
     expect(members.map((member) => member.classList.contains('selected'))).toEqual([true, false])

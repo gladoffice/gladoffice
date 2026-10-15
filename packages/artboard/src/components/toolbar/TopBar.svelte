@@ -56,6 +56,8 @@
           onSelect: () => (ui.dialog = 'export'),
         },
         { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
+        { label: t('Resize design'), onSelect: () => (ui.dialog = 'resize') },
+        { label: t('Commands'), shortcut: '⌘K', onSelect: () => (ui.dialog = 'commands') },
         // PowerPoint's Save as Template: the deck's style in My templates
         ...(resolveKind(editor.doc) === 'deck'
           ? [{ label: t('Save as template'), onSelect: () => void saveAsTemplate() }]

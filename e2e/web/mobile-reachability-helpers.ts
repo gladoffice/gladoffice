@@ -156,7 +156,8 @@ export async function expectReachable(control: Locator) {
         const document = element.ownerDocument
         const view = document.defaultView!
         const box = element.getBoundingClientRect()
-        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        const root = element.getRootNode() as Document | ShadowRoot
+        const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
         const issues: string[] = []
         if (
           box.width <= 0 ||

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Docs, PDF and Code & Text phone dialogs
+# Phone dialogs
 
 At 390 × 844, editor-owned dialogs fit inside the editor viewport, including the
 height left by the shell. Fields and actions remain reachable by scrolling within
@@ -56,5 +56,71 @@ cancellation after checking dialog bounds, every enabled field/action and all ta
 - `Code phone Markdown export produces Word and print content`
 
 The existing Docs phone list/formatting, navigation/Find and PDF mobile Find
-suites cover their additional states. The phone audit does not change Slides,
-Sheets, Design or the shell.
+suites cover their additional states.
+
+Shell dialogs follow the same rules. Long filenames wrap in confirmations and
+notices. The command palette supports touch dismissal and keeps its selected
+command in view. Theme and language are header controls, not a separate settings
+dialog. AI settings scroll through provider, custom endpoint and decision settings.
+Template gallery filters and preview navigation remain usable, with the preview
+and facts scrolling together on phones. Native file pickers are outside browser
+layout acceptance; their launch, selected files and in-app prompts are covered.
+
+Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
+
+- `Shell phone palette and About keep settings and dismissal reachable`
+- `Shell phone AI settings apply and forget a custom provider`
+- `Shell phone template gallery and preview keep filters pages and actions reachable`
+- `Shell phone file picker notices and close confirmation handle long names`
+- `Shell phone custom sizes and save formats remain usable`
+- `Shell phone save continuation and clear history can be cancelled`
+
+Sheets dialogs and floating panels fit the iframe's remaining height. Format Cells
+categories, the Icons search/color row and grid, PivotTable fields, Select Data
+series and Svelte panel tables reflow or scroll inside their own region. The Watch
+Window keeps its header visible while its cell list scrolls. The Univer
+conditional-formatting and validation panels keep their rule editors, range pickers
+and actions reachable. Page setup is
+in ribbon menus and Header & Footer; Print and PDF/CSV export use these settings
+without a separate editor-owned dialog.
+
+Slicers and timelines share one scrollable stack so neither covers the other's
+filter and close controls.
+
+Sheets acceptance (`e2e/web/narrow-sheets-dialogs.spec.ts`):
+
+- `Sheets phone Format Cells keeps every tab usable and applies a number format`
+- `Sheets phone insertion dialogs cancel without changing the workbook`
+- `Sheets phone data and formula dialogs keep their fields and actions reachable`
+- `Sheets phone charts keep recommendations data and format controls usable`
+- `Sheets phone tables pivots slicers and timelines remain operable`
+- `Sheets phone Find and Replace and Watch Window act on the workbook`
+- `Sheets phone conditional formatting and validation rules can be edited`
+- `Sheets phone page setup print and exports retain real workbook content`
+- `Sheets phone full workbook prompt can be cancelled before loading and filtering`
+
+Slides, Design and Web & App share artboard dialogs. The custom-show editor keeps
+its source, actions and ordered slide list reachable on phones. Chart data scrolls within its
+own grid; modal headings and footers remain reachable. Resize, export, print,
+template controls and layout pickers keep every option, including New slide with
+layout in the horizontal phone filmstrip. Slide and Section Zoom stack previews on
+phones so thumbnails stay within their own selectable cards. A native media picker is
+checked by inserting a real clip. My Templates offers a visible delete action on
+touch screens. Resize and Commands remain available through the File menu when
+their toolbar buttons are hidden. The command palette has a touch-accessible Close
+button. Applying a template and cancelling its replacement choices work on phones.
+
+Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
+`e2e/web/narrow-design-dialogs.spec.ts`):
+
+- `Slides phone table and chart dialogs insert and edit content`
+- `Slides phone custom shows keep ordered slides and actions reachable`
+- `Slides phone layouts and my templates apply and remove saved designs`
+- `Slides phone media picker inserts a real video`
+- `Slides phone print and export keep every option reachable`
+- `Slides phone equation header footer and zoom dialogs apply or cancel`
+- `Design phone resize export and print remain operable`
+- `Web phone resize export and print remain operable`
+- `Design phone templates and command dialogs remain operable`
+- `Web phone templates and command dialogs remain operable`
+- `Design phone image cutout and bulk creation edit real content`

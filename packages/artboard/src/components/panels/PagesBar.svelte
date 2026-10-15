@@ -20,6 +20,7 @@
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
+  import { resolveKind } from '../../export/html/kind'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
@@ -473,10 +474,10 @@
 
   {#if editor.masterView}
     <!-- the master and its layouts: no slides to add here -->
-  {:else if vertical}
+  {:else if resolveKind(doc) === 'deck'}
     <!-- a new slide takes the current slide's layout (Title and Content after a title);
          the menu picks another, as PowerPoint's New Slide gallery -->
-    <div class="ms-[22px] flex shrink-0 gap-1">
+    <div class="flex shrink-0 gap-1 {vertical ? 'ms-[22px]' : 'items-center'}">
       <button
         type="button"
         data-add-slide
