@@ -21,7 +21,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
   dependencies and files as soon as nothing uses them.
 - **No third-party requests at runtime.** Fonts and OCR data are served from our own
-  origin; templates from our own domain (the template site `tmpl.gladoffice.org`,
+  origin; templates from our own domain (the template site `tmpl0.gladoffice.com`,
   `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
   own AI provider, and only after they configure a key and press Send.
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
