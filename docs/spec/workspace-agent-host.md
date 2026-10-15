@@ -87,6 +87,9 @@ session ID, validated for exact shapes and ignored after disposal:
   fire-and-forget; the endpoint calls `EditorHandle.navigateAgentLink`, and the
   editor follows only its own scheme (Docs `docnav://block/N` selects the block,
   Sheets `sheetnav://Sheet!A1` selects the range through Go To).
+  The shell hands focus to the editor before sending navigation, so the frame's
+  focus guard permits the cited selection to receive focus. Acceptance:
+  `a citation in a Docs answer selects the cited paragraph; Copy reply copies it`.
 - editor to shell `agent-track` (`sessionId`, `track`, `forced`): pushed after
   `agent-ready` and whenever the effective state changes, from
   `EditorHandle.agentTrack`; identical snapshots are not resent. An editor with a
