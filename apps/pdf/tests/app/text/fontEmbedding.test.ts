@@ -161,11 +161,14 @@ describe('PDF editor fonts', { timeout: 30_000 }, () => {
         expect(extractPageText(reopened, 0)).toContain(text);
         const cjk = embeddedFonts(reopened, 0).filter((f) => f.baseFont.includes(name));
         expect(cjk.map((f) => f.text).join('')).toBe(text);
-        // subsets of the GladOffice family's own files: only the characters drawn
+        // subsets of the GladOffice family's own files: only the characters drawn, plus the
+        // space every subset keeps for shaped text (fonts.md, Script fallback › PDF)
         for (const font of cjk) {
-          expect(mapped(font.program).every((cp) => text.includes(String.fromCodePoint(cp)))).toBe(
-            true,
-          );
+          expect(
+            mapped(font.program).every(
+              (cp) => cp === 0x20 || text.includes(String.fromCodePoint(cp)),
+            ),
+          ).toBe(true);
         }
       } finally {
         reopened.dispose();
