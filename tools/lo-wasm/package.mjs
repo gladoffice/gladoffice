@@ -65,6 +65,8 @@ const modules = specs.map((spec) => {
   if (!MODULES.includes(name)) throw new Error(`unknown module ${name}`)
   if (!existsSync(join(instdir, 'program', 'soffice.wasm')))
     throw new Error(`${name}: no program/soffice.wasm in ${instdir}`)
+  if (!readFileSync(join(instdir, 'program', 'soffice.js'), 'utf8').includes('gladoffice_convert'))
+    throw new Error(`${name}: rebuild with tools/lo-wasm/relink.sh before packaging`)
   return { name, instdir, trimmed }
 })
 for (const { name, instdir, trimmed } of modules) {

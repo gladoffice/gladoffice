@@ -127,9 +127,12 @@ Tiers (spec: `docs/spec/architecture.md` → File formats):
 3. LibreOffice compiled to WebAssembly for doc, rtf, ppt and faithful ODF
    (`packages/office-convert`), downloaded only
    when such a file is opened. One module per application (Writer, Impress, Calc), each
-   about 24 MB Brotli after trimming fonts, the icon theme, the gallery and most ICU
-   data (`tools/lo-wasm/`). Measured on 33 Word files: every docx → doc → docx round
-   trip kept paragraphs, tables and pictures; text matched exactly in 30.
+   about 26 MB Brotli (quality 11) after trimming fonts, the icon theme, the gallery,
+   most ICU data and the generated JS-to-UNO bindings (`tools/lo-wasm/`). The
+   2026-10-15 build uses a C++ hidden-load/export entry, keeps the existing data and
+   message port, and saves 0.77–0.86 MB per module. Earlier measurements (2026-10-10)
+   on 33 Word files: every docx → doc → docx round trip kept paragraphs, tables and
+   pictures; text matched exactly in 30.
 
 Hosting (decided 2026-10-10): the modules are served from Cloudflare Pages as
 content-hashed chunks under the 25 MiB file limit and reassembled in the browser. The
@@ -139,11 +142,16 @@ require-corp` (`apps/web/public/_headers`). The modules are not built in CI (abo
 minutes and 4 GB each): build them on a build machine (`tools/lo-wasm/README.md`),
 keep the packaged `convert/` folder as a release asset outside git (a public GitHub
 Release asset, owner decision 2026-10-14; until the repository exists it lives in
-`../convert-release-2026-10-14/convert` on the build
-machine, packaged again with the message-port hand-off; the older
-`convert-release/convert` loses about one first job in ten), and set
-`GLADOFFICE_CONVERT_DIR` for the deploy build. Without it the build ships no converter
-and legacy formats say so. Each module folder carries LibreOffice's licences,
+`../convert-release-2026-10-15/convert` on the build
+machine), and set `GLADOFFICE_CONVERT_DIR` for the deploy build. The 2026-10-14 package
+is preserved as the comparison baseline. All 22 converter Chromium cases pass on
+port 4241, including 20 fresh-tab workbook opens and comparisons of all OOXML parts
+against that baseline (export timestamps and random chart axis IDs normalized).
+Further data trimming was not worthwhile; code splitting was rejected because the
+pinned Emscripten threaded loader fails on the first deferred call. Measurements
+and reproduction commands are in `tools/lo-wasm/README.md`. Without
+`GLADOFFICE_CONVERT_DIR` the build ships no converter and legacy formats say so.
+Each module folder carries LibreOffice's licences,
 `SOURCE.txt` and `patches/` (MPL-2.0).
 
 GenOffice itself opened only xls/csv/tsv (desktop Sheets) and never doc, ppt, ODF

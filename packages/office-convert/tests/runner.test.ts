@@ -133,45 +133,43 @@ it("LibreOffice's main thread converts each job from its message port", async ()
     'utf8',
   )
   const port: { onmessage: ((event: { data: unknown }) => void) | null } = { onmessage: null }
-  const loaded: string[] = []
-  const stored: string[] = []
-  const closed = vi.fn()
-  const doc = {}
-  const css = {
-    frame: {
-      Desktop: { create: () => ({}) },
-      XComponentLoader: {
-        query: () => ({
-          loadComponentFromURL: (url: string) => (loaded.push(url), doc),
-        }),
-      },
-      XStorable: { query: () => ({ storeToURL: (url: string) => void stored.push(url) }) },
-    },
-    util: { XCloseable: { query: () => ({ close: closed }) } },
-    lang: { XComponent: { query: () => ({ dispose() {} }) } },
-    ucb: { SimpleFileAccess: { create: () => ({ exists: () => true }) } },
-    beans: { PropertyState: { DIRECT_VALUE: 0 } },
-  }
+  const ccall = vi.fn(() => '')
   const postMessage = vi.fn()
-  const Module = {
-    uno_init: Promise.resolve(),
-    uno_mainPort: port,
-    uno: { com: { sun: { star: css } } },
-    getUnoComponentContext: () => ({}),
-    uno_Any: class {},
-    uno_Type: { Boolean: () => 'boolean', String: () => 'string' },
-    uno_Sequence_com$sun$star$beans$PropertyValue: class {},
-  }
-  runInNewContext(source, { Module, postMessage, location: { pathname: '/convert/calc/' } })
+  const Module = { uno_init: Promise.resolve(), uno_mainPort: port, ccall }
+  runInNewContext(source, { Module, postMessage })
   await settle()
   expect(port.onmessage).toBeTypeOf('function')
   port.onmessage!({ data: { job: 'j1', to: 'xlsx', filter: 'Calc MS Excel 2007 XML' } })
-  expect(loaded).toEqual(['file:///tmp/in-j1'])
-  expect(stored).toEqual(['file:///tmp/out-j1.xlsx'])
-  expect(closed).toHaveBeenCalledWith(true)
+  expect(ccall).toHaveBeenCalledWith(
+    'gladoffice_convert',
+    'string',
+    ['string', 'string', 'string'],
+    ['file:///tmp/in-j1', 'file:///tmp/out-j1.xlsx', 'Calc MS Excel 2007 XML'],
+  )
   expect(postMessage).toHaveBeenLastCalledWith({
     cmd: 'callHandler',
     handler: 'print',
     args: ['LOWA-DONE j1'],
   })
+})
+
+it('a native conversion error reaches the frame and the next job still runs', async () => {
+  const source = readFileSync(
+    new URL('../../../tools/lo-wasm/runtime/convert.js', import.meta.url),
+    'utf8',
+  )
+  const port: { onmessage: ((event: { data: unknown }) => void) | null } = { onmessage: null }
+  const ccall = vi.fn().mockReturnValueOnce('Unknown export filter').mockReturnValueOnce('')
+  const postMessage = vi.fn()
+  runInNewContext(source, {
+    Module: { uno_init: Promise.resolve(), uno_mainPort: port, ccall },
+    postMessage,
+  })
+  await settle()
+  port.onmessage!({ data: { job: 'bad', to: 'docx', filter: 'invalid' } })
+  port.onmessage!({ data: { job: 'good', to: 'docx', filter: 'MS Word 2007 XML' } })
+  expect(postMessage.mock.calls.map(([message]) => message.args[0])).toEqual([
+    'LOWA-FAIL bad Unknown export filter',
+    'LOWA-DONE good',
+  ])
 })

@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # Out-of-tree LibreOffice WASM build for one module (impress or calc), headless.
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 M=$1
 B=$HOME/build/lo-wasm
 D=$B/build-$M
 log() { echo "[$(date '+%F %T')] $M: $*" | tee -a $B/progress.log; }
 . $HOME/.local/share/gladoffice-sysdeps/lo-build-env.sh
 . $B/emsdk/emsdk_env.sh > /dev/null 2>&1
+bash "$HERE/apply-patches.sh" "$B/core"
 mkdir -p $D && cd $D
 cat > autogen.input <<IN
 --disable-debug

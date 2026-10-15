@@ -162,6 +162,21 @@ reaches it on its message port`, `LibreOffice's main thread converts each job fr
 its message port` (`packages/office-convert/tests/runner.test.ts`), and (E2E,
   `e2e/web/converter-stress.spec.ts`) `workbooks opened one after another in fresh tabs
 never stall in Converting`.
+  The runtime calls a C++ `gladoffice_convert` entry that loads with `Hidden=true`,
+  stores with the requested `FilterName`, and closes the document before returning
+  success or an error. The generated JS-to-UNO bindings are omitted from the build;
+  the message port, data files and format filters stay the same. The resulting
+  module downloads are 25.68 / 25.51 / 26.69 MB at Brotli quality 11
+  (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
+  the measurements and why further data trimming and code splitting were not kept.
+  The packaged release is
+  `../convert-release-2026-10-15/convert`; set
+  `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
+  remains the baseline for the browser comparison tests.
+  Acceptance: `LibreOffice's main thread converts each job from its message port`,
+  `a native conversion error reaches the frame and the next job still runs`,
+  `the smaller converter preserves the previous release document content`, and
+  the existing Docs, Sheets, Slides and converter stress browser tests.
   A job stops reporting after three quiet minutes. While a module downloads, its frame
   reports progress as the bytes arrive (a share of `parts.json`'s `bytes`), not only
   when a part ends, so a slow first download that keeps moving never times out:
