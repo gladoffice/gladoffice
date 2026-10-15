@@ -74,7 +74,8 @@ Sans, then Noto Sans SC (which also draws kana and traditional characters); each
 uses the first face that has all its characters. A word no single face draws (CJK text
 across Noto Sans SC's files) is split where the face changes (`@gladoffice/pdf-text`). A
 word is the run of letters the browser laid out on one line in reading order: a word
-wrapped in the middle is two words, and right-to-left text is placed letter by letter.
+wrapped in the middle is two words. RTL runs are bidi-resolved and shaped before
+embedding, with their original Unicode text preserved (fonts.md, Script fallback).
 Hangul and other scripts without a face stay in the picture.
 
 The page pictures replace the large bundled CJK faces with subsets of the same
@@ -152,7 +153,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 
 - `reads only the words visible on the page and hides only those`
 - `a word the browser wraps in the middle is read as two pieces`
-- `right-to-left text is read letter by letter, each with its face`
+- `RTL words stay together with their browser bounds`
 - `draws the page picture in this document until two drawings match`
 - `a word no single face draws is split where its face changes`
 

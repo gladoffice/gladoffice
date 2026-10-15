@@ -116,7 +116,7 @@ describe('Export PDF page DOM', () => {
     expect(words.map((word) => word.text)).toEqual(['e\u0301te\u0301', 'rose\u0301'])
   })
 
-  it('right-to-left text is read letter by letter, each with its face', async () => {
+  it('RTL words stay together with their browser bounds', async () => {
     layOut()
     // each later letter sits left of the one before
     Range.prototype.getClientRects = function (this: Range) {
@@ -132,7 +132,9 @@ describe('Export PDF page DOM', () => {
       () => [face],
       async () => loaded,
     )
-    expect(words.map((word) => word.text)).toEqual(['ש', 'ל', 'ו', 'ם'])
+    expect(words.map((word) => [word.text, word.direction, word.x, word.width])).toEqual([
+      ['שלום', 'rtl', 120, 40],
+    ])
     expect(words.every((word) => word.face === face)).toBe(true)
   })
 
