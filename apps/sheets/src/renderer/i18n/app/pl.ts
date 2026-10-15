@@ -1244,4 +1244,5 @@ export const pl = {
   appIconColorGreen: 'Zielony',
   appIconColorGold: 'Złoty',
   appIconColorDarkRed: 'Ciemnoczerwony',
+  appRemotePictureNotLoaded: 'Obraz zdalny niezaładowany',
 } satisfies Record<keyof typeof zh, string>

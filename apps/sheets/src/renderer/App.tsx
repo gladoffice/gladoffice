@@ -262,6 +262,7 @@ import {
 } from './data-tools-actions'
 import { installTsvClipboardFix } from './clipboard-tsv'
 import { installPastePrivacy } from './paste-privacy'
+import { installRemoteImageGuard } from './remote-image'
 import { installFilteredCopyHook } from './filtered-copy'
 import { installFilterRangeOutlineSuppression } from './filter-range-outline'
 import { installFormulaBarAutosize } from './formula-bar-autosize'
@@ -1075,6 +1076,8 @@ export function App({
     const tsvClipboardDisposable = installTsvClipboardFix(runtime)
     // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).
     const pastePrivacyDisposable = installPastePrivacy(runtime)
+    // IMAGE() with a picture from another site shows a placeholder (remote-image.ts).
+    const remoteImageDisposable = installRemoteImageGuard(runtime)
     // Formula view: swap formula cells to their formula text per sheet.
     const formulaViewDisposable = installFormulaViewInterceptor(runtime, lazyWorkbookRef)
     // Formula bar shows harvested formula text on streamed workbooks whose
@@ -2339,6 +2342,7 @@ export function App({
       filteredCopyDisposable.dispose()
       tsvClipboardDisposable.dispose()
       pastePrivacyDisposable.dispose()
+      remoteImageDisposable.dispose()
       formulaViewDisposable.dispose()
       formulaTextDisposable.dispose()
       formulaBarAutosizeDisposable.dispose()

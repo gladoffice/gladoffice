@@ -46,6 +46,7 @@ export const ko = {
   // File / save status
   appUntitledDocx: '제목 없는 문서.docx',
   appOpenedFile: '{name}을(를) 열었습니다',
+  appLinkedPicturesNotLoaded: '연결된 그림은 로드되지 않습니다. 저장해도 링크는 유지됩니다.',
   appOpenFailed: '열기 실패: {error}',
   appDocTooLargeBlocks: '{name}: 문서가 너무 커서 열 수 없습니다 ({blocks}개 단락, {chars}자)',
   appDocLargeReadOnly:

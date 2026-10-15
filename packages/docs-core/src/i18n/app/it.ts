@@ -44,6 +44,8 @@ export const it = {
   appParagraph: 'Paragrafo',
   appUntitledDocx: 'Senza titolo.docx',
   appOpenedFile: '{name} aperto',
+  appLinkedPicturesNotLoaded:
+    'Le immagini collegate non vengono caricate. I collegamenti vengono mantenuti al salvataggio.',
   appOpenFailed: 'Apertura non riuscita: {error}',
   appDocTooLargeBlocks:
     '{name}: il documento è troppo grande per essere aperto ({blocks} paragrafi, {chars} caratteri)',

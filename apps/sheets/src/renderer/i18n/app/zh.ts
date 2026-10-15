@@ -1159,4 +1159,5 @@ export const zh = {
   appIconColorGreen: '绿色',
   appIconColorGold: '金色',
   appIconColorDarkRed: '深红色',
+  appRemotePictureNotLoaded: '远程图片未加载',
 }

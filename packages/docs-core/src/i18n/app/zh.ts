@@ -45,6 +45,7 @@ export const zh = {
   // File / save status
   appUntitledDocx: '未命名文档.docx',
   appOpenedFile: '已打开{name}',
+  appLinkedPicturesNotLoaded: '链接图片未加载。保存时会保留链接。',
   appOpenFailed: '打开失败：{error}',
   appDocTooLargeBlocks: '{name}：文档过大（{blocks}个段落、{chars}个字符），无法打开',
   appDocLargeReadOnly: '大文档（{blocks}个段落）已在阅读视图中打开——按Esc可开始编辑',

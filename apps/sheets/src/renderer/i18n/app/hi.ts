@@ -1217,4 +1217,5 @@ export const hi = {
   appIconColorGreen: 'हरा',
   appIconColorGold: 'सुनहरा',
   appIconColorDarkRed: 'गहरा लाल',
+  appRemotePictureNotLoaded: 'रिमोट चित्र लोड नहीं हुआ',
 } satisfies Record<keyof typeof zh, string>

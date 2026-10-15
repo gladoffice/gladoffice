@@ -44,6 +44,8 @@ export const id = {
   appParagraph: 'Paragraf',
   appUntitledDocx: 'Dokumen tanpa judul.docx',
   appOpenedFile: '{name} dibuka',
+  appLinkedPicturesNotLoaded:
+    'Gambar tertaut tidak dimuat. Tautan tetap dipertahankan saat menyimpan.',
   appOpenFailed: 'Gagal membuka: {error}',
   appDocTooLargeBlocks:
     '{name}: dokumen terlalu besar untuk dibuka ({blocks} paragraf, {chars} karakter)',

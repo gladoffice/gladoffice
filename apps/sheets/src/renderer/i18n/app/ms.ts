@@ -1218,4 +1218,5 @@ export const ms = {
   appIconColorGreen: 'Hijau',
   appIconColorGold: 'Emas',
   appIconColorDarkRed: 'Merah Gelap',
+  appRemotePictureNotLoaded: 'Gambar jauh tidak dimuatkan',
 } satisfies Record<keyof typeof zh, string>

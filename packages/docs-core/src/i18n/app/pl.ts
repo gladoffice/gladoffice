@@ -44,6 +44,8 @@ export const pl = {
   appParagraph: 'Akapit',
   appUntitledDocx: 'Bez tytułu.docx',
   appOpenedFile: 'Otwarto {name}',
+  appLinkedPicturesNotLoaded:
+    'Obrazy połączone nie są ładowane. Łącza są zachowywane podczas zapisywania.',
   appOpenFailed: 'Otwieranie nie powiodło się: {error}',
   appDocTooLargeBlocks:
     '{name}: dokument jest zbyt duży, aby go otworzyć ({blocks} akapitów, {chars} znaków)',

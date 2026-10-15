@@ -536,6 +536,8 @@ export async function loadFile(
     } else {
       ctx.setStatus(t('appOpenedFile', { name: result.name }))
     }
+    // pictures linked from outside show a placeholder (docs/spec/editors.md, Linked pictures)
+    if (parsed.extras.linkedPictures) showToast(t('appLinkedPicturesNotLoaded'), 'info')
     return 'ok'
   } catch (err) {
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)

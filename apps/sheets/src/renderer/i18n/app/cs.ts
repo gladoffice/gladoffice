@@ -1221,4 +1221,5 @@ export const cs = {
   appIconColorGreen: 'Zelená',
   appIconColorGold: 'Zlatá',
   appIconColorDarkRed: 'Tmavě červená',
+  appRemotePictureNotLoaded: 'Vzdálený obrázek nenačten',
 } satisfies Record<keyof typeof zh, string>

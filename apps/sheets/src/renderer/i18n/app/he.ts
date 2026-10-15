@@ -1160,4 +1160,5 @@ export const he = {
   appIconColorGreen: 'ירוק',
   appIconColorGold: 'זהב',
   appIconColorDarkRed: 'אדום כהה',
+  appRemotePictureNotLoaded: 'תמונה מרוחקת לא נטענה',
 } satisfies Record<keyof typeof zh, string>

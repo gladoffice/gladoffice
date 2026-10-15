@@ -44,6 +44,7 @@ export const hi = {
   appParagraph: 'अनुच्छेद',
   appUntitledDocx: 'शीर्षकहीन.docx',
   appOpenedFile: '{name} खोला गया',
+  appLinkedPicturesNotLoaded: 'लिंक किए गए चित्र लोड नहीं किए जाते। सहेजने पर लिंक बने रहते हैं।',
   appOpenFailed: 'खोलने में विफल: {error}',
   appDocTooLargeBlocks:
     '{name}: दस्तावेज़ खोलने के लिए बहुत बड़ा है ({blocks} अनुच्छेद, {chars} वर्ण)',

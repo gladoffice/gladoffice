@@ -1182,4 +1182,5 @@ export const ar = {
   appIconColorGreen: 'أخضر',
   appIconColorGold: 'ذهبي',
   appIconColorDarkRed: 'أحمر داكن',
+  appRemotePictureNotLoaded: 'صورة بعيدة غير محمّلة',
 } satisfies Record<keyof typeof zh, string>

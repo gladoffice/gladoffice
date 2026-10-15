@@ -1234,4 +1234,5 @@ export const ru = {
   appIconColorGreen: 'Зелёный',
   appIconColorGold: 'Золотой',
   appIconColorDarkRed: 'Тёмно-красный',
+  appRemotePictureNotLoaded: 'Внешний рисунок не загружен',
 } satisfies Record<keyof typeof zh, string>
