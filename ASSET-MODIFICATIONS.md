@@ -41,6 +41,16 @@ Shell toolbar glyphs (including the language picker's `languages`) are vendored 
 
 Only naming/CFF identity fields changed; original glyphs, copyright and license records are preserved.
 
+On the rename to GladOffice (2026-10-15) the ten files below and the PDF editor's
+`RareHan.ttf.gz` were renamed again, from `GladOffice…` to `GladOffice…`: the ten file names, the
+`@font-face` families, and inside each font every `name` record containing "GladOffice"
+(family, full, PostScript and unique names) and the CFF font name, replaced by
+"GladOffice" with fontTools 4.63 (`TTFont(...)`, edit the records, `save` in the same
+flavour; `RareHan.ttf` is gunzipped first and gzipped again at level 9). No other table
+changed: a table-by-table comparison found every table except `name`, `CFF ` (font name
+only) and `head` (timestamps) byte-identical and every outline the same. The derived
+fonts never carry an upstream family or Reserved Font Name.
+
 - apps/docs/src/renderer/fonts/GladOfficeCheLatinKR.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficeGothicKR-Regular-subset.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2 (Apache-2.0 blank PUA font)
