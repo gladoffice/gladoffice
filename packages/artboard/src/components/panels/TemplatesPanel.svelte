@@ -88,6 +88,8 @@
 
   const docSize = $derived({ width: editor.doc.width, height: editor.doc.height })
   const sizeMatches = $derived(templates.filter((m) => sameAspect(m, docSize)).length)
+  // 'this' with nothing of this size in the loaded scope shows all sizes
+  const sizeShown = $derived(size === 'this' && !sizeMatches ? 'all' : size)
   const sizes = $derived(templateSizes(templates))
   const categories = $derived([...new Set(summaries.map((m) => m.category))])
   // websites first, then app screens
@@ -181,11 +183,16 @@
               <option value={c}>{label(c)}</option>
             {/each}
           </select>
-          <select bind:value={size} aria-label={t('Size')} class={SELECT}>
+          <select
+            value={sizeShown}
+            onchange={(event) => (size = event.currentTarget.value)}
+            aria-label={t('Size')}
+            class={SELECT}
+          >
             {#if sizeMatches}
               <option value="this">{t('This size ({count})', { count: sizeMatches })}</option>
             {/if}
-            <option value={sizeMatches ? 'all' : 'this'}>{t('All sizes')}</option>
+            <option value="all">{t('All sizes')}</option>
             {#each sizes.filter((s) => s.count >= COMMON_SIZE) as s (s.size)}
               <option value={s.size}>{s.size} ({s.count})</option>
             {/each}
