@@ -21,6 +21,11 @@
   Acceptance: `a template opens in the reader’s language from the bundled shards`
   passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Clipboard round trips.** Tests use the real clipboard API with supported browser
+  permissions; Firefox uses its native async-clipboard testing preference. Clipboard
+  methods are never replaced with mocks.
+  Acceptance: `a citation in a Docs answer selects the cited paragraph; Copy reply
+copies it`, `Docs phone Paste Special applies real clipboard text and undoes it`.
 - **Privacy without hosting policy.** Browser privacy tests remove the host document's
   CSP response header and block service workers, so the production preview tests the
   editors' own handling of external content. A control image must reach the local

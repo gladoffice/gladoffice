@@ -3,7 +3,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { hashProtectionPassword, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor } from './helpers'
+import { allowClipboard, clipboardTestOptions, dropFile, editor } from './helpers'
 import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
 import {
   clickReachable,
@@ -14,7 +14,12 @@ import {
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 5_000 })
+test.use({
+  ...clipboardTestOptions,
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  actionTimeout: 5_000,
+})
 
 async function openDocs(page: Page) {
   await startMobile(page, 'en')
@@ -402,7 +407,7 @@ test('Docs phone Paste Special applies real clipboard text and undoes it', async
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   const { frame, content } = await openDocs(page)
   await content.press('ControlOrMeta+End')
   await frame.locator('body').evaluate(() => navigator.clipboard.writeText('Phone clipboard text'))

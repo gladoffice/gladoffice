@@ -2,9 +2,11 @@
 // The shared agent panel in the shell dock (docs/spec/shell.md, Agent dock),
 // against a mocked Anthropic endpoint: no request leaves the machine.
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { configureProvider } from './agent-helpers'
+
+test.use(clipboardTestOptions)
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -420,7 +422,7 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await mockProvider(page, [text('The answer is in [the second paragraph](docnav://block/1).')])
   await configureProvider(page)
   const frame = await newDoc(page)
