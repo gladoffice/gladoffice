@@ -2,7 +2,12 @@
 // The module graph rules tools/check-web-build.mjs applies to every web build.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkModuleGraph, hostLimitErrors, SHEETS_FIRST_OPEN_BROTLI } from '../check-web-build.mjs'
+import {
+  checkModuleGraph,
+  hostLimitErrors,
+  preloadErrors,
+  SHEETS_FIRST_OPEN_BROTLI,
+} from '../check-web-build.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
   initialJavaScriptBrotli: bytes,
@@ -65,4 +70,31 @@ test('a template-site build keeps template files out of the main site', () => {
   assert.deepEqual(checkModuleGraph(site), [])
   site.modules['assets/poster.js'] = ['packages/templates/templates/poster.json']
   assert.match(checkModuleGraph(site).join(), /bundled with a template site/)
+})
+
+test("the preload list records each editor file's size", () => {
+  const disk = { 'assets/a.js': 10, 'assets/b.wasm': 20 }
+  const sizeOf = (file) => disk[file]
+  const preload = (sizes, opening = { sheets: ['assets/a.js'] }) => ({
+    editors: { sheets: ['assets/a.js', 'assets/b.wasm'] },
+    opening,
+    sizes,
+  })
+  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf), [])
+  assert.match(
+    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 19 }), sizeOf).join(),
+    /assets\/b\.wasm is 20 bytes, recorded as 19/,
+  )
+  assert.match(
+    preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf).join(),
+    /assets\/b\.wasm is 20 bytes, recorded as undefined/,
+  )
+  // a missing file, and an opening file the prefetch does not list
+  assert.match(
+    preloadErrors(
+      { editors: { sheets: ['assets/c.js'] }, opening: { sheets: ['assets/d.js'] }, sizes: {} },
+      sizeOf,
+    ).join(),
+    /names missing assets\/c\.js.*opening of sheets names assets\/d\.js/,
+  )
 })

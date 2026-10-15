@@ -3,10 +3,24 @@ import type { EditorKind } from '@gladoffice/platform'
 
 interface PrefetchManifest {
   editors: Partial<Record<EditorKind, string[]>>
+  /** the files an editor's opening waits for (docs/spec/shell.md, Opening) */
+  opening?: Partial<Record<EditorKind, string[]>>
+  /** each listed file's size as the browser decodes it */
+  sizes?: Record<string, number>
+}
+/** One file's fetch, shared by the prefetch and every opening tab. */
+interface Download {
+  received: number
+  /** false when it failed; a later request fetches it again */
+  done: Promise<boolean>
 }
 let manifest: Promise<PrefetchManifest> | undefined
-const scheduled = new Set<string>()
+const downloads = new Map<string, Download>()
+/** told whenever bytes arrive */
+const watchers = new Set<() => void>()
 let painted = false
+let markPainted!: () => void
+const firstPaint = new Promise<void>((resolve) => (markPainted = resolve))
 let compiler: Worker | undefined
 let compiling = 0
 
@@ -57,6 +71,52 @@ function getManifest(): Promise<PrefetchManifest> {
   return manifest
 }
 
+/** Fetch a same-origin file once per page, reading it to the end and counting its bytes. */
+function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
+  const known = downloads.get(href)
+  if (known) return known
+  const download: Download = { received: 0, done: Promise.resolve(false) }
+  downloads.set(href, download)
+  download.done = (async () => {
+    try {
+      // A plain fetch passes through the service worker, which caches the build file
+      // for offline use, and fills the HTTP cache the editor's own imports then read.
+      const response = await fetch(href, { priority } as RequestInit)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const reader = response.body?.getReader()
+      for (;;) {
+        const chunk = await reader?.read()
+        if (!chunk || chunk.done) return true
+        download.received += chunk.value.byteLength
+        watchers.forEach((watch) => watch())
+      }
+    } catch {
+      if (downloads.get(href) === download) downloads.delete(href)
+      return false
+    }
+  })()
+  return download
+}
+
+/** The share (0 to 1) of `files` received, each counted up to its recorded size. */
+export function downloadShare(
+  files: string[],
+  sizes: Record<string, number>,
+  received: (file: string) => number,
+): number {
+  let total = 0
+  let loaded = 0
+  for (const file of files) {
+    const size = sizes[file]
+    if (!size) continue
+    total += size
+    loaded += Math.min(received(file), size)
+  }
+  return total ? loaded / total : 1
+}
+
+const sameOrigin = (asset: string) => new URL(asset, document.baseURI)
+
 export async function prefetchEditor(kind: EditorKind, intent = false): Promise<void> {
   if (!painted) {
     queued.add(kind)
@@ -66,30 +126,48 @@ export async function prefetchEditor(kind: EditorKind, intent = false): Promise<
   try {
     const assets = (await getManifest()).editors[kind] ?? []
     for (const asset of assets) {
-      if (scheduled.has(asset)) continue
-      scheduled.add(asset)
-      const url = new URL(asset, document.baseURI)
-      if (url.origin !== location.origin) continue
+      const url = sameOrigin(asset)
+      if (url.origin !== location.origin || downloads.has(url.href)) continue
+      const { done } = fetchOnce(url.href, intent ? 'auto' : 'low')
       // The compiler lives in a worker; no module evaluation or WASM compilation
       // happens on the home page's main thread.
-      if (asset.endsWith('.wasm')) {
-        compileWasm(url.href)
-      } else if (!document.createElement('link').relList.supports('prefetch')) {
-        // Safari has no rel=prefetch. A plain same-origin fetch still passes
-        // through the service worker, which caches the build asset for offline use.
-        void fetch(url, { priority: intent ? 'auto' : 'low' } as RequestInit).catch(() => {})
-      } else {
-        const link = document.createElement('link')
-        link.rel = 'prefetch'
-        link.href = url.href
-        link.crossOrigin = 'anonymous'
-        link.setAttribute('fetchpriority', intent ? 'auto' : 'low')
-        document.head.append(link)
-      }
+      if (asset.endsWith('.wasm')) void done.then((ok) => ok && compileWasm(url.href))
     }
   } catch {
     /* Speculative loading is optional; opening an editor reports errors. */
   }
+}
+
+/**
+ * Download the files an editor's opening waits for, through the prefetch's fetches,
+ * reporting the share received as the bytes arrive. Resolves when every file is in or
+ * failed (the editor then reports its own error), and at once without a preload list.
+ */
+export async function downloadEditor(
+  kind: EditorKind,
+  onProgress: (share: number) => void,
+): Promise<void> {
+  await firstPaint
+  let preload: PrefetchManifest
+  try {
+    preload = await getManifest()
+  } catch {
+    return
+  }
+  const files = (preload.opening?.[kind] ?? preload.editors[kind] ?? []).filter(
+    (asset) => sameOrigin(asset).origin === location.origin,
+  )
+  const started = new Map(files.map((asset) => [asset, fetchOnce(sameOrigin(asset).href, 'auto')]))
+  const report = () =>
+    onProgress(downloadShare(files, preload.sizes ?? {}, (file) => started.get(file)!.received))
+  watchers.add(report)
+  report()
+  try {
+    await Promise.all([...started.values()].map((download) => download.done))
+  } finally {
+    watchers.delete(report)
+  }
+  report()
 }
 
 export function startIdlePrefetch(): void {
@@ -98,6 +176,7 @@ export function startIdlePrefetch(): void {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       painted = true
+      markPainted()
       queued.forEach((kind) => void prefetchEditor(kind, true))
       queued.clear()
       const kinds: EditorKind[] = ['docs', 'sheets', 'slides', 'pdf', 'code']

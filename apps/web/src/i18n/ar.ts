@@ -103,6 +103,7 @@ export default {
   unsavedChanges: 'تغييرات غير محفوظة',
   closeTab: 'إغلاق {name}',
   openingWorkspace: 'جارٍ فتح مساحة العمل…',
+  downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',
   editorFrameTitle: 'محرر {kind}: {name}',
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',

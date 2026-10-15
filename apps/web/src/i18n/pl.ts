@@ -107,6 +107,7 @@ export default {
   unsavedChanges: 'Niezapisane zmiany',
   closeTab: 'Zamknij {name}',
   openingWorkspace: 'Otwieranie przestrzeni roboczej…',
+  downloadingEditor: 'Pobieranie edytora ({name})…',
   editorFrameTitle: 'Edytor ({kind}): {name}',
   editorLoadFailed:
     'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie. Edytor musi zostać raz wczytany online, zanim będzie można go otworzyć offline.',

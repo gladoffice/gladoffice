@@ -103,4 +103,22 @@ describe('service worker across a release', () => {
     expect(await next.get('report.docx')).toBeUndefined()
     expect(await next.get('assets/sheets-OLD1.js?x=1')).toBeUndefined()
   })
+  it('answers a build file before its cached copy is stored', async () => {
+    const stores = new Map<string, MemoryCache>()
+    // a cache write that never ends must not hold the answer back
+    const stored: string[] = []
+    const slow = new MemoryCache()
+    slow.put = async (request: Request | string) => {
+      stored.push(typeof request === 'string' ? request : request.url)
+      await new Promise(() => {})
+    }
+    stores.set('gladoffice-assets-v2', slow)
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores)
+    // a same-origin network answer, which the worker keeps
+    next.network.mockImplementationOnce(async () =>
+      Object.defineProperty(new Response('network chunk'), 'type', { value: 'basic' }),
+    )
+    expect(await next.get('assets/sheets-NEW2.js')).toBe('network chunk')
+    expect(stored).toEqual([`${SCOPE}assets/sheets-NEW2.js`])
+  })
 })

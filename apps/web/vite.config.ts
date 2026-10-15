@@ -307,6 +307,8 @@ function staticOutput(): Plugin {
         // first use; a first offline use (a new sheet too) still needs them.
         const sheetsLazy =
           /\/apps\/sheets\/src\/|\/packages\/xlsx-gateway\/src\/|\/packages\/docx-engine\/src\/metafile\.ts$/
+        // what opening Sheets waits for: the lazy parts below come on first use
+        const sheetsOpening = [...editorAssets.sheets!]
         const pending = [...editorAssets.sheets!]
         while (pending.length) {
           const chunk = bundle[pending.pop()!]
@@ -342,6 +344,7 @@ function staticOutput(): Plugin {
           if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) {
             editorAssets.sheets!.push(file)
             firstOpenAssets.sheets!.push(file)
+            sheetsOpening.push(file)
           }
         }
         // Worker scripts are emitted assets too, reached only through
@@ -350,7 +353,11 @@ function staticOutput(): Plugin {
         const workerScripts = Object.values(bundle)
           .filter((entry) => entry.type === 'asset' && /\.m?js$/.test(entry.fileName))
           .map((entry) => entry.fileName)
-        for (const files of [...Object.values(editorAssets), ...Object.values(firstOpenAssets)]) {
+        for (const files of [
+          ...Object.values(editorAssets),
+          ...Object.values(firstOpenAssets),
+          sheetsOpening,
+        ]) {
           for (const file of [...files]) {
             const entry = bundle[file]
             if (entry?.type !== 'chunk') continue
@@ -365,6 +372,19 @@ function staticOutput(): Plugin {
           source: JSON.stringify({
             license: 'SPDX-License-Identifier: Apache-2.0',
             editors: editorAssets,
+            // the files an editor's opening waits for, and each one's size, from which
+            // the shell shows its download progress (docs/spec/shell.md, Opening)
+            opening: { ...editorAssets, sheets: sheetsOpening },
+            sizes: Object.fromEntries(
+              [...new Set(Object.values(editorAssets).flat())].map((file) => {
+                const entry = bundle[file]!
+                const content = entry.type === 'chunk' ? entry.code : entry.source
+                return [
+                  file,
+                  typeof content === 'string' ? Buffer.byteLength(content) : content.byteLength,
+                ]
+              }),
+            ),
           }),
         })
       },

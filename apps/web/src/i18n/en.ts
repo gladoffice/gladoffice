@@ -112,6 +112,7 @@ export const en = {
   unsavedChanges: 'Unsaved changes',
   closeTab: 'Close {name}',
   openingWorkspace: 'Opening your workspace…',
+  downloadingEditor: 'Downloading the {name} editor…',
   editorFrameTitle: '{kind} editor: {name}',
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',

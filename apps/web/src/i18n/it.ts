@@ -106,6 +106,7 @@ export default {
   unsavedChanges: 'Modifiche non salvate',
   closeTab: 'Chiudi {name}',
   openingWorkspace: 'Apertura dello spazio di lavoro…',
+  downloadingEditor: 'Download dell’editor ({name}) in corso…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorLoadFailed:
     'Impossibile caricare l’editor. Controlla la connessione e riprova. Un editor deve essere caricato una volta online prima di poter essere aperto offline.',

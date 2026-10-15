@@ -228,7 +228,16 @@ never stall in Converting`.
   files its first open downloads (`firstOpen`, the static import closure of its entry)
   and the files the shell prefetches for it (`editors`, as in `editor-preload.json`:
   the first-open files plus the lazy parts a first offline use needs).
-- **Service worker.** It precaches the shell, caches editor chunks after first use, and
+  `editor-preload.json` also lists the files an editor's opening waits for
+  (`opening`: its prefetch list without the parts Sheets imports on first use, not to
+  open) and each listed file's size as the browser decodes it (`sizes`), from which
+  the shell shows its download progress (docs/spec/shell.md, Opening).
+  `tools/check-web-build.mjs` checks every recorded size against the file on disk:
+  `the preload list records each editor file's size`.
+- **Service worker.** It precaches the shell, caches editor chunks after first use (it
+  answers with the network response as its bytes arrive and stores the copy meanwhile,
+  so the shell's download progress moves: `answers a build file before its cached
+copy is stored`), and
   never caches AI traffic. The only cross-origin responses it keeps are the template
   site's (Templates, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,

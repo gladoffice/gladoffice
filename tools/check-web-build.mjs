@@ -69,6 +69,27 @@ export function checkModuleGraph(report) {
   return errors
 }
 
+/**
+ * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
+ * size is the file's (the shell's download progress counts against it), and an editor's
+ * opening files are among its prefetched ones. `sizeOf` gives a file's size, or undefined.
+ */
+export function preloadErrors(preload, sizeOf) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.editors))
+    for (const file of files) {
+      const size = sizeOf(file)
+      if (size === undefined) errors.push(`Preload for ${kind} names missing ${file}`)
+      else if (preload.sizes?.[file] !== size)
+        errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]}`)
+    }
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    for (const file of files)
+      if (!preload.editors[kind]?.includes(file))
+        errors.push(`The opening of ${kind} names ${file}, which its prefetch does not list`)
+  return errors
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()
 
 function main() {
@@ -94,9 +115,14 @@ function main() {
   // Every speculative or precached path must exist: a dangling preload entry is a
   // wasted 404, and one in the shell precache makes cache.addAll() reject install.
   const preload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
-  for (const [kind, files] of Object.entries(preload.editors))
-    for (const file of files)
-      if (!existsSync(resolve(dist, file))) errors.push(`Preload for ${kind} names missing ${file}`)
+  errors.push(
+    ...preloadErrors(preload, (file) => {
+      const path = resolve(dist, file)
+      return existsSync(path) ? statSync(path).size : undefined
+    }),
+  )
+  for (const kind of Object.keys(preload.editors))
+    if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
   const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
   const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
   if (!shellList) errors.push('Service worker shell precache list not found')
