@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { builtinLayouts, layoutElements } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
+import { cellId } from '../utils/table'
 import type { TextElement } from '../types'
 import { nextPlaceholder } from './actions'
 
@@ -62,6 +63,8 @@ describe('next placeholder', () => {
     editor.select(['free'])
     expect(nextPlaceholder()).toBe(true)
     expect(roleOf(editor.editingTextId)).toBe('title')
+    // a table cell being edited keeps the key
+    expect(nextPlaceholder(cellId('table', 0, 0))).toBe(false)
     deck('blank')
     expect(nextPlaceholder()).toBe(false)
     expect(editor.doc.pages).toHaveLength(1)

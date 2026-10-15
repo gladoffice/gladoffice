@@ -3,6 +3,7 @@
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, TextElement } from '../types'
 import { layoutsOf, nextLayout } from '../layouts/layouts'
+import { parseCellId } from '../utils/table'
 import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
@@ -135,12 +136,13 @@ export function pickBackgroundPicture() {
  * PowerPoint for Windows' Ctrl+Enter: start typing in the slide's next placeholder (top
  * to bottom, then left to right) after `from` (the edited or selected box); from the
  * last one, a new slide with the same layout. From another box, or none, the first
- * placeholder. False when the slide has none, so the key is left alone.
+ * placeholder. False when the slide has none, or in a table cell, so the key is left alone.
  */
 export function nextPlaceholder(
   from = editor.editingTextId ?? (editor.selection.length === 1 ? editor.selection[0] : null),
 ): boolean {
-  if (editor.masterView) return false
+  // a table cell keeps Ctrl+Enter to itself
+  if (editor.masterView || (from && parseCellId(from))) return false
   const holders = editor.page.elements
     .filter((e): e is TextElement => e.type === 'text' && !!e.placeholder && !e.locked)
     .sort((a, b) => a.y - b.y || a.x - b.x)

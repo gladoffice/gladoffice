@@ -1377,8 +1377,8 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   text box is edited or with a box selected, starts typing in the next placeholder of the
   slide (top to bottom, then left to right); from the last one it adds a slide with the
   same layout and starts typing in its first placeholder. From any other box, or with
-  nothing selected, it goes to the slide's first placeholder; a slide without placeholders
-  ignores it. On a Mac ⌘Return starts the show instead (below), except while a text box
+  nothing selected, it goes to the slide's first placeholder; a slide without placeholders,
+  and a table cell being edited, ignore it. On a Mac ⌘Return starts the show instead (below), except while a text box
   is edited, where ⌘Return (or Control+Return) moves to the next placeholder as above.
   Acceptance: `Ctrl+Enter moves to the next placeholder and adds a slide after the last`
   (`packages/artboard/src/components/actions.test.ts`), `Ctrl+Enter moves to the next
@@ -2215,8 +2215,8 @@ shows points and accepts half points`, `the size list is PowerPoint's ladder`
   (PowerPoint for Windows), Ctrl+F5 and Ctrl+Shift+F5 (PowerPoint for the web), and
   Ctrl+Alt+P from the current slide. On a Mac also ⌘+Shift+Return from the first slide
   and ⌘+Return from the current one (PowerPoint for Mac). On other systems Ctrl+Enter is
-  Next placeholder (Slides layouts) and never starts the show; Ctrl+Shift+Enter does
-  nothing. The keyboard list (`?`) shows a deck's show keys for the system it runs on.
+  Next placeholder (Slides layouts) and never starts the show; Ctrl+Shift+Enter is no
+  longer a show key. The keyboard list (`?`) shows a deck's show keys for the system it runs on.
 - **Theme colours in the colour picker** (decks): PowerPoint's grid of the deck's theme
   (`themeOf`): ten columns (Background 1, Text 1, Background 2, Text 2, Accent 1–6) and
   under each its five variations, as PowerPoint computes them on the colour's HSL
