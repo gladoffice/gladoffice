@@ -133,7 +133,7 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
-  it('has the shared File menu, routed to the host, plus Export and Print', async () => {
+  it('the shared File menu routes file actions and opens editor dialogs', async () => {
     const ctx = context()
     const host = container()
     const handle = await mountEditor(host, ctx)
@@ -146,6 +146,8 @@ describe('mountEditor', () => {
       'Save As…',
       'Export design',
       'Print…',
+      'Resize design',
+      'Commands',
     ])
     items[2]!.click()
     expect(ctx.request).toHaveBeenCalledWith('save-as')
@@ -160,6 +162,17 @@ describe('mountEditor', () => {
     host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[4]!.click()
     flushSync()
     expect(ui.dialog).toBe('print')
+    for (const [index, dialog] of [
+      [5, 'resize'],
+      [6, 'commands'],
+    ] as const) {
+      ui.dialog = null
+      host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+      flushSync()
+      host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[index]!.click()
+      flushSync()
+      expect(ui.dialog).toBe(dialog)
+    }
     ui.dialog = null
     handle.dispose()
   })

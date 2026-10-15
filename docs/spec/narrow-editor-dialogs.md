@@ -74,3 +74,30 @@ Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
 - `Shell phone file picker notices and close confirmation handle long names`
 - `Shell phone custom sizes and save formats remain usable`
 - `Shell phone save continuation and clear history can be cancelled`
+
+Slides, Design and Web & App share artboard dialogs. The custom-show editor keeps
+its source, actions and ordered slide list reachable on phones. Chart data scrolls within its
+own grid; modal headings and footers remain reachable. Resize, export, print,
+template controls and layout pickers keep every option, including New slide with
+layout in the horizontal phone filmstrip. Slide and Section Zoom stack previews on
+phones so thumbnails stay within their own selectable cards. A native media picker is
+checked by inserting a real clip. My Templates offers a visible delete action on
+touch screens. Resize and Commands remain available through the File menu when
+their toolbar buttons are hidden. The command palette has a touch-accessible Close
+button. Applying a template and cancelling its replacement choices work on phones.
+
+Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
+`e2e/web/narrow-design-dialogs.spec.ts`):
+
+- `Slides phone table and chart dialogs insert and edit content`
+- `Slides phone custom shows keep ordered slides and actions reachable`
+- `Slides phone layouts and my templates apply and remove saved designs`
+- `Slides phone media picker inserts a real video`
+- `Slides phone print and export keep every option reachable`
+- `Slides phone equation header footer and zoom dialogs apply or cancel`
+- `Design phone resize export and print remain operable`
+- `Web phone resize export and print remain operable`
+- `Design phone templates and command dialogs remain operable`
+- `Web phone templates and command dialogs remain operable`
+
+- `Design phone image cutout and bulk creation edit real content`

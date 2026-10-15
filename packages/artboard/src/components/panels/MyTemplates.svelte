@@ -64,7 +64,7 @@
             aria-label={t('Delete template')}
             title={t('Delete template')}
             onclick={() => void deleteMyTemplate(storage, template.id)}
-            class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface/90 text-ink-500 opacity-0 shadow transition-opacity hover:text-ink-900 focus:opacity-100 group-hover/my:opacity-100"
+            class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface/90 text-ink-500 opacity-100 shadow transition-opacity sm:opacity-0 hover:text-ink-900 focus:opacity-100 group-hover/my:opacity-100"
           >
             <Icon icon={X} size={12} />
           </button>

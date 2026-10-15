@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { unzipSync, strFromU8 } from 'fflate'
+import { editor, repoRoot } from './helpers'
+import { resolve } from 'node:path'
+import {
+  clickReachable,
+  expectChromeRegion,
+  expectMobileShell,
+  startMobile,
+} from './mobile-reachability-helpers'
+import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 30_000 })
+
+for (const kind of ['Design', 'Web'] as const) {
+  test(`${kind} phone resize export and print remain operable`, async ({ page }, info) => {
+    await startMobile(page, 'en')
+    await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
+    const frame = await editor(page, 'design')
+    await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+    await clickReachable(frame.getByRole('menuitem', { name: 'Resize design', exact: true }))
+    const resize = frame.getByRole('dialog', { name: 'Resize design' })
+    await inspectPhoneDialog(resize)
+    await clickReachable(resize.getByRole('button', { name: 'Create resized copies' }))
+    await inspectPhoneDialog(resize)
+    await clickReachable(resize.getByRole('button', { name: 'Resize this design' }))
+    await resize.getByLabel('W px', { exact: true }).fill('600')
+    await resize.getByLabel('W px', { exact: true }).press('Enter')
+    await resize.getByLabel('H px', { exact: true }).fill('400')
+    await resize.getByLabel('H px', { exact: true }).press('Enter')
+    await clickReachable(resize.getByRole('button', { name: 'Resize', exact: true }))
+    await clickReachable(frame.getByRole('button', { name: 'Export', exact: true }).first())
+    const output = frame.getByRole('dialog', { name: 'Export', exact: true })
+    for (const format of ['PNG', 'JPG', 'PDF', 'SVG', 'Project file', 'HTML']) {
+      await clickReachable(output.getByTitle(`Export as ${format}`, { exact: true }))
+      await inspectPhoneDialog(output)
+    }
+    const next = page.waitForEvent('download')
+    await clickReachable(output.getByRole('button', { name: 'Export', exact: true }))
+    const download = await next
+    const path = info.outputPath('phone.zip')
+    await download.saveAs(path)
+    expect(strFromU8(unzipSync(await readFile(path))['index.html']!)).toContain('<html')
+    await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+    await clickReachable(frame.getByRole('menuitem', { name: /^Print/ }))
+    const print = frame.getByRole('dialog', { name: 'Print', exact: true })
+    await inspectPhoneDialog(print)
+    await clickReachable(print.getByRole('button', { name: 'Custom', exact: true }))
+    await print.getByLabel('Page range').fill('1')
+    await inspectPhoneDialog(print)
+    await dismissPhoneDialog(print, 'Close')
+    await expectMobileShell(page, frame)
+  })
+
+  test(`${kind} phone templates and command dialogs remain operable`, async ({ page }) => {
+    await startMobile(page, 'en', { 'gladoffice-theme': 'dark' })
+    await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
+    const frame = await editor(page, 'design')
+    await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())
+    const sheet = frame.locator('.artboard-sheet')
+    await expect(sheet).toBeVisible()
+    const search = sheet.getByPlaceholder(/Search/)
+    await expectChromeRegion(sheet)
+    const filters = search.locator('xpath=ancestor::div[1]')
+    await inspectPhoneDialog(filters)
+    if (kind === 'Design') {
+      await sheet.getByRole('combobox', { name: 'Category', exact: true }).selectOption('poster')
+      await sheet.getByRole('combobox', { name: 'Size', exact: true }).selectOption('all')
+    } else {
+      await clickReachable(sheet.getByRole('button', { name: /^Mobile App/ }))
+      await clickReachable(sheet.getByRole('button', { name: /^Website/ }))
+    }
+    const tile = sheet.locator('button.group').first()
+    await clickReachable(tile)
+    const content = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type]')
+    await expect.poll(() => content.count()).toBeGreaterThan(0)
+    await expect(sheet).toBeHidden()
+    await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())
+    await clickReachable(tile)
+    const choice = frame.getByRole('alertdialog', { name: 'Use this template' })
+    await inspectPhoneDialog(choice)
+    await dismissPhoneDialog(choice)
+    await clickReachable(sheet.getByRole('button', { name: 'Close panel' }))
+    for (const name of ['Keyboard shortcuts', 'Bulk create']) {
+      await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+      await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
+      const commands = frame.getByRole('dialog', { name: /^Commands/ })
+      await commands.getByLabel('Search commands').fill(name)
+      await inspectPhoneDialog(commands)
+      await clickReachable(commands.getByRole('button', { name, exact: false }))
+      const dialog = frame.getByRole('dialog')
+      await inspectPhoneDialog(dialog)
+      await dismissPhoneDialog(dialog, 'Close')
+    }
+    await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+    await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
+    const commands = frame.getByRole('dialog', { name: 'Commands', exact: true })
+    await commands.getByLabel('Search commands').fill('PhoneUnmatchedCommand')
+    await inspectPhoneDialog(commands)
+    await dismissPhoneDialog(commands, 'Close')
+    await expectMobileShell(page, frame)
+  })
+}
+
+test('Design phone image cutout and bulk creation edit real content', async ({ page }) => {
+  await startMobile(page, 'en')
+  await clickReachable(page.locator('.create-card.design'))
+  const frame = await editor(page, 'design')
+  const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
+  await clickReachable(frame.getByRole('button', { name: 'Uploads', exact: true }).first())
+  const uploads = frame.locator('[aria-label="Uploads"]')
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+  await clickReachable(uploads.locator('[role="button"][draggable="true"]').first())
+  const picture = frame.locator(`${canvas} [data-el-type="image"] img`)
+  const before = await picture.getAttribute('src')
+  await clickReachable(frame.locator('[data-remove-background-open]'))
+  const cutout = frame.getByRole('dialog', { name: 'Remove background', exact: true })
+  await expect(cutout.locator('[data-cutout-apply]')).toBeEnabled()
+  await inspectPhoneDialog(cutout)
+  await cutout.locator('[data-cutout-tolerance]').fill('20')
+  await clickReachable(cutout.locator('[data-cutout-apply]'))
+  await expect(picture).not.toHaveAttribute('src', before!)
+  await expect(picture).toHaveAttribute('src', /^data:image\/png/)
+  await clickReachable(frame.getByRole('button', { name: 'Text', exact: true }).first())
+  await clickReachable(frame.getByRole('button', { name: 'Add a heading', exact: true }).first())
+  await frame.locator('[contenteditable="true"]').fill('{{Name}}')
+  await page.keyboard.press('Escape')
+  await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+  await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
+  const commands = frame.getByRole('dialog', { name: 'Commands', exact: true })
+  await commands.getByLabel('Search commands').fill('Bulk create')
+  await clickReachable(commands.getByRole('button', { name: /Bulk create from spreadsheet/ }))
+  const bulk = frame.getByRole('dialog', { name: 'Bulk create', exact: true })
+  await inspectPhoneDialog(bulk)
+  const chooser = page.waitForEvent('filechooser')
+  await clickReachable(bulk.getByRole('button', { name: 'Load CSV…', exact: true }))
+  await (
+    await chooser
+  ).setFiles({
+    name: 'phone.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Name\nPhone Alice\nPhone Bob\n'),
+  })
+  await inspectPhoneDialog(bulk)
+  await clickReachable(bulk.getByRole('button', { name: 'Create 2 pages', exact: true }))
+  await expect(bulk).toBeHidden()
+  await expect(frame.locator(`${canvas} [data-el-type="text"]`)).toContainText('Phone Alice')
+  await expectMobileShell(page, frame)
+})
