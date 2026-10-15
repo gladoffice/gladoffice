@@ -212,4 +212,11 @@ describe('validator: text that wraps', () => {
     // Chinese breaks between any two characters
     expect(layout({ text: '同意实际的问题、负责的组织者和范围。'.repeat(4) })).toEqual([])
   })
+
+  it('Thai, Lao, Khmer and Burmese break between dictionary words, not only at spaces', () => {
+    // one sentence with no spaces, as Thai is written: the browser wraps it between words
+    const thai = 'ตรวจสอบข้อมูลปัจจุบันที่เกี่ยวข้องและคำแนะนำของผู้จัดก่อนวางแผน'
+    expect(layout({ text: thai, width: 200 })).toEqual([])
+    expect(layout({ text: 'ຂໍ້ມູນທີ່ກ່ຽວຂ້ອງແລະຄຳແນະນຳຂອງຜູ້ຈັດ', width: 200 })).toEqual([])
+  })
 })

@@ -89,7 +89,8 @@ should: a translation changes where lines break, so a `\n` per line would not su
 The validator estimates widths as
 `Σ(per-char: CJK=1.0, Arabic=0.5, other=0.62) × fontSize × (1+letterSpacing)` and FAILS when
 
-- one word (CJK breaks between any two characters) is wider than `width × 1.45`, or
+- one word (CJK breaks between any two characters; Thai, Lao, Khmer and Burmese between
+  dictionary words) is wider than `width × 1.45`, or
 - a fixed-height box (`autoHeight: false`) needs more than `height × 1.45` for its wrapped
   lines (`lines × fontSize × lineHeight`). An auto-height box grows; `tools/render.mjs`
   measures whether it clears what is below.
