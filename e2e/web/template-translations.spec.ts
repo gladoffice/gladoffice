@@ -5,7 +5,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fallbackFileApis, repoRoot } from './helpers'
-import { chineseConverters } from '../../packages/templates/scripts/build-translations.mjs'
 
 const id = 'poster-atlas-two-tone-weather-g3285'
 const root = join(repoRoot, 'packages', 'templates')
@@ -74,13 +73,16 @@ test.describe('a Traditional Chinese reader', () => {
     const original = japanese.pages[0].elements.find(
       (el: { id: string }) => el.id === key.split('/')[1],
     )
+    const { chineseConverters } =
+      await import('../../packages/templates/scripts/build-translations.mjs')
     const { toTw } = await chineseConverters()
     const traditional = toTw(simplified)
     expect(traditional).not.toBe(original.text)
     await fallbackFileApis(page)
     await page.goto(`/#/templates/${japaneseId}`)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
-    const preview = page.getByRole('dialog', { name: japanese.name })
+    // the name comes from the template's zh name, converted too
+    const preview = page.getByRole('dialog', { name: toTw(japanese.i18n.zh.name) })
     await expect(preview.locator(`[data-el-id="${original.id}"]`)).toHaveText(traditional, {
       timeout: 120_000,
     })
