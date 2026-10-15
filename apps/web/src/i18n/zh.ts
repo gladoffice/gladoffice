@@ -102,6 +102,7 @@ export default {
   unsavedChanges: '有未保存的更改',
   closeTab: '关闭{name}',
   openingWorkspace: '正在打开工作区…',
+  downloadingEditor: '正在下载{name}编辑器…',
   editorFrameTitle: '{kind}编辑器：{name}',
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',

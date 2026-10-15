@@ -197,6 +197,7 @@ input:focus-visible {
   scrollbar-width: thin;
 }
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1040,6 +1041,45 @@ h2 {
   color: var(--text-secondary);
   text-align: center;
   padding: 35px;
+}
+.editor-loading-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.editor-download {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inline-size: min(320px, 100%);
+}
+/* a determinate bar; the fill grows from the inline start, so RTL mirrors it */
+.download-track {
+  display: block;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.download-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+  transition: inline-size 0.2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .download-fill {
+    transition: none;
+  }
+}
+/* the tab's own line, drawn over its bottom border: the strip never moves */
+.tab-download {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 2px;
+  border-radius: 0;
 }
 .editor-error h2 {
   color: var(--text);

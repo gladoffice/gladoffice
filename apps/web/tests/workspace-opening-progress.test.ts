@@ -3,7 +3,9 @@
 // While a tab opens, the shell covers it with its loading screen, unless the editor shows
 // its own opening progress (docs/spec/shell.md, Opening): a Docs file converting through
 // the office converter shows its phase and Cancel. An editor that mounted while its file
-// still loads, and then cannot open it, gets the failure panel.
+// still loads, and then cannot open it, gets the failure panel. Code not in the browser yet
+// is downloaded first, with its share shown after 300 ms; a download that keeps moving
+// never trips the 15 s limit.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   EditorNotReadyError,
@@ -32,6 +34,7 @@ const f = vi.hoisted(() => ({
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
+  downloadEditor: vi.fn(async (_kind: string, _onProgress: (share: number) => void) => {}),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -51,7 +54,10 @@ vi.mock('../src/i18n/runtime.svelte', () => ({
     params?.error ? `${key}: ${params.error}` : key,
   currentLang: () => 'en',
 }))
-vi.mock('../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: f.downloadEditor,
+}))
 
 let workspace: typeof import('../src/lib/workspace.svelte')
 const file: OfficeFile = {
@@ -100,7 +106,7 @@ it("an editor's own opening progress lifts the loading screen until it ends", as
 })
 
 it('an editor that loads after the 15 s limit clears its failure panel', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   const tab = workspace.createTab('docs', file)
   vi.advanceTimersByTime(15_000)
   vi.useRealTimers()
@@ -165,4 +171,119 @@ it('a late mounted report never clears an editor failure message', async () => {
   }))
   expect(tab.failure).toBe('FR fichier endommagé')
   expect(tab.mounted).toBe(false)
+})
+
+/** The next tab's download, reported and finished by the test. */
+function controlledDownload() {
+  let report!: (share: number) => void
+  let finish!: () => void
+  f.downloadEditor.mockImplementationOnce(async (_kind, onProgress) => {
+    report = onProgress
+    await new Promise<void>((resolve) => (finish = resolve))
+  })
+  return { report: (share: number) => report(share), finish: () => finish() }
+}
+const editorModule = async () => ({
+  mountEditor: async (): Promise<EditorHandle> => ({ save: vi.fn(), dispose: vi.fn() }),
+})
+
+it('the opening download waits 300 ms before showing its share and clears it when it ends', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  download.report(0.02)
+  vi.advanceTimersByTime(250)
+  download.report(0.1)
+  vi.advanceTimersByTime(49)
+  expect(tab.download).toBeUndefined()
+  expect(tab.status).toBe('statusOpening')
+  vi.advanceTimersByTime(1)
+  expect(tab.download).toBe(0.1)
+  download.report(0.45)
+  expect(tab.download).toBe(0.45)
+  // the tab's description carries the share in place of "Opening…"
+  expect(tab.status).toBe('downloadingEditor 45%')
+  // an in-page editor starts once its code is downloaded
+  const load = vi.fn(editorModule)
+  const mounting = workspace.mountInPage(tab, document.createElement('div'), load)
+  await Promise.resolve()
+  expect(load).not.toHaveBeenCalled()
+  download.finish()
+  vi.useRealTimers()
+  await mounting
+  expect(load).toHaveBeenCalledOnce()
+  expect(tab.download).toBeUndefined()
+  expect(tab.mounted).toBe(true)
+})
+
+it('a download about to end never shows its share', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  // half done in 300 ms: about 300 ms to go
+  vi.advanceTimersByTime(250)
+  download.report(0.5)
+  vi.advanceTimersByTime(50)
+  expect(tab.download).toBeUndefined()
+  vi.advanceTimersByTime(100)
+  download.report(0.9)
+  expect(tab.download).toBeUndefined()
+  download.finish()
+  await tab.downloaded
+  vi.useRealTimers()
+  expect(tab.download).toBeUndefined()
+})
+
+it('a download with no bytes yet shows its empty bar after a second', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  download.report(0)
+  vi.advanceTimersByTime(999)
+  expect(tab.download).toBeUndefined()
+  vi.advanceTimersByTime(1)
+  vi.useRealTimers()
+  expect(tab.download).toBe(0)
+  download.finish()
+})
+
+it('a download that ends within 300 ms shows nothing', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  download.report(1)
+  download.finish()
+  await tab.downloaded
+  vi.advanceTimersByTime(1000)
+  vi.useRealTimers()
+  expect(tab.download).toBeUndefined()
+})
+
+it('a download that keeps moving outlives the 15 s limit', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  for (let step = 1; step <= 6; step++) {
+    vi.advanceTimersByTime(10_000)
+    download.report(step / 10)
+  }
+  vi.useRealTimers()
+  expect(tab.failure).toBeUndefined()
+  download.finish()
+  await workspace.mountInPage(tab, document.createElement('div'), editorModule)
+  expect(tab.mounted).toBe(true)
+})
+
+it('a download that stops moving trips the 15 s limit', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  vi.advanceTimersByTime(10_000)
+  download.report(0.2)
+  vi.advanceTimersByTime(14_999)
+  expect(tab.failure).toBeUndefined()
+  vi.advanceTimersByTime(1)
+  vi.useRealTimers()
+  expect(tab.failure).toBe(true)
+  download.finish()
 })

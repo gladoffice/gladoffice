@@ -109,6 +109,7 @@ export default {
   unsavedChanges: 'Modifications non enregistrées',
   closeTab: 'Fermer {name}',
   openingWorkspace: 'Ouverture de votre espace de travail…',
+  downloadingEditor: 'Téléchargement de l’éditeur ({name})…',
   editorFrameTitle: 'Éditeur {kind} : {name}',
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',

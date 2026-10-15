@@ -49,7 +49,7 @@ for (const [platform, open, saveAs] of [
       await trigger.click()
       const menu = frame.getByRole('menu')
       await expect(menu.getByRole('menuitem', { name: /^Open…/ })).toContainText(open)
-      await expect(menu.getByRole('menuitem', { name: /^Save(?! As)/ })).toBeVisible()
+      await expect(menu.getByRole('menuitem', { name: /^Save(?! [Aa]s)/ })).toBeVisible()
       await expect(menu.getByRole('menuitem', { name: /^Save As…/ })).toContainText(saveAs)
       await page.keyboard.press('Escape')
       await expect(menu).toHaveCount(0)

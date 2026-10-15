@@ -107,6 +107,7 @@ export default {
   unsavedChanges: 'Perubahan belum disimpan',
   closeTab: 'Tutup {name}',
   openingWorkspace: 'Membuka ruang kerja anda…',
+  downloadingEditor: 'Memuat turun editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',

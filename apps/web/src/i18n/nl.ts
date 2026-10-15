@@ -107,6 +107,7 @@ export default {
   unsavedChanges: 'Niet-opgeslagen wijzigingen',
   closeTab: '{name} sluiten',
   openingWorkspace: 'Je werkruimte wordt geopend…',
+  downloadingEditor: 'Editor ({name}) wordt gedownload…',
   editorFrameTitle: '{kind}-editor: {name}',
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',

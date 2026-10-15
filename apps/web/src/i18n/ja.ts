@@ -106,6 +106,7 @@ export default {
   unsavedChanges: '未保存の変更',
   closeTab: '{name}を閉じる',
   openingWorkspace: 'ワークスペースを開いています…',
+  downloadingEditor: '{name}エディターをダウンロード中…',
   editorFrameTitle: '{kind}エディター: {name}',
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',

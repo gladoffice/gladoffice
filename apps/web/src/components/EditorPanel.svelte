@@ -5,7 +5,13 @@
   import { pageEditors } from '../page-editors'
   import ImportStrip from './ImportStrip.svelte'
   import EditorChoiceStrip from './EditorChoiceStrip.svelte'
-  import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
+  import {
+    workspace,
+    retryTab,
+    mountInPage,
+    downloadCaption,
+    type Tab,
+  } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
   // A panel never changes its tab or kind.
@@ -36,8 +42,26 @@
       <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
     </div>
   {:else if !tab.mounted && !tab.openingProgress}
-    <div class="editor-loading" role="status">
-      <span class="spinner" aria-hidden="true"></span><span>{t('openingWorkspace')}</span>
+    <div class="editor-loading">
+      <div class="editor-loading-status" role="status">
+        <span class="spinner" aria-hidden="true"></span><span>{t('openingWorkspace')}</span>
+      </div>
+      {#if tab.download !== undefined}
+        <!-- outside the live region, which would announce every step -->
+        <div class="editor-download">
+          <div
+            class="download-track"
+            role="progressbar"
+            aria-label={t('downloadingEditor', { name: t(`label_${tab.kind}`) })}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={Math.round(tab.download * 100)}
+          >
+            <span class="download-fill" style:inline-size="{tab.download * 100}%"></span>
+          </div>
+          <span>{downloadCaption(tab)}</span>
+        </div>
+      {/if}
     </div>
   {/if}
   {#if tab.kind === 'slides'}

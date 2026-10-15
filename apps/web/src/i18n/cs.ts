@@ -107,6 +107,7 @@ export default {
   unsavedChanges: 'Neuložené změny',
   closeTab: 'Zavřít {name}',
   openingWorkspace: 'Otevírání pracovního prostoru…',
+  downloadingEditor: 'Stahování editoru ({name})…',
   editorFrameTitle: 'Editor ({kind}): {name}',
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',

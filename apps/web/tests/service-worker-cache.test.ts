@@ -67,8 +67,11 @@ function worker(
     Request,
     Response,
   })
-  /** what the worker answers for a GET of `path`, or undefined if it lets it through */
-  const get = async (path: string) => {
+  /**
+   * what the worker answers for a GET of `path`, or undefined if it lets it through;
+   * `settle` also waits for the work it keeps going after answering (cache writes)
+   */
+  const get = async (path: string, settle = true) => {
     let answer: Promise<Response> | undefined
     let after: Promise<unknown> = Promise.resolve()
     listeners.get('fetch')!({
@@ -77,7 +80,7 @@ function worker(
       waitUntil: (work: Promise<unknown>) => (after = work),
     })
     const text = answer && (await (await answer).text())
-    await after
+    if (settle) await after
     return text
   }
   const activate = async () => {
@@ -131,5 +134,24 @@ describe('service worker across a release', () => {
     next.network.mockResolvedValue(new Response('', { status: 404 }))
     await next.get('templates/gone.json')
     expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(false)
+  })
+
+  it('answers a build file before its cached copy is stored', async () => {
+    const stores = new Map<string, MemoryCache>()
+    // a cache write that never ends must not hold the answer back
+    const stored: string[] = []
+    const slow = new MemoryCache()
+    slow.put = async (request: Request | string) => {
+      stored.push(typeof request === 'string' ? request : request.url)
+      await new Promise(() => {})
+    }
+    stores.set('gladoffice-assets-v2', slow)
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores)
+    // a same-origin network answer, which the worker keeps
+    next.network.mockImplementationOnce(async () =>
+      Object.defineProperty(new Response('network chunk'), 'type', { value: 'basic' }),
+    )
+    expect(await next.get('assets/sheets-NEW2.js', false)).toBe('network chunk')
+    expect(stored).toEqual([`${SCOPE}assets/sheets-NEW2.js`])
   })
 })

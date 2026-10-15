@@ -168,8 +168,14 @@ sorted by name and removed on its own`.
   rejected with a message.
 
 - After the first paint, the shell prefetches the editors' code (or on hover, for the
-  one about to open). Engine WASM is compiled in one worker, never on the page's
-  thread, and that worker is closed once every compile it was given has finished.
+  one about to open), with same-origin fetches it reads to the end: each file is
+  fetched once per page, by the prefetch or by an opening tab's download (Files,
+  Opening), whichever asks first, and a file the service worker already holds is not
+  fetched again (test: `a file the service worker already holds is counted, not
+fetched again`). Engine WASM, once downloaded, is compiled in one
+  worker, never on the page's thread, and that worker is closed once every compile it
+  was given has finished. Test: `a file the prefetch and an opening tab both ask for
+is fetched once`.
   Test: `closes the WASM compile worker once every compile it was given has finished`.
 
 ## Files
@@ -195,6 +201,39 @@ sorted by name and removed on its own`.
 capture before the editor has loaded fails as not ready, without English text`, `an
 editor whose file fails to open after mounting shows the failure panel and never
 saves`, `a late mounted report never clears an editor failure message`.
+  - **Download progress.** An editor's code that is not in the browser yet (a first
+    open on a slow connection: Sheets is about 13 MB with its engine) is downloaded by
+    the shell before the editor starts: the files its opening needs
+    (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
+    deduplicated fetches as the prefetch, so a file is downloaded once and the editor
+    then loads it from the browser's cache or the service worker. Meanwhile the
+    loading screen shows, under "Opening…", a determinate bar (`role="progressbar"`,
+    `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
+    current language and number format) that grows as the bytes arrive, counted
+    against the sizes the build recorded. The bar appears only once a download has run
+    for 300 ms and, at its pace since its first bytes, has more than a second to go
+    (with no bytes yet, after a second), so an editor read from the browser's caches
+    shows nothing extra, even when the service worker takes a few hundred
+    milliseconds to answer; once shown, it goes when the download ends or the editor
+    mounts. It lives in the tab's panel: the rest of the shell stays
+    usable. The tab itself shows the same share as a 2 px line along its bottom edge,
+    filling from its inline start (right to left in RTL languages), drawn over the
+    tab's own border so the strip never moves: the download stays visible from Home or
+    another tab. That line is decoration (`aria-hidden`); the tab is `aria-busy` until
+    its editor mounts, and its description (the tooltip, "_name_ — _state_") carries
+    the caption with the share in place of "Opening…", while the panel holds the
+    progressbar. Without a preload list (the dev server) the editor loads its code
+    itself, without a bar. Tests: `the opening download share counts each listed file up to its
+recorded size`, `the opening download waits 300 ms before showing its share and
+clears it when it ends`, `a download about to end never shows its share`, `a download with no bytes yet shows
+its empty bar after a second`, (E2E, `e2e/web/editor-download.spec.ts`) `a slow first
+open shows a download bar that advances and is gone at mount`, `the tab's own
+download line advances while Home is shown`, `an editor opened from a warm cache
+never shows a download bar`.
+  - A download that keeps moving never trips the 15 s limit: each progress report
+    restarts it, as the office converter's do (docs/spec/architecture.md); a download
+    that stops moving for 15 s does. Tests: `a download that keeps moving outlives the
+15 s limit`, `a download that stops moving trips the 15 s limit`.
 - **Picked sources are not recent files.** A file an editor picks to use, not to open
   in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to
   compare, pages to insert into a PDF), is read with `files.open({ record: false })`:

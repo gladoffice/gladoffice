@@ -105,6 +105,7 @@ export default {
   unsavedChanges: 'Thay đổi chưa lưu',
   closeTab: 'Đóng {name}',
   openingWorkspace: 'Đang mở không gian làm việc…',
+  downloadingEditor: 'Đang tải xuống trình chỉnh sửa {name}…',
   editorFrameTitle: 'Trình chỉnh sửa {kind}: {name}',
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',

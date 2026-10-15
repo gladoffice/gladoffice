@@ -108,6 +108,7 @@ export default {
   unsavedChanges: 'Ungespeicherte Änderungen',
   closeTab: '{name} schließen',
   openingWorkspace: 'Ihr Arbeitsbereich wird geöffnet…',
+  downloadingEditor: 'Editor ({name}) wird heruntergeladen…',
   editorFrameTitle: '{kind}-Editor: {name}',
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',

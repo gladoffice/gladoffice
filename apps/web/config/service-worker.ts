@@ -119,10 +119,10 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
     } catch { await warnCacheUnavailable(); }
     const response = await fetch(request);
-    if (response.ok && response.type === 'basic' && assets) {
-      try { await assets.put(request, response.clone()); }
-      catch { await warnCacheUnavailable(); }
-    }
+    // Answer at once and store the copy meanwhile: the page sees the bytes as they
+    // arrive (the shell's download progress), not only once the whole file is stored.
+    if (response.ok && response.type === 'basic' && assets)
+      event.waitUntil(assets.put(request, response.clone()).catch(() => warnCacheUnavailable()));
     return response;
   })());
 });

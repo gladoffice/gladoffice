@@ -103,6 +103,7 @@ export default {
   unsavedChanges: 'שינויים שלא נשמרו',
   closeTab: 'סגירת {name}',
   openingWorkspace: 'סביבת העבודה נפתחת…',
+  downloadingEditor: 'הורדת העורך ({name})…',
   editorFrameTitle: 'עורך {kind}: {name}',
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',

@@ -107,6 +107,7 @@ export default {
   unsavedChanges: '저장되지 않은 변경 내용',
   closeTab: '{name} 닫기',
   openingWorkspace: '작업 공간을 여는 중…',
+  downloadingEditor: '{name} 편집기 다운로드 중…',
   editorFrameTitle: '{kind} 편집기: {name}',
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',

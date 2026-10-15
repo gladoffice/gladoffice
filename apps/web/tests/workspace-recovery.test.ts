@@ -34,7 +34,10 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
-vi.mock('../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
 
 class MemoryStorage implements PlatformStorage {
   stores = new Map<StoreName, Map<string, unknown>>()

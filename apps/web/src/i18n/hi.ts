@@ -104,6 +104,7 @@ export default {
   unsavedChanges: 'बिना सहेजे बदलाव',
   closeTab: '{name} बंद करें',
   openingWorkspace: 'आपका वर्कस्पेस खुल रहा है…',
+  downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
   editorFrameTitle: '{kind} एडिटर: {name}',
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',

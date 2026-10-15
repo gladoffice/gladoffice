@@ -107,6 +107,7 @@ export default {
   unsavedChanges: 'Cambios sin guardar',
   closeTab: 'Cerrar {name}',
   openingWorkspace: 'Abriendo tu espacio de trabajo…',
+  downloadingEditor: 'Descargando el editor de {name}…',
   editorFrameTitle: 'Editor de {kind}: {name}',
   editorLoadFailed:
     'No se pudo cargar el editor. Revisa tu conexión e inténtalo de nuevo. Un editor debe cargarse una vez con conexión antes de poder abrirse sin conexión.',

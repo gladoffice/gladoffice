@@ -30,7 +30,7 @@ import {
 } from '../file-kind'
 import { messageForError } from './error-message'
 import { fromTemplate, isTemplate } from '../templates'
-import { prefetchEditor } from '../prefetch'
+import { downloadEditor, prefetchEditor } from '../prefetch'
 import {
   captureFailure,
   captureFailureError,
@@ -86,6 +86,13 @@ export class Tab {
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */
   openingProgress = $state(false)
+  /**
+   * The share (0 to 1) of the editor's code downloaded, once the download has run for
+   * 300 ms (docs/spec/shell.md, Opening); undefined otherwise.
+   */
+  download = $state<number | undefined>()
+  /** Settles when the code the editor opens with is in the browser, or failed to come. */
+  downloaded: Promise<void> = Promise.resolve()
   saving = $state(false)
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
@@ -148,7 +155,8 @@ export class Tab {
 
   /** The save state shown in the tab tooltip. */
   get status(): string {
-    if (!this.mounted) return t('statusOpening')
+    if (!this.mounted)
+      return this.download === undefined ? t('statusOpening') : downloadCaption(this)
     if (this.saving) return t('statusSaving')
     if (this.dirty) return t('statusUnsaved')
     if (this.saveMethod === 'download') return t('statusDownloaded')
@@ -616,11 +624,64 @@ export function createTab(
   // only formats two editors open need the original (a copy of each would double memory)
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)
-  tab.loadingTimer = window.setTimeout(() => {
-    if (!tab.closed && !tab.channel) tab.failure = true
-  }, 15_000)
+  armLoading(tab)
+  startDownload(tab)
   if (activateOnCreate) activate(tab.id)
   return tab
+}
+
+/** "Downloading the Spreadsheet editor… 45%", in the current language and number format. */
+export function downloadCaption(tab: Tab): string {
+  const share = new Intl.NumberFormat(currentLang(), { style: 'percent' }).format(tab.download ?? 0)
+  return `${t('downloadingEditor', { name: t(`label_${tab.kind}`) })} ${share}`
+}
+
+/**
+ * An editor not loaded in 15 s gets the failure panel. Each download progress report
+ * restarts the limit (docs/spec/shell.md, Opening); it ends when the editor starts.
+ */
+function armLoading(tab: Tab): void {
+  clearTimeout(tab.loadingTimer)
+  tab.loadingTimer = window.setTimeout(() => {
+    if (!tab.closed) tab.failure = true
+  }, 15_000)
+}
+function stopLoading(tab: Tab): void {
+  clearTimeout(tab.loadingTimer)
+  tab.loadingTimer = undefined
+}
+
+/**
+ * Download the editor's code. Its share shows once the download has run for 300 ms and,
+ * at its pace since its first bytes, has more than a second to go (with no bytes yet,
+ * after a second): an editor read from the browser's caches shows nothing.
+ */
+function startDownload(tab: Tab): void {
+  const started = performance.now()
+  let share = 0
+  let first: { at: number; share: number } | undefined
+  const update = () => {
+    const now = performance.now()
+    if (tab.download === undefined) {
+      if (now - started < 300) return
+      const moved = first && share > first.share
+      if (moved && ((now - first!.at) * (1 - share)) / (share - first!.share) < 1000) return
+      if (!moved && now - started < 1000) return
+    }
+    tab.download = share
+  }
+  const timers = [300, 1000].map((delay) => window.setTimeout(update, delay))
+  tab.downloaded = downloadEditor(tab.kind, (next) => {
+    if (!first && next > 0) first = { at: performance.now(), share: next }
+    share = next
+    update()
+    if (tab.loadingTimer !== undefined) armLoading(tab)
+  })
+    .catch(() => {})
+    .finally(() => {
+      timers.forEach((timer) => clearTimeout(timer))
+      tab.download = undefined
+    })
 }
 
 /** Everything an editor tells the shell, whether it runs in an iframe or in the page. */
@@ -757,12 +818,20 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
 
 /** An island editor finished loading in its iframe: give it its own channel. */
 function connect(tab: Tab): void {
-  clearTimeout(tab.loadingTimer)
-  if (tab.failure === true) tab.failure = undefined
   const channel = new MessageChannel()
   tab.channel = channel.port1
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
+  // The editor starts once the shell has its code, so each file downloads once.
+  void tab.downloaded.then(() => {
+    if (tab.closed || tab.channel !== channel.port1) return
+    initialize(tab, channel.port2)
+  })
+}
+
+function initialize(tab: Tab, port: MessagePort): void {
+  stopLoading(tab)
+  if (tab.failure === true) tab.failure = undefined
   tab.frame!.contentWindow!.postMessage(
     {
       type: 'initialize',
@@ -776,7 +845,7 @@ function connect(tab: Tab): void {
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,
-    [channel.port2],
+    [port],
   )
 }
 
@@ -791,7 +860,10 @@ export async function mountInPage(
   load: () => Promise<EditorModule>,
 ): Promise<void> {
   if (tab.closed || tab.closing) return
-  clearTimeout(tab.loadingTimer)
+  // the editor starts once the shell has its code (docs/spec/shell.md, Opening)
+  await tab.downloaded
+  if (tab.closed || tab.closing) return
+  stopLoading(tab)
   // a new mount of this tab replaces an earlier editor's open failure
   if (typeof tab.failure === 'string') tab.failure = undefined
   let handle: EditorHandle | undefined

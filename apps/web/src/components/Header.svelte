@@ -141,6 +141,7 @@
         role="tab"
         aria-controls="panel-{tab.id}"
         aria-selected={workspace.active === tab.id}
+        aria-busy={!tab.mounted && !tab.failure}
         tabindex={workspace.active === tab.id ? 0 : -1}
         title="{tab.title} — {tab.status}"
         aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
@@ -166,7 +167,11 @@
           role="button"
           tabindex="-1"
           aria-label={t('closeTab', { name: tab.title })}>{@html icon('close')}</span
-        ></button
+        >{#if tab.download !== undefined}<span
+            class="download-track tab-download"
+            aria-hidden="true"
+            ><span class="download-fill" style:inline-size="{tab.download * 100}%"></span></span
+          >{/if}</button
       >
     {/each}
   </div>

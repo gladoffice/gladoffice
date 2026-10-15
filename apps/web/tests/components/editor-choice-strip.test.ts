@@ -17,7 +17,10 @@ vi.mock('../../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
   currentLang: () => 'en',
 }))
-vi.mock('../../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
+vi.mock('../../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
 
 const { Tab } = await import('../../src/lib/workspace.svelte')
 const { default: EditorChoiceStrip } = await import('../../src/components/EditorChoiceStrip.svelte')

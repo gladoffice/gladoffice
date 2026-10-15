@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: Apache-2.0
+// An editor's code downloading on a first open shows its progress in the tab's loading
+// screen and on the tab itself, and nothing when it comes from a warm cache
+// (docs/spec/shell.md, Files → Opening).
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { closeActive, editor, fallbackFileApis } from './helpers'
+
+const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) [role="progressbar"]')
+const valueOf = async (page: Page) => Number(await panelBar(page).getAttribute('aria-valuenow'))
+
+/** Open Home, then slow the network to about 3 MB/s (Chromium's DevTools protocol). */
+async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'New Sheet', exact: true })).toBeVisible()
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Network.enable')
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 20,
+    downloadThroughput: 3_000_000,
+    uploadThroughput: 1_000_000,
+  })
+}
+
+test.describe('a first open over a slow connection', () => {
+  // The worker's own requests are not throttled with the page's.
+  test.use({ serviceWorkers: 'block' })
+  test.beforeEach(async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'network throttling needs the DevTools protocol')
+    await fallbackFileApis(page)
+  })
+
+  test('a slow first open shows a download bar that advances and is gone at mount', async ({
+    page,
+    context,
+  }) => {
+    await slowNetwork(page, context)
+    await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+    const bar = panelBar(page)
+    await expect(bar).toBeVisible()
+    await expect(bar).toHaveAttribute('aria-label', 'Downloading the Spreadsheet editor…')
+    await expect(bar).toHaveAttribute('aria-valuemin', '0')
+    await expect(bar).toHaveAttribute('aria-valuemax', '100')
+    await expect(page.locator('.editor-panel:not([hidden]) .editor-download')).toContainText(
+      /Downloading the Spreadsheet editor… \d+%$/,
+    )
+    const first = await valueOf(page)
+    await expect.poll(() => valueOf(page)).toBeGreaterThan(first)
+    // the tab is busy, and its description carries the share
+    const tab = page.locator('.tab[aria-selected="true"]')
+    await expect(tab).toHaveAttribute('aria-busy', 'true')
+    await expect(tab).toHaveAttribute('title', /— Downloading the Spreadsheet editor… \d+%$/)
+    await editor(page, 'sheets')
+    await expect(panelBar(page)).toHaveCount(0)
+    // each file came over the network once: the editor read the shell's download from
+    // the browser's cache
+    const transfers = async (scope: { evaluate: Page['evaluate'] }) =>
+      scope.evaluate(() =>
+        (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+          .filter((entry) => entry.transferSize > 0 && entry.name.includes('/assets/'))
+          .map((entry) => entry.name),
+      )
+    const network = [
+      ...(await transfers(page)),
+      ...(await transfers(page.frames().find((f) => f.url().endsWith('/editor.html'))!)),
+    ]
+    expect(network.filter((name, index) => network.indexOf(name) !== index)).toEqual([])
+    await expect(page.locator('.tab-download')).toHaveCount(0)
+    await expect(tab).toHaveAttribute('aria-busy', 'false')
+  })
+
+  test("the tab's own download line advances while Home is shown", async ({ page, context }) => {
+    await slowNetwork(page, context)
+    await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+    await expect(panelBar(page)).toBeVisible()
+    const tab = page.locator('.tab.sheets')
+    const strip = await page.locator('.tab-strip').boundingBox()
+    await page.locator('.brand').click()
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveCount(0)
+    const line = tab.locator('.tab-download')
+    await expect(line).toBeVisible()
+    await expect(line).toHaveAttribute('aria-hidden', 'true')
+    const fill = line.locator('.download-fill')
+    const share = () =>
+      fill.evaluate((element) => parseFloat((element as HTMLElement).style.inlineSize))
+    const first = await share()
+    await expect.poll(share).toBeGreaterThan(first)
+    // the line lies along the tab's bottom edge, from its inline start, and moves nothing
+    const [tabBox, lineBox] = [await tab.boundingBox(), await line.boundingBox()]
+    expect(Math.round(lineBox!.height)).toBe(2)
+    expect(Math.abs(lineBox!.y + lineBox!.height - (tabBox!.y + tabBox!.height))).toBeLessThan(1)
+    expect(Math.abs(lineBox!.x - tabBox!.x)).toBeLessThan(1)
+    expect(await page.locator('.tab-strip').boundingBox()).toEqual(strip)
+    await tab.click()
+    await editor(page, 'sheets')
+    await expect(line).toHaveCount(0)
+  })
+})
+
+test('an editor opened from a warm cache never shows a download bar', async ({ page }) => {
+  await fallbackFileApis(page)
+  // counts every download bar or tab line the page ever inserts
+  await page.addInitScript(() => {
+    const seen = window as unknown as { downloadBars: number }
+    seen.downloadBars = 0
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (
+            node instanceof Element &&
+            (node.matches('[role="progressbar"], .tab-download') ||
+              node.querySelector('[role="progressbar"], .tab-download'))
+          )
+            seen.downloadBars++
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      )
+  })
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await editor(page, 'sheets')
+  await closeActive(page)
+  // a new page: nothing in memory, the editor's files in the browser's caches
+  await page.reload()
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await editor(page, 'sheets')
+  expect(
+    await page.evaluate(() => (window as unknown as { downloadBars: number }).downloadBars),
+  ).toBe(0)
+})

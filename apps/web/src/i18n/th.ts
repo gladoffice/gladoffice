@@ -105,6 +105,7 @@ export default {
   unsavedChanges: 'การเปลี่ยนแปลงที่ยังไม่บันทึก',
   closeTab: 'ปิด {name}',
   openingWorkspace: 'กำลังเปิดพื้นที่ทำงานของคุณ…',
+  downloadingEditor: 'กำลังดาวน์โหลดตัวแก้ไข{name}…',
   editorFrameTitle: 'ตัวแก้ไข{kind}: {name}',
   editorLoadFailed:
     'โหลดตัวแก้ไขไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง ต้องโหลดตัวแก้ไขขณะออนไลน์อย่างน้อยหนึ่งครั้งก่อนจึงจะเปิดแบบออฟไลน์ได้',
