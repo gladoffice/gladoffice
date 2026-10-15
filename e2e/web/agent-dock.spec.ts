@@ -6,7 +6,8 @@ import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from '
 import { openPdf } from './pdf-helpers'
 import { configureProvider } from './agent-helpers'
 
-test.use(clipboardTestOptions)
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
 
 const cors = {
   'access-control-allow-origin': '*',
