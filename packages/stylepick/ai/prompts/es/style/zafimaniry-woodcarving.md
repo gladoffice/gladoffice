@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla directamente en paneles planos de madera con pequeños cortes triangulares. Llena cada panel con un solo sistema geométrico: hexágonos de panal, estrellas de ocho puntas, círculos divididos en cuñas radiales o cuadrados entrelazados. Coloca varios paneles contiguos, separados por marcos lisos sin tallar. La madera está envejecida hasta un gris plateado, más oscuro en los cortes. Una luz rasante de un lado hace que el patrón se lea solo mediante sombras; no añadas pintura.
 
-## Como detalle
+## Como acento
 Toma solo un panel de círculos radiales o panal como textura.
 
 ## Evita

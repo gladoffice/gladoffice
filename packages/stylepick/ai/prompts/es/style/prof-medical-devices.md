@@ -21,5 +21,5 @@ Cuerpos holográficos azules luminosos, hélices de ADN decorativas, cirujanos c
 ## Plantilla de prompt de imagen
 `Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Dibuja el dispositivo en diagramas de línea fina en los que confiaría un profesional clínico; fotografíalo en uso en una mesa real de hospital, mostrando solo las manos; aplica un código de color exacto al producto, el envase y la interfaz.

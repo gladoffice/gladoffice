@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
+## 表現方法
 語り手ではなく、叙事詩が語られる場を見せてください。土煉瓦の壁に立て掛けたコラ、夜の訪れに大きなバオバブの下で燃える火、広く平坦なサヘルの地平線を使ってください。筆の質感が見える大胆なベタ塗りのガッシュで、ラテライトの赤、黍の金、夕暮れの茶を使ってください。地平線を低くし、空を画面の半分を超える広さにしてください。
 
 ## アクセントとして
 ラテライトの赤と夕暮れの茶で描く、低く広い地平線だけを取り入れてください。
 
 ## 避けること
-仮装した人物、仮面、サファリの定型表現、ありきたりな部族模様。
+仮装した人物、仮面、サファリの定番表現、ありきたりな部族模様。
 
 ## 画像生成プロンプトのテンプレート
 `Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`

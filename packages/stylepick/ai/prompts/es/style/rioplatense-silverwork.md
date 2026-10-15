@@ -18,5 +18,5 @@ Toma solo un borde de volutas de plata pulida con una pequeña roseta dorada.
 ## Evita
 Cromo plano, clichés de películas de vaqueros, jinetes disfrazados, luz de estudio intensa, formas sin relieve.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Rioplatense criollo silverwork showing {subject}: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, set on dark worn leather, polished highlights and darkened recesses. No text, no logos, no people, no faces.`

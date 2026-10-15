@@ -21,5 +21,5 @@ Sábanas de seda y hombros desnudos, salpicaduras de líquido a cámara lenta, d
 ## Plantilla de prompt de imagen
 `Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Dibuja las notas como una lámina botánica o un mapa de ingredientes; fotografía materias primas en el laboratorio con pipetas y tiras olfativas; da a cada fragancia un color tomado de su ingrediente principal y úsalo a plena intensidad.

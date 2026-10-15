@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra entornos de trabajo duros sin suavizarlos: una bocamina, una lavandería, el patio de una fundición o las escaleras de viviendas obreras. El humo y el polvo de carbón espesan el aire; la luz es tenue, gris y plana. Usa carboncillo o un aguafuerte denso con negros profundos y luces raspadas, y conserva la suciedad, el desgaste y el hacinamiento que una imagen más bonita omitiría.
 
-## Como detalle
+## Como acento
 Toma solo el aire gris cargado de polvo de carbón y los negros densos del carboncillo.
 
 ## Evita

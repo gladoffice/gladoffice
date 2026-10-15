@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la escena como un recinto: muros altos de estuco casi vacíos alrededor de un patio o pasaje estrecho, cada plano de un solo color saturado, rosa, ocre, violeta o terracota, a veces blanco. Limita las aberturas: una ranura, una puerta profunda o un hueco que enmarque el cielo. Los muros pueden unirse en ángulo recto, estrecharse o avanzar en diagonal. El sol fuerte da a cada plano un lado iluminado y otro en sombra profunda. Añade un único elemento quieto: un canal de agua, un escalón de piedra o un árbol. Deja más de la mitad del encuadre como muro liso.
 
-## Como detalle
+## Como acento
 Toma solo un plano rosa u ocre saturado frente a blanco liso.
 
 ## Evita

@@ -18,5 +18,5 @@ Toma solo una forma de fusión suave que se desvanezca en la niebla.
 ## Evita
 Texturas fotográficas, aristas poligonales duras, escenas multicolores recargadas, grano de película.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`

@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 화면을 가득 채운 건물 사진과 작은 그로테스크 설명문만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 렌즈 플레어가 있는 광택 렌더링, 푸른 하늘의 드론 사진, 청사진색 배경, 제도용 컴퍼스 아이콘, 비전에 관한 슬로건.
 
 ## 이미지 프롬프트 템플릿
 `Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 렌더링 대신 도면과 실물 모형으로 시작하세요. 콘크리트, 벽돌, 목재 같은 재료 견본을 실제 크기로 보여주고 각 프로젝트 페이지를 건물 자체의 격자에 맞추세요.

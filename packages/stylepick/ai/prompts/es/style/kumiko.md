@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye la imagen como un panel de celosía de madera fina: tiras delgadas de ciprés claro que se unan en ángulos exactos, rellenas de pequeñas unidades repetidas como hojas de cáñamo, estrellas o rombos. Coloca papel blanco detrás e ilumina desde atrás para que la madera se lea como líneas cálidas sobre un fondo luminoso. Mantén un marco estricto, uno o dos patrones y el motivo como silueta o como un cambio de patrón.
 
 ## Como acento

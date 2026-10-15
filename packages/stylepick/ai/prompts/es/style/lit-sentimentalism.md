@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra las huellas del sentimiento en lugar de la persona: una carta abierta sobre un escritorio, una flor prensada, una cinta y una urna de jardín bajo sauces llorones tras la ventana. Usa un grabado al punteado impreso en colores pastel, con puntos en lugar de líneas. La luz es suave y uniforme; limita la paleta a rosa pálido, salvia, azul desvaído y marfil.
 
-## Como detalle
+## Como acento
 Toma solo una flor prensada o un tono pastel suave punteado.
 
 ## Evita

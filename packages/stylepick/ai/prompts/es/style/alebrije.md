@@ -16,7 +16,7 @@ Talla en madera una criatura híbrida, como un gato con alas o un lagarto con as
 Toma solo el patrón denso de puntos y zigzags contrastantes sobre un único color vivo de base.
 
 ## Evita
-Evita las calaveras de azúcar y los clichés del Día de Muertos, el plástico brillante de los renders 3D, los patrones descuidados e irregulares y los colores apagados.
+Las calaveras de azúcar y los clichés del Día de Muertos, el plástico brillante de los renders 3D, los patrones descuidados e irregulares y los colores apagados.
 
 ## Plantilla de prompt de imagen
 `Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`

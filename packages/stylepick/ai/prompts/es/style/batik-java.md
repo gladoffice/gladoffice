@@ -16,7 +16,7 @@ Dibuja con cera caliente mediante una herramienta de boquilla fina y después ti
 Toma solo una banda diagonal parang en marrón soga e índigo.
 
 ## Evita
-Evita los colores vivos de recuerdos turísticos, el batik impreso sin craquelado ni variación de línea, las grandes zonas vacías y el exceso de motivos en una sola tela.
+Los colores vivos de recuerdos turísticos, el batik impreso sin craquelado ni variación de línea, las grandes zonas vacías y el exceso de motivos en una sola tela.
 
 ## Plantilla de prompt de imagen
 `Javanese batik style showing {subject}: wax-resist dyed cotton drawn with a fine canting, diagonal parang bands of interlocking S-shapes and small floral fills, indigo, soga brown and cream, fine crackle where dye seeped into cracked wax, even line weight. No text, no logos, no faces.`

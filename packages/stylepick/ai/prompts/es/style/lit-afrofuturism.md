@@ -21,5 +21,5 @@ Estereotipos de safari y tribales, máscaras y objetos rituales como decoración
 ## Plantilla de prompt de imagen
 `Afrofuturist mood for {subject}: luminous future city whose towers and facades are patterned like strip-woven cloth and mud-cloth marks scaled up into architecture, beadwork color blocks as windows, deep violet-black cosmic sky with planets, gold, terracotta, teal and violet with warm metallic highlights. No text, no logos, no masks, no ritual objects, no faces.`
 
-## Voz del texto
+## Tono del texto
 Prosa segura e inventiva que une memoria ancestral y alta tecnología; primera persona o tercera persona cercana, proverbios y ritmo oral junto a términos técnicos, un futuro que pertenece a su gente. Evita el enfoque victimista. Ejemplo: El telar de la abuela sigue funcionando en la estación orbital, y este año el dibujo que teje es un mapa de vuelta a casa.

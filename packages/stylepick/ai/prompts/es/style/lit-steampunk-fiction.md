@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja la ciudad, no el vestuario: niebla, chimeneas con dirigibles amarrados, puentes de hierro, luz de gas y humo de carbón al anochecer. Usa el estilo de un grabado en madera de revista victoriana por entregas, con líneas paralelas densas y un tinte marrón claro, y aplica un toque de color latón solo a uno o dos detalles. Conserva una banda de niebla pálida en el centro.
 
-## Como detalle
+## Como acento
 Toma solo un dirigible grabado o un detalle de latón entre la niebla.
 
 ## Evita

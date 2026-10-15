@@ -1,7 +1,7 @@
 ---
 id: earth
 dimension: tone
-name: "어스"
+name: "어스 톤"
 summary: "황토색, 갈색, 올리브색, 점토색이에요."
 ---
 

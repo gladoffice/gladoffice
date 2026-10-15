@@ -16,7 +16,7 @@ Decora un cuenco, una caja o un plato de madera torneada. Estira sobre la superf
 Toma solo una flor plana de recorte nítido en color translúcido sobre plata.
 
 ## Evita
-Evita las pinceladas, los degradados, la pintura espesa opaca, las superficies mates y los patrones recargados y aleatorios.
+Las pinceladas, los degradados, la pintura espesa opaca, las superficies mates y los patrones recargados y aleatorios.
 
 ## Plantilla de prompt de imagen
 `Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`

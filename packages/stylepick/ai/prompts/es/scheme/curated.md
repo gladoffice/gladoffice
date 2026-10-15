@@ -2,7 +2,7 @@
 id: curated
 dimension: scheme
 name: "Paleta seleccionada"
-summary: "Una paleta con nombre de cinco colores elegida íntegra, con funciones fijas."
+summary: "Una paleta de cinco colores con nombre propio elegida íntegra, con funciones fijas."
 ---
 
 ## Cómo usarlo

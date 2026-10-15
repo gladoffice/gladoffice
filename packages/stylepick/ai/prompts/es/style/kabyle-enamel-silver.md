@@ -9,7 +9,7 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye broches redondos, pulseras y diademas en plata brillante, con la superficie dividida en pequeñas celdas por alambres en relieve. Rellena las celdas con esmalte: azul cobalto como color principal y verde y amarillo en zonas menores. Engasta cabujones abombados de coral rojo en el centro y en puntos regulares del borde. Cuelga una fila de pequeños colgantes o cadenas del borde inferior. Dispón las piezas simétricamente sobre tela oscura, con amplio espacio.
 
 ## Como acento

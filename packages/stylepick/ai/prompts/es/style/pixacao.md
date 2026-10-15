@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Cubre el sujeto o su entorno con hileras de marcas altas y estrechas hechas con aerosol o rodillo de pintura negra plana, a partir de trazos inventados que no formen letras: largas verticales, ganchos angulosos y travesaños cortos a alturas irregulares. Ninguna marca debe formar una letra. Apila las hileras de manera uniforme por toda una fachada, desde la calle hasta la última planta, sin color, relleno ni contorno. Mantén el fondo de hormigón gris, manchado y brumoso, visto desde abajo.
+Cubre el motivo o su entorno con hileras de marcas altas y estrechas hechas con aerosol o rodillo de pintura negra plana, a partir de trazos inventados que no formen letras: largas verticales, ganchos angulosos y travesaños cortos a alturas irregulares. Ninguna marca debe formar una letra. Apila las hileras de manera uniforme por toda una fachada, desde la calle hasta la última planta, sin color, relleno ni contorno. Mantén el fondo de hormigón gris, manchado y brumoso, visto desde abajo.
 
 ## Como acento
 Toma solo una hilera de trazos negros altos e inventados que no formen letras sobre hormigón gris.

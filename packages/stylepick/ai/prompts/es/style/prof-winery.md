@@ -18,7 +18,7 @@ Toma solo un dibujo lineal de estilo grabado con rojo vino profundo.
 ## Evita
 Salpicaduras de vino, copas brindando al atardecer, iconos de racimos de uvas, falsos rollos de pergamino, dorado en cada borde.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Winery visual style showing {subject}: vineyard rows on rolling hills in low golden light, oak barrels, cellar stone and textured label paper, deep wine red, earth brown and muted gold with vine green, calm classical composition. No text, no logos, no real wine labels, no faces.`
 
 ## Más allá de lo convencional

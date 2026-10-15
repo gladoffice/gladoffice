@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 背の高い縦構図、急勾配の屋根や壮大な古典式ポルティコ、鮮やかなプラスチックのような色、曲線的な形。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`

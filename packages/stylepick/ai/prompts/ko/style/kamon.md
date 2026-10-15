@@ -15,8 +15,8 @@ tier: short
 ## 포인트로 활용할 때
 컴퍼스로 그린 단색의 작은 문장 하나만 가져오세요.
 
-## 피해야 할 요소
-그라데이션과 3D, 두께가 뒤섞인 윤곽선, 너무 많은 작은 세부, 실제 가문이나 기업 문장 복제, 떠오르는 태양의 광선.
+## 피할 것
+그라데이션과 3D, 두께가 뒤섞인 윤곽선, 너무 많은 작은 세부, 실제 가문이나 기업 문장 복제, 욱일 문양.
 
 ## 이미지 프롬프트 템플릿
 `Japanese kamon crest style showing {subject}: a flat single-colour emblem inside a thin circle, built from compass arcs and straight lines, strict mirror or rotational symmetry, consistent line weight, black or deep red on plain off-white ground, generous empty space. No text, no logos, no real family crests, no sun rays, no faces.`

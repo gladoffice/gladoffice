@@ -15,8 +15,8 @@ tier: short
 ## 포인트로 활용할 때
 작고 테두리가 있는 이미지 둘레의 천공 가장자리만 가져오세요.
 
-## 피해야 할 것
-실제 우표나 지폐 복제, 초상이나 문장, 읽을 수 있는 액면가와 국가명, 사진, 크기에 비해 지나치게 섬세한 묘사.
+## 피할 것
+실제 우표나 지폐 복제, 초상이나 엠블럼, 읽을 수 있는 액면가와 국가명, 사진, 크기에 비해 지나치게 섬세한 묘사.
 
 ## 이미지 프롬프트 템플릿
 `Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`

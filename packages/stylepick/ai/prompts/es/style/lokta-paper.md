@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra papel artesanal grueso y suave con fibras largas, motas de corteza y bordes barbados irregulares, algo translúcido en las partes finas. Imprime motivos repetidos sencillos con bloques de madera tallada: hojas, flores pequeñas, rayas y retículas. Usa una o dos tintas con presión irregular para que algunas impresiones queden pálidas y a parches. Tiñe las hojas de azafrán, magenta o índigo, o déjalas de color crema natural, y superpón varias para mostrar bordes y colores.
 
-## Como detalle
+## Como acento
 Toma solo un borde barbado con fibras visibles y un motivo impreso con bloque.
 
 ## Evita

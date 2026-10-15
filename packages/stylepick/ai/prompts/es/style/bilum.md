@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Forma la superficie con lazadas de hilo: una malla abierta y elástica en la que cada lazada enlaza con la anterior, sin una cuadrícula tejida. Distribuye el patrón en bandas horizontales alrededor de la forma: franjas, zigzags, rombos y triángulos escalonados. Usa hilo acrílico de colores vivos, cuatro o cinco entre rojo, amarillo, verde, negro, azul y blanco, con cambios de color bruscos. Para un aspecto más antiguo, cambia a cordel de fibra de corteza en tonos marrones. Muestra la forma de la bolsa con una correa larga y el cuerpo blando y caído.
 
-## Como detalle
+## Como acento
 Toma solo una banda en zigzag con hilo de tres colores vivos.
 
 ## Evita
 Texturas de punto o ganchillo, franjas impresas planas, colores pastel y patrones de banderas nacionales.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`

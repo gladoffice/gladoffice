@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pon a la naturaleza en rebelión: robles doblados en dos, un torrente que rompe sobre las rocas y un relámpago en un peñasco. Construye la imagen con dos o tres diagonales pronunciadas y no dejes nada a nivel. Usa carboncillo tosco o un boceto rápido al óleo, con masas oscuras sobre tres cuartas partes del encuadre y una abertura rasgada de cielo pálido. Los colores son carbón, musgo y óxido.
 
-## Como detalle
+## Como acento
 Toma solo una diagonal pronunciada de árboles doblados por el viento contra un cielo desgarrado.
 
 ## Evita

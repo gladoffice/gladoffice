@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Modela el tema como una figura robusta de arcilla, con patas gruesas y formas sencillas y redondeadas, y después encálala de blanco tiza. Pinta motivos planos sobre el blanco: círculos con un punto dentro, anillos, ondas, cuadros y rayas, cada motivo de un solo color vivo. Alterna rojo, naranja, amarillo, azul y verde, y añade unos pocos cuadrados pequeños de pan de oro. Deja mucho blanco entre los motivos y muestra un solo objeto sobre un fondo claro y liso.
 
-## Como detalle
+## Como acento
 Toma solo el motivo de círculos con un punto dentro y líneas onduladas en colores vivos sobre blanco.
 
 ## Evita

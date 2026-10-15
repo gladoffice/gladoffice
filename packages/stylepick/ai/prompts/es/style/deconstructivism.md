@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Descompón el edificio en losas inclinadas, cuñas y esquirlas que parezcan chocar o deslizarse por separado; desplaza dos volúmenes principales sobre ejes distintos y mantén algunas paredes verticales para que el desplazamiento se perciba claramente. Abre las ventanas como cortes diagonales finos. Reviste las piezas de acero cepillado, zinc gris y yeso blanco, con un acento rojo óxido como máximo. Usa luz rasante dura para que cada faceta tenga su propio valor tonal y un punto de vista bajo para que las esquirlas se eleven imponentes.
 
-## Como detalle
+## Como acento
 Toma solo un plano inclinado o un único corte diagonal que atraviese la cuadrícula.
 
 ## Evita
 Masas blandas redondeadas, imágenes de derrumbe o desastre, efectos glitch y formas de juguete de colores.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`

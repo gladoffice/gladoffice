@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Cómo funciona
-Pinta al óleo un rincón corriente del campo como si trabajaras al aire libre: una linde de bosque, un estanque, un campo con un camino de carros y unas pocas vacas como máximo. Sitúa el horizonte bajo un cielo cubierto de grises cálidos. Limita la paleta a verde oliva y musgo, sombra, ocre y gris, concentrando los verdes más oscuros en los árboles. Usa pinceladas sueltas en el follaje y el cielo y más firmes en el suelo. No uses luz dramática; refleja una mancha de cielo pálido en el agua.
+Pinta al óleo un rincón corriente del campo como si trabajaras al aire libre: una linde de bosque, un estanque, un campo con un camino de carros y unas pocas vacas como máximo. Sitúa el horizonte bajo un cielo cubierto de grises cálidos. Limita la paleta a verde oliva y musgo, tierra de sombra, ocre y gris, concentrando los verdes más oscuros en los árboles. Usa pinceladas sueltas en el follaje y el cielo y más firmes en el suelo. No uses luz dramática; refleja una mancha de cielo pálido en el agua.
 
 ## Como acento
-Toma solo la paleta apagada de oliva y sombra bajo un cielo gris suave.
+Toma solo la paleta apagada de oliva y tierra de sombra bajo un cielo gris suave.
 
 ## Evita
-Evita los atardeceres dramáticos, los verdes saturados, las grandes montañas o ruinas pintorescas, el detalle fotográfico y las figuras sentimentales.
+Los atardeceres dramáticos, los verdes saturados, las grandes montañas o ruinas pintorescas, el detalle fotográfico y las figuras sentimentales.
 
 ## Plantilla de prompt de imagen
 `Barbizon-school landscape of {subject}: forest edge, pond and open field under an overcast sky, low horizon, earthy olive, moss green, umber and warm grey, loose but careful oil brushwork painted outdoors, soft grey daylight. No text, no logos, no faces.`

@@ -21,5 +21,5 @@ Salas de exposición impecables donde no vive nadie, beige sobre beige, cojines 
 ## Plantilla de prompt de imagen
 `Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra cómo se construyen las piezas, con uniones, muestras de tela y la parte inferior de una silla; fotografía muebles en hogares reales con marcas de uso; convierte los dibujos de medidas en gráficos, con una mano o un libro como referencia de escala.

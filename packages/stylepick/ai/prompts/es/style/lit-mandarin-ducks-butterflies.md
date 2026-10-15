@@ -10,9 +10,9 @@ tier: short
 ---
 
 ## Cómo funciona
-Diseña una portada de revista popular de Shanghái de los años veinte: una pareja de patos mandarines en un estanque de lotos, dos mariposas, una puerta circular y sauces. Imprime en suaves pasteles litográficos, rosa, jade y azul empolvado, con una fina trama de puntos. Enmarca con una cenefa decorativa que combine curvas de Art Nouveau y grecas chinas, y deja un recuadro vacío para el título en la parte superior.
+Diseña una portada de revista popular de Shanghái de los años veinte: una pareja de patos mandarines en un estanque de lotos, dos mariposas, una puerta de luna y sauces. Imprime en suaves pasteles litográficos, rosa, jade y azul empolvado, con una fina trama de puntos. Enmarca con una cenefa decorativa que combine curvas de Art Nouveau y grecas chinas, y deja un recuadro vacío para el título en la parte superior.
 
-## Como detalle
+## Como acento
 Toma solo una cenefa pastel que combine curvas de Art Nouveau con grecas chinas.
 
 ## Evita

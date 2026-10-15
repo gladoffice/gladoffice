@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Traza con regla de cuatro a seis viñetas con la misma relación de aspecto sobre papel blanco, en filas con separaciones uniformes. En cada una, dibuja rápidamente un instante con lápiz normal o azul y después marca las masas de luz y sombra con dos marcadores grises: formas grandes, una línea de horizonte y perspectiva, sin detalles. Cambia el plano en cada viñeta: general, medio, cercano, contrapicado. Añade flechas rojas gruesas para los movimientos de cámara y la acción, y deja que algunas líneas crucen los bordes de las viñetas.
+Traza con regla de cuatro a seis viñetas con la misma relación de aspecto sobre papel blanco, en filas con separaciones uniformes. En cada una, dibuja rápidamente un instante con lápiz normal o azul y después marca las masas de luz y sombra con dos marcadores grises: formas grandes, una línea de horizonte y perspectiva, sin detalles. Cambia el plano en cada viñeta: plano general, plano medio, primer plano, contrapicado. Añade flechas rojas gruesas para los movimientos de cámara y la acción, y deja que algunas líneas crucen los bordes de las viñetas.
 
 ## Como acento
 Toma solo una fila de viñetas trazadas con regla y masas tonales de marcador gris.

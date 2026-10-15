@@ -21,5 +21,5 @@ Collage surrealista onírico, iluminación dramática, utilería de humor físic
 ## Plantilla de prompt de imagen
 `Absurdist-theatre mood of {subject}: an almost empty bare stage, a country road and one leafless tree, a single chair, flat even shadowless light, wide frontal static framing, grey-beige floor and sky, deadpan stillness. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases cortas y planas e intercambios repetidos que dan vueltas sin avanzar. Primera persona del plural o segunda persona, presente, palabras corrientes dichas con una seriedad impasible. El silencio cuenta, así que deja pausas. Evita los chistes cómplices y explicar el significado. Ejemplo: Seguimos esperando. Dijimos que esperaríamos. Así que esperamos, todavía.

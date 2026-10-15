@@ -16,7 +16,7 @@ Representa el motivo con tela madrás o sobre ella: un algodón ligero a cuadros
 Toma solo un cuadro madrás azafrán y rojo como banda o fondo.
 
 ## Evita
-Evita los pañuelos de cabeza sobre modelos, las muñecas con trajes folclóricos, la textura lanosa del tartán y los tonos apagados u oscuros.
+Los pañuelos de cabeza sobre modelos, las muñecas con trajes folclóricos, la textura lanosa del tartán y los tonos apagados u oscuros.
 
 ## Plantilla de prompt de imagen
 `Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`

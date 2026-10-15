@@ -18,5 +18,5 @@ Toma solo dos siluetas planas de botellas superpuestas que compartan un contorno
 ## Evita
 Caos cubista fragmentado de múltiples ángulos, colores primarios vivos, pinceladas expresivas, ornamentación decorativa, profundidad de perspectiva.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`

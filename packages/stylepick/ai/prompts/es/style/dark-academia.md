@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Sitúa la escena en instituciones antiguas: bibliotecas revestidas de madera, pasillos de piedra, escritorios con pilas de libros encuadernados en tela, un tintero y una lámpara de latón. La luz viene de velas o de una sola ventana con polvo en el haz, de modo que casi todo el encuadre queda en sombras marrón profundo y verde botella. Pinta con textura de óleo y bordes suaves. Ordena los bodegones con un desorden deliberado: libros abiertos y notas manuscritas cuya escritura permanezca ilegible.
 
-## Como detalle
+## Como acento
 Toma solo luz cálida de lámpara sobre pilas de libros antiguos en marrón y verde botella.
 
 ## Evita
 Texto legible en las páginas, iluminación moderna brillante, escritorios minimalistas impecables y cráneos de caricatura.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Dark academia painting of {subject}: candlelit wood-panelled library, stacked clothbound books, brass lamp and inkwell, dust in a single beam of window light, deep browns and bottle greens, oil-paint texture. No text, no logos, no readable writing, no faces.`

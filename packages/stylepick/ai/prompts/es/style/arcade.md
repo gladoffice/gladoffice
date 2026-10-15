@@ -16,7 +16,7 @@ Trabaja sobre negro puro. Dibuja el motivo con contornos vectoriales finos y lum
 Toma solo unas líneas de barrido tenues con un contorno vectorial luminoso sobre negro.
 
 ## Evita
-Evita el sombreado suave de alta resolución, los personajes o máquinas de juegos reales, las puntuaciones legibles y los atardeceres y palmeras synthwave.
+El sombreado suave de alta resolución, los personajes o máquinas de juegos reales, las puntuaciones legibles y los atardeceres y palmeras synthwave.
 
 ## Plantilla de prompt de imagen
 `1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`

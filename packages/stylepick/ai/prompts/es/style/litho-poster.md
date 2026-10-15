@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Reduce la escena a formas grandes y sencillas de siluetas marcadas, como para litografía sobre piedra: cinco colores planos como máximo, con un degradado suave aplicado a pistola solo en el cielo. Usa un punto de vista bajo y una diagonal fuerte, como la proa de un barco, una cresta o una carretera que se aleje. Las sombras deben ser un tono plano más oscuro, nunca modeladas. Reserva una franja tranquila de cielo o mar para un título y déjala vacía en la imagen. Envejece un poco el papel.
 
-## Como detalle
+## Como acento
 Toma solo la paleta de cinco colores con un cielo de degradado suave.
 
 ## Evita

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Llena la pantalla con una cuadrícula apretada de mosaicos cuadrados y de doble ancho, separados por huecos finos de 4 a 8 px, sobre fondo negro o gris oscuro. Cada mosaico lleva un solo color saturado sólido, azul, verde, magenta, naranja o verde azulado, con un icono de línea blanca fina en una esquina y espacio para una etiqueta corta en sans serif de peso ligero. No uses sombras, degradados, biseles ni esquinas redondeadas. Deja que la cuadrícula rebase el borde derecho para sugerir desplazamiento horizontal.
 
-## Como detalle
+## Como acento
 Toma solo un cuadrado de color sólido con un icono de línea blanca fina y esquinas rectas.
 
 ## Evita

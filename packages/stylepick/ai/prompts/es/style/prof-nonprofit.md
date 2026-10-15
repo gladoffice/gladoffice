@@ -21,5 +21,5 @@ Imágenes lastimeras de niños sufriendo, manos sosteniendo un corazón o un bro
 ## Plantilla de prompt de imagen
 `Nonprofit visual style showing {subject}: hopeful documentary photograph at eye level, warm natural light, cream and sand tones with an orange accent and deep green, everyday local setting, dignified framing. No text, no logos, no close-up faces, no pity imagery.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Deja que las personas atendidas hablen con sus propias palabras y fotografías; muestra el dinero como cosas concretas, lo que paga un mes de apoyo, en un gráfico sencillo; usa gráficos dibujados a mano o estampados sobre el terreno en lugar de iconos brillantes.

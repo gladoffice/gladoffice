@@ -16,10 +16,10 @@ Centra la imagen sobre un eje y refleja ambas mitades: una fachada con columnas 
 Toma solo un eje central estricto con dos mitades reflejadas.
 
 ## Evita
-Ruinas y tormentas, asimetría por sí misma, oro por todas partes, volutas rococó.
+Ruinas y tormentas, asimetría gratuita, oro por todas partes, volutas rococó.
 
 ## Plantilla de prompt de imagen
 `Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases claras y equilibradas de longitud uniforme, a menudo por parejas; verdades generales en presente, tercera persona distante y ninguna palabra fuera de lugar. Evita las efusiones y la jerga. Ejemplo: Una promesa cumplida en privado vale por dos hechas en público.

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Sustituye los cohetes por la mente: pinta paisajes oníricos donde el horizonte se doble o derrita, los objetos floten a una escala equivocada y un desierto se abra a un mar de color. Usa campos a aerógrafo de naranja quemado, violeta, verde azulado y amarillo ácido, con un objeto de bordes definidos como contraste. Deja grandes zonas de color vacías y permite que la simetría se rompa un poco.
 
-## Como detalle
+## Como acento
 Toma solo un horizonte curvado sobre un campo plano de color psicodélico.
 
 ## Evita

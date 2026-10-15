@@ -16,7 +16,7 @@ Muestra una hoja gruesa de papel artesanal con fibras visibles y bordes naturale
 Toma solo un grupo de pétalos prensados sobre un fondo fibroso crema.
 
 ## Evita
-Evita las flores frescas de colores vivos, las flores pegadas encima, el papel industrial liso y la cobertura floral densa de toda la hoja.
+Las flores frescas de colores vivos, las flores pegadas encima, el papel industrial liso y la cobertura floral densa de toda la hoja.
 
 ## Plantilla de prompt de imagen
 `Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`

@@ -21,5 +21,5 @@ Temporizadores de cuenta atrás por todas partes, etiquetas de oferta parpadeant
 ## Plantilla de prompt de imagen
 `E-commerce product visual style showing {subject}: clean product shot on a plain light sweep with soft shadow, consistent angle and scale, white and pale grey with one strong orange accent, orderly grid. No text, no logos, no real brands, no price badges, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Añade a la foto limpia otra del producto en uso o en contexto; escribe descripciones breves y objetivas, con las medidas y los materiales al principio; introduce una pausa editorial por fila de la retícula, con una imagen grande o una historia breve.

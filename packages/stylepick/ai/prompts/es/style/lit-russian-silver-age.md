@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Envuelve todo en la luz pálida de una noche blanca del norte: muelles de granito, un canal inmóvil y un cabaret en un sótano iluminado por velas con espejos de Art Nouveau. Elige un objeto preciso que lleve el sentimiento, un guante en una mesa de café o un cabo de vela. Dibuja con pluma fina y aguada gris, gris plata y rosa empolvado con acentos negros. Mantén el cielo pálido y vacío.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño objeto preciso bajo la luz gris plata de una noche blanca.
 
 ## Evita

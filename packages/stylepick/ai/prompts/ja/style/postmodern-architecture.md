@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 本格的な古典装飾や大理石、企業ビルの灰色のガラス、汚れた質感、一度に多すぎるモチーフ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Postmodern architecture showing {subject}: oversized flattened classical columns, broken pediment and keystone arch as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun and crisp shadows. No text, no logos, no people, no faces.`

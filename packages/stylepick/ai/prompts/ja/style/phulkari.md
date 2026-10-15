@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 曲線的な花の刺繍、光沢のない毛糸、滑らかで細かな布、すべて同じ方向の針目。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`

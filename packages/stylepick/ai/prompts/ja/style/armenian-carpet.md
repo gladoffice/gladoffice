@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 深い茜色の地を敷き、格子か、縦に並べた2〜3個の大きな階段状のメダリオンで区切ってください。区画には、竜を思わせる様式化したS字形、鳥、ロゼット、八芒星を入れ、すべて結び目のグリッドに沿った階段状の縁で描いてください。鉤形かロゼットの幅広の主縁を、細いガードストライプで挟んでください。赤、藍、象牙色、琥珀色を使い、手結びの毛足と穏やかな摩耗を表現してください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 鉤十字に似た形や鉤付きの十字、滑らかな曲線の花柄絨毯、色あせたベージュ、合成繊維の光沢は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`

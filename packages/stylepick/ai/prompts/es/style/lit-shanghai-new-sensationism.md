@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Descompón una ciudad nocturna de los años treinta en fragmentos inclinados de Art Déco: una pista de baile, los metales de una banda de jazz, un coche de carreras, puertas giratorias de cristal y paneles de neón sin letras reflejados en una calle mojada. Repite una forma tres o cuatro veces como un paso de baile. Usa negro brillante con oro, rojo eléctrico y un azul, y no dejes ningún fragmento recto.
 
-## Como detalle
+## Como acento
 Toma solo un fragmento de Art Déco repetido como un paso de baile en negro y oro.
 
 ## Evita

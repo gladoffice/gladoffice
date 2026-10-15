@@ -16,7 +16,7 @@ Construye casas bajas con patio en piedra coralina pálida y enlucido de yeso, c
 Toma la silueta de una torre cuadrada con ranuras como icono.
 
 ## Evita
-Evita los rascacielos de vidrio al fondo, el uso de color arena para todo, los arcos recargados y los accesorios turísticos.
+Los rascacielos de vidrio al fondo, el uso de color arena para todo, los arcos recargados y los accesorios turísticos.
 
 ## Plantilla de prompt de imagen
 `{subject} in an old Gulf wind-tower quarter: square coral-stone and gypsum wind towers with tall vertical slot openings, plain pale plaster walls, narrow shaded lanes, carved teak doors, palm-rib shading, bright coastal light. No text, no logos, no faces.`

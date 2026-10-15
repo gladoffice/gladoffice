@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Divide la imagen en una cuadrícula irregular de rectángulos de distintos tamaños, trazada con líneas oscuras algo desiguales. Coloca el sujeto en la celda más grande como un pictograma plano y simple y llena las otras con signos relacionados: un pez, un sol, un reloj, una casa, un barco, una escalera. Usa solo tonos tierra, ocre, marrón, negro y un blanco apagado, pintados en plano y algo desgastados. Mantén cada signo frontal y esquemático.
 
-## Como detalle
+## Como acento
 Toma solo una pequeña cuadrícula irregular con un pictograma plano por celda.
 
 ## Evita
 Letras o números, colores vivos, perspectiva, realismo detallado y una cuadrícula perfectamente regular.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`

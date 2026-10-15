@@ -21,5 +21,5 @@ Recortar obras en miniaturas cuadradas uniformes, maquetas de portátiles, fondo
 ## Plantilla de prompt de imagen
 `Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra cada serie como una página larga; coloca bocetos y versiones finales uno al lado del otro y al mismo tamaño; convierte la tienda en un expositor de láminas con texturas reales de papel.

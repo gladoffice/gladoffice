@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 구현 방법
+## 표현 방법
 무지 종이에 펠트펜으로 빠르게, 수정 없이 그리세요. 선은 흔들리고 모서리는 조금 어긋나며 원근은 감으로 잡으세요. 흰 종이가 틈틈이 보이도록 휘갈긴 선으로 형태를 채우세요. 동그란 해, 삼각 지붕, 직사각형 문 같은 단순한 기하학 형태를 써도 좋아요.
 
 ## 질감과 구도
@@ -25,4 +25,4 @@ tier: full
 `Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
 
 ## 코드 참고 사항
-SVG로 그릴 수 있어요. 마커 선 굵기는 한 가지로 하고, 시드로 제어하는 약간 흔들리는 경로를 쓰되 로드할 때마다 무작위로 바꾸지 마세요. 선 끝은 둥글게, 색은 서너 가지로 하고 경로는 50개 미만으로 제한하세요. 렌더링한 뒤 SVG 품질 기준으로 점검하고, 뻣뻣하거나 지저분해 보이면 생성한 래스터 이미지를 쓰세요. 손글씨형 제목 서체와 rough.js의 흔들리는 테두리가 어울려요.
+SVG로 그릴 수 있어요. 마커 선 굵기는 한 가지로 하고, 시드로 제어하는 약간 흔들리는 경로를 쓰되 로드할 때마다 무작위로 바꾸지 마세요. 선 끝은 둥글게, 색은 서너 가지로 하고 경로는 50개 미만으로 제한하세요. 렌더링한 뒤 SVG 품질 기준으로 점검하고, 뻣뻣하거나 지저분해 보이면 생성한 래스터 이미지를 쓰세요. 손글씨형 디스플레이 서체와 rough.js의 흔들리는 테두리가 어울려요.

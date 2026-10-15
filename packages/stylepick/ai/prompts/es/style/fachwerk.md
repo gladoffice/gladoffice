@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja fachadas como una estructura de vigas de roble oscuro sobre enlucido claro. Los postes y travesaños forman la cuadrícula; llena los paneles con refuerzos repetidos: cruces diagonales, tornapuntas curvas y refuerzos en K bajo las ventanas. Cada piso superior sobresale un poco del inferior y los tejados son empinados, con pequeñas buhardillas. El enlucido es blanco, crema, ocre o rojo sangre de buey; las vigas, casi negras o marrón oscuro. Muestra tres o cuatro casas juntas, con los hastiales hacia la calle.
 
-## Como detalle
+## Como acento
 Toma solo la cuadrícula de vigas como una retícula oscura sobre un panel claro.
 
 ## Evita

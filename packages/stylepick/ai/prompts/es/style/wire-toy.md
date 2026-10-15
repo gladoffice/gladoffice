@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja el motivo como un armazón abierto de alambre doblado, un dibujo de una sola línea en tres dimensiones: cada arista es un alambre y nada está relleno. Usa alambre galvanizado gris con unos tramos oxidados o de cobre. Añade ruedas recortadas de tapas de botella, goma de sandalia o tapas de lata, y una larga varilla de dirección que suba desde el eje delantero. Envuelve las uniones con tiras de plástico rojas, azules y amarillas. Colócalo sobre tierra desnuda a la luz del día.
 
-## Como detalle
+## Como acento
 Toma solo un contorno de alambre doblado con uniones envueltas en colores.
 
 ## Evita

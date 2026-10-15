@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Elige unas pocas imágenes cargadas de sentido y aíslalas en la sombra: una ventana iluminada en un muro oscuro, una barca varada en una planicie de lodo, una llave o una carretera vacía al anochecer. Dales el aspecto de una fotografía granulosa de finales de los setenta, en negro azulado y gris, con una única luz ámbar cálida que atraiga primero la mirada. Deja abierto el significado; al menos la mitad del encuadre debe estar en sombra.
 
-## Como detalle
+## Como acento
 Toma solo una luz cálida en una gran extensión de sombra granulosa.
 
 ## Evita

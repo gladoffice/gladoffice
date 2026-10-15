@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Usa una exposición de un cuarto de segundo a dos segundos y mueve la cámara en una dirección mientras esté abierto el obturador: arriba y abajo para un bosque, lateralmente para el mar y en arco suave para luces urbanas. Las líneas fuertes se vuelven trazos paralelos y el color se extiende en bandas como pintura aplicada con brocha. Mantén unas pocas zonas grandes de color, como troncos pálidos contra un bosque oscuro.
 
-## Como detalle
+## Como acento
 Toma solo los trazos de color paralelos en una dirección.
 
 ## Evita
 Sacudidas aleatorias en todas direcciones, zonas nítidas mezcladas con trazos, filtros digitales de desenfoque de movimiento y mezclas de color turbias.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`

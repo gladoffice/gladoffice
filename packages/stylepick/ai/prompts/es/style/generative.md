@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja esto con código, no con un modelo de imágenes. Define un campo vectorial suave basado en ruido con una semilla fija, para que la misma semilla siempre produzca la misma imagen, y traza miles de líneas finas o partículas a lo largo de él. La densidad y la longitud de las líneas construyen la silueta del tema: escasas fuera, densas dentro. Usa una o dos tintas sobre blanco papel o azul marino profundo, con líneas de 0,5 a 1 px y opacidad baja. Deja un margen amplio y tranquilo.
 
-## Como detalle
+## Como acento
 Toma solo una franja de líneas fluidas con semilla como textura de fondo.
 
 ## Evita

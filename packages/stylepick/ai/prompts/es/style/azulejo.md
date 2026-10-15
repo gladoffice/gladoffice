@@ -19,7 +19,7 @@ Da al esmalte un brillo suave y pequeñas irregularidades entre baldosas; alguna
 Toma solo una banda de azulejos azules decorados como separador.
 
 ## Evita
-Evita los colores distintos del azul y el blanco, la ausencia de una retícula visible, el detalle fotográfico, las escenas religiosas y los degradados que ignoren las juntas.
+Los colores distintos del azul y el blanco, la ausencia de una retícula visible, el detalle fotográfico, las escenas religiosas y los degradados que ignoren las juntas.
 
 ## Plantilla de prompt de imagen
 `Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`

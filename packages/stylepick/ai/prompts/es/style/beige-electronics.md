@@ -16,7 +16,7 @@ Representa el motivo como un aparato de caja en plástico texturizado color masi
 Toma solo la pareja de beige masilla y gris cálido con un pequeño punto rojo.
 
 ## Evita
-Evita las pantallas o marcas legibles, las superficies brillantes, el neón y las retículas synthwave y los trastos rotos o sucios.
+Las pantallas o marcas legibles, las superficies brillantes, el neón y las retículas synthwave y los trastos rotos o sucios.
 
 ## Plantilla de prompt de imagen
 `1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`

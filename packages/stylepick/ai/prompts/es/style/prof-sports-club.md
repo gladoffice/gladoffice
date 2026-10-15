@@ -18,7 +18,7 @@ Toma solo los dos colores del equipo con un dorsal de tamaño exagerado.
 ## Evita
 Llamas y rayos detrás de los jugadores, iconos de balones, escudos genéricos, efectos cromados, collages abarrotados de fotos de acción.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
 
 ## Más allá de lo convencional

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una habitación acogedora al anochecer o de noche: un escritorio junto a la ventana, una lámpara cálida, una taza, plantas, auriculares y lluvia o luces urbanas fuera. Usa violeta y azul apagados para el exterior y luz naranja cálida dentro, concentrando la calidez en una esquina. Usa formas planas suaves con degradados delicados, muy pocas líneas y grano fino de película en toda la imagen. Mantén la quietud y un ligero desenfoque.
 
-## Como detalle
+## Como acento
 Toma solo luz cálida de lámpara en una esquina de una escena de crepúsculo violeta y azul, con grano fino.
 
 ## Evita

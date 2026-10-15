@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja el motivo como un diseño simétrico de bandas planas que se entretejan por encima y por debajo: curvas como cintas, bucles y nudos que se cierren sobre sí mismos. Talla las bandas en bajorrelieve, unos milímetros por encima de un fondo rebajado. Pinta las bandas y el fondo con colores planos intensos, rojo, amarillo, blanco y negro, o deja la madera desnuda con su veta oscura. Coloca unas pocas tachuelas de latón en los cruces. Muéstralo sobre un panel, la pala de un remo o el asiento de un taburete.
 
-## Como detalle
+## Como acento
 Toma solo un nudo simétrico de cintas entrelazadas en rojo, amarillo y negro.
 
 ## Evita

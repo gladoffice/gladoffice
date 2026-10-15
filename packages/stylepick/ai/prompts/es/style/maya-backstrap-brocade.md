@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra tela tejida a mano extendida, nunca una prenda puesta en un cuerpo. El fondo debe ser algodón rojo de ligamento tafetán con urdimbre visible, atravesado por hileras horizontales de motivos brocados con bastas de trama en relieve: pequeñas aves, rombos, zigzags, estrellas y flores escalonadas, todos construidos sobre una cuadrícula gruesa. Alterna estas hileras con franjas lisas moradas, amarillas, verdes y azules. Representa el propio motivo como una figura escalonada hecha sobre la cuadrícula entre las demás, nítida y con simetría especular.
 
-## Como detalle
+## Como acento
 Toma solo una banda horizontal de pequeñas aves y rombos escalonados sobre rojo.
 
 ## Evita

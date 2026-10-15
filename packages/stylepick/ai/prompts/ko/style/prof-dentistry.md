@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 옅은 민트 바탕과 둥근 산세리프만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 완벽한 치아를 드러낸 활짝 웃는 클로즈업, 만화 치아 마스코트, 차가운 병원 파랑, 장식용 전후 사진.
 
 ## 이미지 프롬프트 템플릿
 `Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
 
-## 관례를 넘어서는 방법
-리넨, 목재, 식물 같은 부드러운 재료로 방문의 온화함을 보여주세요. 민트에 따뜻한 살구색 포인트 하나를 더하고 각 치료를 차분한 도식으로 설명하세요.
+## 관습에서 벗어나는 방법
+리넨, 목재, 식물 같은 부드러운 재료로 방문의 온화함을 보여주세요. 민트에 따뜻한 살구색 강조색 하나를 더하고 각 치료를 차분한 도식으로 설명하세요.

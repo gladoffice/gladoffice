@@ -21,5 +21,5 @@ Ingredientes que explotan alrededor de una hamburguesa, llamas detrás de la com
 ## Plantilla de prompt de imagen
 `Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa el envase, envoltorios, cajas y bandejas, como superficie gráfica principal; dibuja el menú con ilustraciones planas y contundentes de cada producto; muestra la cocina en pleno trabajo con una serie de fotos rápidas y honestas.

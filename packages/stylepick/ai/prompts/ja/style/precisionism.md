@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 目立つ筆跡、汚れや煙、労働者の群衆、暖かな夕日の劇的な演出、込み入った細部。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`

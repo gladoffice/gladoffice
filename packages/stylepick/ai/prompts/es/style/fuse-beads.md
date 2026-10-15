@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Diseña el tema sobre una cuadrícula, con un color por celda y unas treinta celdas de ancho. Cada celda es una cuenta tubular de plástico vista desde arriba, redonda y con un agujero central, con bordes ablandados y unidos a los vecinos por la plancha. Usa de seis a diez colores vivos sin mezclar más un color de contorno. Muestra la pieza sobre una mesa lisa con algunas cuentas sueltas.
 
-## Como detalle
+## Como acento
 Toma solo una fila corta de cuentas redondas unidas y con agujeros centrales.
 
 ## Evita

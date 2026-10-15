@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Escalona fachadas pastel por una ladera sobre un pequeño puerto: paredes ocres, salmón, albaricoque y amarillo limón, contraventanas verdes, marcos de ventana pintados en trampantojo y tejados de terracota. Añade filas de sombrillas de playa a rayas, limones con hojas, balcones de hierro y un mar azul profundo. Usa un sol intenso de última hora de la mañana con sombras cálidas. Compón por capas desde el mar hasta la ladera, concentrando los colores en una franja densa y alegre.
 
 ## Como acento

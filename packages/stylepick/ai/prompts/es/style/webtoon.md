@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Compón para un desplazamiento vertical largo: apila escenas de arriba abajo con amplios espacios blancos o de color entre ellas, en lugar de una página de viñetas. Traza un dibujo digital limpio y de grosor uniforme, y añade sombreado cel suave con un solo tono de sombra y un leve resplandor en las luces. Usa colores vivos adecuados para pantalla y fondos de degradados simples. Dedica una imagen clara a cada momento narrativo, alternando primeros planos y vistas amplias.
 
-## Como detalle
+## Como acento
 Toma solo el dibujo lineal limpio y uniforme con un único tono suave de sombra cel.
 
 ## Evita

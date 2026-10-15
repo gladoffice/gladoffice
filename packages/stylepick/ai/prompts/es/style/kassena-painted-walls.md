@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Envuelve los muros de tierra curvos y rectos en bandas horizontales, cada una con su propio patrón geométrico: filas de triángulos, chevrones anidados, dameros y redes de rombos. Usa solo laterita roja, grafito negro y caolín blanco, con el muro desnudo como cuarto tono. Haz las líneas a mano y ligeramente onduladas; deja algunas crestas en bajorrelieve. Da a la superficie un brillo bruñido. Llena los muros de borde a borde y mantén el cielo y el suelo lisos.
 
 ## Como acento

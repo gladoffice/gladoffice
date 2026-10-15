@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye el cartel con una o dos grandes formas abstractas tomadas de trazos y puntos caligráficos, sin formar nunca letras legibles: un arco amplio, un trazo que se afina, un nudo de líneas. Imprime con dos o tres tintas planas, normalmente negro con rojo, verde azulado u ocre, sobre papel blanco roto con un ligero grano de serigrafía. Deja que el espacio negativo ocupe la mitad de la página o más y desplaza la forma hacia un borde, fuera del centro.
 
 ## Como acento

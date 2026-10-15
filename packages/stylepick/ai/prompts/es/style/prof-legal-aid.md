@@ -21,5 +21,5 @@ Mazos de juez, balanzas de justicia, columnas de mármol, fotos de apretones de 
 ## Plantilla de prompt de imagen
 `Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte cada trámite en una lista de verificación ilustrada de una página; fotografía el mostrador y la sala de espera reales con luz natural; usa la textura del sello en relieve como único ornamento.

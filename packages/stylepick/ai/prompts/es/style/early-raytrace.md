@@ -9,10 +9,10 @@ finish: [chrome]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Construye el tema con sólidos sencillos, esferas, cilindros, conos y cubos, de espejo perfecto, vidrio o colores primarios brillantes. Colócalos sobre un plano de damero infinito que llegue hasta un horizonte nítido bajo un cielo vacío degradado de azul profundo a azul pálido. Usa una sola luz puntual: sombras de bordes duros y reflejos impecables que se repitan entre las esferas. Los bordes muestran un ligero escalonado y no hay más textura que el damero.
 
-## Como detalle
+## Como acento
 Toma solo una esfera espejo sobre un suelo de damero.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta sobre seda fina con aguadas delgadas y translúcidas superpuestas, de forma que se vea la trama y los bordes se mantengan suaves. Traza primero contornos delicados con tinta y después aplica verde pastel apagado, rosa, tierra de sombra clara y azul grisáceo. Elige motivos y escenarios tranquilos: estanques de lotos, bosques de bambú, callejuelas de pueblo, un interior en calma. Usa luz difusa, sin sombras duras. Deja grandes zonas de seda clara casi intactas.
 
 ## Como acento

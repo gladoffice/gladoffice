@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 仕組み
+## 表現方法
 まず力強く均一な輪郭の黒い主版を刷り、その後、鮮やかな赤、緑、黄に少量のピンクか青を加えた平塗りの色版を重ねてください。形は丸く豊かで陽気にし、ふっくらした果実、たっぷりの花、頑丈な家を描いてください。対称性と豊かさを重視し、必ず祝祭的で縁起のよい印象にしてください。手で見当を合わせたように、色は時々輪郭から少しずらしてください。
 
 ## 質感と構図
@@ -25,4 +25,4 @@ tier: full
 `Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
 
 ## コードに関する注意
-ヒーロー画像は生成したラスター画像にしてください。縁や小さな文様は、輪郭の太さを1種類にし、平塗りを使った50未満のパスのSVGにできます。温かい紙色の地、黒い文字、主アクセントとしての赤を使ってください。対称的で中央に揃えたレイアウトがこの様式に合います。
+メイン画像は生成したラスター画像にしてください。縁や小さな文様は、輪郭の太さを1種類にし、平塗りを使った50未満のパスのSVGにできます。温かい紙色の地、黒い文字、主アクセントとしての赤を使ってください。対称的で中央に揃えたレイアウトがこの様式に合います。

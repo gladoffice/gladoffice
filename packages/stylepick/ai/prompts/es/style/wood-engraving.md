@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Piensa en blanco sobre negro: el bloque imprime negro sólido y cada luz es una línea que se ha tallado. Modela los tonos con hileras de líneas blancas paralelas que se engrosan hacia la luz, trazos breves para la textura y puntos para las transiciones suaves, siempre siguiendo la forma. Mantén la imagen pequeña y densa, una viñeta de unos centímetros de ancho con borde limpio o suavemente fragmentado, dentro de un amplio margen blanco. Solo negro, o negro con un tinte pálido.
 
-## Como detalle
+## Como acento
 Toma solo una pequeña viñeta negra con textura de finas líneas blancas.
 
 ## Evita

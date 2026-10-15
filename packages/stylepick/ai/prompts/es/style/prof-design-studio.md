@@ -21,5 +21,5 @@ Iconos de bombillas y lápices, círculos cromáticos, maquetas de teléfonos fl
 ## Plantilla de prompt de imagen
 `Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra bocetos, propuestas descartadas y pruebas de impresión junto a la pieza final; deja que la tipografía cambie con cada proyecto mientras una retícula de índice fija da unidad al sitio; redacta cada caso de estudio como tres notas breves: problema, decisión, resultado.

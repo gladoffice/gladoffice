@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra las huellas de espíritus libres en lugar de las personas: una cítara de siete cuerdas sobre una piedra plana, una tinaja de vino de barro, rollos enrollados sin cuidado y bambú inclinado en la niebla. Pinta con tinta rápida e irregular y una aguada de ocre pálido, y deja vacía la mayor parte del papel. Los objetos deben parecer abandonados, no colocados.
 
-## Como detalle
+## Como acento
 Toma solo un objeto abandonado, una cítara o una tinaja de vino, en el espacio vacío.
 
 ## Evita

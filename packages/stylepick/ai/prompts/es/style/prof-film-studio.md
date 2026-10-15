@@ -21,5 +21,5 @@ Rollos de película y claquetas, palomitas, estatuillas doradas, reflectores, co
 ## Plantilla de prompt de imagen
 `Film-studio visual style showing {subject}: widescreen cinematic still in 2.39:1 framing, single hard key light, deep shadows, two-tone colour grade, haze and practical lights, fine film grain. No text, no logos, no faces, no film reels.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Construye la identidad con material de producción: hojas de rodaje, viñetas de storyboard, planos de iluminación, fotos instantáneas de continuidad; deja que cada película conserve su etalonaje dentro de un marco negro fijo del estudio; usa un cambio de relación de aspecto como recurso de composición o movimiento.

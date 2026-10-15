@@ -16,7 +16,7 @@ Reconstruye el motivo con un círculo, un cuadrado y un triángulo en rojo, amar
 Toma solo una barra negra gruesa que cruce diagonalmente un círculo de color primario.
 
 ## Evita
-Evita los degradados y sombras, las serifas decorativas, las composiciones centradas y simétricas, los primarios pastel y el ornamento.
+Los degradados y sombras, las serifas decorativas, las composiciones centradas y simétricas, los primarios pastel y el ornamento.
 
 ## Plantilla de prompt de imagen
 `Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`

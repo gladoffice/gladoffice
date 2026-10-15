@@ -18,7 +18,7 @@ Toma solo el contorno negro grueso y uniforme con un relleno rojo plano.
 ## Evita
 Calaveras y rosas por defecto, patrones tribales tomados de culturas indígenas, agujas goteando tinta, texturas grunge.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
 
 ## Más allá de lo convencional

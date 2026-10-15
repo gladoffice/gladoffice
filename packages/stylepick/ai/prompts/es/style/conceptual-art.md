@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Convierte el sujeto en una regla y muestra solo el registro de su ejecución. Fotografía un objeto sencillo cuatro veces, girándolo un cuarto de vuelta entre tomas, e imprime las cuatro fotografías en blanco y negro exactamente al mismo tamaño. Móntalas sobre cartulina blanca en una sola fila, a intervalos iguales, sobre una pared blanca. La luz es plana, como en un registro documental. No añadas colores más allá de los propios del objeto y deja un amplio espacio blanco para que la fila se lea como evidencia y no como una imagen.
 
-## Como detalle
+## Como acento
 Toma solo una secuencia breve de imágenes documentales del mismo tamaño.
 
 ## Evita
 Pinceladas expresivas, decoración, iluminación dramática, tamaños o espacios desiguales, pies de foto o texto legible dentro de la imagen y una sola foto protagonista.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`

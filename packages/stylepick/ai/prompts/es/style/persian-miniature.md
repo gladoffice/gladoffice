@@ -15,14 +15,14 @@ Muestra la escena desde un punto alto e inclinado para que el suelo se eleve com
 ## Textura y composición
 Enmarca la pintura con bordes trazados con regla y un margen decorado. Divide el espacio en zonas apiladas: jardín abajo, pabellón en medio y cielo dorado o azul arriba. Los pequeños detalles recompensan la observación cercana. Deja un panel de borde liso o una zona tranquila de cielo para texto. Usa oro en el cielo, los bordes y algunos detalles. Deja fuera de los bordes un margen estrecho crema o marfil para que la pintura parezca una página preciosa.
 
-## Como detalle
+## Como acento
 Toma solo una cenefa decorada o un pequeño motivo en oro y lapislázuli.
 
 ## Evita
 Figuras o rostros humanos, imágenes sagradas, perspectiva occidental de un punto de fuga, sombras proyectadas, paneles de escritura y oro por todas partes.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
 
 ## Notas de código
-Las imágenes deben ser imágenes ráster generadas. Usa fondo marfil, texto azul lapislázuli profundo, oro solo en líneas y pequeños adornos, y bordes decorados como bandas SVG de menos de 60 trazados. Una serif refinada combina con el texto latino.
+Las imágenes deben ser imágenes ráster generadas. Usa fondo marfil, texto azul lapislázuli profundo, oro solo en líneas y pequeños adornos, y bordes decorados como bandas SVG de menos de 60 trazados. Una serif refinada combina con el texto en alfabeto latino.

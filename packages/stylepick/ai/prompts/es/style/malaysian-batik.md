@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja flores, hojas y helechos grandes con líneas de cera libres y fluidas sobre seda; tres o cuatro motivos deben llenar el encuadre y salir por los bordes. Aplica tinte a pincel dentro de cada contorno para que los colores se fundan suavemente: magenta a violeta, verde azulado a verde, amarillo a naranja. Deja las líneas de cera como contornos pálidos. Sin craquelado ni rellenos de puntos. Usa motivos botánicos y geométricos.
 
-## Como detalle
+## Como acento
 Toma solo un gran hibisco perfilado con cera y con una transición suave de color.
 
 ## Evita

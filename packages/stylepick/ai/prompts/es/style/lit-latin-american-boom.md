@@ -21,5 +21,5 @@ Mariposas amarillas y otros atajos del realismo mágico, sombreros y trajes folc
 ## Plantilla de prompt de imagen
 `Latin American Boom mood showing {subject}: a labyrinthine colonial city seen slightly from above like a folded map, arcades, tiled roofs and a river, several eras layered in one street, an empty palace balcony, rain, dense woodcut lines filled with gouache, ochre, terracotta and deep green. No text, no logos, no flags, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases muy largas que pasan entre narradores y décadas, tiempo que se pliega sobre sí mismo y listas que abarcan un pueblo entero. Evita la cronología ordenada. Ejemplo: Tres generaciones habían cruzado aquella plaza, y cada una juraba que el reloj que la coronaba marchaba en una dirección distinta.

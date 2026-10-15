@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trenza la superficie con tiras de pandano muy estrechas, de unos milímetros de ancho, para formar un damero fino y apretado. Mantén la mayor parte en color paja pálido. Teje los bordes con tiras teñidas de marrón y negro: rombos, pequeños cuadros y líneas escalonadas. Remata los bordes con un ribete limpio y una hilera de pequeños cauríes blancos o cuentas de concha, a veces con un fleco corto de fibra. Muestra objetos planos, un abanico, un bolso o una pequeña estera, bajo luz suave y uniforme.
 
-## Como detalle
+## Como acento
 Toma solo un borde tejido de rombos con una hilera de cauríes.
 
 ## Evita

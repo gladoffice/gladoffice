@@ -21,5 +21,5 @@ Primeros planos de vestuario de dramas palaciegos, faroles rojos y oro por todas
 ## Plantilla de prompt de imagen
 `Classical Chinese novel-of-manners mood for {subject}: a refined walled garden with pavilions, moon gates, rockeries and a lotus pond, layered courtyards seen through openings, embroidered silk details, fine gongbi line and soft mineral color on silk. No text, no calligraphy, no seals, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Narración pausada en tercera persona, rica en detalles domésticos: platos, telas, asientos y quién habla primero; el diálogo transmite rango y sentimientos, y la fortuna cambia en silencio. Evita términos de psicología moderna y melodrama. Ejemplo: El vino de ciruela se calentó dos veces aquella noche, y aun así nadie se atrevió a mencionar la deuda.

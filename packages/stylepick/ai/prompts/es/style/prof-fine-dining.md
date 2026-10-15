@@ -21,5 +21,5 @@ Filas de estrellas de guías gastronómicas, primeros planos de pinzas de emplat
 ## Plantilla de prompt de imagen
 `Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra a los productores y los ingredientes crudos, tierra en las raíces, la pesca del día; imprime el menú solo como una lista breve de ingredientes; fotografía la sala vacía antes del servicio.

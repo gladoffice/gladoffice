@@ -15,7 +15,7 @@ Pinta los objetos como volúmenes monumentales simplificados, de formas pesadas 
 ## Textura y composición
 Da a la superficie el acabado mate y ligeramente calcáreo del fresco o de la pintura mineral sobre yeso. Compón con formas grandes entrelazadas que llenen el encuadre y guíen la mirada con un ritmo amplio. Usa un horizonte marcado o un marco arquitectónico. Deja a la izquierda una gran zona de color plano como una pared para el texto. Repite curvas entre los objetos, la redondez de una vasija o el arco de una colina, para que todo el muro se mueva como una única composición.
 
-## Como detalle
+## Como acento
 Toma solo una gran forma redondeada terracota o verde profundo como bloque de fondo.
 
 ## Evita

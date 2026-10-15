@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta primero la escena como con gouache, con una fuente de luz marcada y una atmósfera rica; después redúcela a baja resolución y una paleta de 256 colores, de modo que los degradados se rompan en tramados y bandas. Compón de perfil, como un escenario: un suelo transitable en el tercio inferior, objetos y puertas a lo largo de la pared del fondo y una salida a cada lado. Deja despejado el primer plano para las figuras y reserva el cuarto superior para el cielo o el techo.
 
-## Como detalle
+## Como acento
 Toma solo un degradado de cielo tramado con una paleta limitada.
 
 ## Evita

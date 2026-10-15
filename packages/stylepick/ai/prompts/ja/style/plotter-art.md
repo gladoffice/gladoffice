@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 太さの変わる線や筆跡、ベタ塗り、2色を超えるペンの色、デジタルの発光。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`

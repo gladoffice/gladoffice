@@ -21,5 +21,5 @@ Lámina dorada por todas partes, mármol y champán, diamantes sobre terciopelo 
 ## Plantilla de prompt de imagen
 `Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra el oficio: el banco de taller, herramientas, una costura sin terminar; cuenta el origen del material en pies de foto breves; usa acabados de papel e impresión, relieves, bordes sin cortar, en lugar de oro.

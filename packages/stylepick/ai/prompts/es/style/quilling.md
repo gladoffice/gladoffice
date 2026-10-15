@@ -18,5 +18,5 @@ Toma solo unas pocas volutas enrolladas como borde o adorno de esquina.
 ## Evita
 Espirales impresas planas, brillo de plástico, tiras tumbadas, relleno tan denso que oculte las espirales, más de siete colores.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`

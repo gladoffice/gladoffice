@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Ilumina el motivo con dos fuentes duras desde lados opuestos, cada una con un gel saturado: magenta y ámbar, o rojo y azul profundo. Donde una luz quede bloqueada, la sombra toma el color de la otra. Usa fondo carbón oscuro o de color profundo en vez de negro puro y mantén neutro todo lo demás. Los objetos simples, curvos y brillantes muestran mejor la división de color.
 
-## Como detalle
+## Como acento
 Toma solo la división de dos colores de gel sobre un objeto.
 
 ## Evita
 Cian sobre negro puro, humo y láseres, más de dos colores y luz frontal plana que anule la división de color.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`

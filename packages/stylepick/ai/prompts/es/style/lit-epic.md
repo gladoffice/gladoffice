@@ -21,5 +21,5 @@ Héroes musculosos, clichés de espada y brujería, destellos de lente de cartel
 ## Plantilla de prompt de imagen
 `Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases largas y medidas de ritmo constante, en tercera persona, con palabras elevadas pero sencillas; catálogos de lugares y barcos, comparaciones del mar y el tiempo atmosférico. Evita la ironía moderna. Ejemplo: Durante nueve días remaron contra el viento gris, y al décimo la costa se alzó como una respiración contenida.

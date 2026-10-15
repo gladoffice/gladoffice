@@ -9,10 +9,10 @@ finish: [iridescent]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Trabaja a escala de una criatura pequeña entre flores: gotas de rocío sobre pétalos, campanillas de dedalera, helechos que se desenrollan y formas de alas translúcidas que captan la luz. Llena el aire de motas de brillo suave y una bruma pálida, a contraluz del sol de la mañana para que los bordes reluzcan. Mantén los colores pastel y ligeros: rosa rubor, lila, menta y crema. Usa poca profundidad de campo, deja que el fondo se funda en bokeh y mantén el encuadre luminoso y abierto.
 
-## Como detalle
+## Como acento
 Toma solo las motas luminosas a contraluz que flotan en una bruma pastel.
 
 ## Evita

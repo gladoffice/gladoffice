@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 제한된 색의 대담한 일러스트 라벨 패널 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 유일한 모티프로 쓴 홉 솔방울, 원 안의 밀 이삭, 거품 낀 잔 클로즈업, 수염과 플란넬 셔츠의 스톡 사진, 모든 것의 낡은 질감 처리.
 
 ## 이미지 프롬프트 템플릿
 `Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 번호를 매긴 시리즈를 따라 하나의 일러스트 스타일이 발전하게 하세요. 날짜와 비중 측정값이 있는 양조 일지를 디자인 요소로 쓰고 옅은 볏짚색부터 거의 검정까지 맥주 자체에서 각 맥주의 색을 가져오세요.

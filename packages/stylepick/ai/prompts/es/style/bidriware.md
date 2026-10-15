@@ -16,7 +16,7 @@ Dibuja vasijas de vientre redondo, cajas pequeñas y bandejas en negro mate prof
 Toma solo una fina línea de enredadera plateada sobre fondo negro mate.
 
 ## Evita
-Evita el negro brillante, las incrustaciones doradas o de colores, las líneas grabadas sin plata, las superficies recargadas y los patrones pintados en plata en vez de incrustaciones metálicas a ras.
+El negro brillante, las incrustaciones doradas o de colores, las líneas grabadas sin plata, las superficies recargadas y los patrones pintados en plata en vez de incrustaciones metálicas a ras.
 
 ## Plantilla de prompt de imagen
 `Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`

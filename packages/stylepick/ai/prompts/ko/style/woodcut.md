@@ -15,7 +15,7 @@ tier: full
 ## 질감과 구도
 잉크 묻음은 고르지 않게 하고 종이가 잉크를 받지 않은 곳은 검정 속 반점으로 남기세요. 형태는 크고 읽기 쉽게 하고 검정 속에 파낸 흰 선으로 나누세요. 하늘을 배경으로 강한 실루엣을 구성하세요. 왼쪽에는 글을 놓을 수 있도록 파내지 않거나 얕게 판 넓은 면을 남기세요.
 
-## 포인트로 활용하기
+## 포인트로 활용할 때
 평행한 둥근끌 자국의 띠나 파낸 형태 하나만 구분 요소로 차용하세요.
 
 ## 피할 것
@@ -24,5 +24,5 @@ tier: full
 ## 이미지 프롬프트 템플릿
 `Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
 
-## 구현 참고 사항
+## 코드 참고 사항
 삽화는 생성한 래스터 이미지여야 해요. 깔끔한 SVG로는 파낸 질감을 살릴 수 없어요. 종이색을 바탕으로, 검정을 글자색으로 쓰고 별색 하나만 강조색으로 두세요. 제목에는 슬랩 세리프체나 폭이 좁은 디스플레이 서체가 어울려요.

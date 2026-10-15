@@ -16,7 +16,7 @@ tier: short
 동심원 녹색 공작석 띠 한 줄만 가져오세요.
 
 ## 피할 것
-평평한 단일 녹색, 인쇄한 대리석 패턴, 금 장착부, 날카로운 각면, 어수선한 기념품 진열.
+평평한 단일 녹색, 인쇄한 대리석 패턴, 금 받침 장식, 날카로운 각면, 어수선한 기념품 진열.
 
 ## 이미지 프롬프트 템플릿
 `Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`

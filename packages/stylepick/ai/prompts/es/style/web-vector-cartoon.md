@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja todo como formas vectoriales limpias con un único grosor de contorno, grueso y uniforme. Rellena en plano y añade como máximo un degradado lineal simple de dos puntos de color en el cielo o en superficies grandes. Construye personajes y objetos con partes articuladas separadas: cabeza, cuerpo y extremidades superpuestos en puntos de rotación ocultos, como animados por interpolación en vez de dibujados fotograma a fotograma. Los fondos son dos o tres capas planas con paralaje. Usa colores vivos y saturados y formas grandes y legibles.
 
-## Como detalle
+## Como acento
 Toma solo un contorno vectorial grueso y uniforme con un degradado lineal simple.
 
 ## Evita

@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 陰影の付いた中身の詰まった面、完全に均等な間隔、点の間を結ぶ光る線、シアンだけのパレット。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`

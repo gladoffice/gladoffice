@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Haz del bosque el protagonista. Llena casi toda la imagen con altos abetos y alerces cubiertos de musgo y líquenes colgantes, con ramas retorcidas y caídas pintadas con trazos finos como plumas. Detrás del bosque oscuro, abre un cielo de atardecer dorado y naranja o un valle fluvial azul lejano. Mantén el primer plano en verdes profundos y marrones, con el sujeto pequeño entre los árboles. El ambiente es salvaje y algo inquietante.
 
-## Como detalle
+## Como acento
 Toma solo una silueta de abeto oscuro con musgo colgante sobre un cielo dorado.
 
 ## Evita
 Figuras religiosas, parques cuidados, verdes vivos saturados, simplificación gráfica plana y pincelada amplia y suelta.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Danube school landscape of {subject}: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine detailed brushwork, old panel-painting tones. No text, no logos, no religious figures, no faces.`

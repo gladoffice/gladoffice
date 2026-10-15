@@ -16,7 +16,7 @@ Construye la tela con bandas horizontales: alterna franjas anchas de color liso 
 Toma solo una banda estrecha de rombos escalonados en rojo y amarillo.
 
 ## Evita
-Evita las curvas suaves imposibles de tejer en un telar, los clichés de llamas y trajes, el color plano impreso y los motivos sagrados usados como decoración.
+Las curvas suaves imposibles de tejer en un telar, los clichés de llamas y trajes, el color plano impreso y los motivos sagrados usados como decoración.
 
 ## Plantilla de prompt de imagen
 `Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`

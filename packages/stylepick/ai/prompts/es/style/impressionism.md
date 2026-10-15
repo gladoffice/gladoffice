@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta al aire libre en una sola sesión, captando la luz de un instante. Coloca los colores uno junto a otro con pinceladas cortas y separadas en lugar de mezclarlos, para que se mezclen en el ojo del espectador. Las sombras nunca son grises ni negras: incorporan azules, violetas o verdes del cielo y del entorno. Los contornos desaparecen; los bordes surgen de los cambios de color y luz.
 
 ## Textura y composición
@@ -24,5 +24,5 @@ Contornos duros, sombras negras, superficies lisas y difuminadas, detalle fotogr
 ## Plantilla de prompt de imagen
 `Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
 
-## Notas de implementación
-Las imágenes deben ser mapas de bits generados. Usa un fondo claro y cálido, azul profundo para el texto en lugar de negro y acentos suaves tomados de la pintura. Encaja una sans serif humanista o una serif antigua de trazo ligero; evita los elementos geométricos rígidos en la interfaz.
+## Notas de código
+Las imágenes deben ser imágenes ráster generadas. Usa un fondo claro y cálido, azul profundo para el texto en lugar de negro y acentos suaves tomados de la pintura. Encaja una sans serif humanista o una serif antigua de trazo ligero; evita los elementos geométricos rígidos en la interfaz.

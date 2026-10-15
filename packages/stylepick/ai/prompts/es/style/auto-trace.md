@@ -16,7 +16,7 @@ Parte de una fotografía del motivo, redúcela a entre cinco y ocho colores plan
 Toma solo una forma posterizada con bordes abultados de autocalco.
 
 ## Evita
-Evita las curvas limpias dibujadas a mano, los degradados, más de ocho colores y tan pocos colores que el motivo desaparezca.
+Las curvas limpias dibujadas a mano, los degradados, más de ocho colores y tan pocos colores que el motivo desaparezca.
 
 ## Plantilla de prompt de imagen
 `{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`

@@ -16,7 +16,7 @@ Dibuja sobre algodón claro con finas líneas de cera de grosor uniforme y relle
 Toma solo un ave o un ramo con relleno de puntos en rojo y rosa.
 
 ## Evita
-Evita las paletas marrones del batik cortesano, el craquelado marcado, las flores vectoriales impresas y los rellenos planos sólidos.
+Las paletas marrones del batik cortesano, el craquelado marcado, las flores vectoriales impresas y los rellenos planos sólidos.
 
 ## Plantilla de prompt de imagen
 `Pesisir coastal batik showing {subject}: fine hand-drawn wax-resist lines with dotted fills on a light cotton ground, bouquets, birds and butterflies, bright red, pink, green and soft blue dyes, a wide patterned border panel along one edge. No text, no logos, no faces.`

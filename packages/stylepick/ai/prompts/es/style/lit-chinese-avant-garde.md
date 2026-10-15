@@ -21,5 +21,5 @@ Imágenes sangrientas, nostalgia rural, pueblos de canales pintorescos para turi
 ## Plantilla de prompt de imagen
 `Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
 
-## Voz del texto
+## Tono del texto
 Narración fría y distante de sucesos extraños o violentos; tiempo en bucle, narrador poco fiable, frases repetidas y ningún comentario moral. Evita la explicación y el sentimentalismo. Ejemplo: Salió de la posada al amanecer, y al mediodía el camino lo había devuelto a ella, donde el dueño lo recibió como a un desconocido.

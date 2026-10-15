@@ -21,5 +21,5 @@ Iconos de burbujas y destellos, calcetines de dibujos animados, lavadoras sonrie
 ## Plantilla de prompt de imagen
 `Laundromat visual style showing {subject}: row of front-loading washing machines with round glass doors, pastel mint and pink tiles, chrome and white enamel, folded cotton on a counter, soft mix of fluorescent light and daylight, symmetrical repeating composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa el círculo de la puerta como única forma de la página y recorta las imágenes dentro; muestra el ritmo de un programa en una cronología sencilla del lavado al secado; fotografía las horas tranquilas de la noche bajo tubos fluorescentes.

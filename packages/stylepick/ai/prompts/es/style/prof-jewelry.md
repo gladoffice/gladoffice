@@ -21,5 +21,5 @@ Destellos en estrella añadidos en edición, pétalos de rosa y champán, fondos
 ## Plantilla de prompt de imagen
 `Jewellery visual style showing {subject}: macro still life of a ring or pendant on raw stone or folded silk, precise controlled sparkle, shallow depth of field, soft directional light, warm gold and deep neutral palette, spacious composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra el banco de trabajo con modelos de cera, limas y bocetos junto a la pieza terminada; fotografía joyas sobre materiales inesperados como pizarra o hielo; usa el color de la propia piedra como único color intenso de la página.

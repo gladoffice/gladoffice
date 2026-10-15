@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 無地の綿の小さな四角と三角をつなぎ、市松、鋸歯状の帯、風車模様でキルトを作ってください。または色付きの上層を切り抜いて下層を見せ、十字と葉形を繰り返してください。中央を2〜3本の大胆な三角のボーダーで囲ってください。全体を対照色の糸による目立つなみ縫いでキルティングし、列の間隔は約1センチメートルにしてください。赤、黒、白、黄、緑を使い、角に小さな房を付けてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 プリント生地、パステルの配色、機械による完璧な縫い合わせ、グラデーション、具象的な場面。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`

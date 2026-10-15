@@ -16,7 +16,7 @@ Muestra un pelo profundo y desgreñado de lana crema sin teñir, lo bastante lar
 Toma una retícula suelta de rombos dibujada a mano en marrón oscuro sobre crema.
 
 ## Evita
-Evita las líneas perfectamente rectas, los colores vivos, la textura plana de alfombra industrial y los accesorios étnicos escenificados.
+Las líneas perfectamente rectas, los colores vivos, la textura plana de alfombra industrial y los accesorios étnicos escenificados.
 
 ## Plantilla de prompt de imagen
 `{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`

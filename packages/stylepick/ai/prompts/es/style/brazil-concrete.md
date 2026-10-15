@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Construye la imagen solo con planos de bordes nítidos trazados con regla y compás: cuadrados, franjas, triángulos, círculos y arcos. Repite un módulo en progresión, desplazándolo, girándolo o escalonándolo para que el ritmo produzca movimiento aparente o inversión de figura y fondo. Usa un fondo blanco o negro y entre uno y tres colores planos. Deja amplias zonas de fondo liso. El tema aparece solo como estructura o proporción.
 
-## Como detalle
+## Como acento
 Toma solo un módulo escalonado de franjas de bordes nítidos en un único color primario.
 
 ## Evita
 Texturas, degradados o pinceladas, aleatoriedad decorativa, clichés tropicales y muchos colores que compitan entre sí.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Brazilian concrete art style based on {subject}: flat hard-edged geometric planes made with ruler and compass, one module repeated in a stepped or rotating progression, optical figure-ground rhythm, white ground with black and one to three flat colours of red, yellow and blue, generous empty space. No text, no logos, no texture, no faces.`

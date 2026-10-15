@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## 구현 방법
-흰색이나 단색 바탕에 빨강, 노랑, 파랑, 초록 중 밝은 색 서너 가지를 쓰세요. 제목은 두껍고 둥글게 하고 때로는 장난스럽게 기울이세요. 장난감 자체의 규모에 맞추고 아이 눈높이에서 단색 배경이나 작게 꾸민 장면을 촬영하세요. 권장 연령과 상자 내용물은 명확한 배지에 넣으세요. 둥근 덩어리, 별, 물결 테두리처럼 통통 튀는 형태를 쓰세요.
+## 표현 방법
+흰색이나 단색 바탕에 빨강, 노랑, 파랑, 초록 중 밝은 색 서너 가지를 쓰세요. 제목은 두껍고 둥글게 하고 때로는 장난스럽게 기울이세요. 장난감은 그 크기에 맞는 시점에서, 흔히 아이 눈높이로, 단색 배경 위나 작게 꾸민 장면 속에 놓고 촬영하세요. 권장 연령과 상자 내용물은 명확한 배지에 넣으세요. 둥근 덩어리, 별, 물결 테두리처럼 통통 튀는 형태를 쓰세요.
 
-## 포인트로 활용하기
+## 포인트로 활용할 때
 제품 뒤에 놓인 밝은 색 덩어리 하나만 가져오세요.
 
 ## 피할 것
@@ -21,5 +21,5 @@ tier: short
 ## 이미지 프롬프트 템플릿
 `Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
 
-## 관행을 넘어서
+## 관습에서 벗어나는 방법
 흠집과 반쯤 쌓은 탑을 남겨 두고 놀이 중인 장난감을 촬영하세요. 네온색 플라스틱 대신 칠한 나무 장난감에서 색을 가져오세요. 설명서처럼 단순한 분해도로 작동 원리를 보여주세요.

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Teje la imagen como un tapiz plano de lana, de modo que cada curva forme pequeños escalones a lo largo de la urdimbre y los colores se encuentren en pequeñas ranuras o entrelazados. Extiende grandes rosas, tulipanes y ramas de hojas sobre un campo negro o marrón oscuro, en un ramo central o una guirnalda dispersa. Enmarca con una cenefa ancha de flores más pequeñas. Usa de cuatro a seis tonos: rojo profundo, rosa, ocre y dos verdes. Cuélgalo plano para mostrar todo el campo.
 
-## Como detalle
+## Como acento
 Toma solo una rama de rosas tejidas con bordes escalonados sobre negro.
 
 ## Evita

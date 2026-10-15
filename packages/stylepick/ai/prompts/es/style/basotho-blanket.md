@@ -16,7 +16,7 @@ Muestra una manta pesada de lana cepillada, de superficie suave y algo vellosa. 
 Toma solo una pareja de motivos en espejo con finas rayas verticales.
 
 ## Evita
-Evita las coronas, los escudos o emblemas nacionales, las personas que lleven la manta como traje, el aspecto de forro polar fino estampado y las composiciones asimétricas.
+Las coronas, los escudos o emblemas nacionales, las personas que lleven la manta como traje, el aspecto de forro polar fino estampado y las composiciones asimétricas.
 
 ## Plantilla de prompt de imagen
 `Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`

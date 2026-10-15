@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 絵画的な筆跡、夢のようなぼかし、人の顔、実在するブランド名、CGIのプラスチックのような光沢。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`

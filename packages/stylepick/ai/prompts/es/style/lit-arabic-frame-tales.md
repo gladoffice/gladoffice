@@ -21,5 +21,5 @@ Espectáculo de faroles y bazares, alfombras voladoras, genios, clichés de har�
 ## Plantilla de prompt de imagen
 `Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
 
-## Voz del texto
+## Tono del texto
 Relatos anidados en tercera persona: el narrador exterior regresa entre historias e interrumpe el relato en el momento más emocionante; aperturas formales, repetición medida. Evita el espectáculo exótico. Ejemplo: El barquero acababa de empezar la historia del mercader, y el mercader la suya, cuando se apagó la lámpara y los oyentes pidieron una noche más.

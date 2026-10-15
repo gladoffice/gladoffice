@@ -21,5 +21,5 @@ Emblemas y eslóganes de partidos reales, símbolos militaristas, glamour ciberp
 ## Plantilla de prompt de imagen
 `Dystopian-fiction mood for {subject}: monolithic concrete architecture at oppressive scale, surveillance towers and rows of identical windows, grey uniform repetition, flat overcast light, one small red accent, rigid symmetrical low-angle composition. No text, no slogans, no emblems, no flags, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases planas y controladas, a menudo una primera persona vigilada; vocabulario oficial y eufemismos frente a pequeños detalles privados. El temor nace de la rutina, no de los gritos. Evita dar lecciones. Ejemplo: La oficina de racionamiento abrió a las siete, como siempre, y la cola ya no preguntaba por qué.

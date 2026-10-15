@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 チェスの駒、パズルのピース、電球、的に刺さる矢、山頂、ホワイトボードを指す人。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
 
 ## 定番から一歩進めるには

@@ -16,7 +16,7 @@ Extiende un fondo rojo granza profundo y divídelo con una retícula o una hiler
 Toma solo un medallón escalonado sobre fondo rojo granza.
 
 ## Evita
-Evita las cruces parecidas a esvásticas o con ganchos, las alfombras florales de curvas suaves, los tonos beige desvaídos y el brillo sintético.
+Las cruces parecidas a esvásticas o con ganchos, las alfombras florales de curvas suaves, los tonos beige desvaídos y el brillo sintético.
 
 ## Plantilla de prompt de imagen
 `Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`

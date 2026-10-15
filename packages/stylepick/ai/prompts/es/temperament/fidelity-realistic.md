@@ -11,5 +11,5 @@ La luz se comporta según la física: una única fuente coherente, sombras y ref
 ## Composición
 Perspectiva y proporciones naturales. Encuadres y puntos de vista que una cámara o un observador podrían tener. Evita atajos de estilización como delinearlo todo.
 
-## Voz de los textos
+## Tono del texto
 Objetiva y específica. Di exactamente qué es algo y qué hace; sin exageraciones publicitarias.

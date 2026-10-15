@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 木造住宅を杭で持ち上げ、床下に風が通るようにし、隙間を細板の格子で覆ってください。2〜3面を奥行きのあるベランダで囲み、白い手すり、細い柱、波形トタンの屋根を使ってください。下見板はクリーム、セージ、ダックエッグブルーなどの淡色に塗り、縁は白にしてください。近くにマンゴー、プルメリア、ヤシを植えてください。ベランダは涼しい日陰に、芝生は強い照り返しの中にしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 レンガやコンクリート、コテージガーデンのバラ、暗く重い色、新しい郊外住宅の光沢仕上げ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`

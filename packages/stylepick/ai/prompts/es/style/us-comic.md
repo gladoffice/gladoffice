@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Entinta con pinceladas negras gruesas que se afinen y rellena las grandes sombras de negro sólido. Fuerza mucho la perspectiva: formas en escorzo que se acercan al espectador, cámara baja o alta y líneas de acción diagonales. Colorea en rojo, azul y amarillo planos, con tramas de puntos Ben-Day para los medios tonos y los cielos. Encuadra en viñetas con calles blancas o en una sola imagen a toda página, sin globos de diálogo ni cartelas de narración.
 
-## Como detalle
+## Como acento
 Toma solo el sombreado de puntos Ben-Day con una sombra negra contundente a tinta.
 
 ## Evita

@@ -21,5 +21,5 @@ Iconos de estetoscopio y latido, médicos sonrientes con los brazos cruzados, cr
 ## Plantilla de prompt de imagen
 `Hospital and clinic visual style showing {subject}: clean light interiors in natural daylight, pale wood and soft teal surfaces, clear color-coded wayfinding zones on walls, rounded furniture, calm uncluttered space. No text, no logos, no red crosses, no stethoscopes, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Organiza según el recorrido del paciente (llegar, esperar, ser atendido, salir) en lugar de por departamentos; fotografía habitaciones y objetos reales con luz diurna cálida; escribe instrucciones en frases sencillas y humanas.

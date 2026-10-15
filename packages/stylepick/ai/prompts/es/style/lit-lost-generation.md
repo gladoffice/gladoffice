@@ -10,9 +10,9 @@ tier: short
 ---
 
 ## Cómo funciona
-Muestra lo que queda en la mesa en lugar de las personas: dos bebidas a medio terminar, papeles en blanco doblados, un billete de tren en blanco y un platillo usado como cenicero. El sol intenso de la tarde proyecta sobre ella la sombra rayada de un toldo. Pinta con gouache en colores planos, como un cartel de viajes descolorido, en crema blanqueado por el sol, azul mar y terracota, y deja vacía la calle del fondo.
+Muestra lo que queda en la mesa en lugar de las personas: dos bebidas a medio terminar, papeles en blanco doblados, un billete de tren en blanco y un platillo usado como cenicero. El sol intenso de la tarde proyecta sobre ella la sombra rayada de un toldo. Pinta con gouache en colores planos, como un cartel de viajes descolorido, en crema descolorido por el sol, azul mar y terracota, y deja vacía la calle del fondo.
 
-## Como detalle
+## Como acento
 Toma solo la sombra rayada del toldo sobre una pequeña mesa de café.
 
 ## Evita

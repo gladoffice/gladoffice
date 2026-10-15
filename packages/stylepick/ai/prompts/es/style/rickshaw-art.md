@@ -18,5 +18,5 @@ Toma solo un borde de puntos y festones en colores vivos de esmalte.
 ## Evita
 Retratos de estrellas de cine, lemas legibles, colores apagados, perspectiva realista, sombreado que oculte el esmalte plano.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`

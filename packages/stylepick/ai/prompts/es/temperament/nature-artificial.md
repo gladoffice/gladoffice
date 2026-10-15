@@ -11,5 +11,5 @@ Luz controlada: de estudio, resplandor de pantalla o neón. Las superficies son 
 ## Composición
 Retículas, repetición y alineación exacta. Las formas son geométricas y los bordes nítidos; los patrones se repiten limpiamente. Usa alineaciones limpias y un espaciado uniforme para que se perciba el carácter fabricado.
 
-## Voz de los textos
-Precisa y moderna. Sustantivos específicos, cifras cuando sean ciertas y nada de calidez costumbrista.
+## Tono del texto
+Precisa y moderna. Sustantivos específicos, cifras cuando sean ciertas y nada de calidez campechana.

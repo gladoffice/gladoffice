@@ -21,5 +21,5 @@ Pastillas derramadas de frascos, hélices de ADN luminosas, familias sonrientes 
 ## Plantilla de prompt de imagen
 `Pharmaceutical visual style showing {subject}: white and cool grey surfaces, precise laboratory glassware, macro view of crystalline or cellular structure, clinical even lighting, exact grid composition with generous margins. No text, no logos, no pills spilling from bottles, no DNA helixes, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Haz que los datos sean protagonistas con gráficos claros y honestos; fotografía el material real de investigación o producción a escala macro; toma un acento sereno e inesperado del compuesto o de su fuente.

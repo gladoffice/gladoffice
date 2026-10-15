@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Funde polvo fino de vidrio en moldes de arcilla para obtener cuentas opacas y fragmentos transparentes más grandes para obtener cuentas translúcidas; vuelve a cocer la decoración pintada. Deja cada cuenta ligeramente abultada e irregular. Mezcla cuentas opacas amarillas, turquesas, rojo ladrillo y blancas con otras translúcidas que brillen a contraluz. Pinta rayas finas, puntos, ojos y espirales en colores contrastantes. Ensártalas en filas de una misma forma y tamaño, con ligeras variaciones, y deja algunas sueltas sobre la superficie. Usa luz diurna y sombras suaves.
 
 ## Como acento

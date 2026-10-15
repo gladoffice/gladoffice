@@ -18,7 +18,7 @@ Toma solo un bloque de color saturado detrás de un título grande.
 ## Evita
 Apretones de manos, sillas vacías, lupas sobre currículums, personas subiendo escaleras de mano, despegues de cohetes.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
 
 ## Más allá de lo convencional

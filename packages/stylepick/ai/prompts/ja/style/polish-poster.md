@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 整ったベクター表現、題名を文字どおりに図解すること、複数のメタファーの同時使用、衝撃のための残虐描写、つるりとしたデジタルの質感。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`

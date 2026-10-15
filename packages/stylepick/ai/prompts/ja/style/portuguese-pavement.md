@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 光沢タイルや滑らかなベクターの縞、白黒以外の色、同一形状の石、模様が判別できないほど大きな敷石。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`

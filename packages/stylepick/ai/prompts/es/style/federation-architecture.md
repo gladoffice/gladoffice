@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Construye el tema en ladrillo rojo visto con franjas de revoco crema, bajo un tejado empinado de tejas naranjas de terracota y cumbrera decorativa. Extiende por un lado una veranda con postes blancos torneados y calados de madera. Llena los paneles de las ventanas con vidrieras emplomadas en ámbar, verde y rubí que muestren waratahs, flores de franela u hojas de eucalipto estilizadas. Usa verde oscuro o crema para las molduras. Ilumina con un sol bajo y cálido y sombras nítidas bajo los aleros.
 
-## Como detalle
+## Como acento
 Toma solo una vidriera de una flor autóctona o una franja de madera calada como borde.
 
 ## Evita

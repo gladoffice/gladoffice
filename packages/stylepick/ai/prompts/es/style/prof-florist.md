@@ -21,5 +21,5 @@ Rosas de acuarela en cada esquina, caligráfica rosa sobre fondos rosas, rosas r
 ## Plantilla de prompt de imagen
 `Florist visual style showing {subject}: loose seasonal flower arrangement wrapped in kraft paper on a worktable with cut stems, scissors and string, soft north-window daylight, botanical pinks, greens and ochres on a neutral ground, airy natural composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Cambia la paleta cada mes según la temporada y muestra el calendario; fotografía tallos y raíces en el banco de trabajo como especímenes botánicos; escanea flores prensadas reales en plano para usarlas como ilustración.

@@ -21,5 +21,5 @@ Una calavera en cada imagen, estética de terror, rococó pastel, composiciones 
 ## Plantilla de prompt de imagen
 `Baroque poetry mood showing {subject}: a vanitas still life with a guttering candle, an hourglass, a cut rose, a tilted mirror and heavy folded drapery, gilt scrollwork at the edges, dense dark ground, oil paint, crimson, bronze and ivory. No text, no logos, no skulls, no religious figures, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases elaboradas basadas en paradojas y comparaciones rebuscadas, orden de palabras invertido y antítesis en dos mitades equilibradas; la voz discute con el tiempo o con un amante. Evita las afirmaciones llanas. Ejemplo: La vela que ilumina esta página se consume para mostrarte cuán poca luz le queda.

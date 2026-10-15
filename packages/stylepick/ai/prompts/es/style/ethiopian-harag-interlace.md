@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja cintas estrechas con contornos negros firmes y entrelázalas por encima y por debajo para formar nudos, cadenas y retículas cuadradas. Rellena cada cinta con un solo color plano, alternando rojo, amarillo, verde y azul para que las hebras vecinas sean distintas. Usa el entrelazado como marco o banda ancha sobre pergamino cálido, con bordes trazados a mano con regla y un ligero temblor. Mantén el tema interior sencillo y plano, en los mismos cuatro colores.
 
-## Como detalle
+## Como acento
 Toma solo una banda entrelazada como cabecera o borde.
 
 ## Evita

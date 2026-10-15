@@ -16,7 +16,7 @@ Entona un panel pequeño con una aguada fina de tierra cálida y pinta en una so
 Toma solo el fondo cálido que asoma entre las pinceladas planas.
 
 ## Evita
-Evita las superficies difuminadas y pulidas, los detalles pequeños y minuciosos, las formas contorneadas y los filtros de pinceladas que repiten la misma marca.
+Las superficies difuminadas y pulidas, los detalles pequeños y minuciosos, las formas contorneadas y los filtros de pinceladas que repiten la misma marca.
 
 ## Plantilla de prompt de imagen
 `Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`

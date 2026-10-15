@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Diseña la máquina con placas de armadura superpuestas y líneas de paneles nítidas, pernos, respiraderos y articulaciones hidráulicas expuestas en codos y rodillas. Píntala con dos o tres colores planos, a menudo blanco con un color primario y un armazón oscuro; añade bordes de pintura desconchados, franjas de peligro y pequeños triángulos y barras pintados con plantilla. Encuadra desde un ángulo bajo y coloca pequeños camiones, árboles o edificios a sus pies como referencia de escala. Deja el cielo despejado detrás.
 
-## Como detalle
+## Como acento
 Toma solo líneas de paneles nítidas y una franja de peligro diagonal.
 
 ## Evita

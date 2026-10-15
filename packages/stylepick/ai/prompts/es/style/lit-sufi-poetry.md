@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Construye la imagen con unos pocos emblemas en la oscuridad: una polilla alrededor de una única vela, una flauta de caña, una copa de vino vacía sobre una alfombra gastada y una ventana en arco abierta a una noche estrellada de desierto. Haz que la vela sea la única luz intensa, oro cálido que se desvanece en índigo profundo. Mantén pocos objetos y pequeños, con la mayor parte del encuadre en sombra suave.
 
-## Como detalle
+## Como acento
 Toma solo una vela con una polilla en índigo profundo.
 
 ## Evita
-Ceremonias de giros, santuarios y caligrafía sagrada y clichés de bazares relucientes.
+Ceremonias de derviches giróvagos, santuarios y caligrafía sagrada y clichés de bazares relucientes.
 
 ## Plantilla de prompt de imagen
 `Sufi poetry mood showing {subject}: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a starry desert night through an arched window, soft glowing light, deep indigo, warm gold and faded madder. No text, no calligraphy, no logos, no religious figures, no faces.`

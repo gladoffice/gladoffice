@@ -16,7 +16,7 @@ Construye la imagen con grandes piezas de lana o algodón de color liso, nunca c
 Toma solo un bloque de rombo central en dos colores lisos profundos sobre negro.
 
 ## Evita
-Evita el percal estampado, los tonos pastel infantiles, las figuras aplicadas, las escenas de personas o carruajes y los efectos de puntadas impresas.
+El percal estampado, los tonos pastel infantiles, las figuras aplicadas, las escenas de personas o carruajes y los efectos de puntadas impresas.
 
 ## Plantilla de prompt de imagen
 `Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`

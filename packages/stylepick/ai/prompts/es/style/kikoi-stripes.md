@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Para un kikoi con bordes a rayas, usa algodón de ligamento tafetán visible. Mantén el centro como un campo liso, aproximadamente dos tercios de la superficie. Cerca de los lados largos, coloca bandas de rayas que mezclen grosores finos, medios y anchos con ritmo irregular, al menos cinco por banda. Colores: azul mar, coral, arena e índigo sobre blanco roto. Remata los extremos con flecos retorcidos bajo luz diurna intensa.
 
 ## Como acento

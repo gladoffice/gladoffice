@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra uno o dos objetos artesanales: un cuenco de té irregular, madera envejecida, un tallo seco o lino áspero. Deja que las superficies muestren su edad: craquelado del esmalte, chorreos de ceniza, bordes desportillados y madera desgastada hasta palidecer. Mantén baja la saturación, en tonos de arcilla, ceniza, carbón y musgo. Ilumina de un lado con sombras suaves. Coloca el objeto descentrado y deja vacíos unos dos tercios del encuadre sobre un fondo liso de enlucido o papel.
 
-## Como detalle
+## Como acento
 Toma solo una textura artesanal gastada, como un esmalte craquelado, junto a un amplio espacio vacío.
 
 ## Evita

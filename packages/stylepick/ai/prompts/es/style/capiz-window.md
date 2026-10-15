@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Dibuja ventanas corredizas de madera dura oscura, divididas por una celosía fina en paneles cuadrados de aproximadamente una vigésima parte del ancho de la imagen, rellenos de concha fina translúcida. La luz viene de fuera, por lo que los paneles brillan en blanco nacarado con una tenue iridiscencia rosa y verde y una ligera turbidez. Muestra un panel corrido hasta quedar medio abierto. Mantén el resto de la habitación en sombra cálida, sin formas nítidas fuera.
 
-## Como detalle
+## Como acento
 Toma solo una cuadrícula de pequeños cuadrados nacarados translúcidos en madera oscura.
 
 ## Evita
 Vidrio transparente, baldosas blancas opacas, luz azul fría y decoración de complejo vacacional.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`

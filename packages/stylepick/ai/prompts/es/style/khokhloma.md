@@ -9,7 +9,7 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta sobre un fondo dorado cálido y luminoso, o al revés: motivos dorados y rojos sobre casi negro. Dibuja con un pincel redondo fino tallos largos y curvos, cada uno acabado en una pequeña espiral, y añade hojas de una sola pincelada presionada y racimos de bayas redondas: serbas, fresas y grosellas. Haz que predominen el rojo y el negro, con verde solo en unas pocas hojas. Sigue la curva del objeto para que los tallos lo envuelvan. Termina con una laca profunda y brillante que vuelva el oro cálido como la miel.
 
 ## Como acento

@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 フード姿のハッカー、回路基板の南京錠、降り注ぐバイナリコード、青く光る地球儀、頭蓋骨、黒地のシアンのネオン、何にでも使う盾。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
 
 ## 定番から一歩進めるには

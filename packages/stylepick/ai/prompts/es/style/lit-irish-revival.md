@@ -21,5 +21,5 @@ Tréboles, duendes leprechaun, verde de rótulo de pub, nudos celtas por todas p
 ## Plantilla de prompt de imagen
 `Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
 
-## Voz del texto
+## Tono del texto
 Prosa y verso líricos arraigados en el habla rural, ritmo del inglés de Irlanda, mito antiguo junto al trabajo cotidiano y gente sencilla con giros poéticos. Evita la caricatura irlandesa teatral. Ejemplo: El viento llegó del mar con todo el oeste dentro, y el viejo dijo que no se detendría por nadie.

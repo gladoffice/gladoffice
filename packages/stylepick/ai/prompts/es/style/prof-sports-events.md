@@ -18,7 +18,7 @@ Toma solo una franja diagonal con los colores del evento.
 ## Evita
 Balones en llamas, trofeos y medallas genéricos, siluetas de atletas con líneas de velocidad, destellos de lente.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Sports-event visual style showing {subject}: stadium or course with strong diagonal motion, frozen action against a blurred crowd, bold saturated colour bands, hard midday light, dynamic energetic composition. No text, no logos, no flags, no faces.`
 
 ## Más allá de lo convencional

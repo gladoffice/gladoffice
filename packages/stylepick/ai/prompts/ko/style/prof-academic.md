@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 전통색과 고전적인 세리프 제목만 가져오세요.
 
-## 피해야 할 것
-공중에 던진 학사모, 모든 페이지의 문장, 담쟁이덩굴 테두리, 잔디에서 웃는 학생, 지구본과 책 아이콘.
+## 피할 것
+공중에 던진 학사모, 모든 페이지의 휘장, 담쟁이덩굴 테두리, 잔디에서 웃는 학생, 지구본과 책 아이콘.
 
 ## 이미지 프롬프트 템플릿
 `University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 연구 자체로 시작해 표본이나 원고 페이지를 가까이서 보여주세요. 오래된 평면도나 목록 카드 같은 기록 자료를 질감으로 쓰고 각 학부에 차분한 색을 주되 세리프는 유지하세요.

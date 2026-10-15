@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Dibuja el tema con unas pocas formas fijas, como los sprites impresos de un antiguo juego portátil, cada una totalmente oscura o apagada. Sitúalas sobre un panel reflectante gris verdoso y deja los segmentos apagados tenuemente visibles en sus posiciones. Las formas oscuras proyectan una sombra suave de uno o dos píxeles sobre el fondo. Enmarca el panel en plástico mate, con una fila corta de segmentos rectangulares de estado independientes.
+Dibuja el motivo con unas pocas formas fijas, como los sprites impresos de un antiguo juego portátil, cada una totalmente oscura o apagada. Sitúalas sobre un panel reflectante gris verdoso y deja los segmentos apagados tenuemente visibles en sus posiciones. Las formas oscuras proyectan una sombra suave de uno o dos píxeles sobre el fondo. Enmarca el panel en plástico mate, con una fila corta de segmentos rectangulares de estado independientes.
 
 ## Como acento
 Toma solo una fila de segmentos LCD rectangulares gris oscuro sobre gris verdoso.

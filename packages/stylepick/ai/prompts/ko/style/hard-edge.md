@@ -2,7 +2,7 @@
 id: hard-edge
 dimension: style
 name: "하드에지 회화"
-summary: "채도 높은 크고 평평한 형태 몇 개가 칼날처럼 날카로운 경계에서 만나며 붓 자국은 보이지 않습니다."
+summary: "채도 높은 크고 평평한 형태 몇 개가 칼날처럼 날카로운 경계에서 만나며 붓 자국은 보이지 않아요."
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
@@ -15,7 +15,7 @@ tier: short
 ## 포인트로 활용할 때
 채도 높은 두 단색 면 사이의 칼날 같은 경계 하나만 가져오세요.
 
-## 피할 요소
+## 피할 것
 윤곽선, 질감, 그라데이션, 많은 작은 형태, 파스텔색이나 탁한 색.
 
 ## 이미지 프롬프트 템플릿

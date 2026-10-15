@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta el motivo con unas pinceladas poco ortodoxas: líneas secas y tensas para tallos y ramas, manchas húmedas y contundentes para hojas y flores, algunas deliberadamente torpes. Recorta de forma extraña: una rama entra por arriba, una roca queda cortada a la mitad y un tallo de bambú se inclina fuera del encuadre. Añade solo aguadas pálidas de rosa, verde u ocre. Deja vacío casi todo el papel y haz que el desequilibrio parezca intencional y humorístico.
 
-## Como detalle
+## Como acento
 Toma solo una rama a tinta con recorte extraño que entre desde el borde.
 
 ## Evita

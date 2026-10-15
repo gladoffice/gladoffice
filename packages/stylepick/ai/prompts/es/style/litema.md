@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trata la pared como un solo campo plano de enlucido de barro liso. Pasa un peine o los dedos para abrir surcos paralelos y cambia la dirección de un panel a otro, de modo que los campos de líneas se encuentren en chevrones, escalones y rombos, como tierra arada vista desde arriba. Pinta algunos paneles de ocre, otros de gris o blanco y los surcos un tono más oscuro. Conserva el carácter manual: líneas algo irregulares y paneles no del todo iguales. Haz que el sol bajo roce los surcos.
 
-## Como detalle
+## Como acento
 Toma solo un panel de surcos paralelos peinados que cambien de dirección.
 
 ## Evita

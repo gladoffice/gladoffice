@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Crea un sueño refinado de objetos preciosos: un cisne blanco en un lago azul celeste, una balaustrada de mármol, lirios, un collar de perlas y ornamentos dorados en los bordes. Pinta con suavidad y luminosidad, con el azul celeste como color dominante y marfil y oro como acentos. Compón simétricamente alrededor del cisne y reserva la mayor parte de la superficie para el agua y el cielo.
 
-## Como detalle
+## Como acento
 Toma solo el azul celeste con un fino ornamento dorado.
 
 ## Evita

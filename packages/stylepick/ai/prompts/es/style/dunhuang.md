@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta sobre un enlucido seco con grietas, desconchados y zonas desvaídas. Usa colores minerales: verde malaquita, azul lapislázuli, rojo ocre, amarillo tierra y blanco, con algunos pigmentos oscurecidos por el tiempo. Dibuja cintas amplias, nubes enroscadas, roleos de loto y madreselva y bordes de paneles cuadrados de techo con líneas largas, uniformes y fluidas. Toma de los murales solo el color, la línea y el ornamento, y deja mucho enlucido al descubierto.
 
-## Como detalle
+## Como acento
 Toma solo un borde de loto o nubes enroscadas en malaquita y ocre.
 
 ## Evita

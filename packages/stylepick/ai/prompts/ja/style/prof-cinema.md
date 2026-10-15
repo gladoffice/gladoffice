@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 フィルムリールやカチンコ、ポップコーンのバケツのアイコン、3D眼鏡、すべてのページを囲む赤いカーテン。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
 
 ## 定番から一歩進めるには

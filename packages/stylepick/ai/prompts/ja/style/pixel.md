@@ -21,7 +21,7 @@ tier: full
 ## 避けること
 輪郭がぼけたりグリッドサイズが不均一だったりする偽のピクセルアート、16色を超える色、ディザのないグラデーション、同じ場面での異なるピクセルサイズの混在。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
 
 ## コードに関する注意

@@ -16,7 +16,7 @@ Teje pequeños signos geométricos sobre una cuadrícula de hilos visible: rombo
 Toma solo una banda estrecha de pequeños signos geométricos rojos sobre blanco.
 
 ## Evita
-Evita las cruces con ganchos o parecidas a esvásticas, los medallones grandes y contundentes, los muchos colores y las líneas impresas suaves sin textura de hilo.
+Las cruces con ganchos o parecidas a esvásticas, los medallones grandes y contundentes, los muchos colores y las líneas impresas suaves sin textura de hilo.
 
 ## Plantilla de prompt de imagen
 `Baltic folk weaving style showing {subject}: fine geometric linen weave in red on white, small diamonds, eight-point stars, zigzags and sun-like rosettes in narrow repeating bands, visible thread grid, natural linen texture. No text, no logos, no faces, no hooked crosses.`

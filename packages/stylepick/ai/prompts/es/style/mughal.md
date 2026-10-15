@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Pinta con un pincel muy fino y acuarela opaca sobre papel liso y bruñido. Representa el espacio plano e inclinado: jardines y suelos vistos desde arriba, objetos y plantas de perfil, sin punto de fuga. Usa azul lapislázuli, bermellón, verde malaquita y marfil, con oro para los brillos y los detalles. Dibuja hojas, flores y tejidos con detalles densos y precisos. Enmarca la imagen con varias líneas finas trazadas con regla y después con una cenefa ancha de pequeñas flores doradas sobre un margen de color.
 
-## Como detalle
+## Como acento
 Toma solo la cenefa ancha de pequeñas flores doradas enmarcada por líneas finas trazadas con regla.
 
 ## Evita
-Perspectiva lineal occidental, colores turbios o apagados, pinceladas sueltas, retratos con disfraces, caligrafía o figuras religiosas.
+Perspectiva lineal occidental, colores turbios o apagados, pinceladas sueltas, retratos con trajes de época, caligrafía o figuras religiosas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Mughal miniature painting of {subject}: opaque watercolour with very fine brushwork on burnished paper, flat tilted perspective, lapis, vermilion and malachite with gold highlights, inner ruled frames and a wide floral border painted in gold. No text, no calligraphy, no logos, no religious figures, no people in costume.`

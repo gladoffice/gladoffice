@@ -16,7 +16,7 @@ Dibuja un edificio de dos o tres plantas de los años treinta en una esquina de 
 Toma solo una esquina redondeada con bandas horizontales.
 
 ## Evita
-Evita las banderas, los emblemas o la propaganda de época, los clichés de ruinas derruidas, las torres de vidrio y el hormigón gris brutalista.
+Las banderas, los emblemas o la propaganda de época, los clichés de ruinas derruidas, las torres de vidrio y el hormigón gris brutalista.
 
 ## Plantilla de prompt de imagen
 `Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`

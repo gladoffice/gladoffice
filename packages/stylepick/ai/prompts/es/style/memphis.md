@@ -15,7 +15,7 @@ Construye los objetos con volúmenes geométricos contundentes, cilindros, cubos
 ## Textura y composición
 Da a cada superficie un patrón distinto, pero limita los patrones a cuatro o cinco y repítelos. Esparce garabatos sueltos y triángulos por el fondo. Haz una composición viva y algo desequilibrada, pero con un objeto como centro visual. Deja a la izquierda un panel pastel liso para el texto. Delimita las formas en negro para organizar el choque y mantén una escala coherente de los patrones entre los objetos.
 
-## Como detalle
+## Como acento
 Toma solo un garabato, un patrón de puntos de confeti o un panel de terrazo.
 
 ## Evita

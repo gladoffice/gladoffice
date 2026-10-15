@@ -18,5 +18,5 @@ Toma solo las colinas onduladas a rayas bajo un horizonte alto.
 ## Evita
 Realismo crudo, luz dura, maquinaria moderna, banderas y símbolos patrióticos, gente del campo caricaturizada.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `American Regionalist painting of {subject}: rolling farmland of rounded stylized hills, striped crop rows, plump ball-shaped trees, a barn for scale, warm wheat gold, ochre, sage green and barn red under a clear blue sky, smooth even brushwork, high horizon, rhythmic curves. No text, no logos, no flags, no faces.`

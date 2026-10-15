@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye el motivo como un panel plano o en bajorrelieve sobre una estructura de cartón y alambre. Cúbrelo por completo con tiras cortas de papel crepé, cada una cortada en flecos finos y pegada en filas superpuestas como plumas, de modo que toda la superficie vibre con textura. Distribuye zonas geométricas marcadas, soles radiantes, anillos concéntricos y volutas, cada una en un color saturado: magenta, turquesa, dorado, naranja y azul real. Añade pequeños acentos de papel metalizado a lo largo de los bordes.
 
 ## Como acento

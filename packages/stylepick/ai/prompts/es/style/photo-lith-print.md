@@ -2,7 +2,7 @@
 id: photo-lith-print
 dimension: style
 name: "Copia lith"
-summary: "Copia áspera en blanco y negro con sombras negro carbón y luces suaves rosa durazno."
+summary: "Copia áspera en blanco y negro con sombras negro carbón y luces suaves rosa melocotón."
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Cómo funciona
-Trata las sombras y las luces de forma distinta. Las sombras son duras, ásperas y casi negras, con grano grueso y agrupado; las luces siguen suaves y cálidas, teñidas de durazno, salmón o rosa pálido. Hay pocos medios tonos. Elige motivos de formas marcadas contra la luz, como árboles desnudos, techos o una silla junto a una pared, y deja lisas grandes zonas claras para mostrar el color del papel.
+Trata las sombras y las luces de forma distinta. Las sombras son duras, ásperas y casi negras, con grano grueso y agrupado; las luces siguen suaves y cálidas, teñidas de melocotón, salmón o rosa pálido. Hay pocos medios tonos. Elige motivos de formas marcadas contra la luz, como árboles desnudos, techos o una silla junto a una pared, y deja lisas grandes zonas claras para mostrar el color del papel.
 
-## Como detalle
-Toma solo las luces teñidas de durazno contra negro con grano.
+## Como acento
+Toma solo las luces teñidas de melocotón contra negro con grano.
 
 ## Evita
 Medios tonos grises neutros por todas partes, ruido digital limpio, sepia sobre toda la imagen y degradados suaves.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Lith print photograph of {subject}: gritty coal-black shadows with coarse clumped grain, soft creamy highlights tinted peach and salmon, few midtones, strong shapes against light, large plain highlight areas. No text, no logos, no faces.`

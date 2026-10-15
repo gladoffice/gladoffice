@@ -9,8 +9,8 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
-Fotografía o pinta una cafetería abierta a la calle a la altura aproximada de los ojos, con la luz de la mañana entrando desde la calle. Amuéblala con mesas redondas de mármol blanco, sillas de madera curvada oscura, tazas gruesas de porcelana con platillos y ventiladores de techo. Usa baldosas verdes y blancas con patrón en el suelo y muros desgastados en menta, crema o verde pálido, con pintura descascarada en la parte baja. Mantén la escena ordenada y vivida, sin aspecto de montaje.
+## Cómo funciona
+Fotografía o pinta una cafetería abierta a la calle a la altura aproximada de los ojos, con la luz de la mañana entrando desde la calle. Amuéblala con mesas redondas de mármol blanco, sillas de madera curvada oscura, tazas gruesas de porcelana con platillos y ventiladores de techo. Usa baldosas verdes y blancas con patrón en el suelo y muros desgastados en menta, crema o verde pálido, con pintura descascarada en la parte baja. Mantén la escena ordenada y con señales de uso, sin aspecto de montaje.
 
 ## Como acento
 Toma solo el patrón de baldosas verdes y blancas con el color menta de las paredes.

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Recorta el motivo como una plantilla de papel, con bordes nítidos de cuchilla y pequeños puentes que mantengan las islas en su sitio; deja esos puentes visibles. Muestra el motivo en crema sin teñir sobre un fondo índigo, o al revés, con como máximo un color adicional, como óxido o azul pálido. Repítelo en una retícula escalonada o con desplazamiento de medio motivo. Añade un ligero sangrado del tinte en los bordes y la trama de algodón debajo. Simplifica plantas, olas y aves en unas pocas formas marcadas.
 
 ## Como acento

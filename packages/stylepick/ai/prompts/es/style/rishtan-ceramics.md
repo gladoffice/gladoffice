@@ -18,5 +18,5 @@ Toma solo una roseta radial cobalto y turquesa con contornos marrones sobre fond
 ## Evita
 Superficies mate, formatos cuadrados, rojo o violeta, flores naturalistas amontonadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`

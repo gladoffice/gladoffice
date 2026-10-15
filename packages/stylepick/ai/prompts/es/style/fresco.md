@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta en zonas amplias y sencillas como sobre enlucido de cal húmedo, con colores tierra mates y calcáreos que nunca alcancen la saturación plena: terracota, ocre, verde salvia y lapislázuli suavizado con blanco. Los bordes son suaves y algo desvaídos. Trabaja a escala mural, con grandes formas tranquilas y pocos detalles finos. Envejece la superficie con grietas capilares, algunas zonas desconchadas hasta el enlucido desnudo y grano arenoso que se vea bajo el color fino.
 
-## Como detalle
+## Como acento
 Toma solo la paleta de tierras calcáreas y desvaídas sobre un fondo con grano de enlucido.
 
 ## Evita

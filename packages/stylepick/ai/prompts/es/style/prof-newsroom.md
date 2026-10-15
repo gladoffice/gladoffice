@@ -21,5 +21,5 @@ Globos terráqueos giratorios, pilas de periódicos, iconos de micrófono y cám
 ## Plantilla de prompt de imagen
 `News-media visual style showing {subject}: documentary photograph in natural available light, honest unposed framing, dense columns separated by thin black rules on white, one red signal accent. No readable text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Deja que la retícula sea la marca, con líneas entre columnas y tamaños de titular fijos que hagan el trabajo de un logotipo; muestra el trabajo periodístico mediante cuadernos, documentos anotados y mapas con alfileres; da a los gráficos con la paleta del medio tanto espacio como a las fotos.

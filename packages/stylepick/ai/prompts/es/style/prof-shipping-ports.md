@@ -18,7 +18,7 @@ Toma solo la retícula de contenedores de colores vista desde el aire.
 ## Evita
 Anclas y timones como iconos, rosas de los vientos, globos terráqueos rodeados de arcos, barcos en silueta al atardecer.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
 
 ## Más allá de lo convencional

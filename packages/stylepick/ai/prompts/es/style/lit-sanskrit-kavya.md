@@ -10,9 +10,9 @@ tier: short
 ---
 
 ## Cómo funciona
-Haz de la estación el tema principal: nubes monzónicas oscuras acumuladas sobre un jardín palaciego, pavos reales en una terraza, estanques de lotos y mangos con hojas oscurecidas por la lluvia. Usa colores minerales planos con contornos oscuros finos, como una pintura de manuscrito en hoja de palma, en azul pizarra, verde hoja, azafrán y bermellón. Llena cada parte del encuadre de motivos y vegetación.
+Haz de la estación el motivo principal: nubes monzónicas oscuras acumuladas sobre un jardín palaciego, pavos reales en una terraza, estanques de lotos y mangos con hojas oscurecidas por la lluvia. Usa colores minerales planos con contornos oscuros finos, como una pintura de manuscrito en hoja de palma, en azul pizarra, verde hoja, azafrán y bermellón. Llena cada parte del encuadre de motivos y vegetación.
 
-## Como detalle
+## Como acento
 Toma solo una banda de nubes monzónicas oscuras sobre un campo azafrán o verde.
 
 ## Evita

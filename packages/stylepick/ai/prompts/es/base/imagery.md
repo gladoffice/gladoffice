@@ -15,6 +15,6 @@ summary: "Las imágenes siguen el medio del estilo elegido; las reglas de honest
 
 ## Por defecto
 - Las imágenes son concretas y proceden del mundo material del propio tema, salvo que el estilo sea abstracto o surrealista.
-- Incluye al menos una imagen de composición audaz, salvo que el temperamento sea contenido o suave.
+- Incluye al menos una imagen de composición audaz, salvo que el temperamento sea sobrio o delicado.
 - Evita los cliparts ensamblados con formas básicas y los degradados o manchas como sustitutos de imágenes, salvo que el estilo elegido se construya con formas sencillas o campos de color.
 - Evita símbolos genéricos de logotipo como rayos, escudos, destellos o animales al azar, salvo que el estilo pida insignias o marcas juguetonas.

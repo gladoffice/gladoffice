@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の仕組み
+## 表現方法
 布を1つの中心点の周りにねじって縛り、染料が外へ渦巻く扇形に入るようにしてください。虹の順に5〜7色の高彩度の染料を使い、隣同士を柔らかくにじませ、きつく折れた所には白い防染の筋を残してください。渦の中心は中央からずらすか主題の後ろに置いてください。布自体のしわ、染まり方のむら、少数の染みを見せてください。
 
 ## アクセントとして
 白い防染の筋を持つ虹色の渦巻きだけを1つ取り入れてください。
 
-## 避けるもの
+## 避けること
 きれいなベクターの渦、完全に均一な色、染料を重ねすぎた濁った茶、他の防染文化の細かな括り点の模様。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`

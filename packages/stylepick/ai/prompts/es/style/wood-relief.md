@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla el motivo en bajorrelieve en una sola tabla de madera cálida, como tilo, nogal o cerezo, elevando las formas unos milímetros sobre el fondo rebajado. Deja facetas de gubia y cincel en todas las superficies y permite que la veta atraviese recta toda la tabla. Ilumina desde un ángulo lateral bajo para que los bordes proyecten sombras nítidas. Usa solo los tonos propios de la madera, de marrón claro a oscuro, con un acabado aceitado mate.
 
-## Como detalle
+## Como acento
 Toma solo una textura de madera tallada en un panel o un borde trabajado con gubia.
 
 ## Evita

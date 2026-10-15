@@ -21,5 +21,5 @@ Lágrimas melodramáticas, imágenes de autolesiones, páginas de diario legible
 ## Plantilla de prompt de imagen
 `Confessional-poetry mood around {subject}: an intimate domestic interior, an open diary on an unmade bed, soft grey window light from one side, close quiet framing, worn fabrics and muted tones. No text, no readable handwriting, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Primera persona directa y concreta, nombrando familiares y objetos domésticos; versos cortos que pasan de pronto del hecho sencillo a la emoción en carne viva. Evita la autocompasión, la abstracción y el lenguaje terapéutico. Ejemplo: La letra de mi madre sigue en las etiquetas del congelador, y no puedo comer la sopa.

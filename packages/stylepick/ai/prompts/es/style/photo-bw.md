@@ -15,13 +15,13 @@ Fotografía solo con la luz disponible e imprime en blanco y negro con gama tona
 ## Textura y composición
 Encuadra a la altura de los ojos o ligeramente por encima, como un testigo. Separa el motivo del fondo con luces y sombras intensas en vez de color. Deja espacio en un lado, en una zona más oscura o lisa, para el texto. Mantén las verticales rectas salvo que el ángulo forme parte de la historia. Una pequeña fuente de luz, como una puerta o ventana, da peso a la imagen.
 
-## Como detalle
+## Como acento
 Toma solo el tratamiento monocromo de gama completa y grano visible para una o dos imágenes secundarias.
 
 ## Evita
 Virados sepia o azules, halos HDR, medios tonos grises planos sin negro auténtico, bordes falsos de película, ruido digital que imite grano y poses preparadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
 
 ## Notas de código

@@ -16,7 +16,7 @@ Construye el motivo solo con globos largos y estrechos de modelado, retorcidos e
 Toma solo una forma de globo retorcido o el brillo de sus segmentos.
 
 ## Evita
-Evita los globos redondos de fiesta o las letras de aluminio, las formas finas y planas imposibles con globos, las superficies mates, más de cinco colores y las escenas de fiesta recargadas.
+Los globos redondos de fiesta o las letras de aluminio, las formas finas y planas imposibles con globos, las superficies mates, más de cinco colores y las escenas de fiesta recargadas.
 
 ## Plantilla de prompt de imagen
 `Twisted-balloon sculpture of {subject}: long modelling balloons twisted into glossy sausage segments with tight twists and small loops, three to five bright candy latex colours, strong highlights, knotted tails visible, plain pastel backdrop, soft light. No text, no logos, no foil letters, no human faces.`

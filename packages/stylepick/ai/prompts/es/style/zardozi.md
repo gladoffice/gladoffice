@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trabaja sobre terciopelo oscuro: granate, verde botella o azul medianoche. Rellena los motivos para elevarlos sobre la tela y cúbrelos con alambre de oro y plata enrollado, tiras metálicas planas e hilo metálico fijado con puntadas. Construye ramos florales, paisleys, enredaderas y bordes festoneados, con grupos de lentejuelas y cuentas pequeñas. Llena densamente los bordes y deja más abierto el centro. El metal refleja la luz en muchas facetas pequeñas sobre el terciopelo suave que la absorbe.
 
-## Como detalle
+## Como acento
 Toma solo un paisley dorado en relieve o un borde estrecho de enredadera dorada sobre terciopelo oscuro.
 
 ## Evita

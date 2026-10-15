@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Dibuja primero con pluma fina y tinta, construyendo el volumen con tramas cruzadas minuciosas y puntillismo, y aplica después aguadas finas y transparentes de acuarela. Mantén colores suaves y algo desvaídos: verde musgo, castaño rojizo, azul empolvado y pergamino. Encuadra las escenas como láminas de un libro, a menudo con un borde de viñeta o en arco que se funda con el papel. Llénalas de pequeños detalles, árboles retorcidos, casas de campo y caminos sinuosos, bajo una luz suave.
+Dibuja primero con pluma fina y tinta, construyendo el volumen con tramas cruzadas minuciosas y punteado, y aplica después aguadas finas y transparentes de acuarela. Mantén colores suaves y algo desvaídos: verde musgo, castaño rojizo, azul empolvado y pergamino. Encuadra las escenas como láminas de un libro, a menudo con un borde de viñeta o en arco que se funda con el papel. Llénalas de pequeños detalles, árboles retorcidos, casas de campo y caminos sinuosos, bajo una luz suave.
 
 ## Como acento
 Toma solo la trama cruzada de pluma fina bajo una aguada pálida de acuarela.

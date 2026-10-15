@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye cada forma con hileras de pequeñas cuentas redondas de vidrio. La forma característica es un collar de disco plano: anillos concéntricos, cada uno dividido en bloques cortos de color, con predominio del rojo e intervalos de blanco, azul, naranja y verde. Separa los bloques con líneas de una cuenta de ancho en un color de contraste. Extiende el trabajo de cuentas sobre cuero curtido, visto desde arriba, sobre un fondo liso.
 
-## Como detalle
+## Como acento
 Toma solo un anillo segmentado en bloques rojos, blancos y azules.
 
 ## Evita

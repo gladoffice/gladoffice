@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 輪になってつないだ手、手をつなぐ人のアイコン、虹色のグラデーション、家のクリップアート。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

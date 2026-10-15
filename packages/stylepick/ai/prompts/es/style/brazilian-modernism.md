@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Hincha el tema: formas abultadas, redondeadas y tubulares, con partes enormes junto a otras diminutas. Rodéalo de cactus gigantes, hojas de plátano y un único sol redondo en un paisaje plano de ensueño. Pinta con suavidad y modela solo los bordes de cada volumen. Usa rosa tropical, naranja cálido, cerúleo y verde hoja sobre crema, a plena saturación. Mantén el horizonte bajo y pocas formas.
 
-## Como detalle
+## Como acento
 Toma solo una forma hinchada y redondeada de cactus u hoja en rosa y verde.
 
 ## Evita
 Clichés de carnaval y fútbol, proporciones realistas, colores oscuros y turbios, detalles recargados y geometría angular afilada.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`

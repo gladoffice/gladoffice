@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen con hojas planas de papel de colores apiladas a distintas alturas. Cada hoja debe ser una forma geométrica limpia, rectángulo, círculo o banda diagonal larga, con bordes nítidos y sin textura. Indica la altura solo mediante sombras proyectadas suaves y realistas, más profundas para las hojas más altas, con cuatro niveles como máximo. Usa un color principal intenso, un acento vivo y grises neutros sobre blanco, y deja aproximadamente un tercio vacío.
 
-## Como detalle
+## Como acento
 Toma solo una o dos hojas de color plano con una sombra suave que las separe de la página.
 
 ## Evita

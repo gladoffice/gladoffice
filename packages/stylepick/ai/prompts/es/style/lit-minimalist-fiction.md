@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Fotografía o pinta lugares corrientes con luz diurna plana: una mesa de cocina con dos tazas, una lavandería autoservicio o un estacionamiento medio vacío. Encuadra de frente a la altura de los ojos, sin ángulos dramáticos ni puesta en escena. Conserva un objeto cotidiano como protagonista y deja el resto desnudo. Usa beige apagado, gris y azul desvaído.
 
-## Como detalle
+## Como acento
 Toma solo un objeto cotidiano sencillo bajo una luz diurna plana.
 
 ## Evita

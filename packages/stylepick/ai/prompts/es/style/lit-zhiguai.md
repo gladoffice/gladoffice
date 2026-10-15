@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja con línea fina de tinta y aguadas pálidas sobre papel viejo, casi todo oscuro: naturaleza bajo la luna, un patio en ruinas invadido por maleza, una puerta rota y un farol de papel encendido. Esconde lo extraño en un borde: ojos de zorro entre la hierba o una sombra que no corresponda a su objeto. Mantén el encuadre tranquilo, con grandes zonas oscuras.
 
-## Como detalle
+## Como acento
 Toma solo un farol de papel encendido en un patio oscuro y vacío.
 
 ## Evita

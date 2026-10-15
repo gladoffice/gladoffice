@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Organiza la escena en registros horizontales separados por líneas finas trazadas con regla y dibuja cada forma plana desde su vista más legible: cabezas de perfil, hombros de frente, animales, plantas y barcos de lado. Toma temas de la vida cotidiana como campos, pesca, barcos y aves. Rellena con colores minerales planos dentro de un contorno oscuro fino, sin sombreado; el tamaño indica la importancia. Pinta sobre enlucido crema cálido con leves grietas y deja bandas tranquilas de fondo sin pintar.
 
-## Como detalle
+## Como acento
 Toma solo una banda de registro horizontal con bordes trazados con regla, o la paleta de ocre, lapislázuli y malaquita.
 
 ## Evita

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Construye la imagen con puntos tejidos en V sobre una cuadrícula. Trabaja en bandas horizontales: estrechas con motivos diminutos de tres a siete vueltas de altura y anchas con octágonos y cruces de hasta quince vueltas. Usa solo dos colores en cada vuelta, pero cambia ambos entre bandas, de claro a oscuro y de vuelta a claro. Elige de cinco a ocho tonos apagados de lana. El tema puede aparecer como un motivo simplificado, similar a píxeles, dentro de una banda.
 
-## Como detalle
+## Como acento
 Toma solo una banda estrecha de pequeños motivos tejidos como separador.
 
 ## Evita

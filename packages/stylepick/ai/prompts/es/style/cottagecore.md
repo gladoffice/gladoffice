@@ -15,13 +15,13 @@ Muestra una vida rural sencilla y artesanal: flores silvestres en frascos, mante
 ## Textura y composición
 Las texturas importan: lino áspero, madera gastada, barro vidriado y pétalos. Dispón los objetos informalmente, como si alguien acabara de irse. Mantén los fondos suaves y algo brumosos. Deja a la izquierda una pared soleada o una zona de campo para el texto, quizá con una ramita de flores. El ambiente es tranquilo y delicado. Incluye pequeños detalles de temporada, hierbas secándose o bayas en un cuenco, para concretar la escena.
 
-## Como detalle
+## Como acento
 Toma solo una ramita de flores silvestres o una textura de lino detrás de una sección.
 
 ## Evita
 Acabados modernos brillantes, colores saturados, plástico, envases de marca y perfección de puesta en escena.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
 
 ## Notas de código

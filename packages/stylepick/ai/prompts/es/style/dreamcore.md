@@ -9,10 +9,10 @@ finish: [gradient]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Combina un lugar cotidiano de la infancia, como un parque infantil, un pasillo o un prado bajo un cielo despejado, con un único elemento imposible: una puerta de pie en agua poco profunda, unas escaleras que suben a las nubes o un globo suspendido en un interior. Suaviza todo con un resplandor brumoso y el aspecto de una foto de baja resolución ligeramente sobreexpuesta. Usa pasteles desvaídos con un leve tinte enfermizo. El ambiente es dulce pero inquietante, así que mantén la escena tranquila y vacía.
 
-## Como detalle
+## Como acento
 Toma solo un resplandor brumoso alrededor de un objeto discretamente imposible.
 
 ## Evita

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Cubre todas las superficies de brillo: hileras de pedrería, purpurina fina, corazones de cromo rosa, pinzas de mariposa, un teléfono plegable incrustado de cristales, terciopelo y vinilo de charol. Haz que dominen el fucsia y el rosa bebé, con cromo plateado y azul pálido de apoyo. Añade destellos de estrella en los puntos más brillantes y un resplandor blanco suave. La composición debe ser densa y centrada, con objetos apilados como sobre el tocador de un adolescente.
 
-## Como detalle
+## Como acento
 Toma solo hileras de pedrería y un destello de estrella sobre cromo rosa.
 
 ## Evita

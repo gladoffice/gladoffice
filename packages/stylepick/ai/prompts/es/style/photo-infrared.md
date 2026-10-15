@@ -15,13 +15,13 @@ Fotografía una escena real y represéntala como la ve una película infrarroja 
 ## Textura y composición
 Usa luz diurna intensa para que el follaje brille contra el cielo oscuro. Deja una gran zona tranquila de cielo o agua para texto. El grano fino y una ligera suavidad en los bordes encajan con el estilo. Compón como una fotografía de paisaje: primer plano claro, plano medio y horizonte. Haz que árboles o plantas sean las formas más luminosas del encuadre.
 
-## Como detalle
+## Como acento
 Toma solo el follaje rosa y blanco contra cielo oscuro para una imagen principal o de fondo.
 
 ## Evita
 Cambios de tono aleatorios ajenos a la lógica infrarroja, contornos neón, color posterizado, cielos de caricatura y bordes luminosos añadidos en posproducción.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Colour infrared photograph of {subject}: foliage turned white and pink, deep dark sky, dreamlike false colours, fine grain, bright daylight. No text, no logos, no people, no faces.`
 
 ## Notas de código

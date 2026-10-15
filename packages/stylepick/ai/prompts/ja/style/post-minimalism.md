@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 工業製品のような精密な完璧さ、鮮やかな色、台座や額縁、装飾模様、デジタルレンダリング。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`

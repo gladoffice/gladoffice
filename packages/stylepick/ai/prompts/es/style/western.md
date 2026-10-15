@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Sitúa las escenas en el desierto abierto y pueblos fronterizos pequeños: mesetas, artemisas, una calle principal polvorienta con fachadas de tablas envejecidas, barras para atar caballos, molinos de viento, ruedas de carromato y cuero de silla gastado. La luz es dura y alta y decolora los tonos hacia el tostado y el naranja polvoriento bajo un cielo pálido y lavado. Usa un encuadre horizontal amplio con horizonte bajo y mucho terreno vacío. Da textura a todo con polvo, pintura agrietada y vetas de madera seca.
 
-## Como detalle
+## Como acento
 Toma solo madera envejecida y blanqueada por el sol con naranja polvoriento y un cielo pálido.
 
 ## Evita

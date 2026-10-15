@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Entinta en negro con pincel y pincel seco: grandes negros sólidos, sombreado áspero y veteado, rayado denso en paredes y asfalto. Mantén proporciones y perspectiva realistas y expresiones contenidas. Sitúa las escenas de noche en calles estrechas, bares, playas de vías o habitaciones baratas, a menudo con lluvia. Encuadra como en el cine: ángulos bajos, sombras profundas y recortes cerrados de manos y objetos. Mantente en blanco y negro, con un solo rojo apagado como máximo.
 
-## Como detalle
+## Como acento
 Toma solo un negro denso a pincel seco con rayado áspero en una calle nocturna.
 
 ## Evita

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Modela el motivo con grandes facetas triangulares, unos cientos como máximo, y sombreado plano: cada faceta debe tener un tono uniforme y aristas nítidas. Ilumina desde una sola dirección para que las facetas vecinas recorran entre tres y cinco valores de cada color. Usa cinco o seis colores suaves y un cielo con un degradado liso de dos colores, como melocotón y azul pálido. Mantén las formas sencillas y deja cielo o suelo despejado alrededor del motivo.
 
-## Como detalle
+## Como acento
 Toma solo una forma facetada o un fondo de degradado triangulado.
 
 ## Evita

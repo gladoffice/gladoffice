@@ -21,5 +21,5 @@ Torsos aceitados en silueta, iconos de mancuernas, emoji de brazo flexionado, cu
 ## Plantilla de prompt de imagen
 `Fitness visual style showing {subject}: high-contrast gym light on rubber flooring, chalk dust, steel plates and ropes, black and concrete grey with one acid-lime accent, energetic diagonal framing, gritty grain. No text, no logos, no real sportswear brands, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte el horario o el plan de entrenamiento en el gráfico principal; fotografía el equipo y la sala, agarres desgastados, suelos marcados con cinta, como naturalezas muertas; muestra el progreso real de los miembros mediante gráficos en lugar de cuerpos.

@@ -18,7 +18,7 @@ Toma solo el color institucional para los enlaces y un contorno de foco amarillo
 ## Evita
 Banderas y escudos como decoración, familias sonrientes de banco de imágenes, funcionarios estrechándose la mano, siluetas urbanas, títulos con jerga, gris sobre gris con poco contraste.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
 
 ## Más allá de lo convencional

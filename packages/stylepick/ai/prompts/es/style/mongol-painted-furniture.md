@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta la pieza de rojo anaranjado y divide cada cara en paneles enmarcados con bordes finos. Llena cada panel simétricamente con volutas entrelazadas, espirales con gancho y bandas de nubes, perfiladas en blanco u oro y rellenas de azul y verde. Coloca el motivo en el panel central como una forma plana entre las volutas. Muestra pintura ligeramente gastada en bordes y tiradores, con luz interior cálida.
 
-## Como detalle
+## Como acento
 Toma solo una banda de volutas azules y verdes entrelazadas sobre rojo anaranjado.
 
 ## Evita

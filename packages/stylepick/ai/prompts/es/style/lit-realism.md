@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja la vida cotidiana con observación precisa: una mesa de cocina, una calle de mercado, un mostrador y una sala de provincia. Usa líneas de pluma o grabado con un rayado cuidadoso y uniforme y cada objeto en su proporción real. Mantén tonos terrosos sobrios, luz natural de una ventana y una vista a la altura de los ojos sin poses. Nada heroico: el drama está en los detalles del uso y el desgaste.
 
-## Como detalle
+## Como acento
 Toma solo un objeto cotidiano observado con cuidado, en rayado a pluma y tonos terrosos.
 
 ## Evita

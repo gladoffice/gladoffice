@@ -9,7 +9,7 @@ finish: [matte, iridescent]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Reúne objetos cotidianos de Nueva Zelanda alrededor del motivo: concha de pāua, flores rojas de pōhutukawa, frondas de helecho, sandalias de dedo, una pavlova y una cabaña de playa revestida de tablas solapadas. Dibújalos como formas simples en los colores planos y algo desvaídos de los recuerdos impresos de los años sesenta: rojo tomate, verde azulado, crema y verde botella. Conserva el brillo cambiante del azul al verde del pāua como única textura rica. Dispón los objetos como en un paño de cocina o una postal, repartidos sobre un fondo pálido.
 
 ## Como acento

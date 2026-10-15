@@ -18,5 +18,5 @@ Toma solo una curva cromada con aletas contra un cielo pastel.
 ## Evita
 Suciedad distópica, neón sobre negro, vidrio moderno elegante, degradados synthwave de violeta a azul.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`

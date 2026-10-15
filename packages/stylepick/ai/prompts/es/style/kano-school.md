@@ -9,7 +9,7 @@ finish: [metallic, matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Extiende el motivo por un biombo ancho de pan de oro, con las uniones verticales de los paneles y la cuadrícula de las hojas de oro apenas visibles. Dibuja grandes formas, un tronco de pino, rocas o una cascada, con contornos de tinta angulosos y enérgicos cuyo grosor cambie bruscamente. Rellénalos con verde mineral, blanco y marrón planos. Deja que nubes planas de oro cubran el fondo y la lejanía. Haz una forma enorme que salga por la parte superior o lateral del biombo.
 
 ## Como acento

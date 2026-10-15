@@ -16,7 +16,7 @@ Pinta con aguadas finas al agua sobre papel: aplica un color, deja secar y vuelv
 Toma solo una aguada brumosa y disuelta sobre un fondo crema cálido.
 
 ## Evita
-Evita los colores saturados, los bordes duros como al óleo, la perspectiva profunda y detallada, las deidades y figuras mitológicas y las cenefas doradas recargadas.
+Los colores saturados, los bordes duros como al óleo, la perspectiva profunda y detallada, las deidades y figuras mitológicas y las cenefas doradas recargadas.
 
 ## Plantilla de prompt de imagen
 `Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`

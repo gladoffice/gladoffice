@@ -21,5 +21,5 @@ Luz diurna saludable, flores frescas, imágenes sangrientas, utilería barata de
 ## Plantilla de prompt de imagen
 `Decadent movement mood showing {subject}: an airless interior of black velvet and gilt, hothouse orchids, overripe split fruit, a glass of green liqueur and loose gems on a lacquered table, one fringed lamp, heavy shadow, aubergine, absinthe green and old gold. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases lánguidas y recargadas, con palabras raras y adjetivos perfumados; una primera persona aburrida y refinada que prefiere lo artificial a lo natural. Evita la alegría y el habla llana. Ejemplo: Prefiero la orquídea a la rosa, porque nunca ha pretendido ser natural.

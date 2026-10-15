@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Llena una tela índigo casi negra con bordado denso: punto satén para superficies lisas y punto trenzado para contornos en relieve. Usa mariposas, peces, aves y espirales reflejados alrededor de un eje central; aplana los animales y llena su interior de patrones. Usa carmesí, magenta, amarillo dorado y verde hoja, con cada motivo delimitado por un hilo de contraste. No dejes casi fondo vacío: la tela oscura debe aparecer solo como líneas finas entre motivos.
 
-## Como detalle
+## Como acento
 Toma solo una banda de mariposas y espirales bordadas en simetría especular sobre índigo oscuro.
 
 ## Evita

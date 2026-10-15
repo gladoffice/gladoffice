@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Aplica tinta con rodillo sobre una placa de vidrio, pinta o retira la imagen con pincel, trapo y dedo y estampa una sola vez sobre papel húmedo. Usa una o dos tintas, como negro cálido y gris azulado apagado, y modela las formas retirando tinta para sacar luces de la oscuridad, en lugar de dibujar líneas. Deja visibles las bandas de rodillo y los arrastres de pincel; permite que los bordes se difuminen donde la tinta se extienda. Deja un margen ancho de papel y un tercio de la imagen en un tono pálido y fantasmal.
 
-## Como detalle
+## Como acento
 Toma solo una mancha de tinta suave con una banda de rodillo detrás de un encabezado.
 
 ## Evita

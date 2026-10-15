@@ -21,5 +21,5 @@ Armaduras de cine fantástico, escudos de armas existentes, cruces y santos, 3D 
 ## Plantilla de prompt de imagen
 `Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases largas y pausadas unidas con «y» y «luego», en tercera persona; modales corteses, colores y números repetidos como estribillos. Evita la ironía y la jerga. Ejemplo: Y el caballero cabalgó tres días por el bosque verde, y al tercer atardecer vio una luz que nadie había encendido.

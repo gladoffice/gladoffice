@@ -9,7 +9,7 @@ finish: [chrome]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Trata la superficie como una carrocería alargada: paneles de acero inoxidable y cromo pulidos, bocinas y luces a lo largo del techo y uno o dos caballos cromados sobre el capó. Llena los paneles laterales de rayas, festones, llamas, estrellas y pequeños paisajes enmarcados pintados a mano. Usa rojo, amarillo, azul y verde de esmalte saturados con contornos finos y nítidos. Mantén el conjunto brillante, recargado y simétrico de izquierda a derecha.
 
 ## Como acento

@@ -18,7 +18,7 @@ Toma solo una línea de color con marcas circulares para las estaciones.
 ## Evita
 Trenes con desenfoque de movimiento como imagen principal, flechas genéricas, planos que copien una red famosa, iconos 3D brillantes.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Public-transport visual style showing {subject}: diagrammatic line map feel with 45-degree angles and one saturated colour per line, round interchange markers, tiled station walls, pictogram wayfinding panels. No text, no logos, no real network maps, no faces.`
 
 ## Más allá de lo convencional

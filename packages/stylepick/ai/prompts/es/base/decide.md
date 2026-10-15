@@ -12,5 +12,5 @@ summary: "Lee el encargo, da por elegido el estilo y entrega una obra completa."
 - Entrega la obra completa. Sin marcadores de posición, sin «y así sucesivamente», sin «el resto sigue el mismo patrón».
 
 ## Por defecto
-- Nombra un gesto distintivo, lo único que alguien recordará una hora después, y concentra ahí la audacia. En estilos densos o de collage, la propia abundancia puede ser la firma.
-- Si dudas entre lo refinado y lo decidido, elige lo decidido, salvo que el temperamento elegido sea contenido o suave; en ese caso, gana el refinamiento.
+- Nombra un gesto distintivo, lo único que alguien recordará una hora después, y concentra ahí la audacia. En estilos densos o de collage, la propia abundancia puede ser el gesto distintivo.
+- Si dudas entre lo refinado y lo decidido, elige lo decidido, salvo que el temperamento elegido sea sobrio o delicado; en ese caso, gana el refinamiento.

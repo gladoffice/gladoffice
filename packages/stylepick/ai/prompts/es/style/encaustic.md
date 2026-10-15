@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Aplica con pincel cera de abeja coloreada y fundida sobre una tabla de madera y fusiona cada capa con calor. Construye cinco o más capas finas y translúcidas para que brillen los colores inferiores. Raspa con una cuchilla para revelar capas anteriores, incide líneas finas rellenas de cera más oscura y deja que parte de la cera se acumule en el borde. Mantén las formas sencillas y de bordes suaves, con un campo amplio y tranquilo de un solo color.
 
-## Como detalle
+## Como acento
 Toma solo la superposición translúcida de cera con una línea raspada.
 
 ## Evita

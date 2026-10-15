@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 잘라낸 꼬리날개 형태나 탑승권 필드 격자만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 석양 앞의 비행기, 웃는 승무원 클로즈업, 지구본과 곡선 아이콘, 모든 것 뒤의 하늘색 그라데이션.
 
 ## 이미지 프롬프트 템플릿
 `Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 꼬리날개나 앱 아이콘에서 잘려도 알아볼 수 있는 도장 형태 하나를 고르세요. 실제 노선도를 주인공으로 삼고 하늘 대신 객실의 바느질과 블라인드 사이로 들어오는 빛을 촬영하세요.

@@ -16,7 +16,7 @@ Dispón unos pocos materiales humildes en bruto, piedra áspera, tela doblada, u
 Toma solo un material en bruto, como tela doblada o piedra áspera, situado contra una pared desnuda.
 
 ## Evita
-Evita los acabados pulidos, los colores vivos, la disposición decorativa, los focos teatrales de galería y el exceso de objetos.
+Los acabados pulidos, los colores vivos, la disposición decorativa, los focos teatrales de galería y el exceso de objetos.
 
 ## Plantilla de prompt de imagen
 `Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`

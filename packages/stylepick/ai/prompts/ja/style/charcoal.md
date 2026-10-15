@@ -15,7 +15,7 @@ tier: full
 ## 質感と構図
 明るい部分には、紙の目が細かな斑点として見えるようにしてください。絵の周囲にこすった跡や炭の粉を残してください。それもこの画材の一部です。劇的な側光を使い、影を背景へ溶け込ませてください。左3分の1は文字のために明るく空けてください。描き切らない自由な縁は、自信のある表現に見えます。
 
-## アクセントとして使う場合
+## アクセントとして
 こすった木炭の1本の跡だけを、区切りや見出しの背後に取り入れてください。
 
 ## 避けること
@@ -24,5 +24,5 @@ tier: full
 ## 画像生成プロンプトのテンプレート
 `Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
 
-## 実装上の注意
+## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。SVGフィルターで木炭を模倣しないでください。背景はオフホワイトの紙色、文字は黒に近い色、補助的な文字は灰色にしてください。色のアクセントが必要なら、落ち着いた土色を1色だけ少量使ってください。

@@ -21,5 +21,5 @@ Renders al atardecer con destellos de lente, figuras recortadas paseando por ren
 ## Plantilla de prompt de imagen
 `Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra las plantaciones como dibujo botánico o sección por capas; construye las páginas en torno a una vista fotografiada a lo largo del año; usa la tierra, piedra o musgo del propio lugar como textura detrás del texto.

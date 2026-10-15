@@ -16,7 +16,7 @@ Pinta directamente sobre una pared encalada en bandas horizontales: filas de tri
 Toma solo una banda de triángulos de colores contorneados en negro.
 
 ## Evita
-Evita las figuras humanas o animales, los degradados, las líneas de perfección mecánica, los tonos tierra apagados y las formas aleatorias que ignoren las bandas.
+Las figuras humanas o animales, los degradados, las líneas de perfección mecánica, los tonos tierra apagados y las formas aleatorias que ignoren las bandas.
 
 ## Plantilla de prompt de imagen
 `Al-Qatt Al-Asiri wall painting style showing {subject}: hand-painted horizontal bands of triangles, zigzags, diamonds, checks and stripes on a whitewashed interior wall, bright red, blue, yellow, green and orange with black outlines, slightly uneven brush edges. No text, no logos, no faces, no figures.`

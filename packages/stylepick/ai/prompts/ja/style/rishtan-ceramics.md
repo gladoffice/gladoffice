@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 真上から見た丸い皿や鉢を描いてください。白化粧した赤土の陶器に、コバルトとターコイズのロゼットを細い濃茶の輪郭で描き、透明なイシュコール釉を掛けてください。中央のロゼットをザクロ、アーモンド形、葉のある枝で囲み、中心から放射状に広げてください。釉はくぼみに少し濃く溜まり、細かな貫入が見えるようにしてください。縁は繰り返す葉の細い帯にしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 マットな表面、四角い形式、赤や紫、詰め込んだ写実的な花。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`

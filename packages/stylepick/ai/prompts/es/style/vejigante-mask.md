@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra las máscaras como objetos colgados en una pared lisa; nunca puestas en personas. Convierte el motivo en una máscara de papel maché moldeado: una carcasa redondeada de la que salen muchos cuernos curvos de distintas longitudes, grandes aberturas para los ojos y una hilera de dientes puntiagudos. Cubre cada superficie con patrones pintados a mano: lunares en los cuernos, rayas y zigzags en el resto, en rojo, amarillo, negro, verde y blanco. Deja que las capas de papel formen leves relieves bajo la pintura. Ilumina de lado para que los cuernos proyecten sombras.
 
-## Como detalle
+## Como acento
 Toma solo cuernos con lunares rojos y amarillos sobre negro.
 
 ## Evita

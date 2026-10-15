@@ -18,7 +18,7 @@ Toma solo el primer plano de un material clasificado.
 ## Evita
 Globos terráqueos verdes, manos sosteniendo una planta joven, iconos de hojas por todas partes, flechas de reciclaje como decoración, bosques de banco de imágenes para representar la huella de una empresa.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Recycling visual style showing {subject}: close-up of sorted materials such as compressed paper bales, glass cullet and plastic flakes, raw daylight, uncoated recycled-paper texture, leaf green and earth palette, orderly composition. No text, no logos, no globes, no faces.`
 
 ## Más allá de lo convencional

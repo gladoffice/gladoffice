@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo se hace
+## Cómo funciona
 Haz todos los objetos redondos, suaves y un poco regordetes, con proporciones cortas y sin esquinas afiladas. Ponles caras diminutas: dos ojos de punto, una boca pequeña y a veces mejillas rosas, situados en la parte baja de la forma. Usa rosas, mentas, limones y lilas pastel, planos o con una única sombra suave. Si usas contornos, hazlos finos y de un tono más oscuro del relleno en lugar de negros.
 
 ## Textura y composición
@@ -24,5 +24,5 @@ Bordes afilados, colores oscuros o estridentes, detalle realista, caras en perso
 ## Plantilla de prompt de imagen
 `Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
 
-## Notas de implementación
+## Notas de código
 Muy adecuado para SVG: formas redondeadas, rellenos pastel planos, contornos finos de color, menos de 40 formas, renderizadas y comprobadas según el control de calidad SVG. Usa botones de píldora, una tipografía redondeada para títulos y sombras suaves y cortas. Si usas emojis como iconos, acompáñalos siempre de etiquetas de texto.

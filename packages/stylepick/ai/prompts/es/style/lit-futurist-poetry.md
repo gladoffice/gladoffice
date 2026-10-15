@@ -21,5 +21,5 @@ Letras o eslóganes, banderas, imágenes de guerra, ciencia ficción cromada, de
 ## Plantilla de prompt de imagen
 `Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
 
-## Voz del texto
+## Tono del texto
 Sustantivos y verbos en infinitivo, sin adjetivos ni puntuación, números y onomatopeyas; ritmo inmediato y acelerado a velocidad de máquina. Evita la nostalgia y la descripción suave. Ejemplo: motor rugir 200 km carretera disolver luz

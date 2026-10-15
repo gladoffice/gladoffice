@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta con sencillez lugares duros del norte: un fiordo escarpado, un drakkar varado en guijarros, una granja con tejado de turba y un campo de lava bajo la luz baja de una tormenta. Usa pizarra fría, gris marino, madera desgastada y óxido de hierro, con una banda de luz septentrional pálida. Añade entrelazos de madera tallada solo como detalle en una proa o una jamba.
 
-## Como detalle
+## Como acento
 Toma solo un entrelazo de madera tallada en un borde o un poste.
 
 ## Evita

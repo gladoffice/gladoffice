@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 重い起毛ウールの毛布を、柔らかく少し毛羽立った表面で見せてください。中央の面と幅広の周囲に分け、左右を鏡写しにしてください。周囲にはトウモロコシの穂、葉、星、菱形などの大きな織り模様を、深いマルーン、ティール、黒の地に2〜3色で入れてください。4本の明瞭な細い縦縞をデザイン全体に通してください。掛けるか折り、柔らかな折り目に日光を受けさせてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 王冠、紋章、国章、毛布を衣装として着た人、薄いプリントフリースのような見た目、非対称の配置は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`

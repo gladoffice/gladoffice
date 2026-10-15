@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una ciudad cuya arquitectura crece: torres redondeadas, puentes en arco y terrazas envueltos en enredaderas, raíces y musgo. Sitúala de noche bajo una gran luna. Aparte de la luz lunar, ilumina la ciudad solo con plantas, hongos y criaturas acuáticas bioluminiscentes, en suaves tonos verde azulado, cian y violeta, que brillen en pequeños grupos. Mantén al menos la mitad de la imagen en sombras azul marino intenso y deja que el agua inmóvil duplique las luces. Sin aristas duras ni cromo.
 
-## Como detalle
+## Como acento
 Toma solo pequeños grupos de brillo bioluminiscente verde azulado sobre un campo azul marino.
 
 ## Evita

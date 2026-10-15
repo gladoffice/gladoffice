@@ -15,7 +15,7 @@ Dibuja con líneas de tinta negra nítidas y de distinto grosor: gruesas para si
 ## Textura y composición
 Encuadra la escena como una única viñeta dramática: ángulo bajo o alto, perspectiva marcada y recorte cercano del objeto clave. Los fondos pueden ser detallados o reducirse a tramas y líneas según el ambiente. Deja a la izquierda una zona de blanco o trama uniforme para el texto. Usa el contraste entre masas negras densas y espacios blancos abiertos para guiar la mirada.
 
-## Como detalle
+## Como acento
 Toma solo una textura de trama o un estallido de líneas de velocidad detrás de un encabezado.
 
 ## Evita

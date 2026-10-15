@@ -16,7 +16,7 @@ Cubre toda la superficie de borde a borde con decenas de pegatinas troqueladas s
 Toma solo dos o tres pegatinas superpuestas con bordes blancos en una esquina.
 
 ## Evita
-Pegatinas de marcas o bandas reales, eslóganes legibles, todas las pegatinas del mismo tamaño o ángulo, pegatinas separadas entre sí, texturas fotográficas.
+Pegatinas de marcas o grupos musicales reales, eslóganes legibles, todas las pegatinas del mismo tamaño o ángulo, pegatinas separadas entre sí, texturas fotográficas.
 
 ## Plantilla de prompt de imagen
 `Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`

@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 滑らかな混色、写真のような細部、くすんだ灰色、黒い影、特定の画家を象徴するモチーフの模倣。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`

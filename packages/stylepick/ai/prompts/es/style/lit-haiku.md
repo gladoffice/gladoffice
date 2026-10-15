@@ -21,5 +21,5 @@ Papel pintado de flores de cerezo, caligrafía y sellos como decoración, varios
 ## Plantilla de prompt de imagen
 `Haiku-like image of {subject}: one small seasonal detail in a vast quiet field of empty paper, sparse ink brushwork, pale grey wash, a single muted seasonal accent color. No text, no calligraphy, no seals, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Versos muy cortos en presente, sin primera persona; dos imágenes concretas unidas por una pausa, no por una conjunción. Nombra la estación mediante una cosa, nunca un sentimiento; nunca expliques. Ejemplo: Parada de autobús vacía: la primera nieve se posa sobre el horario.

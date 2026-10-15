@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Usa el contorno de la cometa como marco: alas anchas, cintura estrecha y cola de media luna. Rellénalo con entre tres y cinco capas de papel satinado, cada una recortada en enredaderas y flores y colocada sobre otro color para que cada motivo tenga un borde de color. Refleja el diseño con exactitud respecto al eje vertical. Muestra la varilla central de bambú, los bordes de corte nítidos y pequeñas sombras entre capas.
 
-## Como detalle
+## Como acento
 Toma solo el borde de papel recortado en capas alrededor de una flor simétrica.
 
 ## Evita

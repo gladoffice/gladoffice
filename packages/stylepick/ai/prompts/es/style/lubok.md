@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla el dibujo en un bloque de madera con contornos negros toscos y seguros y un rayado sencillo, e imprímelo en papel blanco roto. Coloréalo a mano con un pincel ancho y tres o cuatro colores planos, sobre todo rojo, amarillo y verde, dejando que el color se salga de las líneas y queden pequeños huecos. Aplana el espacio: animales, árboles, casas y objetos se sitúan uno junto a otro en un mismo plano, con tamaños según su importancia. Llena los vacíos con florecillas, puntos y rayas, y mantén un tono juguetón y cómico.
 
-## Como detalle
+## Como acento
 Toma solo un contorno negro tosco con una coloración suelta en rojo y amarillo que se salga de él.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 砂色の無釉レンガで、大きな壁、ドーム、塔を描いてください。一部をターコイズ、濃い青、少数の白い施釉レンガに置き換え、直角のグリッド上で、大きな階段状の雷文、組み合う正方形、菱形、ジグザグの帯を1個ずつ積んで作ってください。模様は壁全体を覆うか、幅広の帯として通してください。モルタルの目地、施釉レンガごとの微妙な色差、明るく乾いた空を見せてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 読める文字、曲線の花柄タイル、滑らかで光沢のある壁、冷たいグレーのレンガ、積み目を無視した斜め模様は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`

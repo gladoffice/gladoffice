@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye una composición vertical: picos que floten sobre un mar de nubes, pabellones en lo alto de acantilados unidos por puentes finos y cascadas que caigan en la niebla. Pinta con tinta suave y aguadas pálidas de azul verdoso, blanco y un poco de oro, con luz que salga de la propia niebla en lugar del sol. Mantén diminuta la arquitectura y dedica al menos la mitad del encuadre a nubes y cielo.
 
-## Como detalle
+## Como acento
 Toma solo un pico flotante sobre un mar de nubes pálido.
 
 ## Evita

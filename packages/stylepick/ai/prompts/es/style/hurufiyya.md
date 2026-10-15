@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Construye la imagen con trazos caligráficos anchos hechos con un pincel de corte plano o una espátula: variaciones de grueso a fino, extremos en gancho, largos barridos horizontales y verticales apiladas. Los trazos siguen el ritmo de la escritura árabe, pero nunca forman una letra ni una palabra. Colócalos sobre un fondo raspado de arena, ocre y sombra, con un trazo principal negro y unos pocos toques de pan de oro. Haz que domine un único gesto; los demás son ecos tenues, medio borrados.
+Construye la imagen con trazos caligráficos anchos hechos con un pincel de corte plano o una espátula: variaciones de grueso a fino, extremos en gancho, largos barridos horizontales y verticales apiladas. Los trazos siguen el ritmo de la escritura árabe, pero nunca forman una letra ni una palabra. Colócalos sobre un fondo raspado de arena, ocre y tierra de sombra, con un trazo principal negro y unos pocos toques de pan de oro. Haz que domine un único gesto; los demás son ecos tenues, medio borrados.
 
 ## Como acento
 Toma solo un gran barrido caligráfico de grueso a fino, usado como forma.

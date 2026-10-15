@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Esculpe el tema como pequeñas formas redondeadas de lana compactada con una aguja con púas: cúpulas suaves, detalles simplificados y ningún borde afilado. Muestra un halo velloso de fibras sueltas y un color algo desigual donde se unen los mechones de lana. Usa de cuatro a seis colores apagados de lana más crema. Fotografía de cerca sobre lino o madera lisos, con luz suave de ventana y poca profundidad de campo.
 
-## Como detalle
+## Como acento
 Toma solo una pequeña figura de fieltro o una textura de lana vellosa sobre una forma.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye la superficie con tiras estrechas tejidas, cada una de aproximadamente una décima parte del ancho, cosidas borde con borde. Alterna a lo largo de cada tira franjas de predominio de urdimbre con bloques de predominio de trama de color liso o pequeños zigzags. Desplaza los bloques de una tira a otra para formar un damero por toda la tela. Usa dorado, verde, rojo y negro, con un poco de azul, y deja ver el tejido y un ligero desajuste en las costuras. Úsalo solo como superficie textil plana o banda.
 
 ## Como acento

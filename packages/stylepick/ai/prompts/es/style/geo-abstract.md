@@ -9,13 +9,13 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Representa cada objeto con las formas geométricas más sencillas: una tetera es un círculo grande con una tapa semicircular y un pico triangular; una casa es un cuadrado con tejado triangular; un árbol es un círculo sobre una barra. Usa solo rojo, azul y amarillo primarios más negro, sobre fondo blanco o color papel. Los rellenos son planos; no hay degradados, texturas ni contornos.
 
 ## Textura y composición
 La composición define todo el estilo: coloca las formas sobre una cuadrícula clara con diagonales fuertes o una barra horizontal gruesa como anclaje. Varía la escala con decisión, un círculo grande frente a rectángulos pequeños. Deja verdadero espacio negativo, sin relleno decorativo. Mantén el lado izquierdo libre para el texto, alineado con la misma cuadrícula.
 
-## Como detalle
+## Como acento
 Toma solo un círculo o una barra contundentes en un color primario como marcador de sección.
 
 ## Evita

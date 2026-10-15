@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja un portal de madera alto: tres postes macizos, un travesaño ancho y un pequeño tejado a dos aguas de tejas de madera. Talla los postes en bajorrelieve de arriba abajo con bandas de cuerda retorcida, rosetas solares, zigzags y árboles estilizados repetidos en secuencias verticales. Deja el roble sin pintar, envejecido en gris plateado y marrón. Muéstralo de frente en un camino de pueblo, con una puerta ancha para carros junto a otra estrecha.
 
-## Como detalle
+## Como acento
 Toma solo una banda de cuerda retorcida o una roseta solar tallada.
 
 ## Evita

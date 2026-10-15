@@ -16,9 +16,9 @@ tier: short
 少数の色による大胆なイラストラベルのパネルを1つだけ取り入れてください。
 
 ## 避けること
-ホップの毬花だけのモチーフ、円の中の麦の穂、泡立つグラスの接写、髭とフランネルシャツのストック写真、何にでも付ける古びた質感。
+ホップの毬花だけのモチーフ、円の中の麦の穂、泡立つグラスの接写、髭とフランネルシャツのストック写真、何にでも付ける古び加工した質感。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

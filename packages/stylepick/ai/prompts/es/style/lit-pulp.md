@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta con óleos espesos y saturados: rojo sangre, amarillo de cromo y azul profundo contra un cielo casi negro o verde ácido. Escenifica un instante de peligro congelado en una diagonal pronunciada, con luz dura de un lado. Exagera la perspectiva y el gesto más allá del realismo. Imprime el resultado en papel de periódico rugoso y amarillento, con un ligero desajuste de registro y bordes gastados.
 
-## Como detalle
+## Como acento
 Toma solo la paleta de rojos y amarillos intensos sobre papel rugoso y amarillento.
 
 ## Evita

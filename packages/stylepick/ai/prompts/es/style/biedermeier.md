@@ -16,7 +16,7 @@ Amuebla una habitación modesta con unas pocas piezas de chapa clara de cerezo o
 Toma solo el tono de la veta de madera clara con un fino borde negro.
 
 ## Evita
-Evita los dorados y los grandes palacios, la madera oscura pesada, la acumulación victoriana y el blanco moderno frío.
+Los dorados y los grandes palacios, la madera oscura pesada, la acumulación victoriana y el blanco moderno frío.
 
 ## Plantilla de prompt de imagen
 `Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`

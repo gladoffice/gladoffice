@@ -18,5 +18,5 @@ Toma solo un fondo dorado con una ola o planta plana y estilizada desplazada hac
 ## Evita
 Degradados dorados u oro 3D brillante, profundidad de perspectiva, oro cubierto de borde a borde, muchos motivos pequeños.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`

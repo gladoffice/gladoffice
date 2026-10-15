@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Reduce la imagen a blanco y negro y a baja resolución, unos 512 píxeles de ancho, y después amplíala sin suavizar. Construye todos los tonos medios con patrones de píxeles: una trama cruzada ordenada para zonas lisas como el cielo y puntos de difusión de error para superficies orgánicas. Mantén al menos cinco niveles tonales distinguibles entre el negro pleno y el blanco, e ilumina el tema con un contraste fuerte para conservar su silueta.
 
-## Como detalle
+## Como acento
 Toma solo una franja de gris tramado como textura.
 
 ## Evita

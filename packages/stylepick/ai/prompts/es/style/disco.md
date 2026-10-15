@@ -9,10 +9,10 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Crea una sala de color morado oscuro y deja que una sola bola de espejos proyecte puntos nítidos de luz blanca y dorada sobre todas las superficies. Debajo, coloca una cuadrícula de baldosas luminosas naranjas, magentas y amarillas. Viste los objetos de cromo, lamé dorado, lentejuelas y purpurina, y añade un poco de neblina para que se vean los haces. Reserva los colores cálidos para los reflejos y mantén el fondo profundo, con al menos un tercio del encuadre en sombra.
 
-## Como detalle
+## Como acento
 Toma solo los puntos de luz dispersos de una bola de espejos sobre un fondo oscuro.
 
 ## Evita

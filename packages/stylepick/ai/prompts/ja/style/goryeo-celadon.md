@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の方法
-青磁の器かタイルに象嵌する文様として被写体を描いてください。地は半透明の翡翠色の釉薬とし、釉だまりは深い色で、細かな貫入を入れてください。雲間の鶴、柳、菊、蔓草などを白と黒の化粧土で象嵌し、輪郭は鮮明にしてください。円形の枠内に収めるか、間隔を空けて散らしてください。形は穏やかにふくらませ、光は柔らかく均一にしてください。
+## 表現方法
+青磁の器かタイルに象嵌する文様として主題を描いてください。地は半透明の翡翠色の釉薬とし、釉だまりは深い色で、細かな貫入を入れてください。雲間の鶴、柳、菊、蔓草などを白と黒の化粧土で象嵌し、輪郭は鮮明にしてください。円形の枠内に収めるか、間隔を空けて散らしてください。形は穏やかにふくらませ、光は柔らかく均一にしてください。
 
 ## アクセントとして
 翡翠色の地に、白黒で象嵌した鶴の円形文様だけを取り入れてください。
 
-## 避けるもの
+## 避けること
 鮮やかな上絵付けの色、金、プラスチックのような光沢、表面を埋め尽くす文様。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Goryeo inlaid celadon showing {subject}: translucent jade-green glaze over stoneware, motifs inlaid in white and black slip such as cranes among clouds, willows and chrysanthemums, fine crackle, gently swelling vessel forms, soft diffused light. No text, no logos, no faces.`

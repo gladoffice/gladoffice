@@ -15,7 +15,7 @@ Dibuja cada forma con un contorno doble, dos líneas paralelas separadas por un 
 ## Textura y composición
 Traza las líneas a mano con plumilla o ramita y deja pequeñas variaciones de grosor. Enmarca toda la imagen con una cenefa decorativa de bandas geométricas o florales. Distribuye los elementos simétricamente o en pares equilibrados. Como este estilo llena el espacio, reserva al texto su propio panel enmarcado dentro de la cenefa, un rectángulo tranquilo. Mantén cada forma delimitada y llena de patrones para que se lea como una unidad, y repite motivos a distintas escalas para crear ritmo sin monotonía.
 
-## Como detalle
+## Como acento
 Toma solo una cenefa de doble línea con una banda de patrón fino.
 
 ## Evita

@@ -15,7 +15,7 @@ Piensa en lo que se talla y lo que queda. Las áreas grandes son negro sólido o
 ## Textura y composición
 La cobertura de tinta es desigual: algunos negros tienen motas donde el papel no recibió tinta. Mantén las formas grandes y legibles, y usa líneas blancas talladas en el negro para separarlas. Compón con siluetas marcadas contra el cielo. Deja a la izquierda una zona grande sin tallar o apenas tallada para el texto.
 
-## Como detalle
+## Como acento
 Toma solo una banda de marcas paralelas de gubia o una forma tallada como separador.
 
 ## Evita
@@ -24,5 +24,5 @@ Degradados suaves, detalles fotográficos finos, contornos digitales de grosor u
 ## Plantilla de prompt de imagen
 `Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
 
-## Notas de implementación
+## Notas de código
 Las ilustraciones deben ser imágenes de mapa de bits generadas; la textura tallada se pierde en un SVG limpio. Usa el color del papel como fondo, negro para el texto y la tinta plana como único acento. Para los títulos encaja una tipografía slab serif o una de titulares condensada.

@@ -16,7 +16,7 @@ Representa brazaletes y pendientes de plata pesada y artesanal: filas de pequeñ
 Toma un fleco de pequeños cascabeles de plata o una cuenta de coral sobre plata oxidada.
 
 ## Evita
-Evita el cromo pulido brillante, el oro, las piedras facetadas y las tomas de vestuario sobre modelos. Evita también los estuches de escrituras sagradas, los amuletos y los motivos protectores de manos u ojos.
+El cromo pulido brillante, el oro, las piedras facetadas y las tomas de vestuario sobre modelos. Los estuches de escrituras sagradas, los amuletos y los motivos protectores de manos u ojos.
 
 ## Plantilla de prompt de imagen
 `{subject} rendered as Arabian Bedouin silverwork: heavy oxidised silver bracelets and earrings with granulation and filigree, dangling small bells and chains, set with red coral, carnelian and turquoise beads, dark cloth background, low raking light. No text, no logos, no faces, no scripture cases, no amulets, no protective hand or eye symbols.`

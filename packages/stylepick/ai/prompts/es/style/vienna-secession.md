@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Divide la superficie en una retícula estricta de cuadrados y rectángulos y llena ciertos campos con ornamentación plana: dameros, espirales cuadradas, hileras de círculos pequeños y tallos como largas verticales. Usa el pan de oro como un color plano junto al negro, el blanco roto y un verde apagado. Los contornos son uniformes; no hay sombreado. Coloca grandes campos lisos junto a las bandas densas, aproximadamente a partes iguales, en formatos altos y estrechos.
 
-## Como detalle
+## Como acento
 Toma solo una banda de damero blanco y negro o de espirales cuadradas con un toque de oro plano.
 
 ## Evita

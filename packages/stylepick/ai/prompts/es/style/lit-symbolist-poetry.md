@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye imágenes mediante la sugerencia: crepúsculo, agua inmóvil, un espejo, lirios, un velo, un cisne y una puerta cerrada. Mantén las formas de bordes suaves y medio disueltas en bruma violeta, con luces plateadas pálidas y sin sombras duras. Usa textura de pastel o témpera y una composición simétrica y congelada, para que la imagen se lea como una nota sostenida más que como una escena.
 
-## Como detalle
+## Como acento
 Toma solo un objeto emblemático, un lirio o un espejo, que se disuelva en bruma violeta.
 
 ## Evita

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla el diseño como un bajorrelieve en madera envejecida y alquitranada. Dibuja un animal grande y esbelto, con un ojo almendrado y un largo apéndice curvo en la cabeza, cuyo cuerpo forme ochos abiertos. Envuélvelo con cintas finas como serpientes que lo crucen en ángulos agudos, alternando cuerpos gruesos y finos. Mantén los bucles abiertos y asimétricos, con madera lisa entre ellos. Ilumina de lado para que las aristas talladas proyecten sombras nítidas. Usa solo marrones de madera y negro de alquitrán.
 
-## Como detalle
+## Como acento
 Toma solo un bucle de cuerpo animal grueso atravesado por una cinta fina, en relieve tallado.
 
 ## Evita

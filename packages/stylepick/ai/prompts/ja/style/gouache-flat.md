@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 表現の方法
+## 表現方法
 それぞれの形を1色の不透明な平面として塗り、明確なシルエットを作り、輪郭線は付けないでください。立体感は少し暗い別の形だけで表し、決してぼかして混ぜないでください。紙の色に加えて4色を使い、画面全体で繰り返してください。20世紀半ばのイラストのように簡略化してください。木は丸い塊と幹、家はブロックと屋根で表してください。
 
 ## 質感と構図
@@ -18,10 +18,10 @@ tier: full
 ## アクセントとして
 見出しかセクションの背後に、強い色の平面的で不透明な形を1つだけ取り入れてください。
 
-## 避けるもの
+## 避けること
 輪郭線、グラデーション、つやのあるハイライト、写真のような細部、6色以上の色、デジタルベクターの完璧さ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
 
 ## コードに関する注意

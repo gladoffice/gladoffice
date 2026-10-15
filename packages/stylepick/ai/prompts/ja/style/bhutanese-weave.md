@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 細幅の布を3枚以上横に縫い合わせ、縫い目やわずかなずれを見せてください。細い縞の帯と、補助緯糸による小さな浮き模様の帯を交互に置いてください。菱形、階段状の十字、ジグザグ、点状の菱形を密に詰めてください。白か茜色の地に鮮やかな赤、金色の黄色、緑、黒を使い、青かピンクをほんの少し添えてください。織り地は緻密で、わずかに畝があるようにしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 民族衣装を着た人、儀礼的な紋章、印刷の模造品、柔らかくぼけた縁、広い空白面は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`

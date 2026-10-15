@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Eleva un volumen largo de hormigón blanco sobre esbeltos pilotis redondos para dejar la planta baja abierta y sombreada. Traza cubiertas y marquesinas con curvas libres y protege el lado soleado con lamas verticales de brise-soleil o un muro de bloques calados cobogó cuyas aberturas proyecten una retícula de luz. Cubre una pared ciega con un mural de azulejos azules y blancos de formas abstractas. Rodéalo de plantas tropicales de hojas anchas y pavimento ondulado. Usa sol fuerte desde arriba y sombras profundas.
 
-## Como detalle
+## Como acento
 Toma solo una celosía de bloques cobogó y la sombra estampada que proyecta.
 
 ## Evita
 Torres de oficinas de vidrio en forma de caja, revestimiento beige, vidrio espejado, ornamentos históricos y luz de cielo cubierto.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`

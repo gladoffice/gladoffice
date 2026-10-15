@@ -18,7 +18,7 @@ Toma solo el acento amarillo de seguridad sobre negro, usado como una franja fin
 ## Evita
 Escudos y candados, guardias con los brazos cruzados, armas, camuflaje militar, líneas rojas luminosas de escáner.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
 
 ## Más allá de lo convencional

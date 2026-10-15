@@ -21,5 +21,5 @@ Suciedad distópica sombría, hologramas de interfaces de pantalla, clichés de 
 ## Plantilla de prompt de imagen
 `Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases ágiles y seguras en tercera persona; sustantivos técnicos claros, problemas resueltos con ingenio y asombro expresado con sencillez. Evita el cinismo y la mezcla confusa de jerga. Ejemplo: En la tercera órbita, los ingenieros habían dejado de preocuparse por el combustible y empezaban a poner nombre a los cráteres.

@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Mantén reconocible el tema, pero divídelo en planos curvos entrelazados, como vistos a través de un prisma. Elige el color por su significado, no por su apariencia: cobalto intenso para la calma, amarillo para la calidez, carmesí para el peso y verde entre ellos. Animales, colinas y árboles deben compartir las mismas curvas oscilantes, para que toda la imagen se mueva con un solo ritmo. Delimita algunos planos con azul oscuro, como en la pintura sobre el reverso del vidrio, y deja que el color brille junto a un poco de blanco.
 
-## Como detalle
+## Como acento
 Toma solo un plano curvo de cobalto intenso junto a un amarillo cálido.
 
 ## Evita
 Color naturalista, geometría recta de bordes duros, tonos mezclados turbios, sombras grises y perspectiva evidente.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`

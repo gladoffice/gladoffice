@@ -18,7 +18,7 @@ Toma solo la línea del nombre destacado con un color de acento para los enlaces
 ## Evita
 Barras de habilidades con porcentajes, retrato circular, cronologías con puntos, cuadrículas de logotipos de software, plantillas oscuras con títulos de neón.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
 
 ## Más allá de lo convencional

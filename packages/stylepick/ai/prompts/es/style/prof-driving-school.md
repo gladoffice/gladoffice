@@ -21,5 +21,5 @@ Iconos de volante, llaves colgando de un dedo, pulgares levantados junto a un au
 ## Plantilla de prompt de imagen
 `Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa líneas discontinuas, flechas y pasos de peatones como elementos de composición; dibuja el curso como una ruta desde la primera clase hasta el día del examen; fotografía calles vacías al amanecer, que transmiten una práctica tranquila mejor que un eslogan.

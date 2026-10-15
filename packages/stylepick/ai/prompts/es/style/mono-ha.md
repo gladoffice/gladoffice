@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Coloca unos pocos materiales en relación directa y deja que su contacto sea toda la obra: una piedra sin trabajar sobre una placa de acero, una viga apoyada en vidrio o una cuerda tensa. No talles, pintes ni unas las piezas; muestra peso, equilibrio y presión. Usa luz diurna natural uniforme sobre un suelo liso de hormigón con paredes blancas. Los únicos colores deben ser los de los materiales: gris piedra, óxido, madera cruda y acero. Deja la mayor parte de la habitación vacía.
 
-## Como detalle
+## Como acento
 Toma solo una piedra apoyada sobre una placa de acero plana, con mucho espacio vacío alrededor.
 
 ## Evita

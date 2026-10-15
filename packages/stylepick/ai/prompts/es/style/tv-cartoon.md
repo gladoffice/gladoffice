@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Contornea todo con líneas negras gruesas que tiemblen ligeramente, como trazadas con rapidez. Rellena con colores planos saturados y, como máximo, un tono de sombra de borde duro por color. Exagera las poses y los objetos mediante aplastamiento y estiramiento: las formas se abultan, se doblan y se inclinan siguiendo el movimiento. Mantén los fondos más simples que el primer plano, planos y de formas sueltas, a veces inclinados. Encuadra el motivo grande y de cerca, con fuerte contraste respecto al fondo.
 
-## Como detalle
+## Como acento
 Toma solo el contorno negro grueso y tembloroso con relleno plano saturado.
 
 ## Evita

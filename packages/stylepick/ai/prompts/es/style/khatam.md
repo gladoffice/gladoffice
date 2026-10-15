@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Cubre las caras planas de cajas, marcos y paneles con un micromosaico de triángulos de uno o dos milímetros: madera clara y oscura, hueso color marfil, latón y un poco de hueso teñido de verde. Ensámblalos en estrellas de seis puntas y hexágonos repetidos sobre una retícula estricta, enmarcados por bandas estrechas de madera lisa y líneas finas de metal. Pule hasta obtener un brillo suave, para que el metal destelle y la madera conserve su calidez.
 
 ## Como acento

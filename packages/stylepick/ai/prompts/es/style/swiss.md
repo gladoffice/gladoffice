@@ -24,5 +24,5 @@ Composiciones centradas, ilustración decorativa, más de dos tipografías, somb
 ## Plantilla de prompt de imagen
 `Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
 
-## Notas de implementación
+## Notas de código
 Este estilo se basa sobre todo en composición y tipografía: una retícula CSS de 12 columnas, una sans serif grotesca en dos pesos, texto alineado a la izquierda y secciones numeradas solo cuando el orden aporte información. Las imágenes pueden ser fotografías de mapa de bits recortadas en rectángulos. Usa fondo blanco, texto negro y un único acento rojo.

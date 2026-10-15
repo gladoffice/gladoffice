@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trata la imagen como una sola lámina de corteza interna de higuera mutuba batida: sin tejer y similar al fieltro, con fibras finas orientadas sobre todo en una dirección y leves relieves del mazo. El color va del terracota al castaño intenso, más oscuro en las zonas gruesas y casi translúcido en las finas. Une dos o tres piezas con costuras visibles. Deja la superficie sin estampar para que la fibra forme la imagen. La luz lateral revela la textura.
 
-## Como detalle
+## Como acento
 Toma solo la textura fibrosa en terracota cálido como fondo.
 
 ## Evita

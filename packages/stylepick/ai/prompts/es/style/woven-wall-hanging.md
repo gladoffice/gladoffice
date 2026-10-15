@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Teje el motivo como unos pocos bloques grandes de color: arcos, colinas, discos solares y bandas curvas. Usa tejido plano de trama dominante para el fondo, una trenza soumak en relieve para contornear una forma y nudos rya o mecha gruesa para una zona espesa, dejando algunos hilos de urdimbre desnudos. Limita la lana a cinco o seis colores, terrosos con un tono más intenso. La pieza cuelga de una varilla de madera con flecos abajo y pared visible alrededor.
 
-## Como detalle
+## Como acento
 Toma solo una zona de lana gruesa junto a un campo de tejido plano.
 
 ## Evita

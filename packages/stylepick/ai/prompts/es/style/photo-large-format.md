@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Usa toda la escala tonal: negro auténtico, blanco limpio y al menos ocho grises distintos entre ambos. Todo queda nítido, desde un primer plano de roca o hielo texturado hasta el horizonte lejano. Oscurece el cielo para destacar nubes blancas con todo su volumen. Compón con un primer plano fuerte, plano medio y motivo distante, con cámara baja y nivelada y sin grano visible.
 
-## Como detalle
+## Como acento
 Toma solo el cielo profundo que destaque las nubes blancas.
 
 ## Evita
 Medios tonos grises turbios, halos HDR en las crestas, grano visible, virado sepia y un pequeño objeto como motivo sin profundidad.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Large-format black-and-white landscape photograph of {subject}: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground to distant horizon, darkened sky with sculpted white clouds, low level camera, no visible grain. No text, no logos, no faces.`

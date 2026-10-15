@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Distribuye puntos semilla sobre la imagen, densos en los bordes y detalles del motivo y dispersos en las zonas vacías, y asigna a cada punto la región del plano más cercana a él. Rellena cada celda con un solo color plano tomado del motivo en ese lugar y sepáralas con finos espacios claros. Bastan unos cientos de celdas: al entrecerrar los ojos se reconoce el motivo, mientras cada celda sigue siendo un polígono convexo limpio.
 
-## Como detalle
+## Como acento
 Toma solo un campo de grandes celdas de Voronoi pálidas como fondo.
 
 ## Evita

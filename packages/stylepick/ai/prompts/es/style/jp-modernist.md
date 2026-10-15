@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Compón con unas pocas formas geométricas puras, círculos, cuadrados, barras y arcos, recortadas en plano y colocadas con medidas exactas. Usa tres o cuatro colores saturados, rojo, negro, azul nítido y amarillo, sobre blanco. Deja al menos la mitad del cartel vacía y equilibra una forma pesada con otra pequeña a través del espacio, en lugar de centrar. Mantén los bordes nítidos, sin textura ni sombreado, alineados con una retícula invisible.
 
 ## Como acento

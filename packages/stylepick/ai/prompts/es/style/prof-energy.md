@@ -21,5 +21,5 @@ Bombillas con hojas dentro, manos sosteniendo un brote, globos terráqueos lumin
 ## Plantilla de prompt de imagen
 `Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Dibuja la red como un mapa de líneas limpio, de las centrales a las viviendas; muestra de cerca el equipo, palas, cables, inversores, a escala real; representa la producción horaria real en gráficos en lugar de eslóganes.

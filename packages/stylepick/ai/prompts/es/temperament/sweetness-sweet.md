@@ -11,5 +11,5 @@ Luz suave y cálida, con colores delicados: rosas, cremas, pasteles y tonos flor
 ## Composición
 Formas redondeadas y delicadas, con toques decorativos como florecitas o cintas, usados con cuidado. Mantén la decoración pequeña y ocasional para que conserve su encanto.
 
-## Voz de los textos
+## Tono del texto
 Cálida y afectuosa. Humor amable, adjetivos suaves y nada de sarcasmo.

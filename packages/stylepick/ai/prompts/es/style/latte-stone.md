@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Integra el tema en un edificio nuevo cuyas columnas adopten la forma latte: un fuste ahusado de hormigón colado coronado por un amplio capitel hemisférico, con el lado plano hacia arriba. Usa las columnas por pares o en filas, como porche, entrada o columnata de planta baja, con los capiteles sosteniendo una viga o losa. Mantén el hormigón liso y gris claro, el resto del edificio sencillo y sombras profundas bajo los capiteles. Luz diurna intensa, palmeras y cielo azul al fondo.
+Integra el motivo en un edificio nuevo cuyas columnas adopten la forma latte: un fuste ahusado de hormigón colado coronado por un amplio capitel hemisférico, con el lado plano hacia arriba. Usa las columnas por pares o en filas, como porche, entrada o columnata de planta baja, con los capiteles sosteniendo una viga o losa. Mantén el hormigón liso y gris claro, el resto del edificio sencillo y sombras profundas bajo los capiteles. Luz diurna intensa, palmeras y cielo azul al fondo.
 
 ## Como acento
 Toma solo el perfil de la columna latte, un fuste ahusado bajo un capitel hemisférico.

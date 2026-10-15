@@ -16,7 +16,7 @@ tier: short
 対比する二色の大きなリピート模様を一つだけ取り入れてください。
 
 ## 避けること
-衣装や仮装の場面、部族的な定番表現や仮面、色あせた色、デジタルのように完璧な版合わせ、無関係な模様の無作為な混合。
+衣装や仮装の場面、部族的な定型表現や仮面、色あせた色、デジタルのように完璧な版合わせ、無関係な模様の無作為な混合。
 
 ## 画像生成プロンプトのテンプレート
 `African wax-print cotton textile showing {subject}: large bold repeating motifs in saturated contrasting orange, indigo, green and red, slightly off-register colours, fine crackle veins from wax resist, crisp edges, flat even light. No text, no logos, no faces.`

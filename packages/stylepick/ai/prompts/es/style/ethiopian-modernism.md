@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Divide el tema en planos semiabstractos, unos geométricos y otros curvos, y únelos con contornos oscuros gruesos. Rellénalos con rojo, amarillo, verde e índigo profundo saturados, aplicados en varias capas y raspados para que aparezcan los colores inferiores. Integra motivos de bordes tejidos y terrazas de las tierras altas en los planos en vez de añadirlos por encima. Mantén una disposición frontal contundente y una zona más oscura para el texto.
 
-## Como detalle
+## Como acento
 Toma solo un contorno oscuro grueso alrededor de un plano de color saturado raspado y superpuesto.
 
 ## Evita

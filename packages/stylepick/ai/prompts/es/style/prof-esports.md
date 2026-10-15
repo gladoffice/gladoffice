@@ -21,5 +21,5 @@ Cian neón sobre negro por defecto, rayos, logotipos en llamas, texto cromado, t
 ## Plantilla de prompt de imagen
 `Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte las estadísticas en directo en el gráfico principal, grande y cambiante; diseña un sistema angular por equipo a partir de sus colores e iniciales; usa el marco de retransmisión, los rótulos inferiores y los marcadores superpuestos como retícula.

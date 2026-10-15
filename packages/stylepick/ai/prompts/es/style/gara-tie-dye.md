@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Superpón de dos a cuatro tintes saturados, uno sobre otro, para que las zonas coincidentes creen nuevos tonos: índigo con naranja, dorado con ciruela. Crea reservas con círculos atados que irradien anillos, filas de líneas cosidas y gotas de cera que dejen marmoleados pálidos. Deja que los límites de atados y costuras se difuminen un poco; mantén más nítidos los contornos de reserva de cera, con algunas grietas finas. Deja ver el brillo del damasco tejido. Organiza los motivos en filas sueltas o un gran estallido con ecos menores.
 
-## Como detalle
+## Como acento
 Toma solo un círculo atado radiante en dos colores superpuestos.
 
 ## Evita

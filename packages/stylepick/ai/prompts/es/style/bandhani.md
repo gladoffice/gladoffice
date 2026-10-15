@@ -16,7 +16,7 @@ Cubre la tela con puntos diminutos, cada uno un anillo pálido con centro colore
 Toma solo un campo de pequeños puntos pálidos en filas sobre un único color saturado.
 
 ## Evita
-Evita los lunares impresos perfectamente redondos, las espirales de teñido por atado, las mezclas de color turbias y la tela plana sin arrugas.
+Los lunares impresos perfectamente redondos, las espirales de teñido por atado, las mezclas de color turbias y la tela plana sin arrugas.
 
 ## Plantilla de prompt de imagen
 `Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`

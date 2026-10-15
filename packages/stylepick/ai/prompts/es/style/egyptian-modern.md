@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta ilustraciones planas como un rotulista: un objeto o un detalle de una fachada comercial, contorno firme, sombreado sencillo de dos niveles y proporciones marcadas y algo ingenuas. Toma los colores de carteles de cine desvaídos de mediados del siglo XX: turquesa blanqueado por el sol, ocre, rojo ladrillo y crema, con negro para los contornos. Envejece la superficie con esmalte agrietado, polvo y zonas de enlucido. Si usas letras árabes, colócalas en la composición tipográfica, grandes y con un aire de dibujo a mano.
 
-## Como detalle
+## Como acento
 Toma solo la pareja de turquesa blanqueado por el sol y ocre.
 
 ## Evita

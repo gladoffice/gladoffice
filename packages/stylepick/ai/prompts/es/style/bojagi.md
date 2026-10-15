@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Compón la imagen con pequeños rectángulos y tiras de ramio fino semitransparente o gasa de seda, unidos con costuras cargadas planas. La luz debe atravesar la tela, de modo que las costuras superpuestas formen una fina cuadrícula más oscura. Mantén tamaños irregulares, pero todas las piezas ortogonales, como una ventana hecha a mano. Usa marfil y beige sin teñir, con unas pocas piezas en jade, rosa o índigo apagados. Cuelga la tela a contraluz sobre un fondo liso.
 
-## Como detalle
+## Como acento
 Toma solo un patchwork translúcido de rectángulos blanco roto con costuras más oscuras.
 
 ## Evita
 Acolchados opacos, retales de colores vivos y saturados, predominio de piezas diagonales o curvas, cuadrículas perfectamente regulares, relleno o abultamiento.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Korean bojagi patchwork showing {subject}: translucent ramie and silk gauze pieced from small irregular rectangles, flat seams forming a fine darker grid, light glowing through the cloth, ivory and beige with a few muted jade, pink and indigo pieces, plain background. No text, no logos, no people, no faces.`

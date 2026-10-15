@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja una casa de una planta con cubierta plana y fina que sobresalga sobre vigas expuestas, y vidrio del suelo al techo para que interior y jardín se unan. Haz una pared de paneles de nogal y otra de piedra apilada alrededor de una chimenea; usa muebles bajos sobre patas finas y ahusadas, en mostaza, oliva y teca, con una pieza turquesa. Muestra un sol de tarde intenso y largas sombras de vigas sobre el suelo.
 
-## Como detalle
+## Como acento
 Toma solo la paleta mostaza, oliva y nogal, o una silueta de patas finas y ahusadas.
 
 ## Evita

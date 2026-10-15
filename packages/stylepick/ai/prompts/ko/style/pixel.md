@@ -18,11 +18,11 @@ tier: full
 ## 포인트로 활용할 때
 픽셀 아트 스프라이트 하나나 디더링 띠 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 가장자리가 흐리거나 격자 크기가 불균일한 가짜 픽셀 아트, 열여섯 가지를 넘는 색, 디더링 없는 그라데이션, 한 장면 안에서 서로 다른 픽셀 크기 혼용.
 
 ## 이미지 프롬프트 템플릿
 `16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
 
 ## 코드 참고 사항
-생성한 이미지는 256×171픽셀로 줄이고 16색으로 양자화한 뒤 최근접 이웃 방식으로 여섯 배 확대하세요. `image-rendering: pixelated`로 표시하세요. UI에는 픽셀 디스플레이 글꼴, 직각 모서리, 2 px 테두리, 선명한 2 px 픽셀 그림자를 쓸 수 있어요.
+생성한 이미지는 256×171픽셀로 줄이고 16색으로 양자화한 뒤 최근접 이웃 방식으로 여섯 배 확대하세요. `image-rendering: pixelated`로 표시하세요. UI에는 픽셀 디스플레이 서체, 직각 모서리, 2px 테두리, 선명한 2px 픽셀 그림자를 쓸 수 있어요.

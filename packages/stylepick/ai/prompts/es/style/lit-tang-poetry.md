@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Compón como un largo rollo horizontal sobre seda envejecida: montañas en capas, un río ancho con una pequeña barca, un paso fronterizo o una torre solitaria y la luna baja. Pinta con tinta y azul verdoso mineral en las crestas y un toque de bermellón. Mantén diminutas o ausentes las figuras y deja vacías la niebla y el agua.
 
-## Como detalle
+## Como acento
 Toma solo una luna sobre crestas superpuestas en azul verdoso y tinta.
 
 ## Evita

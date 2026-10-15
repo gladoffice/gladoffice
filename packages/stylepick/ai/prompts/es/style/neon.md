@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Dibuja el motivo con un solo contorno continuo, como doblado a partir de un tubo de vidrio de aproximadamente un centímetro de grosor, con esquinas redondeadas y sin rellenos. Usa uno o dos colores de gas, como rosa intenso y blanco cálido. Muestra las secciones opacadas donde el tubo vuelve sobre sí mismo, los pequeños clips que lo sujetan y un halo suave sobre la pared de ladrillo u hormigón del fondo. Mantén el resto del encuadre oscuro y vacío.
 
-## Como detalle
+## Como acento
 Toma solo un contorno de tubo luminoso alrededor de una sola forma.
 
 ## Evita
 Letras hechas con tubos, más de tres colores, formas rellenas, contornos demasiado complejos para doblarlos, un horizonte urbano ciberpunk.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Neon-tube sign of {subject}: a single continuous outline of bent glass tubing in one or two glowing colours, rounded corners, blacked-out crossover sections, small mounting clips, soft light bloom on a dark brick wall, rest of the frame dark. No lettering, no text, no logos, no faces.`

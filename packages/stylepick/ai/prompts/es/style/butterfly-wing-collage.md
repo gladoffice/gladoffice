@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Construye la imagen con pequeños recortes de alas, cada uno con su textura de escamas y nervaduras, encajados borde con borde como un mosaico. Elige los fragmentos por color: azul iridiscente para cielo y agua, naranja y marrón para tierra y animales, crema para las luces. Mantén formas sencillas y contundentes: una choza, un árbol, un pájaro, un río. Deja un borde de cartulina negra alrededor y juntas visibles entre las piezas.
 
-## Como detalle
+## Como acento
 Toma solo una banda azul iridiscente compuesta de fragmentos de alas.
 
 ## Evita
 Mariposas enteras sujetas con alfileres como especímenes, degradados pintados suaves, detalles finos, purpurina y tonos pastel.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`

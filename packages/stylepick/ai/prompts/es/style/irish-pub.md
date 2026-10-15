@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Ilumina la escena con luz tenue y cálida: lámparas de latón y un fuego de turba crean charcos de luz ámbar, mientras el resto cae en sombras marrones. Usa madera oscura barnizada con paneles tallados, barras desgastadas, pasamanos y grifos de latón, separadores de cristal biselado y una fachada pintada de verde botella o rojo sangre de buey con adornos de pan de oro. Limita los colores a marrón de madera oscura, verde botella, latón y crema. Encuadra de cerca para crear intimidad, con capas de madera y cristal en primer plano.
 
 ## Como acento

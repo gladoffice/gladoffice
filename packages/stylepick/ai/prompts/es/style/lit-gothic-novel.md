@@ -21,5 +21,5 @@ Imágenes sangrientas, montones de calaveras, dibujos de Halloween, colores neó
 ## Plantilla de prompt de imagen
 `Gothic novel atmosphere showing {subject}: a crumbling manor at night, one candlelit window, storm clouds, fine engraved cross-hatching like an old frontispiece. No text, no logos, no gore, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases largas que crecen por etapas en una primera persona que recuerda; detalles sensoriales y presagios en lugar de explicaciones. Evita el grito de las películas de terror. Ejemplo: La luz de aquella ventana, lo supe mucho después, llevaba cien años encendida.

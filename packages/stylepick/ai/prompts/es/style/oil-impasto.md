@@ -15,13 +15,13 @@ Construye las formas con pinceladas gruesas de óleo que sobresalgan del lienzo.
 ## Textura y composición
 Haz que la luz atrape los relieves de la pintura; ayuda una luz rasante desde un lado. Deja ver la trama del lienzo en los bordes donde la pintura se adelgace. Usa pinceladas más amplias y tranquilas a la izquierda para poder superponer texto. Simplifica el detalle: una taza son tres o cuatro pinceladas, no una representación minuciosa. Da color a las sombras, a menudo azul o violeta, nunca gris neutro.
 
-## Como detalle
+## Como acento
 Toma solo una pincelada de color gruesa y texturada detrás de un título.
 
 ## Evita
 Pintura digital lisa, detalle fotográfico, brillos plásticos, degradados fundidos, un filtro uniforme de falsa textura de pincel.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
 
 ## Notas de código

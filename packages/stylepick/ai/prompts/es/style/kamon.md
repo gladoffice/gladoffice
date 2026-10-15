@@ -9,8 +9,8 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
-Reduce el motivo a un blasón plano, dentro de un círculo o sin marco: un solo color sobre fondo liso o en blanco invertido. Constrúyelo únicamente con arcos y líneas rectas trazables con compás y regla, con simetría especular o rotacional de orden tres, cinco u ocho. Son habituales las hojas, flores, olas y formas geométricas simples. Mantén un grosor de línea uniforme, no uses sombreado y deja amplio espacio alrededor de un único blasón.
+## Cómo funciona
+Reduce el motivo a un blasón plano, dentro de un círculo o sin marco: un solo color sobre fondo liso o en negativo, en blanco sobre el color. Constrúyelo únicamente con arcos y líneas rectas trazables con compás y regla, con simetría especular o rotacional de orden tres, cinco u ocho. Son habituales las hojas, flores, olas y formas geométricas simples. Mantén un grosor de línea uniforme, no uses sombreado y deja amplio espacio alrededor de un único blasón.
 
 ## Como acento
 Toma solo un pequeño blasón trazado con compás en un único color.

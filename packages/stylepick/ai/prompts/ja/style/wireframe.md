@@ -16,7 +16,7 @@ tier: short
 ワイヤーフレームの物体を一つか、光る透視グリッドの線だけを取り入れてください。
 
 ## 避けること
-塗りや陰影のある面、複数の線色、太い線、シンセウェイヴの夕焼けやヤシ、密すぎてノイズになるメッシュ。
+塗りや陰影のある面、複数の線色、太い線、シンセウェーブの夕焼けやヤシ、密すぎてノイズになるメッシュ。
 
 ## 画像生成プロンプトのテンプレート
 `3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`

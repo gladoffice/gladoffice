@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 写真のようなレンダリング、ためらった震える線、多くの色、込み入った背景、偽の文字注釈。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Industrial product design sketch of {subject}: confident ballpoint perspective drawing with visible construction lines and ellipse guides, cool grey marker shading, one orange accent, white highlights along the edges, two or three views on white paper. No text, no logos, no brand marks.`

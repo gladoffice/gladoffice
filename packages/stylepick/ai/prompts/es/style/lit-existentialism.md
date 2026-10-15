@@ -21,5 +21,5 @@ Poses melodramáticas de desesperación, clichés de lluvia en la ventana, tonos
 ## Plantilla de prompt de imagen
 `Existentialist mood of {subject}: grey city cafe table by a window, empty street at dawn, stark black-and-white contrast, deep blacks and one cold light source, one empty seat as focus, large blank areas of wall and pavement. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases sencillas y lúcidas en primera persona, presente o pasado reciente, que registran pequeños actos y decisiones sin ornamento. La reflexión sigue a la observación en una o dos frases y luego se detiene. Evita la autocompasión, los aforismos de cartel y las grandes conclusiones. Ejemplo: El café se enfrió mientras decidía, y al final la decisión fue solo que me levantaría.

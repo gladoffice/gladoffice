@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 輪郭線、色、鋭いデジタルノイズ、強いコントラストによる白飛びや黒つぶれ、多くの被写体を詰め込んだ場面。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`

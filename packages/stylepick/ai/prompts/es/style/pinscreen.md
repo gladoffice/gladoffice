@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## Cómo funciona
-Construye la imagen solo con diminutos puntos de sombra sobre un tablero blanco: donde los alfileres sobresalgan mucho, la zona se volverá de un negro aterciopelado; donde estén hundidos, quedará blanca. Modela el sujeto con degradados suaves y granulosos de al menos cinco grises, como en una mezzotinta, sin ninguna línea. Haz que los bordes se disuelvan en la oscuridad. Mantén una composición sencilla, con un solo sujeto flotando en un campo mayormente oscuro y luz desde un lado.
+Construye la imagen solo con diminutos puntos de sombra sobre un tablero blanco: donde los alfileres sobresalgan mucho, la zona se volverá de un negro aterciopelado; donde estén hundidos, quedará blanca. Modela el motivo con degradados suaves y granulosos de al menos cinco grises, como en una mezzotinta, sin ninguna línea. Haz que los bordes se disuelvan en la oscuridad. Mantén una composición sencilla, con un solo motivo flotando en un campo mayormente oscuro y luz desde un lado.
 
 ## Como acento
 Toma solo un degradado gris suave y de grano fino que se funda con el negro.
 
 ## Evita
-Contornos, color, ruido digital de bordes nítidos, recorte tonal de alto contraste, escenas recargadas con muchos sujetos.
+Contornos, color, ruido digital de bordes nítidos, recorte tonal de alto contraste, escenas recargadas con muchos motivos.
 
 ## Plantilla de prompt de imagen
 `Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Usa la calma desolada del invierno del norte: una casa de madera solitaria en una costa llana y nevada, abedules desnudos, una farola de sodio sobre asfalto mojado y crepúsculo azul a las tres de la tarde. Fotografía con un estilo documental frío y desaturado, en azul pizarra y gris con una única luz ámbar. Mantén el horizonte bajo y el encuadre casi vacío.
 
-## Como detalle
+## Como acento
 Toma solo una luz ámbar en un crepúsculo frío azul grisáceo.
 
 ## Evita

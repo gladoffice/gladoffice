@@ -18,7 +18,7 @@ Toma solo la fotografía amplia y soleada del destino con un nombre de lugar en 
 ## Evita
 Maletas cubiertas de pegatinas, acumulación de sellos de pasaporte, iconos de avión y globo terráqueo, una mujer con sombrero de sol vista de espaldas, playas tropicales sobresaturadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
 
 ## Más allá de lo convencional

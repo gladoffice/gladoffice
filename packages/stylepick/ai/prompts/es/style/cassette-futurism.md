@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Construye cada máquina como una caja voluminosa de plástico beige, color masilla o gris metal, con esquinas redondeadas, remaches y ranuras de ventilación. Las pantallas deben ser pequeños CRT curvos que muestren solo gráficos de líneas, cuadrículas y cursores parpadeantes verdes o ámbar. Llena los paneles de filas de interruptores de palanca, pulsadores y pequeñas luces de colores; conecta las unidades con cables enrollados. Ilumina la habitación con tubos fluorescentes de luz plana y añade una ligera neblina y grano de película. Mantén las paredes oscuras para que las pantallas aporten el color.
 
-## Como detalle
+## Como acento
 Toma solo una pantalla CRT verde sobre negro con líneas de barrido.
 
 ## Evita
 Pantallas táctiles, vidrio elegante, hologramas, calles de neón, interfaces a todo color y texto legible en pantalla.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`

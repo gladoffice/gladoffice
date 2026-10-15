@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Parte de un contorno fino impreso en negro y colorea a mano cada zona con su propia plantilla recortada, un color cada vez. Aplica gouache y acuarela a toques para que cada forma quede plana en el borde, pero con una gradación suave en el interior, más oscura hacia un lado. Usa colores claros y luminosos: turquesa, coral, azafrán y jade, con unos toques de oro. Mantén nítidos los bordes de las plantillas, con alguna separación finísima ocasional. Compón con líneas largas y elegantes sobre un fondo crema despejado.
+Parte de un contorno fino impreso en negro y colorea a mano cada zona con su propia plantilla recortada, un color cada vez. Aplica gouache y acuarela a toques para que cada forma quede plana en el borde, pero con una gradación suave en el interior, más oscura hacia un lado. Usa colores limpios y luminosos: turquesa, coral, azafrán y jade, con unos toques de oro. Mantén nítidos los bordes de las plantillas, con alguna separación finísima ocasional. Compón con líneas largas y elegantes sobre un fondo crema despejado.
 
 ## Como acento
 Toma solo una forma coloreada con plantilla, con un degradado suave aplicado a toques dentro de un borde nítido.

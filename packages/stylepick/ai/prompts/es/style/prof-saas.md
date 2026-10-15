@@ -18,7 +18,7 @@ Toma solo la vista recortada de la interfaz con un color de marca.
 ## Evita
 Personajes isométricos sobre portátiles flotantes, degradados de violeta a azul, manchas abstractas, tarjetas de cristal, tres tarjetas de funciones idénticas con iconos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
 
 ## Más allá de lo convencional

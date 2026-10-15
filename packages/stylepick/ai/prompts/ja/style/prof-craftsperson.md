@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 何にでも使うクラフト紙と紐、偽の手書きフォント、ガラス瓶、矢印と月桂樹のバッジ、すべての製品の背後に置く古びた板。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

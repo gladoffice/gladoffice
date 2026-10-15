@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 建物は細い墨線と定規で平面的な立面図か断面図として描き、決して透視図にしないでください。左上から45度ですべての影を投影し、くぼみ、コーニス、開口部の深さを示してください。薄めた黒かセピアのウォッシュを少なくとも5段階使って階調を作り、開口部と軒下を最も暗くしてください。空は柔らかなウォッシュ1層でぼかしてください。地面の線と少数の木のシルエットを加え、周囲には広い余白を残してください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 透視図、スケッチ風の線、階調変化のない平坦なグレー、鮮やかな色、細密な人物や車は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`

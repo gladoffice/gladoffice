@@ -9,10 +9,10 @@ finish: [matte, metallic]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Compón la habitación simétricamente alrededor de un centro: un mueble de caoba de líneas cuadradas y pesadas, cuyas superficies planas solo interrumpan apliques de bronce dorado, coronas de laurel, palmetas, antorchas o patas de león alado. Reviste las paredes con paneles de seda verde oscuro o carmesí con bordes dorados; deja caer los cortinajes en pliegues rectos. Limita el oro a pequeños detalles sobre la madera oscura, como máximo una décima parte de la superficie, e ilumina la habitación con luz cálida desde un lado.
 
-## Como detalle
+## Como acento
 Toma solo una corona de laurel o una palmeta dorada como pequeño ornamento sobre un fondo oscuro.
 
 ## Evita

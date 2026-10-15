@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 キャンバスの端から端まで身振りで覆ってください。絵の具を垂らし、注ぎ、投げ、飛び散らせて層状に絡ませ、まず太い黒線、その上に白、赤、黄、グレーの細い軌跡を重ねてください。単一の焦点は作らず、力を均等に広げてください。主題はリズムの中の方向や塊としてだけ残してください。ところどころ生地のキャンバスを見せ、絵の具がたまり、ひび割れ、下へ流れるようにしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 認識できる人物、整った構図、反復するデジタルの飛沫ブラシ、パステル色、ロゴのような中央の形。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`

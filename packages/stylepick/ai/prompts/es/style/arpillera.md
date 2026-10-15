@@ -16,7 +16,7 @@ Convierte el motivo en una pequeña imagen textil, del tamaño aproximado de una
 Toma solo un borde de lana a punto de festón alrededor de colinas de tela superpuestas.
 
 ## Evita
-Evita la tela estampada lisa, la planitud digital, las texturas brillantes, el sombreado y la perspectiva y los eslóganes.
+La tela estampada lisa, la planitud digital, las texturas brillantes, el sombreado y la perspectiva y los eslóganes.
 
 ## Plantilla de prompt de imagen
 `Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`

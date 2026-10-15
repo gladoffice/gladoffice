@@ -16,7 +16,7 @@ Teje las zonas de color con tramas horizontales sin pelo y construye todas las f
 Toma solo una fila de rombos escalonados como cenefa.
 
 ## Evita
-Evita las curvas suaves, la suavidad de las alfombras de pelo, los colores pastel, las cruces con ganchos, las composiciones de nicho de oración y la simetría digital perfecta sin textura de lana.
+Las curvas suaves, la suavidad de las alfombras de pelo, los colores pastel, las cruces con ganchos, las composiciones de nicho de oración y la simetría digital perfecta sin textura de lana.
 
 ## Plantilla de prompt de imagen
 `Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`

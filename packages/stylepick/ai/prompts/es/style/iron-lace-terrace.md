@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Alinea casas estrechas de dos plantas, pared con pared, cada una con pretil, galería y balcón superior. Llena balcones y frisos con encaje de hierro fundido: filigrana densa de flores y helechos en un único color oscuro, negro, verde profundo o rojo sangre de buey. Pinta el estuco de crema, color piedra o un tono tradicional apagado y deja que el sol proyecte sobre él la sombra del encaje. Repite los módulos con ritmo y cambia solo la pintura.
 
 ## Como acento

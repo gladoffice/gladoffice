@@ -18,7 +18,7 @@ Toma solo una imagen a sangre con un pequeño pie de foto en una esquina.
 ## Evita
 Iconos de cámaras y objetivos, logotipos con láminas de diafragma, marcas de agua, cuadrículas tipo masonry con todo el trabajo, zoom al pasar el cursor, logotipos con firmas caligráficas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
 
 ## Más allá de lo convencional

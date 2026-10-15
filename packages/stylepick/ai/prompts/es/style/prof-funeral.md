@@ -21,5 +21,5 @@ Palomas, rayos de sol entre nubes, velas sobre negro, lirios por defecto, person
 ## Plantilla de prompt de imagen
 `Funeral-service visual style showing {subject}: quiet nature at rest under soft overcast light, still water, grasses and trees, pale stone and muted sage palette, simple composition with wide empty space. No text, no logos, no faces, no religious symbols, no candles.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Publica precios y pasos con la misma claridad que cualquier otro servicio; deja que las fotografías y los objetos de la familia aporten la nota personal; usa la textura de un material real, papel, lino o piedra, en lugar de paisajes de banco de imágenes.

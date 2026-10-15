@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の仕組み
+## 表現方法
 写実的なポーズや情景から始め、それをなぞってください。比率、遠近感、ひだは現実に忠実に保ちつつ、表面は1色の影を添えた平坦な色面に変えます。輪郭は細く少し不揃いにして、毎フレーム描き直したようにし、色面の端は線からわずかにずれても構いません。落ち着いた自然な配色を使い、背景はなぞった主題より単純で平面的にしてください。
 
 ## アクセントとして
 平坦な色で塗り、細く揺れる線を添えた写実的なシルエットだけを1つ取り入れてください。
 
-## 避けるもの
+## 避けること
 カートゥーンの比率、光沢のある3Dの陰影、透けて見える写真の質感、特定できる実在の人物。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`

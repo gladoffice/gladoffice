@@ -21,5 +21,5 @@ Estatuas de toros y osos, montones de monedas, flechas ascendentes, pantallas de
 ## Plantilla de prompt de imagen
 `Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa una serie existente de fotos fechadas del mismo árbol o muro de piedra, con recortes coincidentes; haz que los gráficos merezcan leerse con pequeños múltiplos; escribe con sencillez y deja que las cifras transmitan confianza.

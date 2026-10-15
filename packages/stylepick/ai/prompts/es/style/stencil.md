@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Reduce el motivo a dos o tres capas tonales, cada una recortada como una plantilla propia y rociada en un solo color plano, con la más oscura al final. Los bordes son duros y pequeños puentes mantienen las islas en su sitio, como una interrupción en el anillo de un ojo. Desregistra ligeramente las capas y añade un halo fino de pulverización y algunas gotas escurridas. Rocía sobre hormigón, contrachapado o papel kraft y deja la mayor parte sin cubrir.
+Reduce el motivo a dos o tres capas tonales, cada una recortada como una plantilla propia y rociada en un solo color plano, con la más oscura al final. Los bordes son duros y pequeños puentes mantienen las islas en su sitio, como una interrupción en el anillo de un ojo. Coloca las capas ligeramente fuera de registro y añade un halo fino de pulverización y algunas gotas escurridas. Rocía sobre hormigón, contrachapado o papel kraft y deja la mayor parte sin cubrir.
 
 ## Como acento
 Toma solo una silueta rociada con su halo de pulverización.

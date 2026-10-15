@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye cada forma con pequeñas piezas de concha recortadas e incrustadas a ras en madera lacada negra o marrón oscura, con líneas finas grabadas para las nervaduras y las plumas. Usa uno o dos motivos, una rama florida con un ave o unos tallos de bambú, y deja oscura al menos la mitad de la superficie. La luz rasante hace que la concha cambie entre blanco, rosa y verde.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño motivo de nácar que brille sobre un fondo negro.
 
 ## Evita

@@ -15,7 +15,7 @@ tier: full
 ## 質感と構図
 表面は質感を付けず、清潔で平坦にしてください。主題を右側に大きく置き、無地か単純な柄の背景に、明瞭なシルエットで見せてください。輪郭の太さで重なる物を区別してください。左側には文字用の落ち着いた単色領域を残してください。小さな動作線やきらめきは使えますが、1場面に1〜2個だけに抑えてください。
 
-## アクセントとして使う場合
+## アクセントとして
 小さな挿絵1〜2点を囲む、太い黒の輪郭だけを取り入れてください。
 
 ## 避けること
@@ -24,5 +24,5 @@ tier: full
 ## 画像生成プロンプトのテンプレート
 `Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
 
-## 実装上の注意
+## コードに関する注意
 このスタイルはSVGに適しています。輪郭は1種類の太さ（幅1440pxで約4px）、角の結合は丸く、塗りはページの配色から選んだ単色にし、1点のイラストを最大40形状にしてください。描画後にSVG品質基準で確認してください。丸みのある、または太くどっしりした見出し書体と、同じ太い枠線のボタンを組み合わせてください。

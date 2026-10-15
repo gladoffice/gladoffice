@@ -1,7 +1,7 @@
 ---
 id: mcbling
 dimension: style
-name: "McBling"
+name: "맥블링"
 summary: "2000년대 초반의 반짝임이에요. 라인스톤, 글리터, 핑크 크롬에 핫핑크와 실버를 조합하고 별 모양 반짝임을 곳곳에 넣어요."
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]

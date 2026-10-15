@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 親指ほどの幅のペイズリー、小さな花束、オリーブの小枝、ラベンダーの茎を、小さく密なリピートで敷き詰めてください。背景色はサフラン色、茜色、深い青、アイボリーから1色選び、その上に3〜4色を版の縁で少し重なるように刷ってください。1辺か2辺に細い縞と曲がりくねる花帯のボーダーを走らせてください。テーブルクロスやキルトのように、スケールの違う2つのプリントを並べてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 大きな単独の花、パステルのウォッシュ、ラベンダー畑の写真、刷りのずれがない完璧なデジタルリピート。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Talla paneles de pared, nichos y arcos en enlucido blanco liso, con dos o tres centímetros de profundidad y paredes pronunciadas, de modo que cada arabesco, roseta y nicho apuntado quede dibujado por una línea de sombra oscura junto a una cara luminosa. Llena los paneles de borde a borde con vides en volutas y palmetas simétricas dentro de molduras lisas. Pinta solo los fondos más profundos de azul pálido o verde suave y añade un poco de pan de oro en las crestas más altas. Ilumina desde un lado.
 
-## Como detalle
+## Como acento
 Toma solo una roseta blanca tallada con luz lateral sobre fondo azul pálido.
 
 ## Evita

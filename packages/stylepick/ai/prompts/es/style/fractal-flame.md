@@ -9,10 +9,10 @@ finish: [gradient]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Representa una estructura autosimilar: filamentos curvos que se dividan en copias más pequeñas de sí mismos, de modo que la misma espiral o pétalo se repita en tres o más escalas. Ilumínalos como humo brillante sobre negro, con más intensidad donde se cruzan las hebras. Aplica una única rampa suave de color a lo largo de ellas, por ejemplo de azul profundo a magenta y ámbar. El tema aparece solo como la silueta global de estos velos, con mucho espacio oscuro alrededor.
 
-## Como detalle
+## Como acento
 Toma solo una espiral de filamentos luminosos sobre fondo oscuro.
 
 ## Evita

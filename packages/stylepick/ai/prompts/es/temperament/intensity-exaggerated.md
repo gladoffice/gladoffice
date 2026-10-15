@@ -11,5 +11,5 @@ Contraste fuerte, color saturado y luz dramática. Los efectos son visibles y se
 ## Composición
 Elementos sobredimensionados, encuadres extremos y saltos de escala. Llena el encuadre y lleva la jerarquía al extremo. Mantén sereno el texto de cuerpo para que el dramatismo no impida leer.
 
-## Voz de los textos
+## Tono del texto
 Frases audaces, contundentes y enérgicas. Titulares cortos y grandes afirmaciones solo cuando sean ciertas.

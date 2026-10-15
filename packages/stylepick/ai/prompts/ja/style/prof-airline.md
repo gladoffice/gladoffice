@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 夕焼けを背景にした航空機、笑顔の乗務員の接写、地球儀と流線のアイコン、何にでも敷く空色のグラデーション。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
 
 ## 定番から一歩進めるには

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Borda el tema sobre lino natural o blanco roto tensado en un bastidor. Rellena las formas con punto de satén o punto largo y corto siguiendo el volumen, perfila con punto de tallo o pespunte y usa nudos franceses para los puntos y centros de flores. Usa de seis a ocho colores de hilo con un brillo suave. Muestra la trama del lino y un ligero fruncido alrededor de las zonas densas. Mantén el motivo compacto y la mayor parte de la tela sin bordar.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño motivo bordado o una línea de punto de bastilla como borde.
 
 ## Evita

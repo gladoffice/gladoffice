@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye una ciudad donde se hayan fusionado máquina, piedra y carne: torres fúngicas, puentes acanalados de color hueso y tuberías que parezcan venas. Dibuja con un rayado denso a pluma y añade aguadas enfermizas en verde musgo, hueso y rojo sangre seca. Trata lo extraño como infraestructura cotidiana y llena el encuadre de detalles de borde a borde.
 
-## Como detalle
+## Como acento
 Toma solo una forma orgánica y mecánica, como un puente acanalado o una tubería semejante a una vena.
 
 ## Evita

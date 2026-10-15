@@ -15,7 +15,7 @@ Dibuja la escena con contornos firmes y seguros y rellena las formas con áreas 
 ## Textura y composición
 Muestra la fibra del papel washi y un ligero veteado de madera en las grandes áreas planas. Usa puntos de vista elevados o diagonales y recortes marcados, con un elemento grande del primer plano cortado por el encuadre. Las colinas lejanas y un horizonte plano crean profundidad mediante capas, no perspectiva. Mantén sereno el degradado del cielo a la izquierda para colocar texto. Deja visible el color del papel en las luces y la bruma, y limita cada estampa a unos cinco o seis colores.
 
-## Como detalle
+## Como acento
 Toma solo una banda de degradado azul bokashi o un patrón de olas estilizadas.
 
 ## Evita
@@ -24,5 +24,5 @@ Cartelas y cajas de texto, sellos, firmas, copias de estampas famosas, sombreado
 ## Plantilla de prompt de imagen
 `Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
 
-## Notas de implementación
+## Notas de código
 Las imágenes deben ser mapas de bits generados. La banda bokashi puede ser un degradado CSS del azul de Prusia al color del papel. Usa un fondo cálido de papel, texto azul intenso y un solo acento bermellón; encaja una tipografía con serifa serena o una Mincho para el texto japonés.

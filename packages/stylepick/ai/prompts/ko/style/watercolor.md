@@ -15,7 +15,7 @@ tier: full
 ## 질감과 구도
 어두운 부분에서는 종이 결에 안료가 걸리게 하세요. 대상을 오른쪽에 놓고 워시가 왼쪽으로 옅어지게 해서 거의 흰 종이 위에 글을 놓을 수 있게 하세요. 배경은 세밀하게 그리는 대신 느슨한 워시 한두 번으로 표현하세요. 일찍 멈추세요. 미완의 가장자리는 자신감 있어 보이지만 너무 손대면 탁해져요.
 
-## 포인트로 활용하기
+## 포인트로 활용할 때
 배경 띠나 구분선으로 느슨한 워시 하나만 차용하세요.
 
 ## 피할 것
@@ -24,5 +24,5 @@ tier: full
 ## 이미지 프롬프트 템플릿
 `Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
 
-## 구현 참고 사항
+## 코드 참고 사항
 삽화는 생성한 래스터 이미지여야 해요. SVG로 수채화를 그리거나 CSS 그라데이션으로 흉내 내지 마세요. 따뜻한 흰 종이색 바탕을 쓰고, 글자에는 남색이나 짙은 안료색을, 강조에는 그림에서 뽑은 색을 사용하세요. 딱딱한 틀 대신 부드러운 마스크로 이미지 가장자리를 바탕에 스며들게 하세요.

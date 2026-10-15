@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja la prenda extendida en plano, con el delantero y la espalda uno junto al otro, respetando su simetría o asimetría, sin cuerpo, percha ni pose. Usa una línea más gruesa para la silueta y otra más fina para costuras, pinzas, bolsillos y tapetas; representa los pespuntes con guiones finos justo dentro del borde. Añade solo pequeños pliegues en codos o cintura. Deja el relleno blanco o de un solo color de tela plano y distribuye varios dibujos a intervalos iguales sobre blanco.
 
-## Como detalle
+## Como acento
 Toma solo la línea discontinua de pespunte a lo largo de un borde.
 
 ## Evita

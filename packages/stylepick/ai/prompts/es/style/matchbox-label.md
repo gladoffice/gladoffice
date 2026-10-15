@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Diseña un pequeño rectángulo horizontal de unos cinco por tres centímetros y medio. Coloca en el centro un único emblema llamativo, como un animal, barco, lámpara, bicicleta o flor, con contornos sencillos y rellenos planos. Rodéalo de un marco fino de puntos, rayas o festones. Deja una banda de color liso arriba o abajo. Imprime tres o cuatro tintas planas sobre papel crema, con ligeros desajustes de registro, expansión de tinta y esquinas desgastadas.
 
-## Como detalle
+## Como acento
 Toma solo un emblema plano centrado dentro de un marco impreso fino sobre papel crema.
 
 ## Evita

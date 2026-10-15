@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 震えた線やベクターのように完璧な線、非対称の配置、表面全体を埋めること、埋め草としての頭蓋骨や炎。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Hand pinstriping on {subject}: long even enamel lines pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain. No text, no logos, no faces.`

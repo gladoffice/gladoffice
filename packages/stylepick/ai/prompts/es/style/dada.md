@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Arma el sujeto con fragmentos impresos recortados: fotografías de semitonos, dibujos técnicos, grabados de máquinas y retazos de papel estampado. Mezcla escalas de forma absurda, un engranaje enorme junto a una casa diminuta, y pega en ángulos extraños con bordes de tijera visibles y ligeras sombras de pegamento. Los fragmentos impresos deben carecer de palabras o recortarse hasta resultar ilegibles. Usa papel de periódico, negro y un poco de rojo u ocre y deja huecos toscos de papel liso.
 
-## Como detalle
+## Como acento
 Toma solo un fragmento de semitono recortado y pegado en ángulo.
 
 ## Evita
 Palabras, letras o eslóganes legibles, cuadrículas ordenadas, collage digital pulido y material de marcas reales.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`

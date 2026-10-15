@@ -21,5 +21,5 @@ Iconos de engranajes, máquinas holográficas azules luminosas, personas con cas
 ## Plantilla de prompt de imagen
 `Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa el cajetín, las líneas de cota y el rayado de sección de un plano como sistema de composición; fotografía una pieza mecanizada a tamaño real sobre gris; muestra en grande tolerancias y resultados de pruebas como evidencia.

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Trata la imagen como un único fotograma proyectado de película negra. Raya el tema en ella con líneas blancas o de color, espirales, puntos y estallidos; después tiñe zonas con tintes translúcidos rojos, amarillos, cian o verdes, de modo que los colores se superpongan donde se cruzan. Las líneas tiemblan porque cada fotograma se ha dibujado a mano. Añade polvo y finas rayas por todo el encuadre. Mantén el fondo casi negro y el tema abstracto o apenas sugerido.
 
-## Como detalle
+## Como acento
 Toma solo una línea rayada y teñida sobre un fondo oscuro.
 
 ## Evita

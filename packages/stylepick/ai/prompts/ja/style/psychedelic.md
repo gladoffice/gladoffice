@@ -9,7 +9,7 @@ finish: [fluorescent]
 tier: full
 ---
 
-## 仕組み
+## 表現方法
 すべての輪郭を流れる液状の形にしてください。物は伸び、膨らみ、背景へ溶け込み、背景は同心円や放射状の帯で渦巻くようにしてください。オレンジと青、マゼンタと緑など、補色を強いまま隣り合わせ、縁が振動するように見せてください。輪郭は太く丸くし、文字のない、溶けたレタリングのようにしてください。
 
 ## 質感と構図
@@ -21,8 +21,8 @@ tier: full
 ## 避けること
 レタリング、鋭い幾何学形、くすんだ色やパステル色、写実的な陰影、リズムのない無秩序なノイズ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
 
-## コードの注意点
+## コードに関する注意
 画像は必ず生成したラスター画像にしてください。波打つ区切りは、振動する2色のベタ塗りと20未満のパスを使うSVGにできます。深い紫かオレンジの背景と、丸く太い見出し用書体を使い、本文は平坦で穏やかなパネルに載せてコントラストを確保してください。

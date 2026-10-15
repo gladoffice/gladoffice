@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 きらめく星、石鹸の泡、顔のある漫画のモップ、ゴム手袋で親指を立てる笑顔の清掃員。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
 
 ## 定番から一歩進めるには

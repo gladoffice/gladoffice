@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Dibuja el tema como encaje: zonas sólidas en punto de lienzo, que parece tejido; contornos con un hilo algo más grueso; y una malla abierta de panal o rombos entre ellas. Remata los bordes en festones con pequeños bucles. Extiende la pieza blanca o cruda sobre terciopelo oscuro para que cada hueco se vea oscuro. Usa un solo color de hilo y deja al menos un tercio del encaje como malla abierta, para que los motivos parezcan flotar.
 
-## Como detalle
+## Como acento
 Toma solo un borde de encaje festoneado como cenefa blanca sobre un panel oscuro.
 
 ## Evita
 Brillo de encaje industrial, tapetes de ganchillo, cursilería de velo de novia, desenfoque suave e hilos de colores.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`

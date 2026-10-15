@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja primero con pluma estilográfica, con líneas rápidas y seguras que se prolonguen en las esquinas, tiemblen en las verticales largas y dejen algunos contornos abiertos. Añade después capas de marcador de alcohol en tres o cuatro colores más un gris cálido, con trazos paralelos rápidos que se salgan ligeramente de las líneas. Colorea de forma densa solo la zona focal; hacia los bordes, deja que el color desaparezca hasta quedar solo líneas y papel blanco, con al menos un tercio de la página en blanco.
 
-## Como detalle
+## Como acento
 Toma solo la línea suelta de pluma con un color de marcador que se salga de ella.
 
 ## Evita

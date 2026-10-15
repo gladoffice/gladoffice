@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Cubre todas las superficies con patrones y haz que choquen a propósito: flores contra rayas, leopardo contra cuadros, azulejos contra papel pintado. Usa al menos cinco colores saturados y repite cada uno en dos o tres lugares para que la mirada pueda recorrer la imagen. Llena el encuadre de objetos a distintas escalas: plantas, marcos, cerámica y libros. Mantén un objeto focal más grande y mejor iluminado que el resto para que la abundancia siga siendo legible.
 
-## Como detalle
+## Como acento
 Toma solo un par de patrones que choquen, como flores contra rayas, detrás de un motivo sereno.
 
 ## Evita

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Llena una ventana o biombo con una celosía de pequeños balaustres de madera torneada unidos por cuentas, dispuestos en una cuadrícula recta o diagonal con celdas de unos centímetros de ancho. Inserta unos paneles de patrón geométrico más fino o una banda maciza a la altura de los ojos. Mantén la madera marrón oscuro. Sitúa al espectador dentro de una habitación fresca y sombreada, con el sol intenso fragmentándose en pequeños puntos de luz sobre el suelo y la pared. Deja gran parte del encuadre en sombra.
 
-## Como detalle
+## Como acento
 Toma una celosía de balaustres torneados como textura de pantalla sobre una imagen.
 
 ## Evita

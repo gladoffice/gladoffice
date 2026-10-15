@@ -18,11 +18,11 @@ tier: full
 ## 포인트로 활용할 때
 한 섹션 뒤에 부드럽게 분할된 색과 얼룩진 빛의 영역만 가져오세요.
 
-## 피해야 할 요소
+## 피할 것
 딱딱한 윤곽선, 검은 그림자, 매끈하게 혼합한 표면, 사진 같은 세부 묘사, 어두운 작업실 조명, 지나치게 섞어 탁해진 색.
 
 ## 이미지 프롬프트 템플릿
 `Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
 
-## 구현 참고 사항
+## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 따뜻하고 밝은 바탕을 쓰고, 글자는 검정 대신 짙은 파랑으로, 포인트는 그림에서 추출한 부드러운 색으로 표현하세요. 휴머니스트 산세리프나 가는 올드스타일 세리프가 어울려요. 딱딱한 기하학적 UI 요소는 피하세요.

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una escena cotidiana, una cocina, una calle o un campo, con un realismo liso y preciso y una luz serena y clara. Añade después un único elemento discretamente imposible ante el que nada en la imagen reaccione: un pez que nade por el aire, lluvia dentro de una habitación o un árbol que crezca a través de una cama. Pinta ese elemento con exactamente el mismo realismo y la misma luz que el resto. Mantén una paleta natural apagada, bordes nítidos y abundante espacio vacío.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño detalle imposible dentro de una escena realista corriente.
 
 ## Evita

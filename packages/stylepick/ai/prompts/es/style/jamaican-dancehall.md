@@ -9,8 +9,8 @@ finish: [fluorescent]
 tier: short
 ---
 
-## Cómo se hace
-Pinta formas planas con un pincel cargado sobre tablero o contrachapado: contornos negros gruesos, bloques de rosa, amarillo, verde y naranja fluorescentes y pilas de altavoces como motivo principal. Usa letras grandes, condensadas, con sombra y apretadas de borde a borde; compónlas en la maquetación, nunca dentro de la imagen. Deja visibles los bordes de las pinceladas y pequeños goteos, y no dejes casi ningún espacio vacío.
+## Cómo funciona
+Pinta formas planas con un pincel cargado sobre tablero o contrachapado: contornos negros gruesos, bloques de rosa, amarillo, verde y naranja fluorescentes y pilas de altavoces como motivo principal. Usa letras grandes, condensadas, con sombra y apretadas de borde a borde; componlas en la maquetación, nunca dentro de la imagen. Deja visibles los bordes de las pinceladas y pequeños goteos, y no dejes casi ningún espacio vacío.
 
 ## Como acento
 Toma solo un bloque de color fluorescente con un contorno negro grueso.

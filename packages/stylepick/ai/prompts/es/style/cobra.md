@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Pinta rápido y con mucho empaste, directamente del tubo: rojo, amarillo, azul y blanco, con contornos negros arrastrados en trazos toscos e interrumpidos. Convierte el sujeto en criaturas infantiles, bestias, aves o híbridos con ojos grandes, extremidades torcidas y partes dispares. Deja que la pintura se acumule y los colores se embarren entre sí en los bordes. Llena el lienzo de figuras superpuestas a distintas escalas y deja poco fondo vacío.
 
-## Como detalle
+## Como acento
 Toma solo una criatura torcida de ojos grandes, delineada con pintura negra tosca.
 
 ## Evita
 Dibujo meticuloso, contornos pulcros, colores apagados, anatomía realista y limpieza digital.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`

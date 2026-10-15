@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の方法
+## 表現方法
 小さなラベル、缶の蓋、マッチ箱を、1950〜70年代のオフセット印刷のようにデザインしてください。赤、緑、金、クリームの3〜4色のインクを平塗りし、グラデーションは使わないでください。中央のメダリオンに動物のマスコットか植物を入れ、華やかな唐草の縁と小さな反復模様の帯で囲んでください。文字が入る部分は空白の区画にしてください。わずかな版ずれ、色あせた紙、擦れた缶の縁を加えてください。
 
 ## アクセントとして
 赤と金のメダリオンを囲む華やかな唐草の縁だけを取り入れてください。
 
-## 避けるもの
+## 避けること
 読める文字や実在ブランド、滑らかなグラデーション、現代的なミニマルレイアウト、宗教的な画像。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`

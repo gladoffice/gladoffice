@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Deja caer tinta húmeda sobre una mitad de la hoja, dobla, presiona y abre para que la forma se refleje con exactitud a ambos lados de un eje vertical. Mantén los centros de tinta acumulada más oscuros y deja que los bordes se ramifiquen en finos filamentos donde la tinta se infiltra entre las fibras. Usa negro o un único color profundo, como índigo o rojo sangre de buey, con una segunda mancha más pálida debajo para dar profundidad. Deja que la forma sugiera el motivo sin contornos, centrada en un gran campo blanco.
 
 ## Como acento

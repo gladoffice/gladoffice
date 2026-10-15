@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Coloca el motivo sobre blanco e inunda ambos de luz suave y uniforme desde varios lados hasta casi eliminar las sombras. Más del 80 por ciento del encuadre debe quedar entre gris claro y blanco, pero conserva el detalle del motivo: bordes y acentos más oscuros mantienen algunos medios tonos. Usa pocos colores pálidos. Deja amplio espacio blanco alrededor; una pequeña sombra de contacto suave basta para asentarlo.
 
-## Como detalle
+## Como acento
 Toma solo el amplio campo blanco con una sombra de contacto suave.
 
 ## Evita
 Detalles del motivo quemados, blancos grisáceos sucios, sombras duras, accesorios amontonados y dominante azul fría.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `High-key photograph of {subject}: bright white surroundings, soft wraparound light, almost no shadows, pale tones, airy and clean, subject detail kept in the mid-tones. No text, no logos, no faces.`

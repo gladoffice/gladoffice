@@ -9,13 +9,13 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Reduce cada objeto a unas pocas formas geométricas limpias: círculos, rectángulos redondeados, triángulos y arcos. Rellénalos con color plano de una paleta de cinco, sin contornos ni degradados. Representa la luz con una forma plana más clara o más oscura en un lado, sin sombreado. Los bordes son nítidos y las formas se ajustan a un conjunto coherente de ángulos y radios.
 
 ## Textura y composición
 Las superficies son perfectamente planas; si hay textura, es un único patrón de puntos o líneas usado una sola vez. Equilibra las formas y el espacio negativo para que la imagen respire. Agrupa los objetos en un conjunto a la derecha y deja la izquierda como fondo liso. Repite colores entre objetos para que la imagen se lea como un solo sistema.
 
-## Como detalle
+## Como acento
 Toma solo uno o dos iconos pequeños y planos dibujados con las mismas formas y colores.
 
 ## Evita

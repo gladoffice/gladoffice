@@ -18,5 +18,5 @@ Toma solo una paleta terrosa apagada bajo luz diurna sencilla.
 ## Evita
 Belleza idealizada, un foco dramático, detalle brillante, colores saturados, escenificación sentimental, rostros como centro de atención.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`

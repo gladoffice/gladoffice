@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 濃いチャコールか黒を使い、アクセントは安全色の黄だけにして、冷たいグレーを添えてください。標識には頑丈で幅広のサンセリフの大文字を、本文にはシンプルなサンセリフを使ってください。カードリーダー、ゲート、ドームカメラ、明るい入口、整頓された監視卓など、機器と場所を安定した均一な光で見せてください。サービスは対応時間を記した簡素なブロックで配置してください。
 
 ## アクセントとして
@@ -18,8 +18,8 @@ tier: short
 ## 避けること
 盾や南京錠、腕を組む警備員、武器、軍用迷彩、光る赤いスキャナーの線。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
 
-## 定番から一歩先へ
+## 定番から一歩進めるには
 対応時間と巡回ルートを明快な地図や図で示してください。現場は日中に撮影し、落ち着いて明るい場所として見せてください。黄と黒の警告帯を、精密な細い罫線として使ってください。

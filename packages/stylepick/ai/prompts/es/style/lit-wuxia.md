@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta con tinta y verdes apagados, óxido y gris piedra: un bosque de bambú doblado por el viento, una posada junto al camino con un mástil para banderas, picos envueltos en niebla y un puente de cuerdas. Sugiere movimiento en lugar de combate: hojas arrastradas de lado, el borde de una capa que sale del encuadre y una larga diagonal de viento. Combina un elemento quieto con uno veloz.
 
-## Como detalle
+## Como acento
 Toma solo bambú u hojas barridos por una diagonal tajante de viento.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Reduce el motivo a una o dos siluetas planas, como un búho con las plumas desplegadas, un cuervo, una foca o un caribú, e imprímelas como desde un bloque de piedra tallada: negro sólido con una película de tinta ligeramente moteada. Añade uno o dos colores suaves con plantilla, azul apagado, óxido o verde salvia, aplicados con pincel a través de papel recortado y con bordes suaves. Convierte las plumas y el pelaje en formas planas repetidas, no en textura. Deja al menos la mitad de la hoja como papel fibroso en blanco.
 
 ## Como acento

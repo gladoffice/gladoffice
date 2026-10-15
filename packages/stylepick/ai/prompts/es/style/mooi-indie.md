@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Compón una vista tranquila de postal: un volcán cónico en el horizonte, arrozales en terrazas que desciendan en verdes vivos, cocoteros enmarcando un lado y un río o estanque tranquilo que refleje el cielo. Usa un sol matinal dorado y suave, con cielo azul pálido y unas pocas nubes. Pinta con óleo liso, degradados suaves y sin contrastes dramáticos. Sitúa el motivo en el plano medio, pequeño y armonioso.
 
-## Como detalle
+## Como acento
 Toma solo un volcán cónico sobre arrozales verdes escalonados.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 劇場の場面のように主題を配置してください。明確な前景、主要形態の均衡した三角形、列柱や垂れ幕の背景にしてください。各素材は磨かれた正確さで描き、大理石の筋、鋭い光沢の絹のひだ、古色のある青銅を表現してください。筆跡はすべてぼかし、ニスを塗った磁器のような表面にしてください。光は左上からの冷たい銀色、影は暖かな茶色にしてください。文字用に静かな壁面を1つ残してください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 裸体、見える筆跡、スケッチ風の縁、現代の物体、平坦なグラフィックの色。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Academic salon painting of {subject}: porcelain-smooth invisible brushwork, theatrical staged composition, archaeologically exact marble, silk and bronze props, cool silvery daylight, polished varnish. No text, no logos, no nudity, no faces.`

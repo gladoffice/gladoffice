@@ -21,5 +21,5 @@ Iconos de carrito, familias sonrientes con carros llenos, estrellas en cada prod
 ## Plantilla de prompt de imagen
 `Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Diseña etiquetas de estantería y tarjetas de precio como sistema central y reutilízalas en línea; agrupa por temporada con el origen local de cada artículo; fotografía los productos frescos de frente y en filas, como un puesto de mercado.

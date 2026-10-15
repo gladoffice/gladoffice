@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Simplifica el motivo en formas geométricas infantiles: casas cuadradas con tejados triangulares, colinas verdes redondas, un sol de rayos rectos y aves dibujadas con dos curvas. Rellena cada forma con un único color plano y vivo, rojo, amarillo, azul cielo, verde o rosa, y perfila todo con una línea negra uniforme. Apila la escena en niveles sobre una pequeña tabla de pino o tapa de caja, con el cielo arriba y dentro de un fino marco de color. Sin sombreado ni perspectiva; deja ver una pequeña franja de veta de madera.
 
 ## Como acento

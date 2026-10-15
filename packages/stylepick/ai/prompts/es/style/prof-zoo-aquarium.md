@@ -18,7 +18,7 @@ Toma solo los pictogramas de siluetas animales o el azul del acuario.
 ## Evita
 Animales de caricatura con ojos grandes y sonrisas, caminos de huellas por todas partes, letras de estilo selvático, animales con sombreros.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Zoo and aquarium visual style showing {subject}: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, illustrated park map in leafy greens. No text, no logos, no human faces.`
 
 ## Más allá de lo convencional

@@ -9,7 +9,7 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Trabaja sobre terciopelo negro o rojo profundo. Recorta cada animal, árbol o flor en tela, acolcha la pieza para que sobresalga en relieve, perfílala con hilo de oro o plata sujeto con puntadas y cúbrela de lentejuelas superpuestas y pequeñas cuentas de vidrio. Dispón las formas en un solo friso con un borde de volutas de cuentas. Deja ver el terciopelo entre las formas, aproximadamente un tercio de la superficie.
 
 ## Como acento

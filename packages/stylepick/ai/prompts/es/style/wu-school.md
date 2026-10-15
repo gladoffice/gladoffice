@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Usa un formato de rollo colgante alto y estrecho y apila la escena hacia arriba: muro de jardín y rocas abajo, un pabellón entre pinos en el centro y colinas suaves y bruma arriba. Dibuja con líneas de tinta finas, secas y uniformes; sombrea las rocas con breves trazos de textura. Tiñe suavemente con aguadas de ocre pálido y azul verdoso; nunca uses color pleno. Mantén un ambiente sereno y ordenado, con pasos claros de papel vacío entre las capas.
 
-## Como detalle
+## Como acento
 Toma solo un formato alto y estrecho con aguadas pálidas de ocre y azul verdoso.
 
 ## Evita

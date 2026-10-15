@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dobla un solo alambre de acero oscuro siguiendo el contorno tridimensional del motivo, con pocas líneas interiores y algunos cruces donde el alambre pase detrás de sí mismo. Cuélgalo a una distancia del ancho de una mano de una pared blanca e ilumínalo de un lado para que una sombra nítida dibuje el motivo una segunda vez, desplazado y ligeramente deformado. La escultura ocupa alrededor de un tercio del encuadre; el resto queda como pared vacía.
 
-## Como detalle
+## Como acento
 Toma solo un contorno de alambre con su sombra proyectada.
 
 ## Evita

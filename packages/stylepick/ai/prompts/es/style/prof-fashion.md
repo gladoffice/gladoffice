@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Usa blanco o negro como fondo con un acento estacional. Combina una fuente de exhibición muy grande, a menudo una serif de alto contraste o una grotesca compacta, con pies de foto diminutos; la diferencia de tamaño es la clave. Las fotos van a sangre o muy recortadas, mostrando tela, corte y movimiento. Deja zonas enteras vacías y permite que una imagen o una palabra llene una página.
+Usa blanco o negro como fondo con un acento estacional. Combina una tipografía de titulares muy grande, a menudo una serif de alto contraste o una grotesca compacta, con pies de foto diminutos; la diferencia de tamaño es la clave. Las fotos van a sangre o muy recortadas, mostrando tela, corte y movimiento. Deja zonas enteras vacías y permite que una imagen o una palabra llene una página.
 
 ## Como acento
 Toma solo el salto extremo de tamaño tipográfico con una imagen de gran tamaño.
@@ -21,5 +21,5 @@ Filas de fotos de pasarela, degradados de oro rosa, caligráficas para dar elega
 ## Plantilla de prompt de imagen
 `Fashion editorial visual style showing {subject}: oversized studio photograph with hard directional light, fabric texture and drape in sharp detail, stark white and black with one saturated accent, extreme scale contrast, vast negative space. No text, no logos, no real designer marks, no faces.`
 
-## Más allá de lo habitual
-Muestra el proceso de creación: piezas de patrón, pruebas de vestuario, muestras prendidas a un tablero; cambia un solo elemento por temporada, el acento o la fuente de exhibición, y conserva la retícula; fotografía ropa en perchas o en el suelo como naturalezas muertas.
+## Más allá de lo convencional
+Muestra el proceso de creación: piezas de patrón, pruebas de vestuario, muestras prendidas a un tablero; cambia un solo elemento por temporada, el acento o la tipografía de titulares, y conserva la retícula; fotografía ropa en perchas o en el suelo como naturalezas muertas.

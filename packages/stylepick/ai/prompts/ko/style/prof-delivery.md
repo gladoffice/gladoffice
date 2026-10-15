@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 강렬한 색 하나와 점선 경로만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 모든 것 뒤의 속도선, 로켓과 번개 아이콘, 카메라를 보며 활짝 웃는 배달원, 만화 날개가 달린 배달 상자.
 
 ## 이미지 프롬프트 템플릿
 `Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 정육면체 가방이나 포장 테이프 형태를 메인 그래픽으로 쓰세요. 배달원 시점에서 실제 거리를 보여주고 대기 시간은 회전 표시 대신 차분한 진행선으로 바꾸세요.

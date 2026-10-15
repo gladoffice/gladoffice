@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja el interior de una tienda redonda de fieltro desde una altura de ojos baja. La pared es una celosía entrecruzada de finas varas curvas de sauce pintadas de rojo o naranja; decenas de varas curvas y esbeltas suben hasta una corona redonda de madera por la que entra un disco de luz diurna. Bandas tejidas con zigzags rojos, ocres y negros rodean la celosía. Detrás hay fieltro crema y en el suelo una alfombra de fieltro. Deja despejado el centro para que la geometría radial se lea con claridad.
 
-## Como detalle
+## Como acento
 Toma solo las varas radiales y la corona redonda como marco circular.
 
 ## Evita

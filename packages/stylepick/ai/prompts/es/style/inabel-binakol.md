@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Teje la imagen como un campo de bloques cuadrados, cada uno lleno de cuadrados concéntricos y zigzags escalonados que cambian de orientación de un bloque a otro, de modo que la tela parezca girar. Usa un único color oscuro, índigo, rojo o negro, sobre algodón blanco, ocupando cada color aproximadamente la mitad de la superficie. Construye cada línea con pequeños escalones de la cuadrícula del tejido. Coloca los bloques borde con borde y una franja lisa a lo largo de un lado. Muéstralo como un textil doméstico contemporáneo: una manta, un camino de mesa o una toalla.
 
 ## Como acento

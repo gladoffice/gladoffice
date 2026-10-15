@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja flores y hojas a escala gigante, con una sola flor de hasta un metro de ancho, como formas redondeadas y sueltas sin contorno ni sombreado. Imprímelas en plano en tres o cuatro colores saturados, por ejemplo rojo, negro y amarillo, sobre algodón blanco que conserve al menos un tercio de la superficie. Deja que los bordes tiemblen un poco y que los colores se superpongan ligeramente donde se unen las pantallas. Repite el motivo con un módulo grande y sencillo.
 
-## Como detalle
+## Como acento
 Toma solo una flor enorme de un único color plano saturado.
 
 ## Evita

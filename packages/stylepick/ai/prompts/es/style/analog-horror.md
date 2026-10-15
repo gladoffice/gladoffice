@@ -16,7 +16,7 @@ Encuadra un lugar corriente y vacío, como una sala, un pasillo, un estacionamie
 Toma solo una banda de ruido de tracking VHS en el borde inferior.
 
 ## Evita
-Evita el gore, los monstruos a plena vista, el glitch digital limpio, los colores vivos saturados y los textos de advertencia legibles.
+El gore, los monstruos a plena vista, el glitch digital limpio, los colores vivos saturados y los textos de advertencia legibles.
 
 ## Plantilla de prompt de imagen
 `Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`

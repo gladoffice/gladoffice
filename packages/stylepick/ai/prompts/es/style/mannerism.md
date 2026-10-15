@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Alarga jarrones, columnas, tallos y paños hasta aproximadamente el doble de su altura natural y retuércelos en una curva en S; alarga objetos y arquitectura, no cuerpos. Apiña todo en un espacio poco profundo, con un suelo muy inclinado y una perspectiva que no encaje. Usa colores tornasolados, telas que pasen de rosa a verde mar o de limón a lila, bajo una luz fría y dura. Mantén las superficies lisas, casi esmaltadas.
 
-## Como detalle
+## Como acento
 Toma solo una forma alargada y retorcida cuyo color cambie entre los pliegues.
 
 ## Evita

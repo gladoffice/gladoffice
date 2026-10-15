@@ -24,5 +24,5 @@ tier: full
 ## 画像生成プロンプトのテンプレート
 `Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
 
-## 実装上の注意
-画像はラスター画像にしてください。UIには純黒とオフホワイトを使い、切り抜いたブロックを`transform: rotate(-1deg)`で回転させ、トナーの斑点のビットマップを重ねてください。タイプライター風かコンデンスのグロテスク体が合います。赤のアクセントは最大一色にしてください。
+## コードに関する注意
+画像は必ずラスター画像にしてください。UIには純黒とオフホワイトを使い、切り抜いたブロックを`transform: rotate(-1deg)`で回転させ、トナーの斑点のビットマップを重ねてください。タイプライター風かコンデンスのグロテスク体が合います。赤のアクセントは最大一色にしてください。

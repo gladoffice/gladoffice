@@ -18,5 +18,5 @@ Toma solo un borde dentado de triángulos rojos, negros y blancos.
 ## Evita
 Telas estampadas, paletas pastel, uniones perfectas a máquina, degradados, escenas figurativas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una naturaleza salvaje que empequeñezca al espectador: acantilados azotados por tormentas, una ruina bajo la luna, un árbol solitario en un peñasco y niebla en un valle. La luz atraviesa las nubes en una sola mancha suave. Usa pinceladas de óleo sueltas, grises azulados profundos y luces cálidas de pergamino, con una pequeña torre o un árbol que permita medir la inmensidad.
 
-## Como detalle
+## Como acento
 Toma solo una mancha de luz que atraviese nubes oscuras sobre tierra salvaje.
 
 ## Evita
@@ -22,4 +22,4 @@ Paisajes bonitos de postal, colores alegres y saturados y detalle digital nítid
 `Romantic-era landscape of {subject}: wild nature at overwhelming scale, storm-torn cliffs, a moonlit ruin, mist in the valley, one patch of soft light breaking through cloud, loose oil brushwork, deep blue-greys and warm parchment highlights. No text, no logos, no faces.`
 
 ## Tono del texto
-Usa frases largas y crecientes en primera persona, dirigidas a la naturaleza o al lector como confidente. Usa pocas exclamaciones y deja que el sentimiento crezca a través de imágenes de cielo, mar y ruinas. Evita la ironía y la brevedad expeditiva empresarial. Ejemplo: Subí hasta que el valle quedó bajo mis pies como un aliento contenido, y el viento habló en una lengua más antigua que la mía.
+Usa frases largas y crecientes en primera persona, dirigidas a la naturaleza o al lector como confidente. Usa pocas exclamaciones y deja que el sentimiento crezca a través de imágenes de cielo, mar y ruinas. Evita la ironía y la sequedad expeditiva del lenguaje corporativo. Ejemplo: Subí hasta que el valle quedó bajo mis pies como un aliento contenido, y el viento habló en una lengua más antigua que la mía.

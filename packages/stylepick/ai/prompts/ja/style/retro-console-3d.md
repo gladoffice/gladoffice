@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 数百個のポリゴンで対象を作り、約64ピクセル四方の小さくぼけた、またはピクセルの見えるテクスチャを貼り、面の上で歪んで滑るようにしてください。頂点をグリッドからわずかに揺らし、陰影に規則的なディザを加え、背景を灰色か濁った青に飲み込む濃い遠景フォグを使ってください。約320×240でレンダリングしてから拡大してください。照明はフラットにするか、頂点カラーに焼き込んでください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 鮮明な現代的シェーディング、高解像度テクスチャ、リアルタイム反射、識別可能なゲームキャラクターやゲーム機のブランド、滑らかにアンチエイリアス処理した縁。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`

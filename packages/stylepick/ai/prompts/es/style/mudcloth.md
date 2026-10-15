@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Forma la tela con tiras estrechas de algodón tejido a mano unidas con costuras visibles. Tíñela de marrón oscuro y deja los motivos en crema, como si hubieras aplicado barro a su alrededor. Divide la superficie en una cuadrícula de paneles rectangulares, cada uno con un motivo: hileras de puntos, cruces, zigzags, cuadrados concéntricos o rayas cortas. Dibuja cada marca a mano, con ligeras variaciones de tamaño y separación, y deja algunos paneles lisos. Limita los colores a marrón, crema, óxido y casi negro, con la trama gruesa a la vista.
 
-## Como detalle
+## Como acento
 Toma solo un panel con puntos o zigzags de color crema dibujados a mano sobre marrón oscuro.
 
 ## Evita
 Marcas vectoriales perfectamente regulares, detalles dorados y mezclas de moda boho, colores vivos, uso como disfraz.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`

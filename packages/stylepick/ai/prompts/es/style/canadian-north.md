@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Inspírate en el bosque boreal y las regiones de lagos: troncos blancos de abedul, píceas oscuras, lagos de azul frío, orillas de granito y primeras nieves. Usa lana de cuadros rojos y negros, muros de troncos aceitados, canoas de cedro, tazas esmaltadas y fieltro. La luz debe ser baja y clara, fría fuera y ámbar dentro de la cabaña. Compón con un horizonte marcado o una vista de ventana, líneas oscuras de árboles contra cielo pálido, en verde bosque, azul lago, rojo de cuadros, marrón madera y blanco nieve.
 
-## Como detalle
+## Como acento
 Toma solo los cuadros rojos y negros sobre blanco de abedul y verde de pícea.
 
 ## Evita
 Banderas de hoja de arce y alces de caricatura, motivos indígenas o tótems, alojamientos lujosos y brillantes y naranja otoñal sobresaturado.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`

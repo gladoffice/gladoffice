@@ -9,7 +9,7 @@ finish: [chrome]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 1950〜60年代が想像した未来を描いてください。フィンのあるクロームのロケット、バブルドーム、モノレール、ブーメラン形の屋根、そら豆形のテーブルを使ってください。曲線は滑らかで楽観的にし、決して鋭く攻撃的にしないでください。空はピーチからティールへの明るいパステルグラデーションにしてください。ガッシュのような明快なベタ面とクロームの鮮明なハイライトで描き、日差しがあり整然とした清潔な場面にしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 ディストピアの汚れ、黒地のネオン、現代的で洗練されたガラス、シンセウェーブの紫から青のグラデーション。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`

@@ -9,10 +9,10 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Representa el tema como una fundición de latón amarillo a la cera perdida. Cubre las superficies con granulado de pequeñas cuentas y rodea la pieza con cordones retorcidos y bandas espirales en alto relieve. Deja pátina marrón oscura en cada hueco y pule los bordes elevados hasta obtener un brillo cálido, para que cada forma tenga al menos tres tonos de metal. Mantén formas robustas y algo irregulares, sin planos lisos mecanizados. Usa una luz cálida sobre fondo oscuro.
 
-## Como detalle
+## Como acento
 Toma solo una banda de latón granulado con un cordón retorcido en relieve.
 
 ## Evita

@@ -18,5 +18,5 @@ Toma solo un haz de trazos de color cruzados que se abran en abanico desde una z
 ## Evita
 Curvas y fusiones suaves, objetos sólidos reconocibles, textura uniforme por toda la superficie, colores pastel, fondo blanco.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`

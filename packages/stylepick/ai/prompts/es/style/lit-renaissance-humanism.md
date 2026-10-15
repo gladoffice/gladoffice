@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta un estudio tranquilo iluminado por una ventana lateral: infolios abiertos, un globo, compases de latón, una esfera armilar y un reloj de arena. Construye la habitación con perspectiva estricta de un punto de fuga, las baldosas dirigidas a él y arcos clásicos fuera de la ventana. Mantén colores cálidos y terrosos y modela por completo cada objeto con bordes nítidos.
 
-## Como detalle
+## Como acento
 Toma solo la perspectiva exacta de un punto de fuga o un instrumento de latón sobre un escritorio.
 
 ## Evita

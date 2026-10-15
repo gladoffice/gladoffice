@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dobla el papel en tres franjas y dibuja cada una como si la hiciera una mano distinta que no pudiera ver las otras; únelas solo en los pliegues: una lámpara se transforma en una escalera que termina en aletas de pez. Usa trazos automáticos rápidos a pluma, sin correcciones, y una mancha plana de azul o bermellón. Mantén visibles los pliegues y el fondo liso.
 
-## Como detalle
+## Como acento
 Toma solo un pliegue visible donde se unan dos dibujos sin relación.
 
 ## Evita

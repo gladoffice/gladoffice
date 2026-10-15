@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra objetos cotidianos hechos a mano en uso: gres con esmaltes espesos que chorreen, platos decorados con engobe, teteras con esmalte de hierro, algodón índigo con patrones estarcidos o ikat, cuencos de madera lacada, cestas tejidas y muebles sencillos. Las superficies deben conservar la mano: bordes irregulares, gotas de esmalte, marcas del horno y aristas gastadas. Usa luz diurna suave de una ventana lateral. Limita los colores a índigo, marrón hierro, gris ceniza, avena y negro, con unos pocos objetos separados sobre una mesa de madera.
 
-## Como detalle
+## Como acento
 Toma solo un patrón estarcido índigo o un borde de esmalte marrón chorreante.
 
 ## Evita

@@ -16,7 +16,7 @@ Dibuja con líneas finas de tinta y construye el tono con numerosas aguadas gris
 Toma solo una banda oscura de follaje densamente superpuesto como cenefa.
 
 ## Evita
-Evita el cielo vacío o las zonas en blanco, los colores vivos turísticos, una gran figura central y las escenas de templos o deidades.
+El cielo vacío o las zonas en blanco, los colores vivos turísticos, una gran figura central y las escenas de templos o deidades.
 
 ## Plantilla de prompt de imagen
 `Balinese Batuan-style painting showing {subject}: ink and tempera on cloth, every inch filled with layered foliage, rice terraces and animals, many grey ink-wash layers building dark dense tones, small pale highlights, flat high viewpoint. No text, no logos, no deities, no temple scenes, no close-up faces.`

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra una ciudad ordenada entretejida con la naturaleza: edificios blancos bajos con azoteas plantadas, jardines en terrazas, canales, paseos sombreados y un trazado radial o en retícula visto desde algo arriba. Usa luz matinal brillante, sombras suaves y una paleta de blanco, verde hoja, azul agua y trigo pálido. Mantén todo limpio y espacioso, con aire entre los edificios.
 
-## Como detalle
+## Como acento
 Toma solo arquitectura blanca con azoteas plantadas bajo una luz matinal brillante.
 
 ## Evita

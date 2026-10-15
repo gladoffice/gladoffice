@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Construye el patrón sobre una retícula trazada con compás: divide un círculo en 8, 10 o 12 partes, dibuja polígonos estrellados y rosetas a partir de esos puntos y tesélalos borde con borde sin huecos. Haz que las bandas pasen alternativamente por encima y por debajo en los cruces. Represéntalo como piezas de zellige recortadas con juntas finas o como yeso tallado. Usa como máximo cuatro colores, normalmente turquesa, cobalto, blanco y ocre. Mantén una simetría exacta y deja que el patrón continúe más allá de todos los bordes.
 
 ## Como acento

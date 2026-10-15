@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta sobre papel hanji texturado con colores minerales planos y opacos: rojo, verde malaquita, ocre y azul azurita. Delimita las formas con líneas de tinta firmes y añade poco sombreado. Elige motivos como peonías, un tigre con una urraca, carpas, lotos o libros apilados y dibújalos con humor amable: ojos desmesurados, rayas torcidas y objetos vistos desde varios ángulos a la vez. Organízalos en una composición decorativa casi simétrica que llene la mayor parte de la hoja, sobre un fondo de papel pálido.
 
-## Como detalle
+## Como acento
 Toma solo un motivo popular plano y perfilado, como una peonía, en rojo y verde minerales.
 
 ## Evita

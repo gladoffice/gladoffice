@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 表現の方法
+## 表現方法
 すべてを滑らかで精密な写実で描き、そこから論理を崩してください。物体が浮かび、溶け、大きさを変え、あり得ない場所に現れるようにしてください。ティーポットが空に向かって注ぎ、家がカップの上に立ち、小道が雲へと続きます。落ち着いた丁寧な描写で、不可能を現実らしく見せてください。奇妙な出来事は1枚につき1〜2件にし、10件も入れないでください。
 
 ## 質感と構図
@@ -18,11 +18,11 @@ tier: full
 ## アクセントとして
 補助画像に長い落ち影、または浮遊する物体1つだけを取り入れてください。
 
-## 避けるもの
+## 避けること
 無作為な物体の混沌とした山、流血表現、グロテスクな身体、カートゥーン調、騒がしい質感、人物や顔。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
 
-## コード実装の注意点
+## コードに関する注意
 画像には必ず生成したラスター画像を使ってください。十分な余白のある落ち着いた広々としたレイアウト、控えめなセリフ体、空から抽出した配色を使ってください。UIは動かさず、奇妙さは画像に担わせてください。

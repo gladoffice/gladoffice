@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 色糸、重く不透明な布、パイナップル繊維の地布を隠す均一な機械製レースの質感、その布を着た人物。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`

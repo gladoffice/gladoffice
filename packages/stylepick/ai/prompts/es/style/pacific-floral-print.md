@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Estampa flores y hojas grandes, hibisco, frangipani y árbol del pan, como siluetas planas con unas pocas nervaduras blancas. Usa un color de fondo intenso, rojo, azul marino, verde azulado o naranja, y uno o dos colores de impresión, normalmente blanco más otro. Traza una o dos franjas lisas en contraste a lo largo de los bordes. Deja que las flores se superpongan y salgan de la tela, como en una pieza para envolver el cuerpo. Mantén una ligera expansión de tinta y la trama del algodón visible.
 
-## Como detalle
+## Como acento
 Toma solo una silueta blanca sobredimensionada de hibisco o frangipani sobre un color intenso.
 
 ## Evita
 Flores fotográficas, degradados neón, loros y copas de cóctel, más de tres colores.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Pacific island floral print fabric showing {subject}: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold flat colours on cotton, slight ink spread at the edges. No text, no logos, no people, no faces.`

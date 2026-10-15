@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Teje un fondo basto de fibras de hoja de hana en beige natural. Construye cada motivo con pequeños escalones cuadrados, como en papel cuadriculado: filas de aves y elefantes estilizados, rombos, meandros escalonados y bordes de pequeños triángulos. Organízalos en bandas horizontales separadas por franjas lisas, con una banda central más ancha. Usa negro y rojo tierra sobre beige, nada más. Muestra el relieve del tejido y los bordes irregulares del telar manual.
 
-## Como detalle
+## Como acento
 Toma solo una banda escalonada de pequeños pájaros negros y rojos sobre beige.
 
 ## Evita

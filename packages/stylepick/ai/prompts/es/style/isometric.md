@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Dibuja sobre una retícula isométrica con ejes a 30 grados y sin punto de fuga, de modo que los bordes paralelos sigan paralelos y nada disminuya con la distancia. Da a cada objeto tres tonos planos bajo una única luz: parte superior clara, cara izquierda media y cara derecha oscura. Monta la escena sobre una losa flotante o una habitación en corte, con bordes limpios y sin contornos. Usa cinco o seis colores suaves sobre un fondo liso. Convierte los temas centrados en personas en una habitación o un lugar de trabajo. En SVG, usa pocas formas y comprueba su renderizado.
 
 ## Como acento

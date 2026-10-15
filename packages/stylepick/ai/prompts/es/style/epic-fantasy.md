@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta un paisaje de matte painting a escala enorme: montañas escarpadas, cascadas, una ciudadela sobre un acantilado y bosques que retrocedan hacia el azul atmosférico. Coloca un pequeño puente o una torre en primer plano para que el territorio parezca inmenso. Usa una sola fuente de luz mágica, un haz dorado entre nubes o un brillo tenue desde una ruina, frente a un entorno más frío. Mantén el detalle rico, pero deja que la bruma simplifique la lejanía en tres o cuatro planos de valor.
 
-## Como detalle
+## Como acento
 Toma solo un haz de luz dorada que atraviese las nubes e ilumine un paisaje lejano.
 
 ## Evita

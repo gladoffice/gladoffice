@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 カラフルなバブル文字のグラフィティ、文字や単語、実在するタグやクルーの署名、ルーン記号、3D効果、清潔な白壁、アニメのキャラクター。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`

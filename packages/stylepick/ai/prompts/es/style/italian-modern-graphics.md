@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Reduce el motivo a unas pocas formas planas, círculos, barras y un arco marcado, superpuestas donde sus colores se combinan. Limita la paleta a tres o cuatro colores: bermellón y negro sobre blanco roto, con ocre o azul como tercer color. Desplaza la forma principal fuera del centro y deja al menos la mitad de la hoja vacía. Añade un toque de humor visual, como una forma que pueda leerse de dos maneras. Compón cualquier texto con tipografía grotesca por separado en la maquetación.
 
 ## Como acento

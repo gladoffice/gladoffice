@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra un algodón muy fino, casi transparente, que deje pasar la luz y ver la capa inferior. Teje pequeños motivos opacos: ramitas florales sobre una retícula diagonal, enredaderas delgadas que asciendan a cuarenta y cinco grados, un borde y un panel final más densos. Deja cada motivo ligeramente elevado y separado. Mantén al menos dos tercios de la tela transparentes. Usa blanco, gris pálido o índigo suave para el fondo; blanco, azul grisáceo o dorado apagado para los motivos.
 
 ## Como acento

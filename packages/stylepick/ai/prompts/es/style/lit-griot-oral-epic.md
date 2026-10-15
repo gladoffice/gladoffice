@@ -21,5 +21,5 @@ Figuras disfrazadas, máscaras, clichés de safari, patrones tribales genéricos
 ## Plantilla de prompt de imagen
 `Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
 
-## Voz del texto
+## Tono del texto
 Interpretación oral: dirígete directamente a los oyentes, repite un breve estribillo y alterna narración y respuesta, con un proverbio en cada giro; usa episodios seculares inventados sin nombres personales, pretensiones de linaje ni fórmulas rituales. Evita la rigidez escrita. Ejemplo: Escuchen: el camino llevó nuestra pregunta hasta el río, y la respuesta volvió con la lluvia.

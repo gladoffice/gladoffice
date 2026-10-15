@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Amuebla una habitación de techo alto con madera lacada oscura y ratán trenzado: un sillón de plantador, un armario bajo, un biombo. Coloca baldosas de cemento con motivos en verde apagado, ocre y negro. Usa paredes ocres o crema; deja que las contraventanas de lamas proyecten finas franjas de luz sobre el suelo. Añade un ventilador de techo, una palmera en maceta y una o dos piezas de celadón. Mantén el espacio despejado, con una cuarta parte del suelo libre.
 
 ## Como acento

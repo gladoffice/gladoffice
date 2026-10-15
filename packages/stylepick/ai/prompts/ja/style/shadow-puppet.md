@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 表現の仕組み
+## 表現方法
 すべての物を薄く半透明の革の平たい切り抜きにし、少数の強い色で染め、光を通す精緻な透かし模様を開けてください。部品は見える鋲でつなぎ、動けそうにしてください。すべてを横向きにし、後ろから暖かい光で照らした幕に押し当て、色が光り、穴が輝くようにしてください。
 
 ## 質感と構図
@@ -18,11 +18,11 @@ tier: full
 ## アクセントとして
 後ろから照らした透かし模様の縁飾りだけを1つ取り入れてください。
 
-## 避けるもの
+## 避けること
 写実的な3D、正面向きの人間の顔、文字や印章、1枚の部品内の滑らかなグラデーション、透けない不透明な部品。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
 
-## コードの注意点
+## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。非常に暗い暖色の地を使い、画像の背後に暖かい光を添えてください。ここでは控えめな放射状グラデーションを使っても構いません。琥珀色と赤をアクセントにし、カリグラフィー風か古典的な見出し書体を合わせてください。UIの部品は平面にし、影をつけないでください。

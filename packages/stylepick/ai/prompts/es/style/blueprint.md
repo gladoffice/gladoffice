@@ -15,14 +15,14 @@ Dibuja el tema como un dibujo técnico: líneas blancas finas y uniformes sobre 
 ## Textura y composición
 Usa dos o tres grosores: grueso para contornos, medio para detalles y muy fino para construcción. Puede haber una cuadrícula tenue bajo el dibujo. El papel puede mostrar un ligero moteado y marcas de pliegues. Organiza varias vistas del tema a la derecha, alineadas sobre ejes comunes, y deja una zona despejada a la izquierda para el texto.
 
-## Como detalle
+## Como acento
 Toma solo unas pocas líneas de cota o una cuadrícula tenue detrás de una sección.
 
 ## Evita
 Texto o números legibles dentro del dibujo, sombreado, colores distintos del blanco y el azul, líneas descuidadas a mano alzada y cuadrículas decorativas sin dibujo.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
 
-## Notas de implementación
+## Notas de código
 Este estilo se adapta bien a SVG: trazos blancos de dos o tres grosores fijos, sin rellenos y alineados a una cuadrícula. Mantén cada dibujo por debajo de 60 trazados y revísalo después de renderizarlo. Usa azul intenso de fondo, blanco roto para el texto y una tipografía monoespaciada solo para medidas y datos.

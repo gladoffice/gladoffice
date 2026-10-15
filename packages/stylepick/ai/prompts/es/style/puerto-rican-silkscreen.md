@@ -18,5 +18,5 @@ Toma solo dos tintas terrosas superpuestas con un ligero desplazamiento de regis
 ## Evita
 Lemas y emblemas políticos, tintas fluorescentes, semitonos fotográficos, alineación digital perfecta, clichés de carteles turísticos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`

@@ -21,5 +21,5 @@ Dramatismo de tinta densa, festividad en rojo y oro, imágenes revolucionarias, 
 ## Plantilla de prompt de imagen
 `Crescent Moon school mood showing {subject}: a thin crescent moon over a quiet willowed river and an arched stone bridge, evening calm, drawn as a slim 1920s book-cover illustration with fine Art Deco lines, pale blue, silver and cream, a wide plain margin. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Estrofas regulares con versos de longitud uniforme, rimados y musicales; una primera persona romántica y suave que se dirige a un ser amado o a un lugar, con un ligero toque occidental. Evita los eslóganes y el habla áspera. Ejemplo: La barca avanza despacio y no digo nada; el río lo dice por mí.

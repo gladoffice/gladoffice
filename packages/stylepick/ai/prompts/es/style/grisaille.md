@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Pinta solo en grises, desde un casi blanco cálido hasta un gris sombra profundo, con al menos seis niveles distintos. Modela cada forma como tallada en piedra clara: una luz arriba a la izquierda, luces nítidas en los bordes elevados y sombras proyectadas suaves en los huecos. Sitúa al sujeto en un nicho pintado poco profundo con moldura, para que se perciba como relieve y no como fotografía, sobre un fondo liso gris medio.
+Pinta solo en grises, desde un casi blanco cálido hasta un gris tierra de sombra profundo, con al menos seis niveles distintos. Modela cada forma como tallada en piedra clara: una luz arriba a la izquierda, luces nítidas en los bordes elevados y sombras proyectadas suaves en los huecos. Sitúa al sujeto en un nicho pintado poco profundo con moldura, para que se perciba como relieve y no como fotografía, sobre un fondo liso gris medio.
 
 ## Como acento
 Toma solo un panel en relieve gris piedra como inserto enmarcado.

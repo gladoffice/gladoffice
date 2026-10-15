@@ -21,5 +21,5 @@ Paraguas sobre familias, escudos y candados, familias sonrientes en sofás blanc
 ## Plantilla de prompt de imagen
 `Insurance visual style showing {subject}: soft morning daylight in a lived-in home, rounded forms, warm cream ground with calm deep blue and peach accents, gentle textures of fabric and wood, generous negative space. No text, no logos, no umbrellas, no shields, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Explica la cobertura con objetos reales fotografiados en casa, cada uno con su límite al lado; dibuja una reclamación como una breve cronología ilustrada; usa una línea suave dibujada a mano para los diagramas en lugar de iconos de banco de imágenes.

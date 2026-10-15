@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 自転車のチェーンの縁取り、歯車のアイコン、モーションブラーのあるレーサー、山の夕焼け。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

@@ -18,7 +18,7 @@ Toma solo una portada cuadrada grande con un número de catálogo pequeño debaj
 ## Evita
 Auriculares, vinilos girando, ondas sonoras, barras de ecualizador, micrófonos, neón sobre negro para todos los géneros.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
 
 ## Más allá de lo convencional

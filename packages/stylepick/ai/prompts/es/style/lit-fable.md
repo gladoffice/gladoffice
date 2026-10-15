@@ -21,5 +21,5 @@ Mascotas de dibujos animados adorables, animales vestidos de personas, fondos re
 ## Plantilla de prompt de imagen
 `Fable illustration of {subject}: two or three simple animal characters in one clear moral situation, crisp woodcut-like black line with flat earth-tone fills, plain cream background, single centered scene. No text, no logos, no clothes on animals, no human faces.`
 
-## Voz del texto
+## Tono del texto
 Frases cortas y sencillas en pasado y tercera persona; un planteamiento, un giro y una última línea que sugiera la lección sin predicar. Ejemplo: La cabra construyó la cerca más alta del valle y pasó el verano sola dentro.

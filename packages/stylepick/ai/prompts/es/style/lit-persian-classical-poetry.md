@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una rama de rosal y un ruiseñor de cerca, como en un estuche para plumas de papel maché lacado: fondo rojo sangre de buey o casi negro, pétalos en veladuras rosas translúcidas con finos toques blancos, hojas verde apagado y nervaduras doradas finas. Centra el motivo dentro de un borde oscuro liso, bajo un barniz cálido brillante con un craquelado leve. Sin paisaje, perspectiva de jardín ni márgenes de manuscrito.
 
-## Como detalle
+## Como acento
 Toma solo una rama de rosal con un pájaro pequeño sobre un fondo lacado oscuro.
 
 ## Evita

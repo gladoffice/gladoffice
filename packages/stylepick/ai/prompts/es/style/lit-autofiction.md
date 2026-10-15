@@ -21,5 +21,5 @@ Composiciones cenitales estilizadas, resplandor de la hora dorada, iluminación 
 ## Plantilla de prompt de imagen
 `Autofiction mood showing {subject}: an ordinary rented flat, a cluttered desk with a phone face down, an open notebook with blank pages and a half-eaten meal, a window onto an unremarkable street, flat daylight like a casual phone snapshot, slightly off-level framing, muted everyday colours. No text, no letters, no numerals, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Una primera persona muy cercana al autor, presente y párrafos cortos que derivan hacia el ensayo, con franqueza sobre dinero, cuerpo y dudas, a veces comentando la propia escritura. Evita el melodrama y los giros de trama perfectamente resueltos. Ejemplo: Escribo esto en la mesa de la cocina, porque el escritorio se ha convertido en el lugar donde fracaso.

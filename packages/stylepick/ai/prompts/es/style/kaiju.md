@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra la escena como un plató de cine, no como destrucción realista. Construye la ciudad con maquetas de uniones visibles y coches, tanques y tendidos eléctricos con cierto aire de juguete. Haz que la criatura sea un traje voluminoso de diseño original, con piel gomosa, crestas y una cola pesada. Añade efectos prácticos: humo que se arremolina, chispas de cables y yeso que se desmorona. Ilumina desde arriba como en un plató, con luz algo plana, y termina con grano de película en color de los años sesenta y saturación atenuada.
 
 ## Como acento

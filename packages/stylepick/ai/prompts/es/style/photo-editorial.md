@@ -15,13 +15,13 @@ Fotografía objetos reales con luz diurna lateral, normalmente de una ventana a 
 ## Textura y composición
 Deja tranquilo un lado del encuadre, una pared o mesa en sombra, para colocar texto. Las sombras son suaves y se alejan de la luz. Dispón los objetos como alguien los dejaría, sin una fila perfecta; superponlos un poco para dar profundidad. Mantén horizontal el horizonte o borde de la mesa. Recorta lo suficiente para que el motivo ocupe unos dos tercios del encuadre.
 
-## Como detalle
+## Como acento
 Toma solo la luz lateral suave y los primeros planos de materiales reales para una imagen secundaria.
 
 ## Evita
 HDR, color sobresaturado, sonrisas preparadas de banco de imágenes, grandes círculos de bokeh, destellos de lente, viñetas intensas y nitidez de delante a atrás.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
 
 ## Notas de código

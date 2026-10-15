@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra una celosía tallada en una sola losa de arenisca roja o mármol blanco, del grosor del ancho de una mano, perforada con un patrón repetido de hexágonos, estrellas de ocho puntas o tracería vegetal, con huecos y barras de anchura similar. Una luz intensa desde atrás proyecta el patrón como sombra nítida sobre el suelo o la pared. Usa un marco sencillo, arqueado o rectangular. Mantén el resto tranquilo: piedra desnuda y una única dirección de luz.
 
 ## Como acento

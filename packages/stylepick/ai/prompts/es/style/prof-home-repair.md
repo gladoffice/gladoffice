@@ -21,5 +21,5 @@ Técnicos de reparaciones de dibujos animados con una llave inglesa, iconos de m
 ## Plantilla de prompt de imagen
 `Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra de cerca una buena reparación, como una línea de silicona limpia o un cuadro eléctrico ordenado; usa cintas métricas, marcas de lápiz y cinta de enmascarar como gráficos; fotografía la furgoneta y el trabajo terminado con la misma luz honesta.

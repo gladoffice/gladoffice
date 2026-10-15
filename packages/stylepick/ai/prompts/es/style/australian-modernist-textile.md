@@ -16,7 +16,7 @@ Dibuja el motivo como formas planas contundentes con unas pocas líneas interior
 Toma solo una planta autóctona estilizada en una única tinta plana.
 
 ## Evita
-Evita el detalle botánico, los degradados, más de tres colores, los clichés de recuerdos de canguros y los patrones de puntos.
+El detalle botánico, los degradados, más de tres colores, los clichés de recuerdos de canguros y los patrones de puntos.
 
 ## Plantilla de prompt de imagen
 `1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye muros con bloques tallados de toba volcánica en rosa, albaricoque y rosado, con un tono ligeramente distinto por bloque para que se lean las juntas. Abre las fachadas con profundas galerías de arcos de medio punto que proyecten sombras sólidas. Talla frisos poco profundos a lo largo de las cornisas y alrededor de los vanos: geometría entrelazada, enredaderas y granadas. Ilumina con sol de montaña alto y duro para mostrar el relieve; mantén el cielo pálido y despejado y deja que una o dos paredes lisas ocupen casi todo el encuadre.
 
-## Como detalle
+## Como acento
 Toma el tono de piedra rosa albaricoque o una banda tallada en bajorrelieve.
 
 ## Evita

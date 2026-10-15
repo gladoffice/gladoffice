@@ -21,5 +21,5 @@ Mensajes morales, salones victorianos abarrotados, colores primarios vivos, pues
 ## Plantilla de prompt de imagen
 `Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases pulidas y epigramáticas que giran sobre una paradoja; una primera persona mundana, más interesada en las superficies que en las lecciones. Evita los sermones y los argumentos de venta sobre la utilidad. Ejemplo: Una taza de té es poca cosa, y precisamente por eso merece toda nuestra atención.

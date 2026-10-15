@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 蓋付きの小壺、碗、タイルに上絵付けしてください。翡翠色、赤、コバルト、黄色、黒など、対照的な3〜6色に絞り、炎形の渦巻き、斜め格子のロゼット、口縁と高台の尖った花びらなどの反復単位に詰めてください。細い輪郭線を描き、金は金彩のバリエーションにだけ使ってください。白い磁肌は細い隙間にだけ見せてください。柔らかな光で釉薬を輝かせてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 疎な模様、筆跡のない平坦なベクター塗り、パステル色、寺院や神の図像は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`

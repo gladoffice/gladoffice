@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の仕組み
+## 表現方法
 ボールペンの筆圧を感じる単純な線画として描き、アルコール謄写版の単色の紫で印刷してください。線は柔らかく少しぼけ、かすかな紫のもやをまとい、ベタ面には筋を残してください。紙の片側は濃い紫、もう片側は薄く洗われたように、不均一に退色させ、線には淡い途切れを少し入れてください。薄く安価な白い紙を少し反らせ、白い余白を多く取ってください。
 
 ## アクセントとして
 ぼやけた光輪を持つ柔らかな紫の線だけを取り入れてください。
 
-## 避けるもの
+## 避けること
 紫以外の色、くっきり鋭い線、コピー機の黒いトナーの斑点、光沢紙、洗練されたイラスト。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Spirit duplicator print of {subject}: simple hand-drawn line art in soft violet aniline ink on cheap thin white paper, fuzzy blurred edges, streaky solids, print fading unevenly across the sheet, faint gaps in the lines, lots of white. No text, no logos, no readable words.`

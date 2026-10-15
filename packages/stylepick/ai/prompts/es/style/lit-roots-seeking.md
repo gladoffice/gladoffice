@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Vuelve a la tierra: barrancos profundos de loess, viviendas excavadas en la ladera, un árbol antiguo y nudoso al borde de la aldea, un molino de piedra y un cauce seco. Talla una xilografía tosca con marcas de gubia visibles, amarillo tierra y ocre sobre negro. Deja que la tierra ocupe la mayor parte del encuadre y mantén pequeños los edificios.
 
-## Como detalle
+## Como acento
 Toma solo la textura tosca de gubia de una xilografía en amarillo tierra.
 
 ## Evita

@@ -21,5 +21,5 @@ Dioses y espíritus, escenas rituales, dragones como mascotas, tinta pálida y m
 ## Plantilla de prompt de imagen
 `Chu-style sao verse mood showing {subject}: fragrant orchids and angelica beside riverside reeds along a misty southern river, a small boat, clouds and wind drawn as swirling Chu lacquerware scrolls, vermilion and ochre lines on glossy black lacquer, sweeping curves. No text, no logos, no deities, no religious figures, no faces.`
 
-## Voz del texto
+## Tono del texto
 Versos largos con una pausa de suspiro en medio; una primera persona solitaria que vaga, se adorna con plantas aromáticas y se queja al cielo, con listas de hierbas y vuelos vertiginosos. Evita la contención. Ejemplo: Recojo la última orquídea junto al río, ay, pero el viento no quiere llevarla hacia el este.

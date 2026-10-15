@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja sobre la superficie curva de media calabaza, de corteza entre amarillo miel y marrón claro. Traza una roseta central y después bandas concéntricas de zigzags, escaleras y triángulos hacia el borde. Graba las líneas con una punta fina y oscurece algunas zonas quemándolas para obtener tres tonos: corteza, grabado pálido y marrón oscuro quemado. Puedes incluir pequeños pájaros o lagartos estilizados en las bandas. Haz que el motivo siga la curvatura.
 
-## Como detalle
+## Como acento
 Toma solo una banda concéntrica de zigzags quemados sobre amarillo miel.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 対象を少数の単純な平面形で描き、それぞれを形に沿う列の密なウールパイルで埋めてください。ループパイルとカットパイルを混ぜ、領域ごとに光沢を変え、色の境界すべてに浅い溝を刈り込んでください。彩度が高くても柔らかな5〜6色を使い、グラデーションは使わないでください。無地の床や壁を背景に、波打つ外形かほつれた裏地の縁を伴うラグまたは刺繍枠の全体を、上から見せてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 ループより小さな細部、平坦なプリントカーペットの見た目、グラデーション、形の内部の写実的な陰影。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`

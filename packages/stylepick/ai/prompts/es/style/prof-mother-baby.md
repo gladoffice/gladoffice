@@ -21,5 +21,5 @@ Cigüeñas con hatillos, rosa para niñas y azul para niños, bebés de dibujos 
 ## Plantilla de prompt de imagen
 `Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Elige un color suave inesperado, como salvia o arcilla, y abandona la codificación de género; fotografía una muselina de algodón doblada lo bastante cerca para mostrar su trama y el borde suave del pliegue; dibuja las etapas de crecimiento como una cronología serena en lugar de iconos.

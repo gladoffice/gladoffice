@@ -16,7 +16,7 @@ No uses un rectángulo. Recorta el soporte como un polígono irregular con muesc
 Toma solo una forma con muescas y ángulos en un color primario plano que rompa el marco rectangular.
 
 ## Evita
-Evita los marcos rectangulares, los degradados, la textura pictórica, la simetría y los colores pastel o apagados.
+Los marcos rectangulares, los degradados, la textura pictórica, la simetría y los colores pastel o apagados.
 
 ## Plantilla de prompt de imagen
 `Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`

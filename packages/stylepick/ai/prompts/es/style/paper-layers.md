@@ -15,13 +15,13 @@ Construye la imagen con cinco a siete hojas de cartulina de color cortadas con u
 ## Textura y composición
 La cartulina tiene una textura de fibra tenue y bordes ligeramente elevados. Ilumina de frente de manera uniforme y un poco desde arriba para que las sombras caigan hacia abajo y a un lado. Ordena las capas de claras al fondo a oscuras delante, o al revés en escenas nocturnas. Deja lisa la parte izquierda de la capa más profunda para el texto.
 
-## Como detalle
+## Como acento
 Toma solo un borde ondulado de papel recortado con sombra suave como separador de secciones.
 
 ## Evita
 Materiales brillantes, suavidad de render 3D, contornos, degradados dentro de una capa y detalles diminutos imposibles de cortar con una cuchilla.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Layered paper-cut art of {subject} made of five to seven sheets of coloured card stock with crisp cut edges, soft realistic shadows between layers creating depth, photographed straight on with even light. No text, no logos, no people, no faces.`
 
 ## Notas de código

@@ -16,7 +16,7 @@ Dibuja grandes muros, cúpulas o torres de ladrillo color arena sin esmaltar. Su
 Toma solo una greca escalonada de bloques turquesas sobre ladrillo color arena.
 
 ## Evita
-Evita la escritura legible, los azulejos florales curvos, los muros lisos y brillantes, el ladrillo gris frío y los patrones diagonales que ignoren las hiladas.
+La escritura legible, los azulejos florales curvos, los muros lisos y brillantes, el ladrillo gris frío y los patrones diagonales que ignoren las hiladas.
 
 ## Plantilla de prompt de imagen
 `Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`

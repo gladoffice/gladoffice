@@ -16,9 +16,9 @@ tier: short
 手書きのおすすめカードか、単色のゴム印だけを取り入れてください。
 
 ## 避けること
-本の山にコーヒーカップと眼鏡、開いた本のページが鳥のように広がる表現、図書館の梯子のありきたりな演出。
+本の山にコーヒーカップと眼鏡、開いた本のページが鳥のように広がる表現、図書館の梯子の定型表現。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
 
 ## 定番から一歩進めるには

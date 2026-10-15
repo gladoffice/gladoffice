@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Pinta como sobre una lámina de vidrio iluminada que se limpia y repinta en cada fotograma. Usa óleo fino para que la luz lo atraviese: azul profundo, rojo cálido, ocre y verde, con las zonas más luminosas casi desnudas. Deja visibles las pinceladas, manchas de dedos y marcas de limpieza, y haz que los bordes de una forma se filtren en la siguiente para que la imagen parezca estar en plena transformación. Compón con grandes masas y pocos detalles.
 
-## Como detalle
+## Como acento
 Toma solo una textura de pincelada extendida y retroiluminada detrás del contenido.
 
 ## Evita
 Contornos nítidos, rellenos digitales planos, detalle fino por todas partes, pintura turbia y opaca sin luz detrás.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`

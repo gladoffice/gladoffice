@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Descompón el motivo en planos angulosos duros, cuñas y bloques escalonados que irradien desde un punto de vórtice descentrado o giren hacia él. Todas las líneas son rectas y predominan las diagonales. Usa color plano y duro: negro, bermellón, azul acero y ocre sobre crema crudo, sin fundidos. Los bordes son nítidos, como una xilografía o cartulina recortada. Deja que grandes cuñas negras aporten el peso y reserva una zona crema tranquila fuera del vórtice.
 
-## Como detalle
+## Como acento
 Toma solo un grupo de cuñas negras afiladas que converjan en un punto.
 
 ## Evita

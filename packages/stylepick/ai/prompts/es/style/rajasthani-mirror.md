@@ -18,5 +18,5 @@ Toma solo una fila de pequeños espejos cosidos y rodeados de hilo vivo.
 ## Evita
 Grandes paneles planos de espejo, lentejuelas en lugar de espejos, capas de purpurina, colores apagados, escenas de bailarines o vestuario.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`

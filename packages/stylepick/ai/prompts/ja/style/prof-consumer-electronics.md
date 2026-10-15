@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 光る輪の中に浮く機器、青い回路基板の背景、粒子に砕ける機器、都市のスカイラインに向けて掲げたスマートフォン。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Consumer-electronics visual style showing {subject}: product hero shot on a plain light grey paper sweep, precise soft reflections on glass and anodised aluminium, controlled studio lighting, crisp edges, neutral palette with one colour accent, minimal composition. No text, no logos, no interface screens, no faces.`
 
 ## 定番から一歩進めるには

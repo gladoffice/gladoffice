@@ -9,10 +9,10 @@ finish: [metallic]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Prensa el diseño con lámina dorada, cobriza o plateada en papel grueso sin estucar de un color mate profundo, como azul marino, verde bosque, negro o crema. La lámina queda ligeramente hundida, con bordes muy nítidos y brillo de espejo que pasa de claro a oscuro sobre cada forma. Usa solo dibujo lineal y formas sólidas sencillas, sin degradados ni fotografías. Mantén la lámina por debajo de una quinta parte de la superficie y deja el resto desnudo.
 
-## Como detalle
+## Como acento
 Toma solo una línea o un emblema pequeño estampado en caliente sobre un fondo mate.
 
 ## Evita

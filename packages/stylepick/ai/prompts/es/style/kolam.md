@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Empieza con una retícula cuadrada o en rombo de puntos equidistantes y dibuja una única línea blanca de anchura uniforme que rodee cada punto y vuelva al inicio, aquí con simetría en cuatro direcciones. Haz que los cruces se encuentren en puntos únicos; ninguna pareja de líneas debe compartir un segmento y no debe haber extremos sueltos. Dibuja sobre tierra oscura barrida o piedra; el polvo tiene bordes granulosos y leves cambios de densidad, pero el bucle nunca se abre. Deja un margen amplio y vacío.
 
 ## Como acento

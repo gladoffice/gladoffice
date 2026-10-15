@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Fragmenta una ciudad de los años veinte en planos superpuestos: una ventana de tranvía, la esfera de un reloj, una escalera y un reflejo, en capas como dentro de un mismo flujo de pensamiento. Usa sombras angulosas y grises y crema con un solo acento de óxido. Trabaja con collage, xilografía o gouache de bordes definidos, con formas que se superponen y se quiebran a distintas escalas.
 
-## Como detalle
+## Como acento
 Toma solo dos o tres planos oblicuos superpuestos, recortados de una vista urbana.
 
 ## Evita
-Escenas lineales desde un único punto de vista, ornamento por sí mismo y sepia suave y nostálgico.
+Escenas lineales desde un único punto de vista, ornamento gratuito y sepia suave y nostálgico.
 
 ## Plantilla de prompt de imagen
 `Modernist-novel mood of {subject}: fragmented 1920s city views cut into overlapping angular planes like a stream of thought, hard-edged collage and flat gouache, angular shadows, greys and cream with one rust accent. No text, no logos, no faces.`

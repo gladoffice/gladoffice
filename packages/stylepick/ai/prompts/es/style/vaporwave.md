@@ -15,7 +15,7 @@ Sitúa el motivo en un espacio informático onírico y nostálgico: un suelo cua
 ## Textura y composición
 Añade fallos visuales leves: líneas de barrido, una ligera separación cromática y un marco similar a la ventana de un sistema operativo antiguo. Los colores son pastel y luminosos en vez de oscuros. Coloca el motivo sobre el suelo cuadriculado, algo descentrado, y deja el cielo degradado a la izquierda para el texto. Usa como máximo uno o dos objetos clásicos. Mantén bajo el horizonte para que el cielo degradado llene casi todo el encuadre.
 
-## Como detalle
+## Como acento
 Toma solo el degradado de atardecer de rosa a violeta o el suelo cuadriculado en una sección.
 
 ## Evita
@@ -24,5 +24,5 @@ Marcas reales, texto japonés como adorno, tonos oscuros y sucios, fotografía r
 ## Plantilla de prompt de imagen
 `Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
 
-## Notas de implementación
-Las imágenes deben ser mapas de bits generados; el suelo cuadriculado y el cielo degradado pueden hacerse en CSS. Este estilo permite los degradados y el texto con degradado. Usa un fondo violeta intenso, acentos pastel y una tipografía ancha para titulares; mantén sencillo el texto de lectura para que sea legible.
+## Notas de código
+Conviene que las imágenes sean mapas de bits generados; el suelo cuadriculado y el cielo degradado pueden hacerse en CSS. Este estilo permite los degradados y el texto con degradado. Usa un fondo violeta intenso, acentos pastel y una tipografía ancha para titulares; mantén sencillo el texto de lectura para que sea legible.

@@ -18,11 +18,11 @@ tier: full
 ## 포인트로 활용할 때
 넉넉한 여백과 배경이나 구분선에 쓸 옅은 먹 번짐, 이 두 가지만 가져오세요.
 
-## 피해야 할 요소
+## 피할 것
 낙관과 서예, 색 면 채우기, 서양의 일점 투시 사실주의, 먹처럼 꾸민 디지털 그라데이션, 모든 요소를 같은 농도로 표현하기.
 
 ## 이미지 프롬프트 템플릿
 `Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
 
-## 구현 참고 사항
+## 코드 참고 사항
 선지 바탕을 쓰고 필요하면 아주 옅은 종이 결 비트맵을 더하세요. 본문은 순수한 검정 대신 짙은 먹회색으로 설정하세요. 구분선과 배경에는 CSS 그라데이션 대신 옅은 먹 번짐 래스터 이미지를 쓰세요. 삽화는 반드시 생성한 래스터 이미지여야 하며 SVG로 산수화를 그리지 마세요.

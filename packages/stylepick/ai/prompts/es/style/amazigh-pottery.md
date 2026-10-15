@@ -16,7 +16,7 @@ Modela a mano vasijas y figuras ligeramente asimétricas, con paredes gruesas y 
 Toma una banda de finos triángulos negros sobre engobe crema.
 
 ## Evita
-Evita el esmalte brillante, la simetría perfecta del torno, la cerámica turística azul vivo y los puestos de mercado abarrotados.
+El esmalte brillante, la simetría perfecta del torno, la cerámica turística azul vivo y los puestos de mercado abarrotados.
 
 ## Plantilla de prompt de imagen
 `{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`

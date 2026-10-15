@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 실제 인터페이스 스크린샷 뒤에 부드럽게 흐린 그라데이션 형태 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 로봇 머리, 빛나는 뇌, 회로 기판 얼굴, 검은 바탕의 보라·파랑 그라데이션, 모든 버튼의 반짝임 아이콘, 제품이 보이지 않는 추상 덩어리.
 
 ## 이미지 프롬프트 템플릿
 `AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 실제 입력과 출력을 나란히 보여주고 어수선한 입력은 그대로 두세요. 개성 있는 세리프나 따뜻한 색 하나로 차별화하세요. 기술 대신 계약서, 스프레드시트, 현장 보고서 같은 작업 자체를 시각화하세요.

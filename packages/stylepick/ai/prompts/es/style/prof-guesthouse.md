@@ -21,5 +21,5 @@ Habitaciones brillantes en gran angular al estilo hotelero, filas de iconos de s
 ## Plantilla de prompt de imagen
 `Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Dibuja la casa y sus alrededores en un único mapa ilustrado; fotografía la misma ventana a distintas horas o en distintas estaciones; toma la paleta de una artesanía local, como una manta tejida o un plato esmaltado.

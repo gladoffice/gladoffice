@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta todas las formas con las yemas de los dedos y la palma de la mano, con pintura espesa para carteles: rojo, amarillo y azul primarios, más verde. Las huellas forman pétalos, escamas y estrellas; los dedos arrastrados forman líneas y remolinos. Deja que los colores húmedos se mezclen en los bordes y se vuelvan naranjas o verdes en algunos sitios. Las formas son gruesas y temblorosas, sin detalles finos. Deja mucho papel blanco y algunas manchas sueltas fuera del dibujo.
 
-## Como detalle
+## Como acento
 Toma solo una fila de puntos de huellas en colores primarios.
 
 ## Evita

@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 노랑과 검정 조합에 굵고 좁은 제목 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 모든 것의 테두리에 넣은 위험 줄무늬, 안전모와 콘 아이콘, 청사진을 가리키는 남성, 석양의 도시 실루엣.
 
 ## 이미지 프롬프트 템플릿
 `Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 프로젝트 하나를 기초부터 인도까지 날짜가 있는 사진 연속으로 기록하세요. 현장 가림막을 형식으로 삼아 큰 패널에 담백한 사실을 쓰고 완성 렌더링 대신 재료와 접합부를 가까이서 보여주세요.

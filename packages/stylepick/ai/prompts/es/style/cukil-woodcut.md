@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Talla la imagen en contrachapado con una gubia e imprímela en negro sólido sobre papel kraft o tela sin blanquear. Deja las marcas de cincel toscas: trazos paralelos en el fondo, bordes astillados y veta de madera en los negros grandes. Llena el encuadre con herramientas, plantas, puestos y escenas de calle, superpuestos y recortados en los bordes. Añade un único bloque plano rojo o amarillo, ligeramente desregistrado.
 
-## Como detalle
+## Como acento
 Toma solo un bloque negro de textura tallada con una forma roja.
 
 ## Evita
 Líneas vectoriales limpias, tonos grises, más de un color de acento y eslóganes o emblemas de partidos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`

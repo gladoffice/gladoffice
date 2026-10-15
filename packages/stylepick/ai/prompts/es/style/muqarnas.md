@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Construye la forma con muchas celdas cóncavas pequeñas, cada una como un diminuto medio nicho, apiladas en niveles que avanzan y se cierran hacia dentro hasta completar una cúpula, una esquina o la cubierta de un portal. Mantén la simetría y una vista desde abajo en vertical o de frente. Usa yeso o piedra tallados de color blanco o marfil, con turquesa u oro solo en los bordes de las celdas. Ilumina desde abajo o desde una abertura lateral para que cada nivel tenga un tono distinto, con al menos cinco pasos de la luz a la sombra profunda.
 
-## Como detalle
+## Como acento
 Toma una hilera de celdas cóncavas escalonadas como cornisa o parte superior de un marco.
 
 ## Evita
 Dibujos planos sin sombra, celdas de tamaños aleatorios, inscripciones o escenas de oración, oro por todas partes.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`

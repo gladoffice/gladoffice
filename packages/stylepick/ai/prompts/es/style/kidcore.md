@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo se hace
+## Cómo funciona
 Llena la escena con el aspecto de una infancia de los años noventa: juguetes de plástico de colores primarios, bloques de construcción, garabatos de cera, pegatinas de estrellas y caras sonrientes, rayas de arcoíris y formas gruesas. Simplifica los objetos como juguetes, con formas de plástico redondeadas y rojos, azules, amarillos y verdes vivos y saturados. Haz que todo sea alegre, estridente y un poco desordenado.
 
 ## Textura y composición
@@ -24,5 +24,5 @@ Paletas apagadas o pastel, sobriedad sofisticada, marcas o personajes de juguete
 ## Plantilla de prompt de imagen
 `Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
 
-## Notas de implementación
+## Notas de código
 Las pequeñas ilustraciones se prestan a SVG: formas gruesas y redondeadas, rellenos planos primarios, menos de 40 formas, comprobadas después de renderizar. Usa un fondo blanco, tipografía gruesa y redondeada y botones vivos; los emojis pueden aparecer solo como decoración, con etiquetas de texto al lado.

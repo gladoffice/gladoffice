@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 仕組み
+## 表現方法
 白釉の正方形タイルでできた壁全体を覆うように、コバルトブルーで場面を描いてください。目地の格子を画面全体に通し、はっきり見せてください。線と影には深いコバルト、空には淡いウォッシュを使い、白い釉薬を光として表してください。自由で確かな筆致にし、顔料の垂れや溜まりを少し残してください。
 
 ## 質感と構図
@@ -19,9 +19,9 @@ tier: full
 模様のある青いタイルの帯だけを、区切りとして取り入れてください。
 
 ## 避けること
-青と白以外の色、見えない格子、写真のような細部、宗教的な場面、目地を無視したグラデーションは避けてください。
+青と白以外の色、格子が見えないこと、写真のような細部、宗教的な場面、目地を無視したグラデーションは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
 
 ## コードに関する注意

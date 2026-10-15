@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 翼のある猫や枝角のあるトカゲなど、複数の動物を組み合わせた生き物を木から彫ってください。形は大胆かつ単純にし、刃物で削った面を見せてください。マゼンタ、ターコイズ、オレンジ、黄色のいずれか1色を鮮やかな下地として塗り、その上のすべての面を、点、縞、ジグザグ、鱗、花びら、渦巻きなどの細かな対照色の模様で覆ってください。体の部位ごとに別の模様を使ってください。マットなアクリル絵具を使い、ごく小さな筆のむらを残してください。無地の明るい背景に1体だけ置き、足元に柔らかな影を添えてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 砂糖の骸骨や死者の日の定型表現、3Dレンダリングのような光沢のあるプラスチック、雑で不揃いな模様、くすんだ色は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`

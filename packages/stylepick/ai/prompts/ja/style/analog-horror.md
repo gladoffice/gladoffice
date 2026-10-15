@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 居間、廊下、夜の駐車場、野原など、誰もいない普通の場所を古いVHSで録画したように切り取ってください。下端のトラッキング線、色信号のにじみ、黒つぶれ、色あせ、粒子で画面を劣化させてください。空白の情報バーか、文字のないテストパターンの色帯を加えてください。片隅に、少し開いたドアや背が高すぎる形など、小さな違和感を1つ隠してください。控えめに表現してください。恐怖は、かろうじて見えるものから生まれます。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 流血表現、全身が見える怪物、鮮明なデジタルグリッチアート、鮮やかな高彩度の色、読める警告文は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`

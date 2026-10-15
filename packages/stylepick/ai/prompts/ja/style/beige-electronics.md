@@ -9,8 +9,8 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
-対象をパテ色か暖かなグレーの梨地プラスチック製の箱形機器として表してください。角は柔らかく丸め、リブ状の通気口の帯と、厚いグレーのキーか角丸長方形のボタンが付いた凹んだパネルを設けてください。小さな赤か緑のLEDを1つと、多くても細い色帯1本を加えてください。プラスチックの縁はわずかに黄ばませてください。淡い机の上で上方から柔らかく照らし、周囲に広い空間を残してください。
+## 表現方法
+被写体をパテ色か暖かなグレーの梨地プラスチック製の箱形機器として表してください。角は柔らかく丸め、リブ状の通気口の帯と、厚いグレーのキーか角丸長方形のボタンが付いた凹んだパネルを設けてください。小さな赤か緑のLEDを1つと、多くても細い色帯1本を加えてください。プラスチックの縁はわずかに黄ばませてください。淡い机の上で上方から柔らかく照らし、周囲に広い空間を残してください。
 
 ## アクセントとして
 パテベージュと暖かなグレーの組み合わせに、小さな赤い点を1つだけ取り入れてください。
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 読める画面やブランド名、光沢面、ネオンやシンセウェーブのグリッド、壊れたり汚れたりしたガラクタは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`

@@ -16,7 +16,7 @@ tier: short
 貫入のある釉薬など、使い込まれた手作りの質感を一つだけ、広い余白の隣に取り入れてください。
 
 ## 避けること
-積み石、竹や盆栽の定番表現、光沢のある完璧な表面、純白のミニマリズム、対称的な演出。
+積み石、竹や盆栽の定型表現、光沢のある完璧な表面、純白のミニマリズム、対称的な演出。
 
 ## 画像生成プロンプトのテンプレート
 `Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`

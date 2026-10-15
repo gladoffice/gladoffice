@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Empieza con un cuadrado de seda fina y pálida. Estampa una reserva caliente a base de cera con pequeños bloques de madera y después tiñe la seda para que los motivos buta reservados conserven el color anterior; elimina la reserva después del teñido. Dispón las gotas, cada una del ancho de una uña del pulgar, en una retícula con desplazamiento de medio motivo, dentro de un borde estrecho, sobre un fondo rojo profundo, azafrán o negro. Deja los bordes de los motivos suavemente irregulares. Muestra la tela doblada o drapeada para que el brillo cambie a través del patrón.
 
 ## Como acento

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Mira desde justo arriba o perfectamente a nivel, nunca desde un ángulo que sugiera un estado de ánimo. Muestra pocos objetos y sus posiciones exactas: una taza y su marca circular, una silla y sombras de lamas sobre un suelo de baldosas. La luz es plana y neutra; el color, gris frío con un único ocre apagado. Para una serie, repite la misma vista con una sombra ligeramente desplazada.
 
-## Como detalle
+## Como acento
 Toma solo sombras paralelas de lamas medidas sobre un suelo liso.
 
 ## Evita

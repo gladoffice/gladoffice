@@ -21,5 +21,5 @@ Birretes sobre portátiles, bombillas sobre cabezas, personas isométricas flota
 ## Plantilla de prompt de imagen
 `Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra material real de las lecciones, un ejemplo resuelto o una diapositiva anotada por el docente, como imagen principal; diseña un mapa del curso como una línea de transporte con estaciones; deja que cada materia tenga su propio color y estilo de ilustración.

@@ -21,5 +21,5 @@ Graneros rojos y molinos, iconos de espigas en círculos, productos excesivament
 ## Plantilla de prompt de imagen
 `Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Organiza todo por temporada y fecha de cosecha; usa mapas de parcelas, análisis de suelo y cifras de rendimiento como gráficos; imprime con sellos y plantillas sencillos, como los de cajas y sacos.

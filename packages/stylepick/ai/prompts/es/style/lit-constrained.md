@@ -21,5 +21,5 @@ Sopas de letras aleatorias, palabras falsas legibles, adornos sin regla, degrada
 ## Plantilla de prompt de imagen
 `Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
 
-## Voz del texto
+## Tono del texto
 Escribe bajo una regla declarada: una letra prohibida, recuentos fijos de palabras, palíndromos o iniciales impuestas; con juego, exactitud y orgullo por el truco. Nunca incumplas la regla ni expliques el chiste. Ejemplo (sin la letra e): Un gato pardo dormía bajo la luna, sin un ruido.

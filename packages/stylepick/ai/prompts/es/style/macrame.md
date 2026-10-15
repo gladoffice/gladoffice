@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen con cordón de algodón o yute sin teñir, atado en nudos planos, espirales de medio cote y celosías abiertas de rombos. Todo cuelga de una varilla de madera y termina en un largo fleco peinado, de modo que la pieza se lea de arriba abajo. Haz que el motivo surja del contraste entre el anudado más denso y los huecos abiertos. Mantén el cordón en color crema, con un solo acento teñido como máximo, por ejemplo óxido o verde salvia, sobre una pared lisa con luz diurna suave.
 
-## Como detalle
+## Como acento
 Toma solo una banda de nudos planos rematada con flecos.
 
 ## Evita

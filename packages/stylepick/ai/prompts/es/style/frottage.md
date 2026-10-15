@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Coloca papel fino sobre vetas de madera, hojas, cuerda, malla o una tabla agrietada y frota con el lado plano de una barra de grafito. Trata cada textura como una pieza: la veta se convierte en agua o pelaje, las nervaduras de las hojas en árboles y la malla en cielo. Ensambla los frotados en una escena inventada, dejando que las texturas se encuentren en bordes abruptos. Mantente en gris grafito o añade un solo color tierra y deja papel desnudo alrededor de las formas.
 
-## Como detalle
+## Como acento
 Toma solo una textura frotada de madera o de hoja como relleno.
 
 ## Evita

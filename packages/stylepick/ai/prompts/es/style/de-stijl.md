@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Divide el área con líneas negras gruesas horizontales y verticales de un solo grosor; sin diagonales ni curvas. Rellena unos pocos rectángulos con rojo, azul o amarillo primarios planos y deja la mayoría blancos o gris muy claro. Equilibra de forma asimétrica: un bloque grande de color frente a dos o tres pequeños. Algunas líneas pueden detenerse antes del borde. El sujeto sobrevive solo como un patrón de rectángulos.
 
-## Como detalle
+## Como acento
 Toma solo una línea negra de cuadrícula que se encuentre con un pequeño rectángulo de color primario.
 
 ## Evita
 Diagonales, curvas, degradados, colores secundarios, celdas todas del mismo tamaño y sombras proyectadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`

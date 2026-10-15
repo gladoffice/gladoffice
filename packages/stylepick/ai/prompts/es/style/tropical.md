@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Llena el encuadre con hojas enormes de monstera, banano, palmera y heliconia, superpuestas de borde a borde para dejar ver poco fondo. Añade una o dos aves de colores vivos o flores de hibisco como focos intensos. Usa colores saturados: varios verdes desde selva profundo hasta lima, más rosa intenso, naranja y amarillo. Ilumina con sol duro de mediodía y sombras nítidas de hojas. Pinta de forma plana y gráfica o exuberante y detallada, pero siempre densa.
+Llena el encuadre con hojas enormes de monstera, banano, palmera y heliconia, superpuestas de borde a borde para dejar ver poco fondo. Añade una o dos aves de colores vivos o flores de hibisco como focos intensos. Usa colores saturados: varios verdes, desde un verde selva profundo hasta el lima, más rosa intenso, naranja y amarillo. Ilumina con sol duro de mediodía y sombras nítidas de hojas. Pinta de forma plana y gráfica o exuberante y detallada, pero siempre densa.
 
 ## Como acento
 Toma solo unas pocas hojas enormes de monstera o banano recortadas por el borde.

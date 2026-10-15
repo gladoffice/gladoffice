@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye con rollos de arcilla una vasija de vientre redondo, boca estrecha y sin pie, y alisa las uniones. Bruñe la superficie sin cocer con una piedra lisa; después cuece y ennegrece con humo hasta obtener un suave brillo de grafito. Decora solo el hombro: grupos de pequeños bultos en relieve formando triángulos o rombos, o una banda de chevrones incisos. Deja lisa la mitad inferior. Una luz lateral baja sobre un fondo liso y cálido resalta el relieve.
 
-## Como detalle
+## Como acento
 Toma solo una banda de puntos en relieve sobre una superficie negra bruñida.
 
 ## Evita

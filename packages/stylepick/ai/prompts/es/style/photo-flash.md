@@ -15,13 +15,13 @@ Ilumina el motivo con un único flash en la cámara apuntado directamente hacia 
 ## Textura y composición
 Encuadra deprisa y algo inclinado, como una foto tomada en el momento. Acércate: el objeto más próximo puede quedar cortado por el borde. Deja el fondo oscuro a un lado para texto; ya es tranquilo. Conserva algunos reflejos especulares en vidrio, metal y esmalte, pues forman parte del estilo. Un objeto despejado y bien enfocado da un punto de descanso a la mirada.
 
-## Como detalle
+## Como acento
 Toma solo la sombra dura de flash detrás de un objeto, una vez en toda la página.
 
 ## Evita
 Iluminación suave de estudio, objetos retocados hasta parecer piel lisa, resplandor de beauty dish, destello de lente artificial y fondos iluminados uniformemente.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
 
 ## Notas de código

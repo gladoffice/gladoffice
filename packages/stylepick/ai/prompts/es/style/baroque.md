@@ -19,7 +19,7 @@ Compón con una diagonal marcada: una tela que cae, un borde de mesa inclinado o
 Toma solo un foco dramático sobre una imagen contra fondo negro.
 
 ## Evita
-Evita la iluminación uniforme, los colores pastel, las formas planas de dibujo animado, las figuras religiosas, los objetos modernos que rompan la época y el uso de oro por todas partes.
+La iluminación uniforme, los colores pastel, las formas planas de dibujo animado, las figuras religiosas, los objetos modernos que rompan la época y el uso de oro por todas partes.
 
 ## Plantilla de prompt de imagen
 `Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`

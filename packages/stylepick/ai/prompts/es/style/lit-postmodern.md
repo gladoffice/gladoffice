@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen como un collage de fuentes que no encajan: un grabado, una instantánea, un diagrama y un bloque de color plano. Anida marcos dentro de marcos, muestra una imagen que contenga una copia más pequeña de sí misma y deja visibles los bordes recortados y la cinta adhesiva. Usa papel blanco roto, negro y uno o dos colores primarios planos.
 
-## Como detalle
+## Como acento
 Toma solo un marco dentro de otro o un borde recortado visible.
 
 ## Evita

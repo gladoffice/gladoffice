@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Sitúa la escena en una ciudad de mercado animada alrededor de un escenario al aire libre: pilares rojos, un telón de tela pintado, faroles, una casa de té y una taberna con banderolas en blanco. Talla una xilografía de varias planchas de color: contornos negros marcados y después planchas separadas de bermellón, índigo y amarillo planos con un ligero desajuste de registro. Llena el encuadre, con el escenario en el centro.
 
-## Como detalle
+## Como acento
 Toma solo un marco de escenario con pilares rojos o un bloque de color con ligero desajuste de registro.
 
 ## Evita

@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
-対象の写真から始め、5〜8色の平坦な色に減らし、各領域をベクター形状としてトレースしてください。トレーサーが平滑化した部分は丸く少し膨らんだ輪郭にし、複雑な部分には小さな色の島、斑点、穴を残してください。影は暗い1色の硬い縁を持つ形に変えてください。タイトに切り取り、力強いシルエットを保ってください。
+## 表現方法
+被写体の写真から始め、5〜8色の平坦な色に減らし、各領域をベクター形状としてトレースしてください。トレーサーが平滑化した部分は丸く少し膨らんだ輪郭にし、複雑な部分には小さな色の島、斑点、穴を残してください。影は暗い1色の硬い縁を持つ形に変えてください。タイトに切り取り、力強いシルエットを保ってください。
 
 ## アクセントとして
 丸く膨らんだトレースの縁を持つ、ポスタライズした形を1つだけ取り入れてください。
 
 ## 避けること
-手描きの整った曲線、グラデーション、9色以上の使用、対象が消えるほど少ない色は避けてください。
+手描きの整った曲線、グラデーション、9色以上の使用、被写体が消えるほど少ない色は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`

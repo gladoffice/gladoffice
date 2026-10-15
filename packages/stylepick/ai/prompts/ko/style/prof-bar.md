@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 어두운 바탕의 유리잔에 비치는 호박색 역광만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 건배하며 튀는 물방울, 그저 “칵테일”이라고만 쓰인 네온, 곳곳의 칠판 글씨, 모든 사진의 노출 필라멘트 전구.
 
 ## 이미지 프롬프트 템플릿
 `Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 각 음료를 잔과 층이 보이는 평면 도식으로 그리세요. 개점 전 준비와 얼음이 있는 바를 촬영하고 대표적인 병 하나와 라벨 잉크에서 팔레트를 가져오세요.

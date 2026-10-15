@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Sobre enlucido crema, dibuja contornos rápidos y algo temblorosos de color marrón rojizo y rellénalos con ocre, terracota y un azul verdoso frío planos, saliéndote a veces de la línea. Mantén las formas vivas y sencillas: delfines sobre una banda de mar ondulada, aves volando y árboles esbeltos con unas pocas hojas redondas. Colócalo todo sobre una misma línea de suelo, con enlucido desnudo entre los motivos, y traza franjas rojas y negras arriba y abajo.
 
-## Como detalle
+## Como acento
 Toma solo una banda de mar ondulada con un delfín saltando.
 
 ## Evita

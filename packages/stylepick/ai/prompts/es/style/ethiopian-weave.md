@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Mantén la tela blanca o blanco roto, fina y ligeramente vaporosa, de caída suave y trama visible. Concentra todo el color en una o dos bandas junto al borde, del ancho de una mano o menos. Llena cada banda con pequeñas figuras geométricas de trama suplementaria: rombos, zigzags, triángulos escalonados y estrellas pequeñas en dorado, verde, rojo y azul, repetidos de forma apretada. Deja el campo blanco liso, al menos cuatro quintas partes de la superficie.
 
-## Como detalle
+## Como acento
 Toma solo un borde geométrico estrecho y multicolor sobre blanco.
 
 ## Evita

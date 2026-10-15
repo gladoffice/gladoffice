@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta un panorama amplio de la estepa visto desde algo arriba: colinas verdes onduladas, una banda de cielo azul pálido arriba y decenas de escenas diminutas distribuidas de forma uniforme, como yurtas, manadas de caballos, elaboración de fieltro, un río y carros. Haz cada figura pequeña, plana y delimitada con una línea oscura fina, rellena de verde malaquita, azul azurita, rojo cinabrio y ocre. No establezcas un único punto focal; deja que la mirada viaje.
 
-## Como detalle
+## Como acento
 Toma solo una franja de colinas verdes con figuras diminutas dispersas.
 
 ## Evita

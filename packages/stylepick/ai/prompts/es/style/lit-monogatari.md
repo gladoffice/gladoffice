@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Usa una vista muy picada sin tejados, de modo que los interiores se abran como cajas: verandas, puertas correderas, biombos y persianas de bambú a medio bajar. En lugar de personas, muestra mangas de seda superpuestas en una gradación de colores que caigan sobre un umbral. Pinta con colores minerales planos y líneas finas, y separa las escenas con bandas de nubes doradas.
 
-## Como detalle
+## Como acento
 Toma solo la vista muy picada sin tejados o una banda de nubes doradas.
 
 ## Evita
@@ -22,4 +22,4 @@ Clichés de geishas y samuráis, flores de cerezo por todas partes, caligrafía 
 `Heian monogatari mood for {subject}: a moonlit veranda seen from above at a steep angle with the roof removed, folding screens and half-lowered bamboo blinds, layered silk sleeves in graded colors spilling over a threshold, bands of gold cloud, flat mineral color and fine line on paper. No text, no calligraphy, no logos, no faces.`
 
 ## Tono del texto
-Usa frases largas enlazadas con suavidad en tercera persona, atentas a las estaciones, los colores del vestido y los sentimientos callados; intercambia poemas en vez de declaraciones. Mantén una melancolía suave, nunca un tono brusco. Ejemplo: La lluvia de otoño no había cesado en tres días, y la respuesta, cuando llegó, venía doblada alrededor de una sola hoja roja.
+Usa frases largas enlazadas con suavidad en tercera persona, atentas a las estaciones, los colores del vestido y los sentimientos callados; poemas intercambiados en lugar de declaraciones. Mantén una melancolía suave, nunca un tono brusco. Ejemplo: La lluvia de otoño no había cesado en tres días, y la respuesta, cuando llegó, venía doblada alrededor de una sola hoja roja.

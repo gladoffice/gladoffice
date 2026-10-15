@@ -15,13 +15,13 @@ tier: full
 ## 質感と構図
 粗いリネン、使い古した木、釉薬のある陶器、花びらなど、質感を大切にしてください。誰かが席を離れたばかりのように、物を気取らず並べてください。背景は柔らかく少しかすませてください。左側には文字用に日なたの壁か草地を残し、小さな花の枝を添えても構いません。雰囲気は静かで穏やかにしてください。干しているハーブや器に入ったベリーなど、季節の小さな細部を入れ、場面を具体的にしてください。
 
-## アクセントとして使う場合
+## アクセントとして
 1つのセクションの背後に、野花の小枝かリネンの質感だけを取り入れてください。
 
 ## 避けること
 光沢のある現代的な仕上げ、高彩度の色、プラスチック、ブランドの包装、演出された完璧さ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
 
 ## コードに関する注意

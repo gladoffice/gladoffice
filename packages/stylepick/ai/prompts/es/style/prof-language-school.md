@@ -21,5 +21,5 @@ Filas de banderas nacionales, collages de monumentos, «hola» en veinte escritu
 ## Plantilla de prompt de imagen
 `Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa las formas del propio idioma, su escritura o marcas de tono, como gráficos; fotografía lugares cotidianos donde se habla, como un puesto de mercado; codifica los niveles por color en una sola escala en lugar de un arcoíris.

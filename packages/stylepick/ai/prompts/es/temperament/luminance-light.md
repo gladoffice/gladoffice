@@ -11,5 +11,5 @@ La mayor parte del encuadre es clara: fondos pálidos, luz de día y sombras sua
 ## Composición
 Mucho espacio abierto alrededor del sujeto. La separación se consigue con el color y el espaciado, en lugar de marcos oscuros o líneas gruesas. Mantén un contraste fuerte en el texto aunque la página sea pálida.
 
-## Voz de los textos
+## Tono del texto
 Cálida, sencilla y acogedora. Frases cortas con un ritmo relajado; amabilidad sin signos de exclamación por todas partes.

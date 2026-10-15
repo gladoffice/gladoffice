@@ -11,5 +11,5 @@ Luz cálida y ligeramente desvaída, como en fotografías antiguas o material im
 ## Composición
 Detalles de época, texturas analógicas como el grano de impresión, el papel y la pátina. Proporciones clásicas. Usa tipografías y adornos de época con moderación, como un condimento.
 
-## Voz de los textos
+## Tono del texto
 Un tono cálido que cuenta historias. Recuerdos concretos y palabras propias de la época, sin parodia.

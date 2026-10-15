@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 表現の方法
+## 表現方法
 間口の狭い2階建ての店舗兼住宅の列を、ほぼ正面から描いてください。1階はレンガのアーチが続く歩廊、2階は鎧戸のある縦長の窓、最上部は果物かご、花、渦巻き、空白のカルトゥーシュを成形した灰色の洗い出し仕上げのパラペットにしてください。色あせて補修跡のある赤レンガ、灰色の石、アイボリーの漆喰に絞ってください。わずかな違いを付けながら各間口を繰り返し、午後の柔らかな日差しで照らしてください。
 
 ## アクセントとして
 空白のカルトゥーシュがある灰色の成形パラペットだけを取り入れてください。
 
-## 避けるもの
+## 避けること
 読める店名、パステルのマヨリカタイル、ネオン看板、修復直後の光沢塗装。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`

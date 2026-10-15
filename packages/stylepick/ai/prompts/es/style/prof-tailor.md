@@ -18,7 +18,7 @@ Toma solo una línea de tiza trazada sobre tela oscura.
 ## Evita
 Un hombre ajustándose los gemelos, iconos de tijeras y agujas, escudos dorados, fondos genéricos de raya diplomática.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
 
 ## Más allá de lo convencional

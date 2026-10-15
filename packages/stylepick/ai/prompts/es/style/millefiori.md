@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Llena la forma del motivo con secciones redondas de varillas de vidrio, cada una como una roseta diminuta: anillos concéntricos, estrellas de cinco u ocho puntas y pétalos. Encájalas borde con borde sin huecos, mezclando secciones pequeñas con otras de hasta tres veces su tamaño. Cada varilla debe tener entre dos y cuatro colores de cobalto, rojo, blanco, turquesa, amarillo y verde. Funde la superficie hasta dejarla lisa y brillante con un único reflejo abombado, y deja que la luz atraviese el vidrio más fino.
 
-## Como detalle
+## Como acento
 Toma solo una roseta redonda de varilla como viñeta o sello.
 
 ## Evita

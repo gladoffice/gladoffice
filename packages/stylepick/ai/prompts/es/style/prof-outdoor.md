@@ -1,7 +1,7 @@
 ---
 id: prof-outdoor
 dimension: style
-name: "Equipamiento al aire libre"
+name: "Equipamiento para actividades al aire libre"
 summary: "Fotografías de montañas y senderos, colores terrosos con un acento vivo y texturas resistentes y honestas."
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
@@ -21,5 +21,5 @@ Siluetas en cimas con brazos levantados, logotipos de picos de montaña, iconos 
 ## Plantilla de prompt de imagen
 `Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa curvas de nivel y perfiles de ruta como líneas gráficas; muestra equipo reparado y usado, parches y abrasión; da a las páginas de producto una composición de guía de campo con peso, tejido y condiciones.

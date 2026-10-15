@@ -16,7 +16,7 @@ Estampa peonías grandes y hojas en una repetición densa sobre fondo saturado r
 Toma solo una peonía enorme y plana sobre rojo saturado.
 
 ## Evita
-Evita los tonos vintage apagados, el sombreado botánico fino, los estampados de florecitas diminutas y el satén brillante.
+Los tonos vintage apagados, el sombreado botánico fino, los estampados de florecitas diminutas y el satén brillante.
 
 ## Plantilla de prompt de imagen
 `Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`

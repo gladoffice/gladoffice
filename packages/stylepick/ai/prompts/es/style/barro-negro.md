@@ -16,7 +16,7 @@ Representa el motivo en arcilla negra modelada a mano: formas de vasijas redonde
 Toma solo el contraste de negro pulido y negro mate en una única forma.
 
 ## Evita
-Evita los esmaltes de colores, el brillo de plástico, la iluminación intensa de estudio, los accesorios recargados y el negro plano sin bruñido.
+Los esmaltes de colores, el brillo de plástico, la iluminación intensa de estudio, los accesorios recargados y el negro plano sin bruñido.
 
 ## Plantilla de prompt de imagen
 `Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`

@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
+## 表現方法
 彫刻のフリーズやパノラマ壁画のような長い横帯で構成し、左から右へ旅として読めるようにしてください。開けた海、連なる山々、高さの半分を占める空で、風景を巨大にしてください。人物は小さな横向きの姿にし、船団や歩く人の列で表し、決して近接した肖像にしないでください。低い斜光の太陽の下で、石色、ブロンズ、色あせた藍、海の灰色を使ってください。
 
 ## アクセントとして
 長い水平のフリーズ構図だけを取り入れてください。
 
 ## 避けること
-筋骨隆々の英雄、剣と魔法の定型表現、映画ポスターのレンズフレア、顔のクローズアップ。
+筋骨隆々の英雄、剣と魔法の定番表現、映画ポスターのレンズフレア、顔のクローズアップ。
 
 ## 画像生成プロンプトのテンプレート
 `Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`

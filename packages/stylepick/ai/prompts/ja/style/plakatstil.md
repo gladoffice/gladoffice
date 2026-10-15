@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 複数の物体の競合、グラデーションや写実的な陰影、込み入った背景、空間に埋もれた小さな物体、装飾的な縁取り。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `German Plakatstil object poster showing {subject}: one large flat-coloured object as a bold silhouette, two or three flat colours, single strong contrasting background, almost nothing else, empty band left for later lettering. No text, no logos, no faces.`

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra las cantidades con filas de pictogramas idénticos: un símbolo representa una cantidad fija y más cantidad significa más símbolos, nunca un símbolo más grande. Dibuja cada uno como una silueta plana sin contorno y con solo el detalle necesario para identificarlo. Usa tres o cuatro colores planos sobre crema, uno por categoría. Alinea las filas sobre una retícula estricta con espaciado uniforme, de izquierda a derecha, y con separaciones claras entre grupos.
 
 ## Como acento

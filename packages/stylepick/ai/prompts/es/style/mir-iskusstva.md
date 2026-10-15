@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Compón el motivo como un decorado teatral: un telón o marco ornamental en los bordes, árboles podados y un parque antiguo con jarrones y fuentes. Pinta el cielo con gouache liso, rosa de atardecer que se desvanezca en gris pizarra, y sitúa los objetos del primer plano como siluetas negras planas recortadas en papel. Añade ornamentos finos de pluma en el marco, guirnaldas y volutas. Mantén un ambiente gráfico, refinado y melancólico.
 
-## Como detalle
+## Como acento
 Toma solo una silueta negra recortada en papel contra un cielo rosa de atardecer.
 
 ## Evita

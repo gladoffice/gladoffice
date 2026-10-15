@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Reduce el sujeto a dos o tres grandes rectángulos o campos de color de bordes suaves y difuminados, que floten sobre un fondo de color ligeramente distinto. Tiñe el lienzo con capas finas para que el color parezca iluminado desde dentro, con pequeñas variaciones tonales en cada campo. Mantén colores próximos en valor tonal: rojo profundo sobre granate, naranja sobre óxido, azul sobre violeta. Deja márgenes estrechos entre los campos; sin líneas, textura ni detalle.
 
-## Como detalle
+## Como acento
 Toma solo un campo de color de bordes suaves detrás del contenido.
 
 ## Evita
 Bordes geométricos duros, salpicaduras gestuales, muchos colores, detalles o figuras y degradados digitales pulidos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Colour field painting evoking {subject}: two or three large soft-edged rectangles of luminous stained colour floating on a slightly different ground, close values, feathered edges, meditative calm, no detail. No text, no logos, no faces.`

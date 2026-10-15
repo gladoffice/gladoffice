@@ -1,7 +1,7 @@
 ---
 id: technicolor
 dimension: style
-name: "Película de color de tres tiras"
+name: "Película en color de tres bandas"
 summary: "Un decorado de estudio de los años cincuenta en colores primarios supersaturados, luz brillante y uniforme, negros levantados y grano fino de película."
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []

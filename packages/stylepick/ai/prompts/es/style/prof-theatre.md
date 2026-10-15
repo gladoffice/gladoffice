@@ -18,7 +18,7 @@ Toma solo el foco duro único sobre un campo casi negro.
 ## Evita
 Máscaras de comedia y tragedia, cortinas rojas enmarcando todo, adornos dorados, filas de retratos sonrientes del reparto.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
 
 ## Más allá de lo convencional

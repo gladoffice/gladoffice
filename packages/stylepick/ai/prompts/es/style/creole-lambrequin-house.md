@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Dibuja una casa de madera de una planta, elevada sobre una base baja, con una galería profunda a lo largo del frente sobre postes delgados. Cuelga un lambrequín en cada alero: una tira de tablas recortadas con remates colgantes, corazones o lágrimas repetidos, como encaje. Pinta las paredes de blanco o de un pastel como menta o rosa concha, las contraventanas de un color contrastante y el techo de chapa ondulada roja o gris. Enmárcala con palmeras y hojas anchas, bajo una luz brillante y húmeda.
 
-## Como detalle
+## Como acento
 Toma solo un borde de lambrequín como encaje en la parte superior de un bloque.
 
 ## Evita
 Escenas de plantación con personas, ornamentación victoriana pesada de madera calada, pintura neón saturada y ampliaciones modernas de vidrio.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`

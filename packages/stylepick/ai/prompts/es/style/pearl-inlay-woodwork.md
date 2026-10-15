@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Usa nogal oscuro como base e incrusta cientos de piezas pequeñas de nácar, hueso y madera clara, cortadas en triángulos, rombos y tiras finas. Combínalas en estrellas de ocho puntas, bandas de chevrones y estrechos bordes geométricos que sigan los cantos de cada panel. Mantén el patrón estrictamente simétrico. Ilumina de lado para que el nácar cambie entre blanco, lila y verde mientras el hueso siga en marfil mate.
 
-## Como detalle
+## Como acento
 Toma un único borde estrecho de chevrones de nácar sobre madera oscura.
 
 ## Evita
 Brillo plástico, arcoíris sobre superficies enteras, piezas sueltas o irregulares y escenas figurativas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `{subject} rendered as Levantine mother-of-pearl inlay: dark walnut surface inlaid with tiny pieces of iridescent shell, bone and pale wood forming eight-pointed stars, chevrons and borders, close studio light catching the shell sheen. No text, no logos, no faces.`

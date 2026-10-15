@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Elige uno o dos emblemas sencillos de constancia: un pino solitario en una colina rocosa, flores de ciruelo entre nieves tardías o una luna brillante sobre un pequeño pabellón junto al río. Pinta con la tinta de los letrados de Joseon y un toque de color pálido sobre papel hanji fibroso, con unos pocos trazos seguros y amplio espacio vacío; deja al menos dos tercios de la hoja sin pintar.
 
-## Como detalle
+## Como acento
 Toma solo una rama de ciruelo en la nieve con mucho papel vacío.
 
 ## Evita

@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 滑らかなベクターの塗り、光沢のある3D、多すぎる色、何にでも付けたかわいい顔、文字を置く余地がないほど詰め込んだ見開き。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Contemporary picture-book illustration showing {subject}: textured digital gouache with visible grain and dry-brush edges, playful simplified shapes, limited warm palette of coral, mustard, teal and cream, calm open space. No text, no logos, no copyrighted characters.`

@@ -18,5 +18,5 @@ Toma solo una masa cromada con un resplandor verde ácido sobre negro.
 ## Evita
 Composiciones limpias y minimalistas, colores pastel, formas vectoriales planas, el degradado violeta a azul por defecto, imágenes de drogas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta un entorno cotidiano, sencillo y soleado con un realismo minucioso: paredes encaladas en ocre y verde azulado desvaídos, una calle polvorienta, ropa tendida y vegetación tropical densa. Introduce un único suceso imposible, como lluvia dentro de una casa, con la misma luz plana y el mismo detalle sereno que el resto. Sin resplandores ni efectos; la extrañeza está en tratarlo como algo corriente.
 
-## Como detalle
+## Como acento
 Toma solo un detalle imposible y discreto dentro de una escena cotidiana y soleada.
 
 ## Evita

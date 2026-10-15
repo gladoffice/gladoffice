@@ -9,10 +9,10 @@ finish: [matte, fluorescent]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Parte de una cuadrícula modular estricta y después rompe una regla a propósito: un bloque que rebasa el margen, una columna girada noventa grados o una forma cortada por el borde. Usa grandes campos planos naranjas, azules, negros o amarillo fluorescente sobre blanco, nunca más de cuatro colores. En la composición tipográfica, recorta y apila letras enormes; en la ilustración, usa bloques que no sean letras. Añade una sola broma visual relacionada con el tema y mantén todo lo demás sistemático y sobrio.
 
-## Como detalle
+## Como acento
 Toma solo una letra enorme recortada, compuesta como tipografía de la página, que rompa una cuadrícula por lo demás estricta.
 
 ## Evita

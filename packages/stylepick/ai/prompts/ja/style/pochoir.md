@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 スプレーの吹きこぼれ、グラフィティの太い黒い輪郭線、デジタルのベタ塗り、濁った色、込み入った配置。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Pochoir print of {subject}: fine black key-line drawing coloured by hand through stencils, flat gouache shapes with soft dabbed gradations inside, crisp stencil edges, turquoise, coral and saffron with small gold touches, Art Deco elegance, open cream background. No text, no logos, no faces in close-up.`

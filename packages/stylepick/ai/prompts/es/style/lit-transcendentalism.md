@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra una vida sencilla en contacto estrecho con la naturaleza: una pequeña cabaña austera junto a un estanque claro, arces otoñales y una silla y un diario abierto en el porche. Dibuja como un naturalista cuidadoso, a lápiz y acuarela, con hojas y cortezas observadas con exactitud bajo una luz matinal nítida. Usa naranja arce, verde pino y azul estanque; deja el agua tranquila y casi vacía.
 
-## Como detalle
+## Como acento
 Toma solo una hoja o rama observada con exactitud, a lápiz y acuarela.
 
 ## Evita

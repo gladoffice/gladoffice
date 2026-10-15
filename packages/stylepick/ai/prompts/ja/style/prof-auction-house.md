@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 競売の木槌、何にでも付ける金の額縁、シャンパンを持つ正装の群衆、赤いベルベットのロープ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

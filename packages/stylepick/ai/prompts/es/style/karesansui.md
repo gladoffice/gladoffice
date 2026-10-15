@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Extiende un campo plano de grava blanca rastrillada en finas líneas paralelas que se curven en anillos concéntricos alrededor de cada roca. Coloca entre tres y siete rocas erosionadas en grupos desiguales, unas pocas islas bajas de musgo y un muro sencillo de tierra al fondo. Trata el motivo como una roca más o como la forma que rodean las líneas rastrilladas. Mira desde el borde bajo de una galería, bajo una luz nublada uniforme, y mantén al menos dos tercios del encuadre como grava.
 
 ## Como acento

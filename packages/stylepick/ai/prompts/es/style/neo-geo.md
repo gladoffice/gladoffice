@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Trata el motivo como un producto manufacturado en exposición. Combina uno o dos paneles geométricos de bordes nítidos, cuadrados, franjas o una cuadrícula poco profunda, con unos pocos objetos sin marca fabricados en serie, como recipientes de plástico o pequeños electrodomésticos, a intervalos medidos. Pinta los paneles con colores planos saturados, con un solo rosa o amarillo fluorescente entre grises neutros y blanco roto. Usa superficies sintéticas lisas: laminado y plástico moldeado. Ilumina de manera uniforme y frontal, como en una sala de muestras, sin huellas de trabajo manual, y deja un campo neutro y tranquilo para el texto.
 
-## Como detalle
+## Como acento
 Toma solo un panel de color de bordes nítidos contra una superficie neutra y lisa.
 
 ## Evita
 Degradados y resplandores, pinceladas expresivas, curvas orgánicas, marcas comerciales visibles, diagramas de celdas y conductos, vitrinas iluminadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`

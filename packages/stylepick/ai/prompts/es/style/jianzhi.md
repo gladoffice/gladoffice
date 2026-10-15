@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Recorta todo el diseño de una sola hoja de papel rojo, con todas las partes unidas entre sí. Dobla para obtener simetría especular y construye el motivo con formas sólidas perforadas por bordes dentados, medias lunas, pequeños agujeros y volutas de flores, peces o aves, sin líneas más finas de lo que el papel pueda soportar. Colócalo plano sobre crema o blanco liso, con una sombra tenue y amplio espacio alrededor. Para una versión monocroma, usa papel negro sobre blanco.
 
 ## Como acento

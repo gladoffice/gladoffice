@@ -18,7 +18,7 @@ Toma solo el tono celadón con un bodegón de una taza humeante.
 ## Evita
 Celosías y faroles rojos como disfraz, motivos de dragones, teteras de caricatura, vapor dibujado en rizos perfectos, bordes de bambú.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
 
 ## Más allá de lo convencional

@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo se hace
+## Cómo funciona
 Hazlo todo con tinta: densa, pálida, seca y húmeda, con al menos cuatro niveles diferenciados entre el negro y el gris claro. Describe el motivo con unos pocos trazos precisos y deja el resto al papel vacío y a la niebla. Mantén al menos la mitad de la imagen sin pintar; el papel vacío es el cielo, el agua o la bruma, así que nunca lo rellenes de color.
 
 ## Textura y composición
@@ -24,5 +24,5 @@ Sellos y caligrafía, rellenos de color, realismo occidental con un único punto
 ## Plantilla de prompt de imagen
 `Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
 
-## Notas de implementación
-Usa un fondo de papel de arroz, opcionalmente con una textura de papel muy tenue en mapa de bits; pon el texto en gris tinta profundo, no en negro puro. Usa una aguada de tinta pálida en mapa de bits para separadores y fondos en lugar de degradados CSS. Las ilustraciones deben ser mapas de bits generados; no dibujes paisajes en SVG.
+## Notas de código
+Usa un fondo de papel de arroz, opcionalmente con una textura de papel muy tenue en mapa de bits; pon el texto en gris tinta profundo, no en negro puro. Usa una aguada de tinta pálida en mapa de bits para separadores y fondos en lugar de degradados CSS. Las ilustraciones deben ser imágenes ráster generadas; no dibujes paisajes en SVG.

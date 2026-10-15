@@ -21,5 +21,5 @@ Sangre, lluvia y neón de cine negro, clichés de lupa y gorra de cazador de dos
 ## Plantilla de prompt de imagen
 `Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Tercera persona ágil y refinada; pistas expuestas con juego limpio, diálogo cortés, humor seco y todo resuelto en una recapitulación serena. Evita lo sangriento y la introspección sombría. Ejemplo: El reloj se había parado a las cuatro y diez, lo cual era extraño, pues todos coincidían en haberlo oído dar las cinco.

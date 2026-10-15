@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 毛穴を消した修整肌、バラの花びらや真珠、何もかもローズゴールド、使用前後の分割写真、きらめき効果。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
 
 ## 定番から一歩進めるには

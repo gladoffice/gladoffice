@@ -16,10 +16,10 @@ Muestra un solo objeto con exactitud: una piedra mojada, un carro abandonado baj
 Toma solo un objeto iluminado con nitidez sobre un fondo liso.
 
 ## Evita
-Enfoque suave, bordes decorativos, acumulación de símbolos, varios temas a la vez.
+Enfoque suave, bordes decorativos, acumulación de símbolos, varios motivos a la vez.
 
 ## Plantilla de prompt de imagen
 `Imagist clarity for {subject}: a single precise image in hard clear side light, sharp edges and crisp shadow, one object on a plain ground, at least half the frame empty, near-monochrome with one small accent color, nothing ornamental. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Versos libres cortos en presente; una sola imagen concreta, sustantivos exactos, ninguna palabra abstracta y ningún comentario sobre el significado. Elimina cada palabra que no muestre algo. Ejemplo: Lluvia en el tejado de chapa; debajo, se abren los ojos de un gato.

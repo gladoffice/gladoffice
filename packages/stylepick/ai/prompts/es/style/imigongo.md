@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Modela crestas del ancho de un dedo con una pasta de estiércol de vaca y ceniza sobre un panel plano de madera. Construye la superficie con geometría repetida, rombos anidados, bandas en zigzag y espirales cuadradas, sobre una cuadrícula estricta. Pinta las crestas y los surcos con colores tierra mates, principalmente negro y blanco, alternando campos de óxido y ocre. El motivo se convierte en un contorno geométrico dentro del patrón. Ilumina desde una esquina.
 
 ## Como acento

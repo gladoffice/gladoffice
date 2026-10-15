@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta la tierra y el mar como un pulso: acantilados volcánicos, un camino de laterita, un baobab y el oleaje atlántico bajo un sol enorme y bajo. Usa formas modernistas audaces de mediados del siglo XX, contornos marcados y bandas curvas que se repitan como un ritmo, en ocre, índigo, verde hoja y negro volcánico. Las formas deben ser grandes y pocas, y presionar los bordes.
 
-## Como detalle
+## Como acento
 Toma solo bandas curvas repetidas en ocre e índigo con contornos marcados.
 
 ## Evita

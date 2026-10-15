@@ -16,7 +16,7 @@ Pinta pequeños tarros con tapa, cuencos o azulejos con esmaltes sobre cubierta.
 Toma solo una banda de pétalos finamente contorneados en verde y rojo en el borde.
 
 ## Evita
-Evita los motivos dispersos, los rellenos vectoriales planos sin pinceladas, los colores pastel y las imágenes de templos o deidades.
+Los motivos dispersos, los rellenos vectoriales planos sin pinceladas, los colores pastel y las imágenes de templos o deidades.
 
 ## Plantilla de prompt de imagen
 `Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`

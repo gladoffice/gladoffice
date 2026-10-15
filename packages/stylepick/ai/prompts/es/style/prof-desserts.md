@@ -21,5 +21,5 @@ Fideos de azúcar multicolor por todas partes, cupcakes de dibujos animados con 
 ## Plantilla de prompt de imagen
 `Dessert-shop visual style showing {subject}: glossy plated desserts with clean cut layers, mirror glaze, fresh berries and pistachio crumbs on pale ceramic, soft high-key daylight, pastel pink, pistachio and cream palette, airy composition. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Dibuja la sección de cada postre como un diagrama preciso de sus capas; construye la paleta con ingredientes reales como matcha, frambuesa y azúcar quemado; fotografía desde arriba sobre papel del color de cada sabor.

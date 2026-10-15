@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla el motivo en unos pocos volúmenes lisos y redondeados, huevos, cuencos o animales sencillos, y púlelos hasta lograr un acabado vítreo. Extiende bandas concéntricas de malaquita por todas las superficies, del menta pálido al esmeralda y al casi negro, con al menos cinco verdes; haz que los anillos se curven alrededor de cada forma como en una sección de piedra. Reduce el detalle para que las bandas sostengan la imagen. Coloca las piezas sobre un fondo pálido con un reflejo suave.
 
-## Como detalle
+## Como acento
 Toma solo una franja de bandas verdes concéntricas de malaquita.
 
 ## Evita

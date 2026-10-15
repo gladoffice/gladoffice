@@ -21,5 +21,5 @@ Degradados de morado a azul, monedas 3D flotantes, gráficos ascendentes de banc
 ## Plantilla de prompt de imagen
 `Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra el momento real de uso, como dividir una cuenta, en fotografías documentales; haz que una cifra o una transacción sea protagonista; toma el color de la moneda local o de la ciudad.

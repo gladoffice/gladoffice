@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 罫線のあるノート用紙に青いボールペン1本で描いてください。3〜4方向の密なクロスハッチングで暗部を作り、筆圧を変えて、かすかな極細線から紙に凹みを作る光沢のある線まで使ってください。ペンが止まったところに少しインクの溜まりを残してください。淡い青の罫線と赤いマージン線が絵を通して見えるようにしてください。余白には渦巻き、星、箱など、無関係な小さな落書きを少し加えてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 黒いインク、整ったベクター線、読める手書き文字やメモ、色面の塗り、グレーの階調による陰影は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Blue ballpoint-pen sketch of {subject} on lined notebook paper: dense cross-hatching, pressure-varied lines, small ink blobs, doodles in the margin, pale blue rules and a red margin line. No text, no handwriting, no logos, no faces.`

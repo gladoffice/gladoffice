@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Talla cuencos redondeados, cajas con tapa y otras formas sencillas en esteatita blanda rosa pálido y crema con vetas grises tenues. Pule las superficies hasta darles un brillo bajo y ceroso. Incide motivos poco profundos: hojas, anillos concéntricos y triángulos escalonados. En algunas piezas, tiñe la superficie de negro y raspa el motivo para que aparezcan líneas claras sobre negro. Agrupa dos o tres piezas sobre un fondo liso con luz suave.
 
 ## Como acento

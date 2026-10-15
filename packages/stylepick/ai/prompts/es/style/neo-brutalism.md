@@ -15,13 +15,13 @@ Dibuja cada objeto con un contorno negro grueso y rellénalo con un solo color p
 ## Textura y composición
 No uses textura ni degradado. Apila y superpón las formas con sus sombras para que la profundidad se lea como capas de pegatinas. Usa proporciones macizas y algo sobredimensionadas. Alinea los elementos a una cuadrícula evidente, pero deja que uno se incline o se salga. Reserva a la izquierda una zona lisa de blanco roto o de un solo color para el texto, enmarcada por el mismo contorno grueso. Mantén idénticos los desplazamientos de las sombras en todas partes para dar coherencia al sistema.
 
-## Como detalle
+## Como acento
 Toma solo una tarjeta de contorno grueso con una sombra dura desplazada.
 
 ## Evita
 Sombras suaves y difuminadas, degradados, líneas finas y elegantes, colores apagados, suavidad redondeada en tonos pastel.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
 
 ## Notas de código

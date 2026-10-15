@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja el motivo con un solo grosor de trazo en toda la imagen, unos 2 px a tamaño de icono, con extremos y uniones redondeados y sin rellenos. Reduce las formas a unos pocos trazados continuos; deja que las líneas se detengan justo antes de tocarse y aplica un color de acento como máximo a una quinta parte de los trazos. Deja espacio generoso dentro y alrededor de las formas. En SVG, busca menos de 40 trazados y revisa el renderizado a 300 px de ancho.
 
-## Como detalle
+## Como acento
 Toma solo el trazo uniforme y redondeado para iconos o un pequeño dibujo lineal.
 
 ## Evita

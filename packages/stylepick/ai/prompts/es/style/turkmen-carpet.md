@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Llena un fondo rojo de rubia intenso con hileras de medallones gul octogonales idénticos, cada uno dividido en cuartos de colores alternos, e intercala pequeños rombos entre las hileras. Dibuja todo sobre una cuadrícula fina de nudos con escalones cortos. Usa un rojo dominante, más azul oscuro, marfil, casi negro y un toque de naranja. Enmarca con varias cenefas geométricas estrechas y una franja lisa en cada extremo. El pelo es denso, corto y ligeramente lustroso.
 
-## Como detalle
+## Como acento
 Toma solo un medallón gul dividido en cuartos sobre rojo intenso.
 
 ## Evita

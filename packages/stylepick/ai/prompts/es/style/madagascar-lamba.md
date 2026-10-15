@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Teje la tela con rayas de urdimbre de distintos anchos: bandas anchas de un color interrumpidas por grupos de líneas finas. Usa solo tintes naturales, canela, óxido, marrón oscuro, oliva y crema, con el brillo apagado de la seda silvestre o la textura seca de la rafia. Los hilos tienen engrosamientos e irregularidades, por lo que las rayas ondulan ligeramente. Muestra la tela doblada o drapeada a la luz del día, con flecos en los extremos, y deja que las rayas vayan de borde a borde.
 
-## Como detalle
+## Como acento
 Toma solo una banda de rayas irregulares en tonos tierra.
 
 ## Evita

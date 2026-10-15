@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Aplica una capa base y después una veladura fina teñida; trabájala en húmedo con las herramientas del pintor decorador: una pluma para vetas de mármol que se ramifiquen y desvanezcan, un peine o rodillo veteador para roble y nogal, y una esponja y salpicaduras para granito. Divide la superficie en paneles con molduras pintadas y un borde de piedra de imitación contrastante. Deja cierta soltura para mostrar la mano del pintor.
 
-## Como detalle
+## Como acento
 Toma solo un panel de mármol pintado con vetas hechas con pluma.
 
 ## Evita

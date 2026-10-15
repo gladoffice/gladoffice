@@ -15,13 +15,13 @@ Dibuja con marcadores de punta de fieltro sobre papel liso, deprisa y sin correg
 ## Textura y composición
 Superpón los trazos de marcador donde se crucen los colores para formar líneas más oscuras. Esparce unos pocos garabatos alrededor del motivo, estrellas pequeñas, líneas onduladas y puntos, pero no más de cinco. Mantén el fondo blanco o de un solo color pálido para que parezca un dibujo sobre papel. El texto puede ocupar el papel libre a la izquierda, preferiblemente con una tipografía manuscrita o redondeada.
 
-## Como detalle
+## Como acento
 Toma solo unas pocas líneas onduladas o estrellas dibujadas a mano cerca de los títulos.
 
 ## Evita
 Precisión vectorial impecable, simetría perfecta, degradados suaves, sombreado realista, multitudes de adornos que llenen cada hueco.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
 
 ## Notas de código

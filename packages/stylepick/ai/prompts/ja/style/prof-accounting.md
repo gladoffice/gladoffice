@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 電卓や硬貨、上向き矢印のグラフ、グラフに重ねた虫眼鏡、握手の写真、青い光の中の書類の山。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
 
 ## 定番から一歩進めるには

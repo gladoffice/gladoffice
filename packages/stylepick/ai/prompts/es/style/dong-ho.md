@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Imprime bloques de color plano con tablas talladas, una por color y la matriz negra de contornos al final, sobre papel recubierto de concha de vieira molida que le dé un brillo nacarado suave. Usa pigmentos naturales: rojo ladrillo, verde hoja, amarillo cúrcuma, negro carbón y el marfil cálido del propio papel. Dibuja animales rollizos y redondeados y escenas sencillas de pueblo, simétricos y llenando la hoja dentro de un borde estrecho. Deja que los colores se desplacen ligeramente respecto a los contornos negros.
 
-## Como detalle
+## Como acento
 Toma solo un animal rollizo impreso en rojo ladrillo y verde planos.
 
 ## Evita

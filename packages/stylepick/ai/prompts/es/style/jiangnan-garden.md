@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Compón a través de un marco: una puerta de luna redonda, una ventana de celosía en un muro blanco o los postes de una galería cubierta. Dentro del marco, muestra rocas calizas erosionadas, un estanque quieto con hojas de loto, un grupo de bambúes y tejados de tejas grises con aleros elevados. Mantén los muros blancos grandes y lisos como fondo para las sombras de las hojas. Usa una luz suave y brumosa de tonos gris verdoso y deja que una vista se abra detrás de otra.
 
 ## Como acento

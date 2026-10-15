@@ -10,18 +10,18 @@ tier: full
 ---
 
 ## Cómo funciona
-Imprime primero un bloque clave negro marcado, con contornos firmes y uniformes, y añade después bloques de color plano en rojo, verde y amarillo saturados, con un poco de rosa o azul. Haz las formas redondas, llenas y alegres: frutas carnosas, flores abundantes, una casa sólida. La simetría y la abundancia son lo esencial; la imagen debe transmitir fiesta y buena suerte. Deja a veces los colores algo desplazados respecto a los contornos, como ocurre con el registro manual.
+Imprime primero una plancha de contornos negra y marcada, con contornos firmes y uniformes, y añade después bloques de color plano en rojo, verde y amarillo saturados, con un poco de rosa o azul. Haz las formas redondas, llenas y alegres: frutas carnosas, flores abundantes, una casa sólida. La simetría y la abundancia son lo esencial; la imagen debe transmitir fiesta y buena suerte. Deja a veces los colores algo desplazados respecto a los contornos, como ocurre con el registro manual.
 
 ## Textura y composición
 Usa color plano con una leve textura de veta de madera y papel. Sitúa el motivo en el centro o en parejas reflejadas, enmarcado por bordes decorativos de nubes, olas o flores. Llena el espacio con generosidad, pero reserva una banda lisa arriba o a un lado para el texto. Usa el rojo como color dominante y el verde como compañero.
 
-## Como detalle
+## Como acento
 Toma solo un borde decorativo de nubes o flores en rojo y verde.
 
 ## Evita
 Deidades religiosas o dioses de las puertas como decoración, escritura y dísticos, degradados, tonos apagados, perspectiva occidental.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
 
 ## Notas de código

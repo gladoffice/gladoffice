@@ -15,13 +15,13 @@ Dibuja primero todo con pluma fina: contornos seguros, después tramas paralelas
 ## Textura y composición
 Mantén la línea como elemento principal; la aguada solo sugiere color y luz. Deja papel blanco en las zonas más luminosas. Dibuja el fondo más ligero y disperso que el motivo para expresar profundidad mediante la densidad de líneas. El texto puede ir en el papel libre a la izquierda. Pequeños detalles observados, como un borde desportillado o una piedra suelta, hacen que el dibujo parezca visto y no inventado.
 
-## Como detalle
+## Como acento
 Toma solo unos trazos tramados a mano como separador o una pequeña ilustración aislada.
 
 ## Evita
 Líneas mecánicas de grosor perfectamente uniforme, rellenos de color hasta cada borde, contornos gruesos de caricatura y suavizado digital que elimine toda irregularidad.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
 
 ## Notas de código

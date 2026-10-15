@@ -21,5 +21,5 @@ Iconos de tijeras y peine, siluetas de cabello ondulante, purpurina rosa, retíc
 ## Plantilla de prompt de imagen
 `Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Organiza cartas de color y frascos de esmalte en una retícula diseñada; fotografía herramientas y sillones como naturalezas muertas; construye el sistema de color con muestras reales de tintes y esmaltes.

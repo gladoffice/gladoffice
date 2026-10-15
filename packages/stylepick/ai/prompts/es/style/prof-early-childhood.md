@@ -21,5 +21,5 @@ Arcoíris en todo, fuentes de ceras de colores, imágenes prediseñadas de bloqu
 ## Plantilla de prompt de imagen
 `Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Construye personajes con formas sencillas de papel recortado o fieltro y fotografíalos con su textura real; toma los materiales naturales, madera, lana, hojas, como paleta; muestra las rutinas diarias en una secuencia ilustrada suave.

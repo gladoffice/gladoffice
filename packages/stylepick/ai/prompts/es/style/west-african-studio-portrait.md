@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Fotografía en formato medio cuadrado y blanco y negro, desde el negro profundo hasta el blanco del papel con al menos cuatro grises intermedios. Coloca el motivo centrado y de frente, quieto y sereno, a menudo sentado, con un objeto elegido, como una radio, una flor o una bicicleta. Cuelga detrás una tela de patrón llamativo y coloca otro patrón en el suelo para que choquen entre sí. Ilumina con luz diurna suave de un lado. Conserva un fino borde blanco y un ligero grano.
 
-## Como detalle
+## Como acento
 Toma solo un fondo de patrón llamativo detrás de un motivo centrado y frontal.
 
 ## Evita

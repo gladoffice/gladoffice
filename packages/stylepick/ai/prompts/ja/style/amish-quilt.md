@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 無地のウールか綿の大きな布片で画面を組み立て、プリント生地は決して使わないでください。正方形の中の中央の菱形、幅広の帯、または単純なブロックの格子を、幅広の縁で囲んでください。黒かネイビーを背景に、プラム、ティール、ワイン、モスなどの深い色を配してください。各布片を羽根、ケーブル、菱形格子の模様になる小さく均等な並縫いで覆い、キルトの凹凸が感じられる表面にしてください。形は少なく大きくし、細部は縫い目で表現してください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 プリントのキャラコ、子供部屋向けのパステル色、人物のアップリケ、人や馬車の風景、印刷された縫い目の効果は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`

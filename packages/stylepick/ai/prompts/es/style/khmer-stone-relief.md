@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Talla el motivo en arenisca gris rosácea, con suficiente profundidad para producir sombras fuertes. Llena dinteles y pilastras de volutas de follaje que broten de un punto central, capullos de loto a lo largo de los bordes y rosetas repetidas en retícula sobre los muros. Envejece la piedra: bordes redondeados, vetas oscuras y manchas de liquen gris verdoso. Haz que la luz entre baja y rasante desde un lado.
 
 ## Como acento

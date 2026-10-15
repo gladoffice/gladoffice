@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Construye todo a partir del cartel de artistas: cabezas de cartel grandes, cada nivel más pequeño, nombres justificados en bloques. Elige una paleta anual de tres o cuatro colores saturados o fluorescentes y úsalos como campos planos y formas sencillas. Fotografía el recinto al anochecer: hierba, estructuras, banderas, multitudes de espaldas. Pulseras, mapas y señalización de escenarios repiten la paleta y una fuente de exhibición.
+Construye todo a partir del cartel de artistas: cabezas de cartel grandes, cada nivel más pequeño, nombres justificados en bloques. Elige una paleta anual de tres o cuatro colores saturados o fluorescentes y úsalos como campos planos y formas sencillas. Fotografía el recinto al anochecer: hierba, estructuras, banderas, multitudes de espaldas. Pulseras, mapas y señalización de escenarios repiten la paleta y una tipografía de titulares.
 
 ## Como acento
 Toma solo el bloque de artistas por niveles o un color fluorescente.
@@ -21,5 +21,5 @@ Fotos de multitudes con las manos en alto, destellos de lente, un degradado de a
 ## Plantilla de prompt de imagen
 `Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte el mapa ilustrado del recinto en la imagen principal; da a cada escenario su color y llévalo a carteles y pulseras; fotografía el recinto vacío al amanecer.

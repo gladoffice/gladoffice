@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Representa todo como tejido de punto: filas de punto jersey en V con motivos construidos punto a punto en dos a cuatro colores de hilo, como en el tejido multicolor. Usa lana gruesa con una ligera pelusa y unas pocas bandas de ochos o elástico como bordes. Convierte las curvas en escalones sobre la retícula de puntos. Ilumina suavemente desde un lado para que cada punto proyecte una pequeña sombra y conserva grandes zonas de un solo color liso.
 
 ## Como acento

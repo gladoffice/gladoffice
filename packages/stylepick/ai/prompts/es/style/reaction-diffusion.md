@@ -18,5 +18,5 @@ Toma solo una banda de franjas laberínticas en dos colores.
 ## Evita
 Franjas mecánicas regulares, ruido de estática, más de tres colores, un patrón que ignore la silueta.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`

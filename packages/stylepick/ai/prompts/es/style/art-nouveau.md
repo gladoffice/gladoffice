@@ -19,7 +19,7 @@ Trata la imagen como un panel decorativo: la planitud, el patrón y la línea im
 Toma solo una cenefa floral curvada o una única línea de látigo como separador.
 
 ## Evita
-Evita las letras o monogramas dentro del arte, los rostros humanos de frente, los colores saturados estridentes, los bordes geométricos duros, la profundidad fotográfica y los efectos de purpurina dorada.
+Las letras o monogramas dentro del arte, los rostros humanos de frente, los colores saturados estridentes, los bordes geométricos duros, la profundidad fotográfica y los efectos de purpurina dorada.
 
 ## Plantilla de prompt de imagen
 `Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`

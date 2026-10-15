@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta grandes fuerzas con tinta húmeda y audaz sobre papel: un gran río que ruge al pie de acantilados imponentes, olas que rompen contra las rocas, pinos doblados por el viento y un cielo inmenso. Usa pinceladas anchas y rápidas con bordes de pincel seco que vuelen, negros profundos y, como máximo, un acento rojo óxido. Mantén diminutas las figuras y deja que la composición barra en diagonal.
 
-## Como detalle
+## Como acento
 Toma solo una gran pincelada de tinta negra húmeda con borde de pincel seco.
 
 ## Evita

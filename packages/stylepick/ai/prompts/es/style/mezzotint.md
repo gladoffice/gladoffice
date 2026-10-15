@@ -10,9 +10,9 @@ tier: short
 ---
 
 ## Cómo funciona
-Empieza con un negro sólido y aterciopelado, como si se hubiera granulado toda la plancha para imprimir oscuro. Saca las formas raspando y bruñendo, de modo que las zonas claras sean lisas y las transiciones largas, con al menos cinco pasos entre el negro y el reflejo más pálido. Usa una sola tinta, negro cálido o marrón profundo, sobre papel crema. Ilumina desde un lado y mantén la mayor parte de la imagen en sombra; solo la forma principal debe recibir luz.
+Empieza con un negro sólido y aterciopelado, como si se hubiera graneado toda la plancha para imprimir oscuro. Saca las formas raspando y bruñendo, de modo que las zonas claras sean lisas y las transiciones largas, con al menos cinco pasos entre el negro y el reflejo más pálido. Usa una sola tinta, negro cálido o marrón profundo, sobre papel crema. Ilumina desde un lado y mantén la mayor parte de la imagen en sombra; solo la forma principal debe recibir luz.
 
-## Como detalle
+## Como acento
 Toma solo un panel negro profundo donde una única forma emerja con luz suave.
 
 ## Evita

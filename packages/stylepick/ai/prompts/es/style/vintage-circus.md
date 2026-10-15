@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen con los objetos del espectáculo ambulante, no con sus artistas: lona de carpa a rayas, banderines, bombillas de marquesina, ruedas de carromato pintadas, tambores con estrellas y una pista de aserrín. Enmarca con volutas doradas o un borde de entrada de circo. Usa color litográfico plano, sobre todo rojo circo, crema, oro mostaza y un acento azul marino, impreso en papel algo amarillento. Centra el objeto principal y deja que las rayas irradien desde él.
 
-## Como detalle
+## Como acento
 Toma solo las rayas de carpa rojas y crema con un borde de volutas doradas.
 
 ## Evita

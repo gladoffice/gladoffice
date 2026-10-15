@@ -24,5 +24,5 @@ Luz diurna, colores terrosos, iluminación plana, texto legible en la escena, lo
 ## Plantilla de prompt de imagen
 `Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
 
-## Notas de implementación
-Las imágenes deben ser mapas de bits generados; la retícula y el sol a franjas pueden ser degradados CSS. Aquí se permiten los resplandores y el neón sobre un fondo casi negro; mantén el cuerpo del texto blanco sobre fondo oscuro y aplica resplandor solo a los títulos o al elemento principal.
+## Notas de código
+Conviene que las imágenes sean mapas de bits generados; la retícula y el sol a franjas pueden ser degradados CSS. Aquí se permiten los resplandores y el neón sobre un fondo casi negro; mantén el cuerpo del texto blanco sobre fondo oscuro y aplica resplandor solo a los títulos o al elemento principal.

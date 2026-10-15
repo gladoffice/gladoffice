@@ -16,7 +16,7 @@ Dibuja el edificio como alzado o sección plana con tinta fina y regla, nunca en
 Toma solo sombras nítidas proyectadas a 45 grados en una aguada gris suave.
 
 ## Evita
-Evita las vistas en perspectiva, las líneas de boceto, los rellenos grises planos sin gradación, los colores vivos y las personas o automóviles detallados.
+Las vistas en perspectiva, las líneas de boceto, los rellenos grises planos sin gradación, los colores vivos y las personas o automóviles detallados.
 
 ## Plantilla de prompt de imagen
 `Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`

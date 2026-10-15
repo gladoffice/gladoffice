@@ -16,7 +16,7 @@ Pinta sobre papel de corteza marrón, rugoso y fibroso, dejando visibles sus gru
 Toma solo un ave de color vivo contorneada en negro sobre un fondo de papel de corteza marrón.
 
 ## Evita
-Evita el papel blanco liso, el sombreado y los degradados, las figuras rituales de papel recortado, la perspectiva realista y los colores apagados.
+El papel blanco liso, el sombreado y los degradados, las figuras rituales de papel recortado, la perspectiva realista y los colores apagados.
 
 ## Plantilla de prompt de imagen
 `Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`

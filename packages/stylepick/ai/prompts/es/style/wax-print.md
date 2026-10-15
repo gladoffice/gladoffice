@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Diseña una repetición a todo el ancho del algodón: motivos grandes y contundentes, como círculos concéntricos, hojas, conchas, aves, abanicos, peines o bloques geométricos, en dos a cuatro colores más el fondo, con fuertes contrastes como naranja e índigo o verde y rojo. Los colores quedan ligeramente fuera de registro, con finas vetas de craquelado donde se rompió la reserva de cera. Haz visible la repetición y mantén grandes los motivos, de aproximadamente un quinto del ancho.
 
-## Como detalle
+## Como acento
 Toma solo un motivo grande repetido en dos colores contrastantes.
 
 ## Evita

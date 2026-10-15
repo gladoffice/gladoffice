@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trata la imagen como una pared de ladrillo vidriado vista de frente, con hiladas visibles en todas partes. Haz el motivo en bajorrelieve; animales como leones o toros deben avanzar de perfil en fila, vidriados en amarillo y blanco con contornos azul negruzco. El fondo debe ser azul lapislázuli profundo, ligeramente desigual entre ladrillos. Coloca un friso de rosetas blancas y amarillas arriba y abajo, y reserva una banda azul lisa para el texto.
 
-## Como detalle
+## Como acento
 Toma solo un friso de rosetas sobre ladrillo vidriado azul profundo.
 
 ## Evita

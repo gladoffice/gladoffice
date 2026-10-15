@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Dibuja el tema como un esquema de línea fina en el centro de una pantalla azul marino oscuro, rodeado de lecturas: indicadores circulares, reglas graduadas, escuadras de esquina, anillos concéntricos y cuadrículas pequeñas. Todas las líneas tienen uno o dos píxeles de ancho en un solo color frío de acento; un único color cálido señala una alerta. Las filas de glifos diminutos son solo textura. Añade un brillo tenue y mantén un gran diagrama central con entre tres y seis paneles satélite.
 
-## Como detalle
+## Como acento
 Toma solo un indicador circular fino o un marco de escuadras de esquina.
 
 ## Evita

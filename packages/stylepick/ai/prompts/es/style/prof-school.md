@@ -18,7 +18,7 @@ Toma solo un color primario por sección con una línea dibujada a mano.
 ## Evita
 Iconos de manzanas y lápices, birretes para niños pequeños, imágenes prediseñadas de bloques ABC, fotos de banco de imágenes de niños levantando la mano, tipografías de cómic.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
 
 ## Más allá de lo convencional

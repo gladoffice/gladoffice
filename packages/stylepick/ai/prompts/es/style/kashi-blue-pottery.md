@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta arabescos florales de tallos curvos, pequeñas rosetas y bordes de hojas sobre un fondo blanco intenso, con como máximo un toque de verde u ocre. Usa cobalto profundo para los contornos y aguadas turquesa y azul pálido para los rellenos. Usa jarrones redondeados, platos o azulejos cuadrados dispuestos como un panel, bajo un vidriado transparente, brillante y ligeramente irregular con un leve craquelado. Deja abierta aproximadamente la mitad del fondo blanco.
 
 ## Como acento

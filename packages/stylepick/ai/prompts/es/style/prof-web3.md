@@ -18,7 +18,7 @@ Toma solo un objeto 3D iridiscente sobre un fondo casi negro.
 ## Evita
 Retículas luminosas hasta el horizonte, cohetes y lunas, monedas girando, neón cian sobre negro, tarjetas de vidrio esmerilado apiladas, degradados de violeta a azul como papel tapiz.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
 
 ## Más allá de lo convencional

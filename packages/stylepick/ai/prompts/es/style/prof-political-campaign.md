@@ -18,7 +18,7 @@ Toma solo la franja sólida del nombre con una tira de fecha en contraste.
 ## Evita
 Banderas ondeantes, estrellas y franjas como relleno, iconos de puños, emblemas de partidos y lemas de campaña, una pareja de colores que copie a un partido real, multitudes vitoreando ante un podio.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
 
 ## Más allá de lo convencional

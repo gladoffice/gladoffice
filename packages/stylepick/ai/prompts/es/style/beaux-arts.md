@@ -16,7 +16,7 @@ Dibuja el edificio de frente para que su simetría se aprecie de inmediato: un c
 Toma solo un eje central estricto con un marco en arco alrededor del contenido principal.
 
 ## Evita
-Evita la asimetría, los muros cortina de vidrio, las figuras talladas como centro de atención, el oro por todas partes y las escenas callejeras recargadas.
+La asimetría, los muros cortina de vidrio, las figuras talladas como centro de atención, el oro por todas partes y las escenas callejeras recargadas.
 
 ## Plantilla de prompt de imagen
 `Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`

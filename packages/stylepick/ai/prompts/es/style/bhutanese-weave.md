@@ -16,7 +16,7 @@ Compón la tela con tres o más paños estrechos cosidos lado a lado, con costur
 Toma solo una banda de pequeños rombos en relieve entre rayas finas.
 
 ## Evita
-Evita las personas con traje nacional, los emblemas rituales, las imitaciones impresas, los bordes suaves y borrosos y los grandes campos vacíos.
+Las personas con traje nacional, los emblemas rituales, las imitaciones impresas, los bordes suaves y borrosos y los grandes campos vacíos.
 
 ## Plantilla de prompt de imagen
 `Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`

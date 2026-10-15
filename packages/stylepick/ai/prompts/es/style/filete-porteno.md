@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta sobre fondo negro con pinceladas largas y fluidas. Construye composiciones simétricas de hojas de acanto que se enrollen en espirales, con cintas celestes y blancas, flores y pájaros pequeños. Sombrea cada hoja de claro a oscuro en una sola pincelada y añade líneas finas de brillo blanco. Usa rojo, amarillo, verde y celeste vivos; enmarca con líneas finas y roleos en las esquinas. Deja vacía una banda central donde iría un nombre o un dicho.
 
-## Como detalle
+## Como acento
 Toma solo un roleo de acanto sombreado que se enrosque en una esquina.
 
 ## Evita

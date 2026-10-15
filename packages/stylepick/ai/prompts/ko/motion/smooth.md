@@ -1,7 +1,7 @@
 ---
 id: smooth
 dimension: motion
-name: "부드러움"
+name: "매끄러움"
 summary: "12px 상승과 불투명도, 320ms, 부드러운 ease-out이에요."
 ---
 

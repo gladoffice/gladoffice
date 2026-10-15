@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Aplica pan de oro o de plata al reverso de una placa de vidrio y graba el diseño con una aguja fina para que el fondo oscuro se vea como líneas a través del metal brillante. Cubre por detrás toda la placa con pintura negra, roja intensa o verde oscura. Mantén el diseño plano y lineal: cenefas, volutas, una cartela vacía, un paisaje pequeño o un solo animal. Visto a través del vidrio, el oro tiene brillo de espejo y refleja ligeramente.
 
-## Como detalle
+## Como acento
 Toma solo una fina cenefa de oro grabado sobre negro.
 
 ## Evita

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 線ではなく階調面で画面を作ってください。各面は細かく均一な砂状の粒子と明瞭な縁を持ち、防食してから腐食したウォッシュのようにしてください。淡いグレーから黒に近い色まで4〜6段階を重ね、主要な縁にだけ少数の腐食線を添えてください。柔らかなクリーム色の紙に暖かみのある黒かセピアで刷り、版の圧痕と広い余白を残してください。空と水面は、それぞれ単一の平坦な粒子の面にしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 滑らかなデジタルグラデーション、階調の代わりのハッチング、網点、鮮やかな色、裁ち落としの画像は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`

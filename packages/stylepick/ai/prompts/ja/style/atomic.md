@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 仕組み
+## 表現方法
 1950年代のグラフィックにある前のめりな楽観性で、先細りの脚、ブーメラン曲線、腎臓形、非対称な楕円へと物体を様式化してください。背景にはスターバースト、原子の軌道、散らばる点を添えてください。暖かなクリーム色の地にターコイズ、タンジェリン、マスタード、チャコールを平塗りし、ときどきスクリーンプリントの粒子感を加えてください。家具のような物体は細く外に開いた脚で立たせ、ティーポットや家にもその姿勢を与えてください。
 
 ## 質感と構図
@@ -21,7 +21,7 @@ tier: full
 ## 避けること
 実在のブランドや当時の広告、グラデーション、写真のような写実性、ネオン色、詰め込みすぎたスターバーストは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
 
 ## コードに関する注意

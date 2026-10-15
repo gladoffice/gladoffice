@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Borda con punto satén tupido sobre algodón negro o blanco y deja visible la dirección de cada puntada. Agrupa grandes rosas, peonías y tulipanes estilizados en ramos simétricos, y llena los huecos con pequeños capullos, hojas y zarcillos hasta que apenas quede fondo. El rojo debe dominar, con rosa, azul cielo, amarillo y verde alrededor. Construye cada flor grande con anillos concéntricos de color, oscuros en el centro y claros en el borde, con una puntada fina de contorno.
 
-## Como detalle
+## Como acento
 Toma solo una rosa bordada en anillos concéntricos rojos y rosas sobre negro.
 
 ## Evita

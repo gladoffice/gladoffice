@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Modela primero cada forma con polvo de carbón difuminado y después aplica aguadas finas de acuarela para que las sombras se fundan con la luz sin bordes. Mantén una paleta pastel: rosa empolvado, verde jade y crema, más un solo oro cálido. Coloca el motivo en los dos tercios superiores dentro de una viñeta ovalada o escalonada y enmarca la hoja con un borde dorado Art Déco de abanicos, rayos de sol y esquinas escalonadas. Deja una banda lisa abajo.
 
-## Como detalle
+## Como acento
 Toma solo el marco dorado Art Déco escalonado alrededor de una imagen pastel de modelado suave.
 
 ## Evita

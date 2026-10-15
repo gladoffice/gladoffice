@@ -16,7 +16,7 @@ Usa un solo color, lana crema sin teñir, y deja que el relieve haga el trabajo.
 Toma solo un ocho de cuerda retorcida como línea vertical divisoria.
 
 ## Evita
-Evita cualquier color, los patrones de punto impresos planos, el hilo grueso sin estructura y los clichés de ovejas y tréboles.
+Cualquier color, los patrones de punto impresos planos, el hilo grueso sin estructura y los clichés de ovejas y tréboles.
 
 ## Plantilla de prompt de imagen
 `Aran cable knitting showing {subject}: undyed cream wool in vertical panels of raised cables, honeycomb, diamonds and moss stitch, deep relief lit from a low side light, close-up texture. No text, no logos, no faces.`

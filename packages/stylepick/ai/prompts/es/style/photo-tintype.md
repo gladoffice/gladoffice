@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Representa un positivo sobre una placa metálica oscura: luces plata crema apagada, sombras que caen directamente al casi negro de la placa y pocos medios tonos. El enfoque se sostiene en un plano fino y se arremolina hacia las esquinas. Deja marcas irregulares de vertido, un borde fino de metal desnudo, pequeñas picaduras y un leve tinte bronce en los oscuros. Compón de frente, con el motivo inmóvil y centrado sobre campo oscuro vacío. Los azules pasan casi a blanco; los rojos a negro.
 
-## Como detalle
+## Como acento
 Toma solo la placa oscura con bordes irregulares de vertido plateado.
 
 ## Evita
 Filtros sepia sobre una foto moderna, nitidez de borde a borde, color, movimiento y superposiciones digitales de arañazos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`

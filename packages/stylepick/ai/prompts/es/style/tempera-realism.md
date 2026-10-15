@@ -1,7 +1,7 @@
 ---
 id: tempera-realism
 dimension: style
-name: "Realismo al temple al huevo"
+name: "Realismo en temple al huevo"
 summary: "Pintura seca y precisa con finos trazos de rayado: colores tierra apagados, luz plana y superficie mate calcárea."
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Construye cada forma con trazos cortos y finos de rayado de temple al huevo de secado rápido sobre una tabla blanca lisa; no mezcles nada en húmedo. Limítate a tierras apagadas, como ocre, verde grisáceo, sombra y blanco hueso, bajo luz plana y algo fría. Representa con exactitud las cosas pequeñas: hierba seca, pintura descascarada, veta de madera. Rodea un único motivo observado de cerca con una amplia zona vacía de pared o cielo pálido.
+Construye cada forma con trazos cortos y finos de rayado de temple al huevo de secado rápido sobre una tabla blanca lisa; no mezcles nada en húmedo. Limítate a tierras apagadas, como ocre, verde grisáceo, tierra de sombra y blanco hueso, bajo luz plana y algo fría. Representa con exactitud las cosas pequeñas: hierba seca, pintura descascarada, veta de madera. Rodea un único motivo observado de cerca con una amplia zona vacía de pared o cielo pálido.
 
 ## Como acento
 Toma solo la paleta apagada de ocre y verde grisáceo con rayado fino.

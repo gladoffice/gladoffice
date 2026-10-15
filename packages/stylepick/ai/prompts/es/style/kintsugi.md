@@ -9,7 +9,7 @@ finish: [matte, metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra una pieza cerámica con vidriado oscuro mate o de ceniza, rota por fracturas irregulares y ramificadas que sigan la forma real de agrietarse de la arcilla. Rellena cada grieta con una costura de laca dorada ligeramente elevada y reconstruye un fragmento faltante por completo en oro. El oro no debe cubrir más de una vigésima parte de la superficie. Encuadra de cerca bajo una luz lateral baja y cálida sobre fondo oscuro, de modo que las uniones capten la luz y el vidriado permanezca discreto.
 
 ## Como acento

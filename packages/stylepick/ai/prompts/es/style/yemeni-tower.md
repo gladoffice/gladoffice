@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja fachadas altas y estrechas de adobe o tapial marrón, de cinco a ocho plantas, con ventanas pequeñas en hileras superpuestas. Perfila cada ventana, arco y línea de planta con yeso blanco brillante: zigzags, puntos, chevrones y bandas de celosía. Corona las ventanas con montantes semicirculares de vidrio rojo, azul, verde y amarillo. Usa luz clara de altura para que las molduras blancas brillen sobre el marrón y dedica un tercio del encuadre al cielo.
 
-## Como detalle
+## Como acento
 Toma solo un friso blanco en zigzag sobre marrón cálido o un montante de vidrio de colores.
 
 ## Evita

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Modela el motivo con geometría 3D sencilla y dibuja solo sus aristas como líneas finas y uniformes, sin relleno ni sombreado. Usa un solo color de fósforo, verde o cian, sobre un fondo casi negro, con un resplandor tenue alrededor de cada línea y un ligero halo donde se cruzan. Elige una regla para las aristas ocultas, mostrarlas todas u ocultarlas todas, y aplícala en toda la imagen. Añade como máximo un suelo cuadriculado en perspectiva y deja vacío el resto de la pantalla.
 
-## Como detalle
+## Como acento
 Toma solo un objeto de alambre vectorial o una línea luminosa de cuadrícula en perspectiva.
 
 ## Evita

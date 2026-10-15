@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta sobre papel xuan absorbente sin encolar con un pincel cargado, uno o dos trazos por hoja, pétalo o rama, dejando que la tinta húmeda se expanda en los bordes. Lleva la tinta del negro intenso a una aguada pálida pasando por tres o cuatro grises, y deja caer unos toques de bermellón, gutagamba o verde vegetal en la tinta húmeda. Los trazos son rápidos y nunca se corrigen, con vetas de pincel seco donde se agota la tinta. Deja vacía más de la mitad del papel.
 
-## Como detalle
+## Como acento
 Toma solo una pincelada de tinta húmeda y audaz con una cola de pincel seco.
 
 ## Evita

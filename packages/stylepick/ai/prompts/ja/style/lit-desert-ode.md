@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
+## 表現方法
 失われたものから始めてください。夜明け、風紋のある砂に残る野営地のかすかな跡、黒ずんだ炉石、テントの杭穴、遠い稜線へ続く一筋のラクダの足跡を描いてください。柔らかく大きな筆運びのガッシュで、淡い青空の下に暖かな黄土色と砂の金色を使ってください。画面の大部分を砂丘にしてください。
 
 ## アクセントとして
 広く空いた砂地にある炉石や足跡など、小さな痕跡を少しだけ取り入れてください。
 
 ## 避けること
-石油富豪のけばけばしさ、オリエンタリズムのハーレム場面、バザールの定型表現、装飾としての書。
+石油富豪のけばけばしさ、オリエンタリズムのハーレム場面、バザールの定番表現、装飾としての書。
 
 ## 画像生成プロンプトのテンプレート
 `Classical Arabic desert ode mood showing {subject}: the faint traces of an abandoned campsite in wind-rippled sand, blackened hearth stones and tent-peg holes, a lone camel track toward a far ridge, vast dunes at dawn, soft sweeping gouache in warm ochre, sand gold and pale sky blue. No text, no calligraphy, no logos, no faces.`

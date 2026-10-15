@@ -18,7 +18,7 @@ Toma solo la paleta salvia y arena con amplios espacios vacíos.
 ## Evita
 Flores de loto y diagramas de centros de energía, siluetas en posturas al atardecer, símbolos sagrados como decoración, manchas de acuarela detrás de cada título.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
 
 ## Más allá de lo convencional

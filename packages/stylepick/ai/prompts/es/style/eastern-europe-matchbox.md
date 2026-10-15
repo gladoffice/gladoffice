@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Diseña un rectángulo pequeño, de unos cinco por tres centímetros, impreso en dos o tres tintas planas sobre papel amarillento. Reduce el tema a unas pocas formas geométricas y una idea ingeniosa: una forma que a la vez represente otra cosa o una silueta rotunda recortada. Añade un borde fino y un bloque de color sólido para la zona de la etiqueta. Desajusta el registro de los colores un milímetro y deja la tinta desigual. Muestra de cuatro a seis etiquetas juntas en una lámina.
 
-## Como detalle
+## Como acento
 Toma solo un pictograma de dos colores dentro de un pequeño rectángulo con borde fino.
 
 ## Evita

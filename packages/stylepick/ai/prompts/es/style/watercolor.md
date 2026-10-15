@@ -15,7 +15,7 @@ Pinta en capas transparentes sobre papel de algodón rugoso, de claro a oscuro. 
 ## Textura y composición
 El grano del papel debe retener pigmento en los oscuros. Coloca el motivo a la derecha y deja que las aguadas se desvanezcan hacia la izquierda para situar el texto sobre papel casi blanco. Pinta el fondo con una o dos aguadas sueltas en vez de detalles. Detente pronto: un borde inacabado transmite seguridad; uno demasiado trabajado se enturbia.
 
-## Como detalle
+## Como acento
 Toma solo una aguada suelta como banda de fondo o separador.
 
 ## Evita
@@ -24,5 +24,5 @@ Rellenos digitales lisos como aerógrafo, formas de caricatura con contorno, pin
 ## Plantilla de prompt de imagen
 `Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
 
-## Notas de implementación
+## Notas de código
 Las ilustraciones deben ser imágenes de mapa de bits generadas; no dibujes acuarela en SVG ni la imites con degradados CSS. Usa un fondo de papel blanco cálido, índigo o un pigmento intenso para el texto y acentos extraídos de la pintura. Funde los bordes de la imagen con el fondo mediante una máscara suave en lugar de un marco duro.

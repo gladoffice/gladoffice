@@ -21,5 +21,5 @@ Cisnes de toallas, champán en la cama, selfis en piscinas infinitas, fotos gen�
 ## Plantilla de prompt de imagen
 `Hotel visual style showing {subject}: calm interior in soft natural light, linen, oak, plaster and brass details, neutral warm palette of sand, stone and taupe with a muted green, quiet symmetrical framing, generous negative space. No text, no logos, no real hotel brands, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Deja que el lugar guíe: materiales locales, mapas del barrio, vistas desde cada tipo de habitación; muestra los detalles pequeños que tocan los huéspedes, llaves, interruptores, papelería; escribe descripciones de habitaciones en frases tranquilas y exactas.

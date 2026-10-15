@@ -15,13 +15,13 @@ Construye la imagen con capas finas y transparentes sobre una base pictórica c�
 ## Textura y composición
 Haz que las superficies parezcan lisas a distancia, con craquelado fino o una leve trama de lienzo solo de cerca. Sumerge los fondos en una oscuridad cálida para que los objetos resplandezcan. Distribuye los objetos en un triángulo estable con una línea guía y reserva el lado más oscuro del fondo para el texto. Haz los brillos pequeños y precisos: un destello sobre un esmalte, la cara cortada de una fruta.
 
-## Como detalle
+## Como acento
 Toma solo la luz cálida ámbar y un fondo oscuro para una imagen o un panel.
 
 ## Evita
 Pinceladas gruesas visibles, colores de dibujos animados, iluminación plana, dominantes azules frías, objetos modernos que rompan el carácter de época, marcos dorados falsos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
 
 ## Notas de código

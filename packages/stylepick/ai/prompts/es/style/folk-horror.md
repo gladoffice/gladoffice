@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Mantén la luminosidad: un prado de verano, una colina bordeada de postes de cerca inclinados, un espacio verde de pueblo bajo una luz pálida y nublada. Coloca sillas de granja de madera vacías y portones de campo rotos donde parezcan dejados a propósito, un poco demasiados o demasiado ordenados. Usa verdes desvaídos, dorado trigo y blanco tiza con grano de película de los años setenta. Encuadra de forma amplia e inmóvil, con el horizonte alto y nadie a la vista.
 
-## Como detalle
+## Como acento
 Toma solo una silla de granja de madera vacía y solitaria en un campo soleado.
 
 ## Evita

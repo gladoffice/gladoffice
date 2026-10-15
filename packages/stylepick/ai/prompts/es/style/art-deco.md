@@ -16,7 +16,7 @@ Organiza la imagen simétricamente alrededor de un eje central: rayos de sol, ab
 Toma solo unos finos rayos dorados o una cenefa escalonada sobre fondo oscuro.
 
 ## Evita
-Evita las letras y sus formas dentro de la imagen, las curvas vegetales de látigo, las texturas ásperas, los colores del arcoíris y el oro pintado como amarillo plano.
+Las letras y sus formas dentro de la imagen, las curvas vegetales de látigo, las texturas ásperas, los colores del arcoíris y el oro pintado como amarillo plano.
 
 ## Plantilla de prompt de imagen
 `Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`

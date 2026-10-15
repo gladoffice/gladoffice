@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta el campo abierto con óleo suave o acuarela: prados ondulados, un rebaño que pasta, un arroyo lento bajo los sauces y una cabaña sencilla o un muro de piedra. Usa luz cálida de tarde, sombras largas y suaves y una paleta de verde prado, oro de trigo y azul cielo pálido. Mantén el horizonte bajo, el cielo amplio y nada urgente en el encuadre.
 
-## Como detalle
+## Como acento
 Toma solo un horizonte bajo sobre un prado bajo un cielo amplio y suave.
 
 ## Evita

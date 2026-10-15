@@ -9,7 +9,7 @@ finish: [fluorescent]
 tier: full
 ---
 
-## 仕組み
+## 表現方法
 画像を2〜3色の特色インクに分け、通常は蛍光ピンク、中間色の青、黄色をそれぞれ独立したベタ層として印刷してください。インクが重なると乗算で新しい色になり、ピンクと青は紫、黄と青は緑になります。層をわずかに版ずれさせ、縁に単色の細いハローが出るようにしてください。階調は滑らかなグラデーションではなく、粒状のディザパターンで作ってください。
 
 ## 質感と構図
@@ -21,8 +21,8 @@ tier: full
 ## 避けること
 滑らかなデジタルグラデーション、黒い輪郭、3色を超えるインク、完璧な見当合わせ、写真のような細部。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
 
-## コードの注意点
+## コードに関する注意
 粒子感を最もよく保つのは生成したラスター画像です。UIでは平面形に`mix-blend-mode: multiply`を使って重ね刷りを再現し、1つの層を1〜2pxずらして版ずれを作り、控えめな粒子のビットマップを加えてください。使うのは選んだインクだけにし、文字は濃いインク色にして、決して純黒にしないでください。

@@ -16,7 +16,7 @@ Construye la escena con superficies de un diner de carretera de los años cincue
 Toma solo una franja de damero con rojo cereza y verde menta.
 
 ## Evita
-Evita las marcas de cadenas reales, los logotipos de refrescos, las figuras pin-up, el neón por todas partes y la suciedad o el deterioro.
+Las marcas de cadenas reales, los logotipos de refrescos, las figuras pin-up, el neón por todas partes y la suciedad o el deterioro.
 
 ## Plantilla de prompt de imagen
 `1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`

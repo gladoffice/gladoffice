@@ -15,14 +15,14 @@ Modela cada objeto a mano con plastilina para que las formas sean suaves y algo 
 ## Textura y composición
 Ilumina el set como un pequeño plató de cine: una luz principal suave desde un lado y un relleno tenue, para que las sombras sean suaves pero claras. Una profundidad de campo reducida desenfoca un poco el fondo lejano y refuerza la escala en miniatura. Construye el fondo con formas simples de plastilina o cartulina pintada. Deja a la izquierda una zona lisa y desenfocada para el texto.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño objeto de plastilina o una textura con huellas para una ilustración puntual.
 
 ## Evita
 Superficies CG lisas, reflejos de plástico brillante, simetría perfecta, detalles realistas minúsculos y luz dura intensa.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
 
 ## Notas de código
-Las imágenes deben ser mapas de bits generados. Usa un fondo crema cálido, texto marrón oscuro, tipografía redondeada y componentes suaves y redondeados. Las sombras de la interfaz deben ser suaves y cortas, como la iluminación del set; nunca desplazamientos de bordes duros.
+Las imágenes deben ser imágenes ráster generadas. Usa un fondo crema cálido, texto marrón oscuro, tipografía redondeada y componentes suaves y redondeados. Las sombras de la interfaz deben ser suaves y cortas, como la iluminación del set; nunca sombras desplazadas de borde duro.

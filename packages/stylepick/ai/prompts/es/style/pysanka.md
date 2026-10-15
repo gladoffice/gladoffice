@@ -18,5 +18,5 @@ Toma solo una banda de estrellas de ocho puntas con contornos blancos sobre rojo
 ## Evita
 Sombreado, colores pastel, conejos de caricatura, pinceladas sueltas, cruces, iglesias, motivos de cruces con ganchos y otros símbolos religiosos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Central and Eastern European wax-resist egg decoration showing {subject}: fine wax-drawn lines over dyed layers from white to yellow, orange, red and black, the surface divided into bands and segments, eight-point stars, spirals, wheat ears and meanders, crisp white outlines, glossy finish. No text, no logos, no faces, no religious symbols, no crosses, no churches, no swastikas or hooked-cross motifs.`

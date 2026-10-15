@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 구현 방법
+## 표현 방법
 모든 사물에 굵은 검은 윤곽선을 두르고 한 가지 고채도 색으로 평평하게 채우세요. 각 형태에 보통 오른쪽 아래로 어긋난, 흐림 없는 단단한 검정 단색 그림자를 넣으세요. 마커와 자로 급히 만든 것처럼 형태는 단순하고 의도적으로 조금 투박하게 하세요. 선명한 색을 주저 없이 여러 개 동시에 쓰세요.
 
 ## 질감과 구도
@@ -25,4 +25,4 @@ tier: full
 `Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
 
 ## 코드 참고 사항
-CSS와 SVG로 직접 만드세요. `border: 3px solid #111`, `box-shadow: 4px 4px 0 #111`, 평면 채우기를 쓰고 모서리 반경은 없거나 작게 하세요. 삽화는 도형 40개 미만의 SVG로 만들고 렌더링한 뒤 점검하세요. 굵은 그로테스크 제목 서체를 쓰고 모든 컴포넌트의 오프셋을 일정하게 유지하세요.
+CSS와 SVG로 직접 만드세요. `border: 3px solid #111`, `box-shadow: 4px 4px 0 #111`, 평면 채우기를 쓰고 모서리 반경은 없거나 작게 하세요. 삽화는 도형 40개 미만의 SVG로 만들고 렌더링한 뒤 점검하세요. 굵은 그로테스크 디스플레이 서체를 쓰고 모든 컴포넌트의 오프셋을 일정하게 유지하세요.

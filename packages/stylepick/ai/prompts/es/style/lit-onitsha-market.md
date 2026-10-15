@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra la impresión popular a pie de calle: pilas de folletos tipográficos delgados en un puesto de mercado soleado, cada cubierta sin letras, en dos colores vivos, con una silueta fotográfica recortada y filetes impresos gruesos. Deja que la tinta se deposite de forma irregular sobre papel de periódico barato, con un ligero desajuste de registro. Usa rojo tomate, amarillo y verde sobre crema; llena el puesto y encuádralo muy de cerca.
 
-## Como detalle
+## Como acento
 Toma solo un bloque de cubierta en dos colores vivos con filetes impresos gruesos.
 
 ## Evita

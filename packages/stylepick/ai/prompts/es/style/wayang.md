@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Recorta el motivo como una silueta plana y alargada de perfil en piel, con partes largas y finas y un contorno ornamental. Perfora toda la superficie con agujeros densos como encaje, en hileras de puntos, escamas y volutas, para que la luz pase formando patrones. Pinta detalles en oro, rojo y negro y añade finas varillas de cuerno. Sitúalo ante una pantalla iluminada por una lámpara de aceite en ámbar cálido, con una sombra suave al lado y oscuridad alrededor.
 
-## Como detalle
+## Como acento
 Toma solo el patrón de agujeros como encaje, iluminado desde atrás.
 
 ## Evita

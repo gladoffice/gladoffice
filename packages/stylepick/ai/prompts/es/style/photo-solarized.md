@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Da un destello de luz a la copia a mitad del revelado para invertir parcialmente los tonos: las áreas más brillantes pasan a gris medio u oscuro, las sombras siguen oscuras y aparece una línea pálida fina en cada límite entre luz y oscuridad. Elige motivos de contorno limpio, como un jarrón, flor o concha, sobre fondo liso, para que las líneas de halo parezcan dibujo. Da a toda la imagen una dominante gris metálica fría.
 
-## Como detalle
+## Como acento
 Toma solo la línea de halo pálida a lo largo de un contorno oscuro.
 
 ## Evita
 Inversión negativa completa, posterización de color, bordes neón luminosos y fondos recargados que ahoguen las líneas de halo.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`

@@ -18,7 +18,7 @@ Toma solo una mancha de color vivo detrás de un producto.
 ## Evita
 Degradados arcoíris, tipografías de caricatura con contorno y sombra, montones de juguetes de imágenes prediseñadas, personajes 3D brillantes de ojos grandes.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
 
 ## Más allá de lo convencional

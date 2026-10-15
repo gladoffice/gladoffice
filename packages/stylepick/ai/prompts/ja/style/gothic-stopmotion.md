@@ -9,7 +9,7 @@ finish: [matte]
 tier: full
 ---
 
-## 表現の方法
+## 表現方法
 手作りのストップモーションのセットとして場面を組んでください。奇妙な角度に傾いた歪んだ家、螺旋状の丘、巻いた枝を持つ細い木、細長く引き伸ばした物を使ってください。表面には縞や細かな模様を入れてください。色は月明かりを感じる冷たい青灰色と褪せた紫を中心にし、明かりのついた窓など暖色のアクセントを1つ置いてください。布、針金、塗装した木など、すべてが実物として作られたように見せてください。
 
 ## 質感と構図
@@ -18,10 +18,10 @@ tier: full
 ## アクセントとして
 縞模様か、歪んだシルエット1つだけを取り入れてください。
 
-## 避けるもの
+## 避けること
 流血表現、現実の恐怖を描く画像、キャラクターの顔、明るく陽気な色、滑らかなCG表面。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
 
 ## コードに関する注意

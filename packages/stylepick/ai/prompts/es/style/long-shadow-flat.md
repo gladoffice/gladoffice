@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Reduce el motivo a un pictograma plano blanco o claro sin detalles, centrado sobre un campo cuadrado, cuadrado redondeado o circular de color saturado. Proyecta desde el pictograma una sombra dura de exactamente 45 grados hacia abajo a la derecha, unos tonos más oscura que el fondo, que salga en línea recta del borde de la forma. Sin degradados, contornos ni textura. Repite en una serie con el mismo ángulo y tamaño, un color de fondo por icono.
 
-## Como detalle
+## Como acento
 Toma solo la sombra larga de 45 grados en un icono plano.
 
 ## Evita

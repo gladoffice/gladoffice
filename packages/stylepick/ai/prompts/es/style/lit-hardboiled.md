@@ -21,5 +21,5 @@ Imágenes sangrientas, armas apuntando al espectador, neón cian sobre negro, ex
 ## Plantilla de prompt de imagen
 `Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases cortas y duras en primera persona y pasado, con comparaciones secas y ocurrencias que nunca sonríen. Primero los hechos, los sentimientos de soslayo. Mantén párrafos cortos y verbos concretos. Evita las efusiones, los adverbios amontonados y explicar el chiste. Ejemplo: La lluvia llevaba toda la noche trabajando sobre la ciudad, y la ciudad iba perdiendo.

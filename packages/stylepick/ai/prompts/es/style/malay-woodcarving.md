@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla un panel de madera dura de color marrón cálido, calado o en bajorrelieve, lleno de una única enredadera continua que se enrosque, se ramifique y vuelva sobre sí misma, con hojas, capullos y florecillas. Termina cada zarcillo en espiral; ningún tallo debe quedar cortado por el marco. Haz los huecos aproximadamente tan anchos como la madera maciza, para que pase la luz.
 
-## Como detalle
+## Como acento
 Toma solo un zarcillo curvado como adorno de esquina o separador.
 
 ## Evita

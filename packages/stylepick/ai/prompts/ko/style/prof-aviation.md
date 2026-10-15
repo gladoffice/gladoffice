@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 호박색 길 찾기 강조색과 정밀하고 개방적인 산세리프만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 석양 앞의 비행기, 지구본과 비행기 아이콘, 휘어진 선, 장식용 비행운, 의미 없는 일반적인 파란 그라데이션.
 
 ## 이미지 프롬프트 템플릿
 `Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 항공도의 웨이포인트, 기수방향, 항로 표기 관례를 그래픽 선으로 쓰세요. 알루미늄 외피, 리벳, 패널 이음선을 가까이서 촬영하고 비행 데이터를 주요 타이포그래피로 삼으세요.

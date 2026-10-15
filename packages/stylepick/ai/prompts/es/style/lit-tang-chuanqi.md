@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Sitúa la escena en una capital Tang de noche: altos muros de barrio, un pabellón de patio iluminado por faroles y calles vacías por el toque de queda. Cuenta la historia mediante lo que quedó en la mesa: una daga, una carta de seda doblada y una horquilla. Usa el trazo Tang fino y fluido, oro y bermellón sobre índigo profundo, con la noche en dos tercios del encuadre.
 
-## Como detalle
+## Como acento
 Toma solo un objeto iluminado por un farol en una noche de índigo profundo.
 
 ## Evita

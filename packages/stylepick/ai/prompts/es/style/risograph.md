@@ -21,7 +21,7 @@ Toma solo una forma sobreimpresa en dos tintas, con un ligero desajuste de regis
 ## Evita
 Degradados digitales suaves, contornos negros, más de tres tintas, registro perfecto, detalle fotográfico.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
 
 ## Notas de código

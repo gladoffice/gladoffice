@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trata la superficie como la carrocería de un minibús cubierta por un único mural continuo con aerógrafo: cielos dramáticos, perfiles urbanos, fauna, formas abstractas de velocidad y emblemas inventados, fundidos en degradados suaves. Superpón franjas gráficas llamativas y formas perfiladas en rosa, cian, amarillo y lima fluorescentes. Añade llantas cromadas, cristales tintados y luces interiores de colores. Todo debe ser brillante, denso y visible desde la otra acera.
 
-## Como detalle
+## Como acento
 Toma solo una franja fluorescente llamativa sobre un degradado de aerógrafo.
 
 ## Evita

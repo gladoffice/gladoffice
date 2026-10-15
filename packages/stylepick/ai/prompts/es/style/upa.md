@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Reduce cada forma a una figura plana y angular: casas como rectángulos inclinados, árboles como triángulos sobre troncos de palo y objetos de proporciones exageradas. Traza líneas negras finas y sueltas y añade rellenos planos desplazados unos milímetros. Los fondos son escuetos: uno o dos campos de color con unos dibujos lineales flotando sobre ellos. Usa rojo tomate, verde azulado, mostaza y beige cálido, y deja grandes zonas lisas.
 
-## Como detalle
+## Como acento
 Toma solo un relleno plano de color desplazado respecto a su línea negra suelta.
 
 ## Evita

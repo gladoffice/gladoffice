@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 어두운 바탕 위에 글자 교체식 안내판 스타일 제목만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 필름 릴과 슬레이트, 팝콘 통 아이콘, 3D 안경, 모든 페이지를 두르는 빨간 커튼.
 
 ## 이미지 프롬프트 템플릿
 `Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 프로그램을 엄격한 타이포그래피 격자의 인쇄 주간 안내지로 디자인하세요. 상영 전 영사실과 빈 좌석을 촬영하고 시즌마다 대표 영화에서 가져온 색 하나를 쓰세요.

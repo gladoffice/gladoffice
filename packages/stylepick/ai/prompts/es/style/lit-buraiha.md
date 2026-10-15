@@ -21,5 +21,5 @@ Retro nostálgico limpio, neón de cine negro, imágenes de guerra o banderas, g
 ## Plantilla de prompt de imagen
 `Buraiha mood showing {subject}: a cramped late-1940s bar in a burnt-out district of Tokyo, a chipped sake cup and an overflowing ashtray under one bare bulb, rain on makeshift black-market stalls outside, grainy high-contrast black-and-white photograph with one faded red. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Primera persona coloquial y burlona consigo misma que confiesa su ruina con una risa torcida; frases que empiezan grandiosas y se derrumban, con apartes repentinos al lector. Evita el sufrimiento noble y el refinamiento. Ejemplo: Bebía para olvidar que debía dinero, y luego volvía a beber porque lo había recordado.

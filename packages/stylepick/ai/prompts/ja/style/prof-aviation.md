@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 夕焼けを背景にした航空機、地球儀と飛行機のアイコン、流線、装飾としての飛行機雲、意味のないありふれた青のグラデーション。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
 
 ## 定番から一歩進めるには

@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 何にでも使う警告ストライプの縁取り、ヘルメットやコーンのアイコン、図面を指す男性、夕焼けの街のシルエット。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
 
 ## 定番から一歩進めるには

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Empieza con un cuadrado de rafia tejida en color paja natural. Borda líneas, rombos, formas de L entrelazadas y zigzags en marrón oscuro y óxido, algunos con pelo cortado de aspecto aterciopelado y otros como contornos de puntadas planas. Haz que el patrón cambie de regla a mitad del recorrido: un motivo se detiene, gira o cambia de escala sin aviso. Añade parches de aplicación en algunas zonas. Usa solo tres o cuatro tonos tierra y deja las fibras visibles por todas partes.
 
 ## Como acento

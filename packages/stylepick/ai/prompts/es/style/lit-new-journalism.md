@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Compón una doble página como un reportaje de revista de finales de los sesenta: instantáneas a flash de una piscina de motel, un descapotable y una sala de prensa abarrotada, unidas borde con borde con recortes ajustados y audaces. Usa película de color granulosa y de alto contraste, rojo tomate, azul piscina y amarillo, con reflejos del flash y sombras duras. Una imagen debe dominar y ocupar aproximadamente la mitad de la doble página; deja vacías las zonas de los pies de foto.
 
-## Como detalle
+## Como acento
 Toma solo una instantánea a flash con un recorte ajustado.
 
 ## Evita

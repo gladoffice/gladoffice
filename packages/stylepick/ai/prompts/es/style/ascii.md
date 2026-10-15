@@ -16,7 +16,7 @@ Construye la imagen en una retícula fija de caracteres monoespaciados y usa la 
 Toma solo una pequeña forma construida con caracteres o una franja de textura monoespaciada.
 
 ## Evita
-Evita las palabras o el código legibles, las fuentes proporcionales, más de dos colores, los degradados detrás de los caracteres y una retícula tan fina que parezca una foto.
+Las palabras o el código legibles, las fuentes proporcionales, más de dos colores, los degradados detrás de los caracteres y una retícula tan fina que parezca una foto.
 
 ## Plantilla de prompt de imagen
 `ASCII art of {subject}: image built from monospaced characters on a coarse grid, glyph density as tone from dots to hashes, single green phosphor colour on a near-black screen, characters as texture only. No readable words, no text, no logos, no faces.`

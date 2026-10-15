@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Traduce el motivo a algodón tejido en punto bajo apretado, con cada punto como un diminuto píxel. Construye patrones de rombos, zigzags, grecas escalonadas y cuadrados anidados en repeticiones horizontales, ya sea con muchos colores saturados o con una pareja estricta como blanco y negro. Muestra una base redonda de crochet donde el mismo patrón irradie desde el centro y una tira gruesa trenzada con borlas. Ilumina de modo que cada punto proyecte una pequeña sombra.
 
-## Como detalle
+## Como acento
 Toma solo una repetición horizontal de rombos escalonados en dos colores contrastantes.
 
 ## Evita

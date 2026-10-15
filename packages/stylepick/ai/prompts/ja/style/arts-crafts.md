@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 一枚絵ではなく、繰り返し模様を作ってください。絡み合う茎、アカンサスと柳の葉、花、小鳥が互いに上下をくぐり、継ぎ目が見えないようにつなげてください。確かな少し太い輪郭線と平塗りの色を使い、彫った木版で刷ったような、わずかな見当ずれとインクの質感を持たせてください。クリーム色の上に深い緑、セージ、藍、黄土色という4〜5色を使ってください。模様を密に敷き、地は少しだけ見せてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 陰影、鮮やかな高彩度色、機械のように完璧なベクターの縁、疎な配置、田舎風の小物の詰め込みは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`

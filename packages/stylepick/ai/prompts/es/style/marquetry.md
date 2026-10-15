@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen solo con piezas de chapa de madera cortadas y ajustadas borde con borde. Elige cada pieza por su color y veta: arce pálido para el cielo, tonos miel para los muros, nogal y ébano para las sombras, orientando la veta según cada forma. Modela el volumen oscureciendo los bordes al quemarlos, nunca pintando. Limita la escena a entre quince y cuarenta piezas, enmarcadas con un fino filete de madera de contraste. Acabado satinado e iluminación uniforme.
 
-## Como detalle
+## Como acento
 Toma solo un borde de fino filete de madera de contraste.
 
 ## Evita

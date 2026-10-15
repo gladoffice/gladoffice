@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Haz del esmalte el protagonista: una capa gruesa y brillante que se aclara en crestas y bordes, chorrea hacia abajo y se acumula más oscura sobre el pie sin esmaltar. Superpón dos esmaltes, por ejemplo verde azulado profundo sobre color avena, para que se mezclen en azules, verdes y marrones donde coincidan. Deja el pie y una franja estrecha encima sin esmaltar, mostrando arcilla beige moteada con puntos de hierro y marcas del torno. Usa una sola luz de ventana, fondo liso y grupos de uno a tres objetos.
 
-## Como detalle
+## Como acento
 Toma solo un borde de esmalte brillante que chorree sobre arcilla moteada.
 
 ## Evita

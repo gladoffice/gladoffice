@@ -18,5 +18,5 @@ Toma solo una banda de borde floral a rayas en azafrán y rojo granza.
 ## Evita
 Flores grandes aisladas, aguadas pastel, fotografías de campos de lavanda, repeticiones digitales perfectas sin errores de estampación.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`

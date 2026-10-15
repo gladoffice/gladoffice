@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 무지 무배경 위의 제품 하나와 큰 사양 수치 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 빛나는 고리 안에 떠 있는 기기, 파란 회로 기판 배경, 입자로 터지는 기기, 도시 스카이라인 앞에 들어 올린 휴대전화.
 
 ## 이미지 프롬프트 템플릿
 `Consumer-electronics visual style showing {subject}: product hero shot on a plain light grey paper sweep, precise soft reflections on glass and anodised aluminium, controlled studio lighting, crisp edges, neutral palette with one colour accent, minimal composition. No text, no logos, no interface screens, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 실제 케이블과 먼지가 있는 생활 공간에서 제품을 보여주세요. 수리할 수 있는 부품을 정확한 절개도로 그리고 마감 색마다 전체 페이지 섹션을 하나씩 주세요.

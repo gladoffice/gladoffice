@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta con tinta sobre papel xuan sin encolar, principalmente con pinceladas secas de cerdas abiertas que dejen ver el grano, y unas pocas aguadas más húmedas. Mantén pocos motivos: una roca y algo de bambú, una rama de ciruelo, hojas de orquídea o un pabellón de paja bajo árboles ante colinas lejanas. Usa tres o cuatro tonos de tinta del carbón al gris pálido; si hay color, que sea una aguada tenue de ocre o azul verdoso. Deja más de media hoja vacía para la niebla, el agua o el cielo.
 
-## Como detalle
+## Como acento
 Toma solo una rama o roca en tinta a pincel seco con amplio espacio vacío alrededor.
 
 ## Evita

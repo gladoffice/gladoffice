@@ -9,10 +9,10 @@ finish: [gradient]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Muestra una naturaleza luminosa y limpia con acabado brillante: cielo azul con nubes suaves, hierba frondosa, agua clara, burbujas y gotas. Representa las superficies pulidas y húmedas, con brillos especulares blancos, degradados aguamarina y lima y esferas transparentes de vidrio o agua. La luz diurna es alta y uniforme. Mantén las formas redondeadas y deja que una curva grande, una colina, una ola o una burbuja, atraviese el encuadre.
 
-## Como detalle
+## Como acento
 Toma solo una gota o burbuja aguamarina brillante con un reflejo blanco.
 
 ## Evita

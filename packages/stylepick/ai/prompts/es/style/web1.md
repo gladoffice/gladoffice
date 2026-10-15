@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Repite un pequeño fondo de estrellas, mármol o nubes en mosaico por todo el encuadre. Coloca encima objetos de clip art con bordes duros, botones grises biselados, separadores horizontales con un surco sombreado y uno o dos pequeños destellos o llamas como animaciones en bucle. Usa colores web seguros: azul marino, gris plata, amarillo, cian y magenta. Mantén el aspecto de baja resolución, con píxeles y tramado visibles, y centra todo en una sola columna.
 
-## Como detalle
+## Como acento
 Toma solo un fondo estrellado en mosaico o un botón gris biselado.
 
 ## Evita

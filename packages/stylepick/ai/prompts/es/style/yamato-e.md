@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Mira el motivo desde muy arriba, en un ángulo pronunciado, sin tejados ni techos para ver el interior de habitaciones y patios. Todas las líneas de profundidad siguen diagonales marcadas y paralelas, sin punto de fuga. Rellena las formas con verde mineral, bermellón, blanco y ocre planos y opacos dentro de líneas finas de tinta. Deja que largas bandas planas de nubes doradas crucen la imagen, ocultando partes y dividiéndola en escenas como un rollo horizontal.
 
-## Como detalle
+## Como acento
 Toma solo una banda plana de nube dorada que cruce el encuadre.
 
 ## Evita

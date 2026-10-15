@@ -21,5 +21,5 @@ Libros viejos de cuero con gafas de lectura, búhos, madera oscura polvorienta, 
 ## Plantilla de prompt de imagen
 `Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, blank spine labels, card-catalogue drawers with empty label holders, empty ruled due-date grids, colour-coded zone panels. No text, no lettering, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Imprime la programación de actividades como una tarjeta de préstamo; usa los números de clasificación como marcadores de sección en el sitio web; fotografía el uso cotidiano y concurrido del edificio.

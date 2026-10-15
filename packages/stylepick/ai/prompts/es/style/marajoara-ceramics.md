@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Cubre el motivo, o un cuenco o plato recién hecho que lo contenga, con engobe crema y después con geometría laberíntica: espirales entrelazadas, grecas escalonadas, rectángulos anidados y meandros en bandas del borde a la base. Traza las líneas en marrón casi negro y rellena algunas celdas de rojo ladrillo, dejando crema entre ellas. Incide algunas cenefas para que se vea la arcilla. Usa solo cuencos y platos cotidianos, redondos y poco profundos, bruñidos con un brillo suave, bajo luz diurna cálida.
 
-## Como detalle
+## Como acento
 Toma solo una banda de meandros rojos y negros sobre crema.
 
 ## Evita

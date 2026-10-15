@@ -18,7 +18,7 @@ Toma solo una palabra caligráfica sobre un fondo marfil y rosa suave.
 ## Evita
 Anillos entrelazados, palomas, copas de champán brindando, corazones, párrafos enteros en caligrafía, lámina dorada con purpurina en todo.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Wedding visual style showing {subject}: soft backlit garden florals and table setting, linen and handmade paper textures, ivory, blush and sage palette, golden-hour light, airy centred composition. No text, no logos, no faces, no rings, no doves.`
 
 ## Más allá de lo convencional

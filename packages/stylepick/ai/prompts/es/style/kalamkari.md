@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Dibuja cada forma con una pluma de bambú y contorno de negro de hierro, con líneas que se engrosen y afinen a mano. Rellena las formas con colores de tintes vegetales, principalmente rojo de rubia, índigo y mostaza, más un poco de verde donde el amarillo se superponga al azul. Llena el campo de enredaderas en flor, un árbol central, aves y pequeños puntos de relleno, dejando poco fondo vacío. Añade bordes con flores repetidas. Deja ver la trama del algodón crudo y un ligero sangrado del tinte más allá de las líneas.
 
 ## Como acento

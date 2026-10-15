@@ -9,7 +9,7 @@ finish: [matte, metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta un paisaje elevado e inclinado como una página de calendario: castillos blancos con torretas en el horizonte, campos dispuestos en franjas con patrones, pequeños árboles estilizados y ríos con ondas enroscadas. Oscurece el cielo ultramarino desde un tono pálido en el horizonte hasta casi negro en la parte superior. Haz fluir las formas en largas curvas en S. Esparce pequeñas flores por las praderas y aplica oro punzonado en los bordes.
 
 ## Como acento

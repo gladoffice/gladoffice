@@ -15,14 +15,14 @@ Sitúa el sujeto en una ciudad nocturna densa y de alta tecnología: calles moja
 ## Textura y composición
 La lluvia, el vapor y la bruma suavizan la distancia y atrapan la luz. El color es oscuro en conjunto, con acentos neón saturados. Concentra el detalle en el lado derecho y deja una zona más oscura y brumosa a la izquierda para el texto. Usa una perspectiva marcada a lo largo de una calle o callejón para dar profundidad. Haz visibles las fuentes de luz en el encuadre para que el color tenga un origen creíble.
 
-## Como detalle
+## Como acento
 Toma solo una luz de contorno neón o una superficie mojada y reflectante.
 
 ## Evita
 Letreros o nombres de marca legibles, luz diurna, ciencia ficción limpia y minimalista, escenas sangrientas y rostros humanos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
 
 ## Notas de código
-Las imágenes deben ser mapas de bits generados. Aquí se permiten el neón sobre casi negro y el resplandor: usa un fondo azul muy oscuro, cuerpo de texto blanco y resplandor solo en títulos y un elemento destacado. Funciona una tipografía de títulos técnica condensada; reserva la monoespaciada solo para datos.
+Las imágenes deben ser imágenes ráster generadas. Aquí se permiten el neón sobre casi negro y el resplandor: usa un fondo azul muy oscuro, cuerpo de texto blanco y resplandor solo en títulos y un elemento destacado. Funciona una tipografía de títulos técnica condensada; reserva la monoespaciada solo para datos.

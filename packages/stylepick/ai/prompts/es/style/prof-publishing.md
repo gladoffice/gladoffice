@@ -18,7 +18,7 @@ Toma solo un título en serif con su cursiva sobre un tono de papel sin estucar.
 ## Evita
 Pilas de libros encuadernados en cuero, libros abiertos luminosos con páginas volando, una taza de café junto a un libro, plumas de ave, carruseles de portadas sin jerarquía.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
 
 ## Más allá de lo convencional

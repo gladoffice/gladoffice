@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Talla un motivo pequeño, una ramita, un paisley o una roseta sencilla, y estámpalo en filas sobre algodón crudo, en una repetición a media caída. Imprime cada color con su propio bloque, dos o tres como máximo, normalmente índigo, rojo de granza y negro, y deja que se desajusten ligeramente entre sí. Varía la densidad de tinta entre impresiones, con algunas más claras y unos pocos bordes borrosos. Termina con una cenefa más ancha estampada con un bloque aparte. Mantén visible la trama del algodón.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño motivo estampado con tinta ligeramente desigual y repítelo.
 
 ## Evita
 Repeticiones digitales perfectas, degradados, más de tres colores y collages boho que mezclen patrones sin relación.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`

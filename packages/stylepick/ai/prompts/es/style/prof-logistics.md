@@ -21,5 +21,5 @@ Globos terráqueos con aviones dando vueltas, piezas de puzle, líneas de veloci
 ## Plantilla de prompt de imagen
 `Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Usa marcas de envío reales, códigos estarcidos y numeración de contenedores como lenguaje gráfico; dibuja redes como mapas de transporte público; muestra el recorrido de un paquete en una secuencia con tiempos.

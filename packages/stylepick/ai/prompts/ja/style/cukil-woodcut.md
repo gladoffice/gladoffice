@@ -12,11 +12,11 @@ tier: short
 ## 表現方法
 丸刀で合板に画像を彫り、クラフト紙か未漂白の布に黒一色で刷ってください。背景の平行な彫り線、ささくれた縁、大きな黒面に見える木目など、彫刻刀の跡を粗いまま残してください。道具、植物、露店、街路の場面を重ね、縁で切れるように画面に詰め込んでください。赤か黄の平坦な色面を1つだけ、わずかに版をずらして加えてください。
 
-## アクセントとして使う場合
+## アクセントとして
 彫り跡の質感を持つ黒いブロックと赤い形1つだけを取り入れてください。
 
 ## 避けること
 きれいなベクター線、グレーの階調、2色以上のアクセントカラー、スローガンや政党の紋章。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`

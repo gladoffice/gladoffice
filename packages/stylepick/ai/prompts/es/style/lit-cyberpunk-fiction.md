@@ -21,5 +21,5 @@ Neón magenta y cian por todas partes, héroes cromados, texto en carteles o pan
 ## Plantilla de prompt de imagen
 `Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases densas y cortantes, cargadas de jerga inventada que nunca se explica; tercera persona cercana y cínica. Evita explicar la tecnología y evita la esperanza. Ejemplo: Vendió el recuerdo de su primer apartamento por una semana de ancho de banda y aun así le pareció que le habían pagado de más.

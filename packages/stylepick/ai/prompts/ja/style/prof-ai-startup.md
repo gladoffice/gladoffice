@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 ロボットの頭、光る脳、回路基板の顔、黒地の紫青グラデーション、すべてのボタンのきらめきアイコン、製品が見えない抽象的な塊。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
 
 ## 定番から一歩進めるには

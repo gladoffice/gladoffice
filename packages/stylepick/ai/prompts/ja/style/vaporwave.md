@@ -24,5 +24,5 @@ tier: full
 ## 画像生成プロンプトのテンプレート
 `Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
 
-## 実装上の注意
+## コードに関する注意
 画像は生成したラスター画像にしてください。グリッドの床とグラデーションの空はCSSで作れます。このスタイルではグラデーションとグラデーション文字を使えます。深い紫の背景、パステルのアクセント、幅広の見出し書体を使い、本文は読みやすい素朴な書体にしてください。

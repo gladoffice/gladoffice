@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja como en una xilografía de los primeros impresos: líneas negras toscas, rayado sencillo y pequeñas viñetas cómicas a lo largo de un camino sinuoso que pasa por posadas, puestos de mercado y una puerta de ciudad. Colorea a mano con soltura en ocre, rojo ladrillo y oliva, saliéndote un poco de las líneas, sobre papel crema irregular. Distribuye varios episodios en una franja o retícula en lugar de una sola escena grande.
 
-## Como detalle
+## Como acento
 Toma solo el trazo tosco de la xilografía con coloreado manual suelto.
 
 ## Evita

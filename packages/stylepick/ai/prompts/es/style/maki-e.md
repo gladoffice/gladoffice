@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Coloca el diseño sobre una caja, bandeja o panel de laca negra profunda con brillo de espejo. Dibuja motivos naturales, como hierbas de otoño, olas, ramas de ciruelo o la luna sobre un campo, con polvo de oro y plata y algunas zonas ligeramente elevadas. Gradúa el oro desde zonas densas y sólidas hasta motas dispersas para que se desvanezca en el negro. Descentra el diseño, prolongándolo por un borde o una esquina, y deja intacta la mayor parte del negro.
 
-## Como detalle
+## Como acento
 Toma solo un ramillete de hierbas doradas que se disuelva en motas sobre negro.
 
 ## Evita

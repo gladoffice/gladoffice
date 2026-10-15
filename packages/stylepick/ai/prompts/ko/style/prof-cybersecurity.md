@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 짙은 네이비 패널에 호박색 경고 표식 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 후드 쓴 해커, 회로 기판 위 자물쇠, 떨어지는 이진 코드, 빛나는 파란 지구본, 해골, 검은 바탕의 청록 네온, 모든 것에 붙인 방패.
 
 ## 이미지 프롬프트 템플릿
 `Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 실제 사고 타임라인과 로그를 명확하고 잘 디자인한 표로 만드세요. 보고서는 밝은 바탕에 놓고 어두운 바탕은 실시간 모니터링에만 남기세요. 추상적인 노드 구름 대신 조직의 실제 아키텍처를 단순한 지도로 그리세요.

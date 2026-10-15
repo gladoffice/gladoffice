@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Dibuja cada forma con un contorno firme y limpio y rellénala después con su propio color uniforme: rojo ladrillo, azul limpio, verde hoja o crema. Mantén la luz diurna uniforme, las sombras cortas y suaves y el aire sin bruma, de modo que los pueblos lejanos en las colinas sean tan nítidos como el primer plano. Compón de forma serena y simétrica, con ciudades amuralladas, hileras de cipreses y jardines ordenados. Mantén la superficie lisa y mate como un fresco.
 
-## Como detalle
+## Como acento
 Toma solo un contorno firme y limpio alrededor de un color local puro y plano.
 
 ## Evita
 Figuras y escenas religiosas, claroscuro dramático, desenfoque atmosférico, empaste, colores empalagosos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`

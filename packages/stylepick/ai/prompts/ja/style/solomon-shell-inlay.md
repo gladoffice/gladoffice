@@ -9,14 +9,14 @@ finish: [iridescent]
 tier: short
 ---
 
-## 表現の仕組み
+## 表現方法
 主題を黒か非常に暗い茶の木で滑らかで単純な形に彫り、柔らかな光沢まで磨いてください。白いオウムガイの殻や真珠母の小さな平片を、表面と同じ高さに埋め込んでください。三角、短い棒、三日月を、口縁や端に沿うジグザグ、山形、階段状の帯にします。木の大部分は無地の黒にし、貝が細い光の線として見えるようにしてください。貝にはかすかな真珠光沢だけを持たせ、色は決してつけないでください。
 
 ## アクセントとして
 黒地に真珠白の象嵌を施した山形の帯だけを取り入れてください。
 
-## 避けるもの
+## 避けること
 色付きのアワビ、金、全面に詰めた象嵌、マットな灰色の木、彫刻した人物像。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Borda algodón fino blanco o pálido con un solo color de seda: óxido, rosa empolvado, azul profundo o crema. Cuenta diminutas puntadas satinadas sobre los hilos de la tela para que cada forma tenga bordes escalonados y perfectamente rectos. Construye estrellas de ocho puntas, triángulos anidados, pequeños medallones y bordes estrechos sobre una retícula simétrica, con mucha tela lisa entre ellos. Haz las puntadas tan densas y uniformes que parezcan una incrustación lisa y ligeramente brillante sobre la tela mate.
 
 ## Como acento

@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
+## 表現方法
 物語の中に物語を作ってください。戸口越しの中庭、その次の戸口越しの第2の中庭、中央には最小の第3の中庭を置いてください。それぞれに朝、夕方、夜という別の時刻を与えてください。クリーム色の紙に細い墨の輪郭と、黄土色と藍の平坦なウォッシュを使ってください。人は描かず、水盤、ランプ、イチジクの木でそれぞれの場面を支えてください。
 
 ## アクセントとして
 別の時刻の眺めが、さらに奥の戸口に収まる構図だけを取り入れてください。
 
 ## 避けること
-ランタンとバザールの見世物、空飛ぶ絨毯、魔人、ハーレムの定型表現、装飾としての書。
+ランタンとバザールの見世物、空飛ぶ絨毯、魔人、ハーレムの定番表現、装飾としての書。
 
 ## 画像生成プロンプトのテンプレート
 `Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`

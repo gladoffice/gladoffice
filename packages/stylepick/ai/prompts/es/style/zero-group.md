@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trabaja casi por completo en blanco: un relieve de clavos hincados, agujeros perforados, puntos elevados o tiras plegadas, en hileras o en un campo que cambie lentamente. Ilumina desde un ángulo lateral bajo para que cada elemento proyecte una sombra fina y deja que esas sombras sean la única imagen, en cuatro o cinco grises. Repite un solo elemento cientos de veces, con pequeños cambios de ángulo o densidad que formen una ola o un vórtice. Sin color ni marco decorativo.
 
-## Como detalle
+## Como acento
 Toma solo un campo de pequeños relieves repetidos que proyecten sombras finas con luz rasante.
 
 ## Evita

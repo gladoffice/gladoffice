@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 ぼけたピクセルや不均一なピクセル、滑らかなグラデーション、スプライトあたり4色を超える色、異なるピクセルサイズの混在、高解像度の細部。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`

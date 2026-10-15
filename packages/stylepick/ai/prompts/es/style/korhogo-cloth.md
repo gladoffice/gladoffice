@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta sobre algodón crema de tiras estrechas con costuras visibles. Usa un único tinte fermentado negro parduzco, espeso en las siluetas planas y más fino en los rayados. Alinea aves, peces, antílopes, tortugas y camaleones en filas o alrededor de un animal central, cada uno de perfil simple con el cuerpo rayado o punteado. Enmarca el panel con puntos y guiones. Deja aproximadamente la mitad de la tela sin pintar.
 
 ## Como acento

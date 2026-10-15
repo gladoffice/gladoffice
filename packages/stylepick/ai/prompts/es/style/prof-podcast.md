@@ -18,7 +18,7 @@ Toma solo el campo de color intenso con un objeto recortado.
 ## Evita
 Micrófonos, auriculares, iconos de ondas sonoras, dos presentadores riéndose ante la cámara, resplandor de neón de estudio.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Podcast cover-art style showing {subject}: square format, one flat bold colour field, a single cut-out object or simple graphic shape, strong silhouette readable at thumbnail size. No text, no logos, no microphones, no headphones, no faces.`
 
 ## Más allá de lo convencional

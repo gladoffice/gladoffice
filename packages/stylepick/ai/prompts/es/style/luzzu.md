@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta las barcas de madera con bandas horizontales de color plano y brillante: casco azul intenso, una banda amarilla y líneas finas rojas y verdes a lo largo de la borda. La proa y la popa se elevan en postes altos; deja las proas lisas, solo con bandas de color. Amarra varias barcas juntas en aguas turquesas transparentes junto a muelles de caliza pálida, bajo un sol mediterráneo fuerte, con sombras nítidas y reflejos fragmentados.
 
-## Como detalle
+## Como acento
 Toma solo las bandas superpuestas azules, amarillas y rojas como motivo de rayas.
 
 ## Evita

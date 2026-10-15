@@ -24,5 +24,5 @@ Montones caóticos de objetos al azar, imágenes sangrientas, cuerpos grotescos,
 ## Plantilla de prompt de imagen
 `Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
 
-## Notas de implementación
+## Notas de código
 Las imágenes deben ser mapas de bits generados. Usa composiciones serenas y amplias, con mucho espacio vacío, una tipografía serif discreta y una paleta tomada del cielo. Mantén la interfaz sin movimiento; la imagen aporta la extrañeza.

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Sitúa el horizonte bajo, a un cuarto de la altura aproximadamente, para que el cielo llene la imagen y resplandezca desde el oro pálido del horizonte hasta un gris azulado suave en lo alto. El agua debe estar completamente quieta y reflejarlo. Mantén el motivo pequeño y oscuro a contraluz, con una o dos barcas o rocas diminutas. Oculta toda pincelada y deja que la bruma suavice los bordes. Mantén valores próximos y claros: sin sombras fuertes ni viento.
 
-## Como detalle
+## Como acento
 Toma solo una franja ancha de cielo luminoso de oro pálido sobre un horizonte plano.
 
 ## Evita

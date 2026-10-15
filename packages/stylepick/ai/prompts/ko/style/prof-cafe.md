@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 크라프트색이나 크림색 바탕에 손으로 그린 단어 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 모든 사진의 하트 라테 아트, 커피콩 테두리, 소용돌이 증기, 곳곳의 칠판 글꼴, 스웨터 소매로 감싸 든 컵.
 
 ## 이미지 프롬프트 템플릿
 `Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 직접 만든 보드에 메뉴를 그리고 그 자리에서 촬영하세요. 로스터, 그라인더, 원산지와 로스팅 날짜가 있는 원두 봉투를 보여주고 같은 날의 서로 다른 시간대에 카페를 촬영하세요.

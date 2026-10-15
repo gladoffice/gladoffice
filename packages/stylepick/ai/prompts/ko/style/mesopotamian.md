@@ -16,7 +16,7 @@ tier: short
 짙은 파랑 유약 벽돌 위의 로제트 띠만 가져오세요.
 
 ## 피할 것
-날개 달린 신과 수호상, 쐐기 문자나 모든 글자, 사막 베이지를 주색으로 쓰는 것, 번쩍이는 3D 타일.
+날개 달린 신과 수호상, 쐐기 문자나 모든 글자, 사막 베이지를 주조색으로 쓰는 것, 번쩍이는 3D 타일.
 
 ## 이미지 프롬프트 템플릿
 `Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`

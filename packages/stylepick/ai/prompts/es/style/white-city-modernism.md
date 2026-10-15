@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja bloques de tres y cuatro plantas con revoco liso blanco o crema, elevados sobre esbeltos pilotis que dejan una planta baja sombreada. Envuelve las esquinas con largos balcones curvos cuyos parapetos macizos formen profundas bandas horizontales de sombra; intercala ventanas corridas y coloca a un lado una ventana de escalera alta y estrecha. Ilumina con el sol duro del mediodía para que la sombra haga casi todo el dibujo. Limita el color al blanco, crema y azul pálido del cielo, con un acento apagado en una puerta o persiana.
 
-## Como detalle
+## Como acento
 Toma una banda horizontal de balcón curvo que proyecte una sombra nítida.
 
 ## Evita

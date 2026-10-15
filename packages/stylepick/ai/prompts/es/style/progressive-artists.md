@@ -18,5 +18,5 @@ Toma solo un contorno negro grueso alrededor de un bloque de empaste denso rojo 
 ## Evita
 Aguadas pastel suaves, detalle fotográfico, iconos religiosos, patrones populares decorativos pegados encima, rellenos digitales lisos.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`

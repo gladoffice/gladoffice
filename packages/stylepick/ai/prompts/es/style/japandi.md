@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Combina muebles y objetos bajos de líneas limpias con materiales naturales: roble claro, madera teñida oscura, lino, papel y gres con el pie sin vidriar. Limita la paleta a greige cálido, arcilla, carbón y un oliva apagado. Usa pocos objetos, principalmente cerca del suelo, equilibrados de forma asimétrica con grandes espacios vacíos de pared y suelo. Usa luz suave e indirecta y conserva las texturas visibles: veta de madera, trama de lino y arcilla áspera.
 
 ## Como acento

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Muestra el tema en movimiento: repite su contorno de tres a seis veces en posiciones desplazadas y superpuestas, como una exposición larga. Corta el espacio con líneas de fuerza diagonales y rayos en forma de cuña que se abran desde la forma en movimiento. Divide las superficies en planos facetados. Enfrenta rojo intenso, amarillo y naranja con gris acero y azul oscuro. Las máquinas, ruedas, trenes y luces urbanas encajan en el estilo. Inclínalo todo hacia un mismo lado; no dejes ningún punto inmóvil.
 
-## Como detalle
+## Como acento
 Toma solo unas líneas de fuerza diagonales que se prolonguen detrás de un elemento.
 
 ## Evita

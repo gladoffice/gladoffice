@@ -18,7 +18,7 @@ Toma solo el cartel de precios pintado a mano con una pareja de colores que choq
 ## Evita
 Garabatos de pizarra, iconos de gorro de chef, camiones de comida en vector plano, emplatados de estudio hechos con pinzas, collages genéricos de comida del mundo.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Street-food visual style showing {subject}: busy stall at night, steam and flame over a hot griddle, paper wrappers and plastic stools, hand-painted signboard colours in red, yellow and green, warm bulb light, crowded energetic composition. No text, no logos, no faces.`
 
 ## Más allá de lo convencional

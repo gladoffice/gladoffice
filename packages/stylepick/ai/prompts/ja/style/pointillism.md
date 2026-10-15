@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 筆跡や輪郭線、黒、大きさの不揃いな点、機械的な網点、あらかじめ混ぜて濁った色。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`

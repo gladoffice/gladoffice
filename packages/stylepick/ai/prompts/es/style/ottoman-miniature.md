@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Muestra el motivo como mapa e imagen a la vez: edificios de perfil, calles y murallas dispuestas desde arriba, todo sobre papel crema. Usa colores planos y sin sombreado dentro de contornos nítidos: cúpulas gris plomo, tejados rojos, agua azul con pequeños patrones de olas y jardines verdes con hileras de diminutos cipreses. Repite los elementos con un orden claro. Deja papel crema entre los grupos y enmarca la página con líneas finas de color.
 
-## Como detalle
+## Como acento
 Toma solo una hilera de diminutos cipreses planos sobre papel crema.
 
 ## Evita
 Caligrafía e inscripciones, figuras religiosas, sombreado y profundidad de perspectiva, oro por todas partes, desenfoque atmosférico que oculte edificios individuales.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`

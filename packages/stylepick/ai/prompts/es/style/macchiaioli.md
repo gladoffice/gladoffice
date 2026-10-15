@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Usa un panel pequeño, ancho y horizontal. Construye el motivo solo con manchas planas de luz y sombra, macchie, yuxtapuestas sin mezclarlas: un muro blanco al sol junto a una sombra oscura y nítida, una franja de camino polvoriento, campos verde oliva y un cielo pálido. Mantén un contraste fuerte de valores y colores discretos: ocre, oliva, sombra y blanco. Simplifica las siluetas y estabiliza el conjunto con un horizonte largo y bajo.
 
-## Como detalle
+## Como acento
 Toma solo un muro blanco al sol junto a una sombra oscura de bordes nítidos.
 
 ## Evita

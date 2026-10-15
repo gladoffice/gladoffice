@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Muestra un taller de casita habitada: manojos de hierbas secas colgados de las vigas, filas de botellas y tarros de vidrio con etiquetas de apariencia manuscrita pero ilegibles, velas, un mortero con mano, una tetera de hierro fundido y una luna creciente en la ventana. La luz es ámbar cálida de vela, en contraste con violeta crepuscular y verde salvia. Pinta con textura suave de gouache o acuarela, con estantes llenos pero ordenados.
 
-## Como detalle
+## Como acento
 Toma solo hierbas secas colgantes y botellas de vidrio a la luz de las velas.
 
 ## Evita

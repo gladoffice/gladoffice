@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla el motivo en un único bloque compacto de piedra blanda, reducido a volúmenes redondeados con pocos detalles. Pule las superficies superiores hasta lograr un brillo ceroso y deja marcas de cincel y escofina en la base y los huecos. Deja que las vetas naturales y los cambios de color atraviesen la forma, del gris verdoso al rosa apagado. Ilumínala suavemente desde arriba sobre un fondo pálido liso y deja mucho espacio alrededor.
 
-## Como detalle
+## Como acento
 Toma solo la superficie cerosa de piedra gris verdosa con una veta visible.
 
 ## Evita

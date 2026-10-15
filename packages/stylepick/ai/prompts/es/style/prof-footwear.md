@@ -21,5 +21,5 @@ Zapatos que salen disparados entre salpicaduras de pintura y humo, corredores re
 ## Plantilla de prompt de imagen
 `Footwear visual style showing {subject}: single shoe in sharp three-quarter profile on a bold flat colour ground, sole tread and stitching detail, crisp studio light with a soft contact shadow, strong graphic composition. No text, no logos, no brand marks, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra la horma, las piezas de patrón y la mesa de corte; deja que los zapatos usados cuenten la historia de la distancia y el terreno; usa dibujos de suelas y líneas de costura como bordes gráficos.

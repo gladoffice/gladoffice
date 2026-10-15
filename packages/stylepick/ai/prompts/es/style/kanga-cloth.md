@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Diseña un rectángulo horizontal cuya anchura sea aproximadamente 1,5 veces su altura. Rodea los cuatro lados con un borde de un sexto del lado corto, relleno de un único motivo pequeño repetido: puntos, hojas o triángulos. Dentro del borde, usa un motivo repetido de frutas, hojas o formas geométricas, o un gran medallón, sobre un fondo contrastante. Usa tres o cuatro colores planos, sin sombreado y con bordes de impresión nítidos. Debajo del campo, conserva una banda lisa y vacía.
 
 ## Como acento

@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye un patrón de estrellas con pequeñas piezas de terracota vidriada cortadas a mano: una estrella de ocho o doce puntas en el centro que irradie hacia polígonos entrelazados y bandas estrechas de lacería. Cada pieza debe ser una forma independiente rodeada de una junta fina. Usa verde profundo, cobalto, ocre, rojo sangre de buey, negro y blanco, con un vidriado liso de un solo color por pieza. La superficie debe ser brillante pero desigual, de modo que cada pieza capte la luz desde un ángulo distinto.
 
-## Como detalle
+## Como acento
 Toma solo una roseta de estrella hecha con piezas vidriadas cortadas a mano.
 
 ## Evita

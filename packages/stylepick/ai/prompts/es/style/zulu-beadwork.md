@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Trabaja en una cuadrícula estricta donde cada celda sea una cuenta redonda de vidrio. Construye rectángulos planos y triángulos con la punta hacia abajo sobre un fondo de cuentas blancas e inserta figuras nítidas: triángulos, rombos, zigzags y rayas apiladas en rojo, azul marino, naranja, verde y negro. Cada borde sigue la cuadrícula, de modo que las diagonales forman pequeños escalones. Remata los bordes con flecos o una fila de cuentas contrastantes. Coloca los paneles en plano, con luz uniforme desde arriba.
 
-## Como detalle
+## Como acento
 Toma solo triángulos escalonados de una cuadrícula de cuentas sobre fondo blanco.
 
 ## Evita

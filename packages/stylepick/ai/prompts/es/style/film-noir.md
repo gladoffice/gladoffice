@@ -9,13 +9,13 @@ finish: [matte]
 tier: full
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Fotografía o pinta la escena como un fotograma de una película policial de los años cuarenta: blanco y negro con luz dura en clave baja. Una sola fuente intensa, una farola o una ventana, proyecta sombras de persianas sobre paredes y objetos. Grandes zonas caen en negro profundo. El humo o la niebla atraviesan los haces de luz. Inclina ligeramente los ángulos para crear inquietud.
 
 ## Textura y composición
 El contraste es extremo, con brillos nítidos, negros auténticos y pocos tonos medios. Las superficies están mojadas o son brillantes para captar la luz. Compón con diagonales fuertes y marcos dentro del encuadre, como puertas y bordes de ventanas. Deja una zona de negro profundo a la izquierda para el texto. El grano de película aporta textura de época. Usa un único brillo intenso, un reflejo o un borde iluminado como primer punto donde se pose la mirada.
 
-## Como detalle
+## Como acento
 Toma solo una banda de sombra de persiana sobre una imagen o un panel.
 
 ## Evita

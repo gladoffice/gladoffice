@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Aplica polvo de carbón o grafito sobre papel de grano ligero con pinceles suaves y difuminos, creando gradaciones uniformes de gris pálido a casi negro. Levanta las luces con una goma y después define con pluma fina los contornos y los bordes de las superficies cortadas. Ilumina todas las estructuras desde arriba a la izquierda. Muestra el tema como un corte limpio o un espécimen aislado, centrado sobre blanco, con como máximo un tenue matiz carne o azul.
 
-## Como detalle
+## Como acento
 Toma solo un degradado suave de gris carbón con un borde nítido a pluma.
 
 ## Evita
 Gore y sangre, colores saturados, contornos de caricatura, rostros, tramado negro duro y etiquetas recargadas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Carbon-dust medical illustration of {subject}: powdered carbon brushed onto textured paper, smooth velvety grey gradations, highlights lifted out, crisp pen contours on cut surfaces, light from the upper left, isolated on white, one faint muted tint. No text, no logos, no labels, no faces, no gore.`

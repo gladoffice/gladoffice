@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Dibuja con plumilla y llena casi toda la superficie: tramas cruzadas de tres o cuatro densidades, textura punteada, gotas de sudor y líneas de movimiento. Las formas son abultadas y elásticas, con pies enormes, articulaciones nudosas y contornos temblorosos. Abarrota la viñeta para que los objetos se amontonen contra los bordes y quede poco espacio vacío. Imprime en negro sobre papel de periódico amarillento, o añade dos o tres colores planos estridentes con un ligero desajuste de registro.
 
-## Como detalle
+## Como acento
 Toma solo una zona de trama cruzada densa a plumilla con un contorno abultado y tembloroso.
 
 ## Evita

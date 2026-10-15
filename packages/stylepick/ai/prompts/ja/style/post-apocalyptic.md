@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 爆発、残虐描写、装飾としての武器、積み重なった頭蓋骨、高彩度の色、新しく清潔な素材。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`

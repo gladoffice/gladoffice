@@ -9,7 +9,7 @@ finish: [metallic, matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 全幅の約10分の1ずつの縦帯を、見える縫い目でつないで布を作ってください。各帯に細い経縞を入れ、色はワイン、藍、クリームから多くても2〜3色にし、金か銀の金属糸を加えてください。一定間隔で、帯を横切る小さな透かし穴の列か、短い浮き糸のブロックを入れてください。布を折るか垂らし、折り山で金属が光り、硬めの織り地が伝わるようにしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 ケンテ風の噛み合うブロック、虹色、縫い目のないプリント縞、金の多用、衣装を着た場面は避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`

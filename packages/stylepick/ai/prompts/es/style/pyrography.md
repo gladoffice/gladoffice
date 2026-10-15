@@ -18,5 +18,5 @@ Toma solo unas pocas líneas marrones quemadas sobre madera clara.
 ## Evita
 Color pintado, líneas de tinta negra, vetas ocultas por un quemado intenso, un solo tono plano.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`

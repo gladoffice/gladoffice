@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 네이비, 빨강, 크림색 줄무늬만 테두리로 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 교차한 면도칼과 콧수염 아이콘, 해골 로고, 낡게 처리한 배지 템플릿, 모든 것에 붙인 수염.
 
 ## 이미지 프롬프트 템플릿
 `Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 이발소 기둥을 그림 대신 레이아웃의 추상적인 리듬으로 바꾸세요. 도구는 어두운 펠트 위에 박물관 소장품처럼 촬영하고 커트 메뉴를 클리퍼 가드 길이의 기술 도표로 보여주세요.

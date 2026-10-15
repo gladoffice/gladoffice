@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta directamente sobre una pared de yeso encalada o pastel con esmalte brillante. Muestra el motivo como una ilustración de producto llamativa, un plato de comida, una herramienta o una fruta de dibujo animado sonriente, con contorno negro, color plano y un único reflejo blanco nítido. Reserva un panel vacío ancho sobre la ilustración; añade cualquier texto por separado en la composición. Bordea el panel y los demás bloques de color con una sombra desplazada de un segundo color. Mantén la pincelada desigual y deja que el yeso se agriete y se decolore.
 
-## Como detalle
+## Como acento
 Toma solo una ilustración de producto en esmalte con contorno negro.
 
 ## Evita

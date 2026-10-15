@@ -9,7 +9,7 @@ finish: [matte, metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Combina trabajo fino del metal con bordes ilustrados al estilo decorativo de principios del siglo XX: filigrana de plata y latón, paneles repujados, pequeñas incrustaciones de esmalte y bordes de tinta y aguada con vides entrelazadas, granadas, ramas de olivo y trigo. A menudo enmarcan un paisaje de colinas y pueblos de piedra. Usa arena, oliva, terracota, turquesa desvaído y latón envejecido. Mantén el ornamento denso en los bordes y tranquilo en el panel central.
 
 ## Como acento

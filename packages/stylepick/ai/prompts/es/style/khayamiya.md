@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Recorta cada forma en algodón de color liso, dobla sus bordes hacia dentro y cósela sobre una lona gruesa color marfil con pequeñas puntadas visibles. Construye paneles simétricos: una estrella de ocho puntas o roseta de loto en el centro, arabescos en las esquinas y un borde de triángulos o arcos repetidos. Usa como máximo cinco colores planos, sin sombreado ni estampados. Puedes colocar varios paneles uno junto a otro como una pared de tienda de campaña, cada uno enmarcado por una banda estrecha.
 
 ## Como acento

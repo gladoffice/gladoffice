@@ -15,7 +15,7 @@ tier: full
 ## 質感と構図
 線幅を2〜3種類にしてください。輪郭は太線、細部は中程度、補助線は極細にしてください。図面の下に薄いグリッドを敷いてもかまいません。紙にはかすかな色むらや折り跡を加えてもかまいません。右側に複数の視図を共通の軸で揃えて配置し、左側には文字用の空白を確保してください。
 
-## アクセントとして使う場合
+## アクセントとして
 少数の寸法線か、1つのセクションの背後の薄いグリッドだけを取り入れてください。
 
 ## 避けること
@@ -24,5 +24,5 @@ tier: full
 ## 画像生成プロンプトのテンプレート
 `Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
 
-## 実装上の注意
+## コードに関する注意
 このスタイルはSVGに適しています。2〜3種類の固定幅の白い線を使い、塗りを付けず、グリッドに揃えてください。各図は60パス未満に収め、描画後に確認してください。背景は深い青、文字はオフホワイトとし、等幅フォントは寸法とデータにだけ使ってください。

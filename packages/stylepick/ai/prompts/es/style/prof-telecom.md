@@ -18,7 +18,7 @@ Toma solo un color de marca vivo y plano en una gran cifra de precio.
 ## Evita
 Globos terráqueos envueltos en líneas luminosas, iconos de barras de señal, personas saltando con teléfonos, estelas de luz sobre ciudades, filas de tarjetas de planes idénticas con letra diminuta.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
 
 ## Más allá de lo convencional

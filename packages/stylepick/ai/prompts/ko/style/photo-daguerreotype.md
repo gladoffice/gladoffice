@@ -13,10 +13,10 @@ tier: short
 사진을 광택 낸 은 거울처럼 다루세요. 실 한 올까지 선명하게 하고 색조는 옅은 은색에서 슬레이트 회색까지 쓰되 순수한 검정과 흰색은 절대 쓰지 마세요. 대상을 움직이지 않게 정면에 두고 큰 측면 창문 하나로 비추세요. 모서리에서 파랑, 보라, 호박색의 가는 고리 모양 변색이 스며들게 하고 아치형 구멍이 있는 황동 매트 뒤에 판을 놓으세요.
 
 ## 포인트로 활용할 때
-은빛 이미지 주변의 아치형 황동 매트만 활용하세요.
+은빛 이미지 주변의 아치형 황동 매트만 가져오세요.
 
-## 피할 요소
+## 피할 것
 세피아 갈색, 필름 입자, 모션 블러, 고채도 색, 가짜 깨진 유리 오버레이, 판 전체의 흠집.
 
-## 이미지 생성 프롬프트 템플릿
+## 이미지 프롬프트 템플릿
 `Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`

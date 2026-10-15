@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 完璧な歯を見せる笑顔の接写、漫画の歯のマスコット、冷たい病院の青、装飾としての治療前後の写真。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
 
 ## 定番から一歩進めるには

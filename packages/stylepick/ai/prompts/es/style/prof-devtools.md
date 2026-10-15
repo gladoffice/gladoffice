@@ -21,5 +21,5 @@ Lluvia de caracteres verdes, circuitos luminosos, hackers con sudadera y capucha
 ## Plantilla de prompt de imagen
 `Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte la documentación en la página de inicio, con un ejemplo funcional al principio; muestra resultados reales de pruebas de rendimiento en una tabla sencilla; da al producto un tema claro con colores de sintaxis cuidados en lugar del oscuro habitual.

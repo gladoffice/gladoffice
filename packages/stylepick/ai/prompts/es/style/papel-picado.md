@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Muestra hojas rectangulares de papel de seda colgadas de un hilo, en una o dos filas que caigan suavemente a través del encuadre. Cada hoja lleva un marco recortado y un diseño central simétrico: flores, aves, hojas y una fina celosía, con huecos mayores que el papel restante. Alterna colores vivos entre hojas: magenta, naranja, turquesa, amarillo y verde lima. Deja pasar la luz para que los colores brillen y proyecten sombras tenues. Ondula ligeramente las hojas y deja un cielo liso detrás.
 
-## Como detalle
+## Como acento
 Toma solo una fila de hojas recortadas de papel de seda en colores vivos alternos como borde superior.
 
 ## Evita
 Clichés de calaveras de azúcar y sombreros mexicanos, brillo plástico, cortes perfectos de láser, colores apagados y cartulina opaca.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`

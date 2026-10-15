@@ -21,5 +21,5 @@ Vestuario de espectáculo de tango, identidad visual de asador, colores de posta
 ## Plantilla de prompt de imagen
 `Gauchesca literature mood showing {subject}: the endless flat pampa at dusk under a vast sky, a lone ombú tree, a small campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting with broad brushwork, straw gold, olive and leather brown. No text, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Verso oral rural, con versos octosílabos agrupados en estrofas rimadas de tradición hispánica; un cantor en primera persona con guitarra, proverbios, penurias de frontera y lamento, dignidad áspera. Evita el refinamiento urbano. Ejemplo: Déjame afinar esta guitarra, amigo, que lo que tengo que cantar es largo y la noche en la llanura es corta.

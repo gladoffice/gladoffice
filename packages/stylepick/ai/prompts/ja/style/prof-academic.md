@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 宙に投げた角帽、全ページの紋章、蔦の縁取り、芝生で笑う学生、地球儀や本のアイコン。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
 
 ## 定番から一歩進めるには

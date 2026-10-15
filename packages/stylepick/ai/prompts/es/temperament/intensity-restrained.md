@@ -1,7 +1,7 @@
 ---
 id: intensity-restrained
 dimension: temperament
-name: "Contenido"
+name: "Sobrio"
 summary: "Sereno, depurado y controlado; cada elemento se gana su lugar."
 ---
 
@@ -11,5 +11,5 @@ Luz uniforme y suave, con una gama cromática limitada. Un acento como máximo, 
 ## Composición
 Espacio en blanco generoso, pocos elementos y alineación cuidada. Elimina todo lo que sea solo decoración. El movimiento, si lo hay, es breve y discreto.
 
-## Voz de los textos
+## Tono del texto
 Discreta y exacta. Frases declarativas cortas, sin superlativos ni signos de exclamación.

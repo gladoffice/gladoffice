@@ -21,5 +21,5 @@ Fachadas de columnas clásicas, marcos dorados decorativos, visitantes vistos de
 ## Plantilla de prompt de imagen
 `Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Da a cada exposición su color y peso dentro de una retícula fija; usa números de inventario, códigos estarcidos de cajas y dimensiones de objetos como material gráfico; muestra reversos de obras, herramientas de conservación y estanterías de almacén.

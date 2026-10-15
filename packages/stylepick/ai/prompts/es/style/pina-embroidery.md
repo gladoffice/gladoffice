@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Muestra una tela marfileña translúcida y ligeramente rígida iluminada desde atrás. Borda solo en blanco o en un tono más oscuro que la tela: ramitas de flores pequeñas y hojas a punto de satén, y paneles calados donde los hilos desplazados formen diminutas retículas cuadradas. Superpón dos capas para crear un moaré fino. Deja lisa la mitad de la tela. El contraste debe venir del grosor y de la sombra, nunca del color.
+Muestra una tela marfileña translúcida y ligeramente rígida iluminada desde atrás. Borda solo en blanco o en un tono más oscuro que la tela: ramitas de flores pequeñas y hojas a punto de satén, y paneles calados donde los hilos desplazados formen diminutas retículas cuadradas. Superpón dos capas para crear un muaré fino. Deja lisa la mitad de la tela. El contraste debe venir del grosor y de la sombra, nunca del color.
 
 ## Como acento
 Toma solo un panel de retícula calada blanca sobre un fondo translúcido.

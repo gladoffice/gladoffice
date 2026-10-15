@@ -16,7 +16,7 @@ Construye la tela con tiras verticales de aproximadamente una décima parte del 
 Toma solo una banda estrecha de rayas finas con una línea de destellos metálicos.
 
 ## Evita
-Evita los bloques entrelazados del kente, los colores del arcoíris, las rayas impresas sin costuras, el oro por todas partes y las escenas de trajes.
+Los bloques entrelazados del kente, los colores del arcoíris, las rayas impresas sin costuras, el oro por todas partes y las escenas de trajes.
 
 ## Plantilla de prompt de imagen
 `Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`

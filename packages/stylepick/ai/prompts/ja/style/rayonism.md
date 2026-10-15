@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 対象を、反射光が見えるようになったかのような、交差する直線の束に溶かしてください。光線は長さの異なる筆線にし、元の形があった場所では密に、縁に向かってまばらにしてください。交点には鋭い菱形の面を生み出してください。暗いブルーグレーの地に青、黄、オレンジレッド、緑を使い、中心を最も明るくしてください。対象はかろうじて認識できる程度にしてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 曲線と柔らかなぼかし、はっきり認識できる固体、全体に均一なテクスチャ、パステル色、白地。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`

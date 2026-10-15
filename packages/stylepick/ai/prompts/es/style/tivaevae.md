@@ -1,7 +1,7 @@
 ---
 id: tivaevae
 dimension: style
-name: "Aplicación tīvaevae de las Islas Cook"
+name: "Apliqué tīvaevae de las Islas Cook"
 summary: "Colchas cosidas a mano: grandes flores y enredaderas simétricas recortadas en tela de color saturado sobre un fondo liso contrastante."
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []

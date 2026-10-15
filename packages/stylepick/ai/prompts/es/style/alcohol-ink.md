@@ -16,7 +16,7 @@ Deja caer tintas al alcohol transparentes sobre papel sintético no absorbente y
 Toma solo una mancha con su borde anular oscuro.
 
 ## Evita
-Evita los colores mates y opacos, las superposiciones marrones turbias, las composiciones simétricas de mandala y el dorado en todos los bordes.
+Los colores mates y opacos, las superposiciones marrones turbias, las composiciones simétricas de mandala y el dorado en todos los bordes.
 
 ## Plantilla de prompt de imagen
 `Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`

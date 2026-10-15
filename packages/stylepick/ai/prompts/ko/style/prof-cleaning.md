@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 색상별로 구분한 천 한 줄을 네 가지 색의 줄무늬로만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 반짝이는 별, 비눗방울, 얼굴 있는 만화 대걸레, 고무장갑을 끼고 엄지를 든 웃는 청소부.
 
 ## 이미지 프롬프트 템플릿
 `Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 실제 천의 색 구분을 브랜드 팔레트로 쓰세요. 같은 각도에서 찍은 차분한 청소 전후 사진을 나란히 보여주고 팀이 실제 따르는 체크리스트를 공개하세요.

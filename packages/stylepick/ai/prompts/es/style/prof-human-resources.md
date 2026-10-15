@@ -21,5 +21,5 @@ Apretones de manos, piezas de puzle, iconos de personas en círculos, equipos po
 ## Plantilla de prompt de imagen
 `Human-resources visual style showing {subject}: bright everyday workplace, warm daylight, plants, notebooks and coffee cups on shared tables, soft coral and teal accents on white, relaxed candid composition. No text, no logos, no handshakes, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra los objetos reales de la vida laboral, como un kit de bienvenida o un plan de incorporación anotado; usa un mismo estilo de trazo manual para todos los diagramas; deja que los colores propios de la empresa transmitan la calidez.

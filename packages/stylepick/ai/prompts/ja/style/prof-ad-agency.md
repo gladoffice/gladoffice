@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 電球、ロケット、メガホン、付箋だらけのブレインストーミング、賞の棚を主役にした画像、流行語の見出し、ノートPCを囲んで笑うストック写真のチーム。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
 
 ## 定番から一歩進めるには

@@ -21,5 +21,5 @@ Fotos de apretones de manos, iconos de balanzas y mazos de juez, columnas de má
 ## Plantilla de prompt de imagen
 `Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Deja que una estructura clara de tipos de casos sustituya a los eslóganes; combina una serif con carácter con mucho espacio blanco; usa detalles como notas manuscritas en los márgenes o documentos doblados.

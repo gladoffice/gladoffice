@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 広い通りの角に、1930年代の2〜3階建ての建物を描いてください。角を丸め、長い水平の帯状バルコニーや連続窓を正面に伸ばし、薄いコンクリートの翼や庇を、支えを見せずに片持ちで張り出させてください。丸窓と小さな階段状の塔を加えてください。壁は黄土色、ミント、ピンクのパステル調スタッコと白い縁取りで仕上げてください。高い太陽で短く硬い影を作り、歩道沿いにヤシの並木を置いてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 旗、紋章、当時のプロパガンダ、崩れた廃墟の定型表現、ガラスの高層塔、グレーのブルータリズム建築のコンクリートは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`

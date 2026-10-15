@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Elige los colores por su fuerza, no por su parecido: un árbol rojo, un cielo verde, una sombra naranja, un camino violeta. Aplícalos en pinceladas anchas y planas y manchas de color puro directo del tubo, con trozos de lienzo blanco desnudo entre ellas. Haz las sombras de un color complementario en vez de uno más oscuro. Simplifica las formas; los contornos son sueltos y a veces de color. Mantén la composición abierta y soleada, sin detalles finos.
 
-## Como detalle
+## Como acento
 Toma solo una mancha de color inesperado y no natural, como una sombra verde sobre rojo.
 
 ## Evita

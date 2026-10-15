@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## 구현 방법
+## 표현 방법
 코발트색, 보라색, 주황색처럼 강하고 채도 높은 색 하나를 쓰고 흰 바탕에 밝은 보조색을 더하세요. 제목은 굵은 산세리프로 크고 직설적으로 쓰세요. 검색창 아래에 채용 공고를 카드나 행으로 배치하고 직무, 장소, 급여, 근무 방식을 명확한 태그로 표시하세요. 사진은 실제 일터와 일하는 사람을 담으세요. 모든 화면 끝에는 분명한 다음 행동 하나를 제시하세요.
 
-## 포인트로 활용하기
+## 포인트로 활용할 때
 큰 제목 뒤에 놓인 채도 높은 색 면 하나만 가져오세요.
 
 ## 피할 것
@@ -21,5 +21,5 @@ tier: short
 ## 이미지 프롬프트 템플릿
 `Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
 
-## 관행을 넘어서
+## 관습에서 벗어나는 방법
 주방 조리 라인이나 새벽 창고처럼 실제 업무를 보여주세요. 급여와 팀 규모를 큰 글자의 사실 정보로 제시하세요. 직무마다 사용하는 도구를 작은 그림으로 그려주세요.

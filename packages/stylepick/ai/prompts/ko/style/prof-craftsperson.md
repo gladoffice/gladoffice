@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 비스듬한 빛의 제작 과정 사진과 작은 도장 표식만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 모든 것의 크라프트 종이와 끈, 가짜 손글씨 글꼴, 유리병, 화살표와 월계수 배지, 모든 제품 뒤의 낡은 나무판.
 
 ## 이미지 프롬프트 템플릿
 `Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 에디션처럼 작품에 번호를 매기고 각각 걸린 시간을 기록하세요. 완성품 옆에 실패작, 자투리, 시험편을 놓아 촬영하고 단순한 카드에 가격표를 손으로 인쇄하거나 도장 찍으세요.

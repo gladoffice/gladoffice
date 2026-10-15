@@ -21,5 +21,5 @@ Cápsulas voladoras, frascos de pastillas derramados por la página, cruces lumi
 ## Plantilla de prompt de imagen
 `Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Muestra la conversación en el mostrador y la etiqueta de dosis manuscrita en lugar de productos; dibuja un calendario de necesidades estacionales, de alergias a resfriados; aplica un mismo verde exacto desde el rótulo hasta la bolsa.

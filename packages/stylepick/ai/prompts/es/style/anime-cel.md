@@ -2,7 +2,7 @@
 id: anime-cel
 dimension: style
 name: "Animación en celuloide"
-summary: "Un fotograma de los años noventa: líneas de tinta limpias, colores planos con un solo tono de sombra de borde duro y un fondo pintado a mano."
+summary: "Un fotograma de animación en celuloide de los años noventa: líneas de tinta limpias, colores planos con un solo tono de sombra de borde duro y un fondo pintado a mano."
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
@@ -16,7 +16,7 @@ Dibuja los objetos del primer plano con líneas de tinta limpias y uniformes y r
 Toma solo el color plano con un tono de sombra de borde duro sobre un fondo pintado.
 
 ## Evita
-Evita los degradados digitales en los celuloides, el aspecto de render 3D, el bloom y los destellos de lente, los ojos enormes y brillantes y los personajes con derechos de autor.
+Los degradados digitales en los celuloides, el aspecto de render 3D, el bloom y los destellos de lente, los ojos enormes y brillantes y los personajes con derechos de autor.
 
 ## Plantilla de prompt de imagen
 `1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`

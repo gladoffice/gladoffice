@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta con pasta de arroz blanca y una ramita fina sobre un fondo color barro rojizo. Construye todo con círculos, triángulos y líneas: las figuras son dos triángulos unidos por el vértice con cabeza redonda y extremidades de palo, los árboles tienen hojas de puntos y las chozas son triángulos. Dispón muchas figuras pequeñas en danzas espirales o hileras de trabajo agrícola, en plano, sin perspectiva ni sombreado. Deja desnudo un tercio del fondo.
 
-## Como detalle
+## Como acento
 Toma solo una cenefa de pequeñas figuras triangulares blancas o árboles de hojas punteadas sobre marrón rojizo.
 
 ## Evita

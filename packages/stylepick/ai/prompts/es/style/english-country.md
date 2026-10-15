@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Llena habitaciones y jardines de motivos superpuestos y desvaídos: chintz en rosa y salvia y lino floral, una alacena de pino pintada con porcelana de distintos juegos, alfombras gastadas, un asiento de ventana lleno de objetos y, fuera, rosales trepadores y lavanda. La luz es suave, gris y difusa, como en una tarde lluviosa, sin sombras duras. Limítate al rosa desvaído, salvia, crema, azul huevo de pato y madera gastada. Compón un ambiente acogedor y algo lleno, con una zona tranquila de pared lisa o césped.
 
-## Como detalle
+## Como acento
 Toma solo un chintz de rosas desvaídas sobre salvia y crema.
 
 ## Evita

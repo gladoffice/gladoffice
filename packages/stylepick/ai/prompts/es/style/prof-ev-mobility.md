@@ -21,5 +21,5 @@ Rayos, enchufes que se convierten en hojas, circuitos azules luminosos, automóv
 ## Plantilla de prompt de imagen
 `Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Convierte un mapa real de la ciudad en el gráfico principal, con rutas dibujadas en el color de acento; muestra el momento tranquilo de recargar en un poste junto a la acera al anochecer; destaca la autonomía y el tiempo de viaje en lugar de la potencia.

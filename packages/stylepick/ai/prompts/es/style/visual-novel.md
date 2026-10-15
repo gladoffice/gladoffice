@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Pinta una escena vacía a la altura de los ojos: un aula, un andén, un dormitorio o una calle al atardecer. Las líneas son limpias y finas; las superficies llevan degradados suaves con un borde de luz cálida. Mantén el tercio inferior sereno y bastante liso, ya que ahí se colocarán el cuadro de diálogo y los personajes. Indica la hora con el color: melocotón por la tarde, azul al anochecer y luz de lámpara por la noche.
 
-## Como detalle
+## Como acento
 Toma solo la luz de contorno cálida en un fondo limpio a la altura de los ojos.
 
 ## Evita

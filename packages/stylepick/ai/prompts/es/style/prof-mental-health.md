@@ -21,5 +21,5 @@ Cerebros de piezas de puzle, cabezas bajo nubes de tormenta, personas agarrándo
 ## Plantilla de prompt de imagen
 `Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Fotografía consultas reales con luz natural, dos sillas, una lámpara, una ventana; escribe con voz directa y sencilla y pasos concretos; dibuja unos pocos diagramas pequeños sobre cómo funcionan las sesiones con un mismo trazo manual.

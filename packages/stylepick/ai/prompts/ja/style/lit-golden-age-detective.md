@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
+## 表現方法
 場面をフェアな謎として提示してください。田舎の屋敷の書斎に、施錠された扉、止まった時計、冷めた紅茶を置き、必要なら傍らに家の平面図を添えてください。手がかりはすべて見えるようにし、血なまぐさいものは入れないでください。1930年代の鮮明なブックジャケットの挿絵として、きれいな輪郭と落ち着いた緑、クリーム色、マルーンのベタ塗りを使い、均一な光と整った構図にしてください。
 
 ## アクセントとして
-整った平面図か、止まった時計のような意味のある物一つだけを取り入れてください。
+整った平面図か、止まった時計のような意味のある物1つだけを取り入れてください。
 
 ## 避けること
-血、ノワールの雨やネオン、虫眼鏡や鹿撃ち帽の定型表現。
+血、ノワールの雨やネオン、虫眼鏡や鹿撃ち帽の定番表現。
 
 ## 画像生成プロンプトのテンプレート
 `Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`

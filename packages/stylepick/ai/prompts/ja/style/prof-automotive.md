@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 夕暮れの山道で速度ぼけのある車、タイヤの煙、クロームの文字、背景としてのカーボンファイバーの質感、速度計のアイコン。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
 
 ## 定番から一歩進めるには

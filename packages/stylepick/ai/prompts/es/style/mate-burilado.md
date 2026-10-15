@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Graba el motivo en la piel curva de una calabaza seca. Haz líneas finas con un buril; oscurece las incisiones frotando ceniza dentro y usa calor controlado para crear zonas tonales marrones más amplias sobre la piel dorada miel. Envuelve la escena en bandas horizontales o en espiral, cada una con casas, campos en terrazas, llamas, aves y árboles diminutos, separadas por bordes finos de zigzags o puntos. Llena todos los espacios. Muestra la calabaza como un objeto cuya superficie se curva y se aleja bajo una luz lateral cálida.
 
-## Como detalle
+## Como acento
 Toma solo una banda de escenas diminutas de incisiones oscuras sobre un fondo dorado miel.
 
 ## Evita

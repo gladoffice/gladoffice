@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 標語のネオン看板、メイン画像としての卓球台、ノートPC越しのハイタッチ、裸のフィラメント電球、全ページの「コミュニティ」という言葉。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
 
 ## 定番から一歩進めるには

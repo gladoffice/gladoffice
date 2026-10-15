@@ -18,7 +18,7 @@ Toma solo una imagen científica real con un pie preciso.
 ## Evita
 Hélices de ADN luminosas, esferas moleculares azules, personas con gafas protectoras alzando tubos de ensayo a la luz, fondos de partículas abstractas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
 
 ## Más allá de lo convencional

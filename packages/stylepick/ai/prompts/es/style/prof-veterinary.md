@@ -18,7 +18,7 @@ Toma solo las formas redondeadas y un color cálido y alegre.
 ## Evita
 Huellas de patas por todas partes, perros de caricatura con estetoscopios, logotipos de corazón y pata, huesos como iconos, un gato y un perro posando juntos sobre blanco.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
 
 ## Más allá de lo convencional

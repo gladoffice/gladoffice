@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Fusiona tejido vivo con equipos de laboratorio: membranas tensadas sobre estructuras, superficies con venas, tubos que parezcan haber crecido en vez de fabricarse y cultivos con un brillo tenue en recipientes de vidrio. Las superficies deben estar húmedas y relucientes, con reflejos especulares suaves. Usa verdes enfermizos, amarillo bilis y rosa crudo sobre blanco roto clínico. Ilumina como un laboratorio, con luz fría desde arriba y un único pulso cálido del organismo, y deja abundante espacio vacío y estéril alrededor.
 
-## Como detalle
+## Como acento
 Toma solo una membrana con venas y brillo húmedo sobre blanco limpio de laboratorio.
 
 ## Evita
 Gore, heridas abiertas, cuerpos humanos deformados, neón y cromo del cyberpunk.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Biopunk image of {subject}: living tissue fused with lab equipment, veined glistening membranes, tubes that look grown, faintly glowing cultures in glass, sickly green and raw pink on clinical off-white, cold lab light. No text, no logos, no gore, no faces.`

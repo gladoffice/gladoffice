@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Trabaja en una cuadrícula muy pequeña, de unos 128 píxeles de ancho, y amplía con vecino más próximo para que cada píxel sea un cuadrado de bordes duros. Asigna a cada sprite tres colores más transparencia de una paleta fija de unos 25, sin suavizado de bordes ni degradados con tramado. Los fondos deben ser de color plano o mosaicos repetidos sencillos; el sujeto, una silueta legible de unas pocas decenas de píxeles de alto. Reduce, cuantiza y amplía las imágenes generadas del mismo modo.
+Trabaja en una cuadrícula muy pequeña, de unos 128 píxeles de ancho, y amplía con vecino más próximo para que cada píxel sea un cuadrado de bordes duros. Asigna a cada sprite tres colores más transparencia de una paleta fija de unos 25, sin suavizado de bordes ni degradados con tramado. Los fondos deben ser de color plano o mosaicos repetidos sencillos; el motivo, una silueta legible de unas pocas decenas de píxeles de alto. Reduce, cuantiza y amplía las imágenes generadas del mismo modo.
 
 ## Como acento
 Toma solo un sprite de píxeles grandes o una hilera de mosaicos de píxeles cuadrados.

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 前景の物体を明瞭で均一な墨線で描き、平塗りの色に輪郭の硬い影色を1色だけ加えてください。ハイライトは小さく、多くても1か所にしてください。背景は別にガッシュで描き、柔らかな縁、見える筆触、多めの細部によって、平面的なセル画が手描きの世界からはっきり浮かぶようにしてください。光は一方向から当て、影はぼかさず、すべてくっきりした切り抜き形にしてください。わずかなフィルム粒子、4:3の画角、少しくすんだ色を加えてください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 セル画のデジタルグラデーション、3Dレンダリング風の見た目、ブルームやレンズフレア、極端に大きく光る目、著作権のあるキャラクターは避けてください。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`

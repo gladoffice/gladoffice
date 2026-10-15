@@ -16,7 +16,7 @@ Dibuja con un único bolígrafo azul sobre papel de cuaderno rayado. Construye l
 Toma solo la trama cruzada de bolígrafo azul sobre las líneas pálidas del cuaderno.
 
 ## Evita
-Evita la tinta negra, las líneas vectoriales limpias, la escritura o las notas legibles, los rellenos de color y el sombreado tonal gris.
+La tinta negra, las líneas vectoriales limpias, la escritura o las notas legibles, los rellenos de color y el sombreado tonal gris.
 
 ## Plantilla de prompt de imagen
 `Blue ballpoint-pen sketch of {subject} on lined notebook paper: dense cross-hatching, pressure-varied lines, small ink blobs, doodles in the margin, pale blue rules and a red margin line. No text, no handwriting, no logos, no faces.`

@@ -21,7 +21,7 @@ Toma solo una banda ondulada de dos colores complementarios que vibren.
 ## Evita
 Letras, formas geométricas afiladas, colores apagados o pastel, sombreado realista, ruido caótico sin ritmo.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
 
 ## Notas de código

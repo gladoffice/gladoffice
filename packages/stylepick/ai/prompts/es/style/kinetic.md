@@ -9,7 +9,7 @@ finish: [matte, metallic]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra colores y patrones que cambien al moverse la mirada mediante profundidad real, no una ilusión plana. Empieza con un panel trasero de rayas paralelas finas; unos centímetros delante, cuelga varillas, alambres o tiras de acrílico transparente para que las dos capas produzcan muaré por interferencia. Usa tiras de rojo, azul, amarillo y negro puros sobre blanco y deja aparecer nuevos colores en las superposiciones. Ilumina desde un lado, con sombras pequeñas y nítidas. Mantén liso el campo exterior.
 
 ## Como acento

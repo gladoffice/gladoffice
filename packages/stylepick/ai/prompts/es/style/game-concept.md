@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta con pincelada digital suelta y segura: primero grandes trazos que definan las formas y detalle solo en el punto focal. Construye profundidad con perspectiva atmosférica, primer plano oscuro y nítido y lejanía pálida y brumosa, en al menos tres planos claros. La luz es dramática y direccional: un sol bajo, luz de contorno o una fuente brillante que corte la bruma. Mantén una paleta base apagada con un solo acento cálido o frío.
 
-## Como detalle
+## Como acento
 Toma solo la bruma atmosférica en tres planos de profundidad con una luz dramática.
 
 ## Evita

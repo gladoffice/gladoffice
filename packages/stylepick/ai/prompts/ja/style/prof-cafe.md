@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 すべての写真のハートのラテアート、コーヒー豆の縁取り、渦巻く湯気、至る所の黒板風フォント、セーターの袖で包んで持つカップ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
 
 ## 定番から一歩進めるには

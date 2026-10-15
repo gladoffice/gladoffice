@@ -10,9 +10,9 @@ tier: short
 ---
 
 ## Cómo funciona
-Trata cada elemento como cartulina impresa y troquelada sacada de una vieja caja de fiesta: calabazas sonrientes, gatos negros con el lomo arqueado, murciélagos, búhos, lunas crecientes y ramas desnudas. Imprime naranja y negro planos con pequeños toques de violeta y verde oliva sobre crema envejecido, con un leve relieve y bordes gastados. Superpone las piezas en plano con flecos de papel crepé y una calabaza de papel de seda de nido de abeja. Mantén un aire inquietante y juguetón, sin nada sangriento.
+Trata cada elemento como cartulina impresa y troquelada sacada de una vieja caja de fiesta: calabazas sonrientes, gatos negros con el lomo arqueado, murciélagos, búhos, lunas crecientes y ramas desnudas. Imprime naranja y negro planos con pequeños toques de violeta y verde oliva sobre crema envejecido, con un leve relieve y bordes gastados. Superpón las piezas en plano con flecos de papel crepé y una calabaza de papel de seda de nido de abeja. Mantén un aire inquietante y juguetón, sin nada sangriento.
 
-## Como detalle
+## Como acento
 Toma solo una silueta troquelada de gato negro o calabaza en naranja y negro.
 
 ## Evita

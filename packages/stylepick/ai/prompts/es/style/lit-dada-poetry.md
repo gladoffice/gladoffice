@@ -21,5 +21,5 @@ Letras o palabras en los recortes, cuadrículas ordenadas, fotomontajes brillant
 ## Plantilla de prompt de imagen
 `Dada poetry-inspired composition showing {subject}: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes and one disconnected rule, half the table empty, flat light, black, red and newsprint grey. No text, no letters, no numerals, no logos, no faces.`
 
-## Voz del texto
+## Tono del texto
 Disparates impasibles enunciados como un aviso oficial; sílabas sonoras, palabras extraídas al azar y una lógica que conserva la gramática y descarta el significado. Evita las explicaciones serias. Ejemplo: La silla está de acuerdo con el paraguas; nadie ha consultado a la sopa.

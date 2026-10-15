@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 暖かいオフホワイトを背景にし、海のティール、砂色、アプリコットなど旅先から取った色と、文字用の暗色1色を使ってください。地名は親しみやすいサンセリフか個性的なセリフで大きく組んでください。写真は広く日差しのある風景、通り、地元の建築にし、遠景1枚ごとに細部の写真1枚を添えてください。シンプルな線の地図とルートでページをつないでください。
 
 ## アクセントとして
@@ -18,8 +18,8 @@ tier: short
 ## 避けること
 ステッカーだらけのスーツケース、詰め込んだパスポートスタンプ、飛行機と地球のアイコン、日よけ帽をかぶった女性の後ろ姿、彩度を上げすぎた南国のビーチ。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
 
-## 定番から一歩先へ
+## 定番から一歩進めるには
 地元の看板や素材から、旅先ごとに独自の配色と書体を与えてください。ルートを時刻付きの手描きの旅程で示してください。名所と同じくらい、市場、バス停、物干しなどの日常の場面を撮影してください。

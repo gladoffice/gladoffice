@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Muestra un rincón de un bistró: una barra de zinc de brillo gris suave, sillas de madera curvada o ratán tejido, mesitas de mármol, una pizarra con formas dibujadas, espejos con manchas de envejecimiento y, hacia la calle, un toldo a rayas rojas y blancas. Usa luz cálida de tarde por la ventana frontal o luz amarilla de lámpara por la noche. Limítate al crema, rojo profundo, verde botella, gris zinc y dorado de caña. Mantén el desgaste y el uso cotidiano, con una vista a la altura de los ojos.
 
-## Como detalle
+## Como acento
 Toma solo un patrón de ratán tejido o una franja de toldo roja y blanca.
 
 ## Evita

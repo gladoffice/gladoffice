@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## 仕組み
+## 表現方法
 一定のリズムで上下する水平の波で面を満たし、各波は8〜12本の異なる色の細い帯で作り、2つの波の接点には組み合う鉤形を置いてください。どの曲線も細かいピクセルグリッドのような小さな織りの段差で構成してください。プラム、金、ティール、緑、クリームなど彩度の高い絹の色を多く使い、各波で同じ色順を繰り返してください。
 
 ## アクセントとして
@@ -18,5 +18,5 @@ tier: short
 ## 避けること
 滑らかなベクターの波、無作為な色順、プリント生地の見た目、織物に見えないほど少ない帯。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Burmese acheik silk weave showing {subject}: undulating horizontal waves and interlocking hook shapes woven in many narrow bands of bright silk colours, tiny stepped edges along every curve, soft silk sheen, flat even light. No text, no logos, no faces.`

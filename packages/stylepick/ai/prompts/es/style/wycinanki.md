@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Recorta una silueta base de papel de un color, doblado para lograr simetría especular, como medallón redondo o forma alta de árbol. Pega encima piezas menores de colores contrastantes, capa por capa, para construir gallos, flores, aves y hojas. Usa rojo, verde, amarillo, azul, rosa y negro vivos. Deja los bordes algo irregulares, como cortados con tijeras, y añade sombras suaves donde se superponen las capas. Coloca una o dos composiciones sobre fondo blanco con márgenes amplios.
 
-## Como detalle
+## Como acento
 Toma solo un pequeño medallón simétrico de papel recortado con capas de colores vivos.
 
 ## Evita

@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Pinta sobre la superficie curva de porcelana blanca brillante, ya sea plato, jarrón o cuenco. Dibuja los motivos con contornos negros finos y rellénalos con esmaltes suaves y opacos: peonías rosas y de color rosa intenso, melocotones, mariposas, una rama con hojas en verde pálido y medio y toques de amarillo y lila. Sombrea cada pétalo de oscuro a claro dentro del esmalte. Deja la mitad del blanco sin pintar y remata el borde con una fina línea dorada.
 
-## Como detalle
+## Como acento
 Toma solo una peonía rosa sombreada sobre esmalte blanco.
 
 ## Evita

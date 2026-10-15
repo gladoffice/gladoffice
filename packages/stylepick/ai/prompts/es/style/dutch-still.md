@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Coloca los objetos al borde de una mesa con un paño oscuro, ante un fondo que se hunda en un marrón casi negro, iluminados por una única ventana desde arriba a la izquierda. Describe cada superficie: la pruina de las uvas, un limón a medio pelar, fruta cortada húmeda, peltre y vidrio que reflejen la ventana. Construye la pintura con veladuras finas; los brillos son puntos diminutos y precisos. Compón en diagonal y mantén oscura la mitad superior.
 
-## Como detalle
+## Como acento
 Toma solo un objeto reluciente iluminado desde un lado sobre un fondo marrón oscuro.
 
 ## Evita

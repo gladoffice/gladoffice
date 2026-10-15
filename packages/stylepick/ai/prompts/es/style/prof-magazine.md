@@ -21,5 +21,5 @@ Maquetas de portada inclinadas dentro de un teléfono, una fuente distinta por t
 ## Plantilla de prompt de imagen
 `Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
 
-## Más allá de lo habitual
+## Más allá de lo convencional
 Deja que el tema de cada número rompa una regla de la retícula; encarga el trabajo a un fotógrafo o ilustrador por número; compón folios y nombres de sección en grande como navegación.

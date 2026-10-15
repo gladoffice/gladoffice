@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Deja que el terciopelo aporte los oscuros: nunca pintes el fondo ni las sombras más profundas, solo las partes iluminadas. Aplica color vivo y saturado en unas pocas pinceladas cargadas para que parezca brillar desde el negro, con bordes suaves y difusos donde el pelo retiene la pintura y toques casi blancos en las luces. Encajan un gran felino, un atardecer tras palmeras o un velero. Centra un solo motivo.
 
-## Como detalle
+## Como acento
 Toma solo una forma saturada y luminosa sobre negro aterciopelado.
 
 ## Evita

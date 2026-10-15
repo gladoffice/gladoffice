@@ -9,14 +9,14 @@ finish: [matte]
 tier: short
 ---
 
-## 手法
-灰色の都市空間を、鋭い白黒で撮影または描画してください。窓辺のカフェの卓、夜明けの無人の通り、階段室、椅子一つのホテルの部屋を使ってください。強いコントラストと一つの冷たい光源を使い、空席か孤立した物を焦点にし、周囲を何もない壁、舗道、空で囲んでください。
+## 表現方法
+灰色の都市空間を、鋭い白黒で撮影または描画してください。窓辺のカフェの卓、夜明けの無人の通り、階段室、椅子1つのホテルの部屋を使ってください。強いコントラストと1つの冷たい光源を使い、空席か孤立した物を焦点にし、周囲を何もない壁、舗道、空で囲んでください。
 
 ## アクセントとして
 空席か卓の周りの、鋭い白黒のコントラストだけを取り入れてください。
 
 ## 避けること
-メロドラマ的な絶望のポーズ、窓の雨という決まりきった表現、暖かく居心地のよい色、装飾的な雑物。
+メロドラマ的な絶望のポーズ、窓の雨というありきたりな表現、暖かく居心地のよい色、装飾的な雑物。
 
 ## 画像生成プロンプトのテンプレート
 `Existentialist mood of {subject}: grey city cafe table by a window, empty street at dawn, stark black-and-white contrast, deep blacks and one cold light source, one empty seat as focus, large blank areas of wall and pavement. No text, no logos, no faces.`

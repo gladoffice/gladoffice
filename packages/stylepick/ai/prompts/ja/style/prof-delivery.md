@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 何にでも付けるスピード線、ロケットや稲妻のアイコン、カメラに満面の笑みを向ける配達員、漫画の翼が生えた配達箱。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
 
 ## 定番から一歩進めるには

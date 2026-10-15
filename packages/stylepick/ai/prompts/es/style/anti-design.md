@@ -16,7 +16,7 @@ Usa colores que parezcan los predeterminados sin retocar, magenta puro, lima, az
 Toma solo un recorte deliberadamente incómodo o un color predeterminado que choque.
 
 ## Evita
-Evita el caos aleatorio sin intención, una paleta de buen gusto que se cuele de nuevo, una retícula ordenada con un solo elemento inclinado y el contenido ilegible.
+El caos aleatorio sin intención, una paleta de buen gusto que se cuele de nuevo, una retícula ordenada con un solo elemento inclinado y el contenido ilegible.
 
 ## Plantilla de prompt de imagen
 `Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`

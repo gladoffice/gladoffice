@@ -16,7 +16,7 @@ Diseña un patrón repetitivo, no una escena: tallos entrelazados, hojas de acan
 Toma solo una banda de hojas entrelazadas en verde apagado e índigo.
 
 ## Evita
-Evita el sombreado, los colores vivos y saturados, los bordes vectoriales de perfección mecánica, las composiciones dispersas y la acumulación de objetos rústicos.
+El sombreado, los colores vivos y saturados, los bordes vectoriales de perfección mecánica, las composiciones dispersas y la acumulación de objetos rústicos.
 
 ## Plantilla de prompt de imagen
 `Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`

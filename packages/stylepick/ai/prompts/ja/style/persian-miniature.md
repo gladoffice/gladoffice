@@ -15,14 +15,14 @@ tier: full
 ## 質感と構図
 定規で引いた枠と模様のある余白で囲んでください。空間を上下に積み、下に庭、中に東屋、上に金か青の空を置いてください。近くで見ると楽しめる細部を入れてください。枠の無地の一画か穏やかな空に文字用の場所を残してください。金は空、枠、一部の細部に使ってください。枠外にはクリーム色か象牙色の細い余白を取り、貴重な本の1ページのように見せてください。
 
-## アクセントとして使う場合
+## アクセントとして
 模様のある縁の帯、または金とラピスブルーの小さなモチーフだけを取り入れてください。
 
-## 避けるもの
+## 避けること
 人の姿や顔、神聖な図像、西洋の一点透視図法、落ち影、書のパネル、全面の金。
 
 ## 画像生成プロンプトのテンプレート
 `Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
 
-## コード実装の注意点
+## コードに関する注意
 画像は必ず生成したラスター画像にしてください。象牙色の背景、深いラピス色の文字を使い、金は罫線と小さな装飾に限り、模様のある枠は60パス未満のSVGの帯で作ってください。ラテン文字には洗練されたセリフ体が合います。

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Trata la estampa como obra tallada e impresa por un mismo artista: bloques de madera tallados a mano en formas contundentes, simplificadas y a veces abstractas, con la veta impresa en el color. Usa de tres a seis bloques; deja las áreas planas ligeramente irregulares donde la tinta se haya frotado a mano con un baren, y conserva superposiciones y pequeños desregistros. Las formas son romas y gestuales, sin contornos finos. Imprime ocre terroso, óxido, índigo y negro sobre papel crema, dejando ver papel entre las grandes masas.
+Trata la estampa como obra tallada e impresa por un mismo artista: bloques de madera tallados a mano en formas contundentes, simplificadas y a veces abstractas, con la veta impresa en el color. Usa de tres a seis bloques; deja las áreas planas ligeramente irregulares donde la tinta se haya frotado a mano con un baren, y conserva superposiciones y pequeños desajustes de registro. Las formas son romas y gestuales, sin contornos finos. Imprime ocre terroso, óxido, índigo y negro sobre papel crema, dejando ver papel entre las grandes masas.
 
 ## Como acento
 Toma solo una zona de color plano impresa con la veta de madera visible.

@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 대담한 프레임 색 하나를 쓴 측면 자전거만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 자전거 체인 테두리, 톱니바퀴 아이콘, 모션 블러가 있는 레이서, 산의 석양.
 
 ## 이미지 프롬프트 템플릿
 `Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 프레임 기하를 공학 도면처럼 그리세요. 마모된 부품과 새 부품을 나란히 촬영하고 고도 프로파일이 있는 지역 라이딩 코스를 메인 이미지로 삼으세요.

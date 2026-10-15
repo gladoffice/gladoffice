@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Construye la imagen como un recorte cromolitográfico: capas de flores recortadas, cintas, cartelas con volutas y bordes de encaje dentro de un marco dorado en relieve. Usa granate, verde botella, ciruela y azul marino con bordes dorados sobre un fondo crema o de pergamino. Cada elemento lleva un sombreado impreso suave y un borde ligeramente elevado. La ornamentación ocupa al menos dos tercios del área; el motivo queda en un marco central ovalado o arqueado.
 
-## Como detalle
+## Como acento
 Toma solo un marco dorado con volutas o un borde de papel de encaje alrededor de una imagen.
 
 ## Evita

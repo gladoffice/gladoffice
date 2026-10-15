@@ -21,5 +21,5 @@ Castillos y princesas de películas de animación, brillantina rosa, personajes 
 ## Plantilla de prompt de imagen
 `Fairy-tale storybook illustration of {subject}: a dark enchanted forest edge and a small cottage, gentle watercolor washes over fine ink line, ornamental vine border framing the picture, old picture-book paper. No text, no logos, no characters from well-known films or books, no faces.`
 
-## Voz del texto
+## Tono del texto
 Frases sencillas en pasado y tercera persona, aperturas establecidas y sucesos en grupos de tres; objetos concretos y moraleja tácita. Evita la ironía y la jerga. Ejemplo: Hace mucho tiempo, al borde del bosque, vivía un molinero que tenía tres llaves y solo dos puertas.

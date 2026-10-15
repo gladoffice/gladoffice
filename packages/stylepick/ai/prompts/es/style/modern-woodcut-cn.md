@@ -12,7 +12,7 @@ tier: short
 ## Cómo funciona
 Talla la imagen como una xilografía en blanco y negro con gubia en V y cuchillo, e imprímela en negro sobre papel fino blanco roto. Usa contrastes duros: grandes masas negras, líneas talladas blancas para la luz y rayado paralelo excavado en el negro para los tonos medios. Muestra el trabajo y la vida urbana a través de las cosas: manos sobre herramientas, barcos, telares, callejones abarrotados, chimeneas y lluvia intensa. Mantén los rostros simplificados y anónimos. Compón de forma compacta con diagonales y conserva las marcas de corte ásperas; se permite un bloque de impresión en rojo.
 
-## Como detalle
+## Como acento
 Toma solo el rayado áspero de gubia en negro con líneas talladas blancas.
 
 ## Evita

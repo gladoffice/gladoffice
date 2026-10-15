@@ -1,7 +1,7 @@
 ---
 id: smooth
 dimension: motion
-name: "Suave"
+name: "Fluido"
 summary: "Subida de 12 px con opacidad, 320 ms y ease-out suave."
 ---
 

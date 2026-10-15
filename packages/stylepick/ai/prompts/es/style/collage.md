@@ -15,14 +15,14 @@ Arma el sujeto con piezas de distintos materiales: papel de color rasgado, recor
 ## Textura y composición
 Muestra los bordes reales de los materiales: la fibra blanca de un borde rasgado, la sombra bajo una pieza levantada, el ligero brillo de la cinta. Mezcla escalas libremente, pero conserva un objeto focal claro. Usa un fondo de papel o cartulina liso y deja el lado izquierdo más vacío para el texto. Limita el color a cuatro o cinco tonos más el negro y el papel, para que la variedad venga de la textura y no del ruido de color.
 
-## Como detalle
+## Como acento
 Toma solo un borde de papel rasgado o una tira de cinta sobre una imagen.
 
 ## Evita
 Palabras o letras legibles en los recortes, fotografías de personas reales, marcas comerciales, recortes digitales perfectamente limpios y montones caóticos sin punto focal.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
 
 ## Notas de código
-Las imágenes deben ser mapas de bits generados. Evoca el collage en la composición con bloques girados de 1 a 2 grados, máscaras de bordes rasgados (`mask-image` con un borde de mapa de bits) y una imagen de tira de cinta. Mantén el cuerpo de texto en paneles limpios y sin girar para que siga siendo legible.
+Las imágenes deben ser imágenes ráster generadas. Evoca el collage en la composición con bloques girados de 1 a 2 grados, máscaras de bordes rasgados (`mask-image` con un borde de mapa de bits) y una imagen de tira de cinta. Mantén el cuerpo de texto en paneles limpios y sin girar para que siga siendo legible.

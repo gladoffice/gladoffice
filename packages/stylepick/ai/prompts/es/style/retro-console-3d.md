@@ -18,5 +18,5 @@ Toma solo una textura deformada de baja resolución o un fondo brumoso con trama
 ## Evita
 Sombreado moderno nítido, texturas de alta resolución, reflejos en tiempo real, personajes de juegos o marcas de consolas reconocibles, bordes suaves con antialiasing.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`

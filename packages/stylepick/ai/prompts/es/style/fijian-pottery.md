@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Forma a mano y con paleta cántaros de agua redondos y cuencos poco profundos, con paredes ligeramente irregulares. Cuécelos al aire libre para que la arcilla rojo parduzco conserve manchas de humo oscuras. Frota resina de árbol sobre la superficie caliente: se funde en un brillo ámbar fino que oscurece la arcilla por zonas. Decora solo cerca del borde o del hombro, con líneas incisas, impresiones del borde de una concha o pequeños bultos aplicados. Muestra las vasijas sobre una estera o arena con luz diurna suave.
 
-## Como detalle
+## Como acento
 Toma solo el brillo ámbar de la resina sobre arcilla rojo parduzco ahumada.
 
 ## Evita

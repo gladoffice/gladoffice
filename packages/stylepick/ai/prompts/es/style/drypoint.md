@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo hacerlo
+## Cómo funciona
 Raya la imagen directamente en la plancha con una punta dura: pocas líneas, rápidas y exploratorias, cada una con un borde suave y velloso donde la rebaba retuvo tinta. Agrupa líneas en unas pocas masas oscuras aterciopeladas para las sombras y deja la mayoría de las formas como contornos abiertos. Conserva una fina película de tinta sobre la plancha como tono gris pálido, limpiándola solo en las zonas más luminosas. Imprime en negro sobre papel blanco suave; más papel que tinta.
 
-## Como detalle
+## Como acento
 Toma solo un grupo de líneas con rebaba y bordes suaves sobre un leve tono de plancha.
 
 ## Evita

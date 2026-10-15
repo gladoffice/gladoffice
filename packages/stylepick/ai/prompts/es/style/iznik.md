@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Pinta sobre un engobe blanco intenso bajo un vidriado transparente y brillante. Dibuja tulipanes, claveles, jacintos y largas hojas saz dentadas con contornos finos y oscuros; después rellénalos con cobalto, turquesa, verde salvia y un rojo tomate espeso que sobresalga ligeramente. Dispón los tallos con simetría especular vertical, ascendiendo desde un jarrón o una única raíz, enmarcados por una banda de pequeñas flores repetidas. Deja fondo blanco entre los motivos para que cada forma se distinga claramente.
 
 ## Como acento

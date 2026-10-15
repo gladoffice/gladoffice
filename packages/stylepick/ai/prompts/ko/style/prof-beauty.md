@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 옅은 블러시 바탕 위에 클로즈업한 질감 샘플 하나만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 모공을 지운 보정 피부, 장미 꽃잎과 진주, 모든 것의 로즈 골드 처리, 전후 분할 사진, 반짝임 효과.
 
 ## 이미지 프롬프트 템플릿
 `Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 밤을 바른 자국이나 세럼 한 방울처럼 질감을 큰 추상 면으로 보여주세요. 성분과 용도를 담백하게 나열하고 파스텔 받침대 대신 실제 욕실이나 화장대에서 제품을 촬영하세요.

@@ -18,5 +18,5 @@ Toma solo el patrón de celosía de listones o la línea curva de la cubierta de
 ## Evita
 Ladrillo u hormigón, rosas de jardín de casa de campo, colores oscuros y pesados, acabados brillantes de urbanización nueva.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`

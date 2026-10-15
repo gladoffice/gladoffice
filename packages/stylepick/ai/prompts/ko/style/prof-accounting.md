@@ -15,11 +15,11 @@ tier: short
 ## 포인트로 활용할 때
 가는 장부 구분선과 고정폭 숫자만 가져오세요.
 
-## 피해야 할 것
+## 피할 것
 계산기와 동전, 상승 화살표 그래프, 그래프 위의 돋보기, 악수 사진, 파란 조명 아래의 종이 더미.
 
 ## 이미지 프롬프트 템플릿
 `Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
 
-## 관례를 넘어서는 방법
+## 관습에서 벗어나는 방법
 잘 조판한 표를 페이지의 주인공으로 삼으세요. 제목 뒤에 장부 종이 같은 가는 격자를 깔고 감사 단계를 번호가 있는 타임라인으로 보여주세요.

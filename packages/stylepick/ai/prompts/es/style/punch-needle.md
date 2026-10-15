@@ -18,5 +18,5 @@ Toma solo una forma de pelo lanoso con un contorno tallado.
 ## Evita
 Detalles más pequeños que un bucle, aspecto plano de alfombra estampada, degradados, sombreado realista dentro de las formas.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`

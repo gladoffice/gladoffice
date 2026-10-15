@@ -16,7 +16,7 @@ tier: short
 温かい褐色の地の白いジグザグの飾り帯か、色ガラスの欄間を一つだけ取り入れてください。
 
 ## 避けること
-砂漠とラクダの定番表現、灰色のコンクリート、模様のない白い縁取り、群衆。
+砂漠とラクダの定型表現、灰色のコンクリート、模様のない白い縁取り、群衆。
 
 ## 画像生成プロンプトのテンプレート
 `Yemeni tower-house architecture style showing {subject}: tall mud-brick and rammed-earth facades in warm brown, bright white gypsum friezes outlining windows and floors, half-round fanlights of coloured glass in red, blue, green and yellow, clear high-altitude light. No text, no logos, no faces.`

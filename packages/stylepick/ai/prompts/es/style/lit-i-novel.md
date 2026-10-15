@@ -21,5 +21,5 @@ Postales de cerezos en flor, disfraces de kimono, templos y santuarios, colores 
 ## Plantilla de prompt de imagen
 `I-novel mood showing {subject}: a small rented tatami room in early twentieth-century Japan, a low desk with blank manuscript paper and an inkstone, a cold brazier, rain beyond paper sliding doors, quiet ink-and-wash greys with faded tea brown, intimate and plain. No text, no logos, no faces.`
 
-## Voz del texto
-Primera persona sencilla, o una tercera apenas velada, que registra con detalle los días pequeños: deudas, peleas, enfermedad y vergüenza, con poca trama y sin excusas. Evita la heroicidad y la ornamentación. Ejemplo: Esta mañana volví a no enviar la carta y di un rodeo para volver a casa sin pasar ante el buzón.
+## Tono del texto
+Primera persona sencilla, o una tercera apenas velada, que registra con detalle los días pequeños: deudas, peleas, enfermedad y vergüenza, con poca trama y sin excusas. Evita la heroicidad y la ornamentación. Ejemplo: Esta mañana tampoco eché la carta al correo y di un rodeo para volver a casa sin pasar ante el buzón.

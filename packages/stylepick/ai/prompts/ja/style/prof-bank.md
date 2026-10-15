@@ -18,7 +18,7 @@ tier: short
 ## 避けること
 握手の写真、貯金箱、硬貨の山、南京錠や盾のアイコン、下から見上げる高層ビル、至る所で同じ中間の青。
 
-## 画像プロンプトのテンプレート
+## 画像生成プロンプトのテンプレート
 `Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
 
 ## 定番から一歩進めるには

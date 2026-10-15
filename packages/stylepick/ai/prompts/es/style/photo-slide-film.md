@@ -12,11 +12,11 @@ tier: short
 ## Cómo funciona
 Expón para las luces, de modo que las sombras caigan casi a negro y los colores sigan densos y saturados: puerta roja, cielo azul y toldo amarillo. El grano es fino, el contraste alto y los blancos limpios y algo fríos. Usa sol duro de mediodía o bajo de la tarde, con uno o dos grandes campos de color por encuadre, un objeto claro en primer plano y cielo abierto.
 
-## Como detalle
+## Como acento
 Toma solo un rojo o azul saturado contra una sombra profunda.
 
 ## Evita
 Pasteles desvaídos, negros levantados, grano intenso, etalonaje naranja y verde azulado y suavidad cálida de película negativa de color.
 
-## Plantilla de prompt para imágenes
+## Plantilla de prompt de imagen
 `Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`

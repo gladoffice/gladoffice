@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Pinta en acrílico u óleo con color plano y saturado, sin desvanecimiento atmosférico: las colinas lejanas son tan vivas como el primer plano. Llena el lienzo de borde a borde con mercados, puestos de fruta, pueblos en laderas, palmeras, hojas de banano y barcas, con cada hoja y fruta pintada por separado en patrones repetidos. La perspectiva se apila en filas que ascienden por el lienzo. Las figuras son pequeñas, sencillas y ocupadas trabajando, nunca el sujeto principal.
+Pinta en acrílico u óleo con color plano y saturado, sin desvanecimiento atmosférico: las colinas lejanas son tan vivas como el primer plano. Llena el lienzo de borde a borde con mercados, puestos de fruta, pueblos en laderas, palmeras, hojas de plátano y barcas, con cada hoja y fruta pintada por separado en patrones repetidos. La perspectiva se apila en filas que ascienden por el lienzo. Las figuras son pequeñas, sencillas y ocupadas trabajando, nunca el sujeto principal.
 
 ## Como acento
 Toma solo una franja de hojas tropicales repetidas y pintadas individualmente.

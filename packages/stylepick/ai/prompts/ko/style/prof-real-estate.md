@@ -9,10 +9,10 @@ finish: [matte]
 tier: short
 ---
 
-## 구현 방법
+## 표현 방법
 흰색과 따뜻한 모래색을 쓰고 버튼과 가격에는 짙은 파란색이나 초록색 하나를 사용하세요. 가격, 면적, 방 수의 숫자가 선명한 깔끔한 산세리프를 고르세요. 사진은 밝고 수평이 맞아야 해요. 아침빛 속 방, 건물 외관, 거리를 수직선이 곧게 나오도록 촬영하세요. 매물은 차분한 그리드에 큰 사진, 한 줄의 핵심 정보, 가까이 놓인 지도로 구성하세요.
 
-## 포인트로 활용하기
+## 포인트로 활용할 때
 밝고 수평이 맞는 실내 사진과 한 줄의 핵심 정보만 가져오세요.
 
 ## 피할 것
@@ -21,5 +21,5 @@ tier: short
 ## 이미지 프롬프트 템플릿
 `Real-estate visual style showing {subject}: bright airy rooms and facades in warm natural daylight, light oak, linen and plaster textures, warm white and soft sand palette with one deep blue, wide level framing, generous negative space. No text, no logos, no for-sale signs, no faces.`
 
-## 관행을 넘어서
+## 관습에서 벗어나는 방법
 집만큼 동네도 세심하게 보여주세요. 모퉁이 가게, 대중교통까지 걷는 길, 시간대별 빛을 담으세요. 깔끔한 평면도를 메인 이미지로 쓰세요. 매물 설명은 쉽고 정확한 문장으로 쓰세요.

@@ -9,7 +9,7 @@ finish: [matte]
 tier: short
 ---
 
-## Cómo se hace
+## Cómo funciona
 Muestra varias capas de algodón fino y lavado acolchadas con líneas de pequeñas puntadas corridas uniformes de unos dos milímetros de largo. Haz que las filas sigan el contorno de cada motivo y después rellenen el fondo con líneas paralelas, de modo que la tela se frunza en finas ondulaciones. Distribuye libremente una gran flor central, peces, aves, enredaderas y motivos paisley, con huecos entre ellos. Usa hilo en rojo desvaído, índigo, verde y ocre sobre tela crema o gris pálido.
 
 ## Como acento

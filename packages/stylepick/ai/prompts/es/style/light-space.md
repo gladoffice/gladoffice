@@ -1,7 +1,7 @@
 ---
 id: light-space
 dimension: style
-name: "Luz y espacio"
+name: "Light and Space"
 summary: "Habitaciones vacías y formas translúcidas llenas de luz suave de color, con bordes que brillan hasta fundir superficie y luz."
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
