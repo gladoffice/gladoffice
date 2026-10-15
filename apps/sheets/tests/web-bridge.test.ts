@@ -52,10 +52,10 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     dispose() {}
   },
 }))
-vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', () => ({
+vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()),
   blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
   csvToXlsxBufferForOpen: vi.fn(),
-  decodeCsvBuffer: (bytes: Uint8Array) => new TextDecoder().decode(bytes),
 }))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({}),
@@ -164,6 +164,7 @@ async function mount({
 }
 
 beforeEach(() => {
+  setModuleLang('en')
   worker.opened.length = 0
   worker.closed.length = 0
   worker.files.length = 0
@@ -355,6 +356,34 @@ describe('the office converter', () => {
     expect(await second.api.reopenWorkbook(id)).not.toBeNull()
     expect(worker.csv.length).toBe(opens + 1)
     expect(worker.files).toEqual([])
+  })
+
+  it('CSV opening uses the current UI language to break charset ties', async () => {
+    for (const [lang, hex, expected] of [
+      ['ja', '93738e732c906c8cfb0a938c8b9e2c33370a', '都市,人口\n東京,37\n'],
+      ['zh', 'b3c7cad02cc8cbbfda0ab1b1bea92c33370a', '城市,人口\n北京,37\n'],
+      ['zh-TW', 'b8eaaec62ca448a4660abb4fa55f2c33370a', '資料,人口\n臺北,37\n'],
+    ] as const) {
+      setModuleLang(lang)
+      const { bridge } = await mount({
+        file: { ...book('Places.csv'), bytes: new Uint8Array(Buffer.from(hex, 'hex')) },
+      })
+      expect(worker.csv.at(-1)?.text).toBe(expected)
+      bridge.dispose()
+    }
+  })
+
+  it('CSV opening keeps Unicode and stronger charset matches across UI languages', async () => {
+    setModuleLang('ja')
+    for (const bytes of [
+      new TextEncoder().encode('城市,人口\n北京,37\n'),
+      new Uint8Array(Buffer.from('\uFEFF城市,人口\n北京,37\n', 'utf16le')),
+      new Uint8Array(Buffer.from('b3c7cad02cc8cbbfda0ab1b1bea92c33370a', 'hex')),
+    ]) {
+      const { bridge } = await mount({ file: { ...book('Places.csv'), bytes } })
+      expect(worker.csv.at(-1)?.text).toBe('城市,人口\n北京,37\n')
+      bridge.dispose()
+    }
   })
 
   it('xlsb never goes through the converter', async () => {
