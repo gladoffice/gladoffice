@@ -237,7 +237,7 @@ export default {
   linkCopied: 'Ссылка скопирована.',
   copyLinkFailed: 'Не удалось скопировать ссылку: {link}',
   templateNotFound: 'Эта ссылка не ведёт к шаблону. Возможно, шаблон был удалён.',
-  aboutGladOffice: 'Об GladOffice',
+  aboutGladOffice: 'О GladOffice',
   versionLabel: 'Версия {version}',
   aboutText:
     'Бесплатный офисный пакет, который работает в браузере. Ваши файлы остаются на вашем устройстве.',

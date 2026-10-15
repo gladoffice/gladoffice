@@ -25,7 +25,7 @@ export default {
   'pdf.fill-form': {
     label: 'Remplir le formulaire',
     prompt:
-      'Examine les champs modifiables du formulaire. Demande les réponses manquantes ; n’invente jamais de données personnelles. Renseigne uniquement les valeurs que l’utilisateur fournit explicitement. Ne signe jamais, n’enregistre jamais et n’exporte jamais.',
+      'Examine les champs modifiables du formulaire. Demande les réponses manquantes ; n’invente jamais de données personnelles. Renseigne uniquement les valeurs que l’utilisateur fournit explicitement. Ne signe jamais, n’enregistre jamais et n’exporte jamais.',
   },
   'pdf.explain': {
     label: 'Expliquer la sélection',

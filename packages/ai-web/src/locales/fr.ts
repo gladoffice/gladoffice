@@ -14,7 +14,7 @@ export default {
   apiKey: 'Clé d’API',
   remember: 'Mémoriser ma clé dans ce navigateur',
   rememberNote:
-    'Décoché : en mémoire uniquement, effacée à la fermeture ou au rechargement de la page. Coché : stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous utilisiez Oublier la clé ou effaciez les données du site. Les scripts de cette origine et les extensions du navigateur peuvent y accéder. N’utilisez jamais une clé partagée.',
+    'Décoché : en mémoire uniquement, effacée à la fermeture ou au rechargement de la page. Coché : stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous utilisiez Oublier la clé ou effaciez les données du site. Les scripts de cette origine et les extensions du navigateur peuvent y accéder. N’utilisez jamais une clé partagée.',
   useSettings: 'Utiliser ces paramètres',
   forgetKey: 'Oublier la clé',
   askTitle: 'Demander à l’IA',
@@ -33,7 +33,7 @@ export default {
   help_anthropic:
     'Les requêtes directes incluent l’en-tête direct-browser-access exigé par Anthropic. Votre clé et le texte choisi ne sont envoyés qu’à api.anthropic.com.',
   help_openai:
-    'Les requêtes directes sont envoyées à api.openai.com. OpenAI recommande de garder les clés côté serveur ; utiliser votre propre clé dans un navigateur l’expose aux scripts et aux extensions. La prise en charge de CORS peut varier selon le point de terminaison ou le compte.',
+    'Les requêtes directes sont envoyées à api.openai.com. OpenAI recommande de garder les clés côté serveur ; utiliser votre propre clé dans un navigateur l’expose aux scripts et aux extensions. La prise en charge de CORS peut varier selon le point de terminaison ou le compte.',
   help_gemini:
     'Les requêtes directes sont envoyées à generativelanguage.googleapis.com, avec la clé dans un en-tête, jamais dans l’URL. Google recommande de garder les clés de production côté serveur.',
   help_custom:

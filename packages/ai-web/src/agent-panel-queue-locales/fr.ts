@@ -9,7 +9,7 @@ export default {
   instruction: 'Instruction',
   discard: 'Abandonner la modification en attente',
   clear: 'Vider la file',
-  confirmClear: 'Abandonner toutes les modifications en attente ? Nombre : {count}',
+  confirmClear: 'Abandonner toutes les modifications en attente ? Nombre : {count}',
   send: 'Envoyer les modifications en attente',
   orphan: 'Le passage d’origine n’est plus disponible.',
   unavailable:

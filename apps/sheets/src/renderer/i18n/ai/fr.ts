@@ -7,7 +7,7 @@ export const fr = {
   aiAskBtn: "Demander à l'IA",
   aiCheckBtn: 'Vérification IA',
   aiCheckPrompt:
-    'Vérifiez cette feuille : 1) erreurs de formule (#REF!, #DIV/0!, etc.), plages ne couvrant pas toutes les données, colonnes manquantes dans les lignes de total ; 2) nombres et texte mélangés dans une même colonne, formats de date incohérents, valeurs aberrantes et doublons ; 3) totaux ne correspondant pas au détail, colonnes de pourcentages ne totalisant pas 100 %. Listez les problèmes trouvés et proposez des corrections',
+    'Vérifiez cette feuille : 1) erreurs de formule (#REF!, #DIV/0!, etc.), plages ne couvrant pas toutes les données, colonnes manquantes dans les lignes de total ; 2) nombres et texte mélangés dans une même colonne, formats de date incohérents, valeurs aberrantes et doublons ; 3) totaux ne correspondant pas au détail, colonnes de pourcentages ne totalisant pas 100 %. Listez les problèmes trouvés et proposez des corrections',
   aiAnalyzeBtn: 'Analyse IA',
   aiAnalyzePrompt:
     'Analysez les données de cette feuille et résumez les principaux constats, tendances et anomalies',
@@ -29,7 +29,7 @@ export const fr = {
   aiToolPropose: 'Préparer un plan de modification',
   aiToolCreateDocument: 'Créer un nouveau fichier',
   aiToolFindCells: 'Rechercher des cellules',
-  aiToolFindCellsOf: 'Recherche de « {query} » ({count} correspondances)',
+  aiToolFindCellsOf: 'Recherche de « {query} » ({count} correspondances)',
   aiToolFindErrors: 'Analyse des erreurs de formule ({count})',
   aiToolSelectRange: 'Sélectionner une plage',
   aiToolSelectRangeOf: 'Sélection de {range}',
