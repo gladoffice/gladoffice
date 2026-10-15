@@ -44,6 +44,7 @@ export const ar = {
   appParagraph: 'فقرة',
   appUntitledDocx: 'مستند بلا عنوان.docx',
   appOpenedFile: 'تم فتح {name}',
+  appLinkedPicturesNotLoaded: 'لا يتم تحميل الصور المرتبطة. يتم الاحتفاظ بالارتباطات عند الحفظ.',
   appOpenFailed: 'فشل الفتح: {error}',
   appDocTooLargeBlocks: '{name}: المستند أكبر من أن يُفتح ({blocks} فقرة، {chars} حرفًا)',
   appDocLargeReadOnly: 'مستند كبير ({blocks} فقرة): تم فتحه في وضع القراءة — اضغط Esc للتحرير',

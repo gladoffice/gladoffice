@@ -44,6 +44,8 @@ export const ru = {
   appParagraph: 'Абзац',
   appUntitledDocx: 'Документ без названия.docx',
   appOpenedFile: 'Открыт файл {name}',
+  appLinkedPicturesNotLoaded:
+    'Связанные рисунки не загружаются. При сохранении ссылки сохраняются.',
   appOpenFailed: 'Не удалось открыть: {error}',
   appDocTooLargeBlocks:
     '{name}: документ слишком большой, чтобы его открыть ({blocks} абзацев, {chars} символов)',

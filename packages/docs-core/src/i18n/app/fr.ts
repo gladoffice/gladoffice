@@ -44,6 +44,8 @@ export const fr = {
   appParagraph: 'Paragraphe',
   appUntitledDocx: 'Document sans titre.docx',
   appOpenedFile: '{name} ouvert',
+  appLinkedPicturesNotLoaded:
+    'Les images liées ne sont pas chargées. Les liens sont conservés lors de l’enregistrement.',
   appOpenFailed: "Échec de l'ouverture : {error}",
   appDocTooLargeBlocks:
     '{name} : le document est trop volumineux pour être ouvert ({blocks} paragraphes, {chars} caractères)',

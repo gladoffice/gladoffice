@@ -44,6 +44,7 @@ export const en = {
   appParagraph: 'Paragraph',
   appUntitledDocx: 'Untitled.docx',
   appOpenedFile: 'Opened {name}',
+  appLinkedPicturesNotLoaded: 'Linked pictures are not loaded. Saving keeps the links.',
   appOpenFailed: 'Open failed: {error}',
   appDocTooLargeBlocks:
     '{name}: the document is too large to open ({blocks} paragraphs, {chars} characters)',

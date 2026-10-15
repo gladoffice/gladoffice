@@ -267,6 +267,19 @@ provider is configured.
   math editing and math clipboard. Preserve frontmatter and untouched Markdown bytes;
   edits preserve semantic structure, loose lists, images and formulas on round trip.
   Code & Text keeps source editing and preview; the shell offers the editor choice.
+- **Linked pictures (2026-10-15).** Opening a document never makes Docs request anything
+  from another origin, whatever headers the host serves. A picture the document only
+  links to (a relationship with `TargetMode="External"`, through `r:link`, `r:embed` or
+  `v:imagedata`) is not downloaded, as Word would on open: it shows as a grey frame with
+  a picture sign (`LINKED_PICTURE_PLACEHOLDER` in `docx-engine`), a notice says "Linked
+  pictures are not loaded. Saving keeps the links.", and saving keeps the link as it was
+  (the paragraph's original XML); an HTML export shows the placeholder too. Finding
+  (dev server, Chromium and Firefox): the engine handed the link's address to an `<img>`. Found to request nothing: an `INCLUDEPICTURE`
+  field (its stored result shows), hyperlinks, and an SVG picture whose own references
+  point elsewhere (drawn as an `<img>`). Acceptance: E2E `an opened document requests
+nothing from another origin and keeps its linked pictures`
+  (`e2e/web/remote-content-privacy.spec.ts`); unit (`docx-engine`) `a linked picture
+parses as the placeholder, never its address`.
 - **Acceptance:**
   - `Docs core uses injected hosts without a desktop global`
   - `Docs hosts remain isolated across editor instances`
@@ -599,6 +612,25 @@ passes the strict metadata check`.
   poster and background in the HTML. Acceptance: E2E `pasting HTML into a sheet requests
 nothing from another origin` (the grid, and a cell being edited), `pasting HTML into a
 sheet's text box requests nothing from another origin`.
+- **Pictures from other sites (2026-10-15):** a workbook never makes Sheets request
+  anything from another origin, whatever headers the host serves. `IMAGE()` shows a
+  picture from the file's own data (`data:`), a `blob:` URL or this site as before; for
+  an address on another site (or one that does not parse) the cell shows a placeholder
+  that says "Remote picture not loaded", and the formula stays as written, so Excel
+  still loads the picture. Finding (dev server, Chromium and Firefox): Univer's
+  `IMAGE()` loaded its URL with `new Image()` to measure it and then drew it, typed or
+  in an opened workbook. The source is replaced before Univer reads it
+  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`). Found
+  to request nothing (the same test): hyperlinks (also on hover), a web query in
+  `connections.xml` (even with `refreshOnLoad`), links to other workbooks, an external
+  sheet background, a linked picture (`r:link`), an SVG picture whose own references
+  point elsewhere (it is drawn as an `<img>`), and `WEBSERVICE()`. Acceptance: E2E
+  `IMAGE() with a picture from another site requests nothing and keeps its formula`,
+  `IMAGE() still shows a picture from the file or this site`, `an opened workbook
+requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`);
+  unit `remote-image.test.ts` › `a picture on another site is remote`, `data, blob and
+same-origin pictures are not remote`, `the placeholder is a picture that carries the
+note`, `only remote IMAGE() sources are replaced`.
 - **Acceptance:**
   - `xlsx opens, edits and saves`
   - `formulas recalculate`
@@ -801,6 +833,11 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
     not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
 lacks are named` (e2e/web/slides-import.spec.ts).
+  - Opening a deck requests nothing from another origin (checked 2026-10-15 on the dev
+    server, without the app's headers): linked pictures (`r:link`, or `r:embed` on an
+    external relationship), linked video and audio, and an SVG picture whose own
+    references point elsewhere load nothing. Acceptance: `an opened presentation
+requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`).
   - **`.ppt` and `.odp`** open through the office converter's Impress module
     (`@gladoffice/office-convert`, [architecture.md](architecture.md), The converter),
     loaded only when such a file is opened, and stay themselves, as Docs keeps a `.doc`

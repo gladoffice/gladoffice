@@ -44,6 +44,7 @@ export const he = {
   appParagraph: 'פסקה',
   appUntitledDocx: 'ללא שם.docx',
   appOpenedFile: '{name} נפתח',
+  appLinkedPicturesNotLoaded: 'תמונות מקושרות אינן נטענות. הקישורים נשמרים בעת השמירה.',
   appOpenFailed: 'הפתיחה נכשלה: {error}',
   appDocTooLargeBlocks: '{name}: המסמך גדול מדי לפתיחה ({blocks} פסקאות, {chars} תווים)',
   appDocLargeReadOnly: 'מסמך גדול ({blocks} פסקאות): נפתח במצב קריאה — הקש Esc לעריכה',

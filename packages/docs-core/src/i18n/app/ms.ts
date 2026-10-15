@@ -44,6 +44,7 @@ export const ms = {
   appParagraph: 'Perenggan',
   appUntitledDocx: 'Tanpa tajuk.docx',
   appOpenedFile: '{name} dibuka',
+  appLinkedPicturesNotLoaded: 'Gambar terpaut tidak dimuatkan. Pautan dikekalkan semasa menyimpan.',
   appOpenFailed: 'Gagal membuka: {error}',
   appDocTooLargeBlocks:
     '{name}: dokumen terlalu besar untuk dibuka ({blocks} perenggan, {chars} aksara)',

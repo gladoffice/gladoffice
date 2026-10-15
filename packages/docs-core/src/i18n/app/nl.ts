@@ -44,6 +44,8 @@ export const nl = {
   appParagraph: 'Alinea',
   appUntitledDocx: 'Naamloos.docx',
   appOpenedFile: '{name} geopend',
+  appLinkedPicturesNotLoaded:
+    'Gekoppelde afbeeldingen worden niet geladen. De koppelingen blijven behouden bij het opslaan.',
   appOpenFailed: 'Openen mislukt: {error}',
   appDocTooLargeBlocks:
     "{name}: het document is te groot om te openen ({blocks} alinea's, {chars} tekens)",

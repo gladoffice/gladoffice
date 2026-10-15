@@ -44,6 +44,7 @@ export const cs = {
   appParagraph: 'Odstavec',
   appUntitledDocx: 'Bez názvu.docx',
   appOpenedFile: 'Otevřeno: {name}',
+  appLinkedPicturesNotLoaded: 'Propojené obrázky se nenačítají. Při ukládání se odkazy zachovají.',
   appOpenFailed: 'Otevření se nezdařilo: {error}',
   appDocTooLargeBlocks:
     '{name}: dokument je příliš velký k otevření ({blocks} odstavců, {chars} znaků)',

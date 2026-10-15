@@ -44,6 +44,8 @@ export const vi = {
   appParagraph: 'Đoạn văn',
   appUntitledDocx: 'Tài liệu không tên.docx',
   appOpenedFile: 'Đã mở {name}',
+  appLinkedPicturesNotLoaded:
+    'Các ảnh được liên kết không được tải. Các liên kết được giữ nguyên khi lưu.',
   appOpenFailed: 'Mở thất bại: {error}',
   appDocTooLargeBlocks: '{name}: tài liệu quá lớn không thể mở ({blocks} đoạn văn, {chars} ký tự)',
   appDocLargeReadOnly:

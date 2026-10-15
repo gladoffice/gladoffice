@@ -44,6 +44,8 @@ export const de = {
   appParagraph: 'Absatz',
   appUntitledDocx: 'Unbenanntes Dokument.docx',
   appOpenedFile: '{name} geöffnet',
+  appLinkedPicturesNotLoaded:
+    'Verknüpfte Bilder werden nicht geladen. Die Verknüpfungen bleiben beim Speichern erhalten.',
   appOpenFailed: 'Öffnen fehlgeschlagen: {error}',
   appDocTooLargeBlocks:
     '{name}: Das Dokument ist zu groß zum Öffnen ({blocks} Absätze, {chars} Zeichen)',

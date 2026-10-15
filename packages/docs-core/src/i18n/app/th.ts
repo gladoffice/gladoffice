@@ -44,6 +44,7 @@ export const th = {
   appParagraph: 'ย่อหน้า',
   appUntitledDocx: 'เอกสารไม่มีชื่อ.docx',
   appOpenedFile: 'เปิด {name} แล้ว',
+  appLinkedPicturesNotLoaded: 'รูปภาพที่เชื่อมโยงจะไม่ถูกโหลด ลิงก์จะยังคงอยู่เมื่อบันทึก',
   appOpenFailed: 'เปิดไม่สำเร็จ: {error}',
   appDocTooLargeBlocks:
     '{name}: เอกสารมีขนาดใหญ่เกินกว่าจะเปิดได้ ({blocks} ย่อหน้า, {chars} ตัวอักษร)',

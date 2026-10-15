@@ -1236,4 +1236,5 @@ export const ko = {
   appIconColorGreen: '녹색',
   appIconColorGold: '금색',
   appIconColorDarkRed: '진한 빨강',
+  appRemotePictureNotLoaded: '원격 그림 로드 안 됨',
 } satisfies Record<keyof typeof zh, string>

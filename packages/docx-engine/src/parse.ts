@@ -212,6 +212,7 @@ import {
 } from './parse-package'
 import { parseSdtBlock, sdtMeta, sdtTableXml, splitSdtParts } from './parse-sdt'
 import { sdtCheckboxControl } from './checkbox-control'
+import { hasLinkedPictures, isLinkedTarget, LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 import { parseStyles, runBorderOf } from './parse-styles'
 import {
   VML_PICT_RID_RE,
@@ -323,6 +324,8 @@ export interface ParseExtras {
   /** HTML/MHT altChunk parts skipped for want of a converter (a Worker parse):
    *  the host reparses on the UI thread, where one is installed */
   altChunksNeedConverter?: number
+  /** some picture links outside the package: it shows LINKED_PICTURE_PLACEHOLDER */
+  linkedPictures?: boolean
 }
 
 export interface ParseOptions {
@@ -627,6 +630,7 @@ export async function parseDocx(
       opaqueRegions: scan.opaqueRegions,
       chartParts,
       lazyMediaHashes: [...(lazyHashesByZip.get(zip) ?? [])],
+      ...((await hasLinkedPictures(zip)) ? { linkedPictures: true } : {}),
       ...(unconvertedChunksByZip.get(zip)
         ? { altChunksNeedConverter: unconvertedChunksByZip.get(zip) }
         : {}),
@@ -5978,8 +5982,8 @@ async function hfTableMedia(
       if (out.has(rId)) continue
       const rel = rels.get(rId)
       if (!rel) continue
-      if (rel.targetMode === 'External' || /^https?:\/\//i.test(rel.target)) {
-        out.set(rId, rel.target)
+      if (isLinkedTarget(rel)) {
+        out.set(rId, LINKED_PICTURE_PLACEHOLDER)
         continue
       }
       const dataUrl = await mediaDataUrl(zip, rels, rId, partPath)
@@ -7452,8 +7456,8 @@ async function tableBlipMedia(
   for (const rId of rIds) {
     const rel = rels.get(rId)
     if (!rel) continue
-    if (rel.targetMode === 'External' || /^https?:\/\//i.test(rel.target)) {
-      out.set(rId, rel.target)
+    if (isLinkedTarget(rel)) {
+      out.set(rId, LINKED_PICTURE_PLACEHOLDER)
       continue
     }
     const dataUrl = await mediaDataUrl(zip, rels, rId, sourcePath)
@@ -7497,8 +7501,8 @@ async function resolveBlipMedia(xml: string, ctx: BuildContext): Promise<void> {
     if (media.has(rId)) continue
     const rel = ctx.rels.get(rId)
     if (!rel) continue
-    if (rel.targetMode === 'External' || /^https?:\/\//i.test(rel.target)) {
-      media.set(rId, rel.target)
+    if (isLinkedTarget(rel)) {
+      media.set(rId, LINKED_PICTURE_PLACEHOLDER)
       continue
     }
     const dataUrl = await mediaDataUrl(
@@ -7520,10 +7524,9 @@ async function extractImage(xml: string, ctx: BuildContext): Promise<string | nu
   const rel = ctx.rels.get(rId)
   if (!rel) return null
 
-  // linked pictures (Word downloads them on open; we let <img> do the same)
-  if (rel.targetMode === 'External' || /^https?:\/\//i.test(rel.target)) {
-    return rel.target
-  }
+  // linked pictures: Word downloads them on open; GladOffice requests nothing from
+  // another site and shows a placeholder (saving keeps the link)
+  if (isLinkedTarget(rel)) return LINKED_PICTURE_PLACEHOLDER
 
   const path = resolveRelationshipTargetPath(ctx.sourcePath ?? 'word/document.xml', rel.target)
   return path ? mediaPartDataUrl(ctx.zip, path) : null

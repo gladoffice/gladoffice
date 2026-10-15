@@ -46,6 +46,7 @@ export const ja = {
   // File / save status
   appUntitledDocx: '無題の文書.docx',
   appOpenedFile: '{name}を開きました',
+  appLinkedPicturesNotLoaded: 'リンクされた画像は読み込まれません。保存時にリンクは保持されます。',
   appOpenFailed: '開けませんでした: {error}',
   appDocTooLargeBlocks: '{name}:文書が大きすぎて開けません（{blocks}段落、{chars}文字）',
   appDocLargeReadOnly: '大きな文書（{blocks}段落）のため閲覧モードで開きました。Escで編集できます',
