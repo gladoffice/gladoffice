@@ -14,7 +14,7 @@
     filterByFacets,
     type TemplateView,
   } from './facets'
-  import { getCatalogSearch, prefetchCatalogSearch } from './catalogSearch'
+  import { getCatalogSearch, loadCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
 
   /**
@@ -42,9 +42,11 @@
     previewActions?: Snippet<[TemplateMeta]>
   } = $props()
 
-  const index = $derived(library.index)
+  let index = $state.raw<TemplateMeta[]>([])
   const byId = $derived(new Map(index.map((tpl) => [tpl.id, tpl])))
-  const categories = $derived(library.categories ?? [...new Set(index.map((tpl) => tpl.category))])
+  const categories = $derived(
+    library.categories ?? [...new Set(library.index.map((tpl) => tpl.category))],
+  )
   const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
 
   const PAGE = 48
@@ -65,20 +67,39 @@
   let choices = $state<Record<string, string>>({})
   const choice = (id: string) => choices[id] ?? TEMPLATE_FACETS[id]?.filter?.any ?? ''
 
-  // the multilingual index (several MB) loads only once the user searches
   let engine = $state.raw<TemplateSearch | null>(null)
   const wantsSearch = $derived(!!query.trim())
+  let searching = $state(true)
+  let failed = $state(false)
+  let retry = $state(0)
   $effect(() => {
-    if (!wantsSearch) return
+    const scope = category ? [category] : undefined
+    const search = wantsSearch
+    void retry
     let alive = true
-    void getCatalogSearch(library).then((e) => {
-      if (alive) engine = e
-    })
+    searching = true
+    failed = false
+    engine = null
+    void Promise.all([
+      loadCatalog(library, scope),
+      search ? getCatalogSearch(library, scope) : null,
+    ])
+      .then(([metas, built]) => {
+        if (!alive) return
+        index = metas
+        engine = built
+        searching = false
+      })
+      .catch(() => {
+        if (!alive) return
+        failed = true
+        searching = false
+        index = []
+      })
     return () => {
       alive = false
     }
   })
-  const searching = $derived(wantsSearch && !engine)
 
   const results = $derived.by(() => {
     let list: TemplateMeta[] = index
@@ -167,7 +188,6 @@
           </svg>
           <input
             bind:value={query}
-            onfocus={() => prefetchCatalogSearch(library)}
             placeholder={t('Search by name, tag or style')}
             class="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
           />
@@ -209,7 +229,7 @@
               onchange={(event) => (choices[id] = event.currentTarget.value)}
               aria-label={t(filter.label)}
               title={t(filter.label)}
-              class="rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+              class="min-w-0 max-w-full rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
             >
               {#each options as option (option.value)}
                 <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
@@ -271,7 +291,16 @@
             : t('{count} templates', { count: results.length })}
       </p>
 
-      {#if !searching}
+      {#if failed}
+        <div role="alert" class="mt-4 text-sm text-ink-600">
+          <p>{t('Could not load template')}</p>
+          <button
+            type="button"
+            class="mt-2 rounded-lg border border-ink-200 px-3 py-2"
+            onclick={() => retry++}>{t('Search')}</button
+          >
+        </div>
+      {:else if !searching}
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {#each results.slice(0, shown) as meta (meta.id)}

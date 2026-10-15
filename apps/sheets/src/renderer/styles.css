@@ -5346,6 +5346,7 @@ textarea:focus {
 }
 
 .slicer-panel {
+  flex-shrink: 0;
   width: 190px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -5613,8 +5614,8 @@ textarea:focus {
   position: fixed;
   right: 18px;
   bottom: 64px;
-  width: 420px;
-  max-height: 320px;
+  width: min(420px, calc(100vw - 36px));
+  max-height: min(320px, calc(100dvh - 80px));
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border-strong);
@@ -5626,6 +5627,7 @@ textarea:focus {
 }
 
 .watch-window header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -5662,6 +5664,11 @@ textarea:focus {
   padding: 14px 12px;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.watch-table-scroll {
+  min-height: 0;
+  overflow: auto;
 }
 
 .watch-table {
@@ -5998,6 +6005,23 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   .modal {
     min-width: 0;
     max-width: calc(100vw - 16px);
+  }
+  .icons-dialog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .icons-toolbar {
+    flex-wrap: wrap;
+    padding-inline: 0;
+  }
+  .icons-toolbar input {
+    min-width: 0;
+    flex-basis: 160px;
+  }
+  .icons-colors {
+    flex: none;
+  }
+  .icons-grid {
+    grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
   }
   /* the tab row is the card's widest row (407px in English): its tabs wrap instead */
   .dialog-tabs {

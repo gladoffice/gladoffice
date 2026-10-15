@@ -82,10 +82,10 @@
     role="dialog"
     aria-modal="true"
     aria-label={loc.name}
-    class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl md:flex-row"
+    class="template-preview flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-2xl bg-surface shadow-2xl md:flex-row"
   >
     <!-- stage -->
-    <div class="flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">
+    <div class="template-preview-stage flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">
       <div
         bind:clientWidth={stageW}
         bind:clientHeight={stageH}
@@ -121,7 +121,7 @@
         {/if}
       </div>
       {#if template && pages.length > 1}
-        <div class="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
+        <div class="template-preview-pages mt-3 flex gap-2 overflow-x-auto pb-1">
           {#each pages as p, i (p.id)}
             <button
               type="button"

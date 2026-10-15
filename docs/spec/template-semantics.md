@@ -269,7 +269,8 @@ texts`.
     or `tr` or treating a zh-TW size file as translated text. Acceptance: `Japanese
 originals never generate zh-TW without a zh translation`, `zh-TW source selection
 uses templates and zh translations instead of catalogue metadata`, `a Traditional
-Chinese reader opens a Japanese template without converting its text` (E2E).
+Chinese reader sees a Japanese template in its converted zh translation` (E2E; every
+    Japanese template has a `zh` translation since 2026-10-15).
 - **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
   translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
   when there is none). The loader fetches a translation only when the catalogue lists

@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { StreamingEntrySource, BrowserMutationPlan } from './streaming-save'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import {
   planCellEditsToXlsx,
   type CellEdit,
-  type EntrySource,
-  type MutationPlan,
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 
 export async function planWorkbookChanges(
-  source: EntrySource,
+  source: StreamingEntrySource,
   session: { sheetNames: Map<string, string> },
   request: WorkbookSaveRequest,
-): Promise<MutationPlan> {
+): Promise<BrowserMutationPlan> {
   // Sheet ops resolve first: added sheets have Univer ids the session map
   // doesn't know, so cell edits into them resolve through the op's name.
   const addedSheetNames = new Map<string, string>()
@@ -237,7 +236,31 @@ export async function planWorkbookChanges(
   // The snapshot, not the live path: the save base is the bytes this session's
   // pending edits were made against. Visual edits are located by
   // package-absolute drawingPath, so they need no sheet-name mapping.
-  return planCellEditsToXlsx(
+  // A row projection is valid for cell edits and cached formula values. Global
+  // rewrites still use the full-part path, which reports the allocation limit.
+  const wholeSheetChanges =
+    request.structuralOps.length ||
+    request.sheetOps.length ||
+    request.bulkConstantFills?.length ||
+    request.filterStates.length ||
+    request.pivotAdditions.length ||
+    request.pivotRefreshUpdates.length ||
+    request.tableAdditions.length
+  if (!wholeSheetChanges && source.prepareRows) {
+    const rows = new Map<string, number[]>()
+    for (const edit of [
+      ...edits,
+      ...formulaValues.flatMap((sheet) =>
+        sheet.cells.map((cell) => ({ ...cell, sheetName: sheet.sheetName })),
+      ),
+    ]) {
+      const selected = rows.get(edit.sheetName) ?? []
+      selected.push(edit.row + 1)
+      rows.set(edit.sheetName, selected)
+    }
+    await source.prepareRows(rows)
+  }
+  const plan = await planCellEditsToXlsx(
     source,
     edits,
     structuralOps,
@@ -264,4 +287,5 @@ export async function planWorkbookChanges(
     protectedRangeStates,
     bulkConstantFills,
   )
+  return source.finishPlan?.(plan) ?? plan
 }

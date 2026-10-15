@@ -91,7 +91,12 @@ function cut(hb: HbSubset, font: Uint8Array, text: string, options: SubsetOption
     const length = hb.hb_blob_get_length(result)
     if (!length) throw new Error('hb-subset produced an empty font')
     const data = hb.hb_blob_get_data(result, 0)
-    return new Uint8Array(hb.memory.buffer).slice(data, data + length)
+    // fontkit 1.1.1 reads a ten-byte glyf header even for an empty final glyph
+    // (Cairo's space). Trailing zero padding supplies its empty bounding box without
+    // changing any sfnt table or checksum.
+    const bytes = new Uint8Array(length + 12)
+    bytes.set(new Uint8Array(hb.memory.buffer, data, length))
+    return bytes
   } finally {
     if (result) hb.hb_blob_destroy(result)
     if (subset) hb.hb_face_destroy(subset)

@@ -28,8 +28,9 @@ packages/templates/templates/
 packages/templates/lexicon/
 packages/templates/assets/
 packages/templates/src/index.json
-packages/templates/src/search-data.json
-packages/templates/src/search-lexicon.json
+packages/templates/src/catalog/
+packages/templates/src/search/
+packages/templates/src/shelf.json
 packages/templates/src/featured.json
 packages/templates/translations/
 # Self-hosted fonts (tools/fonts/fetch.mjs) and the generated artboard stylesheet.

@@ -7,6 +7,7 @@
  * fresh per call so refs and state never go stale.
  */
 import { ILayoutService } from '@univerjs/preset-sheets-core'
+import { CSV_CHARSET_BY_LANG } from '../shared/csv-charset'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -65,15 +66,6 @@ export interface DataToolsContext {
 /// Matches the paste ceiling in spirit: one setValues command, journaled and
 /// undoable; larger files should open as their own workbook instead.
 const CSV_IMPORT_MAX_CELLS = 50_000
-
-/// Excel writes CSV in the system's legacy charset; the UI language is the
-/// best tie-breaker we have (same map as the main-process open path).
-const CSV_CHARSET_BY_LANG: Record<string, string> = {
-  zh: 'gb18030',
-  'zh-TW': 'big5',
-  ja: 'shift_jis',
-  ko: 'euc-kr',
-}
 
 /// Data → From Text/CSV: reads a delimited file (encoding and delimiter
 /// sniffed by the shared CSV pipeline) into the active sheet at the selection.

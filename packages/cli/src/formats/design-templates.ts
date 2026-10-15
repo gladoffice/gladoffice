@@ -3,7 +3,7 @@
 // the catalogue search, applying a template and writing a document's content by role,
 // with the artboard's own modules, and their decisions (Jev when configured, else the
 // rules). Templates are in a repository checkout only.
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   decidedRoles,
@@ -26,10 +26,12 @@ import { keepContent, type KeepResult } from '../../../artboard/src/keep/apply'
 import { estimateMeasurer } from '../../../artboard/src/keep/fit'
 import { resolveKind } from '../../../artboard/src/export/html/kind'
 import {
-  buildTemplateSearchAsync,
-  type SearchResources,
-} from '../../../artboard/src/search/templateSearch'
-import type { ArtboardDocument, TemplateMeta } from '../../../artboard/src/types'
+  getCatalogSearch,
+  loadCatalog,
+  catalogCategories,
+} from '../../../artboard/src/gallery/catalogSearch'
+import type { TemplateCatalog } from '../../../artboard/src/components/config'
+import type { ArtboardDocument } from '../../../artboard/src/types'
 import { docKindFor } from '../../../artboard/src/utils/pages'
 import { holdsContent, keepsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
 import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
@@ -53,24 +55,21 @@ function libraryDir(): string {
   return dir
 }
 
-const readJson = <T>(path: string, fallback: T): T =>
-  existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback
+const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
+let catalogue: TemplateCatalog | undefined
 
-let catalogue: Promise<{ index: TemplateMeta[]; search: (q: string) => string[] }> | undefined
-
-/** The catalogue and its multilingual search, as the gallery builds them. */
-function library() {
-  catalogue ??= (async () => {
+function library(): TemplateCatalog {
+  if (!catalogue) {
     const src = join(libraryDir(), '..', 'src')
-    const index = readJson<TemplateMeta[]>(join(src, 'index.json'), [])
-    const resources: SearchResources = {
-      extras: readJson(join(src, 'search-data.json'), {}),
-      lexicon: readJson(join(src, 'search-lexicon.json'), {}),
-      categoryTerms: CATEGORY_SYNONYMS as Record<string, string[]>,
+    catalogue = {
+      index: readJson(join(src, 'index.json')),
+      loadCategory: async (category) => readJson(join(src, 'catalog', `${category}.json`)),
+      loadSearchResources: async (category) => ({
+        ...readJson<object>(join(src, 'search', `${category}.json`)),
+        categoryTerms: CATEGORY_SYNONYMS,
+      }),
     }
-    const engine = await buildTemplateSearchAsync(index, resources)
-    return { index, search: (q: string) => engine.search(q) }
-  })()
+  }
   return catalogue
 }
 
@@ -89,8 +88,13 @@ export async function searchTemplates(
   decisions?: 'jev' | 'rules'
   warning?: Warning
 }> {
-  const { index, search } = await library()
-  const metas = templateHits(index, q.query ? search(q.query) : null, q)
+  const catalog = library()
+  const scope = catalogCategories(catalog).filter(
+    (c) => (!q.category || c === q.category) && (!q.kind || docKindFor(c) === q.kind),
+  )
+  const index = await loadCatalog(catalog, scope)
+  const ranked = q.query ? (await getCatalogSearch(catalog, scope)).search(q.query) : null
+  const metas = templateHits(index, ranked, q)
   const hits = metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
   const choices = metas.slice(0, CHOICE_HITS)
   if (choices.length < 2) return { hits }

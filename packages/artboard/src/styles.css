@@ -827,6 +827,9 @@
 .gladoffice-artboard .auto-rows-min {
     grid-auto-rows: min-content;
   }
+.gladoffice-artboard .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
 .gladoffice-artboard .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1386,6 +1389,9 @@
   }
 .gladoffice-artboard .py-3 {
     padding-block: calc(var(--spacing) * 3);
+  }
+.gladoffice-artboard .py-4 {
+    padding-block: calc(var(--spacing) * 4);
   }
 .gladoffice-artboard .py-6 {
     padding-block: calc(var(--spacing) * 6);
@@ -2061,6 +2067,9 @@
     }
     .gladoffice-artboard .sm\:px-3 {
       padding-inline: calc(var(--spacing) * 3);
+    }
+    .gladoffice-artboard .sm\:opacity-0 {
+      opacity: 0%;
     }
   }
 @media (width >= 48rem) {
@@ -2738,4 +2747,17 @@
 .gladoffice-artboard .gladoffice-file-menu-trigger:hover,
 .gladoffice-artboard .gladoffice-file-menu-trigger.open {
   background: var(--accent-dark);
+}
+
+/* Keep both ends of overflowing preview navigation reachable. */
+.gladoffice-artboard .template-preview-pages > :first-child {
+  margin-inline-start: auto;
+}
+.gladoffice-artboard .template-preview-pages > :last-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 767px) {
+  .gladoffice-artboard .template-preview-stage {
+    flex: none;
+  }
 }

@@ -387,7 +387,8 @@ parses as the placeholder, never its address`.
 - **Engine (2026-10-12):** the Rust engine (`apps/sheets/native/xlsx-engine`) has one
   build, WebAssembly (`packages/xlsx-wasm`), used by the browser, the desktop webview
   and the CLI; the native sidecar is gone. A workbook is capped at 128 MiB compressed,
-  64 MiB per decoded part (also the largest part a save can patch) and 256 MiB decoded.
+  256 MiB decoded in total. The 64 MiB limit guards materialized XML buffers;
+  larger worksheet parts are read and patched through bounded streams.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
@@ -402,7 +403,7 @@ parses as the placeholder, never its address`.
   `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
   `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
   `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
-parts along`, `parts above the engine's entry limit cannot be patched`.
+parts along`, `whole-part reads above the engine's allocation limit are refused`.
 - **Phase 7:**
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.
@@ -483,7 +484,11 @@ edit`. The styled fixtures
       13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
       `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
       UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
-      winner decoding the whole file) and hands the engine the text as UTF-8 with the
+      winner decoding the whole file). When legacy charset scores tie, opening a CSV
+      or TSV uses the current UI language, as Data › From Text/CSV does: `ja` prefers
+      Shift_JIS, `zh` GBK (decoded with GB18030), `zh-TW` Big5, and `ko` EUC-KR.
+      This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
+      The bridge hands the engine the decoded text as UTF-8 with the
       blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
       the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
       20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
@@ -501,20 +506,71 @@ edit`. The styled fixtures
       1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
       6.1–8.2 s after it is chosen. Its package is 23 MB: the sheet part is deflated at
       level 3, which for a 10 MB CSV is as small as the TypeScript import wrote it. A
-      package whose sheet XML is larger than 64 MiB is saved only unedited, as the engine wrote it: the sheet is read-only for the AI as
-      any such sheet is (its `sourceXmlBytes`), and a save with edits fails at the
-      archive's part limit, as does reopening the saved xlsx (TODO.md). Acceptance
+      package whose sheet XML is larger than 64 MiB must also save cell edits and
+      reopen. The save planner reads selected rows and worksheet metadata within the
+      allocation limit; the archive writer copies untouched ranges in fixed buffers
+      and streams the replacements into DEFLATE. Whole-part reads still refuse an
+      allocation over 64 MiB, before allocating. The projection includes shared-formula
+      rows so overwriting a master preserves its followers, and its combined metadata
+      and rows must also fit within 64 MiB. The 128 MiB input, 256 MiB expanded
+      archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
+      output sizes are checked before writing and inflated byte counts are metered
+      while copying. Structural operations (row/column insertion, deletion and
+      whole-sheet bulk fills) still require the full-part planner and retain its
+      allocation limit; the existing AI size gate also remains.
+
+      Measured with Node 24 on the shared Linux machine, using the same generated
+      47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
+      199,252,868 bytes (190 MiB); the edited package is 23,965,421 bytes. The test
+      samples process RSS every 10 ms and records the WASM memory high-water mark.
+      Fixture generation is excluded; reopening includes reading the first and last
+      rows, which builds the worksheet index.
+
+      | Engine    | CSV open | Edited save       | Reopen and read   | Peak WASM | Peak process RSS |
+      | --------- | -------- | ----------------- | ----------------- | --------- | ---------------- |
+      | Before    | 11.36 s  | Refused at 64 MiB | Refused at 64 MiB | 516 MiB   | 1,115 MiB        |
+      | Streaming | 28.80 s  | 13.04 s           | 83.16 s           | 650 MiB   | 954 MiB          |
+
+      These wall times were collected under varying shared load and are not a speed
+      comparison: an earlier baseline open took 27.69 s at 1,074 MiB RSS. The new
+      path completes the round trip while retaining allocation limits. Memory includes
+      the cell index and compressed package; it is not just the streaming buffer.
+      The regression can run against a preserved pre-change WASM build via
+      `GLADOFFICE_TEST_XLSX_MODULE=file:///.../gladoffice_xlsx_wasm.js`.
+
+      Chromium on the production preview at port 4221 opened the same CSV in 9.78 s
+      and completed the UI edit, download, reopen and cell checks in 89.88 s. The
+      performance test disables Playwright trace recording to avoid measuring its
+      asset-capture and DOM-snapshot overhead. Traced runs took 30.61–39.90 s to open
+      under shared load. Its 25 s opening and 90 s round-trip assertions
+      remain in place. One unrelated Insert Icons unit test timed out under load
+      and passed in isolation (flaky).
+
+      Acceptance (Rust):
+      `browser_streams_large_parts_but_refuses_large_allocations`,
+      `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
+      `browser_streaming_rejects_large_tokens_and_expanded_outputs`,
+      `browser_large_xml_allocation_guard_is_case_insensitive`;
+      (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`;
+      (E2E) `a 40 MB CSV edits saves and reopens within its time budget` (90 s for
+      open, edit, save and reopen; the initial open retains its 25 s budget).
+      Acceptance
       (Rust): `csv_rows_parse_like_the_text_import`,
       `the_delimiter_resolves_like_the_text_import`,
       `numeric_cells_follow_the_text_import_rule`,
       `a_csv_session_reads_like_its_own_package`,
       `rows_and_columns_past_excels_limits_are_cut_and_counted`,
-      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV opens in Sheets`
+      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`
       and `a CSV the engine built saves an edit and reopens` (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
 reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
-MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
-      `sheets-formats.spec.ts`) `a 40 MB CSV opens in Sheets within its time budget`
-      (25 s), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
+      `web-bridge.test.ts` › `CSV opening uses the current UI language to break charset ties`,
+      `CSV opening keeps Unicode and stronger charset matches across UI languages`;
+      E2E `CSV charset ties follow the UI language when opening a file`
+      (`sheets-formats.spec.ts`); (E2E,
+      `sheets-large-csv.spec.ts`, untraced) `a 40 MB CSV edits saves and reopens within its time budget`
+      (25 s open, 90 s round trip); (E2E, `sheets-formats.spec.ts`) `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
       `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),
@@ -620,7 +676,20 @@ sheet's text box requests nothing from another origin`.
   still loads the picture. Finding (dev server, Chromium and Firefox): Univer's
   `IMAGE()` loaded its URL with `new Image()` to measure it and then drew it, typed or
   in an opened workbook. The source is replaced before Univer reads it
-  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`). Found
+  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`).
+  Drawing pictures whose `r:embed` relationship has `TargetMode="External"`, and
+  pictures with only `r:link`, open at their anchors with the same placeholder.
+  This includes pictures inside groups. The engine exposes them as images without
+  package media; the renderer never reads or fetches their targets. An embedded
+  copy takes precedence when a picture has both `r:embed` and `r:link`. Cropping
+  and opacity of the original picture do not hide the placeholder. Saving after a
+  cell edit keeps the original drawing XML and its relationships unchanged.
+  Acceptance: Rust `external_embed_pictures_open_without_package_media`,
+  `link_only_pictures_open_without_package_media`,
+  `linked_pictures_with_embedded_copies_use_package_media`; unit
+  `a linked workbook picture renders the remote placeholder without reading media`;
+  E2E `linked workbook pictures show placeholders without requests and survive saving`
+  (`e2e/web/remote-content-privacy.spec.ts`). Found
   to request nothing (the same test): hyperlinks (also on hover), a web query in
   `connections.xml` (even with `refreshOnLoad`), links to other workbooks, an external
   sheet background, a linked picture (`r:link`), an SVG picture whose own references

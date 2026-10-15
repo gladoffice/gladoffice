@@ -54,7 +54,7 @@
   width={560}
 >
   <div class="flex flex-col gap-3" data-zoom-dialog>
-    <div class="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto p-1">
+    <div class="grid max-h-80 grid-cols-1 gap-2 sm:grid-cols-3 overflow-y-auto p-1">
       {#each items as item (item.id)}
         <button
           type="button"

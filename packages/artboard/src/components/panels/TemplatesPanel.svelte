@@ -5,7 +5,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { TemplateSearch } from '../../search/templateSearch'
-  import { basicSearch, getCatalogSearch } from '../../gallery/catalogSearch'
+  import { getCatalogSearch, loadCatalog } from '../../gallery/catalogSearch'
   import { sameAspect } from '../../utils/lang'
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
@@ -30,7 +30,8 @@
 
   const kind = $derived(resolveKind(editor.doc))
   const web = $derived(kind === 'site' || kind === 'app')
-  const templates = $derived(panelTemplates(library?.index ?? [], kind))
+  let templates = $state.raw<TemplateMeta[]>([])
+  const summaries = $derived(panelTemplates(library?.index ?? [], kind))
 
   let query = $state('')
   // Design: a category and a size ('this' is the open design's shape)
@@ -41,29 +42,60 @@
   // Web & App: websites or app screens, the open document's own kind first
   let webCategory = $state<string | null>(null)
 
-  // the basic index answers at once; the catalog's multilingual one (shared with the
-  // gallery, its data heavy) loads after the first query and takes over when ready
-  let fullEngine = $state.raw<TemplateSearch | null>(null)
+  let engine = $state.raw<TemplateSearch | null>(null)
+  let loading = $state(true)
+  let failed = $state(false)
+  let retry = $state(0)
+  const wantsSearch = $derived(!!query.trim())
   $effect(() => {
-    if (!library || !query.trim() || fullEngine) return
+    const scope =
+      kind === 'deck'
+        ? ['presentation']
+        : web
+          ? [webShown]
+          : category === 'all'
+            ? categories
+            : [category]
+    const search = wantsSearch
+    void retry
+    if (!library) {
+      loading = false
+      return
+    }
     let alive = true
-    void getCatalogSearch(library).then((built) => {
-      if (alive) fullEngine = built
-    })
+    loading = true
+    failed = false
+    engine = null
+    void Promise.all([
+      loadCatalog(library, scope),
+      search ? getCatalogSearch(library, scope) : null,
+    ])
+      .then(([metas, built]) => {
+        if (!alive) return
+        templates = metas
+        engine = built
+        loading = false
+      })
+      .catch(() => {
+        if (!alive) return
+        failed = true
+        loading = false
+      })
     return () => {
       alive = false
     }
   })
-  const engine = $derived(fullEngine ?? (library ? basicSearch(library) : null))
 
   const docSize = $derived({ width: editor.doc.width, height: editor.doc.height })
   const sizeMatches = $derived(templates.filter((m) => sameAspect(m, docSize)).length)
+  // 'this' with nothing of this size in the loaded scope shows all sizes
+  const sizeShown = $derived(size === 'this' && !sizeMatches ? 'all' : size)
   const sizes = $derived(templateSizes(templates))
-  const categories = $derived([...new Set(templates.map((m) => m.category))])
+  const categories = $derived([...new Set(summaries.map((m) => m.category))])
   // websites first, then app screens
   const webCategories = $derived(
     ['website', 'mobile-app']
-      .map((value) => ({ value, count: templates.filter((m) => m.category === value).length }))
+      .map((value) => ({ value, count: summaries.filter((m) => m.category === value).length }))
       .filter(({ count }) => count > 0),
   )
   const webShown = $derived(webCategory ?? (kind === 'app' ? 'mobile-app' : 'website'))
@@ -101,7 +133,7 @@
 
 <!-- Slides: the user's own templates first (Save as template) -->
 {#if kind === 'deck'}<MyTemplates />{/if}
-{#if !templates.length || !loadTemplate}
+{#if !summaries.length || !loadTemplate}
   <div class="px-6 py-10 text-center text-xs text-ink-400">{t('No templates available.')}</div>
 {:else}
   <div class="flex flex-col">
@@ -151,11 +183,16 @@
               <option value={c}>{label(c)}</option>
             {/each}
           </select>
-          <select bind:value={size} aria-label={t('Size')} class={SELECT}>
+          <select
+            value={sizeShown}
+            onchange={(event) => (size = event.currentTarget.value)}
+            aria-label={t('Size')}
+            class={SELECT}
+          >
             {#if sizeMatches}
               <option value="this">{t('This size ({count})', { count: sizeMatches })}</option>
             {/if}
-            <option value={sizeMatches ? 'all' : 'this'}>{t('All sizes')}</option>
+            <option value="all">{t('All sizes')}</option>
             {#each sizes.filter((s) => s.count >= COMMON_SIZE) as s (s.size)}
               <option value={s.size}>{s.size} ({s.count})</option>
             {/each}
@@ -163,7 +200,18 @@
         </div>
       {/if}
     </div>
-    {#if filtered.length === 0}
+    {#if failed}
+      <div role="alert" class="px-6 py-4 text-xs text-ink-600">
+        <p>{t('Could not load template')}</p>
+        <button
+          type="button"
+          class="mt-2 rounded-lg border border-ink-200 px-3 py-2"
+          onclick={() => retry++}>{t('Search')}</button
+        >
+      </div>
+    {:else if loading}
+      <p class="px-6 py-4 text-xs text-ink-400">{t('Searching…')}</p>
+    {:else if filtered.length === 0}
       <div class="px-6 py-10 text-center text-xs text-ink-400">
         {t('No templates match “{query}”.', { query: query.trim() })}
       </div>

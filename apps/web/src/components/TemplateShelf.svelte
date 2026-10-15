@@ -9,12 +9,11 @@
     TemplateLinkPreview,
     TemplateStrip,
     pickOnePerCategory,
-    prefetchCatalogSearch,
     setLang,
     setTheme,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery'
-  import { templateLibrary } from '@gladoffice/templates'
+  import { templateLibrary, SHELF_CANDIDATES } from '@gladoffice/templates'
   import { readHashRoute, templateRoute } from '../file-kind'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -40,7 +39,7 @@
     'certificate',
   ]
   const items = $derived(
-    pickOnePerCategory(templateLibrary.index, { categories, locale: currentLang() }),
+    pickOnePerCategory(SHELF_CANDIDATES, { categories, locale: currentLang() }),
   )
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)
@@ -61,10 +60,24 @@
     untrack(() => {
       ui.templateLink = undefined
       if (!link.id) return seeAll()
-      linked = templateLibrary.index.find((meta) => meta.id === link.id)
-      if (!linked) {
+      const summary = templateLibrary.index.find((meta) => meta.id === link.id)
+      if (!summary) {
         notify(() => t('templateNotFound'), true)
         leaveLink()
+      } else {
+        void templateLibrary
+          .loadCategory(summary.category)
+          .then((metas) => {
+            if (templateRoute(readHashRoute(location.hash))?.id === link.id)
+              linked = metas.find((meta) => meta.id === link.id)
+          })
+          .catch((error) =>
+            notify(
+              () =>
+                `${t('openNamedFailed', { name: link.id!, error: String(error) })} ${t('tryAgain')}`,
+              true,
+            ),
+          )
       }
     })
   })
@@ -133,7 +146,6 @@
         placeholder={t('searchTemplates')}
         aria-label={t('searchTemplates')}
         bind:value={search}
-        onfocus={() => prefetchCatalogSearch(templateLibrary)}
       /></label
     >
   </form>

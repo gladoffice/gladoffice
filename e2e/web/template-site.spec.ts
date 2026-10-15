@@ -184,7 +184,9 @@ test('a template opened once opens again offline', async ({ page, context, brows
     )
     .toBe(true)
   await context.setOffline(true)
-  await page.reload()
+  // Home, not the open tab's route: a reload there would reactivate the tab once the
+  // session is restored, hiding Home while the gallery opens
+  await page.goto('/')
   if (browserName === 'chromium') {
     await context.setOffline(false)
     await context.setOffline(true)

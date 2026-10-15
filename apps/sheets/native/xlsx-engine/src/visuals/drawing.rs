@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! `drawingN.xml` reader: anchors, pictures, shapes (preset and custom
 //! geometry), text bodies and group transforms.
 
@@ -235,7 +237,12 @@ pub(crate) fn read_drawing(
             if anchor_is_zero_extent(&anchor) {
                 continue;
             }
-            let media_path = resolve_part_target(drawing_path, &relationship.target)?;
+            // External targets are not package paths and must never be read as media.
+            let media_path = if relationship.external {
+                None
+            } else {
+                Some(resolve_part_target(drawing_path, &relationship.target)?)
+            };
             visuals.push(VisualObject {
                 id: visual_id,
                 sheet_id: sheet_id.to_owned(),
@@ -243,8 +250,11 @@ pub(crate) fn read_drawing(
                 anchor,
                 chart: None,
                 chart_path: None,
-                media_type: media_type_for_path(&media_path).map(ToOwned::to_owned),
-                media_path: Some(media_path),
+                media_type: media_path
+                    .as_deref()
+                    .and_then(media_type_for_path)
+                    .map(ToOwned::to_owned),
+                media_path,
                 opacity: blip_opacity(blip_node),
                 crop: blip_crop(pic_node),
                 fill_media_path: None,
@@ -891,7 +901,12 @@ pub(crate) fn expand_group(
         if anchor_is_zero_extent(&child_anchor) {
             continue;
         }
-        let media_path = resolve_part_target(drawing_path, &relationship.target)?;
+        // External targets are not package paths and must never be read as media.
+        let media_path = if relationship.external {
+            None
+        } else {
+            Some(resolve_part_target(drawing_path, &relationship.target)?)
+        };
         visuals.push(VisualObject {
             id: child_id,
             sheet_id: sheet_id.to_owned(),
@@ -899,8 +914,11 @@ pub(crate) fn expand_group(
             anchor: child_anchor,
             chart: None,
             chart_path: None,
-            media_type: media_type_for_path(&media_path).map(ToOwned::to_owned),
-            media_path: Some(media_path),
+            media_type: media_path
+                .as_deref()
+                .and_then(media_type_for_path)
+                .map(ToOwned::to_owned),
+            media_path,
             opacity: blip_opacity(blip_node),
             crop: blip_crop(child),
             fill_media_path: None,

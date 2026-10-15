@@ -18,7 +18,7 @@ const HOST_FILES = 20_000
 const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content: every build serves it as files (docs/spec/architecture.md, Templates)
 const templateContent =
-  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/bundled\.ts)/
+  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/))/
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
@@ -147,6 +147,16 @@ function main() {
     else errors.push(...hostLimitErrors('dist-tmpl', siteFiles(site)))
   } else if (!existsSync(resolve(dist, 'templates', 'img')))
     errors.push('Missing the template files in dist/templates/')
+  const templateRoot = report.templateSite
+    ? resolve(dist, '..', 'dist-tmpl')
+    : resolve(dist, 'templates')
+  const summary = JSON.parse(
+    readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8'),
+  )
+  for (const category of new Set(summary.map((m) => m.category)))
+    for (const folder of ['catalog', 'search'])
+      if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
+        errors.push(`Missing template ${folder}/${category}.json`)
   if (!worker.includes("'gladoffice-templates'")) errors.push('Service worker has no template cache')
   if (errors.length) {
     console.error(errors.join('\n'))

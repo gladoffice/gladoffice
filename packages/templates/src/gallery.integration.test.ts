@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // @vitest-environment jsdom
+import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { TEMPLATE_INDEX, templateLibrary } from './index'
+import { templateLibrary } from './index'
 
 // the gallery's filter logic over the real catalog; cards without the canvas
 vi.mock(
@@ -22,8 +23,10 @@ beforeAll(async () => {
   await getCatalogSearch(templateLibrary)
 }, 120_000)
 
-function renderGallery(category?: string) {
-  return render(TemplateGallery, { library: templateLibrary, onOpen: vi.fn(), category })
+async function renderGallery(category?: string) {
+  const rendered = render(TemplateGallery, { library: templateLibrary, onOpen: vi.fn(), category })
+  await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
+  return rendered
 }
 
 const cards = () => screen.queryAllByTestId('card')
@@ -37,13 +40,13 @@ const expectResults = (n: number) => {
 }
 
 describe('TemplateGallery on the real catalog', () => {
-  it('counts the whole catalog and renders only the first page of cards', () => {
-    renderGallery()
+  it('counts the whole catalog and renders only the first page of cards', async () => {
+    await renderGallery()
     expectResults(TEMPLATE_INDEX.length)
   })
 
-  it('filters to a single category', () => {
-    renderGallery('logo')
+  it('filters to a single category', async () => {
+    await renderGallery('logo')
     const expected = TEMPLATE_INDEX.filter((t) => t.category === 'logo').length
     expect(expected).toBeGreaterThan(0)
     expectResults(expected)
@@ -51,7 +54,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('search narrows the results', { timeout: 30_000 }, async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.input(screen.getByPlaceholderText(/search by name/i), {
       target: { value: 'resume' },
     })
@@ -62,7 +65,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('shows the empty state when nothing matches', { timeout: 30_000 }, async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.input(screen.getByPlaceholderText(/search by name/i), {
       target: { value: 'zzzqqxnotarealthing' },
     })
@@ -73,7 +76,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('filters by orientation', async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.click(screen.getByRole('button', { name: 'Square' }))
     const squares = TEMPLATE_INDEX.filter((t) => {
       const r = t.width / t.height
@@ -83,7 +86,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('filters by author (model provenance)', async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
       target: { value: 'Opus 4.8' },
     })
@@ -92,14 +95,14 @@ describe('TemplateGallery on the real catalog', () => {
     expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8')).toBe(true)
   })
 
-  it('shows designs in the user’s language first', () => {
-    renderGallery()
+  it('shows designs in the user’s language first', async () => {
+    await renderGallery()
     // English UI: the whole first page is English while English designs remain
     expect(cards().every((c) => c.getAttribute('data-lang') === 'en')).toBe(true)
   })
 
   it('filters by the language a design is written in', async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.change(screen.getByRole('combobox', { name: 'Language of the design' }), {
       target: { value: 'ja' },
     })
@@ -110,7 +113,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('can hide templates that need photos', async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.click(screen.getByRole('checkbox', { name: 'No photos needed' }))
     const ready = TEMPLATE_INDEX.filter((t) => !t.photos).length
     expectResults(ready)
@@ -118,15 +121,15 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('filters by color family', async () => {
-    renderGallery()
+    await renderGallery()
     await fireEvent.click(screen.getByRole('button', { name: 'Blue' }))
     const n = Number(count().split(' ')[0])
     expect(n).toBeGreaterThan(0)
     expect(n).toBeLessThan(TEMPLATE_INDEX.length)
   })
 
-  it('lists every category in the library’s order, with translated names', () => {
-    renderGallery()
+  it('lists every category in the library’s order, with translated names', async () => {
+    await renderGallery()
     expect(screen.getAllByRole('button', { name: 'Social Post' }).length).toBeGreaterThan(0)
   })
 })

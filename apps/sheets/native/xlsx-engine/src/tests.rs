@@ -4067,3 +4067,83 @@ fn malformed_cell_address_does_not_make_the_workbook_unopenable() {
     assert_eq!(number(value_at(1, 0)), 40.0);
     assert_eq!(number(value_at(1, 1)), 50.0);
 }
+
+/// Real drawing parts, both ordinary and grouped, with the same picture source.
+fn linked_picture_fixture(blip: &str) -> (tempfile::TempDir, PathBuf) {
+    let pic = format!(
+        r#"<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Linked picture"/></xdr:nvPicPr><xdr:blipFill><a:blip {blip}/></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm></xdr:spPr></xdr:pic>"#
+    );
+    let anchor = |body: &str| {
+        format!(
+            r#"<xdr:oneCellAnchor><xdr:from><xdr:col>2</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>3</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="914400" cy="914400"/>{body}<xdr:clientData/></xdr:oneCellAnchor>"#
+        )
+    };
+    let group = format!(
+        r#"<xdr:grpSp><xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/><a:chOff x="0" y="0"/><a:chExt cx="914400" cy="914400"/></a:xfrm></xdr:grpSpPr>{pic}</xdr:grpSp>"#
+    );
+    let drawing = format!(
+        r#"<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">{}{}</xdr:wsDr>"#,
+        anchor(&pic),
+        anchor(&group)
+    );
+    open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData><drawing r:id="rId1"/></worksheet>"#,
+        ),
+        (
+            "xl/worksheets/_rels/sheet1.xml.rels",
+            r#"<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>"#,
+        ),
+        ("xl/drawings/drawing1.xml", &drawing),
+        (
+            "xl/drawings/_rels/drawing1.xml.rels",
+            r#"<Relationships><Relationship Id="remote" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="https://example.com/picture.png" TargetMode="External"/><Relationship Id="local" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>"#,
+        ),
+        ("xl/media/image1.png", "image bytes"),
+    ])
+}
+
+fn assert_linked_picture_media(blip: &str, media: Option<&str>) {
+    let (_dir, path) = linked_picture_fixture(blip);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    assert_eq!(metadata.visuals.len(), 2);
+    for visual in &metadata.visuals {
+        assert_eq!(visual.kind, "image");
+        assert_eq!(visual.media_path.as_deref(), media);
+        assert_eq!(visual.media_type.as_deref(), media.map(|_| "image/png"));
+        assert_eq!((visual.anchor.from_row, visual.anchor.from_column), (3, 2));
+        assert_eq!(
+            visual.drawing_path.as_deref(),
+            Some("xl/drawings/drawing1.xml")
+        );
+    }
+}
+
+#[test]
+fn external_embed_pictures_open_without_package_media() {
+    assert_linked_picture_media(r#"r:embed="remote""#, None);
+}
+
+#[test]
+fn link_only_pictures_open_without_package_media() {
+    assert_linked_picture_media(r#"r:link="remote""#, None);
+}
+
+#[test]
+fn linked_pictures_with_embedded_copies_use_package_media() {
+    // Attribute order must not select the remote link ahead of the embedded copy.
+    assert_linked_picture_media(
+        r#"r:link="remote" r:embed="local""#,
+        Some("xl/media/image1.png"),
+    );
+}

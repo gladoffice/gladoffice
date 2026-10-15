@@ -1,40 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
-import { getCatalogSearch } from './catalogSearch'
-
-const meta = (id: string, name: string): TemplateMeta => ({
-  id,
-  name,
+import { getCatalogSearch, loadCatalog } from './catalogSearch'
+const meta: TemplateMeta = {
+  id: 'a',
+  name: 'Clean resume',
   category: 'resume',
   tags: [],
   width: 1,
   height: 1,
-  palette: ['#000'],
-})
+  palette: [],
+}
 
 describe('getCatalogSearch', () => {
-  it('falls back to the basic index when the search data fails to load, and retries next time', async () => {
+  it('reports failed search data and retries next time', async () => {
     const loadSearchResources = vi
       .fn()
-      .mockRejectedValueOnce(new Error('chunk gone'))
-      .mockResolvedValue({ extras: {}, lexicon: {}, categoryTerms: {} })
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({})
     const library: TemplateLibrary = {
-      index: [meta('a', 'Clean resume'), meta('b', 'Party poster')],
+      index: [meta],
+      loadCategory: async () => [meta],
       load: vi.fn(),
       loadSearchResources,
     }
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const basic = await getCatalogSearch(library)
-    expect(basic.search('resume')).toContain('a')
-    await getCatalogSearch(library)
+    await expect(getCatalogSearch(library)).rejects.toThrow('offline')
+    expect((await getCatalogSearch(library)).search('resume')).toEqual(['a'])
     expect(loadSearchResources).toHaveBeenCalledTimes(2)
   })
 
-  it('answers from the basic index when the library has no search data', async () => {
-    const library: TemplateLibrary = { index: [meta('a', 'Clean resume')], load: vi.fn() }
-    expect((await getCatalogSearch(library)).search('clean')).toEqual(['a'])
+  it('loads category metadata and search data only in the requested scope', async () => {
+    const loadCategory = vi.fn(async (_category: string) => [meta])
+    const loadSearchResources = vi.fn(async () => ({}))
+    const library: TemplateLibrary = {
+      index: [meta, { ...meta, id: 'b', category: 'poster' }],
+      loadCategory,
+      loadSearchResources,
+      load: vi.fn(),
+    }
+    expect(await loadCatalog(library, ['resume'])).toEqual([meta])
+    expect(loadSearchResources).not.toHaveBeenCalled()
+    expect((await getCatalogSearch(library, ['resume'])).search('clean')).toEqual(['a'])
+    expect(loadCategory.mock.calls.every(([category]) => category === 'resume')).toBe(true)
+    expect(loadSearchResources).toHaveBeenCalledExactlyOnceWith('resume')
   })
 })

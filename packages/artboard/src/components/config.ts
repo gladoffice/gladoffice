@@ -10,9 +10,12 @@ import type { SemanticRequest } from '../export/semantic'
  * (`templateLibrary`); the editor and the gallery components only see this interface,
  * so this package never imports the (large) template library itself.
  */
+export type TemplateSummary = Pick<TemplateMeta, 'id' | 'category' | 'tr'>
+
 export interface TemplateLibrary {
-  /** catalog metadata, one entry per template */
-  index: TemplateMeta[]
+  /** Small global summary; full metadata is loaded by category. */
+  index: TemplateSummary[]
+  loadCategory: (category: string) => Promise<TemplateMeta[]>
   /**
    * full template content (images resolved to loadable URLs), its text in `lang` when
    * the template has a translation for that UI language (`TemplateMeta.tr`)
@@ -23,8 +26,13 @@ export interface TemplateLibrary {
   /** English display name of a category id; the UI translates it with t() */
   categoryLabel?: (id: string) => string
   /** heavy multilingual search data, loaded on first search */
-  loadSearchResources?: () => Promise<SearchResources>
+  loadSearchResources?: (category: string) => Promise<SearchResources>
 }
+
+export type TemplateCatalog = Pick<
+  TemplateLibrary,
+  'index' | 'categories' | 'loadCategory' | 'loadSearchResources'
+>
 
 /** Small key-value store the host provides (the uploads library lives here). */
 export interface EditorStorage {

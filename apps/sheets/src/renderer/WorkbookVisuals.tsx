@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } fr
 import { createPortal } from 'react-dom'
 import { BooleanNumber, numfmt } from '@univerjs/core'
 import { mediaDataUrl } from './media-data-url'
+import { remotePicturePlaceholder } from './remote-image'
 import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 
@@ -1617,20 +1618,26 @@ function useWorkbookMediaUrl(
   return { url, unavailable }
 }
 
-function ImageVisual({
+export function ImageVisual({
   file,
   visual,
 }: {
   readonly file: VisualHost
   readonly visual: WorkbookVisualObject
 }): React.JSX.Element {
-  // Session-added images carry their bytes inline; nothing to fetch.
+  // External drawing relationships have no package media. Keep their XML in the
+  // file, and render the same local placeholder as IMAGE().
+  const linked = !visual.mediaPath && !visual.mediaDataUrl
   const { url, unavailable } = useWorkbookMediaUrl(
-    visual.mediaDataUrl ? undefined : file.sessionId,
+    linked || visual.mediaDataUrl ? undefined : file.sessionId,
     visual.id,
   )
   const source = visual.mediaDataUrl ?? url
 
+  if (linked) {
+    const note = t('appRemotePictureNotLoaded')
+    return <img className="xlsx-image" src={remotePicturePlaceholder(note)} alt={note} />
+  }
   if (unavailable) return <div className="xlsx-visual-unavailable" />
   if (!source) return <div className="xlsx-visual-loading">{t('appImageLoading')}</div>
   const opacity =
