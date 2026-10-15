@@ -52,13 +52,13 @@ shape daily work:
 - **File formats at Office and LibreOffice parity** (2026-10-10), tiered (§3.6).
 - **Network.** Nothing is fetched from third parties at runtime. Fonts, OCR data and
   the converter come from our own origin; templates from our own template site,
-  `tmpl.gladoffice.org` (2026-10-13, `docs/spec/architecture.md` → Templates). The only
+  `tmpl0.gladoffice.com` (2026-10-13, `docs/spec/architecture.md` → Templates). The only
   outgoing requests go to the user's own AI provider, after they configure a key and
   press Send.
 - **Theme** has two states and the first visit follows the system. **21 languages**,
   switched live. Templates carry English, French and Chinese text.
-- **Packaging:** web and PWA on Cloudflare Pages (gladoffice.org), templates on a second
-  Pages project (tmpl.gladoffice.org, then tmpl2… when one fills its 20,000 files); later
+- **Packaging:** web and PWA on Cloudflare Pages (gladoffice.com), templates on a second
+  Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
   Tauri builds as nsis, dmg and deb (no AppImage, no rpm), with templates bundled.
 - **Tooling:** Bun is the package manager (2026-10-11); ESLint and Prettier stay,
   with caches (Biome cannot check Svelte templates or format Markdown yet).

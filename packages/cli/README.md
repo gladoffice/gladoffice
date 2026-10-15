@@ -6,7 +6,7 @@
 design (`.gladoffice`) and plain text files from the command line, and serves the
 same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
 Gemini CLI, …) can work on documents on disk. It runs the engines of the
-[GladOffice](https://gladoffice.org) office suite in plain Node: no desktop app, no
+[GladOffice](https://gladoffice.com) office suite in plain Node: no desktop app, no
 account, no AI service (unless you opt in to [decisions](#decisions-jev) by Jev).
 
 ## Install

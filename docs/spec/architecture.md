@@ -296,7 +296,9 @@ build check`).
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
 - **Templates** (decided 2026-10-13). Thousands of templates and their pictures would
   push the main site past the file limit, so the deployed build serves them from a
-  template site on a subdomain of our own domain, `https://tmpl.gladoffice.org/`:
+  template site on a subdomain of our own domain, `https://tmpl0.gladoffice.com/`.
+  Subdomains of this kind carry a number (`tmpl0`, `tmpl1`, ...) so that `tmpl.` stays
+  free for a future web page (decided 2026-10-15):
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
     `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture, the
     template text translations packed per language (`translations/<lang>/<xx>.json`,
@@ -349,12 +351,12 @@ templates in the template cache and serves them offline`). The files under
     from the catalogue stays on it for at least one release, for clients still on the
     previous version.
   - Each template site is one Cloudflare Pages project and holds at most 20,000 files,
-    about 8,000 templates with their pictures. When it is full, a second site
-    (`tmpl2.gladoffice.org`) takes new templates: the catalogue then records each
+    about 8,000 templates with their pictures. When it is full, the next site
+    (`tmpl1.gladoffice.com`, then `tmpl2`...) takes new templates: the catalogue then records each
     template's site, and existing templates never move.
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
     with its `_headers`; `127.0.0.1:4174` and `127.0.0.1:4175` are two origins of one
-    site, as `gladoffice.org` and `tmpl.gladoffice.org` are. A Cloudflare preview URL
+    site, as `gladoffice.com` and `tmpl0.gladoffice.com` are. A Cloudflare preview URL
     (`*.pages.dev`) is another site, so `same-site` does not hold there.
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
     checks the template site, without it the main site's `templates/`):

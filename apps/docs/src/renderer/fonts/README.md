@@ -191,7 +191,7 @@ serif, so unknown Arabic families default to the Naskh chain.
 
 | Font                            | Role                                             |
 | ------------------------------- | ------------------------------------------------ |
-| GladOffice PUA Blank (woff2, 312B) | blank 1em glyph for all of U+E000-F8FF (BMP PUA) |
+| GladOffice PUA Blank (woff2, 324B) | blank 1em glyph for all of U+E000-F8FF (BMP PUA) |
 
 Generated from scratch by `tools/build-pua-blank-font.py` (no upstream font;
 two glyphs, both empty). Chromium never system-falls-back for Private Use

@@ -4,7 +4,7 @@
 
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
-hosted as static files on Cloudflare Pages at https://gladoffice.org and is also packaged
+hosted as static files on Cloudflare Pages at https://gladoffice.com and is also packaged
 as a desktop app (Tauri).
 
 This directory is the source of truth for behaviour. Change a spec before changing the
