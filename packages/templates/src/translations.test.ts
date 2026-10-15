@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   FONT_MAP,
   MIN_SCALE,
@@ -548,10 +548,6 @@ describe('loading a translation', () => {
   })
 
   describe('bundled', () => {
-    beforeAll(async () => {
-      await buildTranslations()
-    })
-
     it('a template opens in the reader’s language from the bundled shards', async () => {
       const tw = await loadTemplate(withTr.id, 'zh-TW')
       const expected = (await readerTranslation(readTemplate(withTr.id), 'zh-TW'))!

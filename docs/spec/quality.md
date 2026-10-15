@@ -16,6 +16,10 @@
 - **Shared-package gates.** Root test and typecheck commands include extracted
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
+- **Fresh-checkout templates.** Template tests generate translation shards before Vite
+  transforms their imports, using the same plugin as the web build and dev server.
+  Acceptance: `a template opens in the reader’s language from the bundled shards`
+  passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **Corpus acceptance.** Word, workbook and PDF corpus runs write their optional report
   before asserting that there are no crashes, timeouts or unedited/edited round-trip

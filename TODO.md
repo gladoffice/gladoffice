@@ -93,7 +93,7 @@
 - [x] 转换器缩小下载（2026-10-15）：用 C++ 转换入口替代生成的 JS↔UNO 绑定；Writer/Impress/Calc 总下载（Brotli q11）26.46/26.37/27.46 → 25.68/25.51/26.69 MB，合计少 2.41 MB（约 3%）。新包 `../convert-release-2026-10-15/convert`，原 2026-10-14 包保留；额外数据裁剪收益小，按需分拆因当前 Emscripten 线程加载器报错不采用，测量和复现见 `tools/lo-wasm/README.md`。16 条单测、类型检查、lint、格式、生产构建及包图检查通过；4241 端口 Chromium 的 22 条转换器用例通过，包括新旧文件内容对比和 20 次新标签页工作簿压力测试。
 - [x] PDF 转 Office 时扫描页接已有的 OCR（2026-10-14）：Word/PowerPoint 使用同源 OCR，在临时副本上用可编辑文字替换扫描页图像，未识别出文字时保留图像；原 PDF 不变，规格见 `docs/spec/pdf-office-ocr.md`。生产预览的 4 条 OCR 验收（`e2e/web/pdf-office-ocr.spec.ts`）及 2 条 PDF 转换回归全部通过，覆盖混合页面、取消、资源失败后重试和真实会议纪要；下载的 Word/PowerPoint 经 LibreOffice 渲染检查可读。PDF 全包 1,319 条单测通过、1 条跳过（2 条超时隔离重跑通过，偶发），类型检查、lint 和格式检查通过。 生产构建及浏览器包图检查通过（首屏 59.9 KiB Brotli）。
 - [ ] 依赖告警（2026-10-14）：可安全升级项已完成：`brace-expansion` 5.0.12、`source-map-js` 1.2.2、`katex` 0.18.2（含 Mermaid 的间接依赖）、`@grpc/grpc-js` 1.14.6、`image-size` 2.0.4；已用联网 `bun install` 更新锁文件，`bun audit` 仅余 2 条 high：`braces` 3.0.3（Tailwind CLI 的开发依赖，无官方修复版）和按决定保留的 `node-forge` 1.4.0（PDF 签名验证自行比对规范的 DigestInfo，3 条严格验证测试通过）；KaTeX、Markdown 转 Word、CLI、PPTX 及 Web 共 1,935 条单测通过、PPTX 17 条跳过，CLI 初始化超时单独重跑 2 条通过（偶发）；Code、Markdown、CLI、Web 类型检查及全仓 lint 通过（10 条既有警告）；4191 端口生产包的 Chromium 12 条用例及公式、图表目视检查通过；生产构建及产物检查通过（首屏 JS 59.9 KiB Brotli，gRPC 和 image-size 均未进入浏览器包）；预览已关闭，余下仅待上述两个包发布修复版。
-- [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。
+- [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。 全量复核（2026-10-15，进行中）：修复新工作区模板测试在分片生成前加载目录的问题，改用生产构建同一插件预先生成；空生成目录起跑，模板 32,805 条单测全部通过，类型检查与 lint 通过。
 
 ## 已知限制
 
