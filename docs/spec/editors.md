@@ -504,8 +504,9 @@ edit`. The styled fixtures
       in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3.5 s with 577 MiB of
       engine memory; the owner's 211 MB, 3.2-million-row city table opens its first
       1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
-      6.1–8.2 s after it is chosen. Its package is 23 MB: the sheet part is deflated at
-      level 3, which for a 10 MB CSV is as small as the TypeScript import wrote it. A
+      6.1–8.2 s after it is chosen. CSV packages and streamed worksheet patches use
+      DEFLATE level 1 to reduce edit/save/reopen latency; untouched ZIP members keep
+      their original compressed bytes. A
       package whose sheet XML is larger than 64 MiB must also save cell edits and
       reopen. The save planner reads selected rows and worksheet metadata within the
       allocation limit; the archive writer copies untouched ranges in fixed buffers
@@ -515,7 +516,17 @@ edit`. The styled fixtures
       and rows must also fit within 64 MiB. The 128 MiB input, 256 MiB expanded
       archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
       output sizes are checked before writing and inflated byte counts are metered
-      while copying. Structural operations (row/column insertion, deletion and
+      while copying. Opening a large worksheet retains its bounded metadata and measured
+      extent from the archive validation pass, reusing them for dimensions, sparklines
+      and OLE objects instead of decompressing the same cell data for each reader.
+      This temporary metadata is released when opening finishes. Cell and row
+      attributes are decoded once, borrowing UTF-8 text until it enters the index.
+      XML tag names are resolved once per event. Numeric and shared-string cell
+      parsing reuses a scratch value buffer; metadata
+      scans do not allocate row fragments when no rows were requested.
+      The browser WASM build enables SIMD so the archive codec uses its vector paths.
+      Acceptance (Rust):
+      `browser_metadata_projection_preserves_the_used_extent`. Structural operations (row/column insertion, deletion and
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 

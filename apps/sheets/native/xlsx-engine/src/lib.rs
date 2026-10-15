@@ -118,7 +118,7 @@ impl WorkbookSessions {
         short_date_format: Option<&str>,
     ) -> Result<WorkbookMetadata, SidecarError> {
         let source_bytes: Arc<[u8]> = bytes.into();
-        let mut archive = browser::open_archive(Arc::clone(&source_bytes))?;
+        let (mut archive, worksheet_metadata) = browser::open_archive(Arc::clone(&source_bytes))?;
         let name = name.to_owned();
         let entry_count = archive.len();
         let mut color_context = visuals::read_theme_palette(&mut archive)?;
@@ -155,8 +155,12 @@ impl WorkbookSessions {
                     ))
                 })?;
             let worksheet_path = normalize_worksheet_path(target)?;
-            let source_xml_bytes = zip_entry(&mut archive, &worksheet_path)?.size();
-            let dimensions = read_sheet_dimensions(&mut archive, &worksheet_path, &color_context)?;
+            let entry = zip_entry(&mut archive, &worksheet_path)?;
+            let source_xml_bytes = entry.size();
+            let metadata = worksheet_metadata.get(entry.name());
+            drop(entry);
+            let dimensions =
+                read_sheet_dimensions(&mut archive, &worksheet_path, &color_context, metadata)?;
             let tables = read_sheet_tables(
                 &mut archive,
                 &worksheet_path,
@@ -176,7 +180,7 @@ impl WorkbookSessions {
                     })
                 })
                 .collect();
-            let sparklines = read_sheet_sparklines(&mut archive, &worksheet_path)?;
+            let sparklines = read_sheet_sparklines(&mut archive, &worksheet_path, metadata)?;
             let cell_images = read_sheet_cell_images(
                 &mut archive,
                 &worksheet_path,
@@ -285,6 +289,7 @@ impl WorkbookSessions {
             &visual_sources,
             &color_context,
             &mut source_formats,
+            &worksheet_metadata,
         )?;
         let (defined_names, print_names, scoped_sheets) = read_defined_names(&mut archive)?;
         for (sheet_index, sheet) in sheets.iter_mut().enumerate() {

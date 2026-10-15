@@ -31,11 +31,21 @@ pub struct BytesEntry {
 
 /// Opens a workbook for the shared parsers: the central-directory checks plus
 /// the actual decoded length of every entry, because declared ZIP sizes alone
-/// cannot stop an under-declared DEFLATE bomb.
-pub fn open_archive(bytes: Arc<[u8]>) -> Result<ZipArchive<SourceFile>, SidecarError> {
+/// cannot stop an under-declared DEFLATE bomb. Large worksheet metadata is kept
+/// for the opening readers, then released with the returned map.
+pub fn open_archive(
+    bytes: Arc<[u8]>,
+) -> Result<
+    (
+        ZipArchive<SourceFile>,
+        std::collections::HashMap<String, SheetRows>,
+    ),
+    SidecarError,
+> {
     check_input_size(bytes.len())?;
     let mut zip = ZipArchive::new(SourceFile::new(bytes))?;
     check_central_directory(&mut zip)?;
+    let mut metadata = std::collections::HashMap::new();
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
         let declared = entry.size();
@@ -44,10 +54,20 @@ pub fn open_archive(bytes: Arc<[u8]>) -> Result<ZipArchive<SourceFile>, SidecarE
                 extension.eq_ignore_ascii_case("xml") || extension.eq_ignore_ascii_case("rels")
             })
         {
-            part_stream::validate_xml_stream(Bounded {
+            let name = entry.name().to_owned();
+            let worksheet = crate::archive::canonical_entry_name(&name).is_some_and(|path| {
+                let path = path.to_ascii_lowercase();
+                path.starts_with("xl/worksheets/") && path.ends_with(".xml")
+            });
+            let input = Bounded {
                 inner: entry,
                 left: declared,
-            })?;
+            };
+            if worksheet {
+                metadata.insert(name, part_stream::select_rows(input, &[])?);
+            } else {
+                part_stream::validate_xml_stream(input)?;
+            }
         } else {
             crate::xml_util::copy_entry_bounded(
                 &mut entry,
@@ -57,7 +77,7 @@ pub fn open_archive(bytes: Arc<[u8]>) -> Result<ZipArchive<SourceFile>, SidecarE
             )?;
         }
     }
-    Ok(zip)
+    Ok((zip, metadata))
 }
 
 /// The archive behind an archive command, borrowed rather than copied.
@@ -271,7 +291,7 @@ pub fn save_archive_patched(
             writer.start_file(&name, options)?;
             writer.write_all(&entry.bytes)?;
         } else if let Some(patches) = patches.get(name.as_str()) {
-            writer.start_file(&name, options.compression_level(Some(3)))?;
+            writer.start_file(&name, options.compression_level(Some(1)))?;
             let entry = zip.by_index(index)?;
             let declared = entry.size();
             part_stream::copy_patched(entry, declared, patches, &mut writer)?;

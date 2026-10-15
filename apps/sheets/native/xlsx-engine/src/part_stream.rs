@@ -116,7 +116,8 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
         return Err(invalid("Worksheet row is outside Excel's grid."));
     }
     let wanted: HashSet<u32> = pending.iter().copied().collect();
-    let mut reader = Reader::from_reader(EventBudget::new(BufReader::new(entry)));
+    let mut reader =
+        Reader::from_reader(EventBudget::new(BufReader::with_capacity(64 * 1024, entry)));
     let mut buffer = Vec::new();
     let mut fragment = Writer::new(Fragment(Vec::new()));
     let mut rows = Vec::new();
@@ -124,7 +125,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
     let mut suffix_start = None;
     let mut in_data = false;
     let mut in_row = false;
-    let mut row = 0;
+    let mut row: u32 = 0;
     let mut row_start = 0;
     let mut max_row = 1;
     let mut max_column = 0;
@@ -136,30 +137,37 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
         reader.get_mut().reset();
         let start = reader.buffer_position();
         let event = reader.read_event_into(&mut buffer)?;
+        let local_name = match &event {
+            Event::Start(tag) | Event::Empty(tag) => Some(tag.local_name()),
+            Event::End(tag) => Some(tag.local_name()),
+            _ => None,
+        };
+        let name = local_name.as_ref().map(|name| name.as_ref()).unwrap_or(b"");
         let end = reader.buffer_position();
-        if let Event::Start(tag) | Event::Empty(tag) = &event {
-            if !in_data && tag.local_name().as_ref() == b"dimension" {
+        if let Event::Start(_) | Event::Empty(_) = &event {
+            if !in_data && name == b"dimension" {
                 has_dimension = true;
             }
         }
-        if in_row && !has_dimension && !wanted.is_empty() {
+        if in_row && (!has_dimension || wanted.is_empty()) {
             if let Event::Start(tag) | Event::Empty(tag) = &event {
-                if tag.local_name().as_ref() == b"c" {
-                    let column = tag
+                if name == b"c" {
+                    let address = tag
                         .try_get_attribute("r")
                         .map_err(|e| invalid(&e.to_string()))?
                         .and_then(|a| {
                             crate::parse_address(std::str::from_utf8(&a.value).ok()?).ok()
                         })
-                        .map(|(_, column)| column)
-                        .unwrap_or(next_column);
+                        .unwrap_or((row.saturating_sub(1) as usize, next_column));
+                    let (cell_row, column) = address;
+                    max_row = max_row.max(cell_row as u32 + 1);
                     next_column = column + 1;
                     max_column = max_column.max(column);
                 }
             }
         }
         match &event {
-            Event::Start(tag) if tag.local_name().as_ref() == b"sheetData" => {
+            Event::Start(tag) if name == b"sheetData" => {
                 fragment.write_event(event.borrow())?;
                 let bytes = &mut fragment.get_mut().0;
                 total += bytes.len();
@@ -171,9 +179,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                 bytes.clear();
                 in_data = true;
             }
-            Event::Start(tag) | Event::Empty(tag)
-                if in_data && tag.local_name().as_ref() == b"row" =>
-            {
+            Event::Start(tag) | Event::Empty(tag) if in_data && name == b"row" => {
                 row = tag
                     .try_get_attribute("r")
                     .map_err(|e| invalid(&e.to_string()))?
@@ -197,15 +203,15 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                 fragment.get_mut().0.clear();
                 // The projection omits preceding rows, so implicit row addresses
                 // must become explicit before the existing planner reads them.
-                let mut tag = tag.clone().into_owned();
-                if tag
-                    .try_get_attribute("r")
-                    .map_err(|e| invalid(&e.to_string()))?
-                    .is_none()
-                {
-                    tag.push_attribute(("r", row.to_string().as_str()));
-                }
                 if !wanted.is_empty() {
+                    let mut tag = tag.clone().into_owned();
+                    if tag
+                        .try_get_attribute("r")
+                        .map_err(|e| invalid(&e.to_string()))?
+                        .is_none()
+                    {
+                        tag.push_attribute(("r", row.to_string().as_str()));
+                    }
                     fragment.write_event(if matches!(event, Event::Empty(_)) {
                         Event::Empty(tag)
                     } else {
@@ -213,7 +219,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                     })?;
                 }
             }
-            Event::End(tag) if in_data && tag.local_name().as_ref() == b"sheetData" => {
+            Event::End(tag) if in_data && name == b"sheetData" => {
                 for next in &pending {
                     rows.push(RowSlice {
                         row: *next,
@@ -232,7 +238,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
             _ => {
                 if in_row {
                     if let Event::Start(tag) | Event::Empty(tag) = &event {
-                        if tag.local_name().as_ref() == b"f"
+                        if name == b"f"
                             && tag
                                 .try_get_attribute("t")
                                 .map_err(|e| invalid(&e.to_string()))?
@@ -249,8 +255,8 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
         }
         let row_end = in_row
             && match &event {
-                Event::End(tag) => tag.local_name().as_ref() == b"row",
-                Event::Empty(tag) => tag.local_name().as_ref() == b"row",
+                Event::End(_) => name == b"row",
+                Event::Empty(_) => name == b"row",
                 _ => false,
             };
         if row_end {
@@ -362,7 +368,8 @@ fn copy_exact(
 /// Large XML parts may be streamed, but no individual parser event may request
 /// an unsafe buffer. The archive gate runs this before any workbook parser.
 pub(crate) fn validate_xml_stream(entry: impl Read) -> Result<(), SidecarError> {
-    let mut reader = Reader::from_reader(EventBudget::new(BufReader::new(entry)));
+    let mut reader =
+        Reader::from_reader(EventBudget::new(BufReader::with_capacity(64 * 1024, entry)));
     let mut buffer = Vec::new();
     loop {
         reader.get_mut().reset();

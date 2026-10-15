@@ -154,12 +154,25 @@ pub(crate) fn read_sheet_dimensions(
     archive: &mut ZipArchive<File>,
     worksheet_path: &str,
     colors: &ColorContext,
+    metadata: Option<&browser::SheetRows>,
 ) -> Result<SheetDimensions, SidecarError> {
+    if let Some(metadata) = metadata {
+        let xml = metadata.prefix.xml.clone() + &metadata.suffix.xml;
+        let extent = dimensions_from_reference(&metadata.dimension)?;
+        return parse_sheet_dimensions(Reader::from_str(&xml), colors, extent);
+    }
     let entry = zip_entry(archive, worksheet_path)?;
-    let mut reader = Reader::from_reader(BufReader::new(entry));
+    parse_sheet_dimensions(Reader::from_reader(BufReader::new(entry)), colors, (1, 1))
+}
+
+fn parse_sheet_dimensions<R: std::io::BufRead>(
+    mut reader: Reader<R>,
+    colors: &ColorContext,
+    measured: (usize, usize),
+) -> Result<SheetDimensions, SidecarError> {
     let mut buffer = Vec::new();
-    let mut maximum_row = 0;
-    let mut maximum_column = 0;
+    let mut maximum_row = measured.0.saturating_sub(1);
+    let mut maximum_column = measured.1.saturating_sub(1);
     // Implicit-address fallbacks, mirroring the cell-stream parser.
     let mut current_row = 0usize;
     let mut first_row = true;

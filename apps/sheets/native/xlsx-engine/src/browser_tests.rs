@@ -171,6 +171,22 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
 }
 
 #[test]
+fn browser_metadata_projection_preserves_the_used_extent() {
+    let xml = b"<worksheet><dimension ref=\"A1:XFD1048576\"/><sheetData><row r=\"3\"><c r=\"D3\"><v>42</v></c><c><v>7</v></c></row><row><c r=\"B9\"><v>9</v></c></row></sheetData><extLst><ext uri=\"kept\"/></extLst></worksheet>";
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    writer
+        .start_file("sheet.xml", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    writer.write_all(xml).unwrap();
+    let bytes = writer.finish().unwrap().into_inner();
+    let metadata = browser::read_sheet_rows(&bytes, "sheet.xml", &[]).unwrap();
+    assert_eq!(metadata.dimension, "A1:E9");
+    assert!(metadata.rows.is_empty());
+    assert!(metadata.suffix.xml.contains("uri=\"kept\""));
+    assert!(!metadata.prefix.xml.contains("<row"));
+}
+
+#[test]
 fn browser_streams_large_parts_but_refuses_large_allocations() {
     use std::io::Cursor;
     let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! `x14:sparklineGroups` extension reader.
 
 use super::*;
@@ -32,7 +34,12 @@ pub(crate) fn argb_to_hex(value: &str) -> Option<String> {
 pub(crate) fn read_sheet_sparklines(
     archive: &mut ZipArchive<File>,
     worksheet_path: &str,
+    metadata: Option<&browser::SheetRows>,
 ) -> Result<Vec<SparklineGroupInfo>, SidecarError> {
+    if let Some(metadata) = metadata {
+        let xml = metadata.prefix.xml.clone() + &metadata.suffix.xml;
+        return parse_sparkline_groups(&mut Reader::from_str(&xml));
+    }
     let entry = zip_entry(archive, worksheet_path)?;
     let mut reader = Reader::from_reader(BufReader::new(entry));
     parse_sparkline_groups(&mut reader)
