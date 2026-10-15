@@ -7,6 +7,18 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
+test('manual sheet insertion stays undoable before the first AI request', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.press('Shift+F11')
+  await expect(frame.getByRole('tab', { name: 'Sheet2', exact: true })).toBeVisible()
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(frame.getByRole('tab', { name: 'Sheet2', exact: true })).toHaveCount(0)
+  await expect(frame.getByRole('tab', { name: 'Sheet1', exact: true })).toBeVisible()
+})
+
 test('a narrow window folds ribbon groups instead of scrolling them away', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 700 })
   await page.goto('/')

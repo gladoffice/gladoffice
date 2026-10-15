@@ -15,7 +15,7 @@ describe('Sheets mount binding', () => {
     fixtures.push(f)
     const binding = createSheetsAgentBinding('tab')
     expect(await binding.surface.inspect({})).toMatchObject({ ok: false, code: 'stale' })
-    binding.register(f.surface)
+    binding.register(async () => f.surface)
     expect(
       value(await binding.surface.inspect({})).manifest.tools.some(
         (tool) => tool.name === 'propose_operations',
@@ -35,8 +35,8 @@ describe('Sheets mount binding', () => {
     fixtures.push(f)
     const requestAgent = vi.fn()
     const binding = createSheetsAgentBinding('tab', { requestAgent })
-    binding.register(f.surface)
-    expect(binding.launch({ selection: { sheetId: 'data', a1: 'B2:C3' } })).toBe(true)
+    binding.register(async () => f.surface)
+    expect(await binding.launch({ selection: { sheetId: 'data', a1: 'B2:C3' } })).toBe(true)
     expect(requestAgent).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionId: 'tab',
@@ -50,16 +50,16 @@ describe('Sheets mount binding', () => {
       value(await binding.surface.inspect({ selectionId: launch.selectionId })).selection?.summary,
     ).toBe('data!B2:C3')
     binding.dispose()
-    expect(binding.launch()).toBe(false)
+    expect(await binding.launch()).toBe(false)
   })
-  it('Sheets AI ribbon actions and the selection Ask launch into the dock', () => {
+  it('Sheets AI ribbon actions and the selection Ask launch into the dock', async () => {
     const f = workbookFixture()
     fixtures.push(f)
     const requestAgent = vi.fn()
     const binding = createSheetsAgentBinding('tab', { requestAgent })
-    binding.register(f.surface)
+    binding.register(async () => f.surface)
     const selection = { sheetId: 'data', a1: 'B2:C3' }
-    expect(binding.launch({ selection, presetId: 'sheets.translate:Deutsch' })).toBe(true)
+    expect(await binding.launch({ selection, presetId: 'sheets.translate:Deutsch' })).toBe(true)
     expect(requestAgent).toHaveBeenLastCalledWith({
       sessionId: 'tab',
       requestId: expect.any(String),
@@ -67,7 +67,7 @@ describe('Sheets mount binding', () => {
       presetId: 'sheets.translate:Deutsch',
       intent: 'send-preset',
     })
-    expect(binding.launch({ selection, instruction: '  Sum each row  ' })).toBe(true)
+    expect(await binding.launch({ selection, instruction: '  Sum each row  ' })).toBe(true)
     expect(requestAgent).toHaveBeenLastCalledWith({
       sessionId: 'tab',
       requestId: expect.any(String),
@@ -76,7 +76,7 @@ describe('Sheets mount binding', () => {
       intent: 'send',
     })
     // Nothing selected: a whole-sheet action carries no selection.
-    expect(binding.launch({ selection: null, presetId: 'sheets.check' })).toBe(true)
+    expect(await binding.launch({ selection: null, presetId: 'sheets.check' })).toBe(true)
     expect(requestAgent.mock.lastCall![0]).toEqual({
       sessionId: 'tab',
       requestId: expect.any(String),
@@ -91,8 +91,10 @@ describe('Sheets mount binding', () => {
     binding.setNavigator(null)
     binding.navigate('sheetnav://Data!B2')
     expect(navigate).toHaveBeenCalledOnce()
-    expect(binding.launch({ selection, instruction: '   ' })).toBe(false)
-    expect(binding.launch({ selection, instruction: 'x', presetId: 'sheets.check' })).toBe(false)
+    expect(await binding.launch({ selection, instruction: '   ' })).toBe(false)
+    expect(await binding.launch({ selection, instruction: 'x', presetId: 'sheets.check' })).toBe(
+      false,
+    )
     expect(requestAgent).toHaveBeenCalledTimes(3)
   })
   it('releases a captured selection the shell dropped and ignores unknown or late releases', async () => {
@@ -100,7 +102,8 @@ describe('Sheets mount binding', () => {
     fixtures.push(f)
     const binding = createSheetsAgentBinding('tab')
     binding.releaseSelection('before-start')
-    binding.register(f.surface)
+    binding.register(async () => f.surface)
+    await binding.surface.inspect({})
     const kept = f.surface.captureSelection({ sheetId: 'data', a1: 'B2' })!
     const dropped = f.surface.captureSelection({ sheetId: 'data', a1: 'C3' })!
     binding.releaseSelection(dropped)
@@ -113,4 +116,52 @@ describe('Sheets mount binding', () => {
     binding.dispose()
     expect(() => binding.releaseSelection(kept)).not.toThrow()
   })
+})
+
+it('Sheets agent loads on first use and shares that load between requests', async () => {
+  const f = workbookFixture()
+  fixtures.push(f)
+  const binding = createSheetsAgentBinding('tab')
+  const load = vi.fn(async () => f.surface)
+  binding.register(load)
+  expect(load).not.toHaveBeenCalled()
+  const replies = await Promise.all([binding.surface.inspect({}), binding.surface.inspect({})])
+  expect(replies.every((reply) => reply.ok)).toBe(true)
+  expect(load).toHaveBeenCalledOnce()
+  binding.dispose()
+})
+
+it('Sheets agent reports a load failure and retries on the next request', async () => {
+  const f = workbookFixture()
+  fixtures.push(f)
+  const binding = createSheetsAgentBinding('tab')
+  const load = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Download failed'))
+    .mockResolvedValue(f.surface)
+  binding.register(load)
+  expect(await binding.surface.inspect({})).toMatchObject({ ok: false, message: 'Download failed' })
+  expect((await binding.surface.inspect({})).ok).toBe(true)
+  binding.dispose()
+})
+
+it('closing Sheets during an agent load prevents the pending launch', async () => {
+  const f = workbookFixture()
+  fixtures.push(f)
+  const requestAgent = vi.fn()
+  const dispose = vi.spyOn(f.surface, 'dispose')
+  const binding = createSheetsAgentBinding('tab', { requestAgent })
+  let finish!: (surface: typeof f.surface) => void
+  binding.register(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
+  const launch = binding.launch({ selection: { sheetId: 'data', a1: 'B2' } })
+  binding.dispose()
+  finish(f.surface)
+  expect(await launch).toBe(false)
+  expect(requestAgent).not.toHaveBeenCalled()
+  expect(dispose).toHaveBeenCalledOnce()
 })

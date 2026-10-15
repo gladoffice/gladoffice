@@ -11,7 +11,10 @@ const editorCode =
   /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/(?:docs-core|artboard|fonts|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
-export const SHEETS_FIRST_OPEN_BROTLI = 1792 * 1024
+export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+
+const sheetsDeferred =
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
 
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
@@ -46,6 +49,10 @@ export function checkModuleGraph(report) {
   if (report.initialJavaScriptBrotli > 150 * 1024)
     errors.push(`Initial JS is ${report.initialJavaScriptBrotli} bytes Brotli, over 150 KiB.`)
   if (report.firstOpen?.sheets) {
+    for (const file of report.firstOpen.sheets)
+      for (const id of report.modules[file] ?? [])
+        if (sheetsDeferred.test(id.replaceAll('\\', '/')))
+          errors.push(`Deferred module entered Sheets first open: ${id}`)
     const brotli = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))
     const sheets = report.firstOpen.sheets
       .filter((file) => /\.(?:js|css)$/.test(file))

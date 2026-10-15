@@ -31,7 +31,7 @@ import {
   removeStructuralOp,
   type StructuralJournalOp,
 } from './edit-journal'
-import { beginUndoBatch } from './op-executor'
+import { beginUndoBatch } from './undo-batch'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { inferContinuousRegion } from './table-actions'

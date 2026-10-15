@@ -54,6 +54,25 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
+test('Sheets first open excludes the function catalogue and AI surface', () => {
+  for (const module of [
+    'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
+    'apps/sheets/src/renderer/ai/shared-agent.ts',
+    'apps/sheets/src/renderer/plan-operations.ts',
+    'apps/sheets/src/renderer/op-executor.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+    build.firstOpen.sheets = []
+    assert.deepEqual(checkModuleGraph(build), [])
+  }
+})
+
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))

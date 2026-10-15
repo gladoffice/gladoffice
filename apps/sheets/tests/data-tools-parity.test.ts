@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { solveGoalSeek } from '../src/renderer/goal-seek'
-import { beginUndoBatch } from '../src/renderer/op-executor'
+import { beginUndoBatch } from '../src/renderer/undo-batch'
 import { setManualCalculation } from '../src/renderer/calc-options'
 import { handleCreateSubtotal, handleOutline } from '../src/renderer/data-tools-actions'
 import { sheetOutline } from '../src/renderer/univer-sync'

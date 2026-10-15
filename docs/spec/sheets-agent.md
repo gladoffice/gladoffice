@@ -11,6 +11,13 @@ existing workbook tools (`tools.ts`), the DSL validation and plan builder
 operation executor (`applyChangePlan`). Provider configuration stays in `ai-web`.
 Opening, inspection and launch requests never call a provider.
 
+The mount binding stays small: it creates the controller on the first agent
+inspection or explicit launch. Opening a workbook alone does not import the tools,
+readers or DSL planner. Ribbon edits load the shared operation executor when needed;
+undo batching and structural formula-deletion checks remain available at startup.
+A failed module load reports its error and a later request can retry. Closing the
+editor while loading disposes the eventual controller without launching the dock.
+
 ## Edits and undo
 
 - A run captures the selection and active sheet when the dock inspects.
@@ -66,6 +73,10 @@ editable and the shell host can read run attachments.
 - `Sheets invalid DSL leaves model, journal and history unchanged`
 - `Sheets inspect, provider changes and reads never save or request a provider`
 - `Sheets mount registers the canonical surface without changing manual save behavior`
+- `Sheets agent loads on first use and shares that load between requests`
+- `Sheets agent reports a load failure and retries on the next request`
+- `closing Sheets during an agent load prevents the pending launch`
+- `manual sheet insertion stays undoable before the first AI request`
 - `create_document opens the sheet as a new unsaved CSV tab`
 - `imports every sheet of the attached spreadsheets and undoes with the run`
 - `chosen indexes refuse a non-spreadsheet attachment without opening anything`

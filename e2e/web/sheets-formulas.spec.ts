@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import english from '@univerjs/sheets-formula/locale/en-US'
+import french from '@univerjs/sheets-formula/locale/fr-FR'
+import { editor, fallbackFileApis } from './helpers'
+
+test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
+
+test('Insert Function loads descriptions before browsing and applies the formula', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Formulas', exact: true }).click()
+  await frame.getByRole('button', { name: 'Insert Function', exact: true }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Insert Function' })
+  await dialog.locator('.fn-filter-row input').fill('SUM')
+  const sum = dialog.getByRole('option').filter({ has: frame.getByText('SUM', { exact: true }) })
+  await expect(sum).toContainText(english['sheets-formula'].functionList.SUM.abstract)
+  await sum.click()
+  await expect(dialog).toContainText(english['sheets-formula'].functionList.SUM.description)
+  await dialog.locator('input').last().fill('=SUM(1,2)')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await frame.getByRole('button', { name: 'Watch Window', exact: true }).click()
+  const watch = frame.getByRole('dialog', { name: 'Watch Window' })
+  await watch.getByRole('button', { name: 'Add Watch' }).click()
+  await expect(watch.locator('tbody tr').first().locator('td').nth(2)).toHaveText('3')
+})
+
+for (const [help, input] of [
+  ['autocomplete', '=SUM'],
+  ['parameter help', '=SUM('],
+]) {
+  test(`first formula editing loads ${help} without another keystroke`, async ({
+    page,
+    request,
+  }) => {
+    const manifest = await (await request.get('/.vite/manifest.json')).json()
+    const catalogue =
+      manifest['../../node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js'].file
+    let requested = false
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(`**/${catalogue}`, async (route) => {
+      // The shell may prefetch every editor asset for offline use. Hold only
+      // the island's actual import so this exercises a cold formula editor.
+      if (!route.request().frame().parentFrame()) return route.continue()
+      requested = true
+      await held
+      await route.continue()
+    })
+    try {
+      await fallbackFileApis(page)
+      await page.goto('/')
+      await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+      const frame = await editor(page, 'sheets')
+      await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+      expect(requested).toBe(false)
+      await page.keyboard.type(input)
+      await expect.poll(() => requested).toBe(true)
+      release()
+      const sum = english['sheets-formula'].functionList.SUM
+      if (input === '=SUM(') await frame.locator('div[style*="rotateZ(90deg)"]').click()
+      await expect(
+        frame
+          .getByText(input === '=SUM' ? sum.abstract : sum.functionParameter.number1.detail, {
+            exact: input === '=SUM',
+          })
+          .first(),
+      ).toBeVisible()
+      if (input === '=SUM') await page.keyboard.press('Tab')
+      else await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+      await page.keyboard.type('1,2)')
+      await page.keyboard.press('Enter')
+      await expect
+        .poll(() =>
+          frame.locator('body').evaluate(() => {
+            const api = (
+              window as Window & {
+                __gladofficeDebug: {
+                  univerAPI: {
+                    getActiveWorkbook(): {
+                      getActiveSheet(): { getRange(a1: string): { getValue(): unknown } }
+                    }
+                  }
+                }
+              }
+            ).__gladofficeDebug.univerAPI
+            return api.getActiveWorkbook().getActiveSheet().getRange('A1').getValue()
+          }),
+        )
+        .toBe(3)
+    } finally {
+      release()
+    }
+  })
+}
+
+test('an existing formula opens help from the formula bar after language changes', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('body').evaluate(() => {
+    const api = (
+      window as Window & {
+        __gladofficeDebug: {
+          univerAPI: {
+            getActiveWorkbook(): {
+              getActiveSheet(): { getRange(a1: string): { setValue(value: string): void } }
+            }
+          }
+        }
+      }
+    ).__gladofficeDebug.univerAPI
+    api.getActiveWorkbook().getActiveSheet().getRange('A1').setValue('=SUM(1,2)')
+  })
+  for (const [language, pack] of [
+    ['Français', french],
+    ['Čeština', english],
+    ['English', english],
+  ] as const) {
+    await page.locator('#language-button').click()
+    await page.getByRole('menuitemradio', { name: language, exact: true }).click()
+    await frame.locator('body').evaluate(() => {
+      const api = (
+        window as Window & {
+          __gladofficeDebug: {
+            univerAPI: {
+              getActiveWorkbook(): {
+                getActiveSheet(): { getRange(a1: string): { activate(): void } }
+              }
+            }
+          }
+        }
+      ).__gladofficeDebug.univerAPI
+      api.getActiveWorkbook().getActiveSheet().getRange('A1').activate()
+    })
+    await expect(frame.locator('#univer-container input').first()).toHaveValue('A1')
+    await frame.locator('[data-u-comp="formula-bar"] canvas').click()
+    await page.keyboard.press('End')
+    await page.keyboard.press('ArrowLeft')
+    await frame.locator('div[style*="rotateZ(90deg)"]').click()
+    await expect(
+      frame
+        .getByText(pack['sheets-formula'].functionList.SUM.functionParameter.number2.detail, {
+          exact: false,
+        })
+        .first(),
+    ).toBeVisible()
+    await frame.locator('div[style*="rotateZ(-90deg)"]').click()
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.press('Escape')
+  }
+})

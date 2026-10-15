@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SheetsAgentBinding } from './ai/shared-agent-binding'
-import { createSheetsAgentSurface } from './ai/shared-agent'
 import {
   activateFormulaClosure,
   applyDefinedNames,
@@ -11,7 +10,6 @@ import {
   clearLazyState,
   columnLetter,
   disposeVisuals,
-  ensureLazyRangeLoaded,
   journalRangeSnapshot,
   lazyWorkbookCellReader,
   loadSnapshotIntoUniver,
@@ -52,13 +50,10 @@ import {
   type UniverRuntime,
   type UniverWorksheet,
 } from './univer-state'
-import { applyChangePlan, planFromOps, type OpExecutorContext } from './op-executor'
+import type { OpExecutorContext } from './op-executor'
 import { renameChartRefsForSheet } from './workbook-ops'
-import {
-  proposeOperations as proposeOperationsImpl,
-  structuralDeleteFormulaErrorSync,
-  type PlanContext,
-} from './plan-operations'
+import type { PlanContext } from './plan-operations'
+import { structuralDeleteFormulaErrorSync } from './structural-delete-formulas'
 import { isNumericIdentifierText } from './cell-warning'
 import { dropLoadArtifacts } from './load-undo-artifacts'
 import {
@@ -104,7 +99,7 @@ import {
   SheetInterceptorService,
   UniverSheetsCorePreset,
 } from '@univerjs/preset-sheets-core'
-import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US'
+import UniverPresetSheetsCoreEnUS from './univer-core-en'
 import { UniverSheetsDataValidationPreset } from '@univerjs/preset-sheets-data-validation'
 import UniverPresetSheetsDataValidationEnUS from '@univerjs/preset-sheets-data-validation/locales/en-US'
 import '@univerjs/preset-sheets-data-validation/lib/index.css'
@@ -129,12 +124,7 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from './create-univer'
 
 import { type WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import {
-  columnLabel,
-  parseAddress,
-  rangeCellCount,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { aggregateWorkbookRange } from './ai/aggregate-range'
+import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { collectCellFormulaTexts, quadraticFormulaError } from './formula-cost'
 import {
   applyChartStateEdit,
@@ -154,12 +144,7 @@ import {
   type CrossHighlightHandle,
 } from './cross-highlight'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import {
-  MAX_READ_RANGE_CELLS,
-  type ActiveSheetInfo,
-  type FrozenSelection,
-  type SheetsSkillDeps,
-} from './ai/tools'
+import type { FrozenSelection } from './ai/tools'
 import { parseSheetNavHref } from './ai/sheet-nav'
 import {
   boundsToA1,
@@ -169,9 +154,6 @@ import {
   type DataExtent,
 } from './ai/selection-scope'
 import { isSelectionDrag, type Point, type SelectionAskAnchor } from './ai/selection-ask'
-import { createWorkbookSkill } from './ai/workbook-skill'
-import { findWorkbookCells, selectWorkbookRange } from './ai/workbook-search'
-import { traceWorkbookDependents, traceWorkbookPrecedents } from './ai/formula-audit'
 import type { WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
 import {
@@ -214,13 +196,7 @@ import {
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   STRUCTURE_LOCK_COMMANDS,
 } from './app-constants'
-import {
-  getActiveSheetInfo as getActiveSheetInfoImpl,
-  readCells as readCellsImpl,
-  readFormats as readFormatsImpl,
-  readSheetFeatures as readSheetFeaturesImpl,
-  type WorkbookReadContext,
-} from './ai/workbook-readers'
+import type { WorkbookReadContext } from './ai/workbook-readers'
 import {
   getSourceRange as getSourceRangeImpl,
   handleCreatePivot as handleCreatePivotImpl,
@@ -266,6 +242,7 @@ import { installRemoteImageGuard } from './remote-image'
 import { installFilteredCopyHook } from './filtered-copy'
 import { installFilterRangeOutlineSuppression } from './filter-range-outline'
 import { installFormulaBarAutosize } from './formula-bar-autosize'
+import { ensureFormulaDescriptions, installFormulaDescriptions } from './formula-descriptions'
 import {
   applyShowFormulasView,
   installFormulaTextInterceptor,
@@ -749,13 +726,6 @@ export function App({
     }
   }
 
-  function proposeOperations(
-    operations: readonly WorkbookOperation[],
-    summary: string,
-  ): { ok: true; plan: ChangePlan } | { ok: false; error: string } {
-    return proposeOperationsImpl(planContext(), operations, summary)
-  }
-
   /** The shell can repeat its queued-open nudge while the renderer starts.
    * Only one picker/open request may own the workbook session at a time. */
   const workbookOpeningRef = useRef(false)
@@ -810,77 +780,38 @@ export function App({
     return { univerRef, lazyWorkbookRef, adapterRef }
   }
 
-  function getActiveSheetInfo(): ActiveSheetInfo {
-    return getActiveSheetInfoImpl(readContext())
-  }
-
-  function sheetsSkillDeps(): SheetsSkillDeps {
-    return {
-      getActiveSheetInfo,
-      aggregateRange: (sheetId, bounds) => aggregateWorkbookRange(readContext(), sheetId, bounds),
-      ensureRangeLoaded: async (range, sheetId) => {
-        const state = lazyWorkbookRef.current
-        if (!state) return true
-        // Fully-loaded workbooks (formula mode) have every cell in the grid.
-        if (state.flags.preloadComplete) return true
-        const runtime = univerRef.current
-        const workbook = runtime?.univerAPI.getActiveWorkbook()
-        const worksheet =
-          sheetId === undefined ? workbook?.getActiveSheet() : workbook?.getSheetBySheetId(sheetId)
-        if (!runtime || !worksheet) return false
-        // A sheet added this session has no file part to stream from — the
-        // grid already holds everything.
-        if (!state.file.sheets.some((sheet) => sheet.id === worksheet.getSheetId())) return true
-        // Anything reaching here genuinely streams; refuse blocks too large
-        // to load in one request.
-        if (rangeCellCount(range) > MAX_READ_RANGE_CELLS) return false
-        return ensureLazyRangeLoaded(runtime, lazyWorkbookRef, worksheet, range, setMessage)
-      },
-      readCells: (addresses, sheetId) => readCellsImpl(readContext(), addresses, sheetId),
-      readFormats: (addresses, sheetId) => readFormatsImpl(readContext(), addresses, sheetId),
-      readSheetFeatures: (sheetId) => readSheetFeaturesImpl(readContext(), sheetId),
-      findCells: (options) => findWorkbookCells(readContext(), options),
-      selectRange: (sheetId, bounds) =>
-        selectWorkbookRange(readContext(), sheetId, bounds, setMessage),
-      tracePrecedents: (sheetId, address) =>
-        traceWorkbookPrecedents(readContext(), sheetId, address),
-      traceDependents: (sheetId, address) =>
-        traceWorkbookDependents(readContext(), sheetId, address),
-      proposeOperations,
-    }
-  }
-
   useEffect(() => {
     if (!agentBinding) return
     const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
     const readAttachment = agentBinding.host?.readAttachment
-    const surface = createSheetsAgentSurface({
-      // merge_attached_workbooks: dock attachments open as merge sources.
-      ...(openWorkbookFiles
-        ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }
-        : {}),
-      ...(readAttachment
-        ? { readAttachment: (request) => readAttachment.call(agentBinding.host, request) }
-        : {}),
-      ...(agentBinding.openNew ? { openNew: agentBinding.openNew } : {}),
-      planContext,
-      readers: sheetsSkillDeps,
-      selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
-      canStart: () => !editingCellRef.current,
-      executorContext: () => {
-        const runtime = univerRef.current
-        const state = lazyWorkbookRef.current
-        const workbook = runtime?.univerAPI.getActiveWorkbook()
-        return runtime && state && workbook ? opExecutorContext(runtime, workbook, state) : null
-      },
+    agentBinding.register(async () => {
+      const { createSheetsAgentSurface, createSheetsSkillDeps } = await import('./ai/app-agent')
+      return createSheetsAgentSurface({
+        // merge_attached_workbooks: dock attachments open as merge sources.
+        ...(openWorkbookFiles
+          ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }
+          : {}),
+        ...(readAttachment
+          ? { readAttachment: (request) => readAttachment.call(agentBinding.host, request) }
+          : {}),
+        ...(agentBinding.openNew ? { openNew: agentBinding.openNew } : {}),
+        planContext,
+        readers: () => createSheetsSkillDeps(readContext(), planContext(), setMessage),
+        selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
+        canStart: () => !editingCellRef.current,
+        executorContext: () => {
+          const runtime = univerRef.current
+          const state = lazyWorkbookRef.current
+          const workbook = runtime?.univerAPI.getActiveWorkbook()
+          return runtime && state && workbook ? opExecutorContext(runtime, workbook, state) : null
+        },
+      })
     })
-    agentBinding.register(surface)
     // Citation links in dock answers select the cited range like the Name Box.
     agentBinding.setNavigator((href) => handleAiCitationRef.current(href))
     return () => {
       agentBinding.setNavigator(null)
       agentBinding.register(null)
-      surface.dispose()
     }
     // The controller's mutable workbook/selection state lives in refs. Remounting
     // on every React render would lose a run's frozen selection and receipts.
@@ -1085,6 +1016,7 @@ export function App({
     const formulaTextDisposable = installFormulaTextInterceptor(runtime, lazyWorkbookRef)
     // The fx bar grows to fit a wrapped formula instead of clipping it.
     const formulaBarAutosizeDisposable = installFormulaBarAutosize(runtime)
+    const formulaDescriptionsDisposable = installFormulaDescriptions(runtime, setMessage)
     // A file formula the engine re-computes into an error shows the file's
     // cached result instead; display-only.
     const cachedValueDisposable = installCachedValueFallbackInterceptor(runtime, lazyWorkbookRef)
@@ -1183,8 +1115,10 @@ export function App({
     const statusBarFileStatsDisposable = installStatusBarFileStats({
       runtime,
       lazyWorkbookRef,
-      aggregate: (sheetId, bounds) =>
-        aggregateWorkbookRange(readContext(), sheetId, bounds, { skipFileHiddenRows: true }),
+      aggregate: async (sheetId, bounds) => {
+        const { aggregateWorkbookRange } = await import('./ai/aggregate-range')
+        return aggregateWorkbookRange(readContext(), sheetId, bounds, { skipFileHiddenRows: true })
+      },
     })
     // Validation dropdowns and input messages follow the active cell, matching Excel.
     const dataValidationChromeDisposable = installActiveCellDataValidationChrome(runtime)
@@ -2346,6 +2280,7 @@ export function App({
       formulaViewDisposable.dispose()
       formulaTextDisposable.dispose()
       formulaBarAutosizeDisposable.dispose()
+      formulaDescriptionsDisposable.dispose()
       cachedValueDisposable.dispose()
       formulaNewlineDisposable.dispose()
       functionProbeDisposable.dispose()
@@ -2620,6 +2555,7 @@ export function App({
       return { ok: false, reason: t('appPreviewSheetGone') }
     }
     let verified: ApplyOutcome | null = null
+    const { applyChangePlan } = await import('./op-executor')
     const outcome = await applyChangePlan(
       stored.plan,
       opExecutorContext(runtime, workbook, state),
@@ -2654,7 +2590,7 @@ export function App({
   }
 
   /** Ribbon/dialog edits run the same executor as AI proposals (op-executor.ts). */
-  function runUiOps(
+  async function runUiOps(
     ops: readonly WorkbookOperation[],
     successMessage?: string | null,
   ): Promise<ApplyOutcome> {
@@ -2665,14 +2601,16 @@ export function App({
       return Promise.resolve({ ok: false, reason: t('appNoWorkbookOpen') })
     }
     let plan: ChangePlan
+    let executor: typeof import('./op-executor')
     try {
-      plan = planFromOps(ops, workbook, 'ribbon')
+      executor = await import('./op-executor')
+      plan = executor.planFromOps(ops, workbook, 'ribbon')
     } catch (error: unknown) {
       const reason = error instanceof Error ? error.message : t('appApplyTxFailed')
       setMessage(reason)
       return Promise.resolve({ ok: false, reason })
     }
-    return applyChangePlan(plan, opExecutorContext(runtime, workbook, state), {
+    return executor.applyChangePlan(plan, opExecutorContext(runtime, workbook, state), {
       userFacing: true,
       ...(successMessage === undefined ? {} : { successMessage }),
       // The apply queues behind in-flight applies; the file may be closed or
@@ -3210,8 +3148,13 @@ export function App({
       ;(window as unknown as Record<string, unknown>).__univerAPI = univerRef.current?.univerAPI
       // Drivers exercise the AI tool layer (get_workbook_context /
       // aggregate_range / propose_operations) without an LLM in the loop.
-      ;(window as unknown as Record<string, unknown>).__workbookSkill =
-        createWorkbookSkill(sheetsSkillDeps())
+      ;(window as unknown as Record<string, unknown>).__workbookSkill = async () => {
+        const [{ createWorkbookSkill }, { createSheetsSkillDeps }] = await Promise.all([
+          import('./ai/workbook-skill'),
+          import('./ai/app-agent'),
+        ])
+        return createWorkbookSkill(createSheetsSkillDeps(readContext(), planContext(), setMessage))
+      }
       // Ribbon commands by wire name, so UI-path drivers need no DOM clicks.
       ;(window as unknown as Record<string, unknown>).__ribbonCommand = handleRibbonCommand
     }
@@ -3571,12 +3514,16 @@ export function App({
   const aiScopeChip = resolveScopeChip(undefined, aiScope, aiScopeDismissed)
   /// Ribbon AI entries and Translate send a trusted preset in the shell agent dock;
   /// the selection Ask sends the typed instruction there, with the selected range.
-  const runAiPreset = (presetId: string): void => {
-    agentBinding?.launch({ presetId })
+  const launchAi = (options: { presetId?: string; instruction?: string } = {}): void => {
+    void agentBinding
+      ?.launch({
+        ...options,
+        selection: aiScopeDismissedRef.current ? null : aiScopeRef.current,
+      })
+      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : String(error)))
   }
-  const askAi = (instruction: string): void => {
-    agentBinding?.launch({ instruction })
-  }
+  const runAiPreset = (presetId: string): void => launchAi({ presetId })
+  const askAi = (instruction: string): void => launchAi({ instruction })
 
   // What the Svelte chrome echoes, rebuilt on every render and published after it.
   const snapshot: ChromeSnapshot = {
@@ -3626,7 +3573,7 @@ export function App({
     isCellEditing,
     // The ribbon AI assistant opens the shell's agent dock with the selection.
     toggleAi: () => {
-      agentBinding?.launch()
+      launchAi()
     },
     runAiPreset,
     sortColumns: sortColumnOptions,
@@ -3644,6 +3591,16 @@ export function App({
     goToReference: (ref) => goToReferenceImpl(dataToolsContext(), ref),
     listDefinedNames: () => listDefinedNamesImpl(dataToolsContext()),
     applyFormula: (formula) => handleApplyFormulaImpl(dataToolsContext(), formula),
+    loadFunctionDescriptions: async () => {
+      const runtime = univerRef.current
+      if (!runtime) return
+      try {
+        await ensureFormulaDescriptions(runtime)
+      } catch (error: unknown) {
+        setMessage(error instanceof Error ? error.message : String(error))
+        throw error
+      }
+    },
     listFunctions: () => {
       const runtime = univerRef.current
       return runtime ? readLiveFunctionInfos(runtime) : []
@@ -3683,8 +3640,15 @@ export function App({
         .__getInjector()
         .get(IUniverInstanceService)
         .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET) ?? null,
-    jumpToRange: (sheetId, bounds) =>
-      void selectWorkbookRange(readContext(), sheetId, bounds, setMessage),
+    jumpToRange: (sheetId, bounds) => {
+      void import('./ai/workbook-search')
+        .then(({ selectWorkbookRange }) =>
+          selectWorkbookRange(readContext(), sheetId, bounds, setMessage),
+        )
+        .catch((error: unknown) =>
+          setMessage(error instanceof Error ? error.message : String(error)),
+        )
+    },
     closeFindReplace: () =>
       univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel(),
     registerFindContainer: (element) => {

@@ -61,16 +61,32 @@
 
 ## Budgets
 
-- Initial shell JavaScript: at most 150 KB Brotli. It was 58.4 KiB on 2026-10-13. Record the
+- Initial shell JavaScript: at most 150 KB Brotli. It was 65.5 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
-  the xlsx engine WASM) is at most 1,792 KiB Brotli; it was 1,702 KiB on 2026-10-12,
-  down from 2,311 KiB. Chunks reached through `import()` do not count; the shell still
-  prefetches them (`editors.sheets`, the same list as `editor-preload.json`). Checked by
+  the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
+  and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
+  original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
+  count; the shell still prefetches them (`editors.sheets`, the same list as
+  `editor-preload.json`). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
+- Sheets opens without the English function-description catalogue or AI planning and
+  execution surface. The catalogue loads on first formula editing or browsing Insert
+  Function, including editing an existing formula in the grid or formula bar. Loading
+  refreshes Univer's registered descriptions and the current autocomplete/help popup.
+  Live language changes keep translated descriptions, with English fallback for
+  languages without Univer packs.
+  AI readers, planning and execution load on the first agent request; shared manual
+  editing and undo helpers stay available independently. Acceptance:
+  `Sheets first open excludes the function catalogue and AI surface`,
+  `formula descriptions load on demand and follow every UI language`,
+  `first formula editing loads autocomplete without another keystroke`,
+  `first formula editing loads parameter help without another keystroke`,
+  `an existing formula opens help from the formula bar after language changes`, and
+  `Insert Function loads descriptions before browsing and applies the formula`.
 - Template catalogue, measured as Brotli at quality 11 (what the browser downloads;
   `packages/templates/src/templates.test.ts`): `index.json`, loaded with the gallery, at
   most 700 KiB, and `search-data.json`, loaded on the first search, at most 1,800 KiB.

@@ -10,7 +10,7 @@ export interface SheetsAgentBinding {
   /** Opens an unsaved AI output (create_document) in a new tab. */
   readonly openNew?: EditorContext['openNew']
   readonly surface: AgentSurface
-  register(surface: HostedAgentSurface<FrozenSelection> | null): void
+  register(load: (() => Promise<HostedAgentSurface<FrozenSelection>>) | null): void
   /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
   releaseSelection(selectionId: string): void
   /** EditorHandle.navigateAgentLink: follow a citation through the registered App handler. */
@@ -24,7 +24,7 @@ export interface SheetsAgentBinding {
     selection?: FrozenSelection | null
     presetId?: string
     instruction?: string
-  }): boolean
+  }): Promise<boolean>
   dispose(): void
 }
 /** Stable mount handle while React starts/stops the real workbook controller. */
@@ -34,6 +34,8 @@ export function createSheetsAgentBinding(
   openNew?: EditorContext['openNew'],
 ): SheetsAgentBinding {
   let controller: HostedAgentSurface<FrozenSelection> | null = null
+  let loader: (() => Promise<HostedAgentSurface<FrozenSelection>>) | null = null
+  let loading: Promise<HostedAgentSurface<FrozenSelection> | null> | null = null
   let navigator: ((href: string) => void) | null = null
   let disposed = false
   const unavailable = <T>(): Reply<T> => ({
@@ -41,10 +43,41 @@ export function createSheetsAgentBinding(
     code: disposed ? 'disposed' : 'stale',
     message: disposed ? 'The workbook editor is closed' : 'The workbook is still opening',
   })
-  const forward = <T>(
+  const getController = (): Promise<HostedAgentSurface<FrozenSelection> | null> => {
+    if (disposed || !loader) return Promise.resolve(null)
+    if (controller) return Promise.resolve(controller)
+    if (!loading) {
+      const current = loader
+      loading = current()
+        .then((surface) => {
+          if (disposed || loader !== current) {
+            surface.dispose()
+            return null
+          }
+          controller = surface
+          return surface
+        })
+        .catch((error: unknown) => {
+          loading = null
+          throw error
+        })
+    }
+    return loading
+  }
+  const forward = async <T>(
     action: (surface: HostedAgentSurface<FrozenSelection>) => Promise<Reply<T>>,
-  ): Promise<Reply<T>> =>
-    !disposed && controller ? action(controller) : Promise.resolve(unavailable())
+  ): Promise<Reply<T>> => {
+    try {
+      const surface = await getController()
+      return surface ? action(surface) : unavailable()
+    } catch (error: unknown) {
+      return {
+        ok: false,
+        code: 'unsupported',
+        message: error instanceof Error ? error.message : String(error),
+      }
+    }
+  }
   return {
     sessionId,
     ...(host ? { host } : {}),
@@ -62,9 +95,10 @@ export function createSheetsAgentBinding(
         ),
     },
     register(next) {
-      if (controller === next) return
       controller?.dispose()
-      controller = disposed ? null : next
+      controller = null
+      loading = null
+      loader = disposed ? null : next
     },
     releaseSelection(selectionId) {
       if (!disposed) controller?.releaseSelection(selectionId)
@@ -80,12 +114,14 @@ export function createSheetsAgentBinding(
     setNavigator(next) {
       navigator = disposed ? null : next
     },
-    launch(options = {}) {
-      if (!host || !controller || disposed) return false
+    async launch(options = {}) {
+      if (!host || disposed) return false
       const instruction = options.instruction?.trim()
       if (instruction !== undefined && (!instruction || options.presetId)) return false
+      const surface = await getController()
+      if (!surface || disposed) return false
       // Nothing selected: the action applies to the sheet.
-      const selectionId = controller.captureSelection(options.selection)
+      const selectionId = surface.captureSelection(options.selection)
       host.requestAgent({
         sessionId,
         requestId: crypto.randomUUID(),
@@ -99,6 +135,7 @@ export function createSheetsAgentBinding(
     dispose() {
       disposed = true
       navigator = null
+      loader = null
       controller?.dispose()
       controller = null
     },

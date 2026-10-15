@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { nextSheetName, planFromOps } from '../src/renderer/op-executor'
+import { nextSheetName } from '../src/renderer/workbook-ops'
+import { planFromOps } from '../src/renderer/op-executor'
 
 const workbook = {
   getSheetBySheetId: (id: string) => (id === 'sh1' ? { getSheetName: () => 'Data' } : undefined),

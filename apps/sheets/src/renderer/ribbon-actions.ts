@@ -22,7 +22,8 @@ import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.type
 import { SET_ROW_IS_AUTO_HEIGHT_COMMAND } from './autofit-multi-row'
 import { fullColumnSpans, fullRowSpans } from './autofit-selection'
 import { applyFormatPainterClick } from './format-painter'
-import { beginUndoBatch, nextSheetName } from './op-executor'
+import { beginUndoBatch } from './undo-batch'
+import { nextSheetName } from './workbook-ops'
 import {
   transposeChartSeries,
   type ChartSeriesVisualState,
