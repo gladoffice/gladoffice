@@ -41,6 +41,7 @@ import {
   batchOf,
   extract,
   itemProblems,
+  jobItem,
   makeJob,
   polish,
   overflowOf,
@@ -501,6 +502,57 @@ describe('the translations tool', () => {
     }
     writeFileSync(join(dir, 'translations', 'en', `${t.id}.json`), JSON.stringify({ texts: {} }))
     expect(extract({ ids: [t.id], lang: 'en', out: join(dir, 'jobs-en'), root: dir })).toEqual([])
+  })
+
+  it('extracts Spanish, Japanese and Korean jobs, never for a template already in that language', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-esjako-'))
+    mkdirSync(join(dir, 'templates'))
+    const own = {
+      es: 'announcement-barrio-caballo-sleeve-g13087',
+      ja: 'announcement-danchi-cupboard-g7165',
+      ko: 'announcement-hanbit-woven-inquiry-g3194',
+    }
+    const t = fixture()
+    for (const id of [...Object.values(own), t.id])
+      writeFileSync(
+        join(dir, 'templates', `${id}.json`),
+        JSON.stringify(id === t.id ? t : readTemplate(id)),
+      )
+    for (const [lang, ownId] of Object.entries(own)) {
+      const jobs = extract({
+        ids: [...Object.values(own), t.id],
+        lang,
+        out: join(dir, lang),
+        root: dir,
+      })
+      expect(jobs.map((j: { id: string }) => j.id).sort(), lang).toEqual(
+        [...Object.values(own), t.id].filter((id) => id !== ownId).sort(),
+      )
+    }
+  })
+
+  it('a job asks for the template’s name where the template has none in that language', () => {
+    const t = fixture()
+    const ja = makeJob(t, 'en', 'ja')!
+    expect(ja.items.at(-1)).toMatchObject({ key: 'name', text: 'Spring Fair', lines: 1 })
+    expect(makeJob(t, 'en', 'zh')!.items.some((i: { key: string }) => i.key === 'name')).toBe(false)
+    expect(makeJob(t, 'zh', 'en')!.items.some((i: { key: string }) => i.key === 'name')).toBe(false)
+    const job = { id: t.id, targetLang: 'ja', items: [...ja.items] }
+    job.items = job.items.map((i: { key: string; text: string }) => ({
+      ...i,
+      translation: i.key === 'name' ? '春の フェア' : i.key === 'p1/t2' ? i.text : '春の市',
+    }))
+    const { problems, translation } = translationFromJob(job, t, families)
+    expect(problems).toEqual([])
+    expect(translation!.name).toBe('春のフェア')
+    expect(applyTranslation(t, translation!, 'ja').name).toBe('春のフェア')
+  })
+
+  it('a box holds about as many Japanese characters as Chinese, Korean a little more', () => {
+    const el = text('t', 'Spring Fair', { width: 400, fontSize: 40 })
+    expect(jobItem('k', el, 'ja').maxChars).toBe(jobItem('k', el, 'zh').maxChars)
+    expect(jobItem('k', el, 'ko').maxChars).toBe(11)
+    expect(jobItem('k', el, 'es').maxChars).toBe(jobItem('k', el, 'fr').maxChars)
   })
 
   it('cuts stable batches from the sorted ids', () => {

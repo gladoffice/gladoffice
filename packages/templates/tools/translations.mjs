@@ -4,11 +4,11 @@
  * Template text translations (docs/spec/template-semantics.md, Translations;
  * AUTHORING.md, Translating):
  *
- *   node tools/translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh --out <dir> [--all]
+ *   node tools/translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all]
  *   node tools/translations.mjs apply <dir>
- *   node tools/translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|zh-TW
+ *   node tools/translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW
  *        [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
- *   node tools/translations.mjs status [--lang en|fr|zh]
+ *   node tools/translations.mjs status [--lang en|fr|zh|es|ja|ko]
  *
  * `--batch k/N` takes every N-th template of the sorted ids from the k-th on (k = 1…N),
  * so N translators can take one batch each. `check` runs one browser for all its ids;
@@ -30,6 +30,7 @@ import {
 } from '../scripts/build-translations.mjs'
 import {
   MIN_SCALE,
+  READER_LANGS,
   SHRINK_STEPS,
   TRANSLATED_LANGS,
   applyTranslation,
@@ -41,10 +42,10 @@ import {
 } from '../scripts/translations-core.mjs'
 
 const USAGE = `usage:
-  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh --out <dir> [--all]
+  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all]
   translations.mjs apply <dir>
-  translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|zh-TW [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
-  translations.mjs status [--lang en|fr|zh]`
+  translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
+  translations.mjs status [--lang en|fr|zh|es|ja|ko]`
 
 function fail(message) {
   console.error(message)
@@ -91,6 +92,18 @@ export function batchOf(ids, spec) {
 /** The language a translation is "into" when deciding whether a template is in it. */
 const base = (lang) => (lang === 'zh-TW' ? 'zh' : lang)
 
+/**
+ * The average advance of one character in em: full-width Chinese and Japanese, Korean
+ * a little less (syllables are full-width, the spaces between words are not), Latin
+ * (wider in capitals).
+ */
+export function advanceOf(lang, uppercase = false) {
+  const b = base(lang)
+  if (b === 'zh' || b === 'ja') return 1
+  if (b === 'ko') return 0.9
+  return uppercase ? 0.68 : 0.55
+}
+
 /** One text to translate, with what a translator needs to keep it in its box. */
 export function jobItem(key, el, targetLang) {
   const lineHeight = el.lineHeight || 1.2
@@ -99,8 +112,7 @@ export function jobItem(key, el, targetLang) {
     Math.round(el.height / (el.fontSize * lineHeight)),
     1,
   )
-  // average advance of one character in em: full-width CJK, Latin (wider in capitals)
-  const advance = base(targetLang) === 'zh' ? 1 : el.textTransform === 'uppercase' ? 0.68 : 0.55
+  const advance = advanceOf(targetLang, el.textTransform === 'uppercase')
   const perLine = el.width / (el.fontSize * advance * (1 + (el.letterSpacing || 0)))
   const item = { key, text: el.text }
   if (el.role) item.role = el.role
@@ -113,12 +125,26 @@ export function jobItem(key, el, targetLang) {
   })
 }
 
+/** The job item that holds the template's name; text keys always hold a `/`. */
+export const NAME_KEY = 'name'
+
 /** The job for one template and language, or null when it has nothing to translate. */
 export function makeJob(template, sourceLang, targetLang) {
   const items = textElements(template)
     .filter(({ el }) => hasLanguage(el.text))
     .map(({ key, el }) => jobItem(key, el, targetLang))
   if (!items.length) return null
+  // the template's name (the gallery's and the document's), where it has none in `lang`
+  if (targetLang !== 'en' && !template.i18n?.[targetLang]?.name)
+    items.push({
+      key: NAME_KEY,
+      text: template.name,
+      lines: 1,
+      maxChars: Math.max(
+        8,
+        Math.round((template.name.length * advanceOf('en') * 1.3) / advanceOf(targetLang)),
+      ),
+    })
   return {
     id: template.id,
     sourceLang,
@@ -217,7 +243,13 @@ export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
   const problems = []
   const texts = {}
+  let name = null
   for (const item of job.items) {
+    if (item.key === NAME_KEY) {
+      problems.push(...itemProblems(item, job.targetLang))
+      if (typeof item.translation === 'string') name = polish(item.translation, job.targetLang)
+      continue
+    }
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     const value =
@@ -231,6 +263,7 @@ export function translationFromJob(job, template, families, previous = null) {
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
   if (Object.keys(fonts).length) translation.fonts = fonts
+  if (name) translation.name = name
   const sizes = {}
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
     if (previous.texts?.[key] === texts[key]) sizes[key] = size
@@ -460,8 +493,7 @@ export async function check({
   scale = 1,
   root = TEMPLATES_ROOT,
 }) {
-  if (![...TRANSLATED_LANGS, 'zh-TW'].includes(lang))
-    throw new Error('--lang takes en, fr, zh or zh-TW')
+  if (!READER_LANGS.includes(lang)) throw new Error(`--lang takes ${READER_LANGS.join(', ')}`)
   const { inlineAssetsForRender, withRenderPage } = await import('./lib/browser.mjs')
   const families = readFamilies()
   const results = []

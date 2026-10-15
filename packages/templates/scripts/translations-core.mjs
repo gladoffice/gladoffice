@@ -10,9 +10,9 @@ import { coversText } from '../../fonts/src/scripts.mjs'
 import { detectTemplateLanguage } from './detect-lang.mjs'
 
 /** Languages translators write; zh-TW is generated from zh. */
-export const TRANSLATED_LANGS = ['en', 'fr', 'zh']
+export const TRANSLATED_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
 /** Languages a reader can get a translation in. */
-export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW']
+export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'es', 'ja', 'ko']
 
 /** How many shards each language's translations are packed into. */
 export const SHARDS = 256
