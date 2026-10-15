@@ -525,7 +525,7 @@ describe('loading a translation', () => {
     )
     expect(textElements(tw)[0]!.el.text).toBe('測試')
     fetch.mockClear()
-    await loadTemplate(withTr.id, 'ko')
+    await loadTemplate(withTr.id, 'de')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
