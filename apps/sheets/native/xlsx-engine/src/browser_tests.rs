@@ -169,3 +169,42 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
             .is_err()
     );
 }
+
+#[test]
+fn browser_streams_large_parts_but_refuses_large_allocations() {
+    use std::io::Cursor;
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer.start_file("large.xml", zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)).unwrap();
+    let chunk = [b' '; 8192];
+    for _ in 0..browser::MAX_ENTRY_BYTES / chunk.len() as u64 + 1 {
+        writer.write_all(&chunk).unwrap();
+    }
+    let bytes = writer.finish().unwrap().into_inner();
+    browser::open_archive(bytes.clone().into()).unwrap();
+    assert!(browser::read_entries(&bytes, &["large.xml".into()]).is_err());
+    assert_eq!(browser::save_archive(&bytes, &[], &[], &[]).unwrap(), bytes);
+}
+
+#[test]
+fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
+    let xml = b"<worksheet><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c></row><row r=\"3\"><c r=\"A3\"><v>3</v></c></row></sheetData></worksheet>";
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    writer.start_file("sheet.xml", zip::write::SimpleFileOptions::default()).unwrap();
+    writer.write_all(xml).unwrap();
+    let bytes = writer.finish().unwrap().into_inner();
+    let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2]).unwrap();
+    assert_eq!(selected.rows.len(), 2);
+    assert_eq!(selected.rows[1].start, selected.rows[1].end);
+    let row = &selected.rows[0];
+    let patches = [browser::PartPatch { name: "sheet.xml".into(), patches: vec![
+        browser::BytePatch { start: row.start, end: row.end, bytes: b"<row r=\"1\"><c r=\"A1\"><v>42</v></c></row>".to_vec() },
+    ] }];
+    let saved = browser::save_archive_patched(&bytes, &[], &[], &[], &patches).unwrap();
+    let result = browser::read_entries(&saved, &["sheet.xml".into()]).unwrap();
+    assert_eq!(String::from_utf8(result[0].bytes.clone()).unwrap(), String::from_utf8(xml.to_vec()).unwrap().replacen(">1<", ">42<", 1));
+    let bad = [browser::PartPatch { name: "sheet.xml".into(), patches: vec![
+        browser::BytePatch { start: 0, end: xml.len() as u64 + 1, bytes: vec![] },
+    ] }];
+    assert!(browser::save_archive_patched(&bytes, &[], &[], &[], &bad).is_err());
+}

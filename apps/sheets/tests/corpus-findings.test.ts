@@ -69,8 +69,8 @@ describe('workbook corpus findings', () => {
   // From about 15 MB the converted sheet still broke the 64 MiB part limit (a 43 MB,
   // 1,000,000-row CSV made 181 MB of sheet XML). The engine now builds the sheet from the
   // text itself, as the bridge opens a CSV (editors.md, Large CSVs).
-  it('a 40 MB CSV opens in Sheets', { timeout: 180_000 }, async () => {
-    const rows = 1_000_000
+  it("a 40 MB CSV saves edits and reopens at Excel's row limit", { timeout: 180_000 }, async () => {
+    const rows = 1_048_576
     const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
     const lines: string[] = []
     for (let i = 0; i < rows; i++)
@@ -78,6 +78,10 @@ describe('workbook corpus findings', () => {
     const bytes = new TextEncoder().encode(lines.join('\r\n'))
     lines.length = 0
     expect(bytes.length).toBeGreaterThan(40_000_000)
+    let peakRss = process.memoryUsage().rss
+    const sample = setInterval(() => {
+      peakRss = Math.max(peakRss, process.memoryUsage().rss)
+    }, 10)
     const started = performance.now()
     const opened = await client.openCsv<Record<string, unknown>>(
       new TextEncoder().encode(decodeCsvBuffer(bytes)),
@@ -94,7 +98,7 @@ describe('workbook corpus findings', () => {
     const sheet = meta.sheets[0]!
     expect([sheet.name, sheet.rowCount, sheet.columnCount]).toEqual(['ip-to-country', rows, 5])
     expect([opened.truncatedRows, opened.truncatedColumns]).toEqual([0, false])
-    // past the part limit: read-only for the AI, saved only as the engine wrote it
+    // The worksheet is larger than one safe allocation.
     expect(sheet.sourceXmlBytes).toBeGreaterThan(MAX_ENTRY_BYTES)
     const last = await client.readRange<{ cells: Array<{ value: unknown }> }>({
       sessionId: meta.sessionId,
@@ -108,8 +112,44 @@ describe('workbook corpus findings', () => {
       'AUS',
       'Australia',
     ])
-    console.info(`a ${(bytes.length / 1e6).toFixed(0)} MB CSV opened in ${elapsed.toFixed(0)} ms`)
-    await client.close(meta.sessionId)
+    try {
+      const saveStarted = performance.now()
+      const edits = [0, rows - 1].map((row) => ({
+        sheetId: sheet.id,
+        row,
+        column: 1,
+        writeValue: true,
+        value: `edited ${row}`,
+      }))
+      const { saved } = await save(client, opened.bytes, meta, saveRequest(meta.sessionId, edits))
+      const saveMs = performance.now() - saveStarted
+      await client.close(meta.sessionId)
+      const reopenStarted = performance.now()
+      const reopened = await client.open<WorkbookFile>(saved, 'edited.xlsx')
+      for (const row of [0, rows - 1]) {
+        const result = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+          sessionId: reopened.sessionId,
+          sheetId: reopened.sheets[0]!.id,
+          range: { startRow: row, endRow: row, startColumn: 0, endColumn: 4 },
+        })
+        expect(result.cells.map((cell) => cell.value)).toEqual([
+          16777216 + row * 256,
+          `edited ${row}`,
+          'AU',
+          'AUS',
+          'Australia',
+        ])
+      }
+      console.info(
+        `large CSV: open ${elapsed.toFixed(0)} ms, save ${saveMs.toFixed(0)} ms, reopen/read ${(performance.now() - reopenStarted).toFixed(0)} ms`,
+      )
+      await client.close(reopened.sessionId)
+    } finally {
+      clearInterval(sample)
+      console.info(
+        `large CSV: open ${elapsed.toFixed(0)} ms, peak RSS ${(peakRss / 2 ** 20).toFixed(0)} MiB`,
+      )
+    }
   })
 
   it('a CSV the engine built saves an edit and reopens', async () => {

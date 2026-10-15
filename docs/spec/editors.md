@@ -387,7 +387,8 @@ parses as the placeholder, never its address`.
 - **Engine (2026-10-12):** the Rust engine (`apps/sheets/native/xlsx-engine`) has one
   build, WebAssembly (`packages/xlsx-wasm`), used by the browser, the desktop webview
   and the CLI; the native sidecar is gone. A workbook is capped at 128 MiB compressed,
-  64 MiB per decoded part (also the largest part a save can patch) and 256 MiB decoded.
+  256 MiB decoded in total. The 64 MiB limit guards materialized XML buffers;
+  larger worksheet parts are read and patched through bounded streams.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
@@ -501,19 +502,29 @@ edit`. The styled fixtures
       1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
       6.1–8.2 s after it is chosen. Its package is 23 MB: the sheet part is deflated at
       level 3, which for a 10 MB CSV is as small as the TypeScript import wrote it. A
-      package whose sheet XML is larger than 64 MiB is saved only unedited, as the engine wrote it: the sheet is read-only for the AI as
-      any such sheet is (its `sourceXmlBytes`), and a save with edits fails at the
-      archive's part limit, as does reopening the saved xlsx (TODO.md). Acceptance
+      package whose sheet XML is larger than 64 MiB must also save cell edits and
+      reopen. The save planner reads selected rows and worksheet metadata within the
+      allocation limit; the archive writer copies untouched ranges in fixed buffers
+      and streams the replacements into DEFLATE. Whole-part reads still refuse an
+      allocation over 64 MiB, before allocating. The 128 MiB input, 256 MiB expanded
+      archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
+      output expansion is metered as it is written. Acceptance (Rust):
+      `browser_streams_large_parts_but_refuses_large_allocations`,
+      `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`;
+      (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`;
+      (E2E) `a 40 MB CSV edits saves and reopens within its time budget` (90 s for
+      open, edit, save and reopen; the initial open retains its 25 s budget).
+      Acceptance
       (Rust): `csv_rows_parse_like_the_text_import`,
       `the_delimiter_resolves_like_the_text_import`,
       `numeric_cells_follow_the_text_import_rule`,
       `a_csv_session_reads_like_its_own_package`,
       `rows_and_columns_past_excels_limits_are_cut_and_counted`,
-      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV opens in Sheets`
+      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`
       and `a CSV the engine built saves an edit and reopens` (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
 reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
 MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
-      `sheets-formats.spec.ts`) `a 40 MB CSV opens in Sheets within its time budget`
+      `sheets-formats.spec.ts`) `a 40 MB CSV edits saves and reopens within its time budget`
       (25 s), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with

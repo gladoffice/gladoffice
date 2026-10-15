@@ -111,10 +111,10 @@ const rowCount = (frame: FrameLocator) =>
 // the 64 MiB part limit opens. On the shared Linux box (Chromium, load 7–15) the 45 MB,
 // 1,000,000-row file opened in 6.1–8.2 s from choosing it to its first cell showing; the
 // budget leaves room for slower CI runners.
-test('a 40 MB CSV opens in Sheets within its time budget', async ({ page }, testInfo) => {
+test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page }, testInfo) => {
   test.setTimeout(240_000)
   const TIME_BUDGET_MS = 25_000
-  const rows = 1_000_000
+  const rows = 1_048_576
   const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
   const lines: string[] = []
   for (let i = 0; i < rows; i++)
@@ -132,11 +132,22 @@ test('a 40 MB CSV opens in Sheets within its time budget', async ({ page }, test
   expect(elapsed).toBeLessThan(TIME_BUDGET_MS)
   // nothing was cut, so no notice
   await expect(frame.locator('.app-toast.error')).toHaveCount(0)
-  // an unedited save writes the package the engine built
+  // Type into the selected A1 cell through the real grid editor.
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('large sheet edit')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe('large sheet edit')
   const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
   expect(sst).toContain('Australia')
+  await closeActive(page)
+  const reopened = await openSheet(page, saved.path)
+  await expect.poll(() => cell(reopened, 'A1')).toBe('large sheet edit')
+  await expect.poll(() => cell(reopened, 'B1')).toBe(16777471)
+  const totalMs = Date.now() - started
+  console.info(`large CSV edit/save/reopen: ${totalMs} ms`)
+  expect(totalMs).toBeLessThan(90_000)
 })
 
 test('a CSV longer than a sheet opens its first 1,048,576 rows and says so', async ({
