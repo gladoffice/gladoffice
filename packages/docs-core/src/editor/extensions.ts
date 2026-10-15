@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { ScriptFonts } from './script-fonts'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render'
+import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { PressSelectionSync } from './press-selection'
 import { docsHost } from '../host'
 import { Editor, Extension, Node } from '@tiptap/core'
@@ -3583,6 +3584,7 @@ export const DocNestedTable = Node.create({
       const dom = document.createElement('div')
       dom.className = 'doc-nested-table'
       dom.setAttribute('contenteditable', 'false')
+      dom.addEventListener('paste', pasteIntoField)
       // only cells the user typed in are read back: the rendered text is not a
       // faithful encoding of the model (trailing empty paragraphs, tabs, breaks)
       const dirty = new Set<HTMLElement>()
@@ -4138,6 +4140,7 @@ export const DocProtected = Node.create({
     return ({ node, editor, getPos }) => {
       let currentNode = node
       const dom = buildProtectedDom(currentNode)
+      dom.addEventListener('paste', pasteIntoField)
       const getNode = () => currentNode
       const pos = getPos as () => number | undefined
       const textboxes = mountTextboxEditors(dom, getNode, pos, editor.view)
@@ -5155,6 +5158,22 @@ export function buildProtectedDom(node: PmNode): HTMLElement {
 export interface ProtectedContentEditor {
   setEditable(editable: boolean): void
   commit(): void
+}
+
+/**
+ * A paste into a field edited in place (a cell, a chart label, a field's text) takes the
+ * clipboard's plain text: ProseMirror leaves these to the browser, whose own paste would
+ * put the clipboard's HTML, remote pictures included, into the page
+ * (docs-native-clipboard.md, Text fields). Text boxes are ProseMirror editors of their
+ * own and parse their pastes themselves.
+ */
+function pasteIntoField(event: ClipboardEvent): void {
+  const target = event.target as globalThis.Node | null
+  const element = target?.nodeType === 1 ? (target as Element) : target?.parentElement
+  const field = element?.closest('[contenteditable]')
+  if (field?.getAttribute('contenteditable') !== 'true') return
+  if (field.classList.contains('ProseMirror')) return
+  pastePlainText(event)
 }
 
 const EDITABLE_PROTECTED_SELECTOR =

@@ -85,9 +85,10 @@ Acceptance:
 - `Docs paste never saves table cell or row properties carried by pasted HTML`
 - `Docs paste ignores Markdown metadata carried by pasted HTML`
 
-Pasted content never adds a third-party request or foreign CSS to the page. A pasted
+Pasted content never adds a third-party request or foreign CSS to the page, whatever
+headers the host serves (the app's CSP is a second wall, not the first). A pasted
 inline picture keeps only a `data:` image (or a picture of the open document) from
-its `src`; a remote address leaves no picture. Colours reach inline styles only as
+its `src`. Colours reach inline styles only as
 six hex digits (an OOXML highlight also by its name): run colour, highlight, shading,
 outline, glow and border; paragraph shading and border lines; table fill, cell fill,
 cell text colour, cell and table border lines; list marker colour. This holds for
@@ -101,6 +102,47 @@ Acceptance:
 - `Docs paste keeps a remote inline picture out of the page`
 - `Docs paste keeps colours from clipboard payloads as hex values`
 - `Docs renders colours from an opened document only as hex values`
+
+**Remote pictures.** A picture in pasted HTML, or in the HTML a Markdown paste
+becomes, whose address is on another site (`http:`/`https:`, not this page's
+origin) is never fetched: it becomes a link to that address, named by the picture's
+alternative text or, without one, by its file name (`@gladoffice/ui/pasted-html`,
+`linkRemotePictures`). A decorative picture (`alt=""`) goes. A picture already inside
+a link becomes that link's text. `data:`, `blob:`, same-origin and relative pictures
+are left to the parse rules above. When a paste turned pictures into links, a notice
+says "Pictures from other sites were pasted as links." Finding (2026-10-15): the
+document itself never loaded them (clipboard HTML is parsed in an inert document and
+only the schema's attributes reach the page), but they vanished without a word.
+
+**Text fields.** A table cell inside a nested table, a chart's title and labels, a
+table of contents' title and page numbers, a field's text and other cells edited in
+place are `contenteditable` fields outside the editor's own paste handling; the
+browser's own paste would put the clipboard's HTML, remote pictures and styles
+included, into the live page (Chromium loaded them on the dev server, 2026-10-15).
+They take the clipboard's plain text only, as Slides, Design and PDF text already do.
+
+Acceptance:
+
+- Unit (`packages/ui/tests/pasted-html.test.ts`): `a remote picture becomes a link
+named by its alternative text`, `a remote picture without alternative text is named
+by its file name and a decorative one goes`, `inline, same-origin and relative
+pictures stay for the parse rules`, `a remote picture inside a link becomes its
+text`, `HTML without remote pictures comes back unchanged`, `style imports are
+removed`, `an at-rule spelled with escapes empties its style`, `a text field takes
+only the clipboard's plain text`.
+- Unit (`packages/docs-core/tests/paste-css-injection.test.ts`): `Docs text fields
+take pasted text only`, `AI content with a remote picture adds no picture` (AI
+  content has no pictures at all).
+- E2E (`e2e/web/paste-privacy.spec.ts`, on the dev server, which sends no security
+  headers; a local server on another port counts requests and connections; real
+  keyboard pastes; where the browser's clipboard keeps only plain text, Playwright's
+  Linux WebKit, the cases of the browser's own paste skip and the others paste an
+  event carrying the HTML): `pasting HTML into a document requests nothing from another origin`,
+  `pasting Markdown into a document requests nothing from another origin`,
+  `pasting into a document's text field requests nothing from another origin`,
+  `pasting HTML into a sheet requests nothing from another origin`,
+  `pasting HTML into a sheet's text box requests nothing from another origin`,
+  `pasting HTML into a slide requests nothing from another origin`.
 
 Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
 text fonts. Character border spacing from clipboard payloads accepts finite
