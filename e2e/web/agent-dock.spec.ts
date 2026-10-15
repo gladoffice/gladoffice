@@ -444,7 +444,9 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   await frame.locator('.ai-ask-pop-input').press('Escape')
   await transcript(page).getByRole('button', { name: 'Copy reply' }).click()
   await expect(transcript(page).getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+  await composer(page).focus()
+  await composer(page).press('ControlOrMeta+v')
+  await expect(composer(page)).toHaveValue(
     'The answer is in [the second paragraph](docnav://block/1).',
   )
 })
