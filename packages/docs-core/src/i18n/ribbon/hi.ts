@@ -85,7 +85,7 @@ export const hi = {
   ribbonPasteFormatHtml: 'HTML प्रारूप',
   ribbonPasteFormatText: 'बिना स्वरूपित Unicode पाठ',
   ribbonPasteFormatPicture: 'चित्र',
-  ribbonPasteSpecialEmpty: 'क्लिपबोर्ड खाली है।',
+  ribbonPasteSpecialPasteHere: 'यहाँ पेस्ट करने के लिए {key} दबाएँ।',
   ribbonFontEastAsia: 'पूर्वी एशियाई फ़ॉन्ट',
   ribbonFontLatin: 'लैटिन फ़ॉन्ट',
   ribbonFontFamilyTip: 'फ़ॉन्ट',

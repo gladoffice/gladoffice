@@ -85,7 +85,7 @@ export const pt = {
   ribbonPasteFormatHtml: 'Formato HTML',
   ribbonPasteFormatText: 'Texto Unicode não formatado',
   ribbonPasteFormatPicture: 'Imagem',
-  ribbonPasteSpecialEmpty: 'A área de transferência está vazia.',
+  ribbonPasteSpecialPasteHere: 'Pressione {key} para colar aqui.',
   ribbonFontEastAsia: 'Fonte do leste asiático',
   ribbonFontLatin: 'Fonte latina',
   ribbonFontFamilyTip: 'Fonte',

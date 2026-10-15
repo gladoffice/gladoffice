@@ -427,6 +427,8 @@ test('Docs phone Paste Special applies real clipboard text and undoes it', async
   await frame.getByRole('menuitem', { name: 'Paste Special', exact: false }).click()
   const dialog = frame.getByRole('dialog', { name: 'Paste Special', exact: true })
   await inspectPhoneDialog(dialog)
+  const keyboardPaste = dialog.getByRole('textbox', { name: 'Paste', exact: true })
+  if (await keyboardPaste.isVisible()) await keyboardPaste.press('ControlOrMeta+v')
   await dismissPhoneDialog(dialog, 'OK')
   await expect(content).toContainText('Phone clipboard text')
   await frame.getByRole('button', { name: 'Undo', exact: true }).click()

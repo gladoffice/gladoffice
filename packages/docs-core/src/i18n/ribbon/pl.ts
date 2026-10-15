@@ -85,7 +85,7 @@ export const pl = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Tekst Unicode bez formatowania',
   ribbonPasteFormatPicture: 'Obraz',
-  ribbonPasteSpecialEmpty: 'Schowek jest pusty.',
+  ribbonPasteSpecialPasteHere: 'Naciśnij {key}, aby wkleić tutaj.',
   ribbonFontEastAsia: 'Czcionka wschodnioazjatycka',
   ribbonFontLatin: 'Czcionka łacińska',
   ribbonFontFamilyTip: 'Czcionka',

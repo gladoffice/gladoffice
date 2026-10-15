@@ -211,7 +211,11 @@ provider is configured.
   HTML also permits a text-only paste. Confirm and double-click anywhere on a
   format's visible row use the existing paste pipeline and undo history;
   Cancel, Escape and backdrop dismissal leave
-  the document unchanged. Empty or denied clipboard reads disable confirmation.
+  the document unchanged. Empty or denied clipboard reads show a focused paste
+  field with the platform's keyboard shortcut. Pasting there supplies the actual
+  clipboard formats without changing the document until confirmation. A keyboard
+  paste takes precedence over an earlier pending clipboard read. Confirmation stays
+  disabled until a format is available.
   Closing during a read ignores its late result. A read-only or destroyed editor
   cannot accept a paste. Live language changes retain the chosen flavor and focus.
   All clipboard entry points recheck editor liveness and editability after an
@@ -305,6 +309,8 @@ parses as the placeholder, never its address`.
   - `Docs dirty reporting preserves edits made before the serializer is ready`
   - `Docs dialogs trap focus, close on Escape and restore the opener`
   - `Docs phone formatting and preferences retain usable controls`
+  - `Docs Paste Special accepts a keyboard paste when clipboard access is denied`
+  - `Docs Paste Special accepts a keyboard paste when clipboard access is pending`
   - `Docs Paste Special offers available formats and selects the first`
   - `Docs Paste Special preserves formatting choices and undo`
   - `Docs Paste Special ignores clipboard completion after disposal`

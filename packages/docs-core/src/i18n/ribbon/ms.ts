@@ -85,7 +85,7 @@ export const ms = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar',
-  ribbonPasteSpecialEmpty: 'Papan keratan kosong.',
+  ribbonPasteSpecialPasteHere: 'Tekan {key} untuk menampal di sini.',
   ribbonFontEastAsia: 'Fon Asia Timur',
   ribbonFontLatin: 'Fon Latin',
   ribbonFontFamilyTip: 'Fon',

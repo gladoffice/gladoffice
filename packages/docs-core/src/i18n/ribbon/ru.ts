@@ -84,7 +84,7 @@ export const ru = {
   ribbonPasteFormatHtml: 'Формат HTML',
   ribbonPasteFormatText: 'Неформатированный текст Юникод',
   ribbonPasteFormatPicture: 'Рисунок',
-  ribbonPasteSpecialEmpty: 'Буфер обмена пуст.',
+  ribbonPasteSpecialPasteHere: 'Нажмите {key}, чтобы вставить сюда.',
   ribbonFontEastAsia: 'Восточноазиатский шрифт',
   ribbonFontLatin: 'Латинский шрифт',
   ribbonFontFamilyTip: 'Шрифт',

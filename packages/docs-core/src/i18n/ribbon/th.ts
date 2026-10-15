@@ -83,7 +83,7 @@ export const th = {
   ribbonPasteFormatHtml: 'รูปแบบ HTML',
   ribbonPasteFormatText: 'ข้อความ Unicode ที่ไม่มีการจัดรูปแบบ',
   ribbonPasteFormatPicture: 'รูปภาพ',
-  ribbonPasteSpecialEmpty: 'คลิปบอร์ดว่างเปล่า',
+  ribbonPasteSpecialPasteHere: 'กด {key} เพื่อวางที่นี่',
   ribbonFontEastAsia: 'แบบอักษรเอเชียตะวันออก',
   ribbonFontLatin: 'แบบอักษรละติน',
   ribbonFontFamilyTip: 'ฟอนต์',

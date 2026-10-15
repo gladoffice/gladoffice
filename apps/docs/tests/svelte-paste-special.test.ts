@@ -130,8 +130,11 @@ it.each(['empty', 'denied'])(
       return empty
     })
     await vi.waitFor(() =>
-      expect(ui.target.textContent).toContain(translate('en', 'ribbonPasteSpecialEmpty')),
+      expect(ui.target.querySelector('textarea')?.getAttribute('placeholder')).toContain(
+        'paste here',
+      ),
     )
+    expect(document.activeElement).toBe(ui.target.querySelector('textarea'))
     expect(ui.radios()).toHaveLength(0)
     expect(ui.ok().disabled).toBe(true)
     ui.ok().click()

@@ -84,7 +84,7 @@ export const zh = {
   ribbonPasteFormatHtml: 'HTML格式',
   ribbonPasteFormatText: '无格式的Unicode文本',
   ribbonPasteFormatPicture: '图片',
-  ribbonPasteSpecialEmpty: '剪贴板为空。',
+  ribbonPasteSpecialPasteHere: '按{key}粘贴到此处。',
   // Home · Font
   ribbonFontEastAsia: '东亚字体',
   ribbonFontLatin: '西文字体',

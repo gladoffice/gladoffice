@@ -86,7 +86,7 @@ export const nl = {
   ribbonPasteFormatHtml: 'HTML-indeling',
   ribbonPasteFormatText: 'Niet-opgemaakte Unicode-tekst',
   ribbonPasteFormatPicture: 'Afbeelding',
-  ribbonPasteSpecialEmpty: 'Het klembord is leeg.',
+  ribbonPasteSpecialPasteHere: 'Druk op {key} om hier te plakken.',
   ribbonFontEastAsia: 'Oost-Aziatisch lettertype',
   ribbonFontLatin: 'Latijns lettertype',
   ribbonFontFamilyTip: 'Lettertype',

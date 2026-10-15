@@ -84,7 +84,7 @@ export const vi = {
   ribbonPasteFormatHtml: 'Định dạng HTML',
   ribbonPasteFormatText: 'Văn bản Unicode không định dạng',
   ribbonPasteFormatPicture: 'Hình ảnh',
-  ribbonPasteSpecialEmpty: 'Bảng tạm đang trống.',
+  ribbonPasteSpecialPasteHere: 'Nhấn {key} để dán vào đây.',
   ribbonFontEastAsia: 'Phông chữ Đông Á',
   ribbonFontLatin: 'Phông chữ La-tinh',
   ribbonFontFamilyTip: 'Phông chữ',

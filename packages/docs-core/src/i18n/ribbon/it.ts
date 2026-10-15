@@ -87,7 +87,7 @@ export const it = {
   ribbonPasteFormatHtml: 'Formato HTML',
   ribbonPasteFormatText: 'Testo Unicode non formattato',
   ribbonPasteFormatPicture: 'Immagine',
-  ribbonPasteSpecialEmpty: 'Gli Appunti sono vuoti.',
+  ribbonPasteSpecialPasteHere: 'Premere {key} per incollare qui.',
   ribbonFontEastAsia: 'Carattere asiatico orientale',
   ribbonFontLatin: 'Carattere latino',
   ribbonFontFamilyTip: 'Tipo di carattere',
