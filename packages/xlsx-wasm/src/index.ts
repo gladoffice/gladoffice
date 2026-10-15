@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   ArchiveChanges,
   ArchiveEntry,
@@ -12,6 +13,8 @@ import type {
 } from './protocol'
 export { MAX_ENTRY_BYTES } from './protocol'
 export type {
+  SheetRows,
+  PartPatch,
   ArchiveChanges,
   ArchiveEntry,
   BytesEntry,
@@ -104,6 +107,13 @@ export class XlsxWorkerClient {
   }
   archiveManifest(bytes: Uint8Array): Promise<ArchiveEntry[]> {
     return this.request('archiveManifest', [bytes])
+  }
+  readSheetRows(
+    bytes: Uint8Array,
+    name: string,
+    rows: readonly number[],
+  ): Promise<import('./protocol').SheetRows> {
+    return this.request('readSheetRows', [bytes, name, rows])
   }
   readEntries(bytes: Uint8Array, names: readonly string[]): Promise<BytesEntry[]> {
     return this.request('readEntries', [bytes, names])

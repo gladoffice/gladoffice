@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
-import { MAX_ENTRY_BYTES, type XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { MAX_ENTRY_BYTES, type XlsxWorkerClient, type SheetRows } from '@gladoffice/xlsx-wasm'
+
+import {
+  finishStreamingPlan,
+  projectedXml,
+  worksheetPaths,
+  type StreamingEntrySource,
+  type BrowserMutationPlan,
+} from './streaming-save'
 
 /** The worker client's archive operations; tests pass the in-process engine. */
 type ArchiveClient = Pick<
   XlsxWorkerClient,
-  'archiveManifest' | 'readEntries' | 'scanEntries' | 'saveArchive'
+  'archiveManifest' | 'readEntries' | 'readSheetRows' | 'scanEntries' | 'saveArchive'
 >
 
 /** Small XML parts ride along with the first read, so the planner's many
@@ -20,7 +27,7 @@ const PREFETCH_TOTAL_BYTES = 8 * 1024 * 1024
 export async function browserEntrySource(
   client: ArchiveClient,
   bytes: Uint8Array,
-): Promise<EntrySource> {
+): Promise<StreamingEntrySource> {
   const manifest = await client.archiveManifest(bytes)
   const byName = new Map(manifest.map((entry) => [entry.name, entry]))
   const cache = new Map<string, string>()
@@ -33,7 +40,24 @@ export async function browserEntrySource(
     if ((budget -= entry.uncompressedSize) < 0) break
     prefetch.push(entry.name)
   }
-  return {
+  const projections = new Map<string, SheetRows>()
+  const source: StreamingEntrySource = {
+    prepareRows: async (rowsBySheet) => {
+      if (![...byName.values()].some((entry) => entry.uncompressedSize > MAX_ENTRY_BYTES)) return
+      const paths = await worksheetPaths(source)
+      for (const [sheet, rows] of rowsBySheet) {
+        const path = paths.get(sheet)
+        if (!path || (byName.get(path)?.uncompressedSize ?? 0) <= MAX_ENTRY_BYTES) continue
+        const parts = await client.readSheetRows(
+          bytes,
+          path,
+          [...new Set(rows)].sort((a, b) => a - b),
+        )
+        projections.set(path, parts)
+        cache.set(path, projectedXml(parts))
+      }
+    },
+    finishPlan: (plan) => finishStreamingPlan(plan, projections),
     paths: async () => [...byName.keys()],
     has: async (name) => byName.has(name),
     canPatch: async (name) => (byName.get(name)?.uncompressedSize ?? 0) <= MAX_ENTRY_BYTES,
@@ -47,7 +71,9 @@ export async function browserEntrySource(
       if (cached !== undefined) return cached
       if (!byName.has(name)) throw new Error(`Workbook part ${name} is missing.`)
       if ((byName.get(name)?.uncompressedSize ?? 0) > MAX_ENTRY_BYTES)
-        throw new Error(`${name} is too large to edit safely in this browser.`)
+        throw new Error(
+          `${name} is too large to edit as a whole. Save cell edits separately or split the worksheet first.`,
+        )
       const others = prefetch?.filter((other) => other !== name) ?? []
       prefetch = undefined
       const [entry, ...prefetched] = await client
@@ -60,14 +86,16 @@ export async function browserEntrySource(
       return content
     },
   }
+  return source
 }
 export async function applyBrowserPlan(
   client: ArchiveClient,
   bytes: Uint8Array,
-  plan: MutationPlan,
+  plan: BrowserMutationPlan,
 ): Promise<Uint8Array> {
   const encoder = new TextEncoder()
   return client.saveArchive(bytes, {
+    ...(plan.patches ? { patches: plan.patches } : {}),
     replacements: [...plan.replaced].map(([name, value]) => ({
       name,
       bytes: encoder.encode(value),

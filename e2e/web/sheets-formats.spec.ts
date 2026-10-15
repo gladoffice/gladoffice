@@ -129,36 +129,51 @@ const rowCount = (frame: FrameLocator) =>
     return debug?.univerAPI?.getActiveWorkbook().getActiveSheet().getMaxRows()
   })
 
-// editors.md, Large CSVs: the engine builds the sheet from the text, so a CSV far past
-// the 64 MiB part limit opens. On the shared Linux box (Chromium, load 7–15) the 45 MB,
-// 1,000,000-row file opened in 6.1–8.2 s from choosing it to its first cell showing; the
-// budget leaves room for slower CI runners.
-test('a 40 MB CSV opens in Sheets within its time budget', async ({ page }, testInfo) => {
-  test.setTimeout(240_000)
-  const TIME_BUDGET_MS = 25_000
-  const rows = 1_000_000
-  const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
-  const lines: string[] = []
-  for (let i = 0; i < rows; i++)
-    lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
-  const path = testInfo.outputPath('ip-to-country.csv')
-  await writeFile(path, lines.join('\r\n'))
-  lines.length = 0
-  const started = Date.now()
-  const frame = await openSheet(page, path)
-  await expect.poll(() => cell(frame, 'A1'), { timeout: TIME_BUDGET_MS }).toBe(16777216)
-  await expect.poll(() => rowCount(frame)).toBeGreaterThanOrEqual(rows)
-  const elapsed = Date.now() - started
-  testInfo.annotations.push({ type: 'open time', description: `${elapsed} ms` })
-  console.info(`a 45 MB CSV opened in ${elapsed} ms`)
-  expect(elapsed).toBeLessThan(TIME_BUDGET_MS)
-  // nothing was cut, so no notice
-  await expect(frame.locator('.app-toast.error')).toHaveCount(0)
-  // an unedited save writes the package the engine built
-  const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx')
-  const zip = await JSZip.loadAsync(saved.bytes)
-  const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
-  expect(sst).toContain('Australia')
+test.describe('large CSV performance', () => {
+  // Recording the editor's asset requests and DOM snapshots distorts this wall-time
+  // measurement. Keep the real file/UI path and both budgets, without trace capture.
+  test.use({ trace: 'off' })
+
+  // editors.md, Large CSVs: 1,048,576 rows produce a 190 MiB worksheet part.
+  test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page }, testInfo) => {
+    test.setTimeout(240_000)
+    const TIME_BUDGET_MS = 25_000
+    const rows = 1_048_576
+    const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
+    const lines: string[] = []
+    for (let i = 0; i < rows; i++)
+      lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
+    const path = testInfo.outputPath('ip-to-country.csv')
+    await writeFile(path, lines.join('\r\n'))
+    lines.length = 0
+    const started = Date.now()
+    const frame = await openSheet(page, path)
+    await expect.poll(() => cell(frame, 'A1'), { timeout: TIME_BUDGET_MS }).toBe(16777216)
+    await expect.poll(() => rowCount(frame)).toBeGreaterThanOrEqual(rows)
+    const elapsed = Date.now() - started
+    testInfo.annotations.push({ type: 'open time', description: `${elapsed} ms` })
+    console.info(`a 47 MB CSV opened in ${elapsed} ms`)
+    // A startup budget miss must not hide a save or reopen regression.
+    expect.soft(elapsed).toBeLessThan(TIME_BUDGET_MS)
+    // nothing was cut, so no notice
+    await expect(frame.locator('.app-toast.error')).toHaveCount(0)
+    // Type into the selected A1 cell through the real grid editor.
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.type('large sheet edit')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => cell(frame, 'A1')).toBe('large sheet edit')
+    const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx')
+    const zip = await JSZip.loadAsync(saved.bytes)
+    const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
+    expect(sst).toContain('Australia')
+    await closeActive(page)
+    const reopened = await openSheet(page, saved.path)
+    await expect.poll(() => cell(reopened, 'A1')).toBe('large sheet edit')
+    await expect.poll(() => cell(reopened, 'B1')).toBe(16777471)
+    const totalMs = Date.now() - started
+    console.info(`large CSV edit/save/reopen: ${totalMs} ms`)
+    expect(totalMs).toBeLessThan(90_000)
+  })
 })
 
 test('a CSV longer than a sheet opens its first 1,048,576 rows and says so', async ({

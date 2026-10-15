@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 use crate::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
-use std::io::Read;
 use std::path::Path;
 
 use base64::Engine;
@@ -1010,7 +1009,7 @@ pub(crate) fn read_ole_objects(
     worksheet_path: &str,
     sheet_relationships: &HashMap<String, Relationship>,
 ) -> Result<Vec<OleObjectRecord>, SidecarError> {
-    let xml = read_xml(archive, worksheet_path)?;
+    let xml = crate::xml_util::read_worksheet_metadata(archive, worksheet_path)?;
     if !xml.contains("oleObject") {
         return Ok(Vec::new());
     }
@@ -1690,9 +1689,7 @@ pub(crate) fn read_optional_xml(
     let Ok(mut entry) = crate::zip_entry(archive, path) else {
         return Ok(None);
     };
-    let mut xml = String::new();
-    entry.read_to_string(&mut xml)?;
-    Ok(Some(xml))
+    crate::xml_util::read_part_string(&mut entry).map(Some)
 }
 
 pub(crate) fn parse_document<'a>(xml: &'a str, path: &str) -> Result<Document<'a>, SidecarError> {

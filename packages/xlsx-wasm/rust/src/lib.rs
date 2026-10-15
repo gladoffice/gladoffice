@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! wasm-bindgen boundary. This module is instantiated only in a dedicated Worker.
 use serde::Deserialize;
 use std::sync::Arc;
@@ -175,6 +176,15 @@ impl XlsxEngine {
         }
         Ok(result.into())
     }
+    pub fn read_sheet_rows(
+        &self,
+        bytes: &[u8],
+        name: &str,
+        rows: JsValue,
+    ) -> Result<JsValue, JsValue> {
+        let rows: Vec<u32> = from_js(rows)?;
+        to_js(&browser::read_sheet_rows(bytes, name, &rows).map_err(error)?)
+    }
     pub fn scan_entries(
         &self,
         bytes: &[u8],
@@ -193,13 +203,16 @@ impl XlsxEngine {
             removals: Vec<String>,
             #[serde(default)]
             additions: Vec<browser::BytesEntry>,
+            #[serde(default)]
+            patches: Vec<browser::PartPatch>,
         }
         let changes: Changes = from_js(changes)?;
-        browser::save_archive(
+        browser::save_archive_patched(
             bytes,
             &changes.replacements,
             &changes.removals,
             &changes.additions,
+            &changes.patches,
         )
         .map_err(error)
     }

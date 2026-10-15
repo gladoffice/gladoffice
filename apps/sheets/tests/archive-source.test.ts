@@ -37,7 +37,7 @@ describe('browser entry source', () => {
     expect(readEntries).toHaveBeenCalledTimes(2)
   })
 
-  it("parts above the engine's entry limit cannot be patched", async () => {
+  it("whole-part reads above the engine's allocation limit are refused", async () => {
     const archive = await engine.archive()
     const manifest = [
       { name: 'xl/small.xml', crc32: 0, compressedSize: 1, uncompressedSize: MAX_ENTRY_BYTES },

@@ -79,9 +79,33 @@ pub(crate) fn read_zip_string(
     path: &str,
 ) -> Result<String, SidecarError> {
     let mut entry = zip_entry(archive, path)?;
-    let mut value = String::new();
-    entry.read_to_string(&mut value)?;
-    Ok(value)
+    read_part_string(&mut entry)
+}
+
+pub(crate) fn read_part_string<R: Read>(
+    entry: &mut zip::read::ZipFile<'_, R>,
+) -> Result<String, SidecarError> {
+    let declared = entry.size();
+    if declared > crate::browser::MAX_ENTRY_BYTES {
+        return Err(SidecarError::Workbook(
+            "An XML part exceeds the 64 MiB allocation limit.".into(),
+        ));
+    }
+    let mut bytes = Vec::with_capacity(declared as usize);
+    copy_entry_bounded(entry, declared, crate::browser::MAX_ENTRY_BYTES, &mut bytes)?;
+    String::from_utf8(bytes).map_err(|error| SidecarError::Workbook(error.to_string()))
+}
+
+pub(crate) fn read_worksheet_metadata(
+    archive: &mut ZipArchive<File>,
+    path: &str,
+) -> Result<String, SidecarError> {
+    let mut entry = zip_entry(archive, path)?;
+    if entry.size() <= crate::browser::MAX_ENTRY_BYTES {
+        return read_part_string(&mut entry);
+    }
+    let parts = crate::browser::part_stream::select_rows(entry, &[])?;
+    Ok(parts.prefix.xml + &parts.suffix.xml)
 }
 
 /// Copies a zip entry, refusing to deliver more than the smaller of the size it
