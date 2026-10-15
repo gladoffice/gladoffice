@@ -277,7 +277,7 @@ same-site`, `Cache-Control: no-cache`). Templates are public data. The main site
     builds peak at about 6.8 GB under the default 8 GB heap of `apps/web/scripts/build.mjs`
     (2026-10-15). `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
-the build check`). Only the deploy build sets the variable; a `dist` without it has
+the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable; a `dist` without it has
     about 14,500 files (2026-10-15), under the host's limit but not meant to be deployed.
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
