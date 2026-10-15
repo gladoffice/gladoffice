@@ -24,6 +24,10 @@
   5. 字体站（2026-10-15 已在三个浏览器实验：带 CORS 头能加载，Chromium/Firefox 不带会拒绝；Service Worker 可缓存、断网可用；`fetch` 读字体字节须 CORS）：构建输出 `dist-font/`，单独部署；`_headers` 设 `Access-Control-Allow-Origin: *`、`Cross-Origin-Resource-Policy: same-site`，带哈希的文件长期缓存；新增 `GLADOFFICE_FONTS_URL`，设了时构建检查确认主站不含字体；CSP 的 `font-src`/`connect-src` 加 `font0`，`img-src` 加 `tmpl0`；Service Worker 跨版本缓存字体（只缓存成功的 CORS 响应）；PDF 编辑器子集化和字体选择器预览从 `font0` 读取；桌面版把字体打进安装包；命令行照旧读本地磁盘；E2E 加字体站模式（独立端口）；部署顺序：先 `font0`、`tmpl0`，再主站。
   6. 52 个整份下载的中日韩字体（71 个文件，127 MB）全部切片（约 7,800 片，交给 Codex），之后字体共约 11,400 个文件，全在 `font0`。
   7. AGENTS.md：品牌、路径、命令、「字体从自己的源」改为「从自己的域名」——改前给你看原文。
+  9. 新建文件的网址（2026-10-15 定）：用 `gladoffice.com/new/<类型>`，顶级路径留给以后的介绍页；`/new` 跳回首页。静态站用 Cloudflare `_redirects` 把 `/new/<类型>` 跳到 `/#/new/<类型>`，应用按它打开编辑器；Service Worker 处理离线时的 `/new/…`；`manifest.webmanifest` 加 `shortcuts`（新建文档、表格等）。
+     - `/new/doc`（别名 `docs`、`docx`、`word`）→ Docs；`/new/sheet`（`sheets`、`xlsx`、`csv`、`xls`、`excel`）→ Sheets；`/new/slides`（`slide`、`pptx`、`ppt`、`powerpoint`）→ Slides；`/new/pdf` → PDF；`/new/design` → Design；`/new/site`、`/new/app` → Web & App 的网站、App；`/new/text`（`txt`、`md`、`html`）→ Code & Text；以后 `/new/svg` → SVG 编辑器。
+     - 按格式起的别名决定第一次保存的格式：`pptx`/`ppt`/`powerpoint` 存 `.pptx`，`xlsx`/`xls`/`excel` 存 `.xlsx`，`docx`/`word` 存 `.docx`，`md` 以 Markdown 开始；`/new/slides` 等存 `.glad`。老格式（`.ppt`、`.xls`、`.doc`）只能另存为。
+     - Word、Excel、PowerPoint 只作网址别名（指明兼容），界面和页面标题不出现这些名称。
   8. 改完后分片并行跑全量 E2E；最后把 `~/githubprojects/gladoffice` 改名为 `~/githubprojects/gladoffice`（含仓库和工作树），复制 Claude 记忆到新路径，在新路径重开 Claude Code。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
   - 进度（2026-10-15）：3,369 个旧模板全部已有重做版（含本机 Codex 的 150 个、Dot 001–005）；目录共 4,479 个。剩余新增 3,529 个加补足 41 个，已交给 Dot 继续（交接包 `../dot-handoff-20261015/`，从批次 B87、交付 006 起）。
