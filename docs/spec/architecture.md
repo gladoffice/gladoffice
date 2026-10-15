@@ -257,7 +257,11 @@ never stall in Converting`.
   the shell shows its download progress (docs/spec/shell.md, Opening).
   `tools/check-web-build.mjs` checks every recorded size against the file on disk:
   `the preload list records each editor file's size`.
-- **Service worker.** It precaches the shell, caches editor chunks after first use (it
+- **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
+  dependencies, so the first visit can reopen Home and its used categories offline
+  even when the shelf loaded before the worker took control (`a loaded category can
+be searched again offline`). The shelf still executes only after first paint;
+  template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`), and

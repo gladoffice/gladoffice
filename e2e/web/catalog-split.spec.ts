@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
+import { createServer, request as httpRequest } from 'node:http'
+import type { AddressInfo } from 'node:net'
 
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
@@ -96,37 +98,65 @@ test('editor template panels load only their category scope', async ({ page }) =
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
 })
 
-test('a loaded category can be searched again offline', async ({ page, context }) => {
-  await page.goto('/')
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-    if (!navigator.serviceWorker.controller)
-      await new Promise<void>((resolve) =>
-        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
-          once: true,
+test('a loaded category can be searched again offline', async ({ page, baseURL, request }) => {
+  // A real unavailable origin preserves WebKit's service-worker navigation path.
+  const server = createServer((incoming, outgoing) => {
+    const upstream = httpRequest(
+      new URL(incoming.url!, baseURL),
+      { headers: incoming.headers },
+      (response) => {
+        outgoing.writeHead(response.statusCode!, response.headers)
+        response.pipe(outgoing)
+      },
+    )
+    upstream.on('error', () => {
+      outgoing.writeHead(502)
+      outgoing.end()
+    })
+    incoming.pipe(upstream)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  const stop = () =>
+    new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()))
+      server.closeAllConnections()
+    })
+  try {
+    await page.goto(origin)
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+      if (!navigator.serviceWorker.controller)
+        await new Promise<void>((resolve) =>
+          navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+            once: true,
+          }),
+        )
+    })
+    await openCategory(page)
+    await searchPosters(page)
+    const count = await gallery(page).getByTestId('template-count').textContent()
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const cache = await caches.open('gladoffice-templates')
+          const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
+          return (
+            paths.some((p) => p.endsWith('/catalog/poster.json')) &&
+            paths.some((p) => p.endsWith('/search/poster.json'))
+          )
         }),
       )
-  })
-  await openCategory(page)
-  await searchPosters(page)
-  const count = await gallery(page).getByTestId('template-count').textContent()
-  await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const cache = await caches.open('gladoffice-templates')
-        const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
-        return (
-          paths.some((p) => p.endsWith('/catalog/poster.json')) &&
-          paths.some((p) => p.endsWith('/search/poster.json'))
-        )
-      }),
-    )
-    .toBe(true)
-  await context.setOffline(true)
-  await page.reload()
-  await openCategory(page)
-  await searchPosters(page)
-  await expect(gallery(page).getByTestId('template-count')).toHaveText(count!)
+      .toBe(true)
+    await stop()
+    await expect(request.get(origin, { timeout: 5000 })).rejects.toThrow()
+    await page.reload()
+    await openCategory(page)
+    await searchPosters(page)
+    await expect(gallery(page).getByTestId('template-count')).toHaveText(count!)
+  } finally {
+    if (server.listening) await stop()
+  }
 })
 
 test('a failed category load can be retried', async ({ browser, baseURL }) => {
