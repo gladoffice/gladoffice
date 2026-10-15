@@ -71,7 +71,9 @@ test('an uncommitted Sheets cell draft marks the tab unsaved and protects reload
       frame
         .locator('body')
         .evaluate(() =>
-          (window as SheetsWindow).__gladofficeDebug?.univerAPI?.getActiveWorkbook().isCellEditing(),
+          (window as SheetsWindow).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .isCellEditing(),
         ),
     )
     .toBe(true)

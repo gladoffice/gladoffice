@@ -171,7 +171,9 @@ test('PDF image opacity saves partial alpha, prints faded and undoes to opaque',
   await frame.getByTestId('print-submit').click()
   await expect
     .poll(() =>
-      page.evaluate(() => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted),
+      page.evaluate(
+        () => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted,
+      ),
     )
     .toBe(1)
   const ink = await printedPixel(frame, center)

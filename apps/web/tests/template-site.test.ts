@@ -24,7 +24,9 @@ describe('template site build', () => {
     expect(allowTemplateImages(csp, 'https://tmpl0.gladoffice.com/')).toBe(
       "default-src 'self'; img-src 'self' data: blob: https://tmpl0.gladoffice.com; media-src 'self'",
     )
-    expect(() => allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/')).toThrow()
+    expect(() =>
+      allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/'),
+    ).toThrow()
   })
 
   it('writes every template, every picture and public headers', () => {

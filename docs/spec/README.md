@@ -17,7 +17,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                  |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations   |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process          |
-| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding     |
+| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding  |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                     |
 

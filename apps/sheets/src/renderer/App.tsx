@@ -1217,7 +1217,8 @@ export function App({
       runtime.univerAPI.Event.SheetEditEnded,
       () => {
         editingCellRef.current = false
-        if ('gladofficeWeb' in window) window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
+        if ('gladofficeWeb' in window)
+          window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
       },
     )
     const sheetDisposable = runtime.univerAPI.addEvent(

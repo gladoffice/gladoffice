@@ -263,8 +263,8 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
             getActiveSheet(): { getRange(a: string): { getValues(): unknown } }
           }
         }
-        const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } }).__gladofficeDebug
-          ?.univerAPI
+        const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } })
+          .__gladofficeDebug?.univerAPI
         return JSON.stringify(
           api?.getActiveWorkbook().getActiveSheet().getRange('A1:J40').getValues(),
         )

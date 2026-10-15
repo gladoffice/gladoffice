@@ -13,7 +13,10 @@ it.each([false, true] as const)(
   async (evict) => {
     await initXlsxWasm({
       module_or_path: readFileSync(
-        new URL('../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm', import.meta.url),
+        new URL(
+          '../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm',
+          import.meta.url,
+        ),
       ),
     })
     const engine = new XlsxEngine()

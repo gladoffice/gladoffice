@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { EmbeddedFont, EmbeddedFontLineMetrics } from '@gladoffice/docx-engine'
-import { noteEmbeddedFontsChanged, setEmbeddedLineMetrics } from '@gladoffice/docs-core/line-metrics'
+import {
+  noteEmbeddedFontsChanged,
+  setEmbeddedLineMetrics,
+} from '@gladoffice/docs-core/line-metrics'
 
 let active: FontFace[] = []
 let generation = 0

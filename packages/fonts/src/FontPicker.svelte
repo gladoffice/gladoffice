@@ -143,7 +143,9 @@
   // passed on the way (each is a download and a stylesheet change)
   $effect(() => {
     const families = visible.flatMap(({ row }) =>
-      row.kind === 'font' && row.group === 'gladoffice' && previewable(row.family) ? [row.family] : [],
+      row.kind === 'font' && row.group === 'gladoffice' && previewable(row.family)
+        ? [row.family]
+        : [],
     )
     const timer = setTimeout(
       () => families.filter((family) => loads(family)).forEach(ensurePreviewFont),

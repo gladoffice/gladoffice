@@ -533,9 +533,9 @@ describe('saving and the unsaved state', () => {
     flushSync()
     const file = await handle.save({ background: true })
     flushSync()
-    expect(parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements).toHaveLength(
-      1,
-    )
+    expect(
+      parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements,
+    ).toHaveLength(1)
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()

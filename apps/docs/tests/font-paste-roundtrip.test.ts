@@ -85,7 +85,9 @@ describe('fontAttrsFromFamilyChain', () => {
 
   it('skips internal GladOffice aliases even at the chain head', () => {
     expect(
-      fontAttrsFromFamilyChain("'GladOffice Songti SC','STSong','SimSun','Noto Serif CJK SC',serif"),
+      fontAttrsFromFamilyChain(
+        "'GladOffice Songti SC','STSong','SimSun','Noto Serif CJK SC',serif",
+      ),
     ).toEqual({ font: 'STSong' })
   })
 
@@ -95,7 +97,9 @@ describe('fontAttrsFromFamilyChain', () => {
       fontAscii: 'SomeCustomFont',
     })
     expect(
-      fontAttrsFromFamilyChain("'PT Serif Custom','Noto Serif CJK GO','GladOffice PUA Blank',serif"),
+      fontAttrsFromFamilyChain(
+        "'PT Serif Custom','Noto Serif CJK GO','GladOffice PUA Blank',serif",
+      ),
     ).toEqual({ font: 'PT Serif Custom', fontAscii: 'PT Serif Custom' })
   })
 

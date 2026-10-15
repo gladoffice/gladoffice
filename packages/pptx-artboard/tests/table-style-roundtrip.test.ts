@@ -270,7 +270,9 @@ describe('PowerPoint table style round trips', () => {
     const table = createTable()
     doc.pages[0]!.elements = [table]
     Object.assign(table, { styleId: { invalid: true }, pptxStyle: { cells: null } })
-    await expect(exportPptx(parseGladOfficeFile(serializeDoc(doc)))).resolves.toHaveProperty('bytes')
+    await expect(exportPptx(parseGladOfficeFile(serializeDoc(doc)))).resolves.toHaveProperty(
+      'bytes',
+    )
   })
   it('typing into an empty styled header retains its inherited text look', async () => {
     const bytes = await fixture({ id: CUSTOM, style: custom() })

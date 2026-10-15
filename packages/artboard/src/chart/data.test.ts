@@ -58,7 +58,8 @@ describe('gladoffice keeps charts and drops malformed data', () => {
     c.legend = 'sideways'
     c.palette = 'neon'
     c.title = { html: '<b>x</b>' }
-    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement).chart
+    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement)
+      .chart
     expect(fixed.series[0]!.values).toEqual([null, null, 3, null])
     expect(fixed.series[0]!.color).toBeUndefined()
     expect(fixed.legend).toBe('bottom')

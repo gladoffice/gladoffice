@@ -107,7 +107,9 @@ const origin = `http://127.0.0.1:${server.address().port}`
 const measurements = []
 try {
   for (const profile of profiles) {
-    const bytes = await readFile(path.join(root, 'profiles', profile, 'gladoffice_xlsx_wasm_bg.wasm'))
+    const bytes = await readFile(
+      path.join(root, 'profiles', profile, 'gladoffice_xlsx_wasm_bg.wasm'),
+    )
     const samples = []
     let version
     for (let trial = 0; trial < trials; trial++) {

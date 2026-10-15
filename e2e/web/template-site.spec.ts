@@ -94,7 +94,10 @@ test.beforeEach(async ({ page, baseURL }) => {
 })
 
 test('the template site serves templates and pictures to the main site', async ({ request }) => {
-  test.skip(!templateSite, 'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)')
+  test.skip(
+    !templateSite,
+    'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)',
+  )
   for (const path of [`${firstId}.json`, `img/${firstPicture}`]) {
     const response = await request.get(new URL(path, site).href)
     expect(response.status(), path).toBe(200)

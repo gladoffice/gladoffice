@@ -171,8 +171,8 @@ sorted by name and removed on its own`.
   | xlsx                                                               | Sheets      |
   | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
   | pdf                                                                | PDF         |
-  | gladoffice (`kind` deck)                                              | Slides      |
-  | gladoffice (any other kind: design, site, app)                        | Design      |
+  | gladoffice (`kind` deck)                                           | Slides      |
+  | gladoffice (any other kind: design, site, app)                     | Design      |
   | md, txt, html, htm, svg, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
 
   Any other text file opens in Code & Text. Binary files that no editor supports are

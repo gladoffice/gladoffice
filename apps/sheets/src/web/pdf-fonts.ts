@@ -30,7 +30,12 @@ import caladeaBold from '@gladoffice/docs/src/renderer/fonts/Caladea-Bold.ttf?ur
 import caladeaItalic from '@gladoffice/docs/src/renderer/fonts/Caladea-Italic.ttf?url'
 import caladeaBoldItalic from '@gladoffice/docs/src/renderer/fonts/Caladea-BoldItalic.ttf?url'
 import { metricCompatible, sfntBytes, type SfntResult } from '@gladoffice/fonts'
-import { faceLoader, type FaceChooser, type FaceLoader, type FaceSource } from '@gladoffice/pdf-text'
+import {
+  faceLoader,
+  type FaceChooser,
+  type FaceLoader,
+  type FaceSource,
+} from '@gladoffice/pdf-text'
 
 type Family = readonly [regular: string, bold: string, italic: string, boldItalic: string]
 

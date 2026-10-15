@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import type { AgentStreamCallbacks, AgentStreamRequest, AgentTransport } from '@gladoffice/agent-core'
+import type {
+  AgentStreamCallbacks,
+  AgentStreamRequest,
+  AgentTransport,
+} from '@gladoffice/agent-core'
 import { DOC_MAX_CHARS } from '../src/ai/doc-writer'
 import { createDocWriterController, type DocWriterSnapshot } from '../src/ai/doc-writer-controller'
 

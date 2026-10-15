@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isTextFile, type DesignBlank, type EditorKind, type OfficeFile } from '@gladoffice/platform'
+import {
+  isTextFile,
+  type DesignBlank,
+  type EditorKind,
+  type OfficeFile,
+} from '@gladoffice/platform'
 
 export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
 

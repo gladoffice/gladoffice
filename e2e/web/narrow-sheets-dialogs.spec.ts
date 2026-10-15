@@ -35,8 +35,8 @@ async function openSheet(page: Page) {
 // Select cells and read results through the live grid facade; every tested operation uses the UI.
 async function workbook(frame: FrameLocator, source: string) {
   return frame.locator('body').evaluate((_, source) => {
-    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: unknown } }).__gladofficeDebug
-      ?.univerAPI
+    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: unknown } })
+      .__gladofficeDebug?.univerAPI
     return new Function('api', source)(api) as unknown
   }, source)
 }

@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createImage, createPage, type ImageElement } from '@gladoffice/artboard/model'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  type ImageElement,
+} from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx } from '../src/index'
 

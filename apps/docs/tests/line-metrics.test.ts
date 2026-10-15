@@ -894,7 +894,9 @@ describe('cssFontFamily', () => {
       expect(cssFontFamily('Noto Sans CJK SC')).toMatch(
         /'GladOffice Batang','GladOffice Serif KR',serif$/,
       )
-      expect(cssDualFontFamily('Calibri', 'Noto Sans CJK SC')).toMatch(/'GladOffice Serif KR',serif$/)
+      expect(cssDualFontFamily('Calibri', 'Noto Sans CJK SC')).toMatch(
+        /'GladOffice Serif KR',serif$/,
+      )
       stubCanvas(['Source Han Sans CN'])
       expect(cssFontFamily('Source Han Sans CN')).not.toContain('GladOffice Serif KR')
     })

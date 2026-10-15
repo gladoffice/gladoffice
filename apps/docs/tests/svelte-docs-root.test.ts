@@ -3,7 +3,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { setActiveSubEditor, notifySubEditorState } from '@gladoffice/docs-core/editor/active-editor'
+import {
+  setActiveSubEditor,
+  notifySubEditorState,
+} from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
@@ -161,7 +164,8 @@ it('Docs Svelte root retains direct print preview and the complete migrated cont
 it('Docs runtime import graph is free of React and releases its automation hook', async () => {
   const { target, controller, dispose } = await ui()
   expect(target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
-  const hook = () => (window as unknown as { __gladofficeDocs?: { editor: unknown } }).__gladofficeDocs
+  const hook = () =>
+    (window as unknown as { __gladofficeDocs?: { editor: unknown } }).__gladofficeDocs
   expect(hook()?.editor).toBe(controller.editor)
   await dispose()
   cleanups.pop()

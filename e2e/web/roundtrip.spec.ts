@@ -129,7 +129,9 @@ for (const item of [
     await closeActive(page)
     await openFile(page, saved.path)
     const reopened = await editor(page, item.kind)
-    await expect(reopened.locator(item.selector).first()).toContainText('GladOffice browser roundtrip')
+    await expect(reopened.locator(item.selector).first()).toContainText(
+      'GladOffice browser roundtrip',
+    )
   })
 }
 

@@ -97,7 +97,9 @@ test('an editor can ask the shell for a new document', async ({ page }) => {
   await docs
     .locator('body')
     .evaluate(() =>
-      window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'sheets' } })),
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-new-request', { detail: { kind: 'sheets' } }),
+      ),
     )
   await editor(page, 'sheets')
   await expect(page.locator('.tab')).toHaveCount(2)

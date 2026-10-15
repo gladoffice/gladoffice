@@ -76,7 +76,9 @@ test('Docs print browser preserves ranges and cancellation without changing cont
   await range.fill('3')
   await expect(dialog.getByRole('button', { name: 'Print', exact: true })).toBeDisabled()
   await range.fill('2')
-  const notice = page.locator('#notices .notice').filter({ hasText: 'A GladOffice update is ready.' })
+  const notice = page
+    .locator('#notices .notice')
+    .filter({ hasText: 'A GladOffice update is ready.' })
   if (await notice.isVisible())
     await notice.getByRole('button', { name: 'Dismiss notification' }).click()
   await dialog.getByRole('button', { name: 'Print', exact: true }).click()

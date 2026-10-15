@@ -71,8 +71,8 @@ test('an editor never pulls focus out of an open shell menu', async ({ page }) =
 /** Runs `script` against the live workbook through the grid's debug API (on in tests). */
 const withWorkbook = (frame: FrameLocator, script: string) =>
   frame.locator('body').evaluate((_, source) => {
-    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: unknown } }).__gladofficeDebug
-      ?.univerAPI
+    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: unknown } })
+      .__gladofficeDebug?.univerAPI
     return new Function('api', source)(api) as unknown
   }, script)
 

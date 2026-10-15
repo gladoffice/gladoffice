@@ -210,7 +210,9 @@ describe('audit log', () => {
     expect(auditLogPath({ GLADOFFICE_CONFIG_DIR: join('cfg', 'gladoffice') })).toBe(
       join('cfg', 'gladoffice', 'cli-audit.jsonl'),
     )
-    expect(auditLogPath({ HOME: join('home', 'u') })).toMatch(/[\\/]gladoffice[\\/]cli-audit\.jsonl$/)
+    expect(auditLogPath({ HOME: join('home', 'u') })).toMatch(
+      /[\\/]gladoffice[\\/]cli-audit\.jsonl$/,
+    )
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: 'off' })).toBeNull()
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: '/x/y.jsonl' })).toBe('/x/y.jsonl')
   })

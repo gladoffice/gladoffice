@@ -12,7 +12,11 @@
     type HeadingRef,
     type HeadingStyles,
   } from '@gladoffice/docs-core/editor/headings'
-  import { HIGHLIGHT_CAP, RESULTS_LIST_CAP, type FindMatch } from '@gladoffice/docs-core/editor/find'
+  import {
+    HIGHLIGHT_CAP,
+    RESULTS_LIST_CAP,
+    type FindMatch,
+  } from '@gladoffice/docs-core/editor/find'
   import {
     buildHeadingTree,
     deleteHeadingSubtree,

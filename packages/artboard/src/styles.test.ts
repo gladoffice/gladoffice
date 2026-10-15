@@ -16,7 +16,8 @@ describe('the artboard stylesheet', () => {
     root.walkRules((rule) => {
       if (rule.parent?.type === 'atrule' && /keyframes$/.test((rule.parent as postcss.AtRule).name))
         return
-      for (const sel of rule.selectors) if (!sel.startsWith('.gladoffice-artboard')) outside.push(sel)
+      for (const sel of rule.selectors)
+        if (!sel.startsWith('.gladoffice-artboard')) outside.push(sel)
     })
     const globals: string[] = []
     root.walkAtRules((at) => {

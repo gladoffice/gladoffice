@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { platform, type EditorContext, type EditorHandle, type EditorKind } from '@gladoffice/platform'
+import {
+  platform,
+  type EditorContext,
+  type EditorHandle,
+  type EditorKind,
+} from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { captureEditor } from './capture-editor'
@@ -196,7 +201,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       applyDocumentLanguage(data.lang)
       handle?.setLang?.(data.lang)
       // GenOffice renderers listen through their desktop-API language hooks.
-      window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }))
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }),
+      )
     } else if (data.type === 'ai') agentEndpoint.setAi(data.available)
     else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {

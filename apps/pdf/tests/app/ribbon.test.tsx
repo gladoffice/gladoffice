@@ -19,7 +19,9 @@ describe('Ribbon', () => {
     for (const label of ['Home', 'Convert', 'Review', 'Forms', 'Protect', 'Page Layout']) {
       expect(screen.getByRole('tab', { name: label })).toBeInTheDocument();
     }
-    expect(screen.getByRole('button', { name: 'File' })).toHaveClass('gladoffice-file-menu-trigger');
+    expect(screen.getByRole('button', { name: 'File' })).toHaveClass(
+      'gladoffice-file-menu-trigger',
+    );
     fireEvent.click(screen.getByRole('tab', { name: 'Review' }));
     expect(useViewStore.getState().tab).toBe('review');
     expect(screen.getByText('Sticky note')).toBeInTheDocument();

@@ -167,7 +167,9 @@ test('PDF night display inverts only the screen: saved bytes and printed pixels 
   await frame.getByTestId('print-submit').click()
   await expect
     .poll(() =>
-      page.evaluate(() => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted),
+      page.evaluate(
+        () => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted,
+      ),
     )
     .toBe(1)
   expect((await printedPixel(frame, { x: 500, y: 100 })).slice(0, 3)).toEqual([255, 255, 255])

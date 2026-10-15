@@ -19,10 +19,10 @@
 | `packages/i18n`           | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
 | `packages/office-convert` | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                | Apache-2.0              |
 | `packages/pdf-text`       | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                     | Apache-2.0              |
-| `packages/fonts`          | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                              | Apache-2.0              |
+| `packages/fonts`          | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                           | Apache-2.0              |
 | `packages/ai-web`         | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
 | `packages/agent-core`     | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`            | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
+| `packages/cli`            | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                               | Apache-2.0 + MIT |
 | `packages/markdown-docx`  | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                   | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
 | `apps/desktop`            | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
@@ -412,21 +412,21 @@ imports `@gladoffice/ui/<subpath>`, never the root barrel.** Each subpath below,
 everything it imports, is free of React and of the barrel
 (`packages/ui/tests/react-free-subpaths.test.ts`):
 
-| Subpath                                                | Contents                                                                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `@gladoffice/ui/svelte/Dropdown.svelte`                   | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
-| `@gladoffice/ui/svelte/MenuSelect.svelte`                 | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
-| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`         | Font name and size box; Enter or clicking away commits, Escape reverts                |
-| `@gladoffice/ui/svelte/ColorPicker.svelte`                | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
-| `@gladoffice/ui/svelte/ColorDropdown.svelte`              | Colour tool or well with the palette, optionally an Excel split button                |
-| `@gladoffice/ui/svelte/menu`                              | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
-| `@gladoffice/ui/FileMenu.svelte`                          | The shared File menu                                                                  |
-| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color-palette`                            | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
-| `@gladoffice/ui/shape-library`                            | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
-| `@gladoffice/ui/shape-clip`                               | `shapeClipCss`                                                                        |
-| `@gladoffice/ui/symbol-fonts`                             | `isSymbolFontFamily`                                                                  |
-| `@gladoffice/ui/wheel-zoom`                               | Wheel zoom and paging classifiers                                                     |
+| Subpath                                                      | Contents                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
+| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
+| `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
+| `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
+| `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
+| `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
+| `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
+| `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
+| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`                                                                        |
+| `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
+| `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |
 
 The Svelte controls carry no strings and no app context: every label comes in as a

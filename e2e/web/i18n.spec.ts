@@ -79,7 +79,9 @@ test('a chosen language switches live and is remembered', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
   // Any reload would reset this marker.
-  await page.evaluate(() => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1))
+  await page.evaluate(
+    () => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1),
+  )
   await chooseLanguage(page, 'Deutsch')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Kostenloses Office direkt im Browser, ohne Konto, ohne Tracking.',
@@ -216,7 +218,9 @@ test('Sheets chrome follows language and theme live', async ({ page }) => {
   await fallbackFileApis(page)
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')
-  await page.evaluate(() => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1))
+  await page.evaluate(
+    () => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1),
+  )
   await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const tabs = frame.locator('.ribbon-tabs')

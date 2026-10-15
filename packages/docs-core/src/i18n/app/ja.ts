@@ -546,7 +546,8 @@ export const ja = {
     '「{name}」はパスワードで保護されています。開くにはパスワードを入力してください。',
   appOpenPwdPlaceholder: '読み取りパスワードを入力',
   appDocsPasswordCancelled: '文書を開きませんでした。開くにはパスワードが必要です。',
-  appDocsEncryptionUnsupported: 'このWordファイルはGladOfficeで開けない暗号化方式を使用しています。',
+  appDocsEncryptionUnsupported:
+    'このWordファイルはGladOfficeで開けない暗号化方式を使用しています。',
   appDocsSavedWithoutPassword:
     '{format}ファイルはパスワードなしで保存されました。パスワードを保持できるのはWord形式のみです。',
   appDocsStillOpening:

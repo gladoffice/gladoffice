@@ -184,7 +184,9 @@ test('a workbook naming a GladOffice font prints in that font', async ({ page })
   await expect.poll(() => printed.locator('.sheet-page').count()).toBeGreaterThan(0)
   const cell = printed.locator('.sheet-page td', { hasText: 'GladOffice' }).first()
   expect(await cell.evaluate((td) => getComputedStyle(td).fontFamily)).toMatch(/^"?Pacifico/)
-  expect(await printed.evaluate(() => document.fonts.check('16px Pacifico', 'GladOffice'))).toBe(true)
+  expect(await printed.evaluate(() => document.fonts.check('16px Pacifico', 'GladOffice'))).toBe(
+    true,
+  )
   // the face that drew it is our own file, declared in the frame
   expect(
     await printed.evaluate(() =>

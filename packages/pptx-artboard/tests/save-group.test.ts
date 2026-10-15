@@ -12,7 +12,13 @@ import {
   type MediaElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { addMedia, elementSpid, groupChildSlices, openPptx, savePptx } from '@gladoffice/pptx-engine'
+import {
+  addMedia,
+  elementSpid,
+  groupChildSlices,
+  openPptx,
+  savePptx,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { scaleRunSizes } from '../../artboard/src/text/runs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'

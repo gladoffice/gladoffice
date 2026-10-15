@@ -17,7 +17,9 @@
       "@gladoffice/pdf-text": ["../../packages/pdf-text/src/index.ts"],
       "@gladoffice/office-convert": ["../../packages/office-convert/src/index.ts"],
       "@gladoffice/docs-core/*": ["../../packages/docs-core/src/*"],
-      "@gladoffice/pptx-render/preset-geometry": ["../../packages/pptx-render/src/preset-geometry.ts"],
+      "@gladoffice/pptx-render/preset-geometry": [
+        "../../packages/pptx-render/src/preset-geometry.ts"
+      ],
       "@gladoffice/ui/*": ["../../packages/ui/src/*"],
       "@gladoffice/ui": ["../../packages/ui/src/index.ts"]
     }

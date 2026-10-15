@@ -3,7 +3,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { PHASED_APPEND, touchesStreamingTail } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import {
+  PHASED_APPEND,
+  touchesStreamingTail,
+} from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
 import {
   PHASED_MIN_BLOCKS,

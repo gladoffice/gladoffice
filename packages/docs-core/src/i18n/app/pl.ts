@@ -527,7 +527,8 @@ export const pl = {
   appOpenPwdBody: '„{name}” jest chroniony hasłem. Wprowadź hasło, aby go otworzyć.',
   appOpenPwdPlaceholder: 'Wprowadź hasło otwarcia',
   appDocsPasswordCancelled: 'Dokument nie został otwarty: wymagane jest jego hasło.',
-  appDocsEncryptionUnsupported: 'Ten plik Word używa szyfrowania nieobsługiwanego przez GladOffice.',
+  appDocsEncryptionUnsupported:
+    'Ten plik Word używa szyfrowania nieobsługiwanego przez GladOffice.',
   appDocsSavedWithoutPassword:
     'Plik {format} zapisano bez hasła: tylko formaty Word pozwalają je zachować.',
   appDocsStillOpening:

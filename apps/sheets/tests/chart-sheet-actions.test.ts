@@ -2,7 +2,10 @@
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { afterEach, expect, it } from 'vitest'
-import { applyCellEditsToXlsx, readBasicWorkbook } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  applyCellEditsToXlsx,
+  readBasicWorkbook,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,

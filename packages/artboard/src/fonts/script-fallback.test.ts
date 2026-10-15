@@ -31,7 +31,9 @@ function design(...texts: [string, string, number?][]) {
 }
 
 const declared = () =>
-  [...document.querySelectorAll('style[data-gladoffice-fonts]')].map((s) => s.textContent).join('\n')
+  [...document.querySelectorAll('style[data-gladoffice-fonts]')]
+    .map((s) => s.textContent)
+    .join('\n')
 
 // WOFF2 decoding and the subsetter's wasm take seconds when the suite runs in parallel
 describe('script fallback', { timeout: 30_000 }, () => {

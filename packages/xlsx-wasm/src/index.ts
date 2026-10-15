@@ -138,7 +138,10 @@ export class XlsxWorkerClient {
     if (this.worker) return this.worker
     const worker =
       this.options.workerFactory?.() ??
-      new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'gladoffice-xlsx' })
+      new Worker(new URL('./worker.ts', import.meta.url), {
+        type: 'module',
+        name: 'gladoffice-xlsx',
+      })
     worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
       if (worker !== this.worker) return
       const response = event.data
