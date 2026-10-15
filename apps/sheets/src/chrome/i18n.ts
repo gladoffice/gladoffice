@@ -23,7 +23,7 @@ export function translator(lang: Lang): Translate {
     const text = own[key]
     return text === undefined
       ? translateSheets(lang, key as SheetsKey, params)
-      : format(platformShortcuts(text), params)
+      : format(platformShortcuts(text, lang), params)
   }
 }
 

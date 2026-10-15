@@ -233,7 +233,7 @@ export const es = {
   appAcOrdinals: 'Ordinales (1st) en superíndice',
   appAcCapitalize: 'Poner en mayúscula la primera letra de una oración',
   appAcRestore: 'Restaurar valores predeterminados',
-  appAcUndoHint: 'Pulsa Backspace justo después de una corrección para deshacerla.',
+  appAcUndoHint: 'Pulsa Retroceso justo después de una corrección para deshacerla.',
   appAcPasteHeading: 'Pegar',
   appAcPasteFromOther: 'Pegar desde otros programas:',
   appPrefsTitle: 'Preferencias',
@@ -450,7 +450,7 @@ export const es = {
   appWholeWord: 'Solo palabras completas',
   appNoResults: 'Sin resultados',
   appPrevMatch: 'Anterior (Shift+Enter)',
-  appNextMatch: 'Siguiente (Enter)',
+  appNextMatch: 'Siguiente (Entrar)',
   appCloseEsc: 'Cerrar (Esc)',
   appReplacePlaceholder: 'Reemplazar con',
   appReplace: 'Reemplazar',
@@ -533,7 +533,6 @@ export const es = {
     'El documento aún se está abriendo. Vuelve a intentar guardarlo cuando termine de cargarse.',
   appDocsClosed: 'Este documento está cerrado.',
   appDocsSaveAsUnsupported: 'Docs no puede guardar como {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'El documento cambió mientras se guardaba. Vuelve a guardarlo.',
   appDocsSaveNotReady: 'El documento aún no está listo para guardarse.',
   appDocsFormatMismatch:

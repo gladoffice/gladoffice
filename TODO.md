@@ -64,7 +64,7 @@
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
 - [ ] 桌面版（你决定暂缓）：恢复时在当前代码上重打 deb，安装后双击一个 .docx 打开、编辑、保存，确认原地保存和文件关联。
-- [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。审校时统一了快捷键名（法语、德语改用 Shift、Esc、Enter、Ctrl，不再用 Maj、Échap、Eingabetaste、Strg）和纸张名（法语统一为 Letter），请母语者确认。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
+- [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。快捷键名和法语纸张名已按你的决定修正（2026-10-15）：核对 21 种界面语言的微软 Office 惯例，共用转换器按当前语言显示键名，法语恢复 Maj、Échap、Entrée，德语恢复 Strg、Umschalt、Eingabetaste，Mac 的 ⌘⇧⌥ 保留；印地语和马来语的微软帮助页转向英文，沿用英文键名。法语 Letter 改为 Lettre US，设计预设的 Document Letter 和 Docs 纸张选项一并修好；已删除 19 处过期翻译注释。4194 端口 Chromium 的 i18n 用例 13 条通过（中文首次打开超时，单独重跑通过，偶发）。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
 
 ## 待做
 

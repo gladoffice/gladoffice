@@ -10,6 +10,7 @@ export const ar = {
   ribbonTabInsert: 'إدراج',
   ribbonTabDraw: 'رسم',
   ribbonTabDesign: 'تصميم',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'تخطيط',
   ribbonTabReferences: 'مراجع',
   ribbonTabReview: 'مراجعة',

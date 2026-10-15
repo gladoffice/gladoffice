@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { t } from '../i18n'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays } from './overlays.svelte'
 
   let menuNode = $state<HTMLElement>()
@@ -168,7 +169,9 @@
         >
           <span>{item.label}</span>
           {#if item.shortcut}
-            <span class="text-[11px] tabular-nums text-ink-400">{item.shortcut}</span>
+            <span class="text-[11px] tabular-nums text-ink-400"
+              >{platformShortcuts(item.shortcut, locale.current)}</span
+            >
           {/if}
         </button>
       {/if}

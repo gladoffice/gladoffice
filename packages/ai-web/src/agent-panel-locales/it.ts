@@ -50,7 +50,7 @@ export default {
   tools: 'Attività degli strumenti',
   toolRunning: 'Esecuzione di {name}…',
   toolFailed: 'Errore dello strumento',
-  keyboardHint: 'Enter per inviare · Shift+Enter per una nuova riga · Esc per interrompere',
+  keyboardHint: 'Invio per inviare · Shift+Enter per una nuova riga · Esc per interrompere',
   noSaveNote: 'Le modifiche dell’AI non vengono salvate automaticamente.',
   copyReply: 'Copia risposta',
   copied: 'Copiato',

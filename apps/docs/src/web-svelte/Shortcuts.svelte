@@ -14,7 +14,7 @@
       id: def.id,
       group: def.group,
       label: t(def.labelKey) + (def.labelSuffix ?? ''),
-      keys: shortcutKeys(def),
+      keys: shortcutKeys(def, undefined, lang),
     })).filter(
       (row) =>
         !needle ||

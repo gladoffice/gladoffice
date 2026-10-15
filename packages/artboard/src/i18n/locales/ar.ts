@@ -292,7 +292,7 @@ export default {
   'Shift + drag': 'Shift + سحب',
   'Ctrl + drag': 'Ctrl + سحب',
   'Ctrl + scroll / pinch': 'Ctrl + تمرير / قرص',
-  'Space + drag / two fingers': 'Space + سحب / إصبعان',
+  'Space + drag / two fingers': 'مفتاح المسافة + سحب / إصبعان',
   'Animate…': 'تحريك…',
   HTML: 'HTML',
   SVG: 'SVG',

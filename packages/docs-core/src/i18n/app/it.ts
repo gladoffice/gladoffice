@@ -449,7 +449,7 @@ export const it = {
   appWholeWord: 'Solo parole intere',
   appNoResults: 'Nessun risultato',
   appPrevMatch: 'Precedente (Shift+Enter)',
-  appNextMatch: 'Successivo (Enter)',
+  appNextMatch: 'Successivo (Invio)',
   appCloseEsc: 'Chiudi (Esc)',
   appReplacePlaceholder: 'Sostituisci con',
   appReplace: 'Sostituisci',
@@ -533,7 +533,6 @@ export const it = {
     'Il documento è ancora in apertura. Riprova a salvare quando sarà stato caricato.',
   appDocsClosed: 'Questo documento è chiuso.',
   appDocsSaveAsUnsupported: 'Docs non può salvare come {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Il documento è cambiato durante il salvataggio. Salva di nuovo.',
   appDocsSaveNotReady: 'Il documento non è ancora pronto per il salvataggio.',
   appDocsFormatMismatch:

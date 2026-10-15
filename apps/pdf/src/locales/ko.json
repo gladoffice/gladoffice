@@ -858,7 +858,7 @@
     "crop": "이미지 자르기",
     "cutout": "배경 제거",
     "opacity": "이미지 불투명도",
-    "cropHint": "자르기 핸들을 드래그하거나 방향키를 사용하세요. Enter로 적용하고 Escape로 취소합니다.",
+    "cropHint": "자르기 핸들을 드래그하거나 방향키를 사용하세요. Enter로 적용하고 Esc로 취소합니다.",
     "preview": "이미지 미리 보기",
     "cropSelection": "자르기 영역",
     "topLeft": "왼쪽 위 자르기 핸들",

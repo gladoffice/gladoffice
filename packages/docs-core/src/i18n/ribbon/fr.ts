@@ -11,6 +11,7 @@ export const fr = {
   ribbonTabInsert: 'Insertion',
   ribbonTabDraw: 'Dessin',
   ribbonTabDesign: 'Création',
+  ribbonPaperLetter: 'Lettre US',
   ribbonTabLayout: 'Mise en page',
   ribbonTabReferences: 'Références',
   ribbonTabReview: 'Révision',
@@ -38,9 +39,9 @@ export const fr = {
   ribbonRotateLeft: 'Rotation 90° à gauche',
   ribbonFlipH: 'Retourner horizontalement',
   ribbonFlipV: 'Retourner verticalement',
-  ribbonCropTip: 'Rogner l’image (faites glisser les poignées, Enter pour confirmer)',
+  ribbonCropTip: 'Rogner l’image (faites glisser les poignées, Entrée pour confirmer)',
   ribbonCropHint:
-    'Faites glisser les poignées ou déplacez le cadre pour choisir la zone à conserver ; Enter pour appliquer, Esc pour annuler',
+    'Faites glisser les poignées ou déplacez le cadre pour choisir la zone à conserver ; Entrée pour appliquer, Échap pour annuler',
   ribbonReplacePicture: "Remplacer l'image",
   ribbonReplacePictureTip: "Remplacer l'image en conservant sa taille et son habillage actuels",
   ribbonResetSize: 'Rétablir la taille',
@@ -72,9 +73,9 @@ export const fr = {
   ribbonCutTip: 'Couper (⌘X)',
   ribbonCopyTip: 'Copier (⌘C)',
   ribbonPainterTip:
-    'Reproduire la mise en forme : cliquez pour l’appliquer une fois, double-cliquez pour la maintenir active jusqu’à Esc',
+    'Reproduire la mise en forme : cliquez pour l’appliquer une fois, double-cliquez pour la maintenir active jusqu’à Échap',
   ribbonPainterActiveTip:
-    'Reproduction de la mise en forme activée : cliquez sur un mot ou faites glisser sur le texte pour l’appliquer (Esc ou nouveau clic pour annuler)',
+    'Reproduction de la mise en forme activée : cliquez sur un mot ou faites glisser sur le texte pour l’appliquer (Échap ou nouveau clic pour annuler)',
   ribbonCopyFormat: 'Copier la mise en forme',
   ribbonPasteFormat: 'Coller la mise en forme',
   ribbonGroupClipboard: 'Presse-papiers',
@@ -819,7 +820,7 @@ export const fr = {
     'Mode Plan : afficher uniquement la hiérarchie des titres ; les titres restent modifiables',
   ribbonReadMode: 'Mode Lecture',
   ribbonReadModeTip:
-    'Mode Lecture : masquer le ruban pour une lecture concentrée, appuyez sur Esc pour quitter',
+    'Mode Lecture : masquer le ruban pour une lecture concentrée, appuyez sur Échap pour quitter',
   ribbonPagePreview: 'Aperçu des pages',
   ribbonPagePreviewTip:
     'Aperçu des pages : pagination à la taille réelle, avec en-tête, pied de page et numéro de chaque page (lecture seule)',

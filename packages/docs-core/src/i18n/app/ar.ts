@@ -518,7 +518,6 @@ export const ar = {
   appDocsStillOpening: 'لا يزال المستند قيد الفتح. حاول الحفظ مرة أخرى بعد اكتمال تحميله.',
   appDocsClosed: 'هذا المستند مغلق.',
   appDocsSaveAsUnsupported: 'لا يستطيع محرر المستندات الحفظ بصيغة {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
   appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
   appDocsFormatMismatch: 'يشير اسم الملف إلى {format}، لكن محتواه بتنسيق Word مختلف.',

@@ -448,7 +448,7 @@ export const ru = {
   appWholeWord: 'Только слово целиком',
   appNoResults: 'Нет результатов',
   appPrevMatch: 'Назад (Shift+Enter)',
-  appNextMatch: 'Далее (Enter)',
+  appNextMatch: 'Далее (Ввод)',
   appCloseEsc: 'Закрыть (Esc)',
   appReplacePlaceholder: 'Заменить на',
   appReplace: 'Заменить',
@@ -531,7 +531,6 @@ export const ru = {
   appDocsStillOpening: 'Документ ещё открывается. Попробуйте сохранить снова после его загрузки.',
   appDocsClosed: 'Этот документ закрыт.',
   appDocsSaveAsUnsupported: 'Редактор документов не может сохранить файл в формате {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Документ изменился во время сохранения. Сохраните его ещё раз.',
   appDocsSaveNotReady: 'Документ ещё не готов к сохранению.',
   appDocsFormatMismatch:

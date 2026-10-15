@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest'
-import { LANGS } from '@gladoffice/i18n'
+import { LANGS, platformShortcuts } from '@gladoffice/i18n'
+import { KEY_NAMES } from '../../i18n/src/key-names'
 import { agentPanelEnglish, type AgentPanelStrings } from '../src/agent-panel-strings'
 
 const modules = import.meta.glob<{ default: AgentPanelStrings }>('../src/agent-panel-locales/*.ts')
@@ -42,13 +43,14 @@ describe('shared AI panel dictionaries', () => {
     },
   )
 
-  it.each(languages)('preserves shortcut keys in %s', async (language) => {
+  it.each(languages)('uses Office key names and canonical chords in %s', async (language) => {
     const { default: dictionary } = await modules[`../src/agent-panel-locales/${language}.ts`]()
-    expect(dictionary.keyboardHint.match(/Shift\+Enter|Enter|Esc/g)).toEqual([
-      'Enter',
-      'Shift+Enter',
-      'Esc',
-    ])
+    expect(dictionary.keyboardHint).toContain('Shift+Enter')
+    const hint = platformShortcuts(dictionary.keyboardHint, language, false)
+    const keys = KEY_NAMES[language]
+    expect(hint).toContain(`${keys.Shift}+${keys.Enter}`)
+    expect(hint).toContain(keys.Esc)
+    expect(hint.split(keys.Enter)).toHaveLength(3)
   })
 
   it.each(['zh', 'zh-TW', 'ja'])('avoids spaces at script boundaries in %s', async (language) => {

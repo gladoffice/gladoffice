@@ -858,7 +858,7 @@
     "crop": "Recadrer l’image",
     "cutout": "Supprimer l’arrière-plan",
     "opacity": "Opacité de l’image",
-    "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Enter applique ; Escape annule.",
+    "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Entrée pour appliquer ; Échap pour annuler.",
     "preview": "Aperçu de l’image",
     "cropSelection": "Zone de recadrage",
     "topLeft": "Poignée de recadrage en haut à gauche",
@@ -886,7 +886,7 @@
     "orientation": "Orientation",
     "portrait": "Portrait",
     "landscape": "Paysage",
-    "letter": "Letter",
+    "letter": "Lettre US",
     "legal": "Legal",
     "formsHint": "Dans le résultat, les champs de formulaire deviennent du contenu de page. Le document source conserve ses champs modifiables."
   },

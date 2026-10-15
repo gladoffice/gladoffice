@@ -157,7 +157,7 @@ export const de = {
   dlgSlicerRemove: 'Datenschnitt entfernen (alle Elemente wiederherstellen)',
   dlgTimelineInsertTitle: 'Zeitachse einfügen',
   dlgTimelinePickNote:
-    'Wählen Sie ein Datumsfeld; klicken Sie auf Monate (Shift+Klick erweitert den Bereich), um die PivotTable nach Datumsbereich zu filtern.',
+    'Wählen Sie ein Datumsfeld; klicken Sie auf Monate (Umschalt+Klick erweitert den Bereich), um die PivotTable nach Datumsbereich zu filtern.',
   dlgTimelineAria: 'Zeitachse {name}',
   dlgTimelineClear: 'Filter löschen (alles anzeigen)',
   dlgTimelineRemove: 'Zeitachse entfernen (alle Elemente wiederherstellen)',

@@ -538,7 +538,6 @@ export const nl = {
     'Het document wordt nog geopend. Probeer opnieuw op te slaan zodra het is geladen.',
   appDocsClosed: 'Dit document is gesloten.',
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Het document is gewijzigd tijdens het opslaan. Sla opnieuw op.',
   appDocsSaveNotReady: 'Het document is nog niet klaar om te worden opgeslagen.',
   appDocsFormatMismatch:

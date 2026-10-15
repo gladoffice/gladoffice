@@ -10,6 +10,7 @@ export const pl = {
   ribbonTabInsert: 'Wstawianie',
   ribbonTabDraw: 'Rysowanie',
   ribbonTabDesign: 'Projektowanie',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Układ',
   ribbonTabReferences: 'Odwołania',
   ribbonTabReview: 'Recenzja',

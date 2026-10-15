@@ -858,7 +858,7 @@
     "crop": "裁剪图像",
     "cutout": "移除背景",
     "opacity": "图像不透明度",
-    "cropHint": "拖动裁剪手柄或使用方向键。Enter应用；Escape取消。",
+    "cropHint": "拖动裁剪手柄或使用方向键。Enter应用；Esc取消。",
     "preview": "图像预览",
     "cropSelection": "裁剪选区",
     "topLeft": "左上裁剪手柄",

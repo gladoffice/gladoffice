@@ -858,7 +858,7 @@
     "crop": "Bild zuschneiden",
     "cutout": "Hintergrund entfernen",
     "opacity": "Bilddeckkraft",
-    "cropHint": "Ziehen Sie die Zuschnittgriffe oder verwenden Sie die Pfeiltasten. Enter wendet an; Escape bricht ab.",
+    "cropHint": "Ziehen Sie die Zuschnittgriffe oder verwenden Sie die Pfeiltasten. Mit der Eingabetaste anwenden; mit Esc abbrechen.",
     "preview": "Bildvorschau",
     "cropSelection": "Zuschnittbereich",
     "topLeft": "Zuschnittgriff oben links",

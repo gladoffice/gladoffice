@@ -295,7 +295,7 @@ export default {
   'Shift + drag': 'Shift + arrastar',
   'Ctrl + drag': 'Ctrl + arrastar',
   'Ctrl + scroll / pinch': 'Ctrl + rolar / pinçar',
-  'Space + drag / two fingers': 'Space + arrastar / dois dedos',
+  'Space + drag / two fingers': 'Barra de espaços + arrastar / dois dedos',
   'Animate…': 'Animar…',
   HTML: 'HTML',
   SVG: 'SVG',

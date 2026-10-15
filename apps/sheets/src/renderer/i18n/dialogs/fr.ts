@@ -158,7 +158,7 @@ export const fr = {
   dlgSlicerRemove: 'Supprimer le segment (restaurer tous les membres)',
   dlgTimelineInsertTitle: 'Insérer une chronologie',
   dlgTimelinePickNote:
-    'Choisissez un champ de date, puis cliquez sur les mois (Shift+clic pour étendre la plage) pour filtrer le tableau croisé dynamique par plage de dates.',
+    'Choisissez un champ de date, puis cliquez sur les mois (Maj+clic pour étendre la plage) pour filtrer le tableau croisé dynamique par plage de dates.',
   dlgTimelineAria: 'Chronologie {name}',
   dlgTimelineClear: 'Effacer le filtre (tout afficher)',
   dlgTimelineRemove: 'Supprimer la chronologie (restaurer tous les membres)',

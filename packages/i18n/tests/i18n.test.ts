@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   createI18n,
@@ -9,6 +11,7 @@ import {
   LANGS,
   macShortcutsToWin,
   normalizeLang,
+  platformShortcuts,
   type Params,
 } from '../src/index'
 
@@ -141,6 +144,33 @@ describe('format', () => {
 })
 
 describe('macShortcutsToWin', () => {
+  it('shortcut key names follow the UI language', () => {
+    expect(macShortcutsToWin('⇧⌘Z / Ctrl+Shift+Z', 'fr')).toBe('Ctrl+Maj+Z / Ctrl+Maj+Z')
+    expect(macShortcutsToWin('⇧⌘Z / Ctrl+Shift+Z', 'de')).toBe('Strg+Umschalt+Z / Strg+Umschalt+Z')
+    expect(macShortcutsToWin('⇧⌘Z', 'es')).toBe('Ctrl+Mayús+Z')
+    expect(macShortcutsToWin('⇧⌘Z', 'it')).toBe('Ctrl+Maiusc+Z')
+    expect(macShortcutsToWin('⌘⏎ / Esc', 'fr')).toBe('Ctrl+Entrée / Échap')
+    expect(macShortcutsToWin('Ctrl+Enter', 'de')).toBe('Strg+Eingabetaste')
+    expect(macShortcutsToWin('Ctrl+Shift+Z', 'en')).toBe('Ctrl+Shift+Z')
+    expect(macShortcutsToWin('⇧Tab', 'fr')).toBe('Maj+Tab')
+  })
+
+  it('Mac shortcut glyphs stay unchanged in every language', () => {
+    for (const lang of LANGS) {
+      expect(platformShortcuts('⌥⇧⌘Z / ⌘⏎', lang, true)).toBe('⌥⇧⌘Z / ⌘⏎')
+    }
+  })
+
+  it('shortcut localization leaves prose and interpolated values alone', () => {
+    expect(macShortcutsToWin('Enter a name. Delete the file. Shift the view.', 'de')).toBe(
+      'Enter a name. Delete the file. Shift the view.',
+    )
+    const template = 'Saved {name} (⇧⌘S)'
+    expect(format(platformShortcuts(template, 'de', false), { name: 'Ctrl+Shift+Z ⇧.xlsx' })).toBe(
+      'Saved Ctrl+Shift+Z ⇧.xlsx (Strg+Umschalt+S)',
+    )
+  })
+
   it('rewrites single-modifier chords', () => {
     expect(macShortcutsToWin('剪切 (⌘X)')).toBe('剪切 (Ctrl+X)')
     expect(macShortcutsToWin('Save (⌘S).')).toBe('Save (Ctrl+S).')

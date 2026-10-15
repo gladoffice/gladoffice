@@ -528,7 +528,6 @@ export const id = {
   appDocsStillOpening: 'Dokumen masih dibuka. Coba simpan lagi setelah dokumen selesai dimuat.',
   appDocsClosed: 'Dokumen ini sudah ditutup.',
   appDocsSaveAsUnsupported: 'Editor Dokumen tidak dapat menyimpan sebagai {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Dokumen berubah saat disimpan. Simpan lagi.',
   appDocsSaveNotReady: 'Dokumen belum siap disimpan.',
   appDocsFormatMismatch:

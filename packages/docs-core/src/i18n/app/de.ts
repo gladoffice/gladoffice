@@ -237,7 +237,7 @@ export const de = {
   appAcOrdinals: 'Ordnungszahlen (1st) hochgestellt',
   appAcCapitalize: 'Jeden Satz mit einem Großbuchstaben beginnen',
   appAcRestore: 'Standard wiederherstellen',
-  appAcUndoHint: 'Backspace direkt nach einer Korrektur macht sie rückgängig.',
+  appAcUndoHint: 'Rücktaste direkt nach einer Korrektur macht sie rückgängig.',
   appAcPasteHeading: 'Einfügen',
   appAcPasteFromOther: 'Einfügen aus anderen Programmen:',
   appPrefsTitle: 'Einstellungen',
@@ -454,7 +454,7 @@ export const de = {
   appWholeWord: 'Nur ganzes Wort suchen',
   appNoResults: 'Keine Ergebnisse',
   appPrevMatch: 'Zurück (Shift+Enter)',
-  appNextMatch: 'Weiter (Enter)',
+  appNextMatch: 'Weiter (Eingabetaste)',
   appCloseEsc: 'Schließen (Esc)',
   appReplacePlaceholder: 'Ersetzen durch',
   appReplace: 'Ersetzen',
@@ -542,7 +542,6 @@ export const de = {
     'Das Dokument wird noch geöffnet. Versuchen Sie es mit dem Speichern erneut, sobald es geladen ist.',
   appDocsClosed: 'Dieses Dokument ist geschlossen.',
   appDocsSaveAsUnsupported: 'Docs kann nicht als {format} speichern.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving:
     'Das Dokument wurde während des Speicherns geändert. Speichern Sie erneut.',
   appDocsSaveNotReady: 'Das Dokument ist noch nicht bereit zum Speichern.',

@@ -50,7 +50,7 @@ export default {
   tools: 'Actividad de las herramientas',
   toolRunning: 'Ejecutando {name}…',
   toolFailed: 'La herramienta falló',
-  keyboardHint: 'Enter para enviar · Shift+Enter para una nueva línea · Esc para detener',
+  keyboardHint: 'Entrar para enviar · Shift+Enter para una nueva línea · Esc para detener',
   noSaveNote: 'Los cambios de la IA no se guardan automáticamente.',
   copyReply: 'Copiar respuesta',
   copied: 'Copiado',

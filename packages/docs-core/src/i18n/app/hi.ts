@@ -526,7 +526,6 @@ export const hi = {
   appDocsStillOpening: 'दस्तावेज़ अभी खुल रहा है। लोड होने के बाद फिर से सहेजने का प्रयास करें।',
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'सहेजते समय दस्तावेज़ बदल गया। फिर से सहेजें।',
   appDocsSaveNotReady: 'दस्तावेज़ अभी सहेजने के लिए तैयार नहीं है।',
   appDocsFormatMismatch:

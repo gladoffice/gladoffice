@@ -858,7 +858,7 @@
     "crop": "Afbeelding bijsnijden",
     "cutout": "Achtergrond verwijderen",
     "opacity": "Dekking van afbeelding",
-    "cropHint": "Sleep de bijsnijdgrepen of gebruik de pijltoetsen. Enter past toe; Escape annuleert.",
+    "cropHint": "Sleep de bijsnijdgrepen of gebruik de pijltoetsen. Enter past toe; Esc annuleert.",
     "preview": "Afbeeldingsvoorbeeld",
     "cropSelection": "Bijsnijdgebied",
     "topLeft": "Bijsnijdgreep linksboven",

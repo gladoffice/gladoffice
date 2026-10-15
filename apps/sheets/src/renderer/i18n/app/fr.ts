@@ -1166,9 +1166,9 @@ export const fr = {
   appCopyTitle: 'Copier ⌘C',
   appFormatPainter: 'Reproduire la mise en forme',
   appFormatPainterTip:
-    'Reproduire la mise en forme — double-cliquez pour la maintenir active jusqu’à Esc',
+    'Reproduire la mise en forme — double-cliquez pour la maintenir active jusqu’à Échap',
   appFormatPainterLocked:
-    'Reproduction de la mise en forme maintenue — sélectionnez les plages à modifier ; appuyez sur Esc ou cliquez sur le bouton pour arrêter.',
+    'Reproduction de la mise en forme maintenue — sélectionnez les plages à modifier ; appuyez sur Échap ou cliquez sur le bouton pour arrêter.',
   appGroupFont: 'Police',
   appIncreaseFontSize: 'Augmenter la taille de police',
   appDecreaseFontSize: 'Réduire la taille de police',
@@ -1268,7 +1268,7 @@ export const fr = {
   appMenuPrint: 'Imprimer…',
   appMenuExportPdf: 'Exporter en PDF…',
   appMenuExportCsv: 'Exporter en CSV…',
-  appPaperLetter: 'Letter',
+  appPaperLetter: 'Lettre US',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloïd',
   appPaperExecutive: 'Executive',

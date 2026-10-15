@@ -858,7 +858,7 @@
     "crop": "Przytnij obraz",
     "cutout": "Usuń tło",
     "opacity": "Krycie obrazu",
-    "cropHint": "Przeciągnij uchwyty przycinania lub użyj klawiszy strzałek. Enter zatwierdza; Escape anuluje.",
+    "cropHint": "Przeciągnij uchwyty przycinania lub użyj klawiszy strzałek. Enter zatwierdza; Esc anuluje.",
     "preview": "Podgląd obrazu",
     "cropSelection": "Obszar przycinania",
     "topLeft": "Lewy górny uchwyt przycinania",

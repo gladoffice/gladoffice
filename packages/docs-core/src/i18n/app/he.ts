@@ -514,7 +514,6 @@ export const he = {
   appDocsStillOpening: 'המסמך עדיין נפתח. נסו לשמור שוב לאחר שייטען.',
   appDocsClosed: 'מסמך זה סגור.',
   appDocsSaveAsUnsupported: 'עורך המסמכים אינו יכול לשמור בפורמט {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
   appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
   appDocsFormatMismatch: 'שם הקובץ מציין {format}, אך התוכן שלו בתבנית Word אחרת.',

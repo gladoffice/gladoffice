@@ -2,7 +2,7 @@
 // Modified by GladOffice. The Sheets ribbon (formerly ExcelShell.tsx) as one command registry
 // that drives the Svelte toolbar, its menus and the keyboard shortcuts.
 import { SHEETS_TRANSLATE_LANGUAGES } from '@gladoffice/ai-web/agent-panel-sheets-presets'
-import { platformShortcuts } from '@gladoffice/i18n'
+import { platformShortcuts, type Lang } from '@gladoffice/i18n'
 import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 import {
   accountingStyle,
@@ -19,6 +19,7 @@ import type { ChromeDialog, ChromeSnapshot } from './types'
 
 /** What a registry entry may read to decide its label, state and command. */
 export interface RibbonContext {
+  readonly lang: Lang
   readonly s: ChromeSnapshot
   readonly t: Translate
   /// The ribbon's current font, fill and border colours (chrome-local, like Excel).
@@ -506,7 +507,7 @@ const HOME: RibbonTab = {
         box('ribbon-rows', [
           {
             ...row(
-              (c) => `${c.t('appFormatCells')} ${platformShortcuts('⌘1')}`,
+              (c) => `${c.t('appFormatCells')} ${platformShortcuts('⌘1', c.lang)}`,
               '🎨',
               'appFormatCells',
               'format-cells',
@@ -591,7 +592,7 @@ const HOME: RibbonTab = {
             tool('appGoTo', '⌖', 'goto-open', {
               labeled: true,
               named: false,
-              tip: (c) => `${c.t('appGoTo')} ${platformShortcuts('⌘G')}`,
+              tip: (c) => `${c.t('appGoTo')} ${platformShortcuts('⌘G', c.lang)}`,
             }),
           ]),
         ]),

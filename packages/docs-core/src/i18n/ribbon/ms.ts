@@ -10,6 +10,7 @@ export const ms = {
   ribbonTabInsert: 'Sisip',
   ribbonTabDraw: 'Lukis',
   ribbonTabDesign: 'Reka Bentuk',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Susun Atur',
   ribbonTabReferences: 'Rujukan',
   ribbonTabReview: 'Semakan',

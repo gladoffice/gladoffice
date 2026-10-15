@@ -10,6 +10,7 @@ export const en = {
   ribbonTabInsert: 'Insert',
   ribbonTabDraw: 'Draw',
   ribbonTabDesign: 'Design',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Layout',
   ribbonTabReferences: 'References',
   ribbonTabReview: 'Review',

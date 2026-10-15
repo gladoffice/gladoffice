@@ -23,6 +23,7 @@ export class SheetsChrome {
   colors = $state({ font: '#C00000', fill: '#FFF2CC', border: '#000000' })
   readonly t: Translate = $derived(translator(this.lang))
   readonly context: RibbonContext = $derived({
+    lang: this.lang,
     s: this.snapshot,
     t: this.t,
     colors: this.colors,

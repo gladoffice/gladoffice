@@ -114,6 +114,46 @@ test('switching language keeps unsaved work in place and updates the editor', as
   expect(dialogs).toEqual([])
 })
 
+test('switching language updates shortcut labels live', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const frame = await editor(page, 'docs')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await expect(frame.getByRole('menuitem').filter({ hasText: 'Ctrl+Shift+S' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await chooseLanguage(page, 'Français')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await expect(frame.getByRole('menuitem').filter({ hasText: 'Ctrl+Maj+S' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.press('Control+/')
+  const shortcuts = frame.locator('.modal-shortcuts')
+  await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Entrée$/ })).toBeVisible()
+  await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Maj\+S$/ })).toBeVisible()
+
+  await chooseLanguage(page, 'Deutsch')
+  await expect(shortcuts.locator('kbd').filter({ hasText: /^Strg\+Eingabetaste$/ })).toBeVisible()
+  await expect(shortcuts.locator('kbd').filter({ hasText: /^Strg\+Umschalt\+S$/ })).toBeVisible()
+})
+
+test('French Letter paper is labelled Lettre US and changes the page size', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const frame = await editor(page, 'docs')
+  await chooseLanguage(page, 'Français')
+  await frame.locator('[data-ribbon-tab="layout"]').click()
+  await frame.locator('[data-page-menu="paper"]').click()
+  await frame.locator('.layout-menu button').filter({ hasText: 'Lettre US' }).click()
+  await frame.locator('[data-page-menu="paper"]').click()
+  await expect(
+    frame.locator('.layout-menu button').filter({ hasText: 'Lettre US' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+})
+
 test('Ctrl+K opens the command palette and runs a command', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

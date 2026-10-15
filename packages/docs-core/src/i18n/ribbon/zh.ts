@@ -9,6 +9,7 @@ export const zh = {
   ribbonTabInsert: '插入',
   ribbonTabDraw: '绘图',
   ribbonTabDesign: '设计',
+  ribbonPaperLetter: '信纸',
   ribbonTabLayout: '布局',
   ribbonTabReferences: '引用',
   ribbonTabReview: '审阅',

@@ -10,6 +10,7 @@ export const th = {
   ribbonTabInsert: 'แทรก',
   ribbonTabDraw: 'วาด',
   ribbonTabDesign: 'ออกแบบ',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'เค้าโครง',
   ribbonTabReferences: 'การอ้างอิง',
   ribbonTabReview: 'ตรวจทาน',

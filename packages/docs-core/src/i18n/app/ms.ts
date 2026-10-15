@@ -531,7 +531,6 @@ export const ms = {
     'Dokumen masih sedang dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
   appDocsClosed: 'Dokumen ini telah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
   appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
   appDocsFormatMismatch:

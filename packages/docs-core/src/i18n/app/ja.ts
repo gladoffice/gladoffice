@@ -552,7 +552,6 @@ export const ja = {
     'ドキュメントはまだ開いている途中です。読み込みが完了してから、もう一度保存してください。',
   appDocsClosed: 'このドキュメントは閉じられています。',
   appDocsSaveAsUnsupported: 'Docsでは{format}として保存できません。',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
   appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
   appDocsFormatMismatch: 'ファイル名は{format}ですが、内容は別のWord形式です。',

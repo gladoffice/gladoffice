@@ -858,7 +858,7 @@
     "crop": "Cortar imagem",
     "cutout": "Remover fundo",
     "opacity": "Opacidade da imagem",
-    "cropHint": "Arraste as alças de recorte ou use as teclas de seta. Enter aplica; Escape cancela.",
+    "cropHint": "Arraste as alças de recorte ou use as teclas de seta. Enter aplica; Esc cancela.",
     "preview": "Visualização da imagem",
     "cropSelection": "Área de recorte",
     "topLeft": "Alça de recorte superior esquerda",

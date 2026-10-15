@@ -48,7 +48,7 @@ export const fr = {
   appDocTooLargeBlocks:
     '{name} : le document est trop volumineux pour être ouvert ({blocks} paragraphes, {chars} caractères)',
   appDocLargeReadOnly:
-    'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Esc pour modifier',
+    'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Échap pour modifier',
   appDocLargeSpellOff:
     'Document volumineux ({blocks} paragraphes) : la vérification orthographique à la saisie est désactivée — activez-la dans Révision › Orthographe',
   appFontsMissing: 'Polices du document manquantes : {names} (polices de substitution affichées)',
@@ -220,7 +220,7 @@ export const fr = {
   appEncMismatch: 'Les mots de passe ne correspondent pas',
   appSplitPaneLabel: 'Volet fractionné (aperçu en lecture seule, défilement indépendant)',
   appRemoveSplit: 'Annuler le fractionnement',
-  appExitReadMode: 'Quitter le mode Lecture (Esc)',
+  appExitReadMode: 'Quitter le mode Lecture (Échap)',
   appPageOf: 'Page {current} sur {total}',
   appWordCountTitle: 'Statistiques',
   appWordCountN: '{n} mots',
@@ -235,7 +235,7 @@ export const fr = {
   appAcOrdinals: 'Ordinaux (1st) en exposant',
   appAcCapitalize: 'Majuscule en début de phrase',
   appAcRestore: 'Rétablir les valeurs par défaut',
-  appAcUndoHint: 'Appuyez sur Backspace juste après une correction pour l’annuler.',
+  appAcUndoHint: 'Appuyez sur la touche Retour arrière juste après une correction pour l’annuler.',
   appAcPasteHeading: 'Coller',
   appAcPasteFromOther: 'Collage à partir d’autres programmes :',
   appPrefsTitle: 'Préférences',
@@ -452,8 +452,8 @@ export const fr = {
   appWholeWord: 'Mot entier',
   appNoResults: 'Aucun résultat',
   appPrevMatch: 'Précédent (Shift+Enter)',
-  appNextMatch: 'Suivant (Enter)',
-  appCloseEsc: 'Fermer (Esc)',
+  appNextMatch: 'Suivant (Entrée)',
+  appCloseEsc: 'Fermer (Échap)',
   appReplacePlaceholder: 'Remplacer par',
   appReplace: 'Remplacer',
   appReplaceAll: 'Remplacer tout',
@@ -487,7 +487,7 @@ export const fr = {
   appPaginationPreview: 'Aperçu de la pagination',
   appPvCommented: 'Commentaire',
   appTotalPagesN: '{n} pages',
-  appPvHint: 'Instantané en lecture seule ; rouvrez après modification · Esc pour fermer',
+  appPvHint: 'Instantané en lecture seule ; rouvrez après modification · Échap pour fermer',
   appPvExportTip:
     "Exporte page par page tel qu'affiché ; en-têtes, pieds de page et numéros de page conformes à l'aperçu",
   appStylesTitle: 'Styles',
@@ -537,7 +537,6 @@ export const fr = {
     'Le document est encore en cours d’ouverture. Réessayez d’enregistrer une fois qu’il sera chargé.',
   appDocsClosed: 'Ce document est fermé.',
   appDocsSaveAsUnsupported: 'Docs ne peut pas enregistrer au format {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving:
     'Le document a été modifié pendant l’enregistrement. Enregistrez à nouveau.',
   appDocsSaveNotReady: 'Le document n’est pas encore prêt à être enregistré.',
