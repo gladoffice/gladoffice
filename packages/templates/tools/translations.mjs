@@ -291,11 +291,9 @@ export function translationFromJob(job, template, families, previous = null) {
     }
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
-    const value =
-      typeof item.translation === 'string'
-        ? polish(keptOriginal(item, job.targetLang), job.targetLang)
-        : null
-    if (value !== null && value !== item.text) texts[item.key] = value
+    // a text kept as it is stays the source's, its quotes and spacing included
+    const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
+    if (kept !== null && kept !== item.text) texts[item.key] = polish(kept, job.targetLang)
   }
   if (problems.length) return { problems }
   if (!Object.keys(texts).length) return { problems, translation: null }

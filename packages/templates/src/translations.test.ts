@@ -937,5 +937,19 @@ describe('Japanese, Korean and Spanish typography in translations', () => {
     expect(polish('"봄" 『여름』', 'ko')).toBe('“봄” ‘여름’')
     expect(polish('Diseña con "GladOffice"', 'es')).toBe('Diseña con «GladOffice»')
     expect(polish('Tom’s café', 'es')).toBe('Tom’s café')
+    // a text kept as it is keeps the source's quotes
+    const t = fixture()
+    ;(t.pages[0]!.elements[0] as El).text = '"Blue" Studio'
+    const job = {
+      id: t.id,
+      targetLang: 'es',
+      items: [
+        { key: 'p1/t1', text: '"Blue" Studio', translation: '"Blue" Studio' },
+        { key: 'p1/t3', text: 'Open "daily"', translation: 'Abierto "cada día"' },
+      ],
+    }
+    expect((translationFromJob(job, t, families).translation as TemplateTranslation).texts).toEqual(
+      { 'p1/t3': 'Abierto «cada día»' },
+    )
   })
 })

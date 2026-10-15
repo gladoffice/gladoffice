@@ -382,7 +382,8 @@ original punctuation`.
     foreign scripts, `¿ ¡`), nothing else. Acceptance: `checks placeholders and the
 target script`, `checks the Spanish, Japanese and Korean scripts`.
 
-  - **Typography** (`polish`, applied to every stored text and name):
+  - **Typography** (`polish`, applied to every stored text and name; a text kept as
+    it is stays exactly the source's):
     - zh: no space between CJK and Latin, digits or placeholders; “ ” ‘ ’ quotes.
     - ja: the same spacing; corner quotes 「」, nested 『』 (from “ ”, ‘ ’ or straight
       double quotes in text with Japanese), with no space around them. Full-width 、。！？： are the translator's
