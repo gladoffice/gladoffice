@@ -174,7 +174,7 @@ test('IMAGE() still shows a picture from the file or this site', async ({ page }
 })
 
 /** A workbook with every way a file could point at another site. */
-async function remoteWorkbook(r: string): Promise<Buffer> {
+async function remoteWorkbook(r: string, externalEmbed = false): Promise<Buffer> {
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
@@ -251,6 +251,7 @@ async function remoteWorkbook(r: string): Promise<Buffer> {
       anchor(2, 3, 2, '<a:blip r:link="rId1"/>') +
       anchor(2, 7, 3, '<a:blip r:embed="rId2" r:link="rId3"/>') +
       anchor(9, 3, 4, '<a:blip r:embed="rId4"/>') +
+      (externalEmbed ? anchor(9, 7, 5, '<a:blip r:embed="rId5"/>') : '') +
       '</xdr:wsDr>',
   )
   zip.file(
@@ -260,12 +261,69 @@ async function remoteWorkbook(r: string): Promise<Buffer> {
 <Relationship Id="rId2" Type="${REL}/image" Target="../media/image1.png"/>
 <Relationship Id="rId3" Type="${REL}/image" Target="${r}/drawing-link-with-copy.png" TargetMode="External"/>
 <Relationship Id="rId4" Type="${REL}/image" Target="../media/s.svg"/>
+<Relationship Id="rId5" Type="${REL}/image" Target="${r}/drawing-external-embed.png" TargetMode="External"/>
 </Relationships>`,
   )
   zip.file('xl/media/image1.png', TINY_PNG_BASE64, { base64: true })
   zip.file('xl/media/s.svg', svg(r, 'xlsx'))
   return zip.generateAsync({ type: 'nodebuffer' })
 }
+
+test('linked workbook pictures show placeholders without requests and survive saving', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const bytes = await remoteWorkbook(remote, true)
+  await dropFile(
+    page,
+    'Linked.xlsx',
+    bytes,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  let frame = await opened(page, 'sheets')
+  const checkPictures = async () => {
+    const placeholders = frame.getByRole('img', { name: 'Remote picture not loaded', exact: true })
+    await expect(placeholders).toHaveCount(2)
+    for (const picture of await placeholders.all()) {
+      await expect(picture).toBeVisible()
+      expect(placeholderNote(await picture.getAttribute('src'))).toContain(
+        'Remote picture not loaded',
+      )
+      expect(
+        await picture.evaluate(
+          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+        ),
+      ).toBe(true)
+    }
+    await expect(frame.getByRole('img', { name: 'Picture 3', exact: true })).toHaveAttribute(
+      'src',
+      /^data:image\/png/,
+    )
+  }
+  await checkPictures()
+  await settle(page)
+  nothingLeft()
+  await controlLoads(page, frame)
+  await setFormula(frame, 'C1', '7')
+  const saved = await saveDownload(page, testInfo, 'linked-saved.xlsx')
+  const original = await JSZip.loadAsync(bytes)
+  const result = await JSZip.loadAsync(saved.bytes)
+  for (const part of ['xl/drawings/drawing1.xml', 'xl/drawings/_rels/drawing1.xml.rels']) {
+    expect(await result.file(part)!.async('string')).toBe(
+      await original.file(part)!.async('string'),
+    )
+  }
+  await dropFile(
+    page,
+    'Linked-reopened.xlsx',
+    saved.bytes,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  frame = await opened(page, 'sheets')
+  await checkPictures()
+  await settle(page)
+  nothingLeft()
+})
 
 test('an opened workbook requests nothing from another origin', async ({ page }, testInfo) => {
   await page.goto('/')

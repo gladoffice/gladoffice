@@ -461,6 +461,7 @@ pub struct VisualObject {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chart_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    // Images without package media render the remote-picture placeholder.
     pub media_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_type: Option<String>,
@@ -594,6 +595,7 @@ pub struct SheetVisualSource {
 pub(crate) struct Relationship {
     pub(crate) target: String,
     pub(crate) relationship_type: String,
+    pub(crate) external: bool,
 }
 
 #[derive(Clone, Default)]
@@ -1665,6 +1667,7 @@ pub(crate) fn read_relationships(
                 Relationship {
                     target: node.attribute("Target")?.to_owned(),
                     relationship_type: node.attribute("Type").unwrap_or_default().to_owned(),
+                    external: node.attribute("TargetMode") == Some("External"),
                 },
             ))
         })
@@ -1704,6 +1707,10 @@ fn direct_child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
 fn relationship_id(node: Node<'_, '_>) -> Option<String> {
     node.attributes()
         .find(|attribute| attribute.name() == "id" || attribute.name() == "embed")
+        .or_else(|| {
+            node.attributes()
+                .find(|attribute| attribute.name() == "link")
+        })
         .map(|attribute| attribute.value().to_owned())
 }
 

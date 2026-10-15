@@ -620,7 +620,20 @@ sheet's text box requests nothing from another origin`.
   still loads the picture. Finding (dev server, Chromium and Firefox): Univer's
   `IMAGE()` loaded its URL with `new Image()` to measure it and then drew it, typed or
   in an opened workbook. The source is replaced before Univer reads it
-  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`). Found
+  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`).
+  Drawing pictures whose `r:embed` relationship has `TargetMode="External"`, and
+  pictures with only `r:link`, open at their anchors with the same placeholder.
+  This includes pictures inside groups. The engine exposes them as images without
+  package media; the renderer never reads or fetches their targets. An embedded
+  copy takes precedence when a picture has both `r:embed` and `r:link`. Cropping
+  and opacity of the original picture do not hide the placeholder. Saving after a
+  cell edit keeps the original drawing XML and its relationships unchanged.
+  Acceptance: Rust `external_embed_pictures_open_without_package_media`,
+  `link_only_pictures_open_without_package_media`,
+  `linked_pictures_with_embedded_copies_use_package_media`; unit
+  `a linked workbook picture renders the remote placeholder without reading media`;
+  E2E `linked workbook pictures show placeholders without requests and survive saving`
+  (`e2e/web/remote-content-privacy.spec.ts`). Found
   to request nothing (the same test): hyperlinks (also on hover), a web query in
   `connections.xml` (even with `refreshOnLoad`), links to other workbooks, an external
   sheet background, a linked picture (`r:link`), an SVG picture whose own references

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 use super::*;
 
 fn row_kinds(pivot_fields: &str, row_fields: &str, row_items: &str) -> String {
@@ -514,6 +516,7 @@ fn shape_with_blip_fill_keeps_geometry_and_carries_fill_media() {
     let relationships = HashMap::from([(
         "rId1".to_owned(),
         Relationship {
+            external: false,
             target: "../media/image1.png".into(),
             relationship_type: String::new(),
         },
@@ -706,6 +709,7 @@ fn expands_group_chart_children_with_their_part_path() {
     let relationships = HashMap::from([(
         "rId7".to_owned(),
         Relationship {
+            external: false,
             target: "../charts/chart1.xml".to_owned(),
             relationship_type: String::new(),
         },
@@ -1642,6 +1646,7 @@ fn blip_fill_shape_never_falls_back_to_style_fill_ref() {
     let relationships = HashMap::from([(
         "rId1".to_owned(),
         Relationship {
+            external: false,
             target: "../media/image1.png".to_owned(),
             relationship_type: String::new(),
         },
