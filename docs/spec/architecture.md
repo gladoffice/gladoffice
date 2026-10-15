@@ -266,7 +266,7 @@ be searched again offline`). The shelf still executes only after first paint;
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`), and
   never caches AI traffic. The only cross-origin responses it keeps are the template
-  site's (Templates, below). A new worker keeps the previous release's caches, and a
+  site's and the font site's (Templates and Fonts site, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
   offline too; nothing is stored for another release (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
@@ -278,8 +278,8 @@ documents and queries alone`). "Update ready · Reload" is offered only when a n
   when the page finished loading before the shell asked (`registers the worker at once
 when the page finished loading before the call`). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
-- **Cloudflare Pages (free plan) limits, per project** (the main site and each
-  template site is its own project):
+- **Cloudflare Pages (free plan) limits, per project** (the main site, each
+  template site and the font site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
@@ -287,13 +287,78 @@ when the page finished loading before the call`). The PWA manifest makes GladOff
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
 
-  `check-web-build` fails when `dist` or `dist-tmpl` exceeds either limit
+  `check-web-build` fails when `dist`, `dist-tmpl` or `dist-font` exceeds either limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
-build check`).
+build check`). A build without the template or font site keeps those files in
+  `dist/templates/` and `dist/fonts/`; the check then counts each of these folders as
+  the site it stands for, and `dist` without them as the main site, so a local build
+  checks the same limits a deploy meets (`a local build counts its templates and fonts
+folders as their own sites`).
 
-- **Fonts.** GladOffice fonts are self-hosted and served from our origin; device fonts make
-  no request. One catalogue, loader and picker serve every editor
+- **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
+  fonts make no request. One catalogue, loader and picker serve every editor
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
+- **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
+  (unicode-range WOFF2 slices, a `faces.json` and a license per family, and
+  `manifest.json`), too many to share a Cloudflare Pages project with the app, so the
+  deployed build serves them from `https://font0.gladoffice.com/`, numbered like the
+  template sites (`font.` stays free for a future web page). It works like the
+  template site (Templates, below):
+  - `bun run build:web` with `GLADOFFICE_FONTS_URL` set writes `packages/fonts/hosted/`
+    as it is to `dist-font/` (`<slug>/<file>`, `manifest.json`) with a `_headers` file:
+    every file `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy:
+same-site`; the WOFF2 files, named by their content hash, `Cache-Control: public,
+max-age=31536000, immutable`; the JSON files `no-cache`. The rules for
+    `Cache-Control` do not overlap, because a host that joins the values of rules
+    matching the same path would join them. Font files are public data. The fonts are
+    then not in `dist` at all: no `fonts/` folder and no hosted file under `assets/`.
+  - Browsers load a cross-origin `@font-face` source only with CORS (Chromium and
+    Firefox refuse it without `Access-Control-Allow-Origin`; tested 2026-10-15 in all
+    three engines), and `fetch()` of font bytes (PDF subsets, export embedding,
+    printing) needs it everywhere. The main site's CSP adds the font origin to
+    `font-src` and to `connect-src` (which already allows `https:`).
+  - Without the variable (local and CI builds, E2E, the desktop app) the build writes
+    the same files to `dist/fonts/` (no `_headers` of its own) and the app loads them
+    from there exactly as from the font site, relative to the page. The desktop app
+    ships them in its installer and needs no network for fonts; the CLI reads
+    `packages/fonts/hosted/` from disk. No build turns font files into modules or
+    hashed assets: their names are already content hashes, and a table of 12,000
+    asset URLs slowed every build and test. Only `manifest.json`, the catalogue, is
+    imported. Dev servers and unit tests read the package's own files
+    (`packages/fonts/hosted/`, through the dev server's `/@fs/` paths).
+    `check-web-build` fails when a chunk holds a hosted font file other than
+    `manifest.json`, when a build with the variable has fonts in `dist` or no
+    `dist-font/_headers`, and when a build without it has no `dist/fonts/`
+    (`tools/tests/check-web-build.test.mjs`: `font files in the main site fail a build
+with a font site`, `font files in a chunk fail the build check`).
+  - `fontFileUrl(slug, file)` (`packages/fonts/src/urls.ts`) is the one place that
+    turns a hosted file into a URL; the loader, the export embedding, `sfntBytes`
+    (the PDF editor's and every PDF export's subsets), the picker's previews and
+    Sheets printing all go through it (`fonts load from the font base URL`,
+    `packages/fonts/tests/urls.test.ts`).
+  - The service worker answers font-site requests, and `fonts/` requests on its own
+    origin, from an unversioned cache, `gladoffice-fonts`, so a font used once draws
+    again offline and across releases. A WOFF2 file never changes, so a cached one
+    answers without a request; other files (`faces.json`) come from the network
+    first and from the cache offline. Only successful CORS or same-origin responses
+    are kept, never opaque ones (`apps/web/tests/service-worker-cache.test.ts`:
+    `keeps font-site fonts in the font cache and serves them offline`, `never keeps an
+opaque font response`). The files under `dist/fonts/` are not in its precache or
+    asset list.
+  - The third-party notices list every hosted family the build serves, from either
+    site (`tools/web-notices/tests/generator.test.mjs`: `fonts served from the font
+site are listed in the notices`).
+  - Deploy the font site before the main site, with the template sites. A family the
+    main site's catalogue names must already be there.
+  - Local runs: `node tools/serve-static.mjs dist-font 4176` serves the font site with
+    its `_headers`, a third origin of the same site as `127.0.0.1:4174`.
+  - Acceptance (`e2e/web/font-site.spec.ts`; with `GLADOFFICE_TEST_FONTS_URL` it checks
+    the font site, without it the main site's `fonts/`): `the font site serves fonts to
+the main site` (font site only), `a GladOffice font loads from the font site`,
+    `a font used once draws again offline`, `a PDF export embeds subsets of fonts from
+the font site`. Unit: `apps/web/tests/font-site.test.ts` (`writes the font site with
+public headers`, `writes the main site's fonts folder without headers of its own`,
+    `allows the font site in the main site's CSP`).
 - **Templates** (decided 2026-10-13). Thousands of templates and their pictures would
   push the main site past the file limit, so the deployed build serves them from a
   template site on a subdomain of our own domain, `https://tmpl0.gladoffice.com/`.
@@ -315,8 +380,10 @@ same-site`, `Cache-Control: no-cache`). Templates are public data. The main site
     builds peak at about 6.8 GB under the default 8 GB heap of `apps/web/scripts/build.mjs`
     (2026-10-15). `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
-the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable; a `dist` without it has
-    about 14,500 files (2026-10-15), under the host's limit but not meant to be deployed.
+the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable. A `dist` without it or
+    `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,673
+    templates, 12,360 fonts), over the host's limit and not meant to be deployed; the
+    deploy build's `dist` has 1,174, `dist-tmpl` 11,675 and `dist-font` 12,361.
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.

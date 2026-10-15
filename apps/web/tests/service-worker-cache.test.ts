@@ -2,7 +2,8 @@
 // The generated service worker (config/service-worker.ts), run against in-memory caches:
 // a window still on the previous release loads that release's lazy chunks from the
 // cache the new worker kept for it (docs/spec/architecture.md, Service worker); templates
-// stay in their unversioned cache (docs/spec/architecture.md, Templates).
+// and fonts stay in their unversioned caches (docs/spec/architecture.md, Templates and
+// Fonts site).
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
 import { serviceWorkerSource } from '../config/service-worker'
@@ -29,6 +30,7 @@ function worker(
   assets: string[],
   stores: Map<string, MemoryCache>,
   templates = '',
+  fonts = '',
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -59,7 +61,7 @@ function worker(
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: () => {},
   }
-  runInNewContext(serviceWorkerSource(version, ['index.html'], assets, templates), {
+  runInNewContext(serviceWorkerSource(version, ['index.html'], assets, templates, fonts), {
     self,
     caches,
     fetch: network,
@@ -136,6 +138,66 @@ describe('service worker across a release', () => {
     expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(
       false,
     )
+  })
+
+  it('keeps font-site fonts in the font cache and serves them offline', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const site = 'https://font0.gladoffice.test/'
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores, 'templates/', site)
+    await next.activate()
+    // a cross-origin answer read with CORS, as the font site sends it
+    next.network.mockImplementation(async (request: Request | string) => {
+      const url = typeof request === 'string' ? request : request.url
+      return Object.defineProperty(new Response(`network ${url}`), 'type', { value: 'cors' })
+    })
+    const slice = `${site}inter/0123456789abcdef.woff2`
+    const faces = `${site}inter/faces.json`
+    expect(await next.get(slice)).toBe(`network ${slice}`)
+    expect(await next.get(faces)).toBe(`network ${faces}`)
+    const fontCache = stores.get('gladoffice-fonts')
+    expect(fontCache?.entries.has(slice)).toBe(true)
+    expect(fontCache?.entries.has(faces)).toBe(true)
+    expect(stores.get('gladoffice-templates')?.entries.has(slice)).toBeFalsy()
+    // a WOFF2 file never changes: the cached copy answers without a request
+    next.network.mockClear()
+    expect(await next.get(slice)).toBe(`network ${slice}`)
+    expect(next.network).not.toHaveBeenCalled()
+    // the face list comes from the network first, and from the cache offline
+    await next.get(faces)
+    expect(next.network).toHaveBeenCalledTimes(1)
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await next.get(faces)).toBe(`network ${faces}`)
+    // a new release keeps the font cache
+    const later = worker('v3', ['assets/sheets-NEW3.js'], stores, 'templates/', site)
+    await later.activate()
+    later.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await later.get(slice)).toBe(`network ${slice}`)
+  })
+
+  it('never keeps an opaque font response', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const site = 'https://font0.gladoffice.test/'
+    const next = worker('v2', [], stores, '', site)
+    next.network.mockImplementation(async () =>
+      Object.defineProperty(new Response(''), 'type', { value: 'opaque' }),
+    )
+    await next.get(`${site}inter/0123456789abcdef.woff2`)
+    expect(stores.get('gladoffice-fonts')?.entries.size ?? 0).toBe(0)
+    // nor a failed one
+    next.network.mockImplementation(async () =>
+      Object.defineProperty(new Response('', { status: 404 }), 'type', { value: 'cors' }),
+    )
+    await next.get(`${site}inter/gone.woff2`)
+    expect(stores.get('gladoffice-fonts')?.entries.size ?? 0).toBe(0)
+  })
+
+  it("keeps the build's own fonts folder in the font cache", async () => {
+    const stores = new Map<string, MemoryCache>()
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores, 'templates/', 'fonts/')
+    const url = `${SCOPE}fonts/inter/0123456789abcdef.woff2`
+    expect(await next.get('fonts/inter/0123456789abcdef.woff2')).toBe(`network ${url}`)
+    expect(stores.get('gladoffice-fonts')?.entries.has(url)).toBe(true)
+    expect(stores.get('gladoffice-assets-v2')?.entries.has(url)).toBeFalsy()
   })
 
   it('answers a build file before its cached copy is stored', async () => {

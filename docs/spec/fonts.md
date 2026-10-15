@@ -29,8 +29,10 @@ visible):
   - A family that is also a GladOffice font is listed only under GladOffice fonts: that is
     the face the editors draw.
 - **GladOffice fonts**: the self-hosted families in `packages/fonts` (fetched from Google
-  Fonts or an upstream release at authoring time only, served from our origin). They are always available and
-  look the same on every machine.
+  Fonts or an upstream release at authoring time only, served from our own domain:
+  the font site `font0.gladoffice.com` in the deployed build, the app's own `fonts/`
+  folder otherwise; architecture.md, Fonts site). They are always available and look
+  the same on every machine.
 
 Each row previews its own face, except families shipped as one large file per weight
 (`whole` in the manifest), which show their name in the UI font. A search box filters
@@ -58,7 +60,13 @@ Acceptance:
 - the hosted font files, `manifest.json` and per-family `faces.json` (moved from
   `packages/artboard/fonts`; `packages/templates/tools/fonts/fetch.mjs` writes here);
 - the catalogue (families, categories, scripts, weights, `whole` flag);
-- the URL table and `ensureFont(family, weight?, text?)`, which loads only the faces and
+- `fontFileUrl(slug, file)` (`src/urls.ts`), the one place a hosted file becomes a URL:
+  `<font base>/<slug>/<file>`, where the font base is the font site, the build's own
+  `fonts/` folder, or the package's own `hosted/` folder under a dev server or in unit
+  tests (architecture.md, Fonts site). Every font request, from the loader, `sfntBytes`,
+  the picker, exports and printing, goes through it. The font files, named by their
+  content hash, are never bundled as modules or hashed assets;
+- `ensureFont(family, weight?, text?)`, which loads only the faces and
   unicode-range shards needed, through the CSS Font Loading API (never blob URLs: the
   desktop CSP has no `blob:` in `font-src`). The faces are declared as `@font-face`
   rules with our own URLs in one stylesheet and loaded with `document.fonts.load()`,
@@ -91,7 +99,8 @@ in the shell's initial JavaScript.
 
 Acceptance:
 
-- `GladOffice fonts load only the faces and shards the text needs, from our origin`
+- `GladOffice fonts load only the faces and shards the text needs, from our own domain`
+- `fonts load from the font base URL`
 - `static CJK families keep Google's unicode-range slices`
 - `every hosted CJK family has unicode ranges instead of whole files`
 - `static CJK slices remain previewable and produce glyph-complete export subsets`
@@ -360,7 +369,7 @@ and in every export alike:
   readers retain the first character of a ligature. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
   already included in the generated third-party notices; the existing HarfBuzz
-  subsetter retains layout glyphs. All code and font bytes come from our own origin.
+  subsetter retains layout glyphs. All code and font bytes come from our own domain.
   Extraction acceptance uses both PDF.js and the repository's PDFium text reader:
   Arabic, Hebrew, Persian and Urdu phrases retain their spaces and reading order;
   PDFium also preserves the accented phrase exactly. Font subsets retain the blank
@@ -453,4 +462,6 @@ Acceptance:
   only self-hosted families. It now offers both groups; templates alone stay
   self-hosted-only.
 - No third-party requests (AGENTS.md) is unchanged: device fonts make no request, and
-  GladOffice fonts come from our origin.
+  GladOffice fonts come from our own domain (the font site, architecture.md, Fonts
+  site). AGENTS.md's wording ("served from our own origin") is to change with the
+  owner's approval.

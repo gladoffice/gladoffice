@@ -71,9 +71,12 @@ test('scanned PDF exports editable Word and PowerPoint using same-origin OCR', a
   const external: string[] = []
   const models: string[] = []
   const origin = new URL(page.url()).origin
+  // the template and font sites are ours too (docs/spec/architecture.md)
+  const ours = [process.env.GLADOFFICE_TEST_TEMPLATES_URL, process.env.GLADOFFICE_TEST_FONTS_URL]
   page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== origin)
-      external.push(request.url())
+    const url = request.url()
+    if (ours.some((site) => site && url.startsWith(site))) return
+    if (/^https?:/.test(url) && new URL(url).origin !== origin) external.push(url)
     if (request.url().includes('.traineddata')) models.push(request.url())
   })
   const frame = await openScan(page, info)

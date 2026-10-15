@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE. Moved from the artboard.
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
+import { fontFileUrl } from './urls'
 
 /**
- * Lazy loading of the GladOffice fonts from our own origin. The first use of a family
+ * Lazy loading of the GladOffice fonts from our own domain (`fontFileUrl`: the font site
+ * or the build's own fonts/ folder; docs/spec/architecture.md, Fonts site). The first use of a family
  * fetches its face list and declares one @font-face per file (split by unicode-range)
  * in a single <style> element; the browser's font loading API (`document.fonts.load`)
  * then fetches only the files the text needs. The rules live in a stylesheet, not in
@@ -12,17 +14,12 @@ import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
  * never blob URLs (the desktop CSP has no `blob:` in `font-src`).
  */
 
-const urlTable = () => import('./urls')
-
 /** Face list of a GladOffice family. */
 export async function familyFaces(family: string): Promise<HostedFaces | null> {
   const info = HOSTED[family]
   if (!info) return null
-  const { fontFileUrl } = await urlTable()
-  const url = fontFileUrl(info.slug, 'faces.json')
-  if (!url) return null
   try {
-    const res = await fetch(url)
+    const res = await fetch(fontFileUrl(info.slug, 'faces.json'))
     return res.ok ? ((await res.json()) as HostedFaces) : null
   } catch {
     return null
@@ -114,14 +111,11 @@ export function declareFontFaces(rules: string): Promise<void> {
 
 async function declare(family: string): Promise<void> {
   if (typeof document === 'undefined') return
-  const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
+  const faces = await familyFaces(family)
   if (!faces) throw new Error(`No faces for ${family}`)
   const slug = HOSTED[family]!.slug
   const rules = faces.faces
-    .map((face) => {
-      const url = fontFileUrl(slug, face.file)
-      return url ? fontFaceRule(family, face, faces.ranges, url) : ''
-    })
+    .map((face) => fontFaceRule(family, face, faces.ranges, fontFileUrl(slug, face.file)))
     .join('\n')
   await declareFontFaces(rules)
 }

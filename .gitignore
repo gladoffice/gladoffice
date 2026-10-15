@@ -2,6 +2,7 @@ node_modules
 out/
 dist/
 dist-tmpl/
+dist-font/
 release/
 *.log
 .DS_Store

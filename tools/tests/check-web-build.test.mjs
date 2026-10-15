@@ -4,9 +4,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  fontsInSiteErrors,
   hostLimitErrors,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
+  siteLimitErrors,
 } from '../check-web-build.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
@@ -102,6 +104,54 @@ test('template content in a chunk fails the build check', () => {
       assert.match(checkModuleGraph(build).join(), /has template content/, id)
     }
   }
+})
+
+test('a local build counts its templates and fonts folders as their own sites', () => {
+  const files = (prefix, count) =>
+    Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
+  const local = [...files('assets/', 5_000), ...files('templates/', 15_000)]
+  local.push(...files('fonts/', 12_400))
+  const own = ['templates/', 'fonts/']
+  assert.deepEqual(siteLimitErrors(local, own), [])
+  assert.match(
+    siteLimitErrors([...local, ...files('fonts/x', 7_601)], own).join(),
+    /dist\/fonts has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors([...local, ...files('assets/x', 15_001)], own).join(),
+    /dist has 20,001 files/,
+  )
+  // a deploy build keeps nothing of the other sites: dist counts as it is
+  assert.match(siteLimitErrors(local, []).join(), /dist has 32,400 files/)
+})
+
+test('font files in the main site fail a build with a font site', () => {
+  const hosted = new Set(['0123456789abcdef.woff2'])
+  const clean = [{ path: 'assets/index-Ab12Cd34.js' }, { path: 'assets/Carlito-Regular-x1.ttf' }]
+  assert.deepEqual(fontsInSiteErrors(clean, hosted), [])
+  assert.match(
+    fontsInSiteErrors([...clean, { path: 'fonts/inter/faces.json' }], hosted).join(),
+    /dist\/fonts\/inter\/faces\.json/,
+  )
+  assert.match(
+    fontsInSiteErrors([{ path: 'assets/0123456789abcdef-Dk3l2Q_x.woff2' }], hosted).join(),
+    /hosted font/,
+  )
+})
+
+test('font files in a chunk fail the build check', () => {
+  const build = report([])
+  for (const id of [
+    '/repo/packages/fonts/hosted/inter/faces.json?url&no-inline',
+    'packages/fonts/hosted/inter/0123456789abcdef.woff2?url',
+    'C:\\repo\\packages\\fonts\\hosted\\inter\\OFL.txt?url',
+  ]) {
+    build.modules = { ...report([]).modules, 'assets/urls.js': [id] }
+    assert.match(checkModuleGraph(build).join(), /has font file/, id)
+  }
+  // the catalogue is the one hosted file a build imports
+  build.modules = { 'assets/hosted.js': ['/repo/packages/fonts/hosted/manifest.json'] }
+  assert.deepEqual(checkModuleGraph(build), [])
 })
 
 test("the preload list records each editor file's size", () => {

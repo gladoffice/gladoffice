@@ -24,7 +24,7 @@
  * (static CJK families: the most used regular and bold weight). Selected refreshes keep
  * the existing hosted weights. Other weights render with the nearest hosted one.
  * Italics are not fetched (no template uses them; the browser slants the upright face).
- * This is the only place that talks to Google; the app loads fonts from its own origin.
+ * This is the only place that talks to Google; the app loads fonts from our own domain.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'

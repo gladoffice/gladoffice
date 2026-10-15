@@ -26,6 +26,7 @@ import {
   writeTemplateFiles,
   writeTemplateSite,
 } from './config/template-site'
+import { allowFontSite, writeFontFiles, writeFontSite } from './config/font-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
@@ -47,6 +48,14 @@ const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
 // Without a template site, a build serves the template files from dist/templates/,
 // relative to the page; dev servers read the package's own files.
 const ownTemplates = 'templates/'
+// The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
+// build serves the font files from dist/fonts/, and dev servers read the package's own.
+const fontSiteDir = resolve(repoRoot, 'dist-font')
+const hostedFonts = resolve(repoRoot, 'packages/fonts/hosted')
+const fontsUrl = process.env.GLADOFFICE_FONTS_URL
+  ? templateSiteBase(process.env.GLADOFFICE_FONTS_URL)
+  : undefined
+const ownFonts = 'fonts/'
 // The version the shell shows (docs/spec/shell.md, About): the release, and the commit
 // when the build runs in a git checkout.
 function buildVersion(): string {
@@ -414,6 +423,12 @@ function staticOutput(): Plugin {
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir)
         console.log(`\nTemplate site for ${templatesUrl}: ${count} files in ${templateSiteDir}`)
       }
+      if (fontsUrl) {
+        const headers = resolve(outDir, '_headers')
+        writeFileSync(headers, allowFontSite(readFileSync(headers, 'utf8'), fontsUrl))
+        const count = writeFontSite(hostedFonts, fontSiteDir)
+        console.log(`\nFont site for ${fontsUrl}: ${count} files in ${fontSiteDir}`)
+      }
       const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
       if (existsSync(resolve(pdfRoot, 'package.json'))) {
         const version = JSON.parse(readFileSync(resolve(pdfRoot, 'package.json'), 'utf8')).version
@@ -470,6 +485,7 @@ function staticOutput(): Plugin {
           graph: { modules: Record<string, string[]> }
           output: string
           dist: string
+          fonts?: string
         }): unknown
       }
       const noticeGraphPath = resolve(outDir, '.gladoffice-notice-graph.json')
@@ -482,6 +498,8 @@ function staticOutput(): Plugin {
         graph: { modules: moduleGraph },
         output: resolve(licenses, 'THIRD-PARTY-NOTICES.txt'),
         dist: outDir,
+        // every hosted font is served, from the font site or dist/fonts/
+        fonts: hostedFonts,
       })
       rmSync(noticeGraphPath)
       const files = walk(outDir).filter(
@@ -516,7 +534,13 @@ function staticOutput(): Plugin {
         .filter((file) => !file.startsWith('.') && !file.endsWith('.map'))
       writeFileSync(
         resolve(outDir, 'sw.js'),
-        serviceWorkerSource(hash, shellFiles, allAssets, templatesUrl ?? ownTemplates),
+        serviceWorkerSource(
+          hash,
+          shellFiles,
+          allAssets,
+          templatesUrl ?? ownTemplates,
+          fontsUrl ?? ownFonts,
+        ),
       )
       const sizes = files
         .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
@@ -542,6 +566,7 @@ function staticOutput(): Plugin {
         license: 'SPDX-License-Identifier: Apache-2.0',
         version: hash,
         templateSite: templatesUrl ?? null,
+        fontSite: fontsUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -569,6 +594,11 @@ function staticOutput(): Plugin {
           resolve(outDir, ownTemplates),
         )
         console.log(`Templates: ${count} files in ${resolve(outDir, ownTemplates)}`)
+      }
+      // The font files, when there is no font site: written last for the same reasons.
+      if (!fontsUrl) {
+        const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
+        console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
       }
       // The office-format converter (tools/lo-wasm/package.mjs output), when given: copied
       // last, so it is not precached for offline use, not hashed into the build version
@@ -615,6 +645,9 @@ export default defineConfig(({ command }) => ({
   define: {
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
+    ),
+    'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
+      fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
   },

@@ -38,7 +38,11 @@ test('pdf CJK edits embed subsets of the GladOffice Noto font from our origin', 
   await expect(frame.getByTestId('busy')).toHaveCount(0)
   await expect(frame.getByTestId('error-dialog')).toHaveCount(0)
   expect(fonts.some((url) => url.endsWith('.woff2'))).toBe(true)
-  for (const url of fonts) expect(new URL(url).origin).toBe(new URL(page.url()).origin)
+  // our origin, or our font site (docs/spec/architecture.md, Fonts site)
+  const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
+  for (const url of fonts)
+    if (!fontSite || !url.startsWith(fontSite))
+      expect(new URL(url).origin).toBe(new URL(page.url()).origin)
   expect(fonts.filter((url) => /NotoSans(SC|TC|JP)-Regular/.test(url))).toEqual([])
   const saved = await saveDownload(page, info, 'chinese.pdf')
   await inspectPdf(saved.bytes, (doc) => {

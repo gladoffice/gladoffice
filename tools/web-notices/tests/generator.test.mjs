@@ -164,6 +164,34 @@ test('locally sliced font notices include the pinned source and modification', (
   assert.doesNotMatch(text, /Unmodified Google Fonts/)
 })
 
+test('fonts served from the font site are listed in the notices', (t) => {
+  const root = fixture(t)
+  const hosted = 'packages/fonts/hosted'
+  const manifest = JSON.parse(readFileSync(join(repo, hosted, 'manifest.json'), 'utf8'))
+  const family = manifest.families['Inter']
+  put(root, `${hosted}/manifest.json`, JSON.stringify({ families: { Inter: family } }))
+  for (const name of ['faces.json', family.licenseFile])
+    put(
+      root,
+      `${hosted}/${family.slug}/${name}`,
+      readFileSync(join(repo, hosted, family.slug, name)),
+    )
+  const { faces } = JSON.parse(readFileSync(join(repo, hosted, family.slug, 'faces.json'), 'utf8'))
+  // the main site holds no font: the font site (dist-font) serves them
+  put(
+    root,
+    `dist-font/${family.slug}/${faces[0].file}`,
+    readFileSync(join(repo, hosted, family.slug, faces[0].file)),
+  )
+  const graph = { modules: { home: ['apps/web/main.ts'] } }
+  const without = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.doesNotMatch(without, /Font: Inter/)
+  const result = generateWebNotices({ root, graph, fonts: join(root, 'dist-font') })
+  const text = readFileSync(result.output, 'utf8')
+  assert.match(text, /Font: Inter \(design fonts\)/)
+  assert.match(text, /Unmodified Google Fonts files/)
+})
+
 test('Cargo inventory follows resolved non-dev dependency edges', () => {
   const packageFor = (id) => ({ id, name: id, version: '1' })
   const edge = (pkg, kind) => ({ pkg, dep_kinds: [{ kind }] })

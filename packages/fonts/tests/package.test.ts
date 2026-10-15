@@ -7,6 +7,7 @@ import { resetDeviceFonts } from '../src/device'
 import { ensureFont, previewable } from '../src/loader'
 import { sfntBytes } from '../src/sfnt-bytes'
 import { forbidsEmbedding, postscriptName } from '../src/sfnt'
+import { fontsBase } from '../src/urls'
 import {
   collection,
   fontData,
@@ -87,7 +88,7 @@ describe('the package', () => {
     }
   }, 60_000) // Cold import of the full font URL table and the subsetter on a shared machine.
 
-  it('GladOffice fonts load only the faces and shards the text needs, from our origin', async () => {
+  it('GladOffice fonts load only the faces and shards the text needs, from our own domain', async () => {
     const load = vi.fn(async () => [])
     Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })
     await ensureFont('Inter', 700, 'Привет')
@@ -101,7 +102,8 @@ describe('the package', () => {
       expect(rule).toContain('font-family:"Inter"')
       expect(rule).toMatch(/unicode-range:U\+/)
       const src = /src:url\("([^"]+)"\)/.exec(rule)![1]
-      expect(new URL(src, location.href).origin).toBe(location.origin)
+      // the font base: here the package's own files, in a build the font site or fonts/
+      expect(src.startsWith(fontsBase())).toBe(true)
       expect(src).not.toMatch(/^blob:/)
     }
     // only the face list was fetched: no font file before text needs it

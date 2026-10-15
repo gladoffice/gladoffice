@@ -22,7 +22,7 @@ export function configureSubsetWasm(): void {
 
 /**
  * Serve our own origin from the working tree, as the browser would: the GladOffice font
- * files (`/@fs/...` under Vitest), the app's assets and the subsetter's wasm. Returns
+ * files (`file:` URLs under Vitest), the app's assets and the subsetter's wasm. Returns
  * the requested URLs.
  */
 export function serveOwnOrigin(): string[] {
@@ -45,10 +45,7 @@ export function serveOwnOrigin(): string[] {
   return requested;
 }
 
-/**
- * Load the font package and its URL table (thousands of files Vitest transforms one by
- * one) before the tests, so their own time is the subsetting.
- */
+/** Load the font package before the tests, so their own time is the subsetting. */
 export async function loadFontPackage(): Promise<void> {
   await import('@gladoffice/fonts');
   await import('@gladoffice/fonts/urls');

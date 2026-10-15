@@ -71,13 +71,16 @@ test('loaded shell and editor reopen offline; service worker stores only build a
       )
     ).flat()
   })
-  // build assets from our origin, and templates from the template site when there is one
+  // build assets from our origin, and templates and fonts from the template and font
+  // sites when there are some
   const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
+  const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
   expect(
     cached.every(
       (url) =>
         (new URL(url).origin === new URL(page.url()).origin ||
-          (!!templateSite && url.startsWith(templateSite))) &&
+          (!!templateSite && url.startsWith(templateSite)) ||
+          (!!fontSite && url.startsWith(fontSite))) &&
         !new URL(url).search,
     ),
   ).toBe(true)

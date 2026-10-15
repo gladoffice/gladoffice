@@ -2,26 +2,33 @@
 /**
  * The service worker the build writes to dist/sw.js (docs/spec/architecture.md, Service
  * worker), generated from the exact build graph. `templates` is where the build serves
- * template files: the template site, or `templates/` under the worker's scope.
+ * template files: the template site, or `templates/` under the worker's scope; `fonts`
+ * likewise for the font files (the font site, or `fonts/`).
  */
 export function serviceWorkerSource(
   version: string,
   shellFiles: string[],
   assets: string[],
   templates = '',
+  fonts = '',
 ): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
 // or URLs with query parameters are ever cached; the only cross-origin responses
-// cached are the public template site's (docs/spec/architecture.md, Templates).
+// cached are the public template and font sites' (docs/spec/architecture.md, Templates
+// and Fonts site).
 const VERSION = ${JSON.stringify(version)};
 const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
 const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
 // Not versioned: templates opened once stay available offline across releases.
 const TEMPLATE_CACHE = 'gladoffice-templates';
+// Not versioned either: a font used once draws again offline across releases.
+const FONT_CACHE = 'gladoffice-fonts';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
+// the font site, or the build's own fonts/ folder
+const FONTS = ${JSON.stringify(fonts)} && new URL(${JSON.stringify(fonts)}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
 // the build's content-hashed or versioned folders: a file there never changes
@@ -35,24 +42,37 @@ async function warnCacheUnavailable() {
     for (const client of clients) client.postMessage({ type: 'OFFLINE_CACHE_UNAVAILABLE' });
   } catch { /* Reporting cannot break an otherwise usable online editor. */ }
 }
-// Stale-while-revalidate: a cached template answers at once (offline too) and the
-// network refreshes it. Only successful CORS or same-origin responses are kept, never
-// opaque ones.
+// Templates: stale-while-revalidate, a cached copy answers at once (offline too) and the
+// network refreshes it. Fonts: a WOFF2 file is named by its content hash and never
+// changes, so a cached one answers without a request; other font files (face lists) come
+// from the network first, and from the cache offline. Only successful CORS or
+// same-origin responses are kept, never opaque ones.
 // A fresh request by URL carries none of the page's headers, so it never needs a
 // CORS preflight, which a static host does not answer.
-function fromTemplateSite(event) {
+function fromFileSite(event, name, strategy) {
   const request = event.request.url;
-  const cache = caches.open(TEMPLATE_CACHE).catch(() => { void warnCacheUnavailable(); });
+  const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
+  const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
   let stored = Promise.resolve();
-  const network = fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
+  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
     }
     return response;
   });
-  event.waitUntil(network.then(() => stored, () => {}));
-  event.respondWith(cache.then(open => open && open.match(request)).catch(() => undefined).then(cached => cached || network));
+  let answer;
+  if (strategy === 'cache-first') answer = cached().then(hit => hit || network());
+  else if (strategy === 'network-first')
+    answer = network().catch(error => cached().then(hit => { if (hit) return hit; throw error; }));
+  else {
+    const fresh = network();
+    event.waitUntil(fresh.then(() => stored, () => {}));
+    event.respondWith(cached().then(hit => hit || fresh));
+    return;
+  }
+  event.waitUntil(answer.then(() => stored, () => {}));
+  event.respondWith(answer);
 }
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -74,7 +94,11 @@ self.addEventListener('fetch', event => {
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
   if (TEMPLATES && request.method === 'GET' && !url.search && url.href.startsWith(TEMPLATES)) {
-    fromTemplateSite(event);
+    fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
+    return;
+  }
+  if (FONTS && request.method === 'GET' && !url.search && url.href.startsWith(FONTS)) {
+    fromFileSite(event, FONT_CACHE, url.pathname.endsWith('.woff2') ? 'cache-first' : 'network-first');
     return;
   }
   if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;

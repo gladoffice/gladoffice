@@ -415,7 +415,7 @@ it("lists every device font only after the picker's own click and asks again aft
   Object.defineProperty(window, 'queryLocalFonts', { value: query, configurable: true })
   const view = ui()
   view.font().focus()
-  await type(view.font(), 'x', { inputType: 'insertFromPaste' })
+  await type(view.font(), 'qz', { inputType: 'insertFromPaste' })
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
   // opening the menu and typing never ask
