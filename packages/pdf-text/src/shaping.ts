@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Projects that compile this source (each with its own bidi-js shim) get these types too.
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- an ambient shim, not a module
+/// <reference path="./bidi-js.d.ts" />
 import type { Font, GlyphRun } from '@pdf-lib/fontkit'
 import bidiFactory from 'bidi-js'
 

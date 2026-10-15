@@ -14,7 +14,7 @@ import { embedShapedFont, type EncodedShape } from './shaped-font'
 export interface EmbeddedFace {
   font: PDFFont
   baseline: number
-  shapes?: Map<Word, EncodedShape>
+  shapes?: Map<Word, EncodedShape> | undefined
 }
 
 /**
