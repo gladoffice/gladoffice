@@ -196,11 +196,17 @@ whole`, `applying a presentation template keeps a deck's content`
 Template text is shown in the reader's language when the template has a translation
 for it; otherwise in the template's own language.
 
-- **Languages:** English, French and Simplified Chinese are translated; Traditional
-  Chinese is generated from Simplified Chinese with OpenCC at build time
-  ([i18n.md](i18n.md)). A template is not translated into its own language (the
-  catalogue's detected `lang`; `zh` for both Chinese scripts). Readers of any other UI
-  language see the template's own text.
+- **Languages:** English, French, Simplified Chinese, Spanish, Japanese and Korean are
+  translated (Spanish, Japanese and Korean since 2026-10-15, owner decision);
+  Traditional Chinese is generated from Simplified Chinese with OpenCC at build time
+  ([i18n.md](i18n.md)). A reader gets the translation of their UI language: `en`, `fr`,
+  `zh`, `zh-TW`, `es`, `ja`, `ko` each map to the translation of the same name. A
+  template is not translated into its own language (the catalogue's detected `lang`;
+  `zh` for both Chinese scripts; a Japanese template is `ja`, a Korean one `ko`, a
+  Spanish one `es`, see Source language). Readers of any other UI language (German,
+  Portuguese, …) see the template's own text. Acceptance: `a Spanish, Japanese or Korean
+reader gets the translation of their language`, `extracts Spanish, Japanese and Korean
+jobs, never for a template already in that language`.
 - **Source language:** the index, extraction and Chinese-script checks use the same
   template-level detector. An authored `lang` wins (regional tags use their base
   language, so `ja-JP` is `ja` and `zh-TW` is `zh`). Otherwise, Japanese kana,
@@ -227,6 +233,12 @@ Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
   is, and so does a translation that came out the same as the source (a brand name).
   `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
+  `name` (optional) is the template's name in that language where the template's own
+  `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
+  and Chinese only); opening the template names the document with it. The gallery's
+  card titles still come from the catalogue's `i18n` names, so Spanish, Japanese and
+  Korean readers see English card titles until the catalogue carries those names (the
+  eager index would grow by about a third).
 - **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
   OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
   Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet
@@ -280,13 +292,28 @@ Chinese reader opens a Japanese template without converting its text` (E2E).
   fonts manifest (`sans`, `serif`, `display`, `handwriting`, `mono`), with a few named
   exceptions (heavy display faces, rounded faces, a family's own Latin or CJK sibling):
 
-  | Target | A family needs replacing when it lacks          | sans          | serif          | display               | handwriting    | mono          |
-  | ------ | ----------------------------------------------- | ------------- | -------------- | --------------------- | -------------- | ------------- |
-  | zh     | `chinese-simplified`                            | Noto Sans SC  | Noto Serif SC  | ZCOOL QingKe HuangYou | Ma Shan Zheng  | Noto Sans SC  |
-  | zh-TW  | `chinese-traditional`                           | Noto Sans TC  | Noto Serif TC  | Noto Sans TC          | LXGW WenKai TC | Noto Sans TC  |
-  | en, fr | `latin` (and `latin-ext` for letters beyond it) | Source Sans 3 | Source Serif 4 | Archivo Black         | Caveat         | IBM Plex Mono |
+  | Target     | A family needs replacing when it lacks          | sans          | serif          | display               | handwriting      | mono                |
+  | ---------- | ----------------------------------------------- | ------------- | -------------- | --------------------- | ---------------- | ------------------- |
+  | zh         | `chinese-simplified`                            | Noto Sans SC  | Noto Serif SC  | ZCOOL QingKe HuangYou | Ma Shan Zheng    | Noto Sans SC        |
+  | zh-TW      | `chinese-traditional`                           | Noto Sans TC  | Noto Serif TC  | Noto Sans TC          | LXGW WenKai TC   | Noto Sans TC        |
+  | en, fr, es | `latin` (and `latin-ext` for letters beyond it) | Source Sans 3 | Source Serif 4 | Archivo Black         | Caveat           | IBM Plex Mono       |
+  | ja         | `japanese`                                      | Noto Sans JP  | Noto Serif JP  | Dela Gothic One       | Klee One         | Noto Sans JP        |
+  | ko         | `korean`                                        | Noto Sans KR  | Noto Serif KR  | Black Han Sans        | Nanum Pen Script | Nanum Gothic Coding |
 
-  For English and French, a family made for Chinese, Japanese or Korean text is
+  Spanish letters (á é í ó ú ü ñ ¿ ¡) are in the `latin` subset; only letters beyond it
+  (a Polish or Czech name) need `latin-ext`. Japanese and Korean have the same kinds of
+  exceptions as Chinese: heavy single-weight faces take Dela Gothic One (ja) or Black
+  Han Sans, condensed ones Do Hyeon (ko); rounded faces Zen Maru Gothic (ja), Gowun
+  Dodum or, for playful ones, Jua (ko); light or geometric display faces the sans;
+  display faces with serifs the serif; Chinese brush faces Yuji Syuku (ja) or Nanum
+  Brush Script (ko); pixel faces DotGothic16 (ja); and a family's own sibling for
+  another CJK language (Noto Sans SC → Noto Sans JP, IBM Plex Sans JP → IBM Plex Sans
+  KR, LXGW WenKai TC → Klee One, its source design). A Japanese or Korean family keeps a
+  translation it draws. Acceptance: `a Japanese or Korean translation takes a face of
+its kind with kana or hangul`, `a Spanish translation keeps a Latin family that draws
+its letters`.
+
+  For English, French and Spanish, a family made for Chinese, Japanese or Korean text is
   replaced too even though it has Latin glyphs, so a translated CJK template takes a
   Latin face of the same kind (Noto Sans CJK's Latin is Source Sans, Noto Serif CJK's is
   Source Serif). Text in another script kept from the source (an Arabic name, Thai
@@ -313,31 +340,71 @@ Chinese reader opens a Japanese template without converting its text` (E2E).
   the Templates panel and their previews draw thumbnails the same way, and draw them
   again in the new language when the UI language changes.
 - **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
-  - `extract <ids…|--batch k/N> --lang en|fr|zh --out <dir>` writes one job file per
+  - `extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir>` writes one job file per
     template that is not in that language and has no translation yet (`--all` includes
     those): `<dir>/<id>.<lang>.json`, `{ id, sourceLang, targetLang, name, category,
 items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`.
     `lines` is how many lines the box holds at its size, `maxChars` a rough capacity
     of the box in the target language (its width over the script's average advance,
-    times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
+    times `lines`: 1 em for Chinese and Japanese, 0.9 em for Korean, whose word spaces
+    are narrower than its syllables, 0.55 em for Latin, 0.68 em in capitals).
+    Where the template has no name in the target language (`i18n`; English is the
+    template's own `name`), the job ends with an item `{ key: "name", text, lines: 1,
+maxChars }` for its name; `apply` stores its translation as the translation's
+    `name`. Acceptance: `a job asks for the template's name where the template has none
+in that language`, `a box holds about as many Japanese characters as Chinese, Korean a
+little more`. `--batch k/N` takes every N-th template of the sorted ids from the
     k-th on, so N translators can each take one batch.
   - Translators (Codex `gpt-6.1-sol` at xhigh, AGENTS.md) add `translation` to every item.
-  - A zh translation that keeps a name, address or handle in its own letters stores the
-    original text, punctuation and spacing included (no Chinese commas inside Latin
-    text). Acceptance: `a name or address kept in a zh translation keeps its original
-punctuation`.
-  - A zh item the check flags as having no Chinese (a romanized name, a reformatted
-    date) goes back to the translator, who either translates it or confirms it with
-    `"confirmed": true` on the job item; a confirmed item skips that check and the kana/hangul check (a Korean or Japanese
-    lesson keeps its letters), nothing else.
+  - A zh, ja or ko translation without its own script (Chinese: Han; Japanese: kana or
+    kanji; Korean: hangul) that keeps a name, address or handle in its own letters
+    stores the original text, punctuation and spacing included (no Chinese commas
+    inside Latin text). Acceptance: `a name or address kept in a zh translation keeps
+its original punctuation`, `a name kept in Latin letters in ja or ko keeps its
+original punctuation`.
+  - **Checks** (`itemProblems`), for every item: translated, `{{placeholders}}` as in
+    the source. A handle, domain or e-mail address kept as it is passes the script
+    checks. Then by target:
+    - en, fr, es: Latin letters present (a short Greek word or symbol may stay); no
+      kana or hangul, and no Han unless the source has Han.
+    - zh, ja, ko: a translation of a longer text (more than three words, or more than
+      six CJK characters) that changed it has its own script (above): "no Chinese",
+      "no Japanese", "no Korean".
+    - zh: no kana or hangul. ja: no hangul, and a text of more than eight Han
+      characters without kana is not kept as it is (Chinese left untranslated). ko: no
+      kana, no Han (Chinese and Japanese names are written in hangul).
+    - es: every `?` and `!` has its opening `¿` and `¡`.
+
+    An item the check flags in this way (a romanized name, a reformatted date, a
+    Korean lesson that keeps its letters, a brand with `!`) goes back to the
+    translator, who either translates it or confirms it with `"confirmed": true` on the
+    job item; a confirmed item skips the script checks of its target (own script,
+    foreign scripts, `¿ ¡`), nothing else. Acceptance: `checks placeholders and the
+target script`, `checks the Spanish, Japanese and Korean scripts`.
+
+  - **Typography** (`polish`, applied to every stored text and name):
+    - zh: no space between CJK and Latin, digits or placeholders; “ ” ‘ ’ quotes.
+    - ja: the same spacing; corner quotes 「」, nested 『』 (from “ ”, ‘ ’ or straight
+      double quotes in text with Japanese), with no space around them. Full-width 、。！？： are the translator's
+      job: a `.` or `,` next to kana may be a URL, a decimal or a time.
+    - ko: Korean puts spaces between words and uses Western punctuation, so spacing
+      stays as written; quotes are “ ” ‘ ’ (from 「」『』 or straight double quotes in
+      text with hangul).
+    - es: quotes « » (the RAE's first choice; nested “ ”), from straight double quotes;
+      `¿ ¡` are checked, not inserted.
+    - en, fr: as written.
+
+    Acceptance: `a Chinese translation has no space between CJK and Latin and quotes
+with “”`, `Japanese, Korean and Spanish translations take their own spacing and
+quotes`.
+
   - A text that mixes the target script with another one kept from the source
     (Chinese with Arabic, Thai or Devanagari) is stored like any other: the family and
     the script fallbacks draw it together. Only a script neither has would make the box
     show the original. Acceptance: `a text mixing scripts is kept and drawn with the
 script fallbacks`.
-  - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
-    the target script present) and writes the translation files with their `fonts`.
-  - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
+  - `apply <dir>` checks each job (the checks above) and writes the translation files with their `fonts`.
+  - `check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW` renders every translated page
     with the editor's renderer and reports each text that overflows: taller than its
     box (and than the original text) or with a word wider than the box. `--fix-sizes`
     gives overflowing texts `sizes` in the steps above (for zh-TW, its own sizes) and

@@ -9,7 +9,7 @@ export interface TemplateTranslation {
   fonts?: Record<string, string>
   /** a smaller font size where the translation does not fit at the original one */
   sizes?: Record<string, number>
-  /** the template's name, in a generated translation (zh-TW) */
+  /** the template's name: generated (zh-TW), or translated where `i18n` has none (es, ja, ko) */
   name?: string
 }
 
@@ -43,8 +43,9 @@ export function hasLanguage(text: string): boolean
 export const SHRINK_STEPS: number[]
 export const MIN_SCALE: number
 export function scaledSize(size: number, scale: number): number
+export const LATIN_LANGS: string[]
 export const FONT_MAP: Record<
-  'zh' | 'zh-TW' | 'latin',
+  'zh' | 'zh-TW' | 'ja' | 'ko' | 'latin',
   { needs: string; byCategory: Record<string, string>; byFamily: Record<string, string> }
 >
 export function needsFont(

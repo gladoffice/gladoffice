@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cjkSpacing, zhQuotes } from '../../../tools/cjk-typography.mjs'
+import { cjkSpacing, jaQuotes, zhQuotes } from '../../../tools/cjk-typography.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 import {
   TEMPLATES_ROOT,
@@ -29,6 +29,7 @@ import {
   translationPath,
 } from '../scripts/build-translations.mjs'
 import {
+  LATIN_LANGS,
   MIN_SCALE,
   READER_LANGS,
   SHRINK_STEPS,
@@ -176,20 +177,31 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
 }
 
 const HAN = /\p{Script=Han}/u
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
+const HANGUL = /\p{Script=Hangul}/u
 const KANA_HANGUL = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu
 const LATIN = /\p{Script=Latin}/u
 const GREEK_ONLY = /^[\p{Script=Greek}\P{L}]+$/u
 
+/** The script a translation into Chinese, Japanese or Korean is written in, and its name. */
+const OWN_SCRIPT = {
+  zh: { re: HAN, name: 'Chinese' },
+  ja: { re: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, name: 'Japanese' },
+  ko: { re: HANGUL, name: 'Korean' },
+}
+
 const letters = (text) => text.toLowerCase().replace(/[^\p{L}]/gu, '')
+const count = (text, re) => text.match(re)?.length ?? 0
 
 /**
- * The text to store for a zh item: a name, address or handle kept in its own letters
- * keeps its original punctuation and spacing too (no Chinese commas or dropped spaces
- * inside Latin text); anything else is the translation as written.
+ * The text to store for a zh, ja or ko item: a name, address or handle kept in its own
+ * letters keeps its original punctuation and spacing too (no Chinese commas or dropped
+ * spaces inside Latin text); anything else is the translation as written.
  */
 export function keptOriginal(item, lang) {
   const t = item.translation
-  if (lang !== 'zh' || typeof t !== 'string' || HAN.test(t)) return t
+  if (!OWN_SCRIPT[lang] || typeof t !== 'string' || OWN_SCRIPT[lang].re.test(t)) return t
   const own = letters(t)
   return own && own === letters(item.text) ? item.text : t
 }
@@ -202,40 +214,67 @@ export function itemProblems(item, lang) {
   const t = keptOriginal(item, lang)
   if (placeholders(t).join() !== placeholders(item.text).join())
     out.push(`${item.key}: placeholders differ from the source`)
-  // a sentence left untranslated (a name or a short brand line may stay in Latin letters)
-  const words = item.text.trim().split(/\s+/).length
-  if (
-    lang === 'zh' &&
-    !item.confirmed &&
-    !HAN.test(t) &&
-    hasLanguage(item.text) &&
-    words > 3 &&
-    t !== item.text
-  )
-    out.push(`${item.key}: no Chinese in the zh translation`)
+  const checked = !item.confirmed
+  // a longer text left untranslated (a name or a short brand line may stay as it is)
+  const own = OWN_SCRIPT[lang]
+  const long = item.text.trim().split(/\s+/).length > 3 || count(item.text, CJK_CHAR) > 6
+  if (own && checked && !own.re.test(t) && hasLanguage(item.text) && long && t !== item.text)
+    out.push(`${item.key}: no ${own.name} in the ${lang} translation`)
   // a handle, domain or e-mail address kept as it is
   const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
   if (identifier) return out
-  if (
-    (lang === 'en' || lang === 'fr') &&
-    (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text)))
-  )
+  const latinTarget = LATIN_LANGS.includes(lang)
+  if (latinTarget && (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text))))
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
-  if (lang === 'zh' && !item.confirmed && KANA_HANGUL.test(t))
+  if (lang === 'zh' && checked && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
+  if (lang === 'ja' && checked && HANGUL.test(t))
+    out.push(`${item.key}: Korean hangul in the ja translation`)
+  if (
+    lang === 'ja' &&
+    checked &&
+    t === item.text &&
+    !KANA.test(t) &&
+    count(t, /\p{Script=Han}/gu) > 8
+  )
+    out.push(`${item.key}: Chinese text kept as it is in the ja translation`)
+  if (lang === 'ko' && checked && (KANA.test(t) || HAN.test(t)))
+    out.push(`${item.key}: Japanese kana or Chinese characters in the ko translation`)
+  if (
+    lang === 'es' &&
+    checked &&
+    (count(t, /\?/g) > count(t, /¿/g) || count(t, /!/g) > count(t, /¡/g))
+  )
+    out.push(`${item.key}: a question or exclamation without its opening ¿ or ¡`)
   // a short Greek word or symbol (a classics class, an axis named λ) may stay
   const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3
-  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
+  if (latinTarget && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
     out.push(`${item.key}: no Latin letters in the ${lang} translation`)
   return out
 }
 
+/** Curly double quotes “ ” and ‘ ’ instead of corner or straight ones, in Korean text. */
+export function koQuotes(text) {
+  if (!HANGUL.test(text)) return text
+  return text
+    .replace(/「/g, '“')
+    .replace(/」/g, '”')
+    .replace(/『/g, '‘')
+    .replace(/』/g, '’')
+    .replace(/"([^"\n]*)"/g, '“$1”')
+}
+
 /**
- * A translation as it is stored: Chinese with no space between CJK and Latin or digits,
- * and “” ‘’ quotes (docs/spec/i18n.md, Chinese and Japanese typography).
+ * A translation as it is stored (docs/spec/template-semantics.md, Translations,
+ * Typography): Chinese and Japanese with no space between CJK and Latin or digits,
+ * Chinese quotes “” ‘’, Japanese 「」『』, Korean “” ‘’, Spanish « ».
  */
 export function polish(text, lang) {
-  return lang === 'zh' ? zhQuotes(cjkSpacing(text)) : text
+  if (lang === 'zh') return zhQuotes(cjkSpacing(text))
+  if (lang === 'ja') return cjkSpacing(jaQuotes(text))
+  if (lang === 'ko') return koQuotes(text)
+  if (lang === 'es') return text.replace(/"([^"\n]*)"/g, '«$1»')
+  return text
 }
 
 /** A translation file from a translated job; `previous` keeps sizes of unchanged texts. */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chinese and Japanese typography (docs/spec/i18n.md): no space between CJK and Latin
-// or digits, and Simplified Chinese quotes with “ ” ‘ ’.
+// or digits, Simplified Chinese quotes with “ ” ‘ ’, Japanese ones with 「」『』.
 //   node tools/cjk-typography.mjs [--write]   checks (or fixes) the zh and ja dictionaries
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -30,6 +30,20 @@ export function zhQuotes(text) {
     .replace(/『/g, '‘')
     .replace(/』/g, '’')
     .replace(/"([^"\n]*)"/g, '“$1”')
+}
+
+/**
+ * Japanese quotation marks: 「 」 and 『 』 instead of curly or straight double quotes,
+ * with no space around them (template translations; the UI dictionaries keep theirs)
+ */
+export function jaQuotes(text) {
+  if (!hasCjk.test(text)) return text
+  return text
+    .replace(/“([^”\n]*)”/g, '「$1」')
+    .replace(/‘([^’\n]*)’/g, '『$1』')
+    .replace(/"([^"\n]*)"/g, '「$1」')
+    .replace(/[ \u00a0]*([「『])[ \u00a0]*/g, '$1')
+    .replace(/[ \u00a0]*([」』])[ \u00a0]*/g, '$1')
 }
 
 /** the zh and ja UI dictionaries (zh-TW is generated from zh) */

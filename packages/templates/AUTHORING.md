@@ -465,8 +465,8 @@ Noto Sans Tamil (100,200,300,400,500,600,700,800,900) | Hind Madurai (400,500,60
 
 ## Translating
 
-Template text is translated into English, French and Simplified Chinese (Traditional
-Chinese is generated from it); docs/spec/template-semantics.md, Translations. Translations
+Template text is translated into English, French, Simplified Chinese, Spanish, Japanese
+and Korean (Traditional Chinese is generated from Simplified Chinese); docs/spec/template-semantics.md, Translations. Translations
 live in `translations/<lang>/<id>.json`, never in the template. Only delegated models
 translate (AGENTS.md). The flow, from `packages/templates/`:
 
@@ -480,28 +480,39 @@ node scripts/build-index.mjs                                                    
 
 A job file (`<id>.<lang>.json`) has the template's `name`, `category`, `sourceLang`,
 `targetLang` and `items`: `{ key, text, role?, boxWidth, boxHeight, fontSize, lines,
-maxChars }`. The translator adds `"translation": "…"` to each item and changes nothing
-else. Rules for translators:
+maxChars }`; where the template has no name in the target language (Spanish, Japanese,
+Korean), a last item with key `name` holds the template's name. The translator adds
+`"translation": "…"` to each item and changes nothing else. Rules for translators:
 
 - Translate the meaning for a reader of a printed or on-screen design: natural,
   idiomatic, short. This is design copy (headlines, labels, buttons), not prose to
   render word for word. French uses French typography (« », a non-breaking space before
-  `: ; ! ?`); Chinese uses full-width punctuation (，。：！？「」) and Simplified characters.
+  `: ; ! ?`); Chinese uses full-width punctuation (，。：！？“”) and Simplified characters;
+  Spanish opens questions and exclamations with ¿ ¡ and quotes with « », titles in
+  sentence case; Japanese uses full-width punctuation (、。！？：) and 「」; Korean puts
+  spaces between words, with half-width punctuation and “”. Chinese and Japanese put no
+  space between their characters and Latin letters or digits.
 - Fit the box: `maxChars` is a rough capacity of the box in the target language;
-  `lines` is how many lines it holds. Stay within it. Chinese is usually about half as
-  many characters as English; French about 15–30% longer, so choose shorter words.
+  `lines` is how many lines it holds. Stay within it. Chinese and Japanese are usually
+  about half as many characters as English, Korean about 0.6; French and Spanish about
+  15–30% longer, so choose shorter words.
 - Keep `\n` line breaks where the design breaks a title into lines (same number of
   lines, or fewer); a paragraph may wrap freely, so drop breaks that only wrapped it.
 - Keep as they are: names of people, brands, venues and products, e-mail and web
   addresses, phone numbers, `{{placeholders}}`, prices, numbers and symbols. A name in a
   script the target's readers do not read is written the way they write it: romanized
-  for English and French (a Japanese or Korean name becomes Naoki Kobayashi, Kim Do-hyun); for
-  Chinese, a Japanese name keeps its kanji and a Korean or other name takes its usual
-  Chinese form, or is romanized when it has none. `apply` rejects kana or hangul in a
-  Chinese translation and CJK characters in an English or French one. Adapt dates
+  for English, French and Spanish (a Japanese or Korean name becomes Naoki Kobayashi, Kim
+  Do-hyun); for Chinese, a Japanese name keeps its kanji and a Korean or other name takes
+  its usual Chinese form, or is romanized when it has none. Japanese keeps a Chinese
+  name's kanji (in Japanese forms) and writes a Korean one in katakana; Korean writes
+  Chinese and Japanese names in hangul by their own reading. Japanese and Korean keep
+  names in Latin letters as they are; other scripts are romanized. `apply` rejects kana
+  or hangul in a Chinese translation, hangul in a Japanese one, kana or Chinese
+  characters in a Korean one, and CJK characters in an English, French or Spanish one.
+  Adapt dates
   and times to the target language's usual form only when it fits.
 - Capitals: if the source is in capitals, write the translation in capitals (Latin
-  targets); Chinese has none.
+  targets); Chinese, Japanese and Korean have none.
 - A text that should not change (a brand name) gets its source text as translation.
 - A template written in Arabic, Hebrew, Japanese or Korean is translated from its own
   language; the original layout stays (right-aligned text stays right-aligned).
