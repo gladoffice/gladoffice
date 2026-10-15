@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: MIT
 import { afterEach, expect, it, vi } from 'vitest'
-import { familyFaces } from './fetch.mjs'
+import { familyFaces, refreshManifest } from './fetch.mjs'
 
 afterEach(() => vi.unstubAllGlobals())
+
+it('a Google refresh preserves separately sourced families', () => {
+  const local = { slug: 'xiaolaisc', source: { version: 'v3.126' } }
+  const manifest = { version: 1, families: { 'Xiaolai SC': local, Inter: { slug: 'inter' } } }
+  expect(refreshManifest(manifest, false)).toEqual({
+    version: 1,
+    families: { 'Xiaolai SC': local },
+  })
+  expect(refreshManifest(manifest, true)).toBe(manifest)
+})
 
 it("static CJK families keep Google's unicode-range slices", async () => {
   const requests = []

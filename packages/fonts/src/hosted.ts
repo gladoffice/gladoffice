@@ -21,6 +21,14 @@ export interface HostedFamily {
   licenseFile: string
   files: number
   bytes: number
+  /** Pinned non-Google source and local modifications, used by third-party notices. */
+  source?: {
+    url: string
+    version: string
+    file: string
+    sha256: string
+    modification: string
+  }
 }
 
 export const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families

@@ -80,6 +80,31 @@ generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL u
 tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
 new runtime downloads are added.
 
+## Locally sliced Xiaolai fonts
+
+Owner request, 2026-10-15. Source: [lxgw/kose-font, v3.126](https://github.com/lxgw/kose-font/releases/tag/v3.126)
+(the latest release checked on that date). Downloaded assets and SHA-256:
+
+- `Xiaolai-Regular.ttf`: `e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2`
+- `XiaolaiMono-Regular.ttf`: `802b658db492e02ae5b659f5b56d7d4ef8f77609515bdcc82f462ae912888c33`
+- Tag's `OFL.txt`: `0df7e09be4c2c850a48bd8beb9cd64b343aad49cd5d3f6cfb2ad2e3d28a56ca4`
+
+The latest assets replace the old XiaolaiSC-Regular and XiaolaiMonoSC-Regular
+filenames. GladOffice displays **Xiaolai SC** and **Xiaolai Mono SC** while retaining
+the internal upstream names Xiaolai and Xiaolai Mono. The unmaintained Japanese
+variant is not shipped. Copyright 2020–2024 LXGW and 2014 Nozomi Seto; OFL-1.1.
+The release's OFL.txt copyright preamble declares no Reserved Font Name.
+
+Modification: locally sliced to unicode-range WOFF2 with FontTools 4.63.0
+pyftsubset and Brotli 1.2.0. The Noto Sans SC range table is reused, with extra
+ranges preserving all source characters. All layout features, hinting and name
+records are retained; this includes vertical substitutions, and kerning where
+present. These are modified font files under OFL-1.1. Each hosted directory,
+`packages/fonts/hosted/xiaolaisc/` and `xiaolaimonosc/`, carries the unmodified
+OFL.txt, and faces.json records every output SHA-256. Reproduction:
+`packages/fonts/tools/slice.py packages/fonts/tools/xiaolai.json`, using the venv
+and pinned requirements documented in `docs/spec/fonts.md`.
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in

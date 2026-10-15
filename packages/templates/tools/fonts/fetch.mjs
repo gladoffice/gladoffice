@@ -218,6 +218,16 @@ async function download(url) {
 
 // ───────────────────────────── main
 
+/** A full Google refresh retains families built by the local slicing tool. */
+export function refreshManifest(manifest, selected) {
+  return selected
+    ? manifest
+    : {
+        ...manifest,
+        families: Object.fromEntries(Object.entries(manifest.families).filter(([, f]) => f.source)),
+      }
+}
+
 async function pool(items, size, fn) {
   const queue = [...items]
   await Promise.all(
@@ -237,9 +247,10 @@ async function main() {
     },
   })
   const selected = options.whole || options.family?.length
-  const manifest = selected
-    ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8'))
-    : { version: 1, families: {} }
+  const manifest = refreshManifest(
+    JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')),
+    selected,
+  )
   const families = new Set(options.family ?? [])
   if (options.whole)
     for (const [family, info] of Object.entries(manifest.families))
@@ -260,6 +271,7 @@ async function main() {
     async ([family, u]) => {
       const info = byName.get(family)
       if (SKIP.has(family)) return
+      if (manifest.families[family]?.source) return
       if (!info) return void missing.push(family)
       const cjk = isCjk(info)
       const { variable, faces, weights } = await familyFaces(
@@ -308,7 +320,12 @@ async function main() {
     return
   }
 
-  if (!selected) rmSync(OUT, { recursive: true, force: true })
+  if (!selected) {
+    const local = new Set(Object.values(manifest.families).map((f) => f.slug))
+    for (const dir of readdirSync(OUT, { withFileTypes: true }))
+      if (dir.isDirectory() && !local.has(dir.name))
+        rmSync(join(OUT, dir.name), { recursive: true })
+  }
   mkdirSync(OUT, { recursive: true })
   mkdirSync(CACHE, { recursive: true })
   let bytes = 0

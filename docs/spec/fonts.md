@@ -29,7 +29,7 @@ visible):
   - A family that is also an GladOffice font is listed only under GladOffice fonts: that is
     the face the editors draw.
 - **GladOffice fonts**: the self-hosted families in `packages/fonts` (fetched from Google
-  Fonts at authoring time only, served from our origin). They are always available and
+  Fonts or an upstream release at authoring time only, served from our origin). They are always available and
   look the same on every machine.
 
 Each row previews its own face, except families shipped as one large file per weight
@@ -127,7 +127,7 @@ The 2026-10-15 refresh used Node 24.21.0 and the Chrome 130 user agent in the fe
 It replaced 71 WOFF2 files (126,508,132 bytes) with 7,714 upstream slices
 (156,778,040 bytes; median 15,886 bytes). Across all 356 families there are now
 10,573 WOFF2 files, totaling 272,005,184 bytes (11,286 hosted files including face
-lists and licenses). A Ma Shan Zheng title, `春日山水`, touches three slices totaling
+lists and licenses). A four-character Ma Shan Zheng title (U+6625 U+65E5 U+5C71 U+6C34) touches three slices totaling
 169,532 bytes. Measured Chromium first use in Design also loads the Latin slice:
 four files, 182,772 bytes instead of the former 3,247,616-byte file (94.4% less).
 The initial face-list request is additional (94,001 bytes before HTTP compression).
@@ -143,6 +143,62 @@ characters absent from the selected family use the editor's existing fallback.
 Before/after renders of source templates using Ma Shan Zheng, ZCOOL QingKe HuangYou,
 LXGW WenKai TC and Cactus Classical Serif differ in at most 0.028% of pixels
 (LXGW is identical), with no new text overflow.
+
+### Slicing non-Google families
+
+`packages/fonts/tools/slice.py` builds pinned upstream TrueType/OpenType releases
+into the same hosted format. The first profile, `tools/xiaolai.json`, pins
+[lxgw/kose-font v3.126](https://github.com/lxgw/kose-font/releases/tag/v3.126),
+the latest release checked on 2026-10-15. Its assets are now `Xiaolai-Regular.ttf`
+and `XiaolaiMono-Regular.ttf` (formerly `XiaolaiSC-Regular` and
+`XiaolaiMonoSC-Regular`). GladOffice lists them as **Xiaolai SC** (handwriting) and
+**Xiaolai Mono SC** (mono); internal upstream names stay Xiaolai and Xiaolai Mono.
+The unmaintained Japanese variant is excluded. Both carry Simplified Chinese,
+Latin, kana (`japanese`) and Hangul (`korean`) tags and the CJK calligraphy style.
+The fixed translation mapping in template-semantics.md stays unchanged: adding a
+family does not replace the default for its category or rewrite translations.
+
+Reproduce from the repository root with a build-only venv under the user's cache:
+
+```bash
+python3 -m venv ~/.cache/gladoffice-fonts/venv
+~/.cache/gladoffice-fonts/venv/bin/pip install -r packages/fonts/tools/requirements.txt
+~/.cache/gladoffice-fonts/venv/bin/python packages/fonts/tools/slice.py packages/fonts/tools/xiaolai.json
+~/.cache/gladoffice-fonts/venv/bin/python -m unittest discover -s packages/fonts/tools -p 'test_*.py'
+```
+
+The profile pins each download's SHA-256, including OFL.txt. Cached downloads are
+verified before use. A future non-Google family supplies another profile with its
+source, license, family names, categories, subsets and regular font assets. Check
+its license and Reserved Font Names before choosing the displayed names. Google
+refreshes preserve these separately sourced families.
+
+The script retains the exact `hosted/notosanssc/faces.json` range table and order,
+including its Latin/kana ranges. It appends disjoint ranges for source code points
+outside that table, grouped by 256-code-point Unicode blocks (including Hangul and
+rare Han), so no source cmap coverage is lost. Empty slices have no face. FontTools
+`pyftsubset` keeps all layout features (`--layout-features=*`), legacy kerning,
+hinting and name records, with stable timestamps. This retains `vert`, `vrt2`,
+`palt` and `kern` when present and their substitution glyphs; v3.126 actually has
+`vert` and `dlig`, plus `calt` in the proportional face, and no GPOS table.
+Files use the first 16 hex digits of their SHA-256; faces.json records full hashes.
+A refresh removes obsolete slices. `--output DIRECTORY` reproduces the assets in
+another directory for comparison without changing hosted files.
+
+OFL.txt has no Reserved Font Name declaration after its copyright statements.
+The locally modified slices remain OFL-1.1, with the original license beside each
+family. Source hashes and unicode-range WOFF2 slicing are recorded in
+ASSET-MODIFICATIONS.md, the manifest and generated third-party notices.
+Each family has 535 slices and preserves all 44,871 source code points. The
+proportional slices total 13,971,908 bytes; the mono slices total 13,986,384 bytes.
+
+Acceptance:
+
+- `Xiaolai families have pinned sources and Noto SC ranges with complete script slices`
+- `Xiaolai sample text loads only matching slices and exports glyph-complete subsets`
+- `the picker filters and selects both Xiaolai families in GladOffice fonts`
+- `locally sliced font notices include the pinned source and modification`
+- `Xiaolai SC applies from the picker and exports subset PDF text and PPTX names` (Chromium)
 
 ## Rendering and saving, per editor
 
