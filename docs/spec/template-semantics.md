@@ -222,6 +222,16 @@ words`.
   - A template written in Simplified Chinese: its own texts converted where OpenCC
     changes them, with the same font rule, and its name from `i18n.zh` (the generated
     translation then carries `"name"`).
+  - **zh-TW sizes:** where a generated text still does not fit in its Traditional
+    family, `check --lang zh-TW --fix-sizes` stores zh-TW's own sizes, same steps and
+    floor as `sizes`, in `translations/zh-TW/<template id>.json` as `{ "sizes": { … } }`
+    (nothing else lives there: texts and fonts stay generated). The generated
+    translation takes them over the zh `sizes` (the smaller of the two, should zh
+    shrink later), for both kinds of template above. The
+    tool stores only sizes that differ from the zh ones, and `apply` of a zh job drops
+    a zh-TW size whose zh text changed or went away. Acceptance: `zh-TW sizes of its own
+apply over the zh sizes`, `re-applying a zh job keeps zh-TW sizes only for unchanged
+texts`.
   - A template written in Traditional Chinese needs neither a `zh` translation nor a
     `zh-TW` one. Which script a Chinese template uses is decided by OpenCC: Simplified
     when converting it to Traditional changes more characters than the reverse.
@@ -258,13 +268,21 @@ words`.
   Latin face of the same kind (Noto Sans CJK's Latin is Source Sans, Noto Serif CJK's is
   Source Serif). Text in another script kept from the source (an Arabic name, Thai
   words, Greek letters, Arabic-Indic digits) keeps the family: its characters draw in
-  the script fallback (fonts.md, Script fallback). Weights stay; a family without the
+  the script fallback (fonts.md, Script fallback). For zh-TW, a text without Chinese
+  characters (a name kept in Latin letters) keeps any family that draws it, usually the
+  one the zh translation chose: there is nothing Traditional to draw, and its fit was
+  checked in zh. ZCOOL QingKe HuangYou becomes WDXL Lubrifont TC, the same condensed
+  design with the same advances (a full-width Traditional face would need a third more
+  room). Acceptance: `zh-TW keeps the zh family for a text without Chinese characters`,
+  `zh-TW draws ZCOOL QingKe HuangYou text in its condensed Traditional match`. Weights
+  stay; a family without the
   element's weight draws the nearest one.
 
 - **Sizes:** `sizes` is set where the translation does not fit at the original size:
   PowerPoint's shrink steps (`text/autofit.ts`), 92.5%, 85%, 77.5% and 70% of the
   original, never smaller. Text that still does not fit at 70% is shortened by the
-  translator.
+  translator; a text that cannot be shortened enough (a name kept in Latin letters) is
+  left out of the translation, in every language, so that box shows the original.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
   text it described), then the fonts and sizes; the document is named with the
@@ -299,12 +317,14 @@ script fallbacks`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
     with the editor's renderer and reports each text that overflows: taller than its
     box (and than the original text) or with a word wider than the box. `--fix-sizes`
-    gives overflowing texts `sizes` in the steps above and reports what still
-    overflows; `--shots <dir>` keeps the renders. It runs one browser for all the ids
-    it is given.
+    gives overflowing texts `sizes` in the steps above (for zh-TW, its own sizes) and
+    reports what still overflows; `--shots <dir>` keeps the renders. It measures every
+    text the translation changes: its text, family or size. It runs one browser for all
+    the ids it is given.
 - Acceptance: `a template opens in the reader's language`, `a template without a
 translation opens in its own language`, `a Chinese translation of a Latin-font
 template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the zh
 translation`, `a Simplified Chinese template gets a generated zh-TW translation`,
   `shipped translations name existing texts, hosted fonts that draw them, and sizes no
+smaller than 70%`, `shipped zh-TW sizes name existing texts of a template with zh-TW, no
 smaller than 70%`, and `check` reports no overflow for the shipped translations.

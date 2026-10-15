@@ -511,7 +511,9 @@ keeps earlier `sizes` for texts that did not change and adds `fonts` where the f
 cannot draw the translation. `check` renders each translated page with the editor's
 renderer; `--fix-sizes` gives overflowing texts smaller sizes down to 70%, and what still
 overflows is reported for the translator to shorten (edit the job, `apply`, `check`
-again). Run at most two `check` processes at once.
+again); a name that cannot be shortened is left out so the box shows the original.
+Traditional Chinese is generated, so `check --lang zh-TW --fix-sizes` stores only its own
+sizes, in `translations/zh-TW/<id>.json`. Run at most two `check` processes at once.
 
 ## Derived fields
 

@@ -18,6 +18,7 @@ import {
   applyTranslation,
   fontsFor,
   hasLanguage,
+  mapFont,
   needsFont,
   shardOf,
   textElements,
@@ -40,6 +41,7 @@ import {
   makeJob,
   polish,
   overflowOf,
+  ownSizes,
   keptOriginal,
   smallerSize,
   translationFromJob,
@@ -202,6 +204,90 @@ describe('zh-TW', () => {
     expect(tw.fonts).toEqual({ 'p1/t1': 'Noto Sans TC', 'p1/t3': 'LXGW WenKai TC' })
     expect(tw.sizes).toEqual({ 'p1/t1': 36 })
     expect(tw.name).toBe('春季集市')
+  })
+
+  it('zh-TW keeps the zh family for a text without Chinese characters', async () => {
+    const { toTw } = await chineseConverters()
+    const t = fixture()
+    const zh: TemplateTranslation = {
+      texts: { 'p1/t1': 'Kim Seo-yeon', 'p1/t3': '每日开放' },
+      fonts: { 'p1/t1': 'Ma Shan Zheng', 'p1/t3': 'Ma Shan Zheng' },
+    }
+    const tw = zhTwFromZh(t, zh, toTw, families)
+    // nothing Traditional to draw: the family whose fit zh checked stays
+    expect(tw.fonts).toEqual({ 'p1/t1': 'Ma Shan Zheng', 'p1/t3': 'LXGW WenKai TC' })
+    expect(needsFont('Ma Shan Zheng', 'Kim Seo-yeon', 'zh-TW', families)).toBe(false)
+    expect(needsFont('Ma Shan Zheng', 'Kim Seo-yeon', 'zh', families)).toBe(false)
+    expect(needsFont('Montserrat', 'Kim Seo-yeon', 'zh', families)).toBe(true)
+  })
+
+  it('zh-TW draws ZCOOL QingKe HuangYou text in its condensed Traditional match', () => {
+    expect(mapFont('ZCOOL QingKe HuangYou', 'zh-TW', families)).toBe('WDXL Lubrifont TC')
+  })
+
+  it('zh-TW sizes of its own apply over the zh sizes', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tw-'))
+    for (const sub of ['templates', 'translations/zh', 'translations/zh-TW'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const write = (path: string, value: unknown) =>
+      writeFileSync(join(dir, path), JSON.stringify(value))
+    const t = fixture()
+    write('templates/poster-fixture.json', t)
+    write('translations/zh/poster-fixture.json', {
+      texts: { 'p1/t1': '春季软件集市', 'p1/t3': '每日开放' },
+      sizes: { 'p1/t1': 36, 'p1/t3': 37 },
+    })
+    write('translations/zh-TW/poster-fixture.json', { sizes: { 'p1/t1': 32, 'p1/t3': 38 } })
+    const tw = (await readerTranslation(t, 'zh-TW', dir, families))!
+    // a zh size that shrank below zh-TW's own wins
+    expect(tw.sizes).toEqual({ 'p1/t1': 32, 'p1/t3': 37 })
+    // only the sizes that differ from zh's are stored
+    expect(ownSizes({ 'p1/t1': 32, 'p1/t3': 37 }, { 'p1/t1': 36, 'p1/t3': 37 })).toEqual({
+      'p1/t1': 32,
+    })
+    // a template written in Simplified Chinese has no zh file: the sizes apply all the same
+    const simplified = fixture()
+    simplified.id = 'poster-simplified'
+    ;(simplified.pages[0]!.elements as El[]).splice(0, 2, text('t1', '春季软件集市开幕了'))
+    write('templates/poster-simplified.json', simplified)
+    write('translations/zh-TW/poster-simplified.json', { sizes: { 'p1/t1': 30 } })
+    const own = (await readerTranslation(simplified, 'zh-TW', dir, families))!
+    expect(own.texts['p1/t1']).toBe('春季軟體集市開幕了')
+    expect(own.sizes).toEqual({ 'p1/t1': 30 })
+  })
+
+  it('re-applying a zh job keeps zh-TW sizes only for unchanged texts', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tw-apply-'))
+    for (const sub of ['templates', 'translations/zh', 'translations/zh-TW', 'jobs'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
+    writeFileSync(
+      join(dir, 'translations', 'zh', 'poster-fixture.json'),
+      JSON.stringify({
+        texts: { 'p1/t1': '春季集市', 'p1/t3': '每日开放' },
+        sizes: { 'p1/t1': 37, 'p1/t3': 37 },
+      }),
+    )
+    const twPath = join(dir, 'translations', 'zh-TW', 'poster-fixture.json')
+    writeFileSync(twPath, JSON.stringify({ sizes: { 'p1/t1': 34, 'p1/t3': 34 } }))
+    const job = {
+      id: 'poster-fixture',
+      sourceLang: 'en',
+      targetLang: 'zh',
+      items: [
+        { key: 'p1/t1', text: 'Spring Fair', translation: '春季集市' },
+        { key: 'p1/t3', text: 'Open daily', translation: '天天开放' },
+      ],
+    }
+    const jobPath = join(dir, 'jobs', 'poster-fixture.zh.json')
+    writeFileSync(jobPath, JSON.stringify(job))
+    expect(apply({ dir: join(dir, 'jobs'), root: dir })[0]).toMatchObject({ written: true })
+    expect(JSON.parse(readFileSync(twPath, 'utf8'))).toEqual({ sizes: { 'p1/t1': 34 } })
+    // no zh-TW size left: the file goes
+    job.items[0]!.translation = '春季市集'
+    writeFileSync(jobPath, JSON.stringify(job))
+    apply({ dir: join(dir, 'jobs'), root: dir })
+    expect(existsSync(twPath)).toBe(false)
   })
 
   it('zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet words', async () => {
@@ -499,6 +585,27 @@ describe('shipped translations', () => {
       : []
   })
   const byId = new Map(TEMPLATE_INDEX.map((m) => [m.id, m]))
+
+  const twSized = existsSync(join(root, 'translations', 'zh-TW'))
+    ? readdirSync(join(root, 'translations', 'zh-TW')).map((f) => f.replace(/\.json$/, ''))
+    : []
+  it.skipIf(!twSized.length).each(twSized.length ? twSized : [''])(
+    'shipped zh-TW sizes name existing texts of a template with zh-TW, no smaller than 70%: %s',
+    (id) => {
+      const stored = JSON.parse(
+        readFileSync(join(root, 'translations', 'zh-TW', `${id}.json`), 'utf8'),
+      ) as Record<string, unknown>
+      expect(Object.keys(stored)).toEqual(['sizes'])
+      const sizes = stored.sizes as Record<string, number>
+      expect(Object.keys(sizes).length).toBeGreaterThan(0)
+      const els = new Map(textElements(readTemplate(id)).map(({ key, el }) => [key, el]))
+      for (const [key, size] of Object.entries(sizes)) {
+        expect(els.has(key), key).toBe(true)
+        expect(size, key).toBeGreaterThanOrEqual(els.get(key)!.fontSize * MIN_SCALE - 0.01)
+      }
+      expect(byId.get(id)?.tr, id).toContain('zh-TW')
+    },
+  )
 
   it('shipped translations are listed in the catalogue', () => {
     for (const [lang, id] of shipped) expect(byId.get(id)?.tr, id).toContain(lang)
