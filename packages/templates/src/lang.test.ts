@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { detectLanguage, detectTemplateLanguage, templateText } from '../scripts/detect-lang.mjs'
 import { readFamilies, readTemplate } from '../scripts/build-translations.mjs'
-import index from './index.json'
+import { TEST_INDEX as index } from './test-catalog'
 
 describe('template language detection', () => {
   it.each([

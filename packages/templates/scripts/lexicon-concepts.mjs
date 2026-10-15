@@ -8,13 +8,14 @@
  * subject can be found from any UI language.
  * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
  */
+import { readCatalog } from './catalog-files.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
-const index = JSON.parse(readFileSync(join(root, 'src', 'index.json'), 'utf8'))
+const index = readCatalog(root)
 const categoriesSource = readFileSync(join(root, 'src', 'categories.ts'), 'utf8')
 const categoryIds = new Set(
   [...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].flatMap((m) => [

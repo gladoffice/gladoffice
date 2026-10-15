@@ -291,8 +291,19 @@ the build check`), and when a build without the variable has no `dist/templates/
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
-  - The catalogue (`index.json`) and the search data stay in the main site: the gallery
-    lists and searches without touching the template site. `loadTemplate` fetches
+  - The main site imports only `src/index.json`, a summary of ids, categories and
+    available text translations, and a small set of Home shelf candidates. Full metadata
+    lives in `catalog/<category>.json`; descriptions, excerpts, facets and the relevant
+    multilingual lexicon live in `search/<category>.json`. Both are served alongside
+    templates in either build mode and cached by the template service worker on use.
+    Home reads no category catalogue or search data until the user browses or searches.
+    A category gallery or editor panel loads only its scope; choosing All explicitly
+    loads all categories in that scope. Search resources load only for a nonempty query,
+    never on focus. Cross-category search reads each category to preserve tag, body and
+    multilingual matches. The CLI uses the same category files and search algorithm.
+    Failed loads are reported with a retry action and failed requests can be retried;
+    changing category or query cannot install an older result.
+    `loadTemplate` fetches
     `<site><id>.json` and points `asset:` pictures at `<site>img/<name>`. Opening a
     template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
     exports and saves never refer to the template site; gallery previews load pictures
@@ -329,7 +340,14 @@ site`, `a deck from the template site exports to PowerPoint with its pictures`,
     `loads a template and its pictures from the build's own templates folder`
     (`packages/templates/src/template-site.test.ts`) and `apps/web/tests/template-site.test.ts`
     (`writes the main site's templates folder without headers of its own`).
-- **Large data.** The template catalogue has a compact search index.
+  - Category loading acceptance: `Home loads shelf candidates without category catalogues`,
+    `a category gallery searches and opens a template without other categories`,
+    `Home search finds posters across categories`,
+    `editor template panels load only their category scope`,
+    `a loaded category can be searched again offline`,
+    `a failed category load can be retried`, and
+    `CLI category search reads only its category files`.
+- **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 
 - **The `gladoffice` npm package** (`packages/cli`) is one esbuild bundle with the

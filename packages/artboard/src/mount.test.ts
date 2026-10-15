@@ -192,7 +192,10 @@ describe('mountEditor', () => {
       pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'SALE' })] }],
     }
     const load = vi.fn(async () => template)
-    const ctx = context({ template: 'poster-x', templates: { index: [template], load } })
+    const ctx = context({
+      template: 'poster-x',
+      templates: { index: [template], loadCategory: async () => [template], load },
+    })
     const handle = await mountEditor(container(), ctx)
     // the library applies a translation for the reader's language when it has one
     expect(load).toHaveBeenCalledWith('poster-x', 'en')

@@ -45,3 +45,37 @@ describe('template site', () => {
     await expect(loadTemplate('gone')).rejects.toThrow('Template gone: HTTP 404')
   })
 })
+
+it('loads category metadata and search data from the configured template files', async () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  const { loadCategory, loadSearchResources } = await import('./index')
+  const fetch = vi.fn(
+    async (url: URL) =>
+      new Response(
+        JSON.stringify(
+          url.pathname.includes('/catalog/')
+            ? [{ id: 'category-fixture', category: 'fixture' }]
+            : { extras: { 'category-fixture': { x: 'Search me' } } },
+        ),
+      ),
+  )
+  vi.stubGlobal('fetch', fetch)
+  expect((await loadCategory('fixture'))[0]?.id).toBe('category-fixture')
+  expect((await loadSearchResources('fixture')).extras?.['category-fixture']?.x).toBe('Search me')
+  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+    `${site}catalog/fixture.json`,
+    `${site}search/fixture.json`,
+  ])
+})
+
+it('retries a category file after a failed request', async () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  const { loadCategory } = await import('./index')
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('', { status: 503 }))
+    .mockResolvedValueOnce(new Response('[{"id":"retry-fixture"}]'))
+  vi.stubGlobal('fetch', fetch)
+  await expect(loadCategory('retry-fixture')).rejects.toThrow('HTTP 503')
+  expect((await loadCategory('retry-fixture'))[0]?.id).toBe('retry-fixture')
+})

@@ -9,14 +9,14 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import type { TemplateLibrary } from '../components/config'
 import { resolveKind } from '../export/html/kind'
-import { getCatalogSearch } from '../gallery/catalogSearch'
+import { getCatalogSearch, loadCatalog, catalogCategories } from '../gallery/catalogSearch'
 import { fetchTemplate } from '../gallery/templateCache'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { ArtboardDocument, CanvasElement, Template, TemplateMeta } from '../types'
+import type { DocKind, ArtboardDocument, CanvasElement, Template, TemplateMeta } from '../types'
 import { docKindFor } from '../utils/pages'
 import { sameAspect } from '../utils/lang'
 import { holdsContent, keepsContent, takeTemplate } from '../utils/take-template'
@@ -153,8 +153,12 @@ export function createArtboardAgentSurface(
     }
   }
   const loadTemplate = (id: string) => fetchTemplate(id, '', library!.load)
-  const search = async (query: string) =>
-    query ? (await getCatalogSearch(library!)).search(query) : null
+  const search = async (query: string, scope: string[]) =>
+    query ? (await getCatalogSearch(library!, scope)).search(query) : null
+  const scopeFor = (category?: string, kind?: DocKind) =>
+    catalogCategories(library!).filter(
+      (c) => (!category || c === category) && (!kind || docKindFor(c) === kind),
+    )
   /** Keeping content with measured text, or null when Slide Master view opened meanwhile. */
   const fitted = (run: (measurer?: LineMeasurer) => KeepResult) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
@@ -386,7 +390,12 @@ export function createArtboardAgentSurface(
         case 'template_search': {
           const q = templateQuery(input)
           if (typeof q === 'string') return rejected({ error: q }, 'Rejected')
-          const metas = templateHits(library!.index, await search(q.query), q)
+          const scope = scopeFor(q.category, q.kind)
+          const metas = templateHits(
+            await loadCatalog(library!, scope),
+            await search(q.query, scope),
+            q,
+          )
           const loaded = await Promise.all(
             metas.slice(0, ROLE_HITS).map((m) => loadTemplate(m.id).catch(() => undefined)),
           )
@@ -503,8 +512,10 @@ export function createArtboardAgentSurface(
                     ...metas.filter((m) => !sameAspect(m, store.doc)),
                   ]
                 : metas
-            hits = shaped(templateHits(library!.index, await search(topic), kindQuery))
-            if (!hits.length) hits = shaped(templateHits(library!.index, null, kindQuery))
+            const scope = scopeFor(undefined, kind)
+            const index = await loadCatalog(library!, scope)
+            hits = shaped(templateHits(index, await search(topic, scope), kindQuery))
+            if (!hits.length) hits = shaped(templateHits(index, null, kindQuery))
             hits = hits.slice(0, CHOICE_HITS)
             if (hits.length > 1) questions.template = templateQuestion(topic, hits)
           }

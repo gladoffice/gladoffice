@@ -39,7 +39,11 @@ const { default: TemplateCard } = await import('./TemplateCard.svelte')
 const { setLang } = await import('../i18n')
 
 function renderCard() {
-  const library: TemplateLibrary = { index: [meta], load: vi.fn(async () => template) }
+  const library: TemplateLibrary = {
+    index: [meta],
+    loadCategory: async () => [meta],
+    load: vi.fn(async () => template),
+  }
   let release = () => {}
   const onOpen = vi.fn(() => new Promise<void>((r) => (release = r)))
   render(TemplateCard, { meta, library, onOpen })
@@ -48,7 +52,11 @@ function renderCard() {
 
 describe('TemplateCard', () => {
   it('at a fixed height takes its width from the template, within limits', () => {
-    const library: TemplateLibrary = { index: [], load: vi.fn(async () => template) }
+    const library: TemplateLibrary = {
+      index: [],
+      loadCategory: async () => [],
+      load: vi.fn(async () => template),
+    }
     const box = (width: number, height: number) => {
       const { container, unmount } = render(TemplateCard, {
         meta: { ...meta, id: `${width}x${height}`, width, height },
@@ -102,7 +110,11 @@ describe('TemplateCard', () => {
   it('translated thumbnails: loads the template in the UI language, and again after a switch', async () => {
     const translated = { ...meta, id: 'poster-tr', tr: ['fr', 'zh'] }
     const load = vi.fn(async (id: string, lang?: string) => ({ ...template, id, lang }))
-    const library: TemplateLibrary = { index: [translated], load }
+    const library: TemplateLibrary = {
+      index: [translated],
+      loadCategory: async () => [translated],
+      load,
+    }
     await setLang('fr')
     try {
       render(TemplateCard, { meta: translated, library, onOpen: vi.fn() })

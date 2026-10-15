@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, it, vi } from 'vitest'
+import * as fs from 'node:fs'
+import { run } from './helpers'
+
+vi.mock('node:fs', async (original) => {
+  const actual = await original<typeof import('node:fs')>()
+  return { ...actual, readFileSync: vi.fn(actual.readFileSync) }
+})
+
+it('CLI category search reads only its category files', async () => {
+  vi.mocked(fs.readFileSync).mockClear()
+  const result = await run(['design', 'search', '海报', '--category', 'poster', '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.hits.length).toBeGreaterThan(0)
+  expect(
+    result.json().detail.hits.every((hit: { category: string }) => hit.category === 'poster'),
+  ).toBe(true)
+  const files = vi
+    .mocked(fs.readFileSync)
+    .mock.calls.map(([path]) => String(path).replaceAll('\\', '/'))
+    .filter((path) => /\/src\/(catalog|search)\//.test(path))
+  expect(files.length).toBeGreaterThan(0)
+  expect(files.every((path) => path.endsWith('/poster.json'))).toBe(true)
+})

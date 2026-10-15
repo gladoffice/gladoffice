@@ -184,9 +184,12 @@ test('a template link opens its preview, and Copy link gives it back', async ({
   context,
   browserName,
 }) => {
-  const [first] = JSON.parse(
+  const [summary] = JSON.parse(
     await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
-  ) as { id: string; name: string }[]
+  ) as { id: string }[]
+  const first = JSON.parse(
+    await readFile(resolve(repoRoot, `packages/templates/templates/${summary!.id}.json`), 'utf8'),
+  ) as { id: string; name: string }
   if (browserName === 'chromium')
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto(`/#/templates/${first!.id}`)

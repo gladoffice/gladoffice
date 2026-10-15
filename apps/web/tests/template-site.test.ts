@@ -31,13 +31,22 @@ describe('template site build', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
     writeFileSync(join(pkg, 'templates', 'b.json'), '{}')
     writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
     const out = join(root, 'dist-tmpl')
     expect(writeTemplateSite(pkg, out)).toBe(4)
-    expect(readdirSync(out).sort()).toEqual(['_headers', 'a.json', 'b.json', 'img'])
+    expect(readdirSync(out).sort()).toEqual([
+      '_headers',
+      'a.json',
+      'b.json',
+      'catalog',
+      'img',
+      'search',
+    ])
     const headers = headersForPath(
       parseStaticHeaders(readFileSync(join(out, '_headers'), 'utf8')),
       '/a.json',
@@ -50,6 +59,8 @@ describe('template site build', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
     writeFileSync(join(pkg, 'generated', 'translations', 'fr', 'a3.json'), '{}')
@@ -62,6 +73,8 @@ describe('template site build', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
+    mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
     writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
@@ -69,6 +82,28 @@ describe('template site build', () => {
     writeFileSync(join(pkg, 'generated', 'translations', 'fr', 'a3.json'), '{}')
     const out = join(root, 'dist', 'templates')
     expect(writeTemplateFiles(pkg, out)).toBe(3)
-    expect(readdirSync(out).sort()).toEqual(['a.json', 'img', 'translations'])
+    expect(readdirSync(out).sort()).toEqual(['a.json', 'catalog', 'img', 'search', 'translations'])
   })
+})
+
+it('writes category catalogues and search data in either build mode', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-catalog-site-'))
+  const pkg = join(root, 'package')
+  for (const folder of ['templates', 'assets/img', 'src/catalog', 'src/search'])
+    mkdirSync(join(pkg, folder), { recursive: true })
+  writeFileSync(join(pkg, 'src/catalog/poster.json'), '[{"id":"poster-a"}]')
+  writeFileSync(join(pkg, 'src/search/poster.json'), '{"extras":{"poster-a":{"x":"Hello"}}}')
+  for (const [name, write] of [
+    ['local', writeTemplateFiles],
+    ['site', writeTemplateSite],
+  ] as const) {
+    const out = join(root, name)
+    write(pkg, out)
+    expect(JSON.parse(readFileSync(join(out, 'catalog/poster.json'), 'utf8'))).toEqual([
+      { id: 'poster-a' },
+    ])
+    expect(
+      JSON.parse(readFileSync(join(out, 'search/poster.json'), 'utf8')).extras['poster-a'].x,
+    ).toBe('Hello')
+  }
 })

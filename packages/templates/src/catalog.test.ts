@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MIT
+import { readFileSync, readdirSync } from 'node:fs'
+import { brotliCompressSync } from 'node:zlib'
+import { describe, expect, it } from 'vitest'
+
+const read = (file: string) => readFileSync(new URL(file, import.meta.url))
+const json = (file: string) => JSON.parse(read(file).toString())
+
+describe('category catalogue', () => {
+  it('category files cover every template without duplicate metadata', () => {
+    const summary = json('./index.json') as { id: string; category: string }[]
+    const ids: string[] = []
+    for (const category of new Set(summary.map((m) => m.category))) {
+      const metas = json(`./catalog/${category}.json`) as { id: string; category: string }[]
+      const search = json(`./search/${category}.json`)
+      expect(metas.every((m) => m.category === category)).toBe(true)
+      expect(Object.keys(search.extras).sort()).toEqual(metas.map((m) => m.id).sort())
+      expect(Object.keys(search.lexicon).length).toBeGreaterThan(0)
+      ids.push(...metas.map((m) => m.id))
+    }
+    expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const m of summary)
+      expect(
+        Object.keys(m)
+          .filter((key) => key !== 'tr')
+          .sort(),
+      ).toEqual(['category', 'id'])
+  })
+
+  it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, () => {
+    const bytes = (file: string) => brotliCompressSync(read(file)).length
+    expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(250 * 1024)
+    for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
+      expect(bytes(`./catalog/${file}`), file).toBeLessThan(100 * 1024)
+    for (const file of readdirSync(new URL('./search/', import.meta.url)))
+      expect(bytes(`./search/${file}`), file).toBeLessThan(512 * 1024)
+  })
+})
+
+it('Home shelf candidates preserve every UI language selection', async () => {
+  const { pickOnePerCategory } = await import('../../artboard/src/gallery/shelves')
+  const candidates = json('./shelf.json')
+  const categories = [...new Set<string>(candidates.map((m: { category: string }) => m.category))]
+  const all = categories
+    .flatMap((category) => json(`./catalog/${category}.json`))
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+  for (const locale of [
+    'en',
+    'zh',
+    'zh-TW',
+    'fr',
+    'de',
+    'es',
+    'ja',
+    'pt',
+    'ar',
+    'cs',
+    'he',
+    'hi',
+    'id',
+    'it',
+    'ko',
+    'ms',
+    'nl',
+    'pl',
+    'ru',
+    'th',
+    'vi',
+  ]) {
+    const options = { categories, locale }
+    expect(
+      pickOnePerCategory(candidates, options).map((m) => m.id),
+      locale,
+    ).toEqual(pickOnePerCategory(all, options).map((m) => m.id))
+  }
+})

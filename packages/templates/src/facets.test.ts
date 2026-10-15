@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MIT
 // docs/spec/editors.md (Templates): search words derived from a template's pictures.
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import { artworkKinds } from '../scripts/detect-lang.mjs'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const read = (f: string) => JSON.parse(readFileSync(join(here, f), 'utf8'))
+const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'))
 const image = (src: string) => ({ id: src, type: 'image', src })
 const kinds: Record<string, string> = { 'sea.webp': 'photo', 'ink.webp': 'illustration' }
 
@@ -27,9 +25,9 @@ describe('picture search words', () => {
 
   it('a photograph never makes a template illustrated', () => {
     const manifest = read('../assets/manifest.json').assets as Record<string, { kind?: string }>
-    const extras = read('search-data.json') as Record<string, { f?: string[] }>
+    const extras = TEST_SEARCH.extras as Record<string, { f?: string[] }>
     let checked = 0
-    for (const meta of read('index.json') as { id: string }[]) {
+    for (const meta of TEST_INDEX as { id: string }[]) {
       const template = read(`../templates/${meta.id}.json`)
       const found = artworkKinds(template, (name: string) => manifest[name]?.kind)
       const words = extras[meta.id]?.f ?? []

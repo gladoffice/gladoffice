@@ -36,6 +36,9 @@ const all = [sunrise, forest, poster, jazz, bakery, harbour]
 const meta = ({ pages, ...m }: Template): TemplateMeta => ({ ...m, pageCount: pages.length })
 const library: TemplateLibrary = {
   index: all.map(meta),
+  loadCategory: vi.fn(async (category: string) =>
+    all.filter((m) => m.category === category).map(meta),
+  ),
   load: async (id) => structuredClone(all.find((t) => t.id === id)!) as Template,
 }
 
@@ -101,7 +104,11 @@ describe('artboard agent template tools', () => {
     expect(names).toContain('apply_template')
     expect(names).toContain('write_content')
 
+    vi.mocked(library.loadCategory).mockClear()
     const found = out(await run.call('template_search', { query: 'pitch', kind: 'deck' }))
+    expect(
+      vi.mocked(library.loadCategory).mock.calls.every(([category]) => category === 'presentation'),
+    ).toBe(true)
     expect(found.hits.map((h: { id: string }) => h.id).sort()).toEqual([
       'forest-pitch',
       'sunrise-pitch',

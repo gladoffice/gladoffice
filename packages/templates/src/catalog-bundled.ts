@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: MIT
+// Only dev servers and tests use module loaders; builds fetch category JSON files.
+import type { SearchResources, TemplateMeta } from '@gladoffice/artboard'
+// Raw JSON avoids turning multilingual dictionaries into thousands of JavaScript
+// object properties during the development server's module transform.
+const catalogues = import.meta.glob<string>('./catalog/*.json', {
+  query: '?raw',
+  import: 'default',
+})
+const searches = import.meta.glob<string>('./search/*.json', { query: '?raw', import: 'default' })
+export const category = async (id: string): Promise<TemplateMeta[]> =>
+  JSON.parse(await catalogues[`./catalog/${id}.json`]!())
+export const search = async (id: string): Promise<SearchResources> =>
+  JSON.parse(await searches[`./search/${id}.json`]!())

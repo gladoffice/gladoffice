@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { fallbackFileApis } from './helpers'
+
+const categoryPaths = (page: Page) => {
+  const paths = new Set<string>()
+  page.on('request', (request) => {
+    const match = new URL(request.url()).pathname.match(/\/(catalog|search)\/[^/]+\.json$/)
+    if (match) paths.add(match[0])
+  })
+  return paths
+}
+const gallery = (page: Page) => page.locator('#template-gallery')
+async function openCategory(page: Page, name = 'Poster') {
+  await page.locator('.templates-section').getByRole('button', { name, exact: true }).click()
+  await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
+}
+async function searchPosters(page: Page) {
+  await gallery(page).getByPlaceholder('Search by name, tag or style').fill('海报')
+  await expect(gallery(page).getByTestId('template-count')).not.toHaveText('Searching…')
+  await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+test('Home loads shelf candidates without category catalogues', async ({ page }) => {
+  const paths = categoryPaths(page)
+  await page.goto('/')
+  await expect(
+    page.locator('.templates-section').getByTestId('template-card').first(),
+  ).toBeVisible()
+  await page.locator('#template-search').focus()
+  await expect(page.locator('.create-card.slides .card-templates')).toContainText(/\d/)
+  expect([...paths]).toEqual([])
+})
+
+test('a category gallery searches and opens a template without other categories', async ({
+  page,
+}) => {
+  const paths = categoryPaths(page)
+  await page.goto('/')
+  await openCategory(page)
+  expect([...paths]).toEqual(['/catalog/poster.json'])
+  await searchPosters(page)
+  expect([...paths].sort()).toEqual(['/catalog/poster.json', '/search/poster.json'])
+  await gallery(page).getByTestId('template-card').first().click()
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(
+    'Untitled design',
+  )
+})
+
+test('Home search finds posters across categories', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#template-search').fill('海报')
+  await page.locator('#template-search').press('Enter')
+  await expect(gallery(page).getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
+  await expect(gallery(page).getByTestId('template-count')).toContainText(/\d+ templates/)
+  await gallery(page).getByTestId('template-card').first().click()
+  await expect(
+    page
+      .frameLocator('iframe[data-editor-kind="design"]')
+      .last()
+      .locator('.artboard-page-shell')
+      .first(),
+  ).toBeVisible()
+})
+
+test('editor template panels load only their category scope', async ({ page }) => {
+  const paths = categoryPaths(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const search = frame.getByPlaceholder('Search templates')
+  await expect(search).toBeVisible()
+  await expect(frame.getByRole('button', { name: /^Website \(\d+\)$/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(frame.locator('button.group[title]').first()).toBeVisible()
+  expect([...paths]).toEqual(['/catalog/website.json'])
+  await frame.getByRole('button', { name: /^Mobile App \(\d+\)$/ }).click()
+  await search.fill('app')
+  await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
+  await expect(frame.locator('button.group[title]').first()).toBeVisible()
+  expect([...paths].sort()).toEqual([
+    '/catalog/mobile-app.json',
+    '/catalog/website.json',
+    '/search/mobile-app.json',
+  ])
+  await frame.locator('button.group[title]').first().click()
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
+})
+
+test('a loaded category can be searched again offline', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      )
+  })
+  await openCategory(page)
+  await searchPosters(page)
+  const count = await gallery(page).getByTestId('template-count').textContent()
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const cache = await caches.open('gladoffice-templates')
+        const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
+        return (
+          paths.some((p) => p.endsWith('/catalog/poster.json')) &&
+          paths.some((p) => p.endsWith('/search/poster.json'))
+        )
+      }),
+    )
+    .toBe(true)
+  await context.setOffline(true)
+  await page.reload()
+  await openCategory(page)
+  await searchPosters(page)
+  await expect(gallery(page).getByTestId('template-count')).toHaveText(count!)
+})
+
+test('a failed category load can be retried', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, serviceWorkers: 'block' })
+  const page = await context.newPage()
+  try {
+    await page.route('**/catalog/poster.json', (route) =>
+      route.fulfill({ status: 503, body: 'Unavailable' }),
+    )
+    await page.goto('/')
+    await page
+      .locator('.templates-section')
+      .getByRole('button', { name: 'Poster', exact: true })
+      .click()
+    await expect(gallery(page).getByRole('alert')).toContainText('Could not load template')
+    await page.unroute('**/catalog/poster.json')
+    await gallery(page).getByRole('button', { name: 'Search', exact: true }).click()
+    await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+for (const kind of ['slides', 'design'] as const) {
+  test(`${kind} template search applies a template from its category`, async ({ page }) => {
+    const paths = categoryPaths(page)
+    await page.goto('/')
+    await page
+      .getByRole('button', { name: kind === 'slides' ? 'New Slides' : 'New Design', exact: true })
+      .click()
+    const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+    const search = frame.getByPlaceholder('Search templates')
+    await expect(async () => {
+      if (!(await search.isVisible()))
+        await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+      await expect(search).toBeVisible({ timeout: 2000 })
+    }).toPass()
+    if (kind === 'design') {
+      await frame.getByRole('combobox', { name: 'Category', exact: true }).selectOption('poster')
+      await frame
+        .getByRole('combobox', { name: 'Size', exact: true })
+        .selectOption({ label: 'All sizes' })
+    }
+    await search.fill(kind === 'slides' ? 'annual report' : '海报')
+    await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
+    const tile = frame.locator('button.group[title]').first()
+    await expect(tile).toBeVisible()
+    const searchPaths = [...paths].filter((path) => path.startsWith('/search/'))
+    expect(searchPaths).toEqual([`/search/${kind === 'slides' ? 'presentation' : 'poster'}.json`])
+    if (kind === 'slides')
+      expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([
+        '/catalog/presentation.json',
+      ])
+    await tile.click()
+    await expect(frame.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/is-dirty/)
+  })
+}
