@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { editor } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor } from './helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -10,7 +10,12 @@ import {
 } from './mobile-reachability-helpers'
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 15_000 })
+test.use({
+  ...clipboardTestOptions,
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  actionTimeout: 15_000,
+})
 test.beforeEach(async ({ page }) => startMobile(page, 'en'))
 
 async function command(page: Page, query: string) {
@@ -75,7 +80,7 @@ test('Shell phone template gallery and preview keep filters pages and actions re
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await clickReachable(page.getByRole('button', { name: /^See all / }))
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible()
