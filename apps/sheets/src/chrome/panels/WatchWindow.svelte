@@ -45,34 +45,36 @@
   {#if rows.length === 0}
     <p class="watch-empty">{t('appWatchEmpty')}</p>
   {:else}
-    <table class="watch-table">
-      <thead>
-        <tr>
-          <th>{t('appWatchSheet')}</th>
-          <th>{t('appWatchCell')}</th>
-          <th>{t('appWatchValue')}</th>
-          <th>{t('appWatchFormula')}</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as row (row.key)}
-          <tr class={row.resolved ? '' : 'watch-gone'}>
-            <td>{row.resolved?.sheetName ?? '—'}</td>
-            <td>{row.address}</td>
-            <td>{row.resolved?.value ?? ''}</td>
-            <td class="watch-formula">{row.resolved?.formula ?? ''}</td>
-            <td>
-              <button
-                class="watch-remove"
-                data-tip={t('appDeleteLabel')}
-                aria-label={t('appDeleteLabel')}
-                onclick={() => chrome.actions.removeWatch(row.key)}>✕</button
-              >
-            </td>
+    <div class="watch-table-scroll">
+      <table class="watch-table">
+        <thead>
+          <tr>
+            <th>{t('appWatchSheet')}</th>
+            <th>{t('appWatchCell')}</th>
+            <th>{t('appWatchValue')}</th>
+            <th>{t('appWatchFormula')}</th>
+            <th></th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each rows as row (row.key)}
+            <tr class={row.resolved ? '' : 'watch-gone'}>
+              <td>{row.resolved?.sheetName ?? '—'}</td>
+              <td>{row.address}</td>
+              <td>{row.resolved?.value ?? ''}</td>
+              <td class="watch-formula">{row.resolved?.formula ?? ''}</td>
+              <td>
+                <button
+                  class="watch-remove"
+                  data-tip={t('appDeleteLabel')}
+                  aria-label={t('appDeleteLabel')}
+                  onclick={() => chrome.actions.removeWatch(row.key)}>✕</button
+                >
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
 </div>

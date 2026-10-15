@@ -75,6 +75,30 @@ Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
 - `Shell phone custom sizes and save formats remain usable`
 - `Shell phone save continuation and clear history can be cancelled`
 
+Sheets dialogs and floating panels fit the iframe's remaining height. Format Cells
+categories, the Icons search/color row and grid, PivotTable fields, Select Data
+series and Svelte panel tables reflow or scroll inside their own region. The Watch
+Window keeps its header visible while its cell list scrolls. The Univer
+conditional-formatting and validation panels keep their rule editors, range pickers
+and actions reachable. Page setup is
+in ribbon menus and Header & Footer; Print and PDF/CSV export use these settings
+without a separate editor-owned dialog.
+
+Slicers and timelines share one scrollable stack so neither covers the other's
+filter and close controls.
+
+Sheets acceptance (`e2e/web/narrow-sheets-dialogs.spec.ts`):
+
+- `Sheets phone Format Cells keeps every tab usable and applies a number format`
+- `Sheets phone insertion dialogs cancel without changing the workbook`
+- `Sheets phone data and formula dialogs keep their fields and actions reachable`
+- `Sheets phone charts keep recommendations data and format controls usable`
+- `Sheets phone tables pivots slicers and timelines remain operable`
+- `Sheets phone Find and Replace and Watch Window act on the workbook`
+- `Sheets phone conditional formatting and validation rules can be edited`
+- `Sheets phone page setup print and exports retain real workbook content`
+- `Sheets phone full workbook prompt can be cancelled before loading and filtering`
+
 Slides, Design and Web & App share artboard dialogs. The custom-show editor keeps
 its source, actions and ordered slide list reachable on phones. Chart data scrolls within its
 own grid; modal headings and footers remain reachable. Resize, export, print,
@@ -99,5 +123,4 @@ Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
 - `Web phone resize export and print remain operable`
 - `Design phone templates and command dialogs remain operable`
 - `Web phone templates and command dialogs remain operable`
-
 - `Design phone image cutout and bulk creation edit real content`

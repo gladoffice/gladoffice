@@ -39,43 +39,41 @@
   }
 </script>
 
-<div class="slicer-stack">
-  {#each timelines as timeline (timeline.id)}
-    {@const range = timeline.range}
-    <section
-      class="slicer-panel timeline-panel"
-      aria-label={t('dlgTimelineAria', { name: timeline.fieldName })}
-    >
-      <header>
-        <span class="slicer-title" data-tip={timeline.pivotPath}>{timeline.fieldName}</span>
+{#each timelines as timeline (timeline.id)}
+  {@const range = timeline.range}
+  <section
+    class="slicer-panel timeline-panel"
+    aria-label={t('dlgTimelineAria', { name: timeline.fieldName })}
+  >
+    <header>
+      <span class="slicer-title" data-tip={timeline.pivotPath}>{timeline.fieldName}</span>
+      <button
+        class="slicer-clear"
+        data-tip={t('dlgTimelineClear')}
+        aria-label={t('dlgTimelineClear')}
+        disabled={range === null}
+        onclick={() => chrome.actions.setTimelineRange(timeline.id, null)}>⧉</button
+      >
+      <button
+        class="slicer-close"
+        data-tip={t('dlgTimelineRemove')}
+        aria-label={t('dlgTimelineRemove')}
+        onclick={() => chrome.actions.removeTimeline(timeline.id)}>×</button
+      >
+    </header>
+    <div class="timeline-range">{rangeLabel(timeline)}</div>
+    <div class="timeline-months">
+      {#each monthsOf(timeline) as key (key)}
+        {@const month = monthKeyParts(key).month}
         <button
-          class="slicer-clear"
-          data-tip={t('dlgTimelineClear')}
-          aria-label={t('dlgTimelineClear')}
-          disabled={range === null}
-          onclick={() => chrome.actions.setTimelineRange(timeline.id, null)}>⧉</button
+          class={range !== null && key >= range.start && key <= range.end
+            ? 'timeline-month selected'
+            : 'timeline-month'}
+          data-tip={monthLabel(key)}
+          onclick={(event) => pick(timeline, key, event)}
+          >{month === 1 ? monthLabel(key) : String(month)}</button
         >
-        <button
-          class="slicer-close"
-          data-tip={t('dlgTimelineRemove')}
-          aria-label={t('dlgTimelineRemove')}
-          onclick={() => chrome.actions.removeTimeline(timeline.id)}>×</button
-        >
-      </header>
-      <div class="timeline-range">{rangeLabel(timeline)}</div>
-      <div class="timeline-months">
-        {#each monthsOf(timeline) as key (key)}
-          {@const month = monthKeyParts(key).month}
-          <button
-            class={range !== null && key >= range.start && key <= range.end
-              ? 'timeline-month selected'
-              : 'timeline-month'}
-            data-tip={monthLabel(key)}
-            onclick={(event) => pick(timeline, key, event)}
-            >{month === 1 ? monthLabel(key) : String(month)}</button
-          >
-        {/each}
-      </div>
-    </section>
-  {/each}
-</div>
+      {/each}
+    </div>
+  </section>
+{/each}

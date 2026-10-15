@@ -23,11 +23,18 @@
 {#if s.findReplace}
   <LazyPanel load={() => import('./FindReplacePanel.svelte')} props={{ service: s.findReplace }} />
 {/if}
-{#if s.slicers.length > 0}
-  <LazyPanel load={() => import('./SlicerPanels.svelte')} props={{ slicers: s.slicers }} />
-{/if}
-{#if s.timelines.length > 0}
-  <LazyPanel load={() => import('./TimelinePanels.svelte')} props={{ timelines: s.timelines }} />
+{#if s.slicers.length > 0 || s.timelines.length > 0}
+  <div class="slicer-stack">
+    {#if s.slicers.length > 0}
+      <LazyPanel load={() => import('./SlicerPanels.svelte')} props={{ slicers: s.slicers }} />
+    {/if}
+    {#if s.timelines.length > 0}
+      <LazyPanel
+        load={() => import('./TimelinePanels.svelte')}
+        props={{ timelines: s.timelines }}
+      />
+    {/if}
+  </div>
 {/if}
 {#if s.watchCells}
   <LazyPanel load={() => import('./WatchWindow.svelte')} props={{ cells: s.watchCells }} />
