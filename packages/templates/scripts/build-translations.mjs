@@ -90,7 +90,8 @@ export async function translationLangs(template, root = TEMPLATES_ROOT) {
 
 /**
  * A template's translation for a reader's language, or null. zh-TW is generated, with
- * zh-TW's own sizes (`translations/zh-TW/<id>.json`, `{ sizes }`) over the zh ones.
+ * zh-TW's own sizes (`translations/zh-TW/<id>.json`, `{ sizes }`) where they are
+ * smaller than the zh ones.
  */
 export async function readerTranslation(
   template,
@@ -107,7 +108,12 @@ export async function readerTranslation(
       ? zhTwFromTemplate(template, toTw, families)
       : null
   const own = tw && readTranslation('zh-TW', template.id, root)?.sizes
-  if (own && Object.keys(own).length) tw.sizes = { ...tw.sizes, ...own }
+  // never larger than a zh size set later (`check --lang zh --fix-sizes`)
+  if (own && Object.keys(own).length) {
+    const sizes = { ...tw.sizes }
+    for (const [key, size] of Object.entries(own)) sizes[key] = Math.min(size, sizes[key] ?? size)
+    tw.sizes = sizes
+  }
   return tw
 }
 

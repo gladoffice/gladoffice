@@ -226,7 +226,8 @@ words`.
     family, `check --lang zh-TW --fix-sizes` stores zh-TW's own sizes, same steps and
     floor as `sizes`, in `translations/zh-TW/<template id>.json` as `{ "sizes": { … } }`
     (nothing else lives there: texts and fonts stay generated). The generated
-    translation takes them over the zh `sizes`, for both kinds of template above. The
+    translation takes them over the zh `sizes` (the smaller of the two, should zh
+    shrink later), for both kinds of template above. The
     tool stores only sizes that differ from the zh ones, and `apply` of a zh job drops
     a zh-TW size whose zh text changed or went away. Acceptance: `zh-TW sizes of its own
 apply over the zh sizes`, `re-applying a zh job keeps zh-TW sizes only for unchanged

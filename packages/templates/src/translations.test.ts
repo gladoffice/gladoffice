@@ -237,8 +237,9 @@ describe('zh-TW', () => {
       texts: { 'p1/t1': '春季软件集市', 'p1/t3': '每日开放' },
       sizes: { 'p1/t1': 36, 'p1/t3': 37 },
     })
-    write('translations/zh-TW/poster-fixture.json', { sizes: { 'p1/t1': 32 } })
+    write('translations/zh-TW/poster-fixture.json', { sizes: { 'p1/t1': 32, 'p1/t3': 38 } })
     const tw = (await readerTranslation(t, 'zh-TW', dir, families))!
+    // a zh size that shrank below zh-TW's own wins
     expect(tw.sizes).toEqual({ 'p1/t1': 32, 'p1/t3': 37 })
     // only the sizes that differ from zh's are stored
     expect(ownSizes({ 'p1/t1': 32, 'p1/t3': 37 }, { 'p1/t1': 36, 'p1/t3': 37 })).toEqual({
