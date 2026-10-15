@@ -29,6 +29,7 @@
      - 按格式起的别名决定第一次保存的格式：`pptx`/`ppt`/`powerpoint` 存 `.pptx`，`xlsx`/`xls`/`excel` 存 `.xlsx`，`docx`/`word` 存 `.docx`，`md` 以 Markdown 开始；`/new/slides` 等存 `.glad`。老格式（`.ppt`、`.xls`、`.doc`）只能另存为。
      - Word、Excel、PowerPoint 只作网址别名（指明兼容），界面和页面标题不出现这些名称。
   8. 改完后分片并行跑全量 E2E；最后把 `~/githubprojects/gladoffice` 改名为 `~/githubprojects/gladoffice`（含仓库和工作树），复制 Claude 记忆到新路径，在新路径重开 Claude Code。
+- [ ] **隐私说明（2026-10-15 你的决定，改名合并后做）**：不加 Cookie 弹窗（只存严格必需的数据和界面偏好，属于 ePrivacy 第 5(3) 条和 CNIL 指南的豁免项；不用统计、广告、第三方嵌入），但加一页简短的隐私说明（关于页里链接过去）：浏览器里存了什么（主题、语言、最近文件、恢复副本、离线缓存、用户自己的 AI 密钥）、为什么存、怎么清除；文档不离开用户设备；AI 只在用户配置自己的服务商并点击发送后直连该服务商；托管在 Cloudflare，服务器有常规技术日志（含 IP）。先写规格，界面文字交 Codex Astra 翻译。以后若加统计、广告或第三方嵌入，要先评估是否需要征得同意。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
   - 进度（2026-10-15）：3,369 个旧模板全部已有重做版（含本机 Codex 的 150 个、Dot 001–005）；目录共 4,479 个。剩余新增 3,529 个加补足 41 个，已交给 Dot 继续（交接包 `../dot-handoff-20261015/`，从批次 B87、交付 006 起）。
 - [ ] AI 计划（2026-10-14 定，规格见 `docs/spec/ai.md`「Content first and template tools」）：
