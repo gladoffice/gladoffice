@@ -21,6 +21,7 @@ import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 import { useUiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -335,6 +336,16 @@ export async function mountEditor(
           lastModified: Date.now(),
         };
       }
+    },
+    // the workspace control's history and navigation (docs/spec/agent-rpc.md): the same
+    // Undo and Redo as the toolbar's
+    undo: () => (disposed ? false : undoEditorOp()),
+    redo: () => (disposed ? false : redoEditorOp()),
+    navigate(target) {
+      const pages = useDocumentStore.getState().pages.length;
+      if (disposed || target.page === undefined || target.page > pages) return false;
+      useViewStore.getState().goToPage(target.page - 1);
+      return true;
     },
     focus() {
       container
