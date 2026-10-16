@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -35,7 +35,11 @@ export const table = (rows: string[][]): JSONContent => ({
   content: rows.map((row) => ({ type: 'docTableRow', content: row.map(cell) })),
 })
 
-export function fixture(content: JSONContent[], overrides: Partial<DocsAgentOptions> = {}) {
+export function fixture(
+  content: JSONContent[],
+  overrides: Partial<DocsAgentOptions> = {},
+  attachmentIds: string[] = [],
+) {
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -57,7 +61,7 @@ export function fixture(content: JSONContent[], overrides: Partial<DocsAgentOpti
   let begun = false
   const call = async (name: string, input: Record<string, unknown>): Promise<ToolExecution> => {
     if (!begun) {
-      value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))
+      value(await adapter.surface.beginRun({ runId: 'run', attachmentIds }))
       begun = true
     }
     return value(
@@ -106,6 +110,118 @@ describe('find_text', () => {
     expect((await f.call('find_text', { query: 'zzz' })).output).toBe('No match for "zzz".')
     const bad = await f.call('find_text', { query: '(', mode: 'regex' })
     expect(bad).toMatchObject({ isError: true, output: 'the pattern is not valid' })
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+})
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+/** jsdom decodes no images: every image reads as `size` */
+function decodeImagesAs(size: { width: number; height: number }) {
+  const original = globalThis.Image
+  class DecodedImage {
+    naturalWidth = size.width
+    naturalHeight = size.height
+    onload: (() => void) | null = null
+    onerror: (() => void) | null = null
+    set src(_value: string) {
+      queueMicrotask(() => this.onload?.())
+    }
+  }
+  globalThis.Image = DecodedImage as unknown as typeof Image
+  disposers.push(() => {
+    globalThis.Image = original
+  })
+}
+const picture = (attrs: Record<string, unknown> = {}): JSONContent => ({
+  type: 'docProtected',
+  attrs: {
+    docxIndex: 1,
+    blockType: 'image',
+    label: 'Picture',
+    imageDataUrl: PNG,
+    imageWidthPx: 200,
+    imageHeightPx: 100,
+    ...attrs,
+  },
+})
+
+describe('pictures', () => {
+  it('setImageProperties rotates, flips and wraps like the Picture tab, and Undo run restores', async () => {
+    const f = fixture([paragraph('Intro'), picture()])
+    const before = f.editor.getJSON()
+    const result = await f.ops([
+      {
+        op: 'setImageProperties',
+        target: { nodeType: 'image' },
+        rotation: 90,
+        flipH: true,
+        wrap: 'square',
+      },
+    ])
+    expect(result.isError).toBeUndefined()
+    expect(f.editor.state.doc.child(1).attrs).toMatchObject({
+      imageRotDeg: 90,
+      imageFlipH: true,
+      imageFlipV: false,
+      imageWrap: 'square-left',
+    })
+    await f.ops([{ op: 'setImageProperties', target: { blockIndexes: [1] }, rotation: 0, wrap: 'inline' }])
+    expect(f.editor.state.doc.child(1).attrs).toMatchObject({ imageRotDeg: null, imageWrap: null })
+    for (const bad of [{ rotation: 360 }, { wrap: 'toString' }, { flipV: 'yes' }]) {
+      const refused = await f.ops([{ op: 'setImageProperties', target: { nodeType: 'image' }, ...bad }])
+      expect(refused.isError).toBe(true)
+    }
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('replace_picture swaps the bytes of an opened picture from a run attachment', async () => {
+    decodeImagesAs({ width: 40, height: 10 })
+    const resolveAttachment = vi.fn(async () => ({ dataUrl: PNG }))
+    const f = fixture([paragraph('Intro'), picture({ imageWrap: 'behind' })], { resolveAttachment }, [
+      'new',
+    ])
+    expect(await f.tools()).toEqual(expect.arrayContaining(['replace_picture', 'crop_picture']))
+    const before = f.editor.getJSON()
+    const notPicture = await f.call('replace_picture', { blockIndex: 0, url: 'attachment:new' })
+    expect(notPicture).toMatchObject({ isError: true, output: 'block 0 is not a picture' })
+    const outside = await f.adapter.surface.execute({
+      runId: 'run',
+      call: { id: 'x', name: 'replace_picture', input: { blockIndex: 1, url: 'https://a.invalid/p.png' } },
+    })
+    expect(outside).toMatchObject({ ok: false, code: 'forbidden' })
+    const done = await f.call('replace_picture', { blockIndex: 1, url: 'attachment:new' })
+    expect(done.mutated).toBe(true)
+    const attrs = f.editor.state.doc.child(1).attrs
+    expect(attrs).toMatchObject({
+      docxIndex: 1,
+      imageWrap: 'behind',
+      imageWidthPx: 200,
+      imageHeightPx: 50,
+      imageReplace: { mime: 'image/png' },
+    })
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('crop_picture cuts the picture like the Crop dialog and Undo run restores it', async () => {
+    decodeImagesAs({ width: 40, height: 20 })
+    const drawImage = vi.fn()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage,
+    } as unknown as CanvasRenderingContext2D)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(PNG)
+    disposers.push(() => vi.restoreAllMocks())
+    const f = fixture([picture({ docxIndex: null, genImage: { base64: 'x', mime: 'image/png' } })])
+    const before = f.editor.getJSON()
+    expect((await f.call('crop_picture', { blockIndex: 0, left: 1 })).isError).toBe(true)
+    expect((await f.call('crop_picture', { blockIndex: 0 })).output).toBe('give at least one side to cut')
+    const done = await f.call('crop_picture', { blockIndex: 0, left: 0.25, bottom: 0.5 })
+    expect(done.mutated).toBe(true)
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 10, 0, 30, 10, 0, 0, 30, 10)
+    expect(f.editor.state.doc.child(0).attrs.genImage).toMatchObject({ mime: 'image/png' })
+    expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)
   })
 })

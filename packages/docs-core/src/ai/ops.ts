@@ -205,7 +205,16 @@ const PARA_KEYS = [
   'shadingFill',
   'borders',
 ] as const
-const IMAGE_KEYS = ['widthPx', 'heightPx', 'align'] as const
+const IMAGE_KEYS = ['widthPx', 'heightPx', 'align', 'rotation', 'flipH', 'flipV', 'wrap'] as const
+/** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
+const PICTURE_WRAPS: Record<string, string | null> = {
+  inline: null,
+  square: 'square-left',
+  tight: 'tight-left',
+  topAndBottom: 'topBottom',
+  behind: 'behind',
+  inFront: 'front',
+}
 
 function validateTarget(target: unknown, where: string): string | null {
   if (!target || typeof target !== 'object') return `${where}: missing target`
@@ -1042,6 +1051,11 @@ function runSetImageProperties(op: Op, env: RunEnv): OpResult {
       attrs.imageHeightPx = Math.round(wantH)
       attrs.imageWidthPx = Math.round((wantH * curW) / curH)
     }
+    // the Picture tab's Rotate / Flip / Wrap Text store exactly these attrs
+    if (op.rotation !== undefined) attrs.imageRotDeg = Number(op.rotation) || null
+    if (op.flipH !== undefined) attrs.imageFlipH = op.flipH === true
+    if (op.flipV !== undefined) attrs.imageFlipV = op.flipV === true
+    if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
     // save-side patching needs both dimensions; a lone dimension with unknown
     // original size cannot be scaled and is skipped
     const dirty = Object.keys(attrs).some((k) => attrs[k] !== b.node.attrs[k])
@@ -1232,7 +1246,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null }  // image blocks only (target nodeType "image"); giving one dimension scales the other proportionally',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null, rotation?: degrees 0-359 clockwise (absolute), flipH?: boolean, flipV?: boolean, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); giving one dimension scales the other proportionally; wrap other than inline floats the picture at its default position',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {
@@ -1249,6 +1263,18 @@ register({
       !['left', 'center', 'right'].includes(String(op.align))
     ) {
       return `${where}: align must be left / center / right (or null)`
+    }
+    if (
+      op.rotation !== undefined &&
+      !(Number.isInteger(op.rotation) && Number(op.rotation) >= 0 && Number(op.rotation) < 360)
+    ) {
+      return `${where}: rotation must be whole degrees from 0 to 359`
+    }
+    for (const k of ['flipH', 'flipV'] as const) {
+      if (op[k] !== undefined && typeof op[k] !== 'boolean') return `${where}: ${k} must be a boolean`
+    }
+    if (op.wrap !== undefined && !Object.hasOwn(PICTURE_WRAPS, String(op.wrap))) {
+      return `${where}: wrap must be one of ${Object.keys(PICTURE_WRAPS).join(', ')}`
     }
     if (present(op, IMAGE_KEYS).length === 0) {
       return `${where}: give at least one of ${IMAGE_KEYS.join(', ')}`

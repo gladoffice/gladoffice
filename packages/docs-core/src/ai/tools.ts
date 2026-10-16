@@ -8,6 +8,13 @@ import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
 import { FIND_TEXT_TOOL, findText } from './find-tool'
+import {
+  CROP_PICTURE_TOOL,
+  REPLACE_PICTURE_TOOL,
+  pictureBlock,
+  resolveCrop,
+} from './picture-tools'
+import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
 import { SET_TRACK_CHANGES_TOOL, setTrackChanges, type AiTrackChangesAccess } from './track-mode'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
@@ -549,6 +556,8 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   SET_WATERMARK_TOOL,
   INSERT_TEXT_BOX_TOOL,
   INSERT_PICTURE_TOOL,
+  REPLACE_PICTURE_TOOL,
+  CROP_PICTURE_TOOL,
 ]
 
 /**
@@ -707,6 +716,8 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   reject_changes: () => t('aiSumRejectChanges'),
   insert_text_box: () => t('aiSumInsertTextBox'),
   insert_picture: () => t('aiSumInsertPicture'),
+  replace_picture: () => t('aiSumReplacePicture'),
+  crop_picture: () => t('aiSumCropPicture'),
   insert_footnote: () => t('aiSumInsertFootnote'),
   insert_endnote: () => t('aiSumInsertEndnote'),
   add_comment: () => t('aiSumAddComment'),
@@ -764,6 +775,10 @@ async function executeAsyncTool(
   switch (call.name) {
     case 'insert_picture':
       return insertPicture(editor, call, signal)
+    case 'replace_picture':
+      return replacePicture(editor, call, signal)
+    case 'crop_picture':
+      return cropPicture(editor, call, signal)
     case 'insert_image': {
       const url = String(call.input.url ?? '')
       if (!/^https?:\/\//.test(url)) return fail(t('aiSumInsertImage'), 'invalid url')
@@ -834,6 +849,37 @@ async function setPictureWatermark(
   }
 }
 
+/** The bytes, type and natural size of a picture URL (data:, or http(s) through the host), or why not. */
+async function pictureBytes(
+  editor: Editor,
+  url: string,
+  signal: AbortSignal | undefined,
+  notDone: string,
+): Promise<
+  | {
+      base64: string
+      mime: 'image/png' | 'image/jpeg' | 'image/gif'
+      natural: { width: number; height: number }
+    }
+  | { error: string }
+> {
+  const fetched = url.startsWith('data:')
+    ? { base64: url.slice(url.indexOf(',') + 1) }
+    : await hostCapability(editor, 'fetchImage')(url)
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  if (!fetched) return { error: 'download failed (the image may not be accessible)' }
+  const mime = sniffImageMime(fetched.base64)
+  if (!mime) return { error: 'unsupported image format (only png/jpg/gif can be embedded)' }
+  let natural: { width: number; height: number }
+  try {
+    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
+  } catch {
+    return { error: 'the image could not be decoded' }
+  }
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  return { base64: fetched.base64, mime, natural }
+}
+
 /** insert_picture: sized, optionally floating picture after a block */
 async function insertPicture(
   editor: Editor,
@@ -852,20 +898,9 @@ async function insertPicture(
   }
   const at = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in at) return fail(summary, at.error)
-  const fetched = url.startsWith('data:')
-    ? { base64: url.slice(url.indexOf(',') + 1) }
-    : await hostCapability(editor, 'fetchImage')(url)
-  if (signal?.aborted) return fail(summary, 'stopped by the user; the picture was not inserted')
-  if (!fetched) return fail(summary, 'download failed (the image may not be accessible)')
-  const mime = sniffImageMime(fetched.base64)
-  if (!mime) return fail(summary, 'unsupported image format (only png/jpg/gif can be embedded)')
-  let natural: { width: number; height: number }
-  try {
-    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
-  } catch {
-    return fail(summary, 'the image could not be decoded')
-  }
-  if (signal?.aborted) return fail(summary, 'stopped by the user; the picture was not inserted')
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not inserted')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  const { mime, natural } = fetched
   const built = pictureNode({
     base64: fetched.base64,
     mime,
@@ -884,6 +919,72 @@ async function insertPicture(
   markDocSeen(editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
+    mutated: true,
+    summary,
+  }
+}
+
+/** replace_picture: new bytes into an existing picture, as Picture › Change Picture */
+async function replacePicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumReplacePicture')
+  const url = String(call.input.url ?? '')
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return fail(summary, 'url must be an http(s) or data: image URL')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not replaced')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** crop_picture: the Crop dialog's raster crop of an existing picture */
+async function cropPicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumCropPicture')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const resolved = resolveCrop(call.input)
+  if ('error' in resolved) return fail(summary, resolved.error)
+  const source = target.node.attrs.imageDataUrl
+  if (typeof source !== 'string' || !/^data:image\/(png|jpeg|gif);base64,/.test(source))
+    return fail(summary, `the image of block ${call.input.blockIndex} cannot be cropped here`)
+  let cropped: string
+  try {
+    cropped = cropImageDataUrl(await loadImage(source), resolved.crop, source)
+  } catch {
+    return fail(summary, 'the picture could not be cropped')
+  }
+  const fetched = await pictureBytes(editor, cropped, signal, 'the picture was not cropped')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** Install new picture attrs after asynchronous preparation, unless the document moved on. */
+function writePicture(
+  editor: Editor,
+  blockIndex: unknown,
+  summary: string,
+  attrsOf: (attrs: Record<string, unknown>) => Record<string, unknown>,
+): ToolExecution {
+  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
+  const target = pictureBlock(editor.state.doc, blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const attrs = { ...target.node.attrs, ...attrsOf(target.node.attrs) }
+  editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  markDocSeen(editor)
+  return {
+    output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
     mutated: true,
     summary,
   }
@@ -977,7 +1078,12 @@ export function executeTool(
   // synchronously (doesn't break existing tests). No settle here: marking the doc
   // seen after the long download would baptize user edits made meanwhile —
   // insert_image maintains the baseline itself right at its synchronous write.
-  if (call.name === 'insert_image' || call.name === 'insert_picture') {
+  if (
+    call.name === 'insert_image' ||
+    call.name === 'insert_picture' ||
+    call.name === 'replace_picture' ||
+    call.name === 'crop_picture'
+  ) {
     return executeAsyncTool(editor, call, signal).catch((error: unknown) => {
       if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
       throw error
