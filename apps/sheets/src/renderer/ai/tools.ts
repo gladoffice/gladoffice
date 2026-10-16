@@ -464,7 +464,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'writing(set_range/fill_range/copy_range/convert_to_values/clear_range/find_replace) | formatting(format_range/apply_cell_style) | ' +
       'layout(sort_range/merge_cells/unmerge_cells/set_row_height/set_col_width/set_rows_hidden/set_cols_hidden/group_rows/group_cols/set_freeze/set_page_setup) | ' +
       'structure(insert_rows/delete_rows/insert_cols/delete_cols/insert_cells/delete_cells/add_sheet/delete_sheet/' +
-      'duplicate_sheet/set_sheet_hidden/move_sheet/protect_sheet/protect_workbook/set_allow_edit_ranges) | ' +
+      'duplicate_sheet/set_sheet_hidden/move_sheet/protect_sheet/protect_workbook/set_allow_edit_ranges/set_tab_color) | ' +
       'charts(add_chart/edit_chart/delete_visual/add_sparkline/add_shape/edit_shape/add_image) | ' +
       'pivot(add_pivot/refresh_pivot) | ' +
       'table(add_table/add_table_row/add_table_column/delete_table_row/delete_table_column/delete_table) | ' +

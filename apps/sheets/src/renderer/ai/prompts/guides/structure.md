@@ -12,6 +12,7 @@
 - `{op:"duplicate_sheet", sheetId, name?}` — copies a whole worksheet (contents and formats); name is auto-generated when omitted. Unavailable in large-file streaming mode; sheets containing pivot tables cannot be duplicated.
 - `{op:"set_sheet_hidden", sheetId, hidden:true|false}` — hides/shows a worksheet; at least one sheet must stay visible.
 - `{op:"move_sheet", sheetId, position:1}` — moves to the 1-based tab position.
+- `{op:"set_tab_color", sheetId, color:"#RRGGBB"|null}` — colors the sheet's tab (null removes the color); layout-class, written on save.
 
 ## Sheet protection
 

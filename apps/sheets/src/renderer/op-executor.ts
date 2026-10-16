@@ -1628,6 +1628,21 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
     }
+  } else if (op.op === 'set_tab_color') {
+    // Univer's tab color command paints the tab; the journal's page-setup
+    // state carries it to the save (<sheetPr><tabColor>), with an undo step.
+    const target = sheetById(op.sheetId)
+    const prior = state.editJournal.pageSetup.get(op.sheetId)?.tabColor
+    target.setTabColor(op.color ?? '')
+    const restore = (color: string | null | undefined) => () => {
+      const current = state.editJournal.pageSetup.get(op.sheetId)
+      if (color !== undefined) recordPageSetup(state.editJournal, op.sheetId, { tabColor: color })
+      else if (current) delete current.tabColor
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    recordPageSetup(state.editJournal, op.sheetId, { tabColor: op.color })
+    pushVisualUndo(runtime, { undo: restore(prior), redo: restore(op.color) })
+    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'protect_workbook') {
     // Review › Protect Workbook (protection-actions.ts), plus the undo step
     // the ribbon's toggle does not take, so the run can revert it.

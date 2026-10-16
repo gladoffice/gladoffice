@@ -48,6 +48,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'set_page_setup',
     'protect_sheet',
     'protect_workbook',
+    'set_tab_color',
   ],
   data: [
     'set_hyperlink',
@@ -97,6 +98,7 @@ const NOTES: Record<string, string> = {
   set_data_validation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
   set_freeze: '0/0 unfreezes',
+  set_tab_color: 'color "#RRGGBB" colors the sheet tab; null removes it',
   protect_workbook:
     'locks the sheet structure (no adding, deleting, moving, renaming or hiding sheets); no password; a password-protected structure is refused',
   set_filter_criteria: 'needs a filter without criteria; null clears the column',

@@ -249,6 +249,8 @@ export interface PageSetupJournalState {
   /// Presence replaces the sheet's break set; [] clears all manual breaks.
   rowBreaks?: number[]
   colBreaks?: number[]
+  /// Sheet tab color "#RRGGBB", or null to remove it; saved as <sheetPr><tabColor>.
+  tabColor?: string | null
 }
 
 interface CellRange {

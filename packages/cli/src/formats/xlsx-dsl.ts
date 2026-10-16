@@ -140,6 +140,7 @@ const TAB_ONLY = new Set([
   'rename_sheet',
   'protect_sheet',
   'protect_workbook',
+  'set_tab_color',
   'set_sheet_hidden',
   'move_sheet',
   'add_defined_name',

@@ -1119,6 +1119,13 @@ const applyCellStyleSchema = z.object({
   style: z.enum(Object.keys(CELL_STYLE_PRESETS) as [string, ...string[]]),
 })
 
+// The sheet's tab color; null removes it.
+const setTabColorSchema = z.object({
+  op: z.literal('set_tab_color'),
+  sheetId: z.string().min(1),
+  color: hexColorSchema.nullable(),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1185,6 +1192,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   protectWorkbookSchema,
   setAllowEditRangesSchema,
   applyCellStyleSchema,
+  setTabColorSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1319,6 +1327,7 @@ export type LayoutOperation =
   | z.infer<typeof groupColsSchema>
   | z.infer<typeof protectWorkbookSchema>
   | z.infer<typeof setAllowEditRangesSchema>
+  | z.infer<typeof setTabColorSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1402,6 +1411,7 @@ const LAYOUT_OPS = new Set([
   'group_cols',
   'protect_workbook',
   'set_allow_edit_ranges',
+  'set_tab_color',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -2285,6 +2295,8 @@ export function layoutOpLabel(op: LayoutOperation): string {
           : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
       return `${outlineActionLabel(op.action)} ${span}`
     }
+    case 'set_tab_color':
+      return op.color === null ? 'Remove tab color' : `Tab color ${op.color}`
     case 'protect_workbook':
       return op.protected ? 'Protect workbook structure' : 'Unprotect workbook structure'
     case 'set_allow_edit_ranges':

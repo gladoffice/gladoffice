@@ -80,6 +80,10 @@ answer "not available headless … use the GladOffice app".
 - **apply_cell_style** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
   The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
   share them; the op expands to the preset's `format_range` patches, the ribbon's path.
+- **set_tab_color** `{sheetId, color}` (null removes) runs Univer's tab color command and records
+  the color in the sheet's page-setup journal state; the gateway writes it as
+  `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
+  way.
 - **add_image** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
@@ -136,6 +140,8 @@ editable and the shell host can read run attachments.
 - `protects and unprotects the workbook structure headless`
 - `applies the gallery style as the ribbon does and undoes with the run`
 - `applies a gallery cell style headless as its format patches`
+- `colors the tab, records it for the save and undoes with the run`
+- `colors a sheet tab headless and removes the color`
 - `inserts an attached picture through the picture insert and undoes with the run`
 - `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`

@@ -198,6 +198,24 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(styles).toContain('006100')
   })
 
+  it('colors a sheet tab headless and removes the color', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    const color = join(dir, 'tab.json')
+    writeFileSync(
+      color,
+      JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: '#ff0000' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', color])).code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).toMatch(
+      /<sheetPr\b[^>]*>\s*<tabColor rgb="FFFF0000"\/>/,
+    )
+    const clear = join(dir, 'untab.json')
+    writeFileSync(clear, JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: null }]))
+    expect((await run(['sheet', 'apply', out, '--ops', clear])).code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).not.toContain('tabColor')
+  })
+
   it('protects and unprotects the workbook structure headless', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

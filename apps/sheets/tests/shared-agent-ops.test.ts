@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ICommandService } from '@univerjs/core'
 import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
+import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -614,5 +615,25 @@ describe('apply_cell_style', () => {
     )
     expect(result.isError).toBe(true)
     expect(result.output).toContain('style')
+  })
+})
+
+describe('set_tab_color', () => {
+  it('colors the tab, records it for the save and undoes with the run', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('total')!
+    await f.begin()
+    const result = value(
+      await f.execute(run([{ op: 'set_tab_color', sheetId: 'total', color: '#FF0000' }])),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(sheet.getTabColor()).toBe('#FF0000')
+    expect(toSavePageSetupStates(f.state.editJournal)).toEqual([
+      { sheetId: 'total', tabColor: '#FF0000' },
+    ])
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getTabColor()).toBeFalsy()
+    expect(toSavePageSetupStates(f.state.editJournal)).toEqual([])
   })
 })

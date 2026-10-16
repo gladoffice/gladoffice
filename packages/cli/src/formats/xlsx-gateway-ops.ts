@@ -88,6 +88,7 @@ export const GATEWAY_DSL_OPS = [
   'add_pivot',
   'add_sparkline',
   'protect_workbook',
+  'set_tab_color',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
@@ -325,6 +326,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           frozenRows: op.rows,
           frozenColumns: op.columns,
         })
+        break
+      }
+      case 'set_tab_color': {
+        const sheet = name(op.sheetId)
+        pageSetup.set(sheet, { ...pageSetup.get(sheet), tabColor: op.color })
         break
       }
       case 'set_page_setup': {
