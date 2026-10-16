@@ -59,7 +59,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
     - 以后再议：给 harness 一个沙箱化的"运行脚本"工具（Microsoft Agent Mode 的做法是让模型写并执行 Office.js），前提是先有稳定的文档脚本 API。
   - [x] P1c PDF（2026-10-17 合并）：新增 25 个工具（标注、表单字段增删改/重置/拍平、放置签名图片、插入其他 PDF、提取/拆分、裁剪、插入文字和图片、页码、Bates、背景、书签、删元数据、压缩）。未做：OCR（超过 30 秒工具时限）、密码/安全、数字签名（需要把密码或证书交给模型，留给用户操作）。
   - [x] P1c Slides/设计（2026-10-17 合并）：`design_apply` 新增排列（层级、组合、对齐、分布）、效果、图片填充、链接、表格、图表、动画、切换、改版式、移动/隐藏幻灯片、背景、主题、查找替换、页眉页脚、节；`updateElement.set` 只接受校验过的字段。未做：母版视图编辑、文字片段链接。
-  - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限刚提到 108 KiB 附近），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
+  - [x] P1c Docs（2026-10-17 合并）：新工具 `find_text`、`set_track_changes`、`replace_picture`、`crop_picture`、`insert_break`、`set_design`；`apply_ops` 新增 `setLink`、`changeCase`、`setTableLayout`、`splitTable`，表格单元格文字方向和边距、图片旋转翻转环绕、首字下沉、页面边框。未做：编号重新开始/设值（AI 的草稿编辑器里新列表定义到不了实时编辑器）、形状、平均分布行高、已有图片的替代文字。`insert_image` 从网址取图不在应用内开放（浏览器替模型去请求第三方网址违反 AGENTS.md）；第二批里由 harness 在本机取图再作为附件传入。
+  - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限临时放到 112 KiB），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
   - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
