@@ -52,7 +52,12 @@ it("the dock session offers workspace tools beside the editor's own", async () =
     .fn()
     .mockResolvedValueOnce(toolCall('tabs_list', {}))
     .mockResolvedValue(response('Done'))
-  const session = createAgentSession({ surface: state.surface, sessionId: 's', fetch, workspace })
+  const session = createAgentSession({
+    surface: state.surface,
+    sessionId: 's',
+    fetch,
+    workspace: async () => workspace,
+  })
   sessions.push(session)
   const result = await session.send({ text: 'Which tabs are open?' })
   expect(result).toMatchObject({ accepted: true, outcome: 'finished', changes: [] })

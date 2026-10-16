@@ -115,7 +115,8 @@ export interface AgentSessionWorkspace {
 }
 export interface AgentSessionOptions {
   surface: AgentSurface
-  workspace?: AgentSessionWorkspace
+  /** Loads the workspace tools at a Send; without them the dock works in its own tab. */
+  workspace?(): Promise<AgentSessionWorkspace | undefined>
   sessionId: string
   fetch?: typeof fetch
   /** A trusted local File registry for this mounted source; disposed with the session. */
@@ -131,6 +132,7 @@ interface ActiveRun {
   canceled: boolean
   changes: string[]
   attachmentCapture?: AgentAttachmentCapture
+  workspace?: AgentSessionWorkspace
   loop?: AgentLoop
   syncMessages?(): void
   done: Promise<AgentSessionRunResult>
@@ -315,7 +317,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         /* The editor ends its run on disposal too. */
       })
     if (run.accepted)
-      await options.workspace?.endRun().catch(() => {
+      await run.workspace?.endRun().catch(() => {
         /* Each editor ends its run on disposal too. */
       })
     if (run.changes.length)
@@ -428,6 +430,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             )
               throw new Error('The editor uses a reserved attachment tool name.')
             state.context = context
+            run.workspace = await options.workspace?.().catch(() => undefined)
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
@@ -499,9 +502,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     const editorTools = context.manifest.tools.map((tool) => tool.name)
                     const skills: AgentSkill[] = [
                       skill,
-                      ...(options.workspace
+                      ...(run.workspace
                         ? [
-                            options.workspace.skill(
+                            run.workspace.skill(
                               () => current(run),
                               [...editorTools, 'read_attachment'],
                             ),

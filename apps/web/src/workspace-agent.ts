@@ -86,7 +86,7 @@ export function createWorkspaceAgentMount(options: {
   launch(request: AgentLaunchRequest): void
   /** The shell's live language for the Docs writer; defaults to the page language. */
   getLang?(): Lang
-  /** The dock's workspace tools, loaded with the session (docs/spec/agent-rpc.md). */
+  /** The dock's workspace tools, loaded at the first Send (docs/spec/agent-rpc.md). */
   workspace?(): Promise<AgentSessionWorkspace>
 }): WorkspaceAgentMount {
   let disposed = false,
@@ -101,6 +101,16 @@ export function createWorkspaceAgentMount(options: {
   const getLang =
     options.getLang ??
     (() => normalizeLang(typeof document === 'undefined' ? 'en' : document.documentElement.lang))
+  // one workspace control per mount, so its runs in other tabs outlive a single Send
+  let workspaceLoad: Promise<AgentSessionWorkspace | undefined> | undefined
+  const load = options.workspace
+  const workspace =
+    load &&
+    (() =>
+      (workspaceLoad ??= load().catch(() => {
+        workspaceLoad = undefined
+        return undefined
+      })))
   let loading: Promise<void> | undefined
   let closing: Promise<void> | undefined
   const client = createAgentRpcClient({ sessionId: options.sessionId, send: options.send })
@@ -141,15 +151,12 @@ export function createWorkspaceAgentMount(options: {
       import('@gladoffice/ai-web/agent-session'),
       import('@gladoffice/ai-web/agent-attachments'),
       import('./agent-writer-host'),
-      // Without the workspace tools the dock still works in its own tab.
-      options.workspace?.().catch(() => undefined),
     ])
       .then(
         ([
           { createAgentSession },
           { createAgentAttachmentRegistry },
           { createAgentWriterHost },
-          workspace,
         ]) => {
           if (disposed || !options.alive() || !ready) return
           // Sampled at registration (images) and at Send; languages follow the shell.

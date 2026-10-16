@@ -15,8 +15,8 @@ output in another tab is an ordinary `openNew`: a new, unsaved tab that is saved
 undone or closed on its own. There is no cross-tab undo and no output
 reservation.
 
-Each session also gets the dock's workspace tools (`dockWorkspace`, loaded with the
-session; a failed load leaves the dock working in its own tab), and the mount exposes
+Each session also gets the dock's workspace tools (`dockWorkspace`, one control per
+mount, loaded at the first Send; a failed load leaves the dock working in its own tab), and the mount exposes
 the editor's history, navigation and exports (`control`) and whether the editor
 announced a surface (`available`) to the workspace control
 ([agent-rpc.md](agent-rpc.md#workspace-control)).
