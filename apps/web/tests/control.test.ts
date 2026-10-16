@@ -312,6 +312,13 @@ describe('workspace control', () => {
     expect(host.save).toHaveBeenCalledWith('a', { saveAs: false, signal })
     await dock.call('document_save_as', { tabId: 'b', format: 'odt' })
     expect(host.save).toHaveBeenLastCalledWith('b', { saveAs: true, format: 'odt' })
+    // the conversation's own tab: the same format only (another one reopens the tab)
+    expect(await dock.call('document_save_as', { format: 'odt' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    await dock.call('document_save_as', { format: 'docx' })
+    expect(host.save).toHaveBeenLastCalledWith('a', { saveAs: true, format: 'docx' })
     expect(await dock.call('document_save_as', { format: 'xlsx' })).toEqual({
       ok: false,
       code: 'invalid',

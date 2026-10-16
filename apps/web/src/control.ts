@@ -589,6 +589,17 @@ export function createWorkspaceControl(
     async document_save_as(input, signal) {
       const target = tab(input.tabId)
       const format = saveFormat(target, input.format)
+      // another format reopens the tab on the saved file, which would end this conversation
+      if (
+        target.id === own &&
+        format &&
+        input.deliver !== 'bytes' &&
+        format !== (target.format ?? target.saveFormats[0])
+      )
+        throw new ControlError(
+          'forbidden',
+          "Saving this conversation's own tab in another format would close the conversation; the user can do it with File > Save As, or use document_export to write a converted copy.",
+        )
       if (input.deliver === 'bytes') {
         const { notices = [], ...file } = await host.capture(target.id, format)
         return { file: fileJson(file), notices }

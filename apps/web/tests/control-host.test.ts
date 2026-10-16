@@ -101,8 +101,8 @@ afterEach(async () => {
 
 it('the shell control saves in the chosen format without the type dialog', async () => {
   const tab = await mounted()
-  const control = host.createShellControl({ caller: 'dock', tabId: tab.id })
-  const reply = await control.call('document_save_as', { format: 'md' })
+  const control = host.createShellControl({ caller: 'bridge' })
+  const reply = await control.call('document_save_as', { tabId: tab.id, format: 'md' })
   expect(reply).toMatchObject({ ok: true, value: { saved: true, name: 'Report.md' } })
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   expect(f.files.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.md' }), {

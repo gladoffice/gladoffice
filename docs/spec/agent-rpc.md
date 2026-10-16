@@ -189,7 +189,9 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   location is written back, a new or Save As target opens the save picker (a download
   where the browser has none), and `format` is a Save As format id (the tab's
   `saveFormats`) chosen without the type dialog. Saving in another format reopens the
-  tab on the saved file, as Save As does. A browser opens a save picker only right
+  tab on the saved file, as Save As does. The dock cannot do that to its own tab
+  (`forbidden`): the reopened tab would end its conversation; it exports a converted
+  copy instead, or the user saves with File › Save As. A browser opens a save picker only right
   after a user click, which a tool call is not: the shell then shows its "ready to
   save" prompt (`askSaveGesture`) and the call waits until the user clicks Continue
   (`saved: true`) or closes it (`saved: false`, not an error). Stop closes the prompt.
