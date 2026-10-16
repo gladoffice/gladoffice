@@ -48,7 +48,7 @@ import {
   addWorksheetOverride,
   addWorksheetRelationship,
   applySheetPlanToWorkbookXml,
-  assertNoSheetScopedDefinedNames,
+  assertCloneableSheetScopedDefinedNames,
   buildWorksheetPartXml,
   chartReferencesSheet,
   classifyRemovedSheetRels,
@@ -782,7 +782,7 @@ export async function planCellEditsToXlsx(
           'cannot be saved.',
       )
     }
-    assertNoSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
+    assertCloneableSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
     const sourceXml = await pkg.readText(sourcePath)
     if (/<(?:\w+:)?chartsheet[\s>/]/.test(sourceXml)) {
       throw new SheetEditError(

@@ -122,3 +122,23 @@ Acceptance criteria:
 - `an uncommitted Sheets cell draft marks the tab unsaved and protects reload`
 - `Goal Seek accepts a formatted Arabic target and saves the solved cells`
 - `reads back Arabic formatted numbers including negative values and grouping`
+
+## Duplicating sheets with sheet-scoped names
+
+Excel and openpyxl write a hidden sheet-scoped `_xlnm._FilterDatabase` for every
+filtered sheet, and print areas and title rows are sheet-scoped `_xlnm.*` names
+too. Like Excel's Move or Copy, Duplicate gives the copy its own copy of each such
+name: `localSheetId` is the copy's tab index and references to the source sheet
+point at the copy; references to other sheets stay as they are. This applies to
+the names the editor never models (`_xlnm.*` built-ins and hidden names), which
+every later save keeps verbatim. A visible user-defined name scoped to the source
+still refuses the duplicate up front: the editor's defined-name model would not
+know the copy's name, and a later defined-name save rewrites every modeled name
+from that model, which would drop it.
+
+Acceptance criteria:
+
+- `clones the source's built-in and hidden sheet-scoped names onto the copy`
+- `re-points cloned names when the source is renamed or the copy is placed first`
+- `fails closed on drawings, tables, and visible sheet-scoped defined names`
+- `flags only modeled sheet-scoped names as blocking a duplicate` (sidecar)

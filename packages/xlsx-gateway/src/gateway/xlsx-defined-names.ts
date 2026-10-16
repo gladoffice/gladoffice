@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Declarative defined-names save: rewrites workbook.xml's `<definedNames>`
 /// from the editor's model. Entries the editor never models — `_xlnm.*`
 /// built-ins, hidden names, and names it failed to install (`preserveNames`)
@@ -61,11 +63,7 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
     /<definedName\b[^>]*>[\s\S]*?<\/definedName>|<definedName\b[^>]*\/>/g,
     (element) => {
       const name = /\bname="([^"]*)"/.exec(element)?.[1] ?? ''
-      const unescaped = unescapeXml(name)
-      const keep =
-        unescaped.startsWith('_xlnm') ||
-        /\bhidden="(?:1|true)"/.test(element) ||
-        preserved.has(unescaped)
+      const keep = isUnmodeledDefinedName(element) || preserved.has(unescapeXml(name))
       return keep ? element : ''
     },
   )
@@ -103,6 +101,14 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
   // element is the one the section must follow
   if (!externals && groups) at = groups.index + groups[0].length
   return `${xml.slice(0, at)}<definedNames>${additions}</definedNames>${xml.slice(at)}`
+}
+
+/// `_xlnm.*` built-ins and hidden names: the editor never models them, so
+/// every save keeps them verbatim. That is also what lets a duplicated sheet
+/// carry its own clones of them (xlsx-sheets): no later save drops a clone.
+export function isUnmodeledDefinedName(element: string): boolean {
+  const name = unescapeXml(/\bname="([^"]*)"/.exec(element)?.[1] ?? '')
+  return name.startsWith('_xlnm') || /\bhidden="(?:1|true)"/.test(element)
 }
 
 function validateName(name: string): void {

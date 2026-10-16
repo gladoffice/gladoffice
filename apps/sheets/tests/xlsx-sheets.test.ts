@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { relsPathFor, resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import {
+  applySheetPlanToWorkbookXml,
   classifyRemovedSheetRels,
   definedNamesUseToken,
   formatSheetQualifier,
@@ -38,6 +39,36 @@ import {
 async function entryText(buffer: Buffer, path: string): Promise<string> {
   const zip = await JSZip.loadAsync(buffer)
   return zip.file(path)?.async('text') ?? ''
+}
+
+function definedNameElements(workbookXml: string): string[] {
+  return [...workbookXml.matchAll(/<definedName\b[^>]*>[\s\S]*?<\/definedName>/g)].map(
+    (match) => match[0],
+  )
+}
+
+/// buildSheetsFixture with "Data" filtered the way Excel and openpyxl save
+/// it: an autoFilter plus a hidden sheet-scoped _xlnm._FilterDatabase, print
+/// titles, and a hidden add-in name that also points at another sheet.
+async function buildScopedNamesFixture(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(await buildSheetsFixture())
+  const workbook = await zip.file('xl/workbook.xml')!.async('text')
+  zip.file(
+    'xl/workbook.xml',
+    workbook.replace(
+      '<definedName name="_xlnm.Print_Area" localSheetId="1">',
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Data'!$A$1:$B$10</definedName>` +
+        `<definedName name="_xlnm.Print_Titles" localSheetId="0">'Data'!$1:$1</definedName>` +
+        '<definedName name="solver_adj" localSheetId="0" hidden="1">Data!$B$2,Other!$A$1</definedName>' +
+        '<definedName name="_xlnm.Print_Area" localSheetId="1">',
+    ),
+  )
+  const data = await zip.file('xl/worksheets/sheet1.xml')!.async('text')
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    data.replace('</sheetData>', '</sheetData><autoFilter ref="A1:B10"/>'),
+  )
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
 describe('sheet name rules', () => {
@@ -596,7 +627,7 @@ describe('sheet duplicate save', () => {
     expect(copy).not.toContain('r:id="rId2"')
   })
 
-  it('fails closed on drawings, tables, and sheet-scoped defined names', async () => {
+  it('fails closed on drawings, tables, and visible sheet-scoped defined names', async () => {
     const zip = await JSZip.loadAsync(await buildSheetsFixture())
     zip.file(
       'xl/worksheets/_rels/sheet1.xml.rels',
@@ -614,15 +645,123 @@ describe('sheet duplicate save', () => {
       }),
     ).rejects.toThrow('not supported yet')
 
-    // "Other" carries a sheet-scoped Print_Area (localSheetId=1).
+    // "My Sheet" carries a visible user-defined name (LocalMy, localSheetId=2):
+    // the editor models it, so a later defined-name save would drop a clone.
     await expect(
       applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
         renames: [],
-        additions: [{ name: 'Other Copy', sourceSheetName: 'Other' }],
+        additions: [{ name: 'My Copy', sourceSheetName: 'My Sheet' }],
         removals: [],
-        order: ['Data', 'Other', 'Other Copy', 'My Sheet'],
+        order: ['Data', 'Other', 'My Sheet', 'My Copy'],
       }),
     ).rejects.toThrow('sheet-scoped defined names')
+  })
+
+  it("clones the source's built-in and hidden sheet-scoped names onto the copy", async () => {
+    // Shaped like Excel / openpyxl output for a filtered sheet with print
+    // settings: the filter's hidden _FilterDatabase plus print names.
+    const mutation = await applyCellEditsToXlsx(await buildScopedNamesFixture(), [], [], [], {
+      renames: [],
+      additions: [{ name: 'Data Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Data Copy', 'Other', 'My Sheet'],
+    })
+    expect(() => assertOnlyTouchedEntriesChanged(mutation)).not.toThrow()
+    const copy = await entryText(mutation.buffer, 'xl/worksheets/sheet4.xml')
+    expect(copy).toContain('<autoFilter ref="A1:B10"/>')
+    const names = definedNameElements(await entryText(mutation.buffer, 'xl/workbook.xml'))
+    expect(names).toEqual([
+      '<definedName name="GlobalTotal">Data!$A$1</definedName>',
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Data'!$A$1:$B$10</definedName>`,
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'Data Copy'!$A$1:$B$10</definedName>`,
+      `<definedName name="_xlnm.Print_Titles" localSheetId="0">'Data'!$1:$1</definedName>`,
+      `<definedName name="_xlnm.Print_Titles" localSheetId="1">'Data Copy'!$1:$1</definedName>`,
+      `<definedName name="solver_adj" localSheetId="0" hidden="1">Data!$B$2,Other!$A$1</definedName>`,
+      `<definedName name="solver_adj" localSheetId="1" hidden="1">'Data Copy'!$B$2,Other!$A$1</definedName>`,
+      '<definedName name="_xlnm.Print_Area" localSheetId="2">Other!$A$1:$B$2</definedName>',
+      `<definedName name="LocalMy" localSheetId="3">'My Sheet'!$A$1</definedName>`,
+    ])
+  })
+
+  it('applies the sidecar rule to self-closing scoped names', async () => {
+    // The sidecar flags a visible self-closing name too, so Duplicate is
+    // refused up front exactly where this save would refuse it.
+    const withName = async (element: string): Promise<Buffer> => {
+      const zip = await JSZip.loadAsync(await buildScopedNamesFixture())
+      const workbook = await zip.file('xl/workbook.xml')!.async('text')
+      zip.file('xl/workbook.xml', workbook.replace('<definedNames>', `<definedNames>${element}`))
+      return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    }
+    const plan = {
+      renames: [],
+      additions: [{ name: 'Data Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Data Copy', 'Other', 'My Sheet'],
+    }
+    await expect(
+      applyCellEditsToXlsx(
+        await withName('<definedName name="Closed" localSheetId="0"/>'),
+        [],
+        [],
+        [],
+        plan,
+      ),
+    ).rejects.toThrow('sheet-scoped defined names')
+    const mutation = await applyCellEditsToXlsx(
+      await withName('<definedName name="_xlnm.Criteria" localSheetId="0"/>'),
+      [],
+      [],
+      [],
+      plan,
+    )
+    expect(await entryText(mutation.buffer, 'xl/workbook.xml')).toContain(
+      '<definedName name="_xlnm.Criteria" localSheetId="0"/>' +
+        '<definedName name="_xlnm.Criteria" localSheetId="1"/>',
+    )
+  })
+
+  it('re-points cloned names when the source is renamed or the copy is placed first', async () => {
+    const mutation = await applyCellEditsToXlsx(await buildScopedNamesFixture(), [], [], [], {
+      renames: [{ sheetName: 'Data', newName: 'Numbers' }],
+      additions: [
+        { name: 'Numbers (2)', sourceSheetName: 'Data' },
+        { name: 'Numbers (3)', sourceSheetName: 'Data' },
+      ],
+      removals: [],
+      order: ['Numbers (2)', 'Other', 'Numbers', 'My Sheet', 'Numbers (3)'],
+    })
+    const names = definedNameElements(await entryText(mutation.buffer, 'xl/workbook.xml')).filter(
+      (element) => element.includes('_FilterDatabase'),
+    )
+    expect(names).toEqual([
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">Numbers!$A$1:$B$10</definedName>`,
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Numbers (2)'!$A$1:$B$10</definedName>`,
+      `<definedName name="_xlnm._FilterDatabase" localSheetId="4" hidden="1">'Numbers (3)'!$A$1:$B$10</definedName>`,
+    ])
+  })
+
+  it('keeps the clones when the source is removed in the same save', () => {
+    const workbook =
+      '<workbook xmlns:r="r"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>' +
+      '<sheet name="Other" sheetId="2" r:id="rId2"/></sheets><definedNames>' +
+      '<definedName name="_xlnm.Criteria" localSheetId="0"/>' +
+      '<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$B$4</definedName>' +
+      '</definedNames></workbook>'
+    const result = applySheetPlanToWorkbookXml(
+      workbook,
+      {
+        renames: [],
+        additions: [{ name: 'Data Copy', sourceSheetName: 'Data' }],
+        removals: ['Data'],
+        order: ['Other', 'Data Copy'],
+      },
+      [{ name: 'Data Copy', path: 'xl/worksheets/sheet3.xml', sheetId: 3, relationshipId: 'rId3' }],
+    )
+    // A self-closing element is cloned whole; it must not swallow the next one.
+    expect(/<definedNames>([\s\S]*)<\/definedNames>/.exec(result)?.[1]).toBe(
+      '<definedName name="_xlnm.Criteria" localSheetId="1"/>' +
+        `<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'Data Copy'!$A$1:$B$4</definedName>`,
+    )
   })
 
   it('clone helpers sanitize part-scoped state', () => {

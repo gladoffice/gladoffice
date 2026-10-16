@@ -2081,11 +2081,11 @@ export function App({
             setMessage(t('appPivotSheetNoDuplicate'))
             return
           }
-          // The save clones the worksheet part and fails closed on
-          // sheet-scoped defined names — reject before the copy so the user
-          // never sees Duplicate succeed and ⌘S fail. The sidecar flag covers
-          // hidden and _xlnm.* built-ins the modeled definedNames omit
-          // entirely; the scan remains as the older-sidecar fallback.
+          // The save clones the worksheet part with its hidden and _xlnm.*
+          // scoped names (a filter's _FilterDatabase, print areas) but fails
+          // closed on modeled sheet-scoped names — reject those before the
+          // copy so the user never sees Duplicate succeed and ⌘S fail. The
+          // scan of the modeled names is the older-sidecar fallback.
           const sourceIndex = state.file.sheets.findIndex((candidate) => candidate.id === sheet?.id)
           const scopedNames =
             sheet?.hasScopedDefinedNames ??

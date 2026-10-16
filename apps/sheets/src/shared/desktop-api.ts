@@ -252,10 +252,10 @@ const worksheetMetadataSchema = z
     /// sheet, verbatim from workbook.xml.
     printArea: z.string().min(1).max(2_000).optional(),
     printTitles: z.string().min(1).max(2_000).optional(),
-    /// Any localSheetId-scoped definedName targets this sheet (hidden and
-    /// _xlnm.* built-ins included); duplication is gated on it up front
-    /// because the save refuses to clone such sheets. Optional for an older
-    /// sidecar binary.
+    /// A localSheetId-scoped definedName the editor models (visible, not
+    /// _xlnm.*) targets this sheet; duplication is gated on it up front
+    /// because the save clones only hidden and _xlnm.* scoped names onto the
+    /// copy. Optional for an older sidecar binary.
     hasScopedDefinedNames: z.boolean().optional(),
     /// In-cell rich-value pictures (Excel "place picture in cell"): the id is
     /// a media lookup key for readWorkbookMedia, like a visual id.

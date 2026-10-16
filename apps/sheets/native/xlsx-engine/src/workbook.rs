@@ -595,9 +595,9 @@ pub(crate) fn read_defined_names(
     let mut reader = Reader::from_str(&xml);
     let mut names = Vec::new();
     let mut print_names: HashMap<usize, SheetPrintNames> = HashMap::new();
-    // Sheets with ANY localSheetId-scoped definedName, including hidden and
-    // _xlnm.* built-ins the editor never models — the save's duplicate guard
-    // matches the raw attribute, so the host's early gate must too.
+    // Sheets with a localSheetId-scoped name the editor would model (visible,
+    // not _xlnm.*): the save clones only the unmodeled names onto a
+    // duplicate and refuses these, so the host gates on them.
     let mut scoped_sheets: HashSet<usize> = HashSet::new();
     struct Pending {
         name: String,
@@ -607,19 +607,32 @@ pub(crate) fn read_defined_names(
     }
     let mut current: Option<Pending> = None;
     loop {
-        match reader.read_event()? {
-            Event::Start(element) if element.local_name().as_ref() == b"definedName" => {
+        let event = reader.read_event()?;
+        match event {
+            Event::Start(ref element) | Event::Empty(ref element)
+                if element.local_name().as_ref() == b"definedName" =>
+            {
                 let name = attribute_value(&reader, &element, b"name")?.unwrap_or_default();
                 let hidden = attribute_value(&reader, &element, b"hidden")?
                     .is_some_and(|value| value == "1" || value == "true");
                 let sheet_index = attribute_value(&reader, &element, b"localSheetId")?
                     .and_then(|value| value.parse::<usize>().ok());
-                current = (!name.is_empty()).then_some(Pending {
-                    name,
-                    hidden,
-                    sheet_index,
-                    formula: String::new(),
-                });
+                // The save's duplicate guard (isUnmodeledDefinedName) sees
+                // every element, so empty and self-closing names count too.
+                if let Some(sheet_index) = sheet_index {
+                    if !hidden && !name.starts_with("_xlnm") {
+                        scoped_sheets.insert(sheet_index);
+                    }
+                }
+                // A self-closing name has no formula to model or print.
+                if matches!(event, Event::Start(_)) {
+                    current = (!name.is_empty()).then_some(Pending {
+                        name,
+                        hidden,
+                        sheet_index,
+                        formula: String::new(),
+                    });
+                }
             }
             Event::Text(text) => {
                 if let Some(defined) = &mut current {
@@ -638,9 +651,6 @@ pub(crate) fn read_defined_names(
             }
             Event::End(element) if element.local_name().as_ref() == b"definedName" => {
                 if let Some(defined) = current.take() {
-                    if let Some(sheet_index) = defined.sheet_index {
-                        scoped_sheets.insert(sheet_index);
-                    }
                     if defined.formula.is_empty() {
                         continue;
                     }
