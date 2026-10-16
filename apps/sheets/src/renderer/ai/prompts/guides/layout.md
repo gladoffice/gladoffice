@@ -31,6 +31,10 @@
 - `{op:"set_cols_hidden", sheetId, column:"C", count?:1, hidden:true|false}`
 - Hiding doesn't delete data and formula references are unaffected; good for hiding helper-calculation columns. To delete data use delete_rows/delete_cols (mind the batching discipline).
 
+## Group / Outline
+
+- `{op:"group_rows", sheetId, row:2, count:10, action?:"group"|"ungroup"|"hide_detail"|"show_detail"}` and `{op:"group_cols", sheetId, column:"B", count:3, action?}` — Data › Outline. `group` (the default) raises the outline level of the span by one (up to 8 levels), `ungroup` lowers it; `hide_detail` hides the span and marks the summary row/column right after it collapsed, `show_detail` shows it again. Group the detail rows only, not the total row below them. Written into the file on save.
+
 ## Freeze panes
 
 `{op:"set_freeze", sheetId, rows:1, columns:0}` — freezes the top rows rows and left columns columns; `rows:0, columns:0` unfreezes. Takes effect on the canvas immediately and is written into the file on save. Typical use: freeze the header row with `rows:1`.

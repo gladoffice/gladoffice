@@ -34,7 +34,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   layout: {
     description:
-      'Sorting & layout: sort_range semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns',
+      'Sorting & layout: sort_range semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns, group/outline',
     content: layoutGuide,
   },
   structure: {
@@ -49,7 +49,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns',
+      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal',
     content: dataGuide,
   },
   'financial-formatting': {

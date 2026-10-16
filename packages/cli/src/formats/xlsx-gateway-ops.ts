@@ -102,6 +102,9 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   text_to_columns: "the split runs in the editor's grid",
   insert_cells: "shifting part of a row or column runs in the editor's grid",
   delete_cells: "shifting part of a row or column runs in the editor's grid",
+  group_rows: 'outline levels are tracked by the editor',
+  group_cols: 'outline levels are tracked by the editor',
+  subtotal: 'the total rows are built in the editor',
 }
 
 /** Variants of supported ops only the live editor can apply, with the reason the agent sees. */

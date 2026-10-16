@@ -64,6 +64,13 @@ answer "not available headless … use the GladOffice app".
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
   the range shifts are structural (own batch). Headless they are refused.
+- **group_rows** / **group_cols** `{sheetId, row|column, count, action?}` run the ribbon's
+  Data › Outline core (`applyOutline`): group/ungroup shift outline levels (0-7), hide/show
+  detail hide the span and mark the summary row/column collapsed. The outline is recorded as
+  journal outline ops with one undo step. **subtotal**
+  `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
+  columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
+  gates. Headless all three are refused.
 
 ## CSV output
 
@@ -106,6 +113,9 @@ editable and the shell host can read run attachments.
 - `insert_cells shifts the neighbours right on the op sheet`
 - `delete_cells shifts the cells below up`
 - `refuses editor-only ops with the reason and points to the app`
+- `groups rows into the outline the save writes, and undoes with the run`
+- `hides a column group detail and marks the summary column collapsed`
+- `subtotal inserts a total row per group and a grand total`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`

@@ -1051,6 +1051,45 @@ const deleteCellsSchema = z.object({
   shift: z.enum(['left', 'up']),
 })
 
+// Data › Outline: group (outline level +1) or ungroup (-1) rows/columns, or
+// hide/show a group's detail (the summary row/column is the one right after
+// the span, and is marked collapsed or expanded).
+const outlineActionSchema = z.enum(['group', 'ungroup', 'hide_detail', 'show_detail'])
+
+const groupRowsSchema = z
+  .object({
+    op: z.literal('group_rows'),
+    sheetId: z.string().min(1),
+    /** 1-based first row of the span */
+    row: rowStartSchema,
+    count: z.number().int().min(1).max(100_000),
+    /** default "group" */
+    action: outlineActionSchema.optional(),
+  })
+  .refine(rowSpanFits, ROW_SPAN_ERROR)
+
+const groupColsSchema = z.object({
+  op: z.literal('group_cols'),
+  sheetId: z.string().min(1),
+  column: columnLabelSchema,
+  count: z.number().int().min(1).max(16_384),
+  action: outlineActionSchema.optional(),
+})
+
+// Data › Subtotal: range's first row holds headers; at each change of the
+// groupBy column's value a total row is inserted below the group ("<label>
+// Total" plus a SUBTOTAL formula per column), then a Grand Total row.
+const subtotalSchema = z.object({
+  op: z.literal('subtotal'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  /** column letter inside range whose value changes start a new group */
+  groupBy: columnLabelSchema,
+  /** column letters inside range that get a SUBTOTAL formula */
+  columns: z.array(columnLabelSchema).min(1).max(50),
+  function: z.enum(['sum', 'count', 'average']),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1111,6 +1150,9 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   textToColumnsSchema,
   insertCellsSchema,
   deleteCellsSchema,
+  groupRowsSchema,
+  groupColsSchema,
+  subtotalSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1187,6 +1229,7 @@ export type StructuralOperation =
   | z.infer<typeof moveSheetSchema>
   | z.infer<typeof insertCellsSchema>
   | z.infer<typeof deleteCellsSchema>
+  | z.infer<typeof subtotalSchema>
 export type EditChartOperation = z.infer<typeof editChartSchema>
 export type AddChartOperation = z.infer<typeof addChartSchema>
 export type AddShapeOperation = z.infer<typeof addShapeSchema>
@@ -1240,6 +1283,8 @@ export type LayoutOperation =
   | DeleteVisualOperation
   | DeleteTableOperation
   | AddSparklineOperation
+  | z.infer<typeof groupRowsSchema>
+  | z.infer<typeof groupColsSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1282,6 +1327,7 @@ const STRUCTURAL_OPS = new Set([
   'move_sheet',
   'insert_cells',
   'delete_cells',
+  'subtotal',
 ])
 const LAYOUT_OPS = new Set([
   'merge_cells',
@@ -1318,6 +1364,8 @@ const LAYOUT_OPS = new Set([
   'delete_visual',
   'delete_table',
   'add_sparkline',
+  'group_rows',
+  'group_cols',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -1945,6 +1993,24 @@ export function expandToPrimitiveOps(
         )
       }
       expanded.push(operation)
+    } else if (operation.op === 'subtotal') {
+      const bounds = parseRange(operation.range)
+      const outside = [operation.groupBy, ...operation.columns].filter((label) => {
+        const column = columnIndex(label)
+        return column < bounds.startColumn || column > bounds.endColumn
+      })
+      if (outside.length > 0) {
+        throw new Error(
+          `subtotal columns ${outside.join(', ')} lie outside the range ${operation.range}.`,
+        )
+      }
+      if (operation.columns.includes(operation.groupBy)) {
+        throw new Error('subtotal groupBy cannot also be one of the subtotalled columns.')
+      }
+      if (bounds.endRow === bounds.startRow) {
+        throw new Error('subtotal needs a header row and at least one data row.')
+      }
+      expanded.push(operation)
     } else if (operation.op === 'add_pivot') {
       const columnFieldsArray =
         operation.columnField === undefined
@@ -2149,6 +2215,17 @@ export function formatOpLabel(op: FormatRangeOperation): string {
 
 export function layoutOpLabel(op: LayoutOperation): string {
   switch (op.op) {
+    case 'group_rows': {
+      const span = op.count === 1 ? `row ${op.row}` : `rows ${op.row}–${op.row + op.count - 1}`
+      return `${outlineActionLabel(op.action)} ${span}`
+    }
+    case 'group_cols': {
+      const span =
+        op.count === 1
+          ? `column ${op.column}`
+          : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
+      return `${outlineActionLabel(op.action)} ${span}`
+    }
     case 'delete_visual':
       return `Delete visual ${op.visualId}`
     case 'delete_table':
@@ -2324,6 +2401,19 @@ export function layoutOpLabel(op: LayoutOperation): string {
   }
 }
 
+function outlineActionLabel(action: z.infer<typeof outlineActionSchema> | undefined): string {
+  switch (action ?? 'group') {
+    case 'group':
+      return 'Group'
+    case 'ungroup':
+      return 'Ungroup'
+    case 'hide_detail':
+      return 'Hide detail of'
+    case 'show_detail':
+      return 'Show detail of'
+  }
+}
+
 function cfRuleLabel(rule: CfRule): string {
   switch (rule.kind) {
     case 'number':
@@ -2394,5 +2484,7 @@ export function structuralOpLabel(op: StructuralOperation): string {
       return `Insert cells ${op.range}, shifting cells ${op.shift}`
     case 'delete_cells':
       return `Delete cells ${op.range}, shifting cells ${op.shift}`
+    case 'subtotal':
+      return `Subtotal ${op.range}: ${op.function} of ${op.columns.join(', ')} at each change in ${op.groupBy}`
   }
 }

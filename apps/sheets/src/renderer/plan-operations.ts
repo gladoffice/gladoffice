@@ -874,6 +874,7 @@ const PIVOT_GATED_OPS = new Set([
   'delete_cols',
   'merge_cells',
   'unmerge_cells',
+  'subtotal',
 ])
 const FILTER_GATED_OPS = new Set(['set_filter', 'clear_filter', 'set_filter_criteria'])
 /// Ops that only rewrite workbook.xml, never the sheet's own part.
@@ -948,7 +949,8 @@ export function lazyGateFailure(
   if (
     (operation.op === 'text_to_columns' ||
       operation.op === 'insert_cells' ||
-      operation.op === 'delete_cells') &&
+      operation.op === 'delete_cells' ||
+      operation.op === 'subtotal') &&
     !isAddedSheet &&
     (!state.formulaMode || !state.flags.preloadComplete)
   ) {

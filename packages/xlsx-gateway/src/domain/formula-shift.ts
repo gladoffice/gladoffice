@@ -41,6 +41,7 @@ export function shiftSpecForOp(op: StructuralOperation): ShiftSpec | null {
     case 'move_sheet':
     case 'insert_cells':
     case 'delete_cells':
+    case 'subtotal':
       // a range shift moves part of the axis only; the editor applies it
       return null
   }

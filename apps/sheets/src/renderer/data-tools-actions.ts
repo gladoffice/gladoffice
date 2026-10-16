@@ -51,6 +51,7 @@ import {
   topUndoElement,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+import type { StringKey } from './i18n/locale'
 import { applyAiTableAdd } from './workbook-ops'
 
 /** The App refs/state the data-tool actions need; built fresh per call. */
@@ -393,18 +394,56 @@ export function handleCreateSubtotal(
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!workbook || !worksheet || !range) return t('appSelectSourceRangeFirst')
-  const values = range.getValues()
-  if (values.length < 2) return t('appSelectRangeWithHeader')
-  const startRow = range.getRow()
-  const startColumn = range.getColumn()
+  const result = insertSubtotals(
+    runtime,
+    worksheet,
+    {
+      startRow: range.getRow(),
+      endRow: range.getRow() + range.getHeight() - 1,
+      startColumn: range.getColumn(),
+      endColumn: range.getColumn() + range.getWidth() - 1,
+    },
+    { groupCol: config.groupCol, valueCols: [config.valueCol], agg: config.agg },
+  )
+  if (!result.ok) return result.error ?? t(result.message)
+  ctx.setMessage(t('appSubtotalsInserted', { count: result.groups }))
+  return null
+}
+
+/**
+ * Data › Subtotal on `bounds` (first row = headers), shared by the dialog and the AI
+ * op: at each change of the group column's value a row is inserted below the group with
+ * "<label> Total" and a SUBTOTAL formula per value column, then a Grand Total row at the
+ * end; one undo step. Columns are 0-based sheet columns.
+ */
+export function insertSubtotals(
+  runtime: UniverRuntime,
+  worksheet: UniverWorksheet,
+  bounds: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+  config: {
+    groupCol: number
+    valueCols: readonly number[]
+    agg: 'sum' | 'count' | 'average'
+  },
+): { ok: true; groups: number } | { ok: false; message: StringKey; error?: string } {
+  const values = worksheet
+    .getRange(
+      bounds.startRow,
+      bounds.startColumn,
+      bounds.endRow - bounds.startRow + 1,
+      bounds.endColumn - bounds.startColumn + 1,
+    )
+    .getValues()
+  if (values.length < 2) return { ok: false, message: 'appSelectRangeWithHeader' }
+  const startRow = bounds.startRow
+  const startColumn = bounds.startColumn
   const groupOffset = config.groupCol - startColumn
-  const valueOffset = config.valueCol - startColumn
-  if (groupOffset === valueOffset) return t('appSubtotalSameColumns')
+  if (config.valueCols.includes(config.groupCol))
+    return { ok: false, message: 'appSubtotalSameColumns' }
   const body = values.slice(1)
-  if (body.length === 0) return t('appRangeNoDataRows')
+  if (body.length === 0) return { ok: false, message: 'appRangeNoDataRows' }
   // SUBTOTAL function numbers: 9 = SUM, 3 = COUNTA, 1 = AVERAGE.
   const fn = config.agg === 'sum' ? 9 : config.agg === 'count' ? 3 : 1
-  const valueColumn = columnLetter(config.valueCol)
   const groups: { label: string; startAbs: number; endAbs: number }[] = []
   let currentLabel = String(body[0]?.[groupOffset] ?? '')
   let groupStart = startRow + 1
@@ -418,18 +457,21 @@ export function handleCreateSubtotal(
       }
     }
   }
-  if (groups.length > 200) return t('appSubtotalTooManyGroups')
+  if (groups.length > 200) return { ok: false, message: 'appSubtotalTooManyGroups' }
   const writeTotalRow = (row: number, label: string, from: number, to: number): void => {
     const labelCell = worksheet.getRange(row, config.groupCol, 1, 1)
     labelCell.setValue({ v: label, s: { bl: 1 } })
-    const valueCell = worksheet.getRange(row, config.valueCol, 1, 1)
-    // Keep the formula and its formatting in one replayable mutation. A
-    // later style-only mutation loses its original command trigger on Redo
-    // and Univer's formula interceptor treats it as a cleared formula.
-    valueCell.setValue({
-      f: `=SUBTOTAL(${fn},$${valueColumn}$${from + 1}:$${valueColumn}$${to + 1})`,
-      s: { bl: 1 },
-    })
+    for (const valueCol of config.valueCols) {
+      const valueColumn = columnLetter(valueCol)
+      const valueCell = worksheet.getRange(row, valueCol, 1, 1)
+      // Keep the formula and its formatting in one replayable mutation. A
+      // later style-only mutation loses its original command trigger on Redo
+      // and Univer's formula interceptor treats it as a cleared formula.
+      valueCell.setValue({
+        f: `=SUBTOTAL(${fn},$${valueColumn}$${from + 1}:$${valueColumn}$${to + 1})`,
+        s: { bl: 1 },
+      })
+    }
   }
   const undoBatch = beginUndoBatch(runtime, { userAction: true })
   try {
@@ -443,12 +485,15 @@ export function handleCreateSubtotal(
     // SUBTOTAL skips the nested per-group subtotal rows inside the span.
     writeTotalRow(lastRowAbs + 1, 'Grand Total', startRow + 1, lastRowAbs)
   } catch (error: unknown) {
-    return error instanceof Error ? error.message : t('appSubtotalInsertFailed')
+    return {
+      ok: false,
+      message: 'appSubtotalInsertFailed',
+      ...(error instanceof Error ? { error: error.message } : {}),
+    }
   } finally {
     undoBatch.settle()
   }
-  ctx.setMessage(t('appSubtotalsInserted', { count: groups.length }))
-  return null
+  return { ok: true, groups: groups.length }
 }
 
 export function consolidateDefaultReference(ctx: DataToolsContext): string {
@@ -544,9 +589,11 @@ export function handleCreateConsolidate(
 /// Outline groups: level edits journal directly (Univer has no outline
 /// model, so there is no command to undo); Hide/Show Detail rides the
 /// normal hidden-rows pipeline plus a collapsed flag on the summary line.
+export type OutlineAction = 'group' | 'ungroup' | 'hide-detail' | 'show-detail'
+
 export function handleOutline(
   ctx: DataToolsContext,
-  action: 'group' | 'ungroup' | 'hide-detail' | 'show-detail',
+  action: OutlineAction,
   axis: 'rows' | 'cols',
 ): void {
   const runtime = ctx.univerRef.current
@@ -563,10 +610,35 @@ export function handleOutline(
     ctx.setMessage(t('appOutlineSelectFirst'))
     return
   }
-  const sheetId = worksheet.getSheetId()
-  if (isSheetRemoved(state.editJournal, sheetId)) return
+  if (isSheetRemoved(state.editJournal, worksheet.getSheetId())) return
   const start = axis === 'rows' ? range.getRow() : range.getColumn()
   const end = axis === 'rows' ? start + range.getHeight() - 1 : start + range.getWidth() - 1
+  const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis, () => {
+    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
+  })
+  ctx.setPendingEdits(journalSize(state.editJournal))
+  ctx.setMessage(t(result.message))
+}
+
+/**
+ * Data › Outline on one sheet's rows or columns `span` (0-based, inclusive), shared by
+ * the ribbon and the AI op: Group/Ungroup shift the outline level of each run of equal
+ * levels by ±1 (0-7); Hide/Show Detail hide or show the span and mark the summary
+ * row/column after it collapsed. Records the outline in the edit journal with one undo
+ * step. `changed` is false when there was nothing to do.
+ */
+export function applyOutline(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  worksheet: UniverWorksheet,
+  span: { start: number; end: number },
+  action: OutlineAction,
+  axis: 'rows' | 'cols',
+  /** after the step is undone or redone (the pending-edit count) */
+  refresh: () => void,
+): { changed: boolean; message: StringKey } {
+  const { start, end } = span
+  const sheetId = worksheet.getSheetId()
   const outline = sheetOutline(state, sheetId)
   const entries = axis === 'rows' ? outline.rows : outline.cols
   const kind = axis === 'rows' ? ('set-rows-outline' as const) : ('set-cols-outline' as const)
@@ -586,7 +658,7 @@ export function handleOutline(
         if (value) entries.set(index, value)
         else entries.delete(index)
       }
-      if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
+      refresh()
     }
     const step = {
       undo: () => {
@@ -603,8 +675,8 @@ export function handleOutline(
   }
 
   if (action === 'hide-detail' || action === 'show-detail') {
-    // The selection is the group's detail span; the summary row/column is
-    // the next one after it (Excel's summaryBelow/summaryRight default).
+    // The span is the group's detail; the summary row/column is the next one
+    // after it (Excel's summaryBelow/summaryRight default).
     const count = end - start + 1
     const previous = topUndoElement(runtime)
     if (action === 'hide-detail') {
@@ -628,9 +700,7 @@ export function handleOutline(
       collapsed,
     })
     attachUndo(previous)
-    ctx.setPendingEdits(journalSize(state.editJournal))
-    ctx.setMessage(collapsed ? t('appDetailHidden') : t('appDetailShown'))
-    return
+    return { changed: true, message: collapsed ? 'appDetailHidden' : 'appDetailShown' }
   }
 
   // Group/Ungroup shifts each contiguous run of equal levels by ±1
@@ -653,8 +723,10 @@ export function handleOutline(
   }
   closeRun(end)
   if (ops.length === 0) {
-    ctx.setMessage(action === 'group' ? t('appOutlineMaxLevel') : t('appNothingToUngroup'))
-    return
+    return {
+      changed: false,
+      message: action === 'group' ? 'appOutlineMaxLevel' : 'appNothingToUngroup',
+    }
   }
   for (const op of ops) {
     for (let index = op.start; index <= op.end; index += 1) {
@@ -672,16 +744,17 @@ export function handleOutline(
     })
   }
   attachUndo()
-  ctx.setPendingEdits(journalSize(state.editJournal))
-  ctx.setMessage(
-    action === 'group'
-      ? axis === 'rows'
-        ? t('appRowsGrouped')
-        : t('appColsGrouped')
-      : axis === 'rows'
-        ? t('appRowsUngrouped')
-        : t('appColsUngrouped'),
-  )
+  return {
+    changed: true,
+    message:
+      action === 'group'
+        ? axis === 'rows'
+          ? 'appRowsGrouped'
+          : 'appColsGrouped'
+        : axis === 'rows'
+          ? 'appRowsUngrouped'
+          : 'appColsUngrouped',
+  }
 }
 
 /// Home → Format as Table: the manual entry over the same engine as the

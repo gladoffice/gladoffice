@@ -358,3 +358,90 @@ describe('insert_cells and delete_cells', () => {
     expect(result.output).toContain('separate batches')
   })
 })
+
+describe('group_rows, group_cols and subtotal', () => {
+  it('groups rows into the outline the save writes, and undoes with the run', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute(run([{ op: 'group_rows', sheetId: 'data', row: 2, count: 3 }])),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(f.state.editJournal.structuralOps.get('data')).toEqual([
+      { kind: 'set-rows-outline', start: 1, end: 3, level: 1 },
+    ])
+    expect(f.state.outline.get('data')?.rows.get(2)?.level).toBe(1)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.state.editJournal.structuralOps.get('data') ?? []).toEqual([])
+    expect(f.state.outline.get('data')?.rows.get(2)).toBeUndefined()
+  })
+
+  it('hides a column group detail and marks the summary column collapsed', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    await f.begin()
+    value(
+      await f.execute(
+        run([
+          { op: 'group_cols', sheetId: 'data', column: 'B', count: 2 },
+          { op: 'group_cols', sheetId: 'data', column: 'B', count: 2, action: 'hide_detail' },
+        ]),
+      ),
+    )
+    expect(sheet.getSheet().getColVisible(1)).toBe(false)
+    expect(sheet.getSheet().getColVisible(2)).toBe(false)
+    expect(f.state.outline.get('data')?.cols.get(3)).toEqual({ level: 0, collapsed: true })
+  })
+
+  it('refuses to ungroup a span that is not grouped', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'group_rows', sheetId: 'data', row: 2, count: 2, action: 'ungroup' }]),
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('nothing to ungroup')
+  })
+
+  it('subtotal inserts a total row per group and a grand total', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    sheet.getRange('A1:B5').setValues([
+      [{ v: 'Region' }, { v: 'Sales' }],
+      [{ v: 'East' }, { v: 1 }],
+      [{ v: 'East' }, { v: 2 }],
+      [{ v: 'West' }, { v: 4 }],
+      [{ v: 'West' }, { v: 8 }],
+    ])
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([
+          {
+            op: 'subtotal',
+            sheetId: 'data',
+            range: 'A1:B5',
+            groupBy: 'A',
+            columns: ['B'],
+            function: 'sum',
+          },
+        ]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(result.output).toContain('2 group total row(s)')
+    expect(sheet.getRange('A4').getValue()).toBe('East Total')
+    expect(sheet.getRange('B4').getFormula()).toBe('=SUBTOTAL(9,$B$2:$B$3)')
+    expect(sheet.getRange('A7').getValue()).toBe('West Total')
+    expect(sheet.getRange('A8').getValue()).toBe('Grand Total')
+    expect(sheet.getRange('B8').getFormula()).toBe('=SUBTOTAL(9,$B$2:$B$7)')
+    expect(journalCell(f, 'data', '3:1')?.formula).toBe('=SUBTOTAL(9,$B$2:$B$3)')
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('A4').getValue()).toBe('West')
+    expect(sheet.getRange('A6').getValue()).toBeFalsy()
+  })
+})

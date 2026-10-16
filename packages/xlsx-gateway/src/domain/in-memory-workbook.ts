@@ -528,7 +528,8 @@ function applyStructuralOp(snapshot: WorkbookSnapshot, op: StructuralOperation):
     op.op === 'set_sheet_hidden' ||
     op.op === 'move_sheet' ||
     op.op === 'insert_cells' ||
-    op.op === 'delete_cells'
+    op.op === 'delete_cells' ||
+    op.op === 'subtotal'
   ) {
     throw new WorkbookConflictError(
       `${op.op} needs an imported xlsx file — the demo workbook does not support it.`,

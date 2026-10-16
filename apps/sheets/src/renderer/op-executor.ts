@@ -35,6 +35,8 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { pushBulkFillUndo } from './bulk-fill-undo'
 import { removeDuplicateRows } from './remove-duplicates'
+import { applyOutline, insertSubtotals } from './data-tools-actions'
+import type { StringKey } from './i18n/locale'
 import { cellsCommandId } from './insert-delete-cells'
 import {
   SPLIT_TEXT_TO_COLUMNS_ID,
@@ -180,6 +182,21 @@ export function richCellText(cell: unknown): string | null {
   return typeof stream === 'string' ? stream.replace(/\r\n$/, '').replace(/\r/g, '\n') : null
 }
 
+/** The DSL's outline actions as the ribbon's. */
+const OUTLINE_ACTIONS = {
+  group: 'group',
+  ungroup: 'ungroup',
+  hide_detail: 'hide-detail',
+  show_detail: 'show-detail',
+} as const
+
+/** Model-facing reasons for the Subtotal dialog's refusals. */
+const SUBTOTAL_REFUSALS: Partial<Record<StringKey, string>> = {
+  appSelectRangeWithHeader: 'subtotal needs a header row and at least one data row.',
+  appRangeNoDataRows: 'subtotal needs a header row and at least one data row.',
+  appSubtotalTooManyGroups: 'subtotal makes at most 200 groups — sort or narrow the range first.',
+}
+
 /** text_to_columns delimiters as Univer's SplitDelimiterEnum. */
 const SPLIT_DELIMITERS = {
   tab: SplitDelimiterEnum.Tab,
@@ -281,7 +298,10 @@ export async function precheckStructuralDeletes(
       op.op === 'insert_rows' ||
       op.op === 'insert_cols' ||
       op.op === 'add_table_row' ||
-      op.op === 'add_table_column'
+      op.op === 'add_table_column' ||
+      op.op === 'insert_cells' ||
+      op.op === 'delete_cells' ||
+      op.op === 'subtotal'
     ) {
       return 'shifts'
     }
@@ -1602,6 +1622,40 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
     }
+  } else if (op.op === 'group_rows' || op.op === 'group_cols') {
+    // The ribbon's Data › Outline core (data-tools-actions.ts).
+    const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
+    const result = applyOutline(
+      runtime,
+      state,
+      sheetById(op.sheetId),
+      { start, end: start + op.count - 1 },
+      OUTLINE_ACTIONS[op.action ?? 'group'],
+      op.op === 'group_rows' ? 'rows' : 'cols',
+      () => {
+        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+      },
+    )
+    if (!result.changed) {
+      throw new Error(
+        result.message === 'appOutlineMaxLevel'
+          ? `${op.op}: the span is already at the deepest outline level (8).`
+          : `${op.op}: the span is not grouped, nothing to ungroup.`,
+      )
+    }
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'subtotal') {
+    // The Data › Subtotal dialog's core (data-tools-actions.ts).
+    const result = insertSubtotals(runtime, sheetById(op.sheetId), parseRange(op.range), {
+      groupCol: columnIndex(op.groupBy),
+      valueCols: op.columns.map(columnIndex),
+      agg: op.function,
+    })
+    if (!result.ok)
+      throw new Error(result.error ?? SUBTOTAL_REFUSALS[result.message] ?? t(result.message))
+    notices.push(
+      `subtotal ${op.range}: ${result.groups} group total row(s) and a Grand Total row inserted`,
+    )
   } else if (op.op === 'remove_duplicates') {
     // The ribbon's Remove Duplicates core (remove-duplicates.ts).
     const removed = removeDuplicateRows(

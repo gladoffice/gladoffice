@@ -191,6 +191,15 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       { op: 'text_to_columns', sheet: 'table', range: 'A1:A1', delimiter: 'comma' },
       { op: 'insert_cells', sheet: 'table', range: 'A1', shift: 'right' },
       { op: 'delete_cells', sheet: 'table', range: 'A1', shift: 'up' },
+      { op: 'group_rows', sheet: 'table', row: 1, count: 1 },
+      {
+        op: 'subtotal',
+        sheet: 'table',
+        range: 'A1:B3',
+        groupBy: 'A',
+        columns: ['B'],
+        function: 'sum',
+      },
     ]) {
       const ops = join(dir, `${op.op}.json`)
       writeFileSync(ops, JSON.stringify([op]))
