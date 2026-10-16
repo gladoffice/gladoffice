@@ -58,6 +58,7 @@ li { list-style-image: url("${r}/list-style.png"); }
 .escaped { background-image: u\\72l("${r}/escaped.png"); }
 .custom { --pic: u\\72l(${r}/custom-property.png); background-image: var(--pic); }
 .fallback { background-image: var(--none, \\75 rl("${r}/var-fallback.png")); }
+.split { --pic: u/**/rl(${r}/comment-split.png); background-image: var(--pic); }
 @media screen { .media { background: url(${r}/media-rule.png); } }
 </style>
 </head><body background="${r}/body-background.png">
@@ -78,7 +79,7 @@ li { list-style-image: url("${r}/list-style.png"); }
 <table background="${r}/table-background.png"><tr><td background="${r}/td-background.png">c</td></tr></table>
 <div style="background:url('${r}/style-attr.png')">s</div>
 <div class="set escaped media">set</div>
-<div class="custom">custom</div><div class="fallback">fallback</div>
+<div class="custom">custom</div><div class="fallback">fallback</div><div class="split">split</div>
 <div style="--pic:u\\72l(${r}/style-attr-custom-property.png);background-image:var(--pic)">c</div>
 <ul><li>item</li></ul>
 <svg width="10" height="10"><image href="${r}/svg-image.png" width="10" height="10"/>
