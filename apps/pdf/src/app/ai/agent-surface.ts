@@ -6,6 +6,7 @@
  * step while they are still the latest change, and otherwise changes nothing.
  */
 import type {
+  AgentHostPort,
   AgentToolCall,
   AgentToolCapability,
   AgentToolDef,
@@ -56,6 +57,8 @@ import {
   preparePdfImageOperation,
   readPdfImages,
 } from './image-executor';
+import { PDF_OPS } from './op-catalog';
+import { checkOpInput, type PdfOpContext, type PdfOpDefinition } from './ops';
 
 /** A captured text selection and the document state it was read from. */
 export interface PdfAgentSelection {
@@ -65,11 +68,15 @@ export interface PdfAgentSelection {
   sourceGeneration: number;
   revision: number;
   pageRevisions: number[];
+  /** The native character range of a one-page selection, for markup. */
+  range?: { start: number; count: number };
 }
 export type PdfAgentSurface = HostedAgentSurface<PdfAgentSelection>;
 export interface PdfAgentSurfaceOptions {
   /** Opens a derived PDF (N-up, grid split) as a new unsaved tab (EditorContext.openNew). */
   openOutput?(file: OfficeFile): void;
+  /** Reads a run attachment (AgentHostPort.readAttachment). */
+  readAttachment?: AgentHostPort['readAttachment'];
 }
 
 /** One run's history entries: how many, and whether something came between them. */
@@ -129,9 +136,15 @@ const SELECTION_EDITS = [
   entry(PDF_TEXT_TOOLS[1]!, 'edit', 'modify', 'copy'),
   entry(PDF_REDACTION_TOOLS[1]!, 'edit', 'modify', 'copy'),
 ];
+const opEntry = (op: PdfOpDefinition) =>
+  entry(op.tool, op.effect === 'source-edit' ? 'edit' : 'read', ...op.needs);
 
 /** Capture `text` on one-based `pages` against the current document state. */
-export function pdfSelection(text: string, pages: number[]): PdfAgentSelection {
+export function pdfSelection(
+  text: string,
+  pages: number[],
+  range?: { start: number; count: number },
+): PdfAgentSelection {
   const { sourceGeneration, revision, pageRevisions } = useDocumentStore.getState();
   return {
     text,
@@ -139,6 +152,7 @@ export function pdfSelection(text: string, pages: number[]): PdfAgentSelection {
     sourceGeneration,
     revision,
     pageRevisions: pages.map((page) => pageRevisions[page - 1]!),
+    ...(range && pages.length === 1 ? { range: { ...range } } : {}),
   };
 }
 
@@ -173,12 +187,20 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   function catalog(selection: PdfAgentSelection | null): Entry[] {
     if (!open()) return [];
     const allowed = pdfPermissions();
+    const ops = PDF_OPS.filter(
+      (op) =>
+        !!op.selection === !!selection &&
+        (op.effect !== 'output' || options.openOutput) &&
+        (!op.attachments || options.readAttachment) &&
+        (!op.selection || selection?.range),
+    ).map(opEntry);
     const entries = selection
       ? [
           SELECTION_READ,
           ...(selection.pages.length === 1 && selection.text.length <= SELECTION_EDIT_CHARS
             ? SELECTION_EDITS
             : []),
+          ...ops,
         ]
       : [
           ...PAGE_ENTRIES.filter(
@@ -187,6 +209,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
               !['pdf_pages_nup', 'pdf_pages_split_grid'].includes(candidate.tool.name),
           ),
           ...DOCUMENT_ENTRIES,
+          ...ops,
         ];
     return entries.filter((candidate) => candidate.needs.every((need) => allowed[need]));
   }
@@ -255,6 +278,27 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       return { output: 'The PDF was already in the requested state.', summary };
     };
 
+    const op = PDF_OPS.find((candidate) => candidate.tool.name === call.name);
+    if (op) {
+      if (run.selection && stale(run.selection))
+        throw new PdfAgentFailure(
+          'stale',
+          'The PDF changed after the text was selected. Select the text again.',
+        );
+      const result = await op.execute(
+        checkOpInput(op.tool, call.input),
+        opContext(run, guard, pageCount, assertCurrent),
+      );
+      if (result.applied === undefined) return { output: result.output, summary };
+      if (committed && run.selection) {
+        // A markup leaves the selected text as it was; the run keeps its capture.
+        run.selection.revision = useDocumentStore.getState().revision;
+        run.selection.pageRevisions = run.selection.pages.map(
+          (page) => useDocumentStore.getState().pageRevisions[page - 1]!,
+        );
+      }
+      return edit(result.applied, result.output);
+    }
     const selection = run.selection;
     if (selection) {
       if (stale(selection))
@@ -278,6 +322,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       if (committed) {
         // The run keeps working on its own result.
         selection.text = operation.replacement;
+        delete selection.range;
         selection.revision = useDocumentStore.getState().revision;
         selection.pageRevisions = selection.pages.map(
           (page) => useDocumentStore.getState().pageRevisions[page - 1]!,
@@ -367,6 +412,53 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       await executePdfSourcePageOperation(operation, guard),
       'Applied the PDF page operation.',
     );
+  }
+
+  function opContext(
+    run: AgentSurfaceRun<PdfAgentSelection>,
+    guard: PdfOpContext['guard'],
+    pageCount: number,
+    assertCurrent: () => void,
+  ): PdfOpContext {
+    const range = run.selection?.range;
+    return {
+      pageCount,
+      guard,
+      selection: range ? { pageIndex: run.selection!.pages[0]! - 1, ...range } : null,
+      signal: run.signal,
+      async attachment(index, accept) {
+        const attachmentId = run.attachmentIds[index];
+        if (!attachmentId)
+          throw new PdfAgentFailure('invalid', `There is no attachment ${index} in this Send.`);
+        if (!options.readAttachment)
+          throw new PdfAgentFailure('unsupported', 'Attachments cannot be read here.');
+        const reply = await options.readAttachment({ runId: run.id, attachmentId, accept });
+        assertCurrent();
+        if (!reply.ok)
+          throw new PdfAgentFailure(
+            'invalid',
+            reply.code === 'unsupported'
+              ? `Attachment ${index} is not a supported file (${accept.join(', ')}).`
+              : `Attachment ${index} could not be read.`,
+          );
+        return reply.value;
+      },
+      openOutputs(files) {
+        assertCurrent();
+        if (!options.openOutput)
+          throw new PdfAgentFailure('unsupported', 'This editor cannot open a derived PDF.');
+        if (files.some((file) => file.bytes.length > MAX_OUTPUT_BYTES))
+          throw new PdfAgentFailure('unsupported', 'The derived PDF is too large to open.');
+        for (const file of files)
+          options.openOutput({
+            id: crypto.randomUUID(),
+            name: file.name,
+            bytes: file.bytes.slice(),
+            mimeType: 'application/pdf',
+            lastModified: Date.now(),
+          });
+      },
+    };
   }
 
   const surface = createAgentSurface<PdfAgentSelection>({

@@ -34,10 +34,14 @@ no receipt and no reservation.
 | `pdf_fields_set`                                          | fillForms       | source edit (`formActions.setValue`)  |
 | `pdf_notes_add`, `pdf_notes_reply`                        | annotate        | source edit (`annotationActions`)     |
 | `pdf_pages_nup`, `pdf_pages_split_grid`                   | copy            | new unsaved tab (only with `openNew`) |
+| `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`      | annotate        | source edit (`annotationActions`)     |
+| `pdf_stamp_add`, `pdf_annotation_remove`                  | annotate        | source edit (`annotationActions`)     |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
-4,096 characters, `pdf_replace_selection` and `pdf_redact_selection`. Page-wide
+4,096 characters, `pdf_replace_selection` and `pdf_redact_selection`; when the
+PDF allows annotating and the capture kept its native character range (the
+PDF's own Ask AI capture does), also `pdf_markup_selection`. Page-wide
 tools are not offered in such a run and are refused if called. A tool the
 current permissions do not allow is left out of the catalog and refused.
 
@@ -62,6 +66,28 @@ asks the user to select the text again. A run refreshes its selection only after
 its own successful edit. An asynchronous document operation also checks page
 revisions before committing: later manual edits are retained and the AI tool
 reports that the document changed and should be read again.
+
+### Operation executors
+
+Tools added after the first catalog are entries of `PDF_OPS`
+(`apps/pdf/src/app/ai/op-catalog.ts`): each executor file declares its tools with
+a JSON schema, the permissions they need and whether they edit the source, read,
+or open new tabs. The surface checks the input against that schema (unknown,
+missing or out-of-range properties are refused with `invalid` and the message
+names the property), then calls the executor with the run's guard, so each edit
+is one tagged history entry like the tools above.
+
+- **Markup** (`markup-executor.ts`): `pdf_markup_add` searches exact text on the
+  listed pages with the normal search and adds highlight, underline, strikeout or
+  squiggly annotations on the matches' native text rectangles, as the text
+  markup tools do. Without `occurrence` it marks every match (at most 200),
+  all in one history entry; `occurrence` picks one match counted across the
+  listed pages. Colours default to the user's current markup style.
+  `pdf_markup_selection` marks the captured range itself. `pdf_shape_add`
+  (rectangle, ellipse, line, arrow), `pdf_textbox_add` (FreeText) and
+  `pdf_stamp_add` (text stamp) create the same annotations as the drawing tools;
+  `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
+  form widget, link, popup or redaction mark.
 
 ## Protected sources and bounds
 
@@ -142,3 +168,11 @@ Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
 - `PDF agent fills real fields through manual validation and saves exact values`
 - `PDF agent does not expose or fill password fields`
 - `exact text redaction keeps an encrypted source encrypted` (`tests/engine/page-tools-redaction.test.ts`)
+
+Operations (`apps/pdf/tests/app/pdf-agent-markup.test.ts`):
+
+- `PDF agent marks searched text through the annotation command and undoes the run`
+- `PDF agent markup picks one occurrence and refuses missing or invalid targets`
+- `PDF agent marks exactly the captured selection`
+- `PDF agent draws shapes, text boxes and stamps and removes a named annotation`
+- `PDF agent offers markup only when the PDF permits annotating`
