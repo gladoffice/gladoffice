@@ -500,7 +500,8 @@ showMasterSp="1"`. A page whose layout changed (Change Layout) moves its slide t
 whose layout changed is saved on the new layout, its placeholders where the page has
 them`, `a slide whose layout changed keeps its table placeholder, and its picture
 placeholder where it was`. A text box with a placeholder role (`TextElement.placeholder`)
-     on such a slide, or on a new slide on its own layout, is written as its layout's
+     written on a slide that is on the page's layout (a new slide, one whose layout
+     changed, a placeholder edited or typed into) is written as that layout's
      placeholder of that role (the import's `placeholderRoles` read backwards): `<p:ph>`
      with that placeholder's `type` and `idx`, the page's place as its own `a:xfrm`, and
      what the layout's text styles would add written out (no list marker, indent or
@@ -509,7 +510,8 @@ placeholder where it was`. A text box with a placeholder role (`TextElement.plac
      so PowerPoint shows its prompt. A role the layout has not got is written as a text
      box. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
 one included`, `a new slide is saved on its layout, not on the layout of the slide
-before it`.
+before it`, `an edited placeholder, an empty one typed into included, is saved as its
+layout's placeholder`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new

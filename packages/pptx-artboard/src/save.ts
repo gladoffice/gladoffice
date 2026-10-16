@@ -454,7 +454,11 @@ export async function savePptxOnto(
     const onLayout = new Set(
       relaid ? opened.deck.slides[index]!.elements.filter(fromLayout).map(elementSpid) : [],
     )
-    const slots = relaid ? placeholderSlots(opened, index, page) : undefined
+    // a placeholder written again on a slide on the page's layout is that layout's
+    const slots =
+      opened.deck.slides[index]!.layoutPath === page.layout
+        ? placeholderSlots(opened, index, page)
+        : undefined
     const stays = (mapped: PptxSource['pages'][string]['elements'][string] | undefined) =>
       !Array.isArray(mapped) || !mapped.some((spid) => onLayout.has(spid))
     const kept = new Set<string>()

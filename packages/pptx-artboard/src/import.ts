@@ -483,7 +483,7 @@ function textLink(body: TextBody, ctx: SlideContext): ElementLink | undefined {
 
 /**
  * A text element for a text body inside `box` (local px). Returns null for a body with
- * no text, such as an empty placeholder.
+ * no text, unless `empty` (an empty placeholder, which shows its prompt).
  */
 function textElement(
   body: TextBody,
@@ -491,8 +491,10 @@ function textElement(
   box: { x: number; y: number; w: number; h: number },
   ctx: SlideContext,
   name?: string,
+  empty = false,
 ): TextElement | null {
-  if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
+  const blank = !body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))
+  if (blank && !empty) return null
   if (body.extrusion3d) note(ctx, 'text.layout', 'approx')
   // WordArt warp: arches, circles and waves draw along their path, envelopes glyph by
   // glyph (approx), the buttons unwarped (approx)
@@ -673,11 +675,12 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
     effects(node, ctx)
-    const text = textElement(body, node.text, { x, y, w, h }, ctx, name)
+    // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
+    const text = textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder)
     if (!text) return null
     const sh = shadow(node.shadow)
     if (sh) text.shadow = sh
-    if (node.placeholder) note(ctx, 'placeholder.flattened', 'info')
+    if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
     return placed(text, node)
   }
 
@@ -1439,7 +1442,8 @@ function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): S
   })
 }
 
-/** imported placeholder text boxes keep their role (title, subtitle, bodies) */
+/** imported placeholder text boxes keep their role (title, subtitle, bodies); an empty
+ * one without a role (a footer's, a picture's) shows nothing and goes */
 function markPlaceholders(
   nodes: RenderNode[],
   elements: CanvasElement[],
@@ -1466,6 +1470,10 @@ function markPlaceholders(
     const el = spid != null ? ctx.bySpid.get(spid) : undefined
     if (role && el?.type === 'text' && elements.includes(el)) el.placeholder = role
   })
+  for (let i = elements.length - 1; i >= 0; i--) {
+    const el = elements[i]!
+    if (el.type === 'text' && !el.text && !el.placeholder) elements.splice(i, 1)
+  }
 }
 
 // ── deck ────────────────────────────────────────────────────────────────
@@ -1582,6 +1590,8 @@ export async function importPptx(
       if (el?.type === 'media' && loop) el.loop = true
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
+    for (const id of Object.keys(from.elements))
+      if (!elements.some((e) => e.id === id)) delete from.elements[id]
     const page: Page = { id: pageIds[index]!, background, elements }
     if (backgroundImage) page.backgroundImage = backgroundImage
     if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
@@ -1650,6 +1660,7 @@ export async function importPptx(
       elements.push(el)
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
+    for (const id of Object.keys(map)) if (!elements.some((e) => e.id === id)) delete map[id]
     const page: Page = { id: uid(), background: '#ffffff', elements }
     if (render.background.kind === 'image') {
       const image = pictureFill(render.background, ctx, 'background')

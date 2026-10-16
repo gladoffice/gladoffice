@@ -1525,7 +1525,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
 placeholder, then to a new slide`, `Ctrl+Enter on a selected placeholder enters the next
 one and never starts the show` (`e2e/web/slides-layouts.spec.ts`).
 - **PPTX:** import keeps the deck's layouts (from `slideLayoutN.xml`, their placeholders)
-  and each slide's layout, and marks imported placeholder text boxes with their role.
+  and each slide's layout, and marks imported placeholder text boxes with their role. An
+  empty placeholder of a role comes as an empty box of that role, which shows its prompt
+  (one without a role, such as an empty footer, is left out); `an empty placeholder
+imports as an empty box of its role, to show its prompt`.
 - **Acceptance:** `built-in layouts scale to the page`, `change layout moves placeholders
 by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
 and its prompts show on the canvas only`, `a click on an empty placeholder starts typing

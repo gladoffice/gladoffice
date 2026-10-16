@@ -127,6 +127,40 @@ describe('pptx layouts and placeholder roles import', () => {
     )
     expect(roles).toContain('title')
   })
+
+  it('an empty placeholder imports as an empty box of its role, to show its prompt', async () => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(
+          resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+        ),
+      ),
+    )
+    // the title slide's subtitle, emptied; a footer placeholder, empty (no role: dropped)
+    const footer =
+      '<p:sp><p:nvSpPr><p:cNvPr id="40" name="Footer"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>' +
+      '<p:nvPr><p:ph type="ftr" sz="quarter" idx="11"/></p:nvPr></p:nvSpPr><p:spPr/>' +
+      '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>'
+    const path = 'ppt/slides/slide1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(
+          /(<p:ph type="subTitle" idx="1"\/>[\s\S]*?<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?(<\/p:txBody>)/,
+          '$1<a:p><a:endParaRPr lang="en-US"/></a:p>$2',
+        )
+        .replace('</p:spTree>', `${footer}</p:spTree>`),
+    )
+    const { doc, source } = await importPptx(zipSync(zip))
+    const page = doc.pages[0]!
+    const texts = page.elements.flatMap((e) =>
+      e.type === 'text' && !e.master ? [[e.placeholder, e.text]] : [],
+    )
+    expect(texts).toContainEqual(['subtitle', ''])
+    expect(texts.filter(([, t]) => !t)).toHaveLength(1)
+    // it is the slide's shape, kept by a save
+    const subtitle = page.elements.find((e) => e.type === 'text' && e.placeholder === 'subtitle')!
+    expect(source.pages[page.id]!.elements[subtitle.id]).toHaveLength(1)
+  })
 })
 
 describe('text highlight', () => {

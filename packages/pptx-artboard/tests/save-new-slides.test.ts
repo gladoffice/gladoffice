@@ -11,6 +11,7 @@ import {
   createText,
   uid,
   type CanvasElement,
+  type TextElement,
 } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -252,6 +253,12 @@ describe('saving new slides onto the original', () => {
     const back = (await importPptx(saved.bytes)).doc.pages[1]!
     const reopened = back.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
     expect(reopened?.type === 'text' && reopened.text).toBe(before?.type === 'text' && before.text)
+    // the empty one is the subtitle again, to show its prompt
+    expect(
+      back.elements.flatMap((e) =>
+        e.type === 'text' && e.placeholder === 'subtitle' ? [e.text] : [],
+      ),
+    ).toEqual([''])
     // and looks as it did: nothing of the new layout's text styles came in
     const look = (e: CanvasElement | undefined) =>
       e?.type === 'text' && [e.fontSize, e.fontFamily, e.color, e.align, e.listStyle, e.lineHeight]
@@ -262,6 +269,40 @@ describe('saving new slides onto the original', () => {
       ),
     )
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it("an edited placeholder, an empty one typed into included, is saved as its layout's placeholder", async () => {
+    const zip = fixture()
+    // the title slide's subtitle, emptied
+    edit(zip, 'ppt/slides/slide1.xml', (xml) =>
+      xml.replace(
+        /(<p:ph type="subTitle" idx="1"\/>[\s\S]*?<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?(<\/p:txBody>)/,
+        '$1<a:p><a:endParaRPr lang="en-US"/></a:p>$2',
+      ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[0]!
+    const role = (r: string) =>
+      page.elements.find((e) => e.type === 'text' && e.placeholder === r) as TextElement
+    expect(role('subtitle').text).toBe('')
+    for (const [r, text] of [
+      ['title', 'New title'],
+      ['subtitle', 'Typed'],
+    ] as const)
+      Object.assign(role(r), { text, paragraphs: undefined })
+    const saved = await savePptxOnto(doc, base)
+    const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide1.xml']!)
+    expect(xml).toMatch(/<p:ph type="ctrTitle"\/>[\s\S]*?New title/)
+    expect(xml).toMatch(/<p:ph type="subTitle" idx="1"\/>[\s\S]*?Typed/)
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!
+    expect(
+      back.elements.flatMap((e) =>
+        e.type === 'text' && e.placeholder ? [[e.placeholder, e.text]] : [],
+      ),
+    ).toEqual([
+      ['title', 'New title'],
+      ['subtitle', 'Typed'],
+    ])
   })
 
   it('a slide whose layout changed is saved on the new layout, its placeholders where the page has them', async () => {
