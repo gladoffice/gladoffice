@@ -211,7 +211,7 @@ const TOOLS: ToolSpec[] = [
     name: 'templates_search',
     effect: 'read',
     description:
-      'Find design templates (presentations, posters, social posts, websites, apps) by words in their name, category or tags.',
+      'Find design templates (presentations, posters, social posts, websites, apps) by words in their id or category (such as poster, presentation, resume, menu).',
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       limit,

@@ -161,16 +161,16 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 
 | Tool               | Effect | Input                                                     | Result                                                                                                                                                     |
 | ------------------ | ------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tabs_list`        | read   | —                                                         | `{ active, tabs: [{ id, kind, title, dirty, active, saved, ready, ai, saveFormats }] }`                                                                    |
+| `tabs_list`        | read   | —                                                         | `{ active, tabs: [{ id, kind, title, dirty, active, named, ready, ai, saveFormats, format? }] }`                                                           |
 | `tab_activate`     | edit   | `{ tabId }`                                               | `{ active }` (bridge only)                                                                                                                                 |
 | `tab_close`        | edit   | `{ tabId, discard? }`                                     | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy |
 | `recent_list`      | read   | `{ query?, limit? }`                                      | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                         |
 | `templates_search` | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, category, width, height, pages }] }`                                                                                            |
 | `document_new`     | edit   | `{ kind, template?, width?, height?, activate? }`         | `{ tabId, kind, title }` once the editor has started                                                                                                       |
 | `file_open`        | edit   | `{ recentId, activate? }`                                 | `{ tabId, kind, title }` once the editor has started                                                                                                       |
-| `document_save`    | edit   | `{ tabId? }`                                              | `{ saved: true, name, method }` or `{ saved: false }`                                                                                                      |
+| `document_save`    | edit   | `{ tabId? }`                                              | `{ saved: true, name, method? }` or `{ saved: false }`                                                                                                     |
 | `document_save_as` | edit   | `{ tabId?, format?, deliver? }`                           | as `document_save`; `deliver: "bytes"` returns `{ file }`                                                                                                  |
-| `document_export`  | edit   | `{ tabId?, format?, deliver? }`                           | without `format`: `{ formats }`; else `{ exported: true, name, method }`, `{ exported: false }` or `{ file }`                                              |
+| `document_export`  | edit   | `{ tabId?, format?, deliver? }`                           | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                       |
 | `undo`, `redo`     | edit   | `{ tabId? }`                                              | `{ changed }`: false when there was nothing to undo or redo                                                                                                |
 | `navigate`         | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }` | `{ moved }`                                                                                                                                                |
 | `tab_inspect`      | read   | `{ tabId, selectionId? }`                                 | the tab's `AgentContext`                                                                                                                                   |
@@ -180,8 +180,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
-  new design; `template` (an id from `templates_search`) starts a design from that
-  template. **`file_open`** opens a file from the recent list (`recent_list`); wave 2
+  new design; `template` (an id from `templates_search`, which matches words in the
+  template ids and categories) starts a design from that template. **`file_open`** opens a file from the recent list (`recent_list`); wave 2
   adds the alternatives `{ name, base64 }` (bytes the harness read) and `{ path }`
   (desktop), exactly one source per call. A file that is already open answers its tab.
   Both wait until the editor has started (or failed, `stale` with its message).
@@ -210,7 +210,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   there itself. **`navigate`** moves the editor to a one-based page (PDF), slide or
   page (Slides, Design), line (Code & Text), sheet cell or range such as `Data!B2`
   (Sheets, through `sheetnav://`) or block index from the document context (Docs,
-  through `docnav://`); a target the editor does not have is `unsupported`.
+  through `docnav://`). A place the document does not have answers `moved: false`; an
+  editor without navigation is `unsupported`.
 - **Pass-through.** `tab_inspect`, `tab_execute`, `tab_end_run` and `tab_undo_run`
   reach the tab's `AgentSurface` unchanged: the editor validates the tool and its
   input, checks permissions and keeps the run's undo group. The control waits for a
@@ -228,9 +229,11 @@ from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
 (`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
 (`{ format }` → `Reply<OfficeFile>`). A missing hook is `unsupported`. Hooks:
 Docs, Slides and Design, PDF and Code & Text have `undo`/`redo` (Sheets: not yet);
-Slides, Design, PDF and Code & Text have `navigate`; Docs and Sheets navigate through
-their citation links; `exportAs` is a hook no editor implements yet beyond its Save
-As formats.
+Slides and Design (`page`, `slide`), PDF (`page`) and Code & Text (`line`) have
+`navigate`; Docs (`block`) and Sheets (`cell`) navigate through their citation links.
+Slides and Design export `pdf` (every page) and `png` (the current page), as their
+Export dialog does; Docs, Sheets and PDF have no `exportAs` yet, only their Save As
+conversions. An editor control request has the RPC's 30-second limit.
 
 **The dock.** The dock's session composes a `workspace` skill
 (`createControlSkill`) beside the editor's skill and the attachment skill: the
@@ -252,8 +255,20 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control routes navigation to the editor hook or its citation link`
 - `control runs another tab's tools inside one run and ends it with the caller`
 - `control answers busy for a tab whose own conversation is running`
+- `the dock skill answers workspace calls as tool results without changes`
 - `agent RPC carries editor control methods and answers unsupported without a hook`
   (`packages/platform/tests/agent-rpc.test.ts`)
+- `the shell control saves in the chosen format without the type dialog`,
+  `the shell control closes a tab with unsaved changes only when told to discard`,
+  `the shell control creates a document in the background and waits for its editor`,
+  `the shell control reaches an in-page editor's own undo and navigation`
+  (`apps/web/tests/control-host.test.ts`)
+- editor hooks: `the workspace control runs the editor's own history and moves between
+pages` (`packages/artboard/src/mount.test.ts`), `the workspace control runs the
+editor's own history and goes to a line` (`apps/code/tests/mount.test.ts`), `the
+workspace control runs the PDF editor's own Undo and Redo and goes to a page`
+  (`apps/pdf/tests/app/save-undo.test.tsx`), `Docs browser entry runs the editor's own
+Undo and Redo for the workspace control` (`apps/docs/tests/native-web-entry.test.ts`)
 - `the dock session offers workspace tools beside the editor's own`
   (`packages/ai-web/tests/agent-session-workspace.test.ts`)
 
