@@ -22,7 +22,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - Follow-ups found while fixing (2026-10-16):
   - [x] Export (any "Export as …") never checks the picked name's extension; a PDF export can be named `report.docx`. Fixed 2026-10-16: every export keeps its own extension, plain text included.
   - [x] PPTX paste keeps a pasted slide's layout id when the destination has a layout with the same part path, so it can land on an unrelated layout; `patchSlideHiddenXml` / `readSlideHiddenXml` ignore single-quoted `show='…'`. Fixed 2026-10-16 (layout picked by name across decks; every attribute patch handles either quote style).
-  - [ ] Sheets refuses to duplicate any sheet whose file has a sheet-scoped defined name, which includes Excel's hidden `_xlnm._FilterDatabase` on every filtered sheet. Fix in progress (`fix/f3-sheet-duplicate-filterdb`).
+  - [x] Sheets refuses to duplicate any sheet whose file has a sheet-scoped defined name, which includes Excel's hidden `_xlnm._FilterDatabase` on every filtered sheet. Fix in progress (`fix/f3-sheet-duplicate-filterdb`).
   - [ ] Code & Text preview: the "Content from other sites is not loaded" notice matches only a literal `@import`, so `@\69mport` loads nothing but shows no notice.
   - [ ] PPTX save: a new slide whose layout has no remaining original slide writes its master graphics as its own shapes (looks right, no longer follows the master); footer, slide-number and date placeholders still show on a `showMasterSp="0"` slide.
 
@@ -67,8 +67,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 修复进行中（2026-10-16，子代理，电脑没电可能中断）
 
-- [ ] 带筛选的 Excel 工作表无法复制（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
-- [ ] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
+- [x] 带筛选的 Excel 工作表无法复制（2026-10-17 修好；桌面版原生表格引擎需重新编译才生效）（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
+- [x] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`（2026-10-17 修好：新幻灯片和改版式后按自己的版式保存，占位符保留身份，母版图形跟随版式）：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
 - 2026-10-16 因电脑没电全部停止：f3 已有两个修复提交（克隆内置/隐藏的工作表级名称；复制只拦截无法克隆的名称）+ 一个未验证的 E2E WIP 提交；f4 只有一个未验证的 WIP 提交（`save.ts`、测试、规格）。审计子代理刚开始就停了，需重跑。
 - 中断的话：看分支上的提交，没提交的改动用 `git diff` 查看，再派子代理接着做；需求说明在 `dot-handoff-20261015/claude-ref/REVIEW-FIX-BRIEF.md`。
 - [ ] 小项：pptx-engine 里还有几处只认双引号的读取（`slide-transfer.ts` `defaultContentType`、`comments.ts`、`animation.ts`、`core.ts` rId 重映射和粘贴偏移、`layout.ts`/`master-edit.ts` 名称读取、`theme-apply.ts`），不会写坏文件，只是读不到。
