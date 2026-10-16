@@ -2,6 +2,7 @@
 import {
   AgentLoop,
   composeSkills,
+  type AgentSkill,
   sanitizeAgentPayload,
   type AgentImage,
   type AgentMessage,
@@ -102,8 +103,19 @@ export interface AgentSession {
     accept: readonly string[],
   ): Promise<Reply<{ name: string; bytes: Uint8Array }>>
 }
+/**
+ * Workspace tools offered beside the editor's own (docs/spec/agent-rpc.md, Workspace
+ * control › The dock): tabs, files, saving, history and other tabs' surfaces.
+ */
+export interface AgentSessionWorkspace {
+  /** The tools for one run; `reserved` names the editor's tools, which win. */
+  skill(isCurrent: () => boolean, reserved: readonly string[]): AgentSkill
+  /** The run ended: end the editor runs its tools began in other tabs. */
+  endRun(): Promise<void>
+}
 export interface AgentSessionOptions {
   surface: AgentSurface
+  workspace?: AgentSessionWorkspace
   sessionId: string
   fetch?: typeof fetch
   /** A trusted local File registry for this mounted source; disposed with the session. */
@@ -302,6 +314,10 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       await options.surface.endRun({ runId: run.id }).catch(() => {
         /* The editor ends its run on disposal too. */
       })
+    if (run.accepted)
+      await options.workspace?.endRun().catch(() => {
+        /* Each editor ends its run on disposal too. */
+      })
     if (run.changes.length)
       state.runs = [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
     if (run.loop) {
@@ -479,12 +495,30 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     accessGeneration: run.generation,
                     ...(options.fetch ? { fetch: options.fetch } : {}),
                   }),
-                  skill: attachments.length
-                    ? composeSkills(context.manifest.domain, '', [
-                        skill,
-                        createAttachmentSkill(attachments, attachmentCapture, () => current(run)),
-                      ])
-                    : skill,
+                  skill: (() => {
+                    const editorTools = context.manifest.tools.map((tool) => tool.name)
+                    const skills: AgentSkill[] = [
+                      skill,
+                      ...(options.workspace
+                        ? [
+                            options.workspace.skill(
+                              () => current(run),
+                              [...editorTools, 'read_attachment'],
+                            ),
+                          ]
+                        : []),
+                      ...(attachments.length
+                        ? [
+                            createAttachmentSkill(attachments, attachmentCapture, () =>
+                              current(run),
+                            ),
+                          ]
+                        : []),
+                    ]
+                    return skills.length > 1
+                      ? composeSkills(context.manifest.domain, '', skills)
+                      : skill
+                  })(),
                   formatUserMessage: (instruction, context) => {
                     const text = context ? `${instruction}\n\n${context}` : instruction
                     submittedText = sanitizeAgentPayload(text)

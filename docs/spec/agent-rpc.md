@@ -66,7 +66,9 @@ interface AgentContext {
 true })`: a new, unsaved tab behind the one whose dock holds the conversation. Each
   tab is undone or closed on its own; there is no cross-tab undo. Acceptance: `an AI
 output opens in the background, a user copy in front`.
-- **Saving** stays a user action. No tool saves, exports or downloads.
+- **Saving.** Editor tools never save, export or download. The AI saves only through
+  the workspace control's `document_save`, `document_save_as` and `document_export`
+  (below; owner decision, 2026-10-16), which run the shell's own save flow.
 
 `createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the
 contract around a small editor host: selection capture, one active run,
@@ -113,6 +115,147 @@ without announcing a surface.
 `requestAgent` (open the dock with a captured selection, a preset or a typed
 instruction) and `readAttachment` (bytes of a file the user attached to the
 running run; see [workspace-agent-host.md](workspace-agent-host.md)).
+
+## Workspace control
+
+One module in the shell, `apps/web/src/control.ts`, is the only way an AI acts on the
+workspace: tabs, files, saving, history, navigation, and every tab's agent surface. The
+in-app dock calls it today; the browser extension bridge, the CLI's MCP tools and the
+desktop app (wave 2) call exactly the same interface over their own transport, with no
+second catalog anywhere. It is framework-free: the shell gives it a small host
+(`createWorkspaceControlHost` in `apps/web/src/lib/control-host.svelte.ts`) over
+`workspace.svelte.ts`, and its tests use a fake host.
+
+```ts
+const CONTROL_VERSION = 1
+interface WorkspaceControl {
+  readonly version: 1
+  listTools(): { version: 1; tools: ControlTool[] } // ControlTool = AgentToolDef + effect
+  call(tool: string, input: unknown, options?: { signal?: AbortSignal }): Promise<Reply<Json>>
+  /** End every editor run this caller began (its turn or connection ended). */
+  endRuns(): Promise<void>
+}
+createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
+```
+
+- **JSON in, JSON out.** `input` and every result are plain JSON. The control validates
+  the input against the tool's schema (unknown properties, wrong types and out-of-range
+  numbers are `invalid`) before it touches anything. Failures are the same `Reply`
+  codes as the surface; a thrown error becomes a fixed generic message. File bytes are
+  base64 strings (`{ name, mimeType, size, base64 }`), at most 64 MiB of file.
+- **Versioned.** `version` is 1. Adding a tool or an optional input property keeps
+  the version; renaming, removing or changing the meaning of either bumps it, and a
+  bridge refuses a version it does not know.
+- **Callers.** One catalog with two profiles. The `bridge` caller (an outside harness)
+  gets every tool and property. The `dock` caller is bound to the tab whose
+  conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
+  out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`, the
+  `activate` property of `document_new` and `file_open`, and `deliver: "bytes"`.
+  Activating another tab would stop the dock's own run (the dock follows the active
+  tab), so documents the dock opens or creates open in the background, like other AI
+  outputs, and the dock cannot close its own tab. A bridge caller's `tabId` defaults
+  to the active tab.
+- **Tab ids** are the workspace's tab ids, as `tabs_list` reports them.
+
+### Tools
+
+| Tool               | Effect | Input                                                     | Result                                                                                                                                                     |
+| ------------------ | ------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs_list`        | read   | —                                                         | `{ active, tabs: [{ id, kind, title, dirty, active, saved, ready, ai, saveFormats }] }`                                                                    |
+| `tab_activate`     | edit   | `{ tabId }`                                               | `{ active }` (bridge only)                                                                                                                                 |
+| `tab_close`        | edit   | `{ tabId, discard? }`                                     | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy |
+| `recent_list`      | read   | `{ query?, limit? }`                                      | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                         |
+| `templates_search` | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, category, width, height, pages }] }`                                                                                            |
+| `document_new`     | edit   | `{ kind, template?, width?, height?, activate? }`         | `{ tabId, kind, title }` once the editor has started                                                                                                       |
+| `file_open`        | edit   | `{ recentId, activate? }`                                 | `{ tabId, kind, title }` once the editor has started                                                                                                       |
+| `document_save`    | edit   | `{ tabId? }`                                              | `{ saved: true, name, method }` or `{ saved: false }`                                                                                                      |
+| `document_save_as` | edit   | `{ tabId?, format?, deliver? }`                           | as `document_save`; `deliver: "bytes"` returns `{ file }`                                                                                                  |
+| `document_export`  | edit   | `{ tabId?, format?, deliver? }`                           | without `format`: `{ formats }`; else `{ exported: true, name, method }`, `{ exported: false }` or `{ file }`                                              |
+| `undo`, `redo`     | edit   | `{ tabId? }`                                              | `{ changed }`: false when there was nothing to undo or redo                                                                                                |
+| `navigate`         | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }` | `{ moved }`                                                                                                                                                |
+| `tab_inspect`      | read   | `{ tabId, selectionId? }`                                 | the tab's `AgentContext`                                                                                                                                   |
+| `tab_execute`      | edit   | `{ tabId, tool, input, selectionId? }`                    | the editor's `ToolExecution`                                                                                                                               |
+| `tab_end_run`      | edit   | `{ tabId }`                                               | `{ ended }`                                                                                                                                                |
+| `tab_undo_run`     | edit   | `{ tabId }`                                               | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                             |
+
+- **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
+  `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
+  new design; `template` (an id from `templates_search`) starts a design from that
+  template. **`file_open`** opens a file from the recent list (`recent_list`); wave 2
+  adds the alternatives `{ name, base64 }` (bytes the harness read) and `{ path }`
+  (desktop), exactly one source per call. A file that is already open answers its tab.
+  Both wait until the editor has started (or failed, `stale` with its message).
+- **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
+  location is written back, a new or Save As target opens the save picker (a download
+  where the browser has none), and `format` is a Save As format id (the tab's
+  `saveFormats`) chosen without the type dialog. Saving in another format reopens the
+  tab on the saved file, as Save As does. A browser opens a save picker only right
+  after a user click, which a tool call is not: the shell then shows its "ready to
+  save" prompt (`askSaveGesture`) and the call waits until the user clicks Continue
+  (`saved: true`) or closes it (`saved: false`, not an error). Stop closes the prompt.
+  The in-app dock on the web can therefore save to the opened file, the browser's
+  storage (recent files and recovery copies) or a place the user picks; never a path
+  of its own choosing. A bridge caller may instead pass `deliver: "bytes"`: the
+  tab's content in that format comes back as `{ file }` for the harness to write
+  where it likes, and the tab's saved state does not change (a later wave adds an
+  acknowledgement that marks it saved).
+- **`document_export`** lists and writes the tab's export formats: its other Save As
+  formats (a conversion that leaves the tab as it is) and the formats the editor
+  exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). The file goes
+  through the shell's export path (picker or download, with the same prompt) or, for
+  a bridge, `deliver: "bytes"`.
+- **`undo`/`redo`** run the editor's own history (`EditorHandle.undo`/`redo`, the
+  same as its toolbar buttons), not only a run's group. They are refused (`busy`)
+  while a dock conversation runs in that tab; the control first ends a run it began
+  there itself. **`navigate`** moves the editor to a one-based page (PDF), slide or
+  page (Slides, Design), line (Code & Text), sheet cell or range such as `Data!B2`
+  (Sheets, through `sheetnav://`) or block index from the document context (Docs,
+  through `docnav://`); a target the editor does not have is `unsupported`.
+- **Pass-through.** `tab_inspect`, `tab_execute`, `tab_end_run` and `tab_undo_run`
+  reach the tab's `AgentSurface` unchanged: the editor validates the tool and its
+  input, checks permissions and keeps the run's undo group. The control waits for a
+  new tab's surface to be announced. The first `tab_execute` in a tab begins a run
+  there (with `selectionId`, a selection from `tab_inspect`); the run lasts until
+  `tab_end_run`, or until the caller's turn ends (`endRuns`, the dock calls it when
+  its run ends). A tab whose own dock conversation is running answers `busy`. Runs
+  in another tab are not part of the dock tab's run: there is no cross-tab undo, and
+  they are undone with `tab_undo_run` or that editor's own Undo. The dock's own tab is
+  driven by its own catalog, so `tab_execute` there is `invalid`.
+
+**Editor control RPC.** The shell reaches an editor's history, navigation and exports
+through the same agent RPC, with five more methods answered by the editor endpoint
+from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
+(`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
+(`{ format }` → `Reply<OfficeFile>`). A missing hook is `unsupported`. Hooks:
+Docs, Slides and Design, PDF and Code & Text have `undo`/`redo` (Sheets: not yet);
+Slides, Design, PDF and Code & Text have `navigate`; Docs and Sheets navigate through
+their citation links; `exportAs` is a hook no editor implements yet beyond its Save
+As formats.
+
+**The dock.** The dock's session composes a `workspace` skill
+(`createControlSkill`) beside the editor's skill and the attachment skill: the
+dock-profile tools with the same names and schemas, each call answered by
+`control.call` and shown as a tool row. Workspace results never count as changes of
+the dock tab's run, so Undo AI in the dock never touches them.
+
+Acceptance (`apps/web/tests/control.test.ts` unless noted):
+
+- `control lists one versioned catalog and leaves bridge-only parts out of the dock`
+- `control validates input before it reaches the workspace`
+- `control lists tabs and recent files as plain JSON`
+- `control refuses to close a tab with unsaved changes unless told to discard`
+- `control creates and opens documents in the background for the dock`
+- `control saves through the shell flow with the chosen format and reports a closed prompt`
+- `control hands the bytes to a bridge caller and leaves the tab unsaved`
+- `control converts and exports through the editor's formats`
+- `control runs the editor's own undo and refuses it during a dock run`
+- `control routes navigation to the editor hook or its citation link`
+- `control runs another tab's tools inside one run and ends it with the caller`
+- `control answers busy for a tab whose own conversation is running`
+- `agent RPC carries editor control methods and answers unsupported without a hook`
+  (`packages/platform/tests/agent-rpc.test.ts`)
+- `the dock session offers workspace tools beside the editor's own`
+  (`packages/ai-web/tests/agent-session-workspace.test.ts`)
 
 ## Docs writer channel
 

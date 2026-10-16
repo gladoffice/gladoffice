@@ -1,0 +1,487 @@
+// SPDX-License-Identifier: Apache-2.0
+// The workspace control over a fake host (docs/spec/agent-rpc.md, Workspace control).
+import { describe, expect, it, vi } from 'vitest'
+import type {
+  AgentContext,
+  AgentSurface,
+  EditorControlPort,
+  OfficeFile,
+  Reply,
+} from '@gladoffice/platform'
+import {
+  CONTROL_VERSION,
+  ControlError,
+  createControlSkill,
+  createWorkspaceControl,
+  type ControlTabInfo,
+  type WorkspaceControlHost,
+} from '../src/control'
+
+const file = (name: string, text = name): OfficeFile => ({
+  id: `id-${name}`,
+  name,
+  bytes: new TextEncoder().encode(text),
+  mimeType: 'application/octet-stream',
+  lastModified: 1,
+})
+const info = (id: string, overrides: Partial<ControlTabInfo> = {}): ControlTabInfo => ({
+  id,
+  kind: 'docs',
+  title: `${id}.docx`,
+  dirty: false,
+  named: true,
+  ready: true,
+  ai: true,
+  saveFormats: ['docx', 'odt', 'md'],
+  format: 'docx',
+  ...overrides,
+})
+const context: AgentContext = {
+  manifest: { domain: 'text', tools: [], systemPrompt: 'Edit.' },
+  document: 'Hello',
+  selection: null,
+}
+function surface(): AgentSurface {
+  let active: string | null = null
+  return {
+    inspect: vi.fn(async () => ({ ok: true as const, value: context })),
+    beginRun: vi.fn<AgentSurface['beginRun']>(async ({ runId }) => {
+      if (active) return { ok: false, code: 'busy', message: 'busy' }
+      active = runId
+      return { ok: true, value: null }
+    }),
+    execute: vi.fn<AgentSurface['execute']>(async ({ runId, call }) =>
+      runId === active
+        ? { ok: true, value: { output: `ran ${call.name}`, summary: 'Edited', mutated: true } }
+        : { ok: false, code: 'stale', message: 'no run' },
+    ),
+    endRun: vi.fn<AgentSurface['endRun']>(async ({ runId }) => {
+      if (active === runId) active = null
+      return { ok: true, value: null }
+    }),
+    undoRun: vi.fn(async () => ({ ok: true as const, value: 'undone' as const })),
+  }
+}
+function editorPort(overrides: Partial<EditorControlPort> = {}): EditorControlPort {
+  return {
+    undo: vi.fn(async () => ({ ok: true as const, value: true })),
+    redo: vi.fn(async () => ({ ok: true as const, value: false })),
+    navigate: vi.fn(async () => ({ ok: true as const, value: true })),
+    exportFormats: vi.fn(async () => ({
+      ok: true as const,
+      value: [{ id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' }],
+    })),
+    exportAs: vi.fn(async () => ({ ok: true as const, value: file('a.pdf', 'PDF') })),
+    ...overrides,
+  }
+}
+function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
+  const surfaces = new Map(tabs.map((tab) => [tab.id, surface()]))
+  const editors = new Map(tabs.map((tab) => [tab.id, editorPort()]))
+  const conversing = new Set<string>()
+  let active: string | undefined = tabs[0]?.id
+  const host = {
+    tabs: vi.fn(() => tabs),
+    activeTab: vi.fn(() => active),
+    activate: vi.fn((id: string) => {
+      active = id
+    }),
+    close: vi.fn(async (id: string) => {
+      tabs.splice(
+        tabs.findIndex((tab) => tab.id === id),
+        1,
+      )
+      return true
+    }),
+    create: vi.fn(async (request: { kind: string; template?: string }) => {
+      if (request.template === 'missing') throw new ControlError('invalid', 'No such template.')
+      const id = `new-${tabs.length}`
+      tabs.push(info(id, { kind: 'design', title: 'Untitled design', named: false }))
+      surfaces.set(id, surface())
+      return id
+    }),
+    open: vi.fn(async (recentId: string) => {
+      if (recentId !== 'r1') return undefined
+      tabs.push(info('opened', { title: 'Report.docx' }))
+      return 'opened'
+    }),
+    started: vi.fn(async () => undefined as string | undefined),
+    recent: vi.fn(async () => [
+      { id: 'r1', name: 'Report.docx', kind: 'docs' as const, modified: 2, size: 3, starred: true },
+      {
+        id: 'r2',
+        name: 'Budget.xlsx',
+        kind: 'sheets' as const,
+        modified: 1,
+        size: 4,
+        starred: false,
+      },
+    ]),
+    templates: vi.fn(async () => []),
+    save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
+    capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
+    exportFile: vi.fn(async () => true),
+    editor: vi.fn((id: string) => editors.get(id)),
+    surface: vi.fn(async (id: string) => surfaces.get(id)),
+    conversing: vi.fn((id: string) => conversing.has(id)),
+  } satisfies WorkspaceControlHost
+  return { host, tabs, surfaces, editors, conversing }
+}
+const value = <T>(reply: Reply<T>): T => {
+  if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+  return reply.value
+}
+
+describe('workspace control', () => {
+  it('control lists one versioned catalog and leaves bridge-only parts out of the dock', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    expect(bridge.version).toBe(CONTROL_VERSION)
+    const all = bridge.listTools()
+    expect(all.version).toBe(1)
+    const names = all.tools.map((tool) => tool.name)
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'tabs_list',
+        'tab_activate',
+        'tab_close',
+        'document_new',
+        'file_open',
+        'document_save',
+        'document_save_as',
+        'document_export',
+        'undo',
+        'redo',
+        'navigate',
+        'tab_inspect',
+        'tab_execute',
+        'tab_end_run',
+        'tab_undo_run',
+      ]),
+    )
+    for (const tool of all.tools) {
+      expect(['read', 'edit']).toContain(tool.effect)
+      expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false })
+    }
+    const docked = dock.listTools().tools
+    expect(docked.map((tool) => tool.name)).not.toContain('tab_activate')
+    const saveAs = docked.find((tool) => tool.name === 'document_save_as')!
+    expect(Object.keys(saveAs.inputSchema.properties as object)).not.toContain('deliver')
+    expect(await dock.call('tab_activate', { tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(await dock.call('document_save_as', { deliver: 'bytes' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(host.activate).not.toHaveBeenCalled()
+    expect(host.capture).not.toHaveBeenCalled()
+    // the result is a copy: a caller cannot change the catalog
+    all.tools.length = 0
+    expect(bridge.listTools().tools.length).toBe(names.length)
+  })
+
+  it('control validates input before it reaches the workspace', async () => {
+    const { host } = setup()
+    const control = createWorkspaceControl(host, { caller: 'bridge' })
+    const refused = [
+      await control.call('nope', {}),
+      await control.call('tab_close', {}),
+      await control.call('tab_close', { tabId: 'a', extra: 1 }),
+      await control.call('tab_close', { tabId: 'a', discard: 'yes' }),
+      await control.call('document_new', { kind: 'spreadsheet' }),
+      await control.call('document_new', { kind: 'design', width: 10, height: 10 }),
+      await control.call('navigate', { page: 0 }),
+      await control.call('recent_list', { limit: 1.5 }),
+      await control.call('tabs_list', []),
+    ]
+    for (const reply of refused) expect(reply).toMatchObject({ ok: false, code: 'invalid' })
+    expect(host.close).not.toHaveBeenCalled()
+    expect(host.create).not.toHaveBeenCalled()
+    // a host failure the control did not word becomes a generic message
+    host.recent.mockRejectedValueOnce(new Error('IndexedDB internals'))
+    const failed = await control.call('recent_list', {})
+    expect(failed).toMatchObject({ ok: false, code: 'invalid' })
+    expect(JSON.stringify(failed)).not.toContain('IndexedDB')
+  })
+
+  it('control lists tabs and recent files as plain JSON', async () => {
+    const { host } = setup()
+    const control = createWorkspaceControl(host, { caller: 'bridge' })
+    const listed = value(await control.call('tabs_list', {})) as {
+      active: string
+      tabs: { id: string; active: boolean; saveFormats: string[] }[]
+    }
+    expect(listed.active).toBe('a')
+    expect(listed.tabs.map((tab) => [tab.id, tab.active])).toEqual([
+      ['a', true],
+      ['b', false],
+    ])
+    expect(listed.tabs[0]!.saveFormats).toEqual(['docx', 'odt', 'md'])
+    expect(value(await control.call('recent_list', { query: 'budget' }))).toEqual({
+      files: [
+        { id: 'r2', name: 'Budget.xlsx', kind: 'sheets', modified: 1, size: 4, starred: false },
+      ],
+    })
+    expect(value(await control.call('recent_list', { limit: 1 }))).toMatchObject({
+      files: [{ id: 'r1' }],
+    })
+  })
+
+  it('control refuses to close a tab with unsaved changes unless told to discard', async () => {
+    const { host, tabs } = setup([info('a'), info('b', { dirty: true })])
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    expect(await control.call('tab_close', { tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(host.close).not.toHaveBeenCalled()
+    expect(await control.call('tab_close', { tabId: 'a' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(value(await control.call('tab_close', { tabId: 'b', discard: true }))).toEqual({
+      closed: true,
+    })
+    expect(host.close).toHaveBeenCalledWith('b', true)
+    expect(tabs.map((tab) => tab.id)).toEqual(['a'])
+    expect(await control.call('tab_close', { tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+  })
+
+  it('control creates and opens documents in the background for the dock', async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    expect(
+      value(await dock.call('document_new', { kind: 'design', width: 800, height: 600 })),
+    ).toEqual({
+      tabId: 'new-2',
+      kind: 'design',
+      title: 'Untitled design',
+    })
+    expect(host.create).toHaveBeenCalledWith({
+      kind: 'design',
+      width: 800,
+      height: 600,
+      activate: false,
+    })
+    expect(host.started).toHaveBeenCalledWith('new-2', undefined)
+    expect(value(await dock.call('file_open', { recentId: 'r1' }))).toMatchObject({
+      tabId: 'opened',
+      title: 'Report.docx',
+    })
+    expect(host.open).toHaveBeenCalledWith('r1', false)
+    expect(await dock.call('file_open', { recentId: 'gone' })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+    expect(await dock.call('document_new', { kind: 'docs', template: 't1' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(await dock.call('document_new', { kind: 'design', template: 'missing' })).toEqual({
+      ok: false,
+      code: 'invalid',
+      message: 'No such template.',
+    })
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    await bridge.call('document_new', { kind: 'docs' })
+    expect(host.create).toHaveBeenLastCalledWith({ kind: 'docs', activate: true })
+    // an editor that could not start is reported with its reason
+    host.started.mockResolvedValueOnce('The file is damaged.')
+    expect(await bridge.call('document_new', { kind: 'sheets' })).toEqual({
+      ok: false,
+      code: 'stale',
+      message: 'The file is damaged.',
+    })
+  })
+
+  it('control saves through the shell flow with the chosen format and reports a closed prompt', async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const signal = new AbortController().signal
+    expect(value(await dock.call('document_save', {}, { signal }))).toEqual({
+      saved: true,
+      name: 'a.docx',
+      method: 'file-system',
+    })
+    expect(host.save).toHaveBeenCalledWith('a', { saveAs: false, signal })
+    await dock.call('document_save_as', { tabId: 'b', format: 'odt' })
+    expect(host.save).toHaveBeenLastCalledWith('b', { saveAs: true, format: 'odt' })
+    expect(await dock.call('document_save_as', { format: 'xlsx' })).toEqual({
+      ok: false,
+      code: 'invalid',
+      message: 'This tab saves as docx, odt, md.',
+    })
+    host.save.mockResolvedValueOnce({ saved: false } as never)
+    expect(value(await dock.call('document_save', {}))).toEqual({ saved: false })
+  })
+
+  it('control hands the bytes to a bridge caller and leaves the tab unsaved', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const result = value(
+      await bridge.call('document_save_as', { tabId: 'b', format: 'md', deliver: 'bytes' }),
+    ) as { file: { name: string; size: number; base64: string } }
+    expect(host.capture).toHaveBeenCalledWith('b', 'md')
+    expect(host.save).not.toHaveBeenCalled()
+    expect(result.file).toMatchObject({ name: 'a.md', size: 3 })
+    expect(atob(result.file.base64)).toBe('DOC')
+  })
+
+  it("control converts and exports through the editor's formats", async () => {
+    const { host, editors } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(value(await bridge.call('document_export', {}))).toEqual({
+      formats: [
+        { id: 'pdf', extensions: ['pdf'], via: 'export' },
+        { id: 'odt', via: 'convert' },
+        { id: 'md', via: 'convert' },
+      ],
+    })
+    expect(value(await bridge.call('document_export', { format: 'pdf' }))).toEqual({
+      exported: true,
+      name: 'a.pdf',
+    })
+    expect(editors.get('a')!.exportAs).toHaveBeenCalledWith({ format: 'pdf' })
+    expect(host.exportFile).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'a.pdf' }),
+      undefined,
+    )
+    // a conversion is the Save As capture, written as an export: the tab stays as it is
+    const converted = value(
+      await bridge.call('document_export', { format: 'odt', deliver: 'bytes' }),
+    ) as { file: { name: string } }
+    expect(converted.file.name).toBe('a.odt')
+    expect(host.save).not.toHaveBeenCalled()
+    host.exportFile.mockResolvedValueOnce(false)
+    expect(value(await bridge.call('document_export', { format: 'md' }))).toEqual({
+      exported: false,
+    })
+    expect(await bridge.call('document_export', { format: 'docx' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+  })
+
+  it("control runs the editor's own undo and refuses it during a dock run", async () => {
+    const { host, editors, conversing, surfaces } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    conversing.add('a')
+    expect(await dock.call('undo', {})).toMatchObject({ ok: false, code: 'busy' })
+    expect(editors.get('a')!.undo).not.toHaveBeenCalled()
+    // another tab: the control ends its own run there first, then undoes
+    value(await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} }))
+    expect(value(await dock.call('undo', { tabId: 'b' }))).toEqual({ changed: true })
+    expect(surfaces.get('b')!.endRun).toHaveBeenCalledTimes(1)
+    expect(value(await dock.call('redo', { tabId: 'b' }))).toEqual({ changed: false })
+    editors.get('b')!.undo = vi.fn(async () => ({
+      ok: false as const,
+      code: 'unsupported' as const,
+      message: 'This editor cannot do that yet.',
+    }))
+    expect(await dock.call('undo', { tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    conversing.add('b')
+    expect(await dock.call('redo', { tabId: 'b' })).toMatchObject({ ok: false, code: 'busy' })
+  })
+
+  it('control routes navigation to the editor hook or its citation link', async () => {
+    const { host, editors } = setup([info('a'), info('b', { ready: false })])
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(value(await bridge.call('navigate', { cell: 'Data!B2' }))).toEqual({ moved: true })
+    expect(editors.get('a')!.navigate).toHaveBeenCalledWith({ cell: 'Data!B2' })
+    expect(await bridge.call('navigate', { page: 2, line: 3 })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(await bridge.call('navigate', {})).toMatchObject({ ok: false, code: 'invalid' })
+    expect(await bridge.call('navigate', { tabId: 'b', slide: 2 })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+  })
+
+  it("control runs another tab's tools inside one run and ends it with the caller", async () => {
+    const { host, surfaces } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    expect(value(await dock.call('tab_inspect', { tabId: 'b' }))).toEqual(context)
+    expect(await dock.call('tab_inspect', { tabId: 'a' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    const b = surfaces.get('b')!
+    expect(
+      value(await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: { text: 'x' } })),
+    ).toEqual({ output: 'ran append', summary: 'Edited', mutated: true })
+    await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: { text: 'y' } })
+    expect(b.beginRun).toHaveBeenCalledTimes(1)
+    const runId = vi.mocked(b.beginRun).mock.calls[0]![0].runId
+    expect(vi.mocked(b.execute).mock.calls.map(([request]) => request.runId)).toEqual([
+      runId,
+      runId,
+    ])
+    await dock.endRuns()
+    expect(b.endRun).toHaveBeenCalledWith({ runId })
+    // the next call begins a new run; tab_undo_run undoes the latest one
+    await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
+    expect(b.beginRun).toHaveBeenCalledTimes(2)
+    expect(value(await dock.call('tab_undo_run', { tabId: 'b' }))).toEqual({ status: 'undone' })
+    expect(b.endRun).toHaveBeenCalledTimes(2)
+    expect(value(await dock.call('tab_undo_run', { tabId: 'b' }))).toEqual({ status: 'gone' })
+    expect(value(await dock.call('tab_end_run', { tabId: 'b' }))).toEqual({ ended: false })
+    // a tab without AI tools
+    surfaces.delete('b')
+    expect(await dock.call('tab_inspect', { tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+  })
+
+  it('control answers busy for a tab whose own conversation is running', async () => {
+    const { host, surfaces, conversing } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    conversing.add('b')
+    expect(
+      await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} }),
+    ).toMatchObject({ ok: false, code: 'busy' })
+    expect(surfaces.get('b')!.beginRun).not.toHaveBeenCalled()
+    // the editor itself refuses a second run too
+    conversing.clear()
+    vi.mocked(surfaces.get('b')!.beginRun).mockResolvedValueOnce({
+      ok: false,
+      code: 'busy',
+      message: 'Another run is active.',
+    })
+    expect(await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })).toEqual({
+      ok: false,
+      code: 'busy',
+      message: 'Another run is active.',
+    })
+  })
+
+  it('the dock skill answers workspace calls as tool results without changes', async () => {
+    const { host } = setup()
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const skill = createControlSkill(control, () => true, ['undo'])
+    expect(skill.tools.map((tool) => tool.name)).not.toContain('undo')
+    expect(skill.tools.every((tool) => !('effect' in tool))).toBe(true)
+    const listed = await skill.executeTool({ id: 'c', name: 'tabs_list', input: {} })
+    expect(listed.mutated).toBeUndefined()
+    expect(JSON.parse(listed.output)).toMatchObject({ active: 'a' })
+    const ran = await skill.executeTool({
+      id: 'c',
+      name: 'tab_execute',
+      input: { tabId: 'b', tool: 'append', input: {} },
+    })
+    expect(ran).toEqual({ output: 'ran append', summary: 'Edited' })
+    const refused = await skill.executeTool({ id: 'c', name: 'tab_close', input: { tabId: 'a' } })
+    expect(refused).toMatchObject({ isError: true })
+  })
+})
