@@ -14,7 +14,12 @@ import { Buffer } from 'buffer'
 import { cNvPrIdsInXml, pruneTimingForSpids } from './animation'
 import type { EmuRect, Paragraph, PictureElement, Slide, SlideElement, TextElement } from './types'
 import { clampPosEmu, generateParagraphXml, generateXfrmXml } from './generate'
-import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
+import {
+  creationIdXml,
+  escapeXmlAttr,
+  hasContentTypeDefault,
+  maxRelationshipIdNumber,
+} from './xml-utils'
 import { relsPathFor } from './zip'
 import type { OpenedPptx } from './core'
 import { cleanupDeletedElementResources } from './resource-cleanup'
@@ -559,7 +564,7 @@ export function addImageMediaAndRel(
   // 2) [Content_Types] Default (added the first time this extension appears)
   const ctPath = '[Content_Types].xml'
   const ct = archive.readText(ctPath)
-  if (ct && !new RegExp(`<Default Extension="${ext}"`).test(ct)) {
+  if (ct && !hasContentTypeDefault(ct, ext)) {
     const dflt = `<Default Extension="${ext}" ContentType="${mime}"/>`
     archive.entries.set(
       ctPath,
