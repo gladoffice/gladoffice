@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount } from 'svelte'
-import type { EditorView } from '@codemirror/view'
+import { EditorView } from '@codemirror/view'
+import { redo, undo } from '@codemirror/commands'
 import {
   decodeText,
   encodeText,
@@ -147,6 +148,18 @@ export async function mountEditor(
       props.name = name
     },
     focus: () => view?.focus(),
+    // the workspace control's history and navigation (docs/spec/agent-rpc.md)
+    undo: () => !!view && undo(view),
+    redo: () => !!view && redo(view),
+    navigate(target) {
+      if (!view || target.line === undefined || target.line > view.state.doc.lines) return false
+      const { from } = view.state.doc.line(target.line)
+      view.dispatch({
+        selection: { anchor: from },
+        effects: EditorView.scrollIntoView(from, { y: 'center' }),
+      })
+      return true
+    },
     setLang(lang: string) {
       props.lang = lang
       void loadStrings(lang).then((next) => {
