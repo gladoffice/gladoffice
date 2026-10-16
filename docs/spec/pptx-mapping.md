@@ -479,6 +479,18 @@ slide size is saved, whether or not the content was scaled`.
   6. If any element of a slide was replaced or its animations changed, the slide's
      timing is rewritten from the model (`setSlideAnimations`), so no animation points
      at a shape that is gone; otherwise the timing is left as it was.
+  7. Connector glue (`a:stCxn`/`a:endCxn`) names shape ids, and every element written
+     again has new ones, so once a changed page's elements are written the glue is set
+     against the slide's final shape ids, whichever of the connector and its shapes
+     changed. An end the document glues goes to its element's shape. An end glued only
+     in the file (the import leaves out glue whose site is not ours, and glue in a
+     group) follows its shape's original id to the new one, or comes unglued when that
+     shape went (a new shape may take a removed one's id). Glue that does not change
+     leaves the connector's XML as it was. Acceptance: `saving onto the original keeps
+the glue when only the connector changed`, `… when only a shape it is glued to
+changed`, `… when the connector and both shapes changed`, `… a glue the import left out
+follows a replaced shape, and goes with a removed one`, `… inside a group, when a shape
+it is glued to changed`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.

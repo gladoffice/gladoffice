@@ -31,9 +31,11 @@ import {
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideNotes,
+  setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
   type OpenedPptx,
+  type Slide,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import {
@@ -128,6 +130,92 @@ function placeAbove(opened: OpenedPptx, index: number, spid: number, below: numb
     const target = below == null ? -1 : els.findIndex((e) => elementSpid(e) === below)
     if (at <= target + 1 || at <= 0) return
     if (!reorderElement(opened.deck.slides[index]!, els[at]!.id, 'backward')) return
+  }
+}
+
+/**
+ * Connector glue onto the shapes as saved: PowerPoint's stCxn/endCxn name shape ids, and an
+ * element written again has new ones. An end the document glues goes to its element; an
+ * end glued only in the file (the import leaves out glue whose site is not ours) follows
+ * its shape to the new id, and comes unglued when the shape went. Glue that does not
+ * change leaves the connector's XML as it was.
+ */
+function rebindConnectors(
+  slide: Slide,
+  page: Page,
+  from: PptxSource['pages'][string],
+  map: PptxSource['pages'][string]['elements'],
+  children: Record<string, number[]>,
+  rewritten: Written,
+): void {
+  // each element's shape ids now: top-level, in kept groups, and written again
+  const now = new Map<string, number[]>()
+  for (const el of page.elements) {
+    const spids = map[el.id]
+    if (Array.isArray(spids)) now.set(el.id, spids)
+  }
+  for (const [id, spids] of Object.entries(children)) now.set(id, spids)
+  for (const w of rewritten) if (w.el.id !== w.top) now.set(w.el.id, [w.spid])
+  // each original shape id, by the element it came from (a new shape may reuse a removed
+  // one's id); null where that element went or is no longer the same number of shapes
+  const moved = new Map<number, number | null>()
+  for (const [id, spids] of [
+    ...Object.entries(from.elements),
+    ...Object.entries(from.children ?? {}),
+  ]) {
+    if (!Array.isArray(spids)) continue
+    const after = now.get(id)
+    spids.forEach((spid, i) => moved.set(spid, after?.length === spids.length ? after[i]! : null))
+  }
+  for (const line of page.elements) {
+    const spids = map[line.id]
+    if (line.type !== 'line' || !Array.isArray(spids) || spids.length !== 1) continue
+    const live = slide.elements.find((e) => elementSpid(e) === spids[0])
+    if (!live) continue
+    const patch: Parameters<typeof setElementConnection>[2] = {}
+    for (const which of ['start', 'end'] as const) {
+      const glued = line.connector?.[which]
+      const was = live.connection?.[which]
+      const target = glued && page.elements.find((e) => e.id === glued.id)
+      const ids = glued && map[glued.id]
+      // a group written again is its children's shapes, which glue cannot name
+      const one =
+        target &&
+        Array.isArray(ids) &&
+        ids.length === 1 &&
+        (target.type !== 'group' || same(ids, from.elements[glued.id]))
+          ? ids[0]!
+          : undefined
+      let next: { id: number; idx: number } | null | undefined
+      if (one != null)
+        // the file's own site stays while the glue still names that shape
+        next =
+          was && moved.get(was.id) === one
+            ? { id: one, idx: was.idx }
+            : { id: one, idx: glued!.site }
+      else if (was && moved.has(was.id)) {
+        const id = moved.get(was.id)
+        next = id == null ? null : { id, idx: was.idx }
+      }
+      if (next === undefined || (next && was && next.id === was.id && next.idx === was.idx))
+        continue
+      patch[which] = next
+    }
+    if (Object.keys(patch).length) setElementConnection(slide, live.id, patch)
+  }
+  // a connector in a group keeps its glue in the group's XML
+  for (const live of slide.elements) {
+    if (live.type !== 'group') continue
+    const xml = live.anchor.originalXml.replace(
+      /(<a:(?:st|end)Cxn\b[^>]*?\bid=["'])(\d+)(["'][^>]*\/>)/g,
+      (tag, head: string, id: string, tail: string) => {
+        const to = moved.get(Number(id))
+        return to === undefined ? tag : to === null ? '' : head + to + tail
+      },
+    )
+    if (xml === live.anchor.originalXml) continue
+    live.anchor.originalXml = xml
+    slide.structureDirty = true
   }
 }
 
@@ -328,6 +416,7 @@ export async function savePptxOnto(
       keptOrder(page.elements.map((e) => e.id)).join()
     // write the rest in page order, each right above the element before it
     let below: number | null = null
+    const rewritten: Written = []
     for (const el of page.elements) {
       const mapped = from.elements[el.id]
       if (kept.has(el.id) && Array.isArray(mapped)) {
@@ -368,8 +457,10 @@ export async function savePptxOnto(
         below = w.spid
       }
       map[el.id] = written.map((w) => w.spid)
+      rewritten.push(...written)
       replaced = true
     }
+    rebindConnectors(opened.deck.slides[index]!, page, from, map, children, rewritten)
     if (
       !same(page.background, old.background) ||
       !same(page.backgroundImage, old.backgroundImage)
