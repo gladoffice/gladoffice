@@ -56,9 +56,10 @@ import {
   writeTransition,
   type ExportNotice,
   type LoadImage,
+  type PlaceholderSlot,
   type Written,
 } from './export'
-import type { PptxSource } from './import'
+import { placeholderRoles, type PptxSource } from './import'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -154,6 +155,31 @@ function relinkLayout(opened: OpenedPptx, index: number, layout: string): boolea
   const next = tag.replace(/\bTarget=(["'])[^"']*\1/, () => `Target="${escapeXmlAttr(target)}"`)
   opened.archive.entries.set(rels, new TextEncoder().encode(xml.replace(tag, () => next)))
   return !!materializeSlide(opened, index)
+}
+
+/**
+ * The page's placeholder text boxes (a title, a body…) as the placeholders of the same role
+ * of the layout their slide is on, the slot each is written as: PowerPoint and a reopen
+ * then see them as placeholders. A role the layout has not got is written as a text box.
+ */
+function placeholderSlots(opened: OpenedPptx, index: number, page: Page) {
+  const slots = new Map<string, PlaceholderSlot>()
+  const layout = opened.deck.slides[index]!.layoutPath
+  const info = layout && listSlideLayouts(opened.archive).find((l) => l.path === layout)
+  if (!info) return slots
+  const byRole = new Map(
+    [...placeholderRoles(info.placeholders, opened.deck.size.cy)].map(([i, role]) => {
+      const { type, idx } = info.placeholders[i]!
+      return [role, { type, idx }]
+    }),
+  )
+  for (const el of page.elements) {
+    const slot = el.type === 'text' && el.placeholder && byRole.get(el.placeholder)
+    if (!slot) continue
+    slots.set(el.id, slot)
+    byRole.delete(el.placeholder!)
+  }
+  return slots
 }
 
 /** A placeholder that takes its look (text) or place (a picture without a frame of its own)
@@ -347,7 +373,12 @@ async function writeNewPage(
   const fits = mastersFit(opened, index, doc, page, base)
   if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
-  const written = await writeElements(opened, index, own, load, notice, pages)
+  // on its own layout, its placeholders are that layout's
+  const slots =
+    opened.deck.slides[index]!.layoutPath === page.layout
+      ? placeholderSlots(opened, index, page)
+      : undefined
+  const written = await writeElements(opened, index, own, load, notice, pages, slots)
   writeLinks(opened, index, doc, written)
   const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
   if (animated.length) writeTiming(opened, index, animated, notice)
@@ -423,6 +454,7 @@ export async function savePptxOnto(
     const onLayout = new Set(
       relaid ? opened.deck.slides[index]!.elements.filter(fromLayout).map(elementSpid) : [],
     )
+    const slots = relaid ? placeholderSlots(opened, index, page) : undefined
     const stays = (mapped: PptxSource['pages'][string]['elements'][string] | undefined) =>
       !Array.isArray(mapped) || !mapped.some((spid) => onLayout.has(spid))
     const kept = new Set<string>()
@@ -541,6 +573,7 @@ export async function savePptxOnto(
         load,
         notice,
         doc.pages.map((p) => p.id),
+        slots,
       )
       // An incomplete replacement keeps the original, including all group children.
       // Remove any children already written before a picture failed to load.

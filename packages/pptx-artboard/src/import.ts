@@ -1382,7 +1382,10 @@ const BODIES = new Set(['body', 'obj', ''])
  * The roles of a layout's text placeholders, in reading order: title, subtitle, then the
  * bodies (Comparison's two short ones on top are headings).
  */
-function roles(types: { type: string; x: number; y: number; cy: number }[], slideH: number) {
+export function placeholderRoles(
+  types: { type: string; x: number; y: number; cy: number }[],
+  slideH: number,
+) {
   const out = new Map<number, PlaceholderRole>()
   types.forEach((p, i) => {
     if (TITLES.has(p.type)) out.set(i, 'title')
@@ -1414,7 +1417,7 @@ function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): S
     heading2: 48,
   }
   return infos.map((info) => {
-    const byRole = roles(info.placeholders, height * EMU_PER_PX)
+    const byRole = placeholderRoles(info.placeholders, height * EMU_PER_PX)
     return {
       id: info.path,
       name: info.name,
@@ -1456,7 +1459,7 @@ function markPlaceholders(
       cy: e.transform?.offset.cy ?? 0,
     }))
     .filter((p): p is typeof p & { type: string } => p.type !== undefined)
-  const byRole = roles(placed, slideH)
+  const byRole = placeholderRoles(placed, slideH)
   placed.forEach((p, i) => {
     const role = byRole.get(i)
     const spid = elementSpid(p.e)

@@ -38,6 +38,7 @@ import {
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
+  escapeXmlAttr,
   addChart,
   addMedia,
   appendRawElements,
@@ -692,7 +693,19 @@ export function paragraphs(
   }))
 }
 
-function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[]): void {
+/** The layout placeholder a text box is written as (`<p:ph type idx>`). */
+export interface PlaceholderSlot {
+  type: string
+  idx: string
+}
+
+function text(
+  opened: OpenedPptx,
+  index: number,
+  el: TextElement,
+  pages: string[],
+  ph?: PlaceholderSlot,
+): void {
   const slide = opened.deck.slides[index]!
   // a slide number or date box is PowerPoint's field, its cached text the number or date
   const shown = withPageNumber(el, index + 1)
@@ -713,11 +726,25 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
       })
   // linked runs need their relationships before the box is written
   ensureRunLinkRels(opened, index, written)
+  // a placeholder takes what the box does not say from its layout: say it all (no list,
+  // indent or spacing; the top), and an empty one keeps no text for its prompt to show
+  const own = ph
+    ? written.map((p) => ({
+        ...p,
+        marL: p.marL ?? 0,
+        indent: 0,
+        spaceBefore: p.spaceBefore ?? 0,
+        spaceAfter: p.spaceAfter ?? 0,
+        bullet: p.bullet ?? { type: 'none' as const },
+        ...(el.text ? {} : { runs: [] }),
+      }))
+    : written
   const added = addElement(slide, {
     kind: 'textbox',
     offset: offset(el),
-    paragraphs: written,
+    paragraphs: own,
     bodyPr: {
+      ...(ph ? { anchor: 't' as const } : {}),
       // the box's internal margins (new artboard text has none)
       insetsEmu: {
         l: emu(el.insets?.l ?? 0),
@@ -780,6 +807,17 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
   rotate(added, el.rotation)
   // a no-fill box's shadow falls on its glyphs
   if (el.shadow) addEffects(slide, added.id, { shadow: el.shadow })
+  if (ph) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    const attrs =
+      (ph.type ? ` type="${escapeXmlAttr(ph.type)}"` : '') +
+      (ph.idx ? ` idx="${escapeXmlAttr(ph.idx)}"` : '')
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        '<p:cNvSpPr txBox="1"/><p:nvPr/>',
+        `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph${attrs}/></p:nvPr>`,
+      )
+  }
 }
 
 async function picture(
@@ -844,19 +882,22 @@ export async function writeElements(
   notice: ExportNotice[],
   /** the document's page ids in order, for links from text to a page */
   pages: string[] = [],
+  /** text boxes written as their slide layout's placeholders, by element id */
+  placeholders?: Map<string, PlaceholderSlot>,
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
     for (const el of top.type === 'group' ? flatten(top) : [top]) {
+      const ph = placeholders?.get(el.id)
       // hidden elements, picture frames still waiting for a picture and empty placeholders
-      // have nothing to show
+      // have nothing to show (a layout's placeholder shows its prompt)
       if (el.hidden || (el.type === 'image' && !el.src)) continue
-      if (el.type === 'text' && el.placeholder && !el.text) continue
+      if (el.type === 'text' && el.placeholder && !el.text && !ph) continue
       const slide = opened.deck.slides[index]!
       const zoomed = zoomName(el, written.length)
       const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
-      if (el.type === 'text') text(opened, index, el, pages)
+      if (el.type === 'text') text(opened, index, el, pages, ph)
       else if (el.type === 'shape') {
         if (!(await shape(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })

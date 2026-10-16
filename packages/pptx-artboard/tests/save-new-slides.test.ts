@@ -184,10 +184,13 @@ describe('saving new slides onto the original', () => {
     expect(slide.layoutPath).toBe(titleSlide)
     const back = (await importPptx(saved.bytes)).doc.pages[2]!
     expect(back.layout).toBe(titleSlide)
-    // the layout's empty placeholders are not left on the slide next to the page's own
-    expect(back.elements.filter((e) => !e.master).map((e) => e.type === 'text' && e.text)).toEqual([
-      'Hello',
-    ])
+    // the layout's empty placeholders are not left next to the page's own; its title is
+    // the layout's title placeholder
+    expect(
+      back.elements
+        .filter((e) => !e.master)
+        .map((e) => e.type === 'text' && [e.placeholder, e.text]),
+    ).toEqual([['title', 'Hello']])
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
@@ -212,6 +215,53 @@ describe('saving new slides onto the original', () => {
     expect(xml).not.toMatch(/showMasterSp="0"/)
     expect(xml).not.toContain('FF0000')
     expect((await importPptx(saved.bytes)).doc.pages[2]!.elements.some((e) => e.master)).toBe(false)
+  })
+
+  it("Change Layout writes the placeholders as the new layout's, an empty one included", async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const page = doc.pages[1]!
+    const titleSlide = doc.layouts!.find((l) => l.id === 'ppt/slideLayouts/slideLayout1.xml')!
+    const before = page.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
+    expect(before?.type === 'text' && before.text).toBeTruthy()
+    // what Change Layout does: a placeholder of a role the layout has moves to its box, the
+    // ones missing come empty
+    for (const ph of titleSlide.placeholders) {
+      const el = page.elements.find((e) => e.type === 'text' && e.placeholder === ph.role)
+      if (el) Object.assign(el, { x: ph.x, y: ph.y, width: ph.width, height: ph.height })
+      else
+        page.elements.push({
+          ...createText({ text: '', x: ph.x, y: ph.y, width: ph.width, height: ph.height }),
+          placeholder: ph.role,
+        })
+    }
+    page.layout = titleSlide.id
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[1]!
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    // PowerPoint's placeholders of the new layout, where the page has them
+    const sp = (type: string) =>
+      [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((x) => x.includes(type))
+    const title = sp('<p:ph type="ctrTitle"/>')
+    expect(title).toContain('<a:off ')
+    // what the layout's text styles would add is written out
+    expect(title).toContain('<a:buNone/>')
+    expect(title).not.toContain('txBox="1"')
+    const subtitle = sp('<p:ph type="subTitle" idx="1"/>')
+    expect(subtitle).toBeDefined()
+    expect(subtitle).not.toContain('<a:t>')
+    const back = (await importPptx(saved.bytes)).doc.pages[1]!
+    const reopened = back.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
+    expect(reopened?.type === 'text' && reopened.text).toBe(before?.type === 'text' && before.text)
+    // and looks as it did: nothing of the new layout's text styles came in
+    const look = (e: CanvasElement | undefined) =>
+      e?.type === 'text' && [e.fontSize, e.fontFamily, e.color, e.align, e.listStyle, e.lineHeight]
+    expect(look(reopened)).toEqual(look(before))
+    expect(reopened && [reopened.x, reopened.y]).toEqual(
+      [titleSlide.placeholders[0]!.x, titleSlide.placeholders[0]!.y].map((v) =>
+        expect.closeTo(v, 0),
+      ),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
   it('a slide whose layout changed is saved on the new layout, its placeholders where the page has them', async () => {

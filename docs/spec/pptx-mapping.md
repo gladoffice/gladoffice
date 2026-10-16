@@ -391,7 +391,7 @@ everything Slides does not change keeps its bytes.
      (`deleteSlide`, `moveSlide`). A page without a source (new, duplicated or pasted)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
-     placeholders are not kept, the page's own are written). A page on no layout, or on
+     placeholders are not kept, the page's own are written, as that layout's: below). A page on no layout, or on
      one the package lacks, goes on the layout the slide before it is saved on:
      Paste gives such a page the master graphics of that slide, which then stay the
      master's, and Keep Source Formatting's are written as the slide's own on any layout
@@ -494,12 +494,22 @@ showMasterSp="1"`. A page whose layout changed (Change Layout) moves its slide t
      layout's empty placeholders are not added; the page has its own), the slide's
      placeholders that would take their look or place from the new layout (text
      placeholders, and pictures without a frame of their own) are written again as the
-     page has them, while a table or chart in a placeholder keeps its own frame and
-     stays; its decorations stay the master's only when they are the new layout's, as
+     page has them (text placeholders as the new layout's, below), while a table or chart
+     in a placeholder keeps its own frame and stays; its decorations stay the master's only when they are the new layout's, as
      for a new slide (step 1); otherwise they are written as above. Acceptance: `a slide
 whose layout changed is saved on the new layout, its placeholders where the page has
 them`, `a slide whose layout changed keeps its table placeholder, and its picture
-placeholder where it was`.
+placeholder where it was`. A text box with a placeholder role (`TextElement.placeholder`)
+     on such a slide, or on a new slide on its own layout, is written as its layout's
+     placeholder of that role (the import's `placeholderRoles` read backwards): `<p:ph>`
+     with that placeholder's `type` and `idx`, the page's place as its own `a:xfrm`, and
+     what the layout's text styles would add written out (no list marker, indent or
+     spacing; anchored at the top), so it looks as on the page and PowerPoint, Reset
+     Slide and a reopen still see the placeholder. An empty one is written with no text,
+     so PowerPoint shows its prompt. A role the layout has not got is written as a text
+     box. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
+one included`, `a new slide is saved on its layout, not on the layout of the slide
+before it`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
