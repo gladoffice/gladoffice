@@ -11,6 +11,7 @@ import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
+import { rewriteCase, type CaseMode } from '../editor/case-transform'
 
 /**
  * Canonical edit ops for the document. The model (apply_ops) and, later, the
@@ -986,6 +987,38 @@ function runSetLink(op: Op, env: RunEnv): OpResult {
   return { op: 'setLink', matched: touched.size, changed: touched.size, skippedProtected }
 }
 
+/** Home › Change Case on the targeted text (the selected characters for a partial selection) */
+function runChangeCase(op: Op, env: RunEnv): OpResult {
+  const { tr, ctx, sel } = env
+  const target = targetOf(op)
+  const matched = matchTarget(tr.doc, target, sel)
+  const scopedAll = scopedRange(target, sel)
+  const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
+  const opStart = tr.mapping.maps.length
+  const map = (pos: number, assoc: number) => tr.mapping.slice(opStart).map(pos, assoc)
+  const struck = (node: PmDocNode) => node.marks.some((m) => m.type.name === 'del')
+  const touched = new Set<number>()
+  let skippedProtected = 0
+  for (const b of matched) {
+    if (b.node.type.name === 'docProtected') {
+      skippedProtected++
+      continue
+    }
+    for (const p of paragraphsIn(b, scopedAll)) {
+      const from = Math.max(p.pos + 1, scoped?.from ?? 0)
+      const to = Math.min(p.pos + 1 + p.node.content.size, scoped?.to ?? Infinity)
+      // positions come from the op's starting document; earlier rewrites may change lengths
+      if (
+        from < to &&
+        rewriteCase(tr, tr.doc, map(from, 1), map(to, -1), op.mode as CaseMode, struck) > 0
+      )
+        touched.add(b.index)
+    }
+  }
+  for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)
+  return { op: 'changeCase', matched: matched.length, changed: touched.size, skippedProtected }
+}
+
 function runDeleteBlocks(op: Op, env: RunEnv): OpResult {
   const { tr, schema, sel } = env
   const blocks = topLevelBlocks(tr.doc)
@@ -1238,6 +1271,23 @@ register({
     return null
   },
   apply: runSetLink,
+})
+
+const CASE_MODES = ['upper', 'lower', 'title', 'sentence', 'toggle', 'halfWidth', 'fullWidth']
+
+register({
+  name: 'changeCase',
+  signature:
+    '{ op: "changeCase", target, mode: "upper"|"lower"|"title"|"sentence"|"toggle"|"halfWidth"|"fullWidth" }  // Home › Change Case: rewrites the letters of the targeted blocks (only the selected characters for a partial selection) and keeps their formatting; title = Capitalize Each Word, toggle = tOGGLE cASE, halfWidth/fullWidth convert East Asian character widths',
+  keys: ['mode'],
+  target: 'required',
+  validate(op, where) {
+    const shape = validateShape(op, this, where)
+    if (shape) return shape
+    if (!CASE_MODES.includes(String(op.mode))) return `${where}: mode must be one of ${CASE_MODES.join(', ')}`
+    return null
+  },
+  apply: runChangeCase,
 })
 
 register({

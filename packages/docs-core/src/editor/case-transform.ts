@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { TextSelection } from '@tiptap/pm/state'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import { TextSelection, type Transaction } from '@tiptap/pm/state'
 
 export type CaseMode =
   'upper' | 'lower' | 'title' | 'sentence' | 'toggle' | 'halfWidth' | 'fullWidth'
@@ -96,6 +97,35 @@ export function nextCaseMode(text: string): CaseMode {
   return 'lower'
 }
 
+/**
+ * Rewrite every text run of `doc` (the document `tr` currently holds) in [from, to),
+ * keeping its marks; `skip` leaves some runs alone. Returns how many runs changed.
+ */
+export function rewriteCase(
+  tr: Transaction,
+  doc: PmNode,
+  from: number,
+  to: number,
+  mode: CaseMode,
+  skip: (node: PmNode) => boolean = () => false,
+): number {
+  const mapFrom = tr.mapping.maps.length
+  const map = (pos: number) => tr.mapping.slice(mapFrom).map(pos)
+  let changed = 0
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText || !node.text || skip(node)) return
+    const start = Math.max(from, pos)
+    const end = Math.min(to, pos + node.nodeSize)
+    const slice = node.text.slice(start - pos, end - pos)
+    const next = transformCase(slice, mode)
+    if (next !== slice) {
+      tr.replaceWith(map(start), map(end), node.type.schema.text(next, node.marks))
+      changed++
+    }
+  })
+  return changed
+}
+
 /** rewrite every text run in the selection, keeping its marks */
 export function applyCase(editor: Editor, mode: CaseMode): boolean {
   const { from, to } = editor.state.selection
@@ -104,20 +134,7 @@ export function applyCase(editor: Editor, mode: CaseMode): boolean {
     .chain()
     .focus()
     .command(({ state, tr }) => {
-      state.doc.nodesBetween(from, to, (node, pos) => {
-        if (!node.isText || !node.text) return
-        const start = Math.max(from, pos)
-        const end = Math.min(to, pos + node.nodeSize)
-        const slice = node.text.slice(start - pos, end - pos)
-        const next = transformCase(slice, mode)
-        if (next !== slice) {
-          tr.replaceWith(
-            tr.mapping.map(start),
-            tr.mapping.map(end),
-            state.schema.text(next, node.marks),
-          )
-        }
-      })
+      rewriteCase(tr, state.doc, from, to, mode)
       // Restore the range: without this, replacing the leading run pushes the
       // anchor to its end and the next Shift+F3 only sees the tail of the
       // phrase. Every rewrite happened inside the selection, so the document's

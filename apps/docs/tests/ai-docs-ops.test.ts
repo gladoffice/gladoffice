@@ -349,3 +349,46 @@ describe('table layout', () => {
     expect(f.editor.getJSON()).toEqual(before)
   })
 })
+
+describe('changeCase', () => {
+  it('rewrites case like Home › Change Case, keeping formatting, and Undo run restores', async () => {
+    const f = fixture([
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: 'straße ', marks: [{ type: 'bold' }] },
+          { type: 'text', text: 'is long' },
+        ],
+      },
+      paragraph('second line here'),
+      table([['cell text']]),
+    ])
+    const before = f.editor.getJSON()
+    await f.ops([{ op: 'changeCase', target: { blockIndexes: [0, 1, 2] }, mode: 'upper' }])
+    expect(f.editor.state.doc.child(0).textContent).toBe('STRASSE IS LONG')
+    expect(f.editor.state.doc.child(0).firstChild!.marks.map((m) => m.type.name)).toEqual(['bold'])
+    expect(f.editor.state.doc.child(1).textContent).toBe('SECOND LINE HERE')
+    expect(f.editor.state.doc.child(2).textContent).toBe('CELL TEXT')
+    await f.ops([{ op: 'changeCase', target: { blockIndexes: [1] }, mode: 'title' }])
+    expect(f.editor.state.doc.child(1).textContent).toBe('Second Line Here')
+    expect((await f.ops([{ op: 'changeCase', target: { blockIndexes: [1] }, mode: 'shout' }])).isError).toBe(
+      true,
+    )
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('a partial selection changes only the selected characters', async () => {
+    const f = fixture([paragraph('keep this lower')])
+    f.editor.commands.setTextSelection({ from: 6, to: 10 })
+    value(await f.adapter.surface.beginRun({ runId: 'sel', attachmentIds: [], selectionId: value(f.adapter.captureSelection()).id }))
+    const result = value(
+      await f.adapter.surface.execute({
+        runId: 'sel',
+        call: { id: 'c', name: 'apply_ops', input: { ops: [{ op: 'changeCase', target: { scope: 'selection' }, mode: 'upper' }] } },
+      }),
+    )
+    expect(result.isError).toBeUndefined()
+    expect(f.editor.state.doc.child(0).textContent).toBe('keep THIS lower')
+  })
+})
