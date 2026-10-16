@@ -53,7 +53,8 @@
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
   let busy = $state(false)
   let previewing = $state(false)
-  let width = $state(0)
+  let bounds = $state<DOMRectReadOnly>()
+  const width = $derived(bounds?.width ?? 0)
   /** near the screen: a live render; far away, the placeholder (the template stays cached) */
   let near = $state(false)
 
@@ -136,7 +137,7 @@
     >
       {#if template && near}
         <!-- fill the card box with a scaled live render of page 1 -->
-        <div bind:clientWidth={width} class="h-full w-full">
+        <div bind:contentRect={bounds} class="h-full w-full">
           {#if width > 0}
             <PageThumbnail
               page={template.pages[0]}

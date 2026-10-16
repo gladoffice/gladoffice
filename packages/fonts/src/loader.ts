@@ -7,7 +7,7 @@ import { fontFileUrl } from './urls'
  * Lazy loading of the GladOffice fonts from our own domain (`fontFileUrl`: the font site
  * or the build's own fonts/ folder; docs/spec/architecture.md, Fonts site). The first use of a family
  * fetches its face list and declares one @font-face per file (split by unicode-range)
- * in a single <style> element; the browser's font loading API (`document.fonts.load`)
+ * in <style> elements; the browser's font loading API (`document.fonts.load`)
  * then fetches only the files the text needs. The rules live in a stylesheet, not in
  * FontFace objects, because the exports read `document.styleSheets` to inline fonts (PNG,
  * the PDF page picture, the presenter's audience window). The URLs are our own files,
@@ -72,15 +72,14 @@ export function inRange(range: string): (codePoint: number) => boolean {
   return (codePoint) => spans.some(([lo, hi]) => codePoint >= lo && codePoint <= hi)
 }
 
-let sheet: HTMLStyleElement | null = null
-
 /**
- * Rules that arrive together go into the stylesheet in one change per frame: every change
- * makes the page recompute its styles, and a scrolled font list loads many families.
+ * Rules that arrive together go into one new stylesheet per frame. Changing an existing
+ * style element reparses its rules and replaces its font faces, forcing earlier text
+ * through layout again.
  */
 let pending: { rules: string[]; done: Promise<void> } | null = null
 
-/** Add @font-face rules to the fonts stylesheet (resolves once they are in it). */
+/** Add @font-face rules without replacing earlier faces (resolves once declared). */
 export function declareFontFaces(rules: string): Promise<void> {
   if (typeof document === 'undefined' || !rules) return Promise.resolve()
   if (pending) {
@@ -94,12 +93,10 @@ export function declareFontFaces(rules: string): Promise<void> {
   batch.done = new Promise((resolve) => {
     const flush = () => {
       pending = null
-      if (!sheet?.isConnected) {
-        sheet = document.createElement('style')
-        sheet.dataset.gladofficeFonts = ''
-        document.head.appendChild(sheet)
-      }
-      sheet.append(`${batch.rules.join('\n')}\n`)
+      const sheet = document.createElement('style')
+      sheet.dataset.gladofficeFonts = ''
+      sheet.textContent = `${batch.rules.join('\n')}\n`
+      document.head.appendChild(sheet)
       resolve()
     }
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
