@@ -79,6 +79,13 @@ export const ko = {
   aiSumSetPageSetup: '페이지 설정 업데이트',
   aiSumInsertSectionBreak: '구역 나누기 삽입',
   aiSumApplyCommands: '서식 명령 실행',
+  aiSumFindText: '문서 검색',
+  aiSumTrackChangesOn: '변경 내용 추적 켜기',
+  aiSumTrackChangesOff: '변경 내용 추적 끄기',
+  aiSumReplacePicture: '그림 바꾸기',
+  aiSumCropPicture: '그림 자르기',
+  aiSumInsertBreak: '나누기 삽입',
+  aiSumSetDesign: '디자인 업데이트',
   aiCmdNone: '수정할 블록이 없어 문서가 변경되지 않았습니다.',
   aiCmdNoneSkipped:
     '수정 가능한 블록이 없어 문서가 변경되지 않았습니다(보호된 블록 {count}개 건너뜀. 표/그림 등은 스타일 명령으로 수정할 수 없습니다).',

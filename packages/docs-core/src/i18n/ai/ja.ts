@@ -80,6 +80,13 @@ export const ja = {
   aiSumSetPageSetup: 'ページ設定を更新',
   aiSumInsertSectionBreak: 'セクション区切りを挿入',
   aiSumApplyCommands: '書式コマンドを実行',
+  aiSumFindText: '文書内を検索',
+  aiSumTrackChangesOn: '変更履歴の記録をオンに設定',
+  aiSumTrackChangesOff: '変更履歴の記録をオフに設定',
+  aiSumReplacePicture: '画像を置換',
+  aiSumCropPicture: '画像をトリミング',
+  aiSumInsertBreak: '区切りを挿入',
+  aiSumSetDesign: 'デザインを更新',
   aiCmdNone: '変更対象のブロックが見つからなかったため、文書は変更されていません。',
   aiCmdNoneSkipped:
     '変更可能なブロックがないため、文書は変更されていません({count}個の保護されたブロックをスキップ。表や画像などはスタイルコマンドでは変更できません)。',

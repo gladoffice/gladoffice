@@ -79,6 +79,13 @@ export const id = {
   aiSumSetPageSetup: 'Pengaturan halaman diperbarui',
   aiSumInsertSectionBreak: 'Pemisah bagian disisipkan',
   aiSumApplyCommands: 'Terapkan perintah pemformatan',
+  aiSumFindText: 'Dokumen ditelusuri',
+  aiSumTrackChangesOn: 'Lacak Perubahan diaktifkan',
+  aiSumTrackChangesOff: 'Lacak Perubahan dinonaktifkan',
+  aiSumReplacePicture: 'Gambar diganti',
+  aiSumCropPicture: 'Gambar dipangkas',
+  aiSumInsertBreak: 'Pemisah disisipkan',
+  aiSumSetDesign: 'Desain diperbarui',
   aiCmdNone: 'Tidak ada blok yang cocok; dokumen tidak diubah.',
   aiCmdNoneSkipped:
     'Tidak ada blok yang dapat diedit; dokumen tidak diubah ({count} blok terlindungi dilewati — tabel/gambar tidak dapat diubah dengan perintah gaya).',

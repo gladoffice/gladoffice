@@ -78,6 +78,13 @@ export const zh = {
   aiSumSetPageSetup: '更新页面设置',
   aiSumInsertSectionBreak: '插入分节符',
   aiSumApplyCommands: '执行格式命令',
+  aiSumFindText: '搜索文档',
+  aiSumTrackChangesOn: '开启修订',
+  aiSumTrackChangesOff: '关闭修订',
+  aiSumReplacePicture: '替换图片',
+  aiSumCropPicture: '裁剪图片',
+  aiSumInsertBreak: '插入分隔符',
+  aiSumSetDesign: '更新设计',
   aiCmdNone: '没有命中需要修改的块，文档未改动。',
   aiCmdNoneSkipped:
     '没有可修改的块，文档未改动(跳过{count}个受保护块，表格/图片等无法用样式命令修改)。',

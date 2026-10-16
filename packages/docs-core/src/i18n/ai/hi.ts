@@ -79,6 +79,13 @@ export const hi = {
   aiSumSetPageSetup: 'पृष्ठ सेटअप अपडेट किया गया',
   aiSumInsertSectionBreak: 'अनुभाग विराम डाला गया',
   aiSumApplyCommands: 'स्वरूपण आदेश लागू करें',
+  aiSumFindText: 'दस्तावेज़ में खोजा गया',
+  aiSumTrackChangesOn: 'परिवर्तन ट्रैक करें चालू किया गया',
+  aiSumTrackChangesOff: 'परिवर्तन ट्रैक करें बंद किया गया',
+  aiSumReplacePicture: 'चित्र बदला गया',
+  aiSumCropPicture: 'चित्र क्रॉप किया गया',
+  aiSumInsertBreak: 'विराम डाला गया',
+  aiSumSetDesign: 'डिज़ाइन अपडेट किया गया',
   aiCmdNone: 'कोई मेल खाता ब्लॉक नहीं; दस्तावेज़ में बदलाव नहीं हुआ।',
   aiCmdNoneSkipped:
     'कोई संपादन-योग्य ब्लॉक नहीं; दस्तावेज़ में बदलाव नहीं हुआ ({count} सुरक्षित ब्लॉक छोड़े गए — तालिका/चित्र शैली आदेशों से नहीं बदले जा सकते)।',

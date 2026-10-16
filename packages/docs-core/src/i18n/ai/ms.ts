@@ -80,6 +80,13 @@ export const ms = {
   aiSumSetPageSetup: 'Persediaan halaman dikemas kini',
   aiSumInsertSectionBreak: 'Pemisah seksyen disisipkan',
   aiSumApplyCommands: 'Guna perintah pemformatan',
+  aiSumFindText: 'Carian dokumen dilakukan',
+  aiSumTrackChangesOn: 'Jejak Perubahan dihidupkan',
+  aiSumTrackChangesOff: 'Jejak Perubahan dimatikan',
+  aiSumReplacePicture: 'Gambar diganti',
+  aiSumCropPicture: 'Gambar dipangkas',
+  aiSumInsertBreak: 'Pemisah disisipkan',
+  aiSumSetDesign: 'Reka Bentuk dikemas kini',
   aiCmdNone: 'Tiada blok sepadan; dokumen tidak diubah.',
   aiCmdNoneSkipped:
     'Tiada blok boleh disunting; dokumen tidak diubah ({count} blok dilindungi dilangkau — jadual/imej tidak boleh diubah dengan perintah gaya).',

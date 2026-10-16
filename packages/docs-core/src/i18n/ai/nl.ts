@@ -82,6 +82,13 @@ export const nl = {
   aiSumSetPageSetup: 'Pagina-instelling bijgewerkt',
   aiSumInsertSectionBreak: 'Sectie-einde ingevoegd',
   aiSumApplyCommands: 'Opmaakopdrachten toepassen',
+  aiSumFindText: 'Document doorzocht',
+  aiSumTrackChangesOn: 'Wijzigingen bijhouden ingeschakeld',
+  aiSumTrackChangesOff: 'Wijzigingen bijhouden uitgeschakeld',
+  aiSumReplacePicture: 'Afbeelding vervangen',
+  aiSumCropPicture: 'Afbeelding bijgesneden',
+  aiSumInsertBreak: 'Einde ingevoegd',
+  aiSumSetDesign: 'Ontwerp bijgewerkt',
   aiCmdNone: 'Geen overeenkomende blokken; het document is niet gewijzigd.',
   aiCmdNoneSkipped:
     'Geen bewerkbare blokken; het document is niet gewijzigd ({count} beveiligde blokken overgeslagen — tabellen/afbeeldingen kunnen niet met stijlopdrachten worden gewijzigd).',

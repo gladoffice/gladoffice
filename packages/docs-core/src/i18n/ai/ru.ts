@@ -80,6 +80,13 @@ export const ru = {
   aiSumSetPageSetup: 'Параметры страницы обновлены',
   aiSumInsertSectionBreak: 'Вставлен разрыв раздела',
   aiSumApplyCommands: 'Применение команд форматирования',
+  aiSumFindText: 'Выполнен поиск по документу',
+  aiSumTrackChangesOn: 'Исправления включены',
+  aiSumTrackChangesOff: 'Исправления выключены',
+  aiSumReplacePicture: 'Рисунок заменён',
+  aiSumCropPicture: 'Рисунок обрезан',
+  aiSumInsertBreak: 'Вставлен разрыв',
+  aiSumSetDesign: 'Конструктор обновлён',
   aiCmdNone: 'Подходящих блоков не найдено; документ не изменен.',
   aiCmdNoneSkipped:
     'Нет блоков, доступных для изменения; документ не изменен (пропущено защищенных блоков: {count} — таблицы/изображения нельзя изменить командами стиля).',
