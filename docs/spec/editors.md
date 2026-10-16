@@ -1581,7 +1581,11 @@ view edits a layout and the slides follow`
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background, background picture
   and master graphics of the slide it lands after; Keep Source Formatting keeps its own;
-  Paste as picture puts the slide's image on the current slide.
+  Paste as picture puts the slide's image on the current slide. Layout ids belong to
+  their deck (an imported deck's are its part paths, which unrelated decks share), so a
+  slide pasted into its own deck keeps its layout; from another deck, Paste puts it on
+  the destination's layout of the same name (none when there is no such layout), and
+  Keep Source Formatting on no layout.
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
@@ -1617,7 +1621,8 @@ view edits a layout and the slides follow`
   guide is left), so removed guides do not come back from it.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
-was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
+was`, `a slide pasted from another deck keeps no layout of this deck that only shares its
+id`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
 the section and its other slides`, `moving a section's first slide out keeps the section
 on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
 edit`, `the rail scrolls the current slide into view past a collapsed section`, `a command
