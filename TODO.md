@@ -41,7 +41,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - [ ] 审计（只读子代理，2026-10-16 已派出，电脑没电可能中断，需重跑）：逐个编辑器列 AI 工具与界面命令的差距、能否出图、工作区能力、CLI 与应用内的差别。
 - **阶段：**
   - [ ] P0 用真 key 跑通方式 1（目前只测过模拟服务商；**你**给一个任意服务商的 key）。
-  - [ ] P1 统一操作接口：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；通用截图工具（复用 `capture-editor.ts`）+ 各编辑器精确渲染（第几页 / 第几张幻灯片 / 单元格区域）；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
+  - [ ] P1 统一操作接口：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；截图：各编辑器自己的精确渲染为主（PDF 页、pptx-render、artboard 导出 PNG、Sheets/PDF 画布 `toBlob`，能渲染不在屏幕上的页）；"用户看到的画面"用 DOM 转图（已有依赖 `modern-screenshot`，各同源 iframe 内各自渲染）；桌面版用 webview 原生截图（WebView2 / WKWebView / WebKitGTK）；不用 `getDisplayMedia`（每次要用户选屏幕）。注意 `capture-editor.ts` 取的是文件字节，不是截图；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
