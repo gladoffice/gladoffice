@@ -8,6 +8,7 @@ import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
 import { FIND_TEXT_TOOL, findText } from './find-tool'
+import { SET_TRACK_CHANGES_TOOL, setTrackChanges, type AiTrackChangesAccess } from './track-mode'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
   PAGE_SETUP_TOOL,
@@ -287,6 +288,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       required: [],
     },
   },
+  SET_TRACK_CHANGES_TOOL,
   {
     name: 'read_comments',
     description:
@@ -569,6 +571,7 @@ export interface AiHeaderFooterAccess {
 export interface AiDocExtras {
   styles?: AiStyleAccess
   watermark?: AiWatermarkAccess
+  trackChanges?: AiTrackChangesAccess
 }
 
 export interface AiCommentsAccess {
@@ -1441,6 +1444,15 @@ function executeSyncTool(
         mutated: true,
         summary,
       }
+    }
+
+    case 'set_track_changes': {
+      const summary = t(call.input.on === false ? 'aiSumTrackChangesOff' : 'aiSumTrackChangesOn')
+      if (!extras?.trackChanges) return fail(summary, 'Track Changes is not available here')
+      const done = setTrackChanges(call.input, extras.trackChanges)
+      if ('error' in done) return fail(summary, done.error)
+      // a mode of the editor, not document content: nothing to undo
+      return { output: done.output, mutated: false, summary }
     }
 
     case 'read_comments': {

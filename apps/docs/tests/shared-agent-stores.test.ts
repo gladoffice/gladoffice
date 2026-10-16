@@ -256,3 +256,38 @@ it('a no-op external tool changes nothing and leaves nothing to undo', async () 
   expect(await f.undo()).toBe('gone')
   expect(f.stores.capture()).toEqual(before)
 })
+
+it("set_track_changes switches the document's Track Changes mode outside the run's undo", async () => {
+  const f = await fixture()
+  const tools = value(await f.adapter.surface.inspect({})).manifest.tools
+  expect(tools.map((tool) => tool.name)).toContain('set_track_changes')
+  const body = f.controller.editor.getJSON()
+  const on = await f.call('set_track_changes', { on: true })
+  expect(on.mutated).toBe(false)
+  expect(on.output).toContain('Track Changes is on')
+  expect(f.controller.trackChanges).toBe(true)
+  expect(f.controller.editor.storage.trackChanges.enabled).toBe(true)
+  expect((await f.call('set_track_changes', { on: true })).output).toBe(
+    'Track Changes was already on.',
+  )
+  // Undo run reverts the run's body edits and leaves the mode alone
+  await f.call('replace_blocks', { startBlockIndex: 0, endBlockIndex: 0, html: '<p>AI.</p>' })
+  expect(await f.undo()).toBe('undone')
+  flushSync()
+  expect(f.controller.editor.getJSON()).toEqual(body)
+  expect(f.controller.trackChanges).toBe(true)
+  // a document protected for tracked changes keeps tracking
+  f.controller.setProtection({ enforced: true, edit: 'trackedChanges' })
+  flushSync()
+  value(await f.adapter.surface.beginRun({ runId: 'forced', attachmentIds: [] }))
+  const off = value(
+    await f.adapter.surface.execute({
+      runId: 'forced',
+      call: { id: 'off', name: 'set_track_changes', input: { on: false } },
+    }),
+  )
+  expect(off.isError).toBe(true)
+  expect(off.output).toContain('cannot be turned off')
+  expect(f.controller.trackChanges).toBe(true)
+  expect(f.save).not.toHaveBeenCalled()
+})

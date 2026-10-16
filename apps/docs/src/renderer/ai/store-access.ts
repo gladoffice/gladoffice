@@ -47,11 +47,12 @@ export function createDocsAgentStores(
   getFile: () => FileActionContext,
   getReview: () => ReviewContext,
   getHeaderSections?: () => SectionInfo[],
+  getTrackMode?: () => { on: boolean; forced: boolean },
 ): DocsAgentStorePort {
   return {
     capture: () => captureDocsStores(getFile()),
     install: (next) => installDocsStores(getFile(), next),
-    read: () => accesses(getFile(), getReview(), false, getHeaderSections?.()),
+    read: () => accesses(getFile(), getReview(), false, getHeaderSections?.(), getTrackMode),
     prepare(editor) {
       const before = captureDocsStores(getFile())
       const draft = draftDocsContext(getFile(), editor)
@@ -61,6 +62,7 @@ export function createDocsAgentStores(
           getReview(),
           true,
           getHeaderSections ? structuredClone(getHeaderSections()) : undefined,
+          getTrackMode,
         ),
         before,
         after: draft.snapshot,
@@ -74,6 +76,7 @@ function accesses(
   review: ReviewContext,
   isolated = false,
   headerSections?: SectionInfo[],
+  getTrackMode?: () => { on: boolean; forced: boolean },
 ): DocsAgentReads {
   const editor = file.editor!
   const quiet = () => {}
@@ -228,6 +231,11 @@ function accesses(
       },
     },
     extras: {
+      // A mode of the editor, not a document store: it switches at once, outside the
+      // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
+      ...(getTrackMode
+        ? { trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) } }
+        : {}),
       styles: {
         list() {
           const styles = new Map<string, AiStyleInfo>()

@@ -82,6 +82,8 @@ export const en = {
   aiSumInsertSectionBreak: 'Inserted section break',
   aiSumApplyCommands: 'Apply formatting commands',
   aiSumFindText: 'Searched the document',
+  aiSumTrackChangesOn: 'Turned on Track Changes',
+  aiSumTrackChangesOff: 'Turned off Track Changes',
   aiCmdNone: 'No matching blocks; the document was not changed.',
   aiCmdNoneSkipped:
     'No editable blocks; the document was not changed ({count} protected blocks skipped — tables/images cannot be changed by style commands).',
