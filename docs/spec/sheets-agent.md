@@ -77,6 +77,9 @@ answer "not available headless … use the GladOffice app".
   password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
   take, so Undo run reverts them. Headless `protect_workbook` writes `workbookProtection`
   through the gateway; `set_allow_edit_ranges` is refused (the CLI does not read the ranges).
+- **apply_cell_style** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
+  The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
+  share them; the op expands to the preset's `format_range` patches, the ribbon's path.
 - **add_image** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
@@ -131,6 +134,8 @@ editable and the shell host can read run attachments.
 - `protect_workbook records the structure lock for the save and undoes with the run`
 - `set_allow_edit_ranges replaces the sheet ranges the save writes`
 - `protects and unprotects the workbook structure headless`
+- `applies the gallery style as the ribbon does and undoes with the run`
+- `applies a gallery cell style headless as its format patches`
 - `inserts an attached picture through the picture insert and undoes with the run`
 - `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`

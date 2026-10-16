@@ -583,3 +583,36 @@ describe('add_image from run attachments', () => {
     expect(f.state.editJournal.visualAdds).toEqual([])
   })
 })
+
+describe('apply_cell_style', () => {
+  it('applies the gallery style as the ribbon does and undoes with the run', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'apply_cell_style', sheetId: 'data', range: 'B2:C3', style: 'output' }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    const style = sheet.getRange('C3').getCellStyleData()
+    expect(style?.bl).toBe(1)
+    expect(style?.bg?.rgb).toBe('#F2F2F2')
+    expect(journalCell(f, 'data', '2:2')?.style).toMatchObject({ bold: true, fillColor: '#F2F2F2' })
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('C3').getCellStyleData()?.bl).not.toBe(1)
+  })
+
+  it('refuses a style the gallery does not have', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'apply_cell_style', sheetId: 'data', range: 'B2', style: 'fancy' }]),
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('style')
+  })
+})

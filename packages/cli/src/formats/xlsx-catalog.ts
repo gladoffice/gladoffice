@@ -29,6 +29,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
   ],
   format: [
     'format_range',
+    'apply_cell_style',
     'add_conditional_format',
     'clear_conditional_formats',
     'set_data_validation',
@@ -87,6 +88,8 @@ const NOTES: Record<string, string> = {
   set_range: 'start is the top-left cell; range, when given instead, must match the values grid',
   format_range:
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
+  apply_cell_style:
+    'Home › Cell Styles: good, bad, neutral, input, output, calculation, warning-text, title, heading-1, heading-2, total, accent1-20, accent1-40, accent1 — applied as format_range patches',
   add_conditional_format:
     'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}',
   clear_conditional_formats:

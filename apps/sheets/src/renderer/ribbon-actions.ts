@@ -38,7 +38,6 @@ import type {
   WorkbookVisualObject,
 } from '../shared/desktop-api'
 import {
-  CELL_STYLE_PRESETS,
   CHART_LABEL_COMMANDS,
   CHART_LEGEND_COMMANDS,
   CHART_PALETTES,
@@ -54,6 +53,7 @@ import {
   type DataToolsContext,
 } from './data-tools-actions'
 import { removeDuplicateRows } from './remove-duplicates'
+import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/domain/cell-styles'
 import { setWorkbookStructureLock } from './protection-actions'
 import { runStreamedErrorCheck } from './error-checking'
 import {

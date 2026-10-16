@@ -184,6 +184,20 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(sheet.get('A4')).toBeUndefined()
   })
 
+  it('applies a gallery cell style headless as its format patches', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['ok']])
+    const ops = join(dir, 'style.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'apply_cell_style', sheet: 'table', range: 'A1', style: 'good' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const styles = await part(out, 'xl/styles.xml')
+    expect(styles).toContain('C6EFCE')
+    expect(styles).toContain('006100')
+  })
+
   it('protects and unprotects the workbook structure headless', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
+import { CELL_STYLE_PRESETS } from './cell-styles'
 import {
   columnIndex,
   columnLabel,
@@ -1109,6 +1110,15 @@ const setAllowEditRangesSchema = z.object({
     .max(64),
 })
 
+// Home › Cell Styles: one of the gallery's built-in named styles, applied as
+// its format patches (the same as format_range).
+const applyCellStyleSchema = z.object({
+  op: z.literal('apply_cell_style'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  style: z.enum(Object.keys(CELL_STYLE_PRESETS) as [string, ...string[]]),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1174,6 +1184,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   subtotalSchema,
   protectWorkbookSchema,
   setAllowEditRangesSchema,
+  applyCellStyleSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1409,6 +1420,7 @@ const CELL_CONTENT_OPS = new Set([
   'find_replace',
   'remove_duplicates',
   'text_to_columns',
+  'apply_cell_style',
   ...LAYOUT_OPS,
 ])
 
@@ -2018,6 +2030,22 @@ export function expandToPrimitiveOps(
         )
       }
       expanded.push(operation)
+    } else if (operation.op === 'apply_cell_style') {
+      // Expands to the gallery's format patches, applied in order like the
+      // ribbon does (per-edge borders need separate patches).
+      if (rangeCellCount(parseRange(operation.range)) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `apply_cell_style covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells.`,
+        )
+      }
+      for (const format of CELL_STYLE_PRESETS[operation.style] ?? []) {
+        expanded.push({
+          op: 'format_range',
+          sheetId: operation.sheetId,
+          range: operation.range,
+          format: { ...format },
+        })
+      }
     } else if (operation.op === 'set_allow_edit_ranges') {
       const names = operation.ranges.map((entry) => entry.name)
       if (new Set(names).size !== names.length) {
