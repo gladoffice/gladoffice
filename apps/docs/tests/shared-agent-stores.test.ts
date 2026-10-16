@@ -291,3 +291,33 @@ it("set_track_changes switches the document's Track Changes mode outside the run
   expect(f.controller.trackChanges).toBe(true)
   expect(f.save).not.toHaveBeenCalled()
 })
+
+it('set_design and set_page_setup pageBorder write the Design tab state in the run undo', async () => {
+  const f = await fixture()
+  const before = f.stores.capture()
+  const bad = value(
+    await f.adapter.surface.execute({
+      runId: 'run',
+      call: { id: 'bad', name: 'set_design', input: { theme: 'Nope' } },
+    }),
+  )
+  expect(bad.isError).toBe(true)
+  expect(bad.output).toContain('available: Office, Facet, Ion, Retrospect')
+  const design = await f.call('set_design', { pageColor: '#fef3c7', theme: 'Facet' })
+  expect(design.output).toBe('Design updated: page color #FEF3C7; theme Facet.')
+  flushSync()
+  expect(f.controller.pageColor).toBe('FEF3C7')
+  expect(f.controller.themeFonts).toMatchObject({ major: 'Trebuchet MS' })
+  expect(f.controller.themeColors).toMatchObject({ name: 'Facet' })
+  await f.call('set_design', { themeColors: 'Blue' })
+  await f.call('set_page_setup', { pageBorder: true })
+  flushSync()
+  expect(f.controller.themeColors).toMatchObject({ name: 'Blue' })
+  expect(f.controller.section?.pageBorder).toBe(true)
+  expect(await f.undo()).toBe('undone')
+  flushSync()
+  const after = f.stores.capture()
+  for (const key of ['pageColor', 'themeFonts', 'themeColors', 'section'] as const)
+    expect(after[key]).toEqual(before[key])
+  expect(f.save).not.toHaveBeenCalled()
+})

@@ -14,6 +14,8 @@ import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/a
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { THEME_COLOR_PRESETS, THEME_FONT_PRESETS, THEME_PRESETS } from '../design-ribbon-model'
 import {
   addCommentAt,
   replyToComment,
@@ -236,6 +238,30 @@ function accesses(
       ...(getTrackMode
         ? { trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) } }
         : {}),
+      // the Design tab's Page Color and Themes menus, by their English names
+      design: {
+        pageColor: () => file.pageColor,
+        themes: () =>
+          THEME_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts, colors: p.colors })),
+        fontPresets: () =>
+          THEME_FONT_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts })),
+        colorPresets: () =>
+          THEME_COLOR_PRESETS.map((p) => ({ name: translate('en', p.nameKey), colors: p.colors })),
+        set(patch) {
+          if (patch.pageColor !== undefined) {
+            file.setPageColor(patch.pageColor)
+            file.setPageColorDirty(true)
+          }
+          if (patch.fonts) {
+            file.setThemeFonts(patch.fonts)
+            file.setThemeFontsDirty(true)
+          }
+          if (patch.colors) {
+            file.setThemeColors(patch.colors)
+            file.setThemeColorsDirty(true)
+          }
+        },
+      },
       styles: {
         list() {
           const styles = new Map<string, AiStyleInfo>()

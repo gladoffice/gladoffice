@@ -16,6 +16,7 @@ import {
 } from './picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
 import { BREAK_KINDS, INSERT_BREAK_TOOL, runBreakCommand, type BreakKind } from './break-tool'
+import { SET_DESIGN_TOOL, setDesign, type AiDesignAccess } from './design-tool'
 import { SET_TRACK_CHANGES_TOOL, setTrackChanges, type AiTrackChangesAccess } from './track-mode'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
@@ -556,6 +557,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   DEFINE_STYLE_TOOL,
   LIST_STYLES_TOOL,
   SET_WATERMARK_TOOL,
+  SET_DESIGN_TOOL,
   INSERT_TEXT_BOX_TOOL,
   INSERT_PICTURE_TOOL,
   REPLACE_PICTURE_TOOL,
@@ -583,6 +585,7 @@ export interface AiDocExtras {
   styles?: AiStyleAccess
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
+  design?: AiDesignAccess
 }
 
 export interface AiCommentsAccess {
@@ -1928,6 +1931,14 @@ function executeSyncTool(
         mutated: false, // header part state, written on save
         summary,
       }
+    }
+
+    case 'set_design': {
+      const summary = t('aiSumSetDesign')
+      if (!extras?.design) return fail(summary, 'Design settings are not available here')
+      const done = setDesign(call.input, extras.design)
+      if ('error' in done) return fail(summary, done.error)
+      return { output: done.output, mutated: false, summary } // document stores, written on save
     }
 
     case 'insert_text_box': {
