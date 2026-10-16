@@ -17,6 +17,7 @@ const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
+// every animation effect the editor plays (AnimationEffect in packages/artboard/src/types.ts)
 const ANIMATION_EFFECTS = new Set([
   'fade',
   'fly-left',
@@ -26,7 +27,26 @@ const ANIMATION_EFFECTS = new Set([
   'zoom',
   'wipe',
   'typewriter',
+  'play',
+  'pause',
+  'stop',
+  'pulse',
+  'spin',
+  'grow',
+  'teeter',
+  'disappear',
+  'fade-out',
+  'fly-out-down',
+  'fly-out-up',
+  'fly-out-left',
+  'fly-out-right',
+  'wipe-out',
+  'zoom-out',
+  'shrink-turn',
+  'path',
 ])
+// effects that take no time: a clip's Play, Pause and Stop, and Disappear
+const INSTANT_EFFECTS = new Set(['play', 'pause', 'stop', 'disappear'])
 // every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
 const TRANSITIONS = new Set([
   'fade',
@@ -317,22 +337,34 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: link url must start with https://, mailto: or tel:`)
     } else errors.push(`${where}: link needs page or url`)
   }
-  if (el.animation !== undefined) {
-    const a = el.animation
+  if (el.animations !== undefined && !Array.isArray(el.animations))
+    errors.push(`${where}: animations must be an array`)
+  // the first effect, then the ones added after it (Add Animation)
+  for (const a of [
+    ...(el.animation !== undefined ? [el.animation] : []),
+    ...(Array.isArray(el.animations) ? el.animations : []),
+  ]) {
     if (
       !a ||
+      typeof a !== 'object' ||
       !ANIMATION_EFFECTS.has(a.effect) ||
-      !(a.duration >= 100 && a.duration <= 5000) ||
+      !(a.duration >= (INSTANT_EFFECTS.has(a.effect) ? 0 : 100) && a.duration <= 20000) ||
       !(a.delay >= 0 && a.delay <= 10000) ||
       !['auto', 'click'].includes(a.trigger) ||
-      !Number.isInteger(a.order)
+      !Number.isInteger(a.order) ||
+      (a.effect === 'path'
+        ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)
+        : a.path !== undefined) ||
+      (a.byParagraph !== undefined && typeof a.byParagraph !== 'boolean')
     )
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
   }
 
   switch (el.type) {
     case 'text': {
-      if (typeof el.text !== 'string' || !el.text.length) errors.push(`${where}: empty text`)
+      // an empty layout placeholder shows its prompt; a field box draws its value
+      if (typeof el.text !== 'string' || (!el.text.length && !el.placeholder && !el.field))
+        errors.push(`${where}: empty text`)
       checkFont(errors, el.fontFamily, where, cat)
       if (typeof el.fontSize !== 'number' || el.fontSize < 6 || el.fontSize > 600)
         errors.push(`${where}: fontSize out of range`)

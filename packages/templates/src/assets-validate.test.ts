@@ -147,6 +147,33 @@ describe('pages, links and animations', () => {
         effect,
       ).toBe('')
   })
+  it('a template may use every animation effect the editor plays', () => {
+    const fx = (effect: string, more: Record<string, unknown> = {}) => ({
+      effect,
+      duration: 600,
+      delay: 0,
+      trigger: 'click',
+      order: 1,
+      ...more,
+    })
+    expect(
+      errs(
+        site([
+          text({
+            id: 't2',
+            animation: fx('fly-up'),
+            animations: [
+              fx('spin'),
+              fx('shrink-turn'),
+              fx('disappear', { duration: 1 }),
+              fx('path', { path: 'M0 0 L240 0' }),
+            ],
+          }),
+        ]),
+      ),
+    ).toBe('')
+    expect(errs(site([text({ id: 't2', animation: fx('path') })]))).toMatch(/animation/)
+  })
   it('checks element bounds against the page height of long pages', () => {
     expect(errs(site([text({ id: 't2', y: 2800 })]))).toBe('')
   })
@@ -158,7 +185,20 @@ describe('pages, links and animations', () => {
         site([
           text({
             id: 't2',
-            animation: { effect: 'spin', duration: 600, delay: 0, trigger: 'auto', order: 1 },
+            animation: { effect: 'explode', duration: 600, delay: 0, trigger: 'auto', order: 1 },
+          }),
+        ]),
+      ),
+    ).toMatch(/animation/)
+    // the effects after the first are checked too
+    expect(
+      errs(
+        site([
+          text({
+            id: 't2',
+            animations: [
+              { effect: 'fade', duration: 600, delay: 0, trigger: 'sometimes', order: 1 },
+            ],
           }),
         ]),
       ),
