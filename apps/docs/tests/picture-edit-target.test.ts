@@ -6,7 +6,10 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
 import { capturePictureTarget } from '../src/web-svelte/picture-edit-target'
-vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({ imageSizeOf: vi.fn() }))
+vi.mock('@gladoffice/docs-core/editor/image-actions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/docs-core/editor/image-actions')>()),
+  imageSizeOf: vi.fn(),
+}))
 const editors: Editor[] = []
 afterEach(() => {
   setActiveSubEditor(null)

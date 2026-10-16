@@ -7,6 +7,12 @@ import type { ChartDisplay, CommentInfo, NewChart, NoteInfo } from '@gladoffice/
 import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
+import { FIND_TEXT_TOOL, findText } from './find-tool'
+import { CROP_PICTURE_TOOL, REPLACE_PICTURE_TOOL, pictureBlock, resolveCrop } from './picture-tools'
+import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
+import { BREAK_KINDS, INSERT_BREAK_TOOL, runBreakCommand, type BreakKind } from './break-tool'
+import { SET_DESIGN_TOOL, setDesign, type AiDesignAccess } from './design-tool'
+import { SET_TRACK_CHANGES_TOOL, setTrackChanges, type AiTrackChangesAccess } from './track-mode'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
   PAGE_SETUP_TOOL,
@@ -113,6 +119,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       required: ['startBlockIndex', 'endBlockIndex'],
     },
   },
+  FIND_TEXT_TOOL,
   {
     name: 'insert_content',
     description:
@@ -145,7 +152,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         context: {
           type: 'string',
           description:
-            'reference material: facts, figures, quotes, sources gathered from the conversation, attachments and web_search',
+            'reference material: facts, figures, quotes and sources gathered from the conversation and attachments',
         },
         afterBlockIndex: {
           type: 'integer',
@@ -285,6 +292,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       required: [],
     },
   },
+  SET_TRACK_CHANGES_TOOL,
   {
     name: 'read_comments',
     description:
@@ -445,7 +453,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'insert_chart',
     description:
-      'Insert a chart (saved as a native Word chart). Data must be real: from the document content or web_search results — do not make up numbers.',
+      'Insert a chart (saved as a native Word chart). Data must be real: from the document content, the conversation or attachments — do not make up numbers.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -540,11 +548,15 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   },
   PAGE_SETUP_TOOL,
   SECTION_BREAK_TOOL,
+  INSERT_BREAK_TOOL,
   DEFINE_STYLE_TOOL,
   LIST_STYLES_TOOL,
   SET_WATERMARK_TOOL,
+  SET_DESIGN_TOOL,
   INSERT_TEXT_BOX_TOOL,
   INSERT_PICTURE_TOOL,
+  REPLACE_PICTURE_TOOL,
+  CROP_PICTURE_TOOL,
 ]
 
 /**
@@ -567,6 +579,8 @@ export interface AiHeaderFooterAccess {
 export interface AiDocExtras {
   styles?: AiStyleAccess
   watermark?: AiWatermarkAccess
+  trackChanges?: AiTrackChangesAccess
+  design?: AiDesignAccess
 }
 
 export interface AiCommentsAccess {
@@ -698,10 +712,13 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   insert_chart: () => t('aiSumInsertChart'),
   edit_chart: () => t('aiSumEditChart'),
   insert_section_break: () => t('aiSumInsertSectionBreak'),
+  insert_break: () => t('aiSumInsertBreak'),
   accept_changes: () => t('aiSumAcceptChanges'),
   reject_changes: () => t('aiSumRejectChanges'),
   insert_text_box: () => t('aiSumInsertTextBox'),
   insert_picture: () => t('aiSumInsertPicture'),
+  replace_picture: () => t('aiSumReplacePicture'),
+  crop_picture: () => t('aiSumCropPicture'),
   insert_footnote: () => t('aiSumInsertFootnote'),
   insert_endnote: () => t('aiSumInsertEndnote'),
   add_comment: () => t('aiSumAddComment'),
@@ -759,6 +776,10 @@ async function executeAsyncTool(
   switch (call.name) {
     case 'insert_picture':
       return insertPicture(editor, call, signal)
+    case 'replace_picture':
+      return replacePicture(editor, call, signal)
+    case 'crop_picture':
+      return cropPicture(editor, call, signal)
     case 'insert_image': {
       const url = String(call.input.url ?? '')
       if (!/^https?:\/\//.test(url)) return fail(t('aiSumInsertImage'), 'invalid url')
@@ -829,6 +850,37 @@ async function setPictureWatermark(
   }
 }
 
+/** The bytes, type and natural size of a picture URL (data:, or http(s) through the host), or why not. */
+async function pictureBytes(
+  editor: Editor,
+  url: string,
+  signal: AbortSignal | undefined,
+  notDone: string,
+): Promise<
+  | {
+      base64: string
+      mime: 'image/png' | 'image/jpeg' | 'image/gif'
+      natural: { width: number; height: number }
+    }
+  | { error: string }
+> {
+  const fetched = url.startsWith('data:')
+    ? { base64: url.slice(url.indexOf(',') + 1) }
+    : await hostCapability(editor, 'fetchImage')(url)
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  if (!fetched) return { error: 'download failed (the image may not be accessible)' }
+  const mime = sniffImageMime(fetched.base64)
+  if (!mime) return { error: 'unsupported image format (only png/jpg/gif can be embedded)' }
+  let natural: { width: number; height: number }
+  try {
+    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
+  } catch {
+    return { error: 'the image could not be decoded' }
+  }
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  return { base64: fetched.base64, mime, natural }
+}
+
 /** insert_picture: sized, optionally floating picture after a block */
 async function insertPicture(
   editor: Editor,
@@ -847,20 +899,9 @@ async function insertPicture(
   }
   const at = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in at) return fail(summary, at.error)
-  const fetched = url.startsWith('data:')
-    ? { base64: url.slice(url.indexOf(',') + 1) }
-    : await hostCapability(editor, 'fetchImage')(url)
-  if (signal?.aborted) return fail(summary, 'stopped by the user; the picture was not inserted')
-  if (!fetched) return fail(summary, 'download failed (the image may not be accessible)')
-  const mime = sniffImageMime(fetched.base64)
-  if (!mime) return fail(summary, 'unsupported image format (only png/jpg/gif can be embedded)')
-  let natural: { width: number; height: number }
-  try {
-    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
-  } catch {
-    return fail(summary, 'the image could not be decoded')
-  }
-  if (signal?.aborted) return fail(summary, 'stopped by the user; the picture was not inserted')
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not inserted')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  const { mime, natural } = fetched
   const built = pictureNode({
     base64: fetched.base64,
     mime,
@@ -879,6 +920,72 @@ async function insertPicture(
   markDocSeen(editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
+    mutated: true,
+    summary,
+  }
+}
+
+/** replace_picture: new bytes into an existing picture, as Picture › Change Picture */
+async function replacePicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumReplacePicture')
+  const url = String(call.input.url ?? '')
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return fail(summary, 'url must be an http(s) or data: image URL')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not replaced')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** crop_picture: the Crop dialog's raster crop of an existing picture */
+async function cropPicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumCropPicture')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const resolved = resolveCrop(call.input)
+  if ('error' in resolved) return fail(summary, resolved.error)
+  const source = target.node.attrs.imageDataUrl
+  if (typeof source !== 'string' || !/^data:image\/(png|jpeg|gif);base64,/.test(source))
+    return fail(summary, `the image of block ${call.input.blockIndex} cannot be cropped here`)
+  let cropped: string
+  try {
+    cropped = cropImageDataUrl(await loadImage(source), resolved.crop, source)
+  } catch {
+    return fail(summary, 'the picture could not be cropped')
+  }
+  const fetched = await pictureBytes(editor, cropped, signal, 'the picture was not cropped')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** Install new picture attrs after asynchronous preparation, unless the document moved on. */
+function writePicture(
+  editor: Editor,
+  blockIndex: unknown,
+  summary: string,
+  attrsOf: (attrs: Record<string, unknown>) => Record<string, unknown>,
+): ToolExecution {
+  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
+  const target = pictureBlock(editor.state.doc, blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const attrs = { ...target.node.attrs, ...attrsOf(target.node.attrs) }
+  editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  markDocSeen(editor)
+  return {
+    output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
     mutated: true,
     summary,
   }
@@ -961,7 +1068,10 @@ export function executeTool(
   const staleSummary = staleSummaryOf(call)
   if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)
   const settle = (exec: ToolExecution): ToolExecution => {
-    const readsDoc = call.name === 'get_document_context' || call.name === 'read_blocks'
+    const readsDoc =
+      call.name === 'get_document_context' ||
+      call.name === 'read_blocks' ||
+      call.name === 'find_text'
     if (exec.mutated || (readsDoc && !exec.isError)) markDocSeen(editor)
     return exec
   }
@@ -969,7 +1079,12 @@ export function executeTool(
   // synchronously (doesn't break existing tests). No settle here: marking the doc
   // seen after the long download would baptize user edits made meanwhile —
   // insert_image maintains the baseline itself right at its synchronous write.
-  if (call.name === 'insert_image' || call.name === 'insert_picture') {
+  if (
+    call.name === 'insert_image' ||
+    call.name === 'insert_picture' ||
+    call.name === 'replace_picture' ||
+    call.name === 'crop_picture'
+  ) {
     return executeAsyncTool(editor, call, signal).catch((error: unknown) => {
       if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
       throw error
@@ -1143,6 +1258,12 @@ function executeSyncTool(
         mutated: false,
         summary: t('aiSumReadBlocksRange', { start: range.start, end: range.end }),
       }
+    }
+
+    case 'find_text': {
+      const found = findText(editor.state.doc, call.input, READ_MAX_CHARS)
+      if ('error' in found) return fail(t('aiSumFindText'), found.error)
+      return { output: found.output, mutated: false, summary: t('aiSumFindText') }
     }
 
     case 'insert_content': {
@@ -1430,6 +1551,15 @@ function executeSyncTool(
         mutated: true,
         summary,
       }
+    }
+
+    case 'set_track_changes': {
+      const summary = t(call.input.on === false ? 'aiSumTrackChangesOff' : 'aiSumTrackChangesOn')
+      if (!extras?.trackChanges) return fail(summary, 'Track Changes is not available here')
+      const done = setTrackChanges(call.input, extras.trackChanges)
+      if ('error' in done) return fail(summary, done.error)
+      // a mode of the editor, not document content: nothing to undo
+      return { output: done.output, mutated: false, summary }
     }
 
     case 'read_comments': {
@@ -1738,6 +1868,35 @@ function executeSyncTool(
       }
     }
 
+    case 'insert_break': {
+      const summary = t('aiSumInsertBreak')
+      const kind = call.input.kind as BreakKind
+      if (!BREAK_KINDS.includes(kind))
+        return fail(summary, `kind must be one of ${BREAK_KINDS.join(', ')}`)
+      const index = Number(call.input.blockIndex)
+      const block = Number.isInteger(index) ? editor.state.doc.maybeChild(index) : null
+      if (block?.type.name === 'docProtected')
+        return fail(
+          summary,
+          `block ${index} is protected content (a picture, field or chart); a break cannot go inside it`,
+        )
+      const afterText =
+        call.input.afterText === undefined || call.input.afterText === null
+          ? undefined
+          : String(call.input.afterText)
+      if (afterText === '') return fail(summary, 'afterText must not be empty when given')
+      const where = noteInsertPos(editor.state.doc, index, afterText)
+      if ('error' in where) return fail(summary, where.error)
+      editor.commands.setTextSelection(where.pos)
+      const done = withTrackRecorder(editor, track, () => runBreakCommand(editor, kind))
+      if (!done) return fail(summary, `a ${kind} break cannot be placed there`)
+      return {
+        output: `Inserted a ${kind} break in block ${index}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ' A page break splits the paragraph: later block indexes may have shifted.' : ''}`,
+        mutated: true,
+        summary,
+      }
+    }
+
     case 'list_styles': {
       const summary = t('aiSumListStyles')
       if (!extras?.styles) return fail(summary, 'the style catalog is not available here')
@@ -1773,6 +1932,14 @@ function executeSyncTool(
       }
     }
 
+    case 'set_design': {
+      const summary = t('aiSumSetDesign')
+      if (!extras?.design) return fail(summary, 'Design settings are not available here')
+      const done = setDesign(call.input, extras.design)
+      if ('error' in done) return fail(summary, done.error)
+      return { output: done.output, mutated: false, summary } // document stores, written on save
+    }
+
     case 'insert_text_box': {
       const summary = t('aiSumInsertTextBox')
       const at = insertPosition(editor, call.input.afterBlockIndex)
@@ -1795,6 +1962,17 @@ function executeSyncTool(
         selection: scope,
         dryRun,
         styles: extras?.styles,
+        ...(pageSetup
+          ? {
+              contentWidthPx: (blockIndex: number) => {
+                const sections = pageSetup.list()
+                const s = sections[sectionIndexOfBlock(sections, blockIndex)]
+                return s
+                  ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15
+                  : null
+              },
+            }
+          : {}),
       })
       if (!outcome.ok) return fail(t('aiSumApplyCommands'), outcome.error ?? 'op execution failed')
       if (dryRun) {
@@ -1820,6 +1998,25 @@ function executeSyncTool(
 
     default:
       return fail(call.name, `unknown tool: ${call.name}`)
+  }
+}
+
+/** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
+function withTrackRecorder(
+  editor: Editor,
+  track: AiTrack | undefined,
+  run: () => boolean,
+): boolean {
+  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
+  if (!track || !storage) return run()
+  const prev = { enabled: storage.enabled, author: storage.author }
+  storage.enabled = true
+  storage.author = track.author
+  try {
+    return run()
+  } finally {
+    storage.enabled = prev.enabled
+    storage.author = prev.author
   }
 }
 

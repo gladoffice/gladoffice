@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
+import type { CropRect } from '@gladoffice/docs-core/editor/image-actions'
 
 export const PREVIEW_MAX = 520
 export const DEFAULT_TOLERANCE = 30
@@ -15,12 +16,7 @@ export interface PictureDialogProps {
   canApply?: () => boolean
   returnFocus?: HTMLElement | null
 }
-export interface CropRect {
-  l: number
-  t: number
-  r: number
-  b: number
-}
+export type { CropRect }
 export type CropHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'move'
 export const CROP_HANDLES: CropHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 export function fitCropPreview(

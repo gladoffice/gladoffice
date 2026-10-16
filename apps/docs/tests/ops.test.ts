@@ -717,7 +717,7 @@ describe('setImageProperties', () => {
   it('rejects unknown fields', () => {
     const editor = createEditor(imageDoc())
     const outcome = executeOps(editor, [
-      { op: 'setImageProperties', target: { nodeType: 'image' }, align: 'center', rotation: 90 },
+      { op: 'setImageProperties', target: { nodeType: 'image' }, align: 'center', brightness: 10 },
     ])
     expect(outcome.ok).toBe(false)
     expect(outcome.error).toContain('unknown field')

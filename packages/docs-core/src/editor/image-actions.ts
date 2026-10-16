@@ -14,6 +14,71 @@ export async function imageSizeOf(dataUrl: string): Promise<{ width: number; hei
   })
 }
 
+/**
+ * Attrs that put new bytes into an existing picture block (Change Picture, Crop,
+ * Remove Background). The display width stays, the height follows the new aspect
+ * ratio. An opened picture keeps its drawing XML (wrap, position, docxIndex) and
+ * swaps only the media bytes on save; a new one rebuilds its genImage.
+ */
+export function replacedPictureAttrs(
+  attrs: Record<string, unknown>,
+  image: { base64: string; mime: 'image/png' | 'image/jpeg' | 'image/gif' },
+  natural: { width: number; height: number },
+): Record<string, unknown> {
+  const currentW = Number(attrs.imageWidthPx) || Math.min(natural.width, MAX_IMAGE_WIDTH_PX)
+  const width = Math.max(1, Math.round(currentW))
+  const height = Math.max(1, Math.round((currentW * natural.height) / natural.width))
+  const isOriginal = attrs.docxIndex !== null && attrs.docxIndex !== undefined
+  return {
+    imageDataUrl: `data:${image.mime};base64,${image.base64}`,
+    imageWidthPx: width,
+    imageHeightPx: height,
+    imageCrop: null,
+    imageFillRect: null,
+    ...(isOriginal
+      ? { imageReplace: { base64: image.base64, mime: image.mime } }
+      : // a fresh genImage: an SVG twin or other payload of the old bytes must not survive
+        { genImage: { base64: image.base64, mime: image.mime, widthPx: width, heightPx: height } }),
+  }
+}
+
+/** Crop fractions of the source picture: left/top/right/bottom edges, 0-1, left < right, top < bottom. */
+export interface CropRect {
+  l: number
+  t: number
+  r: number
+  b: number
+}
+
+/** The Crop dialog's raster crop: the kept part of `image` re-encoded (JPEG stays JPEG, others PNG). */
+export function cropImageDataUrl(image: HTMLImageElement, crop: CropRect, sourceDataUrl: string) {
+  const width = image.naturalWidth
+  const height = image.naturalHeight
+  const sx = Math.round(crop.l * width)
+  const sy = Math.round(crop.t * height)
+  const sw = Math.max(1, Math.round((crop.r - crop.l) * width))
+  const sh = Math.max(1, Math.round((crop.b - crop.t) * height))
+  const canvas = document.createElement('canvas')
+  canvas.width = sw
+  canvas.height = sh
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Canvas unavailable')
+  context.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh)
+  return /^data:image\/jpeg/.test(sourceDataUrl)
+    ? canvas.toDataURL('image/jpeg', 0.92)
+    : canvas.toDataURL('image/png')
+}
+
+/** Load a data URL into an image element (for cropImageDataUrl). */
+export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('Failed to read image'))
+    img.src = dataUrl
+  })
+}
+
 /** Insert an inline image from a dataURL at the cursor (shared by paste/dialog; size scaled to content width) */
 export async function insertImageFromDataUrl(
   editor: Editor,

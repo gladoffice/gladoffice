@@ -81,6 +81,13 @@ export const fr = {
   aiSumSetPageSetup: 'Mise en page mise à jour',
   aiSumInsertSectionBreak: 'Saut de section inséré',
   aiSumApplyCommands: 'Appliquer des commandes de mise en forme',
+  aiSumFindText: 'Recherche effectuée dans le document',
+  aiSumTrackChangesOn: 'Suivi des modifications activé',
+  aiSumTrackChangesOff: 'Suivi des modifications désactivé',
+  aiSumReplacePicture: 'Image remplacée',
+  aiSumCropPicture: 'Image rognée',
+  aiSumInsertBreak: 'Saut inséré',
+  aiSumSetDesign: 'Création mise à jour',
   aiCmdNone: "Aucun bloc correspondant ; le document n'a pas été modifié.",
   aiCmdNoneSkipped:
     "Aucun bloc modifiable ; le document n'a pas été modifié ({count} blocs protégés ignorés — les tableaux/images ne peuvent pas être modifiés par des commandes de style).",

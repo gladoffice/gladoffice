@@ -79,6 +79,13 @@ export const th = {
   aiSumSetPageSetup: 'อัปเดตการตั้งค่าหน้าแล้ว',
   aiSumInsertSectionBreak: 'แทรกตัวแบ่งส่วนแล้ว',
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
+  aiSumFindText: 'ค้นหาในเอกสารแล้ว',
+  aiSumTrackChangesOn: 'เปิดการติดตามการเปลี่ยนแปลงแล้ว',
+  aiSumTrackChangesOff: 'ปิดการติดตามการเปลี่ยนแปลงแล้ว',
+  aiSumReplacePicture: 'แทนที่รูปภาพแล้ว',
+  aiSumCropPicture: 'ครอบตัดรูปภาพแล้ว',
+  aiSumInsertBreak: 'แทรกตัวแบ่งแล้ว',
+  aiSumSetDesign: 'อัปเดตการออกแบบแล้ว',
   aiCmdNone: 'ไม่พบบล็อกที่ต้องแก้ไข เอกสารไม่มีการเปลี่ยนแปลง',
   aiCmdNoneSkipped:
     'ไม่มีบล็อกที่แก้ไขได้ เอกสารไม่มีการเปลี่ยนแปลง (ข้ามบล็อกที่ได้รับการป้องกัน {count} บล็อก ตาราง/รูปภาพไม่สามารถแก้ไขด้วยคำสั่งสไตล์ได้)',

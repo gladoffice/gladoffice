@@ -65,6 +65,59 @@ needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has
 `openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
 
+## Editor commands as tools (2026-10-17)
+
+Everything the Docs UI can do should be reachable by the agent through the same catalog
+(`AGENT_TOOLS` and the `apply_ops` op registry), so the in-app dock and an outside
+harness call the same tools. Each addition runs the UI's own command or store setter:
+
+- `find_text {query, mode?, matchCase?, wholeWord?, maxResults?}` (read): the Find panel
+  engine (`editor/find.ts`: literal, Word wildcards, regex). It lists each match's block
+  index, table cell (row, col), character offset in its paragraph, per-block occurrence
+  and context, and changes nothing, so it also runs on a read-only document. Headers,
+  footers, notes, text boxes and protected blocks are not searched, as in the Find panel.
+- `set_track_changes {on}`: the document's Track Changes mode (Review › Track Changes,
+  the status bar button), through the controller's own setter. A document protected for
+  tracked changes refuses `on: false`. The mode is not document content: it switches at
+  once, even while the call is still being prepared, and Undo run leaves it alone. AI
+  edits follow it unless the user overrode AI tracking in the panel.
+- Pictures: `setImageProperties` takes `rotation`, `flipH`, `flipV` and `wrap` (the attrs
+  the Picture tab writes); `crop_picture {blockIndex, left?, top?, right?, bottom?}` runs
+  the Crop dialog's raster crop; `replace_picture {blockIndex, url}` is Change Picture.
+  Both share `replacedPictureAttrs` with the dialogs (`editor/image-actions.ts`): an
+  opened picture keeps its drawing (wrap, position) and swaps only its bytes on save.
+  `replace_picture.url` follows the picture rule above: `attachment:ID` of the run only.
+  Alt text of an existing picture has no UI command or save path yet and is not offered.
+- `setLink` (apply_ops): the link mark the link dialog writes (`href`, `tooltip`) on
+  found text, a whole target or the selected characters; `linkedTo` addresses existing
+  links by address; `url: null` removes the whole link run, as Remove Hyperlink does.
+  Addresses pass `safeLinkHref` (http, https, mailto, `#bookmark`).
+- Tables (apply_ops): `setTableLayout {autoFit?, distributeColumns?, columns?,
+repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirection` and
+  `margins` run the Layout tab's commands (`setTableAutoFit`,
+  `distributeSelectedColumns`, `setRowProps`, `splitTableAtSelection`, `setCellProps`)
+  on a cell selection of the batch document. AutoFit and Distribute use the text width of
+  the table's section. Distribute Rows measures rendered rows and is not offered.
+- `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
+  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone.
+- `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
+  wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
+  Track Changes recorder on for tracked runs.
+- `set_design {pageColor?, theme?, themeFonts?, themeColors?}`: the Design tab's Page
+  Color and theme presets (by English name) through the same document stores, so Undo
+  run reverts them with the body. `set_page_setup` takes `pageBorder` (Design › Page
+  Borders on/off).
+- `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
+
+Captions and cross-references are already covered by `insertField` (SEQ, REF) and
+`insertBookmark`. Not offered yet: numbering restart and Set Numbering Value (their
+pending definitions live in editor storage the staged preparation cannot carry to the
+live editor), shapes, Distribute Rows and alt text of existing pictures.
+
+`insert_image` (download a URL) stays CLI-only: in the app, pictures come only from run
+attachments, because a browser fetch of a model-chosen URL is a third-party request the
+user did not make (AGENTS.md) and most image hosts refuse cross-origin reads anyway.
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext
@@ -136,6 +189,22 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `batch capture resolves live anchors bottom-up and preserves queue-order echo without consuming`
 - `the queue port publishes live and orphaned items and consumes only unchanged accepted entries`
 - `the real shared loop applies canonical Docs tools and undoes its whole run`
+- `the Docs agent prompt names only catalog tools`,
+  `Docs tool descriptions name only catalog tools (no deleted hosted tools)`
+- `lists matches with block indexes, table cells and occurrences without editing`
+- `set_track_changes switches the document's Track Changes mode outside the run's undo`
+- `setImageProperties rotates, flips and wraps like the Picture tab, and Undo run restores`
+- `replace_picture swaps the bytes of an opened picture from a run attachment`
+- `crop_picture cuts the picture like the Crop dialog and Undo run restores it`
+- `setLink adds, retargets and removes links like the link dialog, and Undo run restores`
+- `setTableLayout runs AutoFit, Distribute Columns and Repeat Header Rows, and Undo run restores`
+- `setTableCellFormat sets text direction and cell margins with the Layout tab commands`
+- `splitTable splits like Layout › Split Table`
+- `rewrites case like Home › Change Case, keeping formatting, and Undo run restores`,
+  `a partial selection changes only the selected characters`
+- `runs the Breaks commands at a spot in a paragraph, and Undo run restores`
+- `set_design and set_page_setup pageBorder write the Design tab state in the run undo`
+- `setParagraphFormat dropCap stores what Insert › Drop Cap stores`
 - `one shared batch run keeps ordered display text separate from canonical execution instructions`
 
 Shared panel mount, queue/preset launch UI, trusted attachment/writer injection

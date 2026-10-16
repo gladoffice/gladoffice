@@ -79,6 +79,13 @@ export const ar = {
   aiSumSetPageSetup: 'تم تحديث إعداد الصفحة',
   aiSumInsertSectionBreak: 'تم إدراج فاصل مقطعي',
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
+  aiSumFindText: 'تم البحث في المستند',
+  aiSumTrackChangesOn: 'تم تشغيل تعقب التغييرات',
+  aiSumTrackChangesOff: 'تم إيقاف تعقب التغييرات',
+  aiSumReplacePicture: 'تم استبدال الصورة',
+  aiSumCropPicture: 'تم اقتصاص الصورة',
+  aiSumInsertBreak: 'تم إدراج فاصل',
+  aiSumSetDesign: 'تم تحديث التصميم',
   aiCmdNone: 'لا توجد كتل مطابقة؛ لم يتغير المستند.',
   aiCmdNoneSkipped:
     'لا توجد كتل قابلة للتعديل؛ لم يتغير المستند (تم تخطي {count} كتلة محمية — لا يمكن تعديل الجداول/الصور بأوامر الأنماط).',

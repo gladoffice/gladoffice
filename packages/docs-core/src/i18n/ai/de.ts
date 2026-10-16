@@ -81,6 +81,13 @@ export const de = {
   aiSumSetPageSetup: 'Seiteneinrichtung aktualisiert',
   aiSumInsertSectionBreak: 'Abschnittsumbruch eingefügt',
   aiSumApplyCommands: 'Formatierungsbefehle anwenden',
+  aiSumFindText: 'Dokument durchsucht',
+  aiSumTrackChangesOn: 'Änderungen nachverfolgen eingeschaltet',
+  aiSumTrackChangesOff: 'Änderungen nachverfolgen ausgeschaltet',
+  aiSumReplacePicture: 'Bild ersetzt',
+  aiSumCropPicture: 'Bild zugeschnitten',
+  aiSumInsertBreak: 'Umbruch eingefügt',
+  aiSumSetDesign: 'Entwurf aktualisiert',
   aiCmdNone: 'Keine passenden Blöcke gefunden; das Dokument wurde nicht geändert.',
   aiCmdNoneSkipped:
     'Keine bearbeitbaren Blöcke; das Dokument wurde nicht geändert ({count} geschützte Blöcke übersprungen — Tabellen/Bilder können nicht per Formatbefehl geändert werden).',

@@ -81,6 +81,13 @@ export const it = {
   aiSumSetPageSetup: 'Impostazioni pagina aggiornate',
   aiSumInsertSectionBreak: 'Interruzione di sezione inserita',
   aiSumApplyCommands: 'Applica comandi di formattazione',
+  aiSumFindText: 'Ricerca eseguita nel documento',
+  aiSumTrackChangesOn: 'Revisioni attivate',
+  aiSumTrackChangesOff: 'Revisioni disattivate',
+  aiSumReplacePicture: 'Immagine sostituita',
+  aiSumCropPicture: 'Immagine ritagliata',
+  aiSumInsertBreak: 'Interruzione inserita',
+  aiSumSetDesign: 'Progettazione aggiornata',
   aiCmdNone: 'Nessun blocco corrispondente; il documento non è stato modificato.',
   aiCmdNoneSkipped:
     'Nessun blocco modificabile; il documento non è stato modificato ({count} blocchi protetti ignorati — tabelle/immagini non possono essere modificate con comandi di stile).',

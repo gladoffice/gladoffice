@@ -80,6 +80,13 @@ export const pl = {
   aiSumSetPageSetup: 'Zaktualizowano ustawienia strony',
   aiSumInsertSectionBreak: 'Wstawiono podział sekcji',
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
+  aiSumFindText: 'Przeszukano dokument',
+  aiSumTrackChangesOn: 'Włączono śledzenie zmian',
+  aiSumTrackChangesOff: 'Wyłączono śledzenie zmian',
+  aiSumReplacePicture: 'Zastąpiono obraz',
+  aiSumCropPicture: 'Przycięto obraz',
+  aiSumInsertBreak: 'Wstawiono podział',
+  aiSumSetDesign: 'Zaktualizowano projekt',
   aiCmdNone: 'Brak pasujących bloków; dokument nie został zmieniony.',
   aiCmdNoneSkipped:
     'Brak bloków do edycji; dokument nie został zmieniony (pominięto chronione bloki: {count} — tabel/obrazów nie można zmieniać poleceniami stylu).',

@@ -81,6 +81,13 @@ export const es = {
   aiSumSetPageSetup: 'Configuración de página actualizada',
   aiSumInsertSectionBreak: 'Salto de sección insertado',
   aiSumApplyCommands: 'Aplicar comandos de formato',
+  aiSumFindText: 'Búsqueda realizada en el documento',
+  aiSumTrackChangesOn: 'Control de cambios activado',
+  aiSumTrackChangesOff: 'Control de cambios desactivado',
+  aiSumReplacePicture: 'Imagen reemplazada',
+  aiSumCropPicture: 'Imagen recortada',
+  aiSumInsertBreak: 'Salto insertado',
+  aiSumSetDesign: 'Diseño actualizado',
   aiCmdNone: 'No hay bloques coincidentes; el documento no se modificó.',
   aiCmdNoneSkipped:
     'No hay bloques editables; el documento no se modificó ({count} bloques protegidos omitidos: las tablas/imágenes no se pueden modificar con comandos de estilo).',

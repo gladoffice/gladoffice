@@ -79,6 +79,13 @@ export const he = {
   aiSumSetPageSetup: 'הגדרת העמוד עודכנה',
   aiSumInsertSectionBreak: 'מעבר מקטע הוסף',
   aiSumApplyCommands: 'החלת פקודות עיצוב',
+  aiSumFindText: 'בוצע חיפוש במסמך',
+  aiSumTrackChangesOn: 'מעקב אחר שינויים הופעל',
+  aiSumTrackChangesOff: 'מעקב אחר שינויים כובה',
+  aiSumReplacePicture: 'התמונה הוחלפה',
+  aiSumCropPicture: 'התמונה נחתכה',
+  aiSumInsertBreak: 'מעבר הוסף',
+  aiSumSetDesign: 'העיצוב עודכן',
   aiCmdNone: 'לא נמצאו בלוקים מתאימים; המסמך לא שונה.',
   aiCmdNoneSkipped:
     'אין בלוקים הניתנים לעריכה; המסמך לא שונה (דולגו {count} בלוקים מוגנים — טבלאות/תמונות אינן ניתנות לשינוי בפקודות סגנון).',

@@ -80,6 +80,13 @@ export const cs = {
   aiSumSetPageSetup: 'Nastavení stránky aktualizováno',
   aiSumInsertSectionBreak: 'Vložen konec oddílu',
   aiSumApplyCommands: 'Použít příkazy formátování',
+  aiSumFindText: 'Dokument prohledán',
+  aiSumTrackChangesOn: 'Sledování změn zapnuto',
+  aiSumTrackChangesOff: 'Sledování změn vypnuto',
+  aiSumReplacePicture: 'Obrázek nahrazen',
+  aiSumCropPicture: 'Obrázek oříznut',
+  aiSumInsertBreak: 'Vložen zlom',
+  aiSumSetDesign: 'Návrh aktualizován',
   aiCmdNone: 'Žádné odpovídající bloky; dokument nebyl změněn.',
   aiCmdNoneSkipped:
     'Žádné upravitelné bloky; dokument nebyl změněn (přeskočeno chráněných bloků: {count} – tabulky/obrázky nelze měnit příkazy stylů).',

@@ -40,6 +40,7 @@ export interface AiSectionState {
     gutter: number
   }
   columns: { count: number; spacing: number }
+  pageBorder?: boolean
   titlePg: boolean
   startType: SectionStartType
   pageNumberStart?: number
@@ -141,6 +142,7 @@ export function describeSection(
       gutter,
     },
     columns: { count: s.columns, spacing: s.colSpace ?? 720 },
+    ...(s.pageBorder ? { pageBorder: true } : {}),
     titlePg: info.titlePg,
     startType: info.startType,
     ...(info.pageNumberStart !== undefined ? { pageNumberStart: info.pageNumberStart } : {}),
@@ -157,6 +159,7 @@ export function sectionLine(s: AiSectionState): string {
   ]
   if (m.gutter) parts.push(`gutter ${cm(m.gutter)}`)
   if (s.columns.count > 1) parts.push(`${s.columns.count} columns`)
+  if (s.pageBorder) parts.push('page border')
   if (s.titlePg) parts.push('different first page')
   if (s.pageNumberStart !== undefined) parts.push(`page numbers start at ${s.pageNumberStart}`)
   if (s.pageNumberFormat) parts.push(`number format ${s.pageNumberFormat}`)
@@ -204,7 +207,7 @@ const LENGTH_HINT = 'a number of twips or a string with a unit: "2.54cm", "1in",
 export const PAGE_SETUP_TOOL: AgentToolDef = {
   name: 'set_page_setup',
   description:
-    'Change paper size, orientation, margins, text columns, the different-first-page flag or page numbering of the document or of one section (the message context lists the sections). ' +
+    'Change paper size, orientation, margins, text columns, page borders, the different-first-page flag or page numbering of the document or of one section (the message context lists the sections). ' +
     'Only the fields given change. Lengths take a unit suffix (cm, mm, in, pt) or twips. Setting the orientation alone swaps the current width and height.',
   inputSchema: {
     type: 'object',
@@ -256,6 +259,11 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
       titlePg: {
         type: 'boolean',
         description: 'different first page (own header/footer on the first page of the section)',
+      },
+      pageBorder: {
+        type: 'boolean',
+        description:
+          'Design › Page Borders: true = a single-line box around every page, false = none',
       },
       pageNumberStart: {
         type: ['integer', 'null'],
@@ -438,6 +446,11 @@ export function resolvePageSetup(
       colWidths,
     },
   }
+  if (input.pageBorder !== undefined) {
+    if (typeof input.pageBorder !== 'boolean') return { error: 'pageBorder must be true or false' }
+    out.settings.pageBorder = input.pageBorder
+    touched = true
+  }
   if (input.titlePg !== undefined) {
     if (typeof input.titlePg !== 'boolean') return { error: 'titlePg must be true or false' }
     out.titlePg = input.titlePg
@@ -464,7 +477,7 @@ export function resolvePageSetup(
   if (!touched) {
     return {
       error:
-        'nothing to change: give paper, width/height, orientation, margins, columns, titlePg or page numbering',
+        'nothing to change: give paper, width/height, orientation, margins, columns, pageBorder, titlePg or page numbering',
     }
   }
   return out
