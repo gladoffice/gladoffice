@@ -71,4 +71,28 @@ describe('background graphics', () => {
     expect(back.pages[0]!.elements.filter((e) => e.master)).toHaveLength(0)
     expect(back.pages[1]!.elements.filter((e) => e.master)).toHaveLength(1)
   })
+
+  it('a deleted master graphic stays deleted on a slide that says showMasterSp="1"', async () => {
+    const zip = unzipSync(await deckWithMasterShape())
+    for (const [name, attr] of [
+      ['ppt/slides/slide1.xml', 'showMasterSp="1"'],
+      ['ppt/slides/slide2.xml', "showMasterSp='true'"],
+    ] as const)
+      zip[name] = strToU8(strFromU8(zip[name]!).replace(/<p:sld\b/, `<p:sld ${attr}`))
+    const original = zipSync(zip)
+    const { doc, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+    // the user unlocks the master graphic and deletes it, on both slides
+    for (const page of doc.pages) page.elements = page.elements.filter((e) => !e.master)
+
+    const { bytes } = await savePptxOnto(doc, base)
+    for (const slide of (await openPptx(bytes)).deck.slides) {
+      const open = /<p:sld\b[^>]*>/.exec(slide.bodyPrefix)![0]
+      expect(open.match(/showMasterSp=/g)).toHaveLength(1)
+      expect(open).toContain('showMasterSp="0"')
+    }
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages.map((p) => p.elements.filter((e) => e.master).length)).toEqual([0, 0])
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+  })
 })

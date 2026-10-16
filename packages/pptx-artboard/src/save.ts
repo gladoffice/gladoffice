@@ -32,6 +32,7 @@ import {
   setSlideHidden,
   setSlideNotes,
   setElementLink,
+  setSlideBgGraphicsHidden,
   type GroupElement as PptxGroup,
   type OpenedPptx,
   type SlideElement,
@@ -311,15 +312,9 @@ export async function savePptxOnto(
       // a changed element's original goes once its new version is written (below)
       if (!onPage.has(el.id)) remove(mapped)
     }
-    if (decorationsChanged) {
-      // the master's shapes no longer fit: hide them and write the slide's own copies
-      const live = opened.deck.slides[index]!
-      live.bodyPrefix = live.bodyPrefix.replace(
-        /<p:sld\b(?![^>]*showMasterSp)/,
-        '<p:sld showMasterSp="0"',
-      )
-      live.structureDirty = true
-    }
+    // the master's shapes no longer fit: hide them (whatever the slide said before) and
+    // write the slide's own copies
+    if (decorationsChanged) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))

@@ -470,8 +470,10 @@ picture cannot load`. Every object kept this way is in the save's
 front survives the save`, `sending an unchanged object to the back survives the save`,
      `a new stacking order and a changed object both survive the save`.
   4. Decorations are never written while unchanged (the master draws them). If one is
-     changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
-     are written as ordinary shapes.
+     changed or deleted, the slide gets `showMasterSp="0"` (replacing any value it had,
+     such as an explicit `"1"`) and its remaining decorations are written as ordinary
+     shapes. Acceptance: `a deleted master graphic stays deleted on a slide that says
+showMasterSp="1"`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
