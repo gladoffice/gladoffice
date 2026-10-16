@@ -430,7 +430,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             )
               throw new Error('The editor uses a reserved attachment tool name.')
             state.context = context
-            run.workspace = await options.workspace?.().catch(() => undefined)
+            const workspace = await options.workspace?.().catch(() => undefined)
+            if (workspace) run.workspace = workspace
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
