@@ -1503,7 +1503,7 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
 - **New slide with a layout:** the New slide button's menu shows the deck's layouts; the
   new page gets the layout's placeholders, empty, above its background graphics, as
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
-  already has (what the import gave it), else of the master's shapes (unless the layout
+  shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
   boxes (a slide shows those only in boxes of its own).
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
@@ -1512,8 +1512,9 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   one's (hidden ones stay hidden).
 - **Acceptance (background graphics):** `New Slide gives the slide the master and layout
 graphics, not the date box`, `New Slide copies the graphics a slide on that layout
-already has`, `Change Layout gives the slide the new layout graphics, hidden ones
-staying hidden`, `Paste gives a slide the graphics of the layout it lands on`
+already has`, `New Slide ignores a slide on that layout that shows no background
+graphics`, `Change Layout gives the slide the new layout graphics, hidden ones staying
+hidden`, `Paste gives a slide the graphics of the layout it lands on`
   (`packages/artboard/src/store/slides.test.ts`).
 - **Prompts:** an empty placeholder shows its prompt ("Click to add title") in grey on the
   canvas only; thumbnails, the show and every export leave it out. A click on an empty

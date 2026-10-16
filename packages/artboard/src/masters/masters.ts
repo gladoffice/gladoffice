@@ -124,9 +124,9 @@ const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
 
 /**
  * The background graphics a slide on `layout` shows, as its own `master` copies (new ids)
- * for New Slide and Change Layout: those a slide on that layout already has (what the
- * import gave it, docs/spec/pptx-mapping.md), else the shapes of the master and of the
- * layout page. Undefined when the deck says nothing of that layout.
+ * for New Slide and Change Layout: those a slide on that layout shows (what the import
+ * gave it, docs/spec/pptx-mapping.md), else the shapes of the master and of the layout
+ * page. Undefined when the deck says nothing of that layout.
  */
 export function masterGraphicsFor(
   doc: ArtboardDocument,
@@ -134,8 +134,12 @@ export function masterGraphicsFor(
 ): CanvasElement[] | undefined {
   const copies = (els: CanvasElement[]) =>
     els.map((el): CanvasElement => ({ ...cloneElement(el), locked: true, master: true }))
+  // a slide that hides them (or hid them, saved: showMasterSp="0") shows nothing to copy
   const shown = doc.pages.find(
-    (p) => p.layout === layout && !p.elements.some((el) => el.master && el.hidden),
+    (p) =>
+      p.layout === layout &&
+      p.elements.some((el) => el.master) &&
+      !p.elements.some((el) => el.master && el.hidden),
   )
   if (shown) return copies(shown.elements.filter((el) => el.master))
   const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout)

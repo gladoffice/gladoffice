@@ -256,6 +256,18 @@ describe('background graphics of a new or relaid slide', () => {
     expect(editor.page.elements[0]!.id).not.toBe(doc.pages[0]!.elements[0]!.id)
   })
 
+  it('New Slide ignores a slide on that layout that shows no background graphics', () => {
+    // a slide that hides them (showMasterSp="0") imports with none
+    const doc = deck()
+    doc.pages[0]!.layout = 'title'
+    editor.loadDoc(doc)
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(graphics()).toEqual([
+      ['#ff0000', true, false],
+      ['#00ff00', true, false],
+    ])
+  })
+
   it('Paste gives a slide the graphics of the layout it lands on', () => {
     const other = createDocument({ width: 1920, height: 1080 })
     other.layouts = [{ id: 'theirs', name: 'Title Slide', placeholders: [] }]
