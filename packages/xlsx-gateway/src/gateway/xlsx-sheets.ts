@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
+import { isUnmodeledDefinedName } from './xlsx-defined-names'
 
 /// '>' is legal inside XML attribute values (sheet names can carry it), so
 /// element scans consume quoted runs atomically instead of using [^>]*.
@@ -235,13 +238,26 @@ export function sanitizeClonedWorksheetXml(worksheetXml: string): string {
   )
 }
 
-/// Excel clones sheet-scoped defined names when copying a sheet; this save
-/// path does not yet, and silently diverging (formulas on the copy resolving
-/// to a workbook-level name or #NAME?) is worse than refusing.
-export function assertNoSheetScopedDefinedNames(workbookXml: string, sourceName: string): void {
+/// Excel clones sheet-scoped defined names when copying a sheet. The plan
+/// clones the ones the editor never models (`_xlnm._FilterDatabase`, print
+/// areas and titles, hidden names; see applySheetPlanToWorkbookXml). A
+/// modeled name's clone would be dropped by the next defined-name save, which
+/// rewrites every modeled name from the editor's model; silently diverging
+/// (formulas on the copy resolving to a workbook-level name or #NAME?) is
+/// worse than refusing.
+export function assertCloneableSheetScopedDefinedNames(
+  workbookXml: string,
+  sourceName: string,
+): void {
   const index = parseSheetElements(workbookXml).findIndex((sheet) => sheet.name === sourceName)
   if (index < 0) throw new SheetEditError(`Sheet "${sourceName}" was not found in the workbook.`)
-  if (new RegExp(`<definedName\\b[^>]*?\\blocalSheetId="${index}"`).test(workbookXml)) {
+  for (const match of workbookXml.matchAll(
+    new RegExp(
+      `<definedName\\b${TAG_ATTRIBUTES}\\blocalSheetId="${index}"${TAG_ATTRIBUTES}/?>`,
+      'g',
+    ),
+  )) {
+    if (isUnmodeledDefinedName(match[0])) continue
     throw new SheetEditError(
       `Sheet "${sourceName}" has sheet-scoped defined names — duplicating it is ` +
         'not supported yet.',
@@ -339,8 +355,8 @@ export function nextFreeRelationshipIds(relationshipsXml: string, count: number)
 
 /// Rebuilds workbook.xml for the plan: sheet elements renamed / added /
 /// removed and re-assembled in the final order, definedName localSheetId
-/// scopes renumbered (or dropped with their sheet), and the active tab
-/// clamped to a surviving visible sheet.
+/// scopes renumbered (or dropped with their sheet) and cloned onto
+/// duplicates, and the active tab clamped to a surviving visible sheet.
 export function applySheetPlanToWorkbookXml(
   workbookXml: string,
   plan: SheetEditPlan,
@@ -399,12 +415,41 @@ export function applySheetPlanToWorkbookXml(
     if (originalName === undefined || removedSet.has(originalName)) return null
     return plan.order.indexOf(renameByOriginal.get(originalName) ?? originalName)
   }
+  // Like Excel's Move or Copy, each duplicate gets its own copy of the
+  // source's scoped names, re-pointed from the source to the copy (the
+  // caller has already refused names it cannot clone). Bodies already carry
+  // this save's renames, so the source is matched by its final name.
+  const copiesBySource = new Map<string, string[]>()
+  for (const addition of plan.additions) {
+    if (addition.sourceSheetName === undefined) continue
+    const copies = copiesBySource.get(addition.sourceSheetName) ?? []
+    copies.push(addition.name)
+    copiesBySource.set(addition.sourceSheetName, copies)
+  }
   result = result.replace(
-    /<definedName\b[^>]*?\blocalSheetId="([0-9]+)"[^>]*>[\s\S]*?<\/definedName>/g,
-    (full, localId: string) => {
+    new RegExp(
+      `<definedName\\b(${TAG_ATTRIBUTES})\\blocalSheetId="([0-9]+)"(${TAG_ATTRIBUTES})` +
+        '(?:/>|>([\\s\\S]*?)</definedName>)',
+      'g',
+    ),
+    (_full, before: string, localId: string, after: string, body: string | undefined) => {
+      const element = (index: number, text: string | undefined): string =>
+        `<definedName${before}localSheetId="${index}"${after}` +
+        (text === undefined ? '/>' : `>${text}</definedName>`)
       const mapped = oldIndexToNew(Number(localId))
-      if (mapped === null) return ''
-      return full.replace(/\blocalSheetId="[0-9]+"/, () => `localSheetId="${mapped}"`)
+      const kept = mapped === null ? '' : element(mapped, body)
+      const sourceName = originalNames[Number(localId)]
+      if (sourceName === undefined) return kept
+      const finalSourceName = renameByOriginal.get(sourceName) ?? sourceName
+      const clones = (copiesBySource.get(sourceName) ?? []).map((copyName) =>
+        element(
+          plan.order.indexOf(copyName),
+          body === undefined
+            ? undefined
+            : escapeXmlText(renameSheetInFormula(decodeEntities(body), finalSourceName, copyName)),
+        ),
+      )
+      return kept + clones.join('')
     },
   )
   result = result.replace(/<definedNames>\s*<\/definedNames>/, '')
