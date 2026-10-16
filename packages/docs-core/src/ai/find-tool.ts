@@ -20,7 +20,7 @@ import {
 export const FIND_TEXT_TOOL: AgentToolDef = {
   name: 'find_text',
   description:
-    'Search the document body like the Find panel and list the matches: block index, table cell (when the match is inside a table), character offset in the paragraph, which occurrence of that text it is within the block, and the surrounding words. Read-only: it never changes the document. Use it to locate passages before editing, commenting or styling them; findReplace / setMatchedFont in apply_ops do the edits. Headers, footers, notes, text boxes and protected blocks (pictures, fields, charts) are not searched.',
+    'Search the document body like the Find panel and list the matches: block index, table cell (when the match is inside a table), character offset in the paragraph (a picture, field or line break counts as one character), which occurrence of that text it is within the block, and the surrounding words. Read-only: it never changes the document. Use it to locate passages before editing, commenting or styling them; findReplace / setMatchedFont in apply_ops do the edits. Headers, footers, notes, text boxes and protected blocks (pictures, fields, charts) are not searched.',
   inputSchema: {
     type: 'object',
     properties: {

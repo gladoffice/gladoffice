@@ -1269,7 +1269,7 @@ register({
 register({
   name: 'setLink',
   signature:
-    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?, linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per block), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
+    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?, linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per paragraph), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
   keys: ['url', 'text', 'matchCase', 'linkedTo', 'occurrence', 'tooltip'],
   target: 'optional',
   validate(op, where) {
