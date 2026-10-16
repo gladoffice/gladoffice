@@ -6,6 +6,7 @@
  * through the editor's own undoable operations and undoes a run with the editor's
  * own history. Imported as `@gladoffice/platform/agent-surface`.
  */
+import { boundToolImages, imagesLeftOut } from '@gladoffice/agent-core'
 import type {
   AgentContext,
   AgentDomain,
@@ -82,6 +83,18 @@ function failure<T>(error: unknown): Reply<T> {
   return error instanceof AgentSurfaceError
     ? fail(error.code, error.message)
     : fail('invalid', GENERIC)
+}
+
+/** A result whose pictures fit the RPC and the providers (docs/spec/agent-rpc.md). */
+function bounded(execution: ToolExecution): ToolExecution {
+  if (execution.images === undefined) return execution
+  const { images, omitted } = boundToolImages(execution.images)
+  const { images: _images, ...rest } = execution
+  return {
+    ...rest,
+    ...(images.length ? { images } : {}),
+    ...(omitted ? { output: `${execution.output}\n${imagesLeftOut(omitted)}` } : {}),
+  }
 }
 
 export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSurface<S> {
@@ -191,7 +204,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
               isError: true,
               summary: 'Rejected',
             })
-          return ok(await host.execute(structuredClone(call), run))
+          return ok(bounded(await host.execute(structuredClone(call), run)))
         } catch (error) {
           return failure(error)
         }

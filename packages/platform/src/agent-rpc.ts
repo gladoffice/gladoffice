@@ -24,6 +24,11 @@ export interface AgentRpcResponse {
 }
 
 const MAX_BYTES = 1024 * 1024
+/**
+ * Replies carry tool pictures (a render: at most 8 MiB of base64, agent-core
+ * `MAX_TOOL_IMAGES_BASE64`) besides bounded text; anything larger is refused.
+ */
+export const MAX_REPLY_BYTES = 12 * 1024 * 1024
 const CODES: readonly AgentErrorCode[] = [
   'invalid',
   'unsupported',
@@ -46,16 +51,20 @@ const record = (value: unknown): value is Record<string, unknown> => {
 }
 const id = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256
-/** A plain JSON object of at most 1 MiB. */
-function plain(value: unknown): value is Record<string, unknown> {
-  if (!record(value)) return false
+/** Whether `value` encodes as JSON within `max` UTF-8 bytes. */
+function fits(value: unknown, max: number): boolean {
   try {
     const encoded = JSON.stringify(value)
-    return encoded.length <= MAX_BYTES && new TextEncoder().encode(encoded).length <= MAX_BYTES
+    return encoded.length <= max && new TextEncoder().encode(encoded).length <= max
   } catch {
     return false
   }
 }
+/** A plain JSON object of at most 1 MiB. */
+function plain(value: unknown): value is Record<string, unknown> {
+  return record(value) && fits(value, MAX_BYTES)
+}
+const TOO_LARGE = 'The editor reply is too large.'
 function validReply(value: unknown): value is Reply<unknown> {
   if (!record(value) || typeof value.ok !== 'boolean') return false
   if (value.ok) return 'value' in value
@@ -139,9 +148,11 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       if (message.sessionId !== options.sessionId || !id(message.requestId)) return true
       settle(
         message.requestId,
-        validReply(message.reply)
-          ? structuredClone(message.reply)
-          : failure('invalid', 'The editor returned an invalid reply.'),
+        !validReply(message.reply)
+          ? failure('invalid', 'The editor returned an invalid reply.')
+          : !fits(message.reply, MAX_REPLY_BYTES)
+            ? failure('invalid', TOO_LARGE)
+            : structuredClone(message.reply),
       )
       return true
     },
@@ -201,7 +212,8 @@ export function createAgentRpcServer(options: AgentRpcServerOptions): AgentRpcSe
     if (!surface || !handler) return failure('unsupported', 'This editor cannot do that.')
     try {
       const reply = await handler.call(surface, structuredClone(message.args))
-      return validReply(reply) ? structuredClone(reply) : failure('invalid', GENERIC)
+      if (!validReply(reply)) return failure('invalid', GENERIC)
+      return fits(reply, MAX_REPLY_BYTES) ? structuredClone(reply) : failure('invalid', TOO_LARGE)
     } catch {
       return failure('invalid', GENERIC)
     }
