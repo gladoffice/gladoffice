@@ -100,6 +100,12 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         }
       : {}),
     getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
+    pagePreview: {
+      get shown() {
+        return controller.showPagePreview
+      },
+      show: (shown: boolean) => controller.setShowPagePreview(shown),
+    },
     // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
     ...(context.openNew
       ? {
