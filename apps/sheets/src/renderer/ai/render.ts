@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The Sheets `render` tool (docs/spec/sheets-agent.md, Render): the grid as the user
+ * sees it (Univer's canvas with the floating charts and pictures over it), or the active
+ * sheet laid out as it prints (the Print and Export PDF pages).
+ */
+import { IRenderManagerService } from '@univerjs/engine-render'
+import type { AgentImage, ToolExecution } from '@gladoffice/platform'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import {
+  MAX_RENDER_PAGES,
+  bytesImage,
+  canvasImage,
+  fitCanvas,
+  renderRatio,
+  renderScale,
+  renderTool,
+} from '@gladoffice/platform/agent-render'
+import type { OpExecutorContext } from '../op-executor'
+import { sheetPrintPayload } from '../page-layout-actions'
+
+export const SHEETS_RENDER = renderTool(
+  'Picture of the active sheet. Without range or print: the grid as the user sees it now (the visible rows and columns, charts, pictures and the selection). range (A1 on the active sheet, e.g. A1:H40) or print: true lays it out as it prints, with its Page Layout settings, and returns up to 4 pages.',
+  {
+    range: {
+      type: 'string',
+      description: 'A1 range on the active sheet to lay out as printed, e.g. A1:H40',
+    },
+    print: {
+      type: 'boolean',
+      description: 'Lay out the active sheet (its print area, else its used range) as printed',
+    },
+  },
+)
+
+const A1_RANGE = /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}(:\$?[A-Z]{1,3}\$?[1-9]\d{0,6})?$/i
+
+export async function renderSheet(
+  ctx: OpExecutorContext,
+  input: Record<string, unknown>,
+): Promise<ToolExecution> {
+  const scale = renderScale(input)
+  const { range, print } = input
+  if (range !== undefined && (typeof range !== 'string' || !A1_RANGE.test(range.trim())))
+    throw new AgentSurfaceError('invalid', 'range must be an A1 range such as A1:H40.')
+  if (print !== undefined && typeof print !== 'boolean')
+    throw new AgentSurfaceError('invalid', 'print must be true or false.')
+  const worksheet = ctx.workbook.getActiveSheet()
+  if (!worksheet) throw new AgentSurfaceError('stale', 'No sheet is active.')
+  const name = worksheet.getSheetName()
+  if (range === undefined && !print) {
+    const canvas = fitCanvas(await visibleGrid(ctx), scale)
+    return {
+      output: `Rendered the visible grid of sheet "${name}" at ${canvas.width}×${canvas.height}.`,
+      summary: 'Rendered the grid',
+      images: [await canvasImage(canvas)],
+    }
+  }
+  return printedPages(
+    ctx,
+    worksheet,
+    name,
+    typeof range === 'string' ? range.trim() : undefined,
+    scale,
+  )
+}
+
+/** Univer's canvas, with the floating charts and pictures it shows drawn over it. */
+async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement> {
+  let grid: HTMLCanvasElement | undefined
+  try {
+    grid = ctx.runtime.univer
+      .__getInjector()
+      .get(IRenderManagerService)
+      .getRenderById(ctx.workbook.getId())
+      ?.engine.getCanvasElement()
+  } catch {
+    // no renderer: a workbook without a view
+  }
+  if (!grid || !grid.width || !grid.height)
+    throw new AgentSurfaceError('unsupported', 'The grid is not on screen.')
+  const out = document.createElement('canvas')
+  out.width = grid.width
+  out.height = grid.height
+  const context = out.getContext('2d')
+  if (!context) throw new AgentSurfaceError('unsupported', 'The grid could not be drawn.')
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, out.width, out.height)
+  context.drawImage(grid, 0, 0)
+  const bounds = grid.getBoundingClientRect()
+  const ratio = grid.width / Math.max(1, bounds.width)
+  const floats = Array.from(document.querySelectorAll<HTMLElement>('[data-print-visual]')).filter(
+    (node) => {
+      const box = node.getBoundingClientRect()
+      return (
+        box.width > 0 &&
+        box.right > bounds.left &&
+        box.left < bounds.right &&
+        box.bottom > bounds.top &&
+        box.top < bounds.bottom
+      )
+    },
+  )
+  if (floats.length) {
+    // loaded only when a render shows a chart or picture
+    const { domToCanvas } = await import('modern-screenshot')
+    for (const node of floats) {
+      const box = node.getBoundingClientRect()
+      const picture = await domToCanvas(node, { scale: ratio })
+      context.drawImage(
+        picture,
+        (box.left - bounds.left) * ratio,
+        (box.top - bounds.top) * ratio,
+        box.width * ratio,
+        box.height * ratio,
+      )
+    }
+  }
+  return out
+}
+
+/** The active sheet (or `range` of it) as print pages, the first MAX_RENDER_PAGES of them. */
+async function printedPages(
+  ctx: OpExecutorContext,
+  worksheet: NonNullable<ReturnType<OpExecutorContext['workbook']['getActiveSheet']>>,
+  name: string,
+  range: string | undefined,
+  scale: number,
+): Promise<ToolExecution> {
+  if (!ctx.state.flags.preloadComplete)
+    throw new AgentSurfaceError(
+      'busy',
+      'The workbook has not finished loading; render the visible grid or retry shortly.',
+    )
+  let payload
+  try {
+    payload = await sheetPrintPayload({}, worksheet, ctx.state, range ? [range] : undefined)
+  } catch (error) {
+    // PrintError: nothing to print, or too many cells
+    throw new AgentSurfaceError(
+      'invalid',
+      error instanceof Error ? error.message : 'The sheet could not be laid out.',
+    )
+  }
+  const [{ preparePrintFrame, removePrintFrame }, { domToForeignObjectSvg }, { pagePicture }] =
+    await Promise.all([
+      import('../../web/print-pages'),
+      import('modern-screenshot'),
+      import('@gladoffice/pdf-text'),
+    ])
+  const frame = await preparePrintFrame(payload)
+  try {
+    const pages = Array.from(
+      frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
+    )
+    const images: AgentImage[] = []
+    for (const page of pages.slice(0, MAX_RENDER_PAGES)) {
+      const { width, height } = page.getBoundingClientRect()
+      // the sandboxed frame decodes no pictures itself: pagePicture draws here
+      const jpeg = await pagePicture(
+        page,
+        await domToForeignObjectSvg(page),
+        renderRatio(width, height, scale),
+      )
+      images.push(bytesImage(jpeg, 'image/jpeg'))
+    }
+    const shown =
+      pages.length > MAX_RENDER_PAGES
+        ? `the first ${MAX_RENDER_PAGES} of ${pages.length} printed pages`
+        : `${pages.length} printed page(s)`
+    return {
+      output: `Rendered ${shown} of ${range ? `${range} on ` : ''}sheet "${name}".`,
+      summary: 'Rendered the print layout',
+      images,
+    }
+  } finally {
+    removePrintFrame()
+  }
+}

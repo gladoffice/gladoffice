@@ -39,7 +39,7 @@ import {
 } from './print-settings'
 import { settleVisualNodes, snapshotPrintVisuals } from './print-visuals'
 import { installedVisualFrames, type InstalledVisualFrame } from './WorkbookVisuals'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 /** The App refs/state the page-layout actions need; built fresh per call. */
 export interface PageLayoutContext {
@@ -363,6 +363,20 @@ async function activeSheetPrintPayload(
     return null
   }
   ctx.setMessage(messages.preparing)
+  return sheetPrintPayload(ctx, worksheet, state)
+}
+
+/// What laying a sheet out for print needs (the AI's render tool has no status line).
+export type PrintPayloadContext = Pick<PageLayoutContext, 'requestVisualInstall'>
+
+/// `worksheet` (the active one) laid out as print HTML with its Page Layout
+/// settings; `printAreas` replaces its print areas (A1 ranges).
+export async function sheetPrintPayload(
+  ctx: PrintPayloadContext,
+  worksheet: UniverWorksheet,
+  state: LazyWorkbookState | null,
+  printAreas?: readonly string[],
+): Promise<WorkbookExportPdfRequest> {
   const sheetId = worksheet.getSheetId()
   const journal = state?.editJournal.pageSetup.get(sheetId) ?? {}
   const fileSetup = state?.sheetFilePageSetups.get(sheetId) ?? null
@@ -383,7 +397,7 @@ async function activeSheetPrintPayload(
   const frames = await settledVisualFrames(ctx, state, sheetId)
   return buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
-    setup,
+    printAreas ? { ...setup, printAreas } : setup,
     `${baseName}.pdf`,
     worksheet.getSheetName(),
     pictures,
@@ -444,7 +458,7 @@ export async function handlePrint(ctx: PageLayoutContext): Promise<boolean> {
 /// of every visual that is not deleted; visuals without a frame never
 /// install, hence the timeout.
 async function settledVisualFrames(
-  ctx: PageLayoutContext,
+  ctx: PrintPayloadContext,
   state: LazyWorkbookState | null,
   sheetId: string,
 ): Promise<readonly InstalledVisualFrame[]> {

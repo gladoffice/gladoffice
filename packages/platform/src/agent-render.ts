@@ -102,7 +102,10 @@ const toBlob = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality))
 
 async function base64(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer())
+  return base64Bytes(new Uint8Array(await blob.arrayBuffer()))
+}
+
+function base64Bytes(bytes: Uint8Array): string {
   let binary = ''
   for (let i = 0; i < bytes.length; i += 0x8000)
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
@@ -135,6 +138,17 @@ export async function canvasImage(canvas: HTMLCanvasElement): Promise<AgentImage
     if (jpeg && jpeg.size <= budget) return { base64: await base64(jpeg), mime: 'image/jpeg' }
   }
   throw new AgentSurfaceError('unsupported', 'The picture could not be encoded.')
+}
+
+/** An encoded picture (PNG or JPEG bytes) as a tool picture. */
+export function bytesImage(bytes: Uint8Array, mime: 'image/png' | 'image/jpeg'): AgentImage {
+  const base64 = base64Bytes(bytes)
+  if (base64.length > MAX_TOOL_IMAGE_BASE64)
+    throw new AgentSurfaceError(
+      'unsupported',
+      'The picture is too large; render with a smaller scale.',
+    )
+  return { base64, mime }
 }
 
 /** RGBA pixels (a PDFium bitmap) as a tool picture. */
