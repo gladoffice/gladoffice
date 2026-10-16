@@ -46,6 +46,8 @@ describe('saving new slides onto the original', () => {
         if (e.type === 'group') reId(e.children)
       })
     reId(copy.elements)
+    // unlocked, they are still the master's (a .pptx has no lock)
+    for (const e of copy.elements) if (e.master) e.locked = false
     doc.pages.splice(2, 0, copy)
     const logos = async (bytes: Uint8Array) => {
       const slide = (await openPptx(bytes)).deck.slides[2]!

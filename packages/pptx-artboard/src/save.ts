@@ -151,10 +151,11 @@ function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
   opened.deck.size = { cx, cy }
 }
 
-/** A master graphic as slides compare it: without its ids, and a slide number or date
- * without the number or date it shows (each slide shows its own). */
+/** A master graphic as slides compare it: without its ids or what a .pptx does not hold
+ * (an unlocked one is the same graphic), and a slide number or date without the number or
+ * date it shows (each slide shows its own). */
 function graphic(el: CanvasElement): unknown {
-  const { id: _id, ...rest } = el
+  const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
   if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
   if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
   return rest
