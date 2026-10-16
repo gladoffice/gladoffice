@@ -6,7 +6,7 @@ import {
   type AgentRpcRequest,
   type AgentRpcResponse,
 } from '../src/agent-rpc'
-import type { AgentContext, AgentSurface, Reply } from '../src/agent'
+import type { AgentContext, AgentSurface, EditorControlPort, Reply } from '../src/agent'
 
 const context: AgentContext = {
   manifest: { domain: 'text', tools: [], systemPrompt: 'Edit text.' },
@@ -187,5 +187,29 @@ describe('agent RPC', () => {
       reply: { ok: true, value: context },
     })
     expect(await client.surface.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
+  })
+
+  it('agent RPC carries editor control methods and answers unsupported without a hook', async () => {
+    const undo = vi.fn(async () => ({ ok: true as const, value: true }))
+    const navigate = vi.fn(async () => ({ ok: true as const, value: false }))
+    let control: Partial<EditorControlPort> | undefined = { undo, navigate }
+    const server = createAgentRpcServer({
+      sessionId: 'mount-a',
+      surface: () => backend(),
+      control: () => control as EditorControlPort | undefined,
+      send: (message) => queueMicrotask(() => client.receive(message)),
+    })
+    const client = createAgentRpcClient({
+      sessionId: 'mount-a',
+      send: (message) => queueMicrotask(() => server.receive(message)),
+    })
+    expect(await client.control.undo({})).toEqual({ ok: true, value: true })
+    expect(await client.control.navigate({ page: 3 })).toEqual({ ok: true, value: false })
+    expect(navigate).toHaveBeenCalledWith({ page: 3 })
+    expect(await client.control.redo({})).toMatchObject({ ok: false, code: 'unsupported' })
+    control = undefined
+    expect(await client.control.undo({})).toMatchObject({ ok: false, code: 'unsupported' })
+    // the surface's own methods never reach the control object, nor the reverse
+    expect(await client.surface.inspect({})).toEqual({ ok: true, value: context })
   })
 })

@@ -703,6 +703,16 @@ export async function mountEditor(
       get agentTrack() {
         return agent?.track
       },
+      // the workspace control's history (docs/spec/agent-rpc.md): the toolbar's Undo and
+      // Redo, without moving focus out of the dock
+      undo() {
+        const editor = controller?.editor
+        return !disposed && !!editor && !editor.isDestroyed && editor.commands.undo()
+      },
+      redo() {
+        const editor = controller?.editor
+        return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
+      },
       save(options?: EditorSaveOptions) {
         // answered at once: a capture queued behind the open would only wait for it
         const notReady = nothingToSave()

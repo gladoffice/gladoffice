@@ -15,6 +15,12 @@ output in another tab is an ordinary `openNew`: a new, unsaved tab that is saved
 undone or closed on its own. There is no cross-tab undo and no output
 reservation.
 
+Each session also gets the dock's workspace tools (`dockWorkspace`, one control per
+mount, loaded at the first Send; a failed load leaves the dock working in its own tab), and the mount exposes
+the editor's history, navigation and exports (`control`) and whether the editor
+announced a surface (`available`) to the workspace control
+([agent-rpc.md](agent-rpc.md#workspace-control)).
+
 Host messages use the tab's owned MessagePort, never global message handlers,
 are scoped by session and request ID, validate their shapes and copy bytes
 without transferring buffers. Neither credentials nor file platform capabilities

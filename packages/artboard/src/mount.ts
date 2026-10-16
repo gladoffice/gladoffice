@@ -14,12 +14,13 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
-import { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
+import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
+import { pageHeight } from './utils/pages'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
@@ -436,6 +437,50 @@ export async function mountEditor(
       pending = null
     },
     ...(agent ? { agent } : {}),
+    // the workspace control's history and navigation (docs/spec/agent-rpc.md)
+    undo() {
+      if (!editor.past.length) return false
+      editor.undo()
+      return true
+    },
+    redo() {
+      if (!editor.future.length) return false
+      editor.redo()
+      return true
+    },
+    navigate(target) {
+      const page = target.slide ?? target.page
+      if (page === undefined || page > editor.doc.pages.length) return false
+      editor.setPageIndex(page - 1)
+      return true
+    },
+    // the Export dialog's PDF (all pages) and PNG (the current page), written nowhere
+    exportFormats: () => [
+      { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+      { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+    ],
+    async exportAs(format) {
+      const doc = editor.documentNow
+      const name = safeFileName(doc.name)
+      let blob: Blob
+      if (format === 'pdf') blob = await (await import('./export/pdf')).exportPdf(doc)
+      else if (format === 'png') {
+        const page = doc.pages[editor.pageIndex]!
+        blob = await (
+          await import('./export/rasterize')
+        ).rasterizePage(page, doc.width, pageHeight(doc, page), {
+          format: 'png',
+          number: editor.pageIndex + 1,
+        })
+      } else throw new Error(`Unknown export format: ${format}`)
+      return {
+        id: crypto.randomUUID(),
+        name: `${name}.${format}`,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+        mimeType: format === 'pdf' ? 'application/pdf' : 'image/png',
+        lastModified: Date.now(),
+      }
+    },
     dispose,
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })

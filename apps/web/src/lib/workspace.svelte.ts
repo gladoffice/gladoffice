@@ -323,29 +323,37 @@ async function persistRecovery(tab: Tab): Promise<void> {
   }
 }
 
-function saveWithUserGesture(file: OfficeFile, options: SaveOptions): Promise<OfficeFile> {
+function saveWithUserGesture(
+  file: OfficeFile,
+  options: SaveOptions,
+  signal?: AbortSignal,
+): Promise<OfficeFile> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
     return platform.files.save(file, options)
-  return askSaveGesture(file, options)
+  return askSaveGesture(file, options, signal)
 }
 
-function exportWithUserGesture(file: OfficeFile): Promise<'file-system' | 'download'> {
+function exportWithUserGesture(
+  file: OfficeFile,
+  signal?: AbortSignal,
+): Promise<'file-system' | 'download'> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
     return platform.files.export(file)
-  return askGesture(file.name, () => platform.files.export(file))
+  return askGesture(file.name, () => platform.files.export(file), signal)
 }
 
 /**
  * An editor's export, written by the shell (docs/spec/shell.md, Exports): true when
  * written, false when the user closed the dialog; never a save or a recent file.
+ * `signal` closes the "ready to save" prompt (an AI export the user stopped).
  */
-async function exportFromEditor(file: OfficeFile): Promise<boolean> {
+export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): Promise<boolean> {
   try {
-    const method = await exportWithUserGesture(file)
+    const method = await exportWithUserGesture(file, signal)
     notify(
       method === 'download'
         ? t('downloadStartedFor', { name: file.name })
@@ -384,31 +392,52 @@ async function removeOwnRecovery(tab: Tab): Promise<void> {
   }
 }
 
-export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
+/** The tab's Save As format now: its file's, else the editor's first (default) one. */
+export function currentTabFormat(tab: Tab): SaveFormat | undefined {
+  // an unsaved document is in the editor's first (default) format; an editor that
+  // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
+  return (
+    tab.saveFormats &&
+    (currentSaveFormat(tab.saveFormats, tab.title) ??
+      currentSaveFormat(tab.saveFormats, tab.file?.name) ??
+      tab.saveFormats[0])
+  )
+}
+
+/**
+ * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
+ * `signal` closes a "ready to save" prompt: both for the workspace control
+ * (docs/spec/agent-rpc.md, Workspace control).
+ */
+export async function saveTab(
+  tab: Tab,
+  saveAs = false,
+  options: { format?: string; signal?: AbortSignal } = {},
+): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
   tab.saving = true
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
-    // an unsaved document is in the editor's first (default) format; an editor that
-    // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
-    const current =
-      tab.saveFormats &&
-      (currentSaveFormat(tab.saveFormats, tab.title) ??
-        currentSaveFormat(tab.saveFormats, tab.file?.name) ??
-        tab.saveFormats[0])
-    const format = needsSaveFormatChoice(saveAs, tab.saveFormats)
-      ? await askSaveFormat(tab.title, tab.saveFormats!, current)
-      : undefined
+    const current = currentTabFormat(tab)
+    const format = options.format
+      ? tab.saveFormats?.find((entry) => entry.id === options.format)
+      : needsSaveFormatChoice(saveAs, tab.saveFormats)
+        ? await askSaveFormat(tab.title, tab.saveFormats!, current)
+        : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
     const generation = tab.generation
     // what a Save As in another format changed, in the user's language; not file data
     const { notices = [], ...file } = (await serialize(tab, false, format?.id)) as EditorCapture
-    const saved = await saveWithUserGesture(file, {
-      saveAs: saveAs || tab.saveAsFirst,
-      ...(format ? { extensions: format.extensions } : {}),
-    })
+    const saved = await saveWithUserGesture(
+      file,
+      {
+        saveAs: saveAs || tab.saveAsFirst,
+        ...(format ? { extensions: format.extensions } : {}),
+      },
+      options.signal,
+    )
     tab.saveAsFirst = false
     // This tab's recovery copies predate this save (the queue is paused), so its last
     // one may not come back over the saved file; an edit made since is copied again in
@@ -456,12 +485,30 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   }
 }
 
+/**
+ * The tab's content in a Save As format, written nowhere (a conversion, or bytes for an
+ * outside AI tool): the tab's file and saved state stay as they are.
+ */
+export async function captureTab(tab: Tab, format?: string): Promise<EditorCapture> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saving) throw new Error(t('editorNotReady'))
+  await tab.recovery.pause()
+  try {
+    return (await serialize(tab, false, format)) as EditorCapture
+  } finally {
+    tab.recovery.resume()
+  }
+}
+
 let closing = false
-export async function closeTab(tab: Tab): Promise<void> {
+/** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
+export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
   if (tab.closed || tab.closing || tab.saving || closing) return
   if (tab.dirty) {
     closing = true
-    const answer = await askClose(tab.title).finally(() => (closing = false))
+    const answer = options.discard
+      ? 'discard'
+      : await askClose(tab.title).finally(() => (closing = false))
+    closing = false
     if (
       answer === 'cancel' ||
       (answer === 'save' &&
@@ -813,6 +860,8 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
       if (previous) dropAgentLaunch(tab, previous)
     },
     getLang: currentLang,
+    // the workspace tools of the tab's dock (docs/spec/agent-rpc.md, Workspace control)
+    workspace: () => import('./control-host.svelte').then((host) => host.dockWorkspace(tab.id)),
   })
   return tab.agentMount
 }
@@ -979,7 +1028,12 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   return undefined
 }
 
-export async function openFile(opened: OfficeFile): Promise<void> {
+/** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */
+export async function openFile(
+  opened: OfficeFile,
+  options: { background?: boolean } = {},
+): Promise<Tab | undefined> {
+  const show = !options.background
   // a template opens as a new, unnamed document
   const template = isTemplate(opened.name)
   let file = opened
@@ -991,8 +1045,8 @@ export async function openFile(opened: OfficeFile): Promise<void> {
   }
   const existing = await findOpenTab(file)
   if (existing) {
-    activate(existing.id)
-    return
+    if (show) activate(existing.id)
+    return existing
   }
   const kind = kindForFile(file)
   if (!kind) {
@@ -1005,25 +1059,32 @@ export async function openFile(opened: OfficeFile): Promise<void> {
     if (hasRecoveryChanges(file, recovery)) {
       const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
       if (recover) {
-        createTab(kind, recovery!, {
-          id: crypto.randomUUID(),
+        const restored = createTab(
           kind,
-          fileId: file.id,
-          title: recovery!.name,
-          dirty: true,
-        }).recoveryFile = recovery
-        return
+          recovery!,
+          {
+            id: crypto.randomUUID(),
+            kind,
+            fileId: file.id,
+            title: recovery!.name,
+            dirty: true,
+          },
+          show,
+        )
+        restored.recoveryFile = recovery
+        return restored
       }
       // declined: the copy goes, unless another window has replaced it meanwhile
       await platform.autosave.remove(file.id, recovery)
     }
-    const tab = createTab(kind, file)
+    const tab = createTab(kind, file, undefined, show)
     if (template) {
       tab.named = false
       tab.saveAsFirst = true
     }
     // a design saved before GladOffice saves as a new .glad file (editors.md, Design)
     if (/\.gladoffice$/i.test(file.name)) tab.saveAsFirst = true
+    return tab
   } catch (error) {
     notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
   }
