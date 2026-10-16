@@ -9,6 +9,7 @@ import {
   createShape,
   createTable,
   createText,
+  masterGraphicsFor,
   uid,
   type CanvasElement,
   type TextElement,
@@ -385,6 +386,49 @@ describe('saving new slides onto the original', () => {
     )
     expect(frames((await importPptx(saved.bytes)).doc.pages[2]!.elements)).toEqual(before)
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it('New Slide leaves the master and layout graphics to them, on a layout in use or not', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    // Section Header (no slide on it) draws a bar of its own; Blank (none either) hides
+    // the master's logo
+    edit(zip, 'ppt/slideLayouts/slideLayout3.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(98, 'Bar', 2000000, '00FF00')}`),
+    )
+    edit(zip, 'ppt/slideLayouts/slideLayout7.xml', (xml) =>
+      xml.replace(/<p:sldLayout\b/, '<p:sldLayout showMasterSp="0"'),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const at = (k: number) => `ppt/slideLayouts/slideLayout${k}.xml`
+    // what New Slide does
+    const added = [1, 3, 7].map((k) => {
+      const layout = doc.layouts!.find((l) => l.id === at(k))!
+      return {
+        id: uid(),
+        background: doc.pages[0]!.background,
+        layout: layout.id,
+        elements: masterGraphicsFor(doc, layout.id)!,
+      }
+    })
+    expect(added.map((p) => p.elements.map((e) => e.type === 'shape' && e.fill))).toEqual([
+      ['#ff0000'],
+      ['#ff0000', '#00ff00'],
+      [],
+    ])
+    doc.pages.push(...added)
+    const saved = await savePptxOnto(doc, base)
+    const slides = (await openPptx(saved.bytes)).deck.slides
+    for (const [i, page] of added.entries()) {
+      const slide = slides[base.snapshot.pages.length + i]!
+      expect(slide.layoutPath).toBe(page.layout)
+      const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+      expect(xml).not.toMatch(/showMasterSp="0"|FF0000|00FF00/)
+      for (const el of page.elements)
+        expect(saved.source.pages[page.id]!.elements[el.id]).toBe('decoration')
+    }
   })
 
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {

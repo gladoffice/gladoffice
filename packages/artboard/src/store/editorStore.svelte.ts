@@ -26,7 +26,7 @@ import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
-import { mastersOf, propagateMasters } from '../masters/masters'
+import { masterGraphicsFor, mastersOf, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -738,7 +738,8 @@ class EditorStore {
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
       if (layout) {
-        page.elements = layoutElements(layout)
+        // the layout's background graphics below its placeholders, as on an imported slide
+        page.elements = [...(masterGraphicsFor(d, layout.id) ?? []), ...layoutElements(layout)]
         page.layout = layout.id
       }
       d.pages.splice(at, 0, page)
@@ -750,7 +751,18 @@ class EditorStore {
   /** Change Layout on the current page: placeholders move by role, the rest stays */
   applyPageLayout(layout: SlideLayout) {
     const at = this.pageIndex
-    this.#mutate((d) => applyLayout(d.pages[at]!, layout))
+    this.#mutate((d) => {
+      const page = d.pages[at]!
+      // the new layout's background graphics replace the old one's (hidden stay hidden)
+      const copies = masterGraphicsFor(d, layout.id)
+      applyLayout(page, layout)
+      if (!copies) return
+      const hidden = page.elements.some((el) => el.master && el.hidden)
+      page.elements = [
+        ...copies.map((el) => (hidden ? { ...el, hidden: true } : el)),
+        ...page.elements.filter((el) => !el.master),
+      ]
+    })
   }
 
   // ───────────────────────── comments
@@ -899,8 +911,9 @@ class EditorStore {
   /** Paste copied slides after `i`, scaled from their deck's size (Keep Source Formatting) */
   /**
    * Paste the copied slides after slide `i`. PowerPoint's paste options: `theme` (Use
-   * Destination Theme, the default) gives them the background and master graphics of
-   * slide `i`; `source` (Keep Source Formatting) keeps their own.
+   * Destination Theme, the default) gives them the background of slide `i` and the master
+   * graphics of their layout here (else of slide `i`); `source` (Keep Source Formatting)
+   * keeps their own.
    */
   pastePages(i = this.pageIndex, mode: 'theme' | 'source' = 'theme'): boolean {
     const slides = copiedSlides()
@@ -919,14 +932,17 @@ class EditorStore {
               Page['backgroundImage']
             >
           else delete copy.backgroundImage
-          copy.elements = [
-            ...here.elements.filter((e) => e.master).map((e) => cloneElement(e)),
-            ...copy.elements.filter((e) => !e.master),
-          ]
         }
         const layout = pastedLayout(copy.layout, slides, d, mode)
         if (layout) copy.layout = layout
         else delete copy.layout
+        // the background graphics of its layout here, else those of slide `i`
+        if (mode === 'theme')
+          copy.elements = [
+            ...((layout ? masterGraphicsFor(d, layout) : undefined) ??
+              here.elements.filter((e) => e.master).map((e) => cloneElement(e))),
+            ...copy.elements.filter((e) => !e.master),
+          ]
         return copy
       })
       d.pages.splice(i + 1, 0, ...pages)

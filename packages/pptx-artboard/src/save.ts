@@ -3,6 +3,7 @@
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
 import {
+  masterGraphicsFor,
   sectionRanges,
   type ArtboardDocument,
   type CanvasElement,
@@ -319,7 +320,8 @@ function graphic(el: CanvasElement): unknown {
 
 /**
  * Whether the layout of new slide `index` draws the page's master graphics: they are
- * those the master draws on a slide of the original on that layout. A slide pasted from
+ * those the master draws on a slide of the original on that layout (with none, those of
+ * the master and layout pages as opened, as New Slide gives them). A slide pasted from
  * another deck (Keep Source Formatting), or one whose graphics were hidden, does not fit.
  */
 function mastersFit(
@@ -346,8 +348,12 @@ function mastersFit(
     if (key(p, (el) => from.elements[el.id] === 'decoration') === want) return true
     compared = true
   }
-  // no slide on this layout to compare with: only no graphics fit a layout that has none
-  return !compared && want === '[]' && !slide.decorations?.length
+  if (compared) return false
+  // no slide on this layout to compare with: what the master and the layout draw, as the
+  // deck was opened (Slide Master view's pages); else no graphics fit a layout that has none
+  const drawn = masterGraphicsFor({ ...base.snapshot, pages: [] }, slide.layoutPath ?? '')
+  if (drawn) return canonical(drawn.map(graphic)) === want
+  return want === '[]' && !slide.decorations?.length
 }
 
 /** Write a page that has no slide to keep from scratch, as the export does. Returns what

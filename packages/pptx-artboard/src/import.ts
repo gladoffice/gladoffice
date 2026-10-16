@@ -1669,7 +1669,9 @@ export async function importPptx(
     const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
     if (part.kind === 'layout') {
       mp.layout = part.partPath
-      if (/<p:bg>/.test(archive.readText(part.partPath) ?? '')) mp.ownBackground = true
+      const xml = archive.readText(part.partPath) ?? ''
+      if (/<p:bg>/.test(xml)) mp.ownBackground = true
+      if (/<p:sldLayout\b[^>]*\bshowMasterSp=["'](?:0|false)["']/.test(xml)) mp.hidesMaster = true
     }
     source.masters![mp.id] = { part: part.partPath, elements: map }
     return [mp]
