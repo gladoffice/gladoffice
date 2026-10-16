@@ -69,6 +69,90 @@ describe('saving new slides onto the original', () => {
     expect(await logos(second.bytes)).toEqual({ own: 0, hidden: false })
   })
 
+  it('a slide pasted with Keep Source Formatting keeps its own master graphics, save after save', async () => {
+    const deck = (color: string | null) => {
+      const zip = fixture()
+      if (color)
+        edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+          xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, color)}`),
+        )
+      return load(zipSync(zip))
+    }
+    const { doc, base } = await deck('FF0000')
+    const blue = (await deck('0000FF')).doc
+    const plain = (await deck(null)).doc
+    // what Keep Source Formatting pastes: the other deck's slide with its master graphics
+    const paste = (page: (typeof doc.pages)[number]) => {
+      const copy = structuredClone(page)
+      copy.id = uid()
+      delete copy.layout
+      const reId = (els: CanvasElement[]) =>
+        els.forEach((e) => {
+          e.id = uid()
+          if (e.type === 'group') reId(e.children)
+        })
+      reId(copy.elements)
+      return copy
+    }
+    expect(blue.pages[1]!.elements.some((e) => e.master)).toBe(true)
+    const fromBlue = paste(blue.pages[1]!)
+    const fromPlain = paste(plain.pages[1]!)
+    doc.pages.splice(2, 0, fromBlue, fromPlain)
+    const logos = async (bytes: Uint8Array, k: number) => {
+      const slide = (await openPptx(bytes)).deck.slides[k]!
+      const xml = strFromU8(unzipSync(bytes)[slide.path]!)
+      return {
+        red: (xml.match(/FF0000/g) ?? []).length,
+        blue: (xml.match(/0000FF/g) ?? []).length,
+        hidden: /<p:sld\b[^>]*showMasterSp="0"/.test(xml),
+      }
+    }
+    const first = await savePptxOnto(doc, base)
+    expect(await logos(first.bytes, 2)).toEqual({ red: 0, blue: 1, hidden: true })
+    expect(await logos(first.bytes, 3)).toEqual({ red: 0, blue: 0, hidden: true })
+    const back = (await importPptx(first.bytes)).doc
+    const masterColors = (k: number) =>
+      back.pages[k]!.elements.filter((e) => e.master).map((e) => e.type === 'shape' && e.fill)
+    expect(masterColors(2)).toEqual([])
+    expect(masterColors(3)).toEqual([])
+    expect(back.pages[2]!.elements.some((e) => e.type === 'shape' && e.fill === '#0000ff')).toBe(
+      true,
+    )
+    if (xmllintAvailable()) expect(await validatePptx(first.bytes)).toEqual([])
+    // the next save keeps them as the slide's own
+    fromBlue.elements.push(createShape({ shapeId: 'rect', fill: '#00ff00', x: 10, y: 10 }))
+    const second = await savePptxOnto(doc, {
+      bytes: first.bytes,
+      source: first.source,
+      snapshot: (() => {
+        const before = structuredClone(doc)
+        before.pages[2]!.elements.pop()
+        return before
+      })(),
+    })
+    expect(await logos(second.bytes, 2)).toEqual({ red: 0, blue: 1, hidden: true })
+  })
+
+  it('a duplicated slide with hidden background graphics keeps them hidden', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const copy = structuredClone(doc.pages[1]!)
+    copy.id = uid()
+    for (const e of copy.elements) {
+      e.id = uid()
+      if (e.master) e.hidden = true
+    }
+    doc.pages.splice(2, 0, copy)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    expect(xml).toMatch(/<p:sld\b[^>]*showMasterSp="0"/)
+    expect(xml).not.toContain('FF0000')
+  })
+
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {
     const zip = fixture()
     const slide = 'ppt/slides/slide1.xml'
