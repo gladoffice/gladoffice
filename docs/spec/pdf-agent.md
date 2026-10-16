@@ -36,6 +36,9 @@ no receipt and no reservation.
 | `pdf_pages_nup`, `pdf_pages_split_grid`                   | copy            | new unsaved tab (only with `openNew`) |
 | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`      | annotate        | source edit (`annotationActions`)     |
 | `pdf_stamp_add`, `pdf_annotation_remove`                  | annotate        | source edit (`annotationActions`)     |
+| `pdf_field_create`, `_update`, `_delete`                  | modify+annotate | source edit (`formActions`)           |
+| `pdf_fields_reset`                                        | fillForms       | source edit (`formActions.reset`)     |
+| `pdf_fields_flatten`                                      | modify          | source edit (`formActions.flatten`)   |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
@@ -88,6 +91,17 @@ is one tagged history entry like the tools above.
   `pdf_stamp_add` (text stamp) create the same annotations as the drawing tools;
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark.
+- **Form fields** (`form-field-executor.ts`): `pdf_field_create` makes text,
+  checkbox, radio, dropdown, list or signature fields as the Forms tools do
+  (`formActions.create`, signature fields through `createSignatureField`; never
+  signed); options, export values, initial values, length limits and multiline
+  are refused on field types that do not have them. `pdf_field_update` and
+  `pdf_field_delete` find a field by page, `fieldIndex` and its current exact
+  name, as `pdf_fields_set` does, and use `formActions.update`/`remove`
+  (renaming, tooltip, choices, required/read-only/multiline flags, rectangle,
+  font size, length limit). `pdf_fields_reset` and `pdf_fields_flatten` are the
+  Reset and Flatten commands. Creating and changing fields needs both the modify
+  and the annotate permission, as in the PDF permission bits.
 
 ## Protected sources and bounds
 
@@ -176,3 +190,9 @@ Operations (`apps/pdf/tests/app/pdf-agent-markup.test.ts`):
 - `PDF agent marks exactly the captured selection`
 - `PDF agent draws shapes, text boxes and stamps and removes a named annotation`
 - `PDF agent offers markup only when the PDF permits annotating`
+
+Form fields (`apps/pdf/tests/app/pdf-agent-form-fields.test.ts`):
+
+- `PDF agent creates form fields through the form commands and undoes the run`
+- `PDF agent refuses field arguments that do not suit the field type`
+- `PDF agent edits, deletes, resets and flattens fields through the form commands`

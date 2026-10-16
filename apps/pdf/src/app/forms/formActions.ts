@@ -260,21 +260,28 @@ export const formActions = {
     pageIndex: number,
     rect: FieldSpec['rect'],
     name?: string,
+    guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const st = useDocumentStore.getState();
     const existing = st.doc
       ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length
       : 0;
-    return runBytesOp('field', (bytes) =>
-      addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`),
+    return runBytesOp(
+      'field',
+      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`),
+      guard,
     );
   },
-  async create(pageIndex: number, spec: FieldSpec): Promise<boolean> {
+  async create(pageIndex: number, spec: FieldSpec, guard: DocumentOpGuard = {}): Promise<boolean> {
     let name = '';
-    const ok = await runDocumentOp('field', (doc) => {
-      const idx = createField(doc, pageIndex, spec);
-      name = readFields(doc, pageIndex).find((f) => f.index === idx)?.name ?? '';
-    });
+    const ok = await runDocumentOp(
+      'field',
+      (doc) => {
+        const idx = createField(doc, pageIndex, spec);
+        name = readFields(doc, pageIndex).find((f) => f.index === idx)?.name ?? '';
+      },
+      guard,
+    );
     if (ok && name) {
       const st = useDocumentStore.getState();
       const found = st.doc
@@ -286,18 +293,27 @@ export const formActions = {
     }
     return ok;
   },
-  update(pageIndex: number, index: number, patch: FieldPatch): Promise<boolean> {
+  update(
+    pageIndex: number,
+    index: number,
+    patch: FieldPatch,
+    guard: DocumentOpGuard = {},
+  ): Promise<boolean> {
     if (patch.name !== undefined) {
       const sel = useFormStore.getState().selected;
       if (sel && sel.pageIndex === pageIndex && sel.index === index)
         useFormStore.getState().select({ ...sel, name: patch.name });
     }
-    return runDocumentOp('field', (doc) => {
-      // A tooltip edit rewrites the file, which would invalidate its signatures.
-      if (patch.alternateName !== undefined && isSigned(doc))
-        throw new UserFacingError(i18next.t('forms.tooltipSigned'));
-      updateField(doc, pageIndex, index, patch);
-    });
+    return runDocumentOp(
+      'field',
+      (doc) => {
+        // A tooltip edit rewrites the file, which would invalidate its signatures.
+        if (patch.alternateName !== undefined && isSigned(doc))
+          throw new UserFacingError(i18next.t('forms.tooltipSigned'));
+        updateField(doc, pageIndex, index, patch);
+      },
+      guard,
+    );
   },
   /**
    * One field commit at a time: a commit made while another is saving waits for it
@@ -414,17 +430,21 @@ export const formActions = {
     useViewStore.getState().setTool('stamp');
     return true;
   },
-  async remove(pageIndex: number, index: number): Promise<boolean> {
-    const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index));
+  async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
+    const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index), guard);
     if (ok) useFormStore.getState().select(null);
     return ok;
   },
-  async reset(): Promise<boolean> {
+  async reset(guard: DocumentOpGuard = {}): Promise<boolean> {
     let outcome: ScriptOutcome | null = null;
-    const ok = await runDocumentOp('reset', async (doc) => {
-      resetFields(doc);
-      outcome = await recalculate(doc);
-    });
+    const ok = await runDocumentOp(
+      'reset',
+      async (doc) => {
+        resetFields(doc);
+        outcome = await recalculate(doc);
+      },
+      guard,
+    );
     report(outcome);
     return ok;
   },
@@ -432,8 +452,8 @@ export const formActions = {
   setScriptsEnabled(on: boolean): void {
     useDocumentStore.getState().setFormScripts(on);
   },
-  flatten(): Promise<boolean> {
-    return runDocumentOp('flatten', (doc) => flattenForms(doc));
+  flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
+    return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
   },
   async exportXfdf(): Promise<boolean> {
     const captured = useDocumentStore.getState();
