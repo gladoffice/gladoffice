@@ -109,6 +109,18 @@ it('a failed page editor export rejects with the reason', async () => {
   await expect(context.exportFile!(docx)).rejects.toThrow('Disk full')
 })
 
+it('a page editor export under a wrong extension rejects with the shell’s text', async () => {
+  const context = await mounted()
+  const { PlatformError } = await import('@gladoffice/platform')
+  f.files.export.mockRejectedValueOnce(
+    new PlatformError('Choose a filename ending in .docx.', 'wrong-extension', 'Export file', {
+      params: { extension: 'docx' },
+    }),
+  )
+  // the same text an island's export shows, in the UI language
+  await expect(context.exportFile!(docx)).rejects.toThrow('errorWrongExtension')
+})
+
 it('Ctrl+P from the shell reaches an in-page editor as one print request', async () => {
   const container = document.createElement('div')
   await mounted(container)

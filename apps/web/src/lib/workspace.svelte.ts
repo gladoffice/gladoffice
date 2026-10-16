@@ -354,7 +354,8 @@ async function exportFromEditor(file: OfficeFile): Promise<boolean> {
     return true
   } catch (error) {
     if (isPlatformCancellation(error)) return false
-    throw error
+    // in the UI language, as an island's export failure (a wrong extension, a denied write)
+    throw new Error(messageForError(error), { cause: error })
   }
 }
 
