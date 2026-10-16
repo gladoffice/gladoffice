@@ -74,4 +74,6 @@ it('PDF agent removes metadata and compresses through the Protect and Compress c
   expect(invalid).toMatchObject({ ok: false, code: 'invalid' });
   expect(await saved((doc) => readMetadata(doc).title)).toBe('');
   expect(useHistoryStore.getState().past.at(-1)!.run).toBe('compress');
+  expect(await agent.undoRun({ runId: 'compress' })).toEqual({ ok: true, value: 'undone' });
+  expect(await saved((doc) => readMetadata(doc).title)).toBe('Secret');
 });

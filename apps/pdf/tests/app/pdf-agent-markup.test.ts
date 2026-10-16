@@ -121,6 +121,9 @@ it('PDF agent draws shapes, text boxes and stamps and removes a named annotation
   expect(annotations(1).map((item) => item.subtype)).toEqual([ANNOT.FREETEXT]);
   expect(await agent.undoRun({ runId: 'remove' })).toEqual({ ok: true, value: 'undone' });
   expect(annotations(1)).toHaveLength(2);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
+  expect(annotations(0)).toHaveLength(0);
+  expect(annotations(1)).toHaveLength(0);
 });
 
 it('PDF agent offers markup only when the PDF permits annotating', async () => {

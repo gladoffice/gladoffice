@@ -47,6 +47,8 @@ it('PDF agent adds page numbers and Bates numbers through the decoration command
   const [one, two] = await pageTexts();
   expect(two).toContain('ACME-0007');
   expect(one).toContain('ACME-0008');
+  expect(await agent.undoRun({ runId: 'bates' })).toEqual({ ok: true, value: 'undone' });
+  expect((await pageTexts())[1]).not.toContain('ACME-0007');
 });
 
 it('PDF agent adds a background colour beneath the page content', async () => {

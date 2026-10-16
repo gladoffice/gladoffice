@@ -188,4 +188,8 @@ it('PDF agent crops and restores pages through the crop command', async () => {
   expect(await saved((doc) => getPageBoxes(doc, 1).crop)).toEqual(
     await saved((doc) => getPageBoxes(doc, 1).media),
   );
+  expect(await agent.undoRun({ runId: 'reset' })).toEqual({ ok: true, value: 'undone' });
+  expect((await saved((doc) => getPageBoxes(doc, 1).crop)).bottom).toBe(
+    (await saved((doc) => getPageBoxes(doc, 1).media)).bottom + 100,
+  );
 });
