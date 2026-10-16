@@ -5,6 +5,7 @@ import type {
   ToolExecution,
   ExecutedToolCall,
 } from '@gladoffice/agent-core'
+import type { OfficeFile, SaveFormat } from './types'
 
 export type {
   AgentToolDef,
@@ -71,6 +72,33 @@ export interface AgentSurface {
   /** Undo the run's group if it is still the latest change in the editor. */
   undoRun(request: RunRequest): Promise<Reply<UndoStatus>>
   verifyResponse?(request: VerifyResponseRequest): Promise<Reply<string | null>>
+}
+
+/**
+ * A place to move an editor to: exactly one property. `page`, `slide` and `line` are
+ * one-based; `cell` is a sheet cell or range (`B2`, `Data!B2:D9`); `block` is a block
+ * index from the Docs document context.
+ */
+export interface NavigateTarget {
+  page?: number
+  slide?: number
+  line?: number
+  cell?: string
+  block?: number
+}
+/**
+ * Editor-level actions the workspace control drives over the agent RPC
+ * (docs/spec/agent-rpc.md, Workspace control), answered from `EditorHandle` hooks.
+ */
+export interface EditorControlPort {
+  /** The editor's own Undo; false when there was nothing to undo. */
+  undo(request: Record<string, never>): Promise<Reply<boolean>>
+  redo(request: Record<string, never>): Promise<Reply<boolean>>
+  /** False when the editor has no such place. */
+  navigate(request: NavigateTarget): Promise<Reply<boolean>>
+  /** Formats the editor exports beyond its Save As formats. */
+  exportFormats(request: Record<string, never>): Promise<Reply<SaveFormat[]>>
+  exportAs(request: { format: string }): Promise<Reply<OfficeFile>>
 }
 
 export interface AgentLaunchRequest {

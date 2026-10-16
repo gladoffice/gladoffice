@@ -5,10 +5,23 @@
  * ID only pairs a reply with its request. A request that gets no reply in time fails
  * with `timeout`; disposal fails every pending request.
  */
-import type { AgentErrorCode, AgentSurface, Reply } from './agent'
+import type { AgentErrorCode, AgentSurface, EditorControlPort, Reply } from './agent'
 
-const METHODS = ['inspect', 'beginRun', 'execute', 'endRun', 'undoRun', 'verifyResponse'] as const
+const SURFACE_METHODS = [
+  'inspect',
+  'beginRun',
+  'execute',
+  'endRun',
+  'undoRun',
+  'verifyResponse',
+] as const
+/** Editor-level actions of the workspace control (docs/spec/agent-rpc.md). */
+const CONTROL_METHODS = ['undo', 'redo', 'navigate', 'exportFormats', 'exportAs'] as const
+const METHODS = [...SURFACE_METHODS, ...CONTROL_METHODS] as const
 export type AgentRpcMethod = (typeof METHODS)[number]
+type ControlMethod = (typeof CONTROL_METHODS)[number]
+const isControl = (method: AgentRpcMethod): method is ControlMethod =>
+  (CONTROL_METHODS as readonly string[]).includes(method)
 export interface AgentRpcRequest {
   type: 'agent-request'
   sessionId: string
@@ -70,6 +83,8 @@ export interface AgentRpcClientOptions {
 }
 export interface AgentRpcClient {
   surface: AgentSurface
+  /** The editor's history, navigation and exports. */
+  control: EditorControlPort
   /** Route one incoming message; true when it was an agent response. */
   receive(message: unknown): boolean
   /** Restart the deadline of every pending request (a long tool call is still active). */
@@ -122,9 +137,13 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     })
   }
   const call =
-    <M extends AgentRpcMethod>(method: M) =>
+    <M extends (typeof SURFACE_METHODS)[number]>(method: M) =>
     (args: Parameters<NonNullable<AgentSurface[M]>>[0]) =>
       request(method, args) as ReturnType<NonNullable<AgentSurface[M]>>
+  const control =
+    <M extends ControlMethod>(method: M) =>
+    (args: Parameters<EditorControlPort[M]>[0]) =>
+      request(method, args) as ReturnType<EditorControlPort[M]>
   return {
     surface: {
       inspect: call('inspect'),
@@ -133,6 +152,13 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       endRun: call('endRun'),
       undoRun: call('undoRun'),
       verifyResponse: call('verifyResponse'),
+    },
+    control: {
+      undo: control('undo'),
+      redo: control('redo'),
+      navigate: control('navigate'),
+      exportFormats: control('exportFormats'),
+      exportAs: control('exportAs'),
     },
     receive(message) {
       if (!record(message) || message.type !== 'agent-response') return false
@@ -162,6 +188,8 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
 export interface AgentRpcServerOptions {
   sessionId: string
   surface(): AgentSurface | undefined
+  /** The editor's history, navigation and exports; without it those methods are unsupported. */
+  control?(): EditorControlPort | undefined
   send(message: AgentRpcResponse): void
 }
 export interface AgentRpcServer {
@@ -191,16 +219,17 @@ export function createAgentRpcServer(options: AgentRpcServerOptions): AgentRpcSe
     const method = message.method as AgentRpcMethod
     if (!METHODS.includes(method) || !plain(message.args))
       return failure('invalid', 'The request is not valid.')
-    let surface: AgentSurface | undefined
+    let target: AgentSurface | EditorControlPort | undefined
     try {
-      surface = options.surface()
+      target = isControl(method) ? options.control?.() : options.surface()
     } catch {
       return failure('invalid', GENERIC)
     }
-    const handler = surface?.[method] as ((args: unknown) => Promise<unknown>) | undefined
-    if (!surface || !handler) return failure('unsupported', 'This editor cannot do that.')
+    const handler = (target as Record<string, unknown> | undefined)?.[method] as
+      ((args: unknown) => Promise<unknown>) | undefined
+    if (!target || !handler) return failure('unsupported', 'This editor cannot do that.')
     try {
-      const reply = await handler.call(surface, structuredClone(message.args))
+      const reply = await handler.call(target, structuredClone(message.args))
       return validReply(reply) ? structuredClone(reply) : failure('invalid', GENERIC)
     } catch {
       return failure('invalid', GENERIC)
