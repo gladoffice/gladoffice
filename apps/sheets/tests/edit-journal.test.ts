@@ -6,7 +6,10 @@ import {
   bulkConstantFillValueAt,
   journalCellContentAt,
   isSheetRemoved,
+  recordCfChange,
+  recordDvChange,
   recordFilterChange,
+  recordNoteChange,
   recordBulkConstantFill,
   removeBulkConstantFill,
   restoreJournalCells,
@@ -24,6 +27,7 @@ import {
   recordSheetHidden,
   recordSheetInsert,
   recordSheetOrderChange,
+  recordSheetProtection,
   recordSheetRemove,
   recordSheetRename,
   recordChartEdit,
@@ -36,6 +40,7 @@ import {
   toSaveChartEdits,
   toSaveBulkConstantFills,
   toSaveEdits,
+  toSavePageSetupStates,
   toSavePivotAdds,
   toSaveTableAdds,
   toSaveSheetOps,
@@ -886,6 +891,62 @@ describe('sheet duplicate journal', () => {
       },
     ])
     expect(toSaveEdits(journal).filter((edit) => edit.sheetId === 'sheet-1')).toHaveLength(2)
+  })
+
+  it('copies pending page settings, so a frozen source saves a frozen copy', () => {
+    const journal = createEditJournal()
+    recordPageSetup(journal, 'sheet-1', {
+      frozenRows: 2,
+      frozenColumns: 0,
+      zoomScale: 150,
+      header: { center: '&A' },
+      rowBreaks: [5],
+    })
+    recordSheetDuplicate(journal, 'u-copy', 'Data Copy', 'sheet-1')
+    // Later source changes must not leak into the copy.
+    recordPageSetup(journal, 'sheet-1', { frozenRows: 0, rowBreaks: [9] })
+    journal.pageSetup.get('sheet-1')?.rowBreaks?.push(12)
+    expect(toSavePageSetupStates(journal).find((state) => state.sheetId === 'u-copy')).toEqual({
+      sheetId: 'u-copy',
+      frozenRows: 2,
+      frozenColumns: 0,
+      zoomScale: 150,
+      header: { center: '&A' },
+      rowBreaks: [5],
+    })
+  })
+
+  it('copies the pending protection and snapshot marks of the source', () => {
+    const journal = createEditJournal()
+    recordSheetProtection(journal, 'sheet-1', false, true)
+    recordFilterChange(journal, 'sheet-1')
+    recordCfChange(journal, 'sheet-1')
+    recordDvChange(journal, 'sheet-1')
+    recordNoteChange(journal, 'sheet-1')
+    recordProtectedRangesChange(journal, 'sheet-1')
+    recordSheetDuplicate(journal, 'u-copy', 'Data Copy', 'sheet-1')
+    // The cloned part carries the file's state; the copy must save the
+    // source's on-screen state instead, even when Univer's copy emitted no
+    // mutations for it (e.g. the source's rules were all deleted).
+    expect(journal.sheetProtection.get('u-copy')).toBe(false)
+    for (const marks of [
+      journal.filterDirty,
+      journal.cfDirty,
+      journal.dvDirty,
+      journal.noteDirty,
+      journal.protectedRangesDirty,
+    ]) {
+      expect(marks.has('u-copy')).toBe(true)
+    }
+  })
+
+  it('a clean source leaves the copy without page or snapshot state', () => {
+    const journal = createEditJournal()
+    recordSheetDuplicate(journal, 'u-copy', 'Data Copy', 'sheet-1')
+    expect(journal.pageSetup.has('u-copy')).toBe(false)
+    expect(journal.sheetProtection.has('u-copy')).toBe(false)
+    expect(journal.cfDirty.has('u-copy')).toBe(false)
+    expect(journal.protectedRangesDirty.has('u-copy')).toBe(false)
   })
 
   it('a duplicate of a session-added sheet saves as a plain add', () => {

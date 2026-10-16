@@ -39,6 +39,7 @@ import { installFontLoadRedraw, redrawGrid } from './font-load-redraw'
 import { installMutationFontLoads } from './mutation-fonts'
 import {
   commitActiveCellEditor,
+  inheritDuplicateFileState,
   installJournalSuppressionUndoFilter,
   installLoadAutoHeightGate,
   journalSuppression,
@@ -1381,6 +1382,7 @@ export function App({
             if (typeof id === 'string' && typeof name === 'string') {
               if (pendingCopySource !== undefined) {
                 recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
+                inheritDuplicateFileState(state, id, pendingCopySource)
                 if (
                   lazySheetMeta(state, pendingCopySource) &&
                   !(state.formulaMode && state.flags.preloadComplete)
