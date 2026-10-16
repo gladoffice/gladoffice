@@ -155,6 +155,9 @@ describe('connectors', () => {
       ;(b as ShapeElement).fill = '#0000ff'
       line.stroke = '#0000ff'
       const { bytes } = await savePptxOnto(doc, base)
+      const { validatePptx, xmllintAvailable } =
+        await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+      if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
       expect(await connection(bytes)).toEqual({ start: 'A:3', end: 'B:1' })
     })
 
@@ -194,6 +197,9 @@ describe('connectors', () => {
       expect(group.children.map((c) => c.type)).toEqual(['shape', 'shape', 'line'])
       ;(group.children[1] as ShapeElement).fill = '#0000ff'
       const saved = (await savePptxOnto(doc, base)).bytes
+      const { validatePptx, xmllintAvailable } =
+        await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+      if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
       const live = (await openPptx(saved)).deck.slides[0]!.elements[0] as PptxGroup
       const [a, b, line] = live.children
       const back = (await importPptx(saved)).doc.pages[0]!.elements[0] as GroupElement
