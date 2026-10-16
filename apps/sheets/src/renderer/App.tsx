@@ -198,6 +198,7 @@ import {
   STRUCTURE_LOCK_COMMANDS,
 } from './app-constants'
 import type { WorkbookReadContext } from './ai/workbook-readers'
+import { allowEditRanges, setAllowEditRanges } from './protection-actions'
 import {
   getSourceRange as getSourceRangeImpl,
   handleCreatePivot as handleCreatePivotImpl,
@@ -340,7 +341,6 @@ import {
   recordDefinedNamesChange,
   recordDvChange,
   recordNoteChange,
-  recordProtectedRangesChange,
   recordFilterChange,
   recordSetNumfmt,
   recordSetRangeValues,
@@ -3801,28 +3801,16 @@ export function App({
     const state = lazyWorkbookRef.current
     const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
     if (!state || !sheetId) return { ranges: [], error: t('appProtectionNeedsFile') }
-    const file = state.sheetProtectedRanges.get(sheetId)
-    if (!file && !state.editJournal.sheets.added.has(sheetId)) {
-      return { ranges: [], error: t('appProtectionNeedsIndexed') }
-    }
-    return { ranges: file ?? [], error: null }
+    const snapshot = allowEditRanges(state, sheetId)
+    return { ranges: snapshot.ranges, error: snapshot.error === null ? null : t(snapshot.error) }
   }
 
   function applyProtectedRanges(ranges: readonly { name: string; sqref: string }[]): string | null {
     const state = lazyWorkbookRef.current
     const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
     if (!state || !sheetId) return t('appProtectionNeedsFile')
-    const snapshot = protectedRangesSnapshot()
-    if (snapshot.error !== null) return snapshot.error
-    // A rewrite cannot preserve per-range password hashes; fail closed.
-    if (snapshot.ranges.some((range) => range.hasPassword)) {
-      return t('appRangesPasswordBlocked')
-    }
-    state.sheetProtectedRanges.set(
-      sheetId,
-      ranges.map((range) => ({ name: range.name, sqref: range.sqref, hasPassword: false })),
-    )
-    recordProtectedRangesChange(state.editJournal, sheetId)
+    const refused = setAllowEditRanges(state, sheetId, ranges)
+    if (refused !== null) return t(refused)
     setPendingEdits(journalSize(state.editJournal))
     setMessage(t('appRangesRecorded', { count: ranges.length }))
     return null

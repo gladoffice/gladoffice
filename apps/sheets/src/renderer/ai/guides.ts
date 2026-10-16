@@ -39,7 +39,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   structure: {
     description:
-      'Structural changes: row/column insert-delete, insert/delete cells with a shift, sheet add/delete/duplicate/move/hide, sheet protection, two-batch discipline, automatic formula reference rewriting and #REF!',
+      'Structural changes: row/column insert-delete, insert/delete cells with a shift, sheet add/delete/duplicate/move/hide, sheet and workbook protection, allow-edit ranges, two-batch discipline, automatic formula reference rewriting and #REF!',
     content: structureGuide,
   },
   charts: {

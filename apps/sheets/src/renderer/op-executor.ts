@@ -36,6 +36,7 @@ import type {
 import { pushBulkFillUndo } from './bulk-fill-undo'
 import { removeDuplicateRows } from './remove-duplicates'
 import { applyOutline, insertSubtotals } from './data-tools-actions'
+import { setAllowEditRanges, setWorkbookStructureLock } from './protection-actions'
 import type { StringKey } from './i18n/locale'
 import { cellsCommandId } from './insert-delete-cells'
 import {
@@ -1622,6 +1623,58 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
     }
+  } else if (op.op === 'protect_workbook') {
+    // Review › Protect Workbook (protection-actions.ts), plus the undo step
+    // the ribbon's toggle does not take, so the run can revert it.
+    const before = state.editJournal.workbookProtection.desired
+    const result = setWorkbookStructureLock(state, op.protected)
+    if (result === 'password') {
+      throw new Error(
+        'The workbook structure is protected with a password; it can only be changed in a program that knows the password.',
+      )
+    }
+    if (result === 'unchanged') {
+      notices.push(
+        `protect_workbook: the structure is already ${op.protected ? 'protected' : 'unprotected'}`,
+      )
+      return
+    }
+    const after = state.editJournal.workbookProtection.desired
+    const restore = (desired: boolean | null) => () => {
+      state.editJournal.workbookProtection.desired = desired
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'set_allow_edit_ranges') {
+    // Review › Allow Edit Ranges (protection-actions.ts), with an undo step.
+    sheetById(op.sheetId)
+    const ranges = state.sheetProtectedRanges.get(op.sheetId)
+    const wasDirty = state.editJournal.protectedRangesDirty.has(op.sheetId)
+    const refused = setAllowEditRanges(
+      state,
+      op.sheetId,
+      op.ranges.map((entry) => ({ name: entry.name, sqref: entry.range })),
+    )
+    if (refused !== null) {
+      throw new Error(
+        refused === 'appRangesPasswordBlocked'
+          ? 'This sheet has allow-edit ranges protected with a password; they cannot be rewritten.'
+          : "This sheet's protection is still being indexed — retry after workbook indexing completes.",
+      )
+    }
+    const next = state.sheetProtectedRanges.get(op.sheetId)
+    const restore =
+      (list: typeof ranges, dirty: boolean): (() => void) =>
+      () => {
+        if (list) state.sheetProtectedRanges.set(op.sheetId, list)
+        else state.sheetProtectedRanges.delete(op.sheetId)
+        if (dirty) state.editJournal.protectedRangesDirty.add(op.sheetId)
+        else state.editJournal.protectedRangesDirty.delete(op.sheetId)
+        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+      }
+    pushVisualUndo(runtime, { undo: restore(ranges, wasDirty), redo: restore(next, true) })
+    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'group_rows' || op.op === 'group_cols') {
     // The ribbon's Data › Outline core (data-tools-actions.ts).
     const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)

@@ -54,6 +54,7 @@ import {
   type DataToolsContext,
 } from './data-tools-actions'
 import { removeDuplicateRows } from './remove-duplicates'
+import { setWorkbookStructureLock } from './protection-actions'
 import { runStreamedErrorCheck } from './error-checking'
 import {
   isSheetRemoved,
@@ -64,7 +65,6 @@ import {
   recordSparklineAdd,
   recordStructuralOp,
   removeStructuralOp,
-  recordWorkbookProtection,
   removeSparklineAdd,
 } from './edit-journal'
 import { applyShowFormulasView, formulaViewSheets } from './formula-view'
@@ -412,16 +412,11 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         ctx.setMessage(t('appProtectionNeedsFile'))
         return
       }
-      const file = state.file.workbookProtection
-      const original = file?.lockStructure ?? false
-      const current = state.editJournal.workbookProtection.desired ?? original
-      // Locking would be as irreversible as unlocking is impossible: the
-      // gateway refuses to touch a password-bearing element either way.
-      if (file?.hasPassword) {
+      const current = workbookStructureLocked(state)
+      if (setWorkbookStructureLock(state, !current) === 'password') {
         ctx.setMessage(t('appWorkbookProtectedWithPassword'))
         return
       }
-      recordWorkbookProtection(state.editJournal, !current, original)
       ctx.setPendingEdits(journalSize(state.editJournal))
       ctx.setMessage(
         !current ? t('appWorkbookProtectionWillWrite') : t('appWorkbookProtectionWillRemove'),

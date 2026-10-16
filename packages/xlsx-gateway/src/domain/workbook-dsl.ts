@@ -1090,6 +1090,24 @@ const subtotalSchema = z.object({
   function: z.enum(['sum', 'count', 'average']),
 })
 
+// Review › Protect Workbook: locks the workbook structure (sheets cannot be
+// added, deleted, moved, renamed or hidden). No password is written; a
+// structure protected with a password cannot be changed.
+const protectWorkbookSchema = z.object({
+  op: z.literal('protect_workbook'),
+  protected: z.boolean(),
+})
+
+// Review › Allow Edit Ranges: replaces the sheet's list of ranges people may
+// edit while the sheet is protected (protect_sheet). [] removes them all.
+const setAllowEditRangesSchema = z.object({
+  op: z.literal('set_allow_edit_ranges'),
+  sheetId: z.string().min(1),
+  ranges: z
+    .array(z.object({ name: z.string().trim().min(1).max(255), range: cellRangeSchema }).strict())
+    .max(64),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1153,6 +1171,8 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   groupRowsSchema,
   groupColsSchema,
   subtotalSchema,
+  protectWorkbookSchema,
+  setAllowEditRangesSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1285,6 +1305,8 @@ export type LayoutOperation =
   | AddSparklineOperation
   | z.infer<typeof groupRowsSchema>
   | z.infer<typeof groupColsSchema>
+  | z.infer<typeof protectWorkbookSchema>
+  | z.infer<typeof setAllowEditRangesSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1366,6 +1388,8 @@ const LAYOUT_OPS = new Set([
   'add_sparkline',
   'group_rows',
   'group_cols',
+  'protect_workbook',
+  'set_allow_edit_ranges',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -1993,6 +2017,12 @@ export function expandToPrimitiveOps(
         )
       }
       expanded.push(operation)
+    } else if (operation.op === 'set_allow_edit_ranges') {
+      const names = operation.ranges.map((entry) => entry.name)
+      if (new Set(names).size !== names.length) {
+        throw new Error('set_allow_edit_ranges names must be unique.')
+      }
+      expanded.push(operation)
     } else if (operation.op === 'subtotal') {
       const bounds = parseRange(operation.range)
       const outside = [operation.groupBy, ...operation.columns].filter((label) => {
@@ -2226,6 +2256,12 @@ export function layoutOpLabel(op: LayoutOperation): string {
           : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
       return `${outlineActionLabel(op.action)} ${span}`
     }
+    case 'protect_workbook':
+      return op.protected ? 'Protect workbook structure' : 'Unprotect workbook structure'
+    case 'set_allow_edit_ranges':
+      return op.ranges.length === 0
+        ? 'Remove allow-edit ranges'
+        : `Allow edit ranges: ${op.ranges.map((entry) => `${entry.name} ${entry.range}`).join(', ')}`
     case 'delete_visual':
       return `Delete visual ${op.visualId}`
     case 'delete_table':

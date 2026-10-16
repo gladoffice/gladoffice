@@ -87,6 +87,7 @@ export const GATEWAY_DSL_OPS = [
   'delete_defined_name',
   'add_pivot',
   'add_sparkline',
+  'protect_workbook',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
@@ -105,6 +106,7 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   group_rows: 'outline levels are tracked by the editor',
   group_cols: 'outline levels are tracked by the editor',
   subtotal: 'the total rows are built in the editor',
+  set_allow_edit_ranges: "the sheet's allow-edit ranges are read by the editor",
 }
 
 /** Variants of supported ops only the live editor can apply, with the reason the agent sees. */
@@ -161,6 +163,8 @@ export interface GatewayPayloads {
   definedNamesState: DefinedNamesState | null
   visualAdditions: SheetVisualAddition[]
   sheetProtections: SheetProtectionState[]
+  /** Review › Protect Workbook: the structure lock to write, or null to leave it */
+  workbookProtectionState: { lockStructure: boolean } | null
   tableAdditions: SheetTableAddition[]
   chartEdits: WorkbookChartEdit[]
   hiddenOps: SheetStructuralOps[]
@@ -181,6 +185,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   definedNamesState: null,
   visualAdditions: [],
   sheetProtections: [],
+  workbookProtectionState: null,
   tableAdditions: [],
   chartEdits: [],
   hiddenOps: [],
@@ -209,7 +214,9 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.tabs.duplicates.length +
       p.pivotAdditions.length +
       p.sparklineAdditions.length >
-      0 || p.definedNamesState !== null
+      0 ||
+    p.definedNamesState !== null ||
+    p.workbookProtectionState !== null
   )
 }
 
@@ -274,6 +281,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
   const protections = new Map<string, boolean>()
+  let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
@@ -392,6 +400,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'protect_sheet':
         protections.set(name(op.sheetId), op.protected)
+        break
+      case 'protect_workbook':
+        workbookProtection = { lockStructure: op.protected }
         break
       case 'set_filter': {
         const sheet = name(op.sheetId)
@@ -798,6 +809,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
     sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
+    workbookProtectionState: workbookProtection,
     tableAdditions: tables,
     chartEdits,
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),

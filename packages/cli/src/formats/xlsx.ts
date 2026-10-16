@@ -1172,6 +1172,8 @@ export async function writeWorkbook(
       [],
       gateway.sparklineAdditions,
       formulaValues,
+      null,
+      gateway.workbookProtectionState,
     )
     return assembleWithJsZip(source, mutation)
   }

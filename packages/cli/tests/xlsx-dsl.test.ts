@@ -184,6 +184,19 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(sheet.get('A4')).toBeUndefined()
   })
 
+  it('protects and unprotects the workbook structure headless', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    const lock = join(dir, 'lock.json')
+    writeFileSync(lock, JSON.stringify([{ op: 'protect_workbook', protected: true }]))
+    expect((await run(['sheet', 'apply', out, '--ops', lock])).code).toBe(0)
+    expect(await part(out, 'xl/workbook.xml')).toMatch(/<workbookProtection[^>]*lockStructure="1"/)
+    const unlock = join(dir, 'unlock.json')
+    writeFileSync(unlock, JSON.stringify([{ op: 'protect_workbook', protected: false }]))
+    expect((await run(['sheet', 'apply', out, '--ops', unlock])).code).toBe(0)
+    expect(await part(out, 'xl/workbook.xml')).not.toContain('lockStructure="1"')
+  })
+
   it('refuses editor-only ops with the reason and points to the app', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a,b']])
@@ -192,6 +205,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       { op: 'insert_cells', sheet: 'table', range: 'A1', shift: 'right' },
       { op: 'delete_cells', sheet: 'table', range: 'A1', shift: 'up' },
       { op: 'group_rows', sheet: 'table', row: 1, count: 1 },
+      { op: 'set_allow_edit_ranges', sheet: 'table', ranges: [] },
       {
         op: 'subtotal',
         sheet: 'table',

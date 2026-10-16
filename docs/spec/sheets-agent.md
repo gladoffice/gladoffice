@@ -71,6 +71,12 @@ answer "not available headless … use the GladOffice app".
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three are refused.
+- **protect_workbook** `{protected}` and **set_allow_edit_ranges** `{sheetId, ranges}` run the
+  Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
+  dialog use: the structure lock and the sheet's range list are save payloads in the journal;
+  password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
+  take, so Undo run reverts them. Headless `protect_workbook` writes `workbookProtection`
+  through the gateway; `set_allow_edit_ranges` is refused (the CLI does not read the ranges).
 
 ## CSV output
 
@@ -116,6 +122,9 @@ editable and the shell host can read run attachments.
 - `groups rows into the outline the save writes, and undoes with the run`
 - `hides a column group detail and marks the summary column collapsed`
 - `subtotal inserts a total row per group and a grand total`
+- `protect_workbook records the structure lock for the save and undoes with the run`
+- `set_allow_edit_ranges replaces the sheet ranges the save writes`
+- `protects and unprotects the workbook structure headless`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`

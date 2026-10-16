@@ -445,3 +445,59 @@ describe('group_rows, group_cols and subtotal', () => {
     expect(sheet.getRange('A6').getValue()).toBeFalsy()
   })
 })
+
+describe('protect_workbook and set_allow_edit_ranges', () => {
+  it('protect_workbook records the structure lock for the save and undoes with the run', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(await f.execute(run([{ op: 'protect_workbook', protected: true }])))
+    expect(result.isError).not.toBe(true)
+    expect(result.mutated).toBe(true)
+    expect(f.state.editJournal.workbookProtection.desired).toBe(true)
+    // the lock then refuses sheet lifecycle ops, as the ribbon's does
+    const refused = value(await f.execute(run([{ op: 'add_sheet', name: 'Extra' }])))
+    expect(refused.isError).toBe(true)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.state.editJournal.workbookProtection.desired).toBeNull()
+  })
+
+  it('refuses a workbook structure protected with a password', async () => {
+    const f = fixture()
+    ;(f.state.file as { workbookProtection?: unknown }).workbookProtection = {
+      lockStructure: true,
+      hasPassword: true,
+    }
+    await f.begin()
+    const result = value(await f.execute(run([{ op: 'protect_workbook', protected: false }])))
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('password')
+  })
+
+  it('set_allow_edit_ranges replaces the sheet ranges the save writes', async () => {
+    const f = fixture()
+    f.state.sheetProtectedRanges.set('data', [{ name: 'Old', sqref: 'A1', hasPassword: false }])
+    await f.begin()
+    value(
+      await f.execute(
+        run([
+          {
+            op: 'set_allow_edit_ranges',
+            sheetId: 'data',
+            ranges: [{ name: 'Inputs', range: 'B2:C9' }],
+          },
+        ]),
+      ),
+    )
+    expect(f.state.sheetProtectedRanges.get('data')).toEqual([
+      { name: 'Inputs', sqref: 'B2:C9', hasPassword: false },
+    ])
+    expect(f.state.editJournal.protectedRangesDirty.has('data')).toBe(true)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.state.sheetProtectedRanges.get('data')).toEqual([
+      { name: 'Old', sqref: 'A1', hasPassword: false },
+    ])
+    expect(f.state.editJournal.protectedRangesDirty.has('data')).toBe(false)
+  })
+})

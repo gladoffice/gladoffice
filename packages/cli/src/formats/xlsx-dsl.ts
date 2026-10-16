@@ -138,6 +138,7 @@ const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'add
 const TAB_ONLY = new Set([
   'rename_sheet',
   'protect_sheet',
+  'protect_workbook',
   'set_sheet_hidden',
   'move_sheet',
   'add_defined_name',
@@ -159,7 +160,13 @@ const ROW_COL = new Set([
   'set_cols_hidden',
 ])
 /** Ops without a worksheet of their own. */
-const NO_SHEET = new Set(['add_sheet', 'add_defined_name', 'delete_defined_name', 'edit_chart'])
+const NO_SHEET = new Set([
+  'add_sheet',
+  'add_defined_name',
+  'delete_defined_name',
+  'edit_chart',
+  'protect_workbook',
+])
 
 const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicate_sheet'])
 /** Saved from their own addresses after the structural pass, so they must come after any shift of their sheet. */

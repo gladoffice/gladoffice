@@ -17,6 +17,10 @@
 
 `{op:"protect_sheet", sheetId, protected:true|false}` — **layout-class**, can share a batch with content/format operations (exempt from the batching discipline below). Written into the file on save (passwords not supported); password-protected sheets cannot be unprotected. The editor itself does not enforce the lock.
 
+`{op:"protect_workbook", protected:true|false}` — Review › Protect Workbook: locks the workbook **structure** (no adding, deleting, moving, renaming or hiding sheets; the editor enforces this and refuses those ops while locked). Layout-class, no password; a structure protected with a password cannot be changed.
+
+`{op:"set_allow_edit_ranges", sheetId, ranges:[{name:"Inputs", range:"B2:C20"}]}` — Review › Allow Edit Ranges: **replaces** the sheet's list of ranges people may edit while the sheet is protected (combine with protect_sheet); `ranges:[]` removes them all. Names must be unique. Ranges protected with a password cannot be rewritten. Layout-class; written on save.
+
 ## Mandatory batching discipline
 
 Structural operations move cell addresses and **cannot appear in the same batch as content/format/sort-layout operations**. The correct rhythm:
