@@ -20,6 +20,7 @@ import {
   insertBlankSlide,
   insertSlideWithLayout,
   listSlideLayouts,
+  materializeSlide,
   moveSlide,
   openPptx,
   parseMasterPart,
@@ -109,11 +110,15 @@ const hasMissingPicture = (el: CanvasElement): boolean =>
 const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
-/** Put slides in page order: sourced slides moved, new pages inserted on their layout (on
- * the layout of the slide before them when the package has no such layout, as for a page
- * on none), slides no page comes from removed. */
-function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase): void {
-  const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+/** Put slides in page order: sourced slides moved, new pages inserted on their layout
+ * (when the package has none such, as for a page on none: on the layout the page before
+ * them is saved on), slides no page comes from removed. */
+function arrangeSlides(
+  opened: OpenedPptx,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  layouts: Set<string>,
+): void {
   doc.pages.forEach((page, k) => {
     const path = base.source.pages[page.id]?.slide
     const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
@@ -122,12 +127,40 @@ function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase
       return
     }
     const after = Math.max(0, k - 1)
-    if (page.layout && layouts.has(page.layout)) insertSlideWithLayout(opened, after, page.layout)
+    // the page's layout, else the one the page before is saved on (its new one, when the
+    // save moves it to another)
+    const layout = [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l))
+    if (layout) insertSlideWithLayout(opened, after, layout)
     else insertBlankSlide(opened, after)
     if (k === 0) moveSlide(opened, 1, 0)
   })
   for (let i = opened.deck.slides.length - 1; i >= doc.pages.length; i--) deleteSlide(opened, i)
 }
+
+/** Change Layout on a slide of the original: its layout relationship points at `layout`
+ * and the slide is read again (the engine's `setSlideLayout` would also add the layout's
+ * empty placeholders, which the page does not have). */
+function relinkLayout(opened: OpenedPptx, index: number, layout: string): boolean {
+  const path = opened.deck.slides[index]!.path
+  const rels = path.replace(/([^/]+)$/, '_rels/$1.rels')
+  const xml = opened.archive.readText(rels)
+  const tag = xml && /<Relationship\b[^>]*\bType=["'][^"']*\/slideLayout["'][^>]*>/.exec(xml)?.[0]
+  if (!xml || !tag) return false
+  const from = path.split('/').slice(0, -1)
+  const to = layout.split('/')
+  let common = 0
+  while (common < from.length && common < to.length - 1 && from[common] === to[common]) common++
+  const target = [...from.slice(common).map(() => '..'), ...to.slice(common)].join('/')
+  const next = tag.replace(/\bTarget=(["'])[^"']*\1/, () => `Target="${escapeXmlAttr(target)}"`)
+  opened.archive.entries.set(rels, new TextEncoder().encode(xml.replace(tag, () => next)))
+  return !!materializeSlide(opened, index)
+}
+
+/** A placeholder that takes its look (text) or place (without a frame of its own) from its
+ * layout; a chart or table always has its own frame. */
+const fromLayout = (e: SlideElement): boolean =>
+  !!e.placeholder &&
+  (e.type === 'text' || e.type === 'shape' || !/<a:xfrm\b/.test(patchedElementXml(e)))
 
 /** Move the shape with `spid` backwards until it sits right above `below` (or at the back). */
 function placeAbove(opened: OpenedPptx, index: number, spid: number, below: number | null) {
@@ -260,13 +293,22 @@ function graphic(el: CanvasElement): unknown {
  * those the master draws on a slide of the original on that layout. A slide pasted from
  * another deck (Keep Source Formatting), or one whose graphics were hidden, does not fit.
  */
-function mastersFit(opened: OpenedPptx, index: number, page: Page, base: PptxBase): boolean {
+function mastersFit(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  page: Page,
+  base: PptxBase,
+): boolean {
   const slide = opened.deck.slides[index]!
   const key = (p: Page, drawn: (el: CanvasElement) => boolean) =>
     canonical(p.elements.filter((el) => el.master && drawn(el)).map(graphic))
   const want = key(page, () => true)
+  const layoutNow = new Map(doc.pages.map((p) => [p.id, p.layout]))
   let compared = false
   for (const p of base.snapshot.pages) {
+    // a slide this save moves to another layout does not show what that layout draws
+    if (layoutNow.get(p.id) !== p.layout) continue
     const from = base.source.pages[p.id]
     const other = from && opened.deck.slides.find((s) => s.path === from.slide)
     if (!other || other.masterSpHidden) continue
@@ -299,7 +341,7 @@ async function writeNewPage(
   const pages = doc.pages.map((p) => p.id)
   // master graphics that are this layout's stay the master's: the new slide shows them;
   // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
-  const fits = mastersFit(opened, index, page, base)
+  const fits = mastersFit(opened, index, doc, page, base)
   if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
   const written = await writeElements(opened, index, own, load, notice, pages)
@@ -324,7 +366,8 @@ export async function savePptxOnto(
   const opened = await openPptx(base.bytes)
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
-  arrangeSlides(opened, doc, base)
+  const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+  arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -367,6 +410,18 @@ export async function savePptxOnto(
         m,
       ]),
     )
+    // Change Layout: the slide goes on the page's new layout, and its placeholders that
+    // would take their look or place from it are written again as the page has them
+    const relaid =
+      !!page.layout &&
+      page.layout !== old.layout &&
+      layouts.has(page.layout) &&
+      relinkLayout(opened, index, page.layout)
+    const onLayout = new Set(
+      relaid ? opened.deck.slides[index]!.elements.filter(fromLayout).map(elementSpid) : [],
+    )
+    const stays = (mapped: PptxSource['pages'][string]['elements'][string] | undefined) =>
+      !Array.isArray(mapped) || !mapped.some((spid) => onLayout.has(spid))
     const kept = new Set<string>()
     /** the children of kept groups: their shape ids in the group */
     const children: Record<string, number[]> = {}
@@ -386,6 +441,7 @@ export async function savePptxOnto(
     for (const el of page.elements) {
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
+      if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
       // a picture only moved, resized or turned, or a group only moved or turned, keeps
       // its original (a chart, an OLE object, an SVG keep what they are): its frame is
@@ -423,9 +479,10 @@ export async function savePptxOnto(
           if (ids) children[c.id] = ids
         }
     if (Object.keys(children).length) entry.children = children
-    const decorationsChanged = old.elements.some(
-      (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
-    )
+    // master graphics that are not the new layout's are the slide's own from now on
+    const decorationsChanged =
+      (relaid && !mastersFit(opened, index, doc, page, base)) ||
+      old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
       for (const spid of spids) {

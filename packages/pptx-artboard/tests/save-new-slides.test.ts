@@ -214,6 +214,50 @@ describe('saving new slides onto the original', () => {
     expect((await importPptx(saved.bytes)).doc.pages[2]!.elements.some((e) => e.master)).toBe(false)
   })
 
+  it('a slide whose layout changed is saved on the new layout, its placeholders where the page has them', async () => {
+    const zip = fixture()
+    // only Title and Content draws a logo
+    edit(zip, 'ppt/slideLayouts/slideLayout2.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[1]!
+    expect(page.layout).toBe('ppt/slideLayouts/slideLayout2.xml')
+    const text = (els: CanvasElement[]) =>
+      els
+        .filter((e) => !e.master && e.type === 'text')
+        .map((e) => e.type === 'text' && [e.placeholder, e.text, Math.round(e.x), Math.round(e.y)])
+    const before = text(page.elements)
+    expect(before.length).toBeGreaterThan(1)
+    // Change Layout to Title Slide (which would also move the title to its box)
+    page.layout = 'ppt/slideLayouts/slideLayout1.xml'
+    // and a slide pasted after it from a deck with no such layout: on no layout, with the
+    // master graphics of the slide it lands after (the old layout's logo)
+    const pasted = structuredClone(page)
+    pasted.id = uid()
+    delete pasted.layout
+    pasted.elements = pasted.elements.filter((e) => e.master).map((e) => ({ ...e, id: uid() }))
+    doc.pages.splice(2, 0, pasted)
+    const saved = await savePptxOnto(doc, base)
+    const slides = (await openPptx(saved.bytes)).deck.slides
+    const slide = slides[1]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // it goes on the layout the slide before it is saved on, where the logo is its own
+    expect(slides[2]!.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    expect(strFromU8(unzipSync(saved.bytes)[slides[2]!.path]!)).toMatch(
+      /<p:sld\b[^>]*showMasterSp="0"[\s\S]*FF0000/,
+    )
+    const back = (await importPptx(saved.bytes)).doc.pages[1]!
+    expect(back.layout).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // the old layout's logo, which the page still has, stays on the slide
+    expect(strFromU8(unzipSync(saved.bytes)[slide.path]!)).toContain('FF0000')
+    // the text stays where it was, whatever the new layout's placeholders say
+    expect(text(back.elements).map((t) => t && t.slice(1))).toEqual(
+      before.map((t) => t && t.slice(1)),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {
     const zip = fixture()
     const slide = 'ppt/slides/slide1.xml'

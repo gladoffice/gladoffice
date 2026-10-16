@@ -392,15 +392,15 @@ everything Slides does not change keeps its bytes.
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
      placeholders are not kept, the page's own are written). A page on no layout, or on
-     one the package lacks, goes on the layout of the slide before it (`insertBlankSlide`):
+     one the package lacks, goes on the layout the slide before it is saved on:
      Paste gives such a page the master graphics of that slide, which then stay the
      master's, and Keep Source Formatting's are written as the slide's own on any layout
      (below). Its elements are written as in Export, except master graphics (`master`)
      that are the ones that layout draws: the new slide shows the master's, so they map
      to `decoration` as on import. They are its layout's when they equal (apart from ids,
      and the number or date a slide-number or date box shows) the decorations of a slide
-     of the original on the same layout that does not hide them, or when there are none
-     and the layout draws none. Other master graphics (a slide pasted from another deck with Keep
+     of the original on the same layout that does not hide them (and that this save does
+     not move to another layout), or when there are none and the layout draws none. Other master graphics (a slide pasted from another deck with Keep
      Source Formatting, or a duplicate whose background graphics were hidden) are
      written as the slide's own shapes, and the slide gets `showMasterSp="0"` so the
      layout's do not show as well. A deck saved with no slides has no slide to insert
@@ -489,7 +489,14 @@ front survives the save`, `sending an unchanged object to the back survives the 
      changed or deleted, the slide gets `showMasterSp="0"` (replacing any value it had,
      such as an explicit `"1"`) and its remaining decorations are written as ordinary
      shapes. Acceptance: `a deleted master graphic stays deleted on a slide that says
-showMasterSp="1"`.
+showMasterSp="1"`. A page whose layout changed (Change Layout) moves its slide to that
+     layout when the package has it: the slide's layout relationship points at it (the
+     layout's empty placeholders are not added; the page has its own), the slide's
+     placeholders are written again as the page has them (kept, they would take the new
+     layout's places and look), and its decorations stay the master's only when they
+     are the new layout's, as for a new slide (step 1); otherwise they are written as
+     above. Acceptance: `a slide whose layout changed is saved on the new layout, its
+placeholders where the page has them`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
