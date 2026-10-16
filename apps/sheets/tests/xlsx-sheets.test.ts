@@ -683,6 +683,43 @@ describe('sheet duplicate save', () => {
     ])
   })
 
+  it('applies the sidecar rule to self-closing scoped names', async () => {
+    // The sidecar flags a visible self-closing name too, so Duplicate is
+    // refused up front exactly where this save would refuse it.
+    const withName = async (element: string): Promise<Buffer> => {
+      const zip = await JSZip.loadAsync(await buildScopedNamesFixture())
+      const workbook = await zip.file('xl/workbook.xml')!.async('text')
+      zip.file('xl/workbook.xml', workbook.replace('<definedNames>', `<definedNames>${element}`))
+      return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    }
+    const plan = {
+      renames: [],
+      additions: [{ name: 'Data Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Data Copy', 'Other', 'My Sheet'],
+    }
+    await expect(
+      applyCellEditsToXlsx(
+        await withName('<definedName name="Closed" localSheetId="0"/>'),
+        [],
+        [],
+        [],
+        plan,
+      ),
+    ).rejects.toThrow('sheet-scoped defined names')
+    const mutation = await applyCellEditsToXlsx(
+      await withName('<definedName name="_xlnm.Criteria" localSheetId="0"/>'),
+      [],
+      [],
+      [],
+      plan,
+    )
+    expect(await entryText(mutation.buffer, 'xl/workbook.xml')).toContain(
+      '<definedName name="_xlnm.Criteria" localSheetId="0"/>' +
+        '<definedName name="_xlnm.Criteria" localSheetId="1"/>',
+    )
+  })
+
   it('re-points cloned names when the source is renamed or the copy is placed first', async () => {
     const mutation = await applyCellEditsToXlsx(await buildScopedNamesFixture(), [], [], [], {
       renames: [{ sheetName: 'Data', newName: 'Numbers' }],

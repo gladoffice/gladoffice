@@ -1210,26 +1210,35 @@ fn flags_only_modeled_sheet_scoped_names_as_blocking_a_duplicate() {
     let (_dir, path) = open_fixture(&[
         (
             "xl/workbook.xml",
-            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Filtered" sheetId="1" r:id="rId1"/><sheet name="Named" sheetId="2" r:id="rId2"/><sheet name="Empty" sheetId="3" r:id="rId3"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Filtered!$A$1:$B$10</definedName><definedName name="solver_adj" localSheetId="0" hidden="1">Filtered!$B$2</definedName><definedName name="Local" localSheetId="1">Named!$A$1</definedName><definedName name="Blank" localSheetId="2"></definedName></definedNames></workbook>"#,
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Filtered" sheetId="1" r:id="rId1"/><sheet name="Named" sheetId="2" r:id="rId2"/><sheet name="Empty" sheetId="3" r:id="rId3"/><sheet name="Closed" sheetId="4" r:id="rId4"/><sheet name="Hidden" sheetId="5" r:id="rId5"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Filtered!$A$1:$B$10</definedName><definedName name="solver_adj" localSheetId="0" hidden="1">Filtered!$B$2</definedName><definedName name="Local" localSheetId="1">Named!$A$1</definedName><definedName name="Blank" localSheetId="2"></definedName><definedName name="Closed" localSheetId="3"/><definedName name="_xlnm.Criteria" localSheetId="4"/><definedName name="Quiet" localSheetId="4" hidden="1"/></definedNames></workbook>"#,
         ),
         (
             "xl/_rels/workbook.xml.rels",
-            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>"#,
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet5.xml"/></Relationships>"#,
         ),
         ("xl/worksheets/sheet1.xml", sheet),
         ("xl/worksheets/sheet2.xml", sheet),
         ("xl/worksheets/sheet3.xml", sheet),
+        ("xl/worksheets/sheet4.xml", sheet),
+        ("xl/worksheets/sheet5.xml", sheet),
     ]);
     let mut sessions = WorkbookSessions::new();
     let metadata = sessions.open(&path).unwrap();
     // The save clones hidden and _xlnm.* scoped names onto a duplicate;
-    // only names the editor models (empty ones too) block it.
+    // only names the editor would model block it, empty and self-closing
+    // ones too, so Duplicate never succeeds where the save then refuses.
     let flags: Vec<bool> = metadata
         .sheets
         .iter()
         .map(|sheet| sheet.has_scoped_defined_names)
         .collect();
-    assert_eq!(flags, vec![false, true, true]);
+    assert_eq!(flags, vec![false, true, true, true, false]);
+    let modeled: Vec<&str> = metadata
+        .defined_names
+        .iter()
+        .map(|defined| defined.name.as_str())
+        .collect();
+    assert_eq!(modeled, vec!["Local"]);
 }
 
 #[test]
