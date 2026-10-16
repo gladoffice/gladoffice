@@ -10,6 +10,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { applyTextOps, type TextFile } from './text-ops'
 import { textTools } from './tools'
+import { TEXT_RENDER, renderPreview } from './render'
 
 /**
  * The Code & Text agent surface (docs/spec/agent-editors.md) around the mounted
@@ -43,6 +44,8 @@ export interface TextAgentOptions {
   view: () => EditorView | undefined
   /** File name, encoding and byte-order mark for the context (saving stays with the mount). */
   file: () => { name: string; encoding: string; bom: boolean }
+  /** The preview pane's frame or SVG picture; null while hidden, undefined for a file type without one. */
+  preview?: () => HTMLElement | null | undefined
 }
 
 /** One run's history events: how many, and the document and history depth after the last. */
@@ -166,7 +169,7 @@ export function createTextAgentSurface(
   return createAgentSurface<TextSelection>({
     domain: 'text',
     systemPrompt: () => SYSTEM_PROMPT,
-    tools: () => tools,
+    tools: () => (options.preview?.() !== undefined ? [...tools, TEXT_RENDER] : tools),
     editable: () => {
       const live = options.view()
       return !!live && !live.state.readOnly
@@ -203,6 +206,8 @@ export function createTextAgentSurface(
       ].join('\n')
     },
     execute(call, run) {
+      if (call.name === TEXT_RENDER.tool.name)
+        return renderPreview(options.preview?.() ?? null, call.input)
       const live = view()
       if (call.name === 'text_read') {
         const from = Math.max(1, Math.floor(Number(call.input.from ?? 1)) || 1)

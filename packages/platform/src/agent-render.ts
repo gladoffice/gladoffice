@@ -172,3 +172,38 @@ export function fitCanvas(canvas: HTMLCanvasElement, scale: number): HTMLCanvasE
   if (ratio >= 1) return canvas
   return flattened(canvas, ratio)
 }
+
+/**
+ * A foreignObject SVG of a `width` × `height` CSS px area (modern-screenshot's
+ * `domToForeignObjectSvg`) drawn on a canvas at `ratio`, on white paper. The SVG is
+ * decoded in this document: a frame without scripts never fires `load` for it in WebKit.
+ */
+export async function svgCanvas(
+  svg: SVGElement,
+  width: number,
+  height: number,
+  ratio: number,
+): Promise<HTMLCanvasElement> {
+  const markup = new XMLSerializer()
+    .serializeToString(svg)
+    // eslint-disable-next-line no-control-regex -- characters XML does not allow
+    .replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF￾￿]/gu, '')
+  const image = new Image()
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(width * ratio))
+  canvas.height = Math.max(1, Math.round(height * ratio))
+  const context = canvas.getContext('2d')
+  if (!context) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
+  const draw = () => {
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  }
+  // web fonts in the picture load on its first drawing: draw again once they are in
+  draw()
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  draw()
+  return canvas
+}

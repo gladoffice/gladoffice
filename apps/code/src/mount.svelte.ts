@@ -13,6 +13,7 @@ import {
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
 import { autoName } from './auto-name'
+import { previewKindFor } from './preview'
 import { loadStrings, translate } from './strings'
 import './code.css'
 
@@ -123,6 +124,11 @@ export async function mountEditor(
     agent = createTextAgentSurface({
       view: () => view,
       file: () => ({ name, encoding: decoded.encoding, bom: decoded.bom }),
+      // the preview pane of a file type that has one (docs/spec/agent-editors.md, Render)
+      preview: () =>
+        previewKindFor(name) === null
+          ? undefined
+          : container.querySelector<HTMLElement>('.code-preview iframe, .code-preview img'),
     })
   }
 
