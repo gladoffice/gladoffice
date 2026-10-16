@@ -78,6 +78,20 @@ test('the About dialog links both pages in the interface language', async ({ pag
   await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'privacy')
 })
 
+test("the Home panel's footer links both pages in the interface language", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
+  })
+  await page.goto('/')
+  const home = page.locator('#home-panel')
+  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'zh/about')
+  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'zh/privacy')
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.reload()
+  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'about')
+  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'privacy')
+})
+
 test("the header's About button opens the About dialog", async ({ page, context }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'About GladOffice' }).click()

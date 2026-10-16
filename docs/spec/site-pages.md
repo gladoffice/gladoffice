@@ -37,9 +37,10 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   `hreflang` entries; adding a language is adding its dictionary to `apps/web/site/` and
   to the list in `apps/web/site/index.ts`. For now (owner, 2026-10-15) the pages are in
   English and Chinese only, until the owner has reviewed the text.
-- **In the app** the links open the page in the interface language, or the English page
-  when that language has none (`apps/web/src/site-links.ts`; the build passes the page
-  languages as `GLADOFFICE_SITE_LANGS`). They open in a new tab, so open documents stay.
+- **In the app** the Home panel's footer and the About dialog link both pages. The links
+  open the page in the interface language, or the English page when that language has
+  none (`apps/web/src/site-links.ts`; the build passes the page languages as
+  `GLADOFFICE_SITE_LANGS`). They open in a new tab, so open documents stay.
 
 ## Content
 
@@ -73,4 +74,5 @@ Browser (`e2e/web/site-pages.spec.ts`):
 
 - `About and Privacy open in English, Chinese and Traditional Chinese with no third-party request`
 - `the About dialog links both pages in the interface language`
+- `the Home panel's footer links both pages in the interface language`
 - `the header's About button opens the About dialog`

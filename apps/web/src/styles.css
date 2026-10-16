@@ -954,6 +954,21 @@ h2 {
   color: var(--text-secondary);
   text-align: start;
 }
+.home-footer {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 28px;
+  font-size: 12px;
+}
+.home-footer a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.home-footer a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 .drop-hint:hover {
   border-color: var(--accent);
 }

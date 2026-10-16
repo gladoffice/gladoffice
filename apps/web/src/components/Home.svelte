@@ -9,6 +9,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import { sitePagePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -253,4 +254,18 @@
     >
     <span class="drop-hint-action quiet-button">{t('browseFiles')}</span>
   </button>
+  <footer class="home-footer">
+    <a
+      id="home-about-link"
+      href={sitePagePath('about', currentLang())}
+      target="_blank"
+      rel="noopener">{t('aboutGladOffice')}</a
+    >
+    <a
+      id="home-privacy-link"
+      href={sitePagePath('privacy', currentLang())}
+      target="_blank"
+      rel="noopener">{t('privacyLink')}</a
+    >
+  </footer>
 </section>
