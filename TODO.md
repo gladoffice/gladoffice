@@ -20,11 +20,43 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [x] **R6 / P2 — Deleted master graphics reappear when a slide explicitly has `showMasterSp="1"`.** Unlock and delete a master graphic on that slide, save, and reopen: the graphic returns, with no warning. Reproduced with a PPTX containing an explicit enabled attribute. The save path inserts `showMasterSp="0"` only when the attribute is absent; it never replaces an existing enabled value. Set the attribute to disabled in both cases. Location: [save.ts](packages/pptx-artboard/src/save.ts#L317).
 - [x] **R7 / P2 — Duplicating a worksheet omits pending freeze-pane settings from the saved copy.** Freeze the first two rows and duplicate the sheet: both live sheets report two frozen rows, but downloading and reopening the XLSX gives two on the original and zero on the copy. Reproduced in production Chromium through the real copy command, download and reopen; cell values and conditional formatting survive. The duplicate journal copies cell, fill, hyperlink and structural edits but omits `pageSetup`. Copy the pending page settings too. Location: [edit-journal.ts](apps/sheets/src/renderer/edit-journal.ts#L441).
 - Follow-ups found while fixing (2026-10-16):
-  - [ ] Export (any "Export as …") never checks the picked name's extension; a PDF export can be named `report.docx`. Fix in progress (`fix/f2-export-extension`).
-  - [ ] PPTX paste keeps a pasted slide's layout id when the destination has a layout with the same part path, so it can land on an unrelated layout; `patchSlideHiddenXml` / `readSlideHiddenXml` ignore single-quoted `show='…'`. Fix in progress (`fix/f1-pptx-paste-layout`).
+  - [x] Export (any "Export as …") never checks the picked name's extension; a PDF export can be named `report.docx`. Fixed 2026-10-16: every export keeps its own extension, plain text included.
+  - [x] PPTX paste keeps a pasted slide's layout id when the destination has a layout with the same part path, so it can land on an unrelated layout; `patchSlideHiddenXml` / `readSlideHiddenXml` ignore single-quoted `show='…'`. Fixed 2026-10-16 (layout picked by name across decks; every attribute patch handles either quote style).
   - [ ] Sheets refuses to duplicate any sheet whose file has a sheet-scoped defined name, which includes Excel's hidden `_xlnm._FilterDatabase` on every filtered sheet. Fix in progress (`fix/f3-sheet-duplicate-filterdb`).
   - [ ] Code & Text preview: the "Content from other sites is not loaded" notice matches only a literal `@import`, so `@\69mport` loads nothing but shows no notice.
   - [ ] PPTX save: a new slide whose layout has no remaining original slide writes its master graphics as its own shapes (looks right, no longer follows the master); footer, slide-number and date placeholders still show on a `showMasterSp="0"` slide.
+
+## AI 控制：网站内 AI 与本机 harness（计划已定，未开工，2026-10-16）
+
+主人要求：方式 1（填自己的 key，可选填 Jev key，在右边 AI 对话栏输入）和方式 2（用户电脑上的 harness 通过浏览器扩展 + MCP/CLI 控制网页）尽量共用，KISS；桌面 App（Tauri）也要支持 1 和 2，手机 App（Tauri）至少支持 1。主人说"先出计划，之后再做"：等审计结果出来、主人确认最终计划后再开工。
+
+- **结构：** shell 里只有一套"操作接口"（工作区工具 + 各标签页现有的 `AgentSurface`）。方式 1 = agent-core 循环 + 用户的 key 调用它；方式 2 = 同一套 JSON 消息经"桥"调用它。harness 只认一个本地端点（Unix socket / Windows 命名管道 + 令牌）：网页版由扩展拉起的本机中转进程（`gladoffice` CLI 的 Native Messaging 模式）提供，桌面版由 Tauri 提供。MCP 工具固定一小组：工作区工具 + `inspect(tab)` + `run(tab, tool, input)`，不在 CLI 里复制工具目录。平台差异只在 `packages/platform`：key 存哪（浏览器 / 系统钥匙串）、AI 请求怎么发（浏览器 fetch / 原生）。
+- **主人的决定：**
+  - 扩展只访问 `https://gladoffice.com/*`，权限只有 `nativeMessaging` + 这一个内容脚本匹配；MV3、无远程代码，按 Chrome/Edge/Firefox 商店审核要求打包。
+  - **harness 保存完全放开**，打开过没打开过的文件都可以（经 CLI 或 Tauri 写任意路径）。网页版对话栏（方式 1）受浏览器限制：只能存回已打开的文件、浏览器存储或下载。
+  - 连接需用户在页面上批准；连着时显示"外部 AI 已连接"和断开按钮；key 不经过桥。
+- **Jev key：** TypeSafe `api.typesafe.ai` 拒绝所有浏览器来源（2026-10-16 复测：预检对 gladoffice.com、example.com、localhost、typesafe.ai 都是 400、无 `Access-Control-Allow-Origin`，有 `Vary: Origin` 即白名单为空；没找到公开的申请途径）。网页版先用 OpenRouter key；桌面和手机走原生请求可直接填 TypeSafe key。
+  - [ ] **你：** 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单。
+- **AI 接口缺口（已确认）：** 工具结果只能是文字（`ToolExecution.output: string`），AI 看不到截图/渲染；没有工作区工具（新建、打开、切换、关闭标签，保存、另存为、导出、转换）；没有通用的定位/选区工具；各编辑器"界面能做而 AI 不能做"的还没逐项核对。
+  - [ ] 审计（只读子代理，2026-10-16 已派出，电脑没电可能中断，需重跑）：逐个编辑器列 AI 工具与界面命令的差距、能否出图、工作区能力、CLI 与应用内的差别。
+- **阶段：**
+  - [ ] P0 用真 key 跑通方式 1（目前只测过模拟服务商；**你**给一个任意服务商的 key）。
+  - [ ] P1 统一操作接口：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；通用截图工具（复用 `capture-editor.ts`）+ 各编辑器精确渲染（第几页 / 第几张幻灯片 / 单元格区域）；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
+  - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
+  - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
+  - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
+  - [ ] P5 桌面：Tauri 提供本地端点和 IPC；key 存系统钥匙串；AI 请求走 Rust。
+  - [ ] P6 手机：Tauri mobile 跑通方式 1。手机的方式 2（电脑上的 harness 经局域网配对连手机）以后再说。
+  - [ ] P7 隐私页加扩展一节（新文字交 Sonnet 翻译）、规格 `docs/spec/browser-bridge.md`、E2E（Playwright 加载未打包扩展 + 假本机中转）。
+- 已建的空分支和 worktree：`feat/browser-bridge`（`worktrees/browser-bridge`）。`dot-handoff-20261015/claude-ref/BROWSER-BRIDGE-BRIEF.md` 是旧版需求说明，开工前按上面的计划重写（保存规则已改为完全放开）。
+
+## 修复进行中（2026-10-16，子代理，电脑没电可能中断）
+
+- [ ] 带筛选的 Excel 工作表无法复制（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
+- [ ] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
+- 中断的话：看分支上的提交，没提交的改动用 `git diff` 查看，再派子代理接着做；需求说明在 `dot-handoff-20261015/claude-ref/REVIEW-FIX-BRIEF.md`。
+- [ ] 小项：pptx-engine 里还有几处只认双引号的读取（`slide-transfer.ts` `defaultContentType`、`comments.ts`、`animation.ts`、`core.ts` rId 重映射和粘贴偏移、`layout.ts`/`master-edit.ts` 名称读取、`theme-apply.ts`），不会写坏文件，只是读不到。
+- [ ] 小项：另存为的纯文本判断（前 8 KB 无零字节即算文本）可被二进制文件骗过。
 
 ## 正在做
 
