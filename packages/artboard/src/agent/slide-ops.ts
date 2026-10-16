@@ -61,8 +61,6 @@ const TRANSITIONS = [
   'morph',
 ] as const satisfies readonly ('none' | TransitionEffect)[]
 
-/** effects that take no time: a clip's Play, Pause and Stop, and Disappear */
-const INSTANT = new Set<AnimationEffect>([...MEDIA_EFFECTS, 'disappear'])
 const effect = z
   .enum(ANIMATION_EFFECTS as [AnimationEffect, ...AnimationEffect[]])
   .describe(
@@ -254,8 +252,6 @@ function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): Ele
   else if (!next.path) throw new OpError('effect path needs path (SVG path data)')
   if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')
     throw new OpError(`${next.effect} is for video and audio`)
-  if (!INSTANT.has(next.effect) && next.duration < 100)
-    throw new OpError(`${next.effect} takes a duration of 100 ms or more`)
   return next
 }
 

@@ -141,8 +141,13 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
     `reorderAnimation` counts), each element's animations, effects, picture fill,
     table cells and chart data, the sections and a deck's theme.
 - The validator knows every animation effect the editor plays (entrance, emphasis,
-  exit, media, motion path) and checks every effect of an element, not only the first;
-  an empty layout placeholder or field box (an automatic date) is not empty text.
+  exit, media, motion path; 0–20000 ms, as an imported Appear is an instant fade) and
+  checks every effect of an element, not only the first; an empty layout placeholder
+  or field box (an automatic date) is not empty text. An error the design had stays
+  allowed when an op only changes the value it quotes (renumbering an imported
+  animation's order).
+- An op that removes the page on show (a page, a section with its slides) shows the
+  last page left.
 - Slide Master view stays read-only to the agent: there are no master ops yet.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
@@ -194,6 +199,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `updateElement writes only checked fields: animations and effects go through their ops`
 - `write_design takes the fields addElement takes, nothing else`
 - `design_read shows what the ops change`
+- `an imported deck keeps its animations editable: an instant Appear, an error it had`
+- `an op that removes the page on show shows the last one left`
 - `a template may use every animation effect the editor plays`
   (`packages/templates/src/assets-validate.test.ts`)
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run

@@ -905,7 +905,8 @@ export function applyDesignOpsInPlace(
  * batch may add or remove pages before an old error.
  */
 export function newErrors(before: string[], after: string[]): string[] {
-  const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page')
+  // an error quoting a value (an invalid animation) is the same error after an op renumbers it
+  const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page').replace(/ \{.*\}$/, ' {…}')
   const left = new Map<string, number>()
   for (const e of before) left.set(key(e), (left.get(key(e)) ?? 0) + 1)
   return after.filter((e) => {

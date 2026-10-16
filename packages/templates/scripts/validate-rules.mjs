@@ -45,8 +45,7 @@ const ANIMATION_EFFECTS = new Set([
   'shrink-turn',
   'path',
 ])
-// effects that take no time: a clip's Play, Pause and Stop, and Disappear
-const INSTANT_EFFECTS = new Set(['play', 'pause', 'stop', 'disappear'])
+
 // every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
 const TRANSITIONS = new Set([
   'fade',
@@ -348,7 +347,8 @@ function checkElement(errors, el, W, H, path, cat) {
       !a ||
       typeof a !== 'object' ||
       !ANIMATION_EFFECTS.has(a.effect) ||
-      !(a.duration >= (INSTANT_EFFECTS.has(a.effect) ? 0 : 100) && a.duration <= 20000) ||
+      // an imported Appear is an instant fade
+      !(a.duration >= 0 && a.duration <= 20000) ||
       !(a.delay >= 0 && a.delay <= 10000) ||
       !['auto', 'click'].includes(a.trigger) ||
       !Number.isInteger(a.order) ||

@@ -175,6 +175,8 @@ export function createArtboardAgentSurface(
         else target[key] = value
       }
     })
+    // an edit that removed pages (removePage, removeSection) keeps a page on show
+    if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
   }
   /** Run one store change and count it in the run's history steps. */

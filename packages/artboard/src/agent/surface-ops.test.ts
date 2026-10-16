@@ -511,7 +511,7 @@ describe('design ops refuse what the editor would not make', () => {
       ],
       [[{ op: 'addAnimation', id: 'a', effect: 'play' }], /for video and audio/],
       [[{ op: 'addAnimation', id: 'a', effect: 'path' }], /needs path/],
-      [[{ op: 'addAnimation', id: 'a', effect: 'fade', duration: 10 }], /100 ms or more/],
+      [[{ op: 'addAnimation', id: 'a', effect: 'fade', duration: 30000 }], /duration/],
       [[{ op: 'addAnimation', id: 'a', effect: 'fade', byParagraph: true }], /for text boxes/],
       [[{ op: 'groupElements', ids: ['a', 'g1'] }], /inside a group/],
       [[{ op: 'setLink', id: 'a', link: { url: 'javascript:alert(1)' } }], /not a web/],
@@ -529,6 +529,56 @@ describe('design ops refuse what the editor would not make', () => {
       expect(result.mutated).toBeFalsy()
       expect(result.output, JSON.stringify(ops)).toMatch(message)
     }
+  })
+
+  it('an op that removes the page on show shows the last one left', async () => {
+    const { agent, value } = open(deck())
+    editor.setPageIndex(2)
+    value(await agent.beginRun({ runId: 'shown', attachmentIds: [] }))
+    const ops = [{ op: 'removeSection', id: 's2', withSlides: true }]
+    const result = value(
+      await agent.execute({
+        runId: 'shown',
+        call: { id: 's', name: 'design_apply', input: { ops } },
+      }),
+    )
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.pageIndex).toBe(1)
+    expect(editor.page).toBeDefined()
+  })
+
+  it('an imported deck keeps its animations editable: an instant Appear, an error it had', async () => {
+    const imported = deck()
+    const els = imported.pages[0]!.elements
+    const appear = { effect: 'fade' as const, duration: 1, delay: 0, trigger: 'auto' as const }
+    els.find((e) => e.id === 'b')!.animation = { ...appear, order: 0 }
+    // an animation the validator refuses (a delay past its range) stays as it came
+    els.find((e) => e.id === 'c')!.animation = {
+      ...appear,
+      trigger: 'click',
+      delay: 15000,
+      order: 1,
+    }
+    expect(checkDesign(imported).errors).toEqual([expect.stringMatching(/c: invalid animation/)])
+    const { agent, value } = open(imported)
+    value(await agent.beginRun({ runId: 'imported', attachmentIds: [] }))
+    const result = value(
+      await agent.execute({
+        runId: 'imported',
+        call: {
+          id: 'i',
+          name: 'design_apply',
+          input: {
+            ops: [
+              { op: 'setAnimation', id: 'b', index: 0, trigger: 'click' },
+              { op: 'reorderAnimation', page: 0, step: 1, dir: 'earlier' },
+            ],
+          },
+        },
+      }),
+    )
+    expect(result.isError, result.output).toBeFalsy()
+    expect(el('c').animation!.order).toBeLessThan(el('b').animation!.order)
   })
 
   it('write_design takes the fields addElement takes, nothing else', async () => {
