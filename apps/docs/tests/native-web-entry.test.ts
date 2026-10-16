@@ -449,6 +449,17 @@ it('Docs browser entry reports clean after undoing back to the opened DOCX', asy
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
+it("Docs browser entry runs the editor's own Undo and Redo for the workspace control", async () => {
+  const view = await open()
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  expect(flushSync(() => view.handle.undo!())).toBe(true)
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(flushSync(() => view.handle.redo!())).toBe(true)
+  expect(editor.state.doc.textContent).toBe('Original document. Edited.')
+  expect(flushSync(() => view.handle.redo!())).toBe(false)
+})
+
 it('Docs browser entry releases an unacknowledged capture when the next user save captures', async () => {
   const view = await open()
   const editor = await editorReady()
