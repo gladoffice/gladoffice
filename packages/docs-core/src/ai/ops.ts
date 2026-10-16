@@ -207,6 +207,7 @@ const PARA_KEYS = [
   'pageBreakBefore',
   'shadingFill',
   'borders',
+  'dropCap',
 ] as const
 const IMAGE_KEYS = ['widthPx', 'heightPx', 'align', 'rotation', 'flipH', 'flipV', 'wrap'] as const
 /** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
@@ -374,6 +375,16 @@ function validateParagraphFields(op: Op, where: string): string | null {
     if (typeof op.borders !== 'string' || !/^[tblr]*$/.test(op.borders)) {
       return `${where}: borders must be a subset of "tblr" (or null)`
     }
+  }
+  if (op.dropCap !== undefined && op.dropCap !== null) {
+    const d = op.dropCap as { type?: unknown; lines?: unknown }
+    if (
+      !d ||
+      typeof d !== 'object' ||
+      (d.type !== 'drop' && d.type !== 'margin') ||
+      (d.lines !== undefined && !(Number.isInteger(d.lines) && Number(d.lines) >= 1 && Number(d.lines) <= 10))
+    )
+      return `${where}: dropCap must be { type: "drop"|"margin", lines?: 1-10 } or null`
   }
   if (present(op, PARA_KEYS).length === 0) {
     return `${where}: give at least one paragraph field (${PARA_KEYS.join(', ')})`
@@ -658,6 +669,11 @@ function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   for (const k of present(op, PARA_KEYS)) {
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
     else if (k === 'pageBreakBefore') patch.pageBreakBefore = op.pageBreakBefore === true
+    // Insert › Drop Cap stores the w:framePr dropCap as this JSON (3 lines unless given)
+    else if (k === 'dropCap') {
+      const d = op.dropCap as { type: string; lines?: number } | null
+      patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
+    }
     else patch[k] = op[k] ?? null
   }
   return applyParagraphPatch(env, op, patch)
@@ -1293,7 +1309,7 @@ register({
 register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: 1-10 }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
   validate(op, where) {

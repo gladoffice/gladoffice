@@ -418,3 +418,20 @@ describe('insert_break', () => {
     expect(f.editor.getJSON()).toEqual(before)
   })
 })
+
+describe('drop cap', () => {
+  it('setParagraphFormat dropCap stores what Insert › Drop Cap stores', async () => {
+    const f = fixture([paragraph('Once upon a time.')])
+    const before = f.editor.getJSON()
+    await f.ops([{ op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: { type: 'drop' } }])
+    expect(JSON.parse(f.editor.state.doc.child(0).attrs.dropCap)).toEqual({ type: 'drop', lines: 3 })
+    await f.ops([{ op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: null }])
+    expect(f.editor.state.doc.child(0).attrs.dropCap).toBeNull()
+    const bad = await f.ops([
+      { op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: { type: 'big' } },
+    ])
+    expect(bad.isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+})
