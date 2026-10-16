@@ -392,3 +392,29 @@ describe('changeCase', () => {
     expect(f.editor.state.doc.child(0).textContent).toBe('keep THIS lower')
   })
 })
+
+describe('insert_break', () => {
+  it('runs the Breaks commands at a spot in a paragraph, and Undo run restores', async () => {
+    const f = fixture([paragraph('First part. Second part.'), paragraph('Column one. Column two.')])
+    const before = f.editor.getJSON()
+    const page = await f.call('insert_break', { blockIndex: 0, kind: 'page', afterText: 'First part.' })
+    expect(page.isError).toBeUndefined()
+    expect(f.editor.state.doc.child(0).textContent).toBe('First part.')
+    expect(f.editor.state.doc.child(1).textContent).toBe(' Second part.')
+    expect(f.editor.state.doc.child(1).attrs.pageBreakBefore).toBe(true)
+    await f.call('get_document_context', {})
+    await f.call('insert_break', { blockIndex: 2, kind: 'column', afterText: 'Column one.' })
+    await f.call('insert_break', { blockIndex: 2, kind: 'line' })
+    const breaks: Array<Record<string, unknown>> = []
+    f.editor.state.doc.child(2).forEach((node) => {
+      if (node.type.name === 'hardBreak') breaks.push(node.attrs)
+    })
+    expect(breaks).toHaveLength(2)
+    expect(breaks[0]).toMatchObject({ colBreak: true })
+    expect(breaks[1]).toMatchObject({ colBreak: false, pageBreak: false })
+    const bad = await f.call('insert_break', { blockIndex: 2, kind: 'section' })
+    expect(bad.isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+})

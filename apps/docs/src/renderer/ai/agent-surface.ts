@@ -127,6 +127,7 @@ const WRITES = new Set([
   'edit_chart',
   'insert_text_box',
   'crop_picture',
+  'insert_break',
 ])
 const STORE_WRITES = new Set([
   'reply_comment',

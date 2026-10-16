@@ -86,6 +86,7 @@ export const en = {
   aiSumTrackChangesOff: 'Turned off Track Changes',
   aiSumReplacePicture: 'Replaced picture',
   aiSumCropPicture: 'Cropped picture',
+  aiSumInsertBreak: 'Inserted break',
   aiCmdNone: 'No matching blocks; the document was not changed.',
   aiCmdNoneSkipped:
     'No editable blocks; the document was not changed ({count} protected blocks skipped — tables/images cannot be changed by style commands).',

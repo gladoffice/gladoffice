@@ -15,6 +15,7 @@ import {
   resolveCrop,
 } from './picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
+import { BREAK_KINDS, INSERT_BREAK_TOOL, runBreakCommand, type BreakKind } from './break-tool'
 import { SET_TRACK_CHANGES_TOOL, setTrackChanges, type AiTrackChangesAccess } from './track-mode'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
@@ -551,6 +552,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   },
   PAGE_SETUP_TOOL,
   SECTION_BREAK_TOOL,
+  INSERT_BREAK_TOOL,
   DEFINE_STYLE_TOOL,
   LIST_STYLES_TOOL,
   SET_WATERMARK_TOOL,
@@ -712,6 +714,7 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   insert_chart: () => t('aiSumInsertChart'),
   edit_chart: () => t('aiSumEditChart'),
   insert_section_break: () => t('aiSumInsertSectionBreak'),
+  insert_break: () => t('aiSumInsertBreak'),
   accept_changes: () => t('aiSumAcceptChanges'),
   reject_changes: () => t('aiSumRejectChanges'),
   insert_text_box: () => t('aiSumInsertTextBox'),
@@ -1867,6 +1870,31 @@ function executeSyncTool(
       }
     }
 
+    case 'insert_break': {
+      const summary = t('aiSumInsertBreak')
+      const kind = call.input.kind as BreakKind
+      if (!BREAK_KINDS.includes(kind)) return fail(summary, `kind must be one of ${BREAK_KINDS.join(', ')}`)
+      const index = Number(call.input.blockIndex)
+      const block = Number.isInteger(index) ? editor.state.doc.maybeChild(index) : null
+      if (block?.type.name === 'docProtected')
+        return fail(summary, `block ${index} is protected content (a picture, field or chart); a break cannot go inside it`)
+      const afterText =
+        call.input.afterText === undefined || call.input.afterText === null
+          ? undefined
+          : String(call.input.afterText)
+      if (afterText === '') return fail(summary, 'afterText must not be empty when given')
+      const where = noteInsertPos(editor.state.doc, index, afterText)
+      if ('error' in where) return fail(summary, where.error)
+      editor.commands.setTextSelection(where.pos)
+      const done = withTrackRecorder(editor, track, () => runBreakCommand(editor, kind))
+      if (!done) return fail(summary, `a ${kind} break cannot be placed there`)
+      return {
+        output: `Inserted a ${kind} break in block ${index}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ' A page break splits the paragraph: later block indexes may have shifted.' : ''}`,
+        mutated: true,
+        summary,
+      }
+    }
+
     case 'list_styles': {
       const summary = t('aiSumListStyles')
       if (!extras?.styles) return fail(summary, 'the style catalog is not available here')
@@ -1958,6 +1986,21 @@ function executeSyncTool(
 
     default:
       return fail(call.name, `unknown tool: ${call.name}`)
+  }
+}
+
+/** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
+function withTrackRecorder(editor: Editor, track: AiTrack | undefined, run: () => boolean): boolean {
+  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
+  if (!track || !storage) return run()
+  const prev = { enabled: storage.enabled, author: storage.author }
+  storage.enabled = true
+  storage.author = track.author
+  try {
+    return run()
+  } finally {
+    storage.enabled = prev.enabled
+    storage.author = prev.author
   }
 }
 
