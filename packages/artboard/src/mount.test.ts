@@ -16,6 +16,11 @@ import { overlays } from './components/overlays.svelte'
 import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
 
+// rendering pages needs a browser; the workspace control's export only hands them over
+vi.mock('./export/pdf', () => ({
+  exportPdf: vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' })),
+}))
+
 beforeAll(() => {
   // jsdom has no layout observers and no matchMedia
   globalThis.IntersectionObserver = class {
@@ -364,6 +369,11 @@ describe('mountEditor', () => {
     expect(editor.pageIndex).toBe(1)
     expect(await handle.navigate!({ slide: 3 })).toBe(false)
     expect(await handle.navigate!({ line: 1 })).toBe(false)
+    expect(handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'png'])
+    const pdf = await handle.exportAs!('pdf')
+    expect(pdf).toMatchObject({ name: 'Untitled design.pdf', mimeType: 'application/pdf' })
+    expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF')
+    await expect(handle.exportAs!('docx')).rejects.toThrow()
     handle.dispose()
   })
 
