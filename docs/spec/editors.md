@@ -1517,10 +1517,18 @@ graphics`, `Change Layout gives the slide the new layout graphics, hidden ones s
 hidden`, `Paste gives a slide the graphics of the layout it lands on`
   (`packages/artboard/src/store/slides.test.ts`).
 - **Prompts:** an empty placeholder shows its prompt ("Click to add title") in grey on the
-  canvas only; thumbnails, the show and every export leave it out. A click on an empty
+  canvas only (the canvas provides it, `providePrompts`); thumbnails, the show and the
+  audience window, print, every picture of a page (PNG, JPEG, PDF, HTML, the AI's
+  `rasterizePage`) and every file (.pptx, .glad) leave it out, and it never becomes the
+  box's text, as in PowerPoint. A click on an empty
   placeholder starts typing in it (a drag still moves it), as in PowerPoint. Left empty,
   or emptied, a placeholder stays and shows its prompt again; leaving it untouched adds
-  no undo step (an ordinary text box left empty is removed).
+  no undo step (an ordinary text box left empty is removed). Acceptance: `the editing
+canvas shows them`, `a page exported (PNG, JPEG, PDF, HTML, AI picture) leaves them out`,
+  `a thumbnail leaves them out`, `the show and the audience window leave them out`,
+  `print leaves them out, in every layout`
+  (`packages/artboard/src/components/canvas/prompts.test.ts`), `an empty placeholder
+never saves its prompt as text, to .pptx or .glad` (`packages/pptx-artboard`).
 - **Next placeholder** (PowerPoint for Windows' Ctrl+Enter: "Move to the next title or
   body text placeholder. If it is the last placeholder on a slide, this action inserts a
   new slide with the same slide layout as the original slide."): Ctrl+Enter, while a
