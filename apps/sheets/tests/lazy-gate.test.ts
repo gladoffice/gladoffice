@@ -420,9 +420,32 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
     expect(propose(state, { op: 'duplicate_sheet', sheetId: 'sh2' }).ok).toBe(true)
   })
 
-  it('rejects duplicate_sheet via the sidecar flag when only hidden/_xlnm names are scoped', () => {
-    // Hidden and _xlnm.* built-ins never reach file.definedNames; the sidecar
-    // reports them per sheet so the gate matches the save-side check exactly.
+  it('accepts duplicate_sheet when only hidden/_xlnm names are scoped to the source', () => {
+    // A filtered Excel sheet always carries a hidden _xlnm._FilterDatabase;
+    // the save clones those onto the copy, so the sidecar does not flag them.
+    const state = lazyState({
+      file: {
+        sessionId: 'session-1',
+        sheets: [
+          {
+            id: 'sh1',
+            name: 'Data',
+            rowCount: 10,
+            columnCount: 5,
+            pivotRanges: [],
+            hasScopedDefinedNames: false,
+          },
+        ],
+        visuals: [],
+        definedNames: [],
+      },
+    })
+    expect(propose(state, { op: 'duplicate_sheet', sheetId: 'sh1' }).ok).toBe(true)
+  })
+
+  it('rejects duplicate_sheet via the sidecar flag for a modeled name the scan misses', () => {
+    // An empty visible scoped name never reaches file.definedNames; the
+    // sidecar flag matches the save-side check exactly.
     const state = lazyState({
       file: {
         sessionId: 'session-1',

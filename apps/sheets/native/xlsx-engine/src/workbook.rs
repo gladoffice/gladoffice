@@ -595,9 +595,9 @@ pub(crate) fn read_defined_names(
     let mut reader = Reader::from_str(&xml);
     let mut names = Vec::new();
     let mut print_names: HashMap<usize, SheetPrintNames> = HashMap::new();
-    // Sheets with ANY localSheetId-scoped definedName, including hidden and
-    // _xlnm.* built-ins the editor never models — the save's duplicate guard
-    // matches the raw attribute, so the host's early gate must too.
+    // Sheets with a localSheetId-scoped name the editor models (visible, not
+    // _xlnm.*), empty ones included: the save clones only the unmodeled
+    // names onto a duplicate and refuses these, so the host gates on them.
     let mut scoped_sheets: HashSet<usize> = HashSet::new();
     struct Pending {
         name: String,
@@ -639,7 +639,9 @@ pub(crate) fn read_defined_names(
             Event::End(element) if element.local_name().as_ref() == b"definedName" => {
                 if let Some(defined) = current.take() {
                     if let Some(sheet_index) = defined.sheet_index {
-                        scoped_sheets.insert(sheet_index);
+                        if !defined.hidden && !defined.name.starts_with("_xlnm") {
+                            scoped_sheets.insert(sheet_index);
+                        }
                     }
                     if defined.formula.is_empty() {
                         continue;

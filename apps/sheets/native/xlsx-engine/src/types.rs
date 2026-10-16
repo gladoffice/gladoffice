@@ -109,9 +109,10 @@ pub struct SheetMetadata {
     /// Saved `_xlnm.Print_Titles` formula for this sheet.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub print_titles: Option<String>,
-    /// Any localSheetId-scoped definedName targets this sheet (including
-    /// hidden and _xlnm.* built-ins): the save refuses to clone such a
-    /// sheet, so the host gates duplication up front on the same predicate.
+    /// A localSheetId-scoped definedName the editor models (visible, not
+    /// _xlnm.*) targets this sheet: the save clones hidden and _xlnm.*
+    /// scoped names onto a duplicate but refuses these, so the host gates
+    /// duplication up front on the same predicate.
     pub has_scoped_defined_names: bool,
     /// In-cell rich-value pictures ("place picture in cell").
     #[serde(skip_serializing_if = "Vec::is_empty")]

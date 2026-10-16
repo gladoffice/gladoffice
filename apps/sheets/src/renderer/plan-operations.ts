@@ -385,11 +385,11 @@ export function proposeOperations(
               error: 'This sheet contains a PivotTable — duplicating it is not supported yet.',
             }
           }
-          // The save clones the worksheet part and fails closed on
-          // sheet-scoped defined names; catching it here keeps the failure
-          // out of the apply-ok-save-fail gap. The sidecar flag covers
-          // hidden and _xlnm.* built-ins the modeled definedNames omit
-          // entirely; the scan remains as the older-sidecar fallback.
+          // The save clones the worksheet part with its hidden and _xlnm.*
+          // scoped names but fails closed on modeled sheet-scoped names;
+          // catching those here keeps the failure out of the
+          // apply-ok-save-fail gap. The scan of the modeled names is the
+          // older-sidecar fallback.
           const fileIndex = state.file.sheets.findIndex((sheet) => sheet.id === operation.sheetId)
           const scopedNames =
             sheetMeta?.hasScopedDefinedNames ??

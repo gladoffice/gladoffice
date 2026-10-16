@@ -1205,6 +1205,34 @@ fn empty_shared_string_value_keeps_sheet_readable() {
 }
 
 #[test]
+fn flags_only_modeled_sheet_scoped_names_as_blocking_a_duplicate() {
+    let sheet = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#;
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Filtered" sheetId="1" r:id="rId1"/><sheet name="Named" sheetId="2" r:id="rId2"/><sheet name="Empty" sheetId="3" r:id="rId3"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Filtered!$A$1:$B$10</definedName><definedName name="solver_adj" localSheetId="0" hidden="1">Filtered!$B$2</definedName><definedName name="Local" localSheetId="1">Named!$A$1</definedName><definedName name="Blank" localSheetId="2"></definedName></definedNames></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>"#,
+        ),
+        ("xl/worksheets/sheet1.xml", sheet),
+        ("xl/worksheets/sheet2.xml", sheet),
+        ("xl/worksheets/sheet3.xml", sheet),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    // The save clones hidden and _xlnm.* scoped names onto a duplicate;
+    // only names the editor models (empty ones too) block it.
+    let flags: Vec<bool> = metadata
+        .sheets
+        .iter()
+        .map(|sheet| sheet.has_scoped_defined_names)
+        .collect();
+    assert_eq!(flags, vec![false, true, true]);
+}
+
+#[test]
 fn reads_saved_print_settings_and_print_names() {
     let (_dir, path) = open_fixture(&[
         (
@@ -1240,9 +1268,9 @@ fn reads_saved_print_settings_and_print_names() {
     );
     assert_eq!(metadata.defined_names.len(), 1);
     assert_eq!(metadata.defined_names[0].name, "Visible");
-    // The _xlnm print names above are localSheetId-scoped even though the
-    // modeled defined_names omit them — the duplicate gate keys off this.
-    assert!(metadata.sheets[0].has_scoped_defined_names);
+    // The _xlnm print names above are localSheetId-scoped, but the save
+    // clones them onto a duplicate, so they must not gate it.
+    assert!(!metadata.sheets[0].has_scoped_defined_names);
     let sheet_id = metadata.sheets[0].id.clone();
     let range = CellRange {
         start_row: 0,
