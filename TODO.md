@@ -58,6 +58,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
     - Slides 生成和编辑先读母版、版式、主题，保持品牌一致（参考 Claude for PowerPoint）。
     - 以后再议：给 harness 一个沙箱化的"运行脚本"工具（Microsoft Agent Mode 的做法是让模型写并执行 Office.js），前提是先有稳定的文档脚本 API。
   - [x] P1c PDF（2026-10-17 合并）：新增 25 个工具（标注、表单字段增删改/重置/拍平、放置签名图片、插入其他 PDF、提取/拆分、裁剪、插入文字和图片、页码、Bates、背景、书签、删元数据、压缩）。未做：OCR（超过 30 秒工具时限）、密码/安全、数字签名（需要把密码或证书交给模型，留给用户操作）。
+  - [x] P1c Slides/设计（2026-10-17 合并）：`design_apply` 新增排列（层级、组合、对齐、分布）、效果、图片填充、链接、表格、图表、动画、切换、改版式、移动/隐藏幻灯片、背景、主题、查找替换、页眉页脚、节；`updateElement.set` 只接受校验过的字段。未做：母版视图编辑、文字片段链接。
+  - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限刚提到 108 KiB 附近），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
   - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
