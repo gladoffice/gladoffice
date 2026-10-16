@@ -184,6 +184,23 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(sheet.get('A4')).toBeUndefined()
   })
 
+  it('refuses editor-only ops with the reason and points to the app', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a,b']])
+    for (const op of [
+      { op: 'text_to_columns', sheet: 'table', range: 'A1:A1', delimiter: 'comma' },
+      { op: 'insert_cells', sheet: 'table', range: 'A1', shift: 'right' },
+      { op: 'delete_cells', sheet: 'table', range: 'A1', shift: 'up' },
+    ]) {
+      const ops = join(dir, `${op.op}.json`)
+      writeFileSync(ops, JSON.stringify([op]))
+      const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain(`"${op.op}" is not available headless`)
+      expect(r.json().detail.not_available).toContain(op.op)
+    }
+  })
+
   it('refuses unsupported ops, runs structural and content ops in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

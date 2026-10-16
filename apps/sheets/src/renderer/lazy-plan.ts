@@ -14,6 +14,7 @@ import {
   removeDuplicatesOpLabel,
   sortOpLabel,
   structuralOpLabel,
+  textToColumnsOpLabel,
   type WorkbookCommandBatch,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { CellState, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -54,6 +55,8 @@ export function buildLazyChangePlan(
       structuralChanges.push({ op: operation, label: sortOpLabel(operation) })
     } else if (operation.op === 'remove_duplicates') {
       structuralChanges.push({ op: operation, label: removeDuplicatesOpLabel(operation) })
+    } else if (operation.op === 'text_to_columns') {
+      structuralChanges.push({ op: operation, label: textToColumnsOpLabel(operation) })
     } else if (operation.op === 'format_range') {
       formatChanges.push({
         sheetId: operation.sheetId,

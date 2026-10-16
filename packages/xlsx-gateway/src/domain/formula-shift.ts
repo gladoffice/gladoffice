@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
 
@@ -37,6 +39,9 @@ export function shiftSpecForOp(op: StructuralOperation): ShiftSpec | null {
     case 'duplicate_sheet':
     case 'set_sheet_hidden':
     case 'move_sheet':
+    case 'insert_cells':
+    case 'delete_cells':
+      // a range shift moves part of the axis only; the editor applies it
       return null
   }
 }

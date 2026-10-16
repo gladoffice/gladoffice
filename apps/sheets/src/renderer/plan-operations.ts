@@ -412,7 +412,8 @@ export function proposeOperations(
           operation.op === 'convert_to_values' ||
           operation.op === 'find_replace' ||
           operation.op === 'sort_range' ||
-          operation.op === 'remove_duplicates'
+          operation.op === 'remove_duplicates' ||
+          operation.op === 'text_to_columns'
         ) {
           // Range-level bulk ops (fill / copy / convert / large clear,
           // find_replace and sort_range): validate the whole target rectangle
@@ -940,6 +941,29 @@ export function lazyGateFailure(
           'Write results to another sheet instead — copy_range (with filterColumn/filterValues to ' +
           'extract rows) and aggregate_range both read it fine.',
       }
+    }
+  }
+  // The App's BeforeCommandExecute gate on Text to Columns and the range
+  // shifts: content rewrites need every row in the grid, with live formulas.
+  if (
+    (operation.op === 'text_to_columns' ||
+      operation.op === 'insert_cells' ||
+      operation.op === 'delete_cells') &&
+    !isAddedSheet &&
+    (!state.formulaMode || !state.flags.preloadComplete)
+  ) {
+    return {
+      reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
+      messageKey: 'appNeedFullLoadSort',
+    }
+  }
+  if (
+    (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
+    state.file.sheets.find((sheet) => sheet.id === sheetId)?.pivotRanges.length
+  ) {
+    return {
+      reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
+      messageKey: 'appPivotSheetNoMove',
     }
   }
   if (PIVOT_GATED_OPS.has(operation.op)) {

@@ -57,6 +57,13 @@ answer "not available headless … use the GladOffice app".
   case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
   rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
+- **text_to_columns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
+  runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
+  fields overwrite the cells to the right. **insert_cells** / **delete_cells**
+  `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
+  does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
+  App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
+  the range shifts are structural (own batch). Headless they are refused.
 
 ## CSV output
 
@@ -95,6 +102,10 @@ editable and the shell host can read run attachments.
 - `compares only the chosen columns`
 - `needs the whole workbook loaded`
 - `removes duplicate rows headless and moves the kept rows up`
+- `splits one column at the delimiter through the ribbon command`
+- `insert_cells shifts the neighbours right on the op sheet`
+- `delete_cells shifts the cells below up`
+- `refuses editor-only ops with the reason and points to the app`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`

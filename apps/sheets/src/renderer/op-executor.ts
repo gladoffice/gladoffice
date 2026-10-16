@@ -6,6 +6,8 @@
  * records. Extracted from App.tsx so ribbon actions can run the same ops the
  * AI proposes; every function receives its App-scope context explicitly.
  */
+import { ICommandService } from '@univerjs/core'
+import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { beginUndoBatch } from './undo-batch'
 import { nextSheetName } from './workbook-ops'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -33,6 +35,12 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { pushBulkFillUndo } from './bulk-fill-undo'
 import { removeDuplicateRows } from './remove-duplicates'
+import { cellsCommandId } from './insert-delete-cells'
+import {
+  SPLIT_TEXT_TO_COLUMNS_ID,
+  ensureTextToColumns,
+  type SplitTextToColumnsParams,
+} from './text-to-columns'
 import {
   journalCellContentAt,
   plainCellValue,
@@ -171,6 +179,15 @@ export function richCellText(cell: unknown): string | null {
     ?.dataStream
   return typeof stream === 'string' ? stream.replace(/\r\n$/, '').replace(/\r/g, '\n') : null
 }
+
+/** text_to_columns delimiters as Univer's SplitDelimiterEnum. */
+const SPLIT_DELIMITERS = {
+  tab: SplitDelimiterEnum.Tab,
+  comma: SplitDelimiterEnum.Comma,
+  semicolon: SplitDelimiterEnum.Semicolon,
+  space: SplitDelimiterEnum.Space,
+  custom: SplitDelimiterEnum.Custom,
+} as const
 
 /** The computed value Paste Special › Values writes for a formula cell. A
  * formula the engine cannot compute still shows the file's cached result
@@ -1549,6 +1566,42 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       )
     }
     return
+  } else if (op.op === 'text_to_columns') {
+    // The ribbon's Text to Columns command (text-to-columns.ts), addressed
+    // to the op's sheet instead of the selection.
+    sheetById(op.sheetId)
+    const bounds = parseRange(op.range)
+    const commands = runtime.univer.__getInjector().get(ICommandService)
+    ensureTextToColumns(commands)
+    const params: SplitTextToColumnsParams = {
+      unitId: workbook.getId(),
+      subUnitId: op.sheetId,
+      range: bounds,
+      delimiter: SPLIT_DELIMITERS[op.delimiter],
+      ...(op.custom === undefined ? {} : { customDelimiter: op.custom }),
+      ...(op.treatConsecutiveAsOne ? { treatMultipleDelimitersAsOne: true } : {}),
+    }
+    if (!(await commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params))) {
+      throw new Error(`text_to_columns could not split ${op.range}.`)
+    }
+  } else if (op.op === 'insert_cells' || op.op === 'delete_cells') {
+    // Home › Insert/Delete Cells with a shift: Univer's range-shift commands
+    // act on the active sheet, so the op's sheet becomes active first.
+    const target = sheetById(op.sheetId)
+    if (workbook.getActiveSheet().getSheetId() !== op.sheetId) workbook.setActiveSheet(target)
+    const commands = runtime.univer.__getInjector().get(ICommandService)
+    const choice =
+      op.shift === 'right' || op.shift === 'left' ? 'shift-horizontal' : 'shift-vertical'
+    const mode = op.op === 'insert_cells' ? 'insert' : 'delete'
+    if (
+      !(await commands.executeCommand(cellsCommandId(mode, choice), {
+        range: parseRange(op.range),
+      }))
+    ) {
+      throw new Error(
+        `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
+      )
+    }
   } else if (op.op === 'remove_duplicates') {
     // The ribbon's Remove Duplicates core (remove-duplicates.ts).
     const removed = removeDuplicateRows(

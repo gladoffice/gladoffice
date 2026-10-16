@@ -3,6 +3,8 @@
 // (docs/spec/sheets-agent.md, Editor operations): each runs the editor's own command or
 // store function, records what the save needs, and undoes with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ICommandService } from '@univerjs/core'
+import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -224,5 +226,135 @@ describe('remove_duplicates', () => {
     expect(result.isError).toBe(true)
     expect(result.output).toContain('whole workbook loaded')
     expect(sheet.getRange('A3').getValue()).toBe('ann')
+  })
+})
+
+describe('text_to_columns', () => {
+  it('splits one column at the delimiter through the ribbon command', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('total')!
+    sheet.getRange('B2:B4').setValues([[{ v: 'a,b,c' }], [{ v: 'plain' }], [{ v: 'x,y' }]])
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'text_to_columns', sheetId: 'total', range: 'B2:B4', delimiter: 'comma' }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(sheet.getRange('B2:D2').getValues()).toEqual([['a', 'b', 'c']])
+    expect(sheet.getRange('B3').getValue()).toBe('plain')
+    expect(sheet.getRange('C4').getValue()).toBe('y')
+    expect(journalCell(f, 'total', '1:3')).toMatchObject({ value: 'c' })
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('B2').getValue()).toBe('a,b,c')
+    expect(sheet.getRange('C2').getValue()).toBeFalsy()
+  })
+
+  it('takes a custom one-character delimiter', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    sheet.getRange('B1').setValue('1|2')
+    await f.begin()
+    value(
+      await f.execute(
+        run([
+          {
+            op: 'text_to_columns',
+            sheetId: 'data',
+            range: 'B1:B1',
+            delimiter: 'custom',
+            custom: '|',
+          },
+        ]),
+      ),
+    )
+    expect(sheet.getRange('C1').getValue()).toBe(2)
+  })
+
+  it('refuses a range wider than one column', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'text_to_columns', sheetId: 'data', range: 'A1:B3', delimiter: 'comma' }]),
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('splits one column')
+  })
+})
+
+describe('insert_cells and delete_cells', () => {
+  /** As in the App: a range shift journals the moved cells like a drag-move. */
+  const journalMoves =
+    (f: { current?: ReturnType<typeof workbookFixture> }) => (commands: ICommandService) =>
+      commands.onCommandExecuted((event) => {
+        if (event.id !== 'sheet.mutation.move-range' || !f.current) return
+        const move = event.params as {
+          from: { subUnitId: string; value: unknown }
+          to: { subUnitId: string; value: unknown }
+        }
+        for (const side of [move.from, move.to]) {
+          const bounds = matrixBounds(side.value)
+          if (bounds)
+            journalRangeSnapshot(f.current.runtime, f.current.state, side.subUnitId, bounds)
+        }
+      })
+  function shiftFixture() {
+    const holder: { current?: ReturnType<typeof workbookFixture> } = {}
+    const f = fixture(true, false, journalMoves(holder))
+    holder.current = f
+    const sheet = f.workbook.getSheetBySheetId('total')!
+    sheet.getRange('A2:C3').setValues([
+      [{ v: 'a' }, { v: 'b' }, { v: 'c' }],
+      [{ v: 'd' }, { v: 'e' }, { v: 'f' }],
+    ])
+    return { f, sheet }
+  }
+
+  it('insert_cells shifts the neighbours right on the op sheet', async () => {
+    const { f, sheet } = shiftFixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'insert_cells', sheetId: 'total', range: 'B2:B2', shift: 'right' }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(sheet.getRange('A2:D2').getValues()).toEqual([['a', null, 'b', 'c']])
+    expect(sheet.getRange('B3').getValue()).toBe('e')
+    expect(journalCell(f, 'total', '1:3')).toMatchObject({ value: 'c' })
+    expect(journalCell(f, 'total', '1:1')).toMatchObject({ hasValue: true, value: null })
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('A2:C2').getValues()).toEqual([['a', 'b', 'c']])
+  })
+
+  it('delete_cells shifts the cells below up', async () => {
+    const { f, sheet } = shiftFixture()
+    await f.begin()
+    value(
+      await f.execute(run([{ op: 'delete_cells', sheetId: 'total', range: 'B2', shift: 'up' }])),
+    )
+    expect(sheet.getRange('B2').getValue()).toBe('e')
+    expect(sheet.getRange('B3').getValue()).toBeFalsy()
+    expect(sheet.getRange('A3').getValue()).toBe('d')
+    expect(journalCell(f, 'total', '1:1')).toMatchObject({ value: 'e' })
+  })
+
+  it('cannot share a batch with cell edits', async () => {
+    const { f } = shiftFixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([
+          { op: 'insert_cells', sheetId: 'total', range: 'B2', shift: 'down' },
+          { op: 'set_cell', sheetId: 'total', address: 'B2', value: 1 },
+        ]),
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('separate batches')
   })
 })

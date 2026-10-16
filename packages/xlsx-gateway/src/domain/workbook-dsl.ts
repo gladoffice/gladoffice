@@ -1019,6 +1019,38 @@ const removeDuplicatesSchema = z.object({
   columns: z.array(columnLabelSchema).min(1).max(100).optional(),
 })
 
+// Data › Text to Columns: splits one column's text at a delimiter into the
+// cells to its right (they are overwritten); a blank cell, or text without
+// the delimiter, stays as it is. Numeric fields land as numbers.
+const textToColumnsSchema = z.object({
+  op: z.literal('text_to_columns'),
+  sheetId: z.string().min(1),
+  /** one column, e.g. "A2:A200" */
+  range: cellRangeSchema,
+  delimiter: z.enum(['comma', 'semicolon', 'space', 'tab', 'custom']),
+  /** the one character to split at, with delimiter "custom" */
+  custom: z.string().length(1).optional(),
+  /** consecutive delimiters count as one */
+  treatConsecutiveAsOne: z.boolean().optional(),
+})
+
+// Home › Insert Cells / Delete Cells with a shift: the neighbours of the range
+// move right or down to make room, or left or up to close the gap; formulas
+// that point at moved cells follow them.
+const insertCellsSchema = z.object({
+  op: z.literal('insert_cells'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  shift: z.enum(['right', 'down']),
+})
+
+const deleteCellsSchema = z.object({
+  op: z.literal('delete_cells'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  shift: z.enum(['left', 'up']),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1076,6 +1108,9 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   findReplaceSchema,
   addSparklineSchema,
   removeDuplicatesSchema,
+  textToColumnsSchema,
+  insertCellsSchema,
+  deleteCellsSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1150,6 +1185,8 @@ export type StructuralOperation =
   | z.infer<typeof duplicateSheetSchema>
   | z.infer<typeof setSheetHiddenSchema>
   | z.infer<typeof moveSheetSchema>
+  | z.infer<typeof insertCellsSchema>
+  | z.infer<typeof deleteCellsSchema>
 export type EditChartOperation = z.infer<typeof editChartSchema>
 export type AddChartOperation = z.infer<typeof addChartSchema>
 export type AddShapeOperation = z.infer<typeof addShapeSchema>
@@ -1211,6 +1248,7 @@ export type CopyRangeOperation = z.infer<typeof copyRangeSchema>
 export type ConvertToValuesOperation = z.infer<typeof convertToValuesSchema>
 export type SortRangeOperation = z.infer<typeof sortRangeSchema>
 export type RemoveDuplicatesOperation = z.infer<typeof removeDuplicatesSchema>
+export type TextToColumnsOperation = z.infer<typeof textToColumnsSchema>
 export type CellContentOperation = SetCellOperation | SetFormulaOperation | ClearCellOperation
 /** what range ops expand into; the only shapes executors have to handle.
  * fill_range, copy_range, convert_to_values, and large clear_range /
@@ -1227,6 +1265,7 @@ export type PrimitiveOperation =
   | FindReplaceOperation
   | SortRangeOperation
   | RemoveDuplicatesOperation
+  | TextToColumnsOperation
   | LayoutOperation
   | StructuralOperation
   | z.infer<typeof renameSheetSchema>
@@ -1241,6 +1280,8 @@ const STRUCTURAL_OPS = new Set([
   'duplicate_sheet',
   'set_sheet_hidden',
   'move_sheet',
+  'insert_cells',
+  'delete_cells',
 ])
 const LAYOUT_OPS = new Set([
   'merge_cells',
@@ -1294,6 +1335,7 @@ const CELL_CONTENT_OPS = new Set([
   'sort_range',
   'find_replace',
   'remove_duplicates',
+  'text_to_columns',
   ...LAYOUT_OPS,
 ])
 
@@ -1611,6 +1653,11 @@ export function removeDuplicatesOpLabel(op: RemoveDuplicatesOperation): string {
   return `Remove duplicate rows in ${op.range}${columns}${op.hasHeader ? ' (header kept)' : ''}`
 }
 
+export function textToColumnsOpLabel(op: TextToColumnsOperation): string {
+  const at = op.delimiter === 'custom' ? `"${op.custom ?? ''}"` : op.delimiter
+  return `Split ${op.range} into columns at ${at}`
+}
+
 export function sortOpLabel(op: SortRangeOperation): string {
   return `Sort ${op.range} by ${op.byColumn} ${op.order === 'asc' ? 'ascending' : 'descending'}`
 }
@@ -1879,6 +1926,22 @@ export function expandToPrimitiveOps(
       if (outside.length > 0) {
         throw new Error(
           `remove_duplicates columns ${outside.join(', ')} lie outside the range ${operation.range}.`,
+        )
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'text_to_columns') {
+      const bounds = parseRange(operation.range)
+      if (bounds.startColumn !== bounds.endColumn) {
+        throw new Error('text_to_columns splits one column — give a range like "A2:A200".')
+      }
+      if ((operation.delimiter === 'custom') !== (operation.custom !== undefined)) {
+        throw new Error(
+          'text_to_columns takes custom (one character) exactly when delimiter is "custom".',
+        )
+      }
+      if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `text_to_columns covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells — split it in several ranges.`,
         )
       }
       expanded.push(operation)
@@ -2327,5 +2390,9 @@ export function structuralOpLabel(op: StructuralOperation): string {
       return `${op.hidden ? 'Hide' : 'Unhide'} sheet ${op.sheetId}`
     case 'move_sheet':
       return `Move sheet ${op.sheetId} to position ${op.position}`
+    case 'insert_cells':
+      return `Insert cells ${op.range}, shifting cells ${op.shift}`
+    case 'delete_cells':
+      return `Delete cells ${op.range}, shifting cells ${op.shift}`
   }
 }

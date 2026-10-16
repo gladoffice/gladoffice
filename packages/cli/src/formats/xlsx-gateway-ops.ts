@@ -99,6 +99,9 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   delete_table: 'removes a table created in the same editor session',
   edit_shape: 'targets a shape created in the same editor session',
   delete_visual: 'targets a visual by its editor session id',
+  text_to_columns: "the split runs in the editor's grid",
+  insert_cells: "shifting part of a row or column runs in the editor's grid",
+  delete_cells: "shifting part of a row or column runs in the editor's grid",
 }
 
 /** Variants of supported ops only the live editor can apply, with the reason the agent sees. */

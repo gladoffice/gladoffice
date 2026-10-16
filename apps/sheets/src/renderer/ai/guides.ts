@@ -39,7 +39,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   structure: {
     description:
-      'Structural changes: row/column insert-delete, sheet add/delete/duplicate/move/hide, sheet protection, two-batch discipline, automatic formula reference rewriting and #REF!',
+      'Structural changes: row/column insert-delete, insert/delete cells with a shift, sheet add/delete/duplicate/move/hide, sheet protection, two-batch discipline, automatic formula reference rewriting and #REF!',
     content: structureGuide,
   },
   charts: {
@@ -49,7 +49,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates',
+      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns',
     content: dataGuide,
   },
   'financial-formatting': {

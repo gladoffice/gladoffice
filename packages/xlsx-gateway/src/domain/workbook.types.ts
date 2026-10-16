@@ -12,6 +12,7 @@ import type {
   RemoveDuplicatesOperation,
   SortRangeOperation,
   StructuralOperation,
+  TextToColumnsOperation,
 } from './workbook-dsl'
 import type { SheetVisual } from './chart-visual'
 
@@ -97,6 +98,7 @@ export interface StructuralChange {
     | FindReplaceOperation
     | SortRangeOperation
     | RemoveDuplicatesOperation
+    | TextToColumnsOperation
   readonly label: string
 }
 

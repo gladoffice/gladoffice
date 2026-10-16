@@ -280,6 +280,11 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         }
         continue
       }
+      if (operation.op === 'text_to_columns') {
+        throw new WorkbookConflictError(
+          'text_to_columns needs an imported xlsx file — the demo workbook does not support it.',
+        )
+      }
       if (operation.op === 'remove_duplicates') {
         // The editor's Remove Duplicates over the snapshot: kept rows move up
         // as values (a formula in a moved row lands as its stored result) and
@@ -518,7 +523,13 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
 /// formula of the workbook (deleted targets become #REF!, ranges shrink).
 /// Returns the cells whose formulas ended up with #REF!.
 function applyStructuralOp(snapshot: WorkbookSnapshot, op: StructuralOperation): string[] {
-  if (op.op === 'duplicate_sheet' || op.op === 'set_sheet_hidden' || op.op === 'move_sheet') {
+  if (
+    op.op === 'duplicate_sheet' ||
+    op.op === 'set_sheet_hidden' ||
+    op.op === 'move_sheet' ||
+    op.op === 'insert_cells' ||
+    op.op === 'delete_cells'
+  ) {
     throw new WorkbookConflictError(
       `${op.op} needs an imported xlsx file — the demo workbook does not support it.`,
     )
