@@ -32,6 +32,7 @@ import {
   setSlideHidden,
   setSlideNotes,
   setElementLink,
+  setSlideBgGraphicsHidden,
   type GroupElement as PptxGroup,
   type OpenedPptx,
   type SlideElement,
@@ -150,15 +151,51 @@ function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
   opened.deck.size = { cx, cy }
 }
 
-/** Write a page that has no slide to keep from scratch, as the export does. */
+/** A master graphic as slides compare it: without its ids or what a .pptx does not hold
+ * (an unlocked one is the same graphic), and a slide number or date without the number or
+ * date it shows (each slide shows its own). */
+function graphic(el: CanvasElement): unknown {
+  const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
+  if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
+  if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
+  return rest
+}
+
+/**
+ * Whether the layout of new slide `index` draws the page's master graphics: they are
+ * those the master draws on a slide of the original on that layout. A slide pasted from
+ * another deck (Keep Source Formatting), or one whose graphics were hidden, does not fit.
+ */
+function mastersFit(opened: OpenedPptx, index: number, page: Page, base: PptxBase): boolean {
+  const slide = opened.deck.slides[index]!
+  const key = (p: Page, drawn: (el: CanvasElement) => boolean) =>
+    canonical(p.elements.filter((el) => el.master && drawn(el)).map(graphic))
+  const want = key(page, () => true)
+  let compared = false
+  for (const p of base.snapshot.pages) {
+    const from = base.source.pages[p.id]
+    const other = from && opened.deck.slides.find((s) => s.path === from.slide)
+    if (!other || other.masterSpHidden) continue
+    if (other.layoutPath !== slide.layoutPath) continue
+    // what the master draws there (a graphic a save wrote onto the slide is the slide's)
+    if (key(p, (el) => from.elements[el.id] === 'decoration') === want) return true
+    compared = true
+  }
+  // no slide on this layout to compare with: only no graphics fit a layout that has none
+  return !compared && want === '[]' && !slide.decorations?.length
+}
+
+/** Write a page that has no slide to keep from scratch, as the export does. Returns what
+ * was written, and whether the page's master graphics were left to the master. */
 async function writeNewPage(
   opened: OpenedPptx,
   index: number,
   doc: ArtboardDocument,
   page: Page,
+  base: PptxBase,
   load: LoadImage,
   notice: ExportNotice[],
-): Promise<Written> {
+): Promise<{ written: Written; fits: boolean }> {
   // a new slide may bring the shapes of the slide it was inserted after: start empty
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
@@ -166,8 +203,11 @@ async function writeNewPage(
   if (page.backgroundImage)
     await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
-  // master graphics stay the master's: the new slide shows them (docs/spec/pptx-mapping.md)
-  const own = page.elements.filter((el) => !el.master)
+  // master graphics that are this layout's stay the master's: the new slide shows them;
+  // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
+  const fits = mastersFit(opened, index, page, base)
+  if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+  const own = fits ? page.elements.filter((el) => !el.master) : page.elements
   const written = await writeElements(opened, index, own, load, notice, pages)
   writeLinks(opened, index, doc, written)
   const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
@@ -177,7 +217,7 @@ async function writeNewPage(
     setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
   if (page.notes) setSlideNotes(opened, index, page.notes)
-  return written
+  return { written, fits }
 }
 
 export async function savePptxOnto(
@@ -212,9 +252,9 @@ export async function savePptxOnto(
     }
 
     if (!from || !old) {
-      for (const w of await writeNewPage(opened, index, doc, page, load, notice))
-        ((map[w.top] ??= []) as number[]).push(w.spid)
-      for (const el of page.elements) if (el.master) map[el.id] = 'decoration'
+      const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
+      for (const w of written) ((map[w.top] ??= []) as number[]).push(w.spid)
+      if (fits) for (const el of page.elements) if (el.master) map[el.id] = 'decoration'
       comments()
       continue
     }
@@ -311,15 +351,9 @@ export async function savePptxOnto(
       // a changed element's original goes once its new version is written (below)
       if (!onPage.has(el.id)) remove(mapped)
     }
-    if (decorationsChanged) {
-      // the master's shapes no longer fit: hide them and write the slide's own copies
-      const live = opened.deck.slides[index]!
-      live.bodyPrefix = live.bodyPrefix.replace(
-        /<p:sld\b(?![^>]*showMasterSp)/,
-        '<p:sld showMasterSp="0"',
-      )
-      live.structureDirty = true
-    }
+    // the master's shapes no longer fit: hide them (whatever the slide said before) and
+    // write the slide's own copies
+    if (decorationsChanged) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))

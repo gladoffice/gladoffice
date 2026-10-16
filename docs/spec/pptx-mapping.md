@@ -390,12 +390,21 @@ everything Slides does not change keeps its bytes.
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). A page without a source (new or duplicated) becomes a
      new slide after the previous one, on its layout (`insertBlankSlide`). Its elements
-     are written as in Export, except master graphics (`master`): the new slide shows
-     the master's, so they map to `decoration` as on import. A deck saved with no
-     slides has no slide to insert after, so it exports afresh (`exportPptx`, which
-     also returns a source map); its theme comes along from the model.
-     Acceptance: `a duplicated slide leaves master graphics to the master, save after
-save`, `a deck with no slides saves with the slides added to it`.
+     are written as in Export, except master graphics (`master`) that are the ones its
+     layout draws: the new slide shows the master's, so they map to `decoration` as on
+     import. They are its layout's when they equal (apart from ids, and the number or
+     date a slide-number or date box shows) the decorations of a slide of the original
+     on the same layout that does not hide them, or when there are none and the layout
+     draws none. Other master graphics (a slide pasted from another deck with Keep
+     Source Formatting, or a duplicate whose background graphics were hidden) are
+     written as the slide's own shapes, and the slide gets `showMasterSp="0"` so the
+     layout's do not show as well. A deck saved with no slides has no slide to insert
+     after, so it exports afresh (`exportPptx`, which also returns a source map); its
+     theme comes along from the model. Acceptance: `a duplicated slide leaves master
+graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
+keeps its own master graphics, save after save`, `a duplicated slide with hidden
+background graphics keeps them hidden`, `a deck with no slides saves with the slides
+added to it`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed
      (`deleteElement`); changed and new ones are written as in Export and moved back to
@@ -470,8 +479,10 @@ picture cannot load`. Every object kept this way is in the save's
 front survives the save`, `sending an unchanged object to the back survives the save`,
      `a new stacking order and a changed object both survive the save`.
   4. Decorations are never written while unchanged (the master draws them). If one is
-     changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
-     are written as ordinary shapes.
+     changed or deleted, the slide gets `showMasterSp="0"` (replacing any value it had,
+     such as an explicit `"1"`) and its remaining decorations are written as ordinary
+     shapes. Acceptance: `a deleted master graphic stays deleted on a slide that says
+showMasterSp="1"`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
