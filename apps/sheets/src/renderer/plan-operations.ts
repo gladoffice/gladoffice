@@ -263,6 +263,7 @@ export function proposeOperations(
           if (
             operation.op === 'add_image' &&
             !/^https?:\/\//i.test(operation.path) &&
+            !/^attachment:\d+$/.test(operation.path) &&
             !/\.(png|jpe?g|gif)$/i.test(operation.path)
           ) {
             return {

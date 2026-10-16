@@ -122,6 +122,8 @@ export interface LoadedImage {
   mediaType: string
   width: number
   height: number
+  /** the picture's file name, when it came from a file */
+  name?: string
 }
 
 /** App-scope refs/state the executors need; built fresh per apply by App. */
@@ -175,6 +177,8 @@ export interface ApplyPlanOptions {
   /** Ribbon/dialog caller: gate refusals show their localized string instead
    * of the model-facing reason. */
   userFacing?: boolean
+  /** add_image bytes the caller already holds (run attachments), by op path */
+  images?: ReadonlyMap<string, LoadedImage>
 }
 
 export function richCellText(cell: unknown): string | null {
@@ -237,8 +241,9 @@ const SHEET_LIFECYCLE_OPS = new Set([
  */
 export async function prefetchOpImages(
   ops: readonly PlannedOp[],
+  provided?: ReadonlyMap<string, LoadedImage>,
 ): Promise<Map<string, LoadedImage>> {
-  const imageData = new Map<string, LoadedImage>()
+  const imageData = new Map<string, LoadedImage>(provided)
   for (const op of ops) {
     if (op.op !== 'add_image' || imageData.has(op.path)) continue
     // Remote images are never fetched; a path names a run attachment.
@@ -376,7 +381,7 @@ async function applyChangePlanNow(
   const notices: string[] = []
   let imageData: Map<string, LoadedImage>
   try {
-    imageData = await prefetchOpImages(plannedOps)
+    imageData = await prefetchOpImages(plannedOps, options.images)
     const spanError = await precheckStructuralDeletes(state, workbook, plannedOps)
     if (spanError) throw new Error(options.userFacing ? t('appDeleteSpanFormulas') : spanError)
   } catch (error: unknown) {

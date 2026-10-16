@@ -501,3 +501,85 @@ describe('protect_workbook and set_allow_edit_ranges', () => {
     expect(f.state.editJournal.protectedRangesDirty.has('data')).toBe(false)
   })
 })
+
+describe('add_image from run attachments', () => {
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])
+  function imageFixture() {
+    // the picture's natural size, as the browser measures it
+    vi.stubGlobal(
+      'Image',
+      class {
+        naturalWidth = 960
+        naturalHeight = 220
+        onload: (() => void) | null = null
+        set src(_: string) {
+          queueMicrotask(() => this.onload?.())
+        }
+      },
+    )
+    const reads: { attachmentId: string; accept: string[] }[] = []
+    const f = fixture(true, false, undefined, undefined, undefined, {
+      readAttachment: async (request) => {
+        reads.push(request)
+        if (request.attachmentId === 'att-notes')
+          return { ok: false, code: 'unsupported', message: 'not accepted' }
+        return { ok: true, value: { name: 'Logo.png', bytes: png } }
+      },
+    })
+    return { f, reads }
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('inserts an attached picture through the picture insert and undoes with the run', async () => {
+    const { f, reads } = imageFixture()
+    await f.begin('run', ['att-logo'])
+    const result = value(
+      await f.execute(
+        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(reads).toEqual([
+      expect.objectContaining({ attachmentId: 'att-logo', accept: ['png', 'jpg', 'jpeg', 'gif'] }),
+    ])
+    const [visual] = f.state.editJournal.visualAdds
+    expect(visual).toMatchObject({
+      sheetId: 'data',
+      kind: 'image',
+      name: 'Logo.png',
+      mediaType: 'image/png',
+      // a 960 px wide picture fits a 480 px frame: 6 columns by 5 rows
+      anchor: { fromRow: 1, fromColumn: 1, toRow: 6, toColumn: 7 },
+    })
+    expect(visual?.mediaDataUrl).toMatch(/^data:image\/png;base64,iVBORw0KGgo/)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.state.editJournal.visualAdds).toEqual([])
+  })
+
+  it('refuses local paths, URLs and attachments that are not pictures', async () => {
+    const { f } = imageFixture()
+    await f.begin('run', ['att-notes'])
+    for (const path of ['~/logo.png', 'https://example.com/a.png']) {
+      const refused = value(
+        await f.execute(run([{ op: 'add_image', sheetId: 'data', path, anchorCell: 'B2' }])),
+      )
+      expect(refused.isError).toBe(true)
+      expect(refused.output).toContain('attachment:<index>')
+    }
+    const notPicture = value(
+      await f.execute(
+        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
+      ),
+    )
+    expect(notPicture.isError).toBe(true)
+    expect(notPicture.output).toContain('not a PNG, JPEG or GIF')
+    const missing = value(
+      await f.execute(
+        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:3', anchorCell: 'B2' }]),
+      ),
+    )
+    expect(missing.output).toContain('no attachment 3')
+    expect(f.state.editJournal.visualAdds).toEqual([])
+  })
+})

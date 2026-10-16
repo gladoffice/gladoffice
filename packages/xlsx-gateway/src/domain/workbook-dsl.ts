@@ -362,12 +362,13 @@ const editShapeSchema = z.object({
   anchorCell: cellAddressSchema.optional(),
 })
 
-// Inserts an image (PNG/JPEG/GIF): a local file (≤20MB) the user pointed at,
-// or an https URL from image_search / generate_image.
+// Inserts an image (PNG/JPEG/GIF, ≤20MB): in the editor's dock a picture
+// attached to the message ("attachment:<index>"); headless a local file the
+// user pointed at, or an https URL.
 const addImageSchema = z.object({
   op: z.literal('add_image'),
   sheetId: z.string().min(1),
-  /** absolute path on this machine (~/ allowed) or an http(s) image URL */
+  /** "attachment:<index>" in the dock; headless an absolute path (~/ allowed) or an http(s) URL */
   path: z.string().min(1).max(2048),
   anchorCell: cellAddressSchema,
 })

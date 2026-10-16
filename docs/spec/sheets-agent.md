@@ -77,6 +77,12 @@ answer "not available headless … use the GladOffice app".
   password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
   take, so Undo run reverts them. Headless `protect_workbook` writes `workbookProtection`
   through the gateway; `set_allow_edit_ranges` is refused (the CLI does not read the ranges).
+- **add_image** in the dock inserts a picture the user attached to the Send:
+  `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
+  only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
+  the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
+  and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
+  https URL.
 
 ## CSV output
 
@@ -125,6 +131,8 @@ editable and the shell host can read run attachments.
 - `protect_workbook records the structure lock for the save and undoes with the run`
 - `set_allow_edit_ranges replaces the sheet ranges the save writes`
 - `protects and unprotects the workbook structure headless`
+- `inserts an attached picture through the picture insert and undoes with the run`
+- `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`
