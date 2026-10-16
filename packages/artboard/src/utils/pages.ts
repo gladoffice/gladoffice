@@ -10,6 +10,11 @@ export function pageHeight(doc: { height: number }, page: Page | undefined): num
   return page?.height ?? doc.height
 }
 
+/** Size factor for defaults (type size, shape size, effects) relative to a 1080px design */
+export function designScaleOf(doc: { width: number; height: number }): number {
+  return Math.min(3, Math.max(0.35, Math.min(doc.width, doc.height) / 1080))
+}
+
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {
   if (category === 'presentation') return 'deck'
