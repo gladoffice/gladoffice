@@ -71,6 +71,9 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
   }
 }
 
+/** Formats written as text that only their own editor reads: never plain text to rename. */
+const textFormats = new Set(['rtf', 'glad', 'gladoffice'])
+
 function browserId(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
   if (!globalThis.crypto?.getRandomValues)
@@ -272,14 +275,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const sourceExtension = extensionOf(input.name)
     const targetExtension = handle ? extensionOf(handle.name) : ''
     // Renaming encoded bytes is not a conversion: the target must carry the format's
-    // extension, in every editor. Plain text may take any name; RTF stays a document.
+    // extension, in every editor. Plain text may take any name; RTF stays a document
+    // and a design (JSON text) a design.
     if (
       handle &&
       (saveOptions.extensions
         ? !saveOptions.extensions.some((extension) => extension.toLowerCase() === targetExtension)
         : sourceExtension &&
           targetExtension !== sourceExtension &&
-          (sourceExtension === 'rtf' || !isTextFile(input.bytes)))
+          (textFormats.has(sourceExtension) || !isTextFile(input.bytes)))
     ) {
       const extension = saveOptions.extensions?.[0] ?? sourceExtension
       throw new PlatformError(

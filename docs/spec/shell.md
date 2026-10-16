@@ -260,8 +260,10 @@ never shows a download bar`.
   - Without it, the file is downloaded, and the shell says so.
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text) may take any name,
-    except RTF, which stays a document. Tests:
+    except RTF, which stays a document, and a design (`.glad`, JSON text), which stays
+    a design. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`
+    - `rejects a .glad design saved under a .pdf name before opening a writer`
     - `lets plain text take another extension`
 - **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
   editor prints with its own dialog or page, never the shell page. An editor mounted

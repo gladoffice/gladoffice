@@ -182,6 +182,31 @@ describe('browser platform', () => {
     expect(handle.createWritable).not.toHaveBeenCalled()
   })
 
+  it('rejects a .glad design saved under a .pdf name before opening a writer', async () => {
+    const { storage } = fixture()
+    const wrong = mockHandle('poster.pdf')
+    const right = mockHandle('Poster.GLAD')
+    const picker = vi.fn().mockResolvedValueOnce(wrong.handle).mockResolvedValueOnce(right.handle)
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    // a design is JSON text, yet a format of its own: the PDF editor cannot read it
+    const input = {
+      ...file(),
+      name: 'poster.glad',
+      bytes: new TextEncoder().encode('{"version":1,"pages":[]}'),
+      mimeType: mimeTypeForName('poster.glad'),
+    }
+    await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+      code: 'wrong-extension',
+      params: { extension: 'glad' },
+    })
+    expect(wrong.handle.createWritable).not.toHaveBeenCalled()
+    expect(await platform.files.get(input.id)).toBeUndefined()
+    // its own extension, in any case, is written
+    const saved = await platform.files.save(input, { saveAs: true })
+    expect(saved.name).toBe('Poster.GLAD')
+    expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
+  })
+
   it('lets plain text take another extension', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('script.py')
