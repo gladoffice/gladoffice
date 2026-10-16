@@ -8,12 +8,43 @@ import {
   type OpCatalogBody,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
-import type { ArtboardDocument, CanvasElement, DocKind, Fill, Page, TextParagraph } from '../types'
+import { effectsOf } from '../animation/effects'
+import { listedSteps } from '../animation/timeline'
+import { sectionRanges } from '../sections/sections'
+import type {
+  ArtboardDocument,
+  BackgroundImage,
+  CanvasElement,
+  DocKind,
+  DocTheme,
+  ElementAnimation,
+  Fill,
+  Page,
+  Shadow,
+  TextParagraph,
+} from '../types'
 import { replaceText, setParagraphs, setPlainText } from '../text/runs'
 import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
 import { fillFields, pageFields } from '../utils/bulk'
 import { clonePageWithNewIds } from '../utils/resize'
 import { setShapeFill } from '../utils/fills'
+import { cellBoxes } from '../utils/table'
+import { themeOf } from '../utils/theme'
+import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
+import {
+  color,
+  element,
+  elementId,
+  fill,
+  locate,
+  pageIndex,
+  pageRef,
+  paragraphs,
+  styleValue,
+  type OpRecord,
+} from './op-common'
+import { SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 
 /**
  * The design op catalog (docs/spec/ai.md, Operation catalogs): reading and editing an
@@ -45,6 +76,14 @@ export interface ElementSummary {
   shape?: string
   src?: string
   link?: unknown
+  animations?: ElementAnimation[]
+  shadow?: Shadow
+  glow?: unknown
+  softEdge?: number
+  reflection?: unknown
+  pictureFill?: string
+  table?: { rows: number; cols: number; style?: string; cells: string[][] }
+  chart?: unknown
   children?: ElementSummary[]
 }
 
@@ -54,6 +93,11 @@ export interface PageSummary {
   name?: string
   height?: number
   background: Fill
+  backgroundPicture?: string
+  transition?: Page['transition']
+  advanceAfter?: number
+  /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
+  animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
   fields: string[]
   elements: ElementSummary[]
 }
@@ -71,6 +115,12 @@ function srcSummary(src: string): string {
   return src
 }
 
+const pictureSummary = (p: BackgroundImage) =>
+  `${srcSummary(p.src)}, ${p.mode}${p.transparency ? `, ${Math.round(p.transparency * 100)}% transparent` : ''}`
+
+/** a table cell's text as design read shows it (bounded) */
+const cellSummary = (text: string) => (text.length > 200 ? `${text.slice(0, 200)}…` : text)
+
 function summarize(el: CanvasElement): ElementSummary {
   const out: ElementSummary = {
     id: el.id,
@@ -85,7 +135,11 @@ function summarize(el: CanvasElement): ElementSummary {
     ...(el.locked ? { locked: true } : {}),
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
+    ...(effectsOf(el).length ? { animations: effectsOf(el) } : {}),
   }
+  const fx = el as Partial<Record<'shadow' | 'glow' | 'softEdge' | 'reflection', never>>
+  for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
+    if (fx[key] !== undefined) out[key] = fx[key]
   switch (el.type) {
     case 'text':
       out.text = el.text
@@ -96,6 +150,7 @@ function summarize(el: CanvasElement): ElementSummary {
     case 'shape':
       out.shape = el.shapeId
       out.fill = el.fill
+      if (el.fillImage) out.pictureFill = pictureSummary(el.fillImage)
       if (el.strokeWidth > 0 && el.stroke) out.stroke = el.stroke
       break
     case 'line':
@@ -107,6 +162,28 @@ function summarize(el: CanvasElement): ElementSummary {
     case 'group':
       out.children = el.children.map(summarize)
       break
+    case 'table': {
+      const cells = el.rows.map(() => el.columns.map(() => ''))
+      for (const box of cellBoxes(el)) cells[box.row]![box.col] = cellSummary(box.cell.text)
+      out.table = {
+        rows: el.rows.length,
+        cols: el.columns.length,
+        ...(el.look ? { style: el.look.style } : {}),
+        cells,
+      }
+      break
+    }
+    case 'chart': {
+      const { type, categories, series, title, legend } = el.chart
+      out.chart = {
+        type,
+        categories,
+        series: series.map((s) => ({ name: s.name, values: s.values })),
+        ...(title ? { title } : {}),
+        legend,
+      }
+      break
+    }
   }
   return out
 }
@@ -120,6 +197,9 @@ export interface DesignSummary {
   pageCount: number
   elementCount: number
   fields: string[]
+  /** a deck's theme (or a document's own) */
+  theme?: DocTheme
+  sections?: { id: string; name: string; firstPage: number }[]
 }
 
 export function describeDesign(doc: ArtboardDocument, only?: number): DesignSummary {
@@ -141,10 +221,15 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...(p.name ? { name: p.name } : {}),
       ...(p.height !== undefined ? { height: p.height } : {}),
       background: p.background,
+      ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),
+      ...(p.transition ? { transition: p.transition } : {}),
+      ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
+      ...animationSteps(p),
       fields: pf,
       elements: p.elements.map(summarize),
     }
   })
+  const sections = sectionRanges(doc)
   return {
     name: doc.name,
     kind: doc.kind ?? 'design',
@@ -154,73 +239,287 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
     pageCount: doc.pages.length,
     elementCount,
     fields: [...fields],
+    ...(doc.theme || doc.kind === 'deck' ? { theme: themeOf(doc) } : {}),
+    ...(sections.length
+      ? {
+          sections: sections.map(({ section, pages }) => ({
+            id: section.id,
+            name: section.name,
+            firstPage: pages[0] ?? 0,
+          })),
+        }
+      : {}),
+  }
+}
+
+function animationSteps(page: Page): Pick<PageSummary, 'animationSteps'> {
+  const steps = listedSteps(page)
+  if (!steps.length) return {}
+  return {
+    animationSteps: steps.map((s) => ({
+      id: s.id,
+      index: s.index ?? 0,
+      effect: s.effect,
+      on: s.click ? 'click' : 'auto',
+    })),
   }
 }
 
 // ── ops ────────────────────────────────────────────────────────────────
 
-const pageRef = z
-  .union([z.number().int().min(0), z.string()])
-  .describe('0-based page index or page id')
-/** a plain colour, nothing a stylesheet could load (as .glad files take them) */
-const color = z
-  .string()
-  .regex(/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i)
-  .describe('a CSS color (#rrggbb, rgba(), transparent)')
-const gradient = z.object({
-  type: z.enum(['linear', 'radial']),
-  angle: z.number(),
-  stops: z.array(z.object({ color, offset: z.number() })).min(2),
-})
-const fill = z
-  .union([color, gradient])
-  .describe('a CSS color (#rrggbb, rgba(), transparent) or a gradient')
-const elementId = z.string().describe('element id from `design read`')
-const styleValue = z
-  .string()
-  .min(1)
-  .regex(/^[^;"'\\{}<>]+$/)
-const textRun = z
+const insets = z
   .object({
-    text: z.string(),
-    fontFamily: styleValue.optional(),
-    fontSize: z.number().min(2).max(800).optional(),
-    fontWeight: z.number().min(1).max(1000).optional(),
-    italic: z.boolean().optional(),
-    underline: z.boolean().optional(),
-    strike: z.boolean().optional(),
-    color: color.optional(),
-    letterSpacing: z.number().optional(),
+    l: z.number().min(0),
+    t: z.number().min(0),
+    r: z.number().min(0),
+    b: z.number().min(0),
   })
   .strict()
-const paragraphs = z
-  .array(z.object({ runs: z.array(textRun) }).strict())
-  .min(1)
-  .describe(
-    'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
-  )
+const strokeStyle = z.enum(['solid', 'dashed', 'dotted', 'dash-dot'])
+const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
+const textStyle = {
+  fontFamily: styleValue,
+  fontSize: z.number().min(6).max(600),
+  fontWeight: z.number().min(1).max(1000),
+  italic: z.boolean(),
+  underline: z.boolean(),
+  strike: z.boolean(),
+  align: z.enum(['left', 'center', 'right', 'justify']),
+  lineHeight: z.number().min(0.5).max(4),
+  letterSpacing: z.number().min(-1).max(2).describe('em'),
+  color,
+}
 
-/** Fields any element takes; type-specific fields (fontSize, shapeId, stroke, …) pass through. */
+/**
+ * The fields updateElement and addElement may write, with their values checked; what
+ * needs more than a field (effects, animations, links, picture fills, table and chart
+ * contents) has an op of its own.
+ */
+const SETTABLE = {
+  x: z.number(),
+  y: z.number(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  rotation: z.number(),
+  opacity: z.number().min(0).max(1),
+  name: z.string(),
+  hidden: z.boolean(),
+  locked: z.boolean().describe('locked elements cannot be selected or moved on the canvas'),
+  // text (fontFamily … color also tables)
+  text: z.string().min(1),
+  ...textStyle,
+  textTransform: z.enum(['none', 'uppercase', 'lowercase', 'capitalize']),
+  listStyle: z.enum(['none', 'bullet', 'number']),
+  backgroundColor: color.describe('text highlight behind the box'),
+  strokeColor: color.describe('text outline'),
+  verticalAlign: z.enum(['top', 'middle', 'bottom']),
+  autoHeight: z.boolean(),
+  wrap: z.boolean(),
+  columns: z.number().int().min(1).max(16),
+  columnGap: z.number().min(0),
+  insets,
+  bulletChar: z.string().min(1).max(4),
+  bulletColor: color,
+  bulletSize: z.number().min(25).max(400).describe('% of the text'),
+  numberStyle: z.enum([
+    'arabicPeriod',
+    'arabicParenR',
+    'alphaLcPeriod',
+    'alphaUcPeriod',
+    'alphaLcParenR',
+    'romanLcPeriod',
+    'romanUcPeriod',
+  ]),
+  numberStart: z.number().int().min(1),
+  vertical: z.enum(['vert', 'vert270', 'stacked']),
+  // shapes and lines
+  shapeId: z.string().min(1),
+  fill,
+  stroke: color,
+  strokeWidth: z.number().min(0),
+  strokeStyle,
+  startCap: lineCap,
+  endCap: lineCap,
+  flipH: z.boolean(),
+  flipV: z.boolean(),
+  // images
+  src: z
+    .string()
+    .regex(/^(data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);.*)?$/is)
+    .describe('an embedded data:image URL, or "" for a placeholder'),
+  radius: z.union([z.number().min(0), z.literal('circle')]),
+  cropX: z.number().min(0).max(1),
+  cropY: z.number().min(0).max(1),
+  cropScale: z.number().min(1),
+  borderColor: color,
+  borderWidth: z.number().min(0),
+  // tables
+  padding: z.number().min(0),
+  rtl: z.boolean(),
+  // video and audio
+  loop: z.boolean(),
+  volume: z.number().min(0).max(1),
+}
+type SettableKey = keyof typeof SETTABLE
+
+const COMMON_KEYS: SettableKey[] = [
+  'x',
+  'y',
+  'width',
+  'height',
+  'rotation',
+  'opacity',
+  'name',
+  'hidden',
+  'locked',
+]
+const TEXT_STYLE_KEYS = Object.keys(textStyle) as SettableKey[]
+/** what each element type takes besides the common fields */
+const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
+  text: [
+    'text',
+    ...TEXT_STYLE_KEYS,
+    'textTransform',
+    'listStyle',
+    'backgroundColor',
+    'strokeColor',
+    'strokeWidth',
+    'verticalAlign',
+    'autoHeight',
+    'wrap',
+    'columns',
+    'columnGap',
+    'insets',
+    'bulletChar',
+    'bulletColor',
+    'bulletSize',
+    'numberStyle',
+    'numberStart',
+    'vertical',
+  ],
+  shape: ['shapeId', 'fill', 'stroke', 'strokeWidth', 'strokeStyle', 'flipH', 'flipV'],
+  line: ['stroke', 'strokeWidth', 'strokeStyle', 'startCap', 'endCap'],
+  image: [
+    'src',
+    'radius',
+    'cropX',
+    'cropY',
+    'cropScale',
+    'flipH',
+    'flipV',
+    'borderColor',
+    'borderWidth',
+  ],
+  table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
+  media: ['loop', 'volume'],
+  chart: [],
+  group: [],
+}
+/** the op that writes a field updateElement does not */
+const OWN_OP: Record<string, string> = {
+  id: 'nothing (ids stay)',
+  type: 'nothing (add a new element instead)',
+  children: 'groupElements / ungroupElement',
+  animation: 'addAnimation / setAnimation / removeAnimation',
+  animations: 'addAnimation / setAnimation / removeAnimation',
+  shadow: 'setEffects',
+  glow: 'setEffects',
+  softEdge: 'setEffects',
+  reflection: 'setEffects',
+  fillImage: 'setImageFill',
+  link: 'setLink',
+  paragraphs: 'setRichText',
+  rows: 'setTableCell / tableStructure / tableMerge',
+  look: 'setTableStyle',
+  chart: 'setChartData',
+}
+
+const settable = z
+  .object(Object.fromEntries(Object.entries(SETTABLE).map(([k, v]) => [k, v.optional()])))
+  .strict() as unknown as z.ZodType<Partial<{ [K in SettableKey]: z.infer<(typeof SETTABLE)[K]> }>>
+
+/** The fields of `set` an element of `type` does not take, as an error; none: null. */
+function foreignFields(type: CanvasElement['type'], set: object): string | null {
+  const own = new Set<string>([...COMMON_KEYS, ...TYPE_KEYS[type]])
+  const bad = Object.keys(set).filter((k) => !own.has(k))
+  if (!bad.length) return null
+  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})`
+}
+
+/** Write checked fields on an element: text and shape fills through the editor's own setters. */
+function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
+  const { text, fill: shapeFill, ...rest } = set
+  Object.assign(el, rest)
+  if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
+  if (shapeFill !== undefined && el.type === 'shape') setShapeFill(el, shapeFill as Fill)
+}
+
+/** A new element: its type, an optional id, the fields of updateElement and a text's runs. */
 const newElement = z
   .object({
     type: z.enum(['text', 'shape', 'image', 'line']),
     id: z.string().optional(),
-    x: z.number().optional(),
-    y: z.number().optional(),
-    width: z.number().optional(),
-    height: z.number().optional(),
-    text: z.string().optional(),
-    fill: fill.optional(),
-    color: color.optional(),
+    ...Object.fromEntries(Object.entries(SETTABLE).map(([k, v]) => [k, v.optional()])),
+    paragraphs: paragraphs.optional(),
   })
-  .catchall(z.unknown())
+  .strict() as unknown as z.ZodType<
+  {
+    type: 'text' | 'shape' | 'image' | 'line'
+    id?: string
+    paragraphs?: z.infer<typeof paragraphs>
+  } & Partial<{
+    [K in SettableKey]: z.infer<(typeof SETTABLE)[K]>
+  }>
+>
+
+/**
+ * A new element from a model (addElement, write_design): built with the editor's factory
+ * from the checked fields only; a message when a field is unknown, foreign to its type or
+ * of a bad value.
+ */
+export function newElementOf(raw: unknown): CanvasElement | string {
+  const parsed = newElement.safeParse(raw)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]!
+    const where = issue.path.join('.')
+    return `${where ? `${where}: ` : ''}${issueMessage(issue)}`
+  }
+  const { type, id, paragraphs: runs, ...plain } = parsed.data
+  const foreign = foreignFields(type, plain)
+  if (foreign) return foreign
+  if (runs && type !== 'text') return `a ${type} element takes no paragraphs`
+  // a new element has no runs or picture fill yet: the factory takes the fields as they are
+  const el = FACTORY[type](plain as never)
+  if (runs && el.type === 'text') setParagraphs(el, runs)
+  if (id !== undefined) el.id = id
+  return el
+}
+
+/** a schema issue as a message; a field updateElement does not write names the op that does */
+function issueMessage(issue: z.core.$ZodIssue): string {
+  return issue.code === 'unrecognized_keys'
+    ? `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
+    : issue.message
+}
 
 const OP_SCHEMAS = {
   addElement: z
     .object({
       op: z.literal('addElement'),
       page: pageRef,
-      element: newElement,
+      // the published schema stays small; newElementOf checks every field as it builds it
+      element: z
+        .object({
+          type: z.enum(['text', 'shape', 'image', 'line']),
+          id: z.string().optional(),
+          x: z.number().optional(),
+          y: z.number().optional(),
+          width: z.number().optional(),
+          height: z.number().optional(),
+          text: z.string().optional(),
+        })
+        .catchall(z.unknown())
+        .describe('type, id? and the fields updateElement.set takes; text also paragraphs'),
       index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
     })
     .describe(
@@ -230,11 +529,14 @@ const OP_SCHEMAS = {
     .object({
       op: z.literal('updateElement'),
       id: elementId,
+      // the published schema stays small; the fields are checked as they are applied
       set: z
         .record(z.string(), z.unknown())
-        .describe('fields to overwrite (not id, type or children)'),
+        .describe('fields to overwrite; each element type takes its own (see the field list)'),
     })
-    .describe('Overwrite fields of an element (fontSize, fontFamily, align, shapeId, opacity, …)'),
+    .describe(
+      'Overwrite fields of an element (fontSize, fontFamily, align, shapeId, opacity, locked, …)',
+    ),
   removeElement: z
     .object({ op: z.literal('removeElement'), id: elementId })
     .describe('Delete an element (a group with its children)'),
@@ -295,6 +597,9 @@ const OP_SCHEMAS = {
       page: pageRef.optional().describe('only this page (default: every page)'),
     })
     .describe('Replace {{Field}} placeholders in text; unknown fields stay as they are'),
+  ...ARRANGE_OP_SCHEMAS,
+  ...TABLE_OP_SCHEMAS,
+  ...SLIDE_OP_SCHEMAS,
 } as const
 
 export type DesignOpName = keyof typeof OP_SCHEMAS
@@ -315,7 +620,58 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'resize',
     ],
   },
-  { name: 'pages', summary: 'add, copy and remove pages', ops: ['addPage', 'removePage'] },
+  {
+    name: 'arrange',
+    summary: 'z-order, group, align and distribute',
+    ops: [
+      'reorderElement',
+      'groupElements',
+      'ungroupElement',
+      'alignElements',
+      'distributeElements',
+    ],
+  },
+  {
+    name: 'format',
+    summary: 'effects, picture fill and links',
+    ops: ['setEffects', 'setImageFill', 'setLink'],
+  },
+  {
+    name: 'tables',
+    summary: 'tables and charts',
+    ops: [
+      'addTable',
+      'setTableCell',
+      'tableStructure',
+      'tableMerge',
+      'setTableStyle',
+      'addChart',
+      'setChartData',
+    ],
+  },
+  {
+    name: 'animation',
+    summary: 'animations and transitions',
+    ops: ['addAnimation', 'setAnimation', 'removeAnimation', 'reorderAnimation', 'setTransition'],
+  },
+  {
+    name: 'pages',
+    summary: 'pages and slides: add, copy, remove, move, hide, layout, background',
+    ops: ['addPage', 'removePage', 'moveSlide', 'setHidden', 'setSlideLayout', 'setBackground'],
+  },
+  {
+    name: 'document',
+    summary: 'theme, find and replace, header and footer, sections',
+    ops: [
+      'applyTheme',
+      'findReplace',
+      'applyHeaderFooter',
+      'addSection',
+      'renameSection',
+      'removeSection',
+      'moveSection',
+    ],
+  },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
 ]
 
@@ -352,83 +708,16 @@ export const DESIGN_GUIDE_INTRO = [
 /** The element field reference of `guide design`, after the op list. */
 export const DESIGN_ELEMENT_FIELDS = [
   'Element fields by type (updateElement.set / addElement.element):',
-  '  text: text, fontFamily, fontSize, fontWeight, italic, underline, strike, align, lineHeight, letterSpacing, color',
-  '  shape: shapeId (rect, ellipse, …), fill, stroke, strokeWidth;  line: stroke, strokeWidth, startCap, endCap',
-  '  image: src (data URL or "" for a placeholder), radius, cropX, cropY, cropScale;  any: rotation, opacity, name, link',
+  `  any: ${COMMON_KEYS.join(', ')}`,
+  ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
+    (type) => `  ${type}: ${TYPE_KEYS[type].join(', ')}`,
+  ),
+  '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
 ]
 
-interface Located {
-  el: CanvasElement
-  list: CanvasElement[]
-  page: Page
-}
-
-function locate(doc: ArtboardDocument, id: string): Located | null {
-  const walk = (list: CanvasElement[], page: Page): Located | null => {
-    for (const el of list) {
-      if (el.id === id) return { el, list, page }
-      if (el.type === 'group') {
-        const hit = walk(el.children, page)
-        if (hit) return hit
-      }
-    }
-    return null
-  }
-  for (const page of doc.pages) {
-    const hit = walk(page.elements, page)
-    if (hit) return hit
-  }
-  return null
-}
-
-function allIds(doc: ArtboardDocument): string[] {
-  const ids: string[] = []
-  const walk = (list: CanvasElement[]) => {
-    for (const el of list) {
-      ids.push(el.id)
-      if (el.type === 'group') walk(el.children)
-    }
-  }
-  doc.pages.forEach((p) => walk(p.elements))
-  return ids
-}
-
-function pageIndex(doc: ArtboardDocument, ref: number | string): number {
-  const index = typeof ref === 'number' ? ref : doc.pages.findIndex((p) => p.id === ref)
-  if (typeof ref === 'number' && (ref < 0 || ref >= doc.pages.length)) {
-    throw new OpError(`page ${ref} out of range (0-${doc.pages.length - 1})`, 'out_of_range', {
-      valid_range: [0, doc.pages.length - 1],
-    })
-  }
-  if (index < 0) {
-    throw new OpError(`no page "${ref}"`, 'target_not_found', {
-      available: doc.pages.map((p) => p.id),
-    })
-  }
-  return index
-}
-
-function element(doc: ArtboardDocument, id: string): Located {
-  const hit = locate(doc, id)
-  if (hit) return hit
-  const ids = allIds(doc)
-  const guess = didYouMean(id, ids)
-  throw new OpError(`no element "${id}"`, 'target_not_found', {
-    available: ids.slice(0, 50),
-    ...(guess ? { did_you_mean: guess } : {}),
-  })
-}
-
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
-const PROTECTED = new Set(['id', 'type', 'children'])
 
-export interface DesignOpRecord {
-  op: DesignOpName
-  id?: string
-  page?: string
-  created?: string
-  changed?: number
-}
+export type DesignOpRecord = OpRecord & { op: DesignOpName }
 
 type Op = { [K in DesignOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[DesignOpName]
 
@@ -452,7 +741,7 @@ function parseOp(raw: unknown, index: number): Op {
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
     const where = issue.path.length ? issue.path.join('.') : name
-    throw new OpError(`${where}: ${issue.message}`, 'op_rejected', {
+    throw new OpError(`${where}: ${issueMessage(issue)}`, 'op_rejected', {
       usage: `Usage: ${name} ${signatureOf(z.toJSONSchema(OP_SCHEMAS[name as DesignOpName], { io: 'input' }) as JsonSchema)}`,
     })
   }
@@ -463,12 +752,12 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
   switch (op.op) {
     case 'addElement': {
       const page = doc.pages[pageIndex(doc, op.page)]!
-      const { type, id, ...fields } = op.element
+      const id = (op.element as { id?: string }).id
       if (id !== undefined && locate(doc, id)) {
         throw new OpError(`element id "${id}" is already used`)
       }
-      const el = FACTORY[type](fields as never)
-      if (id !== undefined) el.id = id
+      const el = newElementOf(op.element)
+      if (typeof el === 'string') throw new OpError(`element: ${el}`)
       const at =
         op.index === undefined ? page.elements.length : Math.min(op.index, page.elements.length)
       page.elements.splice(at, 0, el)
@@ -476,9 +765,16 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
     }
     case 'updateElement': {
       const { el } = element(doc, op.id)
-      const bad = Object.keys(op.set).filter((k) => PROTECTED.has(k))
-      if (bad.length) throw new OpError(`cannot set ${bad.join(', ')} with updateElement`)
-      Object.assign(el, op.set)
+      const set = settable.safeParse(op.set)
+      if (!set.success) {
+        const issue = set.error.issues[0]!
+        throw new OpError(
+          `set${issue.path.map((k) => `.${String(k)}`).join('')}: ${issueMessage(issue)}`,
+        )
+      }
+      const foreign = foreignFields(el.type, set.data)
+      if (foreign) throw new OpError(foreign)
+      writeFields(el, set.data)
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {
@@ -571,6 +867,10 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       pages.forEach((p) => visit(p.elements))
       return { op: op.op, changed }
     }
+    default:
+      if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
+      if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      return applySlideOp(doc, op as never) as DesignOpRecord
   }
 }
 
@@ -605,7 +905,8 @@ export function applyDesignOpsInPlace(
  * batch may add or remove pages before an old error.
  */
 export function newErrors(before: string[], after: string[]): string[] {
-  const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page')
+  // an error quoting a value (an invalid animation) is the same error after an op renumbers it
+  const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page').replace(/ \{.*\}$/, ' {…}')
   const left = new Map<string, number>()
   for (const e of before) left.set(key(e), (left.get(key(e)) ?? 0) + 1)
   return after.filter((e) => {

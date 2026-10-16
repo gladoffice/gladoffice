@@ -310,7 +310,9 @@ describe('gladoffice design', () => {
     ]) {
       const rejected = await apply(file, [{ op: 'updateElement', id: 'off-page', set }])
       expect(rejected.code, rejected.stdout).toBe(1)
-      expect(rejected.json().detail.check.errors).toBeGreaterThan(0)
+      // the op schema refuses a bad value or field; the validator what the schema lets through
+      const detail = rejected.json().detail
+      expect(detail.check?.errors ?? detail.failures?.length).toBeGreaterThan(0)
       expect(readFileSync(file, 'utf8')).toBe(before)
     }
     expect((await read(file)).pages[0].elements[0].x).toBeTypeOf('number')
@@ -460,7 +462,8 @@ describe('gladoffice design', () => {
 
   it('publishes the op catalog to guide and the MCP tools', async () => {
     const guide = (await run(['guide', 'design', '--json'])).json().detail
-    expect(guide.ops.map((o: { op: string }) => o.op)).toEqual([
+    const ops = guide.ops.map((o: { op: string }) => o.op)
+    expect(ops.slice(0, 11)).toEqual([
       'addElement',
       'updateElement',
       'removeElement',
@@ -473,6 +476,10 @@ describe('gladoffice design', () => {
       'removePage',
       'fillFields',
     ])
+    // arrange, format, tables and charts, animations, slides and document ops follow
+    expect(ops).toEqual(
+      expect.arrayContaining(['groupElements', 'addTable', 'addAnimation', 'setTransition']),
+    )
     expect(guide.fingerprint).toMatch(/^[0-9a-f]{12}$/)
     expect((await run(['guide', 'design'])).stdout).toContain('fillFields {values, page?}')
     const names = TOOLS.map((t) => t.name)
@@ -480,6 +487,6 @@ describe('gladoffice design', () => {
       expect.arrayContaining(['design_read', 'design_apply', 'design_check', 'design_create']),
     )
     const typed = await loadTypedSchemas()
-    expect((typed['design-ops'].items as { anyOf: unknown[] }).anyOf).toHaveLength(11)
+    expect((typed['design-ops'].items as { anyOf: unknown[] }).anyOf).toHaveLength(ops.length)
   })
 })

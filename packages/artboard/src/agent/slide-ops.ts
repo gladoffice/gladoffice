@@ -1,0 +1,445 @@
+// SPDX-License-Identifier: Apache-2.0
+import { z } from 'zod'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import {
+  ANIMATION_EFFECTS,
+  MEDIA_EFFECTS,
+  effectsOf,
+  freshEffect,
+  nextOrder,
+  setEffects,
+  setTransition,
+  transitionToAll,
+} from '../animation/effects'
+import { listedSteps, moveStep } from '../animation/timeline'
+import { replaceAll } from '../find/find'
+import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
+import { applyLayout, layoutsOf } from '../layouts/layouts'
+import { addSection, moveSection, removeSection, sectionRanges } from '../sections/sections'
+import type {
+  AnimationEffect,
+  ArtboardDocument,
+  DocTheme,
+  ElementAnimation,
+  ThemeColorSlot,
+  TransitionEffect,
+} from '../types'
+import { movePage } from '../utils/arrange'
+import { copyBackground, hideBackgroundGraphics, resetBackground } from '../utils/background'
+import { applyTheme, THEME_SLOTS, THEMES, themeOf } from '../utils/theme'
+import {
+  element,
+  elementId,
+  fill,
+  pageIndex,
+  pageRef,
+  picture,
+  pictureOf,
+  styleValue,
+  type OpRecord,
+} from './op-common'
+
+/**
+ * Slide ops of the design catalog (design-ops.ts): transitions, animations, layouts,
+ * slide order and visibility, backgrounds, theme, Find and Replace, Header and Footer and
+ * sections. Each runs the editor's own edit (the Animations pane's, the store's page
+ * commands, the dialogs' pure modules).
+ */
+
+const TRANSITIONS = [
+  'none',
+  'fade',
+  'push',
+  'zoom',
+  'wipe',
+  'split',
+  'circle',
+  'cover',
+  'uncover',
+  'dissolve',
+  'random',
+  'morph',
+] as const satisfies readonly ('none' | TransitionEffect)[]
+
+const effect = z
+  .enum(ANIMATION_EFFECTS as [AnimationEffect, ...AnimationEffect[]])
+  .describe(
+    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter; emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out, zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
+  )
+const motionPath = z
+  .string()
+  .max(4000)
+  .regex(/^M[\d\s.,MLCZmlcz-]*$/)
+  .describe('effect path: SVG path data (M, L, C, Z) in page px from where the element is')
+const timing = {
+  trigger: z
+    .enum(['auto', 'click'])
+    .optional()
+    .describe('auto: with the page or the previous effect; click: on the next click'),
+  duration: z.number().min(0).max(20000).optional().describe('ms (default: the effect’s own)'),
+  delay: z.number().min(0).max(10000).optional().describe('ms'),
+  path: motionPath.optional(),
+  byParagraph: z.boolean().optional().describe('a text box builds paragraph by paragraph'),
+}
+const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
+
+export const SLIDE_OP_SCHEMAS = {
+  setTransition: z
+    .object({
+      op: z.literal('setTransition'),
+      page: pageRef,
+      effect: z.enum(TRANSITIONS).describe('none removes it'),
+      duration: z.number().min(100).max(3000).optional().describe('ms (default 600)'),
+      advanceAfter: z
+        .number()
+        .min(0)
+        .nullable()
+        .optional()
+        .describe('advance by itself after this many ms; null: on a click only'),
+      all: z.boolean().optional().describe('then give every page this transition and timing'),
+    })
+    .describe("A page's transition in the show, and when it advances"),
+  addAnimation: z
+    .object({ op: z.literal('addAnimation'), id: elementId, effect, ...timing })
+    .describe(
+      'Add an animation effect to an element, after everything on its page (trigger default: auto for its first effect, else click). Returns its index on the element',
+    ),
+  setAnimation: z
+    .object({
+      op: z.literal('setAnimation'),
+      id: elementId,
+      index: z.number().int().min(0).describe("which of the element's effects (0 = first)"),
+      effect: effect.optional(),
+      ...timing,
+    })
+    .describe("Change one of an element's animation effects"),
+  removeAnimation: z
+    .object({
+      op: z.literal('removeAnimation'),
+      id: elementId,
+      index: z.number().int().min(0).optional().describe('default: every effect of the element'),
+    })
+    .describe("Remove an element's animation effect, or all of them"),
+  reorderAnimation: z
+    .object({
+      op: z.literal('reorderAnimation'),
+      page: pageRef,
+      step: z.number().int().min(0).describe("a step's index in design read's page animations"),
+      dir: z.enum(['earlier', 'later']),
+    })
+    .describe('Move an animation step (with the steps it plays with) one place in the play order'),
+  setSlideLayout: z
+    .object({
+      op: z.literal('setSlideLayout'),
+      page: pageRef,
+      layout: z.string().min(1).describe('layout id or name (design read layouts)'),
+    })
+    .describe(
+      "Change a slide's layout: placeholders move to the layout's boxes by role, missing ones are added empty, other elements stay",
+    ),
+  moveSlide: z
+    .object({
+      op: z.literal('moveSlide'),
+      page: pageRef,
+      to: z.number().int().min(0).describe('0-based destination index'),
+    })
+    .describe('Move a page (slide) to another position'),
+  setHidden: z
+    .object({ op: z.literal('setHidden'), page: pageRef, hidden: z.boolean() })
+    .describe('Hide a slide from the show (it stays in the deck) or show it again'),
+  setBackground: z
+    .object({
+      op: z.literal('setBackground'),
+      page: pageRef,
+      reset: z.boolean().optional().describe('first: white, no picture, background graphics shown'),
+      fill: fill.optional(),
+      picture: picture.nullable().optional().describe('a picture over the fill; null removes it'),
+      hideGraphics: z
+        .boolean()
+        .optional()
+        .describe('hide the shapes the slide master drew (Hide background graphics)'),
+      all: z.boolean().optional().describe('then give every page this background'),
+    })
+    .describe('Format Background: solid or gradient fill, picture, background graphics'),
+  applyTheme: z
+    .object({
+      op: z.literal('applyTheme'),
+      theme: z
+        .enum(THEMES.map((t) => t.name!) as [string, ...string[]])
+        .optional()
+        .describe('a built-in theme to start from (default: the current theme)'),
+      name: z.string().min(1).optional(),
+      colors: z
+        .record(z.string(), themeColor)
+        .optional()
+        .describe('"#rrggbb" for any of dk1 lt1 dk2 lt2 accent1–accent6 hlink folHlink'),
+      majorFont: styleValue.optional().describe('heading font family'),
+      minorFont: styleValue.optional().describe('body font family'),
+    })
+    .describe(
+      "Apply a theme to the whole document: colours equal to the old theme's slots and text in its fonts take the new ones",
+    ),
+  findReplace: z
+    .object({
+      op: z.literal('findReplace'),
+      find: z.string().min(1),
+      replace: z.string(),
+      matchCase: z.boolean().optional(),
+      wholeWords: z.boolean().optional(),
+      page: pageRef.optional().describe('only this page (default: every page)'),
+    })
+    .describe(
+      'Replace text everywhere (text boxes, groups, table cells), keeping run styles. Returns how many',
+    ),
+  applyHeaderFooter: z
+    .object({
+      op: z.literal('applyHeaderFooter'),
+      page: pageRef.optional().describe('only this slide (default: every slide)'),
+      footer: z.union([z.string().min(1), z.literal(false)]).optional(),
+      slideNumber: z.boolean().optional(),
+      date: z
+        .union([z.literal('auto'), z.string().min(1), z.literal(false)])
+        .optional()
+        .describe('"auto" updates by itself, other text is fixed, false removes it'),
+      notOnTitle: z.boolean().optional().describe("don't show on title slides"),
+    })
+    .describe(
+      'Header and Footer: the date, footer text and slide number boxes; unset fields keep what the slide shows',
+    ),
+  addSection: z
+    .object({
+      op: z.literal('addSection'),
+      page: pageRef.describe('its first slide'),
+      name: z.string().min(1),
+    })
+    .describe('Start a section at a slide. Returns its id'),
+  renameSection: z
+    .object({ op: z.literal('renameSection'), id: z.string(), name: z.string().min(1) })
+    .describe('Rename a section'),
+  removeSection: z
+    .object({
+      op: z.literal('removeSection'),
+      id: z.string(),
+      withSlides: z.boolean().optional().describe('delete its slides too (default: keep them)'),
+    })
+    .describe('Remove a section'),
+  moveSection: z
+    .object({ op: z.literal('moveSection'), id: z.string(), dir: z.enum(['up', 'down']) })
+    .describe('Move a section with its slides past the neighbouring section'),
+} as const
+
+type SlideOp = {
+  [K in keyof typeof SLIDE_OP_SCHEMAS]: z.infer<(typeof SLIDE_OP_SCHEMAS)[K]>
+}[keyof typeof SLIDE_OP_SCHEMAS]
+
+type Timing = Partial<Pick<ElementAnimation, 'trigger' | 'duration' | 'delay' | 'path'>> & {
+  byParagraph?: boolean
+}
+
+/** an effect with its timing changed, checked against its element */
+function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): ElementAnimation {
+  const next: ElementAnimation = { ...a }
+  if (t.trigger !== undefined) next.trigger = t.trigger
+  if (t.duration !== undefined) next.duration = t.duration
+  if (t.delay !== undefined) next.delay = t.delay
+  if (t.path !== undefined) next.path = t.path
+  if (t.byParagraph !== undefined) {
+    if (!text) throw new OpError('byParagraph is for text boxes')
+    if (t.byParagraph) next.byParagraph = true
+    else delete next.byParagraph
+  }
+  if (next.effect !== 'path') delete next.path
+  else if (!next.path) throw new OpError('effect path needs path (SVG path data)')
+  if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')
+    throw new OpError(`${next.effect} is for video and audio`)
+  return next
+}
+
+function sectionIndex(doc: ArtboardDocument, id: string): number {
+  const k = sectionRanges(doc).findIndex((r) => r.section.id === id)
+  if (k < 0)
+    throw new OpError(`no section "${id}"`, 'target_not_found', {
+      available: (doc.sections ?? []).map((s) => s.id),
+    })
+  return k
+}
+
+export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
+  switch (op.op) {
+    case 'setTransition': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      setTransition(page, op.effect, op.duration)
+      if (op.advanceAfter === null) delete page.advanceAfter
+      else if (op.advanceAfter !== undefined) page.advanceAfter = Math.round(op.advanceAfter)
+      if (op.all) transitionToAll(doc, page)
+      return { op: op.op, page: page.id }
+    }
+    case 'addAnimation': {
+      const { el, page } = element(doc, op.id)
+      const effects = effectsOf(el)
+      // Add Animation: after everything on the page; a second effect waits for a click
+      const fresh = freshEffect(
+        op.effect,
+        nextOrder(page.elements),
+        effects.length ? 'click' : 'auto',
+      )
+      const { op: _op, id: _id, effect: _effect, ...timing } = op
+      setEffects(el, [...effects, timed(fresh, timing, el.type, el.type === 'text')])
+      return { op: op.op, id: el.id, index: effects.length }
+    }
+    case 'setAnimation': {
+      const { el } = element(doc, op.id)
+      const effects = effectsOf(el).map((a) => ({ ...a }))
+      const was = effects[op.index]
+      if (!was)
+        throw new OpError(
+          `element "${op.id}" has ${effects.length} animation effects (index 0-${effects.length - 1})`,
+          'out_of_range',
+        )
+      const { op: _op, id: _id, index: _index, effect: kind, ...timing } = op
+      // a new effect takes its own duration unless one is given, as in the Animations pane
+      const base =
+        kind && kind !== was.effect
+          ? { ...freshEffect(kind, was.order, was.trigger), delay: was.delay }
+          : was
+      effects[op.index] = timed(base, timing, el.type, el.type === 'text')
+      setEffects(el, effects)
+      return { op: op.op, id: el.id }
+    }
+    case 'removeAnimation': {
+      const { el } = element(doc, op.id)
+      const effects = effectsOf(el)
+      if (!effects.length) throw new OpError(`element "${op.id}" has no animation`)
+      if (op.index !== undefined && op.index >= effects.length)
+        throw new OpError(
+          `element "${op.id}" has ${effects.length} animation effects (index 0-${effects.length - 1})`,
+          'out_of_range',
+        )
+      setEffects(el, op.index === undefined ? [] : effects.filter((_, i) => i !== op.index))
+      return { op: op.op, id: el.id }
+    }
+    case 'reorderAnimation': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      const steps = listedSteps(page).length
+      if (op.step >= steps)
+        throw new OpError(
+          steps ? `page has ${steps} animation steps (0-${steps - 1})` : 'page has no animation',
+          'out_of_range',
+        )
+      moveStep(page, op.step, op.dir === 'earlier' ? -1 : 1)
+      return { op: op.op, page: page.id }
+    }
+    case 'setSlideLayout': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      const layouts = layoutsOf(doc)
+      const wanted = op.layout.toLowerCase()
+      const layout = layouts.find(
+        (l) => l.id.toLowerCase() === wanted || l.name.toLowerCase() === wanted,
+      )
+      if (!layout)
+        throw new OpError(`no layout "${op.layout}"`, 'target_not_found', {
+          available: layouts.map((l) => l.id),
+        })
+      applyLayout(page, layout)
+      return { op: op.op, page: page.id }
+    }
+    case 'moveSlide': {
+      const from = pageIndex(doc, op.page)
+      if (op.to >= doc.pages.length)
+        throw new OpError(`to ${op.to} out of range (0-${doc.pages.length - 1})`, 'out_of_range')
+      const id = doc.pages[from]!.id
+      if (from !== op.to) movePage(doc, from, op.to)
+      return { op: op.op, page: id }
+    }
+    case 'setHidden': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (op.hidden) page.hidden = true
+      else delete page.hidden
+      return { op: op.op, page: page.id }
+    }
+    case 'setBackground': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (
+        !op.reset &&
+        op.fill === undefined &&
+        op.picture === undefined &&
+        op.hideGraphics === undefined &&
+        !op.all
+      )
+        throw new OpError('give reset, fill, picture, hideGraphics or all')
+      if (op.reset) resetBackground(page)
+      if (op.fill !== undefined) page.background = op.fill
+      if (op.picture === null) delete page.backgroundImage
+      else if (op.picture) page.backgroundImage = pictureOf(doc, op.picture)
+      if (op.hideGraphics !== undefined) hideBackgroundGraphics(page, op.hideGraphics)
+      if (op.all) for (const other of doc.pages) copyBackground(page, other)
+      return { op: op.op, page: page.id }
+    }
+    case 'applyTheme': {
+      const from = op.theme ? THEMES.find((t) => t.name === op.theme)! : themeOf(doc)
+      const next = JSON.parse(JSON.stringify(from)) as DocTheme
+      if (op.name) next.name = op.name
+      for (const [slot, value] of Object.entries(op.colors ?? {})) {
+        if (!THEME_SLOTS.includes(slot as ThemeColorSlot))
+          throw new OpError(`no theme colour "${slot}"`, 'op_rejected', {
+            available: [...THEME_SLOTS],
+          })
+        next.colors[slot as ThemeColorSlot] = value
+      }
+      if (op.majorFont) next.fonts.major = op.majorFont
+      if (op.minorFont) next.fonts.minor = op.minorFont
+      applyTheme(doc, next)
+      return { op: op.op }
+    }
+    case 'findReplace': {
+      const options = { matchCase: !!op.matchCase, wholeWords: !!op.wholeWords }
+      const scope =
+        op.page === undefined ? doc : { ...doc, pages: [doc.pages[pageIndex(doc, op.page)]!] }
+      return { op: op.op, changed: replaceAll(scope, op.find, op.replace, options) }
+    }
+    case 'applyHeaderFooter': {
+      const pages = op.page === undefined ? doc.pages : [doc.pages[pageIndex(doc, op.page)]!]
+      // what the (first) slide shows is the dialog's starting point
+      const now = footerOf(pages[0]!)
+      const options: FooterOptions = {
+        date:
+          op.date === undefined
+            ? now.date
+            : op.date === false
+              ? false
+              : op.date === 'auto'
+                ? { auto: true }
+                : { auto: false, text: op.date },
+        number: op.slideNumber ?? now.number,
+        footer: op.footer ?? now.footer,
+        notOnTitle: op.notOnTitle ?? now.notOnTitle,
+      }
+      applyFooter(doc, pages, options)
+      return { op: op.op, changed: pages.length }
+    }
+    case 'addSection': {
+      const section = addSection(doc, pageIndex(doc, op.page), op.name)
+      return { op: op.op, created: section.id }
+    }
+    case 'renameSection': {
+      const k = sectionIndex(doc, op.id)
+      sectionRanges(doc)[k]!.section.name = op.name.trim()
+      return { op: op.op, id: op.id }
+    }
+    case 'removeSection': {
+      const k = sectionIndex(doc, op.id)
+      if (op.withSlides && sectionRanges(doc)[k]!.pages.length >= doc.pages.length)
+        throw new OpError('a document keeps at least one page')
+      removeSection(doc, op.id, !!op.withSlides)
+      return { op: op.op, id: op.id }
+    }
+    case 'moveSection': {
+      const k = sectionIndex(doc, op.id)
+      const by = op.dir === 'up' ? -1 : 1
+      if (k + by < 0 || k + by >= sectionRanges(doc).length)
+        throw new OpError(`the section is already the ${op.dir === 'up' ? 'first' : 'last'}`)
+      moveSection(doc, op.id, by)
+      return { op: op.op, id: op.id }
+    }
+  }
+}

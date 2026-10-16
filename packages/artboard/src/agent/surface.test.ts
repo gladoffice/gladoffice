@@ -251,7 +251,8 @@ describe('artboard agent surface', () => {
         ops: [{ op: 'updateElement', id, set: { x: 'invalid' } }],
       })
       expect(result.ok && result.value.isError, id).toBe(true)
-      expect(result.ok && result.value.output).toContain('x must be a number')
+      // the op schema checks the value before the validator sees it
+      expect(result.ok && result.value.output).toMatch(/set\.x: .*expected number/)
       expect(serializeDoc(editor.doc)).toBe(before)
       expect(parseGladOfficeFile(serializeDoc(editor.doc)).pages[0]!.elements[0]!.x).toBeTypeOf(
         'number',

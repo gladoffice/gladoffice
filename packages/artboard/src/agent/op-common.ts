@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: Apache-2.0
+import { z } from 'zod'
+import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { ArtboardDocument, BackgroundImage, CanvasElement, Page } from '../types'
+
+/**
+ * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
+ * value schemas and finding pages and elements. DOM-free and Node-free.
+ */
+
+export const pageRef = z
+  .union([z.number().int().min(0), z.string()])
+  .describe('0-based page index or page id')
+/** a plain colour, nothing a stylesheet could load (as .glad files take them) */
+export const color = z
+  .string()
+  .regex(/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i)
+  .describe('a CSS color (#rrggbb, rgba(), transparent)')
+export const gradient = z.object({
+  type: z.enum(['linear', 'radial']),
+  angle: z.number(),
+  stops: z.array(z.object({ color, offset: z.number() })).min(2),
+})
+export const fill = z
+  .union([color, gradient])
+  .describe('a CSS color (#rrggbb, rgba(), transparent) or a gradient')
+export const elementId = z.string().describe('element id from `design read`')
+export const elementIds = z.array(elementId).min(1).describe('element ids from `design read`')
+export const styleValue = z
+  .string()
+  .min(1)
+  .regex(/^[^;"'\\{}<>]+$/)
+
+export const textRun = z
+  .object({
+    text: z.string(),
+    fontFamily: styleValue.optional(),
+    fontSize: z.number().min(2).max(800).optional(),
+    fontWeight: z.number().min(1).max(1000).optional(),
+    italic: z.boolean().optional(),
+    underline: z.boolean().optional(),
+    strike: z.boolean().optional(),
+    color: color.optional(),
+    letterSpacing: z.number().optional(),
+  })
+  .strict()
+export const paragraphs = z
+  .array(z.object({ runs: z.array(textRun) }).strict())
+  .min(1)
+  .describe(
+    'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
+  )
+
+/** an embedded picture: a data URL, nothing a document could fetch */
+const pictureSrc = z
+  .string()
+  .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i)
+  .describe('an embedded picture: a data:image/… URL')
+
+/** a picture fill (a shape) or background picture (a page) */
+export const picture = z
+  .object({
+    src: pictureSrc.optional(),
+    image: elementId
+      .optional()
+      .describe('or the id of an image element whose picture to use (it stays where it is)'),
+    mode: z.enum(['stretch', 'tile']).optional().describe('default stretch'),
+    transparency: z
+      .number()
+      .min(0)
+      .max(1)
+      .optional()
+      .describe('0 (opaque) to 1 (fully transparent)'),
+  })
+  .strict()
+
+/** what an op did, as `design apply` reports it */
+export interface OpRecord {
+  op: string
+  id?: string
+  page?: string
+  created?: string
+  changed?: number
+  ids?: string[]
+  /** addAnimation: the new effect's index on its element */
+  index?: number
+}
+
+export interface Located {
+  el: CanvasElement
+  list: CanvasElement[]
+  page: Page
+}
+
+export function locate(doc: ArtboardDocument, id: string): Located | null {
+  const walk = (list: CanvasElement[], page: Page): Located | null => {
+    for (const el of list) {
+      if (el.id === id) return { el, list, page }
+      if (el.type === 'group') {
+        const hit = walk(el.children, page)
+        if (hit) return hit
+      }
+    }
+    return null
+  }
+  for (const page of doc.pages) {
+    const hit = walk(page.elements, page)
+    if (hit) return hit
+  }
+  return null
+}
+
+export function allIds(doc: ArtboardDocument): string[] {
+  const ids: string[] = []
+  const walk = (list: CanvasElement[]) => {
+    for (const el of list) {
+      ids.push(el.id)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  doc.pages.forEach((p) => walk(p.elements))
+  return ids
+}
+
+export function pageIndex(doc: ArtboardDocument, ref: number | string): number {
+  const index = typeof ref === 'number' ? ref : doc.pages.findIndex((p) => p.id === ref)
+  if (typeof ref === 'number' && (ref < 0 || ref >= doc.pages.length)) {
+    throw new OpError(`page ${ref} out of range (0-${doc.pages.length - 1})`, 'out_of_range', {
+      valid_range: [0, doc.pages.length - 1],
+    })
+  }
+  if (index < 0) {
+    throw new OpError(`no page "${ref}"`, 'target_not_found', {
+      available: doc.pages.map((p) => p.id),
+    })
+  }
+  return index
+}
+
+export function element(doc: ArtboardDocument, id: string): Located {
+  const hit = locate(doc, id)
+  if (hit) return hit
+  const ids = allIds(doc)
+  const guess = didYouMean(id, ids)
+  throw new OpError(`no element "${id}"`, 'target_not_found', {
+    available: ids.slice(0, 50),
+    ...(guess ? { did_you_mean: guess } : {}),
+  })
+}
+
+/**
+ * Elements that must be top-level elements of one page (arrange acts on the page's own
+ * list; group children move with their group). Returns that page.
+ */
+export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
+  const hits = ids.map((id) => element(doc, id))
+  const page = hits[0]!.page
+  for (const [i, hit] of hits.entries()) {
+    if (hit.page !== page) throw new OpError('the elements must be on one page')
+    if (hit.list !== page.elements)
+      throw new OpError(
+        `element "${ids[i]}" is inside a group: ungroup it first or use the group's id`,
+      )
+  }
+  return page
+}
+
+/** a picture op input as a stored picture: its own data URL or an image element's */
+export function pictureOf(doc: ArtboardDocument, input: z.infer<typeof picture>): BackgroundImage {
+  if ((input.src === undefined) === (input.image === undefined))
+    throw new OpError('give exactly one of src or image')
+  let src = input.src
+  if (input.image !== undefined) {
+    const { el } = element(doc, input.image)
+    if (el.type !== 'image' || !el.src)
+      throw new OpError(`element "${input.image}" is not an image with a picture`)
+    src = el.src
+  }
+  return {
+    src: src!,
+    mode: input.mode ?? 'stretch',
+    ...(input.transparency ? { transparency: input.transparency } : {}),
+  }
+}

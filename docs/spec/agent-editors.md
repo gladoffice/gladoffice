@@ -93,6 +93,62 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   fills, matching the manual fill control. Imported default shapes keep only the
   supported default style fields, so inserting a shape cannot inherit hidden resource
   URLs from a file.
+- Fields: `updateElement.set`, `addElement.element` and `write_design` elements take
+  only the fields an element of their type has in the editor's controls, each value
+  checked by the op schema (`design-ops.ts`, `SETTABLE`): position and size,
+  rotation, opacity, name, hidden, locked; text style and list fields; shape, line and
+  picture fields; a table's text style, padding and border; a clip's loop and volume.
+  `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
+  and pattern fills replaced). Everything else is refused with the op that writes it:
+  animations (`addAnimation`, `setAnimation`, `removeAnimation`), effects
+  (`setEffects`), links (`setLink`), picture fills (`setImageFill`), runs
+  (`setRichText`), table cells and charts (their ops), ids, types and children. The
+  published schema of `set` and `element` stays small (the field list is in the tool
+  description and `guide design`); the fields are checked as the op runs.
+- Ops beyond elements (one catalog for the dock, the bridge and the CLI; names and
+  shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
+  and slide targets). Each runs the editor's own edit, the code the UI command runs:
+  - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
+    `groupElements {ids}`, `ungroupElement {id}`, `alignElements {ids, mode, to?}`,
+    `distributeElements {ids, axis}`, on top-level elements of one page (a group child
+    is refused: its group moves it).
+  - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
+    one; shadow presets are the Shadow gallery's, sized to the page; text takes a
+    shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
+    normalized as the Link box does; `{page}` links a page by index or id).
+  - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
+    URL or the picture of an image element already in the document; nothing is fetched.
+  - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
+    Table's size, centred, optional cell text and style), `setTableCell`,
+    `tableStructure`, `tableMerge`, `setTableStyle`, `addChart` (Insert › Chart's
+    size, the data given), `setChartData`.
+  - Animations (the Animations pane's edits, `animation/effects.ts`,
+    `animation/timeline.ts`): `addAnimation` (after everything on the page; the
+    element's first effect plays with the page, later ones on a click; default
+    durations as the gallery's), `setAnimation`, `removeAnimation`,
+    `reorderAnimation` (the pane's arrows: a step one place earlier or later) and
+    `setTransition` (effect, duration, advance timing, optionally to every page).
+    Media effects are for clips, `byParagraph` for text boxes, a motion path needs
+    its path data.
+  - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
+    `setBackground` (Format Background: reset, fill, picture, hide background
+    graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
+    colour or font overrides), `findReplace` (Replace All, optionally one page),
+    `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
+    `addSection`, `renameSection`, `removeSection`, `moveSection`.
+  - `design_read` shows what these change: each page's transition, advance timing,
+    background picture and animation play order (`animationSteps`, the steps
+    `reorderAnimation` counts), each element's animations, effects, picture fill,
+    table cells and chart data, the sections and a deck's theme.
+- The validator knows every animation effect the editor plays (entrance, emphasis,
+  exit, media, motion path; 0–20000 ms, as an imported Appear is an instant fade) and
+  checks every effect of an element, not only the first; an empty layout placeholder
+  or field box (an automatic date) is not empty text. An error the design had stays
+  allowed when an op only changes the value it quotes (renumbering an imported
+  animation's order).
+- An op that removes the page on show (a page, a section with its slides) shows the
+  last page left.
+- Slide Master view stays read-only to the agent: there are no master ops yet.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
@@ -138,6 +194,15 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `a surface that failed to load is loaded again on the next use`
 - `slides surface adds a slide from a layout and writes notes`
 - `design surface refuses edits in Slide Master view`
+- `design_apply <op> changes the document and undo run restores it`, one per op
+  (`packages/artboard/src/agent/surface-ops.test.ts`)
+- `updateElement writes only checked fields: animations and effects go through their ops`
+- `write_design takes the fields addElement takes, nothing else`
+- `design_read shows what the ops change`
+- `an imported deck keeps its animations editable: an instant Appear, an error it had`
+- `an op that removes the page on show shows the last one left`
+- `a template may use every animation effect the editor plays`
+  (`packages/templates/src/assets-validate.test.ts`)
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run
   undo; Design describe, restyle and fill with undo; Slides text edit and undo;
   two tabs keep separate sessions.

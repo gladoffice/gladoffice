@@ -8,7 +8,6 @@ import type {
   BackgroundImage,
   CanvasElement,
   Fill,
-  GroupElement,
   MasterPage,
   Page,
   TextElement,
@@ -18,7 +17,7 @@ import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
 import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
-import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
+import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
@@ -34,13 +33,23 @@ import {
   removeSection as removeSectionFrom,
 } from '../sections/sections'
 import { routeConnectors } from '../utils/connectors'
+import { copyBackground, hideBackgroundGraphics, resetBackground } from '../utils/background'
+import {
+  alignElements,
+  distributeElements,
+  groupElements,
+  movePage as movePageIn,
+  reorderElements as reorderElementsIn,
+  ungroupElements,
+  type AlignOp,
+  type ReorderOp,
+} from '../utils/arrange'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
 export const FIT_MARGIN = 56
 
-export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
-export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
+export type { AlignOp, ReorderOp }
 export type PanelId =
   'templates' | 'elements' | 'text' | 'uploads' | 'draw' | 'animate' | 'layers' | 'comments'
 
@@ -511,89 +520,21 @@ class EditorStore {
   }
 
   reorderElements(ids: string[], op: ReorderOp) {
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      const sel = new Set(ids)
-      // operate on top-level order; nested children keep their group order
-      const list = page.elements
-      const selected = list.filter((e) => sel.has(e.id))
-      if (!selected.length) return
-      const rest = list.filter((e) => !sel.has(e.id))
-      if (op === 'front') {
-        page.elements = [...rest, ...selected]
-      } else if (op === 'back') {
-        page.elements = [...selected, ...rest]
-      } else if (op === 'forward') {
-        for (let i = list.length - 2; i >= 0; i--) {
-          if (sel.has(list[i].id) && !sel.has(list[i + 1].id)) {
-            ;[list[i], list[i + 1]] = [list[i + 1], list[i]]
-          }
-        }
-      } else {
-        for (let i = 1; i < list.length; i++) {
-          if (sel.has(list[i].id) && !sel.has(list[i - 1].id)) {
-            ;[list[i], list[i - 1]] = [list[i - 1], list[i]]
-          }
-        }
-      }
-    })
+    this.#mutate((d) => reorderElementsIn(d.pages[this.pageIndex]!, ids, op))
   }
 
   groupSelection() {
     const selection = this.selection
     if (selection.length < 2) return
     const groupId = uid()
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      const sel = new Set(selection)
-      const members = page.elements.filter((e) => sel.has(e.id))
-      if (members.length < 2) return
-      const bbox = unionRects(members.map(elementAabb))
-      const topIndex = page.elements.findIndex((e) => e.id === members[members.length - 1].id)
-      const children = members.map((m) => ({ ...m, x: m.x - bbox.x, y: m.y - bbox.y }))
-      const group: GroupElement = {
-        id: groupId,
-        type: 'group',
-        x: bbox.x,
-        y: bbox.y,
-        width: bbox.width,
-        height: bbox.height,
-        rotation: 0,
-        opacity: 1,
-        children,
-      }
-      page.elements = page.elements.filter((e) => !sel.has(e.id))
-      const insertAt = Math.min(topIndex - (members.length - 1), page.elements.length)
-      page.elements.splice(Math.max(0, insertAt), 0, group)
-    })
+    this.#mutate((d) => void groupElements(d.pages[this.pageIndex]!, selection, groupId))
     this.selection = [groupId]
   }
 
   ungroupSelection() {
-    const freed: string[] = []
+    let freed: string[] = []
     this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      for (const id of this.selection) {
-        const idx = page.elements.findIndex((e) => e.id === id)
-        if (idx < 0) continue
-        const el = page.elements[idx]
-        if (el.type !== 'group') continue
-        const gCenter = rectCenter(el)
-        const children = el.children.map((c) => {
-          const abs = { ...c, x: c.x + el.x, y: c.y + el.y }
-          if (el.rotation) {
-            const cCenter = rectCenter(abs)
-            const moved = rotatePoint(cCenter, gCenter, el.rotation)
-            abs.x += moved.x - cCenter.x
-            abs.y += moved.y - cCenter.y
-            abs.rotation = (abs.rotation + el.rotation) % 360
-          }
-          abs.opacity = abs.opacity * el.opacity
-          return abs
-        })
-        page.elements.splice(idx, 1, ...children)
-        freed.push(...children.map((c) => c.id))
-      }
+      freed = ungroupElements(d.pages[this.pageIndex]!, this.selection)
     })
     if (freed.length) this.selection = freed
   }
@@ -601,61 +542,14 @@ class EditorStore {
   alignSelection(op: AlignOp) {
     const selection = this.selection
     if (!selection.length) return
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      const els = selection
-        .map((id) => {
-          const hit = findContainer(page, id)
-          // only top-level alignment (children move with groups)
-          return hit && hit.list === page.elements ? hit.list[hit.index] : undefined
-        })
-        .filter((e): e is CanvasElement => !!e)
-      if (!els.length) return
-      // single element aligns to the page; multiple align to their bbox
-      const ref =
-        els.length === 1
-          ? { x: 0, y: 0, width: d.width, height: pageHeight(d, page) }
-          : unionRects(els.map(elementAabb))
-      for (const el of els) {
-        const box = elementAabb(el)
-        let dx = 0
-        let dy = 0
-        if (op === 'left') dx = ref.x - box.x
-        if (op === 'centerH') dx = ref.x + ref.width / 2 - (box.x + box.width / 2)
-        if (op === 'right') dx = ref.x + ref.width - (box.x + box.width)
-        if (op === 'top') dy = ref.y - box.y
-        if (op === 'centerV') dy = ref.y + ref.height / 2 - (box.y + box.height / 2)
-        if (op === 'bottom') dy = ref.y + ref.height - (box.y + box.height)
-        el.x += dx
-        el.y += dy
-      }
-    })
+    // only top-level elements align (children move with groups); one aligns to the page
+    this.#mutate((d) => alignElements(d, d.pages[this.pageIndex]!, selection, op))
   }
 
   distributeSelection(axis: 'h' | 'v') {
     const selection = this.selection
     if (selection.length < 3) return
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      const sel = new Set(selection)
-      const els = page.elements.filter((e) => sel.has(e.id))
-      if (els.length < 3) return
-      const boxes = els.map((el) => ({ el, box: elementAabb(el) }))
-      const key = axis === 'h' ? 'x' : 'y'
-      const size = axis === 'h' ? 'width' : 'height'
-      boxes.sort((a, b) => a.box[key] - b.box[key])
-      const first = boxes[0]
-      const last = boxes[boxes.length - 1]
-      const totalSize = boxes.reduce((s, b) => s + b.box[size], 0)
-      const span = last.box[key] + last.box[size] - first.box[key]
-      const gap = (span - totalSize) / (boxes.length - 1)
-      let cursor = first.box[key] + first.box[size] + gap
-      for (let i = 1; i < boxes.length - 1; i++) {
-        const b = boxes[i]
-        b.el[key] += cursor - b.box[key]
-        cursor += b.box[size] + gap
-      }
-    })
+    this.#mutate((d) => distributeElements(d.pages[this.pageIndex]!, selection, axis))
   }
 
   // ───────────────────────── clipboard
@@ -963,11 +857,7 @@ class EditorStore {
   movePage(from: number, to: number) {
     const n = this.doc.pages.length
     if (from === to || from < 0 || to < 0 || from >= n || to >= n || this.masterView) return
-    this.#mutate((d) => {
-      keepSections(d, new Set([d.pages[from]!.id]), true)
-      const [pg] = d.pages.splice(from, 1)
-      d.pages.splice(to, 0, pg)
-    })
+    this.#mutate((d) => movePageIn(d, from, to))
     this.pageIndex = to
   }
 
@@ -1003,34 +893,19 @@ class EditorStore {
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
   setBackgroundGraphicsHidden(hidden: boolean) {
-    this.#mutate((d) => {
-      for (const el of d.pages[this.pageIndex].elements) if (el.master) el.hidden = hidden
-    })
+    this.#mutate((d) => hideBackgroundGraphics(d.pages[this.pageIndex]!, hidden))
   }
 
   /** Reset background: white, no picture, background graphics shown */
   resetPageBackground() {
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      page.background = '#ffffff'
-      delete page.backgroundImage
-      for (const el of page.elements) if (el.master) el.hidden = false
-    })
+    this.#mutate((d) => resetBackground(d.pages[this.pageIndex]!))
   }
 
   /** Apply to all: every page gets this page's background, picture and graphics setting */
   applyBackgroundToAll() {
     this.#mutate((d) => {
-      const from = d.pages[this.pageIndex]
-      const hide = from.elements.some((el) => el.master && el.hidden)
-      for (const page of d.pages) {
-        if (page === from) continue
-        // a plain copy: the draft is a proxy
-        page.background = JSON.parse(JSON.stringify(from.background)) as Fill
-        if (from.backgroundImage) page.backgroundImage = { ...from.backgroundImage }
-        else delete page.backgroundImage
-        for (const el of page.elements) if (el.master) el.hidden = hide
-      }
+      const from = d.pages[this.pageIndex]!
+      for (const page of d.pages) copyBackground(from, page)
     })
   }
 

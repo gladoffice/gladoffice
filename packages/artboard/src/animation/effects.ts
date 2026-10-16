@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Animation effects by kind (docs/spec/editors.md, Emphasis and exit animations).
-import type { AnimationEffect, CanvasElement, ElementAnimation } from '../types'
+import type {
+  AnimationEffect,
+  ArtboardDocument,
+  CanvasElement,
+  ElementAnimation,
+  Page,
+  TransitionEffect,
+} from '../types'
 
 export type AnimationKind = 'entrance' | 'emphasis' | 'exit' | 'media' | 'path'
 
@@ -26,7 +33,72 @@ export const EXIT_EFFECTS: AnimationEffect[] = [
   'zoom-out',
   'shrink-turn',
 ]
-const MEDIA_EFFECTS: AnimationEffect[] = ['play', 'pause', 'stop']
+export const MEDIA_EFFECTS: AnimationEffect[] = ['play', 'pause', 'stop']
+/** every effect the editor plays */
+export const ANIMATION_EFFECTS: AnimationEffect[] = [
+  ...ENTRANCE_EFFECTS,
+  ...EMPHASIS_EFFECTS,
+  ...EXIT_EFFECTS,
+  ...MEDIA_EFFECTS,
+  'path',
+]
+
+const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
+  fade: 500,
+  'fly-up': 600,
+  'fly-down': 600,
+  'fly-left': 600,
+  'fly-right': 600,
+  zoom: 700,
+  wipe: 700,
+  typewriter: 1200,
+  play: 0,
+  pause: 0,
+  stop: 0,
+  spin: 1000,
+  teeter: 1000,
+  disappear: 1,
+  path: 2000,
+}
+/** an effect's duration when it is picked (ms) */
+export const durationOf = (effect: AnimationEffect) => DEFAULT_DURATION[effect] ?? 500
+
+/** a newly picked effect: its default duration, no delay (a motion path takes `path`) */
+export function freshEffect(
+  effect: AnimationEffect,
+  order: number,
+  trigger: ElementAnimation['trigger'],
+  path?: string,
+): ElementAnimation {
+  return {
+    effect,
+    duration: durationOf(effect),
+    delay: 0,
+    trigger,
+    order,
+    ...(path ? { path } : {}),
+  }
+}
+
+/** the page's transition (`none` removes it); a new one keeps the old duration, else 600 ms */
+export function setTransition(
+  page: Page,
+  effect: 'none' | TransitionEffect,
+  duration?: number,
+): void {
+  if (effect === 'none') delete page.transition
+  else page.transition = { effect, duration: duration ?? page.transition?.duration ?? 600 }
+}
+
+/** Apply to all pages: every page takes the transition and Advance Slide timing of `from` */
+export function transitionToAll(doc: ArtboardDocument, from: Page): void {
+  for (const p of doc.pages) {
+    if (from.transition) p.transition = { ...from.transition }
+    else delete p.transition
+    if (from.advanceAfter !== undefined) p.advanceAfter = from.advanceAfter
+    else delete p.advanceAfter
+  }
+}
 
 /** what an effect does to its element: brings it in, stresses it, takes it out */
 export function animationKind(effect: AnimationEffect): AnimationKind {
