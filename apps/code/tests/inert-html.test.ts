@@ -65,6 +65,46 @@ describe('inert HTML', () => {
     expect(doc.querySelectorAll('img')).toHaveLength(0)
   })
 
+  it('reads what the parser keeps as written with the CSS tokenizer', () => {
+    // custom properties and values with var() come back from the parser unparsed, escapes
+    // and comments included
+    const hidden = [
+      `--a: u\\72l(${R}/hex.png)`,
+      `--b: \\75 \\52 L(${R}/hex-space.png)`,
+      `--c: u\\rl(${R}/letter.png)`,
+      `--d: U\\000052l("${R}/quoted.png")`,
+      `--e: \\69mage-set("${R}/set.png" 1x)`,
+      `--f: -webkit-image-s\\65t("${R}/webkit.png" 1x)`,
+      `--g: /* u */ u\\72l(${R}/comment.png)`,
+      `--h: u\\72l("data:x") u\\72l(${R}/after-data.png)`,
+      `--i: u\\72l(data:x) u\\72l(${R}/after-unquoted.png)`,
+      `background-image: var(--none, u\\72l(${R}/fallback.png))`,
+    ]
+    const attributes = inertHtml(
+      hidden.map((d) => `<p style="${d.replaceAll('"', '&quot;')};color:red">x</p>`).join(''),
+    )
+    expect(attributes.removed).toBe(true)
+    expect(attributes.html).not.toContain(R)
+    expect(attributes.html.match(/color: red/g)).toHaveLength(hidden.length)
+    const sheet = inertHtml(
+      `<style>${hidden.map((d, i) => `.s${i} { ${d}; color: red }`).join('\n')}</style>`,
+      { wholeDocument: true },
+    )
+    expect(sheet.removed).toBe(true)
+    expect(sheet.html).not.toContain(R)
+    expect(sheet.html.match(/color: red/g)).toHaveLength(hidden.length)
+    // presentation attributes are CSS too
+    expect(inertHtml(`<svg><rect fill="u\\72l(${R}/p.svg#g)"/></svg>`).html).not.toContain(R)
+    // inline data, in-page references and strings that only mention a function stay
+    const kept = inertHtml(
+      `<p style="--a: u\\72l(&quot;${PIXEL}&quot;); --b: url(#g); --c: &quot;url(x) image(y)&quot;; ` +
+        `--d: \\201C; background-image: var(--a)">x</p>`,
+    )
+    expect(kept.removed).toBe(false)
+    expect(kept.html).toContain(PIXEL)
+    expect(kept.html).toContain('--c: &quot;url(x) image(y)&quot;')
+  })
+
   it('outside links open nowhere and in-page links still scroll', () => {
     const links =
       `<a href="${R}/x" target="_top">out</a><a href="other.html" title="Other">relative</a>` +
