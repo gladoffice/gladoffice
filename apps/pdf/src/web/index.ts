@@ -248,6 +248,9 @@ export async function mountEditor(
         ...(openNew
           ? { openOutput: (file: OfficeFile) => openNew(file, { background: true }) }
           : {}),
+        ...(context.agentHost?.readAttachment
+          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
+          : {}),
       })
     : undefined;
 

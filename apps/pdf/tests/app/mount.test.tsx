@@ -106,4 +106,31 @@ describe('the GladOffice island', () => {
     );
     expect(openNew).not.toHaveBeenCalled();
   });
+  it('offers attachment tools only when the shell can read run attachments', async () => {
+    const without = {
+      ...context(),
+      agentSessionId: 'mounted-no-attachments',
+      agentHost: { requestAgent: vi.fn() },
+    };
+    handle = await act(() => mountEditor(document.createElement('div'), without));
+    const plain = await handle.agent!.inspect({});
+    if (!plain.ok) throw new Error('Expected mounted PDF context');
+    expect(plain.value.manifest.tools.map((tool) => tool.name)).not.toContain(
+      'pdf_pages_insert_file',
+    );
+    act(() => handle!.dispose());
+    const readAttachment = vi.fn();
+    const ctx = {
+      ...context(),
+      agentSessionId: 'mounted-attachments',
+      agentHost: { requestAgent: vi.fn(), readAttachment },
+    };
+    handle = await act(() => mountEditor(document.createElement('div'), ctx));
+    const inspected = await handle.agent!.inspect({});
+    if (!inspected.ok) throw new Error('Expected mounted PDF context');
+    expect(inspected.value.manifest.tools.map((tool) => tool.name)).toContain(
+      'pdf_pages_insert_file',
+    );
+    expect(readAttachment).not.toHaveBeenCalled();
+  });
 });
