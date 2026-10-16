@@ -56,6 +56,7 @@ import {
   preparePdfImageOperation,
   readPdfImages,
 } from './image-executor';
+import { PDF_RENDER, renderPdfPages } from './render-executor';
 
 /** A captured text selection and the document state it was read from. */
 export interface PdfAgentSelection {
@@ -111,6 +112,8 @@ const PAGE_ENTRIES = PDF_PAGE_TOOL_CATALOG.map((definition) =>
 );
 const DOCUMENT_ENTRIES: Entry[] = [
   entry(PDF_READ_TOOLS[0]!, 'read', 'copy'),
+  // a picture of the content is extraction too
+  entry(PDF_RENDER.tool, 'read', 'copy'),
   entry(PDF_TEXT_TOOLS[0]!, 'edit', 'modify'),
   entry(PDF_REDACTION_TOOLS[0]!, 'edit', 'modify', 'copy'),
   ...PDF_IMAGE_TOOLS.map((tool) =>
@@ -310,6 +313,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       assertCurrent();
       return { output, summary: 'Read PDF pages' };
     }
+    if (call.name === PDF_RENDER.tool.name) return renderPdfPages(call.input, assertCurrent);
     if (call.name === 'pdf_text_replace')
       return edit(
         await executePdfTextOperation(preparePdfTextOperation(call.input, pageCount), guard),

@@ -7,6 +7,7 @@ import type {
 } from '@gladoffice/agent-core'
 
 export type {
+  AgentImage,
   AgentToolDef,
   AgentToolCall,
   ToolExecution,
