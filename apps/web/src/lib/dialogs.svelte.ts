@@ -76,15 +76,24 @@ export function askClose(name: string): Promise<CloseAnswer> {
  * Some browsers need a fresh click before they show a save picker. The dialog's
  * Continue button calls `start` inside that trusted click, before any await.
  */
-export function askSaveGesture(file: OfficeFile, options: SaveOptions): Promise<OfficeFile> {
-  return askGesture(file.name, () => platform.files.save(file, options))
+export function askSaveGesture(
+  file: OfficeFile,
+  options: SaveOptions,
+  signal?: AbortSignal,
+): Promise<OfficeFile> {
+  return askGesture(file.name, () => platform.files.save(file, options), signal)
 }
 
 /**
  * Ask for a click before an action that opens a save picker after a long wait.
- * A newer request cancels an older one, whose caller would otherwise wait forever.
+ * A newer request cancels an older one, whose caller would otherwise wait forever;
+ * so does `signal` (an AI run the user stopped).
  */
-export function askGesture<T>(name: string, run: () => Promise<T>): Promise<T> {
+export function askGesture<T>(
+  name: string,
+  run: () => Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
   dialogs.saveReady?.cancel()
   return new Promise((resolve, reject) => {
     let settled = false
@@ -101,6 +110,8 @@ export function askGesture<T>(name: string, run: () => Promise<T>): Promise<T> {
     function cancel(): void {
       if (settle()) reject(new DOMException('Save canceled', 'AbortError'))
     }
+    if (signal?.aborted) return cancel()
+    signal?.addEventListener('abort', cancel, { once: true })
     dialogs.saveReady = { name, start, cancel }
   })
 }

@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: Apache-2.0
+// The workspace control's host over the shell's tabs and files (docs/spec/agent-rpc.md,
+// Workspace control). Loaded lazily with a tab's agent session.
+import { platform, type DesignBlank, type EditorKind } from '@gladoffice/platform'
+import type { AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
+import {
+  ControlError,
+  createControlSkill,
+  createWorkspaceControl,
+  type ControlCaller,
+  type ControlTabInfo,
+  type WorkspaceControl,
+  type WorkspaceControlHost,
+} from '../control'
+import { homeCategories, kindForFile } from '../file-kind'
+import { t } from '../i18n/runtime.svelte'
+import {
+  activate,
+  captureTab,
+  closeTab,
+  createTab,
+  currentTabFormat,
+  exportFromEditor,
+  findTab,
+  openFile,
+  recent,
+  refreshRecent,
+  saveTab,
+  workspace,
+  type Tab,
+} from './workspace.svelte'
+
+/** How long a new tab's editor may take to start, or to announce its agent surface. */
+const START_LIMIT_MS = 60_000
+const POLL_MS = 100
+
+function tabOf(tabId: string): Tab {
+  const tab = findTab(tabId)
+  if (!tab || tab.closed) throw new ControlError('stale', 'The tab was closed.')
+  return tab
+}
+
+/** Wait until `done` answers something other than undefined; it may throw to stop. */
+function poll<T>(done: () => T | undefined, signal?: AbortSignal): Promise<T> {
+  const started = Date.now()
+  return new Promise<T>((resolve, reject) => {
+    const check = () => {
+      if (signal?.aborted) return reject(new ControlError('stale', 'The request was canceled.'))
+      try {
+        const value = done()
+        if (value !== undefined) return resolve(value)
+      } catch (error) {
+        return reject(error)
+      }
+      if (Date.now() - started > START_LIMIT_MS)
+        return reject(new ControlError('timeout', 'The editor did not start in time.'))
+      setTimeout(check, POLL_MS)
+    }
+    check()
+  })
+}
+
+const conversing = (tab: Tab) => {
+  const status = tab.agentSession?.snapshot.status
+  return status === 'preparing' || status === 'running' || status === 'stopping'
+}
+
+export function createWorkspaceControlHost(): WorkspaceControlHost {
+  return {
+    tabs: () =>
+      workspace.tabs.map((tab): ControlTabInfo => ({
+        id: tab.id,
+        kind: tab.kind,
+        title: tab.title,
+        dirty: tab.dirty,
+        named: tab.named && !!tab.file,
+        ready: tab.mounted,
+        ai: tab.agentMount?.available === true,
+        saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],
+        ...(tab.saveFormats ? { format: currentTabFormat(tab)?.id } : {}),
+      })),
+    activeTab: () => (workspace.active === 'home' ? undefined : workspace.active),
+    activate,
+    async close(tabId, discard) {
+      await closeTab(tabOf(tabId), { discard })
+      return !findTab(tabId)
+    },
+    async create({ kind, template, width, height, activate }) {
+      if (template !== undefined) {
+        const { templateLibrary } = await import('@gladoffice/templates')
+        if (!templateLibrary.index.some((meta) => meta.id === template))
+          throw new ControlError(
+            'invalid',
+            'There is no template with this id; see templates_search.',
+          )
+        return createTab('design', undefined, undefined, activate, template).id
+      }
+      const category = homeCategories.find((entry) => entry.id === kind)!
+      // as Home's cards and design sizes name a new blank (docs/spec/shell.md, Create)
+      let blank: DesignBlank | undefined = category.blank && {
+        ...category.blank,
+        name: t(`untitled_${category.id}`),
+      }
+      if (width !== undefined && height !== undefined)
+        blank = { ...blank, width, height, name: t(`untitled_${category.id}`) }
+      return createTab(category.kind, undefined, undefined, activate, undefined, blank).id
+    },
+    async open(recentId, show) {
+      const file = await platform.files.get(recentId)
+      if (!file) return undefined
+      const tab = await openFile(file, { background: !show })
+      if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
+      void refreshRecent()
+      return tab.id
+    },
+    async started(tabId, signal) {
+      return poll(() => {
+        const tab = findTab(tabId)
+        if (!tab || tab.closed) return { failure: 'The tab was closed.' }
+        if (typeof tab.failure === 'string') return { failure: tab.failure }
+        if (tab.failure === true) return { failure: t('editorLoadFailed') }
+        return tab.mounted ? { failure: undefined } : undefined
+      }, signal).then(({ failure }) => failure)
+    },
+    async recent() {
+      await refreshRecent()
+      return recent.files.map((file) => {
+        const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
+        return {
+          id: file.id,
+          name: file.name,
+          kind: (kindForFile(file) ?? null) as EditorKind | null,
+          modified: file.lastModified,
+          size: file.bytes.byteLength,
+          starred: recent.starred.includes(file.id),
+          ...(tab ? { tabId: tab.id } : {}),
+        }
+      })
+    },
+    async templates(query, limit) {
+      const { templateLibrary } = await import('@gladoffice/templates')
+      // the index has ids (made of descriptive words) and categories; names and sizes
+      // come with each matching category
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+      const found = templateLibrary.index
+        .filter((meta) => {
+          const text = `${meta.id} ${meta.category}`.toLowerCase()
+          return words.every((word) => text.includes(word))
+        })
+        .slice(0, limit)
+      const categories = [...new Set(found.map((meta) => meta.category))]
+      const metas = new Map(
+        (await Promise.all(categories.map((category) => templateLibrary.loadCategory(category))))
+          .flat()
+          .map((meta) => [meta.id, meta]),
+      )
+      return found.map((summary) => {
+        const meta = metas.get(summary.id)
+        return {
+          id: summary.id,
+          name: meta?.name ?? summary.id,
+          category: summary.category,
+          width: meta?.width ?? 0,
+          height: meta?.height ?? 0,
+          pages: meta?.pageCount ?? 1,
+        }
+      })
+    },
+    async save(tabId, { saveAs, format, signal }) {
+      const tab = tabOf(tabId)
+      if (tab.saving) throw new ControlError('busy', 'This tab is saving already.')
+      const saved = await saveTab(tab, saveAs, {
+        ...(format ? { format } : {}),
+        ...(signal ? { signal } : {}),
+      })
+      // a save in another format reopens the tab: its new tab shows the saved file
+      return saved
+        ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
+        : { saved }
+    },
+    capture: (tabId, format) => captureTab(tabOf(tabId), format),
+    exportFile: (file, signal) => exportFromEditor(file, signal),
+    editor(tabId) {
+      const tab = findTab(tabId)
+      return tab?.mounted ? tab.agentMount?.control : undefined
+    },
+    surface(tabId, signal) {
+      return poll(() => {
+        const tab = tabOf(tabId)
+        const mount = tab.agentMount
+        if (typeof tab.failure === 'string' || mount?.available === false)
+          return { surface: undefined }
+        return mount?.available ? { surface: mount.surface } : undefined
+      }, signal).then(({ surface }) => surface)
+    },
+    conversing(tabId) {
+      const tab = findTab(tabId)
+      return !!tab && conversing(tab)
+    },
+  }
+}
+
+export function createShellControl(caller: ControlCaller): WorkspaceControl {
+  return createWorkspaceControl(createWorkspaceControlHost(), caller)
+}
+
+/** The workspace tools of one tab's dock conversation. */
+export function dockWorkspace(tabId: string): AgentSessionWorkspace {
+  const control = createShellControl({ caller: 'dock', tabId })
+  return {
+    skill: (isCurrent, reserved) => createControlSkill(control, isCurrent, reserved),
+    endRun: () => control.endRuns(),
+  }
+}
