@@ -71,6 +71,7 @@ describe('artboard agent surface', () => {
       'design_apply',
       'write_design',
       'restyle_design',
+      'render',
     ])
     expect(run.context.document).toContain('Design "Poster" (design, 1080x1080 px, 1 pages)')
     const read = await run.call('design_read', {})
@@ -448,7 +449,11 @@ describe('artboard agent surface', () => {
     const { agent, value } = open(deck())
     editor.enterMasterView()
     const context = value(await agent.inspect({}))
-    expect(context.manifest.tools.map((t) => t.name)).toEqual(['design_read', 'design_check'])
+    expect(context.manifest.tools.map((t) => t.name)).toEqual([
+      'design_read',
+      'design_check',
+      'render',
+    ])
     expect(context.document).toContain('Slide Master view is open')
     value(await agent.beginRun({ runId: 'master', attachmentIds: [] }))
     const refused = await agent.execute({
