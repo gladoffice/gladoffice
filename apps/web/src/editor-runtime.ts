@@ -10,7 +10,7 @@ import { shouldDeferBackgroundCapture } from './capture-state'
 import { captureEditor } from './capture-editor'
 import { focusClickedEditable } from './editable-focus'
 import { installFocusGuard } from './focus-guard'
-import { isLang } from '@gladoffice/i18n'
+import { isLang, type Lang } from '@gladoffice/i18n'
 import {
   captureFailure,
   setAiAvailable,
@@ -119,8 +119,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   port = event.ports[0]
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
-  const lang = isLang(message.lang) ? message.lang : 'en'
-  applyDocumentLanguage(lang)
+  let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
+  applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
     sessionId,
@@ -198,6 +198,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
     } else if (data.type === 'lang') {
+      currentLang = data.lang
       applyDocumentLanguage(data.lang)
       handle?.setLang?.(data.lang)
       // GenOffice renderers listen through their desktop-API language hooks.
@@ -227,7 +228,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       agentWriter: agentWriter.port,
       file: message.file,
       platform,
-      lang,
+      lang: currentLang,
       ...(message.template ? { template: message.template } : {}),
       ...(blank ? { blank } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
@@ -241,6 +242,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
     const { mountEditor } = await loaders[message.kind]()
     if (disposed) return
+    // a switch while the editor's code was loading
+    context.lang = currentLang
     handle = await mountEditor(root, context)
     if (disposed) {
       disposeHandle()
@@ -252,6 +255,15 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
     )
+    // A switch during mounting found no handle, and Docs and Sheets start listening
+    // partway through; the editor may also have set the page language from its context.
+    if (currentLang !== context.lang) {
+      applyDocumentLanguage(currentLang)
+      handle?.setLang?.(currentLang)
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-lang-changed', { detail: { lang: currentLang } }),
+      )
+    }
     // Save As › Save as type (docs/spec/shell.md)
     const formats = handle?.saveFormats?.()
     if (formats) send({ type: 'save-formats', formats })
