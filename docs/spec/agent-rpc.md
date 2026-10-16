@@ -271,6 +271,8 @@ workspace control runs the PDF editor's own Undo and Redo and goes to a page`
 Undo and Redo for the workspace control` (`apps/docs/tests/native-web-entry.test.ts`)
 - `the dock session offers workspace tools beside the editor's own`
   (`packages/ai-web/tests/agent-session-workspace.test.ts`)
+- `the dock creates a document in the background and writes in it`
+  (`e2e/web/agent-workspace.spec.ts`)
 
 ## Docs writer channel
 
