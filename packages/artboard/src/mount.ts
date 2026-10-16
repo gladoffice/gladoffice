@@ -436,6 +436,23 @@ export async function mountEditor(
       pending = null
     },
     ...(agent ? { agent } : {}),
+    // the workspace control's history and navigation (docs/spec/agent-rpc.md)
+    undo() {
+      if (!editor.past.length) return false
+      editor.undo()
+      return true
+    },
+    redo() {
+      if (!editor.future.length) return false
+      editor.redo()
+      return true
+    },
+    navigate(target) {
+      const page = target.slide ?? target.page
+      if (page === undefined || page > editor.doc.pages.length) return false
+      editor.setPageIndex(page - 1)
+      return true
+    },
     dispose,
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })

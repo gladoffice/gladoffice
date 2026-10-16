@@ -348,6 +348,25 @@ describe('mountEditor', () => {
     })
   })
 
+  it("the workspace control runs the editor's own history and moves between pages", async () => {
+    const handle = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
+    expect(await handle.undo!()).toBe(false)
+    editor.addElements([createText({ id: 'hello', text: 'Hello' })])
+    expect(await handle.undo!()).toBe(true)
+    expect(editor.doc.pages[0]!.elements.some((element) => element.id === 'hello')).toBe(false)
+    expect(await handle.redo!()).toBe(true)
+    expect(editor.doc.pages[0]!.elements.some((element) => element.id === 'hello')).toBe(true)
+    expect(await handle.redo!()).toBe(false)
+    editor.addPage()
+    expect(await handle.navigate!({ page: 1 })).toBe(true)
+    expect(editor.pageIndex).toBe(0)
+    expect(await handle.navigate!({ slide: 2 })).toBe(true)
+    expect(editor.pageIndex).toBe(1)
+    expect(await handle.navigate!({ slide: 3 })).toBe(false)
+    expect(await handle.navigate!({ line: 1 })).toBe(false)
+    handle.dispose()
+  })
+
   it('one editor at a time: mounting again disposes the previous one', async () => {
     const a = container()
     await mountEditor(a, context())
