@@ -73,6 +73,36 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
 
 /** Formats written as text that only their own editor reads: never plain text to rename. */
 const textFormats = new Set(['rtf', 'glad', 'gladoffice'])
+/** Other spellings of a format's extension, accepted where the format's own is required. */
+const spellings: Record<string, string[]> = { jpg: ['jpeg'], jpeg: ['jpg'] }
+
+function extensionOf(name: string): string {
+  return name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
+}
+
+/**
+ * The extensions a picked name must end in: the chosen format's, else the file's own.
+ * Plain text may take any name; RTF stays a document and a design (JSON text) a design.
+ */
+function requiredExtensions(file: OfficeFile, extensions?: string[]): string[] | undefined {
+  if (extensions) return extensions
+  const own = extensionOf(file.name)
+  if (!own || (!textFormats.has(own) && isTextFile(file.bytes))) return undefined
+  return [own, ...(spellings[own] ?? [])]
+}
+
+/** Renaming encoded bytes is not a conversion: refused before any writer is opened. */
+function checkExtension(name: string, required: string[] | undefined, operation: string): void {
+  if (!required || required.some((extension) => extension.toLowerCase() === extensionOf(name)))
+    return
+  const extension = required[0]!
+  throw new PlatformError(
+    `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
+    'wrong-extension',
+    operation,
+    { params: { extension } },
+  )
+}
 
 function browserId(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
@@ -250,7 +280,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   /** An export (a PNG, a zip…): written where the user picks, or downloaded; never a recent file. */
   async function exportFile(file: OfficeFile): Promise<SaveResult['method']> {
     if (pickers().showSaveFilePicker) {
-      await writeTarget(await chooseTarget(file.name, 'Export file'), file.bytes)
+      // the same rule as a save: an export is a format, not a name the user may change
+      const required = requiredExtensions(file)
+      const handle = await chooseTarget(file.name, 'Export file', required)
+      checkExtension(handle.name, required, 'Export file')
+      await writeTarget(handle, file.bytes)
       return 'file-system'
     }
     await (options.download ?? downloadFile)(copyOfficeFile(file))
@@ -270,29 +304,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await selectTarget()
     }
-    const extensionOf = (name: string) =>
-      name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
-    const sourceExtension = extensionOf(input.name)
-    const targetExtension = handle ? extensionOf(handle.name) : ''
-    // Renaming encoded bytes is not a conversion: the target must carry the format's
-    // extension, in every editor. Plain text may take any name; RTF stays a document
-    // and a design (JSON text) a design.
-    if (
-      handle &&
-      (saveOptions.extensions
-        ? !saveOptions.extensions.some((extension) => extension.toLowerCase() === targetExtension)
-        : sourceExtension &&
-          targetExtension !== sourceExtension &&
-          (textFormats.has(sourceExtension) || !isTextFile(input.bytes)))
-    ) {
-      const extension = saveOptions.extensions?.[0] ?? sourceExtension
-      throw new PlatformError(
-        `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
-        'wrong-extension',
-        'Save file',
-        { params: { extension } },
-      )
-    }
+    // the target must carry the format's extension, in every editor
+    if (handle)
+      checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     if (handle) {

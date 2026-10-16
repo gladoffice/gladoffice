@@ -265,6 +265,8 @@ never shows a download bar`.
     - `rejects a workbook saved under a .csv name before opening a writer`
     - `rejects a .glad design saved under a .pdf name before opening a writer`
     - `lets plain text take another extension`
+
+    Exports follow the same rule (below).
 - **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
   editor prints with its own dialog or page, never the shell page. An editor mounted
   in the shell page gets it as an `gladoffice-print-request` event on its own container.
@@ -304,7 +306,19 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     editor's work outlasted the click, the shell first asks for a fresh one.
   - `exportFile` resolves `true` when the file was written and `false` when the user
     closed the dialog. A cancel is not an error: the editor shows no failure, nothing is
-    written and the tab stays clean. A real failure rejects with the reason.
+    written and the tab stays clean. A real failure rejects with the reason, in the UI
+    language for an editor in the shell page as for an island. Test:
+    `a page editor export under a wrong extension rejects with the shell’s text`.
+  - Renaming is not converting, as for a save: the picker offers only the export's
+    format, and a picked name must end in the export's own extension (any case; `.jpg`
+    and `.jpeg` are one format), or the export fails with the save's `wrong-extension`
+    error before anything is written. A plain-text export (HTML, Markdown, CSV, SVG…)
+    may take any name, a design (`.glad`) never. A download keeps the export's own
+    name. Tests:
+    - `rejects a PDF exported under another extension before opening a writer`
+    - `rejects a design exported under another extension before opening a writer`
+    - `exports under the format’s own extension in any case, and either spelling of JPEG`
+    - `lets a plain-text export take another extension, as a save does`
   - An export never becomes a recent file, never changes the tab's file or name and
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
