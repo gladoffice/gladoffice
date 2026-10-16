@@ -186,7 +186,7 @@ export function buildRenderSlide(
   // Hidden-slide flag (<p:sld show="0">). Same logic as the engine's readSlideHiddenXml,
   // inlined here as a small regex so we only depend on pptx-engine types (safe to bundle in the renderer).
   const sldOpen = /<p:sld\b[^>]*>/.exec(slide.bodyPrefix)?.[0]
-  const hidden = !!sldOpen && /\sshow="0"/.test(sldOpen)
+  const hidden = !!sldOpen && /\sshow\s*=\s*(?:"(?:0|false)"|'(?:0|false)')/.test(sldOpen)
   return {
     widthPx: vp.widthPx,
     heightPx: vp.heightPx,
