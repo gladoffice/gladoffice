@@ -1262,7 +1262,7 @@ register({
 register({
   name: 'setLink',
   signature:
-    '{ op: "setLink", url: string|null, text?, matchCase?, linkedTo?, occurrence?, tooltip?: string|null, target? }  // Insert › Link: url is http(s)://…, mailto:… or #BookmarkName; null removes the link (the whole link run). Which text: text = its occurrences (occurrence n = only the nth in each block); linkedTo = every existing link whose address is exactly this (to change or remove those links); neither = the whole target (or the selected characters with target {scope:"selection"}). target narrows the blocks, omitted = whole document',
+    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?, linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per block), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
   keys: ['url', 'text', 'matchCase', 'linkedTo', 'occurrence', 'tooltip'],
   target: 'optional',
   validate(op, where) {
@@ -1294,7 +1294,7 @@ const CASE_MODES = ['upper', 'lower', 'title', 'sentence', 'toggle', 'halfWidth'
 register({
   name: 'changeCase',
   signature:
-    '{ op: "changeCase", target, mode: "upper"|"lower"|"title"|"sentence"|"toggle"|"halfWidth"|"fullWidth" }  // Home › Change Case: rewrites the letters of the targeted blocks (only the selected characters for a partial selection) and keeps their formatting; title = Capitalize Each Word, toggle = tOGGLE cASE, halfWidth/fullWidth convert East Asian character widths',
+    '{ op: "changeCase", target, mode: "upper"|"lower"|"title"|"sentence"|"toggle"|"halfWidth"|"fullWidth" }  // Change Case of the target (selected characters for a partial selection), formatting kept; title = Capitalize Each Word',
   keys: ['mode'],
   target: 'required',
   validate(op, where) {
@@ -1309,7 +1309,7 @@ register({
 register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: 1-10 }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines? }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
   validate(op, where) {
@@ -1418,7 +1418,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null, rotation?: degrees 0-359 clockwise (absolute), flipH?: boolean, flipV?: boolean, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); giving one dimension scales the other proportionally; wrap other than inline floats the picture at its default position',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null, rotation?: 0-359, flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); one dimension scales the other; rotation is clockwise degrees',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {

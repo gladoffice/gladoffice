@@ -843,7 +843,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableCellFormat',
       signature:
-        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd? }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt, color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips or lengths }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; textDirection tbRl = rotated 90° (top to bottom), btLr = bottom to top, lrTb/null = normal; margins null = the table\'s default cell margins',
+        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd? }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt, color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
       keys: ['range', 'fill', 'vAlign', 'width', 'borders', 'textDirection', 'margins'],
       target: 'required',
       validate(op, where) {
@@ -925,7 +925,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableLayout',
       signature:
-        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to }, repeatHeaderRows?: n }  // Table Layout: autoFit = AutoFit Contents / Window / Fixed Column Width; distributeColumns gives the columns (all, or columns from-to, 0-based inclusive) equal widths; repeatHeaderRows = how many rows from the top repeat on every page (0 = none)',
+        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to }, repeatHeaderRows?: n }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none)',
       keys: ['autoFit', 'distributeColumns', 'columns', 'repeatHeaderRows'],
       target: 'required',
       validate(op, where) {
@@ -952,7 +952,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'splitTable',
       signature:
-        '{ op: "splitTable", target, row }  // Layout › Split Table: row (0-based, at least 1) starts a new table below an empty paragraph; formatting carries over',
+        '{ op: "splitTable", target, row }  // row (0-based, at least 1) starts a new table after an empty paragraph',
       keys: ['row'],
       target: 'required',
       validate(op, where) {
