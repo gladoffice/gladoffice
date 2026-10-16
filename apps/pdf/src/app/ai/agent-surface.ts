@@ -58,7 +58,7 @@ import {
   readPdfImages,
 } from './image-executor';
 import { PDF_OPS } from './op-catalog';
-import { checkOpInput, type PdfOpContext, type PdfOpDefinition } from './ops';
+import { checkOpInput, pdfOpContext, type PdfOpDefinition } from './ops';
 
 /** A captured text selection and the document state it was read from. */
 export interface PdfAgentSelection {
@@ -287,7 +287,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         );
       const result = await op.execute(
         checkOpInput(op.tool, call.input),
-        opContext(run, guard, pageCount, assertCurrent),
+        pdfOpContext({ run, guard, pageCount, assertCurrent, ...options }),
       );
       if (result.applied === undefined) return { output: result.output, summary };
       if (committed && run.selection) {
@@ -412,53 +412,6 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       await executePdfSourcePageOperation(operation, guard),
       'Applied the PDF page operation.',
     );
-  }
-
-  function opContext(
-    run: AgentSurfaceRun<PdfAgentSelection>,
-    guard: PdfOpContext['guard'],
-    pageCount: number,
-    assertCurrent: () => void,
-  ): PdfOpContext {
-    const range = run.selection?.range;
-    return {
-      pageCount,
-      guard,
-      selection: range ? { pageIndex: run.selection!.pages[0]! - 1, ...range } : null,
-      signal: run.signal,
-      async attachment(index, accept) {
-        const attachmentId = run.attachmentIds[index];
-        if (!attachmentId)
-          throw new PdfAgentFailure('invalid', `There is no attachment ${index} in this Send.`);
-        if (!options.readAttachment)
-          throw new PdfAgentFailure('unsupported', 'Attachments cannot be read here.');
-        const reply = await options.readAttachment({ runId: run.id, attachmentId, accept });
-        assertCurrent();
-        if (!reply.ok)
-          throw new PdfAgentFailure(
-            'invalid',
-            reply.code === 'unsupported'
-              ? `Attachment ${index} is not a supported file (${accept.join(', ')}).`
-              : `Attachment ${index} could not be read.`,
-          );
-        return reply.value;
-      },
-      openOutputs(files) {
-        assertCurrent();
-        if (!options.openOutput)
-          throw new PdfAgentFailure('unsupported', 'This editor cannot open a derived PDF.');
-        if (files.some((file) => file.bytes.length > MAX_OUTPUT_BYTES))
-          throw new PdfAgentFailure('unsupported', 'The derived PDF is too large to open.');
-        for (const file of files)
-          options.openOutput({
-            id: crypto.randomUUID(),
-            name: file.name,
-            bytes: file.bytes.slice(),
-            mimeType: 'application/pdf',
-            lastModified: Date.now(),
-          });
-      },
-    };
   }
 
   const surface = createAgentSurface<PdfAgentSelection>({

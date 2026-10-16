@@ -5,7 +5,8 @@
  * executor that edits through the user's own command with the run's guard. The
  * surface checks every input against the schema before an executor sees it.
  */
-import type { AgentToolDef } from '@gladoffice/platform';
+import type { AgentHostPort, AgentToolDef, OfficeFile } from '@gladoffice/platform';
+import type { AgentSurfaceRun } from '@gladoffice/platform/agent-surface';
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
 
@@ -35,6 +36,60 @@ export interface PdfOpDefinition {
   /** Offered only in a run started from a captured text selection. */
   selection?: boolean;
   execute(input: Record<string, unknown>, context: PdfOpContext): Promise<PdfOpResult>;
+}
+
+/** The bound of a derived PDF the surface opens, as for N-up output. */
+const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
+
+/** The context of one tool call of `run`. */
+export function pdfOpContext(options: {
+  run: AgentSurfaceRun<{ pages: number[]; range?: { start: number; count: number } }>;
+  guard: PdfOpContext['guard'];
+  pageCount: number;
+  assertCurrent: () => void;
+  readAttachment?: AgentHostPort['readAttachment'];
+  openOutput?(file: OfficeFile): void;
+}): PdfOpContext {
+  const { run, assertCurrent, readAttachment, openOutput } = options;
+  const range = run.selection?.range;
+  return {
+    pageCount: options.pageCount,
+    guard: options.guard,
+    selection: range ? { pageIndex: run.selection!.pages[0]! - 1, ...range } : null,
+    signal: run.signal,
+    async attachment(index, accept) {
+      const attachmentId = run.attachmentIds[index];
+      if (!attachmentId)
+        throw new PdfAgentFailure('invalid', `There is no attachment ${index} in this Send.`);
+      if (!readAttachment)
+        throw new PdfAgentFailure('unsupported', 'Attachments cannot be read here.');
+      const reply = await readAttachment({ runId: run.id, attachmentId, accept });
+      assertCurrent();
+      if (!reply.ok)
+        throw new PdfAgentFailure(
+          'invalid',
+          reply.code === 'unsupported'
+            ? `Attachment ${index} is not a supported file (${accept.join(', ')}).`
+            : `Attachment ${index} could not be read.`,
+        );
+      return reply.value;
+    },
+    openOutputs(files) {
+      assertCurrent();
+      if (!openOutput)
+        throw new PdfAgentFailure('unsupported', 'This editor cannot open a derived PDF.');
+      if (files.some((file) => file.bytes.length > MAX_OUTPUT_BYTES))
+        throw new PdfAgentFailure('unsupported', 'The derived PDF is too large to open.');
+      for (const file of files)
+        openOutput({
+          id: crypto.randomUUID(),
+          name: file.name,
+          bytes: file.bytes.slice(),
+          mimeType: 'application/pdf',
+          lastModified: Date.now(),
+        });
+    },
+  };
 }
 
 type Schema = Record<string, unknown>;
