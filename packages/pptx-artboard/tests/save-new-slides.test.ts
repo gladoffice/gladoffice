@@ -5,7 +5,13 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createShape, createTable, uid, type CanvasElement } from '@gladoffice/artboard/model'
+import {
+  createShape,
+  createTable,
+  createText,
+  uid,
+  type CanvasElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -112,6 +118,12 @@ describe('saving new slides onto the original', () => {
     const first = await savePptxOnto(doc, base)
     expect(await logos(first.bytes, 2)).toEqual({ red: 0, blue: 1, hidden: true })
     expect(await logos(first.bytes, 3)).toEqual({ red: 0, blue: 0, hidden: true })
+    // on no layout of this deck: the layout of the slide before them
+    const layoutOf = async (k: number) => (await openPptx(first.bytes)).deck.slides[k]!.layoutPath
+    expect([await layoutOf(2), await layoutOf(3)]).toEqual([
+      'ppt/slideLayouts/slideLayout2.xml',
+      'ppt/slideLayouts/slideLayout2.xml',
+    ])
     const back = (await importPptx(first.bytes)).doc
     const masterColors = (k: number) =>
       back.pages[k]!.elements.filter((e) => e.master).map((e) => e.type === 'shape' && e.fill)
@@ -153,6 +165,53 @@ describe('saving new slides onto the original', () => {
     const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
     expect(xml).toMatch(/<p:sld\b[^>]*showMasterSp="0"/)
     expect(xml).not.toContain('FF0000')
+  })
+
+  it('a new slide is saved on its layout, not on the layout of the slide before it', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const titleSlide = 'ppt/slideLayouts/slideLayout1.xml'
+    expect(doc.pages[1]!.layout).toBe('ppt/slideLayouts/slideLayout2.xml')
+    const layout = doc.layouts!.find((l) => l.id === titleSlide)!
+    expect(layout.name).toBe('Title Slide')
+    // what New Slide with the Title Slide layout does, after a Title and Content slide
+    const box = layout.placeholders.find((p) => p.role === 'title')!
+    const title = createText({ text: 'Hello', x: box.x, y: box.y, width: box.width })
+    const page = { ...structuredClone(doc.pages[1]!), id: uid(), layout: titleSlide }
+    page.elements = [{ ...title, placeholder: 'title' as const }]
+    doc.pages.splice(2, 0, page)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe(titleSlide)
+    const back = (await importPptx(saved.bytes)).doc.pages[2]!
+    expect(back.layout).toBe(titleSlide)
+    // the layout's empty placeholders are not left on the slide next to the page's own
+    expect(back.elements.filter((e) => !e.master).map((e) => e.type === 'text' && e.text)).toEqual([
+      'Hello',
+    ])
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it('a slide duplicated after a slide on another layout leaves that layout its own graphics', async () => {
+    const zip = fixture()
+    // only Title and Content draws a logo
+    edit(zip, 'ppt/slideLayouts/slideLayout2.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    expect(doc.pages[0]!.layout).toBe('ppt/slideLayouts/slideLayout1.xml')
+    expect(doc.pages[1]!.elements.some((e) => e.master)).toBe(true)
+    // the title slide, duplicated and moved after the Title and Content slide
+    const copy = structuredClone(doc.pages[0]!)
+    copy.id = uid()
+    for (const e of copy.elements) e.id = uid()
+    doc.pages.splice(2, 0, copy)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    expect(xml).not.toMatch(/showMasterSp="0"/)
+    expect(xml).not.toContain('FF0000')
+    expect((await importPptx(saved.bytes)).doc.pages[2]!.elements.some((e) => e.master)).toBe(false)
   })
 
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {

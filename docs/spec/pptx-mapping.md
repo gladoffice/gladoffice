@@ -388,19 +388,26 @@ everything Slides does not change keeps its bytes.
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
-     (`deleteSlide`, `moveSlide`). A page without a source (new or duplicated) becomes a
-     new slide after the previous one, on its layout (`insertBlankSlide`). Its elements
-     are written as in Export, except master graphics (`master`) that are the ones its
-     layout draws: the new slide shows the master's, so they map to `decoration` as on
-     import. They are its layout's when they equal (apart from ids, and the number or
-     date a slide-number or date box shows) the decorations of a slide of the original
-     on the same layout that does not hide them, or when there are none and the layout
-     draws none. Other master graphics (a slide pasted from another deck with Keep
+     (`deleteSlide`, `moveSlide`). A page without a source (new, duplicated or pasted)
+     becomes a new slide after the previous one, on the layout `Page.layout` names when
+     the package has that layout (`insertSlideWithLayout`; the layout's empty
+     placeholders are not kept, the page's own are written). A page on no layout, or on
+     one the package lacks, goes on the layout of the slide before it (`insertBlankSlide`):
+     Paste gives such a page the master graphics of that slide, which then stay the
+     master's, and Keep Source Formatting's are written as the slide's own on any layout
+     (below). Its elements are written as in Export, except master graphics (`master`)
+     that are the ones that layout draws: the new slide shows the master's, so they map
+     to `decoration` as on import. They are its layout's when they equal (apart from ids,
+     and the number or date a slide-number or date box shows) the decorations of a slide
+     of the original on the same layout that does not hide them, or when there are none
+     and the layout draws none. Other master graphics (a slide pasted from another deck with Keep
      Source Formatting, or a duplicate whose background graphics were hidden) are
      written as the slide's own shapes, and the slide gets `showMasterSp="0"` so the
      layout's do not show as well. A deck saved with no slides has no slide to insert
      after, so it exports afresh (`exportPptx`, which also returns a source map); its
-     theme comes along from the model. Acceptance: `a duplicated slide leaves master
+     theme comes along from the model. Acceptance: `a new slide is saved on its layout,
+not on the layout of the slide before it`, `a slide duplicated after a slide on another
+layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
 keeps its own master graphics, save after save`, `a duplicated slide with hidden
 background graphics keeps them hidden`, `a deck with no slides saves with the slides

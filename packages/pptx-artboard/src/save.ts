@@ -18,6 +18,8 @@ import {
   escapeXmlAttr,
   groupChildSlices,
   insertBlankSlide,
+  insertSlideWithLayout,
+  listSlideLayouts,
   moveSlide,
   openPptx,
   parseMasterPart,
@@ -107,9 +109,11 @@ const hasMissingPicture = (el: CanvasElement): boolean =>
 const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
-/** Put slides in page order: sourced slides moved, new pages inserted on the layout of
- * the slide before them, slides no page comes from removed. */
+/** Put slides in page order: sourced slides moved, new pages inserted on their layout (on
+ * the layout of the slide before them when the package has no such layout, as for a page
+ * on none), slides no page comes from removed. */
 function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase): void {
+  const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   doc.pages.forEach((page, k) => {
     const path = base.source.pages[page.id]?.slide
     const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
@@ -117,7 +121,9 @@ function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    insertBlankSlide(opened, Math.max(0, k - 1))
+    const after = Math.max(0, k - 1)
+    if (page.layout && layouts.has(page.layout)) insertSlideWithLayout(opened, after, page.layout)
+    else insertBlankSlide(opened, after)
     if (k === 0) moveSlide(opened, 1, 0)
   })
   for (let i = opened.deck.slides.length - 1; i >= doc.pages.length; i--) deleteSlide(opened, i)
@@ -284,7 +290,7 @@ async function writeNewPage(
   load: LoadImage,
   notice: ExportNotice[],
 ): Promise<{ written: Written; fits: boolean }> {
-  // a new slide may bring the shapes of the slide it was inserted after: start empty
+  // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
   background(opened, opened.deck.slides[index]!, page.background)
