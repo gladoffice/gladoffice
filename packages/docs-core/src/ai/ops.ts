@@ -10,7 +10,7 @@ import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { safeLinkHref } from '../editor/link-actions'
+import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
 
 /**
  * Canonical edit ops for the document. The model (apply_ops) and, later, the
@@ -910,6 +910,80 @@ function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
   }
 }
 
+/**
+ * Insert › Link / Edit Link / Remove Link on text the op finds: the link mark the
+ * link dialog sets ({ href, rId: null, tooltip }), and removal takes the whole link
+ * run under the match, as Remove Hyperlink does.
+ */
+function runSetLink(op: Op, env: RunEnv): OpResult {
+  const { tr, schema, ctx, sel } = env
+  const linkType = schema.marks.link
+  const href = op.url === null ? null : safeLinkHref(op.url)
+  const target = op.target ? targetOf(op) : null
+  const blocks = target ? matchTarget(tr.doc, target, sel) : topLevelBlocks(tr.doc)
+  const scopedAll = target ? scopedRange(target, sel) : null
+  // a selection-style target links only the selected characters, also inside table cells
+  const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
+  const inside = (from: number, to: number) => !scoped || (from >= scoped.from && to <= scoped.to)
+  const state = { schema, doc: tr.doc } as unknown as Parameters<typeof linkRangeAt>[0]
+  const ranges: Array<SelRange & { tooltip: string | null }> = []
+  const touched = new Set<number>()
+  let skippedProtected = 0
+  const text = typeof op.text === 'string' ? op.text : null
+  const matchCase = op.matchCase !== false
+  for (const b of blocks) {
+    if (b.node.type.name === 'docProtected') {
+      skippedProtected++
+      continue
+    }
+    for (const p of paragraphsIn(b, scopedAll)) {
+      const contentFrom = p.pos + 1
+      const found: Array<SelRange & { tooltip: string | null }> = []
+      if (typeof op.linkedTo === 'string') {
+        p.node.forEach((child, offset) => {
+          const mark = child.isText ? linkType.isInSet(child.marks) : undefined
+          if (mark?.attrs.href !== op.linkedTo) return
+          const run = linkRangeAt(state, contentFrom + offset)
+          if (run && !found.some((r) => r.from === run.from)) found.push(run)
+        })
+      } else if (text !== null) {
+        const needle = matchCase ? text : text.toLowerCase()
+        p.node.forEach((child, offset) => {
+          if (!child.isText || !child.text) return
+          if (child.marks.some((m) => m.type.name === 'del')) return
+          const hay = matchCase ? child.text : child.text.toLowerCase()
+          for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + needle.length)) {
+            const from = contentFrom + offset + at
+            if (inside(from, from + needle.length))
+              found.push({ from, to: from + needle.length, tooltip: null })
+          }
+        })
+      } else if (!scopedAll || scoped) {
+        const from = Math.max(contentFrom, scoped?.from ?? contentFrom)
+        const to = Math.min(contentFrom + p.node.content.size, scoped?.to ?? Infinity)
+        if (from < to) found.push({ from, to, tooltip: null })
+      }
+      const picked =
+        op.occurrence === undefined ? found : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
+      if (picked.length) touched.add(b.index)
+      ranges.push(...picked)
+    }
+  }
+  for (const range of ranges) {
+    if (href) {
+      const tooltip = op.tooltip === undefined ? range.tooltip : ((op.tooltip as string | null) ?? null)
+      tr.addMark(range.from, range.to, linkType.create({ href, rId: null, tooltip }))
+    } else {
+      // Remove Link takes the whole link run the match sits in
+      const from = linkRangeAt(state, range.from + 1)?.from ?? range.from
+      const to = linkRangeAt(state, range.to - 1)?.to ?? range.to
+      tr.removeMark(Math.min(from, range.from), Math.max(to, range.to), linkType)
+    }
+  }
+  for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)
+  return { op: 'setLink', matched: touched.size, changed: touched.size, skippedProtected }
+}
+
 function runDeleteBlocks(op: Op, env: RunEnv): OpResult {
   const { tr, schema, sel } = env
   const blocks = topLevelBlocks(tr.doc)
@@ -1132,6 +1206,36 @@ register({
     return validateFontFields(op, where)
   },
   apply: runSetMatchedFont,
+})
+
+register({
+  name: 'setLink',
+  signature:
+    '{ op: "setLink", url: string|null, text?, matchCase?, linkedTo?, occurrence?, tooltip?: string|null, target? }  // Insert › Link: url is http(s)://…, mailto:… or #BookmarkName; null removes the link (the whole link run). Which text: text = its occurrences (occurrence n = only the nth in each block); linkedTo = every existing link whose address is exactly this (to change or remove those links); neither = the whole target (or the selected characters with target {scope:"selection"}). target narrows the blocks, omitted = whole document',
+  keys: ['url', 'text', 'matchCase', 'linkedTo', 'occurrence', 'tooltip'],
+  target: 'optional',
+  validate(op, where) {
+    const shape = validateShape(op, this, where)
+    if (shape) return shape
+    if (op.url !== null && !safeLinkHref(op.url))
+      return `${where}: url must be an http(s):// or mailto: address or #BookmarkName (or null to remove the link)`
+    if (op.text !== undefined && (typeof op.text !== 'string' || op.text === ''))
+      return `${where}: text must be a non-empty string`
+    if (op.linkedTo !== undefined && (typeof op.linkedTo !== 'string' || op.linkedTo === ''))
+      return `${where}: linkedTo must be a non-empty string`
+    if (op.text !== undefined && op.linkedTo !== undefined)
+      return `${where}: give text or linkedTo, not both`
+    if (op.text === undefined && op.linkedTo === undefined && op.target === undefined)
+      return `${where}: give text, linkedTo or a target`
+    if (op.matchCase !== undefined && typeof op.matchCase !== 'boolean')
+      return `${where}: matchCase must be a boolean`
+    if (op.occurrence !== undefined && !(Number.isInteger(op.occurrence) && Number(op.occurrence) >= 1))
+      return `${where}: occurrence must be a positive integer`
+    if (op.tooltip !== undefined && op.tooltip !== null && typeof op.tooltip !== 'string')
+      return `${where}: tooltip must be a string or null`
+    return null
+  },
+  apply: runSetLink,
 })
 
 register({

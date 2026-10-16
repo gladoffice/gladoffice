@@ -225,3 +225,47 @@ describe('pictures', () => {
     expect(f.editor.getJSON()).toEqual(before)
   })
 })
+
+describe('links', () => {
+  const links = (editor: Editor) => {
+    const out: Array<{ text: string; href: string; tooltip: string | null }> = []
+    editor.state.doc.descendants((node) => {
+      const mark = node.isText ? node.marks.find((m) => m.type.name === 'link') : undefined
+      if (mark) out.push({ text: node.text!, href: mark.attrs.href, tooltip: mark.attrs.tooltip })
+    })
+    return out
+  }
+
+  it('setLink adds, retargets and removes links like the link dialog, and Undo run restores', async () => {
+    const f = fixture([paragraph('Visit GladOffice today.'), paragraph('Mail us or visit GladOffice.')])
+    const before = f.editor.getJSON()
+    const added = await f.ops([
+      { op: 'setLink', text: 'GladOffice', occurrence: 1, url: 'https://gladoffice.com', tooltip: 'Home' },
+    ])
+    expect(added.isError).toBeUndefined()
+    expect(links(f.editor)).toEqual([
+      { text: 'GladOffice', href: 'https://gladoffice.com', tooltip: 'Home' },
+      { text: 'GladOffice', href: 'https://gladoffice.com', tooltip: 'Home' },
+    ])
+    await f.ops([{ op: 'setLink', text: 'Mail us', url: 'mailto:hi@gladoffice.com' }])
+    await f.ops([
+      { op: 'setLink', linkedTo: 'https://gladoffice.com', url: '#Top', target: { blockIndexes: [1] } },
+    ])
+    expect(links(f.editor)).toEqual([
+      { text: 'GladOffice', href: 'https://gladoffice.com', tooltip: 'Home' },
+      { text: 'Mail us', href: 'mailto:hi@gladoffice.com', tooltip: null },
+      { text: 'GladOffice', href: '#Top', tooltip: 'Home' },
+    ])
+    // removing part of a link removes the whole link run
+    await f.ops([{ op: 'setLink', text: 'Office', url: null, target: { blockIndexes: [0] } }])
+    expect(links(f.editor).map((link) => link.href)).toEqual(['mailto:hi@gladoffice.com', '#Top'])
+    for (const bad of [
+      { op: 'setLink', text: 'Visit', url: 'javascript:alert(1)' },
+      { op: 'setLink', url: 'https://a.example' },
+      { op: 'setLink', text: 'Visit', linkedTo: 'x', url: null },
+    ])
+      expect((await f.ops([bad])).isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+})
