@@ -145,7 +145,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         context: {
           type: 'string',
           description:
-            'reference material: facts, figures, quotes, sources gathered from the conversation, attachments and web_search',
+            'reference material: facts, figures, quotes and sources gathered from the conversation and attachments',
         },
         afterBlockIndex: {
           type: 'integer',
@@ -445,7 +445,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'insert_chart',
     description:
-      'Insert a chart (saved as a native Word chart). Data must be real: from the document content or web_search results — do not make up numbers.',
+      'Insert a chart (saved as a native Word chart). Data must be real: from the document content, the conversation or attachments — do not make up numbers.',
     inputSchema: {
       type: 'object',
       properties: {
