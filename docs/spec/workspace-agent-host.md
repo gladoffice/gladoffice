@@ -113,8 +113,9 @@ to that run. The session answers only while that run is active and the ID is one
 of the run's attachments; it reads it from that run's own attachment capture. A
 name whose lower-case extension is not in `accept` (at most 16 entries of 1 to 8
 letters or digits) is refused unread. The reply carries `name` and a copied
-`bytes` buffer (up to 64 MiB, within the registry's per-file limits). Only Sheets
-`merge_attached_workbooks` uses it.
+`bytes` buffer (up to 64 MiB, within the registry's per-file limits). Sheets
+`merge_attached_workbooks` and the PDF attachment tools (`pdf_pages_insert_file`,
+`pdf_signature_place`, [pdf-agent.md](pdf-agent.md)) use it.
 
 Acceptance: `host RPC carries run attachment reads and copies the bytes`; ai-web `a
 run capture hands an executing tool the exact bytes of an accepted attachment

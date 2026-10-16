@@ -113,6 +113,7 @@ export function capturePdfTextSelection(
     pdfSelection(
       textRange(displayedDocument, selection.pageIndex, selection.start, selection.count),
       [selection.pageIndex + 1],
+      { start: selection.start, count: selection.count },
     ),
   );
   return selectionId

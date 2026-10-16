@@ -1,8 +1,9 @@
+// Modified by GladOffice.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addBatesNumbers, batesLabel } from '@/engine/pdfium/bates';
+import { batesLabel } from '@/engine/pdfium/bates';
 import type { PageNumberPosition } from '@/engine/pdfium/decorations';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { decorationActions } from '@/app/document/decoration-actions';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
   defaultScope,
@@ -37,18 +38,16 @@ export function BatesDialog({ onClose }: { onClose: () => void }) {
   const apply = async () => {
     if (!first || !last || !pages?.length) return;
     if (
-      await runDocumentOp('bates', (doc) =>
-        addBatesNumbers(doc, {
-          start,
-          digits,
-          prefix,
-          suffix,
-          position,
-          margin,
-          style: { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } },
-          pages,
-        }).then(() => {}),
-      )
+      await decorationActions.bates({
+        start,
+        digits,
+        prefix,
+        suffix,
+        position,
+        margin,
+        style: { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } },
+        pages,
+      })
     )
       onClose();
   };

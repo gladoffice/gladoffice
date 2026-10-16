@@ -19,25 +19,41 @@ no receipt and no reservation.
 
 ## Catalog
 
-| Tool                                                      | Permission      | Effect                                |
-| --------------------------------------------------------- | --------------- | ------------------------------------- |
-| `pdf_pages_list`, `pdf_read_pages`, `pdf_text_search`     | copy            | read                                  |
-| `pdf_metadata_read`, `pdf_decorations_list`               | copy            | read                                  |
-| `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`    | copy            | read                                  |
-| `pdf_navigate`                                            | copy            | scrolls the view only                 |
-| `pdf_pages_rotate`, `_delete`, `_insert_blank`            | modify          | source edit (`pageActions`)           |
-| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`  | modify          | source edit (`pageActions`)           |
-| `pdf_metadata_set`, `pdf_watermark_add`                   | modify          | source edit                           |
-| `pdf_header_footer_add`, `pdf_decoration_remove`          | modify          | source edit (`decorationActions`)     |
-| `pdf_text_replace`, `pdf_redact_text`                     | modify (+ copy) | source edit                           |
-| `pdf_image_opacity`, `pdf_image_cutout`, `pdf_image_crop` | modify          | source edit                           |
-| `pdf_fields_set`                                          | fillForms       | source edit (`formActions.setValue`)  |
-| `pdf_notes_add`, `pdf_notes_reply`                        | annotate        | source edit (`annotationActions`)     |
-| `pdf_pages_nup`, `pdf_pages_split_grid`                   | copy            | new unsaved tab (only with `openNew`) |
+| Tool                                                       | Permission      | Effect                                            |
+| ---------------------------------------------------------- | --------------- | ------------------------------------------------- |
+| `pdf_pages_list`, `pdf_read_pages`, `pdf_text_search`      | copy            | read                                              |
+| `pdf_metadata_read`, `pdf_decorations_list`                | copy            | read                                              |
+| `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`     | copy            | read                                              |
+| `pdf_navigate`                                             | copy            | scrolls the view only                             |
+| `pdf_pages_rotate`, `_delete`, `_insert_blank`             | modify          | source edit (`pageActions`)                       |
+| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`   | modify          | source edit (`pageActions`)                       |
+| `pdf_metadata_set`, `pdf_watermark_add`                    | modify          | source edit                                       |
+| `pdf_header_footer_add`, `pdf_decoration_remove`           | modify          | source edit (`decorationActions`)                 |
+| `pdf_text_replace`, `pdf_redact_text`                      | modify (+ copy) | source edit                                       |
+| `pdf_image_opacity`, `pdf_image_cutout`, `pdf_image_crop`  | modify          | source edit                                       |
+| `pdf_fields_set`                                           | fillForms       | source edit (`formActions.setValue`)              |
+| `pdf_notes_add`, `pdf_notes_reply`                         | annotate        | source edit (`annotationActions`)                 |
+| `pdf_pages_nup`, `pdf_pages_split_grid`                    | copy            | new unsaved tab (only with `openNew`)             |
+| `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`       | annotate        | source edit (`annotationActions`)                 |
+| `pdf_stamp_add`, `pdf_annotation_remove`                   | annotate        | source edit (`annotationActions`)                 |
+| `pdf_field_create`, `_update`, `_delete`                   | modify+annotate | source edit (`formActions`)                       |
+| `pdf_fields_reset`                                         | fillForms       | source edit (`formActions.reset`)                 |
+| `pdf_fields_flatten`                                       | modify          | source edit (`formActions.flatten`)               |
+| `pdf_signature_place`                                      | annotate        | source edit (attachment picture)                  |
+| `pdf_pages_insert_file`                                    | modify          | source edit (attached PDF)                        |
+| `pdf_pages_crop`                                           | modify          | source edit (`pageActions.crop`)                  |
+| `pdf_pages_extract`, `pdf_pages_split`                     | copy            | new unsaved tabs (only with `openNew`)            |
+| `pdf_text_insert`, `pdf_image_insert`, `_replace`          | modify          | source edit (edit-mode commands)                  |
+| `pdf_page_numbers_add`, `pdf_bates_add`                    | modify          | source edit (`decorationActions`)                 |
+| `pdf_background_add`                                       | modify          | source edit (`decorationActions`)                 |
+| `pdf_bookmarks_list`                                       | copy            | read                                              |
+| `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
-4,096 characters, `pdf_replace_selection` and `pdf_redact_selection`. Page-wide
+4,096 characters, `pdf_replace_selection` and `pdf_redact_selection`; when the
+PDF allows annotating and the capture kept its native character range (the
+PDF's own Ask AI capture does), also `pdf_markup_selection`. Page-wide
 tools are not offered in such a run and are refused if called. A tool the
 current permissions do not allow is left out of the catalog and refused.
 
@@ -62,6 +78,101 @@ asks the user to select the text again. A run refreshes its selection only after
 its own successful edit. An asynchronous document operation also checks page
 revisions before committing: later manual edits are retained and the AI tool
 reports that the document changed and should be read again.
+
+### Operation executors
+
+Tools added after the first catalog are entries of `PDF_OPS`
+(`apps/pdf/src/app/ai/op-catalog.ts`): each executor file declares its tools with
+a JSON schema, the permissions they need and whether they edit the source, read,
+or open new tabs. The surface checks the input against that schema (unknown,
+missing or out-of-range properties are refused with `invalid` and the message
+names the property), then calls the executor with the run's guard, so each edit
+is one tagged history entry like the tools above.
+
+- **Markup** (`markup-executor.ts`): `pdf_markup_add` searches exact text on the
+  listed pages with the normal search and adds highlight, underline, strikeout or
+  squiggly annotations on the matches' native text rectangles, as the text
+  markup tools do. Without `occurrence` it marks every match (at most 200),
+  all in one history entry; `occurrence` picks one match counted across the
+  listed pages. Colours default to the user's current markup style.
+  `pdf_markup_selection` marks the captured range itself. `pdf_shape_add`
+  (rectangle, ellipse, line, arrow), `pdf_textbox_add` (FreeText) and
+  `pdf_stamp_add` (text stamp) create the same annotations as the drawing tools;
+  `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
+  form widget, link, popup or redaction mark.
+- **Form fields** (`form-field-executor.ts`): `pdf_field_create` makes text,
+  checkbox, radio, dropdown, list or signature fields as the Forms tools do
+  (`formActions.create`, signature fields through `createSignatureField`; never
+  signed); options, export values, initial values, length limits and multiline
+  are refused on field types that do not have them. `pdf_field_update` and
+  `pdf_field_delete` find a field by page, `fieldIndex` and its current exact
+  name, as `pdf_fields_set` does, and use `formActions.update`/`remove`
+  (renaming, tooltip, choices, required/read-only/multiline flags, rectangle,
+  font size, length limit). `pdf_fields_reset` and `pdf_fields_flatten` are the
+  Reset and Flatten commands. Creating and changing fields needs both the modify
+  and the annotate permission, as in the PDF permission bits.
+- **Signatures** (`signature-executor.ts`): `pdf_signature_place` takes a
+  picture the user attached to the Send (png, jpg or webp, decoded with the
+  image picker's decoder, at most 16 megapixels) and places it as Quick sign
+  does: inside a rectangle as an image stamp, scaled to the picture's
+  proportions, or as the appearance of an empty signature field
+  (`placeCapturedVisualSignature`, which also needs the fill-forms permission).
+  It never signs digitally: a certificate and its password are not something a
+  model should receive, so digital signing stays a user action.
+- **Pages and other PDFs** (`page-file-executor.ts`): `pdf_pages_insert_file`
+  inserts all or listed pages of an attached PDF after a page
+  (`pageActions.insertFromFile`; after the last page it is a merge). An
+  attachment that does not open without a password is refused before anything
+  changes. `pdf_pages_extract` (listed pages, in order, into one PDF) and
+  `pdf_pages_split` (every N pages or explicit ranges, at most 20 parts) read
+  pages with the Extract command's reader and open each result as a new unsaved
+  tab behind the PDF; they are offered only when the mount has `openNew`, and
+  the source is unchanged. `pdf_pages_crop` is the Crop pages command
+  (`pageActions.crop`, margins in points on the page as displayed, or
+  `pageActions.clearCrop` with `reset`); margins that leave less than 10 points
+  are refused.
+- **New content** (`content-executor.ts`): `pdf_text_insert` adds text with the
+  edit mode's `InsertTextCommand` at a baseline point (then `SetFontSizeCommand`
+  and `SetColourCommand` when a size or colour is given); `pdf_image_insert`
+  adds an attached picture with `InsertImageCommand`, fitted to the rectangle's
+  proportions; `pdf_image_replace` swaps an existing image's pixels with
+  `ReplaceImageCommand`, keeping its place. Each runs the command in an
+  isolated editing session and commits its output with `runBytesOp`, as the
+  text tools do.
+- **Page decorations** (`decoration-executor.ts`): `pdf_page_numbers_add`
+  (format with `{page}` and optional `{total}`), `pdf_bates_add` (prefix,
+  zero-padded number, suffix, in the order of the listed pages) and
+  `pdf_background_add` (colour and/or an attached picture) are the Page numbers,
+  Bates numbering and Background commands; their dialogs and the agent call the
+  same `decorationActions` functions, with the dialogs' defaults.
+
+- **Whole file** (`file-executor.ts`): `pdf_bookmarks_list` reads the outline
+  as a flat list (title, one-based level, page or web link);
+  `pdf_bookmarks_set` replaces the whole outline from such a list, as the
+  Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
+  deeper than the previous item, and links are limited to http, https and
+  mailto. `pdf_metadata_remove` is Remove metadata
+  (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
+  (`compressPdf`, the dialog's three quality presets and options).
+
+Not offered (2026-10-17): text recognition (OCR), password protection and
+removing security, and digital signing. OCR runs for seconds per page, longer
+than the dock's 30-second tool deadline, so a reply would report a timeout while
+the edit still lands; it needs a keep-alive for long tool calls first. `pdf_compress` on a large,
+image-heavy file can pass the same deadline; its edit still lands as one
+entry of the run, so Undo run still removes it. Passwords
+and certificates are secrets the model would have to receive or choose; those
+stay user actions until the owner decides otherwise.
+
+### Run attachments
+
+Tools that read a file the user attached to the Send take its zero-based index
+in the attachment list the dock shows the model. The surface reads the bytes
+with `AgentHostPort.readAttachment` (the PDF mount passes its host's reader to
+`createPdfAgentSurface`), only for the active run and only with the extensions
+the tool accepts; these tools are left out of the catalog when the host cannot
+read attachments. Pictures reach the registry only while the dock's text
+recognition (OCR) switch is on, as for every attached picture.
 
 ## Protected sources and bounds
 
@@ -142,3 +253,47 @@ Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
 - `PDF agent fills real fields through manual validation and saves exact values`
 - `PDF agent does not expose or fill password fields`
 - `exact text redaction keeps an encrypted source encrypted` (`tests/engine/page-tools-redaction.test.ts`)
+
+Operations (`apps/pdf/tests/app/pdf-agent-markup.test.ts`):
+
+- `PDF agent marks searched text through the annotation command and undoes the run`
+- `PDF agent markup picks one occurrence and refuses missing or invalid targets`
+- `PDF agent marks exactly the captured selection`
+- `PDF agent draws shapes, text boxes and stamps and removes a named annotation`
+- `PDF agent offers markup only when the PDF permits annotating`
+
+Form fields (`apps/pdf/tests/app/pdf-agent-form-fields.test.ts`):
+
+- `PDF agent creates form fields through the form commands and undoes the run`
+- `PDF agent refuses field arguments that do not suit the field type`
+- `PDF agent edits, deletes, resets and flattens fields through the form commands`
+
+Signatures (`apps/pdf/tests/app/pdf-agent-signature.test.ts`):
+
+- `PDF agent places an attached signature picture as a stamp in proportion`
+- `PDF agent places a signature picture in an empty signature field`
+
+Pages and other PDFs (`apps/pdf/tests/app/pdf-agent-page-files.test.ts`):
+
+- `PDF agent inserts pages of an attached PDF through the insert command`
+- `PDF agent refuses attachments that are not readable PDFs without a change`
+- `PDF agent extracts and splits pages into background tabs and leaves the source unchanged`
+- `PDF agent offers page outputs only with new tabs and caps the number of parts`
+- `PDF agent crops and restores pages through the crop command`
+
+New content and decorations (`apps/pdf/tests/app/pdf-agent-content.test.ts`,
+`apps/pdf/tests/app/pdf-agent-decorations.test.ts`):
+
+- `PDF agent adds page text with the edit-mode command and undoes it`
+- `PDF agent inserts and replaces pictures from attachments`
+- `PDF agent adds page numbers and Bates numbers through the decoration commands`
+- `PDF agent adds a background colour beneath the page content`
+
+Whole file (`apps/pdf/tests/app/pdf-agent-file.test.ts`):
+
+- `PDF agent reads and replaces the bookmark outline through the bookmark command`
+- `PDF agent removes metadata and compresses through the Protect and Compress commands`
+
+Mount (`apps/pdf/tests/app/mount.test.tsx`):
+
+- `offers attachment tools only when the shell can read run attachments`

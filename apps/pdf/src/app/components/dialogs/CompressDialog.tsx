@@ -1,18 +1,11 @@
+// Modified by GladOffice.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { compressDocument } from '@/engine/pdfium/compress';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
-import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
+import { COMPRESS_PRESETS as PRESETS, compressPdf } from '@/app/document/compress-action';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { Button, Modal, ModalButtons } from './Modal';
 import { Checkbox, Radio } from './form';
-
-const PRESETS = {
-  high: { maxDpi: 300, jpegQuality: 90 },
-  medium: { maxDpi: 150, jpegQuality: 75 },
-  low: { maxDpi: 96, jpegQuality: 55 },
-} as const;
 
 function fmtSize(n: number): string {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
@@ -26,12 +19,9 @@ export function CompressDialog({ onClose }: { onClose: () => void }) {
   const [flatten, setFlatten] = useState(false);
   const submit = async () => {
     const before = size;
-    const ok = await runDocumentOp('compress', async (doc) => {
-      await compressDocument(
-        doc,
-        { ...PRESETS[preset], removeMetadata: removeMeta, flattenAnnotations: flatten },
-        encodeJpegInBrowser,
-      );
+    const ok = await compressPdf(preset, {
+      removeMetadata: removeMeta,
+      flattenAnnotations: flatten,
     });
     if (ok) {
       const after = useDocumentStore.getState().file?.bytes.length ?? 0;

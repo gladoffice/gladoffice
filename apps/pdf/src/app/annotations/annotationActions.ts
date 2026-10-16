@@ -131,6 +131,22 @@ export const annotationActions = {
     return ok;
   },
 
+  /** Create several annotations as one history entry, unselected. */
+  createMany(
+    items: { pageIndex: number; spec: AnnotationSpec }[],
+    guard: DocumentOpGuard = {},
+  ): Promise<boolean> {
+    const author = useAnnotationStore.getState().author;
+    return runDocumentOp(
+      'annotate',
+      (doc) => {
+        for (const { pageIndex, spec } of items)
+          createAnnotation(doc, pageIndex, { author, ...spec });
+      },
+      guard,
+    );
+  },
+
   update(
     pageIndex: number,
     index: number,
