@@ -5,7 +5,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createShape, createTable, uid, type CanvasElement } from '@gladoffice/artboard/model'
+import {
+  createShape,
+  createTable,
+  createText,
+  masterGraphicsFor,
+  uid,
+  type CanvasElement,
+  type TextElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -112,6 +120,12 @@ describe('saving new slides onto the original', () => {
     const first = await savePptxOnto(doc, base)
     expect(await logos(first.bytes, 2)).toEqual({ red: 0, blue: 1, hidden: true })
     expect(await logos(first.bytes, 3)).toEqual({ red: 0, blue: 0, hidden: true })
+    // on no layout of this deck: the layout of the slide before them
+    const layoutOf = async (k: number) => (await openPptx(first.bytes)).deck.slides[k]!.layoutPath
+    expect([await layoutOf(2), await layoutOf(3)]).toEqual([
+      'ppt/slideLayouts/slideLayout2.xml',
+      'ppt/slideLayouts/slideLayout2.xml',
+    ])
     const back = (await importPptx(first.bytes)).doc
     const masterColors = (k: number) =>
       back.pages[k]!.elements.filter((e) => e.master).map((e) => e.type === 'shape' && e.fill)
@@ -153,6 +167,268 @@ describe('saving new slides onto the original', () => {
     const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
     expect(xml).toMatch(/<p:sld\b[^>]*showMasterSp="0"/)
     expect(xml).not.toContain('FF0000')
+  })
+
+  it('a new slide is saved on its layout, not on the layout of the slide before it', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const titleSlide = 'ppt/slideLayouts/slideLayout1.xml'
+    expect(doc.pages[1]!.layout).toBe('ppt/slideLayouts/slideLayout2.xml')
+    const layout = doc.layouts!.find((l) => l.id === titleSlide)!
+    expect(layout.name).toBe('Title Slide')
+    // what New Slide with the Title Slide layout does, after a Title and Content slide
+    const box = layout.placeholders.find((p) => p.role === 'title')!
+    const title = createText({ text: 'Hello', x: box.x, y: box.y, width: box.width })
+    const page = { ...structuredClone(doc.pages[1]!), id: uid(), layout: titleSlide }
+    page.elements = [{ ...title, placeholder: 'title' as const }]
+    doc.pages.splice(2, 0, page)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe(titleSlide)
+    const back = (await importPptx(saved.bytes)).doc.pages[2]!
+    expect(back.layout).toBe(titleSlide)
+    // the layout's empty placeholders are not left next to the page's own; its title is
+    // the layout's title placeholder
+    expect(
+      back.elements
+        .filter((e) => !e.master)
+        .map((e) => e.type === 'text' && [e.placeholder, e.text]),
+    ).toEqual([['title', 'Hello']])
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it('a slide duplicated after a slide on another layout leaves that layout its own graphics', async () => {
+    const zip = fixture()
+    // only Title and Content draws a logo
+    edit(zip, 'ppt/slideLayouts/slideLayout2.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    expect(doc.pages[0]!.layout).toBe('ppt/slideLayouts/slideLayout1.xml')
+    expect(doc.pages[1]!.elements.some((e) => e.master)).toBe(true)
+    // the title slide, duplicated and moved after the Title and Content slide
+    const copy = structuredClone(doc.pages[0]!)
+    copy.id = uid()
+    for (const e of copy.elements) e.id = uid()
+    doc.pages.splice(2, 0, copy)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    expect(xml).not.toMatch(/showMasterSp="0"/)
+    expect(xml).not.toContain('FF0000')
+    expect((await importPptx(saved.bytes)).doc.pages[2]!.elements.some((e) => e.master)).toBe(false)
+  })
+
+  it("Change Layout writes the placeholders as the new layout's, an empty one included", async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const page = doc.pages[1]!
+    const titleSlide = doc.layouts!.find((l) => l.id === 'ppt/slideLayouts/slideLayout1.xml')!
+    const before = page.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
+    expect(before?.type === 'text' && before.text).toBeTruthy()
+    // what Change Layout does: a placeholder of a role the layout has moves to its box, the
+    // ones missing come empty
+    for (const ph of titleSlide.placeholders) {
+      const el = page.elements.find((e) => e.type === 'text' && e.placeholder === ph.role)
+      if (el) Object.assign(el, { x: ph.x, y: ph.y, width: ph.width, height: ph.height })
+      else
+        page.elements.push({
+          ...createText({ text: '', x: ph.x, y: ph.y, width: ph.width, height: ph.height }),
+          placeholder: ph.role,
+        })
+    }
+    page.layout = titleSlide.id
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[1]!
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    // PowerPoint's placeholders of the new layout, where the page has them
+    const sp = (type: string) =>
+      [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((x) => x.includes(type))
+    const title = sp('<p:ph type="ctrTitle"/>')
+    expect(title).toContain('<a:off ')
+    // what the layout's text styles would add is written out
+    expect(title).toContain('<a:buNone/>')
+    expect(title).not.toContain('txBox="1"')
+    const subtitle = sp('<p:ph type="subTitle" idx="1"/>')
+    expect(subtitle).toBeDefined()
+    expect(subtitle).not.toContain('<a:t>')
+    const back = (await importPptx(saved.bytes)).doc.pages[1]!
+    const reopened = back.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
+    expect(reopened?.type === 'text' && reopened.text).toBe(before?.type === 'text' && before.text)
+    // the empty one is the subtitle again, to show its prompt
+    expect(
+      back.elements.flatMap((e) =>
+        e.type === 'text' && e.placeholder === 'subtitle' ? [e.text] : [],
+      ),
+    ).toEqual([''])
+    // and looks as it did: nothing of the new layout's text styles came in
+    const look = (e: CanvasElement | undefined) =>
+      e?.type === 'text' && [e.fontSize, e.fontFamily, e.color, e.align, e.listStyle, e.lineHeight]
+    expect(look(reopened)).toEqual(look(before))
+    expect(reopened && [reopened.x, reopened.y]).toEqual(
+      [titleSlide.placeholders[0]!.x, titleSlide.placeholders[0]!.y].map((v) =>
+        expect.closeTo(v, 0),
+      ),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it("an edited placeholder, an empty one typed into included, is saved as its layout's placeholder", async () => {
+    const zip = fixture()
+    // the title slide's subtitle, emptied
+    edit(zip, 'ppt/slides/slide1.xml', (xml) =>
+      xml.replace(
+        /(<p:ph type="subTitle" idx="1"\/>[\s\S]*?<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?(<\/p:txBody>)/,
+        '$1<a:p><a:endParaRPr lang="en-US"/></a:p>$2',
+      ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[0]!
+    const role = (r: string) =>
+      page.elements.find((e) => e.type === 'text' && e.placeholder === r) as TextElement
+    expect(role('subtitle').text).toBe('')
+    for (const [r, text] of [
+      ['title', 'New title'],
+      ['subtitle', 'Typed'],
+    ] as const)
+      Object.assign(role(r), { text, paragraphs: undefined })
+    const saved = await savePptxOnto(doc, base)
+    const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide1.xml']!)
+    expect(xml).toMatch(/<p:ph type="ctrTitle"\/>[\s\S]*?New title/)
+    expect(xml).toMatch(/<p:ph type="subTitle" idx="1"\/>[\s\S]*?Typed/)
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!
+    expect(
+      back.elements.flatMap((e) =>
+        e.type === 'text' && e.placeholder ? [[e.placeholder, e.text]] : [],
+      ),
+    ).toEqual([
+      ['title', 'New title'],
+      ['subtitle', 'Typed'],
+    ])
+  })
+
+  it('a slide whose layout changed is saved on the new layout, its placeholders where the page has them', async () => {
+    const zip = fixture()
+    // only Title and Content draws a logo
+    edit(zip, 'ppt/slideLayouts/slideLayout2.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[1]!
+    expect(page.layout).toBe('ppt/slideLayouts/slideLayout2.xml')
+    const text = (els: CanvasElement[]) =>
+      els
+        .filter((e) => !e.master && e.type === 'text')
+        .map((e) => e.type === 'text' && [e.placeholder, e.text, Math.round(e.x), Math.round(e.y)])
+    const before = text(page.elements)
+    expect(before.length).toBeGreaterThan(1)
+    // Change Layout to Title Slide (which would also move the title to its box)
+    page.layout = 'ppt/slideLayouts/slideLayout1.xml'
+    // and a slide pasted after it from a deck with no such layout: on no layout, with the
+    // master graphics of the slide it lands after (the old layout's logo)
+    const pasted = structuredClone(page)
+    pasted.id = uid()
+    delete pasted.layout
+    pasted.elements = pasted.elements.filter((e) => e.master).map((e) => ({ ...e, id: uid() }))
+    doc.pages.splice(2, 0, pasted)
+    const saved = await savePptxOnto(doc, base)
+    const slides = (await openPptx(saved.bytes)).deck.slides
+    const slide = slides[1]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // it goes on the layout the slide before it is saved on, where the logo is its own
+    expect(slides[2]!.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    expect(strFromU8(unzipSync(saved.bytes)[slides[2]!.path]!)).toMatch(
+      /<p:sld\b[^>]*showMasterSp="0"[\s\S]*FF0000/,
+    )
+    const back = (await importPptx(saved.bytes)).doc.pages[1]!
+    expect(back.layout).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // the old layout's logo, which the page still has, stays on the slide
+    expect(strFromU8(unzipSync(saved.bytes)[slide.path]!)).toContain('FF0000')
+    // the text stays where it was, whatever the new layout's placeholders say
+    expect(text(back.elements).map((t) => t && t.slice(1))).toEqual(
+      before.map((t) => t && t.slice(1)),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it('a slide whose layout changed keeps its table placeholder, and its picture placeholder where it was', async () => {
+    const zip = fixture()
+    const table =
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="20" name="Table"/><p:cNvGraphicFramePr>' +
+      '<a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr><p:ph idx="13"/></p:nvPr>' +
+      '</p:nvGraphicFramePr><p:xfrm><a:off x="1000000" y="4000000"/><a:ext cx="4000000" cy="370840"/>' +
+      '</p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
+      '<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w="4000000"/></a:tblGrid><a:tr h="370840"><a:tc>' +
+      '<a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Cell</a:t></a:r></a:p>' +
+      '</a:txBody><a:tcPr/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'
+    // the picture in a placeholder, its frame the placeholder's
+    edit(zip, 'ppt/slides/slide3.xml', (xml) =>
+      xml
+        .replace('<p:nvPr/></p:nvPicPr>', '<p:nvPr><p:ph idx="1"/></p:nvPr></p:nvPicPr>')
+        .replace(/(<p:pic>[\s\S]*?)<a:xfrm>[\s\S]*?<\/a:xfrm>/, '$1')
+        .replace('</p:spTree>', `${table}</p:spTree>`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[2]!
+    expect(page.layout).toBe('ppt/slideLayouts/slideLayout6.xml')
+    const frames = (els: CanvasElement[]) =>
+      els
+        .filter((e) => e.type === 'image' || e.type === 'table')
+        .map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.width)])
+    const before = frames(page.elements)
+    expect(before.map((f) => f[0]).sort()).toEqual(['image', 'table'])
+    page.layout = 'ppt/slideLayouts/slideLayout1.xml'
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // the table is the file's, not written again (as a picture)
+    expect(strFromU8(unzipSync(saved.bytes)[slide.path]!)).toContain(
+      '<p:cNvPr id="20" name="Table"/>',
+    )
+    expect(frames((await importPptx(saved.bytes)).doc.pages[2]!.elements)).toEqual(before)
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
+  it('New Slide leaves the master and layout graphics to them, on a layout in use or not', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    // Section Header (no slide on it) draws a bar of its own; Blank (none either) hides
+    // the master's logo
+    edit(zip, 'ppt/slideLayouts/slideLayout3.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(98, 'Bar', 2000000, '00FF00')}`),
+    )
+    edit(zip, 'ppt/slideLayouts/slideLayout7.xml', (xml) =>
+      xml.replace(/<p:sldLayout\b/, '<p:sldLayout showMasterSp="0"'),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const at = (k: number) => `ppt/slideLayouts/slideLayout${k}.xml`
+    // what New Slide does
+    const added = [1, 3, 7].map((k) => {
+      const layout = doc.layouts!.find((l) => l.id === at(k))!
+      return {
+        id: uid(),
+        background: doc.pages[0]!.background,
+        layout: layout.id,
+        elements: masterGraphicsFor(doc, layout.id)!,
+      }
+    })
+    expect(added.map((p) => p.elements.map((e) => e.type === 'shape' && e.fill))).toEqual([
+      ['#ff0000'],
+      ['#ff0000', '#00ff00'],
+      [],
+    ])
+    doc.pages.push(...added)
+    const saved = await savePptxOnto(doc, base)
+    const slides = (await openPptx(saved.bytes)).deck.slides
+    for (const [i, page] of added.entries()) {
+      const slide = slides[base.snapshot.pages.length + i]!
+      expect(slide.layoutPath).toBe(page.layout)
+      const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+      expect(xml).not.toMatch(/showMasterSp="0"|FF0000|00FF00/)
+      for (const el of page.elements)
+        expect(saved.source.pages[page.id]!.elements[el.id]).toBe('decoration')
+    }
   })
 
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {

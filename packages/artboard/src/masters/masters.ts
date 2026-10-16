@@ -107,9 +107,45 @@ function inheritedBackground(masters: MasterPage[], layout: string | undefined) 
     : masters.find((m) => m.kind === 'master')?.page.background
 }
 
-/** the shapes a master or layout draws on its slides (not its placeholders) */
+/** the shapes a master or layout draws on its slides (not its placeholders, nor its date
+ * and slide-number boxes, which a slide shows only in boxes of its own) */
 const graphics = (mp: MasterPage | undefined) =>
-  mp ? mp.page.elements.filter((el) => !isPlaceholder(el) && !el.hidden) : []
+  mp
+    ? mp.page.elements.filter(
+        (el) => !el.hidden && !(el.type === 'text' && (el.placeholder || el.field)),
+      )
+    : []
+
+/** the master's shapes (unless the layout hides them), then the layout's own */
+const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
+  ...(lp?.hidesMaster ? [] : graphics(masters.find((m) => m.kind === 'master'))),
+  ...graphics(lp),
+]
+
+/**
+ * The background graphics a slide on `layout` shows, as its own `master` copies (new ids)
+ * for New Slide and Change Layout: those a slide on that layout shows (what the import
+ * gave it, docs/spec/pptx-mapping.md), else the shapes of the master and of the layout
+ * page. Undefined when the deck says nothing of that layout.
+ */
+export function masterGraphicsFor(
+  doc: ArtboardDocument,
+  layout: string,
+): CanvasElement[] | undefined {
+  const copies = (els: CanvasElement[]) =>
+    els.map((el): CanvasElement => ({ ...cloneElement(el), locked: true, master: true }))
+  // a slide that hides them (or hid them, saved: showMasterSp="0") shows nothing to copy
+  const shown = doc.pages.find(
+    (p) =>
+      p.layout === layout &&
+      p.elements.some((el) => el.master) &&
+      !p.elements.some((el) => el.master && el.hidden),
+  )
+  if (shown) return copies(shown.elements.filter((el) => el.master))
+  const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout)
+  if (!lp) return undefined
+  return copies(layoutGraphics(doc.masters!, lp))
+}
 
 /**
  * Closing Slide Master view: every slide gets the current shapes of the master and of its
@@ -163,7 +199,7 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
       !same(graphics(oldMaster), graphics(master)) || !same(graphics(oldLayout), graphics(lp))
     if (graphicsChanged) {
       const hidden = page.elements.some((el) => el.master && el.hidden)
-      const copies = [...graphics(master), ...graphics(lp)].map((el): CanvasElement => ({
+      const copies = layoutGraphics(masters, lp).map((el): CanvasElement => ({
         ...cloneElement(el),
         locked: true,
         master: true,

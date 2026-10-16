@@ -1501,15 +1501,34 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   Content, Section Header, Two Content, Comparison, Title Only, Blank
   (`layouts/layouts.ts`, scaled to the page).
 - **New slide with a layout:** the New slide button's menu shows the deck's layouts; the
-  new page gets the layout's placeholders, empty.
+  new page gets the layout's placeholders, empty, above its background graphics, as
+  PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
+  shows (what the import gave it), else of the master's shapes (unless the layout
+  hides them, `hidesMaster`) and the layout's own, never their date and slide-number
+  boxes (a slide shows those only in boxes of its own).
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
   the new layout's box for that role, adds the ones missing (empty) and leaves every
-  other element where it is.
+  other element where it is; the new layout's background graphics replace the old
+  one's (hidden ones stay hidden).
+- **Acceptance (background graphics):** `New Slide gives the slide the master and layout
+graphics, not the date box`, `New Slide copies the graphics a slide on that layout
+already has`, `New Slide ignores a slide on that layout that shows no background
+graphics`, `Change Layout gives the slide the new layout graphics, hidden ones staying
+hidden`, `Paste gives a slide the graphics of the layout it lands on`
+  (`packages/artboard/src/store/slides.test.ts`).
 - **Prompts:** an empty placeholder shows its prompt ("Click to add title") in grey on the
-  canvas only; thumbnails, the show and every export leave it out. A click on an empty
+  canvas only (the canvas provides it, `providePrompts`); thumbnails, the show and the
+  audience window, print, every picture of a page (PNG, JPEG, PDF, HTML, the AI's
+  `rasterizePage`) and every file (.pptx, .glad) leave it out, and it never becomes the
+  box's text, as in PowerPoint. A click on an empty
   placeholder starts typing in it (a drag still moves it), as in PowerPoint. Left empty,
   or emptied, a placeholder stays and shows its prompt again; leaving it untouched adds
-  no undo step (an ordinary text box left empty is removed).
+  no undo step (an ordinary text box left empty is removed). Acceptance: `the editing
+canvas shows them`, `a page exported (PNG, JPEG, PDF, HTML, AI picture) leaves them out`,
+  `a thumbnail leaves them out`, `the show and the audience window leave them out`,
+  `print leaves them out, in every layout`
+  (`packages/artboard/src/components/canvas/prompts.test.ts`), `an empty placeholder
+never saves its prompt as text, to .pptx or .glad` (`packages/pptx-artboard`).
 - **Next placeholder** (PowerPoint for Windows' Ctrl+Enter: "Move to the next title or
   body text placeholder. If it is the last placeholder on a slide, this action inserts a
   new slide with the same slide layout as the original slide."): Ctrl+Enter, while a
@@ -1525,7 +1544,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
 placeholder, then to a new slide`, `Ctrl+Enter on a selected placeholder enters the next
 one and never starts the show` (`e2e/web/slides-layouts.spec.ts`).
 - **PPTX:** import keeps the deck's layouts (from `slideLayoutN.xml`, their placeholders)
-  and each slide's layout, and marks imported placeholder text boxes with their role.
+  and each slide's layout, and marks imported placeholder text boxes with their role. An
+  empty placeholder of a role comes as an empty box of that role, which shows its prompt
+  (one without a role, such as an empty footer, is left out); `an empty placeholder
+imports as an empty box of its role, to show its prompt`.
 - **Acceptance:** `built-in layouts scale to the page`, `change layout moves placeholders
 by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
 and its prompts show on the canvas only`, `a click on an empty placeholder starts typing
@@ -1535,7 +1557,8 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 
 - **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
   (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
-  layout page stands for, `page`). A master or layout page holds its background, its
+  layout page stands for, `hidesMaster` for a layout that does not show the master's
+  shapes, `page`). A master or layout page holds its background, its
   own shapes (PowerPoint's background graphics) and its placeholder text boxes
   (`placeholder` role, the prompt as text). A deck without `masters` gets them on first
   use: a blank master and one page per layout, from `layouts`.
@@ -1547,8 +1570,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   refused while it is open.
 - **What the slides get (flattened, then propagated):** slides keep their own copies of
   the master's and their layout's shapes (`master: true`, locked). Closing the view
-  replaces those copies on every slide with the current shapes of the master and of the
-  slide's layout (a slide that hid its background graphics keeps them hidden), moves and
+  replaces those copies on every slide with the current shapes of the master (unless the
+  layout hides them) and of the slide's layout, not their date and slide-number boxes
+  (a slide that hid its background graphics keeps them hidden), moves and
   restyles each placeholder text box to its layout's placeholder of the same role
   (position, size, text size, alignment; the text stays), and gives slides that never
   set their own background the layout's or the master's. `layouts` are rebuilt from the
@@ -1556,7 +1580,8 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   canvas, thumbnails, show, print and every export draw slides as they are.
 - **PowerPoint:** import reads the first slide master and its layouts as master pages
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
-  shapes a layout shows belong to the master page only). Saving onto the original writes
+  shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
+  `hidesMaster`). Saving onto the original writes
   back to a changed master or layout part its background and the moves, resizes and
   deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
@@ -1579,8 +1604,9 @@ view edits a layout and the slides follow`
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
-  uses the destination theme: the pasted slide takes the background, background picture
-  and master graphics of the slide it lands after; Keep Source Formatting keeps its own;
+  uses the destination theme: the pasted slide takes the background and background
+  picture of the slide it lands after, and the background graphics of its layout here
+  (`masterGraphicsFor`; those of the slide it lands after when it is on none); Keep Source Formatting keeps its own;
   Paste as picture puts the slide's image on the current slide. Layout ids belong to
   their deck (an imported deck's are its part paths, which unrelated decks share), so a
   slide pasted into its own deck keeps its layout; from another deck, Paste puts it on

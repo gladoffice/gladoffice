@@ -7,3 +7,5 @@ const KEY = Symbol('artboard-prompts')
 /** the canvas shows prompts in empty placeholders, except the one being typed into */
 export const providePrompts = (shows: (id: string) => boolean) => setContext(KEY, shows)
 export const promptsShown = (): ((id: string) => boolean) | undefined => getContext(KEY)
+/** the same, as a `mount` context (tests) */
+export const promptsContext = (shows: (id: string) => boolean) => new Map([[KEY, shows]])

@@ -3,6 +3,7 @@
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
 import {
+  masterGraphicsFor,
   sectionRanges,
   type ArtboardDocument,
   type CanvasElement,
@@ -18,6 +19,9 @@ import {
   escapeXmlAttr,
   groupChildSlices,
   insertBlankSlide,
+  insertSlideWithLayout,
+  listSlideLayouts,
+  materializeSlide,
   moveSlide,
   openPptx,
   parseMasterPart,
@@ -53,9 +57,10 @@ import {
   writeTransition,
   type ExportNotice,
   type LoadImage,
+  type PlaceholderSlot,
   type Written,
 } from './export'
-import type { PptxSource } from './import'
+import { placeholderRoles, type PptxSource } from './import'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -107,9 +112,15 @@ const hasMissingPicture = (el: CanvasElement): boolean =>
 const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
-/** Put slides in page order: sourced slides moved, new pages inserted on the layout of
- * the slide before them, slides no page comes from removed. */
-function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase): void {
+/** Put slides in page order: sourced slides moved, new pages inserted on their layout
+ * (when the package has none such, as for a page on none: on the layout the page before
+ * them is saved on), slides no page comes from removed. */
+function arrangeSlides(
+  opened: OpenedPptx,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  layouts: Set<string>,
+): void {
   doc.pages.forEach((page, k) => {
     const path = base.source.pages[page.id]?.slide
     const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
@@ -117,10 +128,68 @@ function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    insertBlankSlide(opened, Math.max(0, k - 1))
+    const after = Math.max(0, k - 1)
+    // the page's layout, else the one the page before is saved on (its new one, when the
+    // save moves it to another)
+    const layout = [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l))
+    if (layout) insertSlideWithLayout(opened, after, layout)
+    else insertBlankSlide(opened, after)
     if (k === 0) moveSlide(opened, 1, 0)
   })
   for (let i = opened.deck.slides.length - 1; i >= doc.pages.length; i--) deleteSlide(opened, i)
+}
+
+/** Change Layout on a slide of the original: its layout relationship points at `layout`
+ * and the slide is read again (the engine's `setSlideLayout` would also add the layout's
+ * empty placeholders, which the page does not have). */
+function relinkLayout(opened: OpenedPptx, index: number, layout: string): boolean {
+  const path = opened.deck.slides[index]!.path
+  const rels = path.replace(/([^/]+)$/, '_rels/$1.rels')
+  const xml = opened.archive.readText(rels)
+  const tag = xml && /<Relationship\b[^>]*\bType=["'][^"']*\/slideLayout["'][^>]*>/.exec(xml)?.[0]
+  if (!xml || !tag) return false
+  const from = path.split('/').slice(0, -1)
+  const to = layout.split('/')
+  let common = 0
+  while (common < from.length && common < to.length - 1 && from[common] === to[common]) common++
+  const target = [...from.slice(common).map(() => '..'), ...to.slice(common)].join('/')
+  const next = tag.replace(/\bTarget=(["'])[^"']*\1/, () => `Target="${escapeXmlAttr(target)}"`)
+  opened.archive.entries.set(rels, new TextEncoder().encode(xml.replace(tag, () => next)))
+  return !!materializeSlide(opened, index)
+}
+
+/**
+ * The page's placeholder text boxes (a title, a body…) as the placeholders of the same role
+ * of the layout their slide is on, the slot each is written as: PowerPoint and a reopen
+ * then see them as placeholders. A role the layout has not got is written as a text box.
+ */
+function placeholderSlots(opened: OpenedPptx, index: number, page: Page) {
+  const slots = new Map<string, PlaceholderSlot>()
+  const layout = opened.deck.slides[index]!.layoutPath
+  const info = layout && listSlideLayouts(opened.archive).find((l) => l.path === layout)
+  if (!info) return slots
+  const byRole = new Map(
+    [...placeholderRoles(info.placeholders, opened.deck.size.cy)].map(([i, role]) => {
+      const { type, idx } = info.placeholders[i]!
+      return [role, { type, idx }]
+    }),
+  )
+  for (const el of page.elements) {
+    const slot = el.type === 'text' && el.placeholder && byRole.get(el.placeholder)
+    if (!slot) continue
+    slots.set(el.id, slot)
+    byRole.delete(el.placeholder!)
+  }
+  return slots
+}
+
+/** A placeholder that takes its look (text) or place (a picture without a frame of its own)
+ * from its layout; a chart or table always has its own frame (`p:xfrm`). */
+function fromLayout(e: SlideElement): boolean {
+  const xml = patchedElementXml(e)
+  return (
+    /<p:ph\b/.test(xml) && (e.type === 'text' || e.type === 'shape' || !/<(?:a|p):xfrm\b/.test(xml))
+  )
 }
 
 /** Move the shape with `spid` backwards until it sits right above `below` (or at the back). */
@@ -251,16 +320,26 @@ function graphic(el: CanvasElement): unknown {
 
 /**
  * Whether the layout of new slide `index` draws the page's master graphics: they are
- * those the master draws on a slide of the original on that layout. A slide pasted from
+ * those the master draws on a slide of the original on that layout (with none, those of
+ * the master and layout pages as opened, as New Slide gives them). A slide pasted from
  * another deck (Keep Source Formatting), or one whose graphics were hidden, does not fit.
  */
-function mastersFit(opened: OpenedPptx, index: number, page: Page, base: PptxBase): boolean {
+function mastersFit(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  page: Page,
+  base: PptxBase,
+): boolean {
   const slide = opened.deck.slides[index]!
   const key = (p: Page, drawn: (el: CanvasElement) => boolean) =>
     canonical(p.elements.filter((el) => el.master && drawn(el)).map(graphic))
   const want = key(page, () => true)
+  const layoutNow = new Map(doc.pages.map((p) => [p.id, p.layout]))
   let compared = false
   for (const p of base.snapshot.pages) {
+    // a slide this save moves to another layout does not show what that layout draws
+    if (layoutNow.get(p.id) !== p.layout) continue
     const from = base.source.pages[p.id]
     const other = from && opened.deck.slides.find((s) => s.path === from.slide)
     if (!other || other.masterSpHidden) continue
@@ -269,8 +348,12 @@ function mastersFit(opened: OpenedPptx, index: number, page: Page, base: PptxBas
     if (key(p, (el) => from.elements[el.id] === 'decoration') === want) return true
     compared = true
   }
-  // no slide on this layout to compare with: only no graphics fit a layout that has none
-  return !compared && want === '[]' && !slide.decorations?.length
+  if (compared) return false
+  // no slide on this layout to compare with: what the master and the layout draw, as the
+  // deck was opened (Slide Master view's pages); else no graphics fit a layout that has none
+  const drawn = masterGraphicsFor({ ...base.snapshot, pages: [] }, slide.layoutPath ?? '')
+  if (drawn) return canonical(drawn.map(graphic)) === want
+  return want === '[]' && !slide.decorations?.length
 }
 
 /** Write a page that has no slide to keep from scratch, as the export does. Returns what
@@ -284,7 +367,7 @@ async function writeNewPage(
   load: LoadImage,
   notice: ExportNotice[],
 ): Promise<{ written: Written; fits: boolean }> {
-  // a new slide may bring the shapes of the slide it was inserted after: start empty
+  // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
   background(opened, opened.deck.slides[index]!, page.background)
@@ -293,10 +376,15 @@ async function writeNewPage(
   const pages = doc.pages.map((p) => p.id)
   // master graphics that are this layout's stay the master's: the new slide shows them;
   // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
-  const fits = mastersFit(opened, index, page, base)
+  const fits = mastersFit(opened, index, doc, page, base)
   if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
-  const written = await writeElements(opened, index, own, load, notice, pages)
+  // on its own layout, its placeholders are that layout's
+  const slots =
+    opened.deck.slides[index]!.layoutPath === page.layout
+      ? placeholderSlots(opened, index, page)
+      : undefined
+  const written = await writeElements(opened, index, own, load, notice, pages, slots)
   writeLinks(opened, index, doc, written)
   const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
   if (animated.length) writeTiming(opened, index, animated, notice)
@@ -318,7 +406,8 @@ export async function savePptxOnto(
   const opened = await openPptx(base.bytes)
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
-  arrangeSlides(opened, doc, base)
+  const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+  arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -361,6 +450,23 @@ export async function savePptxOnto(
         m,
       ]),
     )
+    // Change Layout: the slide goes on the page's new layout, and its placeholders that
+    // would take their look or place from it are written again as the page has them
+    const relaid =
+      !!page.layout &&
+      page.layout !== old.layout &&
+      layouts.has(page.layout) &&
+      relinkLayout(opened, index, page.layout)
+    const onLayout = new Set(
+      relaid ? opened.deck.slides[index]!.elements.filter(fromLayout).map(elementSpid) : [],
+    )
+    // a placeholder written again on a slide on the page's layout is that layout's
+    const slots =
+      opened.deck.slides[index]!.layoutPath === page.layout
+        ? placeholderSlots(opened, index, page)
+        : undefined
+    const stays = (mapped: PptxSource['pages'][string]['elements'][string] | undefined) =>
+      !Array.isArray(mapped) || !mapped.some((spid) => onLayout.has(spid))
     const kept = new Set<string>()
     /** the children of kept groups: their shape ids in the group */
     const children: Record<string, number[]> = {}
@@ -380,6 +486,7 @@ export async function savePptxOnto(
     for (const el of page.elements) {
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
+      if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
       // a picture only moved, resized or turned, or a group only moved or turned, keeps
       // its original (a chart, an OLE object, an SVG keep what they are): its frame is
@@ -417,9 +524,10 @@ export async function savePptxOnto(
           if (ids) children[c.id] = ids
         }
     if (Object.keys(children).length) entry.children = children
-    const decorationsChanged = old.elements.some(
-      (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
-    )
+    // master graphics that are not the new layout's are the slide's own from now on
+    const decorationsChanged =
+      (relaid && !mastersFit(opened, index, doc, page, base)) ||
+      old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
       for (const spid of spids) {
@@ -475,6 +583,7 @@ export async function savePptxOnto(
         load,
         notice,
         doc.pages.map((p) => p.id),
+        slots,
       )
       // An incomplete replacement keeps the original, including all group children.
       // Remove any children already written before a picture failed to load.
