@@ -112,6 +112,56 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
+## Render
+
+Every editor's catalog has a read tool `render` that returns pictures of the open
+document for the model to look at (layout, overflow, overlap, colours, what the user
+sees). It is a normal catalog entry with `effect: 'read'` (also offered on read-only
+documents and in Slide Master view), its input has the shared `scale` (0.25 to 2, a
+multiplier on the default long side of 1,568 px), and its result carries the
+pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-results)).
+The name matches the MCP server's `render` (which renders a PDF file on disk); the
+helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
+`renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
+`svgCanvas`). Each editor's renderer is the one its exports use; every executor is
+its own file.
+
+| Editor                    | Input                                                                  | Drawn by                                                                                                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design, Web & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                              |
+| PDF                       | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                |
+| Docs                      | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                               |
+| Sheets                    | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it; `range`/`print`: the Print/Export PDF frame (`preparePrintFrame`), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`)                             |
+| Code & Text               | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`) |
+
+Pages outside the document, more than four pages, a malformed range or a scale out of
+range are refused with `invalid` and a short message; a hidden Code preview or a grid
+that is not on screen answer `unsupported`. Rendering never changes the document.
+
+- `render pictures default to a 1568 px long side, scaled by the scale input`
+- `render pages are bounded, in range and numbered as the editor numbers them`
+- `render is a read tool with the shared scale input`
+- `render draws the current slide at the default size`,
+  `render draws the listed pages at the asked scale`,
+  `render rejects pages that do not exist and scales out of range`,
+  `render stays available in Slide Master view, where edits are refused`
+- `PDF render draws the listed pages with PDFium at the default size`,
+  `PDF render defaults to the page in view and refuses pages outside the document`
+- `Docs render opens the page preview for the pages and closes it again`,
+  `Docs render leaves an open preview open and refuses pages it does not have`
+- `Sheets render lays a range out as it prints and returns its pages`,
+  `Sheets render returns the first four printed pages and says how many there are`,
+  `Sheets render refuses a malformed range and a grid that is not on screen`
+- `text render is offered only for a file type with a preview`,
+  `text render draws the preview frame in view`,
+  `text render draws an SVG preview at its own size`
+- Browser (`e2e/web/agent-render.spec.ts`, mocked provider; the picture in the
+  provider request is decoded and must have ink): `render shows the AI a slide`,
+  `render shows the AI a PDF page drawn by PDFium`, `render shows the AI the visible grid`,
+  `render shows the AI a range laid out as printed`,
+  `render shows the AI Docs pages from the page preview`,
+  `render shows the AI a Markdown preview`
+
 ## Acceptance
 
 - `the MCP server lists the same tools as the in-app catalog`

@@ -65,6 +65,14 @@ needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has
 `openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
 
+## Render
+
+`render {pages?, scale?}` draws one-based pages of the pagination preview with the
+PDF export's page-picture pipeline (`sheetPictures` in `web/pdf-export/render.ts`),
+text included. A closed preview opens for the render and closes again; the mount
+passes the preview switch as `DocsAgentOptions.pagePreview`. See
+[agent-editors.md](agent-editors.md#render).
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext

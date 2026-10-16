@@ -63,6 +63,13 @@ its own successful edit. An asynchronous document operation also checks page
 revisions before committing: later manual edits are retained and the AI tool
 reports that the document changed and should be read again.
 
+## Render
+
+`render {pages?, scale?}` draws one-based pages (default: the page in view) with
+PDFium as the viewer does, annotations and form fields included, and returns them as
+images. It is a read tool that needs the copy permission, like `pdf_read_pages`. See
+[agent-editors.md](agent-editors.md#render).
+
 ## Protected sources and bounds
 
 - Edits use the manual operations, so a signed source is saved incrementally and
