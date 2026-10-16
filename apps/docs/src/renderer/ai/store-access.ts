@@ -236,13 +236,19 @@ function accesses(
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
       ...(getTrackMode
-        ? { trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) } }
+        ? {
+            trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) },
+          }
         : {}),
       // the Design tab's Page Color and Themes menus, by their English names
       design: {
         pageColor: () => file.pageColor,
         themes: () =>
-          THEME_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts, colors: p.colors })),
+          THEME_PRESETS.map((p) => ({
+            name: translate('en', p.nameKey),
+            fonts: p.fonts,
+            colors: p.colors,
+          })),
         fontPresets: () =>
           THEME_FONT_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts })),
         colorPresets: () =>

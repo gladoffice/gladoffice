@@ -166,10 +166,14 @@ describe('pictures', () => {
       imageFlipV: false,
       imageWrap: 'square-left',
     })
-    await f.ops([{ op: 'setImageProperties', target: { blockIndexes: [1] }, rotation: 0, wrap: 'inline' }])
+    await f.ops([
+      { op: 'setImageProperties', target: { blockIndexes: [1] }, rotation: 0, wrap: 'inline' },
+    ])
     expect(f.editor.state.doc.child(1).attrs).toMatchObject({ imageRotDeg: null, imageWrap: null })
     for (const bad of [{ rotation: 360 }, { wrap: 'toString' }, { flipV: 'yes' }]) {
-      const refused = await f.ops([{ op: 'setImageProperties', target: { nodeType: 'image' }, ...bad }])
+      const refused = await f.ops([
+        { op: 'setImageProperties', target: { nodeType: 'image' }, ...bad },
+      ])
       expect(refused.isError).toBe(true)
     }
     expect(await f.undo()).toBe('undone')
@@ -179,16 +183,22 @@ describe('pictures', () => {
   it('replace_picture swaps the bytes of an opened picture from a run attachment', async () => {
     decodeImagesAs({ width: 40, height: 10 })
     const resolveAttachment = vi.fn(async () => ({ dataUrl: PNG }))
-    const f = fixture([paragraph('Intro'), picture({ imageWrap: 'behind' })], { resolveAttachment }, [
-      'new',
-    ])
+    const f = fixture(
+      [paragraph('Intro'), picture({ imageWrap: 'behind' })],
+      { resolveAttachment },
+      ['new'],
+    )
     expect(await f.tools()).toEqual(expect.arrayContaining(['replace_picture', 'crop_picture']))
     const before = f.editor.getJSON()
     const notPicture = await f.call('replace_picture', { blockIndex: 0, url: 'attachment:new' })
     expect(notPicture).toMatchObject({ isError: true, output: 'block 0 is not a picture' })
     const outside = await f.adapter.surface.execute({
       runId: 'run',
-      call: { id: 'x', name: 'replace_picture', input: { blockIndex: 1, url: 'https://a.invalid/p.png' } },
+      call: {
+        id: 'x',
+        name: 'replace_picture',
+        input: { blockIndex: 1, url: 'https://a.invalid/p.png' },
+      },
     })
     expect(outside).toMatchObject({ ok: false, code: 'forbidden' })
     const done = await f.call('replace_picture', { blockIndex: 1, url: 'attachment:new' })
@@ -216,7 +226,9 @@ describe('pictures', () => {
     const f = fixture([picture({ docxIndex: null, genImage: { base64: 'x', mime: 'image/png' } })])
     const before = f.editor.getJSON()
     expect((await f.call('crop_picture', { blockIndex: 0, left: 1 })).isError).toBe(true)
-    expect((await f.call('crop_picture', { blockIndex: 0 })).output).toBe('give at least one side to cut')
+    expect((await f.call('crop_picture', { blockIndex: 0 })).output).toBe(
+      'give at least one side to cut',
+    )
     const done = await f.call('crop_picture', { blockIndex: 0, left: 0.25, bottom: 0.5 })
     expect(done.mutated).toBe(true)
     expect(drawImage).toHaveBeenCalledWith(expect.anything(), 10, 0, 30, 10, 0, 0, 30, 10)
@@ -237,10 +249,19 @@ describe('links', () => {
   }
 
   it('setLink adds, retargets and removes links like the link dialog, and Undo run restores', async () => {
-    const f = fixture([paragraph('Visit GladOffice today.'), paragraph('Mail us or visit GladOffice.')])
+    const f = fixture([
+      paragraph('Visit GladOffice today.'),
+      paragraph('Mail us or visit GladOffice.'),
+    ])
     const before = f.editor.getJSON()
     const added = await f.ops([
-      { op: 'setLink', text: 'GladOffice', occurrence: 1, url: 'https://gladoffice.com', tooltip: 'Home' },
+      {
+        op: 'setLink',
+        text: 'GladOffice',
+        occurrence: 1,
+        url: 'https://gladoffice.com',
+        tooltip: 'Home',
+      },
     ])
     expect(added.isError).toBeUndefined()
     expect(links(f.editor)).toEqual([
@@ -249,7 +270,12 @@ describe('links', () => {
     ])
     await f.ops([{ op: 'setLink', text: 'Mail us', url: 'mailto:hi@gladoffice.com' }])
     await f.ops([
-      { op: 'setLink', linkedTo: 'https://gladoffice.com', url: '#Top', target: { blockIndexes: [1] } },
+      {
+        op: 'setLink',
+        linkedTo: 'https://gladoffice.com',
+        url: '#Top',
+        target: { blockIndexes: [1] },
+      },
     ])
     expect(links(f.editor)).toEqual([
       { text: 'GladOffice', href: 'https://gladoffice.com', tooltip: 'Home' },
@@ -288,7 +314,9 @@ describe('table layout', () => {
     const f = fixture([grid(), paragraph('After')])
     const before = f.editor.getJSON()
     const target = { nodeType: 'table' }
-    expect((await f.ops([{ op: 'setTableLayout', target, autoFit: 'window' }])).isError).toBeUndefined()
+    expect(
+      (await f.ops([{ op: 'setTableLayout', target, autoFit: 'window' }])).isError,
+    ).toBeUndefined()
     expect(f.editor.state.doc.child(0).attrs).toMatchObject({ tblAutoFit: 'window', widthPct: 100 })
     await f.ops([{ op: 'setTableLayout', target, autoFit: 'fixed', distributeColumns: true }])
     const widths: number[] = []
@@ -299,7 +327,11 @@ describe('table layout', () => {
     expect(rowAttrs(f.editor, 'repeatHeader')).toEqual([true, true, false, false])
     await f.ops([{ op: 'setTableLayout', target, repeatHeaderRows: 1 }])
     expect(rowAttrs(f.editor, 'repeatHeader')).toEqual([true, false, false, false])
-    for (const bad of [{ autoFit: 'wide' }, { columns: { from: 0, to: 1 } }, { repeatHeaderRows: 9 }])
+    for (const bad of [
+      { autoFit: 'wide' },
+      { columns: { from: 0, to: 1 } },
+      { repeatHeaderRows: 9 },
+    ])
       expect((await f.ops([{ op: 'setTableLayout', target, ...bad }])).isError).toBe(true)
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)
@@ -344,7 +376,9 @@ describe('table layout', () => {
     expect(types.slice(0, 3)).toEqual(['docTable', 'docParagraph', 'docTable'])
     expect(f.editor.state.doc.child(0).childCount).toBe(2)
     expect(f.editor.state.doc.child(2).firstChild!.textContent).toBe('Pear34')
-    expect((await f.ops([{ op: 'splitTable', target: { blockIndexes: [0] }, row: 0 }])).isError).toBe(true)
+    expect(
+      (await f.ops([{ op: 'splitTable', target: { blockIndexes: [0] }, row: 0 }])).isError,
+    ).toBe(true)
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)
   })
@@ -371,9 +405,9 @@ describe('changeCase', () => {
     expect(f.editor.state.doc.child(2).textContent).toBe('CELL TEXT')
     await f.ops([{ op: 'changeCase', target: { blockIndexes: [1] }, mode: 'title' }])
     expect(f.editor.state.doc.child(1).textContent).toBe('Second Line Here')
-    expect((await f.ops([{ op: 'changeCase', target: { blockIndexes: [1] }, mode: 'shout' }])).isError).toBe(
-      true,
-    )
+    expect(
+      (await f.ops([{ op: 'changeCase', target: { blockIndexes: [1] }, mode: 'shout' }])).isError,
+    ).toBe(true)
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)
   })
@@ -381,11 +415,21 @@ describe('changeCase', () => {
   it('a partial selection changes only the selected characters', async () => {
     const f = fixture([paragraph('keep this lower')])
     f.editor.commands.setTextSelection({ from: 6, to: 10 })
-    value(await f.adapter.surface.beginRun({ runId: 'sel', attachmentIds: [], selectionId: value(f.adapter.captureSelection()).id }))
+    value(
+      await f.adapter.surface.beginRun({
+        runId: 'sel',
+        attachmentIds: [],
+        selectionId: value(f.adapter.captureSelection()).id,
+      }),
+    )
     const result = value(
       await f.adapter.surface.execute({
         runId: 'sel',
-        call: { id: 'c', name: 'apply_ops', input: { ops: [{ op: 'changeCase', target: { scope: 'selection' }, mode: 'upper' }] } },
+        call: {
+          id: 'c',
+          name: 'apply_ops',
+          input: { ops: [{ op: 'changeCase', target: { scope: 'selection' }, mode: 'upper' }] },
+        },
       }),
     )
     expect(result.isError).toBeUndefined()
@@ -397,7 +441,11 @@ describe('insert_break', () => {
   it('runs the Breaks commands at a spot in a paragraph, and Undo run restores', async () => {
     const f = fixture([paragraph('First part. Second part.'), paragraph('Column one. Column two.')])
     const before = f.editor.getJSON()
-    const page = await f.call('insert_break', { blockIndex: 0, kind: 'page', afterText: 'First part.' })
+    const page = await f.call('insert_break', {
+      blockIndex: 0,
+      kind: 'page',
+      afterText: 'First part.',
+    })
     expect(page.isError).toBeUndefined()
     expect(f.editor.state.doc.child(0).textContent).toBe('First part.')
     expect(f.editor.state.doc.child(1).textContent).toBe(' Second part.')
@@ -423,8 +471,13 @@ describe('drop cap', () => {
   it('setParagraphFormat dropCap stores what Insert › Drop Cap stores', async () => {
     const f = fixture([paragraph('Once upon a time.')])
     const before = f.editor.getJSON()
-    await f.ops([{ op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: { type: 'drop' } }])
-    expect(JSON.parse(f.editor.state.doc.child(0).attrs.dropCap)).toEqual({ type: 'drop', lines: 3 })
+    await f.ops([
+      { op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: { type: 'drop' } },
+    ])
+    expect(JSON.parse(f.editor.state.doc.child(0).attrs.dropCap)).toEqual({
+      type: 'drop',
+      lines: 3,
+    })
     await f.ops([{ op: 'setParagraphFormat', target: { blockIndexes: [0] }, dropCap: null }])
     expect(f.editor.state.doc.child(0).attrs.dropCap).toBeNull()
     const bad = await f.ops([

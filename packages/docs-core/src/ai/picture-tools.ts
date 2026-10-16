@@ -43,7 +43,11 @@ export function pictureBlock(
   doc: PmNode,
   blockIndex: unknown,
 ): { node: PmNode; pos: number } | { error: string } {
-  if (!Number.isInteger(blockIndex) || Number(blockIndex) < 0 || Number(blockIndex) >= doc.childCount)
+  if (
+    !Number.isInteger(blockIndex) ||
+    Number(blockIndex) < 0 ||
+    Number(blockIndex) >= doc.childCount
+  )
     return {
       error: `blockIndex must be 0-${doc.childCount - 1}; call get_document_context for fresh indexes`,
     }
@@ -56,7 +60,9 @@ export function pictureBlock(
 }
 
 /** The kept part of the picture as crop-dialog fractions, or a validation error. */
-export function resolveCrop(input: Record<string, unknown>): { crop: CropRect } | { error: string } {
+export function resolveCrop(
+  input: Record<string, unknown>,
+): { crop: CropRect } | { error: string } {
   const side = (key: 'left' | 'top' | 'right' | 'bottom'): number | null => {
     const value = input[key]
     if (value === undefined) return 0

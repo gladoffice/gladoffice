@@ -262,7 +262,8 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
       },
       pageBorder: {
         type: 'boolean',
-        description: 'Design › Page Borders: true = a single-line box around every page, false = none',
+        description:
+          'Design › Page Borders: true = a single-line box around every page, false = none',
       },
       pageNumberStart: {
         type: ['integer', 'null'],

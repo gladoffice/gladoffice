@@ -382,7 +382,8 @@ function validateParagraphFields(op: Op, where: string): string | null {
       !d ||
       typeof d !== 'object' ||
       (d.type !== 'drop' && d.type !== 'margin') ||
-      (d.lines !== undefined && !(Number.isInteger(d.lines) && Number(d.lines) >= 1 && Number(d.lines) <= 10))
+      (d.lines !== undefined &&
+        !(Number.isInteger(d.lines) && Number(d.lines) >= 1 && Number(d.lines) <= 10))
     )
       return `${where}: dropCap must be { type: "drop"|"margin", lines?: 1-10 } or null`
   }
@@ -673,8 +674,7 @@ function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else if (k === 'dropCap') {
       const d = op.dropCap as { type: string; lines?: number } | null
       patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
-    }
-    else patch[k] = op[k] ?? null
+    } else patch[k] = op[k] ?? null
   }
   return applyParagraphPatch(env, op, patch)
 }
@@ -971,7 +971,11 @@ function runSetLink(op: Op, env: RunEnv): OpResult {
           if (!child.isText || !child.text) return
           if (child.marks.some((m) => m.type.name === 'del')) return
           const hay = matchCase ? child.text : child.text.toLowerCase()
-          for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + needle.length)) {
+          for (
+            let at = hay.indexOf(needle);
+            at !== -1;
+            at = hay.indexOf(needle, at + needle.length)
+          ) {
             const from = contentFrom + offset + at
             if (inside(from, from + needle.length))
               found.push({ from, to: from + needle.length, tooltip: null })
@@ -983,14 +987,17 @@ function runSetLink(op: Op, env: RunEnv): OpResult {
         if (from < to) found.push({ from, to, tooltip: null })
       }
       const picked =
-        op.occurrence === undefined ? found : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
+        op.occurrence === undefined
+          ? found
+          : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
       if (picked.length) touched.add(b.index)
       ranges.push(...picked)
     }
   }
   for (const range of ranges) {
     if (href) {
-      const tooltip = op.tooltip === undefined ? range.tooltip : ((op.tooltip as string | null) ?? null)
+      const tooltip =
+        op.tooltip === undefined ? range.tooltip : ((op.tooltip as string | null) ?? null)
       tr.addMark(range.from, range.to, linkType.create({ href, rId: null, tooltip }))
     } else {
       // Remove Link takes the whole link run the match sits in
@@ -1280,7 +1287,10 @@ register({
       return `${where}: give text, linkedTo or a target`
     if (op.matchCase !== undefined && typeof op.matchCase !== 'boolean')
       return `${where}: matchCase must be a boolean`
-    if (op.occurrence !== undefined && !(Number.isInteger(op.occurrence) && Number(op.occurrence) >= 1))
+    if (
+      op.occurrence !== undefined &&
+      !(Number.isInteger(op.occurrence) && Number(op.occurrence) >= 1)
+    )
       return `${where}: occurrence must be a positive integer`
     if (op.tooltip !== undefined && op.tooltip !== null && typeof op.tooltip !== 'string')
       return `${where}: tooltip must be a string or null`
@@ -1300,7 +1310,8 @@ register({
   validate(op, where) {
     const shape = validateShape(op, this, where)
     if (shape) return shape
-    if (!CASE_MODES.includes(String(op.mode))) return `${where}: mode must be one of ${CASE_MODES.join(', ')}`
+    if (!CASE_MODES.includes(String(op.mode)))
+      return `${where}: mode must be one of ${CASE_MODES.join(', ')}`
     return null
   },
   apply: runChangeCase,
@@ -1443,7 +1454,8 @@ register({
       return `${where}: rotation must be whole degrees from 0 to 359`
     }
     for (const k of ['flipH', 'flipV'] as const) {
-      if (op[k] !== undefined && typeof op[k] !== 'boolean') return `${where}: ${k} must be a boolean`
+      if (op[k] !== undefined && typeof op[k] !== 'boolean')
+        return `${where}: ${k} must be a boolean`
     }
     if (op.wrap !== undefined && !Object.hasOwn(PICTURE_WRAPS, String(op.wrap))) {
       return `${where}: wrap must be one of ${Object.keys(PICTURE_WRAPS).join(', ')}`

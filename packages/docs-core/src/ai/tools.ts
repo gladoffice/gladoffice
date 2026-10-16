@@ -8,12 +8,7 @@ import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
 import { FIND_TEXT_TOOL, findText } from './find-tool'
-import {
-  CROP_PICTURE_TOOL,
-  REPLACE_PICTURE_TOOL,
-  pictureBlock,
-  resolveCrop,
-} from './picture-tools'
+import { CROP_PICTURE_TOOL, REPLACE_PICTURE_TOOL, pictureBlock, resolveCrop } from './picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
 import { BREAK_KINDS, INSERT_BREAK_TOOL, runBreakCommand, type BreakKind } from './break-tool'
 import { SET_DESIGN_TOOL, setDesign, type AiDesignAccess } from './design-tool'
@@ -1876,11 +1871,15 @@ function executeSyncTool(
     case 'insert_break': {
       const summary = t('aiSumInsertBreak')
       const kind = call.input.kind as BreakKind
-      if (!BREAK_KINDS.includes(kind)) return fail(summary, `kind must be one of ${BREAK_KINDS.join(', ')}`)
+      if (!BREAK_KINDS.includes(kind))
+        return fail(summary, `kind must be one of ${BREAK_KINDS.join(', ')}`)
       const index = Number(call.input.blockIndex)
       const block = Number.isInteger(index) ? editor.state.doc.maybeChild(index) : null
       if (block?.type.name === 'docProtected')
-        return fail(summary, `block ${index} is protected content (a picture, field or chart); a break cannot go inside it`)
+        return fail(
+          summary,
+          `block ${index} is protected content (a picture, field or chart); a break cannot go inside it`,
+        )
       const afterText =
         call.input.afterText === undefined || call.input.afterText === null
           ? undefined
@@ -1968,7 +1967,9 @@ function executeSyncTool(
               contentWidthPx: (blockIndex: number) => {
                 const sections = pageSetup.list()
                 const s = sections[sectionIndexOfBlock(sections, blockIndex)]
-                return s ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15 : null
+                return s
+                  ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15
+                  : null
               },
             }
           : {}),
@@ -2001,7 +2002,11 @@ function executeSyncTool(
 }
 
 /** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
-function withTrackRecorder(editor: Editor, track: AiTrack | undefined, run: () => boolean): boolean {
+function withTrackRecorder(
+  editor: Editor,
+  track: AiTrack | undefined,
+  run: () => boolean,
+): boolean {
   const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
   if (!track || !storage) return run()
   const prev = { enabled: storage.enabled, author: storage.author }

@@ -39,7 +39,9 @@ function pick<T extends { name: string }>(
 ): T | string {
   const name = typeof value === 'string' ? value.trim().toLowerCase() : ''
   const hit = list.find((entry) => entry.name.toLowerCase() === name)
-  return hit ?? `unknown ${field} "${String(value)}"; available: ${list.map((e) => e.name).join(', ')}`
+  return (
+    hit ?? `unknown ${field} "${String(value)}"; available: ${list.map((e) => e.name).join(', ')}`
+  )
 }
 
 export function setDesign(
@@ -57,7 +59,10 @@ export function setDesign(
     }
     done.push(patch.pageColor ? `page color #${patch.pageColor}` : 'no page color')
   }
-  if (input.theme !== undefined && (input.themeFonts !== undefined || input.themeColors !== undefined))
+  if (
+    input.theme !== undefined &&
+    (input.themeFonts !== undefined || input.themeColors !== undefined)
+  )
     return { error: 'give theme, or themeFonts / themeColors, not both' }
   if (input.theme !== undefined) {
     const theme = pick(access.themes(), input.theme, 'theme')
@@ -70,7 +75,9 @@ export function setDesign(
     const fonts = pick(access.fontPresets(), input.themeFonts, 'themeFonts')
     if (typeof fonts === 'string') return { error: fonts }
     patch.fonts = fonts.fonts
-    done.push(`theme fonts ${fonts.name} (headings ${fonts.fonts.major}, body ${fonts.fonts.minor})`)
+    done.push(
+      `theme fonts ${fonts.name} (headings ${fonts.fonts.major}, body ${fonts.fonts.minor})`,
+    )
   }
   if (input.themeColors !== undefined) {
     const colors = pick(access.colorPresets(), input.themeColors, 'themeColors')

@@ -19,7 +19,12 @@ import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
-import { setCellProps, setCellTextDirection, setRowProps, splitTableAtSelection } from '../editor/table-ops'
+import {
+  setCellProps,
+  setCellTextDirection,
+  setRowProps,
+  splitTableAtSelection,
+} from '../editor/table-ops'
 
 /**
  * Structural table ops: rows, columns, merges, cell formatting and the table
@@ -683,12 +688,22 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       table.forEach((row, _offset, i) => {
         if (row.attrs.repeatHeader) lastOn = i
       })
-      const rows = (top: number, bottom: number): Rect => ({ left: 0, right: map.width, top, bottom })
+      const rows = (top: number, bottom: number): Rect => ({
+        left: 0,
+        right: map.width,
+        top,
+        bottom,
+      })
       let allOn = true
       for (let i = 0; i < n; i++) if (!table.child(i).attrs.repeatHeader) allOn = false
       // the attrs Repeat Header Rows writes, on contiguous rows from the top
       if (n > 0 && !allOn)
-        changed += +runCellCommand(env, pos, rows(0, n), setRowProps({ repeatHeader: true, repeatHeaderEdited: true }))
+        changed += +runCellCommand(
+          env,
+          pos,
+          rows(0, n),
+          setRowProps({ repeatHeader: true, repeatHeaderEdited: true }),
+        )
       if (lastOn >= n)
         changed += +runCellCommand(
           env,
@@ -880,7 +895,10 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         }
         if (op.margins !== undefined && op.margins !== null) {
           const m = op.margins as Record<string, unknown>
-          if (typeof m !== 'object' || MARGIN_SIDES.some((side) => !Number.isFinite(parseMargin(m[side]))))
+          if (
+            typeof m !== 'object' ||
+            MARGIN_SIDES.some((side) => !Number.isFinite(parseMargin(m[side])))
+          )
             return `${where}: margins must give top, right, bottom and left as twips (0 allowed) or lengths like "0.2cm"`
           const extra = Object.keys(m).filter((k) => !MARGIN_SIDES.includes(k as never))
           if (extra.length) return `${where}: unknown margins side(s) ${extra.join(', ')}`
@@ -937,7 +955,8 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
           return `${where}: distributeColumns must be true`
         if (op.columns !== undefined) {
           const c = op.columns as { from?: unknown; to?: unknown } | null
-          if (op.distributeColumns !== true) return `${where}: columns needs distributeColumns: true`
+          if (op.distributeColumns !== true)
+            return `${where}: columns needs distributeColumns: true`
           if (!c || !isInt(c.from) || !isInt(c.to) || Number(c.to) <= Number(c.from))
             return `${where}: columns must be { from, to } with 0 <= from < to`
         }
