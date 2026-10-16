@@ -74,21 +74,35 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
 /** Formats written as text that only their own editor reads: never plain text to rename. */
 const textFormats = new Set(['rtf', 'glad', 'gladoffice'])
 /** Other spellings of a format's extension, accepted where the format's own is required. */
-const spellings: Record<string, string[]> = { jpg: ['jpeg'], jpeg: ['jpg'] }
+const spellings: Record<string, string[]> = {
+  jpg: ['jpeg'],
+  jpeg: ['jpg'],
+  html: ['htm'],
+  htm: ['html'],
+  md: ['markdown'],
+  markdown: ['md'],
+}
 
 function extensionOf(name: string): string {
   return name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
 }
 
+/** A file's own extension and its other spellings; none for a name without one. */
+function ownExtensions(name: string): string[] | undefined {
+  const own = extensionOf(name)
+  return own ? [own, ...(spellings[own] ?? [])] : undefined
+}
+
 /**
- * The extensions a picked name must end in: the chosen format's, else the file's own.
- * Plain text may take any name; RTF stays a document and a design (JSON text) a design.
+ * The extensions a saved file's picked name must end in: the chosen format's, else the
+ * file's own. Plain text may take any name; RTF stays a document and a design (JSON
+ * text) a design.
  */
 function requiredExtensions(file: OfficeFile, extensions?: string[]): string[] | undefined {
   if (extensions) return extensions
   const own = extensionOf(file.name)
-  if (!own || (!textFormats.has(own) && isTextFile(file.bytes))) return undefined
-  return [own, ...(spellings[own] ?? [])]
+  if (own && !textFormats.has(own) && isTextFile(file.bytes)) return undefined
+  return ownExtensions(file.name)
 }
 
 /** Renaming encoded bytes is not a conversion: refused before any writer is opened. */
@@ -280,8 +294,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   /** An export (a PNG, a zip…): written where the user picks, or downloaded; never a recent file. */
   async function exportFile(file: OfficeFile): Promise<SaveResult['method']> {
     if (pickers().showSaveFilePicker) {
-      // the same rule as a save: an export is a format, not a name the user may change
-      const required = requiredExtensions(file)
+      // an export is a format the user chose, plain text too: its name keeps the extension
+      const required = ownExtensions(file.name)
       const handle = await chooseTarget(file.name, 'Export file', required)
       checkExtension(handle.name, required, 'Export file')
       await writeTarget(handle, file.bytes)

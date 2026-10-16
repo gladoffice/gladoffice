@@ -266,7 +266,7 @@ never shows a download bar`.
     - `rejects a .glad design saved under a .pdf name before opening a writer`
     - `lets plain text take another extension`
 
-    Exports follow the same rule (below).
+    Exports follow the same rule without the plain-text exception (below).
 - **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
   editor prints with its own dialog or page, never the shell page. An editor mounted
   in the shell page gets it as an `gladoffice-print-request` event on its own container.
@@ -311,14 +311,17 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     `a page editor export under a wrong extension rejects with the shell’s text`.
   - Renaming is not converting, as for a save: the picker offers only the export's
     format, and a picked name must end in the export's own extension (any case; `.jpg`
-    and `.jpeg` are one format), or the export fails with the save's `wrong-extension`
-    error before anything is written. A plain-text export (HTML, Markdown, CSV, SVG…)
-    may take any name, a design (`.glad`) never. A download keeps the export's own
-    name. Tests:
+    and `.jpeg`, `.html` and `.htm`, `.md` and `.markdown` are one format each), or the
+    export fails with the save's `wrong-extension` error before anything is written.
+    An export is a format the user chose, so this holds for plain text too (CSV, HTML,
+    Markdown, SVG…): only Save lets plain text take any name. A download keeps the
+    export's own name. Tests:
     - `rejects a PDF exported under another extension before opening a writer`
     - `rejects a design exported under another extension before opening a writer`
+    - `rejects a CSV exported under another extension, though it is plain text`
+    - `rejects an HTML page exported under another extension, though it is plain text`
     - `exports under the format’s own extension in any case, and either spelling of JPEG`
-    - `lets a plain-text export take another extension, as a save does`
+    - `exports plain text under either spelling of its extension`
   - An export never becomes a recent file, never changes the tab's file or name and
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live

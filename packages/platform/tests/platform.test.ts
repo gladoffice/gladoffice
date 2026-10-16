@@ -368,21 +368,60 @@ describe('browser platform', () => {
     }
   })
 
-  it('lets a plain-text export take another extension, as a save does', async () => {
+  it.each([
+    ['a CSV', 'data.csv', 'text/csv', 'data.xlsx', 'csv', ['.csv']],
+    ['an HTML page', 'page.html', 'text/html', 'page.docx', 'html', ['.html', '.htm']],
+    ['a Markdown file', 'notes.md', 'text/markdown', 'notes.txt', 'md', ['.md', '.markdown']],
+    ['an SVG', 'logo.svg', 'image/svg+xml', 'logo.png', 'svg', ['.svg']],
+  ])(
+    'rejects %s exported under another extension, though it is plain text',
+    async (_, from, mimeType, to, extension, accepted) => {
+      const { storage } = fixture()
+      const { handle, writer } = mockHandle(to)
+      const picker = vi.fn(async () => handle)
+      const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+      // an export is a format the user chose: only Save lets plain text take any name
+      const exported = {
+        id: 'x',
+        name: from,
+        bytes: new TextEncoder().encode('a,b\n'),
+        mimeType,
+        lastModified: 1,
+      }
+      await expect(platform.files.export(exported)).rejects.toMatchObject({
+        code: 'wrong-extension',
+        params: { extension },
+      })
+      expect(picker).toHaveBeenCalledWith({
+        suggestedName: from,
+        types: [{ description: 'Files', accept: { [mimeType]: accepted } }],
+      })
+      expect(handle.createWritable).not.toHaveBeenCalled()
+      expect(writer.write).not.toHaveBeenCalled()
+    },
+  )
+
+  it('exports plain text under either spelling of its extension', async () => {
     const { storage } = fixture()
-    const { handle, writer } = mockHandle('page.txt')
-    const picker = vi.fn(async () => handle)
-    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
-    const html = {
-      id: 'x',
-      name: 'page.html',
-      bytes: new TextEncoder().encode('<p>Hi</p>'),
-      mimeType: 'text/html',
-      lastModified: 1,
+    for (const [from, to] of [
+      ['page.html', 'Page.HTM'],
+      ['notes.md', 'notes.markdown'],
+    ] as const) {
+      const { handle, writer } = mockHandle(to)
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => handle }),
+      })
+      const exported = {
+        id: 'x',
+        name: from,
+        bytes: new TextEncoder().encode('text'),
+        mimeType: mimeTypeForName(from),
+        lastModified: 1,
+      }
+      expect(await platform.files.export(exported)).toBe('file-system')
+      expect(writer.write).toHaveBeenCalledWith(exported.bytes)
     }
-    expect(await platform.files.export(html)).toBe('file-system')
-    expect(picker).toHaveBeenCalledWith({ suggestedName: 'page.html' })
-    expect(writer.write).toHaveBeenCalledWith(html.bytes)
   })
 
   it('does not open storage or invoke permissions during construction', () => {

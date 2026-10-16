@@ -169,7 +169,7 @@ export interface Platform {
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
-     * file. A picked name must keep the export's extension, as for a save (plain text aside).
+     * file. A picked name must keep the export's extension, plain text included.
      */
     export(file: OfficeFile): Promise<SaveResult['method']>
     get(id: string): Promise<OfficeFile | undefined>
