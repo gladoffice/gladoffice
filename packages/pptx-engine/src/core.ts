@@ -60,7 +60,13 @@ import {
   type NewTableOptions,
 } from './insert'
 import { BLANK_SLIDE_XML } from './blank'
-import { escapeXmlAttr, hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
+import {
+  attrRe,
+  escapeXmlAttr,
+  hasContentTypeDefault,
+  hasContentTypeOverride,
+  maxRelationshipIdNumber,
+} from './xml-utils'
 import { elementSpid } from './animation'
 import { stripStaleEmbeddedFonts } from './embedded-fonts'
 import { ensureCreationId, matchesElementRef } from './identity'
@@ -1253,7 +1259,7 @@ export function setElementTextAnchor(
   const val = anchor === 'middle' ? 'ctr' : anchor === 'bottom' ? 'b' : 't'
   const m = /<a:bodyPr\b[^>]*?\/?>/.exec(xml)
   if (!m) return false
-  let tag = m[0].replace(/\s+anchor="[^"]*"/, '')
+  let tag = m[0].replace(attrRe('anchor'), '')
   tag = tag.replace(/^<a:bodyPr/, `<a:bodyPr anchor="${val}"`)
   xml = xml.slice(0, m.index) + tag + xml.slice(m.index + m[0].length)
   el.dirty = el.dirtyTransform = el.dirtyFill = el.dirtyStroke = false
@@ -1321,7 +1327,7 @@ export function setElementTextBodyProps(
     : bodyXml.slice(bodyXml.indexOf('>') + 1, bodyXml.lastIndexOf('</a:bodyPr>'))
 
   const setAttr = (name: string, value: string | null) => {
-    openTag = openTag.replace(new RegExp(`\\s+${name}="[^"]*"`), '')
+    openTag = openTag.replace(attrRe(name), '')
     if (value != null) openTag = openTag.replace(/^<a:bodyPr/, `<a:bodyPr ${name}="${value}"`)
   }
 
@@ -1790,9 +1796,10 @@ export function replacePictureBytes(
   let tag = blip[0]
   // A coexisting r:link ("insert and link" pictures) would keep refreshing from
   // the old external file, so it is dropped once the embed points at new bytes
-  if (/r:embed="/.test(tag))
-    tag = tag.replace(/r:embed="[^"]*"/, `r:embed="${added.rid}"`).replace(/\s+r:link="[^"]*"/, '')
-  else if (/r:link="/.test(tag)) tag = tag.replace(/r:link="[^"]*"/, `r:embed="${added.rid}"`)
+  if (attrRe('r:embed').test(tag))
+    tag = tag.replace(attrRe('r:embed'), ` r:embed="${added.rid}"`).replace(attrRe('r:link'), '')
+  else if (attrRe('r:link').test(tag))
+    tag = tag.replace(attrRe('r:link'), ` r:embed="${added.rid}"`)
   else tag = tag.replace(/<a:blip\b/, `<a:blip r:embed="${added.rid}"`)
   xml = xml.slice(0, blip.index) + tag + xml.slice(blip.index + blip[0].length)
   // The replacement is always raster (IMAGE_MIME gate), and PowerPoint prefers a
@@ -2024,7 +2031,7 @@ function ensureDefaultContentType(archive: PackageArchive, ext: string, contentT
   const ctPath = '[Content_Types].xml'
   const ct = archive.readText(ctPath)
   if (!ct) return
-  if (new RegExp(`<Default\\s[^>]*Extension="${ext}"`, 'i').test(ct)) return
+  if (hasContentTypeDefault(ct, ext)) return
   // Insert before </Types>. indexOf('>') finds the XML declaration's closing
   // angle bracket first, so splicing there would put the Default between the
   // declaration and <Types> — outside the root element — and every OPC reader
@@ -2468,7 +2475,7 @@ export function setSlideLayout(
     if (!m[0].includes('slideLayout')) continue
     next =
       rels.slice(0, m.index) +
-      m[0].replace(/\bTarget="[^"]*"/, `Target="${escapeXmlAttr(relTarget)}"`) +
+      m[0].replace(attrRe('Target'), ` Target="${escapeXmlAttr(relTarget)}"`) +
       rels.slice(m.index! + m[0].length)
     break
   }
@@ -2962,8 +2969,8 @@ export function markChartEditable(slide: Slide, elementId: string): boolean {
   const xml = el.anchor.originalXml
   const m = /<p:cNvPr\b[^>]*\/?>/.exec(xml)
   if (!m) return false
-  const tag = m[0].includes('descr="')
-    ? m[0].replace(/descr="[^"]*"/, 'descr="aislides-chart"')
+  const tag = attrRe('descr').test(m[0])
+    ? m[0].replace(attrRe('descr'), ' descr="aislides-chart"')
     : m[0].replace(/(\/?>)$/, ' descr="aislides-chart"$1')
   el.anchor.originalXml = xml.slice(0, m.index) + tag + xml.slice(m.index + m[0].length)
   chartEl.descr = 'aislides-chart'
@@ -3549,7 +3556,7 @@ export type TableStructureOp =
 
 /** Row/column surgery is unsafe when the table has merged cells (gridSpan/rowSpan/hMerge/vMerge); refuse. */
 function tableHasMerges(xml: string): boolean {
-  return /\b(?:gridSpan|rowSpan|hMerge|vMerge)="/.test(xml)
+  return /\b(?:gridSpan|rowSpan|hMerge|vMerge)\s*=\s*["']/.test(xml)
 }
 
 /** Clear the text of every tc in a table XML fragment (keeping tcPr formatting), used when cloning a reference row/column. */
@@ -3679,14 +3686,14 @@ export type TableMergeOp =
   | { kind: 'split'; row: number; col: number }
 
 const tcAttr = (tcOpen: string, name: string): number => {
-  const m = new RegExp(`\\b${name}="(\\d+)"`).exec(tcOpen)
-  return m ? Number(m[1]) : 0
+  const m = new RegExp(`\\b${name}\\s*=\\s*(["'])(\\d+)\\1`).exec(tcOpen)
+  return m ? Number(m[2]) : 0
 }
 
 /** Change an <a:tc> open-tag attribute: val=null removes it, otherwise sets it. Returns the whole tc XML. */
 function setTcAttrXml(tcXml: string, name: string, val: number | null): string {
   return tcXml.replace(/<a:tc(\s[^>]*)?>/, (open) => {
-    const cleaned = open.replace(new RegExp(`\\s${name}="[^"]*"`), '')
+    const cleaned = open.replace(attrRe(name), '')
     if (val == null) return cleaned
     return cleaned.replace(/^<a:tc/, `<a:tc ${name}="${val}"`)
   })
@@ -3979,7 +3986,7 @@ export function setTableCellAnchor(
   const val = anchor === 'middle' ? 'ctr' : anchor === 'bottom' ? 'b' : 't'
   const tcPr = /<a:tcPr(\s[^>]*)?\/?>/.exec(tcXml)
   if (tcPr) {
-    let tag = tcPr[0].replace(/\s+anchor="[^"]*"/, '')
+    let tag = tcPr[0].replace(attrRe('anchor'), '')
     tag = tag.replace(/^<a:tcPr/, `<a:tcPr anchor="${val}"`)
     tcXml = tcXml.slice(0, tcPr.index) + tag + tcXml.slice(tcPr.index + tcPr[0].length)
   } else {

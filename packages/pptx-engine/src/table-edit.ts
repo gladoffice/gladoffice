@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Table style editing — surgically patches <a:tblPr> style attributes
  * (firstRow/bandRow/tableStyleId) and each cell's <a:tcPr> fill/borders.
@@ -7,7 +9,7 @@
  * intact. Tables are "modeled" in this app (not passthrough), so editing is allowed.
  */
 import type { Slide } from './types'
-import { escapeXmlAttr } from './xml-utils'
+import { attrRe, escapeXmlAttr } from './xml-utils'
 
 /** Table style edit parameters (engine side of the IPC EditTableStyleOp) */
 export interface TableStyleEdit {
@@ -282,8 +284,7 @@ function replaceTblPr(xml: string, newTblPr: string): string {
 
 /** Set or remove key="value" in an XML attribute string (remove: value=undefined). */
 function setAttr(attrs: string, key: string, value: string | undefined): string {
-  const re = new RegExp(`\\s${key}="[^"]*"`)
-  const cleaned = attrs.replace(re, '')
+  const cleaned = attrs.replace(attrRe(key), '')
   if (value === undefined) return cleaned
   return `${cleaned} ${key}="${escapeXmlAttr(value)}"`
 }

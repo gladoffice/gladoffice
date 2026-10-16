@@ -21,7 +21,7 @@ import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
-import { copiedSlides, copySlides } from './slideClipboard'
+import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
@@ -846,7 +846,14 @@ class EditorStore {
   /** Copy slide `i`, or the chosen slides (PowerPoint's slide-rail Copy) */
   copyPage(i?: number) {
     const pages = (i === undefined ? this.chosenPages : [i]).map((k) => this.doc.pages[k]!)
-    if (pages.length) copySlides({ pages, width: this.doc.width, height: this.doc.height })
+    if (!pages.length) return
+    copySlides({
+      pages,
+      width: this.doc.width,
+      height: this.doc.height,
+      deck: this.doc.id,
+      layouts: layoutsOf(this.doc).map(({ id, name }) => ({ id, name })),
+    })
   }
 
   /** delete the chosen slides (one undo step); the deck keeps at least one */
@@ -917,8 +924,9 @@ class EditorStore {
             ...copy.elements.filter((e) => !e.master),
           ]
         }
-        // a layout of the other deck means nothing here
-        if (!layoutsOf(d).some((l) => l.id === copy.layout)) delete copy.layout
+        const layout = pastedLayout(copy.layout, slides, d, mode)
+        if (layout) copy.layout = layout
+        else delete copy.layout
         return copy
       })
       d.pages.splice(i + 1, 0, ...pages)
@@ -1176,6 +1184,27 @@ class EditorStore {
 /** deleted slides drop out of every custom show */
 function dropFromShows(d: ArtboardDocument, gone: Set<string | undefined>) {
   for (const show of d.customShows ?? []) show.pages = show.pages.filter((id) => !gone.has(id))
+}
+
+/**
+ * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an
+ * imported deck's are its part paths, which unrelated decks share): in its own deck a
+ * slide keeps its layout; from another deck, Paste puts it on this deck's layout of the
+ * same name, and Keep Source Formatting on none, as nothing here is its layout.
+ */
+function pastedLayout(
+  id: string | undefined,
+  from: CopiedSlides,
+  d: ArtboardDocument,
+  mode: 'theme' | 'source',
+): string | undefined {
+  const ours = layoutsOf(d)
+  if (from.deck === d.id) return ours.some((l) => l.id === id) ? id : undefined
+  if (mode === 'source') return undefined
+  const name = from.layouts?.find((l) => l.id === id)?.name
+  if (name === undefined) return undefined
+  const named = ours.filter((l) => l.name === name)
+  return (named.find((l) => l.id === id) ?? named[0])?.id
 }
 
 export const editor = new EditorStore()

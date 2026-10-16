@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** XML escaping utilities (same as docx-engine's, used for patch generation). */
 
 /**
@@ -81,6 +83,29 @@ export function hasContentTypeOverride(contentTypes: string, partPath: string): 
     if (match[2] === wanted) return true
   }
   return false
+}
+
+const DEFAULT_EXTENSION = /<Default\b[^>]*\bExtension\s*=\s*(["'])(.*?)\1/g
+
+/**
+ * Whether [Content_Types].xml already declares a Default for the extension (compared
+ * case-insensitively, as OPC does). Quote-agnostic like hasContentTypeOverride: a second
+ * Default for one extension makes the package invalid.
+ */
+export function hasContentTypeDefault(contentTypes: string, ext: string): boolean {
+  for (const match of contentTypes.matchAll(DEFAULT_EXTENSION)) {
+    if (match[2]!.toLowerCase() === ext.toLowerCase()) return true
+  }
+  return false
+}
+
+/**
+ * An attribute in an open tag, with the whitespace before it, in either quote style. A
+ * patch that strips or replaces an attribute must match both: a single-quoted one it
+ * missed would stay beside the new one, a duplicate attribute (not well-formed XML).
+ */
+export function attrRe(name: string, flags?: string): RegExp {
+  return new RegExp(`\\s+${name}\\s*=\\s*(?:"[^"]*"|'[^']*')`, flags)
 }
 
 /**

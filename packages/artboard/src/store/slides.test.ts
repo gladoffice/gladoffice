@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape } from '../utils/factory'
-import type { LineElement } from '../types'
+import type { LineElement, SlideLayout } from '../types'
 import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
@@ -58,6 +58,34 @@ describe('paste options', () => {
       themed.elements[0]!.id,
     )
     expect(kept.elements.filter((e) => e.master)).toHaveLength(1)
+  })
+
+  it('a slide pasted from another deck keeps no layout of this deck that only shares its id', () => {
+    // imported decks name their layouts by part path, so unrelated decks share ids
+    const layout = (id: string, name: string): SlideLayout => ({ id, name, placeholders: [] })
+    const one = 'ppt/slideLayouts/slideLayout1.xml'
+    const two = 'ppt/slideLayouts/slideLayout2.xml'
+    const source = createDocument({ width: 1920, height: 1080 })
+    source.layouts = [layout(one, 'Title and Content'), layout(two, 'Section Header')]
+    source.pages = [createPage(), createPage()]
+    source.pages[0]!.layout = one
+    source.pages[1]!.layout = two
+    editor.loadDoc(source)
+    editor.chooseAllPages()
+    editor.copyPage()
+    // in its own deck a pasted slide stays on its layout
+    editor.pastePages(1)
+    expect(editor.doc.pages.map((p) => p.layout)).toEqual([one, two, one, two])
+
+    const dest = createDocument({ width: 1920, height: 1080 })
+    dest.layouts = [layout(one, 'Title Slide'), layout(two, 'Title and Content')]
+    editor.loadDoc(dest)
+    // Paste: the destination's layout of the same name, else none
+    editor.pastePages(0)
+    expect(editor.doc.pages.slice(1).map((p) => p.layout)).toEqual([two, undefined])
+    // Keep Source Formatting: no destination layout is the source's
+    editor.pastePages(0, 'source')
+    expect(editor.doc.pages.slice(1, 3).map((p) => p.layout)).toEqual([undefined, undefined])
   })
 })
 

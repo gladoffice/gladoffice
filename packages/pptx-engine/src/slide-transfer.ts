@@ -12,7 +12,7 @@ import { Buffer } from 'buffer'
 /// paste does.
 
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
-import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
+import { hasContentTypeDefault, hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 
 const LAYOUT_REL = '/slideLayout'
 const NOTES_REL = '/notesSlide'
@@ -364,7 +364,7 @@ function ensureContentTypes(
       const override = `<Override PartName="/${targetPath}" ContentType="${contentType}"/>`
       if (!hasContentTypeOverride(ct, targetPath))
         ct = ct.replace('</Types>', () => `${override}</Types>`)
-    } else if (!new RegExp(`<Default[^>]*Extension="${key}"`, 'i').test(ct)) {
+    } else if (!hasContentTypeDefault(ct, key)) {
       ct = ct.replace(
         '</Types>',
         `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
