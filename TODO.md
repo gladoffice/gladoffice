@@ -50,6 +50,13 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - **阶段：**
   - [ ] P0 用真 key 跑通方式 1（目前只测过模拟服务商；**你**给一个任意服务商的 key）。
   - [ ] P1 统一操作接口（按上面审计的缺口分 P1a 出图、P1b 工作区工具、P1c 各编辑器补操作）：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；截图：各编辑器自己的精确渲染为主（PDF 页、pptx-render、artboard 导出 PNG、Sheets/PDF 画布 `toBlob`，能渲染不在屏幕上的页）；"用户看到的画面"用 DOM 转图（已有依赖 `modern-screenshot`，各同源 iframe 内各自渲染）；桌面版用 webview 原生截图（WebView2 / WKWebView / WebKitGTK）；不用 `getDisplayMedia`（每次要用户选屏幕）。注意 `capture-editor.ts` 取的是文件字节，不是截图；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
+  - [ ] 参考同类产品后加入的（2026-10-17，见对话调研）：
+    - P3 除 MCP 外，CLI 也提供同样的实时控制命令（如 `gladoffice live tabs`、`gladoffice live run <tab> <tool> <json>`），自带 help；harness 用 CLI 比加载整套 MCP 工具描述省 token（参考 sbroenne/mcp-server-excel 的 `excelcli`）。
+    - 应用内对话栏：破坏性操作前确认（删工作表/页、覆盖非空区域、关闭时丢弃、覆盖保存），并警示来自外部文件的提示注入（参考 Claude for Excel 的确认和覆盖保护）。
+    - 应用内对话栏：每个编辑器可设"固定指令"（如数字格式、品牌规范），长对话自动压缩；核对聊天记录只存在本地。
+    - 回答带可点击的引用（单元格、段落、页）：已有 `docnav://`、`sheetnav://`，PDF/Slides/设计补上。
+    - Slides 生成和编辑先读母版、版式、主题，保持品牌一致（参考 Claude for PowerPoint）。
+    - 以后再议：给 harness 一个沙箱化的"运行脚本"工具（Microsoft Agent Mode 的做法是让模型写并执行 Office.js），前提是先有稳定的文档脚本 API。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
