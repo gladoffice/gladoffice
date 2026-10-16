@@ -38,10 +38,18 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - **Jev key：** TypeSafe `api.typesafe.ai` 拒绝所有浏览器来源（2026-10-16 复测：预检对 gladoffice.com、example.com、localhost、typesafe.ai 都是 400、无 `Access-Control-Allow-Origin`，有 `Vary: Origin` 即白名单为空；没找到公开的申请途径）。网页版先用 OpenRouter key；桌面和手机走原生请求可直接填 TypeSafe key。
   - [ ] **你：** 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单。
 - **AI 接口缺口（已确认）：** 工具结果只能是文字（`ToolExecution.output: string`），AI 看不到截图/渲染；没有工作区工具（新建、打开、切换、关闭标签，保存、另存为、导出、转换）；没有通用的定位/选区工具；各编辑器"界面能做而 AI 不能做"的还没逐项核对。
-  - [ ] 审计（只读子代理，2026-10-16 已派出，电脑没电可能中断，需重跑）：逐个编辑器列 AI 工具与界面命令的差距、能否出图、工作区能力、CLI 与应用内的差别。
+  - [x] 审计（2026-10-17，只读子代理）。结论：
+    - **出图：** 先要让 `AgentToolResult`（`packages/agent-core/src/types.ts`）能带图片、`packages/ai-web/src/client.ts` 按各服务商把图片放进工具结果（CLI 的 MCP `render` 已经这样做）。渲染入口：PDF `renderPage`（`apps/pdf/src/engine/pdfium/render.ts`）；Slides/设计/网页 `rasterizePage`（`packages/artboard/src/export/rasterize.ts`）；Docs 分页预览 DOM 转图（`domToForeignObjectSvg` + `pagePicture`，参考 `apps/docs/src/web/pdf-export/render.ts`）；Sheets 可见区用 Univer 画布、整表用 `preparePrintFrame`（`apps/sheets/src/web/print-pages.ts`）；Code 只有预览 iframe。
+    - **工作区：** AI 没有任何工作区能力（标签列出/切换/关闭、打开、新建只有部分、保存、另存为、导出、转换、通用撤销/重做、定位）。规格 `agent-rpc.md` 写着"No tool saves, exports or downloads"，按主人决定要改。
+    - **各编辑器缺口（按常用程度）：**
+      - Slides（最大缺口）：应用内只有通用设计操作 + `add_slide`、`set_slide_notes`；缺切换、动画、改版式、重排、隐藏、表格、图表、组合/对齐/层级、背景图片/渐变、主题、查找替换、链接。CLI 的 `pptx-ops` 有约 66 个操作但只作用于 .pptx 文件。
+      - PDF：缺标注（高亮、下划线、墨迹、形状、图章）、表单字段的创建与编辑、签名、合并/插入其他 PDF、拆分、裁剪页面、插入文字和图片、页码、OCR、压缩、密码。
+      - Docs：缺只读查找、修订开关、已有图片的格式（裁剪、旋转、环绕、替换）、链接编辑、表格布局细项、大小写、形状、主题、分栏和分页符。`tools.ts` 的提示里还提到已删除的 `web_search`（要删）。
+      - Sheets：缺选择性粘贴、删除重复项、分列、批注（只有备注）、插入/删除单元格并移动、分组/分类汇总、编辑已有透视表、切片器、单元格样式和主题、插入图片（`add_image` 在应用内被拒）。
+      - 设计/网页：缺组合、对齐/分布、层级、锁定。`updateElement.set` 能写未校验的 `animations` 字段，要堵上或正式支持。
 - **阶段：**
   - [ ] P0 用真 key 跑通方式 1（目前只测过模拟服务商；**你**给一个任意服务商的 key）。
-  - [ ] P1 统一操作接口：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；截图：各编辑器自己的精确渲染为主（PDF 页、pptx-render、artboard 导出 PNG、Sheets/PDF 画布 `toBlob`，能渲染不在屏幕上的页）；"用户看到的画面"用 DOM 转图（已有依赖 `modern-screenshot`，各同源 iframe 内各自渲染）；桌面版用 webview 原生截图（WebView2 / WKWebView / WebKitGTK）；不用 `getDisplayMedia`（每次要用户选屏幕）。注意 `capture-editor.ts` 取的是文件字节，不是截图；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
+  - [ ] P1 统一操作接口（按上面审计的缺口分 P1a 出图、P1b 工作区工具、P1c 各编辑器补操作）：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；截图：各编辑器自己的精确渲染为主（PDF 页、pptx-render、artboard 导出 PNG、Sheets/PDF 画布 `toBlob`，能渲染不在屏幕上的页）；"用户看到的画面"用 DOM 转图（已有依赖 `modern-screenshot`，各同源 iframe 内各自渲染）；桌面版用 webview 原生截图（WebView2 / WKWebView / WebKitGTK）；不用 `getDisplayMedia`（每次要用户选屏幕）。注意 `capture-editor.ts` 取的是文件字节，不是截图；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
