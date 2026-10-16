@@ -7,6 +7,7 @@ import type { ChartDisplay, CommentInfo, NewChart, NoteInfo } from '@gladoffice/
 import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
+import { FIND_TEXT_TOOL, findText } from './find-tool'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
 import {
   PAGE_SETUP_TOOL,
@@ -113,6 +114,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       required: ['startBlockIndex', 'endBlockIndex'],
     },
   },
+  FIND_TEXT_TOOL,
   {
     name: 'insert_content',
     description:
@@ -961,7 +963,10 @@ export function executeTool(
   const staleSummary = staleSummaryOf(call)
   if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)
   const settle = (exec: ToolExecution): ToolExecution => {
-    const readsDoc = call.name === 'get_document_context' || call.name === 'read_blocks'
+    const readsDoc =
+      call.name === 'get_document_context' ||
+      call.name === 'read_blocks' ||
+      call.name === 'find_text'
     if (exec.mutated || (readsDoc && !exec.isError)) markDocSeen(editor)
     return exec
   }
@@ -1143,6 +1148,12 @@ function executeSyncTool(
         mutated: false,
         summary: t('aiSumReadBlocksRange', { start: range.start, end: range.end }),
       }
+    }
+
+    case 'find_text': {
+      const found = findText(editor.state.doc, call.input, READ_MAX_CHARS)
+      if ('error' in found) return fail(t('aiSumFindText'), found.error)
+      return { output: found.output, mutated: false, summary: t('aiSumFindText') }
     }
 
     case 'insert_content': {

@@ -110,6 +110,7 @@ interface RunEdits {
 const READS = new Set([
   'get_document_context',
   'read_blocks',
+  'find_text',
   'read_revisions',
   'read_comments',
   'read_notes',
