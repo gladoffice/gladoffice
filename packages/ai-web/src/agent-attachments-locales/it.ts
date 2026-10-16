@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Questo tipo di file non può essere allegato. Allega file di testo, Word, Excel, PowerPoint o PDF.',
-  needsOcr: 'Attiva il riconoscimento del testo (OCR) per allegare immagini.',
+    'Questo tipo di file non può essere allegato. Allega file di testo, Word, Excel, PowerPoint, PDF o immagini.',
   fileTooLarge: 'Questo file è troppo grande per essere allegato.',
   totalTooLarge: 'I file allegati sono troppo grandi nel complesso. Rimuovine uno e riprova.',
   tooMany: 'Ci sono troppi file allegati. Rimuovine uno e riprova.',

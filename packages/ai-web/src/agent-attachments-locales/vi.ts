@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Không thể đính kèm loại tệp này. Hãy đính kèm tệp văn bản, Word, Excel, PowerPoint hoặc PDF.',
-  needsOcr: 'Bật nhận dạng văn bản (OCR) để đính kèm hình ảnh.',
+    'Không thể đính kèm loại tệp này. Hãy đính kèm tệp văn bản, Word, Excel, PowerPoint, PDF hoặc hình ảnh.',
   fileTooLarge: 'Tệp này quá lớn để đính kèm.',
   totalTooLarge: 'Tổng dung lượng các tệp đính kèm quá lớn. Hãy gỡ bớt một tệp rồi thử lại.',
   tooMany: 'Đã đính kèm quá nhiều tệp. Hãy gỡ bớt một tệp rồi thử lại.',

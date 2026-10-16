@@ -16,7 +16,6 @@ const modules = import.meta.glob<{ default: AgentAttachmentStrings }>(
 const languages = LANGS.filter((language) => language !== 'en')
 const codes: AgentAttachmentErrorCode[] = [
   'unsupported',
-  'needsOcr',
   'fileTooLarge',
   'totalTooLarge',
   'tooMany',

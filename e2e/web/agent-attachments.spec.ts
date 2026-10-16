@@ -137,43 +137,64 @@ const ocrToggle = (page: Page) =>
     name: 'Recognize text in images and scanned pages (OCR, on this device)',
   })
 
-test('an image needs the OCR opt-in, and with OCR on its recognized text reaches the provider', async ({
+test('a picture reaches the provider as an image, with its recognized text only when OCR is on', async ({
   page,
 }) => {
   const seen = watchRequests(page)
-  const requests = await mockProvider(page, [read(0)])
+  const answer: Reply = {
+    content: [{ type: 'text', text: 'The attachments are read.' }],
+    stop_reason: 'end_turn',
+  }
+  const requests = await mockProvider(page, [read(0), answer, read(0)])
   await configureProvider(page)
   await page.getByRole('button', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   await page.locator('#agent-dock-button').click()
   await expect(dock(page)).toBeVisible()
-  // OCR is off by default: the image is refused with the localized reason.
-  await expect(ocrToggle(page)).not.toBeChecked()
   const attach = async () => {
     const chooser = page.waitForEvent('filechooser')
     await dock(page).getByRole('button', { name: 'Attach files' }).click()
     await (await chooser).setFiles([fixture(OCR_IMAGE)])
+    await expect(dock(page).getByRole('list', { name: 'Attachments' })).toContainText(
+      'smoke-en.png',
+    )
   }
+  const send = async (text: string, answers: number) => {
+    const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+    await composer.fill(text)
+    await composer.press('Enter')
+    await expect(
+      dock(page).getByRole('log', { name: 'Conversation' }).getByText('The attachments are read.'),
+    ).toHaveCount(answers, { timeout: 120_000 })
+  }
+  /** The image blocks of the request's last tool result. */
+  const toolImages = (body: string) => {
+    const messages = (JSON.parse(body) as { messages: { content: unknown }[] }).messages
+    const results = messages.at(-1)!.content as { type: string; content?: unknown }[]
+    const content = results.find((block) => block.type === 'tool_result')?.content
+    return Array.isArray(content)
+      ? (content as { type: string; source?: { media_type: string } }[]).filter(
+          (block) => block.type === 'image',
+        )
+      : []
+  }
+  // OCR is off by default: the picture attaches all the same and is seen as an image.
+  await expect(ocrToggle(page)).not.toBeChecked()
   await attach()
-  await expect(dock(page).getByRole('status')).toContainText(
-    'Turn on text recognition (OCR) to attach images.',
-  )
-  await expect(dock(page).getByRole('list', { name: 'Attachments' })).toHaveCount(0)
-  // Turned on for this tab, the same image attaches and is recognized at read time.
-  await ocrToggle(page).check()
-  await attach()
-  await expect(dock(page).getByRole('list', { name: 'Attachments' })).toContainText('smoke-en.png')
-  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
-  await composer.fill('What does the image say?')
-  await composer.press('Enter')
-  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
-    'The attachments are read.',
-    { timeout: 120_000 },
-  )
+  await send('What does the image show?', 1)
   expect(requests).toHaveLength(2)
   expect(requests[0]).not.toContain('quick brown fox')
-  expect(requests[1]).toMatch(/quick brown fox/i)
-  expect(requests[1]).toContain('12345')
+  expect(toolImages(requests[1]!)).toHaveLength(1)
+  expect(toolImages(requests[1]!)[0]!.source!.media_type).toMatch(/^image\/(png|jpeg)$/)
+  expect(requests[1]).not.toMatch(/quick brown fox/i)
+  // With OCR on for this tab, the next read also brings the recognized text.
+  await ocrToggle(page).check()
+  await attach()
+  await send('And what does it say?', 2)
+  expect(requests).toHaveLength(4)
+  expect(toolImages(requests[3]!)).toHaveLength(1)
+  expect(requests[3]).toMatch(/quick brown fox/i)
+  expect(requests[3]).toContain('12345')
   // Recognition files came from the page origin only.
   expect(seen.local.some((url) => url.includes('tessdata'))).toBe(true)
   expect(seen.outside).toEqual([])
