@@ -15,10 +15,10 @@ import {
   Crosshair,
 } from 'lucide-react';
 import clsx from 'clsx';
-import { readBookmarks, writeBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
+import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 
 type Path = number[];
 
@@ -123,7 +123,7 @@ export function BookmarksPanel() {
 
   const commit = (next: Bookmark[]) => {
     setList(next);
-    void runDocumentOp('bookmarks', (d) => writeBookmarks(d, next));
+    void bookmarkActions.write(next);
   };
 
   const add = () => {

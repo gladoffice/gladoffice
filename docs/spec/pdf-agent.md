@@ -19,33 +19,35 @@ no receipt and no reservation.
 
 ## Catalog
 
-| Tool                                                      | Permission      | Effect                                 |
-| --------------------------------------------------------- | --------------- | -------------------------------------- |
-| `pdf_pages_list`, `pdf_read_pages`, `pdf_text_search`     | copy            | read                                   |
-| `pdf_metadata_read`, `pdf_decorations_list`               | copy            | read                                   |
-| `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`    | copy            | read                                   |
-| `pdf_navigate`                                            | copy            | scrolls the view only                  |
-| `pdf_pages_rotate`, `_delete`, `_insert_blank`            | modify          | source edit (`pageActions`)            |
-| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`  | modify          | source edit (`pageActions`)            |
-| `pdf_metadata_set`, `pdf_watermark_add`                   | modify          | source edit                            |
-| `pdf_header_footer_add`, `pdf_decoration_remove`          | modify          | source edit (`decorationActions`)      |
-| `pdf_text_replace`, `pdf_redact_text`                     | modify (+ copy) | source edit                            |
-| `pdf_image_opacity`, `pdf_image_cutout`, `pdf_image_crop` | modify          | source edit                            |
-| `pdf_fields_set`                                          | fillForms       | source edit (`formActions.setValue`)   |
-| `pdf_notes_add`, `pdf_notes_reply`                        | annotate        | source edit (`annotationActions`)      |
-| `pdf_pages_nup`, `pdf_pages_split_grid`                   | copy            | new unsaved tab (only with `openNew`)  |
-| `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`      | annotate        | source edit (`annotationActions`)      |
-| `pdf_stamp_add`, `pdf_annotation_remove`                  | annotate        | source edit (`annotationActions`)      |
-| `pdf_field_create`, `_update`, `_delete`                  | modify+annotate | source edit (`formActions`)            |
-| `pdf_fields_reset`                                        | fillForms       | source edit (`formActions.reset`)      |
-| `pdf_fields_flatten`                                      | modify          | source edit (`formActions.flatten`)    |
-| `pdf_signature_place`                                     | annotate        | source edit (attachment picture)       |
-| `pdf_pages_insert_file`                                   | modify          | source edit (attached PDF)             |
-| `pdf_pages_crop`                                          | modify          | source edit (`pageActions.crop`)       |
-| `pdf_pages_extract`, `pdf_pages_split`                    | copy            | new unsaved tabs (only with `openNew`) |
-| `pdf_text_insert`, `pdf_image_insert`, `_replace`         | modify          | source edit (edit-mode commands)       |
-| `pdf_page_numbers_add`, `pdf_bates_add`                   | modify          | source edit (`decorationActions`)      |
-| `pdf_background_add`                                      | modify          | source edit (`decorationActions`)      |
+| Tool                                                       | Permission      | Effect                                            |
+| ---------------------------------------------------------- | --------------- | ------------------------------------------------- |
+| `pdf_pages_list`, `pdf_read_pages`, `pdf_text_search`      | copy            | read                                              |
+| `pdf_metadata_read`, `pdf_decorations_list`                | copy            | read                                              |
+| `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`     | copy            | read                                              |
+| `pdf_navigate`                                             | copy            | scrolls the view only                             |
+| `pdf_pages_rotate`, `_delete`, `_insert_blank`             | modify          | source edit (`pageActions`)                       |
+| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`   | modify          | source edit (`pageActions`)                       |
+| `pdf_metadata_set`, `pdf_watermark_add`                    | modify          | source edit                                       |
+| `pdf_header_footer_add`, `pdf_decoration_remove`           | modify          | source edit (`decorationActions`)                 |
+| `pdf_text_replace`, `pdf_redact_text`                      | modify (+ copy) | source edit                                       |
+| `pdf_image_opacity`, `pdf_image_cutout`, `pdf_image_crop`  | modify          | source edit                                       |
+| `pdf_fields_set`                                           | fillForms       | source edit (`formActions.setValue`)              |
+| `pdf_notes_add`, `pdf_notes_reply`                         | annotate        | source edit (`annotationActions`)                 |
+| `pdf_pages_nup`, `pdf_pages_split_grid`                    | copy            | new unsaved tab (only with `openNew`)             |
+| `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`       | annotate        | source edit (`annotationActions`)                 |
+| `pdf_stamp_add`, `pdf_annotation_remove`                   | annotate        | source edit (`annotationActions`)                 |
+| `pdf_field_create`, `_update`, `_delete`                   | modify+annotate | source edit (`formActions`)                       |
+| `pdf_fields_reset`                                         | fillForms       | source edit (`formActions.reset`)                 |
+| `pdf_fields_flatten`                                       | modify          | source edit (`formActions.flatten`)               |
+| `pdf_signature_place`                                      | annotate        | source edit (attachment picture)                  |
+| `pdf_pages_insert_file`                                    | modify          | source edit (attached PDF)                        |
+| `pdf_pages_crop`                                           | modify          | source edit (`pageActions.crop`)                  |
+| `pdf_pages_extract`, `pdf_pages_split`                     | copy            | new unsaved tabs (only with `openNew`)            |
+| `pdf_text_insert`, `pdf_image_insert`, `_replace`          | modify          | source edit (edit-mode commands)                  |
+| `pdf_page_numbers_add`, `pdf_bates_add`                    | modify          | source edit (`decorationActions`)                 |
+| `pdf_background_add`                                       | modify          | source edit (`decorationActions`)                 |
+| `pdf_bookmarks_list`                                       | copy            | read                                              |
+| `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
@@ -143,6 +145,22 @@ is one tagged history entry like the tools above.
   `pdf_background_add` (colour and/or an attached picture) are the Page numbers,
   Bates numbering and Background commands; their dialogs and the agent call the
   same `decorationActions` functions, with the dialogs' defaults.
+
+- **Whole file** (`file-executor.ts`): `pdf_bookmarks_list` reads the outline
+  as a flat list (title, one-based level, page or web link);
+  `pdf_bookmarks_set` replaces the whole outline from such a list, as the
+  Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
+  deeper than the previous item, and links are limited to http, https and
+  mailto. `pdf_metadata_remove` is Remove metadata
+  (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
+  (`compressPdf`, the dialog's three quality presets and options).
+
+Not offered (2026-10-17): text recognition (OCR), password protection and
+removing security, and digital signing. OCR runs for seconds per page, longer
+than the dock's 30-second tool deadline, so a reply would report a timeout while
+the edit still lands; it needs a keep-alive for long tool calls first. Passwords
+and certificates are secrets the model would have to receive or choose; those
+stay user actions until the owner decides otherwise.
 
 ### Run attachments
 
@@ -268,6 +286,11 @@ New content and decorations (`apps/pdf/tests/app/pdf-agent-content.test.ts`,
 - `PDF agent inserts and replaces pictures from attachments`
 - `PDF agent adds page numbers and Bates numbers through the decoration commands`
 - `PDF agent adds a background colour beneath the page content`
+
+Whole file (`apps/pdf/tests/app/pdf-agent-file.test.ts`):
+
+- `PDF agent reads and replaces the bookmark outline through the bookmark command`
+- `PDF agent removes metadata and compresses through the Protect and Compress commands`
 
 Mount (`apps/pdf/tests/app/mount.test.tsx`):
 
