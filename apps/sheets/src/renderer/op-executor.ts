@@ -19,6 +19,7 @@ import {
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import {
+  copySourceOffset,
   copyTargetBounds,
   filteredCopySourceRows,
   matchableCellText,
@@ -168,6 +169,21 @@ export function richCellText(cell: unknown): string | null {
   const stream = (cell as { p?: { body?: { dataStream?: unknown } } } | null | undefined)?.p?.body
     ?.dataStream
   return typeof stream === 'string' ? stream.replace(/\r\n$/, '').replace(/\r/g, '\n') : null
+}
+
+/** The computed value Paste Special › Values writes for a formula cell. A
+ * formula the engine cannot compute still shows the file's cached result
+ * through a display-only interceptor while the model holds an error, so that
+ * case pastes the visible text (as convert_to_values does). */
+function pastedFormulaValue(cell: {
+  v: string | number | boolean | null
+  t: number | null
+  display: string | number | boolean | null
+}): { v: string | number | boolean | null; t?: number } {
+  const engineError = typeof cell.v === 'string' && cell.v.startsWith('#')
+  if ((cell.v === null || engineError) && cell.display !== null && cell.display !== cell.v)
+    return { v: cell.display }
+  return { v: cell.v, ...(cell.t != null ? { t: cell.t } : {}) }
 }
 
 const SHEET_LIFECYCLE_OPS = new Set([
@@ -1112,7 +1128,14 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // formula, or a failed pin read) the copy falls back to the source
     // cells' current values and says so in the tool result.
     const carriedFormulas = new Map<string, string>()
-    if (!filtered) {
+    // Paste Special: 'values' and 'formats' never write formulas; a
+    // transposed paste shifts each formula by its own cell's offset, which
+    // the streamed precedent pinning below (one block offset) cannot cover.
+    const paste = op.paste ?? 'all'
+    const pastesContent = paste !== 'formats'
+    const pastesFormulas = paste === 'all' || paste === 'formulas'
+    const pastesFormats = paste === 'all' || paste === 'formats'
+    if (!filtered && pastesFormulas) {
       const lazy = lazyWorkbookRef.current
       if (lazy && !lazy.formulaMode) {
         const copySourceSheetId = op.sourceSheetId ?? op.sheetId
@@ -1127,6 +1150,13 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
               : indexedFormulaText(lazy, copySourceSheetId, row, column)
             if (text) carriedFormulas.set(`${row}:${column}`, text)
           }
+        }
+        if (carriedFormulas.size > 0 && op.transpose) {
+          notices.push(
+            `copy_range ${op.source}: ${carriedFormulas.size} formula cell(s) were copied as their ` +
+              'current values — a transposed paste carries only formulas the engine already holds.',
+          )
+          carriedFormulas.clear()
         }
         if (carriedFormulas.size > 0 && workbook) {
           const freezeAll = (reason: string): void => {
@@ -1162,64 +1192,82 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // Copied formulas need real neighbor values at the target to
     // compute against; value-only copies load just the target columns.
     const copyWritesFormulas =
-      carriedFormulas.size > 0 ||
-      (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null)))
+      pastesFormulas &&
+      (carriedFormulas.size > 0 ||
+        (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null))))
+    type PasteCell = {
+      v?: string | number | boolean | null
+      f?: string | null
+      si?: null
+      p?: null
+      t?: number
+      s?: Record<string, unknown> | null
+    }
     await applyRangeInLoadedChunks(
       runtime,
       lazyWorkbookRef,
       targetSheet,
       writeBounds,
       guardedChunk(run, (chunk) => {
-        const matrix: {
-          v: string | number | boolean | null
-          f: string | null
-          si: null
-          t?: number
-          s?: Record<string, unknown>
-        }[][] = []
+        const matrix: PasteCell[][] = []
         for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
-          const matrixRow: (typeof matrix)[number] = []
-          const sourceRow = sourceRows[row - dst.startRow]
+          const matrixRow: PasteCell[] = []
           for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
-            const cell =
-              sourceRow === undefined
-                ? undefined
-                : sourceCells[sourceRow - src.startRow]?.[column - dst.startColumn]
+            // A filtered copy compacts its matched rows; any other copy maps
+            // the target cell back through the (possibly transposed) offset.
+            const offset = filtered
+              ? {
+                  row: (sourceRows[row - dst.startRow] ?? -1) - src.startRow,
+                  column: column - dst.startColumn,
+                }
+              : copySourceOffset(op, row - dst.startRow, column - dst.startColumn)
+            const sourceRow = src.startRow + offset.row
+            const sourceColumn = src.startColumn + offset.column
+            const cell = offset.row < 0 ? undefined : sourceCells[offset.row]?.[offset.column]
+            const style = pastesFormats && cell?.s ? { s: cell.s } : {}
+            if (!pastesContent) {
+              matrixRow.push(style)
+              continue
+            }
             const formulaText =
-              !filtered && cell && sourceRow !== undefined
-                ? (cell.f ??
-                  carriedFormulas.get(
-                    `${sourceRow}:${src.startColumn + (column - dst.startColumn)}`,
-                  ) ??
-                  null)
+              !filtered && pastesFormulas && cell
+                ? (cell.f ?? carriedFormulas.get(`${sourceRow}:${sourceColumn}`) ?? null)
                 : null
             if (formulaText && cell) {
               matrixRow.push({
                 v: null,
-                f: offsetFormulaRefs(formulaText, rowDelta, columnDelta),
+                f: offsetFormulaRefs(formulaText, row - sourceRow, column - sourceColumn),
                 si: null,
-                ...(cell.s ? { s: cell.s } : {}),
+                ...(paste === 'all' ? {} : { p: null }),
+                ...style,
               })
+            } else if (paste === 'values' && cell?.f) {
+              matrixRow.push({ ...pastedFormulaValue(cell), f: null, si: null, p: null })
             } else {
               matrixRow.push({
                 v: cell?.v ?? null,
                 f: null,
                 si: null,
+                ...(paste === 'all' ? {} : { p: null }),
                 ...(cell?.t != null ? { t: cell.t } : {}),
-                ...(cell?.s ? { s: cell.s } : {}),
+                ...style,
               })
             }
           }
           matrix.push(matrixRow)
         }
-        targetSheet
-          .getRange(
-            chunk.startRow,
-            chunk.startColumn,
-            chunk.endRow - chunk.startRow + 1,
-            chunk.endColumn - chunk.startColumn + 1,
-          )
-          .setValues(matrix)
+        const target = targetSheet.getRange(
+          chunk.startRow,
+          chunk.startColumn,
+          chunk.endRow - chunk.startRow + 1,
+          chunk.endColumn - chunk.startColumn + 1,
+        )
+        // Paste Special › Formats replaces the target's formats: reset them
+        // first (the journal records a style reset), then lay the source's.
+        if (paste === 'formats')
+          target.setValues(matrix.map((cells) => cells.map(() => ({ s: null }))))
+        if (!pastesContent && matrix.every((cells) => cells.every((cell) => !cell.s))) return
+        target.setValues(matrix)
       }),
       setMessage,
       { neighborColumns: copyWritesFormulas },

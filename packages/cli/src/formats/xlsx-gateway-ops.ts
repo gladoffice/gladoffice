@@ -101,6 +101,15 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   delete_visual: 'targets a visual by its editor session id',
 }
 
+/** Variants of supported ops only the live editor can apply, with the reason the agent sees. */
+export function refusedOpVariant(
+  op: Record<string, unknown>,
+): { variant: string; reason: string } | undefined {
+  if (op.op === 'copy_range' && op.paste === 'formats')
+    return { variant: "paste 'formats'", reason: 'it copies cell formats the editor holds' }
+  return undefined
+}
+
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
 export interface SheetFileState {
   conditionalFormats: number

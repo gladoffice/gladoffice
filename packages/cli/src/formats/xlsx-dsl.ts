@@ -88,6 +88,7 @@ import {
   editedCells,
   GATEWAY_DSL_OPS,
   REFUSED_DSL_OPS,
+  refusedOpVariant,
   type GatewayPayloads,
   type SheetFileState,
   type SheetTabOps,
@@ -721,6 +722,16 @@ function normalizeOp(
           ? 'open the workbook in GladOffice for this edit'
           : unknownOpSuggestion(op.op),
       },
+    )
+  }
+  const variant = refusedOpVariant(op)
+  if (variant) {
+    const message = `"${op.op}" with ${variant.variant} is not available headless (${variant.reason}); use the GladOffice app`
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}]: ${message}`,
+      pinned(index, op.op, message, 'unsupported'),
+      { reason: 'unsupported', suggestion: 'open the workbook in GladOffice for this edit' },
     )
   }
   // same convention as set_range and --cells: a value starting with "=" is a formula,

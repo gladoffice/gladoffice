@@ -37,6 +37,22 @@ editor while loading disposes the eventual controller without launching the dock
 - An edit is not a save: the adapter never calls save, Save As, download or export.
   The shell's recovery capture keeps its existing policy.
 
+## Editor operations
+
+`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/domain/workbook-dsl.ts`),
+the one op catalog shared by the dock, the harness and the CLI (`gladoffice sheet apply`). An op
+added for the editor runs the editor's own command or store function, records what the save
+needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot apply headless
+are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
+answer "not available headless … use the GladOffice app".
+
+- **Paste Special** is `copy_range` with `paste` (`all` by default, `values`, `formulas`,
+  `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
+  constants, both keep the target's formats; formats reset the target's formats and lay the
+  source's, keeping its contents. Transpose swaps the target's size and shifts each formula by
+  its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
+  is refused and `values` over formula cells is rejected (the CLI holds no formula results).
+
 ## CSV output
 
 `create_document {type: 'csv', sheetId?, title?}` copies one worksheet's displayed
@@ -65,6 +81,11 @@ editable and the shell host can read run attachments.
 
 ## Acceptance
 
+- `paste 'values' writes computed values and keeps the target's formats`
+- `paste 'formulas' shifts formulas and keeps the target's formats`
+- `paste 'formats' replaces the target's formats and keeps its contents`
+- `transpose turns source rows into target columns`
+- `pastes transposed and refuses Paste Special formats headless`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`

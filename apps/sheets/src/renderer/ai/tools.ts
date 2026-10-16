@@ -473,7 +473,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'Limits: structural operations (row/column insert-delete, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fill_range / copy_range / convert_to_values / clear_range / find_replace / sort_range / format_range, which handle up to 200,000 cells in one op ' +
       '(use fill_range to fill a formula or pattern down a whole column instead of huge set_range batches, ' +
-      'copy_range to duplicate a large block once, convert_to_values to freeze formulas into their computed values); ' +
+      'copy_range to duplicate a large block once (its paste/transpose fields are Paste Special), convert_to_values to freeze formulas into their computed values); ' +
       'sheetId must be an id returned by get_workbook_context.',
     inputSchema: {
       type: 'object',

@@ -133,6 +133,35 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(guide.stdout).not.toContain('sourceSheetId')
   })
 
+  it('pastes transposed and refuses Paste Special formats headless', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['a', 1],
+      ['b', 2],
+    ])
+    const ops = join(dir, 'paste.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', transpose: true },
+      ]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('E1')).toEqual({ value: 'b' })
+    expect(sheet.get('D2')).toEqual({ value: 1 })
+    const formats = join(dir, 'formats.json')
+    writeFileSync(
+      formats,
+      JSON.stringify([
+        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', paste: 'formats' },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', out, '--ops', formats, '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toContain("with paste 'formats' is not available headless")
+  })
+
   it('refuses unsupported ops, runs structural and content ops in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

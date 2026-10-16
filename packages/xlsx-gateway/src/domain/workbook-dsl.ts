@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
 import {
@@ -205,6 +207,13 @@ const copyRangeSchema = z.object({
   /** matched against the cell's value as text, trimmed, case-insensitive;
    * capped at the cell text limit so any real cell value is a legal filter */
   filterValues: z.array(z.string().trim().min(1).max(32_767)).min(1).max(100).optional(),
+  /** Paste Special: what lands on the target. 'all' (default) pastes values,
+   * formulas and formats; 'values' pastes computed values only; 'formulas'
+   * pastes formulas and constants; 'formats' pastes cell formats only. The
+   * last three keep what the target has of the rest. */
+  paste: z.enum(['all', 'values', 'formulas', 'formats']).optional(),
+  /** Paste Special › Transpose: source rows become target columns */
+  transpose: z.boolean().optional(),
 })
 
 // Freezes formulas into their current computed values (Excel's copy →
@@ -1372,14 +1381,28 @@ export function copyTargetBounds(operation: CopyRangeOperation): {
   const source = parseRange(operation.source)
   const target = parseRange(operation.target)
   if (rangeCellCount(target) === 1) {
+    const rows = source.endRow - source.startRow
+    const columns = source.endColumn - source.startColumn
     return {
       startRow: target.startRow,
-      endRow: target.startRow + (source.endRow - source.startRow),
+      endRow: target.startRow + (operation.transpose ? columns : rows),
       startColumn: target.startColumn,
-      endColumn: target.startColumn + (source.endColumn - source.startColumn),
+      endColumn: target.startColumn + (operation.transpose ? rows : columns),
     }
   }
   return target
+}
+
+/** The source cell a copy_range writes to the target cell `offset` rows and
+ * columns from its top-left corner (swapped by transpose). */
+export function copySourceOffset(
+  operation: Pick<CopyRangeOperation, 'transpose'>,
+  rowOffset: number,
+  columnOffset: number,
+): { row: number; column: number } {
+  return operation.transpose
+    ? { row: columnOffset, column: rowOffset }
+    : { row: rowOffset, column: columnOffset }
 }
 
 /** The text a copy_range filter compares a cell against: trimmed and
@@ -1427,13 +1450,23 @@ function validateCopyRange(operation: CopyRangeOperation): void {
   }
   const rawTarget = parseRange(operation.target)
   const target = copyTargetBounds(operation)
+  const rows = source.endRow - source.startRow
+  const columns = source.endColumn - source.startColumn
   if (
     rangeCellCount(rawTarget) !== 1 &&
-    (target.endRow - target.startRow !== source.endRow - source.startRow ||
-      target.endColumn - target.startColumn !== source.endColumn - source.startColumn)
+    (target.endRow - target.startRow !== (operation.transpose ? columns : rows) ||
+      target.endColumn - target.startColumn !== (operation.transpose ? rows : columns))
   ) {
     throw new Error(
-      `copy_range target ${operation.target} does not match the source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}.`,
+      `copy_range target ${operation.target} does not match the ${operation.transpose ? 'transposed ' : ''}source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}${operation.transpose ? ' with rows and columns swapped' : ''}.`,
+    )
+  }
+  if (
+    operation.filterColumn !== undefined &&
+    (operation.transpose || operation.paste === 'formats')
+  ) {
+    throw new Error(
+      'A filtered copy_range extracts rows as values — it cannot transpose or paste formats; copy the extracted rows in a second operation.',
     )
   }
   const sameSheet =
@@ -1536,7 +1569,11 @@ export function copyOpLabel(op: CopyRangeOperation): string {
   const filter = op.filterColumn
     ? ` (rows where ${op.filterColumn} matches: ${(op.filterValues ?? []).join(', ')})`
     : ''
-  return `Copy ${op.source} → ${op.target}${filter}`
+  const special = [
+    op.paste && op.paste !== 'all' ? `${op.paste} only` : '',
+    op.transpose ? 'transposed' : '',
+  ].filter(Boolean)
+  return `Copy ${op.source} → ${op.target}${filter}${special.length ? ` (${special.join(', ')})` : ''}`
 }
 
 export function convertToValuesOpLabel(op: ConvertToValuesOperation): string {

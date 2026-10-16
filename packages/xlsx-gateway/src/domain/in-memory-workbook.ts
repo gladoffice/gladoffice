@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import {
   copyTargetBounds,
   expandToPrimitiveOps,
@@ -172,7 +174,6 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         const source = parseRange(operation.source)
         const sourceSheet = findSheet(working, operation.sourceSheetId ?? operation.sheetId)
         const targetBefore = findSheet(working, operation.sheetId)
-        const rowDelta = target.startRow - source.startRow
         const columnDelta = target.startColumn - source.startColumn
         // Filtered copies extract matching rows, compacted at the target, as
         // static values (the snapshot only knows written values, not what
@@ -185,19 +186,58 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             `copy_range filter matched no source rows — none of the ${operation.filterColumn} cells equal ${(operation.filterValues ?? []).join(', ')} (matching is trimmed and case-insensitive).`,
           )
         }
+        // Paste Special: the snapshot holds neither formula results nor the
+        // file's cell formats, so those two modes need the live editor.
+        if (operation.paste === 'formats') {
+          throw new WorkbookConflictError(
+            "copy_range paste 'formats' needs a workbook opened in the editor (cell formats are not available here).",
+          )
+        }
+        const copyCell = (row: number, column: number, targetRow: number, targetColumn: number) => {
+          const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
+          if (
+            cell.formula &&
+            operation.paste === 'values' &&
+            operation.filterColumn === undefined
+          ) {
+            throw new WorkbookConflictError(
+              `copy_range paste 'values' cannot read the result of the formula in ${formatAddress(row, column)} here — copy with paste 'formulas', then convert_to_values on the target in a later batch.`,
+            )
+          }
+          const after: CellState =
+            operation.filterColumn !== undefined
+              ? { value: cell.value }
+              : cell.formula
+                ? {
+                    value: null,
+                    formula: offsetFormulaRefs(
+                      cell.formula,
+                      targetRow - row,
+                      targetColumn - column,
+                    ),
+                  }
+                : { value: cell.value }
+          const address = formatAddress(targetRow, targetColumn)
+          const before = targetBefore.cells[address] ?? { value: null }
+          cellChanges.push({ sheetId: targetBefore.id, address, before, after })
+          replaceCell(working, targetBefore.id, address, after)
+        }
+        if (operation.transpose) {
+          for (let row = source.startRow; row <= source.endRow; row += 1) {
+            for (let column = source.startColumn; column <= source.endColumn; column += 1) {
+              copyCell(
+                row,
+                column,
+                target.startRow + (column - source.startColumn),
+                target.startColumn + (row - source.startRow),
+              )
+            }
+          }
+          continue
+        }
         for (const [targetOffset, row] of sourceRows.entries()) {
           for (let column = source.startColumn; column <= source.endColumn; column += 1) {
-            const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
-            const after: CellState =
-              operation.filterColumn !== undefined
-                ? { value: cell.value }
-                : cell.formula
-                  ? { value: null, formula: offsetFormulaRefs(cell.formula, rowDelta, columnDelta) }
-                  : { value: cell.value }
-            const address = formatAddress(target.startRow + targetOffset, column + columnDelta)
-            const before = targetBefore.cells[address] ?? { value: null }
-            cellChanges.push({ sheetId: targetBefore.id, address, before, after })
-            replaceCell(working, targetBefore.id, address, after)
+            copyCell(row, column, target.startRow + targetOffset, column + columnDelta)
           }
         }
         continue
