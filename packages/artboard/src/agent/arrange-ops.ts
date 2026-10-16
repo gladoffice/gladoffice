@@ -35,9 +35,11 @@ import {
 const shadow = z
   .object({
     preset: z
-      .enum(Object.keys(SHADOW_PRESETS) as [string, ...string[]])
+      .string()
       .optional()
-      .describe("the Shadow gallery's preset, sized to the page (other fields override it)"),
+      .describe(
+        "the Shadow gallery's preset, sized to the page: outer-, inner- + br b bl r c l tr t tl, perspective-ul ur b ll lr (other fields override it)",
+      ),
     x: z.number().optional(),
     y: z.number().optional(),
     blur: z.number().min(0).optional(),
@@ -184,6 +186,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       if (op.shadow === null) delete fx.shadow
       else if (op.shadow) {
         const { preset, color: tint, ...own } = op.shadow
+        if (preset !== undefined && !SHADOW_PRESETS[preset])
+          throw new OpError(`no shadow preset "${preset}"`, 'op_rejected', {
+            available: Object.keys(SHADOW_PRESETS),
+          })
         // a plain #rrggbb takes the preset's transparency, as the Shadow colour picker does
         const exact = tint && !/^#[0-9a-f]{6}$/i.test(tint) ? { color: tint } : {}
         fx.shadow = {

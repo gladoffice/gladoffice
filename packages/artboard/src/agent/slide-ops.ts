@@ -172,8 +172,7 @@ export const SLIDE_OP_SCHEMAS = {
         .describe('a built-in theme to start from (default: the current theme)'),
       name: z.string().min(1).optional(),
       colors: z
-        .object(Object.fromEntries(THEME_SLOTS.map((s) => [s, themeColor.optional()])))
-        .strict()
+        .record(z.string(), themeColor)
         .optional()
         .describe('"#rrggbb" for any of dk1 lt1 dk2 lt2 accent1–accent6 hlink folHlink'),
       majorFont: styleValue.optional().describe('heading font family'),
@@ -384,8 +383,13 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       const from = op.theme ? THEMES.find((t) => t.name === op.theme)! : themeOf(doc)
       const next = JSON.parse(JSON.stringify(from)) as DocTheme
       if (op.name) next.name = op.name
-      for (const [slot, value] of Object.entries(op.colors ?? {}))
-        if (value) next.colors[slot as ThemeColorSlot] = value
+      for (const [slot, value] of Object.entries(op.colors ?? {})) {
+        if (!THEME_SLOTS.includes(slot as ThemeColorSlot))
+          throw new OpError(`no theme colour "${slot}"`, 'op_rejected', {
+            available: [...THEME_SLOTS],
+          })
+        next.colors[slot as ThemeColorSlot] = value
+      }
       if (op.majorFont) next.fonts.major = op.majorFont
       if (op.minorFont) next.fonts.minor = op.minorFont
       applyTheme(doc, next)

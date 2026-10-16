@@ -507,8 +507,19 @@ const OP_SCHEMAS = {
     .object({
       op: z.literal('addElement'),
       page: pageRef,
-      // checked again by newElementOf, which also builds it
-      element: newElement,
+      // the published schema stays small; newElementOf checks every field as it builds it
+      element: z
+        .object({
+          type: z.enum(['text', 'shape', 'image', 'line']),
+          id: z.string().optional(),
+          x: z.number().optional(),
+          y: z.number().optional(),
+          width: z.number().optional(),
+          height: z.number().optional(),
+          text: z.string().optional(),
+        })
+        .catchall(z.unknown())
+        .describe('type, id? and the fields updateElement.set takes; text also paragraphs'),
       index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
     })
     .describe(
@@ -518,9 +529,10 @@ const OP_SCHEMAS = {
     .object({
       op: z.literal('updateElement'),
       id: elementId,
-      set: settable.describe(
-        'fields to overwrite; each element type takes its own (see the field list)',
-      ),
+      // the published schema stays small; the fields are checked as they are applied
+      set: z
+        .record(z.string(), z.unknown())
+        .describe('fields to overwrite; each element type takes its own (see the field list)'),
     })
     .describe(
       'Overwrite fields of an element (fontSize, fontFamily, align, shapeId, opacity, locked, …)',
@@ -753,9 +765,16 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
     }
     case 'updateElement': {
       const { el } = element(doc, op.id)
-      const foreign = foreignFields(el.type, op.set)
+      const set = settable.safeParse(op.set)
+      if (!set.success) {
+        const issue = set.error.issues[0]!
+        throw new OpError(
+          `set${issue.path.map((k) => `.${String(k)}`).join('')}: ${issueMessage(issue)}`,
+        )
+      }
+      const foreign = foreignFields(el.type, set.data)
       if (foreign) throw new OpError(foreign)
-      writeFields(el, op.set)
+      writeFields(el, set.data)
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {
