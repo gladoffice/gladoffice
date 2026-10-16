@@ -97,6 +97,8 @@ export interface OpContext {
   dryRun?: boolean
   /** style catalog for applyStyle (ids, heading levels, pending define_style entries) */
   styles?: AiStyleAccess
+  /** text column width (px) of the section holding a top-level block, for table AutoFit / Distribute */
+  contentWidthPx?: (blockIndex: number) => number | null
 }
 
 /** the changed-block highlight belongs to AI edits only */

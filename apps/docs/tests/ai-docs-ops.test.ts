@@ -269,3 +269,83 @@ describe('links', () => {
     expect(f.editor.getJSON()).toEqual(before)
   })
 })
+
+describe('table layout', () => {
+  const grid = () =>
+    table([
+      ['Name', 'Qty', 'Price'],
+      ['Apple', '1', '2'],
+      ['Pear', '3', '4'],
+      ['Plum', '5', '6'],
+    ])
+  const rowAttrs = (editor: Editor, key: string) => {
+    const out: unknown[] = []
+    editor.state.doc.child(0).forEach((row) => out.push(row.attrs[key]))
+    return out
+  }
+
+  it('setTableLayout runs AutoFit, Distribute Columns and Repeat Header Rows, and Undo run restores', async () => {
+    const f = fixture([grid(), paragraph('After')])
+    const before = f.editor.getJSON()
+    const target = { nodeType: 'table' }
+    expect((await f.ops([{ op: 'setTableLayout', target, autoFit: 'window' }])).isError).toBeUndefined()
+    expect(f.editor.state.doc.child(0).attrs).toMatchObject({ tblAutoFit: 'window', widthPct: 100 })
+    await f.ops([{ op: 'setTableLayout', target, autoFit: 'fixed', distributeColumns: true }])
+    const widths: number[] = []
+    f.editor.state.doc.child(0).firstChild!.forEach((cell) => widths.push(...cell.attrs.colwidth))
+    expect(widths).toHaveLength(3)
+    expect(new Set(widths.map((w) => Math.round(w))).size).toBe(1)
+    await f.ops([{ op: 'setTableLayout', target, repeatHeaderRows: 2 }])
+    expect(rowAttrs(f.editor, 'repeatHeader')).toEqual([true, true, false, false])
+    await f.ops([{ op: 'setTableLayout', target, repeatHeaderRows: 1 }])
+    expect(rowAttrs(f.editor, 'repeatHeader')).toEqual([true, false, false, false])
+    for (const bad of [{ autoFit: 'wide' }, { columns: { from: 0, to: 1 } }, { repeatHeaderRows: 9 }])
+      expect((await f.ops([{ op: 'setTableLayout', target, ...bad }])).isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('setTableCellFormat sets text direction and cell margins with the Layout tab commands', async () => {
+    const f = fixture([grid()])
+    const before = f.editor.getJSON()
+    const result = await f.ops([
+      {
+        op: 'setTableCellFormat',
+        target: { nodeType: 'table' },
+        range: { row: 0, col: 0, colEnd: 2 },
+        textDirection: 'btLr',
+        margins: { top: 0, right: '0.2cm', bottom: 0, left: 113 },
+      },
+    ])
+    expect(result.isError).toBeUndefined()
+    const header = f.editor.state.doc.child(0).firstChild!
+    header.forEach((cell) =>
+      expect(cell.attrs).toMatchObject({
+        textDirection: 'btLr',
+        cellMar: { top: 0, right: 113, bottom: 0, left: 113 },
+        tcPrEdited: true,
+      }),
+    )
+    expect(f.editor.state.doc.child(0).child(1).firstChild!.attrs.textDirection).toBeNull()
+    const bad = await f.ops([
+      { op: 'setTableCellFormat', target: { nodeType: 'table' }, margins: { top: 1 } },
+    ])
+    expect(bad.isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('splitTable splits like Layout › Split Table', async () => {
+    const f = fixture([grid()])
+    const before = f.editor.getJSON()
+    await f.ops([{ op: 'splitTable', target: { nodeType: 'table' }, row: 2 }])
+    const types: string[] = []
+    f.editor.state.doc.forEach((node) => types.push(node.type.name))
+    expect(types.slice(0, 3)).toEqual(['docTable', 'docParagraph', 'docTable'])
+    expect(f.editor.state.doc.child(0).childCount).toBe(2)
+    expect(f.editor.state.doc.child(2).firstChild!.textContent).toBe('Pear34')
+    expect((await f.ops([{ op: 'splitTable', target: { blockIndexes: [0] }, row: 0 }])).isError).toBe(true)
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+})

@@ -1924,6 +1924,15 @@ function executeSyncTool(
         selection: scope,
         dryRun,
         styles: extras?.styles,
+        ...(pageSetup
+          ? {
+              contentWidthPx: (blockIndex: number) => {
+                const sections = pageSetup.list()
+                const s = sections[sectionIndexOfBlock(sections, blockIndex)]
+                return s ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15 : null
+              },
+            }
+          : {}),
       })
       if (!outcome.ok) return fail(t('aiSumApplyCommands'), outcome.error ?? 'op execution failed')
       if (dryRun) {
