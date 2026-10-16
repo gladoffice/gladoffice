@@ -64,7 +64,9 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_apply',
-        `Edit the open design with a batch of ops: addElement, updateElement, removeElement, setText, setRichText, setFill, move, resize, addPage, removePage, fillFields. Atomic; one undo step. ${DESIGN_ELEMENT_FIELDS.join(' ')}`,
+        `Edit the open design with a batch of ops: ${designOpCatalogBody()
+          .groups.map((g) => `${g.summary}: ${g.ops.join(', ')}`)
+          .join('; ')}. Atomic; one undo step. ${DESIGN_ELEMENT_FIELDS.join(' ')}`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       ),
       effect: 'edit',

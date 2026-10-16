@@ -1,0 +1,599 @@
+// SPDX-License-Identifier: Apache-2.0
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { Reply } from '@gladoffice/platform'
+import { effectsOf } from '../animation/effects'
+import { createChart } from '../chart/data'
+import { serializeDoc } from '../export/gladoffice-file'
+import { layoutElements, layoutsOf } from '../layouts/layouts'
+import { sectionRanges } from '../sections/sections'
+import { editor } from '../store/editorStore.svelte'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ChartElement,
+  GroupElement,
+  ShapeElement,
+  TableElement,
+  TextElement,
+} from '../types'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
+import { elementAabb } from '../utils/geometry'
+import { createTable } from '../utils/table'
+import { designOpCatalogBody } from './design-ops'
+import { createArtboardAgentSurface } from './surface'
+import { checkDesign } from './validate'
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+const shape = (id: string, x: number, more: Partial<ShapeElement> = {}) =>
+  Object.assign(createShape({ x, y: 300, width: 100, height: 100, fill: '#4472c4', ...more }), {
+    id,
+  })
+
+/** a three-slide deck with shapes, text, a picture, a group, a table, a chart and sections */
+function deck(): ArtboardDocument {
+  const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const layout = layoutsOf(doc).find((l) => l.id === 'title-slide')!
+  const title = Object.assign(createText({ text: 'Hello world', x: 100, y: 100, width: 800 }), {
+    id: 't',
+  })
+  const fade = { effect: 'fade' as const, duration: 500, delay: 0, trigger: 'auto' as const }
+  const group: GroupElement = {
+    id: 'g',
+    type: 'group',
+    x: 1200,
+    y: 600,
+    width: 300,
+    height: 100,
+    rotation: 0,
+    opacity: 1,
+    children: [shape('g1', 0), shape('g2', 200)],
+  }
+  doc.pages[0]!.elements = [
+    ...layoutElements(layout).map((el) =>
+      el.type === 'text' ? { ...el, text: `Hello ${el.placeholder}` } : el,
+    ),
+    title,
+    shape('a', 100),
+    shape('b', 400, { animation: { ...fade, order: 0 } }),
+    shape('c', 900, { animation: { ...fade, trigger: 'click', order: 1 } }),
+    Object.assign(createImage({ src: PNG, x: 1500, y: 100, width: 200, height: 200 }), {
+      id: 'img',
+    }),
+    group,
+    Object.assign(createTable({ rows: 2, cols: 2, x: 100, y: 600, width: 400, height: 120 }), {
+      id: 'tbl',
+    }),
+    Object.assign(createChart({ x: 600, y: 600, width: 480, height: 270 }), { id: 'ch' }),
+  ]
+  doc.pages[0]!.layout = layout.id
+  doc.pages.push(
+    { ...createPage(), id: 'p1', elements: [createText({ text: 'Second', x: 100, y: 100 })] },
+    { ...createPage(), id: 'p2', elements: [createText({ text: 'Third', x: 100, y: 100 })] },
+  )
+  doc.sections = [
+    { id: 's1', name: 'One', start: doc.pages[0]!.id },
+    { id: 's2', name: 'Two', start: 'p2' },
+  ]
+  return doc
+}
+
+function open(doc: ArtboardDocument) {
+  editor.loadDoc(doc)
+  const agent = createArtboardAgentSurface()
+  const value = <T>(reply: Reply<T>): T => {
+    if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+    return reply.value
+  }
+  return { agent, value }
+}
+
+/** run one design_apply through the surface; returns its parsed output */
+async function apply(runId: string, ops: unknown[]) {
+  const { agent, value } = open(deck())
+  const before = serializeDoc(editor.doc)
+  value(await agent.beginRun({ runId, attachmentIds: [] }))
+  const result = value(
+    await agent.execute({ runId, call: { id: 'c1', name: 'design_apply', input: { ops } } }),
+  )
+  value(await agent.endRun({ runId }))
+  return {
+    before,
+    result,
+    output: JSON.parse(result.output) as Record<string, unknown>,
+    undo: async () => value(await agent.undoRun({ runId })),
+  }
+}
+
+const doc = () => editor.documentNow
+const find = (id: string, d = doc()): CanvasElement | undefined => {
+  const walk = (list: CanvasElement[]): CanvasElement | undefined => {
+    for (const el of list) {
+      if (el.id === id) return el
+      if (el.type === 'group') {
+        const hit = walk(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  for (const p of d.pages) {
+    const hit = walk(p.elements)
+    if (hit) return hit
+  }
+  return undefined
+}
+const el = <T extends CanvasElement>(id: string) => find(id) as T
+
+/** each op of the catalog's new groups: its ops, and what it must have changed */
+const CASES: [string, unknown[], () => void][] = [
+  [
+    'reorderElement',
+    [{ op: 'reorderElement', ids: ['a'], dir: 'front' }],
+    () => expect(doc().pages[0]!.elements.at(-1)!.id).toBe('a'),
+  ],
+  [
+    'groupElements',
+    [{ op: 'groupElements', ids: ['a', 'b'] }],
+    () => {
+      const group = doc().pages[0]!.elements.find((e) => e.type === 'group' && e.id !== 'g')
+      expect((group as GroupElement).children.map((c) => c.id)).toEqual(['a', 'b'])
+    },
+  ],
+  [
+    'ungroupElement',
+    [{ op: 'ungroupElement', id: 'g' }],
+    () => {
+      expect(find('g')).toBeUndefined()
+      expect(doc().pages[0]!.elements.map((e) => e.id)).toContain('g2')
+      expect(el('g2').x).toBe(1400)
+    },
+  ],
+  [
+    'alignElements',
+    [{ op: 'alignElements', ids: ['a', 'c'], mode: 'right' }],
+    () => expect(el('a').x).toBe(el('c').x),
+  ],
+  [
+    'distributeElements',
+    [
+      { op: 'move', id: 'b', x: 200 },
+      { op: 'distributeElements', ids: ['a', 'b', 'c'], axis: 'horizontal' },
+    ],
+    () => {
+      const [a, b, c] = ['a', 'b', 'c'].map((id) => elementAabb(el(id)))
+      expect(b!.x - (a!.x + a!.width)).toBeCloseTo(c!.x - (b!.x + b!.width))
+    },
+  ],
+  [
+    'setEffects',
+    [
+      {
+        op: 'setEffects',
+        id: 'a',
+        shadow: { preset: 'outer-b' },
+        glow: { color: '#ff000080', size: 8 },
+        softEdge: 4,
+      },
+    ],
+    () => {
+      const a = el<ShapeElement>('a')
+      expect(a.shadow?.y).toBeGreaterThan(0)
+      expect(a.glow).toEqual({ color: '#ff000080', size: 8 })
+      expect(a.softEdge).toBe(4)
+    },
+  ],
+  [
+    'setImageFill',
+    [{ op: 'setImageFill', id: 'a', picture: { image: 'img', transparency: 0.25 } }],
+    () =>
+      expect(el<ShapeElement>('a').fillImage).toEqual({
+        src: PNG,
+        mode: 'stretch',
+        transparency: 0.25,
+      }),
+  ],
+  [
+    'setLink',
+    [
+      { op: 'setLink', id: 'a', link: { url: 'example.com' } },
+      { op: 'setLink', id: 'b', link: { page: 2 } },
+    ],
+    () => {
+      expect(el('a').link).toEqual({ url: 'https://example.com' })
+      expect(el('b').link).toEqual({ page: 'p2' })
+    },
+  ],
+  [
+    'updateElement locked',
+    [{ op: 'updateElement', id: 'a', set: { locked: true } }],
+    () => expect(el('a').locked).toBe(true),
+  ],
+  [
+    'addTable',
+    [
+      {
+        op: 'addTable',
+        page: 1,
+        rows: 2,
+        cols: 3,
+        cells: [['Name', 'Q1', 'Q2'], ['North']],
+        style: 'banded-blue',
+      },
+    ],
+    () => {
+      const t = doc().pages[1]!.elements.find((e) => e.type === 'table') as TableElement
+      expect(t.rows.map((r) => r.cells.map((c) => c.text))).toEqual([
+        ['Name', 'Q1', 'Q2'],
+        ['North', '', ''],
+      ])
+      expect(t.look?.style).toBe('banded-blue')
+      expect(t.x + t.width / 2).toBeCloseTo(960, 0)
+    },
+  ],
+  [
+    'setTableCell',
+    [{ op: 'setTableCell', id: 'tbl', row: 1, col: 0, text: 'Hi', fill: '#ffeeaa' }],
+    () =>
+      expect(el<TableElement>('tbl').rows[1]!.cells[0]).toMatchObject({
+        text: 'Hi',
+        fill: '#ffeeaa',
+      }),
+  ],
+  [
+    'tableStructure',
+    [
+      { op: 'tableStructure', id: 'tbl', kind: 'insert-row', index: 0, before: true },
+      { op: 'tableStructure', id: 'tbl', kind: 'delete-col', index: 1 },
+    ],
+    () => {
+      expect(el<TableElement>('tbl').rows).toHaveLength(3)
+      expect(el<TableElement>('tbl').columns).toHaveLength(1)
+    },
+  ],
+  [
+    'tableMerge',
+    [{ op: 'tableMerge', id: 'tbl', kind: 'merge-right', row: 0, col: 0 }],
+    () => expect(el<TableElement>('tbl').rows[0]!.cells[0]!.colSpan).toBe(2),
+  ],
+  [
+    'setTableStyle',
+    [{ op: 'setTableStyle', id: 'tbl', style: 'orange-header', banded: false }],
+    () =>
+      expect(el<TableElement>('tbl').look).toEqual({
+        style: 'orange-header',
+        header: true,
+        banded: false,
+      }),
+  ],
+  [
+    'addChart',
+    [
+      {
+        op: 'addChart',
+        page: 2,
+        type: 'bar',
+        categories: ['North', 'South'],
+        series: [{ name: 'Sales', values: [3, 5] }],
+        title: 'Sales',
+      },
+    ],
+    () => {
+      const c = doc().pages[2]!.elements.find((e) => e.type === 'chart') as ChartElement
+      expect(c.chart).toMatchObject({
+        type: 'bar',
+        categories: ['North', 'South'],
+        series: [{ name: 'Sales', values: [3, 5] }],
+        title: 'Sales',
+      })
+    },
+  ],
+  [
+    'setChartData',
+    [
+      {
+        op: 'setChartData',
+        id: 'ch',
+        type: 'line',
+        categories: ['A', 'B'],
+        series: [{ name: 'S', values: [1, null] }],
+        title: null,
+        legend: 'right',
+      },
+    ],
+    () => {
+      const c = el<ChartElement>('ch').chart
+      expect(c).toMatchObject({ type: 'line', categories: ['A', 'B'], legend: 'right' })
+      expect(c.title).toBeUndefined()
+    },
+  ],
+  [
+    'addAnimation',
+    [
+      { op: 'addAnimation', id: 'a', effect: 'spin' },
+      { op: 'addAnimation', id: 'a', effect: 'path', path: 'M0 0 L480 0', duration: 1500 },
+    ],
+    () => {
+      const [first, second] = effectsOf(el('a'))
+      expect(first).toMatchObject({ effect: 'spin', duration: 1000, trigger: 'auto', order: 2 })
+      expect(second).toMatchObject({
+        effect: 'path',
+        path: 'M0 0 L480 0',
+        trigger: 'click',
+        order: 3,
+      })
+    },
+  ],
+  [
+    'setAnimation',
+    [{ op: 'setAnimation', id: 'b', index: 0, effect: 'fly-up', delay: 200 }],
+    () => expect(el('b').animation).toMatchObject({ effect: 'fly-up', duration: 600, delay: 200 }),
+  ],
+  [
+    'removeAnimation',
+    [{ op: 'removeAnimation', id: 'b' }],
+    () => expect(el('b').animation).toBeUndefined(),
+  ],
+  [
+    'reorderAnimation',
+    [
+      { op: 'setAnimation', id: 'b', index: 0, trigger: 'click' },
+      { op: 'reorderAnimation', page: 0, step: 1, dir: 'earlier' },
+    ],
+    () => expect(el('c').animation!.order).toBeLessThan(el('b').animation!.order),
+  ],
+  [
+    'setTransition',
+    [
+      {
+        op: 'setTransition',
+        page: 0,
+        effect: 'push',
+        duration: 800,
+        advanceAfter: 3000,
+        all: true,
+      },
+    ],
+    () => {
+      for (const p of doc().pages) {
+        expect(p.transition).toEqual({ effect: 'push', duration: 800 })
+        expect(p.advanceAfter).toBe(3000)
+      }
+    },
+  ],
+  [
+    'setSlideLayout',
+    [{ op: 'setSlideLayout', page: 1, layout: 'Title and Content' }],
+    () => {
+      expect(doc().pages[1]!.layout).toBe('title-content')
+      expect(doc().pages[1]!.elements.some((e) => e.type === 'text' && e.placeholder)).toBe(true)
+    },
+  ],
+  [
+    'moveSlide',
+    [{ op: 'moveSlide', page: 'p2', to: 0 }],
+    () => expect(doc().pages.map((p) => p.id)[0]).toBe('p2'),
+  ],
+  [
+    'setHidden',
+    [{ op: 'setHidden', page: 1, hidden: true }],
+    () => expect(doc().pages[1]!.hidden).toBe(true),
+  ],
+  [
+    'setBackground',
+    [
+      {
+        op: 'setBackground',
+        page: 1,
+        fill: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { color: '#ffffff', offset: 0 },
+            { color: '#4472c4', offset: 1 },
+          ],
+        },
+        picture: { image: 'img', mode: 'tile', transparency: 0.5 },
+        all: true,
+      },
+    ],
+    () => {
+      for (const p of doc().pages) {
+        expect(typeof p.background).toBe('object')
+        expect(p.backgroundImage).toEqual({ src: PNG, mode: 'tile', transparency: 0.5 })
+      }
+    },
+  ],
+  [
+    'applyTheme',
+    [{ op: 'applyTheme', theme: 'Ocean', colors: { accent1: '#123456' }, minorFont: 'Lora' }],
+    () => {
+      expect(doc().theme).toMatchObject({ name: 'Ocean', colors: { accent1: '#123456' } })
+      expect(doc().theme!.fonts.minor).toBe('Lora')
+      // the old theme's accent 1 (Office blue) took the new one
+      expect(el<ShapeElement>('a').fill).toBe('#123456')
+    },
+  ],
+  [
+    'findReplace',
+    [{ op: 'findReplace', find: 'hello', replace: 'Hi' }],
+    () => {
+      expect(el<TextElement>('t').text).toBe('Hi world')
+    },
+  ],
+  [
+    'applyHeaderFooter',
+    [{ op: 'applyHeaderFooter', footer: 'ACME', slideNumber: true, date: 'auto' }],
+    () => {
+      for (const p of doc().pages) {
+        const kinds = p.elements.flatMap((e) => (e.type === 'text' && e.footer ? [e.footer] : []))
+        expect(kinds.sort()).toEqual(['date', 'number', 'text'])
+      }
+    },
+  ],
+  [
+    'addSection',
+    [{ op: 'addSection', page: 1, name: 'Middle' }],
+    () => expect(sectionRanges(doc()).map((r) => r.section.name)).toEqual(['One', 'Middle', 'Two']),
+  ],
+  [
+    'renameSection',
+    [{ op: 'renameSection', id: 's2', name: 'Last' }],
+    () => expect(doc().sections![1]!.name).toBe('Last'),
+  ],
+  [
+    'removeSection',
+    [{ op: 'removeSection', id: 's2', withSlides: true }],
+    () => {
+      expect(doc().sections!.map((s) => s.id)).toEqual(['s1'])
+      expect(doc().pages).toHaveLength(2)
+    },
+  ],
+  [
+    'moveSection',
+    [{ op: 'moveSection', id: 's2', dir: 'up' }],
+    () => expect(doc().pages[0]!.id).toBe('p2'),
+  ],
+]
+
+describe('design ops through the artboard agent surface', () => {
+  beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('the fixture deck is valid', () => {
+    expect(checkDesign(deck()).errors).toEqual([])
+  })
+
+  it('every new op has a case', () => {
+    const covered = new Set(CASES.flatMap(([, ops]) => ops.map((o) => (o as { op: string }).op)))
+    const groups = ['arrange', 'format', 'tables', 'animation', 'document']
+    for (const g of designOpCatalogBody().groups.filter((g) => groups.includes(g.name)))
+      for (const op of g.ops) expect(covered, op).toContain(op)
+    for (const op of ['moveSlide', 'setHidden', 'setSlideLayout', 'setBackground'])
+      expect(covered, op).toContain(op)
+  })
+
+  for (const [name, ops, check] of CASES)
+    it(`design_apply ${name} changes the document and undo run restores it`, async () => {
+      const { before, result, output, undo } = await apply(name, ops)
+      expect(result.isError, result.output).toBeFalsy()
+      expect(result.mutated).toBe(true)
+      expect(output.applied).toBe(true)
+      check()
+      // the change is one undo step, which "Undo run" takes back
+      expect(await undo()).toBe('undone')
+      expect(serializeDoc(editor.doc)).toBe(before)
+    })
+})
+
+describe('design ops refuse what the editor would not make', () => {
+  beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('updateElement writes only checked fields: animations and effects go through their ops', async () => {
+    const fade = { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 }
+    for (const [ops, message] of [
+      [[{ op: 'updateElement', id: 'a', set: { animations: [fade] } }], /use addAnimation/],
+      [
+        [{ op: 'updateElement', id: 'a', set: { animation: { effect: 'boom' } } }],
+        /use addAnimation/,
+      ],
+      [[{ op: 'updateElement', id: 'a', set: { shadow: { x: 1 } } }], /use setEffects/],
+      [[{ op: 'updateElement', id: 'a', set: { link: { url: 'javascript:x' } } }], /use setLink/],
+      [
+        [{ op: 'updateElement', id: 'a', set: { fontSize: 40 } }],
+        /a shape element takes no fontSize/,
+      ],
+      [[{ op: 'updateElement', id: 'a', set: { opacity: 3 } }], /set\.opacity/],
+      [
+        [{ op: 'addElement', page: 0, element: { type: 'text', text: 'x', animations: [fade] } }],
+        /use addAnimation/,
+      ],
+      [[{ op: 'addAnimation', id: 'a', effect: 'play' }], /for video and audio/],
+      [[{ op: 'addAnimation', id: 'a', effect: 'path' }], /needs path/],
+      [[{ op: 'addAnimation', id: 'a', effect: 'fade', duration: 10 }], /100 ms or more/],
+      [[{ op: 'addAnimation', id: 'a', effect: 'fade', byParagraph: true }], /for text boxes/],
+      [[{ op: 'groupElements', ids: ['a', 'g1'] }], /inside a group/],
+      [[{ op: 'setLink', id: 'a', link: { url: 'javascript:alert(1)' } }], /not a web/],
+      [[{ op: 'setImageFill', id: 'a', picture: { src: 'https://x.example/a.png' } }], /picture/],
+      [[{ op: 'setSlideLayout', page: 0, layout: 'nope' }], /no layout/],
+      [[{ op: 'removeSection', id: 's9' }], /no section/],
+      [[{ op: 'setTableCell', id: 'tbl', row: 5, col: 0, text: 'x' }], /outside/],
+      [
+        [{ op: 'setChartData', id: 'ch', series: [{ name: 'S', values: [1] }] }],
+        /1 values for 4 categories/,
+      ],
+    ] as [unknown[], RegExp][]) {
+      const { result } = await apply('refused', ops)
+      expect(result.isError, JSON.stringify(ops)).toBe(true)
+      expect(result.mutated).toBeFalsy()
+      expect(result.output, JSON.stringify(ops)).toMatch(message)
+    }
+  })
+
+  it('write_design takes the fields addElement takes, nothing else', async () => {
+    const { agent, value } = open(deck())
+    value(await agent.beginRun({ runId: 'describe', attachmentIds: [] }))
+    const before = serializeDoc(editor.doc)
+    const fade = { effect: 'spin', duration: 50, delay: 0, trigger: 'auto', order: 0 }
+    const result = value(
+      await agent.execute({
+        runId: 'describe',
+        call: {
+          id: 'w',
+          name: 'write_design',
+          input: {
+            document: { pages: [{ elements: [{ type: 'text', text: 'x', animations: [fade] }] }] },
+          },
+        },
+      }),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toMatch(/cannot set animations \(use addAnimation/)
+    expect(serializeDoc(editor.doc)).toBe(before)
+  })
+
+  it('design_read shows what the ops change', async () => {
+    const { result } = await apply('setup', [
+      { op: 'setTransition', page: 0, effect: 'fade' },
+      { op: 'setEffects', id: 'a', glow: { color: '#ff0000', size: 6 } },
+      { op: 'setImageFill', id: 'b', picture: { image: 'img' } },
+      { op: 'setTableCell', id: 'tbl', row: 0, col: 1, text: 'Q1' },
+    ])
+    expect(result.isError).toBeFalsy()
+    // a surface of its own reads what the run left
+    const { agent: reader, value } = open(editor.doc)
+    value(await reader.beginRun({ runId: 'read', attachmentIds: [] }))
+    const read = value(
+      await reader.execute({
+        runId: 'read',
+        call: { id: 'r', name: 'design_read', input: { page: 0 } },
+      }),
+    )
+    const out = JSON.parse(read.output)
+    const page = out.pages[0]
+    const byId = (id: string) => page.elements.find((e: { id: string }) => e.id === id)
+    expect(page.transition).toEqual({ effect: 'fade', duration: 600 })
+    expect(page.animationSteps).toEqual([
+      { id: 'b', index: 0, effect: 'fade', on: 'auto' },
+      { id: 'c', index: 0, effect: 'fade', on: 'click' },
+    ])
+    expect(byId('a').glow).toEqual({ color: '#ff0000', size: 6 })
+    expect(byId('b').pictureFill).toMatch(/image\/png data URL/)
+    expect(byId('b').animations).toHaveLength(1)
+    expect(byId('tbl').table).toMatchObject({
+      rows: 2,
+      cols: 2,
+      cells: [
+        ['', 'Q1'],
+        ['', ''],
+      ],
+    })
+    expect(byId('ch').chart).toMatchObject({ type: 'column', legend: 'bottom' })
+    expect(out.sections).toEqual([
+      { id: 's1', name: 'One', firstPage: 0 },
+      { id: 's2', name: 'Two', firstPage: 2 },
+    ])
+    expect(out.theme.name).toBe('Office')
+  })
+})

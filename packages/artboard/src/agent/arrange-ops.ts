@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: Apache-2.0
+import { z } from 'zod'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import type { ArtboardDocument, Shadow } from '../types'
+import {
+  alignElements,
+  distributeElements,
+  groupElements,
+  reorderElements,
+  ungroupElements,
+} from '../utils/arrange'
+import { uid } from '../utils/id'
+import { normalizeLinkUrl } from '../utils/links'
+import { designScaleOf } from '../utils/pages'
+import { presetShadow, SHADOW_PRESETS } from '../utils/shadow'
+import {
+  color,
+  element,
+  elementId,
+  elementIds,
+  pageIndex,
+  pageRef,
+  picture,
+  pictureOf,
+  topLevelPage,
+  type OpRecord,
+} from './op-common'
+
+/**
+ * Arrange and format ops of the design catalog (design-ops.ts): z-order, group, align
+ * and distribute, effects, picture fill and links. Each runs the editor's own edit
+ * (utils/arrange.ts for the Arrange commands; the fields the format controls write).
+ */
+
+const shadow = z
+  .object({
+    preset: z
+      .enum(Object.keys(SHADOW_PRESETS) as [string, ...string[]])
+      .optional()
+      .describe("the Shadow gallery's preset, sized to the page (other fields override it)"),
+    x: z.number().optional(),
+    y: z.number().optional(),
+    blur: z.number().min(0).optional(),
+    color: color.optional(),
+    inner: z.boolean().optional(),
+  })
+  .strict()
+  .describe('px offsets and blur; default a soft shadow down-right')
+
+export const ARRANGE_OP_SCHEMAS = {
+  reorderElement: z
+    .object({
+      op: z.literal('reorderElement'),
+      ids: elementIds,
+      dir: z.enum(['front', 'back', 'forward', 'backward']),
+    })
+    .describe('Bring to front, send to back, or one step forward/backward (top-level elements)'),
+  groupElements: z
+    .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
+    .describe('Group two or more top-level elements of one page. Returns the group id'),
+  ungroupElement: z
+    .object({ op: z.literal('ungroupElement'), id: elementId })
+    .describe("Ungroup a top-level group: its children take the group's place. Returns their ids"),
+  alignElements: z
+    .object({
+      op: z.literal('alignElements'),
+      ids: elementIds,
+      mode: z.enum(['left', 'centerH', 'right', 'top', 'centerV', 'bottom']),
+      to: z
+        .enum(['selection', 'page'])
+        .optional()
+        .describe('default: one element to the page, several to the box around them'),
+    })
+    .describe('Align top-level elements of one page'),
+  distributeElements: z
+    .object({
+      op: z.literal('distributeElements'),
+      ids: z.array(elementId).min(3),
+      axis: z.enum(['horizontal', 'vertical']),
+    })
+    .describe('Space three or more top-level elements evenly between the outermost two'),
+  setEffects: z
+    .object({
+      op: z.literal('setEffects'),
+      id: elementId,
+      shadow: shadow.nullable().optional(),
+      glow: z
+        .object({ color, size: z.number().positive() })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('a halo size px wide (shapes and pictures)'),
+      softEdge: z
+        .number()
+        .positive()
+        .nullable()
+        .optional()
+        .describe('px the edges fade over (shapes and pictures)'),
+      reflection: z
+        .object({
+          size: z.number().min(0).max(1).describe('0–1 of the height'),
+          distance: z.number().min(0),
+          transparency: z.number().min(0).max(1),
+        })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('a mirrored copy below (shapes and pictures)'),
+    })
+    .describe('Shadow (text, shapes, pictures), glow, soft edges and reflection; null removes one'),
+  setImageFill: z
+    .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
+    .describe(
+      "Fill a shape with a picture (an embedded data URL, or an image element's picture); null removes it",
+    ),
+  setLink: z
+    .object({
+      op: z.literal('setLink'),
+      id: elementId,
+      link: z
+        .union([
+          z.object({ url: z.string().min(1) }).strict(),
+          z.object({ page: pageRef }).strict(),
+        ])
+        .nullable()
+        .describe('{url} a web, mail or phone address; {page} another page; null removes it'),
+    })
+    .describe('Link an element to a web address or another page of the document'),
+} as const
+
+type ArrangeOp = {
+  [K in keyof typeof ARRANGE_OP_SCHEMAS]: z.infer<(typeof ARRANGE_OP_SCHEMAS)[K]>
+}[keyof typeof ARRANGE_OP_SCHEMAS]
+
+export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
+  switch (op.op) {
+    case 'reorderElement': {
+      const page = topLevelPage(doc, op.ids)
+      reorderElements(page, op.ids, op.dir)
+      return { op: op.op, page: page.id }
+    }
+    case 'groupElements': {
+      const page = topLevelPage(doc, op.ids)
+      const id = uid()
+      if (!groupElements(page, op.ids, id)) throw new OpError('give two or more distinct elements')
+      return { op: op.op, created: id }
+    }
+    case 'ungroupElement': {
+      const page = topLevelPage(doc, [op.id])
+      if (element(doc, op.id).el.type !== 'group')
+        throw new OpError(`element "${op.id}" is not a group`)
+      return { op: op.op, ids: ungroupElements(page, [op.id]) }
+    }
+    case 'alignElements': {
+      const page = topLevelPage(doc, op.ids)
+      alignElements(doc, page, op.ids, op.mode, op.to)
+      return { op: op.op, page: page.id }
+    }
+    case 'distributeElements': {
+      const page = topLevelPage(doc, op.ids)
+      if (new Set(op.ids).size < 3) throw new OpError('give three or more distinct elements')
+      distributeElements(page, op.ids, op.axis === 'horizontal' ? 'h' : 'v')
+      return { op: op.op, page: page.id }
+    }
+    case 'setEffects': {
+      const { el } = element(doc, op.id)
+      const fx = el as unknown as { shadow?: Shadow } & Record<string, unknown>
+      const effects = el.type === 'shape' || el.type === 'image'
+      if (!effects && el.type !== 'text') throw new OpError(`a ${el.type} element takes no effects`)
+      if (
+        !effects &&
+        (op.glow !== undefined || op.softEdge !== undefined || op.reflection !== undefined)
+      )
+        throw new OpError(
+          'text takes a shadow only (glow, soft edges and reflection: shapes and pictures)',
+        )
+      if (
+        op.shadow === undefined &&
+        op.glow === undefined &&
+        op.softEdge === undefined &&
+        op.reflection === undefined
+      )
+        throw new OpError('give shadow, glow, softEdge or reflection')
+      if (op.shadow === null) delete fx.shadow
+      else if (op.shadow) {
+        const { preset, color: tint, ...own } = op.shadow
+        // a plain #rrggbb takes the preset's transparency, as the Shadow colour picker does
+        const exact = tint && !/^#[0-9a-f]{6}$/i.test(tint) ? { color: tint } : {}
+        fx.shadow = {
+          ...presetShadow(preset ?? 'outer-br', designScaleOf(doc), tint),
+          ...own,
+          ...exact,
+        }
+        if (!fx.shadow.inner) delete fx.shadow.inner
+      }
+      for (const key of ['glow', 'softEdge', 'reflection'] as const) {
+        const value = op[key]
+        if (value === null) delete fx[key]
+        else if (value !== undefined) fx[key] = value
+      }
+      return { op: op.op, id: el.id }
+    }
+    case 'setImageFill': {
+      const { el } = element(doc, op.id)
+      if (el.type !== 'shape') throw new OpError(`a ${el.type} element takes no picture fill`)
+      if (op.picture) el.fillImage = pictureOf(doc, op.picture)
+      else delete el.fillImage
+      return { op: op.op, id: el.id }
+    }
+    case 'setLink': {
+      const { el } = element(doc, op.id)
+      if (!op.link) delete el.link
+      else if ('url' in op.link) {
+        const url = normalizeLinkUrl(op.link.url)
+        if (!url) throw new OpError(`"${op.link.url}" is not a web, mail or phone address`)
+        el.link = { url }
+      } else el.link = { page: doc.pages[pageIndex(doc, op.link.page)]!.id }
+      return { op: op.op, id: el.id }
+    }
+  }
+}
