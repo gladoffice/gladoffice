@@ -208,6 +208,42 @@ export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): stri
   return current
 }
 
+/// A duplicate's saved part is a clone of its source's (or blank, like its
+/// session-added source), so the copy starts from the source's sheet-level
+/// file state; decorations Univer already copied must not install again.
+/// Entries still unknown on the source stay unknown on the copy.
+export function inheritDuplicateFileState(
+  state: LazyWorkbookState,
+  sheetId: string,
+  sourceSheetId: string,
+): void {
+  const protection = state.sheetProtections.get(sourceSheetId)
+  if (protection) state.sheetProtections.set(sheetId, { ...protection })
+  const breaks = state.sheetPageBreaks.get(sourceSheetId)
+  if (breaks) {
+    state.sheetPageBreaks.set(sheetId, {
+      rowBreaks: [...breaks.rowBreaks],
+      colBreaks: [...breaks.colBreaks],
+    })
+  }
+  const pageSetup = state.sheetFilePageSetups.get(sourceSheetId)
+  if (pageSetup) state.sheetFilePageSetups.set(sheetId, pageSetup)
+  const ranges = state.sheetProtectedRanges.get(sourceSheetId)
+  if (ranges) state.sheetProtectedRanges.set(sheetId, ranges.map((range) => ({ ...range })))
+  const filterOrigin = state.filterOrigins.get(sourceSheetId)
+  if (filterOrigin) state.filterOrigins.set(sheetId, { ...filterOrigin })
+  const filterSpan = state.restoredFilterSpans.get(sourceSheetId)
+  if (filterSpan) state.restoredFilterSpans.set(sheetId, { ...filterSpan })
+  for (const sheets of [
+    state.showFormulaSheets,
+    state.appliedCfSheets,
+    state.appliedFilterSheets,
+    state.appliedDvSheets,
+  ]) {
+    if (sheets.has(sourceSheetId)) sheets.add(sheetId)
+  }
+}
+
 export function lazySheetMeta(
   state: LazyWorkbookState,
   sheetId: string,

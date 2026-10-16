@@ -24,6 +24,12 @@ import {
   validateSheetName,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import {
+  createEditJournal,
+  recordPageSetup,
+  recordSheetDuplicate,
+  toSavePageSetupStates,
+} from '../src/renderer/edit-journal'
+import {
   buildCompatibilityFixture,
   buildSatelliteSheetFixture,
   buildSheetsFixture,
@@ -512,6 +518,44 @@ describe('sheet duplicate save', () => {
     const source = await entryText(mutation.buffer, 'xl/worksheets/sheet1.xml')
     expect(source).not.toContain('copied')
     expect(mutation.removedEntries).toContain('xl/calcChain.xml')
+  })
+
+  it("saves the source's pending freeze on the copy as well", async () => {
+    // Freeze, then duplicate: the clone is seeded from the file part, which
+    // has no pane, so the copy needs the source's pending page settings.
+    const journal = createEditJournal()
+    recordPageSetup(journal, 'sheet-1', { frozenRows: 2, frozenColumns: 0 })
+    recordSheetDuplicate(journal, 'u-copy', 'Data Copy', 'sheet-1')
+    const names = new Map([
+      ['sheet-1', 'Data'],
+      ['u-copy', 'Data Copy'],
+    ])
+    const pageSetupStates = toSavePageSetupStates(journal).map(({ sheetId, ...state }) => ({
+      sheetName: names.get(sheetId)!,
+      ...state,
+    }))
+    const mutation = await applyCellEditsToXlsx(
+      await buildSheetsFixture(),
+      [],
+      [],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'Data Copy', sourceSheetName: 'Data' }],
+        removals: [],
+        order: ['Data', 'Data Copy', 'Other', 'My Sheet'],
+      },
+      [],
+      [],
+      [],
+      [],
+      [],
+      null,
+      pageSetupStates,
+    )
+    const pane = '<pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/>'
+    expect(await entryText(mutation.buffer, 'xl/worksheets/sheet1.xml')).toContain(pane)
+    expect(await entryText(mutation.buffer, 'xl/worksheets/sheet4.xml')).toContain(pane)
   })
 
   it('clones hyperlink relationships and drops printer settings', async () => {

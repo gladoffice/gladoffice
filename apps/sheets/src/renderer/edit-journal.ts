@@ -473,6 +473,32 @@ export function recordSheetDuplicate(
   if (sourceOps && sourceOps.length > 0) {
     journal.structuralOps.set(sheetId, [...sourceOps])
   }
+  // Freeze, zoom and print settings: the clone has the file's, the copy on
+  // screen has the source's pending ones.
+  const sourceSetup = journal.pageSetup.get(sourceSheetId)
+  if (sourceSetup && Object.keys(sourceSetup).length > 0) {
+    journal.pageSetup.set(sheetId, {
+      ...sourceSetup,
+      ...(sourceSetup.rowBreaks ? { rowBreaks: [...sourceSetup.rowBreaks] } : {}),
+      ...(sourceSetup.colBreaks ? { colBreaks: [...sourceSetup.colBreaks] } : {}),
+    })
+  }
+  const sourceProtection = journal.sheetProtection.get(sourceSheetId)
+  if (sourceProtection !== undefined) journal.sheetProtection.set(sheetId, sourceProtection)
+  // Snapshot-saved state: Univer's copy re-emits rules, filters and notes for
+  // the copy only when the source has some, so a source emptied this session
+  // would leave the copy with the file's set. The copy's live model (and, for
+  // allow-edit ranges, the state seeded by inheritDuplicateFileState) is what
+  // the save snapshots.
+  for (const marks of [
+    journal.filterDirty,
+    journal.cfDirty,
+    journal.dvDirty,
+    journal.noteDirty,
+    journal.protectedRangesDirty,
+  ]) {
+    if (marks.has(sourceSheetId)) marks.add(sheetId)
+  }
 }
 
 /// Walks duplicate-of-duplicate chains back to a sheet that exists in the
