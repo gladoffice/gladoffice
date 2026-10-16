@@ -54,6 +54,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 - [ ] 带筛选的 Excel 工作表无法复制（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
 - [ ] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
+- 2026-10-16 因电脑没电全部停止：f3 已有两个修复提交（克隆内置/隐藏的工作表级名称；复制只拦截无法克隆的名称）+ 一个未验证的 E2E WIP 提交；f4 只有一个未验证的 WIP 提交（`save.ts`、测试、规格）。审计子代理刚开始就停了，需重跑。
 - 中断的话：看分支上的提交，没提交的改动用 `git diff` 查看，再派子代理接着做；需求说明在 `dot-handoff-20261015/claude-ref/REVIEW-FIX-BRIEF.md`。
 - [ ] 小项：pptx-engine 里还有几处只认双引号的读取（`slide-transfer.ts` `defaultContentType`、`comments.ts`、`animation.ts`、`core.ts` rId 重映射和粘贴偏移、`layout.ts`/`master-edit.ts` 名称读取、`theme-apply.ts`），不会写坏文件，只是读不到。
 - [ ] 小项：另存为的纯文本判断（前 8 KB 无零字节即算文本）可被二进制文件骗过。
