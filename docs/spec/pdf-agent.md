@@ -158,7 +158,9 @@ is one tagged history entry like the tools above.
 Not offered (2026-10-17): text recognition (OCR), password protection and
 removing security, and digital signing. OCR runs for seconds per page, longer
 than the dock's 30-second tool deadline, so a reply would report a timeout while
-the edit still lands; it needs a keep-alive for long tool calls first. Passwords
+the edit still lands; it needs a keep-alive for long tool calls first. `pdf_compress` on a large,
+image-heavy file can pass the same deadline; its edit still lands as one
+entry of the run, so Undo run still removes it. Passwords
 and certificates are secrets the model would have to receive or choose; those
 stay user actions until the owner decides otherwise.
 
