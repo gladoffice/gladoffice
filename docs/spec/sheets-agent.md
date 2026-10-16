@@ -52,6 +52,11 @@ answer "not available headless … use the GladOffice app".
   source's, keeping its contents. Transpose swaps the target's size and shifts each formula by
   its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
+- **remove_duplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
+  Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared
+  case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
+  rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
+  algorithm (`dedupeRows`) runs on the CLI's snapshot.
 
 ## CSV output
 
@@ -86,6 +91,10 @@ editable and the shell host can read run attachments.
 - `paste 'formats' replaces the target's formats and keeps its contents`
 - `transpose turns source rows into target columns`
 - `pastes transposed and refuses Paste Special formats headless`
+- `keeps the first of each row, moves kept rows up and clears the rest`
+- `compares only the chosen columns`
+- `needs the whole workbook loaded`
+- `removes duplicate rows headless and moves the kept rows up`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`

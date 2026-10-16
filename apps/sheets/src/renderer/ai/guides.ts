@@ -49,7 +49,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names',
+      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates',
     content: dataGuide,
   },
   'financial-formatting': {

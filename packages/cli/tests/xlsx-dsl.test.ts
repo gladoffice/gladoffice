@@ -162,6 +162,28 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(r.json().message).toContain("with paste 'formats' is not available headless")
   })
 
+  it('removes duplicate rows headless and moves the kept rows up', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['name', 'qty'],
+      ['Ann', 1],
+      ['ann', 1],
+      ['Bob', 2],
+    ])
+    const ops = join(dir, 'dedupe.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'remove_duplicates', sheet: 'table', range: 'A1:B4', hasHeader: true },
+      ]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('A3')).toEqual({ value: 'Bob' })
+    expect(sheet.get('B3')).toEqual({ value: 2 })
+    expect(sheet.get('A4')).toBeUndefined()
+  })
+
   it('refuses unsupported ops, runs structural and content ops in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

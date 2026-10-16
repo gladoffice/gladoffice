@@ -25,6 +25,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'find_replace',
     'sort_range',
     'convert_to_values',
+    'remove_duplicates',
   ],
   format: [
     'format_range',
@@ -70,7 +71,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
 }
 
 const GROUP_SUMMARIES: Record<string, string> = {
-  content: 'cell values, formulas, fills, find/replace, sorting',
+  content: 'cell values, formulas, fills, find/replace, sorting, duplicates',
   format: 'cell formats, conditional formats, data validation',
   layout: 'merges, sizes, hidden rows/columns, panes, filters, page setup, protection',
   data: 'hyperlinks, notes, defined names, Excel tables, pivot tables',
@@ -114,6 +115,8 @@ const NOTES: Record<string, string> = {
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
   sort_range: 'hasHeader keeps the first row in place',
+  remove_duplicates:
+    'keeps the first of each row (text compared case-insensitively; columns limits the comparison), moves kept rows up as values and clears the rest; formats stay in place',
   copy_range:
     "Paste Special: paste values|formulas|formats (default all) and transpose; paste 'formats' needs the app, and paste 'values' over formula cells needs the app (or copy, then convert_to_values on the target)",
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',

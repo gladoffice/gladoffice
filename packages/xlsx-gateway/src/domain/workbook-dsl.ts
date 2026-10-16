@@ -1005,6 +1005,20 @@ const findReplaceSchema = z.object({
   wholeCell: z.boolean().optional(),
 })
 
+// Data › Remove Duplicates: keeps the first occurrence of each row of the
+// range (text compared case-insensitively), moves the kept rows up and clears
+// the rows left over. Values move with their type, formats stay in place, and
+// a formula in a moved row lands as its computed value.
+const removeDuplicatesSchema = z.object({
+  op: z.literal('remove_duplicates'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  /** the first row holds headers: it stays and is never compared */
+  hasHeader: z.boolean().optional(),
+  /** column letters inside the range that decide a duplicate; default: all */
+  columns: z.array(columnLabelSchema).min(1).max(100).optional(),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1061,6 +1075,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   deleteTableSchema,
   findReplaceSchema,
   addSparklineSchema,
+  removeDuplicatesSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1195,6 +1210,7 @@ export type FindReplaceOperation = z.infer<typeof findReplaceSchema>
 export type CopyRangeOperation = z.infer<typeof copyRangeSchema>
 export type ConvertToValuesOperation = z.infer<typeof convertToValuesSchema>
 export type SortRangeOperation = z.infer<typeof sortRangeSchema>
+export type RemoveDuplicatesOperation = z.infer<typeof removeDuplicatesSchema>
 export type CellContentOperation = SetCellOperation | SetFormulaOperation | ClearCellOperation
 /** what range ops expand into; the only shapes executors have to handle.
  * fill_range, copy_range, convert_to_values, and large clear_range /
@@ -1210,6 +1226,7 @@ export type PrimitiveOperation =
   | ClearRangeOperation
   | FindReplaceOperation
   | SortRangeOperation
+  | RemoveDuplicatesOperation
   | LayoutOperation
   | StructuralOperation
   | z.infer<typeof renameSheetSchema>
@@ -1276,6 +1293,7 @@ const CELL_CONTENT_OPS = new Set([
   'format_range',
   'sort_range',
   'find_replace',
+  'remove_duplicates',
   ...LAYOUT_OPS,
 ])
 
@@ -1588,6 +1606,11 @@ export function findReplaceOpLabel(op: FindReplaceOperation): string {
   return `Replace "${op.find}" → "${op.replace}" in ${op.range}`
 }
 
+export function removeDuplicatesOpLabel(op: RemoveDuplicatesOperation): string {
+  const columns = op.columns ? ` comparing ${op.columns.join(', ')}` : ''
+  return `Remove duplicate rows in ${op.range}${columns}${op.hasHeader ? ' (header kept)' : ''}`
+}
+
 export function sortOpLabel(op: SortRangeOperation): string {
   return `Sort ${op.range} by ${op.byColumn} ${op.order === 'asc' ? 'ascending' : 'descending'}`
 }
@@ -1837,6 +1860,28 @@ export function expandToPrimitiveOps(
           expectedValue: change.expectedValue,
         })
       }
+    } else if (operation.op === 'remove_duplicates') {
+      // Range-level like a large sort: the executor reads the block from the
+      // grid, keeps the first of each row and rewrites only rows that move.
+      const bounds = parseRange(operation.range)
+      if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `remove_duplicates covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells — use a smaller range.`,
+        )
+      }
+      if (bounds.endRow - bounds.startRow + 1 < (operation.hasHeader ? 3 : 2)) {
+        throw new Error('remove_duplicates needs at least two data rows.')
+      }
+      const outside = (operation.columns ?? []).filter((label) => {
+        const column = columnIndex(label)
+        return column < bounds.startColumn || column > bounds.endColumn
+      })
+      if (outside.length > 0) {
+        throw new Error(
+          `remove_duplicates columns ${outside.join(', ')} lie outside the range ${operation.range}.`,
+        )
+      }
+      expanded.push(operation)
     } else if (operation.op === 'add_pivot') {
       const columnFieldsArray =
         operation.columnField === undefined

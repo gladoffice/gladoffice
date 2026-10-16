@@ -66,3 +66,9 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 
 - `{op:"add_defined_name", name:"SalesRegion", ref:"Sheet1!$A$1:$B$10"}` — name starts with a letter/underscore; ref is an A1 reference (absolute $ references recommended) or a constant.
 - `{op:"delete_defined_name", name}` — deletes the name (formula text referencing it is untouched, but those formulas will turn into #NAME? — confirm no formulas use it before deleting).
+
+## Cleaning data
+
+These rewrite cells, so like content operations they cannot share a batch with structural operations.
+
+- `{op:"remove_duplicates", sheetId, range:"A1:F500", hasHeader?, columns?:["A","C"]}` — Data › Remove Duplicates: keeps the first occurrence of each row (text compared case-insensitively), moves the kept rows up and clears the rows left over. `columns` (letters inside range) limits which columns decide a duplicate; whole rows are kept or removed either way. Values move with their type; formats stay in place; a formula in a moved row lands as its computed value. The result says how many rows went. Needs the whole workbook loaded.

@@ -411,7 +411,8 @@ export function proposeOperations(
           operation.op === 'copy_range' ||
           operation.op === 'convert_to_values' ||
           operation.op === 'find_replace' ||
-          operation.op === 'sort_range'
+          operation.op === 'sort_range' ||
+          operation.op === 'remove_duplicates'
         ) {
           // Range-level bulk ops (fill / copy / convert / large clear,
           // find_replace and sort_range): validate the whole target rectangle
@@ -987,6 +988,19 @@ export function lazyGateFailure(
       }
     }
     return null
+  }
+  // Same data-dependency gate as the ribbon's Remove Duplicates: partially
+  // streamed rows would dedupe against data that is not in the grid.
+  if (
+    operation.op === 'remove_duplicates' &&
+    !isAddedSheet &&
+    (!state.formulaMode || !state.flags.preloadComplete)
+  ) {
+    return {
+      reason:
+        'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
+      messageKey: 'appDedupeNeedsFullLoad',
+    }
   }
   if (
     operation.op === 'set_data_validation' &&

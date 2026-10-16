@@ -53,7 +53,7 @@ import {
   openAdvancedFilterDialog,
   type DataToolsContext,
 } from './data-tools-actions'
-import { dedupeRows } from './dedupe'
+import { removeDuplicateRows } from './remove-duplicates'
 import { runStreamedErrorCheck } from './error-checking'
 import {
   isSheetRemoved,
@@ -1655,27 +1655,26 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
           ctx.setMessage(t('appDedupeSelectRows'))
           return
         }
-        const values = range.getValues().map((row) => row.map((value) => value ?? null))
-        const { rows, removed } = dedupeRows(values, argument === '1')
+        // One undo step for the rows it rewrites.
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        let removed: number
+        try {
+          removed = removeDuplicateRows(
+            worksheet,
+            {
+              startRow: range.getRow(),
+              endRow: range.getRow() + range.getHeight() - 1,
+              startColumn: range.getColumn(),
+              endColumn: range.getColumn() + range.getWidth() - 1,
+            },
+            argument === '1',
+          )
+        } finally {
+          undoBatch.settle()
+        }
         if (removed === 0) {
           ctx.setMessage(t('appNoDuplicates'))
           return
-        }
-        while (rows.length < values.length) {
-          rows.push(Array.from({ length: range.getWidth() }, () => null))
-        }
-        const startRow = range.getRow()
-        const startColumn = range.getColumn()
-        // Only rewrite rows that actually change, so formulas in rows that
-        // stay put survive; moved rows land as their computed values.
-        for (const [offset, row] of rows.entries()) {
-          const current = values[offset]
-          if (current && row.every((value, index) => value === current[index])) continue
-          worksheet
-            .getRange(startRow + offset, startColumn, 1, range.getWidth())
-            // null clears the cell (the facade type omits it, the runtime
-            // treats it as a full delete — same as Clear All).
-            .setValues([[...row]] as unknown as ICellData[][])
         }
         ctx.setMessage(t('appDuplicatesRemoved', { count: removed }))
         return

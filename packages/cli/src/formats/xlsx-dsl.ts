@@ -127,6 +127,7 @@ export const ADAPTER_DSL_OPS = [
   'delete_sheet',
   'rename_sheet',
   'convert_to_values',
+  'remove_duplicates',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const

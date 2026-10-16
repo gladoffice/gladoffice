@@ -20,6 +20,7 @@ import {
   type LayoutOperation,
   type StructuralOperation,
 } from './workbook-dsl'
+import { dedupeRows } from './dedupe'
 import {
   fillDisplayColor,
   normalizeStyleColor,
@@ -277,6 +278,45 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
           cellChanges.push({ sheetId: sheet.id, address, before: cell, after: { value: null } })
           replaceCell(working, sheet.id, address, { value: null })
         }
+        continue
+      }
+      if (operation.op === 'remove_duplicates') {
+        // The editor's Remove Duplicates over the snapshot: kept rows move up
+        // as values (a formula in a moved row lands as its stored result) and
+        // the rows left over are cleared.
+        const bounds = parseRange(operation.range)
+        const sheet = findSheet(working, operation.sheetId)
+        const read = (row: number, column: number): CellState =>
+          sheet.cells[formatAddress(row, column)] ?? { value: null }
+        const rows: CellState[][] = []
+        for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+          const cells: CellState[] = []
+          for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1)
+            cells.push(read(row, column))
+          rows.push(cells)
+        }
+        const { kept, removed } = dedupeRows(
+          rows.map((cells) => cells.map((cell) => cell.value)),
+          operation.hasHeader ?? false,
+          operation.columns?.map((label) => columnIndex(label) - bounds.startColumn),
+        )
+        if (removed === 0) warnings.push(`remove_duplicates ${operation.range}: no duplicate rows`)
+        rows.forEach((cells, offset) => {
+          const source = kept[offset]
+          if (source === offset) return
+          cells.forEach((before, columnOffset) => {
+            const after: CellState = {
+              value: source === undefined ? null : (rows[source]?.[columnOffset]?.value ?? null),
+            }
+            if (before.formula === undefined && before.value === after.value) return
+            const address = formatAddress(
+              bounds.startRow + offset,
+              bounds.startColumn + columnOffset,
+            )
+            cellChanges.push({ sheetId: sheet.id, address, before, after })
+            replaceCell(working, sheet.id, address, after)
+          })
+        })
         continue
       }
       if (isLayoutOp(operation)) {

@@ -158,3 +158,71 @@ describe('Paste Special through copy_range', () => {
     expect(result.output).toContain('rows and columns swapped')
   })
 })
+
+describe('remove_duplicates', () => {
+  function dataFixture(full = true) {
+    const f = fixture(full)
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    sheet.getRange('A1:C5').setValues([
+      [{ v: 'Name' }, { v: 'Day' }, { v: 'Qty' }],
+      [{ v: 'Ann' }, { v: 45000, t: 2 }, { v: 1 }],
+      [{ v: 'ann' }, { v: 45000, t: 2 }, { v: 1 }],
+      [{ v: 'Bob' }, { v: 45001, t: 2 }, { v: 2 }],
+      [{ v: 'Ann' }, { v: 45002, t: 2 }, { v: 3 }],
+    ])
+    return { f, sheet }
+  }
+
+  it('keeps the first of each row, moves kept rows up and clears the rest', async () => {
+    const { f, sheet } = dataFixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'remove_duplicates', sheetId: 'data', range: 'A1:C5', hasHeader: true }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(result.output).toContain('removed 1 duplicate row(s)')
+    expect(sheet.getRange('A3').getValue()).toBe('Bob')
+    // the moved date keeps its number, not its display text
+    expect(sheet.getRange('B3').getCellDatas()[0]?.[0]?.v).toBe(45001)
+    expect(sheet.getRange('A5').getValue()).toBeFalsy()
+    expect(journalCell(f, 'data', '2:0')).toMatchObject({ value: 'Bob' })
+    expect(journalCell(f, 'data', '4:0')).toMatchObject({ hasValue: true, value: null })
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('A3').getValue()).toBe('ann')
+    expect(sheet.getRange('A5').getValue()).toBe('Ann')
+  })
+
+  it('compares only the chosen columns', async () => {
+    const { f, sheet } = dataFixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([
+          {
+            op: 'remove_duplicates',
+            sheetId: 'data',
+            range: 'A1:C5',
+            hasHeader: true,
+            columns: ['A'],
+          },
+        ]),
+      ),
+    )
+    expect(result.output).toContain('removed 2 duplicate row(s)')
+    expect(sheet.getRange('A2:A3').getValues()).toEqual([['Ann'], ['Bob']])
+  })
+
+  it('needs the whole workbook loaded', async () => {
+    const { f, sheet } = dataFixture(false)
+    await f.begin()
+    const result = value(
+      await f.execute(run([{ op: 'remove_duplicates', sheetId: 'data', range: 'A1:C5' }])),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('whole workbook loaded')
+    expect(sheet.getRange('A3').getValue()).toBe('ann')
+  })
+})

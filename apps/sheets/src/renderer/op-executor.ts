@@ -32,6 +32,7 @@ import type {
   StructuralChange,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { pushBulkFillUndo } from './bulk-fill-undo'
+import { removeDuplicateRows } from './remove-duplicates'
 import {
   journalCellContentAt,
   plainCellValue,
@@ -1548,6 +1549,20 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       )
     }
     return
+  } else if (op.op === 'remove_duplicates') {
+    // The ribbon's Remove Duplicates core (remove-duplicates.ts).
+    const removed = removeDuplicateRows(
+      sheetById(op.sheetId),
+      parseRange(op.range),
+      op.hasHeader ?? false,
+      op.columns?.map(columnIndex),
+    )
+    notices.push(
+      removed === 0
+        ? `remove_duplicates ${op.range}: no duplicate rows, nothing changed`
+        : `remove_duplicates ${op.range}: removed ${removed} duplicate row(s)`,
+    )
+    if (removed === 0) return
   } else if (op.op === 'set_note') {
     const target = sheetById(op.sheetId)
     const noteRange = target.getRange(op.address)

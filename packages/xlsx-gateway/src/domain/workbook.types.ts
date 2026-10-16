@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   BorderPatch,
   CellFormatPatch,
@@ -7,6 +9,7 @@ import type {
   FillRangeOperation,
   FindReplaceOperation,
   LayoutOperation,
+  RemoveDuplicatesOperation,
   SortRangeOperation,
   StructuralOperation,
 } from './workbook-dsl'
@@ -93,6 +96,7 @@ export interface StructuralChange {
     | ClearRangeOperation
     | FindReplaceOperation
     | SortRangeOperation
+    | RemoveDuplicatesOperation
   readonly label: string
 }
 
