@@ -167,7 +167,10 @@ export interface Platform {
     /** Files the operating system handed over (PWA file handler, desktop file association). */
     openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
-    /** Write an export (a PNG, a zip…) where the user picks, or download it; never a recent file. */
+    /**
+     * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
+     * file. A picked name must keep the export's extension, plain text included.
+     */
     export(file: OfficeFile): Promise<SaveResult['method']>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>

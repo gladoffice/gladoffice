@@ -1011,10 +1011,11 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
       write: vi.fn(async () => {}),
     }
     const writer = { write: vi.fn(async (_bytes: Uint8Array) => {}), close: vi.fn(async () => {}) }
-    const picker = vi.fn(async (): Promise<BrowserFileHandle> => {
+    // the user keeps the suggested name: a picked name must keep the export's extension
+    const picker = vi.fn(async (options: { suggestedName: string }): Promise<BrowserFileHandle> => {
       if (route.endsWith('cancel')) throw new DOMException('Picker closed', 'AbortError')
       return {
-        name: 'Chosen output',
+        name: options.suggestedName,
         getFile: vi.fn(),
         createWritable: async () => writer,
       }
