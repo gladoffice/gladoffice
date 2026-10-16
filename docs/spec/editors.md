@@ -2441,7 +2441,11 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
     attribute naming a `url()` that is not inline goes;
   - CSS in style elements and attributes is read with the browser's own parser, so
     escapes cannot hide a URL: `@import`s, and every declaration or rule that still
-    names a `url()`, `image-set()` or `src()` other than inline data, are dropped;
+    names a `url()`, `image-set()` or `src()` other than inline data, are dropped. What
+    the parser keeps as written (custom properties, values with `var()`, SVG
+    presentation attributes) is read with the CSS tokenizer's rules, so `--p: u\72l(…)`
+    used through `var(--p)` goes too; anything unexpected inside a `url()` counts as a
+    load;
   - in the preview, links open nowhere: a link to anywhere but `#…` loses its address
     (kept in `data-href` and, when the link has no tooltip, shown as one; it still looks
     like a link unless the page styles it), since clicking even a link the sandbox
@@ -2465,7 +2469,8 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `Export as Word of an HTML page requests nothing from another origin`
   - `Markdown edited as a document requests nothing from another origin`
   - Unit (`apps/code/tests/inert-html.test.ts`): `keeps inline data and drops every
-remote reference`, `reads CSS with the browser's parser`, `outside links open
+remote reference`, `reads CSS with the browser's parser`, `reads what the parser keeps as written with
+the CSS tokenizer`, `outside links open
 nowhere and in-page links still scroll`, `reports whether anything was removed`.
 
 - **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through

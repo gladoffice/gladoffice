@@ -56,6 +56,9 @@ body { background-image: url("${r}/style-bg.png"); font-family: remote; cursor: 
 li { list-style-image: url("${r}/list-style.png"); }
 .set { background-image: image-set("${r}/image-set.png" 1x); }
 .escaped { background-image: u\\72l("${r}/escaped.png"); }
+.custom { --pic: u\\72l(${r}/custom-property.png); background-image: var(--pic); }
+.fallback { background-image: var(--none, \\75 rl("${r}/var-fallback.png")); }
+.split { --pic: u/**/rl(${r}/comment-split.png); background-image: var(--pic); }
 @media screen { .media { background: url(${r}/media-rule.png); } }
 </style>
 </head><body background="${r}/body-background.png">
@@ -76,11 +79,14 @@ li { list-style-image: url("${r}/list-style.png"); }
 <table background="${r}/table-background.png"><tr><td background="${r}/td-background.png">c</td></tr></table>
 <div style="background:url('${r}/style-attr.png')">s</div>
 <div class="set escaped media">set</div>
+<div class="custom">custom</div><div class="fallback">fallback</div><div class="split">split</div>
+<div style="--pic:u\\72l(${r}/style-attr-custom-property.png);background-image:var(--pic)">c</div>
 <ul><li>item</li></ul>
 <svg width="10" height="10"><image href="${r}/svg-image.png" width="10" height="10"/>
 <image xlink:href="${r}/svg-xlink-image.png" width="10" height="10"/><use href="${r}/svg-use.svg#a"/>
 <filter id="f"><feImage href="${r}/fe-image.png"/></filter>
-<rect width="5" height="5" fill="url(${r}/svg-paint.svg#p)"/></svg>
+<rect width="5" height="5" fill="url(${r}/svg-paint.svg#p)"/>
+<rect width="5" height="5" fill="u\\72l(${r}/svg-escaped-paint.svg#p)"/></svg>
 <div><template shadowrootmode="open"><img src="${r}/shadow.png" alt="shadow"></template></div>
 <a id="away" href="${r}/anchor" ping="${r}/ping">link</a>
 <a id="upward" href="${r}/top" target="_top">top</a>
