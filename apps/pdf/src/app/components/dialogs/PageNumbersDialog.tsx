@@ -1,8 +1,9 @@
+// Modified by GladOffice.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addPageNumbers, type PageNumberPosition } from '@/engine/pdfium/decorations';
+import type { PageNumberPosition } from '@/engine/pdfium/decorations';
 import type { Base14 } from '@/engine/pdfium/objects';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { decorationActions } from '@/app/document/decoration-actions';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
   BASE14_OPTIONS,
@@ -39,16 +40,14 @@ export function PageNumbersDialog({ onClose }: { onClose: () => void }) {
   const pages = resolveScope(scope);
   const submit = async () => {
     if (!pages?.length || !format.trim()) return;
-    await runDocumentOp('pageNumbers', (doc) =>
-      addPageNumbers(doc, {
-        position,
-        format,
-        start,
-        margin,
-        style: { font, size, color: hexToRgba(color) },
-        pages,
-      }),
-    );
+    await decorationActions.pageNumbers({
+      position,
+      format,
+      start,
+      margin,
+      style: { font, size, color: hexToRgba(color) },
+      pages,
+    });
     onClose();
   };
   const positions: PageNumberPosition[] = [

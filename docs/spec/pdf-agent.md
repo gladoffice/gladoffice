@@ -43,6 +43,9 @@ no receipt and no reservation.
 | `pdf_pages_insert_file`                                   | modify          | source edit (attached PDF)             |
 | `pdf_pages_crop`                                          | modify          | source edit (`pageActions.crop`)       |
 | `pdf_pages_extract`, `pdf_pages_split`                    | copy            | new unsaved tabs (only with `openNew`) |
+| `pdf_text_insert`, `pdf_image_insert`, `_replace`         | modify          | source edit (edit-mode commands)       |
+| `pdf_page_numbers_add`, `pdf_bates_add`                   | modify          | source edit (`decorationActions`)      |
+| `pdf_background_add`                                      | modify          | source edit (`decorationActions`)      |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
@@ -126,6 +129,20 @@ is one tagged history entry like the tools above.
   (`pageActions.crop`, margins in points on the page as displayed, or
   `pageActions.clearCrop` with `reset`); margins that leave less than 10 points
   are refused.
+- **New content** (`content-executor.ts`): `pdf_text_insert` adds text with the
+  edit mode's `InsertTextCommand` at a baseline point (then `SetFontSizeCommand`
+  and `SetColourCommand` when a size or colour is given); `pdf_image_insert`
+  adds an attached picture with `InsertImageCommand`, fitted to the rectangle's
+  proportions; `pdf_image_replace` swaps an existing image's pixels with
+  `ReplaceImageCommand`, keeping its place. Each runs the command in an
+  isolated editing session and commits its output with `runBytesOp`, as the
+  text tools do.
+- **Page decorations** (`decoration-executor.ts`): `pdf_page_numbers_add`
+  (format with `{page}` and optional `{total}`), `pdf_bates_add` (prefix,
+  zero-padded number, suffix, in the order of the listed pages) and
+  `pdf_background_add` (colour and/or an attached picture) are the Page numbers,
+  Bates numbering and Background commands; their dialogs and the agent call the
+  same `decorationActions` functions, with the dialogs' defaults.
 
 ### Run attachments
 
@@ -243,6 +260,14 @@ Pages and other PDFs (`apps/pdf/tests/app/pdf-agent-page-files.test.ts`):
 - `PDF agent extracts and splits pages into background tabs and leaves the source unchanged`
 - `PDF agent offers page outputs only with new tabs and caps the number of parts`
 - `PDF agent crops and restores pages through the crop command`
+
+New content and decorations (`apps/pdf/tests/app/pdf-agent-content.test.ts`,
+`apps/pdf/tests/app/pdf-agent-decorations.test.ts`):
+
+- `PDF agent adds page text with the edit-mode command and undoes it`
+- `PDF agent inserts and replaces pictures from attachments`
+- `PDF agent adds page numbers and Bates numbers through the decoration commands`
+- `PDF agent adds a background colour beneath the page content`
 
 Mount (`apps/pdf/tests/app/mount.test.tsx`):
 
