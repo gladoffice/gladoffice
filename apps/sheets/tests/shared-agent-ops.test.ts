@@ -45,7 +45,8 @@ describe('Paste Special through copy_range', () => {
 
   it("paste 'values' writes computed values and keeps the target's formats", async () => {
     const { f, sheet } = pasteFixture()
-    await vi.waitFor(() => expect(sheet.getRange('C1').getValue()).toBe(10))
+    // C1's formula has no result yet: the paste waits for the engine's
+    expect(sheet.getRange('C1').getCellDatas()[0]?.[0]?.v ?? null).toBeNull()
     await f.begin()
     const result = value(
       await f.execute(
@@ -72,6 +73,15 @@ describe('Paste Special through copy_range', () => {
     await f.end()
     expect(await f.undo()).toBe('undone')
     expect(sheet.getRange('F1').getValue()).toBe('old')
+  })
+
+  it('convert_to_values waits for a formula result the engine has not computed yet', async () => {
+    const { f, sheet } = pasteFixture()
+    expect(sheet.getRange('C1').getCellDatas()[0]?.[0]?.v ?? null).toBeNull()
+    await f.begin()
+    value(await f.execute(run([{ op: 'convert_to_values', sheetId: 'data', range: 'C1' }])))
+    expect(sheet.getRange('C1').getFormula()).toBe('')
+    expect(sheet.getRange('C1').getValue()).toBe(10)
   })
 
   it("paste 'formulas' shifts formulas and keeps the target's formats", async () => {

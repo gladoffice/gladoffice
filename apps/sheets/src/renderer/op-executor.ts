@@ -211,6 +211,37 @@ const SPLIT_DELIMITERS = {
   custom: SplitDelimiterEnum.Custom,
 } as const
 
+/// Formula cells checked for results before values are read; above this the
+/// range is read as it is (a wait would rescan it every poll).
+const FORMULA_RESULT_WAIT_MAX_CELLS = 20_000
+const FORMULA_RESULT_WAIT_MS = 5_000
+
+/**
+ * A workbook just opened holds its formulas without results until the
+ * engine's first calculation lands (fully loaded mode recalculates instead of
+ * installing the file's cached values); reading results then would freeze
+ * blanks. Waits, bounded, until every formula cell of `bounds` has a result.
+ */
+async function awaitFormulaResults(
+  state: LazyWorkbookState,
+  sheet: UniverWorksheet,
+  bounds: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+): Promise<void> {
+  if (!state.formulaMode) return
+  const rows = bounds.endRow - bounds.startRow + 1
+  const columns = bounds.endColumn - bounds.startColumn + 1
+  if (rows * columns > FORMULA_RESULT_WAIT_MAX_CELLS) return
+  const deadline = Date.now() + FORMULA_RESULT_WAIT_MS
+  for (;;) {
+    const pending = sheet
+      .getRange(bounds.startRow, bounds.startColumn, rows, columns)
+      .getCellDatas()
+      .some((row) => row.some((cell) => (cell?.f || cell?.si) && (cell.v ?? null) === null))
+    if (!pending || Date.now() >= deadline) return
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+}
+
 /** The computed value Paste Special › Values writes for a formula cell. A
  * formula the engine cannot compute still shows the file's cached result
  * through a display-only interceptor while the model holds an error, so that
@@ -1047,6 +1078,11 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const sourceSheet = sheetById(op.sourceSheetId ?? op.sheetId)
     const src = parseRange(op.source)
     const dst = copyTargetBounds(op)
+    // Paste Special: 'values' and 'formats' never write formulas.
+    const paste = op.paste ?? 'all'
+    const pastesContent = paste !== 'formats'
+    const pastesFormulas = paste === 'all' || paste === 'formulas'
+    const pastesFormats = paste === 'all' || paste === 'formats'
     const rowDelta = dst.startRow - src.startRow
     const columnDelta = dst.startColumn - src.startColumn
     // v/t/s come from the raw cell model: getValues() reads the view
@@ -1071,6 +1107,10 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // dominated bulk-copy time and transient memory. Filter matching
     // needs the grid's display text, so filtered copies keep the grid
     // path; so does full-load mode (already resident, no load cost).
+    if (paste === 'values') {
+      await awaitFormulaResults(state, sourceSheet, src)
+      run.assertCurrent()
+    }
     const directSource =
       op.filterColumn === undefined &&
       lazyWorkbookRef.current &&
@@ -1172,13 +1212,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // formula, or a failed pin read) the copy falls back to the source
     // cells' current values and says so in the tool result.
     const carriedFormulas = new Map<string, string>()
-    // Paste Special: 'values' and 'formats' never write formulas; a
-    // transposed paste shifts each formula by its own cell's offset, which
+    // A transposed paste shifts each formula by its own cell's offset, which
     // the streamed precedent pinning below (one block offset) cannot cover.
-    const paste = op.paste ?? 'all'
-    const pastesContent = paste !== 'formats'
-    const pastesFormulas = paste === 'all' || paste === 'formulas'
-    const pastesFormats = paste === 'all' || paste === 'formats'
     if (!filtered && pastesFormulas) {
       const lazy = lazyWorkbookRef.current
       if (lazy && !lazy.formulaMode) {
@@ -1323,6 +1358,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // only the formula cells, one command per chunk — non-formula
     // cells, including rich text, are never touched.
     const targetSheet = sheetById(op.sheetId)
+    await awaitFormulaResults(state, targetSheet, parseRange(op.range))
+    run.assertCurrent()
     await applyRangeInLoadedChunks(
       runtime,
       lazyWorkbookRef,
