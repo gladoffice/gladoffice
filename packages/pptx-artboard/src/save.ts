@@ -156,11 +156,14 @@ function relinkLayout(opened: OpenedPptx, index: number, layout: string): boolea
   return !!materializeSlide(opened, index)
 }
 
-/** A placeholder that takes its look (text) or place (without a frame of its own) from its
- * layout; a chart or table always has its own frame. */
-const fromLayout = (e: SlideElement): boolean =>
-  !!e.placeholder &&
-  (e.type === 'text' || e.type === 'shape' || !/<a:xfrm\b/.test(patchedElementXml(e)))
+/** A placeholder that takes its look (text) or place (a picture without a frame of its own)
+ * from its layout; a chart or table always has its own frame (`p:xfrm`). */
+function fromLayout(e: SlideElement): boolean {
+  const xml = patchedElementXml(e)
+  return (
+    /<p:ph\b/.test(xml) && (e.type === 'text' || e.type === 'shape' || !/<(?:a|p):xfrm\b/.test(xml))
+  )
+}
 
 /** Move the shape with `spid` backwards until it sits right above `below` (or at the back). */
 function placeAbove(opened: OpenedPptx, index: number, spid: number, below: number | null) {

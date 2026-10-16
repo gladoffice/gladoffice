@@ -258,6 +258,44 @@ describe('saving new slides onto the original', () => {
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
+  it('a slide whose layout changed keeps its table placeholder, and its picture placeholder where it was', async () => {
+    const zip = fixture()
+    const table =
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="20" name="Table"/><p:cNvGraphicFramePr>' +
+      '<a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr><p:ph idx="13"/></p:nvPr>' +
+      '</p:nvGraphicFramePr><p:xfrm><a:off x="1000000" y="4000000"/><a:ext cx="4000000" cy="370840"/>' +
+      '</p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
+      '<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w="4000000"/></a:tblGrid><a:tr h="370840"><a:tc>' +
+      '<a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Cell</a:t></a:r></a:p>' +
+      '</a:txBody><a:tcPr/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'
+    // the picture in a placeholder, its frame the placeholder's
+    edit(zip, 'ppt/slides/slide3.xml', (xml) =>
+      xml
+        .replace('<p:nvPr/></p:nvPicPr>', '<p:nvPr><p:ph idx="1"/></p:nvPr></p:nvPicPr>')
+        .replace(/(<p:pic>[\s\S]*?)<a:xfrm>[\s\S]*?<\/a:xfrm>/, '$1')
+        .replace('</p:spTree>', `${table}</p:spTree>`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const page = doc.pages[2]!
+    expect(page.layout).toBe('ppt/slideLayouts/slideLayout6.xml')
+    const frames = (els: CanvasElement[]) =>
+      els
+        .filter((e) => e.type === 'image' || e.type === 'table')
+        .map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.width)])
+    const before = frames(page.elements)
+    expect(before.map((f) => f[0]).sort()).toEqual(['image', 'table'])
+    page.layout = 'ppt/slideLayouts/slideLayout1.xml'
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[2]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout1.xml')
+    // the table is the file's, not written again (as a picture)
+    expect(strFromU8(unzipSync(saved.bytes)[slide.path]!)).toContain(
+      '<p:cNvPr id="20" name="Table"/>',
+    )
+    expect(frames((await importPptx(saved.bytes)).doc.pages[2]!.elements)).toEqual(before)
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {
     const zip = fixture()
     const slide = 'ppt/slides/slide1.xml'

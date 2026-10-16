@@ -492,11 +492,14 @@ front survives the save`, `sending an unchanged object to the back survives the 
 showMasterSp="1"`. A page whose layout changed (Change Layout) moves its slide to that
      layout when the package has it: the slide's layout relationship points at it (the
      layout's empty placeholders are not added; the page has its own), the slide's
-     placeholders are written again as the page has them (kept, they would take the new
-     layout's places and look), and its decorations stay the master's only when they
-     are the new layout's, as for a new slide (step 1); otherwise they are written as
-     above. Acceptance: `a slide whose layout changed is saved on the new layout, its
-placeholders where the page has them`.
+     placeholders that would take their look or place from the new layout (text
+     placeholders, and pictures without a frame of their own) are written again as the
+     page has them, while a table or chart in a placeholder keeps its own frame and
+     stays; its decorations stay the master's only when they are the new layout's, as
+     for a new slide (step 1); otherwise they are written as above. Acceptance: `a slide
+whose layout changed is saved on the new layout, its placeholders where the page has
+them`, `a slide whose layout changed keeps its table placeholder, and its picture
+placeholder where it was`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
