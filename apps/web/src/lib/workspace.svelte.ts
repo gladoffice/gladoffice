@@ -907,6 +907,7 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
       if (previous) dropAgentLaunch(tab, previous)
     },
     getLang: currentLang,
+    kind: tab.kind,
     // the workspace tools of the tab's dock (docs/spec/agent-rpc.md, Workspace control)
     workspace: () => import('./control-host.svelte').then((host) => host.dockWorkspace(tab.id)),
   })

@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { icon } from '../icons'
   import { messageForError } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import { activeTab } from '../lib/workspace.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
@@ -18,6 +20,8 @@
     const lang = currentLang()
     const container = panel
     if (!open || !container) return
+    // the Instructions section opens on the active tab's editor
+    const editor = untrack(() => activeTab()?.kind)
     let disposed = false
     let dispose: (() => void) | undefined
     status = t('aiLoading')
@@ -26,7 +30,7 @@
       .then(async ({ mountAiPanel }) => {
         if (disposed) return
         status = ''
-        const handle = await mountAiPanel(container, { lang })
+        const handle = await mountAiPanel(container, { lang, ...(editor ? { editor } : {}) })
         if (disposed) handle.dispose()
         else dispose = () => handle.dispose()
       })

@@ -33,9 +33,20 @@ it.each([
       await setConfiguration({ provider: 'openai', apiKey: 'k', model: 'm', remember: false })
     const fetch = vi.spyOn(globalThis, 'fetch')
     const root = await mount()
-    const buttons = [...root.querySelectorAll('button')].map((button) => button.textContent)
-    expect(buttons).toEqual([en.useSettings, en.forgetKey])
-    expect(root.querySelector('textarea, [role=log], #chat')).toBeNull()
+    // what is shown: hidden sections do not count
+    const shown = (selector: string) =>
+      [...root.querySelectorAll(selector)].filter((element) => !element.closest('[hidden]'))
+    const buttons = shown('button').map((button) => button.textContent)
+    // the Instructions section is a setting too, shown once a provider is configured
+    expect(buttons).toEqual(
+      configured
+        ? [en.useSettings, en.forgetKey, en.saveInstructions]
+        : [en.useSettings, en.forgetKey],
+    )
+    expect(shown('textarea').map((element) => element.id)).toEqual(
+      configured ? ['instructions-text'] : [],
+    )
+    expect(root.querySelector('[role=log], #chat')).toBeNull()
     expect(root.getElementById('remember')).not.toBeNull()
     expect(fetch).not.toHaveBeenCalled()
     fetch.mockRestore()

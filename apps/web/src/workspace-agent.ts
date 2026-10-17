@@ -6,7 +6,7 @@ import type {
   AgentSurface,
   EditorControlPort,
 } from '@gladoffice/platform'
-import { getAgentAccess } from '@gladoffice/ai-web/settings'
+import { getAgentAccess, instructionsPrompt } from '@gladoffice/ai-web/settings'
 import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
@@ -88,6 +88,8 @@ export function createWorkspaceAgentMount(options: {
   getLang?(): Lang
   /** The dock's workspace tools, loaded at the first Send (docs/spec/agent-rpc.md). */
   workspace?(): Promise<AgentSessionWorkspace>
+  /** The tab's editor, whose instructions from AI settings each Send carries. */
+  kind?: string
 }): WorkspaceAgentMount {
   let disposed = false,
     ready = false
@@ -168,6 +170,7 @@ export function createWorkspaceAgentMount(options: {
             surface: client.surface,
             attachments,
             ...(workspace ? { workspace } : {}),
+            ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
           })
           writer = createAgentWriterHost({
             sessionId: options.sessionId,

@@ -146,6 +146,11 @@ export interface AgentSessionOptions {
   /** A trusted local File registry for this mounted source; disposed with the session. */
   attachments?: AgentAttachmentRegistry
   systemSuffix?(): string
+  /**
+   * The user's standing instructions for this editor as a system prompt section
+   * (`instructionsPrompt`), read at each Send; '' without any.
+   */
+  instructions?(): Promise<string>
 }
 interface ActiveRun {
   id: string
@@ -472,6 +477,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             state.context = context
             const workspace = await options.workspace?.().catch(() => undefined)
             if (workspace) run.workspace = workspace
+            const standing = options.instructions
+              ? await options.instructions().catch(() => '')
+              : ''
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
@@ -594,7 +602,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     submittedText = sanitizeAgentPayload(text)
                     return text
                   },
-                  ...(options.systemSuffix ? { systemSuffix: options.systemSuffix } : {}),
+                  ...(options.systemSuffix || standing
+                    ? { systemSuffix: () => (options.systemSuffix?.() ?? '') + standing }
+                    : {}),
                   events: {
                     onText: (text) => {
                       state.text = text

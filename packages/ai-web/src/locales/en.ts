@@ -54,6 +54,21 @@ export const en = {
   help_jev:
     'Decisions then go to openrouter.ai with this key, only when a step needs one. The key follows the Remember setting above.',
   error_decisionsKey: 'Enter your OpenRouter API key for Jev.',
+  instructionsTitle: 'Instructions',
+  instructionsNote:
+    'Standing instructions the AI follows in one editor, such as number formats or brand rules. They are stored in this browser and sent with every request from that editor.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Instructions for this editor',
+  instructionsPlaceholder: 'For example: use ISO dates and two decimal places.',
+  saveInstructions: 'Save instructions',
+  instructionsSaved: 'Saved in this browser.',
+  instructionsFailed: 'The instructions could not be saved.',
+  editor_docs: 'Documents',
+  editor_sheets: 'Spreadsheets',
+  editor_slides: 'Presentations',
+  editor_pdf: 'PDF',
+  editor_design: 'Designs, websites and apps',
+  editor_code: 'Code and text',
   error_decisionsKeyRejected:
     'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
 }

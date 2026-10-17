@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+// Per-editor instructions (docs/spec/ai.md, Instructions): stored like the other
+// settings, shown in the settings dialog and sent in that editor's system prompt.
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+import { mountAiPanel } from '../src/panel'
+import { en } from '../src/locales/en'
+import {
+  forgetConfiguration,
+  getInstructions,
+  instructionsPrompt,
+  setConfiguration,
+  setInstructions,
+} from '../src/settings'
+import { createAgentSession, type AgentSession } from '../src/agent-session'
+
+vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
+const saved = vi.hoisted(() => new Map<string, unknown>())
+vi.mock('@gladoffice/platform', () => ({
+  platform: {
+    settings: {
+      get: vi.fn(async (key: string, fallback: unknown) =>
+        saved.has(key) ? structuredClone(saved.get(key)) : fallback,
+      ),
+      set: vi.fn(async (key: string, value: unknown) => {
+        saved.set(key, structuredClone(value))
+      }),
+    },
+  },
+}))
+import { config, editor, response } from './agent-session-fixtures'
+
+const disposers: (() => unknown)[] = []
+afterEach(async () => {
+  for (const dispose of disposers.splice(0)) await dispose()
+  document.body.replaceChildren()
+  await forgetConfiguration()
+  saved.clear()
+})
+
+it('instructions are stored per editor apart from the key and empty text removes them', async () => {
+  await setInstructions('sheets', '  Use ISO dates.  ')
+  await setInstructions('slides', 'Brand blue is #0055AA.')
+  expect(await getInstructions()).toEqual({
+    sheets: 'Use ISO dates.',
+    slides: 'Brand blue is #0055AA.',
+  })
+  // the stored settings never hold the key, remembered or not
+  await setConfiguration({ ...config, remember: true })
+  expect(JSON.stringify(saved.get('gladoffice.ai.instructions.v1'))).not.toContain(config.apiKey)
+  await setInstructions('sheets', '')
+  expect(await getInstructions()).toEqual({ slides: 'Brand blue is #0055AA.' })
+  expect(await instructionsPrompt('slides')).toContain('Brand blue is #0055AA.')
+  expect(await instructionsPrompt('docs')).toBe('')
+  expect(await instructionsPrompt('anything')).toBe('')
+})
+
+it("the settings dialog edits the active editor's instructions", async () => {
+  await setConfiguration(config)
+  await setInstructions('pdf', 'Never redact names.')
+  const container = document.body.appendChild(document.createElement('div'))
+  const panel = await mountAiPanel(container, { editor: 'pdf' })
+  disposers.push(() => panel.dispose())
+  const root = container.firstElementChild!.shadowRoot!
+  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const text = root.getElementById('instructions-text') as HTMLTextAreaElement
+  expect(root.getElementById('instructions')!.hidden).toBe(false)
+  expect(select.value).toBe('pdf')
+  expect(text.value).toBe('Never redact names.')
+  select.value = 'docs'
+  select.dispatchEvent(new Event('change'))
+  expect(text.value).toBe('')
+  text.value = 'Write in British English.'
+  ;(root.getElementById('instructions-save') as HTMLButtonElement).click()
+  await vi.waitFor(() =>
+    expect(root.getElementById('instructions-status')!.textContent).toBe(en.instructionsSaved),
+  )
+  expect(await getInstructions()).toEqual({
+    pdf: 'Never redact names.',
+    docs: 'Write in British English.',
+  })
+})
+
+it("each Send carries the editor's instructions in its system prompt", async () => {
+  await setConfiguration(config)
+  await setInstructions('docs', 'Write in British English.')
+  const state = editor()
+  const fetch = vi.fn(async () => response('Done'))
+  const agent: AgentSession = createAgentSession({
+    surface: state.surface,
+    sessionId: 'instructions',
+    fetch,
+    instructions: () => instructionsPrompt('docs'),
+  })
+  disposers.push(() => agent.dispose())
+  await agent.send({ text: 'Hello' })
+  const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+  const body = JSON.parse(String(init.body)) as { messages: { role: string; content: string }[] }
+  const system = body.messages.find((message) => message.role === 'system')!.content
+  expect(system.indexOf('Trusted application')).toBeLessThan(
+    system.indexOf('Write in British English.'),
+  )
+  // the date stays last, after the instructions
+  expect(system.trimEnd().endsWith('Write in British English.')).toBe(false)
+})
