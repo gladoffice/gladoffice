@@ -61,7 +61,9 @@ export function auditTemplate(t, { fonts, names }) {
       const lower = String(el.text).toLowerCase()
       if (VIETNAMESE.test(lower) && !subsets.has('vietnamese'))
         warn('vietnamese', where, `${el.fontFamily} has no vietnamese subset: ${sample}`)
-      if (LATIN_EXT.test(el.text) && !subsets.has('latin-ext'))
+      // the vietnamese subset also carries ă and đ, so Vietnamese text needs no latin-ext
+      const latinExtText = subsets.has('vietnamese') ? el.text.replace(/[ăĂđĐ]/g, '') : el.text
+      if (LATIN_EXT.test(latinExtText) && !subsets.has('latin-ext'))
         warn('latin-ext', where, `${el.fontFamily} has no latin-ext subset: ${sample}`)
       if (/\p{Script=Bengali}/u.test(el.text) && !subsets.has('bengali'))
         warn('bengali', where, `${el.fontFamily} cannot render Bengali: ${sample}`)

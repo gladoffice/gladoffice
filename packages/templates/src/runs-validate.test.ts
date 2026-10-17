@@ -84,20 +84,23 @@ describe('validator: text runs (schema 2)', () => {
 })
 
 describe('templates and text runs', () => {
-  it('templates stay plain and validate', () => {
-    // the runs migration covers templates: none styles part of a text; paragraphs only
-    // set a right-to-left direction (docs/spec/editors.md, Reading files)
+  it('template runs set only fonts and weights, paragraphs only alignment and direction', () => {
+    // templates may style part of a text (a display face for the digits, a bolder word);
+    // a translation replaces the whole text and drops the runs (docs/spec/editors.md,
+    // Reading files)
     const dir = fileURLToPath(new URL('../templates', import.meta.url))
-    const styled: string[] = []
+    const odd: string[] = []
     type Paragraph = { runs: Record<string, unknown>[] } & Record<string, unknown>
     type El = { id?: string; type: string; paragraphs?: Paragraph[]; children?: El[] }
-    const plain = (p: Paragraph) =>
-      Object.keys(p).every((key) => key === 'runs' || key === 'rtl') &&
-      p.runs.every((run) => Object.keys(run).every((key) => key === 'text'))
+    const RUN_KEYS = new Set(['text', 'fontFamily', 'fontWeight'])
+    const PARAGRAPH_KEYS = new Set(['runs', 'rtl', 'align'])
+    const allowed = (p: Paragraph) =>
+      Object.keys(p).every((key) => PARAGRAPH_KEYS.has(key)) &&
+      p.runs.every((run) => Object.keys(run).every((key) => RUN_KEYS.has(key)))
     const visit = (file: string, els: El[]) => {
       for (const el of els) {
-        if (el.type === 'text' && el.paragraphs && !el.paragraphs.every(plain))
-          styled.push(`${file}#${el.id}`)
+        if (el.type === 'text' && el.paragraphs && !el.paragraphs.every(allowed))
+          odd.push(`${file}#${el.id}`)
         if (el.children) visit(file, el.children)
       }
     }
@@ -107,6 +110,6 @@ describe('templates and text runs', () => {
       for (const p of t.pages) visit(f, p.elements)
     }
     expect(files.length).toBeGreaterThan(2000)
-    expect(styled).toEqual([])
+    expect(odd).toEqual([])
   })
 })

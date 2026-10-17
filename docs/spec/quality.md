@@ -98,8 +98,12 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   1,800 KiB for search data (quality 11); never raise them to fit growth. The global
   summary contains only id, category and available text translations, with a separate
   small set of Home shelf candidates. Together these must stay below 250 KiB Brotli. Each
-  category catalogue must stay below 100 KiB and each category search resource below
-  512 KiB. Unit acceptance:
+  category catalogue must stay below 256 KiB and each category search resource below
+  1,024 KiB. Both ceilings are sized for the planned 2,000 presentations, the largest
+  category: about 110 bytes of catalogue and 450 bytes of search data each (owner,
+  2026-10-17: the 100 and 512 KiB first set on 2026-10-15 did not allow for the planned
+  counts; with 1,108 templates Presentation reached 120 KiB of catalogue and 555 KiB of
+  search data, half of it the category's lexicon). Unit acceptance:
   `category files cover every template without duplicate metadata`,
   `catalogue payloads stay within their Brotli budgets`. The build checker
   rejects category data bundled as JavaScript and missing category files in either mode.

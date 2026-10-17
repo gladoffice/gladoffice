@@ -55,6 +55,19 @@ describe('audit rules', () => {
       'latin-ext',
     ])
   })
+  it('latin-ext: a font with the vietnamese subset covers ă and đ', () => {
+    const vnOnly = new Map([
+      ...fonts,
+      ['GFS Didot', { w: [400], s: new Set(['latin', 'vietnamese']), i: false }],
+    ])
+    const vn = (t: string) =>
+      auditTemplate(tpl([text({ text: t, fontFamily: 'GFS Didot' })]), {
+        fonts: vnOnly,
+        names: new Map(),
+      }).map((w: { rule: string }) => w.rule)
+    expect(vn('Một tuyến đường, hai cách')).not.toContain('latin-ext')
+    expect(vn('Łódź')).toContain('latin-ext')
+  })
   it('latin-ext: flags Turkish/Polish/Czech letters in a latin-only font', () => {
     expect(rules(tpl([text({ text: 'Łódź', fontFamily: 'Playfair Display' })]))).toContain(
       'latin-ext',

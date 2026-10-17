@@ -1262,9 +1262,10 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
 - **Reading files:** runs arrived with schema 2; `.glad` files are schema 3 only
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
-  rewrote `text`), the runs are discarded and `text` wins. Templates stay plain: their
-  runs carry no styling of their own, and paragraphs appear only to set a right-to-left
-  paragraph direction (`rtl`, which also reaches PowerPoint exports);
+  rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
+  font family and weight (a display face for the digits, a bolder word), and template
+  paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
+  reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
@@ -1302,7 +1303,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
   - `svg export writes a tspan per run`
   - `html export renders run spans`
   - `fonts of every run are embedded`
-  - `templates stay plain and validate`
+  - `template runs set only fonts and weights, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
   - `a link or highlight every run shares stays on the runs`
 
