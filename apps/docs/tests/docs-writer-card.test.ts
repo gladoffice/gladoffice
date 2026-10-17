@@ -84,3 +84,54 @@ it('the writer card renders progress Stop and Keep Discard in the live language'
   expect(target.querySelector('.ai-writer-card')).toBeNull()
   expect(editor.state.doc.textContent).toBe('Original')
 })
+
+it('the Docs writer keeps its write_document call alive while the write is open', async () => {
+  vi.useFakeTimers()
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: '<p>Original</p>',
+  })
+  let onUpdate!: (update: AgentWriterUpdate) => void
+  let finish!: (value: { ok: boolean; html?: string }) => void
+  const handle = {
+    result: new Promise((resolve) => {
+      finish = resolve
+    }),
+    stop: vi.fn(),
+    decide: vi.fn(async () => true),
+  } as unknown as AgentWriterHandle
+  const writer = createDocsAgentWriter({
+    port: {
+      write(_request, listener) {
+        onUpdate = listener
+        return handle
+      },
+    },
+    getEditor: () => editor,
+    getNumIds: () => ({ bullet: null, ordered: null }),
+  })
+  cleanup.push(
+    () => vi.useRealTimers(),
+    () => writer.dispose(),
+    () => editor.destroy(),
+  )
+  const progress: unknown[] = []
+  const pending = writer
+    .forRun({
+      runId: 'run',
+      input: { afterBlockIndex: 0 },
+      progress: (report) => progress.push(report),
+    })
+    .write({ plan: 'Plan' }, () => {})
+  onUpdate({ status: 'writing', writeId: 1, html: '<p>a</p><p>b</p>', blocks: 2 })
+  expect(progress).toEqual([{ done: 2 }])
+  // a quiet stream and an open Keep/Discard choice still report every 10 seconds
+  onUpdate({ status: 'partial', writeId: 1, html: '<p>a</p>', blocks: 1, reason: 'stopped' })
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(progress).toHaveLength(5)
+  finish({ ok: true, html: '<p>a</p>' })
+  await pending
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(progress).toHaveLength(5)
+})

@@ -174,8 +174,6 @@ export function createWorkspaceAgentMount(options: {
             send: options.send,
             session: () => session,
             getLang,
-            // A streaming write keeps its pending write_document call alive.
-            onActivity: () => client.extend(),
           })
           options.changed(session)
         },
