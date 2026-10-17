@@ -141,3 +141,16 @@ describe('Sheets CSV output', () => {
     expect(context.manifest.tools.some((tool) => tool.name === 'create_document')).toBe(false)
   })
 })
+
+describe('Sheets token budget', () => {
+  it('the Sheets manifest stays within its byte budget', async () => {
+    // with the CSV output tool: the largest Sheets catalog (docs/spec/agent-editors.md)
+    const f = fixture(true, { openNew: vi.fn() })
+    const { manifest } = value(await f.surface.inspect({}))
+    expect(manifest.tools.map((tool) => tool.name)).toContain('guide')
+    expect(manifest.systemPrompt).toContain('guide <topic>')
+    const bytes = JSON.stringify(manifest).length
+    // 14.1 KB (its guides were read on demand already)
+    expect(bytes).toBeLessThanOrEqual(15_500)
+  })
+})
