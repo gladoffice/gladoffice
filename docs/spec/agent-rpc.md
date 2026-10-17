@@ -417,7 +417,8 @@ Export writes it`, `the workspace control says why a workbook still loading cann
 export`
 - `the dock session offers workspace tools beside the editor's own`
   (`packages/ai-web/tests/agent-session-workspace.test.ts`)
-- `the dock creates a document in the background and writes in it`
+- `the dock creates a document in the background and writes in it`,
+  `the workspace control undoes a Sheets user edit, then the AI edit, and each save keeps the rest`
   (`e2e/web/agent-workspace.spec.ts`)
 
 ## Docs writer channel
