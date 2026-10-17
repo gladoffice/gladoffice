@@ -46,6 +46,11 @@ export const mcpCommand: CommandDef = {
         'with --http, require this bearer token on every request (default: $GLADOFFICE_MCP_TOKEN, else none)',
     },
     {
+      // Kept so older MCP configs still start: every tool list is compact now.
+      name: 'compact-schemas',
+      description: 'accepted and ignored (the tool list is always compact)',
+    },
+    {
       name: 'dir',
       value: 'path',
       description:
