@@ -125,8 +125,8 @@ Docs writer, exporting a long deck. One mechanism keeps them alive (decided
   that keeps reporting lives on and one that goes silent fails with `timeout` 30
   seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request)
   ends any request however often it reports (`timeout`, "The editor did not finish
-  in time."). An edit that lands after the caller gave up stays in the run's undo
-  group, as before.
+  in time."). The dock then ends the run, which aborts the run's signal: a tool that
+  checks it (PDF does, before each page and before it commits) changes nothing.
 - **Showing it.** The dock shows the latest report on the running tool's row
   ("Running pdf_ocr… 3 of 12"); without a `total` the row keeps "Running …". The
   workspace control's `call` takes the same `onProgress` and passes it to

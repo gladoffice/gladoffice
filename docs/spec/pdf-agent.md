@@ -168,8 +168,9 @@ is one tagged history entry like the tools above.
 
 Long tools (`pdf_ocr`, `pdf_compress`) report progress per page, which keeps the
 call alive past the RPC's 30-second deadline up to its 10-minute cap
-([agent-rpc.md](agent-rpc.md#long-calls)); the dock shows "3 of 12". An edit that
-lands after the caller gave up is still one entry of the run, so Undo run removes it.
+([agent-rpc.md](agent-rpc.md#long-calls)); the dock shows "3 of 12". A call that
+outlives the cap ends the run: the tool stops at its next page, or its commit is
+refused, and nothing changes. The tool asks the model to recognize a long scan in batches of about 30 pages.
 
 Not offered (2026-10-17): password protection and removing security, and digital
 signing. Passwords and certificates are secrets the model would have to receive or
