@@ -82,7 +82,8 @@ focus: an editor frame may not take focus back from the shell
 
 One dock in the shell serves every editor (`packages/ai-web`, `packages/agent-core`,
 contracts in `packages/platform`). Keys stay in memory unless the user chooses to
-remember them, then in IndexedDB unencrypted (`SECURITY.md`). AI edits go through
+remember them, then in IndexedDB unencrypted (`SECURITY.md`), or in the system keychain
+in the desktop app. AI edits go through
 the editors' own undoable operations. The dock and the editors talk plain request
 and response over the tab's MessagePort (`docs/spec/agent-rpc.md`): no replay,
 receipts or reservations. One run is one undo group; "Undo run" works while the run
@@ -170,6 +171,15 @@ native xlsx sidecar was deleted (owner decision, 2026-10-12): the Rust spreadshe
 engine in `apps/sheets/native/xlsx-engine` is now only a library compiled to WASM by
 `packages/xlsx-wasm`, its `cargo test` suite runs with the Sheets tests, and the Sheets
 engine tests load the WASM build.
+
+The desktop app supports both AI modes (2026-10-17). Outside harnesses: the app is a
+bridge endpoint itself (kind `desktop`: socket or named pipe plus manifest, NDJSON
+sessions, Tauri IPC to the page bridge; `docs/spec/browser-bridge.md` → Desktop
+endpoint), so `gladoffice live …` and the MCP live tools work unchanged; harness saves
+still go through the CLI. In-app AI: remembered settings in the system keychain,
+provider and Jev requests sent by Rust (no CORS), and Jev through TypeSafe's own API
+offered only there (`docs/spec/ai.md` → Desktop). All app commands are checked against
+the main window's capability (`build.rs`).
 
 ### 3.8 CLI and MCP
 

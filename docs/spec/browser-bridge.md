@@ -8,7 +8,7 @@ control the in-app dock uses ([agent-rpc.md](agent-rpc.md#workspace-control)). T
 delegated the design (2026-10-17); this spec records it. Wave 2 builds it in four parts:
 the shared package and this spec (W2-0), the page bridge in `apps/web` (W2a), the CLI in
 `packages/cli` (W2b) and the extension in `apps/extension` (W2c). The desktop app
-(wave 3) serves the same protocol itself.
+(wave 3) serves the same protocol itself ([Desktop endpoint](#desktop-endpoint)).
 
 ## Shape
 
@@ -20,7 +20,7 @@ harness ─MCP stdio / CLI─ gladoffice (MCP process or `gladoffice live …`)
 endpoint = web:     `gladoffice bridge-host` (native-messaging relay, started by the browser)
                     ─[C: native messaging, chunked]─ extension background
                     ─[D: content script ⇄ page, window.postMessage]─ page bridge ─ control
-endpoint = desktop: the Tauri app itself (wave 3) ─[Tauri IPC]─ page bridge ─ control
+endpoint = desktop: the Tauri app itself ─[Tauri IPC, NDJSON]─ page bridge ─ control
 ```
 
 - The page bridge calls only `createWorkspaceControl(host, { caller: 'bridge' })`:
@@ -193,9 +193,9 @@ client), all through one endpoint and, for the web, one native port.
   prompt, indicator).
 - **Transport seam.** The bridge talks to a `BridgeTransport`
   `{ kind, send(message), listen(receive) }`, `receive` taking each `ParseResult`. The
-  web build uses the hop D transport; the desktop app (wave 3) implements the same
-  interface over Tauri IPC (`kind: 'desktop'`) and starts the bridge with it
-  (`startPageBridge(transport)`). A message without `session` belongs to one default
+  web build uses the hop D transport; the desktop app uses `createDesktopTransport`
+  (`kind: 'desktop'`, [Desktop endpoint](#desktop-endpoint)) and starts the bridge with
+  it (`startPageBridge(transport)`). A message without `session` belongs to one default
   session, so a transport with a single client needs no session ids.
 - **Refusals.** A `list_tools` before a welcome answers `denied { reason: 'not-welcomed' }`;
   a `call` answers `result { reply: { ok: false, code: 'forbidden' } }`. A second
@@ -410,10 +410,98 @@ messages.json`, English the source and default): Chrome's folder names for the 2
   icons 16/32/48/128 and screenshots; AMO also gets the source and build instructions
   for the bundled code.
 
+## Desktop endpoint
+
+The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no extension.
+`gladoffice live …` and the MCP live tools work against it unchanged; `--app desktop`
+(MCP `app: "desktop"`) picks it when a browser endpoint is newer.
+
+- **Listening** (`src-tauri/src/bridge.rs`, `bridge_server.rs`). At start the app
+  creates the endpoint directory exactly as `endpointDirectory()` does (`XDG_RUNTIME_DIR`
+  and `GLADOFFICE_HOME` read the same way; user-only, a looser mode tightened, another
+  user's directory refused), removes files its own pid left behind, listens on
+  `desktop-<pid>.sock` (Windows: `\\.\pipe\gladoffice-<user>-desktop-<pid>`, the user
+  from `USERNAME` sanitized like `endpointAddress`, remote clients refused), then writes
+  `desktop-<pid>.json` = `{ kind: 'desktop', pid, startedAt, label: 'GladOffice desktop' }`
+  (mode 0600, renamed into place). On exit every client hears `bye { reason:
+'page-closed' }` and both files are removed. Files of other dead endpoints are left to
+  the clients (`listEndpoints` removes them). If the endpoint cannot start, the app runs
+  without it.
+- **Hop B** is the relay's: NDJSON (split anywhere, a carriage return before the newline
+  dropped, empty lines skipped, 96 MiB a line), one session per connection, only
+  `hello`, `list_tools`, `call`, `cancel`, `bye` and `pages` from clients, a client's
+  `session` replaced. Another `v`: `bye { reason: 'unsupported-version' }` and close; an
+  oversize line: `bye { reason: 'too-large' }` and close; a line that is not a JSON
+  object: dropped. Anything else goes to the page, which answers a malformed message as
+  usual (`replyToInvalid`, routed back by its session).
+- **The page.** The app has one page, `pageId: 'main'` (the main window). The endpoint
+  answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`
+  once the page listens, else none), adds `pageId: 'main'` to a welcome, and treats a
+  request for another `pageId` like a missing page (`denied { reason: 'no-page' }` for
+  `hello` and `list_tools`, a `stale` result for `call`). A `bye` from a client that
+  never said hello is dropped. When the main window starts loading a page (a reload),
+  every session that said hello hears `bye { reason: 'page-closed' }`, mail for the old
+  page is dropped, and the page listens again only once it asks for its mail; when a
+  client's socket closes, the page hears `bye { session, reason: 'closed' }`.
+- **The IPC (hop "Tauri").** Mail for the page is NDJSON with the session stamped on
+  each message. The app emits `bridge-mail` (no payload) to the main window; the page
+  takes the mail with the command `bridge_receive` (raw bytes; the first take after a
+  load means the page listens) and sends its answers with `bridge_send` (raw NDJSON
+  bytes), which the endpoint routes by `session`, removing it. Mail for a page that is
+  still loading waits, up to 64 messages; more are refused like a missing page.
+- **Page side.** The shell (`main.ts`) listens on the desktop instead of hop D:
+  `listenForDesktopBridge` (`page-bridge-listener.ts`, shell bundle) subscribes and takes
+  the waiting mail, and loads the bridge on the first mail (`loadDesktopBridge`,
+  queueing mail while it loads). `createDesktopTransport` (`page-bridge.ts`) decodes the
+  mail with `createLineDecoder` and sends `encodeLine` text. The channel itself
+  (`desktopBridgeChannel`, `@gladoffice/platform`) only moves bytes. Approval, sessions,
+  the indicator and Disconnect are the page bridge's, as in a browser.
+- **Scoped to the main window.** Every app command is listed in `build.rs`
+  (`AppManifest`), so Tauri checks it against the capabilities; the only capability
+  (`capabilities/default.json`) grants them to the window `main` and, having no
+  `remote` URLs, only to the app's own content. Same-origin editor frames inside the
+  main window are the app's own code (see SECURITY.md); a frame that reached the
+  commands could only forge answers to sessions it does not know about.
+- **Saving.** The harness saves exactly as with a browser: `deliver: "bytes"`, the CLI
+  writes the path, then `document_mark_saved`. The app could write files itself, but
+  then a path from the bridge would become one of its file grants, which
+  [desktop file access](desktop-file-access.md) reserves for the user's own choices;
+  one path for both apps also keeps `GLADOFFICE_ALLOWED_ROOTS` and the CLI's atomic
+  writer in force. A tab saved this way has no file handle in the app: the user's next
+  Save asks where, as after `live open`.
+
+Acceptance (`cargo test` in `apps/desktop/src-tauri`):
+
+- `ndjson_decoder_joins_lines_split_across_reads_and_skips_empty_ones`
+- `ndjson_decoder_stops_at_an_oversize_line`
+- `endpoint_directory_follows_each_platform`
+- `endpoint_addresses_are_sockets_in_the_directory_or_per_user_windows_pipes`
+- `the_manifest_is_published_user_only_and_removed_with_the_socket`
+- `the_router_stamps_sessions_toward_the_page_and_routes_answers_back_without_them`
+- `the_router_answers_pages_itself_and_queues_for_a_loading_page`
+- `the_router_refuses_another_page_id_like_a_missing_page`
+- `the_router_refuses_another_version_an_oversize_line_and_other_hops_messages`
+- `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello`
+- `a_loading_page_queues_a_bounded_number_of_messages`
+- `the_endpoint_serves_ndjson_clients_and_removes_its_files_on_exit` (a real socket)
+- `every_app_command_is_allowed_only_for_the_main_windows_own_content`
+
+Page and platform (`apps/web/tests/page-bridge.test.ts`,
+`packages/platform/tests/tauri-ai.test.ts`):
+
+- `desktop transport reads the app's NDJSON mail and answers each session in lines`
+- `desktop listener loads the bridge on the first mail and queues mail while it loads`
+- `takes waiting mail when it starts listening and again on each notification, in order`
+
+Smoke test (manual, Linux with a display): start the app (a debug build with the
+embedded web build), then `gladoffice live status` lists the `desktop` endpoint with
+its page, `gladoffice live call document_new '{"kind":"docs"}' --app desktop` opens a tab
+after the user allows "gladoffice CLI", and `gladoffice live save` writes the file.
+
 ## Security model
 
 - **Who can connect.** Only processes of the same OS user: the endpoint directory is
-  0700 and owned by the user, the socket lives inside it. On Windows, Node creates pipes
+  0700 and owned by the user, the socket lives inside it (the desktop app's as well). On Windows, Node creates pipes
   with the default security descriptor, which gives other users read but not write
   access; the relay answers only requests it read on the same connection, so a reader
   that cannot write gets nothing. Anything running as the user could also drive the
@@ -424,7 +512,8 @@ messages.json`, English the source and default): Chrome's folder names for the 2
   are accepted only from the same window and origin. Another extension with access to
   gladoffice.com could post envelopes too, but it can already script the page.
 - **What crosses.** Only the workspace control: no keys, no settings, no arbitrary
-  script. Saving anywhere happens in the CLI with the harness's rights (owner decision).
+  script. Saving anywhere happens in the CLI with the harness's rights (owner decision),
+  in the desktop app too ([Desktop endpoint](#desktop-endpoint), Saving).
   Document content reaches the harness; prompt injection in it is the harness's concern,
   as with any file it reads.
 - **Limits.** 96 MiB per message, 64 MiB per file, eight partial chunked messages,

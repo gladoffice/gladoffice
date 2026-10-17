@@ -575,9 +575,10 @@ mod tests {
     #[test]
     fn endpoint_addresses_are_sockets_in_the_directory_or_per_user_windows_pipes() {
         let dir = Path::new("/run/user/1000/gladoffice");
+        // compared as paths: Windows CI joins with its own separator
         assert_eq!(
-            endpoint_address(Os::Linux, dir, 42, "ada"),
-            OsString::from("/run/user/1000/gladoffice/desktop-42.sock")
+            Path::new(&endpoint_address(Os::Linux, dir, 42, "ada")),
+            Path::new("/run/user/1000/gladoffice/desktop-42.sock")
         );
         assert_eq!(
             endpoint_address(Os::Windows, dir, 42, "Ada Lovelace"),

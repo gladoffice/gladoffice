@@ -80,8 +80,12 @@ Its data handling, charges and availability are outside this repository.
   frames. They are not sent through the agent MessagePort protocol, but this is
   not protection from arbitrary code already running in the same origin.
 - Explicitly choosing Remember stores the configuration, including the key,
-  **unencrypted in IndexedDB**, including in the Tauri platform's current storage
-  implementation. This is not an OS keychain or encrypted credential store.
+  **unencrypted in IndexedDB** in a browser. This is not an OS keychain or
+  encrypted credential store. In the desktop app it goes to the operating
+  system's keychain instead (macOS Keychain, Windows Credential Manager, the
+  Secret Service on Linux), as one entry of GladOffice's own service; the webview
+  can reach only the entries the app names (`keychain.rs`). Code running in the
+  webview can still read the key while it is in memory.
 - Forget revokes the in-memory configuration immediately and attempts to remove
   the stored configuration. Storage failures produce a warning; successful local
   removal does not revoke a provider key or erase content already sent.
@@ -89,6 +93,12 @@ Its data handling, charges and availability are outside this repository.
   Embedded credentials, query strings and fragments are rejected. The user must
   trust the endpoint; local HTTP is unencrypted and is not permitted by every
   deployment's CSP. Do not enter keys on an untrusted GladOffice host.
+- In the desktop app, provider and decision requests are sent by the app itself
+  (`ai_http.rs`), so browser CORS does not apply: only POST with a text body,
+  HTTPS (HTTP only to `localhost` and `127.0.0.1`), no cookies, origin or
+  referrer, and no redirects. This lets the webview read responses from any
+  HTTPS host it posts to, which a compromised frontend could already reach for
+  sending (the CSP allows `https:`).
 - The shared runtime starts provider calls on explicit Send/action, not on
   settings, context inspection or editor opening. It validates operation
   contracts and guards source/session/access generations. Cancellation cannot
@@ -109,8 +119,10 @@ not be described as having an unconditional ban on all non-AI external traffic.
 ## Tauri desktop boundary
 
 The desktop app embeds the static frontend and uses custom Rust commands
-(`apps/desktop/src-tauri/src/lib.rs`). The main-window capability file allows
-core and window-state functionality; the webview has no direct dialog permission.
+(`apps/desktop/src-tauri/src/lib.rs`). Every one of them is listed in `build.rs`,
+so Tauri checks it against the capabilities: the only capability file allows them,
+with core and window-state functionality, to the main window's own content; the
+webview has no direct dialog permission.
 This is a Tauri/webview application; Electron renderer flags and BrowserWindow
 watchdogs are not its security model.
 
@@ -121,6 +133,12 @@ frontend cannot read or overwrite arbitrary files; it can still reach every file
 the user has granted, including earlier grants kept in `granted-paths.json` in the
 app data directory so that in-place save works after a restart. See
 [desktop file access](docs/spec/desktop-file-access.md).
+
+The app is also a bridge endpoint for AI clients of the same OS user
+([browser bridge](docs/spec/browser-bridge.md#desktop-endpoint)): a socket in a
+user-only directory (a named pipe on Windows), with the same per-client approval
+in the page as in a browser. Clients reach only the workspace control; harness
+saves are written by the CLI, never through the app's file grants.
 
 Writes use a sibling temporary file followed by rename. This is a save-integrity
 mechanism, not encryption, path authorization or a general crash-durability
