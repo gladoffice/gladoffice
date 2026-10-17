@@ -8,6 +8,7 @@ import {
   getInstructions,
   INSTRUCTION_EDITORS,
   isDesktopAi,
+  isMobileAi,
   MAX_INSTRUCTIONS,
   onConfigurationChange,
   setConfiguration,
@@ -18,8 +19,11 @@ import {
 import { PROVIDERS, type DecisionProvider, type Provider } from './types'
 import { en, type AiPanelKey, type AiPanelStrings } from './locales/en'
 
+type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
-const DESKTOP: Partial<Record<AiPanelKey, AiPanelKey>> = {
+const DESKTOP: Wording = {
+  instructionsNote: 'instructionsNoteApp',
+  instructionsSaved: 'instructionsSavedApp',
   remember: 'rememberDesktop',
   rememberNote: 'rememberNoteDesktop',
   storageUnavailable: 'storageUnavailableDesktop',
@@ -29,6 +33,18 @@ const DESKTOP: Partial<Record<AiPanelKey, AiPanelKey>> = {
   forgetFailed: 'forgetFailedDesktop',
   help_custom: 'help_customDesktop',
   decisionsNote: 'decisionsNoteDesktop',
+}
+/** The mobile app's: the desktop's, with keys in the device's secure storage (docs/spec/mobile.md). */
+const MOBILE: Wording = {
+  ...DESKTOP,
+  remember: 'rememberMobile',
+  rememberNote: 'rememberNoteMobile',
+  storageUnavailable: 'storageUnavailableMobile',
+  savedRemembered: 'savedRememberedMobile',
+  sessionNotStored: 'sessionNotStoredMobile',
+  forgetPartial: 'forgetPartialMobile',
+  forgetFailed: 'forgetFailedMobile',
+  help_custom: 'help_customMobile',
 }
 
 export interface AiPanelOptions {
@@ -57,8 +73,9 @@ export async function mountAiPanel(
 ): Promise<{ dispose(): void }> {
   const strings = await panelStrings(options.lang)
   const desktop = isDesktopAi()
+  const wording: Wording = isMobileAi() ? MOBILE : desktop ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
-    const own = desktop ? (DESKTOP[key] ?? key) : key
+    const own = wording[key] ?? key
     return format(strings[own] ?? en[own], params)
   }
   const h = (key: AiPanelKey) => escapeHtml(t(key))

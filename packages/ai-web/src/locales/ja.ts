@@ -98,4 +98,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Jev用のTypeSafe APIキーを入力してください。',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafeがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
+  instructionsNoteApp:
+    'AIが特定のエディターで常に従う指示です（数値の書式やブランドルールなど）。GladOfficeのこの端末内に保存され、そのエディターからのすべてのリクエストと一緒に送信されます。',
+  instructionsSavedApp: 'この端末に保存しました。',
+  rememberMobile: 'キーをこの端末に記憶する',
+  rememberNoteMobile:
+    'オフ:メモリにのみ保持し、GladOfficeを閉じると消去されます。オン:消去するまで、この端末のセキュアストレージ（Android KeystoreまたはiOS Keychain）に保存されます。共有キーは絶対に使わないでください。',
+  storageUnavailableMobile:
+    'この端末のセキュアストレージを利用できません。キーはメモリ内でのみ使用できます。',
+  savedRememberedMobile:
+    'この端末のセキュアストレージに保存しました。ネットワーク通信は行っていません。',
+  sessionNotStoredMobile:
+    'このセッションで使用できます。新しいキーは保存されていませんが、以前に保存したキーがこの端末に残り、再起動後に戻る可能性があります。削除するには、端末の設定でGladOfficeのストレージを消去してください。',
+  forgetPartialMobile:
+    'キーは今のところ無効にしましたが、以前に保存したキーがこの端末に残っている可能性があります。削除するには、端末の設定でGladOfficeのストレージを消去してください。',
+  forgetFailedMobile:
+    'この端末のセキュアストレージを消去できませんでした。端末の設定でGladOfficeのストレージを消去してください。',
+  help_customMobile:
+    '信頼できるエンドポイントを使ってください。POST /chat/completionsに対応している必要があります。アプリがリクエストを直接送信するため、CORSは適用されません。HTTPはlocalhostまたは127.0.0.1でのみ使用できます。',
 } satisfies AiPanelStrings

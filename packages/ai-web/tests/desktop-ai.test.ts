@@ -175,6 +175,13 @@ describe('the settings panel on the desktop', () => {
     return container.firstElementChild!.shadowRoot!
   }
 
+  it('says the Instructions are stored on this device, not in a browser', async () => {
+    await setConfiguration({ ...config, remember: false })
+    const root = await mount()
+    expect(root.getElementById('instructions')!.textContent).toContain(en.instructionsNoteApp)
+    expect(root.textContent).not.toContain(en.instructionsNote)
+  })
+
   it('offers Jev through TypeSafe and names the keychain', async () => {
     await setConfiguration({ ...config, remember: false })
     const root = await mount()

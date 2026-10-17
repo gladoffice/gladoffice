@@ -97,4 +97,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Masukkan kunci API TypeSafe anda untuk Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
+  instructionsNoteApp:
+    'Arahan tetap yang diikuti AI dalam satu editor, seperti format nombor atau peraturan jenama. Arahan disimpan dalam GladOffice pada peranti ini dan dihantar bersama setiap permintaan daripada editor itu.',
+  instructionsSavedApp: 'Disimpan pada peranti ini.',
+  rememberMobile: 'Ingat kunci saya pada peranti ini',
+  rememberNoteMobile:
+    'Tidak ditanda: dalam memori sahaja, dipadam apabila GladOffice ditutup. Ditanda: disimpan dalam storan selamat peranti ini (Android Keystore atau iOS Keychain) sehingga anda melupakannya. Jangan sekali-kali gunakan kunci yang dikongsi.',
+  storageUnavailableMobile:
+    'Storan selamat pada peranti ini tidak tersedia. Kunci masih boleh digunakan dalam memori.',
+  savedRememberedMobile:
+    'Disimpan dalam storan selamat peranti ini. Tiada permintaan rangkaian dibuat.',
+  sessionNotStoredMobile:
+    'Sedia untuk sesi ini. Kunci baharu tidak disimpan, tetapi kunci yang disimpan sebelum ini mungkin kekal pada peranti ini dan kembali selepas dimulakan semula. Kosongkan storan GladOffice dalam tetapan peranti anda untuk memadamnya.',
+  forgetPartialMobile:
+    'Kunci dinyahdayakan buat sementara, tetapi kunci yang disimpan sebelum ini mungkin kekal pada peranti ini. Kosongkan storan GladOffice dalam tetapan peranti anda untuk memadamnya.',
+  forgetFailedMobile:
+    'Storan selamat pada peranti ini tidak dapat dikosongkan. Kosongkan storan GladOffice dalam tetapan peranti anda.',
+  help_customMobile:
+    'Gunakan titik akhir yang anda percayai. Ia mesti menyokong POST /chat/completions. Apl menghantar permintaan sendiri, jadi CORS tidak terpakai. HTTP hanya dibenarkan untuk localhost atau 127.0.0.1.',
 } satisfies AiPanelStrings

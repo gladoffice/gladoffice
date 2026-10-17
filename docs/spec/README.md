@@ -20,6 +20,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding    |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts   |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension |
+| [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building       |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                       |
 | [site-pages.md](site-pages.md)                 | The static About and Privacy pages                                  |
 

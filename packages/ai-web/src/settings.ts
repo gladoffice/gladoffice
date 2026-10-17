@@ -87,9 +87,17 @@ function notifyChange(host: VaultHost): void {
     }
   }
 }
-/** In the desktop app (docs/spec/ai.md, Desktop): its keychain and its own requests. */
+/**
+ * In the desktop or mobile app (docs/spec/ai.md, Desktop; docs/spec/mobile.md): its
+ * keychain and its own requests.
+ */
 export function isDesktopAi(): boolean {
   return !!platform.network
+}
+
+/** In the mobile app (docs/spec/mobile.md): the desktop's AI, worded for a phone. */
+export function isMobileAi(): boolean {
+  return platform.app === 'mobile'
 }
 
 /**

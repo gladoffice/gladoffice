@@ -13,6 +13,7 @@ import type {
   BrowserFileHandle,
   BrowserPickers,
   OfficeFile,
+  PlatformApp,
   PlatformKeychain,
   OpenOptions,
   Platform,
@@ -37,6 +38,8 @@ export interface PlatformOptions {
   keychain?: PlatformKeychain
   /** The desktop app's own `fetch` (`Platform.network`). */
   fetch?: typeof fetch
+  /** Which GladOffice app hosts the page (`Platform.app`). */
+  app?: PlatformApp
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -467,5 +470,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     },
     ...(options.keychain ? { keychain: options.keychain } : {}),
     ...(options.fetch ? { network: { fetch: options.fetch } } : {}),
+    ...(options.app ? { app: options.app } : {}),
   }
 }

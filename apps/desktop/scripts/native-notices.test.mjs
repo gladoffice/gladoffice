@@ -165,7 +165,7 @@ test('Linux bundling generates a separate native payload without changing the we
   const linux = JSON.parse(
     readFileSync(new URL('../src-tauri/tauri.linux.conf.json', import.meta.url)),
   )
-  assert.equal(base.build.beforeBuildCommand, 'bun --cwd ../.. run build:web')
+  assert.equal(base.build.beforeBuildCommand, 'bun run --cwd ../.. build:web')
   assert.equal(linux.build.beforeBundleCommand, 'node scripts/native-notices.mjs')
   assert.equal(
     linux.bundle.linux.deb.files['/usr/share/doc/gladoffice/native-licenses'],
