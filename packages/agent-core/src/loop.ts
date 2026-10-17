@@ -53,6 +53,12 @@ export interface CompactionOptions {
   keepRecentBytes?: number
   /** Disable LLM summarization and use only the mechanical digest (for tests/offline) */
   disableLlmSummary?: boolean
+  /**
+   * History length (messages) that also triggers compaction at a run's start; the kept
+   * part then holds at most half of it. Without it only `maxHistory` bounds the count,
+   * by dropping old turns unsummarized.
+   */
+  maxMessages?: number
 }
 
 export interface AgentLoopOptions<TSnapshot = unknown> {
@@ -496,7 +502,7 @@ export class AgentLoop<TSnapshot = unknown> {
    * Old messages over the compaction budget fold into a mechanical digest
    * (no LLM request on restore, guaranteeing zero latency).
    */
-  restore(messages: readonly AgentMessage[]): void {
+  restore(messages: readonly AgentMessage[], options: { deferCompaction?: boolean } = {}): void {
     if (this.running || this.history.length > 0 || messages.length === 0) return
     // Edits-only runs persist an assistant message with no text; give it a placeholder
     // so the turn stays paired and providers never see an empty assistant content block.
@@ -540,6 +546,8 @@ export class AgentLoop<TSnapshot = unknown> {
     }
     this.history = paired
     if (this.history.length === 0) return
+    // the next run's start compacts (with the model's summary) and trims instead
+    if (options.deferCompaction) return
     if (this.compactionEnabled()) {
       const { maxBytes, keepRecentBytes } = this.compactBudget()
       if (historySize(this.history) > maxBytes) {
@@ -677,8 +685,17 @@ export class AgentLoop<TSnapshot = unknown> {
   private async maybeCompact(): Promise<void> {
     if (!this.compactionEnabled()) return
     const { maxBytes, keepRecentBytes } = this.compactBudget()
-    if (historySize(this.history) <= maxBytes) return
-    const cut = this.findCompactCut(keepRecentBytes)
+    const maxMessages =
+      this.options.compaction === false ? undefined : this.options.compaction?.maxMessages
+    const overCount = maxMessages !== undefined && this.history.length > maxMessages
+    if (historySize(this.history) <= maxBytes && !overCount) return
+    let cut = this.findCompactCut(keepRecentBytes)
+    if (overCount) {
+      // keep at most half the count: the first user turn of the newest half
+      let start = this.history.length - Math.floor(maxMessages / 2)
+      while (start < this.history.length && this.history[start]!.role !== 'user') start++
+      if (start < this.history.length) cut = Math.max(cut, start)
+    }
     if (cut <= 0) return // no foldable prefix
     const generation = this.generation
     const dropped = this.history.slice(0, cut)

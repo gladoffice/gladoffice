@@ -173,6 +173,13 @@ const failure = <T>(code: AgentErrorCode, message: string): Reply<T> => ({
   message,
 })
 const SAFE_ERROR = 'The editor request could not be completed.'
+/**
+ * A conversation this long folds its older half into a summary the model writes at the
+ * next Send (docs/spec/ai.md, Long conversations); MAX_HISTORY_MESSAGES only bounds it
+ * when the summary fails.
+ */
+const COMPACT_MESSAGES = 40
+const MAX_HISTORY_MESSAGES = 80
 const EDITOR_LOST = 'The editor did not respond.'
 const clone = <T>(value: T): T => structuredClone(value)
 /** Freeze session-owned data in place. A frozen object's children are already frozen. */
@@ -567,6 +574,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   )
                 }
                 const loop = new AgentLoop({
+                  compaction: { maxMessages: COMPACT_MESSAGES },
+                  maxHistory: MAX_HISTORY_MESSAGES,
                   transport: createAgentTransport({
                     accessGeneration: run.generation,
                     ...(options.fetch ? { fetch: options.fetch } : {}),
@@ -641,7 +650,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     },
                   },
                 })
-                loop.restore(history)
+                // the run's start folds a long conversation into the model's summary
+                loop.restore(history, { deferCompaction: true })
                 run.loop = loop
                 run.syncMessages = syncMessages
                 run.accepted = true
