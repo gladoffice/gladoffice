@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Consente agli strumenti di IA su questo computer di lavorare nelle tue schede di GladOffice, con la tua approvazione."
+  },
+  "statusIdle": {
+    "message": "Apri GladOffice in una scheda per connetterti."
+  },
+  "statusInstalled": {
+    "message": "Il programma di supporto di GladOffice è installato. Apri GladOffice in una scheda per connetterti."
+  },
+  "statusConnecting": {
+    "message": "Connessione al programma di supporto di GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Connesso. Gli strumenti di IA su questo computer possono chiedere di lavorare nelle tue schede di GladOffice."
+  },
+  "statusMissing": {
+    "message": "Non connesso: il programma di supporto di GladOffice non è installato su questo computer."
+  },
+  "statusForbidden": {
+    "message": "Non connesso: il programma di supporto di GladOffice installato non accetta questa estensione. Esegui di nuovo il comando di installazione."
+  },
+  "statusFailed": {
+    "message": "Non connesso: il programma di supporto di GladOffice si è arrestato."
+  },
+  "installHeading": {
+    "message": "Installa il programma di supporto"
+  },
+  "installHint": {
+    "message": "Esegui questo comando in un terminale (richiede Node.js), quindi seleziona Riprova:"
+  },
+  "copy": {
+    "message": "Copia"
+  },
+  "copied": {
+    "message": "Copiato"
+  },
+  "retry": {
+    "message": "Riprova"
+  },
+  "pagesHeading": {
+    "message": "Schede connesse"
+  },
+  "noPages": {
+    "message": "Nessuna scheda di GladOffice è connessa. Ricarica le schede di GladOffice che erano aperte prima dell’installazione di questa estensione."
+  },
+  "defaultPage": {
+    "message": "Predefinita"
+  },
+  "untitled": {
+    "message": "Senza titolo"
+  }
+}

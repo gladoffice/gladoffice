@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "承認を得たうえで、このコンピューター上のAIツールがGladOfficeのタブで作業できるようにします。"
+  },
+  "statusIdle": {
+    "message": "接続するには、タブでGladOfficeを開いてください。"
+  },
+  "statusInstalled": {
+    "message": "GladOfficeヘルパーはインストールされています。接続するには、タブでGladOfficeを開いてください。"
+  },
+  "statusConnecting": {
+    "message": "GladOfficeヘルパーに接続しています…"
+  },
+  "statusConnected": {
+    "message": "接続しました。このコンピューター上のAIツールが、GladOfficeのタブでの作業を要求できます。"
+  },
+  "statusMissing": {
+    "message": "未接続：このコンピューターにGladOfficeヘルパーがインストールされていません。"
+  },
+  "statusForbidden": {
+    "message": "未接続：インストールされているGladOfficeヘルパーはこの拡張機能を受け付けません。インストールコマンドをもう一度実行してください。"
+  },
+  "statusFailed": {
+    "message": "未接続：GladOfficeヘルパーが停止しました。"
+  },
+  "installHeading": {
+    "message": "ヘルパーをインストール"
+  },
+  "installHint": {
+    "message": "ターミナルでこのコマンドを実行し（Node.jsが必要です）、「再試行」を選択してください："
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "pagesHeading": {
+    "message": "接続中のタブ"
+  },
+  "noPages": {
+    "message": "接続されているGladOfficeタブはありません。この拡張機能をインストールする前に開いていたGladOfficeタブを再読み込みしてください。"
+  },
+  "defaultPage": {
+    "message": "既定"
+  },
+  "untitled": {
+    "message": "無題"
+  }
+}

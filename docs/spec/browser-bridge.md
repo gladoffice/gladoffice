@@ -136,8 +136,9 @@ client), all through one endpoint and, for the web, one native port.
   everything through `createReassembler().push`, which answers whole messages, validates
   the rebuilt one, refuses chunks out of order and keeps at most eight partial messages.
 - The background opens the native port when the first GladOffice tab announces
-  `page_ready` and closes it when the last one goes, so the relay (and its endpoint) lives
-  while a GladOffice tab is open.
+  `page_ready` and closes it 10 seconds after the last one goes (`CLOSE_GRACE_MS`), so
+  the relay (and its endpoint) lives while a GladOffice tab is open and a reload keeps
+  it. Chrome keeps the service worker alive while the native port is open.
 
 ### Hop D: content script and page
 
@@ -306,14 +307,59 @@ remove).
   `CHROME_STORE_EXTENSION_IDS` after the first upload (owner), which updates
   `allowed_origins`. Firefox: `browser_specific_settings.gecko.id` =
   `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["none"] }`.
-- **Background** (Chrome service worker, Firefox background script): keeps the
+- **Background** (Chrome service worker, Firefox background script; `src/background.ts`,
+  `createBackground` over an injected API so it is tested with fakes): keeps the
   GladOffice tabs that announced `page_ready` (with their focus order), the native port,
-  session bindings and `pages` answers, and forwards between the port (with chunking) and
-  the tabs' content scripts (`chrome.tabs.sendMessage` / `runtime.sendMessage`, which
-  needs no `tabs` permission for its own content scripts).
-- **Content script:** forwards between hop D and the background; nothing else.
-- **Popup:** whether the relay is installed and running and which tabs are connected; if
-  the native host is missing, how to install it (`npx gladoffice mcp install`).
+  session bindings and `pages` answers, and forwards between the native port and the
+  tabs' content scripts. Each content script holds one long-lived `runtime.connect`
+  port named `page` (no `tabs` permission needed: the port's sender gives the tab id,
+  and its disconnect means the tab closed or navigated). Both ports carry chunks:
+  hop C because of the 1 MB native limit, the `page` port because a runtime message is
+  at most 64 MiB. All state is in memory; when Chrome stops an idle worker, the content
+  scripts reconnect and announce `page_ready` again.
+  - **Routing.** From the relay: `pages` is answered; a `hello` goes to its `pageId`,
+    else the last focused tab (`denied { reason: 'no-page' }` without one) and the
+    session is pending there; `list_tools`, `call` and `cancel` go to their `pageId`,
+    else the session's tab, else the last focused tab (without one: `denied` for
+    `list_tools`, a `stale` result for `call`); `bye` goes to the session's tab and
+    unbinds it. From a tab: `welcome` binds the session (the background adds its
+    `pageId`), `denied` drops a pending one, `bye` unbinds, `tools` and `result` pass;
+    a tab cannot answer for a session bound to another tab, and messages without a
+    `session` are dropped.
+  - **`pages`.** `title` is the tab's `document.title` as its content script reports it
+    (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
+    `pageId` would go to: the last one focused, else the newest.
+  - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
+    is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`,
+    and the browser's error decides what follows: not installed (`missing`: Chrome's
+    "not found", Firefox's "No such native application") and installed for other ids
+    (`forbidden`) are tried again only when a GladOffice tab gains focus or the popup
+    asks; any other exit (`failed`) is retried after 1, 2, 4 … 30 s while tabs are
+    open (a connection that lasted 10 s resets the delay).
+- **Content script** (`src/content.ts`): posts `ext_ready` when it loads and connects its
+  `page` port only after the page announced `page_ready`, so a GladOffice page without
+  the bridge costs nothing. It forwards hop D envelopes both ways (a malformed `call`
+  from the page gets its `invalid` result from `replyToInvalid`), and reports the tab's
+  title and focus when they change. When the worker stops it reconnects after a second,
+  once the tab is visible; it stops for good when the extension is gone (`runtime.id`).
+- **Popup:** whether the relay is installed and running and which tabs are connected (the
+  default one marked); if the native host is missing or refuses the extension, how to
+  install it (`npx gladoffice mcp install`, with Copy), and Try again. Opened without a
+  GladOffice tab, it probes the host (opens the native port and closes it after
+  `SETTLE_MS`) to tell installed from missing.
+- **Build.** `bun run --filter @gladoffice/extension build` (`scripts/build.ts`, Bun's
+  bundler, one plain unminified script per entry) writes `dist/chrome/`,
+  `dist/firefox/`, the store zips `gladoffice-bridge-{chrome,firefox}-<version>.zip`
+  (sorted entries, fixed dates: reproducible) and the development builds
+  `dist/dev-chrome/` and `dist/dev-firefox/`, which never go into a zip. Firefox needs
+  140 or later (`data_collection_permissions`). Icons are the app icon scaled to
+  16/32/48/128.
+- **Languages.** The popup and the description use `chrome.i18n` (`_locales/<locale>/
+messages.json`, English the source and default): Chrome's folder names for the 21
+  languages (`zh_CN`, `pt_BR`, …). `zh_TW` is generated at build time from `zh_CN`
+  with `tools/zh-tw.mjs`'s `convertJson`, and `pt_PT` is a copy of `pt_BR`. The install
+  command is never inside a translated string.
+- **Store listing** text and answers: `apps/extension/STORE.md`.
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
   ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging`
   justification; no remote code; no data collected (the disclosure forms say so);
@@ -405,3 +451,11 @@ To be written by W2a/b/c (names to keep):
 - `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
   (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension)
+- More W2c tests (`apps/extension/tests/`): the native port's grace period, page-closed,
+  chunks both ways, backoff, missing and forbidden hosts, the popup's probe, a page
+  answering only its own sessions, the content script's envelopes, reconnection and
+  state, the store zips' contents and reproducibility. More E2E in the same spec file:
+  `the extension relays a page and a fake relay, with chunks both ways` (a stub page on
+  the dev server's origin) and `the popup shows how to install a missing native host`.
+  Chromium (Linux, macOS) finds the test's native host manifest in the profile's own
+  `NativeMessagingHosts` folder, so the test never touches the user's.

@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "يتيح لأدوات الذكاء الاصطناعي على هذا الكمبيوتر العمل في علامات تبويب GladOffice لديك، بعد موافقتك."
+  },
+  "statusIdle": {
+    "message": "افتح GladOffice في علامة تبويب للاتصال."
+  },
+  "statusInstalled": {
+    "message": "تم تثبيت البرنامج المساعد لـ GladOffice. افتح GladOffice في علامة تبويب للاتصال."
+  },
+  "statusConnecting": {
+    "message": "جارٍ الاتصال بالبرنامج المساعد لـ GladOffice…"
+  },
+  "statusConnected": {
+    "message": "تم الاتصال. يمكن لأدوات الذكاء الاصطناعي على هذا الكمبيوتر طلب العمل في علامات تبويب GladOffice لديك."
+  },
+  "statusMissing": {
+    "message": "غير متصل: البرنامج المساعد لـ GladOffice غير مثبّت على هذا الكمبيوتر."
+  },
+  "statusForbidden": {
+    "message": "غير متصل: البرنامج المساعد لـ GladOffice المثبّت لا يقبل هذا الامتداد. شغّل أمر التثبيت مرة أخرى."
+  },
+  "statusFailed": {
+    "message": "غير متصل: توقف البرنامج المساعد لـ GladOffice."
+  },
+  "installHeading": {
+    "message": "تثبيت البرنامج المساعد"
+  },
+  "installHint": {
+    "message": "شغّل هذا الأمر في الوحدة الطرفية (يتطلب Node.js)، ثم حدّد «إعادة المحاولة»:"
+  },
+  "copy": {
+    "message": "نسخ"
+  },
+  "copied": {
+    "message": "تم النسخ"
+  },
+  "retry": {
+    "message": "إعادة المحاولة"
+  },
+  "pagesHeading": {
+    "message": "علامات التبويب المتصلة"
+  },
+  "noPages": {
+    "message": "لا توجد علامة تبويب GladOffice متصلة. أعد تحميل علامات تبويب GladOffice التي كانت مفتوحة قبل تثبيت هذا الامتداد."
+  },
+  "defaultPage": {
+    "message": "افتراضي"
+  },
+  "untitled": {
+    "message": "بدون عنوان"
+  }
+}

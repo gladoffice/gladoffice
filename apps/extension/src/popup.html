@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>GladOffice Bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon-32.png" width="20" height="20" alt="" />
+      <h1>GladOffice Bridge</h1>
+    </header>
+    <p id="status" role="status"></p>
+    <p id="detail" class="detail" hidden></p>
+    <button id="retry" type="button" data-i18n="retry" hidden></button>
+    <section id="install" hidden>
+      <h2 data-i18n="installHeading"></h2>
+      <p data-i18n="installHint"></p>
+      <div class="command">
+        <code id="command" dir="ltr"></code>
+        <button id="copy" type="button" data-i18n="copy"></button>
+      </div>
+      <button id="retry-install" type="button" data-i18n="retry"></button>
+    </section>
+    <section>
+      <h2 data-i18n="pagesHeading"></h2>
+      <ul id="pages" hidden></ul>
+      <p id="no-pages" class="muted" data-i18n="noPages"></p>
+    </section>
+    <script src="popup.js"></script>
+  </body>
+</html>

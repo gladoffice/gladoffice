@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: Apache-2.0
+import { CHUNK_THRESHOLD_BYTES, NATIVE_HOST_NAME, chunkMessage } from '@gladoffice/bridge-protocol'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CLOSE_GRACE_MS, SETTLE_MS } from '../src/background'
+import { PAGE_PORT } from '../src/browser'
+import { FakePort, lastStatus, msg, setup } from './fakes'
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const hello = (session: string, pageId?: string) =>
+  msg({
+    type: 'hello',
+    id: `h-${session}`,
+    session,
+    client: { name: 'Claude Code', version: '1' },
+    ...(pageId ? { pageId } : {}),
+  })
+const welcome = (session: string) =>
+  msg({
+    type: 'welcome',
+    id: `h-${session}`,
+    session,
+    app: { kind: 'web', version: '0.1.0', controlVersion: 1 },
+  })
+
+it('extension routes a hello to the last focused page and binds the session', () => {
+  const bg = setup()
+  const one = bg.openPage(1, { title: 'One', focused: true })
+  vi.advanceTimersByTime(10)
+  const two = bg.openPage(2, { title: 'Two', focused: false })
+  expect(bg.natives).toHaveLength(1)
+  expect(bg.natives[0]!.name).toBe(NATIVE_HOST_NAME)
+
+  // tab 1 is the last focused one, although tab 2 announced itself later
+  bg.native.receive(hello('s1'))
+  expect(one.take()).toEqual([{ ...hello('s1'), pageId: '1' }])
+  expect(two.take()).toEqual([])
+
+  one.receive({ msg: welcome('s1') })
+  expect(bg.native.take()).toEqual([{ ...welcome('s1'), pageId: '1' }])
+
+  // the user moves to tab 2: a new client goes there, the bound one stays on tab 1
+  vi.advanceTimersByTime(10)
+  two.receive({ state: { title: 'Two', focused: true } })
+  const call = msg({ type: 'call', id: 'c1', session: 's1', tool: 'tabs_list', input: {} })
+  bg.native.receive(call)
+  expect(one.take()).toEqual([{ ...call, pageId: '1' }])
+  bg.native.receive(hello('s2'))
+  expect(two.take()).toEqual([{ ...hello('s2'), pageId: '2' }])
+
+  // an explicit pageId wins over the binding
+  const there = msg({ type: 'list_tools', id: 'l1', session: 's1', pageId: '2' })
+  bg.native.receive(there)
+  expect(two.take()).toEqual([there])
+
+  // the client says bye: the page hears it and the binding goes
+  const bye = msg({ type: 'bye', session: 's1', reason: 'disconnect' })
+  bg.native.receive(bye)
+  expect(one.take()).toEqual([{ ...bye, pageId: '1' }])
+  bg.native.receive(msg({ type: 'call', id: 'c2', session: 's1', tool: 'tabs_list', input: {} }))
+  expect(one.take()).toEqual([])
+  expect(two.take()).toHaveLength(1)
+})
+
+it('extension answers pages and no-page without a GladOffice tab', () => {
+  const bg = setup()
+  const one = bg.openPage(1, { title: 'Report.docx', focused: true })
+  const two = bg.openPage(2, { title: '', focused: false })
+  bg.native.receive(msg({ type: 'pages', id: 'p1', session: 's1' }))
+  expect(bg.native.take()).toEqual([
+    msg({
+      type: 'pages',
+      id: 'p1',
+      session: 's1',
+      pages: [
+        { pageId: '1', title: 'Report.docx', focused: true },
+        { pageId: '2', title: '', focused: false },
+      ],
+    }),
+  ])
+
+  // a page that is not open
+  bg.native.receive(hello('s1', '9'))
+  expect(bg.native.take()).toEqual([
+    msg({ type: 'denied', id: 'h-s1', session: 's1', reason: 'no-page' }),
+  ])
+
+  const call = msg({ type: 'call', id: 'c', session: 's1', pageId: '9', tool: 't', input: {} })
+  bg.native.receive(call)
+  expect(bg.native.take()).toEqual([
+    msg({
+      type: 'result',
+      id: 'c',
+      session: 's1',
+      reply: { ok: false, code: 'stale', message: 'No GladOffice page is open.' },
+    }),
+  ])
+  expect(one.take()).toEqual([])
+
+  // every tab closes; the native port stays a moment (a reload comes back)
+  one.close()
+  two.close()
+  bg.native.receive(msg({ type: 'pages', id: 'p2', session: 's1' }))
+  bg.native.receive(hello('s1'))
+  expect(bg.native.take()).toEqual([
+    msg({ type: 'pages', id: 'p2', session: 's1', pages: [] }),
+    msg({ type: 'denied', id: 'h-s1', session: 's1', reason: 'no-page' }),
+  ])
+})
+
+describe('the native port', () => {
+  it('stays open for a moment after the last tab and closes then', () => {
+    const bg = setup()
+    const page = bg.openPage(1)
+    const native = bg.native
+    page.close()
+    native.receive(msg({ type: 'pages', id: 'p', session: 's1' }))
+    native.receive(hello('s1'))
+    native.receive(msg({ type: 'call', id: 'c1', session: 's1', tool: 'tabs_list', input: {} }))
+    native.receive(msg({ type: 'list_tools', id: 'l1', session: 's1' }))
+    expect(native.take()).toEqual([
+      msg({ type: 'pages', id: 'p', session: 's1', pages: [] }),
+      msg({ type: 'denied', id: 'h-s1', session: 's1', reason: 'no-page' }),
+      msg({
+        type: 'result',
+        id: 'c1',
+        session: 's1',
+        reply: { ok: false, code: 'stale', message: 'No GladOffice page is open.' },
+      }),
+      msg({ type: 'denied', id: 'l1', session: 's1', reason: 'no-page' }),
+    ])
+    // a reload comes back within the grace period: the same port goes on
+    vi.advanceTimersByTime(CLOSE_GRACE_MS - 1)
+    bg.openPage(1)
+    vi.advanceTimersByTime(CLOSE_GRACE_MS)
+    expect(native.disconnected).toBe(false)
+    expect(bg.natives).toHaveLength(1)
+  })
+
+  it('closes when no tab comes back', () => {
+    const bg = setup()
+    const native = (bg.openPage(1).close(), bg.native)
+    vi.advanceTimersByTime(CLOSE_GRACE_MS)
+    expect(native.disconnected).toBe(true)
+    bg.openPage(2)
+    expect(bg.natives).toHaveLength(2)
+  })
+
+  it('sends page-closed for the sessions of a closed or reloaded tab', () => {
+    const bg = setup()
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    const two = bg.openPage(2)
+    bg.native.receive(hello('s1'))
+    one.receive({ msg: welcome('s1') })
+    bg.native.receive(hello('s2'))
+    bg.native.receive(hello('s3', '2'))
+    two.receive({ msg: welcome('s3') })
+    bg.native.take()
+    one.close()
+    expect(bg.native.take()).toEqual([
+      msg({ type: 'bye', session: 's1', reason: 'page-closed' }),
+      msg({ type: 'bye', session: 's2', reason: 'page-closed' }),
+    ])
+    // later calls of s1 find no page
+    bg.native.receive(msg({ type: 'call', id: 'c', session: 's1', tool: 'tabs_list', input: {} }))
+    expect(two.take()).toEqual([
+      { ...hello('s3', '2') },
+      {
+        ...msg({ type: 'call', id: 'c', session: 's1', tool: 'tabs_list', input: {} }),
+        pageId: '2',
+      },
+    ])
+  })
+
+  it('chunks long messages both ways', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    const big = 'x'.repeat(CHUNK_THRESHOLD_BYTES * 2)
+    const call = msg({
+      type: 'call',
+      id: 'c1',
+      session: 's1',
+      tool: 'file_open',
+      input: { name: 'a.docx', bytesBase64: big },
+    })
+    for (const part of chunkMessage(call)) bg.native.receive(part)
+    expect(page.sent.length).toBeGreaterThan(1)
+    expect(page.take()).toEqual([{ ...call, pageId: '1' }])
+
+    const result = msg({
+      type: 'result',
+      id: 'c1',
+      session: 's1',
+      reply: { ok: true, value: { file: big } },
+    })
+    for (const part of chunkMessage(result)) page.receive({ msg: part })
+    const sent = bg.native.sent.length
+    expect(sent).toBeGreaterThan(1)
+    expect(bg.native.take()).toEqual([result])
+  })
+
+  it('ends the sessions and reconnects with a backoff when the host exits', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.receive(hello('s1'))
+    page.receive({ msg: welcome('s1') })
+    page.take()
+    bg.setLastError('Native host has exited.')
+    bg.native.close()
+    bg.setLastError(undefined)
+    expect(page.take()).toEqual([msg({ type: 'bye', session: 's1', reason: 'closed' })])
+    expect(bg.natives).toHaveLength(1)
+    vi.advanceTimersByTime(1000)
+    expect(bg.natives).toHaveLength(2)
+    bg.native.close('Native host has exited.')
+    vi.advanceTimersByTime(1000)
+    expect(bg.natives).toHaveLength(2)
+    vi.advanceTimersByTime(1000)
+    expect(bg.natives).toHaveLength(3)
+  })
+
+  it('reports a missing host and tries again when a tab is focused', () => {
+    const bg = setup()
+    const popup = bg.openPopup()
+    expect(lastStatus(popup).host).toBe('connecting') // the probe
+    bg.setLastError('Specified native messaging host not found.')
+    bg.native.close()
+    bg.setLastError(undefined)
+    expect(lastStatus(popup)).toMatchObject({ host: 'missing', pages: [] })
+
+    const page = bg.openPage(1, { title: 'One', focused: false })
+    expect(bg.natives).toHaveLength(2)
+    bg.native.close('No such native application com.gladoffice.bridge') // Firefox's words
+    expect(lastStatus(popup).host).toBe('missing')
+    vi.advanceTimersByTime(60_000)
+    expect(bg.natives).toHaveLength(2) // no timer while missing
+    page.receive({ state: { title: 'One', focused: true } })
+    expect(bg.natives).toHaveLength(3)
+    vi.advanceTimersByTime(SETTLE_MS)
+    expect(lastStatus(popup)).toMatchObject({
+      host: 'connected',
+      pages: [{ pageId: '1', title: 'One', focused: true }],
+      clients: 0,
+    })
+  })
+
+  it('reports a host installed for other extensions as forbidden', () => {
+    const bg = setup()
+    const popup = bg.openPopup()
+    bg.native.close('Access to the specified native messaging host is forbidden.')
+    expect(lastStatus(popup).host).toBe('forbidden')
+    popup.receive({ retry: true })
+    expect(bg.natives).toHaveLength(2)
+  })
+
+  it('opening the popup reaches a missing host again, for the open tabs', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.close('Specified native messaging host not found.')
+    void page
+    // the user installs the host, then opens the popup
+    const popup = bg.openPopup()
+    expect(bg.natives).toHaveLength(2)
+    vi.advanceTimersByTime(SETTLE_MS)
+    expect(bg.natives[1]!.disconnected).toBe(false)
+    expect(lastStatus(popup).host).toBe('connected')
+  })
+
+  it('probes the host for the popup without a tab and lets it go', () => {
+    const bg = setup()
+    const popup = bg.openPopup()
+    const probe = bg.native
+    vi.advanceTimersByTime(SETTLE_MS)
+    expect(probe.disconnected).toBe(true)
+    expect(lastStatus(popup)).toEqual({ host: 'installed', pages: [], clients: 0 })
+    // a second popup does not probe again
+    bg.openPopup()
+    expect(bg.natives).toHaveLength(1)
+  })
+})
+
+describe('messages from pages', () => {
+  it('a page cannot answer for a session bound to another page', () => {
+    const bg = setup()
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    const two = bg.openPage(2)
+    bg.native.receive(hello('s1'))
+    one.receive({ msg: welcome('s1') })
+    bg.native.take()
+    two.receive({
+      msg: msg({ type: 'result', id: 'c1', session: 's1', reply: { ok: true, value: 1 } }),
+    })
+    two.receive({ msg: welcome('s1') })
+    expect(bg.native.take()).toEqual([])
+  })
+
+  it('requests and malformed messages from a page are not forwarded', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    page.receive({ msg: msg({ type: 'call', id: 'c', session: 's', tool: 't', input: {} }) })
+    page.receive({ msg: { v: 1, type: 'result', id: 'c', session: 's' } })
+    page.receive({ msg: msg({ type: 'tools', version: 1, tools: [] }) }) // no session
+    page.receive('nonsense')
+    expect(bg.native.take()).toEqual([])
+  })
+
+  it('a tab that never announced page_ready is not a page', () => {
+    const bg = setup()
+    const popup = bg.openPopup()
+    vi.advanceTimersByTime(SETTLE_MS)
+    const port = new FakePort(PAGE_PORT, { tab: { id: 1 } })
+    bg.connect(port)
+    port.receive({ state: { title: 'One', focused: true } })
+    expect(lastStatus(popup).pages).toEqual([])
+    expect(bg.natives).toHaveLength(1) // the popup's probe only
+    port.receive({ msg: msg({ type: 'page_ready' }) })
+    expect(lastStatus(popup).pages).toEqual([{ pageId: '1', title: 'One', focused: true }])
+    expect(bg.natives).toHaveLength(2)
+  })
+})
