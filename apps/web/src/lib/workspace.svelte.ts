@@ -140,6 +140,11 @@ export class Tab {
   reopenedOnSave = false
   /** the formats Save As offers, when the editor writes more than its own */
   saveFormats?: SaveFormat[]
+  /**
+   * The recent-file copy of what an outside AI tool opened or saved in this tab
+   * (`markTabSaved`): its next save replaces it, so the recent list keeps one.
+   */
+  outsideFileId?: string
 
   constructor(
     readonly id: string,
@@ -496,6 +501,42 @@ export async function captureTab(tab: Tab, format?: string): Promise<EditorCaptu
     return (await serialize(tab, false, format)) as EditorCapture
   } finally {
     tab.recovery.resume()
+  }
+}
+
+/**
+ * A save an outside AI tool made (docs/spec/agent-rpc.md, Workspace control): it took the
+ * tab's content when the tab's change counter was `generation` and wrote `file` where it
+ * chose. The tab takes the file as its saved state, as a recent file with no file handle
+ * (the browser cannot write that place, so the next Save in the app asks where), and is
+ * clean unless it was edited since.
+ */
+export async function markTabSaved(tab: Tab, file: OfficeFile, generation: number): Promise<void> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saving) throw new Error(t('editorNotReady'))
+  tab.saving = true
+  try {
+    await tab.recovery.pause()
+    const stored = await platform.files.fromFile(
+      new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, { type: file.mimeType }),
+    )
+    const unchanged = tab.generation === generation
+    if (unchanged) await removeOwnRecovery(tab)
+    const previous = tab.outsideFileId
+    tab.outsideFileId = stored.id
+    tab.file = stored
+    tab.title = stored.name
+    tab.named = true
+    if (unchanged) tab.dirty = false
+    tab.saveMethod = 'file-system'
+    tab.send({ type: 'saved', file: stored, clean: !tab.dirty })
+    notify(t('savedName', { name: stored.name }))
+    if (previous && previous !== stored.id) void platform.files.forget([previous])
+    scheduleSession()
+    void refreshRecent()
+  } finally {
+    tab.saving = false
+    tab.recovery.resume()
+    if (tab.dirty && !tab.closed) void autosave(tab)
   }
 }
 

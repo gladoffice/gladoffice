@@ -22,6 +22,14 @@ const f = vi.hoisted(() => ({
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
+    fromFile: vi.fn(async (file: File) => ({
+      id: `stored-${file.name}`,
+      name: file.name,
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      mimeType: file.type,
+      lastModified: 2,
+    })),
+    forget: vi.fn(async () => {}),
   },
   askSaveFormat: vi.fn(),
   askClose: vi.fn(async () => 'cancel'),
@@ -169,4 +177,78 @@ it("the shell control reaches an in-page editor's own undo and navigation", asyn
     ok: false,
     code: 'unsupported',
   })
+})
+
+it('the shell control marks a tab saved from delivered bytes and keeps later edits unsaved', async () => {
+  const tab = await mounted()
+  tab.dirty = true
+  tab.recoveryFile = { ...source, name: 'recovery' }
+  const control = host.createShellControl({ caller: 'bridge' })
+  const first = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
+    ok: true
+    value: { file: { name: string }; revision: string }
+  }
+  expect(first.value.file.name).toBe('Report.docx')
+  expect(tab.dirty).toBe(true)
+  expect(
+    await control.call('document_mark_saved', {
+      tabId: tab.id,
+      name: 'Final.docx',
+      revision: first.value.revision,
+    }),
+  ).toEqual({ ok: true, value: { saved: true, name: 'Final.docx', dirty: false } })
+  expect(f.files.fromFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'Final.docx' }))
+  expect(tab).toMatchObject({
+    title: 'Final.docx',
+    named: true,
+    dirty: false,
+    saveMethod: 'file-system',
+  })
+  expect(tab.file).toMatchObject({ id: 'stored-Final.docx', name: 'Final.docx' })
+  // the browser cannot write where the outside tool saved: the copy has no file handle
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(f.autosave.remove).toHaveBeenCalled()
+  // an edit after the capture keeps the tab unsaved; the earlier copy leaves the recent list
+  const second = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
+    ok: true
+    value: { revision: string }
+  }
+  tab.dirty = true
+  tab.generation += 1
+  expect(
+    await control.call('document_mark_saved', {
+      tabId: tab.id,
+      name: 'Final 2.docx',
+      revision: second.value.revision,
+    }),
+  ).toEqual({ ok: true, value: { saved: true, name: 'Final 2.docx', dirty: true } })
+  expect(tab).toMatchObject({ title: 'Final 2.docx', dirty: true })
+  expect(f.files.forget).toHaveBeenCalledWith(['stored-Final.docx'])
+})
+
+it('the shell control opens bytes in a new background tab and refuses unknown types', async () => {
+  const first = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const pending = control.call('file_open', {
+    name: 'Notes.md',
+    bytesBase64: btoa('# Hi'),
+    activate: false,
+  })
+  const opened = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((other) => other !== first)
+    if (!tab) throw new Error('not yet')
+    return tab
+  })
+  await workspace.mountInPage(opened, document.createElement('div'), loader())
+  expect(await pending).toEqual({
+    ok: true,
+    value: { tabId: opened.id, kind: opened.kind, title: 'Notes.md' },
+  })
+  expect(workspace.workspace.active).toBe(first.id)
+  expect(new TextDecoder().decode(opened.file!.bytes)).toBe('# Hi')
+  expect(f.files.fromFile).toHaveBeenCalledTimes(1)
+  expect(
+    await control.call('file_open', { name: 'Setup.exe', bytesBase64: btoa('MZ') }),
+  ).toMatchObject({ ok: false, code: 'unsupported' })
+  expect(f.files.fromFile).toHaveBeenCalledTimes(1)
 })
