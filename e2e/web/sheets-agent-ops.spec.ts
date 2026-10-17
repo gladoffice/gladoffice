@@ -109,6 +109,7 @@ type Debug = Window & {
         getSheets(): {
           getSheetId(): string
           getSheetName(): string
+          getTabColor(): string | undefined
           getRange(a1: string): { getValue(): unknown; getFormula(): string }
         }[]
       }
@@ -173,6 +174,8 @@ test('editor operations an AI run applies survive Save As and reopening', async 
         { op: 'text_to_columns', sheetId: id.Split, range: 'A1:A2', delimiter: 'comma' },
         { op: 'group_rows', sheetId: id.Dup, row: 2, count: 2 },
         { op: 'protect_workbook', protected: true },
+        { op: 'set_tab_color', sheetId: id.Shift, color: '#FF0000' },
+        { op: 'apply_cell_style', sheetId: id.Split, range: 'A1', style: 'good' },
       ],
     }),
     toolReply('propose_operations', {
@@ -230,6 +233,10 @@ test('editor operations an AI run applies survive Save As and reopening', async 
   )
   const dup = await zip.file('xl/worksheets/sheet2.xml')!.async('string')
   expect(dup).toMatch(/<row r="2"[^>]*outlineLevel="1"/)
+  expect(await zip.file('xl/worksheets/sheet4.xml')!.async('string')).toMatch(
+    /<sheetPr\b[^>]*>\s*<tabColor rgb="FFFF0000"\/>/,
+  )
+  expect(await zip.file('xl/styles.xml')!.async('string')).toContain('C6EFCE')
 
   // Reopen the saved file: everything the run did is in it.
   await openFile(page, saved.path)
@@ -240,4 +247,13 @@ test('editor operations an AI run applies survive Save As and reopening', async 
     await expect
       .poll(() => cellOf(reopened, sheet, a1), { message: `reopened ${sheet}!${a1}` })
       .toBe(value)
+  const shiftTab = await reopened.locator('body').evaluate(
+    () =>
+      (window as Debug).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getSheets()
+        .find((sheet) => sheet.getSheetName() === 'Shift')
+        ?.getTabColor() ?? null,
+  )
+  expect(String(shiftTab).toUpperCase()).toContain('FF0000')
 })

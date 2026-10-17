@@ -129,6 +129,7 @@ editable and the shell host can read run attachments.
 - `paste 'formats' replaces the target's formats and keeps its contents`
 - `transpose turns source rows into target columns`
 - `pastes transposed and refuses Paste Special formats headless`
+- `convert_to_values waits for a formula result the engine has not computed yet`
 - `keeps the first of each row, moves kept rows up and clears the rest`
 - `compares only the chosen columns`
 - `needs the whole workbook loaded`
@@ -167,3 +168,4 @@ editable and the shell host can read run attachments.
 - `chosen indexes refuse a non-spreadsheet attachment without opening anything`
 - `a locked workbook structure refuses the merge before reading or importing`
 - Chromium `the dock merges attached spreadsheets into the open workbook`
+- Chromium `editor operations an AI run applies survive Save As and reopening`
