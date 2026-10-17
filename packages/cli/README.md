@@ -183,8 +183,10 @@ program is reported as `occupied` and left alone unless `--force`.
 The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 `docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `text_apply`,
 `convert`, …), each parameter taken from the command's own option list. Ops,
-cell lists, specs and Markdown are passed inline. The `ops`, `cells` and
-`data` parameters carry the per-op schema of `guide <domain> --json`. The op
+cell lists, specs and Markdown are passed inline. The apply tools list their
+ops by name only and the model reads a group's fields with the `guide` tool
+before its first op (`guide <domain> --json` has each op's JSON schema), so the
+tool list stays near 46 KB; `cells` and `data` keep their schemas. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
@@ -299,7 +301,7 @@ other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
   jsdom), `xlsx*.ts` (`@gladoffice/xlsx-gateway` plus the in-process WASM engine in
   `xlsx-engine.ts`), `pptx.ts` / `slide-spec.ts`, `pdf.ts`, `markdown.ts`,
   `design.ts`, `text.ts`.
-- `src/mcp/` — the MCP server, tool table, typed op schemas and HTTP transport;
+- `src/mcp/` — the MCP server, tool table, parameter schemas and HTTP transport;
   `live.ts` the `live_*` tools.
 - `src/live/` — the browser bridge: `relay.ts` (`bridge-host`), `client.ts` (endpoint
   discovery and protocol v1 over the local socket), `ops.ts` (what `live` and
