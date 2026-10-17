@@ -44,6 +44,8 @@ export default {
     'De limiet of het quotum van de provider is bereikt. Wacht even of controleer je abonnement en probeer het daarna opnieuw.',
   providerUnreachable:
     'De provider kon niet worden bereikt. Controleer je verbinding. Een aangepast eindpunt moet verzoeken van deze app toestaan (CORS).',
+  providerUnreachableDesktop:
+    'De provider kon niet worden bereikt. Controleer je verbinding en het eindpunt in de AI-instellingen.',
   providerError:
     'De provider gaf een fout terug. Controleer de model-ID en het eindpunt in de AI-instellingen.',
   providerUnavailable: 'Stel in de instellingen een provider in om een nieuw verzoek te versturen.',

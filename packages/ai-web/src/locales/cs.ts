@@ -74,4 +74,27 @@ export default {
   editor_code: 'Kód a text',
   error_decisionsKeyRejected:
     'OpenRouter odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
+  rememberDesktop: 'Zapamatovat klíče v systémové klíčence',
+  rememberNoteDesktop:
+    'Nezaškrtnuto: jen v paměti, smaže se při zavření GladOffice nebo obnovení tohoto okna. Zaškrtnuto: uložen v systémové klíčence (Keychain v macOS, Správce pověření ve Windows, Secret Service v Linuxu), dokud ho nezapomenete. Nikdy nepoužívejte sdílený klíč.',
+  storageUnavailableDesktop:
+    'Systémová klíčenka není k dispozici. Klíče lze stále používat v paměti.',
+  savedRememberedDesktop: 'Uloženo v systémové klíčence. Neproběhl žádný síťový požadavek.',
+  sessionNotStoredDesktop:
+    'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v systémové klíčence a po restartu se vrátit. Chcete-li ho odstranit, smažte položku GladOffice v aplikaci pro správu klíčenky.',
+  forgetPartialDesktop:
+    'Klíč je v tomto okně vypnutý, ale dříve uložený klíč může zůstat v systémové klíčence. Chcete-li ho odstranit, smažte položku GladOffice v aplikaci pro správu klíčenky.',
+  forgetFailedDesktop:
+    'Systémovou klíčenku se nepodařilo vymazat. Smažte položku GladOffice v aplikaci pro správu klíčenky.',
+  help_customDesktop:
+    'Používejte koncový bod, kterému důvěřujete. Musí podporovat POST /chat/completions. Desktopová aplikace posílá požadavky sama, takže CORS se neuplatňuje. HTTP je povoleno jen pro localhost nebo 127.0.0.1.',
+  decisionsNoteDesktop:
+    'V některých krocích se místo psaní vybírá, například vhodné rozvržení. Tyto úlohy řeší váš chatový model, pokud nezvolíte Jev, model pro rozhodování, přes OpenRouter nebo TypeSafe.',
+  decisionsJevTypeSafe: 'Jev přes TypeSafe',
+  typeSafeKey: 'Klíč API pro TypeSafe',
+  help_jevTypeSafe:
+    'Požadavky na rozhodnutí se pak posílají na api.typesafe.ai s tímto klíčem, jen když krok potřebuje rozhodnutí. Pro tento klíč platí výše uvedená volba zapamatování.',
+  error_decisionsKeyTypeSafe: 'Zadejte svůj klíč API TypeSafe pro Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
 } satisfies AiPanelStrings

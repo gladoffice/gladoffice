@@ -44,6 +44,8 @@ export default {
     'Se alcanzó el límite de frecuencia o la cuota del proveedor. Espera un momento o revisa tu plan e inténtalo de nuevo.',
   providerUnreachable:
     'No se pudo contactar con el proveedor. Revisa tu conexión. Un punto de conexión personalizado debe permitir solicitudes desde esta aplicación (CORS).',
+  providerUnreachableDesktop:
+    'No se pudo contactar con el proveedor. Revisa tu conexión y el punto de conexión en los ajustes de IA.',
   providerError:
     'El proveedor devolvió un error. Revisa el ID del modelo y el punto de conexión en los ajustes de IA.',
   providerUnavailable: 'Configura un proveedor en los ajustes para enviar una nueva solicitud.',

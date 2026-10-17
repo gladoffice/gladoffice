@@ -72,4 +72,27 @@ export default {
   editor_code: 'الكود والنص',
   error_decisionsKeyRejected:
     'رفض OpenRouter المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
+  rememberDesktop: 'تذكّر مفاتيحي في سلسلة مفاتيح النظام',
+  rememberNoteDesktop:
+    'غير محدد: في الذاكرة فقط، ويُمسح عند إغلاق GladOffice أو إعادة تحميل هذه النافذة. محدد: تُخزَّن في سلسلة مفاتيح النظام لديك (Keychain في macOS، وCredential Manager في Windows، وSecret Service في Linux) حتى تنساها. لا تستخدم مفتاحًا مشتركًا أبدًا.',
+  storageUnavailableDesktop:
+    'سلسلة مفاتيح النظام غير متاحة. لا يزال من الممكن استخدام المفاتيح في الذاكرة.',
+  savedRememberedDesktop: 'تم الحفظ في سلسلة مفاتيح النظام. لم يُرسَل أي طلب شبكة.',
+  sessionNotStoredDesktop:
+    'جاهز لهذه الجلسة. لم يُخزَّن المفتاح الجديد، لكن قد يبقى مفتاح محفوظ سابقًا في سلسلة مفاتيح النظام ويعود بعد إعادة التشغيل. احذف إدخال GladOffice في تطبيق سلسلة المفاتيح لإزالته.',
+  forgetPartialDesktop:
+    'تم تعطيل المفتاح في هذه النافذة، لكن قد يبقى مفتاح محفوظ سابقًا في سلسلة مفاتيح النظام. احذف إدخال GladOffice في تطبيق سلسلة المفاتيح لإزالته.',
+  forgetFailedDesktop:
+    'تعذّر مسح سلسلة مفاتيح النظام. احذف إدخال GladOffice في تطبيق سلسلة المفاتيح.',
+  help_customDesktop:
+    'استخدم نقطة نهاية تثق بها. يجب أن تدعم POST /chat/completions. يرسل تطبيق سطح المكتب الطلبات بنفسه، لذا لا ينطبق CORS. لا يُسمح بـ HTTP إلا لـ localhost أو 127.0.0.1.',
+  decisionsNoteDesktop:
+    'تتطلب بعض الخطوات الاختيار بدلًا من الكتابة، مثل تحديد التخطيط المناسب. يتولى نموذج المحادثة هذه الخطوات ما لم تختر Jev، وهو نموذج لاتخاذ القرارات، عبر OpenRouter أو TypeSafe.',
+  decisionsJevTypeSafe: 'Jev عبر TypeSafe',
+  typeSafeKey: 'مفتاح API لـ TypeSafe',
+  help_jevTypeSafe:
+    'تُرسَل طلبات اتخاذ القرارات عندئذٍ إلى api.typesafe.ai باستخدام هذا المفتاح، فقط عندما تتطلب خطوة اتخاذ قرار. يخضع المفتاح لإعداد تذكّر المفتاح أعلاه.',
+  error_decisionsKeyTypeSafe: 'أدخل مفتاح API الخاص بك لدى TypeSafe لاستخدام Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'رفض TypeSafe المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
 } satisfies AiPanelStrings

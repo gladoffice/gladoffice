@@ -25,9 +25,12 @@ export {
 } from './errors'
 export type { PlatformErrorCode } from './errors'
 export { mimeTypeForName } from './browser'
-export { isTauri, onDesktopOpen } from './tauri'
+export { desktopBridgeChannel, isTauri, onDesktopOpen } from './tauri'
+export type { DesktopBridgeChannel } from './tauri'
 import { createPlatform } from './platform'
-import { isTauri, tauriPlatformOptions } from './tauri'
-export const platform = createPlatform(isTauri() ? tauriPlatformOptions() : {})
+import { isTauri, isTauriFrame, tauriFrameOptions, tauriPlatformOptions } from './tauri'
+export const platform = createPlatform(
+  isTauri() ? tauriPlatformOptions() : isTauriFrame() ? tauriFrameOptions() : {},
+)
 export { decodeText, encodeText, isTextFile } from './text'
 export type { DecodedText, TextEncodingName } from './text'

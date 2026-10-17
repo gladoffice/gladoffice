@@ -68,7 +68,7 @@ export interface DecisionResult<Q extends DecisionQuestions> {
 
 /** Browsers: TypeSafe's own API refuses their origins; OpenRouter allows them. */
 export const JEV_OPENROUTER_URL = 'https://openrouter.ai/api/v1/systemone'
-/** Node only (CLI, MCP, development scripts). */
+/** Node (CLI, MCP, development scripts) and the desktop app, whose requests skip CORS. */
 export const JEV_TYPESAFE_URL = 'https://api.typesafe.ai/v1/systemone'
 /** Both endpoints accept it; OpenRouter routes it to `~typesafe/jev-latest`. */
 export const JEV_MODEL = 'jev-latest'

@@ -3,6 +3,7 @@ import type { AgentTrackPort, AgentTrackState, DestructiveKind } from '@gladoffi
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
 import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
 import type { ProviderErrorKind } from './client'
+import { isDesktopAi } from './settings'
 import {
   agentAttachmentEnglish,
   attachmentErrorMessage,
@@ -139,8 +140,15 @@ export function agentReplySegments(text: string): AgentReplySegment[] {
   if (last < text.length) segments.push({ text: text.slice(last) })
   return segments
 }
-/** The panel message for a session error: localized per provider failure kind. */
-export function agentPanelErrorKey(kind: ProviderErrorKind | null | undefined): AgentPanelKey {
+/**
+ * The panel message for a session error: localized per provider failure kind. The desktop
+ * app sends requests itself, so its unreachable provider is never a CORS matter.
+ */
+export function agentPanelErrorKey(
+  kind: ProviderErrorKind | null | undefined,
+  desktop = isDesktopAi(),
+): AgentPanelKey {
+  if (kind === 'network' && desktop) return 'providerUnreachableDesktop'
   return kind ? PROVIDER_ERROR_KEYS[kind] : 'actionFailed'
 }
 const PROVIDER_ERROR_KEYS: Record<ProviderErrorKind, AgentPanelKey> = {

@@ -71,4 +71,27 @@ export default {
   editor_code: 'קוד וטקסט',
   error_decisionsKeyRejected:
     'OpenRouter דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
+  rememberDesktop: 'לזכור את המפתחות שלי במחזיק המפתחות של המערכת',
+  rememberNoteDesktop:
+    'לא מסומן: בזיכרון בלבד, נמחק כש-GladOffice נסגר או כשהחלון הזה נטען מחדש. מסומן: נשמר במחזיק המפתחות של המערכת (Keychain ב-macOS, Credential Manager ב-Windows, Secret Service ב-Linux) עד שתשכח אותו. לעולם אין להשתמש במפתח משותף.',
+  storageUnavailableDesktop:
+    'מחזיק המפתחות של המערכת אינו זמין. עדיין אפשר להשתמש במפתחות בזיכרון.',
+  savedRememberedDesktop: 'נשמר במחזיק המפתחות של המערכת. לא נשלחה שום בקשת רשת.',
+  sessionNotStoredDesktop:
+    'מוכן להפעלה הזו. המפתח החדש לא נשמר, אבל מפתח שנשמר קודם עשוי להישאר במחזיק המפתחות של המערכת ולחזור אחרי הפעלה מחדש. כדי להסיר אותו, יש למחוק את הרשומה של GladOffice באפליקציית מחזיק המפתחות.',
+  forgetPartialDesktop:
+    'המפתח הושבת בחלון הזה, אבל מפתח שנשמר קודם עשוי להישאר במחזיק המפתחות של המערכת. כדי להסיר אותו, יש למחוק את הרשומה של GladOffice באפליקציית מחזיק המפתחות.',
+  forgetFailedDesktop:
+    'לא ניתן לנקות את מחזיק המפתחות של המערכת. יש למחוק את הרשומה של GladOffice באפליקציית מחזיק המפתחות.',
+  help_customDesktop:
+    'יש להשתמש בנקודת קצה מהימנה. היא חייבת לתמוך ב-POST /chat/completions. אפליקציית שולחן העבודה שולחת את הבקשות בעצמה, ולכן CORS אינו חל. ‏HTTP מותר רק עבור localhost או 127.0.0.1.',
+  decisionsNoteDesktop:
+    'חלק מהשלבים דורשים בחירה במקום כתיבה, למשל איזו פריסה מתאימה. מודל הצ׳אט שלך מטפל בהם אלא אם בחרת ב-Jev, מודל לקבלת החלטות, דרך OpenRouter או TypeSafe.',
+  decisionsJevTypeSafe: 'Jev דרך TypeSafe',
+  typeSafeKey: 'מפתח API של TypeSafe',
+  help_jevTypeSafe:
+    'בקשות לקבלת החלטות יישלחו אז אל api.typesafe.ai עם המפתח הזה, רק כששלב דורש החלטה. המפתח נשמר בהתאם להגדרת זכירת המפתח שלמעלה.',
+  error_decisionsKeyTypeSafe: 'יש להזין את מפתח ה-API שלך ב-TypeSafe לשימוש ב-Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
 } satisfies AiPanelStrings

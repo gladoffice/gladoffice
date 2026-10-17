@@ -10,9 +10,12 @@ export interface AiConfiguration {
   /** Who answers decisions (docs/spec/ai.md, Decisions); absent, the chat model. */
   decisions?: DecisionProvider
 }
-/** Jev through OpenRouter, with the user's OpenRouter key (same Remember and Forget). */
+/**
+ * Jev with the user's key (same Remember and Forget): through OpenRouter, or TypeSafe's
+ * own API in the desktop app only (browsers are refused there by CORS).
+ */
 export interface DecisionProvider {
-  via: 'jev-openrouter'
+  via: 'jev-openrouter' | 'jev-typesafe'
   apiKey: string
 }
 export interface ToolDefinition {

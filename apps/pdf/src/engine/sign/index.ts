@@ -16,6 +16,8 @@ export interface SignOptions extends Omit<PlaceholderOptions, 'signerName' | 'ap
   appearanceLines?: string[];
   /** HTTPS RFC 3161 endpoint; only the signature digest is sent. */
   timestampUrl?: string;
+  /** Sends the timestamp request; the browser's `fetch` when absent. */
+  fetch?: typeof fetch;
   trustedCertificates?: Uint8Array[];
   validationData?: ValidationFiles;
 }
@@ -53,7 +55,7 @@ export async function signDocument(bytes: Uint8Array, opts: SignOptions): Promis
   let cms = signDetached(signed, opts.id, date);
   if (opts.timestampUrl) {
     const { timestampCms } = await import('./pki');
-    cms = await timestampCms(cms, opts.timestampUrl, opts.trustedCertificates ?? []);
+    cms = await timestampCms(cms, opts.timestampUrl, opts.trustedCertificates ?? [], opts.fetch);
   }
   const cmsHex = hex(cms);
   const room = placeholder.contentsEnd - placeholder.contentsStart;

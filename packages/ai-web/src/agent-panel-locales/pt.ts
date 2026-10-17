@@ -44,6 +44,8 @@ export default {
     'O limite de taxa ou a cota do provedor foi atingido. Aguarde um momento ou verifique seu plano e tente novamente.',
   providerUnreachable:
     'Não foi possível acessar o provedor. Verifique sua conexão. Um endpoint personalizado precisa permitir solicitações deste aplicativo (CORS).',
+  providerUnreachableDesktop:
+    'Não foi possível acessar o provedor. Verifique sua conexão e o endpoint nas configurações de IA.',
   providerError:
     'O provedor retornou um erro. Verifique o ID do modelo e o endpoint nas configurações de IA.',
   providerUnavailable: 'Configure um provedor nas configurações para enviar uma nova solicitação.',

@@ -74,4 +74,27 @@ export default {
   editor_code: 'Código e texto',
   error_decisionsKeyRejected:
     'O OpenRouter rejeitou a chave para as decisões do Jev. Confira a chave nas configurações de IA.',
+  rememberDesktop: 'Lembrar minhas chaves no chaveiro do sistema',
+  rememberNoteDesktop:
+    'Desmarcado: apenas na memória, apagada ao fechar o GladOffice ou recarregar esta janela. Marcado: armazenada no chaveiro do sistema (Keychain no macOS, Gerenciador de Credenciais no Windows, Secret Service no Linux) até você esquecê-la. Nunca use uma chave compartilhada.',
+  storageUnavailableDesktop:
+    'O chaveiro do sistema não está disponível. As chaves ainda podem ser usadas na memória.',
+  savedRememberedDesktop: 'Salvo no chaveiro do sistema. Nenhuma solicitação de rede foi feita.',
+  sessionNotStoredDesktop:
+    'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no chaveiro do sistema e voltar após reiniciar. Remova a entrada do GladOffice no app de chaveiro para excluí-la.',
+  forgetPartialDesktop:
+    'A chave está desativada nesta janela, mas uma chave salva antes pode continuar no chaveiro do sistema. Remova a entrada do GladOffice no app de chaveiro para excluí-la.',
+  forgetFailedDesktop:
+    'Não foi possível limpar o chaveiro do sistema. Remova a entrada do GladOffice no app de chaveiro.',
+  help_customDesktop:
+    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions. O app para desktop envia as solicitações por conta própria, então o CORS não se aplica. HTTP só é permitido para localhost ou 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Algumas etapas envolvem escolher em vez de escrever, como qual layout é adequado. Seu modelo de chat cuida delas, a menos que você escolha Jev, um modelo de decisões, via OpenRouter ou TypeSafe.',
+  decisionsJevTypeSafe: 'Jev via TypeSafe',
+  typeSafeKey: 'Chave de API do TypeSafe',
+  help_jevTypeSafe:
+    'As solicitações de decisão são então enviadas a api.typesafe.ai com esta chave, apenas quando uma etapa precisa de uma decisão. A opção de lembrar a chave indicada acima também se aplica a esta chave.',
+  error_decisionsKeyTypeSafe: 'Digite sua chave de API do TypeSafe para Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'O TypeSafe rejeitou a chave para as decisões do Jev. Confira a chave nas configurações de IA.',
 } satisfies AiPanelStrings

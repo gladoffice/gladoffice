@@ -4,9 +4,12 @@
  * sessions of outside clients, the user's approval per client name, and their calls into
  * the workspace control, one control per session. Framework-free: the shell supplies the
  * control, the prompt and the indicator (lib/page-bridge.svelte.ts). Messages come and go
- * through a `BridgeTransport`: hop D below, or Tauri IPC in the desktop app (wave 3).
+ * through a `BridgeTransport`: hop D below, or the desktop app's endpoint
+ * (`createDesktopTransport`).
  */
 import {
+  createLineDecoder,
+  encodeLine,
   message,
   pageEnvelope,
   readPageEvent,
@@ -303,5 +306,36 @@ export function createWindowTransport(
       const result = readPageEvent(event, 'to-page', win)
       if (result) receiver?.(result)
     },
+  }
+}
+
+/**
+ * The desktop app (docs/spec/browser-bridge.md, Desktop endpoint): its mail is NDJSON
+ * bytes, handed in through `deliver` (the startup listener, page-bridge-listener.ts, calls
+ * it), and answers go out as NDJSON lines through `send` (the app routes each by its
+ * `session`).
+ */
+export function createDesktopTransport(
+  send: (lines: string) => Promise<void>,
+): BridgeTransport & { deliver(bytes: Uint8Array): void } {
+  let receiver: ((result: ParseResult) => void) | undefined
+  const decoder = createLineDecoder((result) => receiver?.(result))
+  return {
+    kind: 'desktop',
+    send(msg) {
+      let line: string
+      try {
+        line = encodeLine(msg)
+      } catch {
+        return console.error('GladOffice could not send a bridge message: it is too large.')
+      }
+      send(line).catch((error: unknown) =>
+        console.error('GladOffice could not send a bridge message', error),
+      )
+    },
+    listen(receive) {
+      receiver = receive
+    },
+    deliver: (bytes) => decoder.push(bytes),
   }
 }

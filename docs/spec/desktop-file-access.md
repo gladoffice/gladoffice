@@ -34,6 +34,10 @@ start, so a file opened earlier can still be saved in place after a restart
 The list is bounded: it keeps at least the 1000 most recent grants. Paths restored by the
 webview are not granted again: only the Rust record counts.
 
+Nothing else grants a path. In particular the bridge endpoint never does: an outside
+AI's saves are written by the CLI and its opens arrive as bytes
+([browser bridge](browser-bridge.md#desktop-endpoint), Saving).
+
 ## Launch files
 
 Launch arguments are resolved against the working directory of the instance that

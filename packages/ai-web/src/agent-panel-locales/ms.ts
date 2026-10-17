@@ -44,6 +44,8 @@ export default {
     'Had kadar atau kuota pembekal telah dicapai. Tunggu sebentar atau semak pelan anda, kemudian cuba lagi.',
   providerUnreachable:
     'Pembekal tidak dapat dihubungi. Semak sambungan anda. Titik akhir tersuai mesti membenarkan permintaan daripada aplikasi ini (CORS).',
+  providerUnreachableDesktop:
+    'Pembekal tidak dapat dihubungi. Semak sambungan anda dan titik akhir dalam tetapan AI.',
   providerError: 'Pembekal mengembalikan ralat. Semak ID model dan titik akhir dalam tetapan AI.',
   providerUnavailable: 'Tetapkan pembekal dalam tetapan untuk menghantar permintaan baharu.',
   tools: 'Aktiviti alat',

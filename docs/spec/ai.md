@@ -5,7 +5,8 @@
 GladOffice has no AI server, account or credits. AI runs in two places:
 
 - **In the app.** The user brings their own key (BYOK). The browser calls the provider
-  directly, only when the user acts.
+  directly (the desktop app sends the request itself, [Desktop](#desktop)), only when
+  the user acts.
 - **Outside the app.** A coding agent (Claude Code, Codex, Cursor, …) drives the Node CLI
   or MCP server, which reads and writes files on disk.
 
@@ -33,7 +34,8 @@ Inputs are still validated against the full schema when they run.
 - **Settings.** Users pick a provider (Anthropic, OpenAI, Gemini, or a custom
   OpenAI-compatible endpoint), a model and a key, all in `packages/ai-web`.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
-    unencrypted in IndexedDB, and the UI says so.
+    unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
+    system keychain instead ([Desktop](#desktop)).
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
     Forget, and, once a provider is configured, the Decisions choice and the
@@ -182,7 +184,8 @@ panel language, never as host text`.
     (OpenRouter routes the bare id to `~typesafe/jev-latest`); the response is
     `{model, answers, usage}` (`decisions call Jev through OpenRouter in the browser`).
     TypeSafe's own API (`api.typesafe.ai/v1/systemone`) refuses browser origins (CORS,
-    checked 2026-10-14), so the browser never calls it.
+    checked 2026-10-14), so the browser never calls it; the desktop app offers it
+    ([Desktop](#desktop)).
   - The OpenRouter key follows the main key's rules: in memory unless Remember is
     ticked, cleared by Forget. Its section is hidden until a provider is configured.
   - Errors: 401 or 403 is a configuration error in the panel's language
@@ -197,13 +200,63 @@ panel language, never as host text`.
     prints the first request without sending it. The CLI and its MCP server ask Jev
     only when configured for it (Outside agents: CLI and MCP, Decisions).
 - **Network.** The only outgoing requests are the user's provider, after Send, and Jev
-  through OpenRouter when the user chose it for decisions. The CLI calls no AI or
+  through OpenRouter (or TypeSafe, on the desktop) when the user chose it for decisions. The CLI calls no AI or
   decision service except Jev, when its environment opts in (Outside agents: CLI and
   MCP, Decisions). Tests use a mocked provider;
   real CORS against each provider is a manual release check.
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
 begin a run, execute a tool, end the run, undo the run.
+
+### Desktop
+
+The desktop app runs the same in-app AI with three differences, all behind
+`@gladoffice/platform` capabilities that exist only there (a browser keeps the paths
+above unchanged):
+
+- **Keys in the system keychain** (`platform.keychain`; Rust `keychain.rs`, the
+  `keyring` crate: macOS Keychain, Windows Credential Manager, the Secret Service on
+  Linux). Remember stores the whole validated configuration (provider, model, endpoint,
+  both keys) as one JSON entry `ai-configuration` of the service `com.gladoffice.app`,
+  so it is replaced or forgotten as a whole and a key never pairs with another
+  provider's settings; IndexedDB holds no AI settings there. Remember and Forget work
+  as in a browser: unchecked keeps the key in memory and removes the entry, Forget
+  removes it, a failure keeps the previous configuration and says so. The app accepts
+  only the entry names it knows and at most 1,200 UTF-16 units (Windows' credential
+  limit); its errors are fixed text, never the secret. The panel words Remember and its
+  messages for the keychain.
+- **Requests sent by the app** (`platform.network.fetch`;
+  [desktop-network.md](desktop-network.md)): every provider and decision request
+  (`providerFetch()` in `settings.ts`, the default `fetch` of `client.ts` and
+  `decide.ts`), from the shell and from editor frames alike, goes through the app's
+  `fetch_send`, `fetch_read` and `fetch_cancel` commands. So neither CORS nor the
+  webview's CSP (which allows no outside host) applies. The body streams, so streamed
+  completions arrive as they are written. The custom endpoint's help says CORS does not
+  apply, and an unreachable provider is reported without mentioning the browser or CORS
+  (`providerUnreachableDesktop`; the client's own message likewise).
+- **Jev through TypeSafe** (`decisions.via: 'jev-typesafe'`): a third Decisions choice,
+  shown only in the desktop app, with a TypeSafe API key under the same Remember and
+  Forget. Decisions then go to `api.typesafe.ai/v1/systemone` with
+  `Authorization: Bearer <key>`, model `jev-latest`, the request and answer shapes
+  above, as the CLI does with `TYPESAFE_API_KEY` (the app reads no environment
+  variable: the key is the one in the settings). A browser refuses the choice
+  (`error_provider`). A rejected key is `error_decisionsKeyRejectedTypeSafe`.
+
+Acceptance: `remembered keys live in the system keychain on the desktop, never in
+IndexedDB`, `a keychain that refuses keeps the previous key and says it was not
+stored`, `provider requests go through the desktop app's fetch`, `decisions call Jev
+through TypeSafe's own API on the desktop`, `offers Jev through TypeSafe and names the
+keychain` (`packages/ai-web/tests/desktop-ai.test.ts`); `refuses TypeSafe's own API in
+a browser, which it refuses by CORS`; platform (`packages/platform/tests/
+tauri-ai.test.ts`): `keeps entries through the app commands and answers a missing one
+as undefined`, `sends the request through the app and streams the body piece by piece`,
+`cancels in the app when the signal aborts, before or while the body streams`, `fails
+on a redirect like a browser asked not to follow one, and on an unreachable host`;
+Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
+`keychain_refuses_entries_it_does_not_keep`, `keychain_failures_are_fixed_text_without_the_secret`
+(keyring's mock backend), `requests_go_only_to_https_or_local_http_without_credentials`,
+`a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
+`a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`.
 
 ## Content first and template tools (2026-10-14)
 
@@ -395,7 +448,8 @@ their page roles` (CLI).
     schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
-    the GladOffice tab the user has open (through the extension) or the desktop app,
+    the GladOffice tab the user has open (through the extension) or the desktop app
+    (its own endpoint, browser-bridge.md → Desktop endpoint),
     through the workspace control ([agent-rpc.md](agent-rpc.md#workspace-control)); the
     mirrored tools come from the live catalog after `live_connect`, so the MCP tool list
     grows only when the model connects. Saving writes to any path the harness gives

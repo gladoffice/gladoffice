@@ -75,7 +75,8 @@ test('native graph includes reachable normal and build dependencies but excludes
   const { metadata } = fixture(t)
   assert.deepEqual(
     nativePackages(metadata).map((pkg) => pkg.name),
-    ['build', 'normal', 'gladoffice-desktop'],
+    // sorted by name and version; the root has no special place
+    ['build', 'gladoffice-desktop', 'normal'],
   )
 })
 test('native graph rejects a missing root or missing resolved dependency', (t) => {

@@ -36,6 +36,11 @@ export interface Platform {
   saveAs(suggestedName: string, bytes: Uint8Array, filters?: FileFilter[]): Promise<SaveResult>;
   /** Open a link from the document in a new browser tab. */
   openExternal(url: string): Promise<void>;
+  /**
+   * The host's own `fetch` for requests to a server the user named (a timestamp
+   * authority); absent, the browser's. The desktop app sends them itself.
+   */
+  fetch?: typeof fetch;
 }
 
 export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'] };

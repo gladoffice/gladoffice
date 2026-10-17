@@ -25,7 +25,7 @@ import {
   type SignatureReport,
 } from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
-import { getPlatform, type OpenedFile } from '@/platform';
+import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -174,7 +174,12 @@ export const protectActions = {
     const id = useSignStore.getState().id;
     if (!id) return false;
     const ok = await runBytesOp('sign', (bytes) =>
-      signDocument(bytes, { ...opts, id, trustedCertificates: trustedCertificateBytes() }),
+      signDocument(bytes, {
+        ...opts,
+        id,
+        trustedCertificates: trustedCertificateBytes(),
+        ...(hostFetch() ? { fetch: hostFetch() } : {}),
+      }),
     );
     if (ok) {
       useViewStore.getState().setTool('hand');

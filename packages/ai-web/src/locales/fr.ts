@@ -75,4 +75,28 @@ export default {
   editor_code: 'Code et texte',
   error_decisionsKeyRejected:
     'OpenRouter a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
+  rememberDesktop: 'Mémoriser mes clés dans le trousseau du système',
+  rememberNoteDesktop:
+    'Décoché : en mémoire uniquement, effacée à la fermeture de GladOffice ou au rechargement de cette fenêtre. Coché : stockée dans le trousseau du système (Keychain sur macOS, Gestionnaire d’informations d’identification sous Windows, Secret Service sous Linux) jusqu’à ce que vous l’oubliiez. N’utilisez jamais une clé partagée.',
+  storageUnavailableDesktop:
+    'Le trousseau du système n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
+  savedRememberedDesktop:
+    'Enregistré dans le trousseau du système. Aucune requête réseau n’a été effectuée.',
+  sessionNotStoredDesktop:
+    'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le trousseau du système et revenir après un redémarrage. Supprimez l’entrée GladOffice dans votre application de trousseau pour l’effacer.',
+  forgetPartialDesktop:
+    'La clé est désactivée dans cette fenêtre, mais une clé enregistrée précédemment peut rester dans le trousseau du système. Supprimez l’entrée GladOffice dans votre application de trousseau pour l’effacer.',
+  forgetFailedDesktop:
+    'Le trousseau du système n’a pas pu être effacé. Supprimez l’entrée GladOffice dans votre application de trousseau.',
+  help_customDesktop:
+    'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions. L’application de bureau envoie elle-même les requêtes, donc CORS ne s’applique pas. HTTP n’est autorisé que pour localhost ou 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Certaines étapes consistent à choisir plutôt qu’à rédiger, par exemple la mise en page adaptée. Votre modèle de conversation s’en charge, sauf si vous choisissez Jev, un modèle de décision, via OpenRouter ou TypeSafe.',
+  decisionsJevTypeSafe: 'Jev via TypeSafe',
+  typeSafeKey: 'Clé d’API TypeSafe',
+  help_jevTypeSafe:
+    'Les demandes de décision sont alors envoyées à api.typesafe.ai avec cette clé, uniquement lorsqu’une étape en a besoin. L’option de mémorisation ci-dessus s’applique aussi à cette clé.',
+  error_decisionsKeyTypeSafe: 'Saisissez votre clé d’API TypeSafe pour Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
 } satisfies AiPanelStrings

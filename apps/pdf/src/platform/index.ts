@@ -13,3 +13,8 @@ export function getPlatform(): Platform {
   if (!platform) throw new Error('The PDF editor has no host platform.');
   return platform;
 }
+
+/** The host's own `fetch`, if it has one (the desktop app); none without a host. */
+export function hostFetch(): typeof fetch | undefined {
+  return platform?.fetch;
+}

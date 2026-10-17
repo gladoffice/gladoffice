@@ -70,4 +70,24 @@ export default {
   editor_design: '设计、网站和应用',
   editor_code: '代码与文本',
   error_decisionsKeyRejected: 'OpenRouter拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
+  rememberDesktop: '在系统钥匙串中记住我的密钥',
+  rememberNoteDesktop:
+    '不勾选：仅保存在内存中，关闭GladOffice或刷新此窗口即清除。勾选：保存在系统钥匙串（macOS为Keychain，Windows为凭据管理器，Linux为Secret Service）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
+  storageUnavailableDesktop: '系统钥匙串不可用。密钥仍可仅在内存中使用。',
+  savedRememberedDesktop: '已保存在系统钥匙串中。没有发出任何网络请求。',
+  sessionNotStoredDesktop:
+    '本次会话可用。新密钥未被保存，但之前保存的密钥可能仍留在系统钥匙串中，并在重启后恢复。要删除它，请在钥匙串应用中移除GladOffice的条目。',
+  forgetPartialDesktop:
+    '此窗口已停用该密钥，但之前保存的密钥可能仍留在系统钥匙串中。要删除它，请在钥匙串应用中移除GladOffice的条目。',
+  forgetFailedDesktop: '无法清除系统钥匙串。请在钥匙串应用中移除GladOffice的条目。',
+  help_customDesktop:
+    '请使用你信任的端点。它必须支持POST /chat/completions。桌面应用会自行发送请求，因此不受CORS限制。HTTP仅允许用于localhost或127.0.0.1。',
+  decisionsNoteDesktop:
+    '有些步骤需要做选择，而不是写内容，例如选择合适的布局。默认由你的聊天模型处理，也可以选择通过OpenRouter或TypeSafe使用决策模型Jev。',
+  decisionsJevTypeSafe: '通过TypeSafe使用Jev',
+  typeSafeKey: 'TypeSafe API密钥',
+  help_jevTypeSafe:
+    '只有步骤需要决策时，才会使用此密钥向api.typesafe.ai发送请求。密钥遵循上方的“记住密钥”设置。',
+  error_decisionsKeyTypeSafe: '请输入用于Jev的TypeSafe API密钥。',
+  error_decisionsKeyRejectedTypeSafe: 'TypeSafe拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
 } satisfies AiPanelStrings

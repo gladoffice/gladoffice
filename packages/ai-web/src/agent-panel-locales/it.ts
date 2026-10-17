@@ -44,6 +44,8 @@ export default {
     'È stato raggiunto il limite di frequenza o la quota del fornitore. Attendi un momento o controlla il tuo piano, poi riprova.',
   providerUnreachable:
     'Impossibile raggiungere il fornitore. Controlla la connessione. Un endpoint personalizzato deve consentire le richieste da questa app (CORS).',
+  providerUnreachableDesktop:
+    'Impossibile raggiungere il fornitore. Controlla la connessione e l’endpoint nelle impostazioni dell’AI.',
   providerError:
     'Il fornitore ha restituito un errore. Controlla l’ID del modello e l’endpoint nelle impostazioni dell’AI.',
   providerUnavailable: 'Configura un fornitore nelle impostazioni per inviare una nuova richiesta.',

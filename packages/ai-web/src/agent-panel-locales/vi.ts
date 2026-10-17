@@ -44,6 +44,8 @@ export default {
     'Đã đạt giới hạn tốc độ hoặc hạn mức của nhà cung cấp. Hãy chờ một lát hoặc kiểm tra gói của bạn, rồi thử lại.',
   providerUnreachable:
     'Không thể kết nối đến nhà cung cấp. Hãy kiểm tra kết nối của bạn. Điểm cuối tùy chỉnh phải cho phép yêu cầu từ ứng dụng này (CORS).',
+  providerUnreachableDesktop:
+    'Không thể kết nối đến nhà cung cấp. Hãy kiểm tra kết nối của bạn và điểm cuối trong cài đặt AI.',
   providerError: 'Nhà cung cấp trả về lỗi. Hãy kiểm tra ID mô hình và điểm cuối trong cài đặt AI.',
   providerUnavailable: 'Hãy cấu hình nhà cung cấp trong cài đặt để gửi yêu cầu mới.',
   tools: 'Hoạt động công cụ',

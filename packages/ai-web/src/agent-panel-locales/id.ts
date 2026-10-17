@@ -44,6 +44,8 @@ export default {
     'Batas laju atau kuota penyedia telah tercapai. Tunggu sebentar atau periksa paket Anda, lalu coba lagi.',
   providerUnreachable:
     'Penyedia tidak dapat dijangkau. Periksa koneksi Anda. Endpoint kustom harus mengizinkan permintaan dari aplikasi ini (CORS).',
+  providerUnreachableDesktop:
+    'Penyedia tidak dapat dijangkau. Periksa koneksi Anda dan endpoint di pengaturan AI.',
   providerError:
     'Penyedia mengembalikan kesalahan. Periksa ID model dan endpoint di pengaturan AI.',
   providerUnavailable: 'Konfigurasikan penyedia di pengaturan untuk mengirim permintaan baru.',
