@@ -517,6 +517,14 @@ mod tests {
     }
 
     #[test]
+    fn the_mobile_app_claims_no_file_types_it_cannot_open_yet() {
+        for config in [include_str!("../tauri.android.conf.json"), include_str!("../tauri.ios.conf.json")] {
+            let config: serde_json::Value = serde_json::from_str(config).unwrap();
+            assert_eq!(config["bundle"]["fileAssociations"], serde_json::json!([]));
+        }
+    }
+
+    #[test]
     fn a_byte_body_arrives_raw_or_as_the_json_array_android_sends() {
         let raw = InvokeBody::Raw(vec![0, 7, 255]);
         assert_eq!(body_bytes(&raw).as_deref(), Some(&[0u8, 7, 255][..]));
