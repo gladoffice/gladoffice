@@ -134,6 +134,27 @@ describe('tool result images', () => {
     )
   })
 
+  it('real-size render pictures do not fill the compaction budget', async () => {
+    // three 400 KB pictures: over the default 256 KB budget by base64 length, but each
+    // counts for its token cost, so none is squashed out of the run
+    const turns = 3
+    const transport = recordingTransport(renderTurns(turns))
+    let n = 0
+    const loop = new AgentLoop({
+      transport,
+      skill: skillReturning(() => ({
+        output: `render ${n}`,
+        summary: 'Rendered',
+        images: [png(String.fromCharCode(65 + n++), 400 * 1024)],
+      })),
+    })
+    loop.run('look three times')
+    await flush()
+    const tools = loop.messages.filter((m) => m.role === 'tool')
+    expect(tools).toHaveLength(turns)
+    for (const m of tools) expect(m.role === 'tool' && m.results[0]!.images).toHaveLength(1)
+  })
+
   it('the compaction summary request carries no tool images', async () => {
     const big = 'A'.repeat(64 * 1024)
     const reply = (text: string) => (cb: AgentStreamCallbacks) => {
@@ -154,7 +175,7 @@ describe('tool result images', () => {
         summary: 'Rendered',
         images: [{ base64: big, mime: 'image/png' }],
       })),
-      compaction: { maxBytes: 32 * 1024, keepRecentBytes: 1 },
+      compaction: { maxBytes: 4 * 1024, keepRecentBytes: 1 },
     })
     for (const instruction of ['look', 'second', 'third']) {
       loop.run(instruction)

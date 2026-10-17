@@ -84,7 +84,9 @@ without a `data:` prefix). Each editor's `render` tool uses them
   uses without downscaling; OpenAI and Gemini tile it), PNG, or JPEG when PNG is over
   the per-image budget. A `scale` input (0.25 to 2) multiplies that size.
 - **History.** The conversation keeps the 8 newest tool pictures; an older one is
-  replaced by a note telling the model to render again. Stale-output squashing and
+  replaced by a note telling the model to render again. In the compaction budget a
+  picture counts 8 KiB (its token cost, not its base64 length), so pictures do not
+  fold the conversation early. Stale-output squashing and
   the compaction summary request drop tool pictures. Pictures live only in the
   in-memory conversation: nothing stores a transcript, and the activity rows the dock
   shows carry the text only.
@@ -159,6 +161,7 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `tool images are bounded: unknown formats, bad base64 and oversize images are left out`
 - `the model is told when images of a result were left out`
 - `the conversation keeps only the newest images`
+- `real-size render pictures do not fill the compaction budget`
 - `the compaction summary request carries no tool images`
 - `agent surface keeps a captured selection after focus moves`
 - `agent surface refuses a second run and tools outside the catalog`

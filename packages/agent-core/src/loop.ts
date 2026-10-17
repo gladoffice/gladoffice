@@ -365,12 +365,16 @@ function utf8Size(s: string): number {
   return n
 }
 
+/** The bytes one tool-result picture counts for in the compaction budget. */
+const TOOL_IMAGE_WEIGHT = 8 * 1024
+
 /** Approximate byte cost of one message (text + tool inputs/outputs + image base64) */
 function messageSize(m: AgentMessage): number {
   if (m.role === 'tool') {
+    // A picture is weighed by what it costs the model (about 1.6k tokens at the render
+    // size), not by its base64 length: the image cap governs pictures, not the byte budget
     return m.results.reduce(
-      (n, r) =>
-        n + utf8Size(r.output) + 40 + (r.images ?? []).reduce((s, img) => s + img.base64.length, 0),
+      (n, r) => n + utf8Size(r.output) + 40 + (r.images?.length ?? 0) * TOOL_IMAGE_WEIGHT,
       0,
     )
   }
