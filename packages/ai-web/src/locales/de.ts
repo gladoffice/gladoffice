@@ -59,4 +59,28 @@ export default {
   error_decisionsKey: 'Geben Sie Ihren OpenRouter-API-Schlüssel für Jev ein.',
   error_decisionsKeyRejected:
     'OpenRouter hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
+  rememberDesktop: 'Schlüssel im System-Schlüsselbund merken',
+  rememberNoteDesktop:
+    'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen von GladOffice oder Neuladen dieses Fensters. Aktiviert: im System-Schlüsselbund gespeichert (Keychain unter macOS, Anmeldeinformationsverwaltung unter Windows, Secret Service unter Linux), bis Sie den Schlüssel löschen. Verwenden Sie niemals einen gemeinsam genutzten Schlüssel.',
+  storageUnavailableDesktop:
+    'Der System-Schlüsselbund ist nicht verfügbar. Schlüssel können weiterhin im Arbeitsspeicher verwendet werden.',
+  savedRememberedDesktop:
+    'Im System-Schlüsselbund gespeichert. Es wurde keine Netzwerkanfrage gesendet.',
+  sessionNotStoredDesktop:
+    'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann im System-Schlüsselbund verbleiben und nach einem Neustart zurückkehren. Löschen Sie den GladOffice-Eintrag in Ihrer Schlüsselbund-App, um ihn zu entfernen.',
+  forgetPartialDesktop:
+    'Der Schlüssel ist in diesem Fenster deaktiviert, aber ein früher gespeicherter Schlüssel kann im System-Schlüsselbund verbleiben. Löschen Sie den GladOffice-Eintrag in Ihrer Schlüsselbund-App, um ihn zu entfernen.',
+  forgetFailedDesktop:
+    'Der System-Schlüsselbund konnte nicht geleert werden. Löschen Sie den GladOffice-Eintrag in Ihrer Schlüsselbund-App.',
+  help_customDesktop:
+    'Verwenden Sie einen vertrauenswürdigen Endpunkt. Er muss POST /chat/completions unterstützen. Die Desktop-App sendet Anfragen selbst, daher gilt CORS nicht. HTTP ist nur für localhost oder 127.0.0.1 erlaubt.',
+  decisionsNoteDesktop:
+    'Manche Schritte wählen etwas aus, statt Text zu schreiben, etwa ein passendes Layout. Ihr Chatmodell übernimmt diese Aufgaben, sofern Sie nicht Jev, ein Entscheidungsmodell, über OpenRouter oder TypeSafe wählen.',
+  decisionsJevTypeSafe: 'Jev über TypeSafe',
+  typeSafeKey: 'TypeSafe-API-Schlüssel',
+  help_jevTypeSafe:
+    'Entscheidungsanfragen gehen dann mit diesem Schlüssel an api.typesafe.ai, nur wenn ein Schritt eine Entscheidung benötigt. Die Option zum Merken des Schlüssels oben gilt auch für diesen Schlüssel.',
+  error_decisionsKeyTypeSafe: 'Geben Sie Ihren TypeSafe-API-Schlüssel für Jev ein.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
 } satisfies AiPanelStrings

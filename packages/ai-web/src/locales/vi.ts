@@ -59,4 +59,27 @@ export default {
   error_decisionsKey: 'Hãy nhập khóa API OpenRouter của bạn cho Jev.',
   error_decisionsKeyRejected:
     'OpenRouter đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
+  rememberDesktop: 'Ghi nhớ khóa của tôi trong chuỗi khóa hệ thống',
+  rememberNoteDesktop:
+    'Không chọn: chỉ trong bộ nhớ, bị xóa khi đóng GladOffice hoặc tải lại cửa sổ này. Có chọn: lưu trong chuỗi khóa hệ thống (Keychain trên macOS, Credential Manager trên Windows, Secret Service trên Linux) cho đến khi bạn xóa khóa. Đừng bao giờ dùng khóa dùng chung.',
+  storageUnavailableDesktop:
+    'Không dùng được chuỗi khóa hệ thống. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
+  savedRememberedDesktop: 'Đã lưu trong chuỗi khóa hệ thống. Không có yêu cầu mạng nào được gửi.',
+  sessionNotStoredDesktop:
+    'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong chuỗi khóa hệ thống và xuất hiện lại sau khi khởi động lại. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn để gỡ bỏ.',
+  forgetPartialDesktop:
+    'Khóa đã bị tắt trong cửa sổ này, nhưng khóa đã lưu trước đó có thể vẫn còn trong chuỗi khóa hệ thống. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn để gỡ bỏ.',
+  forgetFailedDesktop:
+    'Không xóa được chuỗi khóa hệ thống. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn.',
+  help_customDesktop:
+    'Hãy dùng điểm cuối bạn tin cậy. Điểm cuối phải hỗ trợ POST /chat/completions. Ứng dụng máy tính tự gửi yêu cầu nên CORS không áp dụng. HTTP chỉ được phép cho localhost hoặc 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Một số bước cần lựa chọn thay vì viết nội dung, chẳng hạn chọn bố cục phù hợp. Mô hình trò chuyện của bạn xử lý các bước này, trừ khi bạn chọn Jev, mô hình ra quyết định, qua OpenRouter hoặc TypeSafe.',
+  decisionsJevTypeSafe: 'Jev qua TypeSafe',
+  typeSafeKey: 'Khóa API TypeSafe',
+  help_jevTypeSafe:
+    'Yêu cầu ra quyết định sẽ được gửi đến api.typesafe.ai bằng khóa này, chỉ khi một bước cần ra quyết định. Khóa tuân theo cài đặt Ghi nhớ ở trên.',
+  error_decisionsKeyTypeSafe: 'Hãy nhập khóa API TypeSafe của bạn cho Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
 } satisfies AiPanelStrings

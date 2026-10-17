@@ -58,4 +58,25 @@ export default {
   error_decisionsKey: 'โปรดป้อนคีย์ API ของ OpenRouter สำหรับ Jev',
   error_decisionsKeyRejected:
     'OpenRouter ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
+  rememberDesktop: 'จดจำคีย์ของฉันในพวงกุญแจของระบบ',
+  rememberNoteDesktop:
+    'ไม่เลือก: เก็บในหน่วยความจำเท่านั้น และจะถูกล้างเมื่อปิด GladOffice หรือโหลดหน้าต่างนี้ใหม่ เลือก: เก็บในพวงกุญแจของระบบ (Keychain บน macOS, Credential Manager บน Windows, Secret Service บน Linux) จนกว่าคุณจะลบคีย์ที่จดจำไว้ ห้ามใช้คีย์ที่ใช้ร่วมกัน',
+  storageUnavailableDesktop: 'ใช้พวงกุญแจของระบบไม่ได้ แต่ยังใช้คีย์ในหน่วยความจำได้',
+  savedRememberedDesktop: 'บันทึกในพวงกุญแจของระบบแล้ว ไม่มีการส่งคำขอเครือข่าย',
+  sessionNotStoredDesktop:
+    'พร้อมใช้สำหรับเซสชันนี้ ไม่ได้จัดเก็บคีย์ใหม่ แต่คีย์ที่บันทึกไว้ก่อนหน้าอาจยังอยู่ในพวงกุญแจของระบบและกลับมาหลังเริ่มต้นใหม่ ลบรายการของ GladOffice ในแอปพวงกุญแจเพื่อลบออก',
+  forgetPartialDesktop:
+    'ปิดใช้คีย์ในหน้าต่างนี้แล้ว แต่คีย์ที่บันทึกไว้ก่อนหน้าอาจยังอยู่ในพวงกุญแจของระบบ ลบรายการของ GladOffice ในแอปพวงกุญแจเพื่อลบออก',
+  forgetFailedDesktop: 'ล้างพวงกุญแจของระบบไม่ได้ โปรดลบรายการของ GladOffice ในแอปพวงกุญแจ',
+  help_customDesktop:
+    'ใช้ปลายทางที่คุณเชื่อถือ ปลายทางต้องรองรับ POST /chat/completions แอปเดสก์ท็อปส่งคำขอเอง จึงไม่เกี่ยวข้องกับ CORS อนุญาต HTTP เฉพาะ localhost หรือ 127.0.0.1',
+  decisionsNoteDesktop:
+    'บางขั้นตอนเป็นการเลือกแทนการเขียน เช่น เลือกเค้าโครงที่เหมาะสม โมเดลแชตของคุณจะจัดการขั้นตอนเหล่านี้ เว้นแต่คุณจะเลือก Jev ซึ่งเป็นโมเดลสำหรับตัดสินใจผ่าน OpenRouter หรือ TypeSafe',
+  decisionsJevTypeSafe: 'Jev ผ่าน TypeSafe',
+  typeSafeKey: 'คีย์ API ของ TypeSafe',
+  help_jevTypeSafe:
+    'คำขอให้ตัดสินใจจะส่งไปที่ api.typesafe.ai ด้วยคีย์นี้ เฉพาะเมื่อขั้นตอนนั้นต้องการการตัดสินใจ คีย์จะใช้การตั้งค่าจดจำคีย์ด้านบน',
+  error_decisionsKeyTypeSafe: 'โปรดป้อนคีย์ API ของ TypeSafe สำหรับ Jev',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
 } satisfies AiPanelStrings

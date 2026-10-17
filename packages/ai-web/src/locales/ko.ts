@@ -58,4 +58,27 @@ export default {
   error_decisionsKey: 'Jev에 사용할 OpenRouter API 키를 입력하세요.',
   error_decisionsKeyRejected:
     'OpenRouter가 Jev 판단용 키를 거부했습니다. AI 설정에서 키를 확인하세요.',
+  rememberDesktop: '시스템 키체인에 내 키 기억하기',
+  rememberNoteDesktop:
+    '선택 안 함: 메모리에만 보관되며 GladOffice를 닫거나 이 창을 새로고침하면 지워집니다. 선택함: 키를 지울 때까지 시스템 키체인(macOS는 Keychain, Windows는 자격 증명 관리자, Linux는 Secret Service)에 저장됩니다. 공유 키는 절대 사용하지 마세요.',
+  storageUnavailableDesktop:
+    '시스템 키체인을 사용할 수 없습니다. 키를 메모리에서만 사용할 수 있습니다.',
+  savedRememberedDesktop: '시스템 키체인에 저장했습니다. 네트워크 요청은 없었습니다.',
+  sessionNotStoredDesktop:
+    '이번 세션에서 사용할 수 있습니다. 새 키는 저장되지 않았지만, 이전에 저장한 키가 시스템 키체인에 남아 있다가 다시 시작한 후 나타날 수 있습니다. 지우려면 키체인 앱에서 GladOffice 항목을 삭제하세요.',
+  forgetPartialDesktop:
+    '이 창에서는 키를 사용 중지했지만, 이전에 저장한 키가 시스템 키체인에 남아 있을 수 있습니다. 지우려면 키체인 앱에서 GladOffice 항목을 삭제하세요.',
+  forgetFailedDesktop:
+    '시스템 키체인을 지울 수 없습니다. 키체인 앱에서 GladOffice 항목을 삭제하세요.',
+  help_customDesktop:
+    '신뢰할 수 있는 엔드포인트를 사용하세요. POST /chat/completions를 지원해야 합니다. 데스크톱 앱이 요청을 직접 보내므로 CORS는 적용되지 않습니다. HTTP는 localhost 또는 127.0.0.1에서만 허용됩니다.',
+  decisionsNoteDesktop:
+    '일부 단계는 글을 쓰는 대신 적합한 레이아웃을 고르는 등의 판단을 합니다. 기본적으로 채팅 모델이 처리하며, OpenRouter 또는 TypeSafe를 통해 판단 모델인 Jev를 선택할 수도 있습니다.',
+  decisionsJevTypeSafe: 'TypeSafe를 통해 Jev 사용',
+  typeSafeKey: 'TypeSafe API 키',
+  help_jevTypeSafe:
+    '판단이 필요한 단계에서만 이 키로 api.typesafe.ai에 요청을 보냅니다. 키 저장은 위의 키 기억하기 설정을 따릅니다.',
+  error_decisionsKeyTypeSafe: 'Jev에 사용할 TypeSafe API 키를 입력하세요.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe가 Jev 판단용 키를 거부했습니다. AI 설정에서 키를 확인하세요.',
 } satisfies AiPanelStrings

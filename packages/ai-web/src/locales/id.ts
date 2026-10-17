@@ -58,4 +58,27 @@ export default {
   error_decisionsKey: 'Masukkan kunci API OpenRouter Anda untuk Jev.',
   error_decisionsKeyRejected:
     'OpenRouter menolak kunci untuk keputusan Jev. Periksa kunci di pengaturan AI.',
+  rememberDesktop: 'Ingat kunci saya di keychain sistem',
+  rememberNoteDesktop:
+    'Tidak dicentang: hanya di memori, dihapus saat GladOffice ditutup atau jendela ini dimuat ulang. Dicentang: disimpan di keychain sistem (Keychain di macOS, Credential Manager di Windows, Secret Service di Linux) sampai Anda melupakannya. Jangan pernah menggunakan kunci bersama.',
+  storageUnavailableDesktop:
+    'Keychain sistem tidak tersedia. Kunci masih dapat digunakan di memori.',
+  savedRememberedDesktop: 'Disimpan di keychain sistem. Tidak ada permintaan jaringan yang dibuat.',
+  sessionNotStoredDesktop:
+    'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di keychain sistem dan kembali setelah dimulai ulang. Hapus entri GladOffice di aplikasi keychain Anda untuk menghapusnya.',
+  forgetPartialDesktop:
+    'Kunci dinonaktifkan di jendela ini, tetapi kunci yang disimpan sebelumnya mungkin masih ada di keychain sistem. Hapus entri GladOffice di aplikasi keychain Anda untuk menghapusnya.',
+  forgetFailedDesktop:
+    'Keychain sistem tidak dapat dibersihkan. Hapus entri GladOffice di aplikasi keychain Anda.',
+  help_customDesktop:
+    'Gunakan endpoint yang Anda percayai. Endpoint harus mendukung POST /chat/completions. Aplikasi desktop mengirim permintaan sendiri, sehingga CORS tidak berlaku. HTTP hanya diizinkan untuk localhost atau 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Beberapa langkah memilih, bukan menulis, misalnya menentukan tata letak yang sesuai. Model percakapan Anda menanganinya kecuali Anda memilih Jev, model pengambil keputusan, melalui OpenRouter atau TypeSafe.',
+  decisionsJevTypeSafe: 'Jev melalui TypeSafe',
+  typeSafeKey: 'Kunci API TypeSafe',
+  help_jevTypeSafe:
+    'Permintaan keputusan lalu dikirim ke api.typesafe.ai dengan kunci ini, hanya saat suatu langkah memerlukannya. Kunci mengikuti pengaturan Ingat di atas.',
+  error_decisionsKeyTypeSafe: 'Masukkan kunci API TypeSafe Anda untuk Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe menolak kunci untuk keputusan Jev. Periksa kunci di pengaturan AI.',
 } satisfies AiPanelStrings

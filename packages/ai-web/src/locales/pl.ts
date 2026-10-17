@@ -59,4 +59,28 @@ export default {
   error_decisionsKey: 'Wpisz swój klucz API OpenRouter dla Jev.',
   error_decisionsKeyRejected:
     'OpenRouter odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
+  rememberDesktop: 'Zapamiętaj moje klucze w systemowym pęku kluczy',
+  rememberNoteDesktop:
+    'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu GladOffice lub przeładowaniu tego okna. Zaznaczone: przechowywany w systemowym pęku kluczy (Keychain w macOS, Menedżer poświadczeń w Windows, Secret Service w systemie Linux), dopóki go nie zapomnisz. Nigdy nie używaj wspólnego klucza.',
+  storageUnavailableDesktop:
+    'Systemowy pęk kluczy jest niedostępny. Klucze nadal mogą być używane w pamięci.',
+  savedRememberedDesktop:
+    'Zapisano w systemowym pęku kluczy. Nie wysłano żadnego żądania sieciowego.',
+  sessionNotStoredDesktop:
+    'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać w systemowym pęku kluczy i wrócić po ponownym uruchomieniu. Aby go usunąć, usuń wpis GladOffice w aplikacji pęku kluczy.',
+  forgetPartialDesktop:
+    'Klucz jest wyłączony w tym oknie, ale wcześniej zapisany klucz może pozostać w systemowym pęku kluczy. Aby go usunąć, usuń wpis GladOffice w aplikacji pęku kluczy.',
+  forgetFailedDesktop:
+    'Nie udało się wyczyścić systemowego pęku kluczy. Usuń wpis GladOffice w aplikacji pęku kluczy.',
+  help_customDesktop:
+    'Używaj zaufanego punktu końcowego. Musi obsługiwać POST /chat/completions. Aplikacja desktopowa sama wysyła żądania, więc CORS nie ma zastosowania. HTTP jest dozwolone tylko dla localhost lub 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Niektóre kroki wymagają wyboru zamiast pisania, na przykład dobrania odpowiedniego układu. Zajmuje się nimi Twój model czatu, chyba że wybierzesz Jev, model decyzyjny, przez OpenRouter lub TypeSafe.',
+  decisionsJevTypeSafe: 'Jev przez TypeSafe',
+  typeSafeKey: 'Klucz API TypeSafe',
+  help_jevTypeSafe:
+    'Prośby o podjęcie decyzji trafiają wtedy do api.typesafe.ai z tym kluczem, tylko gdy dany krok wymaga decyzji. Do tego klucza stosuje się powyższe ustawienie zapamiętywania.',
+  error_decisionsKeyTypeSafe: 'Wpisz swój klucz API TypeSafe dla Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
 } satisfies AiPanelStrings

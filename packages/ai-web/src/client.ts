@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { validateConfiguration } from './settings'
+import { providerFetch, validateConfiguration } from './settings'
 import {
   assertNoKey,
   assertCompletedTools,
@@ -361,7 +361,7 @@ async function fetchCompletion(
   const built = buildRequest(config, request, stream)
   let response: Response
   try {
-    response = await (options.fetch ?? fetch)(built.url, {
+    response = await (options.fetch ?? providerFetch())(built.url, {
       method: 'POST',
       headers: built.headers,
       body: JSON.stringify(built.body),

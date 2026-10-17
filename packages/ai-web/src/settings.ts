@@ -5,6 +5,8 @@ import { PROVIDERS } from './types'
 import { en } from './locales/en'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
+/** The desktop app's keychain entry for the remembered configuration, keys included. */
+const KEYCHAIN_ENTRY = 'ai-configuration'
 const VAULT_KEY = '__gladofficeAiSessionVault'
 const REVISION_KEY = '__gladofficeAiSessionRevision'
 const LISTENERS_KEY = '__gladofficeAiConfigurationListeners'
@@ -85,6 +87,39 @@ function notifyChange(host: VaultHost): void {
     }
   }
 }
+/** In the desktop app (docs/spec/ai.md, Desktop): its keychain and its own requests. */
+export function isDesktopAi(): boolean {
+  return !!platform.network
+}
+
+/**
+ * The `fetch` for provider and decision requests: the desktop app's own (no browser CORS),
+ * else the browser's. Read at each request, so a test's stub applies.
+ */
+export function providerFetch(): typeof fetch {
+  return platform.network?.fetch ?? fetch
+}
+
+/** A remembered configuration: in the system keychain on the desktop, else IndexedDB. */
+async function readRemembered(): Promise<AiConfiguration | null> {
+  const keychain = platform.keychain
+  if (!keychain) return platform.settings.get<AiConfiguration | null>(STORAGE_KEY, null)
+  const text = await keychain.get(KEYCHAIN_ENTRY)
+  if (!text) return null
+  try {
+    return JSON.parse(text) as AiConfiguration
+  } catch {
+    return null
+  }
+}
+/** Replace (or, with null, forget) the remembered configuration as a whole. */
+async function writeRemembered(configuration: AiConfiguration | null): Promise<void> {
+  const keychain = platform.keychain
+  if (!keychain) return platform.settings.set(STORAGE_KEY, configuration)
+  if (configuration) return keychain.set(KEYCHAIN_ENTRY, JSON.stringify(configuration))
+  return keychain.delete(KEYCHAIN_ENTRY)
+}
+
 export type AiConfigurationProblem =
   | 'provider'
   | 'key'
@@ -96,6 +131,8 @@ export type AiConfigurationProblem =
   | 'endpointParts'
   | 'decisionsKey'
   | 'decisionsKeyRejected'
+  | 'decisionsKeyTypeSafe'
+  | 'decisionsKeyRejectedTypeSafe'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
@@ -105,10 +142,14 @@ export class AiConfigurationError extends Error {
 }
 function validDecisions(value: AiConfiguration): Pick<AiConfiguration, 'decisions'> {
   if (!value.decisions) return {}
-  if (value.decisions.via !== 'jev-openrouter') throw new AiConfigurationError('provider')
+  const { via } = value.decisions
+  // TypeSafe's own API refuses browser origins: only the desktop app sends to it
+  if (via !== 'jev-openrouter' && !(via === 'jev-typesafe' && isDesktopAi()))
+    throw new AiConfigurationError('provider')
   const apiKey = typeof value.decisions.apiKey === 'string' ? value.decisions.apiKey.trim() : ''
-  if (!apiKey) throw new AiConfigurationError('decisionsKey')
-  return { decisions: { via: 'jev-openrouter', apiKey } }
+  if (!apiKey)
+    throw new AiConfigurationError(via === 'jev-typesafe' ? 'decisionsKeyTypeSafe' : 'decisionsKey')
+  return { decisions: { via, apiKey } }
 }
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (!PROVIDERS.includes(value.provider)) throw new AiConfigurationError('provider')
@@ -149,7 +190,7 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
   const host = vault()
   if (host[VAULT_KEY] !== undefined) return copyVault(host)
   const revision = host[REVISION_KEY] ?? 0
-  const saved = await platform.settings.get<AiConfiguration | null>(STORAGE_KEY, null)
+  const saved = await readRemembered()
   // A slow persisted read must not resurrect a key the user has just forgotten
   // or replace a newly chosen memory-only key in another editor frame.
   if ((host[REVISION_KEY] ?? 0) !== revision || host[VAULT_KEY] !== undefined)
@@ -177,7 +218,7 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
   host[VAULT_KEY] = config.remember ? null : config
   notifyAccess(host)
   try {
-    await platform.settings.set(STORAGE_KEY, config.remember ? config : null)
+    await writeRemembered(config.remember ? config : null)
   } catch (error) {
     if (config.remember) {
       if ((host[REVISION_KEY] ?? 0) === revision) {
@@ -217,7 +258,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyAccess(host)
   notifyChange(host)
   try {
-    await platform.settings.set(STORAGE_KEY, null)
+    await writeRemembered(null)
     return {}
   } catch {
     return {

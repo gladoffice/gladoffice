@@ -59,4 +59,28 @@ export default {
   error_decisionsKey: 'Jev用のOpenRouter APIキーを入力してください。',
   error_decisionsKeyRejected:
     'OpenRouterがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
+  rememberDesktop: 'キーをシステムのキーチェーンに記憶する',
+  rememberNoteDesktop:
+    'オフ:メモリにのみ保持し、GladOfficeを閉じるかこのウィンドウを再読み込みすると消去されます。オン:消去するまで、システムのキーチェーン（macOSではKeychain、Windowsでは資格情報マネージャー、LinuxではSecret Service）に保存されます。共有キーは絶対に使わないでください。',
+  storageUnavailableDesktop:
+    'システムのキーチェーンを利用できません。キーはメモリ内でのみ使用できます。',
+  savedRememberedDesktop:
+    'システムのキーチェーンに保存しました。ネットワーク通信は行っていません。',
+  sessionNotStoredDesktop:
+    'このセッションで使用できます。新しいキーは保存されていませんが、以前に保存したキーがシステムのキーチェーンに残り、再起動後に戻る可能性があります。削除するには、キーチェーンアプリでGladOfficeの項目を削除してください。',
+  forgetPartialDesktop:
+    'このウィンドウではキーを無効にしましたが、以前に保存したキーがシステムのキーチェーンに残っている可能性があります。削除するには、キーチェーンアプリでGladOfficeの項目を削除してください。',
+  forgetFailedDesktop:
+    'システムのキーチェーンを消去できませんでした。キーチェーンアプリでGladOfficeの項目を削除してください。',
+  help_customDesktop:
+    '信頼できるエンドポイントを使ってください。POST /chat/completionsに対応している必要があります。デスクトップアプリがリクエストを直接送信するため、CORSは適用されません。HTTPはlocalhostまたは127.0.0.1でのみ使用できます。',
+  decisionsNoteDesktop:
+    '適したレイアウトを選ぶなど、文章を作らずに判断するステップもあります。通常はチャットモデルが対応しますが、OpenRouterまたはTypeSafe経由で判断用モデルのJevを選ぶこともできます。',
+  decisionsJevTypeSafe: 'TypeSafe経由でJevを使う',
+  typeSafeKey: 'TypeSafe APIキー',
+  help_jevTypeSafe:
+    '判断が必要なステップでのみ、このキーを使ってapi.typesafe.aiにリクエストを送ります。キーの保存は上の「キーを記憶する」設定に従います。',
+  error_decisionsKeyTypeSafe: 'Jev用のTypeSafe APIキーを入力してください。',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafeがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
 } satisfies AiPanelStrings

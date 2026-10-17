@@ -56,7 +56,10 @@ describe('the Decisions settings', () => {
     const root = await mount()
     expect(root.getElementById('decisions')!.hidden).toBe(false)
     expect(root.textContent).toContain(en.decisionsJev)
+    // TypeSafe's own API is a desktop choice
+    expect(root.querySelector('input[value=jev-typesafe]')).toBeNull()
     radio(root, 'jev-openrouter').click()
+    expect(root.getElementById('jev-key-name')!.textContent).toBe(en.openRouterKey)
     expect(root.getElementById('jev-key-label')!.hidden).toBe(false)
     submit(root)
     await vi.waitFor(() =>

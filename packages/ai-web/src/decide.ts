@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * One interface for steps that choose rather than write (docs/spec/ai.md, Decisions):
- * Jev through OpenRouter when the user chose it, otherwise one forced tool call to the
- * chat model. Answers have Jev's shapes either way.
+ * Jev when the user chose it (through OpenRouter, or TypeSafe's own API in the desktop
+ * app), otherwise one forced tool call to the chat model. Answers have Jev's shapes
+ * either way.
  */
 import { complete, ProviderError } from './client'
 import {
   JEV_MODEL,
   JEV_OPENROUTER_URL,
+  JEV_TYPESAFE_URL,
   JevError,
   assertQuestions,
   callJev,
@@ -18,7 +20,7 @@ import {
   type DecisionResult,
   type DecisionValue,
 } from './jev'
-import { AiConfigurationError, validateConfiguration } from './settings'
+import { AiConfigurationError, providerFetch, validateConfiguration } from './settings'
 import type { AiConfiguration, ToolDefinition } from './types'
 
 export * from './jev'
@@ -160,20 +162,24 @@ export async function decide<const Q extends DecisionQuestions>(
   }
   if (!configuration.decisions)
     return decideWithModel(state, questions, { ...options, configuration })
+  const typeSafe = configuration.decisions.via === 'jev-typesafe'
   try {
     return await callJev({
-      url: JEV_OPENROUTER_URL,
+      url: typeSafe ? JEV_TYPESAFE_URL : JEV_OPENROUTER_URL,
       apiKey: configuration.decisions.apiKey,
       model: JEV_MODEL,
       state,
       questions,
-      ...(options.fetch ? { fetch: options.fetch } : {}),
+      fetch: options.fetch ?? providerFetch(),
       ...(options.signal ? { signal: options.signal } : {}),
       ...(options.delay ? { delay: options.delay } : {}),
     })
   } catch (error) {
     if (!(error instanceof JevError)) throw error
-    if (error.kind === 'unauthorized') throw new AiConfigurationError('decisionsKeyRejected')
+    if (error.kind === 'unauthorized')
+      throw new AiConfigurationError(
+        typeSafe ? 'decisionsKeyRejectedTypeSafe' : 'decisionsKeyRejected',
+      )
     throw new ProviderError(PROVIDER_KIND[error.kind], error.message)
   }
 }

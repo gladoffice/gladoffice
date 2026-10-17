@@ -56,6 +56,31 @@ export const en = {
   error_decisionsKey: 'Enter your OpenRouter API key for Jev.',
   error_decisionsKeyRejected:
     'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
+  // The desktop app: keys in the system keychain, requests sent by the app (no CORS),
+  // and Jev through TypeSafe's own API.
+  rememberDesktop: 'Remember my keys in the system keychain',
+  rememberNoteDesktop:
+    'Unchecked: memory only, cleared when GladOffice closes or this window reloads. Checked: stored in your system keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux) until forgotten. Never use a shared key.',
+  storageUnavailableDesktop:
+    'The system keychain is unavailable. Keys can still be used in memory.',
+  savedRememberedDesktop: 'Saved in the system keychain. No network request was made.',
+  sessionNotStoredDesktop:
+    'Ready for this session. The new key was not stored, but a previously saved key may remain in the system keychain and return after a restart. Remove the GladOffice entry in your keychain app to delete it.',
+  forgetPartialDesktop:
+    'The key is disabled in this window, but a previously saved key may remain in the system keychain. Remove the GladOffice entry in your keychain app to delete it.',
+  forgetFailedDesktop:
+    'The system keychain could not be cleared. Remove the GladOffice entry in your keychain app.',
+  help_customDesktop:
+    'Use an endpoint you trust. It must support POST /chat/completions. The desktop app sends requests itself, so CORS does not apply. HTTP is allowed only for localhost or 127.0.0.1.',
+  decisionsNoteDesktop:
+    'Some steps choose rather than write, such as which layout fits. Your chat model answers them unless you choose Jev, a decision model, through OpenRouter or TypeSafe.',
+  decisionsJevTypeSafe: 'Jev through TypeSafe',
+  typeSafeKey: 'TypeSafe API key',
+  help_jevTypeSafe:
+    'Decisions then go to api.typesafe.ai with this key, only when a step needs one. The key follows the Remember setting above.',
+  error_decisionsKeyTypeSafe: 'Enter your TypeSafe API key for Jev.',
+  error_decisionsKeyRejectedTypeSafe:
+    'TypeSafe rejected the key for Jev decisions. Check the key in AI settings.',
 }
 
 export type AiPanelKey = keyof typeof en

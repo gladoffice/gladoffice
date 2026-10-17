@@ -337,4 +337,10 @@ describe('decision settings', () => {
       validateConfiguration({ ...chat, decisions: { via: 'jev-openrouter', apiKey: ' ' } }),
     ).toThrow(en.error_decisionsKey)
   })
+
+  it("refuses TypeSafe's own API in a browser, which it refuses by CORS", () => {
+    expect(() =>
+      validateConfiguration({ ...chat, decisions: { via: 'jev-typesafe', apiKey: 'k' } }),
+    ).toThrow(en.error_provider)
+  })
 })
