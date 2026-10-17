@@ -93,7 +93,9 @@ client), all through one endpoint and, for the web, one native port.
   session).
 - **Approval.** A page answers a `hello` by asking the user "<name> wants to control
   GladOffice" (Allow / Deny), once per client name per page load; a later `hello` with an
-  allowed name is welcomed without asking. A call or `list_tools` from a session the page
+  allowed name is welcomed without asking, and one with a declined name is denied
+  without asking until the page reloads. A `hello` that arrives while a prompt is open
+  waits for it: the same name gets the same answer, another name is asked next. A call or `list_tools` from a session the page
   has not welcomed answers `forbidden` (`list_tools`: `denied`). While any session is
   welcomed the shell header shows "Outside AI connected: <name>" with Disconnect, which
   sends `bye { reason: 'disconnect' }` to every session, ends their runs and forgets the
@@ -283,6 +285,7 @@ path. W2b verifies each location against the browser before relying on it.
 Package (`packages/bridge-protocol/tests/`):
 
 - `bridge protocol accepts every v1 message type`
+- `bridge protocol accepts messages from another realm`
 - `bridge protocol ignores unknown properties and refuses unknown types`
 - `bridge protocol refuses malformed fields`
 - `bridge protocol refuses another version and answers it with bye`

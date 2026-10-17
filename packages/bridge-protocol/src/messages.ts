@@ -170,11 +170,10 @@ const MAX_ID = 128
 const MAX_TEXT = 1024
 const MAX_PAGES = 256
 
+// No prototype check: a Firefox content script sees page messages through wrappers whose
+// prototype is the page's own Object.prototype. The control validates its input again.
 const isObject = (value: unknown): value is Record<string, unknown> =>
-  !!value &&
-  typeof value === 'object' &&
-  !Array.isArray(value) &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(value))
+  !!value && typeof value === 'object' && !Array.isArray(value)
 const isText = (value: unknown, min: number, max: number): value is string =>
   typeof value === 'string' && value.length >= min && value.length <= max
 const isId = (value: unknown): value is string => isText(value, 1, MAX_ID)

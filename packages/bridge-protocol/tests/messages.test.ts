@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Protocol v1 messages (docs/spec/browser-bridge.md, Protocol v1).
+import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import {
   BridgeProtocolError,
@@ -49,6 +50,14 @@ const valid: BridgeMessage[] = [
 describe('bridge messages', () => {
   it('bridge protocol accepts every v1 message type', () => {
     for (const sample of valid) expect(parseMessage(sample)).toEqual({ ok: true, message: sample })
+  })
+
+  it('bridge protocol accepts messages from another realm', () => {
+    const foreign = runInNewContext(
+      '({ v: 1, type: "call", id: "c1", tool: "tabs_list", input: {} })',
+    ) as unknown
+    expect(Object.getPrototypeOf(foreign)).not.toBe(Object.prototype)
+    expect(parseMessage(foreign)).toMatchObject({ ok: true })
   })
 
   it('bridge protocol ignores unknown properties and refuses unknown types', () => {
