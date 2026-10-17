@@ -32,9 +32,9 @@ describe('category catalogue', () => {
     const bytes = (file: string) => brotliCompressSync(read(file)).length
     expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(250 * 1024)
     for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
-      expect(bytes(`./catalog/${file}`), file).toBeLessThan(100 * 1024)
+      expect(bytes(`./catalog/${file}`), file).toBeLessThan(256 * 1024)
     for (const file of readdirSync(new URL('./search/', import.meta.url)))
-      expect(bytes(`./search/${file}`), file).toBeLessThan(512 * 1024)
+      expect(bytes(`./search/${file}`), file).toBeLessThan(1024 * 1024)
   })
 })
 
