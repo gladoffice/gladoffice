@@ -92,6 +92,9 @@ const README_FENCE_OPTION_OMISSIONS = new Set([
   'fingerprint',
 ])
 
+/** Accepted and ignored so older configs still start; neither README nor skill teaches them. */
+const IGNORED_OPTIONS = new Set(['compact-schemas'])
+
 /**
  * `--list` is an alias for the `skill list` subcommand form, which is what the
  * README fences and the skill document. Accept the verb form as coverage.
@@ -187,6 +190,7 @@ describe('cli help/registry/readme/skill sync', () => {
     const owners = new Map<string, string[]>()
     for (const def of defaultRegistry().list()) {
       for (const opt of def.options ?? []) {
+        if (IGNORED_OPTIONS.has(opt.name)) continue
         const list = owners.get(opt.name) ?? []
         list.push(def.name)
         owners.set(opt.name, list)
