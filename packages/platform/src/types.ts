@@ -206,6 +206,24 @@ export interface Platform {
     remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
   dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
+  /**
+   * The operating system's keychain, in the desktop app only (absent in a browser). The
+   * AI settings keep a remembered configuration there instead of IndexedDB.
+   */
+  keychain?: PlatformKeychain
+  /**
+   * In the desktop app only: `fetch` sent by the app itself, so browser CORS does not
+   * apply. POST with a text body only (AI providers and decisions, docs/spec/ai.md).
+   */
+  network?: { fetch: typeof fetch }
+}
+
+/** Named entries of GladOffice's own keychain service; the app allows only known names. */
+export interface PlatformKeychain {
+  get(name: string): Promise<string | undefined>
+  set(name: string, secret: string): Promise<void>
+  /** Removing an entry that does not exist succeeds. */
+  delete(name: string): Promise<void>
 }
 
 /** Structural subset: browsers without File System Access still compile and run this package. */

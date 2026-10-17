@@ -9,6 +9,7 @@ import type {
   BrowserFileHandle,
   BrowserPickers,
   PickerType,
+  PlatformKeychain,
   PlatformStorage,
   StorageMutation,
   StoreName,
@@ -125,8 +126,138 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
   }
 }
 
+/** GladOffice's own entries in the system keychain (`keychain_*` commands). */
+export const tauriKeychain: PlatformKeychain = {
+  get: async (name) => (await invoke<string | null>('keychain_get', { name })) ?? undefined,
+  set: (name, secret) => invoke<void>('keychain_set', { name, secret }),
+  delete: (name) => invoke<void>('keychain_delete', { name }),
+}
+
+const aborted = () => new DOMException('The request was aborted.', 'AbortError')
+const unreachable = () => new TypeError('Failed to fetch')
+/** Statuses whose response has no body (the Response constructor refuses one). */
+const NULL_BODY = new Set([101, 103, 204, 205, 304])
+
+interface FetchHead {
+  status: number
+  statusText: string
+  headers: [string, string][]
+}
+
+/**
+ * `fetch` sent by the desktop app (docs/spec/ai.md, Desktop): `ai_fetch` sends the
+ * request, `ai_fetch_read` hands the body over piece by piece, `ai_fetch_cancel` aborts
+ * it. Only POST with a text body; the app never follows a redirect, so `redirect:
+ * 'error'` fails on one like a browser does.
+ */
+export const desktopFetch: typeof fetch = async (input, init = {}) => {
+  const url = input instanceof Request ? input.url : String(input)
+  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || typeof init.body !== 'string')
+    throw new TypeError('The desktop app sends only POST requests with a text body.')
+  const signal = init.signal ?? undefined
+  if (signal?.aborted) throw aborted()
+  const id = crypto.randomUUID()
+  const cancel = () => void invoke<void>('ai_fetch_cancel', { id }).catch(() => undefined)
+  signal?.addEventListener('abort', cancel, { once: true })
+  const finish = () => signal?.removeEventListener('abort', cancel)
+  let head: FetchHead
+  try {
+    head = await invoke<FetchHead>('ai_fetch', {
+      id,
+      url,
+      headers: [...new Headers(init.headers).entries()],
+      body: init.body,
+    })
+  } catch {
+    finish()
+    throw signal?.aborted ? aborted() : unreachable()
+  }
+  const redirected = head.status >= 300 && head.status < 400
+  if (head.status < 200 || (redirected && init.redirect === 'error')) {
+    finish()
+    cancel()
+    throw unreachable()
+  }
+  const options = { status: head.status, statusText: head.statusText, headers: head.headers }
+  if (NULL_BODY.has(head.status)) {
+    finish()
+    cancel()
+    return new Response(null, options)
+  }
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const piece = new Uint8Array(await invoke<ArrayBuffer>('ai_fetch_read', { id }))
+        if (piece.byteLength) return controller.enqueue(piece)
+        finish()
+        controller.close()
+      } catch {
+        finish()
+        controller.error(signal?.aborted ? aborted() : unreachable())
+      }
+    },
+    cancel() {
+      finish()
+      cancel()
+    },
+  })
+  return new Response(body, options)
+}
+
+/**
+ * The desktop app's bridge endpoint as the page sees it (docs/spec/browser-bridge.md,
+ * Desktop endpoint): NDJSON both ways. The app announces mail with a `bridge-mail` event
+ * and the page takes it with `bridge_receive`; the first take tells the app the page
+ * listens.
+ */
+export interface DesktopBridgeChannel {
+  /** Hand the page's mail (bytes of NDJSON lines) to `receive` from now on, starting with any that waited. */
+  listen(receive: (bytes: Uint8Array) => void): Promise<void>
+  /** Send NDJSON lines to the clients. */
+  send(lines: string): Promise<void>
+}
+
+export function desktopBridgeChannel(): DesktopBridgeChannel {
+  const encoder = new TextEncoder()
+  return {
+    async listen(receive) {
+      let taking = false
+      let again = false
+      // one take at a time, so mail is handed over in order
+      const take = async () => {
+        if (taking) return void (again = true)
+        taking = true
+        try {
+          do {
+            again = false
+            const mail = new Uint8Array(await invoke<ArrayBuffer>('bridge_receive'))
+            if (mail.byteLength) receive(mail)
+          } while (again)
+        } catch (error) {
+          console.error('GladOffice could not read bridge messages', error)
+        } finally {
+          taking = false
+        }
+      }
+      const handler = internals()!.transformCallback(() => void take())
+      await invoke('plugin:event|listen', {
+        event: 'bridge-mail',
+        target: { kind: 'Any' },
+        handler,
+      })
+      await take()
+    },
+    send: (lines) => invoke<void>('bridge_send', encoder.encode(lines)),
+  }
+}
+
 export function tauriPlatformOptions(): PlatformOptions {
-  return { pickers: () => tauriPickers, storage: pathHandleStorage(new IndexedDbStorage()) }
+  return {
+    pickers: () => tauriPickers,
+    storage: pathHandleStorage(new IndexedDbStorage()),
+    keychain: tauriKeychain,
+    fetch: desktopFetch,
+  }
 }
 
 /**

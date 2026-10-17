@@ -13,12 +13,18 @@ import {
 } from '@gladoffice/bridge-protocol'
 import type { Json, WorkspaceControl } from '../src/control'
 import {
+  createDesktopTransport,
   createPageBridge,
   createWindowTransport,
   type BridgeTransport,
   type PageBridge,
 } from '../src/page-bridge'
-import { PAGE_MARK, listenForBridge, type ListenerEvent } from '../src/page-bridge-listener'
+import {
+  PAGE_MARK,
+  listenForBridge,
+  listenForDesktopBridge,
+  type ListenerEvent,
+} from '../src/page-bridge-listener'
 
 // ---- doubles ----
 
@@ -516,5 +522,91 @@ describe('page listener', () => {
     expect(receive).not.toHaveBeenCalled()
     transport.deliver({ source: win, origin: win.location.origin, data: envelope })
     expect(receive).toHaveBeenCalledWith(expect.objectContaining({ ok: true }))
+  })
+})
+
+// ---- the desktop app's endpoint ----
+
+describe('desktop transport', () => {
+  const encode = (text: string) => new TextEncoder().encode(text)
+
+  it("desktop transport reads the app's NDJSON mail and answers each session in lines", async () => {
+    const lines: string[] = []
+    const transport = createDesktopTransport(async (text) => void lines.push(text))
+    const user = fakeUser()
+    createPageBridge({
+      transport,
+      version: '1.2.3',
+      controlVersion: 1,
+      createControl: () => fakeControl() as unknown as WorkspaceControl,
+      ask: user.ask,
+      onClients: () => undefined,
+    })
+    const hello = JSON.stringify({
+      v: 1,
+      type: 'hello',
+      id: 'h',
+      session: 'd1',
+      client: { name: 'Claude Code', version: '1' },
+    })
+    // a message split across two takes, then a malformed call and a call in one take
+    transport.deliver(encode(hello.slice(0, 20)))
+    transport.deliver(encode(`${hello.slice(20)}\n`))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(lines).toHaveLength(1))
+    transport.deliver(
+      encode(
+        '{"v":1,"type":"call","id":"bad","session":"d1"}\n' +
+          '{"v":1,"type":"call","id":"c","session":"d1","tool":"tabs_list","input":{}}\n',
+      ),
+    )
+    await vi.waitFor(() => expect(lines).toHaveLength(3))
+    expect(lines.every((line) => line.endsWith('\n'))).toBe(true)
+    const [welcomed, invalid, result] = lines.map((line) => JSON.parse(line))
+    expect(welcomed).toEqual({
+      v: 1,
+      type: 'welcome',
+      id: 'h',
+      session: 'd1',
+      app: { kind: 'desktop', version: '1.2.3', controlVersion: 1 },
+    })
+    expect(invalid).toMatchObject({
+      type: 'result',
+      id: 'bad',
+      session: 'd1',
+      reply: { code: 'invalid' },
+    })
+    expect(result).toMatchObject({ type: 'result', id: 'c', session: 'd1', reply: { ok: true } })
+  })
+
+  it('desktop listener loads the bridge on the first mail and queues mail while it loads', async () => {
+    let receive: ((bytes: Uint8Array) => void) | undefined
+    const channel = {
+      listen: vi.fn(async (receiver: (bytes: Uint8Array) => void) => void (receive = receiver)),
+      send: vi.fn(async () => undefined),
+    }
+    const delivered: string[] = []
+    let finish: (() => void) | undefined
+    const load = vi.fn(
+      () =>
+        new Promise<(bytes: Uint8Array) => void>(
+          (resolve) =>
+            (finish = () =>
+              resolve((bytes) => void delivered.push(new TextDecoder().decode(bytes)))),
+        ),
+    )
+    await listenForDesktopBridge(channel, load)
+    expect(channel.listen).toHaveBeenCalledOnce()
+    expect(load).not.toHaveBeenCalled()
+    receive!(encode('one\n'))
+    receive!(encode('two\n'))
+    expect(load).toHaveBeenCalledOnce()
+    expect(load).toHaveBeenCalledWith(channel)
+    finish!()
+    await vi.waitFor(() => expect(delivered).toEqual(['one\n', 'two\n']))
+    receive!(encode('three\n'))
+    expect(delivered).toEqual(['one\n', 'two\n', 'three\n'])
+    expect(load).toHaveBeenCalledOnce()
   })
 })

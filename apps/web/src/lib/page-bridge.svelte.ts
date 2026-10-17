@@ -2,7 +2,7 @@
 // The browser bridge in the shell (docs/spec/browser-bridge.md, Page side): the header's
 // indicator state and the wiring of the lazily loaded bridge to the control and the prompt.
 import { version } from '../brand'
-import type { DeliverEnvelope } from '../page-bridge-listener'
+import type { DeliverEnvelope, DeliverMail, DesktopChannel } from '../page-bridge-listener'
 import type { BridgeTransport, BridgeWindow, PageBridge } from '../page-bridge'
 import { askBridgeApproval } from './dialogs.svelte'
 
@@ -19,8 +19,8 @@ export function disconnectPageBridge(): void {
 }
 
 /**
- * Start a bridge over `transport`. The web build passes hop D (`loadWindowBridge`); the
- * desktop app (wave 3) passes its Tauri IPC transport.
+ * Start a bridge over `transport`: hop D in a browser (`loadWindowBridge`), the app's
+ * endpoint in the desktop app (`loadDesktopBridge`).
  */
 export async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
   const [{ createPageBridge }, { CONTROL_VERSION }] = await Promise.all([
@@ -48,6 +48,14 @@ export async function startPageBridge(transport: BridgeTransport): Promise<PageB
 export async function loadWindowBridge(win: BridgeWindow = window): Promise<DeliverEnvelope> {
   const { createWindowTransport } = await import('../page-bridge')
   const transport = createWindowTransport(win)
+  await startPageBridge(transport)
+  return transport.deliver
+}
+
+/** The desktop app's endpoint: the bridge over its channel, for the startup listener. */
+export async function loadDesktopBridge(channel: DesktopChannel): Promise<DeliverMail> {
+  const { createDesktopTransport } = await import('../page-bridge')
+  const transport = createDesktopTransport(channel.send)
   await startPageBridge(transport)
   return transport.deliver
 }

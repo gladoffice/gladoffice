@@ -13,6 +13,7 @@ import type {
   BrowserFileHandle,
   BrowserPickers,
   OfficeFile,
+  PlatformKeychain,
   OpenOptions,
   Platform,
   PlatformStorage,
@@ -32,6 +33,10 @@ export interface PlatformOptions {
   alert?: (message: string) => void | Promise<void>
   now?: () => number
   createId?: () => string
+  /** The desktop app's keychain (`Platform.keychain`). */
+  keychain?: PlatformKeychain
+  /** The desktop app's own `fetch` (`Platform.network`). */
+  fetch?: typeof fetch
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -460,5 +465,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           window.alert(message)
         }),
     },
+    ...(options.keychain ? { keychain: options.keychain } : {}),
+    ...(options.fetch ? { network: { fetch: options.fetch } } : {}),
   }
 }

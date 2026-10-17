@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The browser bridge's startup listener (docs/spec/browser-bridge.md, Hop D and Page
- * side). It ships in the shell bundle, so it checks envelopes by hand instead of loading
- * the protocol package: same window, same origin, the marker, `to-page`. It answers the
- * content script's `ext_ready` itself and loads the bridge on any other envelope.
+ * The browser bridge's startup listeners (docs/spec/browser-bridge.md, Hop D, Page side
+ * and Desktop endpoint). They ship in the shell bundle, so they check envelopes by hand
+ * instead of loading the protocol package: same window, same origin, the marker,
+ * `to-page`. The window listener answers the content script's `ext_ready` itself and loads
+ * the bridge on any other envelope; the desktop one loads it on the app's first mail.
  */
+import type { DesktopBridgeChannel } from '@gladoffice/platform'
 
 /** `PAGE_MARK` of @gladoffice/bridge-protocol (a test keeps them equal). */
 export const PAGE_MARK = 'gladofficeBridge'
@@ -54,4 +56,35 @@ export function listenForBridge(win: ListenerWindow, load: () => Promise<Deliver
     )
   })
   announce()
+}
+
+/** The desktop app's side of the bridge (`desktopBridgeChannel` of @gladoffice/platform). */
+export type DesktopChannel = DesktopBridgeChannel
+/** The loaded bridge's entry for the app's mail (NDJSON bytes). */
+export type DeliverMail = (bytes: Uint8Array) => void
+
+/**
+ * Tell the desktop app the page listens; `load` starts the bridge on the first mail and
+ * answers its entry. Mail that arrives while it loads is queued; if it fails, the next
+ * mail tries again (the queued mail is dropped, as its clients' answers would be late).
+ */
+export function listenForDesktopBridge(
+  channel: DesktopChannel,
+  load: (channel: DesktopChannel) => Promise<DeliverMail>,
+): Promise<void> {
+  let deliver: DeliverMail | undefined
+  let queued: Uint8Array[] | undefined
+  return channel.listen((bytes) => {
+    if (deliver) return deliver(bytes)
+    if (queued) return void queued.push(bytes)
+    queued = [bytes]
+    load(channel).then(
+      (ready) => {
+        deliver = ready
+        for (const waiting of queued!) ready(waiting)
+        queued = undefined
+      },
+      () => (queued = undefined),
+    )
+  })
 }
