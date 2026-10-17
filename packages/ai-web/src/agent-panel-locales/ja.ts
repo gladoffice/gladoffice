@@ -49,6 +49,7 @@ export default {
   providerUnavailable: '新しいリクエストを送るには、設定でプロバイダーを設定してください。',
   tools: 'ツールの動作',
   toolRunning: '{name}を実行中…',
+  toolProgress: '{name}を実行中… {done}/{total}',
   toolFailed: 'ツールの実行に失敗',
   keyboardHint: 'Enterで送信 · Shift+Enterで改行 · Escで停止',
   noSaveNote: 'AIによる変更は自動保存されません。',

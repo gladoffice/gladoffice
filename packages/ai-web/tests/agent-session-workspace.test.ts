@@ -73,3 +73,49 @@ it("the dock session offers workspace tools beside the editor's own", async () =
   // the run's end also ends the editor runs the workspace tools began elsewhere
   expect(workspace.endRun).toHaveBeenCalledTimes(1)
 })
+
+it("the dock shows a running tool's progress on its row until it finishes", async () => {
+  await setConfiguration(config)
+  const state = editor()
+  let report!: (progress: { done: number; total: number }) => void
+  let finish!: () => void
+  vi.mocked(state.surface.execute).mockImplementationOnce(async (_request, options) => {
+    report = (progress) => options?.onProgress?.(progress)
+    await new Promise<void>((resolve) => (finish = resolve))
+    return { ok: true, value: { output: 'Recognized 2 pages.', summary: 'OCR', mutated: true } }
+  })
+  let workspaceProgress: unknown
+  const workspace = {
+    skill: vi.fn((_current: () => boolean, _names: readonly string[], onProgress?: unknown) => {
+      workspaceProgress = onProgress
+      return { id: 'workspace', systemPrompt: '', tools: [], executeTool: vi.fn() }
+    }),
+    endRun: vi.fn(async () => {}),
+  }
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(response('', true))
+    .mockResolvedValue(response('Done'))
+  const session = createAgentSession({
+    surface: state.surface,
+    sessionId: 's',
+    fetch,
+    workspace: async () => workspace as never,
+  })
+  sessions.push(session)
+  const sent = session.send({ text: 'Recognize the text.' })
+  await vi.waitFor(() => expect(report).toBeDefined())
+  report({ done: 1, total: 2 })
+  expect(session.snapshot.tools).toEqual([
+    { call: expect.objectContaining({ name: 'append' }), progress: { done: 1, total: 2 } },
+  ])
+  finish()
+  await sent
+  expect(session.snapshot.tools[0]).not.toHaveProperty('progress')
+  expect(session.snapshot.tools[0]!.execution).toMatchObject({ summary: 'OCR' })
+  // a late report after the row finished changes nothing
+  report({ done: 2, total: 2 })
+  expect(session.snapshot.tools[0]).not.toHaveProperty('progress')
+  // workspace tools report through the same row updates
+  expect(workspaceProgress).toEqual(expect.any(Function))
+})

@@ -303,7 +303,16 @@
                 </p>{/if}
             </details>
           {:else}
-            <p role="status">{t('toolRunning', { name: tool.call.name })}</p>
+            <!-- a long tool reports how far it has come: it is still working -->
+            <p role="status">
+              {tool.progress?.total
+                ? t('toolProgress', {
+                    name: tool.call.name,
+                    done: String(Math.min(tool.progress.done ?? 0, tool.progress.total)),
+                    total: String(tool.progress.total),
+                  })
+                : t('toolRunning', { name: tool.call.name })}
+            </p>
           {/if}
         {/each}
       </section>

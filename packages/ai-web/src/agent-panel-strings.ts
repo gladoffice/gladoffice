@@ -47,6 +47,7 @@ export const agentPanelEnglish = {
   providerUnavailable: 'Configure a provider in settings to send a new request.',
   tools: 'Tool activity',
   toolRunning: 'Running {name}…',
+  toolProgress: 'Running {name}… {done} of {total}',
   toolFailed: 'Tool failed',
   keyboardHint: 'Enter to send · Shift+Enter for a new line · Esc to stop',
   noSaveNote: 'AI changes are not saved automatically.',

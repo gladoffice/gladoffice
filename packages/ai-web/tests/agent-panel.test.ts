@@ -625,3 +625,14 @@ it('tool-call-only assistant messages do not render empty transcript bubbles', (
   flushSync()
   expect(ui.queryByRole('heading', { name: 'Assistant' })).toBeNull()
 })
+
+it('a running tool row shows how far the tool has come', () => {
+  const { session, ui } = setup()
+  const call = { id: 'call-1', name: 'pdf_ocr', input: {} }
+  session.emit({ status: 'running', tools: [{ call }] })
+  flushSync()
+  expect(ui.getByText('Running pdf_ocr…')).toBeTruthy()
+  session.emit({ status: 'running', tools: [{ call, progress: { done: 3, total: 12 } }] })
+  flushSync()
+  expect(ui.getByText('Running pdf_ocr… 3 of 12')).toBeTruthy()
+})

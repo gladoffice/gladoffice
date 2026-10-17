@@ -49,6 +49,7 @@ export default {
   providerUnavailable: 'Skonfiguruj dostawcę w ustawieniach, aby wysłać nowe żądanie.',
   tools: 'Aktywność narzędzi',
   toolRunning: 'Wykonywanie {name}…',
+  toolProgress: 'Wykonywanie {name}… {done} z {total}',
   toolFailed: 'Błąd narzędzia',
   keyboardHint: 'Enter, aby wysłać · Shift+Enter, aby dodać nowy wiersz · Esc, aby zatrzymać',
   noSaveNote: 'Zmiany AI nie są zapisywane automatycznie.',

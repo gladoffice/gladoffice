@@ -46,6 +46,7 @@ export default {
   providerUnavailable: '请在设置中配置服务商，以发送新请求。',
   tools: '工具活动',
   toolRunning: '正在运行{name}…',
+  toolProgress: '正在运行{name}…（{done}/{total}）',
   toolFailed: '工具运行失败',
   keyboardHint: 'Enter发送 · Shift+Enter换行 · Esc停止',
   noSaveNote: 'AI更改不会自动保存。',

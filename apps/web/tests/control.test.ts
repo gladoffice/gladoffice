@@ -354,7 +354,7 @@ describe('workspace control', () => {
       exported: true,
       name: 'a.pdf',
     })
-    expect(editors.get('a')!.exportAs).toHaveBeenCalledWith({ format: 'pdf' })
+    expect(editors.get('a')!.exportAs).toHaveBeenCalledWith({ format: 'pdf' }, {})
     expect(host.exportFile).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'a.pdf' }),
       undefined,
@@ -471,6 +471,49 @@ describe('workspace control', () => {
       code: 'busy',
       message: 'Another run is active.',
     })
+  })
+
+  it("control passes a long editor call's progress to its caller", async () => {
+    const { host, surfaces, editors } = setup()
+    vi.mocked(surfaces.get('b')!.execute).mockImplementationOnce(async ({ call }, options) => {
+      options?.onProgress?.({ done: 1, total: 3 })
+      options?.onProgress?.({ done: 3, total: 3 })
+      return { ok: true, value: { output: `ran ${call.name}`, summary: 'OCR' } }
+    })
+    vi.mocked(editors.get('a')!.exportAs).mockImplementationOnce(async (_request, options) => {
+      options?.onProgress?.({ done: 40, total: 80 })
+      return { ok: true, value: file('a.pdf', 'PDF') }
+    })
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const seen: unknown[] = []
+    const onProgress = (progress: unknown) => seen.push(progress)
+    await bridge.call('tab_execute', { tabId: 'b', tool: 'pdf_ocr', input: {} }, { onProgress })
+    await bridge.call('document_export', { tabId: 'a', format: 'pdf' }, { onProgress })
+    expect(seen).toEqual([
+      { done: 1, total: 3 },
+      { done: 3, total: 3 },
+      { done: 40, total: 80 },
+    ])
+    // the dock skill shows them on the calling tool's row
+    await bridge.endRuns()
+    const rows: unknown[] = []
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    vi.mocked(surfaces.get('b')!.execute).mockImplementationOnce(async (_request, options) => {
+      options?.onProgress?.({ done: 2, total: 5 })
+      return { ok: true, value: { output: 'ok', summary: 'ok' } }
+    })
+    const skill = createControlSkill(
+      dock,
+      () => true,
+      [],
+      (call, progress) => rows.push([call.id, progress]),
+    )
+    await skill.executeTool({
+      id: 'row-1',
+      name: 'tab_execute',
+      input: { tabId: 'b', tool: 'pdf_ocr', input: {} },
+    })
+    expect(rows).toEqual([['row-1', { done: 2, total: 5 }]])
   })
 
   it('the dock skill answers workspace calls as tool results without changes', async () => {
