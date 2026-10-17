@@ -388,8 +388,8 @@ function measureInPage(ids) {
     const cs = getComputedStyle(inner)
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
     ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
-    // a word breaks only at spaces; CJK between any two characters
-    const words = inner.innerText
+    // a word breaks only at spaces; CJK between any two characters (only an HTML element has innerText)
+    const words = (inner.innerText ?? inner.textContent)
       .split(/\s+/)
       .flatMap((w) => (CJK.test(w) ? [...w] : [w]))
       .filter(Boolean)

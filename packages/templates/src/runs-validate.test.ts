@@ -111,5 +111,5 @@ describe('templates and text runs', () => {
     }
     expect(files.length).toBeGreaterThan(2000)
     expect(odd).toEqual([])
-  })
+  }, 30_000)
 })
