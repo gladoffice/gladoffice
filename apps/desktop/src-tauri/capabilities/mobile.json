@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "The mobile app's main window with its own content: the keychain entry for remembered AI settings and the outgoing requests (AI, PDF timestamps). It has no file dialogs and no bridge endpoint (docs/spec/mobile.md).",
+  "windows": ["main"],
+  "platforms": ["android", "iOS"],
+  "permissions": [
+    "core:default",
+    "allow-keychain-get",
+    "allow-keychain-set",
+    "allow-keychain-delete",
+    "allow-fetch-send",
+    "allow-fetch-read",
+    "allow-fetch-cancel"
+  ]
+}

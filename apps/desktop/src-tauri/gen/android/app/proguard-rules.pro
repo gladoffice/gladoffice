@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Called from Rust through JNI only (src/mobile.rs): the certificate checks and the keychain.
+-keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
+-keep class com.gladoffice.app.KeychainPlugin { *; }

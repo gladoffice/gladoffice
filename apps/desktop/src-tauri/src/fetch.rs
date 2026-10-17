@@ -100,6 +100,8 @@ impl Fetches {
         if let Some(client) = self.client.get() {
             return Ok(client);
         }
+        #[cfg(target_os = "android")]
+        crate::mobile::certificate_checks()?;
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(30))

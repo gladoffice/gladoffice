@@ -3,13 +3,20 @@
 // reads and writes the files the user picked or opened from the system, serves the
 // bridge endpoint for outside AI clients, keeps remembered AI settings in the system
 // keychain and sends the in-app AI's requests; every editor runs in the webview.
+// The mobile app (docs/spec/mobile.md) is the same crate and page: it registers the same
+// commands, but those that need a file dialog or the bridge endpoint answer that the app
+// has none, and the page does not call them there.
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use serde::Deserialize;
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{Manager, State};
+#[cfg(desktop)]
+use tauri::{AppHandle, Emitter};
+#[cfg(desktop)]
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 mod atomic_save;
@@ -21,12 +28,22 @@ pub use launch_files::{openable_files, openable_paths, LaunchQueue};
 mod granted_paths;
 pub use granted_paths::GrantedPaths;
 
+#[cfg(desktop)]
 mod bridge;
+#[cfg(desktop)]
 mod bridge_server;
 mod fetch;
 mod keychain;
-use fetch::{Fetches, Head};
+#[cfg(mobile)]
+mod mobile;
+#[cfg(desktop)]
 use bridge_server::Bridge;
+use fetch::{Fetches, Head};
+
+/// Where remembered AI settings live: the system keychain, or on Android the Keystore
+/// through the app's plugin (mobile.rs).
+#[derive(Clone)]
+pub struct Keychain(Arc<dyn keychain::Backend>);
 
 /// Files handed to the app before the page was ready to receive them.
 #[derive(Default)]
@@ -77,6 +94,7 @@ impl Grants {
     }
 }
 
+#[cfg(desktop)]
 fn deliver(app: &AppHandle, files: Vec<String>) {
     if files.is_empty() {
         return;
@@ -98,11 +116,13 @@ fn get_launch_files(state: State<'_, LaunchFiles>) -> Vec<String> {
 }
 
 #[derive(Deserialize)]
+#[cfg_attr(mobile, allow(dead_code))]
 struct DialogFilter {
     name: String,
     extensions: Vec<String>,
 }
 
+#[cfg(desktop)]
 fn file_dialog(
     app: &AppHandle,
     filters: Vec<DialogFilter>,
@@ -115,11 +135,13 @@ fn file_dialog(
     dialog
 }
 
+#[cfg(desktop)]
 fn chosen(path: FilePath) -> Option<String> {
     path.into_path().ok()?.into_os_string().into_string().ok()
 }
 
 /// The open dialog runs here, not in the webview, so Rust records what the user picked.
+#[cfg(desktop)]
 #[tauri::command]
 async fn pick_open_files(
     app: AppHandle,
@@ -144,6 +166,7 @@ async fn pick_open_files(
     Ok(paths)
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 async fn pick_save_file(
     app: AppHandle,
@@ -161,6 +184,37 @@ async fn pick_save_file(
         grants.grant(std::slice::from_ref(path));
     }
     Ok(path)
+}
+
+/// The mobile app has no native file dialog: its page opens files with its own file input
+/// and saves by download, as in a browser.
+#[cfg(mobile)]
+const NO_DIALOG: &str = "The mobile app has no native file dialog.";
+
+#[cfg(mobile)]
+#[tauri::command]
+fn pick_open_files() -> Result<Vec<String>, String> {
+    Err(NO_DIALOG.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn pick_save_file() -> Result<Option<String>, String> {
+    Err(NO_DIALOG.into())
+}
+
+/// A raw invoke body. Android's IPC has no raw bodies: its bytes arrive as a JSON array of
+/// numbers, which is read back here.
+pub fn body_bytes(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
+    match body {
+        InvokeBody::Raw(bytes) => Some(Cow::Borrowed(bytes)),
+        InvokeBody::Json(serde_json::Value::Array(items)) => items
+            .iter()
+            .map(|item| item.as_u64().and_then(|n| u8::try_from(n).ok()))
+            .collect::<Option<Vec<u8>>>()
+            .map(Cow::Owned),
+        InvokeBody::Json(_) => None,
+    }
 }
 
 #[tauri::command]
@@ -181,48 +235,67 @@ fn write_file(grants: State<'_, Grants>, request: Request<'_>) -> Result<(), Str
         .ok_or("The save request has no path.")?;
     let path = percent_decode(encoded)?;
     grants.check(&path)?;
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("The save request has no file contents.".into());
-    };
-    write_atomically(Path::new(&path), bytes)
+    let bytes = body_bytes(request.body()).ok_or("The save request has no file contents.")?;
+    write_atomically(Path::new(&path), &bytes)
 }
 
 /// The page's bridge mail (NDJSON): asking for it means the page listens
 /// (docs/spec/browser-bridge.md, Desktop endpoint).
+#[cfg(desktop)]
 #[tauri::command]
 fn bridge_receive(bridge: State<'_, Arc<Bridge>>) -> Response {
     Response::new(bridge.take_outbox())
 }
 
 /// NDJSON from the page bridge for the socket clients; the body is the raw lines.
+#[cfg(desktop)]
 #[tauri::command]
 fn bridge_send(bridge: State<'_, Arc<Bridge>>, request: Request<'_>) -> Result<(), String> {
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("The bridge message has no body.".into());
-    };
-    bridge.from_page(bytes);
+    let bytes = body_bytes(request.body()).ok_or("The bridge message has no body.")?;
+    bridge.from_page(&bytes);
     Ok(())
 }
 
+/// The mobile app has no bridge endpoint (docs/spec/mobile.md): outside AI clients reach
+/// GladOffice through the desktop app or a browser.
+#[cfg(mobile)]
+const NO_BRIDGE: &str = "The mobile app has no bridge endpoint.";
+
+#[cfg(mobile)]
 #[tauri::command]
-async fn keychain_get(name: String) -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || keychain::get(&keychain::SystemKeychain, &name))
+fn bridge_receive() -> Result<Response, String> {
+    Err(NO_BRIDGE.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn bridge_send() -> Result<(), String> {
+    Err(NO_BRIDGE.into())
+}
+
+async fn in_keychain<T: Send + 'static>(
+    keychain: &State<'_, Keychain>,
+    use_it: impl FnOnce(&dyn keychain::Backend) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let keychain = keychain.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || use_it(&*keychain.0))
         .await
         .map_err(|_| "The system keychain could not be used.".to_string())?
 }
 
 #[tauri::command]
-async fn keychain_set(name: String, secret: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || keychain::set(&keychain::SystemKeychain, &name, &secret))
-        .await
-        .map_err(|_| "The system keychain could not be used.".to_string())?
+async fn keychain_get(keychain: State<'_, Keychain>, name: String) -> Result<Option<String>, String> {
+    in_keychain(&keychain, move |backend| keychain::get(backend, &name)).await
 }
 
 #[tauri::command]
-async fn keychain_delete(name: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || keychain::delete(&keychain::SystemKeychain, &name))
-        .await
-        .map_err(|_| "The system keychain could not be used.".to_string())?
+async fn keychain_set(keychain: State<'_, Keychain>, name: String, secret: String) -> Result<(), String> {
+    in_keychain(&keychain, move |backend| keychain::set(backend, &name, &secret)).await
+}
+
+#[tauri::command]
+async fn keychain_delete(keychain: State<'_, Keychain>, name: String) -> Result<(), String> {
+    in_keychain(&keychain, move |backend| keychain::delete(backend, &name)).await
 }
 
 #[derive(Deserialize)]
@@ -244,10 +317,7 @@ async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result
         .ok_or("The request has no description.")?;
     let head: FetchRequest =
         serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
-    let InvokeBody::Raw(body) = request.body() else {
-        return Err("The request has no body.".into());
-    };
-    let body = body.clone();
+    let body = body_bytes(request.body()).ok_or("The request has no body.")?.into_owned();
     fetches.start(&head.id, &head.url, &head.headers, body).await
 }
 
@@ -280,21 +350,29 @@ pub fn percent_decode(text: &str) -> Result<String, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
-        .manage(Fetches::default())
+        .manage(Fetches::default());
+    #[cfg(not(target_os = "android"))]
+    let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             deliver(app, openable_paths(args, Path::new(&cwd)));
         }))
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_window_state::Builder::default().build());
+    #[cfg(mobile)]
+    let builder = builder.plugin(mobile::init());
+    builder
         .on_page_load(|webview, payload| {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {
                 webview.state::<LaunchFiles>().0.lock().unwrap().page_loading();
                 // the outside clients' sessions and the page's requests end with the page
                 if webview.label() == "main" {
+                    #[cfg(desktop)]
                     if let Some(bridge) = webview.try_state::<Arc<Bridge>>() {
                         bridge.page_loading();
                     }
@@ -325,32 +403,36 @@ pub fn run() {
             app.state::<Grants>().grant(&files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // the bridge endpoint: only the main window hears about its mail
-            let handle = app.handle().clone();
-            let bridge = Bridge::new(move || {
-                let _ = handle.emit_to("main", "bridge-mail", ());
-            });
-            app.manage(bridge.clone());
-            tauri::async_runtime::spawn(async move {
-                if let Err(error) = bridge_server::listen(bridge, bridge_server::directory()).await {
-                    eprintln!("GladOffice: the bridge endpoint is unavailable: {error}");
-                }
-            });
+            #[cfg(desktop)]
+            {
+                let handle = app.handle().clone();
+                let bridge = Bridge::new(move || {
+                    let _ = handle.emit_to("main", "bridge-mail", ());
+                });
+                app.manage(bridge.clone());
+                tauri::async_runtime::spawn(async move {
+                    if let Err(error) = bridge_server::listen(bridge, bridge_server::directory()).await {
+                        eprintln!("GladOffice: the bridge endpoint is unavailable: {error}");
+                    }
+                });
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("GladOffice could not start")
-        .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                if let Some(bridge) = app.try_state::<Arc<Bridge>>() {
+        .run(|_app, _event| {
+            #[cfg(desktop)]
+            if let tauri::RunEvent::Exit = _event {
+                if let Some(bridge) = _app.try_state::<Arc<Bridge>>() {
                     bridge.shutdown();
                 }
             }
             // macOS hands double-clicked files over through this event, not argv;
             // they are filtered like launch arguments before being granted.
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Opened { urls } = event {
+            if let tauri::RunEvent::Opened { urls } = _event {
                 let files = urls.into_iter().filter_map(|url| url.to_file_path().ok());
-                deliver(app, openable_files(files));
+                deliver(_app, openable_files(files));
             }
         });
 }
@@ -392,17 +474,67 @@ mod tests {
         handled.sort();
         sorted.sort();
         assert_eq!(handled, sorted, "build.rs lists every command the app registers");
-        let capability: serde_json::Value =
-            serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
-        assert_eq!(capability["windows"], serde_json::json!(["main"]));
-        assert!(capability.get("remote").is_none() && capability.get("webviews").is_none());
-        let permissions: Vec<&str> =
-            capability["permissions"].as_array().unwrap().iter().filter_map(|p| p.as_str()).collect();
+        let desktop = capability(include_str!("../capabilities/default.json"));
+        assert_eq!(desktop["platforms"], serde_json::json!(["linux", "macOS", "windows"]));
+        let permissions = allowed(&desktop);
         for command in commands {
-            assert!(permissions.contains(&format!("allow-{}", command.replace('_', "-")).as_str()), "{command}");
+            assert!(permissions.contains(&format!("allow-{}", command.replace('_', "-"))), "{command}");
         }
         let capabilities = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/capabilities")).unwrap().count();
-        assert_eq!(capabilities, 1, "no other capability grants these commands");
+        assert_eq!(capabilities, 2, "no other capability grants these commands");
+    }
+
+    /// One capability: only the main window, only the app's own content.
+    fn capability(text: &str) -> serde_json::Value {
+        let capability: serde_json::Value = serde_json::from_str(text).unwrap();
+        assert_eq!(capability["windows"], serde_json::json!(["main"]));
+        assert!(capability.get("remote").is_none() && capability.get("webviews").is_none());
+        capability
+    }
+
+    fn allowed(capability: &serde_json::Value) -> Vec<String> {
+        let permissions = capability["permissions"].as_array().unwrap().iter();
+        permissions.filter_map(|p| p.as_str()).filter(|p| p.starts_with("allow-")).map(str::to_string).collect()
+    }
+
+    #[test]
+    fn the_mobile_app_allows_only_the_keychain_and_requests() {
+        let mobile = capability(include_str!("../capabilities/mobile.json"));
+        assert_eq!(mobile["platforms"], serde_json::json!(["android", "iOS"]));
+        let mut permissions = allowed(&mobile);
+        permissions.sort();
+        assert_eq!(
+            permissions,
+            [
+                "allow-fetch-cancel",
+                "allow-fetch-read",
+                "allow-fetch-send",
+                "allow-keychain-delete",
+                "allow-keychain-get",
+                "allow-keychain-set"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_byte_body_arrives_raw_or_as_the_json_array_android_sends() {
+        let raw = InvokeBody::Raw(vec![0, 7, 255]);
+        assert_eq!(body_bytes(&raw).as_deref(), Some(&[0u8, 7, 255][..]));
+        let android = InvokeBody::Json(serde_json::json!([0, 7, 255]));
+        assert_eq!(body_bytes(&android).as_deref(), Some(&[0u8, 7, 255][..]));
+        for bad in [serde_json::json!([256]), serde_json::json!([-1]), serde_json::json!(["a"]), serde_json::json!({})] {
+            assert!(body_bytes(&InvokeBody::Json(bad)).is_none());
+        }
+    }
+
+    #[test]
+    fn the_android_build_ships_the_certificate_checks_cargo_locked() {
+        let lock = include_str!("../Cargo.lock");
+        let entry = lock.split("name = \"rustls-platform-verifier-android\"\n").nth(1).unwrap();
+        let version = entry.lines().next().unwrap().trim_start_matches("version = ").trim_matches('"');
+        let gradle = include_str!("../gen/android/app/build.gradle.kts");
+        let wanted = format!("implementation(\"org.rustls:rustls-platform-verifier:{version}\")");
+        assert!(gradle.contains(&wanted), "gen/android/app/build.gradle.kts needs {wanted}");
     }
 
     #[test]

@@ -1433,9 +1433,12 @@ dependencies = [
 name = "gladoffice-desktop"
 version = "0.1.0"
 dependencies = [
+ "jni 0.22.4",
  "keyring",
  "libc",
+ "ndk-context",
  "reqwest",
+ "rustls-platform-verifier",
  "serde",
  "serde_json",
  "tauri",
