@@ -126,6 +126,8 @@ async function perform(
         { tabId: a, path: b, ...(format ? { format } : {}) },
         ctx,
       )
+      // without --json stdout stays one JSON value; the answer carries them anyway
+      if (!flagBool(args, 'json')) return saved
       for (const notice of (saved.notices as string[] | undefined) ?? [])
         ctx.warn({ code: 'save_notice', message: notice })
       if (saved.markError)

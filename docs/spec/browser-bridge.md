@@ -212,7 +212,7 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
     `live_document_export { tabId?, format?, path? }` lists the formats without
     `format`, else writes the export. The path's extension must be the delivered
     file's (checked before writing, so a `.docx` never lands in `report.odt`; another
-    format is `format`). The delivery's `notices` stay in the answer (`gladoffice live save` also prints them as `warnings`).
+    format is `format`). The delivery's `notices` stay in the answer (with `--json`, `gladoffice live save` also lists them under `warnings`).
   - The MCP process's `hello.client.name` is the MCP client's name from `initialize`
     (else `gladoffice CLI`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
@@ -394,7 +394,8 @@ To be written by W2a/b/c (names to keep):
 - `live save writes the bytes and marks the tab saved` (W2b)
 - `mcp install registers the native host for each browser` (W2b)
 - `bridge host chunks long messages both ways through the real process` (W2b)
-- `bridge host cleans up stale endpoints and skips a refused one` (W2b)
+- `bridge host cleans up stale endpoints` (W2b)
+- `endpoint choice skips a refused endpoint and removes its files` (W2b)
 - `MCP live tools connect on request and mirror the live catalog` (W2b)
 - `live open sends the file's bytes and live export writes the export` (W2b)
 - `live save refuses a path whose extension is not the delivered file's` (W2b)

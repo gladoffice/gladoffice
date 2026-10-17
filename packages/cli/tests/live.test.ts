@@ -38,6 +38,13 @@ describe('gladoffice live', () => {
     expect(json.detail).toMatchObject({ path: out, marked: true, saved: true, dirty: false })
     expect(json.warnings).toEqual([{ code: 'save_notice', message: 'Comments were kept.' }])
 
+    // without --json stdout is the answer alone, notices included
+    const plain = await run(['live', 'save', 't1', out], { env: app.env })
+    expect(JSON.parse(plain.stdout)).toMatchObject({
+      notices: ['Comments were kept.'],
+      marked: true,
+    })
+
     // another format is a copy: written, and the tab is not marked saved
     const odt = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
     const copy = await run(['live', 'save', 't1', odt, '--format', 'odt', '--json'], {
@@ -140,7 +147,7 @@ describe('gladoffice live', () => {
     })
   })
 
-  it('skips an endpoint whose socket refuses and removes its files', async () => {
+  it('endpoint choice skips a refused endpoint and removes its files', async () => {
     app = await startFakeApp()
     // a newer manifest of a live process (the test runner's parent) with no socket behind it
     const ghost = process.ppid

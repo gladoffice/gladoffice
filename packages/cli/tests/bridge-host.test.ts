@@ -253,7 +253,7 @@ describe('gladoffice bridge-host', () => {
     for (const size of frames) expect(size).toBeLessThanOrEqual(NATIVE_MAX_FRAME_BYTES)
   })
 
-  it('bridge host cleans up stale endpoints and skips a refused one', async () => {
+  it('bridge host cleans up stale endpoints', async () => {
     const home = shortHome()
     const dir = liveDirectory(liveEnv(home))
     // a process that has exited: its pid is free
