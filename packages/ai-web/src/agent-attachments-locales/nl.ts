@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Dit bestandstype kan niet worden bijgevoegd. Voeg tekst-, Word-, Excel-, PowerPoint- of PDF-bestanden toe.',
-  needsOcr: 'Schakel tekstherkenning (OCR) in om afbeeldingen bij te voegen.',
+    'Dit bestandstype kan niet worden bijgevoegd. Voeg tekst-, Word-, Excel-, PowerPoint-, PDF- of afbeeldingsbestanden toe.',
   fileTooLarge: 'Dit bestand is te groot om bij te voegen.',
   totalTooLarge:
     'De bijgevoegde bestanden zijn samen te groot. Verwijder er een en probeer het opnieuw.',

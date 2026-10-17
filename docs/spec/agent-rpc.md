@@ -70,6 +70,32 @@ output opens in the background, a user copy in front`.
   the workspace control's `document_save`, `document_save_as` and `document_export`
   (below; owner decision, 2026-10-16), which run the shell's own save flow.
 
+## Images in tool results
+
+A tool result may carry pictures besides its text: `ToolExecution.images` and
+`AgentToolResult.images` are lists of `AgentImage` (`{ base64, mime }`, raw base64
+without a `data:` prefix). Each editor's `render` tool uses them
+([agent-editors.md](agent-editors.md#render)); any other tool may too.
+
+- **Bounds** (`packages/agent-core/src/images.ts`, `boundToolImages`): PNG, JPEG or
+  WebP only; valid base64; at most 4 images per result, 4 MiB of base64 per image
+  (under Anthropic's 5 MB per-image limit) and 8 MiB per result. Anything else is left
+  out and the output says how many were. `createAgentSurface` applies the bounds before
+  a reply leaves the editor, and the loop applies them again before history.
+- **Size.** Renders default to a long side of at most 1,568 px (the size Anthropic
+  uses without downscaling; OpenAI and Gemini tile it), PNG, or JPEG when PNG is over
+  the per-image budget. A `scale` input (0.25 to 2) multiplies that size.
+- **History.** The conversation keeps the 8 newest tool pictures; an older one is
+  replaced by a note telling the model to render again. In the compaction budget a
+  picture counts 8 KiB (its token cost, not its base64 length), so pictures do not
+  fold the conversation early. Stale-output squashing and
+  the compaction summary request drop tool pictures. Pictures live only in the
+  in-memory conversation: nothing stores a transcript, and the activity rows the dock
+  shows carry the text only.
+- **RPC.** Pictures travel as base64 strings in the ordinary reply. An `execute`
+  reply over 12 MiB (`MAX_REPLY_BYTES`: 8 MiB of pictures plus bounded text) is
+  refused with `invalid` on both ends; other replies keep their own bounds.
+
 `createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the
 contract around a small editor host: selection capture, one active run,
 serialized calls, catalog check, error sanitizing and run bookkeeping. The host
@@ -89,8 +115,8 @@ listener.
 - Request `{ type: 'agent-request', sessionId, requestId, method, args }`, reply
   `{ type: 'agent-response', sessionId, requestId, reply }`. The request ID only
   pairs a reply with its request. Messages for another session, unknown methods,
-  arguments that are not plain JSON objects and payloads over 1 MiB are ignored or
-  answered `invalid`.
+  arguments that are not plain JSON objects, request arguments over 1 MiB and
+  `execute` replies over 12 MiB are ignored or answered `invalid`.
 - A request without a reply fails with `timeout` after 30 seconds. A Docs
   `write_document` call streams for longer: while the writer reports activity the
   workspace calls `extend()`, which restarts the deadline of the pending requests.
@@ -319,6 +345,14 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `agent RPC times out a request the editor never answers`
 - `agent RPC extend keeps a long tool call alive and still times out after activity stops`
 - `agent RPC disposal fails pending requests and ignores late replies`
+- `agent RPC carries tool images and refuses a tool reply over the reply limit`
+- `agent surface bounds the images a tool returns`
+- `a tool result carries its images to the next request`
+- `tool images are bounded: unknown formats, bad base64 and oversize images are left out`
+- `the model is told when images of a result were left out`
+- `the conversation keeps only the newest images`
+- `real-size render pictures do not fill the compaction budget`
+- `the compaction summary request carries no tool images`
 - `agent surface keeps a captured selection after focus moves`
 - `agent surface refuses a second run and tools outside the catalog`
 - `agent surface keeps editor error messages and hides thrown ones`

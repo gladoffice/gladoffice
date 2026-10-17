@@ -171,8 +171,15 @@ in the attachment list the dock shows the model. The surface reads the bytes
 with `AgentHostPort.readAttachment` (the PDF mount passes its host's reader to
 `createPdfAgentSurface`), only for the active run and only with the extensions
 the tool accepts; these tools are left out of the catalog when the host cannot
-read attachments. Pictures reach the registry only while the dock's text
-recognition (OCR) switch is on, as for every attached picture.
+read attachments. Pictures attach whether or not the dock's text recognition (OCR)
+switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
+
+## Render
+
+`render {pages?, scale?}` draws one-based pages (default: the page in view) with
+PDFium as the viewer does, annotations and form fields included, and returns them as
+images. It is a read tool that needs the copy permission, like `pdf_read_pages`. See
+[agent-editors.md](agent-editors.md#render).
 
 ## Protected sources and bounds
 

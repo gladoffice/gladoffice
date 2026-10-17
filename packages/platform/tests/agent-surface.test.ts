@@ -13,6 +13,7 @@ function editor() {
     { tool: { name: 'append', description: 'append', inputSchema: {} }, effect: 'edit' },
     { tool: { name: 'explode', description: 'explode', inputSchema: {} }, effect: 'edit' },
     { tool: { name: 'refuse', description: 'refuse', inputSchema: {} }, effect: 'edit' },
+    { tool: { name: 'render', description: 'render', inputSchema: {} }, effect: 'read' },
   ]
   const surface = createAgentSurface<string>({
     domain: 'text',
@@ -25,6 +26,15 @@ function editor() {
     document: () => doc.lines.join('\n'),
     execute(call, run) {
       if (call.name === 'read') return { output: doc.lines.join('\n'), summary: 'Read' }
+      if (call.name === 'render')
+        return {
+          output: 'Rendered',
+          summary: 'Rendered',
+          images: [
+            { base64: 'QUJD', mime: 'image/png' },
+            { base64: 'QUJD', mime: 'text/html' },
+          ],
+        }
       if (call.name === 'explode') throw new Error('internal detail')
       if (call.name === 'refuse') throw new AgentSurfaceError('invalid', 'Line 9 does not exist.')
       past.push(doc.lines)
@@ -84,11 +94,30 @@ describe('agent surface helper', () => {
       code: 'forbidden',
     })
     const context = await surface.inspect({})
-    expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toEqual(['read'])
+    expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toEqual([
+      'read',
+      'render',
+    ])
     await surface.endRun({ runId: 'r1' })
     expect(await surface.execute({ runId: 'r1', call: call('read') })).toMatchObject({
       ok: false,
       code: 'stale',
+    })
+  })
+
+  it('agent surface bounds the images a tool returns', async () => {
+    const { surface } = editor()
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    // a read tool stays available on a read-only document
+    const result = await surface.execute({ runId: 'r1', call: call('render') })
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        output:
+          'Rendered\n[1 image(s) left out: not PNG, JPEG or WebP, or over the size or count limit]',
+        summary: 'Rendered',
+        images: [{ base64: 'QUJD', mime: 'image/png' }],
+      },
     })
   })
 

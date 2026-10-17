@@ -34,6 +34,8 @@ export interface AreaMetrics {
 }
 
 const FRAME_CLASS = 'sheets-print'
+/** The AI render's own frames, never the print's (docs/spec/sheets-agent.md, Render). */
+const PICTURE_FRAME_CLASS = 'sheets-print-picture'
 const PX_PER_INCH = 96
 const POINTS_PER_INCH = 72
 
@@ -263,8 +265,21 @@ async function load(frame: HTMLIFrameElement, html: string): Promise<Document> {
  */
 export async function preparePrintFrame(request: PrintRequest): Promise<HTMLIFrameElement> {
   removePrintFrame()
+  return layOut(request, FRAME_CLASS)
+}
+
+/**
+ * The pages in a frame of their own, for pictures of them (the AI's render tool): a
+ * print's frame is neither used nor removed. The caller removes the frame when done;
+ * a layout that fails removes it itself.
+ */
+export function preparePictureFrame(request: PrintRequest): Promise<HTMLIFrameElement> {
+  return layOut(request, PICTURE_FRAME_CLASS)
+}
+
+async function layOut(request: PrintRequest, className: string): Promise<HTMLIFrameElement> {
   const frame = document.createElement('iframe')
-  frame.className = FRAME_CLASS
+  frame.className = className
   frame.setAttribute('sandbox', 'allow-modals allow-same-origin')
   frame.setAttribute('aria-hidden', 'true')
   frame.tabIndex = -1
@@ -274,18 +289,23 @@ export async function preparePrintFrame(request: PrintRequest): Promise<HTMLIFra
     `position:fixed;left:0;top:0;width:${width}px;height:100px;border:0;` +
     'visibility:hidden;pointer-events:none'
   document.body.append(frame)
-  const { HOSTED } = await import('@gladoffice/fonts')
-  const families = gladofficeFamilies(request.html, HOSTED)
-  const rules = await fontFaceRules(families)
-  // the rules travel to the pages document with the source's head
-  const html = rules
-    ? request.html.replace(/<\/head>/i, `<style data-gladoffice-fonts>${rules}</style></head>`)
-    : request.html
-  const source = await load(frame, html)
-  await loadFrameFonts(source, families)
-  const pages = await load(frame, buildPrintPages(source, request))
-  await loadFrameFonts(pages, families)
-  return frame
+  try {
+    const { HOSTED } = await import('@gladoffice/fonts')
+    const families = gladofficeFamilies(request.html, HOSTED)
+    const rules = await fontFaceRules(families)
+    // the rules travel to the pages document with the source's head
+    const html = rules
+      ? request.html.replace(/<\/head>/i, `<style data-gladoffice-fonts>${rules}</style></head>`)
+      : request.html
+    const source = await load(frame, html)
+    await loadFrameFonts(source, families)
+    const pages = await load(frame, buildPrintPages(source, request))
+    await loadFrameFonts(pages, families)
+    return frame
+  } catch (error) {
+    if (className !== FRAME_CLASS) frame.remove()
+    throw error
+  }
 }
 
 export function removePrintFrame(): void {

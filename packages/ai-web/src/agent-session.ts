@@ -545,8 +545,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                       const index = rows.findIndex(
                         (row) => row.call.id === call.id && !row.execution,
                       )
-                      if (index >= 0)
-                        rows[index] = { call: clone(call), execution: clone(execution) }
+                      // the activity row shows text; pictures stay in model history only
+                      const { images: _images, ...shown } = execution
+                      if (index >= 0) rows[index] = { call: clone(call), execution: clone(shown) }
                       state.tools = rows
                       notify()
                     },

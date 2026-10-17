@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'इस प्रकार की फ़ाइल संलग्न नहीं की जा सकती। टेक्स्ट, Word, Excel, PowerPoint या PDF फ़ाइलें संलग्न करें।',
-  needsOcr: 'छवियाँ संलग्न करने के लिए टेक्स्ट पहचान (OCR) चालू करें।',
+    'इस प्रकार की फ़ाइल संलग्न नहीं की जा सकती। टेक्स्ट, Word, Excel, PowerPoint, PDF या छवि फ़ाइलें संलग्न करें।',
   fileTooLarge: 'यह फ़ाइल संलग्न करने के लिए बहुत बड़ी है।',
   totalTooLarge: 'संलग्न फ़ाइलें कुल मिलाकर बहुत बड़ी हैं। एक हटाएँ और फिर कोशिश करें।',
   tooMany: 'बहुत ज़्यादा फ़ाइलें संलग्न हैं। एक हटाएँ और फिर कोशिश करें।',

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { IMAGE_DROPPED_NOTE, MAX_HISTORY_IMAGES, boundToolImages, imagesLeftOut } from './images'
 import type { AgentSkill, ExecutedToolCall } from './skill'
 import type {
   AgentImage,
@@ -364,10 +365,18 @@ function utf8Size(s: string): number {
   return n
 }
 
+/** The bytes one tool-result picture counts for in the compaction budget. */
+const TOOL_IMAGE_WEIGHT = 8 * 1024
+
 /** Approximate byte cost of one message (text + tool inputs/outputs + image base64) */
 function messageSize(m: AgentMessage): number {
   if (m.role === 'tool') {
-    return m.results.reduce((n, r) => n + utf8Size(r.output) + 40, 0)
+    // A picture is weighed by what it costs the model (about 1.6k tokens at the render
+    // size), not by its base64 length: the image cap governs pictures, not the byte budget
+    return m.results.reduce(
+      (n, r) => n + utf8Size(r.output) + 40 + (r.images?.length ?? 0) * TOOL_IMAGE_WEIGHT,
+      0,
+    )
   }
   let n = utf8Size(m.text)
   if (m.role === 'user' && m.images) {
@@ -383,6 +392,35 @@ function messageSize(m: AgentMessage): number {
     }
   }
   return n
+}
+
+/** A tool result without its pictures, saying so to the model. */
+function withoutImages(r: AgentToolResult): AgentToolResult {
+  if (!r.images?.length) return r
+  const { images: _images, ...rest } = r
+  return { ...rest, output: `${r.output}\n${IMAGE_DROPPED_NOTE}` }
+}
+
+/**
+ * Keep the newest MAX_HISTORY_IMAGES tool-result pictures; older ones leave the
+ * conversation (each resent picture costs the full image tokens on every turn).
+ */
+function capHistoryImages(messages: AgentMessage[]): void {
+  let kept = 0
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!
+    if (m.role !== 'tool' || !m.results.some((r) => r.images?.length)) continue
+    const results = m.results.map((r) => {
+      const count = r.images?.length ?? 0
+      if (!count) return r
+      if (kept + count <= MAX_HISTORY_IMAGES) {
+        kept += count
+        return r
+      }
+      return withoutImages(r)
+    })
+    if (results.some((r, index) => r !== m.results[index])) m.results = results
+  }
 }
 
 function historySize(messages: readonly AgentMessage[]): number {
@@ -665,7 +703,7 @@ export class AgentLoop<TSnapshot = unknown> {
       if (m.role === 'tool') {
         return {
           role: 'tool' as const,
-          results: m.results.map((r) => ({
+          results: m.results.map(({ images: _images, ...r }) => ({
             ...r,
             output: r.output.slice(0, SUMMARIZE_TOOL_OUTPUT_MAX),
           })),
@@ -733,14 +771,16 @@ export class AgentLoop<TSnapshot = unknown> {
       if (m.role !== 'tool') continue
       recent++
       if (recent <= STALE_TOOL_KEEP_RECENT) continue
-      m.results = m.results.map((r) =>
-        r.output.length > STALE_TOOL_OUTPUT_MAX
-          ? {
-              ...r,
-              output: `${r.output.slice(0, STALE_TOOL_OUTPUT_MAX)}\n…(output truncated: too long)`,
-            }
-          : r,
-      )
+      m.results = m.results.map((r) => {
+        const text =
+          r.output.length > STALE_TOOL_OUTPUT_MAX
+            ? {
+                ...r,
+                output: `${r.output.slice(0, STALE_TOOL_OUTPUT_MAX)}\n…(output truncated: too long)`,
+              }
+            : r
+        return withoutImages(text)
+      })
     }
   }
 
@@ -1073,11 +1113,13 @@ export class AgentLoop<TSnapshot = unknown> {
         this.mutationSeen = true
         turnMutated = true
       }
+      const { images, omitted } = boundToolImages(execution.images)
       results.push({
         id: call.id,
         name: call.name,
-        output: execution.output,
+        output: omitted ? `${execution.output}\n${imagesLeftOut(omitted)}` : execution.output,
         isError: execution.isError,
+        ...(images.length ? { images } : {}),
       })
       events?.onToolExecuted?.({
         call,
@@ -1086,6 +1128,7 @@ export class AgentLoop<TSnapshot = unknown> {
       })
     }
     this.history.push({ role: 'tool', results })
+    capHistoryImages(this.history)
     if (executedInTurn) this.inputParseFails = 0
     else if (unusableInTurn) this.inputParseFails++
 
@@ -1128,7 +1171,7 @@ export class AgentLoop<TSnapshot = unknown> {
     const turnSig = JSON.stringify([
       this.turnText,
       toolCalls.map(({ name, input }) => [name, input]),
-      results.map((r) => r.output),
+      results.map((r) => [r.output, r.images?.map((img) => img.base64.length)]),
     ])
     if (turnSig === this.lastTurnSig && !turnMutated) {
       if (++this.identicalTurns >= MAX_IDENTICAL_TURNS) {

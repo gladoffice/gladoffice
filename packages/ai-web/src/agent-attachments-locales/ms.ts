@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Jenis fail ini tidak boleh dilampirkan. Lampirkan fail teks, Word, Excel, PowerPoint atau PDF.',
-  needsOcr: 'Hidupkan pengecaman teks (OCR) untuk melampirkan imej.',
+    'Jenis fail ini tidak boleh dilampirkan. Lampirkan fail teks, Word, Excel, PowerPoint, PDF atau imej.',
   fileTooLarge: 'Fail ini terlalu besar untuk dilampirkan.',
   totalTooLarge:
     'Jumlah saiz fail yang dilampirkan terlalu besar. Alih keluar satu fail dan cuba lagi.',

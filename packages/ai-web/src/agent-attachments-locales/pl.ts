@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Tego typu pliku nie można dołączyć. Dołącz pliki tekstowe, Word, Excel, PowerPoint lub PDF.',
-  needsOcr: 'Włącz rozpoznawanie tekstu (OCR), aby dołączać obrazy.',
+    'Tego typu pliku nie można dołączyć. Dołącz pliki tekstowe, Word, Excel, PowerPoint, PDF lub obrazy.',
   fileTooLarge: 'Ten plik jest zbyt duży, aby go dołączyć.',
   totalTooLarge: 'Dołączone pliki są razem zbyt duże. Usuń jeden i spróbuj ponownie.',
   tooMany: 'Dołączono zbyt wiele plików. Usuń jeden i spróbuj ponownie.',

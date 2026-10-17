@@ -11,6 +11,16 @@ export type {
   ToolDisplay,
   ToolExecution,
 } from './types'
+export {
+  IMAGE_DROPPED_NOTE,
+  MAX_HISTORY_IMAGES,
+  MAX_TOOL_IMAGES,
+  MAX_TOOL_IMAGE_BASE64,
+  MAX_TOOL_IMAGES_BASE64,
+  TOOL_IMAGE_MIMES,
+  boundToolImages,
+  imagesLeftOut,
+} from './images'
 export { composeSkills } from './skill'
 export type { AgentSkill, ExecutedToolCall } from './skill'
 export {

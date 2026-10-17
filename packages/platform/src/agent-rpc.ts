@@ -37,6 +37,15 @@ export interface AgentRpcResponse {
 }
 
 const MAX_BYTES = 1024 * 1024
+/**
+ * A tool call's reply carries its pictures (a render: at most 8 MiB of base64,
+ * agent-core `MAX_TOOL_IMAGES_BASE64`) besides bounded text; a larger `execute` reply
+ * is refused. Other replies keep their own bounds.
+ */
+export const MAX_REPLY_BYTES = 12 * 1024 * 1024
+/** Whether a reply to `method` is within its bound. */
+const replyFits = (method: string, reply: unknown) =>
+  method !== 'execute' || fits(reply, MAX_REPLY_BYTES)
 const CODES: readonly AgentErrorCode[] = [
   'invalid',
   'unsupported',
@@ -59,16 +68,20 @@ const record = (value: unknown): value is Record<string, unknown> => {
 }
 const id = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256
-/** A plain JSON object of at most 1 MiB. */
-function plain(value: unknown): value is Record<string, unknown> {
-  if (!record(value)) return false
+/** Whether `value` encodes as JSON within `max` UTF-8 bytes. */
+function fits(value: unknown, max: number): boolean {
   try {
     const encoded = JSON.stringify(value)
-    return encoded.length <= MAX_BYTES && new TextEncoder().encode(encoded).length <= MAX_BYTES
+    return encoded.length <= max && new TextEncoder().encode(encoded).length <= max
   } catch {
     return false
   }
 }
+/** A plain JSON object of at most 1 MiB. */
+function plain(value: unknown): value is Record<string, unknown> {
+  return record(value) && fits(value, MAX_BYTES)
+}
+const TOO_LARGE = 'The editor reply is too large.'
 function validReply(value: unknown): value is Reply<unknown> {
   if (!record(value) || typeof value.ok !== 'boolean') return false
   if (value.ok) return 'value' in value
@@ -100,7 +113,11 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
   let disposed = false
   const pending = new Map<
     string,
-    { resolve(reply: Reply<unknown>): void; timer: ReturnType<typeof setTimeout> }
+    {
+      method: AgentRpcMethod
+      resolve(reply: Reply<unknown>): void
+      timer: ReturnType<typeof setTimeout>
+    }
   >()
   const settle = (requestId: string, reply: Reply<unknown>) => {
     const entry = pending.get(requestId)
@@ -120,6 +137,7 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     const requestId = `${prefix}:${++sequence}`
     return new Promise<Reply<T>>((resolve) => {
       pending.set(requestId, {
+        method,
         resolve: resolve as (reply: Reply<unknown>) => void,
         timer: deadline(requestId),
       })
@@ -163,11 +181,14 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     receive(message) {
       if (!record(message) || message.type !== 'agent-response') return false
       if (message.sessionId !== options.sessionId || !id(message.requestId)) return true
+      const method = pending.get(message.requestId)?.method
       settle(
         message.requestId,
-        validReply(message.reply)
-          ? structuredClone(message.reply)
-          : failure('invalid', 'The editor returned an invalid reply.'),
+        !validReply(message.reply)
+          ? failure('invalid', 'The editor returned an invalid reply.')
+          : method && !replyFits(method, message.reply)
+            ? failure('invalid', TOO_LARGE)
+            : structuredClone(message.reply),
       )
       return true
     },
@@ -230,7 +251,8 @@ export function createAgentRpcServer(options: AgentRpcServerOptions): AgentRpcSe
     if (!target || !handler) return failure('unsupported', 'This editor cannot do that.')
     try {
       const reply = await handler.call(target, structuredClone(message.args))
-      return validReply(reply) ? structuredClone(reply) : failure('invalid', GENERIC)
+      if (!validReply(reply)) return failure('invalid', GENERIC)
+      return replyFits(method, reply) ? structuredClone(reply) : failure('invalid', TOO_LARGE)
     } catch {
       return failure('invalid', GENERIC)
     }

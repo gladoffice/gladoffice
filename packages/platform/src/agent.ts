@@ -8,6 +8,7 @@ import type {
 import type { OfficeFile, SaveFormat } from './types'
 
 export type {
+  AgentImage,
   AgentToolDef,
   AgentToolCall,
   ToolExecution,

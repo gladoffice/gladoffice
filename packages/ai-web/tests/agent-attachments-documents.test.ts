@@ -135,8 +135,8 @@ describe('document attachments', () => {
     expect(fetch).not.toHaveBeenCalled()
 
     const png = new File([smokePng()], 'scan.png', { type: 'image/png' })
-    expect(codeOf(() => registry.register([png]))).toBe('needsOcr')
-    expect(createAgentAttachmentRegistry('session', { ocr: ocrOn }).register([png])).toHaveLength(1)
+    // pictures register with OCR off too: the model sees them as images
+    expect(registry.register([png])).toMatchObject([{ name: 'scan.png', picture: true }])
     for (const name of ['old.doc', 'old.ppt', 'notes.odt', 'archive.zip', 'deck.odp'])
       expect(
         codeOf(() => registry.register([new File(['x'], name)])),
