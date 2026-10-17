@@ -17,6 +17,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { launcherPath, mcpLaunchFor, type McpLaunch } from '../launch'
+import { hostStatus, installHost, uninstallHost, type HostRow } from '../native-host'
 
 const SUBCOMMANDS = ['install', 'uninstall', 'list']
 
@@ -227,7 +228,49 @@ function list(ctx: CommandContext) {
           .map((a) => `${a.agent} ${a.status}`)
           .join(', ')}`
       : 'no coding agent detected on this machine',
-    detail: { launcher: bin, launch, agents },
+    detail: { launcher: bin, launch, agents, browsers: hostStatus(hostOptions(ctx)) },
+  }
+}
+
+function hostOptions(ctx: CommandContext) {
+  return { platform: process.platform, env: ctx.env, home: home(ctx.env) }
+}
+
+/**
+ * The browser bridge's native host follows the MCP registration: `install` (re)writes it
+ * for every browser found; `uninstall` removes it once no agent has gladoffice registered.
+ */
+function nativeHost(
+  verb: 'install' | 'uninstall',
+  launch: McpLaunch,
+  ctx: CommandContext,
+  warnings: Warning[],
+): { launcher: string; browsers: HostRow[] } | { kept: true; browsers: HostRow[] } | undefined {
+  try {
+    if (verb === 'install') {
+      const cli = launcherPath()
+      if (cli.includes('/_npx/') || cli.includes('\\_npx\\'))
+        warnings.push({
+          code: 'temporary_install',
+          message: 'the browser bridge host points into the npx cache, which can be cleared',
+          suggestion:
+            'install gladoffice globally (npm install -g gladoffice) and run mcp install again',
+        })
+      return installHost({ ...hostOptions(ctx), node: process.execPath, cli })
+    }
+    const stillUsed = mcpAgentIds().some((id) => {
+      const file = mcpConfigFile(id, { env: ctx.env, home: home(ctx.env) })
+      const status = file ? readMcpEntry(id, file, launch).status : 'absent'
+      return status === 'registered' || status === 'stale'
+    })
+    if (stillUsed) return { kept: true, browsers: hostStatus(hostOptions(ctx)) }
+    return uninstallHost(hostOptions(ctx))
+  } catch (error) {
+    warnings.push({
+      code: 'native_host_failed',
+      message: `the browser bridge host could not be ${verb === 'install' ? 'registered' : 'removed'}: ${(error as Error).message}`,
+    })
+    return undefined
   }
 }
 
@@ -361,6 +404,7 @@ function edit(
       { reason: 'output_exists', suggestion: r.status === 'occupied' ? forceHint : manualHint },
     )
   }
+  const host = nativeHost(verb, launch, ctx, warnings)
   const changed = rows.filter(
     (r) => r.status === 'installed' || r.status === 'updated' || r.status === 'removed',
   )
@@ -387,6 +431,6 @@ function edit(
   return {
     summary,
     ...(warnings.length ? { warnings } : {}),
-    detail: { launcher: bin, launch, agents: rows },
+    detail: { launcher: bin, launch, agents: rows, ...(host ? { native_host: host } : {}) },
   }
 }
