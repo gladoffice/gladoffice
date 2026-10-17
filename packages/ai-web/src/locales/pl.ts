@@ -98,4 +98,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Wpisz swój klucz API TypeSafe dla Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
+  instructionsNoteApp:
+    'Stałe instrukcje, których AI przestrzega w jednym edytorze, na przykład formaty liczb lub zasady marki. Są zapisywane w GladOffice na tym urządzeniu i wysyłane z każdym żądaniem z tego edytora.',
+  instructionsSavedApp: 'Zapisano na tym urządzeniu.',
+  rememberMobile: 'Zapamiętaj moje klucze na tym urządzeniu',
+  rememberNoteMobile:
+    'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu GladOffice. Zaznaczone: przechowywany w bezpiecznym magazynie tego urządzenia (Android Keystore lub iOS Keychain), dopóki go nie zapomnisz. Nigdy nie używaj wspólnego klucza.',
+  storageUnavailableMobile:
+    'Bezpieczny magazyn na tym urządzeniu jest niedostępny. Klucze nadal mogą być używane w pamięci.',
+  savedRememberedMobile:
+    'Zapisano w bezpiecznym magazynie tego urządzenia. Nie wysłano żadnego żądania sieciowego.',
+  sessionNotStoredMobile:
+    'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać na tym urządzeniu i wrócić po ponownym uruchomieniu. Aby go usunąć, wyczyść dane aplikacji GladOffice w ustawieniach urządzenia.',
+  forgetPartialMobile:
+    'Klucz jest na razie wyłączony, ale wcześniej zapisany klucz może pozostać na tym urządzeniu. Aby go usunąć, wyczyść dane aplikacji GladOffice w ustawieniach urządzenia.',
+  forgetFailedMobile:
+    'Nie udało się wyczyścić bezpiecznego magazynu na tym urządzeniu. Wyczyść dane aplikacji GladOffice w ustawieniach urządzenia.',
+  help_customMobile:
+    'Używaj zaufanego punktu końcowego. Musi obsługiwać POST /chat/completions. Aplikacja sama wysyła żądania, więc CORS nie ma zastosowania. HTTP jest dozwolone tylko dla localhost lub 127.0.0.1.',
 } satisfies AiPanelStrings

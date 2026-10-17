@@ -95,4 +95,21 @@ export default {
   error_decisionsKeyTypeSafe: 'أدخل مفتاح API الخاص بك لدى TypeSafe لاستخدام Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'رفض TypeSafe المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
+  instructionsNoteApp:
+    'تعليمات دائمة يتبعها الذكاء الاصطناعي في محرر واحد، مثل تنسيقات الأرقام أو قواعد العلامة التجارية. تُخزَّن في GladOffice على هذا الجهاز وتُرسل مع كل طلب من ذلك المحرر.',
+  instructionsSavedApp: 'تم الحفظ على هذا الجهاز.',
+  rememberMobile: 'تذكّر مفاتيحي على هذا الجهاز',
+  rememberNoteMobile:
+    'غير محدد: في الذاكرة فقط، ويُمسح عند إغلاق GladOffice. محدد: تُخزَّن في التخزين الآمن لهذا الجهاز (Android Keystore أو iOS Keychain) حتى تنساها. لا تستخدم مفتاحًا مشتركًا أبدًا.',
+  storageUnavailableMobile:
+    'التخزين الآمن على هذا الجهاز غير متاح. لا يزال من الممكن استخدام المفاتيح في الذاكرة.',
+  savedRememberedMobile: 'تم الحفظ في التخزين الآمن لهذا الجهاز. لم يُرسَل أي طلب شبكة.',
+  sessionNotStoredMobile:
+    'جاهز لهذه الجلسة. لم يُخزَّن المفتاح الجديد، لكن قد يبقى مفتاح محفوظ سابقًا على هذا الجهاز ويعود بعد إعادة التشغيل. امسح بيانات تخزين GladOffice في إعدادات جهازك لحذفه.',
+  forgetPartialMobile:
+    'تم تعطيل المفتاح حاليًا، لكن قد يبقى مفتاح محفوظ سابقًا على هذا الجهاز. امسح بيانات تخزين GladOffice في إعدادات جهازك لحذفه.',
+  forgetFailedMobile:
+    'تعذّر مسح التخزين الآمن على هذا الجهاز. امسح بيانات تخزين GladOffice في إعدادات جهازك.',
+  help_customMobile:
+    'استخدم نقطة نهاية تثق بها. يجب أن تدعم POST /chat/completions. يرسل التطبيق الطلبات بنفسه، لذا لا ينطبق CORS. لا يُسمح بـ HTTP إلا لـ localhost أو 127.0.0.1.',
 } satisfies AiPanelStrings

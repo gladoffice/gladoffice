@@ -97,4 +97,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Hãy nhập khóa API TypeSafe của bạn cho Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
+  instructionsNoteApp:
+    'Hướng dẫn cố định mà AI tuân theo trong một trình chỉnh sửa, như định dạng số hoặc quy tắc thương hiệu. Chúng được lưu trong GladOffice trên thiết bị này và gửi kèm mọi yêu cầu từ trình chỉnh sửa đó.',
+  instructionsSavedApp: 'Đã lưu trên thiết bị này.',
+  rememberMobile: 'Ghi nhớ khóa của tôi trên thiết bị này',
+  rememberNoteMobile:
+    'Không chọn: chỉ trong bộ nhớ, bị xóa khi đóng GladOffice. Có chọn: lưu trong kho lưu trữ an toàn của thiết bị này (Android Keystore hoặc iOS Keychain) cho đến khi bạn xóa khóa. Đừng bao giờ dùng khóa dùng chung.',
+  storageUnavailableMobile:
+    'Không dùng được kho lưu trữ an toàn trên thiết bị này. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
+  savedRememberedMobile:
+    'Đã lưu trong kho lưu trữ an toàn của thiết bị này. Không có yêu cầu mạng nào được gửi.',
+  sessionNotStoredMobile:
+    'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trên thiết bị này và xuất hiện lại sau khi khởi động lại. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị để gỡ bỏ.',
+  forgetPartialMobile:
+    'Khóa tạm thời đã bị tắt, nhưng khóa đã lưu trước đó có thể vẫn còn trên thiết bị này. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị để gỡ bỏ.',
+  forgetFailedMobile:
+    'Không xóa được kho lưu trữ an toàn trên thiết bị này. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị.',
+  help_customMobile:
+    'Hãy dùng điểm cuối bạn tin cậy. Điểm cuối phải hỗ trợ POST /chat/completions. Ứng dụng tự gửi yêu cầu nên CORS không áp dụng. HTTP chỉ được phép cho localhost hoặc 127.0.0.1.',
 } satisfies AiPanelStrings

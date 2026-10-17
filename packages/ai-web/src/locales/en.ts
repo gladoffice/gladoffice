@@ -96,6 +96,26 @@ export const en = {
   error_decisionsKeyTypeSafe: 'Enter your TypeSafe API key for Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe rejected the key for Jev decisions. Check the key in AI settings.',
+  // The desktop and mobile apps keep the Instructions in the app, not in a browser.
+  instructionsNoteApp:
+    'Standing instructions the AI follows in one editor, such as number formats or brand rules. They are stored in GladOffice on this device and sent with every request from that editor.',
+  instructionsSavedApp: 'Saved on this device.',
+  // The mobile app: keys in the device's secure storage (the Android Keystore, the iOS
+  // Keychain), requests sent by the app (no CORS).
+  rememberMobile: 'Remember my keys on this device',
+  rememberNoteMobile:
+    'Unchecked: memory only, cleared when GladOffice closes. Checked: kept in this device’s secure storage (the Android Keystore or the iOS Keychain) until forgotten. Never use a shared key.',
+  storageUnavailableMobile:
+    'Secure storage on this device is unavailable. Keys can still be used in memory.',
+  savedRememberedMobile: 'Saved in this device’s secure storage. No network request was made.',
+  sessionNotStoredMobile:
+    'Ready for this session. The new key was not stored, but a previously saved key may remain on this device and return after a restart. Clear GladOffice’s storage in your device settings to delete it.',
+  forgetPartialMobile:
+    'The key is disabled for now, but a previously saved key may remain on this device. Clear GladOffice’s storage in your device settings to delete it.',
+  forgetFailedMobile:
+    'Secure storage on this device could not be cleared. Clear GladOffice’s storage in your device settings.',
+  help_customMobile:
+    'Use an endpoint you trust. It must support POST /chat/completions. The app sends requests itself, so CORS does not apply. HTTP is allowed only for localhost or 127.0.0.1.',
 }
 
 export type AiPanelKey = keyof typeof en

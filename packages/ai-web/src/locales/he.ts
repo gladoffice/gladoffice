@@ -94,4 +94,21 @@ export default {
   error_decisionsKeyTypeSafe: 'יש להזין את מפתח ה-API שלך ב-TypeSafe לשימוש ב-Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
+  instructionsNoteApp:
+    'הוראות קבועות שה-AI ממלא בעורך אחד, כמו תבניות מספרים או כללי מותג. הן נשמרות ב-GladOffice במכשיר הזה ונשלחות עם כל בקשה מהעורך הזה.',
+  instructionsSavedApp: 'נשמר במכשיר הזה.',
+  rememberMobile: 'לזכור את המפתחות שלי במכשיר הזה',
+  rememberNoteMobile:
+    'לא מסומן: בזיכרון בלבד, נמחק כש-GladOffice נסגר. מסומן: נשמר באחסון המאובטח של המכשיר הזה (Android Keystore או iOS Keychain) עד שתשכח אותו. לעולם אין להשתמש במפתח משותף.',
+  storageUnavailableMobile:
+    'האחסון המאובטח במכשיר הזה אינו זמין. עדיין אפשר להשתמש במפתחות בזיכרון.',
+  savedRememberedMobile: 'נשמר באחסון המאובטח של המכשיר הזה. לא נשלחה שום בקשת רשת.',
+  sessionNotStoredMobile:
+    'מוכן להפעלה הזו. המפתח החדש לא נשמר, אבל מפתח שנשמר קודם עשוי להישאר במכשיר הזה ולחזור אחרי הפעלה מחדש. כדי להסיר אותו, יש לנקות את האחסון של GladOffice בהגדרות המכשיר.',
+  forgetPartialMobile:
+    'המפתח מושבת לעת עתה, אבל מפתח שנשמר קודם עשוי להישאר במכשיר הזה. כדי להסיר אותו, יש לנקות את האחסון של GladOffice בהגדרות המכשיר.',
+  forgetFailedMobile:
+    'לא ניתן לנקות את האחסון המאובטח במכשיר הזה. יש לנקות את האחסון של GladOffice בהגדרות המכשיר.',
+  help_customMobile:
+    'יש להשתמש בנקודת קצה מהימנה. היא חייבת לתמוך ב-POST /chat/completions. האפליקציה שולחת את הבקשות בעצמה, ולכן CORS אינו חל. ‏HTTP מותר רק עבור localhost או 127.0.0.1.',
 } satisfies AiPanelStrings

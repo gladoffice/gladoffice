@@ -98,4 +98,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Inserisci la tua chiave API di TypeSafe per Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe ha rifiutato la chiave per le decisioni di Jev. Controlla la chiave nelle impostazioni di AI.',
+  instructionsNoteApp:
+    'Istruzioni permanenti che l’AI segue in un editor, come formati dei numeri o regole del marchio. Sono salvate in GladOffice su questo dispositivo e inviate con ogni richiesta da quell’editor.',
+  instructionsSavedApp: 'Salvate su questo dispositivo.',
+  rememberMobile: 'Ricorda le mie chiavi su questo dispositivo',
+  rememberNoteMobile:
+    'Non selezionato: solo in memoria, cancellata alla chiusura di GladOffice. Selezionato: salvata nell’archivio sicuro di questo dispositivo (Android Keystore o iOS Keychain) finché non la dimentichi. Non usare mai una chiave condivisa.',
+  storageUnavailableMobile:
+    'L’archivio sicuro di questo dispositivo non è disponibile. Le chiavi possono comunque essere usate in memoria.',
+  savedRememberedMobile:
+    'Salvata nell’archivio sicuro di questo dispositivo. Non è stata fatta alcuna richiesta di rete.',
+  sessionNotStoredMobile:
+    'Pronta per questa sessione. La nuova chiave non è stata salvata, ma una chiave salvata in precedenza potrebbe restare su questo dispositivo e tornare dopo il riavvio. Cancella l’archiviazione di GladOffice nelle impostazioni del dispositivo per rimuoverla.',
+  forgetPartialMobile:
+    'La chiave è disattivata per ora, ma una chiave salvata in precedenza potrebbe restare su questo dispositivo. Cancella l’archiviazione di GladOffice nelle impostazioni del dispositivo per rimuoverla.',
+  forgetFailedMobile:
+    'Impossibile cancellare l’archivio sicuro di questo dispositivo. Cancella l’archiviazione di GladOffice nelle impostazioni del dispositivo.',
+  help_customMobile:
+    'Usa un endpoint di cui ti fidi. Deve supportare POST /chat/completions. L’app invia le richieste da sé, quindi CORS non si applica. HTTP è consentito solo per localhost o 127.0.0.1.',
 } satisfies AiPanelStrings

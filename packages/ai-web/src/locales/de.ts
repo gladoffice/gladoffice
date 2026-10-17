@@ -98,4 +98,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Geben Sie Ihren TypeSafe-API-Schlüssel für Jev ein.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
+  instructionsNoteApp:
+    'Dauerhafte Anweisungen, denen die KI in einem Editor folgt, etwa Zahlenformate oder Markenregeln. Sie werden in GladOffice auf diesem Gerät gespeichert und mit jeder Anfrage aus diesem Editor gesendet.',
+  instructionsSavedApp: 'Auf diesem Gerät gespeichert.',
+  rememberMobile: 'Schlüssel auf diesem Gerät merken',
+  rememberNoteMobile:
+    'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen von GladOffice. Aktiviert: im sicheren Speicher dieses Geräts gespeichert (Android Keystore oder iOS Keychain), bis Sie den Schlüssel löschen. Verwenden Sie niemals einen gemeinsam genutzten Schlüssel.',
+  storageUnavailableMobile:
+    'Der sichere Speicher dieses Geräts ist nicht verfügbar. Schlüssel können weiterhin im Arbeitsspeicher verwendet werden.',
+  savedRememberedMobile:
+    'Im sicheren Speicher dieses Geräts gespeichert. Es wurde keine Netzwerkanfrage gesendet.',
+  sessionNotStoredMobile:
+    'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann auf diesem Gerät verbleiben und nach einem Neustart zurückkehren. Löschen Sie den Speicher von GladOffice in den Geräteeinstellungen, um ihn zu entfernen.',
+  forgetPartialMobile:
+    'Der Schlüssel ist vorerst deaktiviert, aber ein früher gespeicherter Schlüssel kann auf diesem Gerät verbleiben. Löschen Sie den Speicher von GladOffice in den Geräteeinstellungen, um ihn zu entfernen.',
+  forgetFailedMobile:
+    'Der sichere Speicher dieses Geräts konnte nicht geleert werden. Löschen Sie den Speicher von GladOffice in den Geräteeinstellungen.',
+  help_customMobile:
+    'Verwenden Sie einen vertrauenswürdigen Endpunkt. Er muss POST /chat/completions unterstützen. Die App sendet Anfragen selbst, daher gilt CORS nicht. HTTP ist nur für localhost oder 127.0.0.1 erlaubt.',
 } satisfies AiPanelStrings

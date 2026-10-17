@@ -90,4 +90,19 @@ export default {
     '只有步骤需要决策时，才会使用此密钥向api.typesafe.ai发送请求。密钥遵循上方的“记住密钥”设置。',
   error_decisionsKeyTypeSafe: '请输入用于Jev的TypeSafe API密钥。',
   error_decisionsKeyRejectedTypeSafe: 'TypeSafe拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
+  instructionsNoteApp:
+    '在某个编辑器中AI始终遵循的指令，例如数字格式或品牌规范。它们保存在此设备上的GladOffice中，并随该编辑器的每次请求一起发送。',
+  instructionsSavedApp: '已保存在此设备上。',
+  rememberMobile: '在此设备上记住我的密钥',
+  rememberNoteMobile:
+    '不勾选：仅保存在内存中，关闭GladOffice即清除。勾选：保存在此设备的安全存储（Android Keystore或iOS Keychain）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
+  storageUnavailableMobile: '此设备的安全存储不可用。密钥仍可仅在内存中使用。',
+  savedRememberedMobile: '已保存在此设备的安全存储中。没有发出任何网络请求。',
+  sessionNotStoredMobile:
+    '本次会话可用。新密钥未被保存，但之前保存的密钥可能仍留在此设备上，并在重启后恢复。要删除它，请在设备设置中清除GladOffice的存储空间。',
+  forgetPartialMobile:
+    '该密钥暂时已停用，但之前保存的密钥可能仍留在此设备上。要删除它，请在设备设置中清除GladOffice的存储空间。',
+  forgetFailedMobile: '无法清除此设备的安全存储。请在设备设置中清除GladOffice的存储空间。',
+  help_customMobile:
+    '请使用你信任的端点。它必须支持POST /chat/completions。应用会自行发送请求，因此不受CORS限制。HTTP仅允许用于localhost或127.0.0.1。',
 } satisfies AiPanelStrings

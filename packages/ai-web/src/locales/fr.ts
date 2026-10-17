@@ -99,4 +99,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Saisissez votre clé d’API TypeSafe pour Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
+  instructionsNoteApp:
+    'Instructions permanentes que l’IA suit dans un éditeur, comme les formats de nombres ou les règles de marque. Elles sont conservées dans GladOffice sur cet appareil et envoyées avec chaque demande de cet éditeur.',
+  instructionsSavedApp: 'Enregistré sur cet appareil.',
+  rememberMobile: 'Mémoriser mes clés sur cet appareil',
+  rememberNoteMobile:
+    'Décoché : en mémoire uniquement, effacée à la fermeture de GladOffice. Coché : stockée dans le stockage sécurisé de cet appareil (Android Keystore ou iOS Keychain) jusqu’à ce que vous l’oubliiez. N’utilisez jamais une clé partagée.',
+  storageUnavailableMobile:
+    'Le stockage sécurisé de cet appareil n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
+  savedRememberedMobile:
+    'Enregistré dans le stockage sécurisé de cet appareil. Aucune requête réseau n’a été effectuée.',
+  sessionNotStoredMobile:
+    'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester sur cet appareil et revenir après un redémarrage. Effacez le stockage de GladOffice dans les réglages de l’appareil pour la supprimer.',
+  forgetPartialMobile:
+    'La clé est désactivée pour l’instant, mais une clé enregistrée précédemment peut rester sur cet appareil. Effacez le stockage de GladOffice dans les réglages de l’appareil pour la supprimer.',
+  forgetFailedMobile:
+    'Le stockage sécurisé de cet appareil n’a pas pu être effacé. Effacez le stockage de GladOffice dans les réglages de l’appareil.',
+  help_customMobile:
+    'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions. L’application envoie elle-même les requêtes, donc CORS ne s’applique pas. HTTP n’est autorisé que pour localhost ou 127.0.0.1.',
 } satisfies AiPanelStrings

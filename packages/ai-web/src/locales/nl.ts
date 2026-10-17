@@ -97,4 +97,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Voer je TypeSafe-API-sleutel voor Jev in.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
+  instructionsNoteApp:
+    'Vaste instructies die de AI volgt in één editor, zoals getalnotaties of merkregels. Ze worden in GladOffice op dit apparaat opgeslagen en met elk verzoek vanuit die editor meegestuurd.',
+  instructionsSavedApp: 'Opgeslagen op dit apparaat.',
+  rememberMobile: 'Mijn sleutels onthouden op dit apparaat',
+  rememberNoteMobile:
+    'Uit: alleen in het geheugen, gewist zodra GladOffice sluit. Aan: opgeslagen in de beveiligde opslag van dit apparaat (Android Keystore of iOS Keychain) totdat je hem vergeet. Gebruik nooit een gedeelde sleutel.',
+  storageUnavailableMobile:
+    'De beveiligde opslag van dit apparaat is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt.',
+  savedRememberedMobile:
+    'Opgeslagen in de beveiligde opslag van dit apparaat. Er is geen netwerkverzoek gedaan.',
+  sessionNotStoredMobile:
+    'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan op dit apparaat achterblijven en na een herstart terugkomen. Wis de opslag van GladOffice in de instellingen van je apparaat om hem te verwijderen.',
+  forgetPartialMobile:
+    'De sleutel is voorlopig uitgeschakeld, maar een eerder opgeslagen sleutel kan op dit apparaat achterblijven. Wis de opslag van GladOffice in de instellingen van je apparaat om hem te verwijderen.',
+  forgetFailedMobile:
+    'De beveiligde opslag van dit apparaat kon niet worden gewist. Wis de opslag van GladOffice in de instellingen van je apparaat.',
+  help_customMobile:
+    'Gebruik een endpoint dat je vertrouwt. Het moet POST /chat/completions ondersteunen. De app verstuurt verzoeken zelf, dus CORS is niet van toepassing. HTTP is alleen toegestaan voor localhost of 127.0.0.1.',
 } satisfies AiPanelStrings

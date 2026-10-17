@@ -97,4 +97,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Zadejte svůj klíč API TypeSafe pro Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'TypeSafe odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
+  instructionsNoteApp:
+    'Trvalé pokyny, které AI dodržuje v jednom editoru, například formáty čísel nebo pravidla značky. Ukládají se v GladOffice v tomto zařízení a odesílají se s každým požadavkem z tohoto editoru.',
+  instructionsSavedApp: 'Uloženo v tomto zařízení.',
+  rememberMobile: 'Zapamatovat klíče v tomto zařízení',
+  rememberNoteMobile:
+    'Nezaškrtnuto: jen v paměti, smaže se při zavření GladOffice. Zaškrtnuto: uložen v zabezpečeném úložišti tohoto zařízení (Android Keystore nebo iOS Keychain), dokud ho nezapomenete. Nikdy nepoužívejte sdílený klíč.',
+  storageUnavailableMobile:
+    'Zabezpečené úložiště v tomto zařízení není k dispozici. Klíče lze stále používat v paměti.',
+  savedRememberedMobile:
+    'Uloženo v zabezpečeném úložišti tohoto zařízení. Neproběhl žádný síťový požadavek.',
+  sessionNotStoredMobile:
+    'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v tomto zařízení a po restartu se vrátit. Chcete-li ho odstranit, vymažte úložiště aplikace GladOffice v nastavení zařízení.',
+  forgetPartialMobile:
+    'Klíč je zatím vypnutý, ale dříve uložený klíč může zůstat v tomto zařízení. Chcete-li ho odstranit, vymažte úložiště aplikace GladOffice v nastavení zařízení.',
+  forgetFailedMobile:
+    'Zabezpečené úložiště v tomto zařízení se nepodařilo vymazat. Vymažte úložiště aplikace GladOffice v nastavení zařízení.',
+  help_customMobile:
+    'Používejte koncový bod, kterému důvěřujete. Musí podporovat POST /chat/completions. Aplikace posílá požadavky sama, takže CORS se neuplatňuje. HTTP je povoleno jen pro localhost nebo 127.0.0.1.',
 } satisfies AiPanelStrings

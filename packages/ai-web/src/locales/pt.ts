@@ -97,4 +97,22 @@ export default {
   error_decisionsKeyTypeSafe: 'Digite sua chave de API do TypeSafe para Jev.',
   error_decisionsKeyRejectedTypeSafe:
     'O TypeSafe rejeitou a chave para as decisões do Jev. Confira a chave nas configurações de IA.',
+  instructionsNoteApp:
+    'Instruções permanentes que a IA segue em um editor, como formatos de número ou regras de marca. Elas ficam salvas no GladOffice neste dispositivo e são enviadas a cada solicitação desse editor.',
+  instructionsSavedApp: 'Salvo neste dispositivo.',
+  rememberMobile: 'Lembrar minhas chaves neste dispositivo',
+  rememberNoteMobile:
+    'Desmarcado: apenas na memória, apagada ao fechar o GladOffice. Marcado: armazenada no armazenamento seguro deste dispositivo (Android Keystore ou iOS Keychain) até você esquecê-la. Nunca use uma chave compartilhada.',
+  storageUnavailableMobile:
+    'O armazenamento seguro deste dispositivo não está disponível. As chaves ainda podem ser usadas na memória.',
+  savedRememberedMobile:
+    'Salvo no armazenamento seguro deste dispositivo. Nenhuma solicitação de rede foi feita.',
+  sessionNotStoredMobile:
+    'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar neste dispositivo e voltar após reiniciar. Limpe o armazenamento do GladOffice nas configurações do dispositivo para excluí-la.',
+  forgetPartialMobile:
+    'A chave está desativada por enquanto, mas uma chave salva antes pode continuar neste dispositivo. Limpe o armazenamento do GladOffice nas configurações do dispositivo para excluí-la.',
+  forgetFailedMobile:
+    'Não foi possível limpar o armazenamento seguro deste dispositivo. Limpe o armazenamento do GladOffice nas configurações do dispositivo.',
+  help_customMobile:
+    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions. O app envia as solicitações por conta própria, então o CORS não se aplica. HTTP só é permitido para localhost ou 127.0.0.1.',
 } satisfies AiPanelStrings
