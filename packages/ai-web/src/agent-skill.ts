@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
-import type { AgentContext, AgentSurface, Reply } from '@gladoffice/platform'
+import type { AgentContext, AgentProgress, AgentSurface, Reply } from '@gladoffice/platform'
 
 export interface SurfaceAgentSkillOptions {
   surface: AgentSurface
@@ -12,6 +12,8 @@ export interface SurfaceAgentSkillOptions {
   onExecuted?(call: AgentToolCall, execution: ToolExecution): void
   /** The editor stopped answering (timeout) or its frame went away. */
   onEditorLost?(): void
+  /** A running tool reported how far it has come (docs/spec/agent-rpc.md, Long calls). */
+  onProgress?(call: AgentToolCall, progress: AgentProgress): void
 }
 const rejected = (reason: string): ToolExecution => ({
   output: reason,
@@ -53,10 +55,11 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
       if (signal?.aborted || !options.isCurrent()) return rejected('The run was canceled.')
       if (!context.manifest.tools.some((tool) => tool.name === call.name))
         return rejected('This tool is unavailable in the current editor.')
-      const reply = await options.surface.execute({
-        runId: options.runId,
-        call: structuredClone(call),
-      })
+      const onProgress = options.onProgress
+      const reply = await options.surface.execute(
+        { runId: options.runId, call: structuredClone(call) },
+        onProgress ? { onProgress: (progress) => onProgress(call, progress) } : {},
+      )
       if (lost(reply)) return rejected(EDITOR_LOST)
       if (!reply.ok)
         return rejected(

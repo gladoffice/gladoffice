@@ -5,6 +5,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Step, type Mappable } from '@tiptap/pm/transform'
 import type {
   AgentErrorCode,
+  AgentProgress,
   AgentToolCapability,
   AgentToolDef,
   EditorContext,
@@ -85,6 +86,8 @@ export interface DocsAgentOptions {
     attachmentIds: readonly string[]
     /** The validated write_document input, for the live draft position. */
     input: Record<string, unknown>
+    /** The call's progress, which keeps it alive while the writer works. */
+    progress(progress: AgentProgress): void
   }): AiDocWriter | undefined
   /** Opens an unsaved document in a new tab (create_document). */
   openNew?: EditorContext['openNew']
@@ -484,6 +487,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
                   runId: run.id,
                   attachmentIds: run.attachmentIds,
                   input: structuredClone(call.input),
+                  progress: run.progress,
                 })
               : undefined,
             access.pageSetup,

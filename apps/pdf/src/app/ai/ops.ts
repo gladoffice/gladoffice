@@ -20,6 +20,11 @@ export interface PdfOpContext {
   attachment(index: number, accept: string[]): Promise<{ name: string; bytes: Uint8Array }>;
   /** Open derived PDFs as new unsaved tabs, all or none. */
   openOutputs(files: { name: string; bytes: Uint8Array }[]): void;
+  /**
+   * Report a long operation's progress (pages done of a total), once per page; each
+   * report keeps the tool call alive (docs/spec/agent-rpc.md, Long calls).
+   */
+  progress(done: number, total: number): void;
 }
 /** `applied` is set by edits; reads and new-tab outputs leave it out. */
 export interface PdfOpResult {
@@ -57,6 +62,7 @@ export function pdfOpContext(options: {
     guard: options.guard,
     selection: range ? { pageIndex: run.selection!.pages[0]! - 1, ...range } : null,
     signal: run.signal,
+    progress: (done, total) => run.progress({ done, total }),
     async attachment(index, accept) {
       const attachmentId = run.attachmentIds[index];
       if (!attachmentId)

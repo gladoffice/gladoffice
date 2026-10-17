@@ -15,6 +15,8 @@ export interface CompressOptions {
   removeMetadata?: boolean;
   /** Flatten annotation appearances into page content (form fields become static). */
   flattenAnnotations?: boolean;
+  /** Called after each page with the pages done and the page count. */
+  onProgress?: (done: number, total: number) => void;
 }
 
 export type JpegEncoder = (
@@ -209,6 +211,7 @@ export async function compressDocument(
     }
     if (changed) m.FPDFPage_GenerateContent(page);
     if (opts.flattenAnnotations) m.FPDFPage_Flatten(page, 0);
+    opts.onProgress?.(p + 1, doc.pageCount);
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   if (opts.removeMetadata) clearMetadata(doc);

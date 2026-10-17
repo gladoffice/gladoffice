@@ -49,6 +49,7 @@ export default {
   providerUnavailable: 'Configura un proveedor en los ajustes para enviar una nueva solicitud.',
   tools: 'Actividad de las herramientas',
   toolRunning: 'Ejecutando {name}…',
+  toolProgress: 'Ejecutando {name}… {done} de {total}',
   toolFailed: 'La herramienta falló',
   keyboardHint: 'Entrar para enviar · Shift+Enter para una nueva línea · Esc para detener',
   noSaveNote: 'Los cambios de la IA no se guardan automáticamente.',

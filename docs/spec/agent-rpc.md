@@ -10,7 +10,8 @@ MessagePort (decided by the owner, 2026-10-11).
 Same-origin frames do not lose messages, and a frame that dies takes its session
 with it, so there is no replay, no receipts, no reconciliation and no ledger. A
 request that gets no answer in time, or a frame that goes away, ends the run with a
-clear error.
+clear error. A long tool call says that it is still working by reporting progress
+(Long calls, below).
 
 ## The surface
 
@@ -26,7 +27,10 @@ interface AgentSurface {
     selectionId?: string
     attachmentIds: string[]
   }): Promise<Reply<null>>
-  execute(request: { runId: string; call: AgentToolCall }): Promise<Reply<ToolExecution>>
+  execute(
+    request: { runId: string; call: AgentToolCall },
+    options?: { onProgress?(progress: AgentProgress): void },
+  ): Promise<Reply<ToolExecution>>
   endRun(request: { runId: string }): Promise<Reply<null>>
   undoRun(request: { runId: string }): Promise<Reply<'undone' | 'not-latest' | 'gone'>>
   verifyResponse?(request: {
@@ -34,6 +38,11 @@ interface AgentSurface {
     text: string
     executed: ExecutedToolCall[]
   }): Promise<Reply<string | null>>
+}
+interface AgentProgress {
+  done?: number // whole, non-negative counts: pages, images, blocks
+  total?: number
+  waiting?: true // the tool waits on the user; this time is not counted toward the cap
 }
 interface AgentContext {
   manifest: { domain: AgentDomain; tools: AgentToolDef[]; systemPrompt: string }
@@ -101,13 +110,14 @@ contract around a small editor host: selection capture, one active run,
 serialized calls, catalog check, error sanitizing and run bookkeeping. The host
 supplies the prompt, the tools (given the run's captured selection, so an editor
 can offer a narrower catalog for a selection), document text, selection, tool
-execution and `undoRun`. Every editor uses it: Code & Text, the artboard editors,
+execution and `undoRun`. A tool reports progress with `run.progress({ done, total })`;
+the helper hands each report to the running call's `onProgress`. Every editor uses it: Code & Text, the artboard editors,
 Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
 ## RPC
 
-`createAgentRpcClient({ sessionId, send, timeoutMs })` returns a surface proxy
-plus `receive(message)`, `extend()` and `dispose()`.
+`createAgentRpcClient({ sessionId, send, timeoutMs, maxMs })` returns a surface
+proxy, the editor control port, `receive(message)` and `dispose()`.
 `createAgentRpcServer({ sessionId, surface, send })` returns `receive` and
 `dispose`. Both multiplex the tab's existing port; neither installs a global
 listener.
@@ -117,14 +127,47 @@ listener.
   pairs a reply with its request. Messages for another session, unknown methods,
   arguments that are not plain JSON objects, request arguments over 1 MiB and
   `execute` replies over 12 MiB are ignored or answered `invalid`.
-- A request without a reply fails with `timeout` after 30 seconds. A Docs
-  `write_document` call streams for longer: while the writer reports activity the
-  workspace calls `extend()`, which restarts the deadline of the pending requests.
+- A request without a reply fails with `timeout` after 30 seconds, unless it reports
+  progress (Long calls).
 - `dispose()` fails every pending request with `disposed`; a reply after that is
   ignored. The shell disposes the client when the tab closes or its frame is
   replaced, which ends a running session.
 - Keys, provider settings and file platform capabilities never cross. Tool
   arguments are JSON data, validated again by the editor.
+
+## Long calls
+
+Some tools run for minutes: text recognition, compressing an image-heavy PDF, the
+Docs writer, exporting a long deck. One mechanism keeps them alive (decided
+2026-10-17); there is no other keep-alive.
+
+- **Reporting.** `execute` and the editor control's `exportAs` take
+  `{ onProgress }`. In the editor a tool calls `run.progress({ done, total })`
+  (`AgentSurfaceRun`), an export hook its `options.onProgress`. Report per item
+  (a page, an image, a block), not per percent. The RPC server sends each report as
+  `{ type: 'agent-progress', sessionId, requestId, progress }` over the same port, at
+  most four a second per request (the latest report wins) and none after the reply.
+  Only whole, non-negative `done` and `total`, and `waiting: true`, cross.
+- **Deadline.** Each report restarts that request's 30-second deadline, so a tool
+  that keeps reporting lives on and one that goes silent fails with `timeout` 30
+  seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request;
+  30 minutes for the Docs `write_document`, owner decision 2026-10-17) ends any request
+  however often it reports (`timeout`, "The editor did not finish in time.").
+- **Waiting on the user** is not work: from a report with `waiting: true` until the
+  next report without it, the cap's clock stands still (the 30-second deadline still
+  applies, so the editor keeps reporting). Waiting on the user must never throw away
+  what a tool made (owner decision, 2026-10-17). The dock then ends the run, which aborts the run's signal: a tool that
+  checks it (PDF does, before each page and before it commits) changes nothing.
+- **Showing it.** The dock shows the latest report on the running tool's row
+  ("Running pdf_ocr… 3 of 12"); without a `total` the row keeps "Running …". The
+  workspace control's `call` takes the same `onProgress` and passes it to
+  `tab_execute` and `document_export`, so a bridge caller sees the same reports.
+- **The Docs writer** reports the blocks written on each update and, while the write
+  is open, every 10 seconds. While its Keep/Discard choice is open the reports say
+  `waiting`, so the cap never ends the run during that choice and the written text
+  stays for the user to keep or discard, however long they take. (Keeping the text
+  after the run ended instead would need an edit outside any run; the wait is simply
+  not counted.)
 
 ## Runtime plumbing
 
@@ -158,7 +201,11 @@ const CONTROL_VERSION = 1
 interface WorkspaceControl {
   readonly version: 1
   listTools(): { version: 1; tools: ControlTool[] } // ControlTool = AgentToolDef + effect
-  call(tool: string, input: unknown, options?: { signal?: AbortSignal }): Promise<Reply<Json>>
+  call(
+    tool: string,
+    input: unknown,
+    options?: { signal?: AbortSignal; onProgress?(progress: AgentProgress): void },
+  ): Promise<Reply<Json>>
   /** End every editor run this caller began (its turn or connection ended). */
   endRuns(): Promise<void>
 }
@@ -278,13 +325,15 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 through the same agent RPC, with five more methods answered by the editor endpoint
 from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
 (`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
-(`{ format }` → `Reply<OfficeFile>`). A missing hook is `unsupported`. Hooks:
+(`{ format }` → `Reply<OfficeFile>`, with progress, Long calls). A missing hook is
+`unsupported`. Hooks:
 Docs, Slides and Design, PDF and Code & Text have `undo`/`redo` (Sheets: not yet);
 Slides and Design (`page`, `slide`), PDF (`page`) and Code & Text (`line`) have
 `navigate`; Docs (`block`) and Sheets (`cell`) navigate through their citation links.
-Slides and Design export `pdf` (every page) and `png` (the current page), as their
-Export dialog does; Docs, Sheets and PDF have no `exportAs` yet, only their Save As
-conversions. An editor control request has the RPC's 30-second limit.
+Slides and Design export `pdf` (every page, reported per page) and `png` (the current
+page), as their Export dialog does; Docs, Sheets and PDF have no `exportAs` yet, only
+their Save As conversions. An editor control request has the RPC's deadline: 30
+seconds, restarted by each progress report, at most 10 minutes.
 
 **The dock.** The dock's session composes a `workspace` skill
 (`createControlSkill`) beside the editor's skill and the attachment skill: the
@@ -310,6 +359,9 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control runs another tab's tools inside one run and ends it with the caller`
 - `control answers busy for a tab whose own conversation is running`
 - `the dock skill answers workspace calls as tool results without changes`
+- `control passes a long editor call's progress to its caller`
+- `editor endpoint sends an export hook's progress before its reply`
+  (`apps/web/tests/agent-endpoint.test.ts`)
 - `agent RPC carries editor control methods and answers unsupported without a hook`
   (`packages/platform/tests/agent-rpc.test.ts`)
 - `the shell control saves in the chosen format without the type dialog`,
@@ -343,7 +395,21 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `agent RPC ignores foreign sessions and rejects malformed requests`
 - `agent RPC answers a thrown editor error with a generic message`
 - `agent RPC times out a request the editor never answers`
-- `agent RPC extend keeps a long tool call alive and still times out after activity stops`
+- `agent RPC progress keeps a slow tool alive past the deadline`
+- `agent RPC times out a tool that goes silent after reporting progress`
+- `agent RPC ends a request at its hard cap however often it reports progress`
+- `agent RPC gives write_document a 30-minute cap`
+- `agent RPC does not count the user's Keep or Discard wait toward the cap`
+- `agent RPC ignores progress of another session or request and keeps only counts`
+- `agent RPC sends a burst of progress at most four times a second, the latest last`
+- `agent surface hands a tool's progress to its own call only`
+  (`packages/platform/tests/agent-surface.test.ts`)
+- `the dock shows a running tool's progress on its row until it finishes`
+  (`packages/ai-web/tests/agent-session-workspace.test.ts`), `a running tool row
+shows how far the tool has come` (`packages/ai-web/tests/agent-panel.test.ts`)
+- `the Docs writer keeps its write_document call alive while the write is open` (its
+  open Keep/Discard choice reports `waiting`)
+  (`apps/docs/tests/docs-writer-card.test.ts`)
 - `agent RPC disposal fails pending requests and ignores late replies`
 - `agent RPC carries tool images and refuses a tool reply over the reply limit`
 - `agent surface bounds the images a tool returns`

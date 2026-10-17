@@ -49,6 +49,7 @@ export default {
   providerUnavailable: 'Stel in de instellingen een provider in om een nieuw verzoek te versturen.',
   tools: 'Toolactiviteit',
   toolRunning: '{name} wordt uitgevoerd…',
+  toolProgress: '{name} wordt uitgevoerd… {done} van {total}',
   toolFailed: 'Tool mislukt',
   keyboardHint: 'Enter om te verzenden · Shift+Enter voor een nieuwe regel · Esc om te stoppen',
   noSaveNote: 'AI-wijzigingen worden niet automatisch opgeslagen.',

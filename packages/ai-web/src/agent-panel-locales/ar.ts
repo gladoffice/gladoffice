@@ -49,6 +49,7 @@ export default {
   providerUnavailable: 'اضبط مزوّدًا في الإعدادات لإرسال طلب جديد.',
   tools: 'نشاط الأدوات',
   toolRunning: 'جارٍ تشغيل {name}…',
+  toolProgress: 'جارٍ تشغيل {name}… {done} من {total}',
   toolFailed: 'فشلت الأداة',
   keyboardHint: 'Enter للإرسال · Shift+Enter لسطر جديد · Esc للإيقاف',
   noSaveNote: 'لا تُحفظ تغييرات الذكاء الاصطناعي تلقائيًا.',

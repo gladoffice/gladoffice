@@ -76,4 +76,17 @@ it('PDF agent removes metadata and compresses through the Protect and Compress c
   expect(useHistoryStore.getState().past.at(-1)!.run).toBe('compress');
   expect(await agent.undoRun({ runId: 'compress' })).toEqual({ ok: true, value: 'undone' });
   expect(await saved((doc) => readMetadata(doc).title)).toBe('Secret');
+  // a long compression reports each page, which keeps the tool call alive
+  const progress: unknown[] = [];
+  await agent.beginRun({ runId: 'progress', attachmentIds: [] });
+  const reply = await agent.execute(
+    { runId: 'progress', call: call('pdf_compress', { quality: 'medium' }) },
+    { onProgress: (report) => progress.push(report) },
+  );
+  await agent.endRun({ runId: 'progress' });
+  expect(reply).toMatchObject({ ok: true });
+  expect(progress).toEqual([
+    { done: 1, total: 2 },
+    { done: 2, total: 2 },
+  ]);
 });

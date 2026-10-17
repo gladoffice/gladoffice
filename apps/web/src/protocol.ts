@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
+  AgentRpcProgress,
   AgentRpcRequest,
   AgentRpcResponse,
   DesignBlank,
@@ -57,6 +58,7 @@ export type ShellToEditor =
 
 export type EditorToShell =
   | AgentRpcResponse
+  | AgentRpcProgress
   | AgentHostRequest
   | AgentHostLaunch
   | AgentWriterRequest

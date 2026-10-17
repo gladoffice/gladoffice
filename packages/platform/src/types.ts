@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
+  AgentCallOptions,
   AgentEditQueuePort,
   AgentHostPort,
   AgentTrackPort,
@@ -145,8 +146,11 @@ export interface EditorHandle {
   navigate?(target: NavigateTarget): boolean | Promise<boolean>
   /** Formats the editor exports beyond its Save As formats (a deck's PDF, page images). */
   exportFormats?(): SaveFormat[]
-  /** The export in one of `exportFormats`, written nowhere: the shell decides where it goes. */
-  exportAs?(format: string, options?: { onProgress?(): void }): Promise<OfficeFile>
+  /**
+   * The export in one of `exportFormats`, written nowhere: the shell decides where it
+   * goes. A long export reports progress (per page), which keeps the request alive.
+   */
+  exportAs?(format: string, options?: AgentCallOptions): Promise<OfficeFile>
 }
 
 export interface OpenOptions {

@@ -48,6 +48,7 @@ export default {
   providerUnavailable: '새 요청을 보내려면 설정에서 제공업체를 구성하세요.',
   tools: '도구 활동',
   toolRunning: '{name} 실행 중…',
+  toolProgress: '{name} 실행 중… {total}개 중 {done}개',
   toolFailed: '도구 실행 실패',
   keyboardHint: 'Enter로 보내기 · Shift+Enter로 줄 바꿈 · Esc로 중지',
   noSaveNote: 'AI 변경 사항은 자동으로 저장되지 않습니다.',

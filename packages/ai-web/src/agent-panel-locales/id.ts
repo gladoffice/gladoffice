@@ -49,6 +49,7 @@ export default {
   providerUnavailable: 'Konfigurasikan penyedia di pengaturan untuk mengirim permintaan baru.',
   tools: 'Aktivitas alat',
   toolRunning: 'Menjalankan {name}…',
+  toolProgress: 'Menjalankan {name}… {done} dari {total}',
   toolFailed: 'Alat gagal',
   keyboardHint: 'Enter untuk mengirim · Shift+Enter untuk baris baru · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara otomatis.',

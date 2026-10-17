@@ -48,6 +48,7 @@ export default {
   providerUnavailable: 'नया अनुरोध भेजने के लिए सेटिंग में प्रदाता कॉन्फ़िगर करें।',
   tools: 'टूल गतिविधि',
   toolRunning: '{name} चलाया जा रहा है…',
+  toolProgress: '{name} चलाया जा रहा है… {total} में से {done}',
   toolFailed: 'टूल विफल हुआ',
   keyboardHint: 'भेजने के लिए Enter · नई पंक्ति के लिए Shift+Enter · रोकने के लिए Esc',
   noSaveNote: 'AI के बदलाव अपने-आप सहेजे नहीं जाते।',

@@ -459,11 +459,17 @@ export async function mountEditor(
       { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
       { id: 'png', extensions: ['png'], mimeType: 'image/png' },
     ],
-    async exportAs(format) {
+    async exportAs(format, options) {
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
       let blob: Blob
-      if (format === 'pdf') blob = await (await import('./export/pdf')).exportPdf(doc)
+      // a long deck reports each page, which keeps the workspace control's request alive
+      if (format === 'pdf')
+        blob = await (
+          await import('./export/pdf')
+        ).exportPdf(doc, {
+          onProgress: (done, total) => options?.onProgress?.({ done, total }),
+        })
       else if (format === 'png') {
         const page = doc.pages[editor.pageIndex]!
         blob = await (
