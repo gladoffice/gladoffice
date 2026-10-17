@@ -257,12 +257,16 @@ test('an outside client edits a document through the extension and a fake relay'
     const page = await context.newPage()
     await page.goto(baseURL!)
     const pages = await relay.pages(1, 20_000)
-    test.skip(pages.length === 0, 'this build has no page bridge yet (W2a)')
+    expect(pages).toHaveLength(1)
     const pageId = pages[0]!.pageId
 
     relay.send({ type: 'hello', id: 'h', session: 's1', client: { name: 'Test AI', version: '1' } })
-    await page.getByRole('button', { name: 'Allow' }).click()
+    const prompt = page.locator('#bridge-dialog')
+    await expect(prompt).toContainText('Test AI wants to control GladOffice.')
+    await prompt.getByRole('button', { name: 'Allow' }).click()
     expect(await relay.next(of('welcome', 's1'))).toMatchObject({ id: 'h', pageId })
+    const status = page.locator('#bridge-status')
+    await expect(status).toContainText('Outside AI connected: Test AI')
 
     relay.send({ type: 'list_tools', id: 'l', session: 's1' })
     const tools = await relay.next(of('tools', 's1'))
@@ -286,7 +290,14 @@ test('an outside client edits a document through the extension and a fake relay'
       .value.tabs
     expect(tabs).toContainEqual(expect.objectContaining({ id: tabId, kind: 'docs' }))
 
+    // the client leaves: the indicator goes, and a later call is refused
     relay.send({ type: 'bye', session: 's1', reason: 'disconnect' })
+    await expect(status).toBeHidden()
+    relay.send({ type: 'call', id: 'c3', session: 's1', tool: 'tabs_list', input: {} })
+    expect((await relay.next(of('result', 's1'))).reply).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
   } finally {
     await context.close()
     relay.close()
