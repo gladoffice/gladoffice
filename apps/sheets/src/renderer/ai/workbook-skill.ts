@@ -18,7 +18,7 @@ import {
  * Prompt layout: the always-loaded base prompt (prompts/base.md) stays small
  * — workflow, op catalog, cross-cutting discipline — while per-domain field
  * definitions and conventions live in prompts/guides/*.md, loaded on demand
- * via load_guide.
+ * via the guide tool.
  */
 export function createWorkbookSkill(deps: SheetsSkillDeps): AgentSkill {
   return {

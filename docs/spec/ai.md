@@ -21,8 +21,12 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | Design, Web & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
 | Text                      | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
 
-Every op has a JSON schema and a short description. `guide <domain>` prints them for
-outside agents. The in-app agent gets the same descriptions as tool definitions.
+Every op has a JSON schema and a short description. Tools advertise op names and short
+descriptions; the fields of each op group are read on demand with a `guide` tool, in
+the app (`guide {topic}`, one per editor) and over MCP (`guide {domain, topic}`, the
+same text as `gladoffice guide <domain> [group]`), so each request and each harness
+loads a small tool list ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
+Inputs are still validated against the full schema when they run.
 
 ## In-app agent (BYOK)
 
@@ -384,7 +388,11 @@ their page roles` (CLI).
     Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
-  - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
+  - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
+    MCP `*_apply` tools list their ops by name; the model reads a group's fields with
+    `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
+    The tool list is about 46 KB (about 11k tokens; it was 114 KB with every op's
+    schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app,

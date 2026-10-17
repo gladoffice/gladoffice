@@ -201,6 +201,14 @@ export default {
   agentDockLoadFailed: 'No se pudo cargar el asistente de IA: {error}',
   agentLaunchFailed: 'El asistente de IA no pudo iniciar esta acción. Inténtalo de nuevo.',
   agentNewChat: 'Nuevo chat',
+  bridgeAskTitle: '¿Permitir una IA externa?',
+  bridgeAskMessage: '{name} quiere controlar GladOffice.',
+  bridgeAskDetail:
+    'Puede abrir, editar, guardar y cerrar tus documentos en esta pestaña hasta que cortes la conexión. Permítelo solo si has iniciado tú mismo esta herramienta de IA.',
+  bridgeAllow: 'Permitir',
+  bridgeDeny: 'Denegar',
+  bridgeConnected: 'IA externa conectada: {name}',
+  bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
     'El navegador denegó el permiso. Tu documento sigue abierto; permite el acceso o usa Guardar como.',
   errorStorageFull:

@@ -199,6 +199,14 @@ export default {
   agentDockLoadFailed: 'Asisten AI tidak dapat dimuat: {error}',
   agentLaunchFailed: 'Asisten AI tidak dapat memulai tindakan ini. Coba lagi.',
   agentNewChat: 'Obrolan baru',
+  bridgeAskTitle: 'Izinkan AI eksternal?',
+  bridgeAskMessage: '{name} ingin mengendalikan GladOffice.',
+  bridgeAskDetail:
+    'AI ini dapat membuka, mengedit, menyimpan, dan menutup dokumen Anda di tab ini sampai Anda memutuskan koneksi. Izinkan hanya jika Anda sendiri yang memulai alat AI ini.',
+  bridgeAllow: 'Izinkan',
+  bridgeDeny: 'Tolak',
+  bridgeConnected: 'AI eksternal terhubung: {name}',
+  bridgeDisconnect: 'Putuskan',
   errorPermissionDenied:
     'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
   errorStorageFull:

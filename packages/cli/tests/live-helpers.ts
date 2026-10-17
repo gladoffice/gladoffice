@@ -62,6 +62,7 @@ export const FAKE_TOOLS: ToolInfo[] = [
   {
     name: 'document_save',
     effect: 'edit',
+    destructive: true,
     description: 'Save the tab.',
     inputSchema: object({ tabId: str, deliver: { type: 'string', enum: ['picker', 'bytes'] } }),
   },
@@ -94,6 +95,7 @@ export const FAKE_TOOLS: ToolInfo[] = [
   {
     name: 'tab_execute',
     effect: 'edit',
+    destructive: true,
     description: "Run one tool of a tab's catalog.",
     inputSchema: object({ tabId: str, tool: str, input: { type: 'object' } }, [
       'tabId',

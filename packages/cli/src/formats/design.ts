@@ -24,7 +24,7 @@ import {
 } from '../../../artboard/src/agent/design-ops'
 import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
 import type { IssueDraft } from '../check'
-import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
+import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -273,11 +273,19 @@ export function designOpCatalog(): OpCatalog {
   return designCatalogCache
 }
 
+/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
 export function designGuideText(group?: string): string {
+  const catalog = designOpCatalog()
+  const typed = {
+    ...catalog,
+    ops: catalog.ops.map((e) =>
+      e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
+    ),
+  }
   return [
     ...DESIGN_GUIDE_INTRO,
     '',
-    ...renderGroups(designOpCatalog(), group),
+    ...renderGroups(typed, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning).',

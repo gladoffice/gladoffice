@@ -91,6 +91,28 @@ async function fixture() {
   return { controller, stores, adapter, save, call, undo, serialize }
 }
 
+it('the Docs manifest stays within its byte budget', async () => {
+  // every optional tool offered: the largest Docs catalog (docs/spec/agent-editors.md)
+  const f = await fixture()
+  const full = createDocsAgentSurface({
+    getEditor: () => f.controller.editor,
+    getSourceGeneration: () => currentDocGeneration(f.controller.editor),
+    editable: () => true,
+    getNumIds: () => ({ bullet: null, ordered: null }),
+    stores: f.stores,
+    openNew: vi.fn(),
+    resolveAttachment: async () => ({ dataUrl: 'data:image/png;base64,' }),
+    getWriter: () => undefined,
+  })
+  disposals.push(() => full.dispose())
+  const { manifest } = value(await full.surface.inspect({}))
+  for (const name of ['set_page_setup', 'define_style', 'insert_picture', 'create_document'])
+    expect(manifest.tools.map((tool) => tool.name)).toContain(name)
+  const bytes = JSON.stringify(manifest).length
+  // 32.7 KB (57.1 KB before the guide, 2026-10-17)
+  expect(bytes).toBeLessThanOrEqual(36_000)
+})
+
 it('external store tools commit real controller state and one normal undo group', async () => {
   const f = await fixture()
   const before = f.stores.capture()

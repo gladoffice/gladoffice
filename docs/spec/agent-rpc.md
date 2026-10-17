@@ -267,7 +267,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `tab_activate`        | edit   | `{ tabId }`                                               | `{ active }` (bridge only)                                                                                                                                 |
 | `tab_close`           | edit   | `{ tabId, discard? }`                                     | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy |
 | `recent_list`         | read   | `{ query?, limit? }`                                      | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                         |
-| `templates_search`    | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, category, width, height, pages }] }`                                                                                            |
+| `templates_search`    | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, description?, tags, category, width, height, pages }] }`                                                                        |
 | `document_new`        | edit   | `{ kind, template?, width?, height?, activate? }`         | `{ tabId, kind, title }` once the editor has started                                                                                                       |
 | `file_open`           | edit   | `{ recentId \| name, bytesBase64; activate? }`            | `{ tabId, kind, title }` once the editor has started                                                                                                       |
 | `document_save`       | edit   | `{ tabId?, deliver? }`                                    | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                           |
@@ -283,8 +283,12 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
-  new design; `template` (an id from `templates_search`, which matches words in the
-  template ids and categories) starts a design from that template. **`file_open`** opens a file from the recent list (`recentId` from
+  new design; `template` (an id from `templates_search`) starts a design from that template.
+  **`templates_search`** is Home's template search (`getCatalogSearch`, through
+  `@gladoffice/artboard/template-search`): words of the names, descriptions, tags and
+  categories in every language the catalog carries, ranked as the gallery ranks them;
+  each result's name, description and tags are in the UI language where the template
+  has them. Without a query it lists the catalog's first templates. **`file_open`** opens a file from the recent list (`recentId` from
   `recent_list`; a file that is already open answers its tab) or, for a bridge caller,
   bytes the harness read: `name` (a file name with its extension, no folders) and
   `bytesBase64` (at most 64 MiB of file), exactly one source per call. Bytes carry no
@@ -326,9 +330,11 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   keeps one.
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
-  exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). The file goes
-  through the shell's export path (picker or download, with the same prompt) or, for
-  a bridge, `deliver: "bytes"`.
+  exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). An editor export
+  with the id of a Save As format replaces that conversion in the list (Docs' `html` is
+  File › Export's standalone page; Save As HTML stays with `document_save_as`). The
+  file goes through the shell's export path (picker or download, with the same prompt)
+  or, for a bridge, `deliver: "bytes"`.
 - **`undo`/`redo`** run the editor's own history (`EditorHandle.undo`/`redo`, the
   same as its toolbar buttons), not only a run's group. They are refused (`busy`)
   while a dock conversation runs in that tab; the control first ends a run it began
@@ -354,14 +360,32 @@ through the same agent RPC, with five more methods answered by the editor endpoi
 from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
 (`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
 (`{ format }` → `Reply<OfficeFile>`, with progress, Long calls). A missing hook is
-`unsupported`. Hooks:
-Docs, Slides and Design, PDF and Code & Text have `undo`/`redo` (Sheets: not yet);
-Slides and Design (`page`, `slide`), PDF (`page`) and Code & Text (`line`) have
-`navigate`; Docs (`block`) and Sheets (`cell`) navigate through their citation links.
-Slides and Design export `pdf` (every page, reported per page) and `png` (the current
-page), as their Export dialog does; Docs, Sheets and PDF have no `exportAs` yet, only
-their Save As conversions. An editor control request has the RPC's deadline: 30
-seconds, restarted by each progress report, at most 10 minutes.
+`unsupported`. An export hook's own refusal (`AgentSurfaceError`: busy, not ready, no
+copying allowed) answers its code and message; any other throw the generic message.
+Hooks:
+
+- **History.** Docs, Sheets, Slides and Design, PDF and Code & Text have `undo`/`redo`,
+  each the toolbar's own. Sheets runs the QAT's Undo and Redo (`ChromeActions.undo`,
+  Univer's history; the adapter's revisions on a blank in-memory book), so the edit
+  journal follows each step exactly as after ⌘Z and the next save writes what is left.
+- **Navigation.** Slides and Design (`page`, `slide`), PDF (`page`) and Code & Text
+  (`line`) have `navigate`; Docs (`block`) and Sheets (`cell`) navigate through their
+  citation links.
+- **Exports**, each through the editor's own Export action with the file handed back
+  instead of written; long ones report per page:
+
+  | Editor         | `exportFormats`                                                                                                                   | The same action as                 |
+  | -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+  | Slides, Design | `pdf` (every page), `png` (the current page)                                                                                      | the Export dialog                  |
+  | Docs           | `pdf`, `images` (every page as a PNG in a ZIP; one PNG for one page), `html` (the standalone page)                                | File › Export (`exportFile`)       |
+  | Sheets         | `pdf`, `csv` (the active sheet, as the File menu writes it)                                                                       | File › Export PDF, Export CSV      |
+  | PDF            | `docx`, `xlsx`, `pptx` (the browser converter), `images` (every page at 150 dpi, ZIP or one PNG), `png` (the current page), `txt` | the Convert tab (`convertActions`) |
+
+  Docs' Markdown, text, RTF, ODT, DOC and Word variants, and Sheets' xls and ods, are
+  their Save As conversions (`via: "convert"`).
+
+An editor control request has the RPC's deadline: 30 seconds, restarted by each
+progress report, at most 10 minutes.
 
 **The dock.** The dock's session composes a `workspace` skill
 (`createControlSkill`) beside the editor's skill and the attachment skill: the
@@ -389,7 +413,8 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `the dock skill answers workspace calls as tool results without changes`
 - `control asks the dock before a destructive call and never asks a bridge caller`
 - `control passes a long editor call's progress to its caller`
-- `editor endpoint sends an export hook's progress before its reply`
+- `editor endpoint sends an export hook's progress before its reply`,
+  `editor endpoint answers an export hook's own failure with its message and leaves other errors to the RPC`
   (`apps/web/tests/agent-endpoint.test.ts`)
 - `agent RPC carries editor control methods and answers unsupported without a hook`
   (`packages/platform/tests/agent-rpc.test.ts`)
@@ -398,7 +423,10 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
   `the shell control creates a document in the background and waits for its editor`,
   `the shell control reaches an in-page editor's own undo and navigation`,
   `the shell control marks a tab saved from delivered bytes and keeps later edits unsaved`,
-  `the shell control opens bytes in a new background tab and refuses unknown types`
+  `the shell control opens bytes in a new background tab and refuses unknown types`,
+  `the shell control redoes what undo took back and says when nothing is left`,
+  `the shell control exports through the editor's own export with progress, as a file or bytes`,
+  `the shell control searches templates as Home does, by a name in any language, shown in the UI's`
   (`apps/web/tests/control-host.test.ts`)
 - editor hooks: `the workspace control runs the editor's own history and moves between
 pages` (`packages/artboard/src/mount.test.ts`), `the workspace control runs the
@@ -406,9 +434,20 @@ editor's own history and goes to a line` (`apps/code/tests/mount.test.ts`), `the
 workspace control runs the PDF editor's own Undo and Redo and goes to a page`
   (`apps/pdf/tests/app/save-undo.test.tsx`), `Docs browser entry runs the editor's own
 Undo and Redo for the workspace control` (`apps/docs/tests/native-web-entry.test.ts`)
+- editor exports: `Docs browser entry hands File › Export's HTML to the workspace control
+without writing it` (`apps/docs/tests/native-web-entry.test.ts`), `Docs hands File ›
+Export's PDF and page images to the workspace control with progress`
+  (`apps/docs/tests/docs-pdf-export.test.ts`), `the workspace control exports the PDF
+through the Convert tab's own actions` (`apps/pdf/tests/app/save-undo.test.tsx`)
+- Sheets (`apps/sheets/tests/control-hooks.test.ts`): `the workspace control runs the
+Sheets QAT's own Undo and Redo`, `the workspace control undoes a user edit, then an AI
+run, and each save follows`, `the workspace control exports the active sheet as File ›
+Export writes it`, `the workspace control says why a workbook still loading cannot
+export`
 - `the dock session offers workspace tools beside the editor's own`
   (`packages/ai-web/tests/agent-session-workspace.test.ts`)
-- `the dock creates a document in the background and writes in it`
+- `the dock creates a document in the background and writes in it`,
+  `the workspace control undoes a Sheets user edit, then the AI edit, and each save keeps the rest`
   (`e2e/web/agent-workspace.spec.ts`)
 
 ## Docs writer channel

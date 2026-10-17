@@ -66,6 +66,7 @@ describe('artboard agent surface', () => {
     const run = await begin('run-1')
     expect(run.context.manifest.domain).toBe('artboard')
     expect(run.context.manifest.tools.map((t) => t.name)).toEqual([
+      'guide',
       'design_read',
       'design_check',
       'design_apply',
@@ -74,6 +75,10 @@ describe('artboard agent surface', () => {
       'render',
     ])
     expect(run.context.document).toContain('Design "Poster" (design, 1080x1080 px, 1 pages)')
+    // the ops are advertised by name; their fields are read on demand
+    const guide = await run.call('guide', { topic: 'elements' })
+    expect(guide.ok && guide.value.output).toContain('setText: ')
+    expect(guide.ok && guide.value.output).toContain('Element fields by type')
     const read = await run.call('design_read', {})
     expect(read.ok && JSON.parse(read.value.output).fields).toEqual(['Name'])
     const historyBefore = editor.past.length
@@ -497,6 +502,7 @@ describe('artboard agent surface', () => {
     editor.enterMasterView()
     const context = value(await agent.inspect({}))
     expect(context.manifest.tools.map((t) => t.name)).toEqual([
+      'guide',
       'design_read',
       'design_check',
       'render',

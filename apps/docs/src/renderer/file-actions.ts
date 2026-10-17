@@ -44,7 +44,7 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { DocsHost, DocsOpenFile } from '../web/host'
+import type { DocsHost, DocsOpenFile, ExportedFile } from '../web/host'
 import {
   EMPTY_PENDING_NUMBERING,
   hfVariantsFromParsed,
@@ -97,8 +97,19 @@ import { buildStandaloneHtml } from './html-export'
 
 /** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
 export type PdfTake = (pdf: Uint8Array) => void
+/**
+ * Receives an export instead of the shell's export (the workspace control's export,
+ * docs/spec/agent-rpc.md): true once it took the file.
+ */
+export type ExportTake = (file: ExportedFile) => Promise<boolean>
+/** Each page done of a long export; it keeps the workspace control's call alive. */
+export type ExportProgress = (done: number, total: number) => void
 /** An export waiting for the pagination preview to mount; resolve settles the caller's exportPdf promise. */
-export type PendingPdfExport = { take?: PdfTake; resolve: (ok: boolean) => void }
+export type PendingPdfExport = {
+  take?: PdfTake
+  onPage?: ExportProgress
+  resolve: (ok: boolean) => void
+}
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
 
@@ -815,6 +826,7 @@ async function exportPreviewPdf(
   fileName: string,
   sheets: HTMLElement[],
   take?: PdfTake,
+  onPage?: ExportProgress,
 ): Promise<boolean> {
   const owned = exportOwner(ctx.editor)
   // closing the preview removes its sheets, which cancels the export
@@ -825,7 +837,7 @@ async function exportPreviewPdf(
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
     const fonts = ctx.editor ? documentFonts(ctx.editor) : []
-    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts)
+    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts, onPage)
     // the fonts drawn in a similar face for want of their bytes (docs/spec/fonts.md, Exports)
     const notice = substituted.length
       ? ` ${t('appExportPdfFontsSubstituted', { fonts: substituted.join(', ') })}`
@@ -868,11 +880,15 @@ async function exportPreviewPdf(
 }
 
 /** Park the export until the preview mounts; the controller effect re-runs it and settles the promise. */
-function deferExportToPreview(ctx: FileActionContext, take?: PdfTake): Promise<boolean> {
+function deferExportToPreview(
+  ctx: FileActionContext,
+  take?: PdfTake,
+  onPage?: ExportProgress,
+): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const prev = ctx.pendingMixedExportRef.current
     if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { take, resolve }
+    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), resolve }
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
@@ -889,7 +905,11 @@ let printJobActive = false
  * so each face is embedded once; a closed preview opens first. Resolves true only
  * when the PDF reached its destination (the shell's export, or `take`).
  */
-export async function exportPdf(ctx: FileActionContext, take?: PdfTake): Promise<boolean> {
+export async function exportPdf(
+  ctx: FileActionContext,
+  take?: PdfTake,
+  onPage?: ExportProgress,
+): Promise<boolean> {
   const { doc } = ctx
   if (!doc) return false
   const owned = exportOwner(ctx.editor)
@@ -903,11 +923,11 @@ export async function exportPdf(ctx: FileActionContext, take?: PdfTake): Promise
   try {
     ctx.setStatus(t('appExportingPdf'))
     const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
-    if (pages.length === 0) return deferExportToPreview(ctx, take)
+    if (pages.length === 0) return deferExportToPreview(ctx, take, onPage)
     const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
     // every sheet marked for a print job still in flight: busy, not a fresh preview
     if (sheets.length === 0) return false
-    return await exportPreviewPdf(ctx, doc.fileName, sheets, take)
+    return await exportPreviewPdf(ctx, doc.fileName, sheets, take, onPage)
   } finally {
     printJobActive = false
   }
@@ -919,9 +939,13 @@ const IMAGE_EXPORT_DPI = 192
 /**
  * Export Pages as Images: the PDF export renders in memory, PDF.js draws each page
  * into a PNG, and one destination gets the PNG (one page) or a ZIP of all pages.
- * Resolves true only when that file was written.
+ * Resolves true only when that file was written (or `take` took it).
  */
-export async function exportImages(ctx: FileActionContext): Promise<boolean> {
+export async function exportImages(
+  ctx: FileActionContext,
+  take?: ExportTake,
+  onPage?: ExportProgress,
+): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc) return false
   const isCurrent = exportOwner(editor)
@@ -931,9 +955,13 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
     return false
   }
   let pdf: Uint8Array | undefined
-  const rendered = await exportPdf(ctx, (bytes) => {
-    pdf = bytes
-  })
+  const rendered = await exportPdf(
+    ctx,
+    (bytes) => {
+      pdf = bytes
+    },
+    onPage,
+  )
   if (!rendered || !pdf) return false
   const stem = fileStem(doc.fileName)
   try {
@@ -962,6 +990,7 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
           bytes: new Uint8Array(await blob.arrayBuffer()),
         })
         if (!isCurrent()) return false
+        onPage?.(i, count)
       }
       const file =
         images.length === 1
@@ -971,7 +1000,7 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
               bytes: await zipFiles(images),
               mimeType: 'application/zip',
             }
-      const ok = await ctx.host.exportFile(file)
+      const ok = await (take ?? ctx.host.exportFile)(file)
       if (!isCurrent()) return false
       ctx.setStatus(
         ok ? t('appExportImagesDone', { count, dir: file.name }) : t('appExportImagesCanceled'),
@@ -989,6 +1018,39 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
   }
 }
 
+/** What File › Export writes: a PDF, the pages as images, or a standalone HTML page. */
+export type DocsExportFormat = 'pdf' | 'images' | 'html'
+
+/**
+ * One Export menu file through its own export, handed back instead of written (the
+ * workspace control's export, docs/spec/agent-rpc.md); null when it did not finish
+ * (another export running, the preview closed, the document replaced).
+ */
+export async function exportFile(
+  ctx: FileActionContext,
+  format: DocsExportFormat,
+  onPage?: ExportProgress,
+): Promise<ExportedFile | null> {
+  let file = null as ExportedFile | null
+  const take: ExportTake = async (taken) => {
+    file = taken
+    return true
+  }
+  if (format === 'pdf') {
+    const name = `${fileStem(ctx.doc?.fileName ?? '')}.pdf`
+    const taken = await exportPdf(
+      ctx,
+      (bytes) => {
+        file = { name, bytes, mimeType: 'application/pdf' }
+      },
+      onPage,
+    )
+    if (taken && file) ctx.setStatus(t('appExportedPdf', { path: name }))
+  } else if (format === 'images') await exportImages(ctx, take, onPage)
+  else await exportHtml(ctx, take)
+  return file
+}
+
 async function zipFiles(files: { name: string; bytes: Uint8Array }[]): Promise<Uint8Array> {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
@@ -996,9 +1058,10 @@ async function zipFiles(files: { name: string; bytes: Uint8Array }[]): Promise<U
   return zip.generateAsync({ type: 'uint8array' })
 }
 
-/** Resolves true only when the HTML file reached its destination. */
+/** Resolves true only when the HTML file reached its destination (or `take` took it). */
 export async function exportHtml(
   ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,
+  take?: ExportTake,
 ): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
@@ -1017,7 +1080,7 @@ export async function exportHtml(
   })
   const name = `${fileStem(doc.fileName)}.html`
   try {
-    const ok = await ctx.host.exportFile({
+    const ok = await (take ?? ctx.host.exportFile)({
       name,
       bytes: new TextEncoder().encode(html),
       mimeType: 'text/html',

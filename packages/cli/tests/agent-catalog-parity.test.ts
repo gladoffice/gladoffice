@@ -32,6 +32,8 @@ const UNPREFIXED = {
 }
 /** shared tools that read the catalogue, not a file */
 const NO_FILE = ['template_search']
+/** same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a domain */
+const OWN_INPUT = ['guide']
 
 describe('agent catalog parity', () => {
   let ctx: McpContext
@@ -69,7 +71,9 @@ describe('agent catalog parity', () => {
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY
       const inApp = tools.map((t) => t.tool.name)
-      const shared = inApp.filter((name) => !IN_APP_ONLY[key].includes(name))
+      const shared = inApp.filter(
+        (name) => !IN_APP_ONLY[key].includes(name) && !OWN_INPUT.includes(name),
+      )
       const mcpNames = [...mcp.keys()].filter(
         (name) => name.startsWith(prefix) || UNPREFIXED[key].includes(name),
       )
@@ -81,12 +85,11 @@ describe('agent catalog parity', () => {
       for (const tool of tools) {
         const own = tool.tool.inputSchema as Schema
         const remote = mcp.get(tool.tool.name)
-        if (!remote) continue
+        if (!remote || OWN_INPUT.includes(tool.tool.name)) continue
         // the MCP tools take the file path where the in-app tools act on the open document
         if (!NO_FILE.includes(tool.tool.name)) expect(remote.properties?.file).toBeDefined()
         expect(own.properties?.file).toBeUndefined()
         if (own.properties?.ops) {
-          expect(own.properties.ops.items?.anyOf).toBeDefined()
           expect(own.properties.ops.items).toEqual(remote.properties?.ops?.items)
           expect(own.required).toContain('ops')
           expect(remote.required).toContain('ops')
@@ -146,13 +149,14 @@ describe('agent catalog parity', () => {
   })
 
   it('the in-app ops schemas list every op of the shared catalogs', () => {
-    const variants = (tools: ReturnType<typeof textTools>, name: string) => {
-      const ops = (tools.find((t) => t.tool.name === name)!.tool.inputSchema as Schema).properties!
-        .ops!
-      return (ops.items!.anyOf as Schema[]).map((v) => (v.properties!.op!.enum as string[])[0])
-    }
-    expect(variants(textTools(), 'text_apply')).toEqual(textOpCatalog().ops.map((o) => o.op))
-    expect(variants(artboardTools().common, 'design_apply')).toEqual(
+    const ops = (tools: ReturnType<typeof textTools>, name: string) =>
+      (tools.find((t) => t.tool.name === name)!.tool.inputSchema as Schema).properties!.ops!.items!
+    // the four text ops stay typed; the design ops are advertised by name (guide <topic>)
+    const text = ops(textTools(), 'text_apply').anyOf as Schema[]
+    expect(text.map((v) => (v.properties!.op!.enum as string[])[0])).toEqual(
+      textOpCatalog().ops.map((o) => o.op),
+    )
+    expect(ops(artboardTools().common, 'design_apply').properties!.op!.enum).toEqual(
       designOpCatalog().ops.map((o) => o.op),
     )
   })

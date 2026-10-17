@@ -553,21 +553,20 @@ describe('executeWorkbookTool: get_workbook_context', () => {
   })
 })
 
-describe('executeWorkbookTool: load_guide', () => {
-  it('loads one or more guides by name', () => {
-    const result = execSync(call('load_guide', { guides: ['writing', 'structure'] }), fakeDeps())
+describe('executeWorkbookTool: guide', () => {
+  it('reads one guide by name', () => {
+    const result = execSync(call('guide', { topic: 'structure' }), fakeDeps())
     expect(result.isError).toBeFalsy()
-    expect(result.output).toContain('set_range')
     expect(result.output).toContain('insert_rows')
     expect(result.mutated).toBe(false)
   })
 
   it('rejects unknown guide names, listing the valid ones', () => {
     // 'pivot' became a real guide — use a name that stays unregistered.
-    const result = execSync(call('load_guide', { guides: ['no-such-guide'] }), fakeDeps())
+    const result = execSync(call('guide', { topic: 'no-such-guide' }), fakeDeps())
     expect(result.isError).toBe(true)
     expect(result.output).toContain('writing')
-    expect(execSync(call('load_guide', {}), fakeDeps()).isError).toBe(true)
+    expect(execSync(call('guide', {}), fakeDeps()).isError).toBe(true)
   })
 })
 

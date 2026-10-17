@@ -82,6 +82,7 @@ export const fr = {
   aiSumInsertSectionBreak: 'Saut de section inséré',
   aiSumApplyCommands: 'Appliquer des commandes de mise en forme',
   aiSumFindText: 'Recherche effectuée dans le document',
+  aiSumReadGuide: 'Guide de modification consulté',
   aiSumTrackChangesOn: 'Suivi des modifications activé',
   aiSumTrackChangesOff: 'Suivi des modifications désactivé',
   aiSumReplacePicture: 'Image remplacée',

@@ -324,6 +324,8 @@ export async function printPages(request: PrintRequest): Promise<void> {
  */
 export async function pagesToPdf(
   request: PrintRequest,
+  /** each page drawn: a long export reports per page, which keeps the workspace control's call alive */
+  onPage?: (done: number, total: number) => void,
 ): Promise<{ bytes: Uint8Array; substituted: string[] }> {
   const frame = await preparePrintFrame(request)
   try {
@@ -355,6 +357,7 @@ export async function pagesToPdf(
       const out = pdf.addPage(size)
       out.drawImage(jpeg, { x: 0, y: 0, width: size[0], height: size[1] })
       drawn.push({ out, words, pxToPt: size[0] / page.getBoundingClientRect().width })
+      onPage?.(drawn.length, pages.length)
     }
     // each face embedded once, cut to the characters of the whole document
     const all = drawn.flatMap((page) => page.words)

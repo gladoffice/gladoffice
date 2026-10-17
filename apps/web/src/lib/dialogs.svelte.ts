@@ -9,6 +9,7 @@ export const dialogs = $state<{
   close?: { name: string; answer(value: CloseAnswer): void }
   saveReady?: { name: string; start(): void; cancel(): void }
   confirm?: { title: string; message: string; confirm: string; answer(value: boolean): void }
+  bridge?: { name: string; answer(allowed: boolean): void }
   saveFormat?: {
     name: string
     formats: SaveFormat[]
@@ -34,6 +35,25 @@ export function askConfirm(text: {
       resolve(value)
     }
     dialogs.confirm = { ...text, answer }
+  })
+}
+
+/**
+ * An outside AI asks to control the page (docs/spec/browser-bridge.md, Approval). The
+ * bridge shows one prompt at a time; an aborted `signal` closes it, answering false.
+ */
+export function askBridgeApproval(name: string, signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    // $state stores a proxy of the request, so it is recognized by its function
+    function answer(allowed: boolean): void {
+      if (dialogs.bridge?.answer === answer) dialogs.bridge = undefined
+      signal.removeEventListener('abort', abort)
+      resolve(allowed)
+    }
+    const abort = () => answer(false)
+    if (signal.aborted) return abort()
+    signal.addEventListener('abort', abort, { once: true })
+    dialogs.bridge = { name, answer }
   })
 }
 

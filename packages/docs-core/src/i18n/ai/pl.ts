@@ -81,6 +81,7 @@ export const pl = {
   aiSumInsertSectionBreak: 'Wstawiono podział sekcji',
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
   aiSumFindText: 'Przeszukano dokument',
+  aiSumReadGuide: 'Przeczytano przewodnik edycji',
   aiSumTrackChangesOn: 'Włączono śledzenie zmian',
   aiSumTrackChangesOff: 'Wyłączono śledzenie zmian',
   aiSumReplacePicture: 'Zastąpiono obraz',

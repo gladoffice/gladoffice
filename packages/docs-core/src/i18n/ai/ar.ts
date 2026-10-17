@@ -80,6 +80,7 @@ export const ar = {
   aiSumInsertSectionBreak: 'تم إدراج فاصل مقطعي',
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
   aiSumFindText: 'تم البحث في المستند',
+  aiSumReadGuide: 'تمت قراءة دليل التحرير',
   aiSumTrackChangesOn: 'تم تشغيل تعقب التغييرات',
   aiSumTrackChangesOff: 'تم إيقاف تعقب التغييرات',
   aiSumReplacePicture: 'تم استبدال الصورة',

@@ -85,6 +85,7 @@ export function workbookFixture(
     univerAPI: {
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
+      redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
     },
   } as unknown as UniverRuntime
   const meta = (id: string, name: string) => ({

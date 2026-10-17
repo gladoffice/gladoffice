@@ -80,6 +80,7 @@ export const id = {
   aiSumInsertSectionBreak: 'Pemisah bagian disisipkan',
   aiSumApplyCommands: 'Terapkan perintah pemformatan',
   aiSumFindText: 'Dokumen ditelusuri',
+  aiSumReadGuide: 'Panduan penyuntingan dibaca',
   aiSumTrackChangesOn: 'Lacak Perubahan diaktifkan',
   aiSumTrackChangesOff: 'Lacak Perubahan dinonaktifkan',
   aiSumReplacePicture: 'Gambar diganti',

@@ -199,6 +199,14 @@ export default {
   agentDockLoadFailed: 'AI 도우미를 불러올 수 없습니다: {error}',
   agentLaunchFailed: 'AI 도우미가 이 작업을 시작할 수 없습니다. 다시 시도하세요.',
   agentNewChat: '새 채팅',
+  bridgeAskTitle: '외부 AI를 허용할까요?',
+  bridgeAskMessage: '{name}에서 GladOffice를 제어하려고 합니다.',
+  bridgeAskDetail:
+    '연결을 끊을 때까지 이 탭에서 문서를 열고, 편집하고, 저장하고, 닫을 수 있습니다. 이 AI 도구를 직접 시작한 경우에만 허용하세요.',
+  bridgeAllow: '허용',
+  bridgeDeny: '거부',
+  bridgeConnected: '외부 AI 연결됨: {name}',
+  bridgeDisconnect: '연결 끊기',
   errorPermissionDenied:
     '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
   errorStorageFull:

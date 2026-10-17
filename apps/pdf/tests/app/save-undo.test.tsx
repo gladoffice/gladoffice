@@ -19,6 +19,18 @@ import { countSignatures } from '@/engine/sign/verify';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
 
 vi.mock('@/app/App', () => ({ App: () => null }));
+// The browser converter and its worker are not here; the Convert tab's own action still runs.
+vi.mock('@/engine/convert/office', () => ({
+  pdfToOffice: async (
+    _bytes: Uint8Array,
+    target: string,
+    options: { onProgress?: (page: number, total: number) => void },
+  ) => {
+    options.onProgress?.(1, 2);
+    options.onProgress?.(2, 2);
+    return { bytes: new TextEncoder().encode(`converted to ${target}`), scanned: false };
+  },
+}));
 // Identity checks compare with ===: a failed toBe diff would walk into the PDFium module.
 
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
@@ -163,4 +175,36 @@ it("the workspace control runs the PDF editor's own Undo and Redo and goes to a 
   expect(useViewStore.getState().currentPage).toBe(pages - 1);
   expect(await handle!.navigate!({ page: pages + 1 })).toBe(false);
   expect(await handle!.navigate!({ slide: 1 })).toBe(false);
+});
+
+it("the workspace control exports the PDF through the Convert tab's own actions", async () => {
+  await open(ORIGINAL);
+  await editFox();
+  const ids = handle!.exportFormats!().map((format) => format.id);
+  expect(ids).toEqual(['docx', 'xlsx', 'pptx', 'images', 'png', 'txt']);
+  // the text with the unsaved edit, handed back instead of saved
+  const txt = await handle!.exportAs!('txt');
+  expect(txt).toMatchObject({ name: 'source.txt', mimeType: 'text/plain' });
+  expect(new TextDecoder().decode(txt.bytes)).toContain('lazy cat');
+  const progress = vi.fn();
+  const docx = await handle!.exportAs!('docx', { onProgress: progress });
+  expect(docx.name).toBe('source.docx');
+  expect(new TextDecoder().decode(docx.bytes)).toBe('converted to docx');
+  expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]]);
+  // the current page as a PNG
+  const pages = useDocumentStore.getState().pages.length;
+  useViewStore.getState().goToPage(pages - 1);
+  const png = await handle!.exportAs!('png');
+  expect(png).toMatchObject({ name: `source-${pages}.png`, mimeType: 'image/png' });
+  expect([...png.bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+  // every page: one PNG per page in a ZIP (a one-page PDF gives the PNG itself)
+  const images = await handle!.exportAs!('images', { onProgress: progress });
+  expect(images.name).toBe(pages > 1 ? 'source-images.zip' : 'source-1.png');
+  expect(progress).toHaveBeenLastCalledWith({ done: pages, total: pages });
+  expect(useDocumentStore.getState().dirty).toBe(true);
+  // under another operation's busy overlay nothing starts
+  useUiStore.getState().setBusy('print');
+  await expect(handle!.exportAs!('txt')).rejects.toMatchObject({ code: 'busy' });
+  useUiStore.getState().setBusy(null);
+  await expect(handle!.exportAs!('pdf')).rejects.toMatchObject({ code: 'unsupported' });
 });

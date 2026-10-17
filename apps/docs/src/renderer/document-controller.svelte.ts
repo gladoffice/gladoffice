@@ -237,6 +237,7 @@ import {
 } from './doc-state'
 import {
   buildDocBytes,
+  exportFile as exportFileImpl,
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
   exportImages as exportImagesImpl,
@@ -244,6 +245,8 @@ import {
   newFile as newFileImpl,
   printDoc as printDocImpl,
   type FileActionContext,
+  type DocsExportFormat,
+  type ExportProgress,
   type PendingPdfExport,
   type PdfTake,
 } from './file-actions'
@@ -3434,7 +3437,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  const exportPdf = (take?: PdfTake) => exportPdfImpl(fileCtxRef.current, take)
+  const exportPdf = (take?: PdfTake, onPage?: ExportProgress) =>
+    exportPdfImpl(fileCtxRef.current, take, onPage)
 
   const exportHtml = () => exportHtmlImpl(fileCtxRef.current)
 
@@ -3521,7 +3525,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
           setStatus(t('appExportPdfFailed', { error: t('appExportNoPages') }))
           return
         }
-        void exportPdf(pending.take).then(pending.resolve, () => pending.resolve(false))
+        void exportPdf(pending.take, pending.onPage).then(pending.resolve, () =>
+          pending.resolve(false),
+        )
       }, 1200)
       return () => window.clearTimeout(timer)
     })
@@ -5810,6 +5816,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
   return {
     serializeDocument,
     captureSaveReceipt,
+    /** File › Export's file for the workspace control (docs/spec/agent-rpc.md). */
+    exportFile: (format: DocsExportFormat, onPage?: ExportProgress) =>
+      exportFileImpl(fileCtxRef.current, format, onPage),
     initializeDocument,
     pickDocumentImage,
     adoptSavedFile,

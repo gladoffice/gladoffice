@@ -80,6 +80,7 @@ export const he = {
   aiSumInsertSectionBreak: 'מעבר מקטע הוסף',
   aiSumApplyCommands: 'החלת פקודות עיצוב',
   aiSumFindText: 'בוצע חיפוש במסמך',
+  aiSumReadGuide: 'נקרא מדריך העריכה',
   aiSumTrackChangesOn: 'מעקב אחר שינויים הופעל',
   aiSumTrackChangesOff: 'מעקב אחר שינויים כובה',
   aiSumReplacePicture: 'התמונה הוחלפה',

@@ -196,6 +196,14 @@ export default {
   agentDockLoadFailed: 'โหลดผู้ช่วย AI ไม่ได้: {error}',
   agentLaunchFailed: 'ผู้ช่วย AI เริ่มการทำงานนี้ไม่ได้ ลองอีกครั้ง',
   agentNewChat: 'แชตใหม่',
+  bridgeAskTitle: 'อนุญาต AI ภายนอกหรือไม่',
+  bridgeAskMessage: '{name} ต้องการควบคุม GladOffice',
+  bridgeAskDetail:
+    'AI นี้สามารถเปิด แก้ไข บันทึก และปิดเอกสารของคุณในแท็บนี้ได้จนกว่าคุณจะตัดการเชื่อมต่อ อนุญาตเฉพาะเมื่อคุณเริ่มใช้เครื่องมือ AI นี้ด้วยตัวเอง',
+  bridgeAllow: 'อนุญาต',
+  bridgeDeny: 'ปฏิเสธ',
+  bridgeConnected: 'AI ภายนอกเชื่อมต่อแล้ว: {name}',
+  bridgeDisconnect: 'ตัดการเชื่อมต่อ',
   errorPermissionDenied:
     'เบราว์เซอร์ปฏิเสธการอนุญาต เอกสารของคุณยังเปิดอยู่ โปรดอนุญาตการเข้าถึงหรือใช้ บันทึกเป็น',
   errorStorageFull:

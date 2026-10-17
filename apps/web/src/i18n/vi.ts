@@ -198,6 +198,14 @@ export default {
   agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',
+  bridgeAskTitle: 'Cho phép AI bên ngoài?',
+  bridgeAskMessage: '{name} muốn điều khiển GladOffice.',
+  bridgeAskDetail:
+    'Công cụ này có thể mở, chỉnh sửa, lưu và đóng tài liệu của bạn trong thẻ này cho đến khi bạn ngắt kết nối. Chỉ cho phép nếu chính bạn đã khởi chạy công cụ AI này.',
+  bridgeAllow: 'Cho phép',
+  bridgeDeny: 'Từ chối',
+  bridgeConnected: 'AI bên ngoài đã kết nối: {name}',
+  bridgeDisconnect: 'Ngắt kết nối',
   errorPermissionDenied:
     'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
   errorStorageFull:

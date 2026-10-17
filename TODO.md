@@ -65,7 +65,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - [x] 截图 P1a、Sheets P1c、长调用保活（含 `pdf_ocr`；Docs 整篇写入 30 分钟上限，等待用户选保留/丢弃不计时）都已合并（2026-10-17）。Sheets 未做：批注（引擎不读写 threaded comments）、切片器（只存在会话里）。
   - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限临时放到 112 KiB），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
   - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
-  - [ ] P2 页面侧的桥（W2a 进行中）：一个消息处理函数、批准提示、已连接指示和断开。
+  - [x] P2 页面侧的桥（2026-10-17 合并；整条链路 E2E 通过：真 CLI → 真中转 → 扩展 → 页面，Chromium 14/14）。原计划：一个消息处理函数、批准提示、已连接指示和断开。
   - [x] P3 CLI（2026-10-17 合并）：`gladoffice bridge-host` 中转、`gladoffice live …` 命令、MCP `live_pages`/`live_connect` + 连接后出现的 `live_<tool>`、`mcp install` 登记各浏览器 native host。原计划：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [x] P4 扩展（2026-10-17 合并，`apps/extension`；Firefox 版未在浏览器里验证；**你**：首次上架 Chrome/Edge 商店后把商店 ID 填进 `CHROME_STORE_EXTENSION_IDS`，在那之前商店版会显示"不接受此扩展"）。原计划：（内容脚本 + 后台，只匹配 gladoffice.com）。
   - [ ] P5 桌面：Tauri 提供本地端点和 IPC；key 存系统钥匙串；AI 请求走 Rust。

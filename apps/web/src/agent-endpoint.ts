@@ -7,6 +7,7 @@ import {
   type NavigateTarget,
   type Reply,
 } from '@gladoffice/platform'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -88,7 +89,13 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
         return unsupported()
       // a long export reports per page, which keeps the request alive
       const onProgress = options?.onProgress
-      return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
+      try {
+        return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
+      } catch (error) {
+        // the editor's own explanation (busy, not ready, refused) reaches the caller
+        if (error instanceof AgentSurfaceError) return fail(error.code, error.message)
+        throw error
+      }
     },
   }
 }

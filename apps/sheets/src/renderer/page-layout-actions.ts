@@ -412,6 +412,30 @@ export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> 
   }
 }
 
+/// Export PDF's request for the active sheet, for the workspace control's export
+/// (docs/spec/agent-rpc.md): the bridge renders it and the shell decides where it goes.
+/// The status line is left alone; a workbook that is not ready gives the reason instead.
+export async function activeSheetPdfRequest(
+  ctx: PageLayoutContext,
+): Promise<WorkbookExportPdfRequest | string> {
+  let reason = t('appPdfExportFailed')
+  try {
+    const payload = await activeSheetPrintPayload(
+      {
+        ...ctx,
+        setMessage: (message) => {
+          reason = message
+        },
+      },
+      { notLoaded: t('appPdfNeedsFullLoad'), preparing: t('appPdfRendering') },
+    )
+    return payload ?? reason
+  } catch (error: unknown) {
+    // layout errors (empty print area, oversized sheet, bad titles) name the cause
+    return error instanceof Error ? error.message : reason
+  }
+}
+
 /// File → Print: the same layout, handed to the system print dialog.
 export async function handlePrint(ctx: PageLayoutContext): Promise<boolean> {
   try {

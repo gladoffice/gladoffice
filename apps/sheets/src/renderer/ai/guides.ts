@@ -9,11 +9,13 @@ import dataAttributionGuide from './prompts/guides/data-attribution.md?raw'
 import tableGuide from './prompts/guides/table.md?raw'
 import pivotGuide from './prompts/guides/pivot.md?raw'
 import shapeImageGuide from './prompts/guides/shape-image.md?raw'
+import type { GuideTopic } from '@gladoffice/platform/op-catalog'
 
 /**
- * On-demand prompt guides: the base system prompt stays small, the load_guide
- * tool's description carries this catalog (name + one-line summary), and the
- * model loads the domains it actually needs for the task at hand.
+ * On-demand prompt guides: the base system prompt stays small, the guide tool's
+ * description carries this catalog (name + one-line summary), and the model reads
+ * the domains it actually needs for the task at hand (the shared `guide {topic}`
+ * of every editor, docs/spec/agent-editors.md, Guides and the token budget).
  */
 
 export interface GuideEntry {
@@ -79,24 +81,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
 }
 
-export const GUIDE_NAMES = Object.keys(GUIDE_CATALOG)
-
-export function guideCatalogSummary(): string {
-  return Object.entries(GUIDE_CATALOG)
-    .map(([name, entry]) => `${name} — ${entry.description}`)
-    .join('; ')
-}
-
-export function loadGuides(
-  names: readonly string[],
-): { ok: true; content: string } | { ok: false; error: string } {
-  const unknown = names.filter((name) => !GUIDE_CATALOG[name])
-  if (unknown.length > 0) {
-    return {
-      ok: false,
-      error: `Unknown guide(s): ${unknown.join(', ')}. Available: ${GUIDE_NAMES.join(', ')}`,
-    }
-  }
-  const content = names.map((name) => GUIDE_CATALOG[name]!.content.trim()).join('\n\n---\n\n')
-  return { ok: true, content }
-}
+/** The guides as the shared guide tool's topics. */
+export const GUIDE_TOPICS: readonly GuideTopic[] = Object.entries(GUIDE_CATALOG).map(
+  ([name, entry]) => ({ name, summary: entry.description, text: () => entry.content.trim() }),
+)

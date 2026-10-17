@@ -81,6 +81,7 @@ export const vi = {
   aiSumInsertSectionBreak: 'Đã chèn dấu ngắt phần',
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
   aiSumFindText: 'Đã tìm trong tài liệu',
+  aiSumReadGuide: 'Đã đọc hướng dẫn chỉnh sửa',
   aiSumTrackChangesOn: 'Đã bật Theo dõi thay đổi',
   aiSumTrackChangesOff: 'Đã tắt Theo dõi thay đổi',
   aiSumReplacePicture: 'Đã thay ảnh',

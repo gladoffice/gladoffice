@@ -193,6 +193,14 @@ export default {
   agentDockLoadFailed: 'تعذّر تحميل مساعد الذكاء الاصطناعي: {error}',
   agentLaunchFailed: 'تعذّر على مساعد الذكاء الاصطناعي بدء هذا الإجراء. حاول مرة أخرى.',
   agentNewChat: 'محادثة جديدة',
+  bridgeAskTitle: 'هل تريد السماح بذكاء اصطناعي خارجي؟',
+  bridgeAskMessage: 'يريد {name} التحكم في GladOffice.',
+  bridgeAskDetail:
+    'يمكنه فتح مستنداتك وتحريرها وحفظها وإغلاقها في علامة التبويب هذه إلى أن تقطع الاتصال. اسمح له فقط إذا كنت أنت من شغّل أداة الذكاء الاصطناعي هذه.',
+  bridgeAllow: 'السماح',
+  bridgeDeny: 'رفض',
+  bridgeConnected: 'متصل بذكاء اصطناعي خارجي: {name}',
+  bridgeDisconnect: 'قطع الاتصال',
   errorPermissionDenied:
     'رفض المتصفح الإذن. لا يزال مستندك مفتوحًا؛ اسمح بالوصول أو استخدم «حفظ باسم».',
   errorStorageFull:

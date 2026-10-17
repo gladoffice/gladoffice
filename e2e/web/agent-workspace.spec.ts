@@ -2,8 +2,10 @@
 // The dock's workspace tools (docs/spec/agent-rpc.md, Workspace control): the AI creates
 // a document in a background tab and writes in it through that tab's own tools. The
 // provider is mocked: no request leaves the machine.
-import { expect, test } from '@playwright/test'
-import { editor } from './helpers'
+import { expect, test, type FrameLocator } from '@playwright/test'
+import JSZip from 'jszip'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
+import { cell } from './sheets-helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
@@ -61,4 +63,107 @@ test('the dock creates a document in the background and writes in it', async ({ 
   await page.locator('.tab[aria-selected="false"]').click()
   const created = await editor(page, 'code')
   await expect(created.locator('.cm-content')).toContainText('Written by the assistant')
+})
+
+/** Every cell value text of a saved workbook: its sheet XML and shared strings. */
+async function savedText(bytes: Buffer): Promise<string> {
+  const zip = await JSZip.loadAsync(bytes)
+  const parts = Object.keys(zip.files).filter((name) =>
+    /^xl\/(worksheets\/sheet\d+|sharedStrings)\.xml$/.test(name),
+  )
+  return (await Promise.all(parts.map((name) => zip.file(name)!.async('string')))).join('\n')
+}
+
+test('the workspace control undoes a Sheets user edit, then the AI edit, and each save keeps the rest', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const sheetsTab = (body: string) =>
+    (lastToolResult(body).tabs as { id: string; kind: string }[]).find(
+      (tab) => tab.kind === 'sheets',
+    )!.id
+  let sheetId = ''
+  await mockMessages(page, [
+    toolReply('tabs_list', {}),
+    (body) =>
+      toolReply('tab_execute', {
+        tabId: sheetsTab(body),
+        tool: 'propose_operations',
+        input: {
+          summary: 'Write B1',
+          operations: [{ op: 'set_cell', sheetId, address: 'B1', value: 4242 }],
+        },
+      }),
+    textReply('Written.'),
+    toolReply('tabs_list', {}),
+    (body) => toolReply('undo', { tabId: sheetsTab(body) }),
+    textReply('Undone once.'),
+    toolReply('tabs_list', {}),
+    (body) => toolReply('undo', { tabId: sheetsTab(body) }),
+    textReply('Undone twice.'),
+  ])
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const grid = await editor(page, 'sheets')
+  await expect(grid.locator('#univer-container canvas').first()).toBeVisible()
+  sheetId = await grid.locator('body').evaluate(() =>
+    (
+      window as Window & {
+        __gladofficeDebug?: {
+          univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getSheetId(): string } } }
+        }
+      }
+    )
+      .__gladofficeDebug!.univerAPI!.getActiveWorkbook()
+      .getActiveSheet()
+      .getSheetId(),
+  )
+  // the conversation runs in another tab: a tab's own conversation cannot undo under it
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await editor(page, 'code')
+  const workbookTab = page.locator('.tab').nth(0)
+  const textTab = page.locator('.tab').nth(1)
+  await page.locator('#agent-dock-button').click()
+  const ask = async (text: string, answer: string) => {
+    const dock = page.locator('#agent-dock')
+    const composer = dock.getByRole('textbox', { name: 'Your message' })
+    await composer.fill(text)
+    await composer.press('Enter')
+    await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText(answer)
+  }
+  const inWorkbook = async (): Promise<FrameLocator> => {
+    await workbookTab.click()
+    return editor(page, 'sheets')
+  }
+  const save = async (name: string) => savedText((await saveDownload(page, testInfo, name)).bytes)
+
+  await ask('Write 4242 in B1 of the workbook.', 'Written.')
+  // the user's own edit after the AI's: A1, the active cell
+  let frame = await inWorkbook()
+  await expect.poll(() => cell(frame, 'B1')).toBe(4242)
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('typed by hand')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe('typed by hand')
+
+  // the latest change goes first: the user's edit; the save keeps the AI's value
+  await textTab.click()
+  await ask('Undo the last change in the workbook.', 'Undone once.')
+  frame = await inWorkbook()
+  await expect.poll(() => cell(frame, 'A1')).toBeFalsy()
+  await expect.poll(() => cell(frame, 'B1')).toBe(4242)
+  let saved = await save('undo-once.xlsx')
+  expect(saved).toContain('4242')
+  expect(saved).not.toContain('typed by hand')
+
+  // then the AI's edit: the save has neither
+  await textTab.click()
+  await ask('Undo once more.', 'Undone twice.')
+  frame = await inWorkbook()
+  await expect.poll(() => cell(frame, 'B1')).toBeFalsy()
+  saved = await save('undo-twice.xlsx')
+  expect(saved).not.toContain('4242')
+  expect(saved).not.toContain('typed by hand')
 })

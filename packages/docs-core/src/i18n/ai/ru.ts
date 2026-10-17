@@ -81,6 +81,7 @@ export const ru = {
   aiSumInsertSectionBreak: 'Вставлен разрыв раздела',
   aiSumApplyCommands: 'Применение команд форматирования',
   aiSumFindText: 'Выполнен поиск по документу',
+  aiSumReadGuide: 'Прочитано руководство по редактированию',
   aiSumTrackChangesOn: 'Исправления включены',
   aiSumTrackChangesOff: 'Исправления выключены',
   aiSumReplacePicture: 'Рисунок заменён',

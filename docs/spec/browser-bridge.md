@@ -184,6 +184,48 @@ client), all through one endpoint and, for the web, one native port.
   id; `cancel` aborts it. `bye` and a page unload end the session's runs (`endRuns()`).
 - The welcome's `app` is `{ kind: 'web', version, controlVersion: CONTROL_VERSION }`,
   `version` being the app's version.
+- **Modules.** `page-bridge-listener.ts` is the startup listener, in the shell bundle
+  without the protocol package: it checks the envelope by hand (same window, same origin,
+  marker, `to-page`), answers `ext_ready` with `page_ready` itself, and loads the bridge
+  on any other envelope, queueing envelopes until it is up. `page-bridge.ts` is the
+  framework-free bridge (`createPageBridge`) and the hop D transport
+  (`createWindowTransport`); `lib/page-bridge.svelte.ts` wires it to the shell (control,
+  prompt, indicator).
+- **Transport seam.** The bridge talks to a `BridgeTransport`
+  `{ kind, send(message), listen(receive) }`, `receive` taking each `ParseResult`. The
+  web build uses the hop D transport; the desktop app (wave 3) implements the same
+  interface over Tauri IPC (`kind: 'desktop'`) and starts the bridge with it
+  (`startPageBridge(transport)`). A message without `session` belongs to one default
+  session, so a transport with a single client needs no session ids.
+- **Refusals.** A `list_tools` before a welcome answers `denied { reason: 'not-welcomed' }`;
+  a `call` answers `result { reply: { ok: false, code: 'forbidden' } }`. A second
+  pending `call` with the same id answers `invalid`. Malformed messages get
+  `replyToInvalid`; an `unsupported-version` or `too-large` one also ends its session.
+- **Prompt.** The approval is the shell's own modal dialog, not a browser `confirm`.
+  Escape counts as Deny. If every session waiting for a prompt leaves (`bye`) before the
+  user answers, the prompt closes and nothing is remembered.
+- **Indicator.** With several welcomed sessions the header names each client once,
+  listed in the UI language (`Intl.ListFormat`), in the order they were welcomed. On
+  phone widths it shrinks to an icon and Disconnect (the text stays for screen readers
+  and as a tooltip) and the GitHub link steps aside while it shows.
+  Disconnect forgets every answer of this page load (allowed and declined), so the next
+  `hello` asks again.
+
+Acceptance (`apps/web/tests/page-bridge.test.ts`, W2a), besides the four names below:
+
+- `page bridge keeps the runs of several sessions apart`
+- `page bridge asks for a waiting name once and closes the prompt when its clients leave`
+- `page bridge answers malformed messages and ends a session on another version`
+- `page bridge welcomes a desktop client over a transport without session ids`
+- `page listener announces page_ready, answers ext_ready and loads the bridge on the first message`
+- `page listener ignores another window, another origin and the page's own envelopes`
+
+E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwright's
+`addInitScript`; the real extension is tested by the browser-bridge E2E below):
+
+- `an outside client edits a document through the page bridge`
+- `the page bridge ignores another origin and another frame`
+- `the page bridge prompt and indicator fit a phone`
 
 ## CLI (W2b)
 
@@ -191,6 +233,11 @@ client), all through one endpoint and, for the web, one native port.
   `live_tab_execute`, …), plus `live_pages` and `live_connect`. The mirrored ones are
   listed only from the live catalog (`list_tools`), never copied into the CLI, with the
   control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
+  Their MCP annotations: `readOnlyHint` for a read tool, `destructiveHint` for a tool
+  the control lists `destructive: true` (`tab_close`, `document_save`, `tab_execute`:
+  [ai.md](ai.md), Confirming destructive actions), so the harness's own permission
+  system can ask; the page never asks a bridge caller itself
+  (`MCP live tools connect on request and mirror the live catalog`).
   Nothing connects when the MCP server starts (that would ask the user in every
   GladOffice tab whenever a harness starts):
   - `live_pages { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
@@ -322,7 +369,8 @@ remove).
     session is pending there; `list_tools`, `call` and `cancel` go to their `pageId`,
     else the session's tab, else the last focused tab (without one: `denied` for
     `list_tools`, a `stale` result for `call`); `bye` goes to the session's tab and
-    unbinds it. From a tab: `welcome` binds the session (the background adds its
+    unbinds it, and one for a session that never sent a `hello` (a `live status`
+    probe) is dropped. From a tab: `welcome` binds the session (the background adds its
     `pageId`), `denied` drops a pending one, `bye` unbinds, `tools` and `result` pass;
     a tab cannot answer for a session bound to another tab, and messages without a
     `session` are dropped.
@@ -448,9 +496,14 @@ To be written by W2a/b/c (names to keep):
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
+- `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
-  (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension)
+  (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension), and
+  `the real CLI works in the page through the real relay and the extension`: the
+  profile's native host runs the checkout's `gladoffice bridge-host` with its own
+  `XDG_RUNTIME_DIR`, and the test runs `gladoffice live status`, `live call` and
+  `live run` against it (Linux, macOS)
 - More W2c tests (`apps/extension/tests/`): the native port's grace period, page-closed,
   chunks both ways, backoff, missing and forbidden hosts, the popup's probe, a page
   answering only its own sessions, the content script's envelopes, reconnection and

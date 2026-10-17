@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
-import { schemaOpsArray } from '@gladoffice/platform/op-catalog'
-import { DESIGN_ELEMENT_FIELDS, designOpCatalogBody } from './design-ops'
+import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
+import { designGuideTopics, designOpCatalogBody } from './design-ops'
 import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
@@ -37,14 +37,16 @@ let cache: ArtboardTools | undefined
 export function artboardTools(): ArtboardTools {
   if (cache) return cache
   const opsSchema = {
-    ...schemaOpsArray(designOpCatalogBody()),
-    description: 'JSON array of design ops, every entry with "op"',
+    ...opNamesArray(designOpCatalogBody()),
+    description:
+      'JSON array of design ops, every entry with "op" and the fields its guide topic lists',
   }
   const pageInput = {
     type: 'integer',
     description: '0-based page index (default: every page)',
   }
   const common: AgentToolCapability[] = [
+    { tool: guideTool(designGuideTopics()), effect: 'read' },
     {
       tool: tool(
         'design_read',
@@ -64,9 +66,9 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_apply',
-        `Edit the open design with a batch of ops: ${designOpCatalogBody()
-          .groups.map((g) => `${g.summary}: ${g.ops.join(', ')}`)
-          .join('; ')}. Atomic; one undo step. ${DESIGN_ELEMENT_FIELDS.join(' ')}`,
+        `Edit the open design with a batch of ops. Atomic; one undo step. Ops by guide topic: ${designOpCatalogBody()
+          .groups.map((g) => `${g.name} (${g.ops.join(', ')})`)
+          .join('; ')}. Read guide <topic> for an op's fields before its first use.`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       ),
       effect: 'edit',
@@ -74,7 +76,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_design',
-        'Describe a design: replace every page with the given pages of text, shape, image and line elements (fields as in design_apply addElement). The result must pass the template validator or nothing changes. One undo step.',
+        'Describe a design: replace every page with the given pages of text, shape, image and line elements (fields as in design_apply addElement: guide elements). The result must pass the template validator or nothing changes. One undo step.',
         {
           type: 'object',
           properties: { document: GENERATED_DESIGN_SCHEMA },

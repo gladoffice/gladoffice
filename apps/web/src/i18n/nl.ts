@@ -201,6 +201,14 @@ export default {
   agentDockLoadFailed: 'De AI-assistent kon niet worden geladen: {error}',
   agentLaunchFailed: 'De AI-assistent kon deze actie niet starten. Probeer het opnieuw.',
   agentNewChat: 'Nieuwe chat',
+  bridgeAskTitle: 'Externe AI toestaan?',
+  bridgeAskMessage: '{name} wil GladOffice besturen.',
+  bridgeAskDetail:
+    'Het kan je documenten in dit tabblad openen, bewerken, opslaan en sluiten totdat je de verbinding verbreekt. Sta het alleen toe als je deze AI-tool zelf hebt gestart.',
+  bridgeAllow: 'Toestaan',
+  bridgeDeny: 'Weigeren',
+  bridgeConnected: 'Externe AI verbonden: {name}',
+  bridgeDisconnect: 'Loskoppelen',
   errorPermissionDenied:
     'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
   errorStorageFull:
