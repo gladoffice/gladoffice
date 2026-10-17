@@ -5,6 +5,7 @@ import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
 import { setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
 import {
+  exportFile,
   exportImages,
   exportPdf,
   noteDocumentSwapped,
@@ -232,10 +233,16 @@ const rendering = vi.hoisted(() => ({
   substituted: [] as string[],
 }))
 vi.mock('../src/web/pdf-export/render', () => ({
-  renderSheets: async (pages: HTMLElement[], isCurrent: () => boolean) => ({
-    bytes: await rendering.render(pages, isCurrent),
-    substituted: rendering.substituted,
-  }),
+  renderSheets: async (
+    pages: HTMLElement[],
+    isCurrent: () => boolean,
+    _families: string[],
+    onPage?: (done: number, total: number) => void,
+  ) => {
+    const bytes = await rendering.render(pages, isCurrent)
+    pages.forEach((_, index) => onPage?.(index + 1, pages.length))
+    return { bytes, substituted: rendering.substituted }
+  },
 }))
 const pdfjs = vi.hoisted(() => ({ pages: 3 }))
 vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
@@ -427,6 +434,52 @@ describe('Docs PDF export', () => {
     cancelled.exportFile.mockResolvedValueOnce(false)
     expect(await exportImages(cancelled.ctx)).toBe(false)
     expect(cancelled.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportImagesCanceled'))
+  })
+})
+
+describe('Docs exports for the workspace control', () => {
+  it("Docs hands File › Export's PDF and page images to the workspace control with progress", async () => {
+    const ui = setup('Report.docx')
+    rendering.render.mockImplementation(async (pages, isCurrent) => {
+      expect(isCurrent()).toBe(true)
+      const pdf = await PDFDocument.create()
+      for (const _ of pages) pdf.addPage([612, 792])
+      return pdf.save()
+    })
+    const progress = vi.fn()
+    const pdf = await exportFile(ui.ctx, 'pdf', progress)
+    expect(pdf).toMatchObject({ name: 'Report.pdf', mimeType: 'application/pdf' })
+    expect((await PDFDocument.load(pdf!.bytes)).getPageCount()).toBe(3)
+    expect(progress.mock.calls).toEqual([
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ])
+    // handed back, not written
+    expect(ui.exportFile).not.toHaveBeenCalled()
+    expect(ui.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportedPdf', { path: 'Report.pdf' }))
+    document.body.replaceChildren()
+
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (callback) {
+      callback(new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, pageDrawn])]))
+    })
+    pdfjs.pages = 3
+    const pages = setup('Report.docx')
+    const images = await exportFile(pages.ctx, 'images', progress)
+    expect(images).toMatchObject({ name: 'Report-pages.zip', mimeType: 'application/zip' })
+    expect(Object.keys((await JSZip.loadAsync(images!.bytes)).files)).toHaveLength(3)
+    expect(pages.exportFile).not.toHaveBeenCalled()
+    // the PNGs, page by page, after the PDF's pages
+    expect(progress).toHaveBeenLastCalledWith(3, 3)
+    document.body.replaceChildren()
+
+    // the document replaced while rendering: nothing is handed back
+    const late = setup('A.docx')
+    rendering.render.mockImplementationOnce(async () => {
+      late.close()
+      return new Uint8Array([1, 2, 3])
+    })
+    expect(await exportFile(late.ctx, 'pdf')).toBeNull()
   })
 })
 

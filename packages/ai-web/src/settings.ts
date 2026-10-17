@@ -266,3 +266,49 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
     }
   }
 }
+
+// ---- per-editor instructions (docs/spec/ai.md, Instructions) ----
+
+const INSTRUCTIONS_KEY = 'gladoffice.ai.instructions.v1'
+/** The editors that take their own instructions: `EditorKind` of `@gladoffice/platform`. */
+export const INSTRUCTION_EDITORS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
+export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
+/** The longest instructions one editor keeps. */
+export const MAX_INSTRUCTIONS = 4000
+export type AiInstructions = Partial<Record<InstructionEditor, string>>
+
+/**
+ * The user's standing instructions per editor, stored like the other settings (in this
+ * browser, without the key, whether or not Remember is ticked). Empty when none.
+ */
+export async function getInstructions(): Promise<AiInstructions> {
+  const saved = await platform.settings.get<unknown>(INSTRUCTIONS_KEY, null)
+  const instructions: AiInstructions = {}
+  if (!saved || typeof saved !== 'object') return instructions
+  for (const editor of INSTRUCTION_EDITORS) {
+    const text = (saved as Record<string, unknown>)[editor]
+    if (typeof text === 'string' && text.trim())
+      instructions[editor] = text.trim().slice(0, MAX_INSTRUCTIONS)
+  }
+  return instructions
+}
+/** Replace one editor's instructions; empty text removes them. */
+export async function setInstructions(editor: InstructionEditor, text: string): Promise<void> {
+  if (!INSTRUCTION_EDITORS.includes(editor)) throw new AiConfigurationError('provider')
+  const instructions = await getInstructions()
+  const kept = text.trim().slice(0, MAX_INSTRUCTIONS)
+  if (kept) instructions[editor] = kept
+  else delete instructions[editor]
+  await platform.settings.set(INSTRUCTIONS_KEY, instructions)
+}
+/**
+ * The system prompt section for one editor's instructions, or '' without any. It sits
+ * after the editor's prompt and before the date, so it stays in the cached prefix.
+ */
+export async function instructionsPrompt(editor: string): Promise<string> {
+  if (!(INSTRUCTION_EDITORS as readonly string[]).includes(editor)) return ''
+  const text = (await getInstructions())[editor as InstructionEditor]
+  return text
+    ? `\n\nThe user's standing instructions for this editor (from AI settings; follow them unless the user asks otherwise in this conversation):\n${text}`
+    : ''
+}

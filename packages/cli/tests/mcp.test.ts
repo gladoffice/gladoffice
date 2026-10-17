@@ -211,6 +211,7 @@ describe('mcp server', () => {
     docs_apply: 'docs',
     sheet_apply: 'sheets',
     slides_apply: 'slides',
+    design_apply: 'design',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -221,38 +222,26 @@ describe('mcp server', () => {
     return props.ops!
   }
 
-  it('advertises ops as one object variant per callable op of guide <domain> --json', async () => {
+  it('ops are advertised by name and their fields are in the guide', async () => {
     for (const [tool, domain] of Object.entries(OPS_TOOLS)) {
       const ops = await opsParam(tool)
       expect(ops.type).toBe('array')
-      const variants = ops.items!.anyOf!
+      expect(ops.items!.required).toEqual(['op'])
       const guide = await runJson(['guide', domain, '--json'], ctx)
-      const callable = (guide.ok!.detail!.ops as { op: string; available?: false }[])
-        .filter((o) => o.available !== false)
-        .map((o) => o.op)
-      expect(variants.map((v) => v.properties!.op!.enum![0])).toEqual(callable)
+      const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
+      const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
+      expect(ops.items!.properties!.op!.enum).toEqual(callable)
       expect(callable).toEqual(
         (await loadCatalog(domain)).ops.filter((o) => o.available !== false).map((o) => o.op),
       )
-      for (const v of variants) {
-        expect(v.type).toBe('object')
-        expect(v.required).toContain('op')
-        expect(v.properties!.op).toEqual({ enum: [v.properties!.op!.enum![0]] })
-        if (v.description) expect(v.description.length).toBeLessThanOrEqual(60)
-      }
+      // the fields come from the guide of each group
+      const group = (guide.ok!.detail!.groups as { name: string }[])[0]!.name
+      const text = await call('guide', { domain, topic: group })
+      expect(text.isError).toBe(false)
+      expect(text.text.length).toBeGreaterThan(100)
+      const description = (await client.listTools()).tools.find((t) => t.name === tool)!.description
+      expect(description).toContain(`guide("${domain}", <group>)`)
     }
-    const docs = (await opsParam('docs_apply')).items!.anyOf!
-    const setHeading = docs.find((v) => v.properties!.op!.enum![0] === 'setHeadingLevel')!
-    expect(setHeading.required).toEqual(['op', 'target', 'level'])
-    expect(setHeading.properties!.level).toEqual({ type: 'number' })
-    const sheets = (await opsParam('sheet_apply')).items!.anyOf!
-    const setCell = sheets.find((v) => v.properties!.op!.enum![0] === 'set_cell')!
-    expect(setCell.required).toEqual(['op', 'address', 'value'])
-    expect(setCell.properties!.sheet).toEqual({ type: 'string' })
-    const slides = (await opsParam('slides_apply')).items!.anyOf!
-    const transform = slides.find((v) => v.properties!.op!.enum![0] === 'setTransform')!
-    expect(transform.required).toEqual(['op', 'target', 'box'])
-    expect(transform.properties!.box!.required).toEqual(['x', 'y', 'cx', 'cy'])
   })
 
   it('types cells, data and create_pptx ops from the same catalogs', async () => {
@@ -262,9 +251,7 @@ describe('mcp server', () => {
     expect(props('sheet_apply').cells!.items!.required).toEqual(['cell'])
     expect(props('create_xlsx').data!.anyOf).toHaveLength(2)
     expect(props('merge').data!.type).toBe('object')
-    const names = props('create_pptx').ops!.items!.properties!.op!.enum!
-    const slides = (await opsParam('slides_apply')).items!.anyOf!
-    expect(names).toEqual(slides.map((v) => v.properties!.op!.enum![0]))
+    expect(props('create_pptx').ops!.items).toEqual((await opsParam('slides_apply')).items)
   })
 
   it('emits no schema construct that Gemini or strict clients reject, within the size budget', async () => {
@@ -274,13 +261,11 @@ describe('mcp server', () => {
       expect(forbiddenConstructs(schema), tool.name).toEqual([])
     }
     const bytes = JSON.stringify(list).length
-    // 90 KiB, plus the three template tools (docs/spec/ai.md, 2026-10-14), the design
-    // catalog's arrange, format, table, chart, animation, slide and document ops, the
-    // Docs ops setLink, changeCase, setTableLayout and splitTable and the editor ops
-    // sheet_apply gained (2026-10-17). Too big: descriptions are to shrink with op guides
-    // read on demand (TODO.md, token budget).
-    expect(bytes).toBeLessThanOrEqual(118 * 1024)
-    expect(bytes).toBeGreaterThan(60 * 1024)
+    // The apply tools list their ops by name and the guide tool gives the fields
+    // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
+    // down from 114 KB when every op's schema was advertised (2026-10-17).
+    expect(bytes).toBeLessThanOrEqual(48 * 1024)
+    expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
   it('leaves op validation to the CLI: a typo or a wrong field type gets the structured op error', async () => {
@@ -337,32 +322,6 @@ describe('mcp server', () => {
       reason: 'unknown_op',
       did_you_mean: 'findReplace',
     })
-  })
-
-  it('falls back to untyped arrays with compactSchemas', async () => {
-    const ctx2 = createContext({
-      cwd: dir,
-      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
-      log: () => {},
-    })
-    const server = await createMcpServer(ctx2, { registry, compactSchemas: true })
-    const [a, b] = InMemoryTransport.createLinkedPair()
-    await server.connect(a)
-    const client2 = new Client({ name: 'test3', version: '0' })
-    await client2.connect(b)
-    try {
-      const { tools } = await client2.listTools()
-      const props = tools.find((t) => t.name === 'slides_apply')!.inputSchema.properties as Record<
-        string,
-        Schema
-      >
-      expect(props.ops!.anyOf!.map((v) => v.type)).toEqual(['array', 'object'])
-      expect(props.ops!.items).toBeUndefined()
-      expect(JSON.stringify(tools).length).toBeLessThan(40 * 1024)
-    } finally {
-      await client2.close()
-      disposeContext(ctx2)
-    }
   })
 
   it('reads one PDF page headless through pdf_read', async () => {

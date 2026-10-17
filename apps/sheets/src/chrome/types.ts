@@ -12,6 +12,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ConsolidateConfig } from '../renderer/consolidate'
+import type { WorkbookExportCsvRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type {
   AdvancedFilterColumn,
   AdvancedFilterCriteria,
@@ -164,8 +165,14 @@ export interface ChromeActions {
   command(command: string): void
   save(): void
   saveAs(): void
-  undo(): void
-  redo(): void
+  /// The QAT's Undo and Redo, also the workspace control's: true when a step was applied.
+  undo(): Promise<boolean>
+  redo(): Promise<boolean>
+  /// File › Export PDF and Export CSV of the active sheet as requests for the bridge to
+  /// write (the workspace control's export), or why they cannot be made; CSV is null
+  /// without an active sheet.
+  pdfExportRequest(): Promise<WorkbookExportPdfRequest | string>
+  csvExportRequest(): WorkbookExportCsvRequest | string | null
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean

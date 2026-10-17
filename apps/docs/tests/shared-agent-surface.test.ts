@@ -72,13 +72,75 @@ describe('Docs shared agent surface', () => {
     const context: AgentContext = await f.inspect(selection.id)
     expect(context.document).toContain('Selected text (5 characters): "Alpha"')
     expect(context.selection).toEqual({ id: selection.id, summary: 'Alpha' })
-    for (const tool of context.manifest.tools)
-      expect(tool).toEqual(AGENT_TOOLS.find((entry) => entry.name === tool.name))
+    // catalog tools are the canonical ones, those with a guide topic in their compact view
+    expect(context.manifest.tools[0]!.name).toBe('guide')
+    for (const tool of context.manifest.tools.slice(1)) {
+      const canonical = AGENT_TOOLS.find((entry) => entry.name === tool.name)!
+      if (tool.description.includes('Fields and rules: guide ')) {
+        expect(Object.keys(tool.inputSchema.properties as object)).toEqual(
+          Object.keys(canonical.inputSchema.properties as object),
+        )
+        expect(tool.inputSchema.required ?? []).toEqual(canonical.inputSchema.required ?? [])
+      } else expect(tool).toEqual(canonical)
+    }
     expect(context.manifest.tools.some((tool) => tool.name === 'web_search')).toBe(false)
     await f.begin(selection.id)
     value(await f.call('replace_selection', { html: 'First' }))
     expect(f.text(0)).toBe('First original.')
     expect(f.text(1)).toBe('Beta original.')
+  })
+
+  it('marks deleting many blocks and rewriting the whole document for the dock to confirm', async () => {
+    const f = fixture({ getWriter: () => undefined as never })
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: Array.from({ length: 12 }, (_, index) => paragraph(`Paragraph ${index}.`)),
+    })
+    await f.begin()
+    const assess = async (name: string, input: Record<string, unknown>) =>
+      value(await f.surface.assess!({ runId: 'run-1', call: { id: 'a', name, input } }))
+    const blockIndexes = Array.from({ length: 12 }, (_, index) => index)
+    expect(
+      await assess('apply_ops', { ops: [{ op: 'deleteBlocks', target: { blockIndexes } }] }),
+    ).toEqual({ kind: 'delete-content', count: 12 })
+    expect(
+      await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p></p>' }),
+    ).toEqual({ kind: 'delete-content', count: 12 })
+    expect(await assess('write_document', { plan: 'A new report', replaceDocument: true })).toEqual(
+      { kind: 'replace-document' },
+    )
+    // a few blocks, a rewrite with new text and an insertion are not asked about
+    expect(
+      await assess('apply_ops', {
+        ops: [{ op: 'deleteBlocks', target: { blockIndexes: [0, 1] } }],
+      }),
+    ).toBeNull()
+    expect(
+      await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p>New</p>' }),
+    ).toBeNull()
+    expect(await assess('write_document', { plan: 'A new chapter', afterBlockIndex: 3 })).toBeNull()
+    expect(f.editor.state.doc.childCount).toBe(12)
+  })
+
+  it('the Docs guide answers the apply_ops reference and the fields of a guided tool', async () => {
+    const f = fixture()
+    const { manifest } = await f.inspect()
+    expect(manifest.systemPrompt).toContain('read guide ops')
+    const box = manifest.tools.find((tool) => tool.name === 'insert_text_box')!
+    expect(box.description).toContain('Fields and rules: guide objects.')
+    await f.begin()
+    const ops = value(await f.call('guide', { topic: 'ops' }))
+    expect(ops.output).toContain('Common recipes:')
+    expect(ops.mutated).toBe(false)
+    const page = value(await f.call('guide', { topic: 'objects' }))
+    expect(page.output).toContain('insert_text_box: ')
+    // the full field descriptions are in the guide
+    const canonical = AGENT_TOOLS.find((tool) => tool.name === 'insert_text_box')!
+    const first = Object.values(canonical.inputSchema.properties as Record<string, any>).find(
+      (field) => typeof field.description === 'string',
+    )
+    expect(page.output).toContain(first.description)
+    expect(value(await f.call('guide', { topic: 'nope' })).isError).toBe(true)
   })
 
   it('body tools edit the real document once and retain canonical tool output', async () => {

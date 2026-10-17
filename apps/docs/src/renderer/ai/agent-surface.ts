@@ -8,6 +8,7 @@ import type {
   AgentProgress,
   AgentToolCapability,
   AgentToolDef,
+  DestructiveNotice,
   EditorContext,
   Reply,
   ToolExecution,
@@ -38,6 +39,7 @@ import {
 } from '@gladoffice/docs-core/ai/tools'
 import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { buildNotesContext, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
+import { deletedBlockCount } from '@gladoffice/docs-core/ai/ops'
 import { describeStyles } from '@gladoffice/docs-core/ai/style-ops'
 import type { AiDocWriter } from '@gladoffice/docs-core/ai/doc-writer'
 import { t } from '@gladoffice/docs-core/i18n/locale'
@@ -53,7 +55,9 @@ import {
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type { DocsAgentStorePort } from './store-access'
+import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
+import { advertiseDocsTools, readDocsGuide } from './guide'
 import {
   DocsStoreStep,
   equalStoreValue,
@@ -122,6 +126,27 @@ const READS = new Set([
   'read_notes',
   'list_styles',
 ])
+/** Deleting this many blocks in one call is confirmed. */
+const LARGE_BLOCKS = 10
+/**
+ * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
+ * deleting many blocks, and rewriting the whole document.
+ */
+const DESTRUCTIVE: Partial<
+  Record<string, (input: Record<string, unknown>, editor: Editor) => DestructiveNotice | null>
+> = {
+  apply_ops(input, editor) {
+    const count = deletedBlockCount(editor, input.ops)
+    return count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
+  },
+  replace_blocks(input) {
+    // a replacement with no content is a deletion
+    const count = Number(input.endBlockIndex) - Number(input.startBlockIndex) + 1
+    const empty = typeof input.html === 'string' && !input.html.replace(/<[^>]*>|&nbsp;|\s/g, '')
+    return empty && count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
+  },
+  write_document: (input) => (input.replaceDocument === true ? { kind: 'replace-document' } : null),
+}
 const WRITES = new Set([
   'insert_content',
   'replace_blocks',
@@ -302,6 +327,27 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     const created: AgentToolCapability[] = options.openNew
       ? [{ tool: CREATE_TOOL, effect: 'read' }]
       : []
+    return advertiseDocsTools(offered(available))
+      .map((tool): AgentToolCapability => {
+        const destructive = DESTRUCTIVE[tool.name]
+        return {
+          tool,
+          effect: READS.has(tool.name) || tool.name === GUIDE_TOOL ? 'read' : 'edit',
+          ...(destructive
+            ? {
+                destructive: (input: Record<string, unknown>) => {
+                  current() // follows a replaced editor first
+                  return destructive(input, editor)
+                },
+              }
+            : {}),
+        }
+      })
+      .concat(created)
+      .concat(options.pagePreview ? [DOCS_RENDER] : [])
+  }
+  /** The catalog tools this document offers now, with their full definitions. */
+  function offered(available: DocsAgentReads) {
     return AGENT_TOOLS.filter((tool) => {
       if (tool.name === 'read_comments') return !!available.comments
       if (tool.name === 'read_notes') return !!available.notes
@@ -316,12 +362,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         (!!options.stores && STORE_WRITES.has(tool.name))
       )
     })
-      .map((tool): AgentToolCapability => ({
-        tool,
-        effect: READS.has(tool.name) ? 'read' : 'edit',
-      }))
-      .concat(created)
-      .concat(options.pagePreview ? [DOCS_RENDER] : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(
@@ -396,6 +436,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     if (call.name === CREATE_TOOL.name) {
       return createDocument(call.input, gate)
     }
+    if (call.name === GUIDE_TOOL)
+      return {
+        ...readDocsGuide(offered(reads()), call.input),
+        summary: t('aiSumReadGuide'),
+        mutated: false,
+      }
     if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
       return renderDocs(editor, options.pagePreview, call.input, run.signal, () => {
         try {

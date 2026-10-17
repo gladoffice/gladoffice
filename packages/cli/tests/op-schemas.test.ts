@@ -1,46 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { OpCatalog } from '../src/op-catalog'
 import {
   compactSchema,
   DESCRIPTION_CHARS,
   forbiddenConstructs,
-  opNamesSchema,
-  opsSchemaFromCatalog,
-  parseSignatureFields,
   shortDescription,
 } from '../src/mcp/op-schemas'
-
-describe('signature parser', () => {
-  it('reads names, optional markers and the type notation of the guides', () => {
-    const { properties, required } = parseSignatureFields(
-      'target, level: 0-6, align?: "left"|"center"|null, els:[id,…], box:{x,y,cx,cy}, kind:"textbox"|<preset geometry>, delta: 1|-1, blockIndexes: number[], on?: bool',
-    )
-    expect(required).toEqual(['target', 'level', 'els', 'box', 'kind', 'delta', 'blockIndexes'])
-    expect(properties.target).toEqual({})
-    expect(properties.level).toEqual({ type: 'number' })
-    expect(properties.align).toEqual({ anyOf: [{ enum: ['left', 'center'] }, { type: 'null' }] })
-    expect(properties.els).toEqual({ type: 'array' })
-    expect(properties.box).toEqual({
-      type: 'object',
-      properties: { x: {}, y: {}, cx: {}, cy: {} },
-      required: ['x', 'y', 'cx', 'cy'],
-    })
-    expect(properties.kind).toEqual({ type: 'string' })
-    expect(properties.delta).toEqual({ enum: [1, -1] })
-    expect(properties.blockIndexes).toEqual({ type: 'array', items: { type: 'number' } })
-    expect(properties.on).toEqual({ type: 'boolean' })
-  })
-
-  it('treats quoted examples and unknown words as strings or untyped, never as enums', () => {
-    const { properties } = parseSignatureFields(
-      'width?: twips|"2.5cm"|"1in", color?: "#RRGGBB"|null, patch: ChartEdit, adjust: {<gdName>:number,…}',
-    )
-    expect(properties.width).toEqual({ anyOf: [{ type: 'string' }, { type: 'number' }] })
-    expect(properties.color).toEqual({ anyOf: [{ type: 'string' }, { type: 'null' }] })
-    expect(properties.patch).toEqual({})
-    expect(properties.adjust).toEqual({ type: 'object' })
-  })
-})
 
 describe('compactSchema', () => {
   it('rewrites const and type arrays, flattens unions and drops constraints', () => {
@@ -126,59 +90,5 @@ describe('forbiddenConstructs', () => {
         },
       }),
     ).toEqual(['$.a.type[]', '$.b.const', '$.c.$ref', '$.d.anyOf[0].oneOf', '$.e.enum'])
-  })
-})
-
-describe('opsSchemaFromCatalog', () => {
-  const catalog: OpCatalog = {
-    domain: 'slides',
-    fingerprint: 'x',
-    groups: [],
-    ops: [
-      {
-        op: 'setText',
-        group: 'text',
-        signature: '{paragraphs:[{runs:[{text,bold?}],align?}]} (group children: add group)',
-        doc: 'Replaces the text. More prose that is dropped.\n\n| Field | Type |',
-      },
-      { op: 'moveSlide', group: 'slide', signature: '{to} — 0-based destination index', doc: '' },
-      { op: 'hidden', group: 'slide', signature: '{}', available: false, reason: 'ui only' },
-    ],
-  }
-
-  it('emits one discriminated variant per callable op with target and a one-line description', () => {
-    const schema = opsSchemaFromCatalog(catalog)
-    expect(schema.type).toBe('array')
-    const variants = schema.items!.anyOf!
-    expect(variants.map((v) => v.properties!.op)).toEqual([
-      { enum: ['setText'] },
-      { enum: ['moveSlide'] },
-    ])
-    expect(variants[0]).toMatchObject({
-      required: ['op', 'target', 'paragraphs'],
-      description: 'Replaces the text.',
-    })
-    expect(variants[0]!.properties!.paragraphs).toEqual({
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          runs: {
-            type: 'array',
-            items: { type: 'object', properties: { text: {}, bold: {} }, required: ['text'] },
-          },
-          align: {},
-        },
-        required: ['runs'],
-      },
-    })
-    expect(variants[1]).toMatchObject({
-      required: ['op', 'to'],
-      description: '0-based destination index',
-    })
-    expect(forbiddenConstructs(schema)).toEqual([])
-    expect(opNamesSchema(catalog).items!.properties!.op).toEqual({
-      enum: ['setText', 'moveSlide'],
-    })
   })
 })

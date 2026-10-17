@@ -1,227 +1,26 @@
 import {
   compactSchema,
-  dedupeSchemas,
   DESCRIPTION_CHARS,
   MAX_DEPTH,
-  opVariant,
-  schemaVariant,
+  opNamesArray,
+  schemaOpsArray,
   shortDescription,
 } from '../../../platform/src/op-catalog'
 import { WRITE_CONTENT_INPUT } from '../../../artboard/src/agent/content'
 import { loadCatalog } from '../commands/guide'
-import type { JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
+import type { JsonSchema } from '../op-catalog'
 
 /**
- * Typed `ops` schemas for the MCP tools, built from the catalog `guide <domain> --json`
- * prints (the sheets zod schema, the docs op registry, the pptx-ops signatures), so the
- * schema a client sees and the ops `apply` accepts come from one source. Every client
- * loads every tool schema into the model context, so the output is compact: per op the
- * `op` literal, its fields with type and required, one short description. Nothing here
- * is used to validate a call; that stays with the CLI's structured op errors.
+ * The typed parameter schemas of the MCP tools. Every client loads every tool schema into
+ * the model context on every request, so the op catalogs are advertised by op name only
+ * (`{op: enum}` items); the fields of each op are in `guide <domain> [group]`, read on
+ * demand (docs/spec/agent-editors.md, Guides and the token budget). The text catalog has
+ * four small ops and stays typed. Nothing here validates a call; that stays with the CLI's
+ * structured op errors.
  */
 
 // The compaction is shared with the in-app agent catalogs (packages/platform/src/op-catalog.ts).
 export { compactSchema, DESCRIPTION_CHARS, MAX_DEPTH, shortDescription }
-
-interface ParsedFields {
-  properties: Record<string, JsonSchema>
-  required: string[]
-}
-
-const FIELD_RE = /^([A-Za-z_][A-Za-z0-9_]*)(\?)?\s*(?:\([^()]*\))?\s*(?::\s*(.+))?$/s
-
-/**
- * Fields of a `{a, b?: n, c: "x"|"y", d: {…}}` signature (the docs and slides guides). The
- * notation is prose-tolerant: what cannot be read becomes an untyped field or is skipped.
- */
-export function parseSignatureFields(body: string): ParsedFields {
-  const out: ParsedFields = { properties: {}, required: [] }
-  for (const piece of splitTop(body, ',')) {
-    const m = FIELD_RE.exec(piece.trim())
-    if (!m) continue
-    const [, name, optional, type] = m
-    if (out.properties[name!]) continue
-    out.properties[name!] = type ? typeSchema(type) : {}
-    if (!optional) out.required.push(name!)
-  }
-  return out
-}
-
-/** Splits at `sep` outside braces, brackets, parentheses and quotes. */
-function splitTop(text: string, sep: string): string[] {
-  const parts: string[] = []
-  let depth = 0
-  let quote = false
-  let start = 0
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!
-    if (ch === '"') quote = !quote
-    if (quote) continue
-    if (ch === '{' || ch === '[' || ch === '(') depth++
-    else if (ch === '}' || ch === ']' || ch === ')') depth--
-    else if (ch === sep && depth === 0) {
-      parts.push(text.slice(start, i))
-      start = i + 1
-    }
-  }
-  parts.push(text.slice(start))
-  return parts.map((p) => p.trim()).filter(Boolean)
-}
-
-/** `{…}` groups at the top level of a signature, in order (a note after the last one is ignored). */
-function topGroups(text: string): string[] {
-  const groups: string[] = []
-  let depth = 0
-  let start = -1
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!
-    if (ch === '{') {
-      if (depth === 0) start = i
-      depth++
-    } else if (ch === '}') {
-      depth--
-      if (depth === 0 && start >= 0) {
-        groups.push(text.slice(start + 1, i))
-        start = -1
-      }
-    } else if (depth === 0 && ch === '—') break
-  }
-  return groups
-}
-
-const NUMBER_WORDS = new Set(['n', 'number', 'integer', 'int', 'EMU', 'pt', 'px', 'twips', 'ms'])
-const STRING_WORDS = new Set(['string', 'str', 'text', 'base64', 'dataURL', 'id'])
-const BOOLEAN_WORDS = new Set(['bool', 'boolean'])
-
-function typeSchema(text: string): JsonSchema {
-  const cleaned = text.trim().replace(/\s*\([^()]*\)$/, '')
-  const literals: unknown[] = []
-  const others: JsonSchema[] = []
-  let string = false
-  let unknown = false
-  for (const alt of splitTop(cleaned, '|')) {
-    const quoted = /^"(.*)"$/s.exec(alt)
-    if (quoted) {
-      if (/[<#\d]/.test(quoted[1]!)) string = true
-      else literals.push(quoted[1])
-    } else if (alt === 'null') others.push({ type: 'null' })
-    else if (alt.startsWith('{')) others.push(objectSchema(alt))
-    else if (alt.startsWith('[')) others.push(arraySchema(alt))
-    else if (alt.endsWith('[]')) others.push({ type: 'array', items: typeSchema(alt.slice(0, -2)) })
-    else if (/^-?\d+(\.\d+)?$/.test(alt)) literals.push(Number(alt))
-    else if (/^-?\d+(\.\d+)?(\.\.|-)-?\d+(\.\d+)?$/.test(alt) || NUMBER_WORDS.has(alt))
-      others.push({ type: 'number' })
-    else if (BOOLEAN_WORDS.has(alt)) others.push({ type: 'boolean' })
-    else if (STRING_WORDS.has(alt)) string = true
-    else if (/^Record</.test(alt)) others.push({ type: 'object' })
-    else unknown = true
-  }
-  if (unknown && others.length === 0 && (string || literals.length)) return { type: 'string' }
-  if (unknown) return {}
-  if (string) {
-    others.unshift({ type: 'string' })
-  } else if (literals.length) {
-    others.unshift({ enum: literals })
-  }
-  const all = dedupeSchemas(others)
-  if (all.length === 0) return {}
-  return all.length === 1 ? all[0]! : { anyOf: all }
-}
-
-function objectSchema(text: string): JsonSchema {
-  const [body] = topGroups(text)
-  const fields = body === undefined ? undefined : parseSignatureFields(body)
-  if (!fields || Object.keys(fields.properties).length === 0) return { type: 'object' }
-  return {
-    type: 'object',
-    properties: fields.properties,
-    ...(fields.required.length ? { required: fields.required } : {}),
-  }
-}
-
-function arraySchema(text: string): JsonSchema {
-  const close = text.lastIndexOf(']')
-  const inner = text.slice(1, close < 0 ? undefined : close).trim()
-  if (
-    !inner ||
-    /^[A-Za-z_][A-Za-z0-9_]*(,\s*(…|\.\.\.|[A-Za-z_]+))*$/.test(inner) ||
-    /^(…|\.\.\.)$/.test(inner)
-  ) {
-    return { type: 'array' }
-  }
-  const items = typeSchema(inner)
-  return Object.keys(items).length ? { type: 'array', items } : { type: 'array' }
-}
-
-/** The target forms are spelled out once, in the ops parameter description, not per op. */
-const TARGET: JsonSchema = { type: 'object' }
-
-/** Groups whose ops act on the whole deck or pick their own page; the others address target.slide (+ el). */
-const SLIDES_TARGET_OPTIONAL = new Set(['deck', 'slide'])
-
-const variant = opVariant
-const sheetsVariant = schemaVariant
-
-function docsVariant(entry: OpEntry): JsonSchema {
-  if (entry.schema) return sheetsVariant(entry)
-  const [body] = topGroups(entry.signature)
-  const parsed = body === undefined ? { properties: {}, required: [] } : parseSignatureFields(body)
-  const fields: ParsedFields = { properties: {}, required: [] }
-  if (entry.target && entry.target !== 'none') {
-    fields.properties.target = TARGET
-    if (entry.target === 'required') fields.required.push('target')
-  }
-  for (const key of entry.keys ?? Object.keys(parsed.properties)) {
-    if (key === 'target') continue
-    fields.properties[key] = parsed.properties[key] ?? {}
-    if (parsed.required.includes(key)) fields.required.push(key)
-  }
-  return variant(entry, fields, shortDescription(entry.note))
-}
-
-function slidesVariant(entry: OpEntry): JsonSchema {
-  const groups = topGroups(entry.signature).map(parseSignatureFields)
-  const fields: ParsedFields = { properties: { target: TARGET }, required: [] }
-  if (!SLIDES_TARGET_OPTIONAL.has(entry.group)) fields.required.push('target')
-  for (const g of groups) {
-    for (const [key, schema] of Object.entries(g.properties)) {
-      if (key === 'target' || fields.properties[key]) continue
-      fields.properties[key] = schema
-      if (groups.length === 1 && g.required.includes(key)) fields.required.push(key)
-    }
-  }
-  return variant(entry, fields, shortDescription(slidesSummary(entry)))
-}
-
-/** The first sentence of the op's prose, before any field table or example. */
-function slidesSummary(entry: OpEntry): string | undefined {
-  const note = / — (.+)$/.exec(entry.signature)?.[1]
-  const paragraph = (entry.doc ?? '').trim().split(/\n\s*\n/)[0]
-  const prose = paragraph && !/^[|`#]/.test(paragraph) ? paragraph : undefined
-  const sentence = prose ? /^(.+?\.)(\s|$)/s.exec(prose.replace(/\s+/g, ' '))?.[1] : undefined
-  return sentence ?? prose ?? note
-}
-
-/** Op names only: the compact form `create_pptx` advertises, pointing at `slides_apply` for the fields. */
-export function opNamesSchema(catalog: OpCatalog): JsonSchema {
-  const names = catalog.ops.filter((e) => e.available !== false).map((e) => e.op)
-  return {
-    type: 'array',
-    items: { type: 'object', properties: { op: { enum: names } }, required: ['op'] },
-  }
-}
-
-/** `{ type: "array", items: { anyOf: [one object per callable op] } }` for a loaded catalog. */
-export function opsSchemaFromCatalog(catalog: OpCatalog): JsonSchema {
-  const build =
-    catalog.domain === 'docs'
-      ? docsVariant
-      : catalog.domain === 'slides'
-        ? slidesVariant
-        : sheetsVariant
-  const items = catalog.ops.filter((e) => e.available !== false).map(build)
-  return { type: 'array', items: { anyOf: items } }
-}
 
 const SCALAR: JsonSchema = {
   anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
@@ -273,7 +72,6 @@ export type TypedKey =
   | 'docs-ops'
   | 'sheets-ops'
   | 'slides-ops'
-  | 'slides-op-names'
   | 'design-ops'
   | 'text-ops'
   | 'cells'
@@ -289,12 +87,11 @@ export async function loadTypedSchemas(): Promise<TypedSchemas> {
     (['docs', 'sheets', 'slides', 'design', 'text'] as const).map(loadCatalog),
   )
   return {
-    'docs-ops': opsSchemaFromCatalog(docs),
-    'sheets-ops': opsSchemaFromCatalog(sheets),
-    'slides-ops': opsSchemaFromCatalog(slides),
-    'slides-op-names': opNamesSchema(slides),
-    'design-ops': opsSchemaFromCatalog(design!),
-    'text-ops': opsSchemaFromCatalog(text!),
+    'docs-ops': opNamesArray(docs!),
+    'sheets-ops': opNamesArray(sheets!),
+    'slides-ops': opNamesArray(slides!),
+    'design-ops': opNamesArray(design!),
+    'text-ops': schemaOpsArray(text!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,

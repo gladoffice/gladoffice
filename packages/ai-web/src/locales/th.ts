@@ -56,6 +56,21 @@ export default {
   help_jev:
     'คำขอให้ตัดสินใจจะส่งไปที่ openrouter.ai ด้วยคีย์นี้ เฉพาะเมื่อขั้นตอนนั้นต้องการการตัดสินใจ คีย์จะใช้การตั้งค่าจดจำคีย์ด้านบน',
   error_decisionsKey: 'โปรดป้อนคีย์ API ของ OpenRouter สำหรับ Jev',
+  instructionsTitle: 'คำสั่ง',
+  instructionsNote:
+    'คำสั่งถาวรที่ AI ปฏิบัติตามในตัวแก้ไขหนึ่ง เช่น รูปแบบตัวเลขหรือกฎของแบรนด์ คำสั่งจะเก็บไว้ในเบราว์เซอร์นี้และส่งไปพร้อมทุกคำขอจากตัวแก้ไขนั้น',
+  instructionsEditor: 'ตัวแก้ไข',
+  instructionsText: 'คำสั่งสำหรับตัวแก้ไขนี้',
+  instructionsPlaceholder: 'ตัวอย่าง: ใช้วันที่แบบ ISO และทศนิยมสองตำแหน่ง',
+  saveInstructions: 'บันทึกคำสั่ง',
+  instructionsSaved: 'บันทึกในเบราว์เซอร์นี้แล้ว',
+  instructionsFailed: 'ไม่สามารถบันทึกคำสั่งได้',
+  editor_docs: 'เอกสาร',
+  editor_sheets: 'สเปรดชีต',
+  editor_slides: 'งานนำเสนอ',
+  editor_pdf: 'PDF',
+  editor_design: 'ดีไซน์ เว็บไซต์ และแอป',
+  editor_code: 'โค้ดและข้อความ',
   error_decisionsKeyRejected:
     'OpenRouter ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
   rememberDesktop: 'จดจำคีย์ของฉันในพวงกุญแจของระบบ',

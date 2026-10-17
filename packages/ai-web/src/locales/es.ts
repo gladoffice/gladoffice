@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Las solicitudes de decisión se envían entonces a openrouter.ai con esta clave, solo cuando un paso necesita una decisión. La opción de recordar la clave indicada arriba también se aplica a esta clave.',
   error_decisionsKey: 'Introduce tu clave de API de OpenRouter para Jev.',
+  instructionsTitle: 'Instrucciones',
+  instructionsNote:
+    'Instrucciones permanentes que la IA sigue en un editor, como formatos de número o reglas de marca. Se guardan en este navegador y se envían con cada solicitud de ese editor.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Instrucciones para este editor',
+  instructionsPlaceholder: 'Por ejemplo: usa fechas ISO y dos decimales.',
+  saveInstructions: 'Guardar instrucciones',
+  instructionsSaved: 'Guardado en este navegador.',
+  instructionsFailed: 'No se pudieron guardar las instrucciones.',
+  editor_docs: 'Documentos',
+  editor_sheets: 'Hojas de cálculo',
+  editor_slides: 'Presentaciones',
+  editor_pdf: 'PDF',
+  editor_design: 'Diseños, sitios web y apps',
+  editor_code: 'Código y texto',
   error_decisionsKeyRejected:
     'OpenRouter rechazó la clave para las decisiones de Jev. Revisa la clave en los ajustes de IA.',
   rememberDesktop: 'Recordar mis claves en el llavero del sistema',

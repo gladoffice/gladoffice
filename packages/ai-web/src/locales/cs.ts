@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Požadavky na rozhodnutí se pak posílají na openrouter.ai s tímto klíčem, jen když krok potřebuje rozhodnutí. Pro tento klíč platí výše uvedená volba zapamatování.',
   error_decisionsKey: 'Zadejte svůj klíč API OpenRouter pro Jev.',
+  instructionsTitle: 'Pokyny',
+  instructionsNote:
+    'Trvalé pokyny, které AI dodržuje v jednom editoru, například formáty čísel nebo pravidla značky. Ukládají se v tomto prohlížeči a odesílají se s každým požadavkem z tohoto editoru.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Pokyny pro tento editor',
+  instructionsPlaceholder: 'Například: používejte data ve formátu ISO a dvě desetinná místa.',
+  saveInstructions: 'Uložit pokyny',
+  instructionsSaved: 'Uloženo v tomto prohlížeči.',
+  instructionsFailed: 'Pokyny se nepodařilo uložit.',
+  editor_docs: 'Dokumenty',
+  editor_sheets: 'Tabulky',
+  editor_slides: 'Prezentace',
+  editor_pdf: 'PDF',
+  editor_design: 'Návrhy, weby a aplikace',
+  editor_code: 'Kód a text',
   error_decisionsKeyRejected:
     'OpenRouter odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
   rememberDesktop: 'Zapamatovat klíče v systémové klíčence',

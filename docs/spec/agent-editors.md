@@ -45,7 +45,10 @@ editor yet" state disappears for these editors because the handle now has a surf
   `packages/templates/src/elements-validate.test.ts`, `packages/cli/tests/design.test.ts`).
 - In-app tools that share an MCP name (`text_read`, `text_apply`, `design_read`,
   `design_apply`, `design_check`) expose the same `ops` schema the MCP server
-  derives from the same catalog. The MCP tools take a `file` path; the in-app tools
+  derives from the same catalog (op names for design, typed ops for text; Guides and
+  the token budget, below). Both have a `guide` read tool of the same name with an
+  input of their own: the in-app one takes a topic of the open editor, the MCP one a
+  domain and a group. The MCP tools take a `file` path; the in-app tools
   act on the mounted document and its captured selection instead. MCP-only:
   `design_create` (writes a new file). In-app only, because they need the live
   editor or are generation tools: `write_design`, `restyle_design`, `add_slide`,
@@ -53,6 +56,72 @@ editor yet" state disappears for these editors because the handle now has a surf
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
   with the same input; the MCP `apply_template` and `write_content` add `file`
   (`template_search` reads the catalogue, not a file).
+
+## Guides and the token budget
+
+Every dock request carries the tab's tool definitions and system prompt, and every
+harness loads the MCP tool list into its context, so both stay small: tools are
+advertised by name and a short description, and the model reads the fields of a group
+when it first needs them. Validation is unchanged: every op and tool input is checked
+at apply time against its full schema, and a rejected op says which guide topic has
+its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice guide
+<domain>`).
+
+- **One guide tool per editor.** Docs, Sheets, Design/Web & App/Slides and PDF have a
+  read tool `guide {topic}` built by the shared `guideTool` and `readGuide`
+  (`@gladoffice/platform/op-catalog`). Its description lists the topics with one line
+  each; a topic answers its ops or tools with their fields (JSON schema with the field
+  descriptions), notes and examples; an unknown topic is refused with the topic list
+  and a did-you-mean. Code & Text has four small ops and keeps its typed schema and no
+  guide.
+- **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: enum}` items
+  (`opNamesArray`) and lists the ops of each topic in its description; the topics are
+  the catalog's groups (`opGroupTopics`; the element fields join `elements`). Sheets'
+  `propose_operations` lists its ops by guide in its description as before; its guides
+  (writing, formatting, layout, …) are the topics (the tool was `load_guide`).
+- **Long tools compact.** A tool assigned to a topic is advertised with its first
+  sentence, `Fields and rules: guide <topic>.` and its top-level fields only
+  (`advertisedTool`: names, types, enums and required; nested objects are a bare
+  `object`); the topic holds its full description and schema. Docs: `ops` (the
+  apply_ops reference that was in the system prompt: targets, every op signature,
+  recipes and known mistakes), `page`, `styles`, `objects` and `review`; PDF: `markup`,
+  `forms`, `signature`, `page-files`, `content`, `decoration` and `file`. Topics list
+  only the tools the tab offers now.
+- **Prompts.** Each editor's system prompt tells the model to read the topic before the
+  first op or tool of it.
+- **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
+  `design_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
+  `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
+  typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
+  `--compact-schemas` option is gone: the default is smaller than it was.
+- **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
+  about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
+
+  | Catalog                   | Before   | After   | Test limit |
+  | ------------------------- | -------- | ------- | ---------- |
+  | MCP tool list (35 tools)  | 113.6 KB | 45.9 KB | 48 KiB     |
+  | Docs                      | 57.1 KB  | 32.7 KB | 36,000     |
+  | PDF                       | 35.2 KB  | 23.7 KB | 26,000     |
+  | Design, Web & App, Slides | 27.4 KB  | 12.3 KB | 13,500     |
+  | Sheets                    | 14.2 KB  | 14.1 KB | 15,500     |
+  | Code & Text               | 2.8 KB   | 2.8 KB  | none       |
+
+Acceptance:
+
+- `guide answers a topic, refuses an unknown topic with the list and a did-you-mean`,
+  `ops are advertised by name and their fields are in the guide`,
+  `a guided tool is advertised with its first sentence and a compact schema`
+  (`packages/platform/tests/op-guide.test.ts`)
+- `the Docs guide answers the apply_ops reference and the fields of a guided tool`,
+  `every registered op is documented in guide ops and named in the apply_ops tool description`,
+  `the PDF guide spells out what the compact tools leave out; inputs are still checked in full`,
+  Sheets `executeWorkbookTool: guide`
+- `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
+its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
+stays within its byte budget`
+- MCP: `ops are advertised by name and their fields are in the guide`,
+  `emits no schema construct that Gemini or strict clients reject, within the size budget`
+  (`packages/cli/tests/mcp.test.ts`)
 
 ## Lifecycle
 
@@ -103,8 +172,9 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   animations (`addAnimation`, `setAnimation`, `removeAnimation`), effects
   (`setEffects`), links (`setLink`), picture fills (`setImageFill`), runs
   (`setRichText`), table cells and charts (their ops), ids, types and children. The
-  published schema of `set` and `element` stays small (the field list is in the tool
-  description and `guide design`); the fields are checked as the op runs.
+  published schema of `set` and `element` stays small (the field list is in
+  `guide elements` in the app and `guide design elements` in the CLI); the fields are
+  checked as the op runs.
 - Ops beyond elements (one catalog for the dock, the bridge and the CLI; names and
   shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
   and slide targets). Each runs the editor's own edit, the code the UI command runs:

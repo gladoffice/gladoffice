@@ -16,7 +16,7 @@ function deferred<T>() {
 }
 
 it('the panel English key set has stable name and count placeholders', () => {
-  expect(Object.keys(agentPanelEnglish)).toHaveLength(51)
+  expect(Object.keys(agentPanelEnglish)).toHaveLength(69)
   expect(agentPanelEnglish.changeCount).toBe('Changes: {count}')
   const placeholders = new Set(
     Object.values(agentPanelEnglish).flatMap((value) => value.match(/\{\w+\}/g) ?? []),

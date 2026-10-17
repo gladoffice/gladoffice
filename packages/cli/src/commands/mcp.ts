@@ -24,9 +24,9 @@ const SUBCOMMANDS = ['install', 'uninstall', 'list']
 export const mcpCommand: CommandDef = {
   name: 'mcp',
   summary:
-    "Serve every command as a Model Context Protocol tool: on stdio for an MCP client on this machine (`claude mcp add --transport stdio gladoffice -- gladoffice mcp`, Cursor, Claude Desktop), or with --http as a Streamable HTTP server that clients on other machines reach by URL. Over HTTP, files travel too: PUT /files/<name> uploads one and every tool takes http(s) URLs in place of paths; outputs come back as download URLs and, when small, as embedded resources. Ops, specs and Markdown are passed inline either way; a new deck goes through deck_start, deck_page and deck_build. `mcp install <agent|all>` registers the stdio server in a coding agent's MCP config (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf); `mcp uninstall <agent>` removes it; `mcp list` shows where each agent stands. The ops, cells and data parameters of the apply and create tools are advertised with the typed per-op schema of `guide <domain> --json`; --compact-schemas (or GLADOFFICE_MCP_COMPACT_SCHEMAS=1) advertises them as plain arrays for clients with a small context budget.",
+    "Serve every command as a Model Context Protocol tool: on stdio for an MCP client on this machine (`claude mcp add --transport stdio gladoffice -- gladoffice mcp`, Cursor, Claude Desktop), or with --http as a Streamable HTTP server that clients on other machines reach by URL. Over HTTP, files travel too: PUT /files/<name> uploads one and every tool takes http(s) URLs in place of paths; outputs come back as download URLs and, when small, as embedded resources. Ops, specs and Markdown are passed inline either way; a new deck goes through deck_start, deck_page and deck_build. `mcp install <agent|all>` registers the stdio server in a coding agent's MCP config (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf); `mcp uninstall <agent>` removes it; `mcp list` shows where each agent stands. The apply tools advertise their ops by name; the model reads each group's fields with the guide tool when it needs them, so the tool list stays small.",
   usage:
-    'mcp [--http <port> [--host <addr>] [--token <secret>]] [--compact-schemas] | mcp install <agent|all> [--dir <path>] [--force] | mcp uninstall <agent|all> [--dir <path>] [--force] | mcp list',
+    'mcp [--http <port> [--host <addr>] [--token <secret>]] | mcp install <agent|all> [--dir <path>] [--force] | mcp uninstall <agent|all> [--dir <path>] [--force] | mcp list',
   quiet: (args) => args.positionals.length === 0,
   options: [
     {
@@ -46,9 +46,9 @@ export const mcpCommand: CommandDef = {
         'with --http, require this bearer token on every request (default: $GLADOFFICE_MCP_TOKEN, else none)',
     },
     {
+      // Kept so older MCP configs still start: every tool list is compact now.
       name: 'compact-schemas',
-      description:
-        'advertise ops, cells and data as untyped arrays instead of the per-op schema (smaller tools/list; also GLADOFFICE_MCP_COMPACT_SCHEMAS=1)',
+      description: 'accepted and ignored (the tool list is always compact)',
     },
     {
       name: 'dir',
@@ -79,7 +79,7 @@ export const mcpCommand: CommandDef = {
       }
       return serve(args, ctx)
     }
-    for (const flag of ['http', 'host', 'token', 'compact-schemas']) {
+    for (const flag of ['http', 'host', 'token']) {
       if (flagBool(args, flag)) {
         throw new CliError(
           EXIT.usage,
@@ -115,12 +115,10 @@ export const mcpCommand: CommandDef = {
 
 async function serve(args: Parameters<CommandDef['run']>[0], ctx: CommandContext) {
   const http = flagString(args, 'http')
-  const compactSchemas =
-    flagBool(args, 'compact-schemas') || envFlag(ctx.env.GLADOFFICE_MCP_COMPACT_SCHEMAS)
   if (http === undefined) {
     // lazy: the server imports runCli, which registers this command
     const { serveStdio } = await import('../mcp/server')
-    await serveStdio({ cwd: ctx.cwd, env: ctx.env, log: ctx.log, compactSchemas })
+    await serveStdio({ cwd: ctx.cwd, env: ctx.env, log: ctx.log })
     return { summary: 'mcp session ended' }
   }
   const port = Number(http)
@@ -163,13 +161,8 @@ async function serve(args: Parameters<CommandDef['run']>[0], ctx: CommandContext
     port,
     host: hostFlag,
     token: tokenFlag ?? (ctx.env.GLADOFFICE_MCP_TOKEN?.trim() || undefined),
-    compactSchemas,
   })
   return { summary: 'mcp server stopped' }
-}
-
-function envFlag(value: string | undefined): boolean {
-  return /^(1|true|yes|on)$/i.test(value?.trim() ?? '')
 }
 
 type InstallStatus = 'installed' | 'updated' | 'unchanged' | 'occupied' | 'manual' | 'not_detected'

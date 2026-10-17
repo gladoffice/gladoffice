@@ -57,6 +57,21 @@ export default {
   help_jev:
     '判断が必要なステップでのみ、このキーを使ってopenrouter.aiにリクエストを送ります。キーの保存は上の「キーを記憶する」設定に従います。',
   error_decisionsKey: 'Jev用のOpenRouter APIキーを入力してください。',
+  instructionsTitle: '指示',
+  instructionsNote:
+    'AIが特定のエディターで常に従う指示です（数値の書式やブランドルールなど）。このブラウザーに保存され、そのエディターからのすべてのリクエストと一緒に送信されます。',
+  instructionsEditor: 'エディター',
+  instructionsText: 'このエディターへの指示',
+  instructionsPlaceholder: '例：日付はISO形式、小数点以下は2桁にする。',
+  saveInstructions: '指示を保存',
+  instructionsSaved: 'このブラウザーに保存しました。',
+  instructionsFailed: '指示を保存できませんでした。',
+  editor_docs: 'ドキュメント',
+  editor_sheets: 'スプレッドシート',
+  editor_slides: 'プレゼンテーション',
+  editor_pdf: 'PDF',
+  editor_design: 'デザイン、Webサイト、アプリ',
+  editor_code: 'コードとテキスト',
   error_decisionsKeyRejected:
     'OpenRouterがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
   rememberDesktop: 'キーをシステムのキーチェーンに記憶する',

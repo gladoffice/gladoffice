@@ -54,6 +54,21 @@ export default {
   help_jev:
     '只有步骤需要决策时，才会使用此密钥向openrouter.ai发送请求。密钥遵循上方的“记住密钥”设置。',
   error_decisionsKey: '请输入用于Jev的OpenRouter API密钥。',
+  instructionsTitle: '指令',
+  instructionsNote:
+    '在某个编辑器中AI始终遵循的指令，例如数字格式或品牌规范。它们保存在此浏览器中，并随该编辑器的每次请求一起发送。',
+  instructionsEditor: '编辑器',
+  instructionsText: '此编辑器的指令',
+  instructionsPlaceholder: '例如：日期使用ISO格式，保留两位小数。',
+  saveInstructions: '保存指令',
+  instructionsSaved: '已保存在此浏览器中。',
+  instructionsFailed: '无法保存指令。',
+  editor_docs: '文档',
+  editor_sheets: '表格',
+  editor_slides: '演示文稿',
+  editor_pdf: 'PDF',
+  editor_design: '设计、网站和应用',
+  editor_code: '代码与文本',
   error_decisionsKeyRejected: 'OpenRouter拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
   rememberDesktop: '在系统钥匙串中记住我的密钥',
   rememberNoteDesktop:

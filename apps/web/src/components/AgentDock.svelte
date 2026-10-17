@@ -86,6 +86,7 @@
         attachments: mount?.attachments,
         editQueue: mount?.editQueue,
         track: mount?.track,
+        fromFile: () => tab.fromFile,
         ...(mount
           ? {
               releaseSelection: (id: string) => mount.releaseSelection(id),

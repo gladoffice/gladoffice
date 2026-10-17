@@ -86,6 +86,15 @@ it.each([
       surface: surface,
       fetch,
     });
+    // redaction asks the user first, who allows it once (docs/spec/ai.md)
+    const asked = new Map<string, unknown>();
+    const session = agent;
+    session.subscribe((snapshot) => {
+      const request = snapshot.confirm;
+      if (!request || asked.has(request.id)) return;
+      asked.set(request.id, request.notice);
+      queueMicrotask(() => session.confirm(request.id, true));
+    });
     await setConfiguration({
       provider: 'openai',
       model: 'mock',
@@ -99,6 +108,7 @@ it.each([
       text: resolvePdfAgentPreset(presetId)!.prompt,
     });
     expect(result.outcome, JSON.stringify(result)).toBe('finished');
+    expect([...asked.values()]).toEqual(presetId === 'pdf.redact' ? [{ kind: 'redact' }] : []);
     expect(fetch).toHaveBeenCalledTimes(2);
     const sent = JSON.stringify(requests);
     expect(sent).toContain('One True');

@@ -156,7 +156,7 @@ export const TOOLS: ToolSpec[] = [
       {
         key: 'ops',
         kind: OPS_JSON,
-        typed: 'slides-op-names',
+        typed: 'slides-ops',
         description: 'JSON array of slides ops, the same objects slides_apply takes (guide slides)',
       },
       {
@@ -208,7 +208,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops (the op reference: guide docs, or the gladoffice://guide/docs resource). ' +
+      'Edit a .docx with a batch of ops; ops are advertised by name: read guide("docs", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
       'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: one rejected op leaves the file untouched and comes back with its index and reason; fix that op and resend the whole batch. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
@@ -283,7 +283,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, freeze panes, filters, conditional formats, validation, hyperlinks, notes, page setup, protection, defined names, sheet order; guide sheets). Give exactly one of cells or ops. ' +
+      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), advertised by name: read guide("sheets", <group>) for their fields before the first use. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -333,7 +333,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'apply',
     description:
-      'Edit a .pptx with a batch of ops (setText, addElement, addPicture, deleteElement, setTransform, addSlide ...; guide slides). ' +
+      'Edit a .pptx with a batch of ops, advertised by name: read guide("slides", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
       "setText runs inherit the element's first run style unless a field is set. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
@@ -420,7 +420,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops: elements, arrange, effects and links, tables and charts, animations and transitions, pages and slides, theme, find and replace, header and footer, sections, template fields (guide design, or the gladoffice://guide/design resource). ' +
+      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields), advertised by name: read guide("design", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
       'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
@@ -564,7 +564,7 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     plainText: true,
     description:
-      'The op reference an agent reads before writing ops: guide("docs"), guide("sheets"), guide("slides"), guide("design") or guide("text") list the groups; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also available as gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design") or guide("text") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also gladoffice://guide/* resources.',
     positionals: [
       { key: 'domain', description: 'slides | docs | sheets | design | text' },
       {

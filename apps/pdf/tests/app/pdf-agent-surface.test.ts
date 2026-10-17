@@ -344,3 +344,65 @@ it('PDF captured selection follows its own successful replacements', async () =>
   ]);
   expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
 });
+
+it('PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm', async () => {
+  const agent = await setup();
+  await agent.beginRun({ runId: 'assess', attachmentIds: [] });
+  const assess = (name: string, input: Record<string, unknown> = {}) =>
+    agent.assess!({ runId: 'assess', call: call(name, input) });
+  expect(await assess('pdf_pages_delete', { pages: [1, 1, 2] })).toEqual({
+    ok: true,
+    value: { kind: 'delete-pages', count: 2 },
+  });
+  expect(await assess('pdf_redact_text', { page: 1, find: 'Page one' })).toEqual({
+    ok: true,
+    value: { kind: 'redact' },
+  });
+  expect(await assess('pdf_compress')).toEqual({ ok: true, value: { kind: 'compress' } });
+  expect(await assess('pdf_fields_flatten')).toEqual({ ok: true, value: { kind: 'flatten-form' } });
+  // rotating is undone with the run: nothing to confirm; assessing changed nothing
+  expect(await assess('pdf_pages_rotate', { pages: [1], quarterTurns: 1 })).toEqual({
+    ok: true,
+    value: null,
+  });
+  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+  await agent.endRun({ runId: 'assess' });
+});
+
+it('the PDF guide spells out what the compact tools leave out; inputs are still checked in full', async () => {
+  const agent = await setup();
+  const context = await agent.inspect({});
+  if (!context.ok) throw new Error(context.message);
+  const { tools, systemPrompt } = context.value.manifest;
+  expect(systemPrompt).toContain('read that topic with guide');
+  expect(tools[0]!.name).toBe('guide');
+  const shape = tools.find((tool) => tool.name === 'pdf_shape_add')!;
+  expect(shape.description).toContain('Fields and rules: guide markup.');
+  const [guide, unknown, bad] = await run(agent, 'run', [
+    call('guide', { topic: 'markup' }),
+    call('guide', { topic: 'markups' }),
+    call('pdf_shape_add', { page: 1, shape: 'rect' }),
+  ]);
+  expect(guide!.ok && guide!.value.output).toContain('pdf_shape_add: ');
+  expect(unknown!.ok && unknown!.value).toMatchObject({ isError: true });
+  expect(unknown!.ok && unknown!.value.output).toContain('did you mean "markup"');
+  expect(bad).toMatchObject({ ok: false, code: 'invalid' });
+  expect(useHistoryStore.getState().past).toEqual([]);
+});
+
+it('the PDF manifest stays within its byte budget', async () => {
+  // every optional tool offered: the largest PDF catalog (docs/spec/agent-editors.md)
+  await setup();
+  surface?.dispose();
+  surface = createPdfAgentSurface({
+    openOutput: vi.fn(),
+    readAttachment: vi.fn(),
+  });
+  const context = await surface.inspect({});
+  if (!context.ok) throw new Error(context.message);
+  const { manifest } = context.value;
+  const bytes = JSON.stringify(manifest).length;
+  // 23.7 KB (35.2 KB before the guide, 2026-10-17)
+  expect(bytes).toBeLessThanOrEqual(26_000);
+});

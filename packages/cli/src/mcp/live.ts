@@ -77,6 +77,20 @@ export function liveTool(tool: ToolInfo): { description: string; inputSchema: Sc
   }
 }
 
+/** MCP hints of a mirrored tool: read-only, or destructive when the control marks it so. */
+export function liveAnnotations(tool: ToolInfo): {
+  readOnlyHint: boolean
+  destructiveHint: boolean
+  openWorldHint: false
+} {
+  const readOnly = tool.effect === 'read'
+  return {
+    readOnlyHint: readOnly,
+    destructiveHint: !readOnly && tool.destructive === true,
+    openWorldHint: false,
+  }
+}
+
 const text = (value: unknown): CallToolResult => ({
   content: [{ type: 'text', text: JSON.stringify(value) }],
 })
@@ -126,7 +140,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
             description,
             // the control validates the input again; the schema is advertised as it is
             inputSchema: z.looseObject({}).meta(inputSchema),
-            annotations: { readOnlyHint: tool.effect === 'read', openWorldHint: false },
+            annotations: liveAnnotations(tool),
           },
           async (args, extra) => run(tool.name, args as JsonObject, extra.signal),
         ),

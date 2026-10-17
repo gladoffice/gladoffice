@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Permintaan keputusan kemudian dihantar ke openrouter.ai dengan kunci ini, hanya apabila sesuatu langkah memerlukannya. Kunci mengikut tetapan Ingat di atas.',
   error_decisionsKey: 'Masukkan kunci API OpenRouter anda untuk Jev.',
+  instructionsTitle: 'Arahan',
+  instructionsNote:
+    'Arahan tetap yang diikuti AI dalam satu editor, seperti format nombor atau peraturan jenama. Arahan disimpan dalam pelayar ini dan dihantar bersama setiap permintaan daripada editor itu.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Arahan untuk editor ini',
+  instructionsPlaceholder: 'Contohnya: gunakan tarikh ISO dan dua tempat perpuluhan.',
+  saveInstructions: 'Simpan arahan',
+  instructionsSaved: 'Disimpan dalam pelayar ini.',
+  instructionsFailed: 'Arahan tidak dapat disimpan.',
+  editor_docs: 'Dokumen',
+  editor_sheets: 'Hamparan',
+  editor_slides: 'Persembahan',
+  editor_pdf: 'PDF',
+  editor_design: 'Reka bentuk, tapak web dan apl',
+  editor_code: 'Kod dan teks',
   error_decisionsKeyRejected:
     'OpenRouter menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
   rememberDesktop: 'Ingat kunci saya dalam keychain sistem',

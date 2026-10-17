@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+// The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
+// Workspace control): the QAT's Undo and Redo, File › Export PDF and Export CSV.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { toSaveEdits } from '../src/renderer/edit-journal'
+import { activeSheetCsvRequest } from '../src/renderer/csv-export'
+import { activeSheetPdfRequest, type PageLayoutContext } from '../src/renderer/page-layout-actions'
+import type { ChromeActions } from '../src/chrome/types'
+import type { WorkbookExportPdfRequest } from '../src/shared/desktop-api'
+import { csvBytes } from '../src/web/bridge'
+import { sheetsControlHooks, type SheetsExportWriter } from '../src/web/control-hooks'
+import { value, workbookFixture } from './shared-agent-fixture'
+
+const fixtures: ReturnType<typeof workbookFixture>[] = []
+afterEach(() => {
+  fixtures.splice(0).forEach((entry) => entry.dispose())
+  vi.unstubAllGlobals()
+})
+function fixture(full = true) {
+  const result = workbookFixture(full)
+  fixtures.push(result)
+  return result
+}
+
+/** The App's actions the hooks use, over the fixture's real Univer and journal. */
+function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
+  const layout = {
+    ...f.refs,
+    setMessage() {},
+    setPendingEdits() {},
+    runOps: async () => ({ ok: true }),
+  } as unknown as PageLayoutContext
+  return {
+    // App.handleUndo/handleRedo on a file-backed workbook: Univer's own history
+    undo: () => f.runtime.univerAPI.undo(),
+    redo: () => f.runtime.univerAPI.redo(),
+    pdfExportRequest: () => activeSheetPdfRequest(layout),
+    csvExportRequest: () => activeSheetCsvRequest(f.refs),
+  } as ChromeActions
+}
+const writer: SheetsExportWriter = {
+  renderPdf: async (_request, onPage) => {
+    onPage?.(1, 2)
+    onPage?.(2, 2)
+    return { bytes: new TextEncoder().encode('%PDF-') }
+  },
+  csvBytes,
+}
+/** What a save would write for a cell of the Data sheet: its journaled value, if any. */
+const saved = (f: ReturnType<typeof workbookFixture>, row: number, column: number) =>
+  toSaveEdits(f.state.editJournal).find(
+    (edit) => edit.sheetId === 'data' && edit.row === row && edit.column === column,
+  )?.value ?? null
+
+describe('Sheets workspace control hooks', () => {
+  it("the workspace control runs the Sheets QAT's own Undo and Redo", async () => {
+    const actions = {
+      undo: vi.fn(async () => true),
+      redo: vi.fn(async () => false),
+    } as unknown as ChromeActions
+    let closed = false
+    const hooks = sheetsControlHooks(
+      () => actions,
+      writer,
+      () => closed,
+    )
+    expect(await hooks.undo()).toBe(true)
+    expect(await hooks.redo()).toBe(false)
+    expect(actions.undo).toHaveBeenCalledOnce()
+    // before the controller connects, its idle actions answer null: nothing happened
+    const idle = sheetsControlHooks(
+      () => new Proxy({} as ChromeActions, { get: () => () => null }),
+      writer,
+      () => false,
+    )
+    expect(await idle.undo()).toBe(false)
+    await expect(idle.exportAs('csv')).rejects.toThrow('still opening')
+    closed = true
+    expect(await hooks.undo()).toBe(false)
+    expect(actions.undo).toHaveBeenCalledOnce()
+  })
+
+  it('the workspace control undoes a user edit, then an AI run, and each save follows', async () => {
+    const f = fixture()
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    await f.begin()
+    value(
+      await f.execute({
+        summary: 'Write B1',
+        operations: [{ op: 'set_cell', sheetId: 'data', address: 'B1', value: 7 }],
+      }),
+    )
+    await f.end()
+    // the user's own edit after the AI run, through Univer's command as typing does
+    sheet.getRange('C1').setValue(99)
+    expect(saved(f, 0, 1)).toBe(7)
+    expect(saved(f, 0, 2)).toBe(99)
+    // the latest change first: the user's edit goes, the AI's value stays in the save
+    expect(await hooks.undo()).toBe(true)
+    expect(sheet.getRange('C1').getValue()).toBeFalsy()
+    expect(saved(f, 0, 2)).toBeNull()
+    expect(saved(f, 0, 1)).toBe(7)
+    // then the AI run: nothing of it is saved
+    expect(await hooks.undo()).toBe(true)
+    expect(sheet.getRange('B1').getValue()).toBeFalsy()
+    expect(saved(f, 0, 1)).toBeNull()
+    expect(await hooks.undo()).toBe(false)
+    // Redo brings the AI's value back into the save, and the user's after it
+    expect(await hooks.redo()).toBe(true)
+    expect(saved(f, 0, 1)).toBe(7)
+    expect(saved(f, 0, 2)).toBeNull()
+    expect(await hooks.redo()).toBe(true)
+    expect(saved(f, 0, 2)).toBe(99)
+    expect(await hooks.redo()).toBe(false)
+  })
+
+  it('the workspace control exports the active sheet as File › Export writes it', async () => {
+    // the print layout snapshots the (here absent) floating visuals of this document
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.workbook.getSheetBySheetId('data')!.getRange('B1').setValue('a,b')
+    const render = vi.spyOn(writer, 'renderPdf')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    expect(hooks.exportFormats().map((format) => format.id)).toEqual(['pdf', 'csv'])
+    const csv = await hooks.exportAs('csv')
+    expect(csv).toMatchObject({ name: 'Test.csv', mimeType: 'text/csv' })
+    // UTF-8 with a byte-order mark, quoted as Export CSV writes it
+    expect([...csv.bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    expect(new TextDecoder().decode(csv.bytes.slice(3))).toBe('2,"a,b"\r\n')
+    const progress = vi.fn()
+    const pdf = await hooks.exportAs('pdf', { onProgress: progress })
+    expect(pdf).toMatchObject({ name: 'Test.pdf', mimeType: 'application/pdf' })
+    expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF-')
+    const request = render.mock.calls[0]![0] as WorkbookExportPdfRequest
+    expect(request.html).toContain('<table')
+    expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]])
+    await expect(hooks.exportAs('xlsx')).rejects.toMatchObject({ code: 'unsupported' })
+  })
+
+  it('the workspace control says why a workbook still loading cannot export', async () => {
+    const f = fixture(false)
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    for (const format of ['pdf', 'csv']) {
+      const failure = await hooks.exportAs(format).catch((error: unknown) => error)
+      expect(failure).toBeInstanceOf(AgentSurfaceError)
+      expect(failure).toMatchObject({ code: 'invalid' })
+      expect((failure as Error).message).toMatch(/load/i)
+    }
+  })
+})

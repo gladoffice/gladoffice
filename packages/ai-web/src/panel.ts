@@ -5,9 +5,15 @@ import {
   forgetConfiguration,
   getAgentAccess,
   getConfiguration,
+  getInstructions,
+  INSTRUCTION_EDITORS,
   isDesktopAi,
+  MAX_INSTRUCTIONS,
   onConfigurationChange,
   setConfiguration,
+  setInstructions,
+  type AiInstructions,
+  type InstructionEditor,
 } from './settings'
 import { PROVIDERS, type DecisionProvider, type Provider } from './types'
 import { en, type AiPanelKey, type AiPanelStrings } from './locales/en'
@@ -28,6 +34,8 @@ const DESKTOP: Partial<Record<AiPanelKey, AiPanelKey>> = {
 export interface AiPanelOptions {
   /** An @gladoffice/i18n language code; English when absent or not translated. */
   lang?: string
+  /** The editor whose instructions the Instructions section shows first (the active tab's). */
+  editor?: string
 }
 
 async function panelStrings(lang = 'en'): Promise<AiPanelStrings> {
@@ -66,6 +74,7 @@ export async function mountAiPanel(
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
+    textarea {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas);font:inherit;color:inherit;resize:vertical}
   </style>
   <details open><summary>${h('settingsSummary')}</summary><form id="settings">
     <h2>${h('byokTitle')}</h2>
@@ -86,6 +95,13 @@ export async function mountAiPanel(
     </fieldset>
     <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
+    <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
+      <p class="muted">${h('instructionsNote')}</p>
+      <label>${h('instructionsEditor')}<select id="instructions-editor"></select></label>
+      <label>${h('instructionsText')}<textarea id="instructions-text" rows="5" maxlength="${MAX_INSTRUCTIONS}" dir="auto" placeholder="${h('instructionsPlaceholder')}"></textarea></label>
+      <div class="buttons"><button id="instructions-save" type="button">${h('saveInstructions')}</button></div>
+      <p id="instructions-status" role="status"></p>
+    </fieldset>
   </form></details>`
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
   const provider = get<HTMLSelectElement>('provider')
@@ -109,10 +125,45 @@ export async function mountAiPanel(
     get('jev-key-name').textContent = t(via === 'jev-typesafe' ? 'typeSafeKey' : 'openRouterKey')
     get('jev-help').textContent = t(via === 'jev-typesafe' ? 'help_jevTypeSafe' : 'help_jev')
   }
-  // Like every AI control, the Decisions choice appears once a provider is configured.
+  // Like every AI control, Decisions and Instructions appear once a provider is configured.
   const showDecisions = () => {
     get('decisions').hidden = !getAgentAccess().available
+    get('instructions').hidden = !getAgentAccess().available
   }
+  const instructionsEditor = get<HTMLSelectElement>('instructions-editor')
+  const instructionsText = get<HTMLTextAreaElement>('instructions-text')
+  const instructionsStatus = get('instructions-status')
+  let instructions: AiInstructions = {}
+  for (const editor of INSTRUCTION_EDITORS) {
+    const option = document.createElement('option')
+    option.value = editor
+    option.textContent = t(`editor_${editor}`)
+    instructionsEditor.append(option)
+  }
+  instructionsEditor.value = (INSTRUCTION_EDITORS as readonly string[]).includes(
+    options.editor ?? '',
+  )
+    ? options.editor!
+    : 'docs'
+  const showInstructions = () => {
+    instructionsText.value = instructions[instructionsEditor.value as InstructionEditor] ?? ''
+    instructionsStatus.textContent = ''
+  }
+  instructionsEditor.addEventListener('change', showInstructions)
+  let instructionsRevision = 0
+  get('instructions-save').addEventListener('click', async () => {
+    const revision = ++instructionsRevision
+    const editor = instructionsEditor.value as InstructionEditor
+    const text = instructionsText.value
+    try {
+      await setInstructions(editor, text)
+      instructions = await getInstructions()
+      if (revision === instructionsRevision) instructionsStatus.textContent = t('instructionsSaved')
+    } catch {
+      if (revision === instructionsRevision)
+        instructionsStatus.textContent = t('instructionsFailed')
+    }
+  })
   for (const value of ['model', 'jev-openrouter', 'jev-typesafe'])
     decideVia(value)?.addEventListener('change', updateDecisions)
   const stopListening = onConfigurationChange(showDecisions)
@@ -142,6 +193,12 @@ export async function mountAiPanel(
   } catch {
     get('settings-status').textContent = t('storageUnavailable')
   }
+  try {
+    instructions = await getInstructions()
+  } catch {
+    instructions = {}
+  }
+  showInstructions()
   updateHelp()
   updateDecisions()
   showDecisions()

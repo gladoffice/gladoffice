@@ -122,6 +122,11 @@ export class Tab {
    * Until then the shell's localized "Untitled …" wins over names editors invent.
    */
   named = false
+  /**
+   * The document came from a file (opened, dropped, restored or an AI output), not
+   * created here: its dock warns once that a file's text can carry instructions.
+   */
+  fromFile = false
   /** the canvas of a new blank design (Home's Web & App card) */
   blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
@@ -703,6 +708,7 @@ export function createTab(
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   // an opened file or a template has a real name; a blank document keeps "Untitled …"
   tab.named = (!!file || !!template) && !saved
+  tab.fromFile = !!file && !template
   if (file && !saved)
     tab.openedAs = {
       name: file.name,
@@ -901,6 +907,7 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
       if (previous) dropAgentLaunch(tab, previous)
     },
     getLang: currentLang,
+    kind: tab.kind,
     // the workspace tools of the tab's dock (docs/spec/agent-rpc.md, Workspace control)
     workspace: () => import('./control-host.svelte').then((host) => host.dockWorkspace(tab.id)),
   })

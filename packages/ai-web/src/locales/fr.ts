@@ -58,6 +58,21 @@ export default {
   help_jev:
     'Les demandes de décision sont alors envoyées à openrouter.ai avec cette clé, uniquement lorsqu’une étape en a besoin. L’option de mémorisation ci-dessus s’applique aussi à cette clé.',
   error_decisionsKey: 'Saisissez votre clé d’API OpenRouter pour Jev.',
+  instructionsTitle: 'Instructions',
+  instructionsNote:
+    'Instructions permanentes que l’IA suit dans un éditeur, comme les formats de nombres ou les règles de marque. Elles sont conservées dans ce navigateur et envoyées avec chaque demande de cet éditeur.',
+  instructionsEditor: 'Éditeur',
+  instructionsText: 'Instructions pour cet éditeur',
+  instructionsPlaceholder: 'Par exemple : utilisez des dates ISO et deux décimales.',
+  saveInstructions: 'Enregistrer les instructions',
+  instructionsSaved: 'Enregistré dans ce navigateur.',
+  instructionsFailed: 'Les instructions n’ont pas pu être enregistrées.',
+  editor_docs: 'Documents',
+  editor_sheets: 'Feuilles de calcul',
+  editor_slides: 'Présentations',
+  editor_pdf: 'PDF',
+  editor_design: 'Designs, sites web et applications',
+  editor_code: 'Code et texte',
   error_decisionsKeyRejected:
     'OpenRouter a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
   rememberDesktop: 'Mémoriser mes clés dans le trousseau du système',

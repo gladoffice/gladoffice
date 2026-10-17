@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
-import type { AgentContext, AgentProgress, AgentSurface, Reply } from '@gladoffice/platform'
+import type {
+  AgentContext,
+  AgentProgress,
+  AgentSurface,
+  DestructiveNotice,
+  Reply,
+} from '@gladoffice/platform'
 
 export interface SurfaceAgentSkillOptions {
   surface: AgentSurface
@@ -14,7 +20,20 @@ export interface SurfaceAgentSkillOptions {
   onEditorLost?(): void
   /** A running tool reported how far it has come (docs/spec/agent-rpc.md, Long calls). */
   onProgress?(call: AgentToolCall, progress: AgentProgress): void
+  /**
+   * Ask the user before a destructive call (docs/spec/ai.md, Confirming destructive
+   * actions); false when they deny it or the run ends first.
+   */
+  confirm?(call: AgentToolCall, notice: DestructiveNotice): Promise<boolean>
 }
+/** The tool result of a call the user denied in the dock. */
+export const DECLINED_OUTPUT =
+  'The user declined this action, so nothing changed. Do not try it again in this run; say what you meant to do and ask the user how to continue.'
+export const declined = (): ToolExecution => ({
+  output: DECLINED_OUTPUT,
+  summary: 'Declined by the user',
+  isError: true,
+})
 const rejected = (reason: string): ToolExecution => ({
   output: reason,
   summary: 'Editor action was not completed.',
@@ -55,6 +74,20 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
       if (signal?.aborted || !options.isCurrent()) return rejected('The run was canceled.')
       if (!context.manifest.tools.some((tool) => tool.name === call.name))
         return rejected('This tool is unavailable in the current editor.')
+      const confirm = options.confirm
+      if (confirm && options.surface.assess) {
+        const assessed = await options.surface.assess({
+          runId: options.runId,
+          call: structuredClone(call),
+        })
+        if (lost(assessed)) return rejected(EDITOR_LOST)
+        // an editor that cannot tell (unsupported) runs the call as before
+        if (assessed.ok && assessed.value && !(await confirm(call, assessed.value)))
+          return signal?.aborted || !options.isCurrent()
+            ? rejected('The run was canceled.')
+            : declined()
+        if (signal?.aborted || !options.isCurrent()) return rejected('The run was canceled.')
+      }
       const onProgress = options.onProgress
       const reply = await options.surface.execute(
         { runId: options.runId, call: structuredClone(call) },

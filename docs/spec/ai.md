@@ -22,8 +22,12 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | Design, Web & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
 | Text                      | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
 
-Every op has a JSON schema and a short description. `guide <domain>` prints them for
-outside agents. The in-app agent gets the same descriptions as tool definitions.
+Every op has a JSON schema and a short description. Tools advertise op names and short
+descriptions; the fields of each op group are read on demand with a `guide` tool, in
+the app (`guide {topic}`, one per editor) and over MCP (`guide {domain, topic}`, the
+same text as `gladoffice guide <domain> [group]`), so each request and each harness
+loads a small tool list ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
+Inputs are still validated against the full schema when they run.
 
 ## In-app agent (BYOK)
 
@@ -34,8 +38,9 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
     system keychain instead ([Desktop](#desktop)).
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
-    Forget, and, once a provider is configured, the Decisions choice (below). It has no
-    chat and never sends a request; conversations run in the agent panel.
+    Forget, and, once a provider is configured, the Decisions choice and the
+    Instructions (below). It has no chat and never sends a request; conversations run in
+    the agent panel.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the
@@ -55,6 +60,70 @@ panel language, never as host text`.
   - Editor tools never save files. The AI saves, exports and opens or creates
     documents only through the workspace control's tools, which run the shell's own
     save flow ([agent-rpc.md](agent-rpc.md#workspace-control)).
+- **Confirming destructive actions** (learned from Claude for Excel and PowerPoint).
+  Before a call that deletes or overwrites a lot, or that cannot be taken back in the
+  saved file, the dock shows one inline prompt, "Allow this action?" with what the call
+  would do (such as "Delete pages: 12"), and the buttons Allow once and Deny. Allow once
+  runs that one call; Deny, Stop or the run ending first runs nothing, and the model gets
+  the tool result "The user declined this action, so nothing changed. Do not try it
+  again in this run; …" (an error result, shown as a failed tool row).
+  - Which calls: each catalog entry may carry a `destructive(input)` predicate
+    (`AgentToolCapability`, read-only, the editor reads its own document) that answers a
+    `DestructiveNotice` `{ kind, count?, name? }` or null. The dock asks the editor with
+    `AgentSurface.assess` before `execute` ([agent-rpc.md](agent-rpc.md)); an editor
+    without it is not asked about. The workspace control's own tools carry the same
+    predicate ([agent-rpc.md](agent-rpc.md#workspace-control)).
+  - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
+    `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
+    `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
+    (`delete-sheets`), 10 or more rows or columns (`delete-rows`, `delete-columns`), a
+    range of 100 or more cells (`delete_cells`, `clear_range`: `delete-cells`), or
+    writing over 10 or more cells that have content (`overwrite-cells`; at most 2,000
+    cells read per written range); Docs `apply_ops` deleting 10 or more blocks and
+    `replace_blocks` replacing 10 or more blocks with nothing (`delete-content`),
+    `write_document` with `replaceDocument` (`replace-document`); Slides and Design
+    `design_apply` removing slides or pages (also `removeSection` with its slides:
+    `delete-slides`, `delete-pages`) or 10 or more elements (`delete-content`), and
+    `write_design`, `write_content` or `apply_template` with `sampleContent` over a
+    document that holds content (`replace-document`); Code & Text `text_apply`
+    deleting 50 or more lines (`delete-content`); the workspace's `tab_close` with
+    `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
+    tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
+    undone with Undo run.
+  - An outside harness over the bridge is never asked: it has its own permission
+    system. The control's callers say so explicitly (agent-rpc.md, Callers).
+- **Instructions in files.** When the tab's document came from a file (opened, dropped,
+  restored or an AI output; not created here), its dock shows one line at the first Send:
+  "This document was opened from a file. Text in a file can contain instructions aimed at
+  the AI, so the AI asks you before risky actions." Document text is untrusted data in
+  every prompt.
+- **Instructions.** The settings dialog has an Instructions section (once a provider is
+  configured): one text per editor (Documents, Spreadsheets, Presentations, PDF, Designs
+  with websites and apps, Code and text), at most 4,000 characters, such as number
+  formats or brand rules. It opens on the active tab's editor. They are stored like the
+  other settings (`platform.settings`, IndexedDB key `gladoffice.ai.instructions.v1`,
+  never with the key, whether or not Remember is ticked) and each Send of that editor's
+  dock reads them into the system prompt, after the editor's prompt and before the date,
+  labelled as the user's standing instructions.
+- **Long conversations.** A conversation lives only in the tab's session in memory. At
+  each Send, a history over 256 KB or over 40 messages folds its older part into a
+  summary the user's model writes (one extra request at that Send, no tools, pictures
+  left out); the newest part stays verbatim, cut at a user turn: about 96 KB, and at
+  most 20 messages when the count started it. When the summary fails or times out (30 s), a mechanical digest takes its
+  place; 80 messages remain a hard bound. Between Sends the history is append-only, so
+  compaction rewrites the cached prefix once per fold, not every run.
+- **What is stored where.** Conversations, tool results and pictures: memory only (the
+  tab's agent session), gone with the tab or a reload; nothing writes a transcript.
+  The provider settings (provider, model, key, Decisions with the OpenRouter key): memory,
+  or this browser's IndexedDB (`platform.settings`) when Remember is ticked.
+  Instructions: that IndexedDB always (they hold no key).
+  The shell's recovery copies hold the document, which includes the AI's edits, never
+  the chat.
+- **Citations.** An answer cites places as markdown links the dock turns into buttons:
+  Docs `[label](docnav://block/N)`, Sheets `[B12](sheetnav://Data!B12)`, PDF, Slides and
+  Design `[page 3](pagenav://3)` (one-based page or slide). A page citation goes to the
+  editor's `navigate` hook (the same as the workspace control's `navigate`); any other
+  link stays text.
 - **Generation.**
   - "Describe a design or deck" asks the provider for a `.glad` document that follows
     the template schema in `packages/templates`.
@@ -373,7 +442,11 @@ their page roles` (CLI).
     Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
-  - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
+  - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
+    MCP `*_apply` tools list their ops by name; the model reads a group's fields with
+    `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
+    The tool list is about 46 KB (about 11k tokens; it was 114 KB with every op's
+    schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
@@ -468,5 +541,27 @@ their page roles` (CLI).
 - `the agent searches templates and applies one keeping the content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
+- `the dock asks before a destructive call and runs it only when allowed` (unit:
+  `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
+- `a denied call changes nothing and tells the model the user declined`
+- `Stop denies a waiting confirm and ends the run`
+- `a destructive call waits in the panel for Allow once or Deny`
+- `agent surface assesses a destructive call without running it`
+- `PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm`
+- `Sheets marks deleting a sheet, many rows or a large range for the dock to confirm`
+- `Sheets marks overwriting many cells that have content and leaves them unchanged`
+- `marks deleting many blocks and rewriting the whole document for the dock to confirm` (Docs)
+- `marks removing slides or pages and replacing a design with content for the dock to confirm`
+  (artboard)
+- `text surface marks deleting a long run of lines for the dock to confirm`
+- `the first Send of a document opened from a file shows the file hint once`
+- `instructions are stored per editor apart from the key and empty text removes them`
+- `the settings dialog edits the active editor's instructions`
+- `each Send carries the editor's instructions in its system prompt`
+- `a long conversation is summarized by the model at a Send, not cut`
+- `a conversation over the size budget is summarized by the model, not digested`
+- `a history over maxMessages folds its older half into the model summary at the run start`
+- `page citations of PDF, Slides and Design answers are links like Docs and Sheets ones`
+- `a page citation moves a PDF, Slides or Design editor through its navigate hook`
 - `decisions answer with the user's model without a Jev key`
 - `decisions call Jev through OpenRouter in the browser`

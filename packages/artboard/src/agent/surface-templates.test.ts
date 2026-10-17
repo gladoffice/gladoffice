@@ -341,4 +341,12 @@ describe('artboard agent template tools', () => {
     const deck = await run.call('write_content', { template: 'sunrise-pitch', pages: slides })
     expect(deck.isError).toBe(true)
   })
+
+  it('the artboard manifest stays within its byte budget', async () => {
+    // a deck with the template tools: the largest artboard catalog (docs/spec/agent-editors.md)
+    const { manifest } = (await open(deckWithContent()).begin('budget')).context
+    const bytes = JSON.stringify(manifest).length
+    // 12.3 KB (27.4 KB before the guide, 2026-10-17)
+    expect(bytes).toBeLessThanOrEqual(13_500)
+  })
 })

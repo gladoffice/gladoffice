@@ -858,17 +858,22 @@ describe('partial selection (character-precise scope)', () => {
 })
 
 describe('op registry contract', () => {
-  it('every registered op is documented in the system prompt and the apply_ops tool description', async () => {
+  it('every registered op is documented in guide ops and named in the apply_ops tool description', async () => {
     const { opNames, opSignatures } = await import('@gladoffice/docs-core/ai/ops')
     const { AGENT_SYSTEM_PROMPT } = await import('@gladoffice/docs-core/ai/protocol')
     const { AGENT_TOOLS } = await import('@gladoffice/docs-core/ai/tools')
+    const { readDocsGuide } = await import('../src/renderer/ai/guide')
     const tool = AGENT_TOOLS.find((t) => t.name === 'apply_ops')
     expect(tool).toBeDefined()
+    const guide = readDocsGuide(AGENT_TOOLS, { topic: 'ops' }).output
     for (const name of opNames()) {
       expect(tool!.description).toContain(name)
-      expect(AGENT_SYSTEM_PROMPT).toContain(`{ op: "${name}"`)
+      expect(guide).toContain(`{ op: "${name}"`)
     }
-    for (const signature of opSignatures()) expect(AGENT_SYSTEM_PROMPT).toContain(signature)
+    for (const signature of opSignatures()) expect(guide).toContain(signature)
+    // the prompt says to read it instead of carrying it
+    expect(AGENT_SYSTEM_PROMPT).toContain('read guide ops')
+    expect(AGENT_SYSTEM_PROMPT).not.toContain(opSignatures()[0]!)
     expect(AGENT_SYSTEM_PROMPT).not.toContain('apply_commands')
   })
 

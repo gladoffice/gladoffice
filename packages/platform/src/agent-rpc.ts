@@ -22,6 +22,7 @@ const SURFACE_METHODS = [
   'endRun',
   'undoRun',
   'verifyResponse',
+  'assess',
 ] as const
 /** Editor-level actions of the workspace control (docs/spec/agent-rpc.md). */
 const CONTROL_METHODS = ['undo', 'redo', 'navigate', 'exportFormats', 'exportAs'] as const
@@ -243,6 +244,7 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       endRun: call('endRun'),
       undoRun: call('undoRun'),
       verifyResponse: call('verifyResponse'),
+      assess: call('assess'),
     },
     control: {
       undo: control('undo'),

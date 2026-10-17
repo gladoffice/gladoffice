@@ -7,6 +7,7 @@ import {
   type NavigateTarget,
   type Reply,
 } from '@gladoffice/platform'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -27,6 +28,8 @@ const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
 const unsupported = <T>() => fail<T>('unsupported', 'This editor cannot do that yet.')
 const NAVIGATE_KEYS = ['page', 'slide', 'line', 'cell', 'block'] as const
+/** A page citation in an answer: `pagenav://N`, one-based (docs/spec/ai.md, Citations). */
+const PAGE_LINK = /^pagenav:\/\/([1-9]\d{0,5})$/
 
 /** One navigation target, or undefined when the request is malformed. */
 function navigateTarget(request: unknown): NavigateTarget | undefined {
@@ -86,7 +89,13 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
         return unsupported()
       // a long export reports per page, which keeps the request alive
       const onProgress = options?.onProgress
-      return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
+      try {
+        return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
+      } catch (error) {
+        // the editor's own explanation (busy, not ready, refused) reaches the caller
+        if (error instanceof AgentSurfaceError) return fail(error.code, error.message)
+        throw error
+      }
     },
   }
 }
@@ -125,7 +134,12 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
       if (isAgentNavigate(message)) {
         if (!disposed && message.sessionId === sessionId) {
           try {
-            options.handle()?.navigateAgentLink?.(message.href)
+            const editor = options.handle()
+            // a page citation goes to the editor's own navigation (PDF, Slides, Design)
+            const page = PAGE_LINK.exec(message.href)
+            if (page && editor?.navigate)
+              void Promise.resolve(editor.navigate({ page: Number(page[1]) })).catch(() => {})
+            else editor?.navigateAgentLink?.(message.href)
           } catch {
             /* The editor validates and ignores links it cannot follow. */
           }

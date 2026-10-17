@@ -55,6 +55,21 @@ export default {
   help_jev:
     'तब निर्णय के अनुरोध इस कुंजी के साथ openrouter.ai पर जाते हैं, केवल जब किसी चरण में निर्णय लेना ज़रूरी हो। कुंजी ऊपर दी गई याद रखने की सेटिंग के अनुसार रखी जाती है।',
   error_decisionsKey: 'Jev के लिए अपनी OpenRouter API कुंजी डालें।',
+  instructionsTitle: 'निर्देश',
+  instructionsNote:
+    'ऐसे स्थायी निर्देश जिन्हें AI किसी एक संपादक में मानता है, जैसे संख्या फ़ॉर्मैट या ब्रैंड के नियम। ये इस ब्राउज़र में सहेजे जाते हैं और उस संपादक के हर अनुरोध के साथ भेजे जाते हैं।',
+  instructionsEditor: 'संपादक',
+  instructionsText: 'इस संपादक के लिए निर्देश',
+  instructionsPlaceholder: 'उदाहरण: ISO तारीख़ें और दो दशमलव स्थान इस्तेमाल करें।',
+  saveInstructions: 'निर्देश सहेजें',
+  instructionsSaved: 'इस ब्राउज़र में सहेजा गया।',
+  instructionsFailed: 'निर्देश सहेजे नहीं जा सके।',
+  editor_docs: 'दस्तावेज़',
+  editor_sheets: 'स्प्रेडशीट',
+  editor_slides: 'प्रेज़ेंटेशन',
+  editor_pdf: 'PDF',
+  editor_design: 'डिज़ाइन, वेबसाइट और ऐप',
+  editor_code: 'कोड और टेक्स्ट',
   error_decisionsKeyRejected:
     'OpenRouter ने Jev से निर्णय लेने के लिए कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी जाँचें।',
   rememberDesktop: 'अपनी कुंजियाँ सिस्टम कीचेन में याद रखें',

@@ -82,6 +82,7 @@ export const de = {
   aiSumInsertSectionBreak: 'Abschnittsumbruch eingefügt',
   aiSumApplyCommands: 'Formatierungsbefehle anwenden',
   aiSumFindText: 'Dokument durchsucht',
+  aiSumReadGuide: 'Bearbeitungsleitfaden gelesen',
   aiSumTrackChangesOn: 'Änderungen nachverfolgen eingeschaltet',
   aiSumTrackChangesOff: 'Änderungen nachverfolgen ausgeschaltet',
   aiSumReplacePicture: 'Bild ersetzt',

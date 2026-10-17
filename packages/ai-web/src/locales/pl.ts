@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Prośby o podjęcie decyzji trafiają wtedy do openrouter.ai z tym kluczem, tylko gdy dany krok wymaga decyzji. Do tego klucza stosuje się powyższe ustawienie zapamiętywania.',
   error_decisionsKey: 'Wpisz swój klucz API OpenRouter dla Jev.',
+  instructionsTitle: 'Instrukcje',
+  instructionsNote:
+    'Stałe instrukcje, których AI przestrzega w jednym edytorze, na przykład formaty liczb lub zasady marki. Są zapisywane w tej przeglądarce i wysyłane z każdym żądaniem z tego edytora.',
+  instructionsEditor: 'Edytor',
+  instructionsText: 'Instrukcje dla tego edytora',
+  instructionsPlaceholder: 'Na przykład: używaj dat ISO i dwóch miejsc po przecinku.',
+  saveInstructions: 'Zapisz instrukcje',
+  instructionsSaved: 'Zapisano w tej przeglądarce.',
+  instructionsFailed: 'Nie udało się zapisać instrukcji.',
+  editor_docs: 'Dokumenty',
+  editor_sheets: 'Arkusze kalkulacyjne',
+  editor_slides: 'Prezentacje',
+  editor_pdf: 'PDF',
+  editor_design: 'Projekty, strony internetowe i aplikacje',
+  editor_code: 'Kod i tekst',
   error_decisionsKeyRejected:
     'OpenRouter odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
   rememberDesktop: 'Zapamiętaj moje klucze w systemowym pęku kluczy',

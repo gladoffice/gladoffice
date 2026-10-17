@@ -150,6 +150,15 @@ export async function workbookMetadata(
   })
 }
 
+/** Export CSV's bytes: UTF-8 with a byte-order mark, so Excel reads the reopened file as UTF-8. */
+export function csvBytes(content: string): Uint8Array {
+  const text = new TextEncoder().encode(content)
+  const bytes = new Uint8Array(text.length + 3)
+  bytes.set([0xef, 0xbb, 0xbf])
+  bytes.set(text, 3)
+  return bytes
+}
+
 export interface SheetsBridgeOptions {
   /** the office converter, loaded on use (replaced in tests) */
   converter?: LoadConverter
@@ -217,6 +226,14 @@ export async function createSheetsBridge(
       mimeType,
       lastModified: Date.now(),
     })
+  }
+  /** Export PDF's file: the print layout drawn page by page (pagesToPdf). */
+  const renderPdf = async (
+    request: WorkbookExportPdfRequest,
+    onPage?: (done: number, total: number) => void,
+  ) => {
+    printLoaded = await printing()
+    return printLoaded.pagesToPdf(request, onPage)
   }
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
@@ -457,8 +474,7 @@ export async function createSheetsBridge(
     },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
-      printLoaded = await printing()
-      const { bytes, substituted } = await printLoaded.pagesToPdf(request)
+      const { bytes, substituted } = await renderPdf(request)
       return (await saveExport(request.fileName, bytes, 'application/pdf'))
         ? {
             canceled: false as const,
@@ -474,12 +490,7 @@ export async function createSheetsBridge(
       return { ok: true as const }
     },
     exportCsv: async (request: WorkbookExportCsvRequest) => {
-      // UTF-8 with a byte-order mark, so Excel reads the reopened file as UTF-8
-      const text = new TextEncoder().encode(request.content)
-      const bytes = new Uint8Array(text.length + 3)
-      bytes.set([0xef, 0xbb, 0xbf])
-      bytes.set(text, 3)
-      return (await saveExport(request.fileName, bytes, 'text/csv'))
+      return (await saveExport(request.fileName, csvBytes(request.content), 'text/csv'))
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
@@ -591,6 +602,9 @@ export async function createSheetsBridge(
       }
     },
     saveFormats: () => sheetsSaveFormats(current.file.name, writable),
+    // what Export PDF and Export CSV write, for the workspace control's export
+    renderPdf,
+    csvBytes,
     dispose: () => {
       closed = true
       conversions.abort()

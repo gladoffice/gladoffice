@@ -10,7 +10,13 @@ function editor() {
   const runs = new Map<string, { steps: number; top: string[] }>()
   const tools: AgentToolCapability[] = [
     { tool: { name: 'read', description: 'read', inputSchema: {} }, effect: 'read' },
-    { tool: { name: 'append', description: 'append', inputSchema: {} }, effect: 'edit' },
+    {
+      tool: { name: 'append', description: 'append', inputSchema: {} },
+      effect: 'edit',
+      // appending many lines at once asks first
+      destructive: (input) =>
+        Array.isArray(input.many) ? { kind: 'delete-content', count: input.many.length } : null,
+    },
     { tool: { name: 'explode', description: 'explode', inputSchema: {} }, effect: 'edit' },
     { tool: { name: 'refuse', description: 'refuse', inputSchema: {} }, effect: 'edit' },
     { tool: { name: 'render', description: 'render', inputSchema: {} }, effect: 'read' },
@@ -197,5 +203,32 @@ describe('agent surface helper', () => {
     )
     expect(throwing.ok).toBe(true)
     expect(seen).toHaveLength(2)
+  })
+
+  it('agent surface assesses a destructive call without running it', async () => {
+    const { doc, surface } = editor()
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    const many = await surface.assess!({ runId: 'r1', call: call('append', { many: [1, 2, 3] }) })
+    expect(many).toEqual({ ok: true, value: { kind: 'delete-content', count: 3 } })
+    expect(doc.lines).toEqual(['a', 'b'])
+    // a harmless input, a tool without a predicate and an unknown tool are not destructive
+    expect(await surface.assess!({ runId: 'r1', call: call('append', { text: 'c' }) })).toEqual({
+      ok: true,
+      value: null,
+    })
+    expect(await surface.assess!({ runId: 'r1', call: call('read') })).toEqual({
+      ok: true,
+      value: null,
+    })
+    expect(await surface.assess!({ runId: 'r1', call: call('nope') })).toEqual({
+      ok: true,
+      value: null,
+    })
+    // a read-only document refuses the edit itself, so there is nothing to confirm
+    doc.readOnly = true
+    expect(await surface.assess!({ runId: 'r1', call: call('append', { many: [1] }) })).toEqual({
+      ok: true,
+      value: null,
+    })
   })
 })

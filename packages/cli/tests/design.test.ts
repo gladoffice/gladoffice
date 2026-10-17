@@ -481,12 +481,16 @@ describe('gladoffice design', () => {
       expect.arrayContaining(['groupElements', 'addTable', 'addAnimation', 'setTransition']),
     )
     expect(guide.fingerprint).toMatch(/^[0-9a-f]{12}$/)
-    expect((await run(['guide', 'design'])).stdout).toContain('fillFields {values, page?}')
+    expect((await run(['guide', 'design'])).stdout).toContain(
+      'fillFields {values: {"<key>": string}, page?: n|string}',
+    )
     const names = TOOLS.map((t) => t.name)
     expect(names).toEqual(
       expect.arrayContaining(['design_read', 'design_apply', 'design_check', 'design_create']),
     )
     const typed = await loadTypedSchemas()
-    expect((typed['design-ops'].items as { anyOf: unknown[] }).anyOf).toHaveLength(ops.length)
+    expect(
+      (typed['design-ops'].items as { properties: { op: { enum: unknown[] } } }).properties.op.enum,
+    ).toHaveLength(ops.length)
   })
 })

@@ -13,7 +13,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { homeCategories, kindForFile } from '../file-kind'
-import { t } from '../i18n/runtime.svelte'
+import { currentLang, t } from '../i18n/runtime.svelte'
 import {
   activate,
   captureTab,
@@ -139,32 +139,38 @@ export function createWorkspaceControlHost(): WorkspaceControlHost {
       })
     },
     async templates(query, limit) {
-      const { templateLibrary } = await import('@gladoffice/templates')
-      // the index has ids (made of descriptive words) and categories; names and sizes
-      // come with each matching category
-      const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-      const found = templateLibrary.index
-        .filter((meta) => {
-          const text = `${meta.id} ${meta.category}`.toLowerCase()
-          return words.every((word) => text.includes(word))
-        })
-        .slice(0, limit)
-      const categories = [...new Set(found.map((meta) => meta.category))]
-      const metas = new Map(
-        (await Promise.all(categories.map((category) => templateLibrary.loadCategory(category))))
-          .flat()
-          .map((meta) => [meta.id, meta]),
+      const [{ templateLibrary }, { getCatalogSearch, loadCatalog, localized }] = await Promise.all(
+        [import('@gladoffice/templates'), import('@gladoffice/artboard/template-search')],
       )
-      return found.map((summary) => {
-        const meta = metas.get(summary.id)
-        return {
-          id: summary.id,
-          name: meta?.name ?? summary.id,
-          category: summary.category,
-          width: meta?.width ?? 0,
-          height: meta?.height ?? 0,
-          pages: meta?.pageCount ?? 1,
-        }
+      // Home's template search (names, descriptions, tags and categories in every
+      // language); without a query, the catalog's own order
+      const ids = query
+        ? (await getCatalogSearch(templateLibrary)).search(query).slice(0, limit)
+        : templateLibrary.index.slice(0, limit).map((meta) => meta.id)
+      const categories = [
+        ...new Set(
+          ids.map((id) => templateLibrary.index.find((meta) => meta.id === id)?.category ?? ''),
+        ),
+      ].filter(Boolean)
+      const metas = new Map(
+        (await loadCatalog(templateLibrary, categories)).map((meta) => [meta.id, meta]),
+      )
+      return ids.flatMap((id) => {
+        const meta = metas.get(id)
+        if (!meta) return []
+        const shown = localized(meta, currentLang())
+        return [
+          {
+            id,
+            name: shown.name,
+            ...(shown.description ? { description: shown.description } : {}),
+            tags: shown.tags,
+            category: meta.category,
+            width: meta.width,
+            height: meta.height,
+            pages: meta.pageCount ?? 1,
+          },
+        ]
       })
     },
     async save(tabId, { saveAs, format, signal }) {
@@ -228,8 +234,8 @@ export function createShellControl(caller: ControlCaller): WorkspaceControl {
 export function dockWorkspace(tabId: string): AgentSessionWorkspace {
   const control = createShellControl({ caller: 'dock', tabId })
   return {
-    skill: (isCurrent, reserved, onProgress) =>
-      createControlSkill(control, isCurrent, reserved, onProgress),
+    skill: (isCurrent, reserved, onProgress, confirm) =>
+      createControlSkill(control, isCurrent, reserved, onProgress, confirm),
     endRun: () => control.endRuns(),
   }
 }

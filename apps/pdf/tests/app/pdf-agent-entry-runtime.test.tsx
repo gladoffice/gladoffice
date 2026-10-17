@@ -163,6 +163,13 @@ it.each([
   'mounted PDF %s preset sends through the real shared launcher and preserves saved surrounding content',
   async (presetId, tool, input, mutated) => {
     const { fetch, requests, launches } = await setup(tool, input);
+    // the user allows the redaction once in the dock (docs/spec/ai.md)
+    const asked: unknown[] = [];
+    const stopAsking = session!.subscribe((snapshot) => {
+      if (!snapshot.confirm || asked.includes(snapshot.confirm.id)) return;
+      asked.push(snapshot.confirm.id);
+      queueMicrotask(() => model!.answerConfirm(true));
+    });
     const before = useDocumentStore.getState().file!.bytes.slice();
     fireEvent.click(screen.getByText('Suggested prompts'));
     expect(fetch).not.toHaveBeenCalled();
@@ -171,6 +178,8 @@ it.each([
     expect(results).toMatchObject([
       { ok: true, value: { kind: 'sent', run: { accepted: true, outcome: 'finished' } } },
     ]);
+    stopAsking();
+    expect(asked).toHaveLength(presetId === 'pdf.redact' ? 1 : 0);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(requests)).toContain('One True');
     expect(JSON.stringify(requests)).not.toContain('Hello GladOffice PDF');
