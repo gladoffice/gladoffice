@@ -460,6 +460,20 @@ it("Docs browser entry runs the editor's own Undo and Redo for the workspace con
   expect(flushSync(() => view.handle.redo!())).toBe(false)
 })
 
+it("Docs browser entry hands File › Export's HTML to the workspace control without writing it", async () => {
+  const view = await open()
+  await editorReady()
+  const original = await view.handle.save()
+  expect(view.handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'images', 'html'])
+  const file = await view.handle.exportAs!('html')
+  expect(file).toMatchObject({ name: 'Source.html', mimeType: 'text/html' })
+  expect(new TextDecoder().decode(file.bytes)).toContain('Original document.')
+  // handed back, not written: the shell decides where the export goes
+  expect(view.ctx.exportFile).not.toHaveBeenCalled()
+  await expect(view.handle.exportAs!('docx')).rejects.toMatchObject({ code: 'unsupported' })
+  expect(await view.handle.save()).toEqual(original)
+})
+
 it('Docs browser entry releases an unacknowledged capture when the next user save captures', async () => {
   const view = await open()
   const editor = await editorReady()
