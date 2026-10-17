@@ -1,0 +1,23 @@
+{
+  "name": "@gladoffice/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice Bridge: the browser extension that connects GladOffice tabs to the native bridge host (docs/spec/browser-bridge.md)",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/bridge-protocol": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "fflate": "^0.8.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

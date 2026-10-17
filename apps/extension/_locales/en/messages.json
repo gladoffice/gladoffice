@@ -1,0 +1,70 @@
+{
+  "extDescription": {
+    "message": "Lets AI tools on this computer work in your GladOffice tabs, with your approval.",
+    "description": "The extension's description in the browser's extension list and the stores."
+  },
+  "statusIdle": {
+    "message": "Open GladOffice in a tab to connect.",
+    "description": "Popup status: no GladOffice tab is open yet."
+  },
+  "statusInstalled": {
+    "message": "The GladOffice helper is installed. Open GladOffice in a tab to connect.",
+    "description": "Popup status: the helper program is installed, but no GladOffice tab is open."
+  },
+  "statusConnecting": {
+    "message": "Connecting to the GladOffice helper…",
+    "description": "Popup status while the browser starts the helper program."
+  },
+  "statusConnected": {
+    "message": "Connected. AI tools on this computer can ask to work in your GladOffice tabs.",
+    "description": "Popup status: the helper program is running."
+  },
+  "statusMissing": {
+    "message": "Not connected: the GladOffice helper is not installed on this computer.",
+    "description": "Popup status: the browser cannot find the helper program."
+  },
+  "statusForbidden": {
+    "message": "Not connected: the installed GladOffice helper does not accept this extension. Run the install command again.",
+    "description": "Popup status: the helper program is installed for another extension id."
+  },
+  "statusFailed": {
+    "message": "Not connected: the GladOffice helper stopped.",
+    "description": "Popup status: the helper program exited or failed to start. The browser's own error follows on the next line."
+  },
+  "installHeading": {
+    "message": "Install the helper",
+    "description": "Popup heading above the install command."
+  },
+  "installHint": {
+    "message": "Run this command in a terminal (it needs Node.js), then select Try again:",
+    "description": "Popup text above the install command, which is shown as code and never translated."
+  },
+  "copy": {
+    "message": "Copy",
+    "description": "Button that copies the install command."
+  },
+  "copied": {
+    "message": "Copied",
+    "description": "The Copy button's label right after it copied the command."
+  },
+  "retry": {
+    "message": "Try again",
+    "description": "Button that tries to reach the helper program again."
+  },
+  "pagesHeading": {
+    "message": "Connected tabs",
+    "description": "Popup heading above the list of GladOffice tabs the extension is connected to."
+  },
+  "noPages": {
+    "message": "No GladOffice tab is connected. Reload GladOffice tabs that were open before you installed this extension.",
+    "description": "Popup text when no GladOffice tab is connected."
+  },
+  "defaultPage": {
+    "message": "Default",
+    "description": "Small label next to the tab AI tools work in unless they choose another (the last one you used)."
+  },
+  "untitled": {
+    "message": "Untitled",
+    "description": "Shown for a tab without a title."
+  }
+}

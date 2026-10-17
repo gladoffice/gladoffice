@@ -1,0 +1,474 @@
+// SPDX-License-Identifier: Apache-2.0
+// The extension background (docs/spec/browser-bridge.md, Extension): it keeps the
+// GladOffice tabs whose page announced `page_ready`, opens the native port to the relay
+// while there are any, and forwards between the port (hop C, chunked) and the tabs'
+// content scripts (also chunked: a runtime port carries at most 64 MiB). It answers
+// `pages` itself and binds each session to the tab that welcomed it.
+import {
+  NATIVE_HOST_NAME,
+  REASONS,
+  chunkMessage,
+  createReassembler,
+  message,
+  parseMessage,
+  replyToInvalid,
+  type BridgeMessage,
+  type PageInfo,
+  type ParseFailure,
+  type Reassembler,
+  type Unversioned,
+} from '@gladoffice/bridge-protocol'
+import {
+  PAGE_PORT,
+  POPUP_PORT,
+  type HostState,
+  type PagePortMessage,
+  type Port,
+  type Status,
+} from './browser'
+
+export interface BackgroundApi {
+  connectNative(name: string): Port
+  onConnect(listener: (port: Port) => void): void
+  /** Chrome's `runtime.lastError` text, read while a port's onDisconnect runs. */
+  lastError(): string | undefined
+  /** Development builds log what they drop. */
+  log?(...args: unknown[]): void
+}
+
+/** A native port that lived this long without closing is taken as connected. */
+export const SETTLE_MS = 400
+/** After the last tab goes the relay stays this long, so a reload keeps its endpoint. */
+export const CLOSE_GRACE_MS = 10_000
+/** Reconnect delays after the host exits while tabs are open: 1 s, 2 s, … 30 s. */
+const RETRY_MIN_MS = 1000
+const RETRY_MAX_MS = 30_000
+/** A connection that lasted this long resets the backoff. */
+const STABLE_MS = 10_000
+/** Focus and popup retries for a missing host are at most this frequent. */
+const EVENT_RETRY_MS = 1000
+
+interface Page {
+  pageId: string
+  port: Port
+  title: string
+  focusedAt: number
+  readyAt: number
+  ready: boolean
+  reassembler: Reassembler
+}
+interface Session {
+  pageId: string
+  /** The page welcomed it; until then its hello is pending there. */
+  bound: boolean
+}
+
+/** Which state a native port's closing leaves the host in, from the browser's words. */
+export function classifyClose(error: string | undefined): {
+  host: HostState
+  detail?: string
+} {
+  // Chrome: "Specified native messaging host not found."; Firefox: "No such native application …"
+  if (error && /not found|no such native application/i.test(error)) return { host: 'missing' }
+  if (error && /forbidden/i.test(error)) return { host: 'forbidden' }
+  return { host: 'failed', ...(error ? { detail: error } : {}) }
+}
+
+export function createBackground(api: BackgroundApi) {
+  const log = api.log ?? (() => {})
+  const pages = new Map<string, Page>()
+  const sessions = new Map<string, Session>()
+  const popups = new Set<Port>()
+  let host: HostState = 'idle'
+  let detail: string | undefined
+  let native: Port | undefined
+  let nativeReassembler = createReassembler()
+  let openedAt = 0
+  let attempts = 0
+  let lastAttempt = -Infinity
+  let settleTimer: ReturnType<typeof setTimeout> | undefined
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+  let closeTimer: ReturnType<typeof setTimeout> | undefined
+  let probe: Port | undefined
+
+  const readyPages = () => [...pages.values()].filter((page) => page.ready)
+  /** Where a hello without pageId goes: the last focused tab, else the newest. */
+  const defaultPage = () =>
+    readyPages().reduce<Page | undefined>(
+      (best, page) =>
+        !best ||
+        page.focusedAt > best.focusedAt ||
+        (page.focusedAt === best.focusedAt && page.readyAt > best.readyAt)
+          ? page
+          : best,
+      undefined,
+    )
+  const pageList = (): PageInfo[] => {
+    const focused = defaultPage()
+    return readyPages().map((page) => ({
+      pageId: page.pageId,
+      title: page.title,
+      focused: page === focused,
+    }))
+  }
+
+  // ---- popup ----
+
+  const status = (): Status => ({
+    host,
+    ...(host === 'failed' && detail ? { detail } : {}),
+    pages: pageList(),
+    clients: [...sessions.values()].filter((session) => session.bound).length,
+  })
+  const notify = () => {
+    const now = status()
+    for (const popup of popups) post(popup, now)
+  }
+  const setHost = (next: HostState, why?: string) => {
+    host = next
+    detail = why
+    notify()
+  }
+
+  // ---- sending ----
+
+  /** Post to a port that may have gone away meanwhile. */
+  function post(port: Port, value: unknown): boolean {
+    try {
+      port.postMessage(value)
+      return true
+    } catch (error) {
+      log('post failed', error)
+      return false
+    }
+  }
+  function send(port: Port | undefined, msg: BridgeMessage, wrap: boolean) {
+    if (!port) return
+    let parts: BridgeMessage[]
+    try {
+      parts = chunkMessage(msg)
+    } catch (error) {
+      // larger than the protocol allows: a call or result still gets its answer
+      log('message too large', error)
+      if (msg.type === 'result' || msg.type === 'call') {
+        const failed = message({
+          type: 'result',
+          id: msg.id,
+          reply: {
+            ok: false,
+            code: 'invalid',
+            message: 'The message is too large for the bridge.',
+          },
+          ...(msg.session ? { session: msg.session } : {}),
+        })
+        if (msg.type === 'result') send(native, failed, false)
+        else toNative(failed)
+      }
+      return
+    }
+    for (const part of parts) if (!post(port, wrap ? { msg: part } : part)) return
+  }
+  const toNative = (msg: BridgeMessage) => send(native, msg, false)
+  const toPage = (page: Page, msg: BridgeMessage) => send(page.port, msg, false)
+  const reply = <M extends BridgeMessage>(request: BridgeMessage, fields: Unversioned<M>) =>
+    toNative(
+      message<M>({
+        ...fields,
+        ...(request.session ? { session: request.session } : {}),
+      } as Unversioned<M>),
+    )
+
+  // ---- the native port ----
+
+  function clearTimer(timer: ReturnType<typeof setTimeout> | undefined) {
+    if (timer !== undefined) clearTimeout(timer)
+  }
+
+  function openNative() {
+    clearTimer(retryTimer)
+    retryTimer = undefined
+    clearTimer(closeTimer)
+    closeTimer = undefined
+    if (native) return
+    lastAttempt = Date.now()
+    let port: Port
+    try {
+      port = api.connectNative(NATIVE_HOST_NAME)
+    } catch (error) {
+      setHost('failed', String(error))
+      return
+    }
+    native = port
+    nativeReassembler = createReassembler()
+    openedAt = Date.now()
+    setHost('connecting')
+    clearTimer(settleTimer)
+    settleTimer = setTimeout(() => {
+      if (native === port && host === 'connecting') setHost('connected')
+    }, SETTLE_MS)
+    port.onMessage.addListener((value) => {
+      if (native !== port) return
+      if (host === 'connecting') setHost('connected')
+      fromNative(value)
+    })
+    port.onDisconnect.addListener(() => {
+      if (native !== port) return
+      const error = port.error?.message ?? api.lastError()
+      native = undefined
+      clearTimer(settleTimer)
+      nativeReassembler.clear()
+      // the relay is gone, and with it every client: the pages end their runs
+      for (const [session, { pageId }] of sessions) {
+        const page = pages.get(pageId)
+        if (page) toPage(page, message({ type: 'bye', session, reason: REASONS.closed }))
+      }
+      sessions.clear()
+      const lived = Date.now() - openedAt
+      if (lived >= STABLE_MS) attempts = 0
+      const closed = classifyClose(error)
+      setHost(closed.host, closed.detail)
+      log('native port closed', error)
+      if (closed.host === 'failed' && readyPages().length > 0) {
+        const delay = Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** attempts)
+        attempts++
+        retryTimer = setTimeout(() => {
+          retryTimer = undefined
+          if (readyPages().length > 0) openNative()
+        }, delay)
+      }
+    })
+  }
+
+  function closeNative() {
+    clearTimer(settleTimer)
+    clearTimer(retryTimer)
+    retryTimer = undefined
+    const port = native
+    native = undefined
+    sessions.clear()
+    if (port) {
+      port.disconnect()
+      setHost(host === 'connected' ? 'installed' : host === 'connecting' ? 'idle' : host)
+    }
+  }
+
+  /** Reach the host again now, after a focus or the popup's request; not too often. */
+  function retryNow() {
+    if (native || Date.now() - lastAttempt < EVENT_RETRY_MS) return
+    if (readyPages().length > 0) openNative()
+    else probeHost()
+  }
+
+  /** Without a tab, find out whether the host is installed: start it and let it go. */
+  function probeHost() {
+    if (native || probe) return
+    let port: Port
+    lastAttempt = Date.now()
+    try {
+      port = api.connectNative(NATIVE_HOST_NAME)
+    } catch (error) {
+      setHost('failed', String(error))
+      return
+    }
+    probe = port
+    setHost('connecting')
+    const timer = setTimeout(() => {
+      if (probe !== port) return
+      probe = undefined
+      port.disconnect()
+      if (!native) setHost('installed')
+    }, SETTLE_MS)
+    port.onDisconnect.addListener(() => {
+      if (probe !== port) return
+      probe = undefined
+      clearTimeout(timer)
+      if (native) return
+      const closed = classifyClose(port.error?.message ?? api.lastError())
+      setHost(closed.host, closed.detail)
+    })
+  }
+
+  // ---- routing ----
+
+  function invalid(failure: ParseFailure, to: (msg: BridgeMessage) => void) {
+    log('refused a message', failure)
+    const answer = replyToInvalid(failure)
+    if (answer) to(answer)
+  }
+
+  function fromNative(value: unknown) {
+    const parsed = parseMessage(value)
+    if (!parsed.ok) return invalid(parsed, toNative)
+    const whole = nativeReassembler.push(parsed.message)
+    if (!whole) return
+    if (!whole.ok) return invalid(whole, toNative)
+    const msg = whole.message
+    const session = msg.session ? sessions.get(msg.session) : undefined
+    const target = () =>
+      msg.pageId !== undefined
+        ? pages.get(msg.pageId)
+        : session
+          ? pages.get(session.pageId)
+          : defaultPage()
+    const forward = (page: Page) => toPage(page, { ...msg, pageId: page.pageId })
+    switch (msg.type) {
+      case 'pages':
+        if (msg.pages) return log('dropped a pages answer from the host')
+        return reply(msg, {
+          type: 'pages',
+          ...(msg.id ? { id: msg.id } : {}),
+          pages: pageList(),
+        })
+      case 'hello': {
+        const page = msg.pageId !== undefined ? pages.get(msg.pageId) : defaultPage()
+        if (!page?.ready)
+          return reply(msg, {
+            type: 'denied',
+            ...(msg.id ? { id: msg.id } : {}),
+            reason: REASONS.noPage,
+          })
+        if (msg.session) sessions.set(msg.session, { pageId: page.pageId, bound: false })
+        return forward(page)
+      }
+      case 'list_tools':
+      case 'call':
+      case 'cancel': {
+        const page = target()
+        if (page?.ready) return forward(page)
+        if (msg.type === 'call')
+          return reply(msg, {
+            type: 'result',
+            id: msg.id,
+            reply: { ok: false, code: 'stale', message: 'No GladOffice page is open.' },
+          })
+        if (msg.type === 'list_tools')
+          return reply(msg, {
+            type: 'denied',
+            ...(msg.id ? { id: msg.id } : {}),
+            reason: REASONS.noPage,
+          })
+        return
+      }
+      case 'bye': {
+        const page = target()
+        if (msg.session) sessions.delete(msg.session)
+        if (page?.ready) forward(page)
+        notify()
+        return
+      }
+      default:
+        return log('dropped a message from the host', msg.type)
+    }
+  }
+
+  function fromPage(page: Page, value: PagePortMessage) {
+    if ('state' in value) {
+      const { title, focused } = value.state ?? {}
+      if (typeof title === 'string') page.title = title.slice(0, 1024)
+      if (focused === true) page.focusedAt = Date.now()
+      if (page.ready) {
+        if (focused === true) retryNow()
+        notify()
+      }
+      return
+    }
+    const parsed = parseMessage(value.msg)
+    if (!parsed.ok) return invalid(parsed, (msg) => toPage(page, msg))
+    const whole = page.reassembler.push(parsed.message)
+    if (!whole) return
+    if (!whole.ok) return invalid(whole, (msg) => toPage(page, msg))
+    const msg = whole.message
+    if (msg.type === 'page_ready') {
+      if (page.ready) return
+      page.ready = true
+      page.readyAt = Date.now()
+      openNative()
+      notify()
+      return
+    }
+    if (!page.ready) return log('dropped a message from a page that is not ready')
+    if (!msg.session) return log('dropped a page message without a session', msg.type)
+    const session = sessions.get(msg.session)
+    // a page answers only its own clients
+    if (session && session.pageId !== page.pageId)
+      return log('dropped a message for a session of another page')
+    switch (msg.type) {
+      case 'welcome':
+        sessions.set(msg.session, { pageId: page.pageId, bound: true })
+        toNative({ ...msg, pageId: page.pageId })
+        return notify()
+      case 'denied':
+        if (session && !session.bound) sessions.delete(msg.session)
+        return toNative(msg)
+      case 'bye':
+        sessions.delete(msg.session)
+        toNative(msg)
+        return notify()
+      case 'tools':
+      case 'result':
+        return toNative(msg)
+      default:
+        return log('dropped a message from a page', msg.type)
+    }
+  }
+
+  function pageClosed(page: Page) {
+    if (pages.get(page.pageId) !== page) return
+    pages.delete(page.pageId)
+    page.reassembler.clear()
+    for (const [session, { pageId }] of sessions)
+      if (pageId === page.pageId) {
+        sessions.delete(session)
+        toNative(message({ type: 'bye', session, reason: REASONS.pageClosed }))
+      }
+    if (native && readyPages().length === 0 && closeTimer === undefined)
+      closeTimer = setTimeout(() => {
+        closeTimer = undefined
+        if (readyPages().length === 0) closeNative()
+      }, CLOSE_GRACE_MS)
+    if (readyPages().length === 0) {
+      clearTimer(retryTimer)
+      retryTimer = undefined
+    }
+    notify()
+  }
+
+  api.onConnect((port) => {
+    if (port.name === POPUP_PORT) {
+      popups.add(port)
+      port.onDisconnect.addListener(() => popups.delete(port))
+      port.onMessage.addListener((value) => {
+        if ((value as { retry?: unknown } | null)?.retry === true) {
+          lastAttempt = -Infinity
+          retryNow()
+        }
+      })
+      post(port, status())
+      if (!native && host !== 'installed') probeHost()
+      return
+    }
+    const tabId = port.sender?.tab?.id
+    if (port.name !== PAGE_PORT || tabId === undefined) return port.disconnect()
+    const pageId = String(tabId)
+    // the same tab again (a navigation the old port has not reported yet)
+    const old = pages.get(pageId)
+    if (old) pageClosed(old)
+    const page: Page = {
+      pageId,
+      port,
+      title: '',
+      focusedAt: 0,
+      readyAt: 0,
+      ready: false,
+      reassembler: createReassembler(),
+    }
+    pages.set(pageId, page)
+    port.onMessage.addListener((value) => {
+      if (pages.get(pageId) === page && value && typeof value === 'object')
+        fromPage(page, value as PagePortMessage)
+    })
+    port.onDisconnect.addListener(() => pageClosed(page))
+  })
+
+  return { status }
+}

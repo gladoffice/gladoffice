@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Permite que ferramentas de IA neste computador trabalhem nas suas guias do GladOffice, com a sua aprovação."
+  },
+  "statusIdle": {
+    "message": "Abra o GladOffice em uma guia para conectar."
+  },
+  "statusInstalled": {
+    "message": "O programa auxiliar do GladOffice está instalado. Abra o GladOffice em uma guia para conectar."
+  },
+  "statusConnecting": {
+    "message": "Conectando ao programa auxiliar do GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Conectado. As ferramentas de IA neste computador podem pedir para trabalhar nas suas guias do GladOffice."
+  },
+  "statusMissing": {
+    "message": "Não conectado: o programa auxiliar do GladOffice não está instalado neste computador."
+  },
+  "statusForbidden": {
+    "message": "Não conectado: o programa auxiliar do GladOffice instalado não aceita esta extensão. Execute o comando de instalação novamente."
+  },
+  "statusFailed": {
+    "message": "Não conectado: o programa auxiliar do GladOffice foi interrompido."
+  },
+  "installHeading": {
+    "message": "Instalar o programa auxiliar"
+  },
+  "installHint": {
+    "message": "Execute este comando em um terminal (requer o Node.js) e selecione Tentar novamente:"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "retry": {
+    "message": "Tentar novamente"
+  },
+  "pagesHeading": {
+    "message": "Guias conectadas"
+  },
+  "noPages": {
+    "message": "Nenhuma guia do GladOffice está conectada. Recarregue as guias do GladOffice que estavam abertas antes de você instalar esta extensão."
+  },
+  "defaultPage": {
+    "message": "Padrão"
+  },
+  "untitled": {
+    "message": "Sem título"
+  }
+}

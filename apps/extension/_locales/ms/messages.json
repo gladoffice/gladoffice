@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Membolehkan alat AI pada komputer ini berfungsi dalam tab GladOffice anda, dengan kebenaran anda."
+  },
+  "statusIdle": {
+    "message": "Buka GladOffice dalam tab untuk menyambung."
+  },
+  "statusInstalled": {
+    "message": "Program pembantu GladOffice telah dipasang. Buka GladOffice dalam tab untuk menyambung."
+  },
+  "statusConnecting": {
+    "message": "Menyambung kepada program pembantu GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Disambungkan. Alat AI pada komputer ini boleh meminta untuk berfungsi dalam tab GladOffice anda."
+  },
+  "statusMissing": {
+    "message": "Tidak disambungkan: program pembantu GladOffice tidak dipasang pada komputer ini."
+  },
+  "statusForbidden": {
+    "message": "Tidak disambungkan: program pembantu GladOffice yang dipasang tidak menerima ekstensi ini. Jalankan semula arahan pemasangan."
+  },
+  "statusFailed": {
+    "message": "Tidak disambungkan: program pembantu GladOffice telah berhenti."
+  },
+  "installHeading": {
+    "message": "Pasang program pembantu"
+  },
+  "installHint": {
+    "message": "Jalankan arahan ini dalam terminal (memerlukan Node.js), kemudian pilih Cuba lagi:"
+  },
+  "copy": {
+    "message": "Salin"
+  },
+  "copied": {
+    "message": "Disalin"
+  },
+  "retry": {
+    "message": "Cuba lagi"
+  },
+  "pagesHeading": {
+    "message": "Tab yang disambungkan"
+  },
+  "noPages": {
+    "message": "Tiada tab GladOffice yang disambungkan. Muat semula tab GladOffice yang dibuka sebelum anda memasang ekstensi ini."
+  },
+  "defaultPage": {
+    "message": "Lalai"
+  },
+  "untitled": {
+    "message": "Tanpa tajuk"
+  }
+}

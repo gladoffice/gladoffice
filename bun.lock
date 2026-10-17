@@ -106,6 +106,19 @@
         "vitest": "^4.1.11",
       },
     },
+    "apps/extension": {
+      "name": "@gladoffice/extension",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/bridge-protocol": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "fflate": "^0.8.2",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.11",
+      },
+    },
     "apps/pdf": {
       "name": "@gladoffice/pdf",
       "version": "0.1.0",
@@ -955,6 +968,8 @@
     "@gladoffice/docs-core": ["@gladoffice/docs-core@workspace:packages/docs-core"],
 
     "@gladoffice/docx-engine": ["@gladoffice/docx-engine@workspace:packages/docx-engine"],
+
+    "@gladoffice/extension": ["@gladoffice/extension@workspace:apps/extension"],
 
     "@gladoffice/file-parse": ["@gladoffice/file-parse@workspace:packages/file-parse"],
 

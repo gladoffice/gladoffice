@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Ermöglicht KI-Tools auf diesem Computer, mit Ihrer Zustimmung in Ihren GladOffice-Tabs zu arbeiten."
+  },
+  "statusIdle": {
+    "message": "Öffnen Sie GladOffice in einem Tab, um die Verbindung herzustellen."
+  },
+  "statusInstalled": {
+    "message": "Das GladOffice-Hilfsprogramm ist installiert. Öffnen Sie GladOffice in einem Tab, um die Verbindung herzustellen."
+  },
+  "statusConnecting": {
+    "message": "Verbindung mit dem GladOffice-Hilfsprogramm wird hergestellt…"
+  },
+  "statusConnected": {
+    "message": "Verbunden. KI-Tools auf diesem Computer können anfragen, in Ihren GladOffice-Tabs zu arbeiten."
+  },
+  "statusMissing": {
+    "message": "Nicht verbunden: Das GladOffice-Hilfsprogramm ist auf diesem Computer nicht installiert."
+  },
+  "statusForbidden": {
+    "message": "Nicht verbunden: Das installierte GladOffice-Hilfsprogramm akzeptiert diese Erweiterung nicht. Führen Sie den Installationsbefehl erneut aus."
+  },
+  "statusFailed": {
+    "message": "Nicht verbunden: Das GladOffice-Hilfsprogramm wurde beendet."
+  },
+  "installHeading": {
+    "message": "Hilfsprogramm installieren"
+  },
+  "installHint": {
+    "message": "Führen Sie diesen Befehl in einem Terminal aus (Node.js ist erforderlich) und wählen Sie dann „Erneut versuchen“:"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "retry": {
+    "message": "Erneut versuchen"
+  },
+  "pagesHeading": {
+    "message": "Verbundene Tabs"
+  },
+  "noPages": {
+    "message": "Kein GladOffice-Tab ist verbunden. Laden Sie GladOffice-Tabs neu, die vor der Installation dieser Erweiterung geöffnet waren."
+  },
+  "defaultPage": {
+    "message": "Standard"
+  },
+  "untitled": {
+    "message": "Unbenannt"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "आपकी अनुमति से इस कंप्यूटर पर मौजूद AI टूल को आपके GladOffice टैब में काम करने देता है।"
+  },
+  "statusIdle": {
+    "message": "कनेक्ट करने के लिए किसी टैब में GladOffice खोलें।"
+  },
+  "statusInstalled": {
+    "message": "GladOffice सहायक प्रोग्राम इंस्टॉल है। कनेक्ट करने के लिए किसी टैब में GladOffice खोलें।"
+  },
+  "statusConnecting": {
+    "message": "GladOffice सहायक प्रोग्राम से कनेक्ट हो रहा है…"
+  },
+  "statusConnected": {
+    "message": "कनेक्ट हो गया। इस कंप्यूटर पर मौजूद AI टूल आपके GladOffice टैब में काम करने का अनुरोध कर सकते हैं।"
+  },
+  "statusMissing": {
+    "message": "कनेक्ट नहीं है: इस कंप्यूटर पर GladOffice सहायक प्रोग्राम इंस्टॉल नहीं है।"
+  },
+  "statusForbidden": {
+    "message": "कनेक्ट नहीं है: इंस्टॉल किया गया GladOffice सहायक प्रोग्राम इस एक्सटेंशन को स्वीकार नहीं करता। इंस्टॉल कमांड फिर से चलाएँ।"
+  },
+  "statusFailed": {
+    "message": "कनेक्ट नहीं है: GladOffice सहायक प्रोग्राम बंद हो गया।"
+  },
+  "installHeading": {
+    "message": "सहायक प्रोग्राम इंस्टॉल करें"
+  },
+  "installHint": {
+    "message": "यह कमांड टर्मिनल में चलाएँ (इसके लिए Node.js चाहिए), फिर “फिर से कोशिश करें” चुनें:"
+  },
+  "copy": {
+    "message": "कॉपी करें"
+  },
+  "copied": {
+    "message": "कॉपी किया गया"
+  },
+  "retry": {
+    "message": "फिर से कोशिश करें"
+  },
+  "pagesHeading": {
+    "message": "कनेक्ट किए गए टैब"
+  },
+  "noPages": {
+    "message": "कोई GladOffice टैब कनेक्ट नहीं है। इस एक्सटेंशन को इंस्टॉल करने से पहले खुले GladOffice टैब फिर से लोड करें।"
+  },
+  "defaultPage": {
+    "message": "डिफ़ॉल्ट"
+  },
+  "untitled": {
+    "message": "बिना शीर्षक"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Cho phép các công cụ AI trên máy tính này làm việc trong các tab GladOffice của bạn, khi bạn đồng ý."
+  },
+  "statusIdle": {
+    "message": "Mở GladOffice trong một tab để kết nối."
+  },
+  "statusInstalled": {
+    "message": "Chương trình trợ giúp GladOffice đã được cài đặt. Mở GladOffice trong một tab để kết nối."
+  },
+  "statusConnecting": {
+    "message": "Đang kết nối với chương trình trợ giúp GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Đã kết nối. Các công cụ AI trên máy tính này có thể yêu cầu làm việc trong các tab GladOffice của bạn."
+  },
+  "statusMissing": {
+    "message": "Chưa kết nối: chương trình trợ giúp GladOffice chưa được cài đặt trên máy tính này."
+  },
+  "statusForbidden": {
+    "message": "Chưa kết nối: chương trình trợ giúp GladOffice đã cài đặt không chấp nhận tiện ích này. Hãy chạy lại lệnh cài đặt."
+  },
+  "statusFailed": {
+    "message": "Chưa kết nối: chương trình trợ giúp GladOffice đã dừng."
+  },
+  "installHeading": {
+    "message": "Cài đặt chương trình trợ giúp"
+  },
+  "installHint": {
+    "message": "Chạy lệnh này trong terminal (cần có Node.js), sau đó chọn Thử lại:"
+  },
+  "copy": {
+    "message": "Sao chép"
+  },
+  "copied": {
+    "message": "Đã sao chép"
+  },
+  "retry": {
+    "message": "Thử lại"
+  },
+  "pagesHeading": {
+    "message": "Các tab đã kết nối"
+  },
+  "noPages": {
+    "message": "Không có tab GladOffice nào được kết nối. Hãy tải lại các tab GladOffice đã mở trước khi bạn cài đặt tiện ích này."
+  },
+  "defaultPage": {
+    "message": "Mặc định"
+  },
+  "untitled": {
+    "message": "Không có tiêu đề"
+  }
+}

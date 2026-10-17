@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Pozwala narzędziom AI na tym komputerze pracować w kartach GladOffice, za Twoją zgodą."
+  },
+  "statusIdle": {
+    "message": "Otwórz GladOffice w karcie, aby się połączyć."
+  },
+  "statusInstalled": {
+    "message": "Program pomocniczy GladOffice jest zainstalowany. Otwórz GladOffice w karcie, aby się połączyć."
+  },
+  "statusConnecting": {
+    "message": "Łączenie z programem pomocniczym GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Połączono. Narzędzia AI na tym komputerze mogą prosić o pracę w Twoich kartach GladOffice."
+  },
+  "statusMissing": {
+    "message": "Brak połączenia: program pomocniczy GladOffice nie jest zainstalowany na tym komputerze."
+  },
+  "statusForbidden": {
+    "message": "Brak połączenia: zainstalowany program pomocniczy GladOffice nie akceptuje tego rozszerzenia. Uruchom polecenie instalacji ponownie."
+  },
+  "statusFailed": {
+    "message": "Brak połączenia: program pomocniczy GladOffice przestał działać."
+  },
+  "installHeading": {
+    "message": "Zainstaluj program pomocniczy"
+  },
+  "installHint": {
+    "message": "Uruchom to polecenie w terminalu (wymaga Node.js), a następnie wybierz Spróbuj ponownie:"
+  },
+  "copy": {
+    "message": "Kopiuj"
+  },
+  "copied": {
+    "message": "Skopiowano"
+  },
+  "retry": {
+    "message": "Spróbuj ponownie"
+  },
+  "pagesHeading": {
+    "message": "Połączone karty"
+  },
+  "noPages": {
+    "message": "Żadna karta GladOffice nie jest połączona. Odśwież karty GladOffice, które były otwarte przed zainstalowaniem tego rozszerzenia."
+  },
+  "defaultPage": {
+    "message": "Domyślna"
+  },
+  "untitled": {
+    "message": "Bez tytułu"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Umožňuje nástrojům AI v tomto počítači pracovat na vašich kartách GladOffice, s vaším svolením."
+  },
+  "statusIdle": {
+    "message": "Pro připojení otevřete GladOffice na kartě."
+  },
+  "statusInstalled": {
+    "message": "Pomocný program GladOffice je nainstalován. Pro připojení otevřete GladOffice na kartě."
+  },
+  "statusConnecting": {
+    "message": "Připojování k pomocnému programu GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Připojeno. Nástroje AI v tomto počítači mohou žádat o práci na vašich kartách GladOffice."
+  },
+  "statusMissing": {
+    "message": "Nepřipojeno: pomocný program GladOffice není v tomto počítači nainstalován."
+  },
+  "statusForbidden": {
+    "message": "Nepřipojeno: nainstalovaný pomocný program GladOffice toto rozšíření nepřijímá. Spusťte instalační příkaz znovu."
+  },
+  "statusFailed": {
+    "message": "Nepřipojeno: pomocný program GladOffice se zastavil."
+  },
+  "installHeading": {
+    "message": "Instalace pomocného programu"
+  },
+  "installHint": {
+    "message": "Spusťte tento příkaz v terminálu (vyžaduje Node.js) a poté vyberte Zkusit znovu:"
+  },
+  "copy": {
+    "message": "Kopírovat"
+  },
+  "copied": {
+    "message": "Zkopírováno"
+  },
+  "retry": {
+    "message": "Zkusit znovu"
+  },
+  "pagesHeading": {
+    "message": "Připojené karty"
+  },
+  "noPages": {
+    "message": "Není připojena žádná karta GladOffice. Znovu načtěte karty GladOffice, které byly otevřeny před instalací tohoto rozšíření."
+  },
+  "defaultPage": {
+    "message": "Výchozí"
+  },
+  "untitled": {
+    "message": "Bez názvu"
+  }
+}

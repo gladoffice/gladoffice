@@ -21,6 +21,10 @@ Outfit, converted to outlines) is copied unchanged:
 - `apps/desktop/scripts/app-icon.svg` (kit `svg/app-icon/gladoffice-app-icon-dark.svg`),
   from which `apps/desktop/scripts/icons.mjs` renders the desktop PNG, ICO and ICNS icons.
 
+The browser extension's icons (`apps/extension/icons/icon-{16,32,48,128}.png`) are
+`apps/web/public/icon-512.png` scaled down with ImageMagick
+(`magick icon-512.png -strip -resize <n>x<n>`).
+
 The header and the About and Privacy pages inline the horizontal lockup
 (`apps/web/src/logo.ts`) with coordinates rounded to two decimals, the wordmark's paths
 merged into one, and its colours taken from the brand tokens in

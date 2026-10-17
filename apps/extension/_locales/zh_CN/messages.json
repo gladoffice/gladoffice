@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "经你许可后，让这台电脑上的AI工具在你的GladOffice标签页中工作。"
+  },
+  "statusIdle": {
+    "message": "在标签页中打开GladOffice即可连接。"
+  },
+  "statusInstalled": {
+    "message": "GladOffice辅助程序已安装。在标签页中打开GladOffice即可连接。"
+  },
+  "statusConnecting": {
+    "message": "正在连接到GladOffice辅助程序…"
+  },
+  "statusConnected": {
+    "message": "已连接。这台电脑上的AI工具可以请求在你的GladOffice标签页中工作。"
+  },
+  "statusMissing": {
+    "message": "未连接：这台电脑上未安装GladOffice辅助程序。"
+  },
+  "statusForbidden": {
+    "message": "未连接：已安装的GladOffice辅助程序不接受此扩展程序。请再次运行安装命令。"
+  },
+  "statusFailed": {
+    "message": "未连接：GladOffice辅助程序已停止。"
+  },
+  "installHeading": {
+    "message": "安装辅助程序"
+  },
+  "installHint": {
+    "message": "在终端中运行此命令（需要Node.js），然后选择“重试”："
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "pagesHeading": {
+    "message": "已连接的标签页"
+  },
+  "noPages": {
+    "message": "没有已连接的GladOffice标签页。请重新加载在你安装此扩展程序之前已打开的GladOffice标签页。"
+  },
+  "defaultPage": {
+    "message": "默认"
+  },
+  "untitled": {
+    "message": "无标题"
+  }
+}
