@@ -124,8 +124,9 @@ Old feature → dock path. No gap remains.
 
 Deliberate differences: the dock keeps an unsent draft and attachments on New
 chat; "Regenerate" is Use last prompt; model switching lives in AI settings (the
-dock footer link); AI runs never save or auto-rename a workbook (the old Sheets
-loop's post-run auto-save and rename are gone, as the AI specification requires);
+dock footer link); AI runs never save on their own or auto-rename a workbook (the old
+Sheets loop's post-run auto-save and rename are gone; a run saves only through the
+workspace control's save tools);
 the old Sheets offline regex planner is gone (it ran only when no provider was
 configured, and the panel was hidden then). Of the old panel's private skills,
 reading attachments is the dock's `read_attachment`, and merging attached

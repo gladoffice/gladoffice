@@ -9,7 +9,7 @@ import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays.svelte'
 import { pickPicture } from './picture'
-import { pageHeight } from '../utils/pages'
+import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 
 /**
@@ -21,8 +21,7 @@ const CASCADE = 24
 
 /** Size factor for defaults (type size, shape size) relative to a 1080px design */
 export function designScale(): number {
-  const { doc } = editor
-  return clamp(Math.min(doc.width, doc.height) / 1080, 0.35, 3)
+  return designScaleOf(editor.doc)
 }
 
 /** A new shape's side: a third of a 1080 px page's height, never past the page. */

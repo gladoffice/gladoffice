@@ -5,6 +5,7 @@ import type {
   AgentTrackPort,
   AgentSurface,
   AgentWriterPort,
+  NavigateTarget,
 } from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
@@ -134,6 +135,18 @@ export interface EditorHandle {
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void
   setAi?(available: boolean): void
+  /**
+   * The editor's own Undo and Redo, as its toolbar runs them (docs/spec/agent-rpc.md,
+   * Workspace control); false when there was nothing to undo or redo.
+   */
+  undo?(): boolean | Promise<boolean>
+  redo?(): boolean | Promise<boolean>
+  /** Move to a page, slide, line, cell or block; false when the document has no such place. */
+  navigate?(target: NavigateTarget): boolean | Promise<boolean>
+  /** Formats the editor exports beyond its Save As formats (a deck's PDF, page images). */
+  exportFormats?(): SaveFormat[]
+  /** The export in one of `exportFormats`, written nowhere: the shell decides where it goes. */
+  exportAs?(format: string, options?: { onProgress?(): void }): Promise<OfficeFile>
 }
 
 export interface OpenOptions {

@@ -122,7 +122,7 @@ const TEMPLATE_PROMPT = [
   'To write a presentation, website, app or design about a topic, write content first: an outline, then write_content with each page’s role and its text by role (title, body, bullets, cta, stats, items, people…), never coordinates or styles; pass a template id from template_search of the document’s kind, or leave it out to keep the open document’s design or let GladOffice pick one. Use write_design only for free-form designs the user describes element by element.',
 ]
 const DECK_PROMPT =
-  'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText.'
+  'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections.'
 
 function elementText(el: CanvasElement): string {
   if (el.type === 'text') return `text "${el.text.slice(0, 80)}"`
@@ -176,6 +176,8 @@ export function createArtboardAgentSurface(
         else target[key] = value
       }
     })
+    // an edit that removed pages (removePage, removeSection) keeps a page on show
+    if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
   }
   /** Run one store change and count it in the run's history steps. */

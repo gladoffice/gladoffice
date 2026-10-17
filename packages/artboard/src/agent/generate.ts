@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { clearRunStyles } from '../text/runs'
-import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
+import { createPage } from '../utils/factory'
+import { newElementOf } from './design-ops'
 import {
   designPalette,
   extendedPalette,
@@ -18,7 +19,6 @@ import { checkDesign, type DesignVerdict } from './validate'
  * transformations the artboard agent installs as one undoable edit.
  */
 
-const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
 const MAX_PAGES = 60
 const MAX_ELEMENTS = 400
 
@@ -84,16 +84,18 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
         errors.push(`${where}: must be an object`)
         return []
       }
-      const { type, id: _id, children: _children, ...fields } = value
-      if (typeof type !== 'string' || !(type in FACTORY)) {
+      // ids are the editor's; images are placeholders until the user supplies a picture
+      const { type, id: _id, src: _src, ...fields } = value
+      if (typeof type !== 'string' || !['text', 'shape', 'image', 'line'].includes(type)) {
         errors.push(`${where}: type must be text, shape, image or line`)
         return []
       }
-      const el = FACTORY[type as keyof typeof FACTORY](
-        JSON.parse(JSON.stringify(fields)) as never,
-      ) as CanvasElement
-      // images are placeholders until the user supplies a picture
-      if (el.type === 'image') el.src = ''
+      // the fields design_apply's addElement takes, checked the same way
+      const el = newElementOf(JSON.parse(JSON.stringify({ type, ...fields })))
+      if (typeof el === 'string') {
+        errors.push(`${where}: ${el}`)
+        return []
+      }
       return [el]
     })
     return page

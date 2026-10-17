@@ -1,8 +1,8 @@
+// Modified by GladOffice.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addBackground } from '@/engine/pdfium/decorations';
 import type { ImageSource } from '@/engine/pdfium/objects';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { decorationActions } from '@/app/document/decoration-actions';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
   Checkbox,
@@ -30,15 +30,13 @@ export function BackgroundDialog({ onClose }: { onClose: () => void }) {
   const ready = !!pages?.length && (useColor || !!image);
   const submit = async () => {
     if (!pages) return;
-    await runDocumentOp('background', (doc) =>
-      addBackground(doc, {
-        color: useColor ? hexToRgba(color) : undefined,
-        image: image ?? undefined,
-        imageFit: fit,
-        opacity: opacity / 100,
-        pages,
-      }),
-    );
+    await decorationActions.background({
+      color: useColor ? hexToRgba(color) : undefined,
+      image: image ?? undefined,
+      imageFit: fit,
+      opacity: opacity / 100,
+      pages,
+    });
     onClose();
   };
   return (

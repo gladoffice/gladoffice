@@ -3,6 +3,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { cropImageDataUrl } from '@gladoffice/docs-core/editor/image-actions'
   import PictureDialog from './PictureDialog.svelte'
   import { createPictureDialogSession } from './picture-dialog-session.svelte'
   import {
@@ -97,23 +98,8 @@
   })
   async function apply() {
     if (disabled || !session.valid() || !image) return
-    const width = image.naturalWidth
-    const height = image.naturalHeight
-    const sx = Math.round(crop.l * width)
-    const sy = Math.round(crop.t * height)
-    const sw = Math.max(1, Math.round((crop.r - crop.l) * width))
-    const sh = Math.max(1, Math.round((crop.b - crop.t) * height))
     try {
-      const canvas = document.createElement('canvas')
-      canvas.width = sw
-      canvas.height = sh
-      const context = canvas.getContext('2d')
-      if (!context) throw new Error('Canvas unavailable')
-      context.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh)
-      const result = /^data:image\/jpeg/.test(props.dataUrl)
-        ? canvas.toDataURL('image/jpeg', 0.92)
-        : canvas.toDataURL('image/png')
-      await session.apply(result)
+      await session.apply(cropImageDataUrl(image, crop, props.dataUrl))
     } catch {
       error = 'ribbonImageProcessFail'
     }

@@ -1,0 +1,331 @@
+// SPDX-License-Identifier: Apache-2.0
+import { z } from 'zod'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import { applyChartStyle, changeChartType, CHART_TYPES, createChart } from '../chart/data'
+import { setParagraphs, setPlainText } from '../text/runs'
+import type {
+  ArtboardDocument,
+  ChartElement,
+  ChartType,
+  TableElement,
+  TableStyleId,
+} from '../types'
+import { pageHeight, designScaleOf } from '../utils/pages'
+import {
+  applyTableStyle,
+  createTable,
+  deleteColumn,
+  deleteRow,
+  editCellText,
+  insertColumn,
+  insertRow,
+  mergeCells,
+  spanOwner,
+  splitCell,
+  TABLE_STYLES,
+} from '../utils/table'
+import {
+  color,
+  element,
+  elementId,
+  pageIndex,
+  pageRef,
+  paragraphs,
+  styleValue,
+  type OpRecord,
+} from './op-common'
+
+/**
+ * Table and chart ops of the design catalog (design-ops.ts): Insert › Table and Chart,
+ * cell text, rows and columns, merges, table styles and chart data. Each runs the
+ * editor's own edit (utils/table.ts, chart/data.ts).
+ */
+
+const box = {
+  x: z.number().optional(),
+  y: z.number().optional(),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
+}
+const tableStyle = z.enum(Object.keys(TABLE_STYLES) as [TableStyleId, ...TableStyleId[]])
+const series = z
+  .array(
+    z
+      .object({
+        name: z.string(),
+        values: z.array(z.number().nullable()).describe('one per category; null for a blank'),
+        color: color.optional(),
+      })
+      .strict(),
+  )
+  .min(1)
+const chartOptions = {
+  title: z.string().nullable().optional().describe('null removes it'),
+  legend: z.enum(['none', 'bottom', 'top', 'right', 'left']).optional(),
+  dataLabels: z.boolean().optional(),
+  gridlines: z.boolean().optional(),
+  grouping: z.enum(['clustered', 'stacked', 'percent']).optional().describe('column and bar only'),
+}
+const chartType = z
+  .enum(CHART_TYPES as [ChartType, ...ChartType[]])
+  .describe('combo: columns with the last series as a line')
+
+export const TABLE_OP_SCHEMAS = {
+  addTable: z
+    .object({
+      op: z.literal('addTable'),
+      page: pageRef,
+      rows: z.number().int().min(1).max(100),
+      cols: z.number().int().min(1).max(50),
+      ...box,
+      cells: z
+        .array(z.array(z.string()))
+        .optional()
+        .describe('text by row then column (missing cells stay empty)'),
+      style: tableStyle.optional(),
+      fontFamily: styleValue.optional(),
+      fontSize: z.number().min(6).max(600).optional(),
+      color: color.optional(),
+    })
+    .describe(
+      'Insert a table (default: centred on the page, sized as Insert › Table makes it). Returns its id',
+    ),
+  setTableCell: z
+    .object({
+      op: z.literal('setTableCell'),
+      id: elementId,
+      row: z.number().int().min(0),
+      col: z.number().int().min(0),
+      text: z.string().optional().describe('plain text (\\n between paragraphs)'),
+      paragraphs: paragraphs.optional(),
+      fill: color.nullable().optional().describe("the cell's own fill; null removes it"),
+    })
+    .describe("Set a table cell's text (plain or styled paragraphs) and fill"),
+  tableStructure: z
+    .object({
+      op: z.literal('tableStructure'),
+      id: elementId,
+      kind: z.enum(['insert-row', 'delete-row', 'insert-col', 'delete-col']),
+      index: z.number().int().min(0).describe('the row or column'),
+      before: z.boolean().optional().describe('insert above/left of index (default: after)'),
+    })
+    .describe('Insert or delete a table row or column'),
+  tableMerge: z
+    .object({
+      op: z.literal('tableMerge'),
+      id: elementId,
+      kind: z.enum(['merge-right', 'merge-down', 'split']),
+      row: z.number().int().min(0),
+      col: z.number().int().min(0),
+    })
+    .describe('Merge a cell with its neighbour to the right or below, or split a merged cell'),
+  setTableStyle: z
+    .object({
+      op: z.literal('setTableStyle'),
+      id: elementId,
+      style: tableStyle.optional(),
+      header: z.boolean().optional().describe('the first row is a header'),
+      banded: z.boolean().optional().describe('body rows alternate'),
+    })
+    .describe('A table style and its header row and banded rows options'),
+  addChart: z
+    .object({
+      op: z.literal('addChart'),
+      page: pageRef,
+      type: chartType,
+      categories: z.array(z.string()).min(1).describe('category labels (scatter: the x values)'),
+      series,
+      ...chartOptions,
+      ...box,
+    })
+    .describe(
+      'Insert a chart with its data (default: centred on the page, sized as Insert › Chart makes it). Returns its id',
+    ),
+  setChartData: z
+    .object({
+      op: z.literal('setChartData'),
+      id: elementId,
+      type: chartType.optional(),
+      categories: z.array(z.string()).min(1).optional(),
+      series: series.optional(),
+      style: z.number().int().min(1).max(9).optional().describe('Chart Styles 1–9'),
+      ...chartOptions,
+    })
+    .describe("Change a chart's type, data, title, legend, labels, gridlines or style"),
+} as const
+
+type TableOp = {
+  [K in keyof typeof TABLE_OP_SCHEMAS]: z.infer<(typeof TABLE_OP_SCHEMAS)[K]>
+}[keyof typeof TABLE_OP_SCHEMAS]
+
+function table(doc: ArtboardDocument, id: string): TableElement {
+  const { el } = element(doc, id)
+  if (el.type !== 'table') throw new OpError(`element "${id}" is a ${el.type}, not a table`)
+  return el
+}
+
+function chart(doc: ArtboardDocument, id: string): ChartElement {
+  const { el } = element(doc, id)
+  if (el.type !== 'chart') throw new OpError(`element "${id}" is a ${el.type}, not a chart`)
+  return el
+}
+
+function cell(t: TableElement, row: number, col: number) {
+  if (row >= t.rows.length || col >= t.columns.length)
+    throw new OpError(
+      `cell ${row},${col} is outside the ${t.rows.length}x${t.columns.length} table`,
+      'out_of_range',
+    )
+  const owner = spanOwner(t, row, col)
+  if (owner.row !== row || owner.col !== col)
+    throw new OpError(`cell ${row},${col} is merged into cell ${owner.row},${owner.col}`)
+  return t.rows[row]!.cells[col]!
+}
+
+/** a chart's data and options from an op (mutates `c`) */
+function chartData(
+  c: ChartElement,
+  op: Omit<z.infer<typeof TABLE_OP_SCHEMAS.setChartData>, 'op' | 'id'>,
+) {
+  const data = c.chart
+  if (op.type !== undefined) changeChartType(data, op.type)
+  if (op.categories !== undefined) data.categories = op.categories
+  if (op.series !== undefined) data.series = op.series
+  for (const s of data.series)
+    if (s.values.length !== data.categories.length)
+      throw new OpError(
+        `series "${s.name}" has ${s.values.length} values for ${data.categories.length} categories`,
+      )
+  if (op.title === null) delete data.title
+  else if (op.title !== undefined) data.title = op.title
+  if (op.legend !== undefined) data.legend = op.legend
+  if (op.dataLabels !== undefined) data.dataLabels = op.dataLabels
+  if (op.gridlines !== undefined) data.gridlines = op.gridlines
+  if (op.grouping !== undefined) {
+    if (data.type !== 'column' && data.type !== 'bar')
+      throw new OpError('grouping is for column and bar charts')
+    data.grouping = op.grouping
+  }
+  if (op.style !== undefined) applyChartStyle(data, op.style)
+}
+
+/** the box of a new element: what the op gives, else `size` centred on the page */
+function placed(
+  doc: ArtboardDocument,
+  pageAt: number,
+  op: { x?: number; y?: number; width?: number; height?: number },
+  size: { width: number; height: number },
+) {
+  const width = op.width ?? size.width
+  const height = op.height ?? size.height
+  const h = pageHeight(doc, doc.pages[pageAt])
+  return {
+    x: op.x ?? Math.round((doc.width - width) / 2),
+    y: op.y ?? Math.round((h - height) / 2),
+    width,
+    height,
+  }
+}
+
+export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
+  switch (op.op) {
+    case 'addTable': {
+      const at = pageIndex(doc, op.page)
+      const k = designScaleOf(doc)
+      // Insert › Table's size and type size
+      const size = {
+        width: Math.round(Math.min(240 * k * op.cols, doc.width * 0.8)),
+        height: Math.round(Math.min(64 * k * op.rows, doc.height * 0.8)),
+      }
+      const t = createTable({
+        rows: op.rows,
+        cols: op.cols,
+        ...placed(doc, at, op, size),
+        fontSize: op.fontSize ?? Math.round(24 * k),
+        ...(op.fontFamily ? { fontFamily: op.fontFamily } : {}),
+        ...(op.color ? { color: op.color } : {}),
+      })
+      if (op.style) applyTableStyle(t, op.style)
+      for (const [r, row] of (op.cells ?? []).entries())
+        for (const [c, text] of row.entries()) {
+          if (r >= op.rows || c >= op.cols)
+            throw new OpError(`cells: ${r},${c} is outside the ${op.rows}x${op.cols} table`)
+          if (text) editCellText(t, r, c, (box) => setPlainText(box, text))
+        }
+      doc.pages[at]!.elements.push(t)
+      return { op: op.op, created: t.id }
+    }
+    case 'setTableCell': {
+      const t = table(doc, op.id)
+      const target = cell(t, op.row, op.col)
+      if (op.text !== undefined && op.paragraphs !== undefined)
+        throw new OpError('give text or paragraphs, not both')
+      if (op.text === undefined && op.paragraphs === undefined && op.fill === undefined)
+        throw new OpError('give text, paragraphs or fill')
+      if (op.text !== undefined)
+        editCellText(t, op.row, op.col, (box) => setPlainText(box, op.text!))
+      if (op.paragraphs !== undefined)
+        editCellText(t, op.row, op.col, (box) => setParagraphs(box, op.paragraphs!))
+      if (op.fill === null) delete target.fill
+      else if (op.fill !== undefined) target.fill = op.fill
+      return { op: op.op, id: t.id }
+    }
+    case 'tableStructure': {
+      const t = table(doc, op.id)
+      const rows = op.kind.endsWith('row')
+      const count = rows ? t.rows.length : t.columns.length
+      if (op.index >= count)
+        throw new OpError(
+          `${rows ? 'row' : 'column'} ${op.index} out of range (0-${count - 1})`,
+          'out_of_range',
+        )
+      if (op.kind.startsWith('delete') && count === 1)
+        throw new OpError(`a table keeps at least one ${rows ? 'row' : 'column'}`)
+      if (op.kind === 'insert-row') insertRow(t, op.index, op.before ? 'above' : 'below')
+      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'left' : 'right')
+      if (op.kind === 'delete-row') deleteRow(t, op.index)
+      if (op.kind === 'delete-col') deleteColumn(t, op.index)
+      return { op: op.op, id: t.id }
+    }
+    case 'tableMerge': {
+      const t = table(doc, op.id)
+      if (op.row >= t.rows.length || op.col >= t.columns.length)
+        throw new OpError(`cell ${op.row},${op.col} is outside the table`, 'out_of_range')
+      if (op.kind === 'split') splitCell(t, op.row, op.col)
+      else if (!mergeCells(t, op.row, op.col, op.kind === 'merge-right' ? 'right' : 'down'))
+        throw new OpError('only whole, unmerged neighbouring cells inside the table can merge')
+      return { op: op.op, id: t.id }
+    }
+    case 'setTableStyle': {
+      const t = table(doc, op.id)
+      if (op.style === undefined && op.header === undefined && op.banded === undefined)
+        throw new OpError('give style, header or banded')
+      if (op.style) applyTableStyle(t, op.style)
+      // the Header row and Banded rows options, as Table Styles' checkboxes set them
+      const look = { style: 'none' as const, header: false, banded: false, ...t.look }
+      if (op.header !== undefined) look.header = op.header
+      if (op.banded !== undefined) look.banded = op.banded
+      if (op.header !== undefined || op.banded !== undefined) t.look = look
+      return { op: op.op, id: t.id }
+    }
+    case 'addChart': {
+      const at = pageIndex(doc, op.page)
+      // Insert › Chart's size: 16:9
+      const width = Math.round(Math.min(960 * designScaleOf(doc), doc.width * 0.7))
+      const c = createChart({
+        type: op.type,
+        ...placed(doc, at, op, { width, height: Math.round((width * 9) / 16) }),
+      })
+      // the sample's title and labels go: the chart shows the data given
+      delete c.chart.title
+      chartData(c, op)
+      doc.pages[at]!.elements.push(c)
+      return { op: op.op, created: c.id }
+    }
+    case 'setChartData': {
+      const c = chart(doc, op.id)
+      chartData(c, op)
+      return { op: op.op, id: c.id }
+    }
+  }
+}

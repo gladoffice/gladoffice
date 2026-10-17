@@ -5428,6 +5428,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     () => fileCtxRef.current,
     () => reviewCtxRef.current,
     () => hfSections,
+    () => ({ on: trackChanges, forced: trackChangesForced }),
   )
 
   // The Styles dialog's definition upserts (Docs.svelte onUpsert).

@@ -4,11 +4,14 @@ import { zipSync } from 'fflate';
 import { A4 } from '@/engine/pdfium/create';
 import {
   chunkRanges,
+  clearCropBox,
   deletePages,
+  getPageBoxes,
   extractPages,
   importPages,
   insertBlankPage,
   rotatePages,
+  setCropBox,
 } from '@/engine/pdfium/pages';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
 import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
@@ -84,12 +87,59 @@ export const pageActions = {
     );
   },
 
-  async insertFromFile(index: number, file?: OpenedFile, indices?: number[]) {
+  async insertFromFile(
+    index: number,
+    file?: OpenedFile,
+    indices?: number[],
+    guard: SourcePageGuard = {},
+  ) {
     const picked = file ?? (await getPlatform().openFiles({ filters: [PDF_FILTER] }))[0];
     if (!picked) return false;
-    return runDocumentOp('insert', async (doc) => {
-      await importPages(doc, picked.bytes, index, indices);
-    });
+    return runDocumentOp(
+      'insert',
+      async (doc) => {
+        await importPages(doc, picked.bytes, index, indices);
+      },
+      sourceGuard(guard),
+    );
+  },
+
+  /** Crop pages by margins in points, measured on the page as displayed. */
+  crop(
+    indices: number[],
+    margins: { top: number; right: number; bottom: number; left: number },
+    guard: SourcePageGuard = {},
+  ) {
+    return runDocumentOp(
+      'crop',
+      (doc) => {
+        for (const i of indices) {
+          const { crop } = getPageBoxes(doc, i);
+          // Margins are relative to the page as displayed; PDFium rotates for us.
+          const rot = doc.pageInfo(i).rotation;
+          const ins = [margins.top, margins.right, margins.bottom, margins.left];
+          // Rotate the (top,right,bottom,left) tuple back into user space.
+          const [top, right, bottom, left] = [
+            ins[(0 + rot) % 4]!,
+            ins[(1 + rot) % 4]!,
+            ins[(2 + rot) % 4]!,
+            ins[(3 + rot) % 4]!,
+          ];
+          setCropBox(doc, [i], {
+            left: crop.left + left,
+            bottom: crop.bottom + bottom,
+            right: crop.right - right,
+            top: crop.top - top,
+          });
+        }
+      },
+      sourceGuard(guard),
+    );
+  },
+
+  /** Restore the full page (crop box = media box). */
+  clearCrop(indices: number[], guard: SourcePageGuard = {}) {
+    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {

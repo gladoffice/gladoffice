@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createAgentRpcClient } from '@gladoffice/platform'
-import type { AgentHostPort, AgentLaunchRequest, AgentSurface } from '@gladoffice/platform'
+import type {
+  AgentHostPort,
+  AgentLaunchRequest,
+  AgentSurface,
+  EditorControlPort,
+} from '@gladoffice/platform'
 import { getAgentAccess } from '@gladoffice/ai-web/settings'
-import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
 import type { AgentWriterHost } from './agent-writer-host'
@@ -49,6 +54,10 @@ export interface WorkspaceAgentMount {
   readonly sessionId: string
   readonly host: AgentHostPort
   readonly surface: AgentSurface
+  /** The editor's history, navigation and exports (docs/spec/agent-rpc.md, Workspace control). */
+  readonly control: EditorControlPort
+  /** Whether the editor announced an agent surface; undefined until it said. */
+  readonly available: boolean | undefined
   readonly session: AgentSession | undefined
   /** The session's trusted registry for user-picked local files; closed with the session. */
   readonly attachments: AgentAttachmentRegistry | undefined
@@ -77,9 +86,12 @@ export function createWorkspaceAgentMount(options: {
   launch(request: AgentLaunchRequest): void
   /** The shell's live language for the Docs writer; defaults to the page language. */
   getLang?(): Lang
+  /** The dock's workspace tools, loaded at the first Send (docs/spec/agent-rpc.md). */
+  workspace?(): Promise<AgentSessionWorkspace>
 }): WorkspaceAgentMount {
   let disposed = false,
     ready = false
+  let announced: boolean | undefined
   let session: AgentSession | undefined
   let attachments: AgentAttachmentRegistry | undefined
   let writer: AgentWriterHost | undefined
@@ -89,6 +101,16 @@ export function createWorkspaceAgentMount(options: {
   const getLang =
     options.getLang ??
     (() => normalizeLang(typeof document === 'undefined' ? 'en' : document.documentElement.lang))
+  // one workspace control per mount, so its runs in other tabs outlive a single Send
+  let workspaceLoad: Promise<AgentSessionWorkspace | undefined> | undefined
+  const load = options.workspace
+  const workspace =
+    load &&
+    (() =>
+      (workspaceLoad ??= load().catch(() => {
+        workspaceLoad = undefined
+        return undefined
+      })))
   let loading: Promise<void> | undefined
   let closing: Promise<void> | undefined
   const client = createAgentRpcClient({ sessionId: options.sessionId, send: options.send })
@@ -145,6 +167,7 @@ export function createWorkspaceAgentMount(options: {
             sessionId: options.sessionId,
             surface: client.surface,
             attachments,
+            ...(workspace ? { workspace } : {}),
           })
           writer = createAgentWriterHost({
             sessionId: options.sessionId,
@@ -168,6 +191,10 @@ export function createWorkspaceAgentMount(options: {
     sessionId: options.sessionId,
     host,
     surface: client.surface,
+    control: client.control,
+    get available() {
+      return announced
+    },
     get session() {
       return session
     },
@@ -223,6 +250,7 @@ export function createWorkspaceAgentMount(options: {
       )
         return true
       ready = message.available
+      announced = message.available
       // Created before the session, so the dock's model is created with it.
       if (ready && message.queue === true && !queue)
         queue = createRemoteEditQueue({ sessionId: options.sessionId, send: options.send })

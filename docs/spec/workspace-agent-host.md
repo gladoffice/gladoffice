@@ -15,6 +15,12 @@ output in another tab is an ordinary `openNew`: a new, unsaved tab that is saved
 undone or closed on its own. There is no cross-tab undo and no output
 reservation.
 
+Each session also gets the dock's workspace tools (`dockWorkspace`, one control per
+mount, loaded at the first Send; a failed load leaves the dock working in its own tab), and the mount exposes
+the editor's history, navigation and exports (`control`) and whether the editor
+announced a surface (`available`) to the workspace control
+([agent-rpc.md](agent-rpc.md#workspace-control)).
+
 Host messages use the tab's owned MessagePort, never global message handlers,
 are scoped by session and request ID, validate their shapes and copy bytes
 without transferring buffers. Neither credentials nor file platform capabilities
@@ -113,8 +119,9 @@ to that run. The session answers only while that run is active and the ID is one
 of the run's attachments; it reads it from that run's own attachment capture. A
 name whose lower-case extension is not in `accept` (at most 16 entries of 1 to 8
 letters or digits) is refused unread. The reply carries `name` and a copied
-`bytes` buffer (up to 64 MiB, within the registry's per-file limits). Only Sheets
-`merge_attached_workbooks` uses it.
+`bytes` buffer (up to 64 MiB, within the registry's per-file limits). Sheets
+`merge_attached_workbooks` and the PDF attachment tools (`pdf_pages_insert_file`,
+`pdf_signature_place`, [pdf-agent.md](pdf-agent.md)) use it.
 
 Acceptance: `host RPC carries run attachment reads and copies the bytes`; ai-web `a
 run capture hands an executing tool the exact bytes of an accepted attachment

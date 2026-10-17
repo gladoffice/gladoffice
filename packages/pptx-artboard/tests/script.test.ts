@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   createDocument,
   createText,
+  parseGladOfficeFile,
+  serializeDoc,
   withPageNumber,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -126,6 +128,92 @@ describe('pptx layouts and placeholder roles import', () => {
       e.type === 'text' && e.placeholder ? [e.placeholder] : [],
     )
     expect(roles).toContain('title')
+  })
+
+  it('an empty placeholder imports as an empty box of its role, to show its prompt', async () => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(
+          resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+        ),
+      ),
+    )
+    // the title slide's subtitle, emptied; a footer placeholder, empty (no role: dropped)
+    const footer =
+      '<p:sp><p:nvSpPr><p:cNvPr id="40" name="Footer"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>' +
+      '<p:nvPr><p:ph type="ftr" sz="quarter" idx="11"/></p:nvPr></p:nvSpPr><p:spPr/>' +
+      '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>'
+    const path = 'ppt/slides/slide1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(
+          /(<p:ph type="subTitle" idx="1"\/>[\s\S]*?<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?(<\/p:txBody>)/,
+          '$1<a:p><a:endParaRPr lang="en-US"/></a:p>$2',
+        )
+        .replace('</p:spTree>', `${footer}</p:spTree>`),
+    )
+    const { doc, source } = await importPptx(zipSync(zip))
+    const page = doc.pages[0]!
+    const texts = page.elements.flatMap((e) =>
+      e.type === 'text' && !e.master ? [[e.placeholder, e.text]] : [],
+    )
+    expect(texts).toContainEqual(['subtitle', ''])
+    expect(texts.filter(([, t]) => !t)).toHaveLength(1)
+    // it is the slide's shape, kept by a save
+    const subtitle = page.elements.find((e) => e.type === 'text' && e.placeholder === 'subtitle')!
+    expect(source.pages[page.id]!.elements[subtitle.id]).toHaveLength(1)
+  })
+
+  it('an empty placeholder never saves its prompt as text, to .pptx or .glad', async () => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(
+          resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+        ),
+      ),
+    )
+    const path = 'ppt/slides/slide1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!).replace(
+        /(<p:ph type="subTitle" idx="1"\/>[\s\S]*?<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?(<\/p:txBody>)/,
+        '$1<a:p><a:endParaRPr lang="en-US"/></a:p>$2',
+      ),
+    )
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const prompt = /Click to add/
+    const subtitleText = (d: typeof doc) =>
+      d.pages[0]!.elements.flatMap((e) =>
+        e.type === 'text' && e.placeholder === 'subtitle' ? [e.text] : [],
+      )
+    // .glad: an empty box, no prompt
+    const glad = serializeDoc(doc)
+    expect(glad).not.toMatch(prompt)
+    expect(subtitleText(parseGladOfficeFile(glad))).toEqual([''])
+    // a new .pptx leaves it out (as Export leaves out every empty placeholder)
+    const exported = unzipSync((await exportPptx(doc)).bytes)
+    for (const [name, data] of Object.entries(exported))
+      if (name.endsWith('.xml')) expect(strFromU8(data), name).not.toMatch(prompt)
+    // saved onto the original with the slide changed, it stays the empty placeholder it was
+    doc.pages[0]!.elements.push(createText({ text: 'Added', x: 10, y: 10 }))
+    const saved = await savePptxOnto(doc, {
+      bytes,
+      source,
+      snapshot: (() => {
+        const before = structuredClone(doc)
+        before.pages[0]!.elements.pop()
+        return before
+      })(),
+    })
+    const xml = strFromU8(unzipSync(saved.bytes)[path]!)
+    expect(xml).not.toMatch(prompt)
+    const sub =
+      /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="subTitle" idx="1"\/>[\s\S]*?<\/p:sp>/.exec(
+        xml,
+      )?.[0]
+    expect(sub).toBeDefined()
+    expect(sub).not.toContain('<a:t>')
+    expect(subtitleText((await importPptx(saved.bytes)).doc)).toEqual([''])
   })
 })
 

@@ -80,6 +80,13 @@ export const vi = {
   aiSumSetPageSetup: 'Đã cập nhật thiết lập trang',
   aiSumInsertSectionBreak: 'Đã chèn dấu ngắt phần',
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
+  aiSumFindText: 'Đã tìm trong tài liệu',
+  aiSumTrackChangesOn: 'Đã bật Theo dõi thay đổi',
+  aiSumTrackChangesOff: 'Đã tắt Theo dõi thay đổi',
+  aiSumReplacePicture: 'Đã thay ảnh',
+  aiSumCropPicture: 'Đã cắt ảnh',
+  aiSumInsertBreak: 'Đã chèn dấu ngắt',
+  aiSumSetDesign: 'Đã cập nhật Thiết kế',
   aiCmdNone: 'Không có khối phù hợp; tài liệu không bị thay đổi.',
   aiCmdNoneSkipped:
     'Không có khối nào có thể chỉnh sửa; tài liệu không bị thay đổi (đã bỏ qua {count} khối được bảo vệ — bảng/hình ảnh không thể thay đổi bằng lệnh kiểu dáng).',

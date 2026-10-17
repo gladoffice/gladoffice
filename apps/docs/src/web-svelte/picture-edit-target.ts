@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
+import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 
 export function capturePictureTarget(
   owner: Editor,
@@ -74,20 +74,13 @@ export function capturePictureTarget(
           natural.height <= 0
         )
           return false
-        const currentW = Number(attrs.imageWidthPx) || Math.min(natural.width, 620)
-        const width = Math.max(1, Math.round(currentW))
-        const height = Math.max(1, Math.round((currentW * natural.height) / natural.width))
-        const isOriginal = attrs.docxIndex !== null && attrs.docxIndex !== undefined
-        return update({
-          imageDataUrl: replacement,
-          imageWidthPx: width,
-          imageHeightPx: height,
-          imageCrop: null,
-          imageFillRect: null,
-          ...(isOriginal
-            ? { imageReplace: { base64: match[2], mime: match[1] } }
-            : { genImage: { base64: match[2], mime: match[1], widthPx: width, heightPx: height } }),
-        })
+        return update(
+          replacedPictureAttrs(
+            attrs,
+            { base64: match[2], mime: match[1] as 'image/png' | 'image/jpeg' | 'image/gif' },
+            natural,
+          ),
+        )
       } catch {
         return false
       } finally {

@@ -14,6 +14,8 @@ import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/a
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { THEME_COLOR_PRESETS, THEME_FONT_PRESETS, THEME_PRESETS } from '../design-ribbon-model'
 import {
   addCommentAt,
   replyToComment,
@@ -47,11 +49,12 @@ export function createDocsAgentStores(
   getFile: () => FileActionContext,
   getReview: () => ReviewContext,
   getHeaderSections?: () => SectionInfo[],
+  getTrackMode?: () => { on: boolean; forced: boolean },
 ): DocsAgentStorePort {
   return {
     capture: () => captureDocsStores(getFile()),
     install: (next) => installDocsStores(getFile(), next),
-    read: () => accesses(getFile(), getReview(), false, getHeaderSections?.()),
+    read: () => accesses(getFile(), getReview(), false, getHeaderSections?.(), getTrackMode),
     prepare(editor) {
       const before = captureDocsStores(getFile())
       const draft = draftDocsContext(getFile(), editor)
@@ -61,6 +64,7 @@ export function createDocsAgentStores(
           getReview(),
           true,
           getHeaderSections ? structuredClone(getHeaderSections()) : undefined,
+          getTrackMode,
         ),
         before,
         after: draft.snapshot,
@@ -74,6 +78,7 @@ function accesses(
   review: ReviewContext,
   isolated = false,
   headerSections?: SectionInfo[],
+  getTrackMode?: () => { on: boolean; forced: boolean },
 ): DocsAgentReads {
   const editor = file.editor!
   const quiet = () => {}
@@ -228,6 +233,41 @@ function accesses(
       },
     },
     extras: {
+      // A mode of the editor, not a document store: it switches at once, outside the
+      // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
+      ...(getTrackMode
+        ? {
+            trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) },
+          }
+        : {}),
+      // the Design tab's Page Color and Themes menus, by their English names
+      design: {
+        pageColor: () => file.pageColor,
+        themes: () =>
+          THEME_PRESETS.map((p) => ({
+            name: translate('en', p.nameKey),
+            fonts: p.fonts,
+            colors: p.colors,
+          })),
+        fontPresets: () =>
+          THEME_FONT_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts })),
+        colorPresets: () =>
+          THEME_COLOR_PRESETS.map((p) => ({ name: translate('en', p.nameKey), colors: p.colors })),
+        set(patch) {
+          if (patch.pageColor !== undefined) {
+            file.setPageColor(patch.pageColor)
+            file.setPageColorDirty(true)
+          }
+          if (patch.fonts) {
+            file.setThemeFonts(patch.fonts)
+            file.setThemeFontsDirty(true)
+          }
+          if (patch.colors) {
+            file.setThemeColors(patch.colors)
+            file.setThemeColorsDirty(true)
+          }
+        },
+      },
       styles: {
         list() {
           const styles = new Map<string, AiStyleInfo>()

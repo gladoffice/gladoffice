@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
 import { t } from 'i18next';
 import { create } from 'zustand';
@@ -25,7 +26,7 @@ import {
 } from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
 import { getPlatform, type OpenedFile } from '@/platform';
-import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -87,8 +88,8 @@ export const protectActions = {
     });
   },
 
-  async removeMetadata(): Promise<boolean> {
-    return runDocumentOp('removeMetadata', (doc) => clearMetadata(doc));
+  async removeMetadata(guard: DocumentOpGuard = {}): Promise<boolean> {
+    return runDocumentOp('removeMetadata', (doc) => clearMetadata(doc), guard);
   },
 
   // --- redaction --------------------------------------------------------

@@ -2,8 +2,8 @@
 // Copy and paste slides (docs/spec/editors.md, Slides rail).
 import { describe, expect, it } from 'vitest'
 import { editor } from './editorStore.svelte'
-import { createDocument, createLine, createPage, createShape } from '../utils/factory'
-import type { LineElement, SlideLayout } from '../types'
+import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
+import type { CanvasElement, LineElement, SlideLayout } from '../types'
 import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
@@ -192,5 +192,108 @@ describe('sections follow deleted and moved slides', () => {
       ['Results', [ids[3]]],
       ['Close', [ids[4]]],
     ])
+  })
+})
+
+describe('background graphics of a new or relaid slide', () => {
+  /** a deck as a .pptx imports: a master with a red logo, a date box and a title; a Title
+   * Slide layout that adds a green bar; a Blank layout that adds nothing */
+  const deck = () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const title = { role: 'title' as const, x: 100, y: 100, width: 1720, height: 200, fontSize: 88 }
+    doc.layouts = [
+      { id: 'title', name: 'Title Slide', placeholders: [title] },
+      { id: 'blank', name: 'Blank', placeholders: [] },
+    ]
+    const box = () => createText({ text: 'Click to edit', placeholder: 'title', ...title })
+    const page = (elements: CanvasElement[]) => ({ ...createPage('#ffffff'), elements })
+    doc.masters = [
+      {
+        id: 'm',
+        name: 'Slide Master',
+        kind: 'master',
+        page: page([
+          createShape({ fill: '#ff0000', name: 'Logo' }),
+          createText({ text: '1/1/26', field: 'date', y: 1000 }),
+          box(),
+        ]),
+      },
+      {
+        id: 'l1',
+        name: 'Title Slide',
+        kind: 'layout',
+        layout: 'title',
+        page: page([box(), createShape({ fill: '#00ff00', name: 'Bar' })]),
+      },
+      { id: 'l2', name: 'Blank', kind: 'layout', layout: 'blank', page: page([]) },
+    ]
+    return doc
+  }
+  const graphics = () =>
+    editor.page.elements
+      .filter((e) => e.master)
+      .map((e) => [e.type === 'shape' && e.fill, !!e.locked, !!e.hidden])
+
+  it('New Slide gives the slide the master and layout graphics, not the date box', () => {
+    editor.loadDoc(deck())
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(graphics()).toEqual([
+      ['#ff0000', true, false],
+      ['#00ff00', true, false],
+    ])
+    // below the layout's placeholders
+    expect(editor.page.elements.map((e) => !!e.master)).toEqual([true, true, false])
+  })
+
+  it('New Slide copies the graphics a slide on that layout already has', () => {
+    const doc = deck()
+    doc.pages[0]!.layout = 'title'
+    doc.pages[0]!.elements = [createShape({ fill: '#0000ff', master: true, locked: true })]
+    editor.loadDoc(doc)
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(graphics()).toEqual([['#0000ff', true, false]])
+    expect(editor.page.elements[0]!.id).not.toBe(doc.pages[0]!.elements[0]!.id)
+  })
+
+  it('New Slide ignores a slide on that layout that shows no background graphics', () => {
+    // a slide that hides them (showMasterSp="0") imports with none
+    const doc = deck()
+    doc.pages[0]!.layout = 'title'
+    editor.loadDoc(doc)
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(graphics()).toEqual([
+      ['#ff0000', true, false],
+      ['#00ff00', true, false],
+    ])
+  })
+
+  it('Paste gives a slide the graphics of the layout it lands on', () => {
+    const other = createDocument({ width: 1920, height: 1080 })
+    other.layouts = [{ id: 'theirs', name: 'Title Slide', placeholders: [] }]
+    other.pages[0]!.layout = 'theirs'
+    other.pages[0]!.elements = [createShape({ fill: '#0000ff', master: true }), createShape()]
+    editor.loadDoc(other)
+    editor.copyPage(0)
+    const doc = deck()
+    doc.pages[0]!.layout = 'blank'
+    editor.loadDoc(doc)
+    editor.pastePages(0)
+    expect(editor.page.layout).toBe('title')
+    expect(graphics()).toEqual([
+      ['#ff0000', true, false],
+      ['#00ff00', true, false],
+    ])
+  })
+
+  it('Change Layout gives the slide the new layout graphics, hidden ones staying hidden', () => {
+    editor.loadDoc(deck())
+    editor.addPage(0, editor.doc.layouts![0])
+    editor.applyPageLayout(editor.doc.layouts![1]!)
+    expect(graphics()).toEqual([['#ff0000', true, false]])
+    editor.applyPageLayout(editor.doc.layouts![0]!)
+    editor.setBackgroundGraphicsHidden(true)
+    editor.applyPageLayout(editor.doc.layouts![1]!)
+    expect(graphics()).toEqual([['#ff0000', true, true]])
   })
 })

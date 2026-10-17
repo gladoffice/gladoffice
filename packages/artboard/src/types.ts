@@ -350,6 +350,8 @@ export interface MasterPage {
   layout?: string
   /** a layout with a background of its own (else it shows the master's) */
   ownBackground?: boolean
+  /** a layout that does not show the master's shapes (PowerPoint's showMasterSp="0") */
+  hidesMaster?: boolean
   /** its background, its own shapes and its placeholder boxes (role and prompt) */
   page: Page
 }

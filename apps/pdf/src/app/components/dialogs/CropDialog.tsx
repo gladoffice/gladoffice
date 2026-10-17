@@ -1,7 +1,7 @@
+// Modified by GladOffice.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clearCropBox, getPageBoxes, setCropBox } from '@/engine/pdfium/pages';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { pageActions } from '@/app/document/pageActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { Button, Modal, ModalButtons } from './Modal';
@@ -33,32 +33,17 @@ export function CropDialog({ onClose }: { onClose: () => void }) {
 
   const apply = async () => {
     if (!pages) return;
-    await runDocumentOp('crop', (doc) => {
-      for (const i of pages) {
-        const { crop } = getPageBoxes(doc, i);
-        // Margins are relative to the page as displayed; PDFium rotates for us.
-        const rot = doc.pageInfo(i).rotation;
-        const ins = [m.top * f, m.right * f, m.bottom * f, m.left * f];
-        // Rotate the (top,right,bottom,left) tuple back into user space.
-        const [top, right, bottom, left] = [
-          ins[(0 + rot) % 4]!,
-          ins[(1 + rot) % 4]!,
-          ins[(2 + rot) % 4]!,
-          ins[(3 + rot) % 4]!,
-        ];
-        setCropBox(doc, [i], {
-          left: crop.left + left,
-          bottom: crop.bottom + bottom,
-          right: crop.right - right,
-          top: crop.top - top,
-        });
-      }
+    await pageActions.crop(pages, {
+      top: m.top * f,
+      right: m.right * f,
+      bottom: m.bottom * f,
+      left: m.left * f,
     });
     onClose();
   };
   const reset = async () => {
     if (!pages) return;
-    await runDocumentOp('crop', (doc) => clearCropBox(doc, pages));
+    await pageActions.clearCrop(pages);
     onClose();
   };
 

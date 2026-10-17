@@ -22,7 +22,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - Follow-ups found while fixing (2026-10-16):
   - [x] Export (any "Export as …") never checks the picked name's extension; a PDF export can be named `report.docx`. Fixed 2026-10-16: every export keeps its own extension, plain text included.
   - [x] PPTX paste keeps a pasted slide's layout id when the destination has a layout with the same part path, so it can land on an unrelated layout; `patchSlideHiddenXml` / `readSlideHiddenXml` ignore single-quoted `show='…'`. Fixed 2026-10-16 (layout picked by name across decks; every attribute patch handles either quote style).
-  - [ ] Sheets refuses to duplicate any sheet whose file has a sheet-scoped defined name, which includes Excel's hidden `_xlnm._FilterDatabase` on every filtered sheet. Fix in progress (`fix/f3-sheet-duplicate-filterdb`).
+  - [x] Sheets refuses to duplicate any sheet whose file has a sheet-scoped defined name, which includes Excel's hidden `_xlnm._FilterDatabase` on every filtered sheet. Fix in progress (`fix/f3-sheet-duplicate-filterdb`).
   - [ ] Code & Text preview: the "Content from other sites is not loaded" notice matches only a literal `@import`, so `@\69mport` loads nothing but shows no notice.
   - [ ] PPTX save: a new slide whose layout has no remaining original slide writes its master graphics as its own shapes (looks right, no longer follows the master); footer, slide-number and date placeholders still show on a `showMasterSp="0"` slide.
 
@@ -50,6 +50,20 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - **阶段：**
   - [ ] P0 用真 key 跑通方式 1（目前只测过模拟服务商；**你**给一个任意服务商的 key）。
   - [ ] P1 统一操作接口（按上面审计的缺口分 P1a 出图、P1b 工作区工具、P1c 各编辑器补操作）：工作区工具；工具结果能带图片（agent-core 和各服务商适配）；截图：各编辑器自己的精确渲染为主（PDF 页、pptx-render、artboard 导出 PNG、Sheets/PDF 画布 `toBlob`，能渲染不在屏幕上的页）；"用户看到的画面"用 DOM 转图（已有依赖 `modern-screenshot`，各同源 iframe 内各自渲染）；桌面版用 webview 原生截图（WebView2 / WKWebView / WebKitGTK）；不用 `getDisplayMedia`（每次要用户选屏幕）。注意 `capture-editor.ts` 取的是文件字节，不是截图；对话栏改用它；按审计结果补各编辑器缺的操作（优先加进现有操作目录，如 Docs `apply_ops`、Sheets `propose_operations`）。
+  - [ ] 参考同类产品后加入的（2026-10-17，见对话调研）：
+    - P3 除 MCP 外，CLI 也提供同样的实时控制命令（如 `gladoffice live tabs`、`gladoffice live run <tab> <tool> <json>`），自带 help；harness 用 CLI 比加载整套 MCP 工具描述省 token（参考 sbroenne/mcp-server-excel 的 `excelcli`）。
+    - 应用内对话栏：破坏性操作前确认（删工作表/页、覆盖非空区域、关闭时丢弃、覆盖保存），并警示来自外部文件的提示注入（参考 Claude for Excel 的确认和覆盖保护）。
+    - 应用内对话栏：每个编辑器可设"固定指令"（如数字格式、品牌规范），长对话自动压缩；核对聊天记录只存在本地。
+    - 回答带可点击的引用（单元格、段落、页）：已有 `docnav://`、`sheetnav://`，PDF/Slides/设计补上。
+    - Slides 生成和编辑先读母版、版式、主题，保持品牌一致（参考 Claude for PowerPoint）。
+    - 以后再议：给 harness 一个沙箱化的"运行脚本"工具（Microsoft Agent Mode 的做法是让模型写并执行 Office.js），前提是先有稳定的文档脚本 API。
+  - [x] P1c PDF（2026-10-17 合并）：新增 25 个工具（标注、表单字段增删改/重置/拍平、放置签名图片、插入其他 PDF、提取/拆分、裁剪、插入文字和图片、页码、Bates、背景、书签、删元数据、压缩）。未做：OCR（超过 30 秒工具时限）、密码/安全、数字签名（需要把密码或证书交给模型，留给用户操作）。
+  - [x] P1c Slides/设计（2026-10-17 合并）：`design_apply` 新增排列（层级、组合、对齐、分布）、效果、图片填充、链接、表格、图表、动画、切换、改版式、移动/隐藏幻灯片、背景、主题、查找替换、页眉页脚、节；`updateElement.set` 只接受校验过的字段。未做：母版视图编辑、文字片段链接。
+  - [x] P1c Docs（2026-10-17 合并）：新工具 `find_text`、`set_track_changes`、`replace_picture`、`crop_picture`、`insert_break`、`set_design`；`apply_ops` 新增 `setLink`、`changeCase`、`setTableLayout`、`splitTable`，表格单元格文字方向和边距、图片旋转翻转环绕、首字下沉、页面边框。未做：编号重新开始/设值（AI 的草稿编辑器里新列表定义到不了实时编辑器）、形状、平均分布行高、已有图片的替代文字。`insert_image` 从网址取图不在应用内开放（浏览器替模型去请求第三方网址违反 AGENTS.md）；第二批里由 harness 在本机取图再作为附件传入。
+  - [x] P1b（2026-10-17 合并）：`apps/web/src/control.ts`（`CONTROL_VERSION = 1`、`listTools()`、`call()`），17 个工作区工具；对话栏在第一次发送时加载它们；`EditorHandle` 新增 undo/redo/navigate/exportFormats/exportAs 钩子。未做（后续）：Sheets 撤销/重做、Docs/Sheets/PDF 的 `exportAs`（目前只有另存为转换）、`templates_search` 只匹配 id 和类别。
+  - 第二批（2026-10-17 开始）：协议和分工见 `dot-handoff-20261015/claude-ref/BROWSER-BRIDGE-BRIEF.md`。W2-0 先做协议包 `packages/bridge-protocol` + 规格 `docs/spec/browser-bridge.md`，再分 W2a 页面桥、W2b CLI、W2c 扩展；同时做长工具调用保活（`feat/ai-keepalive`，含 PDF OCR）。
+  - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限临时放到 112 KiB），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
+  - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
   - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
   - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
@@ -60,8 +74,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 修复进行中（2026-10-16，子代理，电脑没电可能中断）
 
-- [ ] 带筛选的 Excel 工作表无法复制（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
-- [ ] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
+- [x] 带筛选的 Excel 工作表无法复制（2026-10-17 修好；桌面版原生表格引擎需重新编译才生效）（`_xlnm._FilterDatabase` 是工作表级名称，复制被拒）：分支 `fix/f3-sheet-duplicate-filterdb`，worktree `worktrees/f3-sheet-duplicate-filterdb`。
+- [x] 保存 .pptx 时新加/粘贴的幻灯片一律用前一张的版式，忽略 `page.layout`（2026-10-17 修好：新幻灯片和改版式后按自己的版式保存，占位符保留身份，母版图形跟随版式）：分支 `fix/f4-pptx-new-slide-layout`，worktree `worktrees/f1-pptx-paste-layout`。
 - 2026-10-16 因电脑没电全部停止：f3 已有两个修复提交（克隆内置/隐藏的工作表级名称；复制只拦截无法克隆的名称）+ 一个未验证的 E2E WIP 提交；f4 只有一个未验证的 WIP 提交（`save.ts`、测试、规格）。审计子代理刚开始就停了，需重跑。
 - 中断的话：看分支上的提交，没提交的改动用 `git diff` 查看，再派子代理接着做；需求说明在 `dot-handoff-20261015/claude-ref/REVIEW-FIX-BRIEF.md`。
 - [ ] 小项：pptx-engine 里还有几处只认双引号的读取（`slide-transfer.ts` `defaultContentType`、`comments.ts`、`animation.ts`、`core.ts` rId 重映射和粘贴偏移、`layout.ts`/`master-edit.ts` 名称读取、`theme-apply.ts`），不会写坏文件，只是读不到。

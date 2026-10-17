@@ -10,7 +10,8 @@ import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { safeLinkHref } from '../editor/link-actions'
+import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
+import { rewriteCase, type CaseMode } from '../editor/case-transform'
 
 /**
  * Canonical edit ops for the document. The model (apply_ops) and, later, the
@@ -97,6 +98,8 @@ export interface OpContext {
   dryRun?: boolean
   /** style catalog for applyStyle (ids, heading levels, pending define_style entries) */
   styles?: AiStyleAccess
+  /** text column width (px) of the section holding a top-level block, for table AutoFit / Distribute */
+  contentWidthPx?: (blockIndex: number) => number | null
 }
 
 /** the changed-block highlight belongs to AI edits only */
@@ -204,8 +207,18 @@ const PARA_KEYS = [
   'pageBreakBefore',
   'shadingFill',
   'borders',
+  'dropCap',
 ] as const
-const IMAGE_KEYS = ['widthPx', 'heightPx', 'align'] as const
+const IMAGE_KEYS = ['widthPx', 'heightPx', 'align', 'rotation', 'flipH', 'flipV', 'wrap'] as const
+/** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
+const PICTURE_WRAPS: Record<string, string | null> = {
+  inline: null,
+  square: 'square-left',
+  tight: 'tight-left',
+  topAndBottom: 'topBottom',
+  behind: 'behind',
+  inFront: 'front',
+}
 
 function validateTarget(target: unknown, where: string): string | null {
   if (!target || typeof target !== 'object') return `${where}: missing target`
@@ -362,6 +375,17 @@ function validateParagraphFields(op: Op, where: string): string | null {
     if (typeof op.borders !== 'string' || !/^[tblr]*$/.test(op.borders)) {
       return `${where}: borders must be a subset of "tblr" (or null)`
     }
+  }
+  if (op.dropCap !== undefined && op.dropCap !== null) {
+    const d = op.dropCap as { type?: unknown; lines?: unknown }
+    if (
+      !d ||
+      typeof d !== 'object' ||
+      (d.type !== 'drop' && d.type !== 'margin') ||
+      (d.lines !== undefined &&
+        !(Number.isInteger(d.lines) && Number(d.lines) >= 1 && Number(d.lines) <= 10))
+    )
+      return `${where}: dropCap must be { type: "drop"|"margin", lines?: 1-10 } or null`
   }
   if (present(op, PARA_KEYS).length === 0) {
     return `${where}: give at least one paragraph field (${PARA_KEYS.join(', ')})`
@@ -646,7 +670,11 @@ function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   for (const k of present(op, PARA_KEYS)) {
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
     else if (k === 'pageBreakBefore') patch.pageBreakBefore = op.pageBreakBefore === true
-    else patch[k] = op[k] ?? null
+    // Insert › Drop Cap stores the w:framePr dropCap as this JSON (3 lines unless given)
+    else if (k === 'dropCap') {
+      const d = op.dropCap as { type: string; lines?: number } | null
+      patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
+    } else patch[k] = op[k] ?? null
   }
   return applyParagraphPatch(env, op, patch)
 }
@@ -901,6 +929,119 @@ function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
   }
 }
 
+/**
+ * Insert › Link / Edit Link / Remove Link on text the op finds: the link mark the
+ * link dialog sets ({ href, rId: null, tooltip }), and removal takes the whole link
+ * run under the match, as Remove Hyperlink does.
+ */
+function runSetLink(op: Op, env: RunEnv): OpResult {
+  const { tr, schema, ctx, sel } = env
+  const linkType = schema.marks.link
+  const href = op.url === null ? null : safeLinkHref(op.url)
+  const target = op.target ? targetOf(op) : null
+  const blocks = target ? matchTarget(tr.doc, target, sel) : topLevelBlocks(tr.doc)
+  const scopedAll = target ? scopedRange(target, sel) : null
+  // a selection-style target links only the selected characters, also inside table cells
+  const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
+  const inside = (from: number, to: number) => !scoped || (from >= scoped.from && to <= scoped.to)
+  const state = { schema, doc: tr.doc } as unknown as Parameters<typeof linkRangeAt>[0]
+  const ranges: Array<SelRange & { tooltip: string | null }> = []
+  const touched = new Set<number>()
+  let skippedProtected = 0
+  const text = typeof op.text === 'string' ? op.text : null
+  const matchCase = op.matchCase !== false
+  for (const b of blocks) {
+    if (b.node.type.name === 'docProtected') {
+      skippedProtected++
+      continue
+    }
+    for (const p of paragraphsIn(b, scopedAll)) {
+      const contentFrom = p.pos + 1
+      const found: Array<SelRange & { tooltip: string | null }> = []
+      if (typeof op.linkedTo === 'string') {
+        p.node.forEach((child, offset) => {
+          const mark = child.isText ? linkType.isInSet(child.marks) : undefined
+          if (mark?.attrs.href !== op.linkedTo) return
+          const run = linkRangeAt(state, contentFrom + offset)
+          if (run && !found.some((r) => r.from === run.from)) found.push(run)
+        })
+      } else if (text !== null) {
+        const needle = matchCase ? text : text.toLowerCase()
+        p.node.forEach((child, offset) => {
+          if (!child.isText || !child.text) return
+          if (child.marks.some((m) => m.type.name === 'del')) return
+          const hay = matchCase ? child.text : child.text.toLowerCase()
+          for (
+            let at = hay.indexOf(needle);
+            at !== -1;
+            at = hay.indexOf(needle, at + needle.length)
+          ) {
+            const from = contentFrom + offset + at
+            if (inside(from, from + needle.length))
+              found.push({ from, to: from + needle.length, tooltip: null })
+          }
+        })
+      } else if (!scopedAll || scoped) {
+        const from = Math.max(contentFrom, scoped?.from ?? contentFrom)
+        const to = Math.min(contentFrom + p.node.content.size, scoped?.to ?? Infinity)
+        if (from < to) found.push({ from, to, tooltip: null })
+      }
+      const picked =
+        op.occurrence === undefined
+          ? found
+          : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
+      if (picked.length) touched.add(b.index)
+      ranges.push(...picked)
+    }
+  }
+  for (const range of ranges) {
+    if (href) {
+      const tooltip =
+        op.tooltip === undefined ? range.tooltip : ((op.tooltip as string | null) ?? null)
+      tr.addMark(range.from, range.to, linkType.create({ href, rId: null, tooltip }))
+    } else {
+      // Remove Link takes the whole link run the match sits in
+      const from = linkRangeAt(state, range.from + 1)?.from ?? range.from
+      const to = linkRangeAt(state, range.to - 1)?.to ?? range.to
+      tr.removeMark(Math.min(from, range.from), Math.max(to, range.to), linkType)
+    }
+  }
+  for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)
+  return { op: 'setLink', matched: touched.size, changed: touched.size, skippedProtected }
+}
+
+/** Home › Change Case on the targeted text (the selected characters for a partial selection) */
+function runChangeCase(op: Op, env: RunEnv): OpResult {
+  const { tr, ctx, sel } = env
+  const target = targetOf(op)
+  const matched = matchTarget(tr.doc, target, sel)
+  const scopedAll = scopedRange(target, sel)
+  const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
+  const opStart = tr.mapping.maps.length
+  const map = (pos: number, assoc: number) => tr.mapping.slice(opStart).map(pos, assoc)
+  const struck = (node: PmDocNode) => node.marks.some((m) => m.type.name === 'del')
+  const touched = new Set<number>()
+  let skippedProtected = 0
+  for (const b of matched) {
+    if (b.node.type.name === 'docProtected') {
+      skippedProtected++
+      continue
+    }
+    for (const p of paragraphsIn(b, scopedAll)) {
+      const from = Math.max(p.pos + 1, scoped?.from ?? 0)
+      const to = Math.min(p.pos + 1 + p.node.content.size, scoped?.to ?? Infinity)
+      // positions come from the op's starting document; earlier rewrites may change lengths
+      if (
+        from < to &&
+        rewriteCase(tr, tr.doc, map(from, 1), map(to, -1), op.mode as CaseMode, struck) > 0
+      )
+        touched.add(b.index)
+    }
+  }
+  for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)
+  return { op: 'changeCase', matched: matched.length, changed: touched.size, skippedProtected }
+}
+
 function runDeleteBlocks(op: Op, env: RunEnv): OpResult {
   const { tr, schema, sel } = env
   const blocks = topLevelBlocks(tr.doc)
@@ -1042,6 +1183,11 @@ function runSetImageProperties(op: Op, env: RunEnv): OpResult {
       attrs.imageHeightPx = Math.round(wantH)
       attrs.imageWidthPx = Math.round((wantH * curW) / curH)
     }
+    // the Picture tab's Rotate / Flip / Wrap Text store exactly these attrs
+    if (op.rotation !== undefined) attrs.imageRotDeg = Number(op.rotation) || null
+    if (op.flipH !== undefined) attrs.imageFlipH = op.flipH === true
+    if (op.flipV !== undefined) attrs.imageFlipV = op.flipV === true
+    if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
     // save-side patching needs both dimensions; a lone dimension with unknown
     // original size cannot be scaled and is skipped
     const dirty = Object.keys(attrs).some((k) => attrs[k] !== b.node.attrs[k])
@@ -1121,9 +1267,60 @@ register({
 })
 
 register({
+  name: 'setLink',
+  signature:
+    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?, linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per paragraph), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
+  keys: ['url', 'text', 'matchCase', 'linkedTo', 'occurrence', 'tooltip'],
+  target: 'optional',
+  validate(op, where) {
+    const shape = validateShape(op, this, where)
+    if (shape) return shape
+    if (op.url !== null && !safeLinkHref(op.url))
+      return `${where}: url must be an http(s):// or mailto: address or #BookmarkName (or null to remove the link)`
+    if (op.text !== undefined && (typeof op.text !== 'string' || op.text === ''))
+      return `${where}: text must be a non-empty string`
+    if (op.linkedTo !== undefined && (typeof op.linkedTo !== 'string' || op.linkedTo === ''))
+      return `${where}: linkedTo must be a non-empty string`
+    if (op.text !== undefined && op.linkedTo !== undefined)
+      return `${where}: give text or linkedTo, not both`
+    if (op.text === undefined && op.linkedTo === undefined && op.target === undefined)
+      return `${where}: give text, linkedTo or a target`
+    if (op.matchCase !== undefined && typeof op.matchCase !== 'boolean')
+      return `${where}: matchCase must be a boolean`
+    if (
+      op.occurrence !== undefined &&
+      !(Number.isInteger(op.occurrence) && Number(op.occurrence) >= 1)
+    )
+      return `${where}: occurrence must be a positive integer`
+    if (op.tooltip !== undefined && op.tooltip !== null && typeof op.tooltip !== 'string')
+      return `${where}: tooltip must be a string or null`
+    return null
+  },
+  apply: runSetLink,
+})
+
+const CASE_MODES = ['upper', 'lower', 'title', 'sentence', 'toggle', 'halfWidth', 'fullWidth']
+
+register({
+  name: 'changeCase',
+  signature:
+    '{ op: "changeCase", target, mode: "upper"|"lower"|"title"|"sentence"|"toggle"|"halfWidth"|"fullWidth" }  // Change Case of the target (selected characters for a partial selection), formatting kept; title = Capitalize Each Word',
+  keys: ['mode'],
+  target: 'required',
+  validate(op, where) {
+    const shape = validateShape(op, this, where)
+    if (shape) return shape
+    if (!CASE_MODES.includes(String(op.mode)))
+      return `${where}: mode must be one of ${CASE_MODES.join(', ')}`
+    return null
+  },
+  apply: runChangeCase,
+})
+
+register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines? }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
   validate(op, where) {
@@ -1232,7 +1429,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null }  // image blocks only (target nodeType "image"); giving one dimension scales the other proportionally',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null, rotation?: 0-359, flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); one dimension scales the other; rotation is clockwise degrees',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {
@@ -1249,6 +1446,19 @@ register({
       !['left', 'center', 'right'].includes(String(op.align))
     ) {
       return `${where}: align must be left / center / right (or null)`
+    }
+    if (
+      op.rotation !== undefined &&
+      !(Number.isInteger(op.rotation) && Number(op.rotation) >= 0 && Number(op.rotation) < 360)
+    ) {
+      return `${where}: rotation must be whole degrees from 0 to 359`
+    }
+    for (const k of ['flipH', 'flipV'] as const) {
+      if (op[k] !== undefined && typeof op[k] !== 'boolean')
+        return `${where}: ${k} must be a boolean`
+    }
+    if (op.wrap !== undefined && !Object.hasOwn(PICTURE_WRAPS, String(op.wrap))) {
+      return `${where}: wrap must be one of ${Object.keys(PICTURE_WRAPS).join(', ')}`
     }
     if (present(op, IMAGE_KEYS).length === 0) {
       return `${where}: give at least one of ${IMAGE_KEYS.join(', ')}`

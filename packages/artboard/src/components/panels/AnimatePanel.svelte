@@ -8,10 +8,14 @@
     ENTRANCE_EFFECTS,
     EXIT_EFFECTS,
     animationKind,
+    durationOf,
     effectsOf,
+    freshEffect,
     motionPaths,
     nextOrder,
     setEffects,
+    setTransition,
+    transitionToAll,
     type AnimationKind,
   } from '../../animation/effects'
   import { artboardPlayer } from '../../animation/player'
@@ -69,24 +73,6 @@
     media: 'Media',
     path: 'Motion paths',
   }
-
-  const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
-    fade: 500,
-    'fly-up': 600,
-    'fly-down': 600,
-    'fly-left': 600,
-    'fly-right': 600,
-    zoom: 700,
-    wipe: 700,
-    typewriter: 1200,
-    play: 0,
-    pause: 0,
-    stop: 0,
-    spin: 1000,
-    teeter: 1000,
-    disappear: 1,
-  }
-  const durationOf = (effect: AnimationEffect) => DEFAULT_DURATION[effect] ?? 500
 
   /** the preview playing on the canvas: a new preview, or closing the pane, ends it */
   let stopPreview: (() => void) | null = null
@@ -188,14 +174,8 @@
     })
 
   const pick = (effect: AnimationEffect, path?: string) => {
-    const fresh = (order: number, trigger: ElementAnimation['trigger']): ElementAnimation => ({
-      effect,
-      duration: path ? 2000 : durationOf(effect),
-      delay: 0,
-      trigger,
-      order,
-      ...(path ? { path } : {}),
-    })
+    const fresh = (order: number, trigger: ElementAnimation['trigger']) =>
+      freshEffect(effect, order, trigger, path)
     if (adding || !list.length) {
       // Add Animation: one more effect, after everything on the page, on a click
       const order = nextOrder(page.elements)
@@ -211,7 +191,7 @@
           ? {
               ...kept,
               effect,
-              duration: was.effect === effect ? was.duration : path ? 2000 : durationOf(effect),
+              duration: was.effect === effect ? was.duration : durationOf(effect),
               ...(path ? { path } : {}),
             }
           : fresh(nextOrder(page.elements), 'auto')
@@ -268,11 +248,8 @@
     { value: 'random', label: 'Random' },
     { value: 'morph', label: 'Morph' },
   ]
-  const setTransition = (effect: 'none' | TransitionEffect) =>
-    editPage((p) => {
-      if (effect === 'none') delete p.transition
-      else p.transition = { effect, duration: transition?.duration ?? 600 }
-    })
+  const pickTransition = (effect: 'none' | TransitionEffect) =>
+    editPage((p) => setTransition(p, effect))
 </script>
 
 <!-- the previews' keyframes, while the pane is open (the show brings its own) -->
@@ -522,7 +499,7 @@
             type="button"
             aria-pressed={on}
             data-transition={tr.value}
-            onclick={() => setTransition(tr.value)}
+            onclick={() => pickTransition(tr.value)}
             class="rounded-md border px-1.5 py-1.5 font-medium transition-colors {on
               ? 'border-brand-400 bg-brand-50 text-brand-700'
               : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t(tr.label)}</button
@@ -565,16 +542,8 @@
         type="button"
         data-transition-all
         class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
-        onclick={() =>
-          editor.mapDocument((d) => {
-            const own = d.pages[editor.pageIndex]
-            for (const p of d.pages) {
-              if (own?.transition) p.transition = { ...own.transition }
-              else delete p.transition
-              if (own?.advanceAfter !== undefined) p.advanceAfter = own.advanceAfter
-              else delete p.advanceAfter
-            }
-          })}>{t('Apply to all pages')}</button
+        onclick={() => editor.mapDocument((d) => transitionToAll(d, d.pages[editor.pageIndex]!))}
+        >{t('Apply to all pages')}</button
       >
       <button
         type="button"

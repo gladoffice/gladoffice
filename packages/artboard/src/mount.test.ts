@@ -16,6 +16,11 @@ import { overlays } from './components/overlays.svelte'
 import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
 
+// rendering pages needs a browser; the workspace control's export only hands them over
+vi.mock('./export/pdf', () => ({
+  exportPdf: vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' })),
+}))
+
 beforeAll(() => {
   // jsdom has no layout observers and no matchMedia
   globalThis.IntersectionObserver = class {
@@ -346,6 +351,30 @@ describe('mountEditor', () => {
       pen: null,
       commentFocus: false,
     })
+  })
+
+  it("the workspace control runs the editor's own history and moves between pages", async () => {
+    const handle = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
+    expect(await handle.undo!()).toBe(false)
+    editor.addElements([createText({ id: 'hello', text: 'Hello' })])
+    expect(await handle.undo!()).toBe(true)
+    expect(editor.doc.pages[0]!.elements.some((element) => element.id === 'hello')).toBe(false)
+    expect(await handle.redo!()).toBe(true)
+    expect(editor.doc.pages[0]!.elements.some((element) => element.id === 'hello')).toBe(true)
+    expect(await handle.redo!()).toBe(false)
+    editor.addPage()
+    expect(await handle.navigate!({ page: 1 })).toBe(true)
+    expect(editor.pageIndex).toBe(0)
+    expect(await handle.navigate!({ slide: 2 })).toBe(true)
+    expect(editor.pageIndex).toBe(1)
+    expect(await handle.navigate!({ slide: 3 })).toBe(false)
+    expect(await handle.navigate!({ line: 1 })).toBe(false)
+    expect(handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'png'])
+    const pdf = await handle.exportAs!('pdf')
+    expect(pdf).toMatchObject({ name: 'Untitled design.pdf', mimeType: 'application/pdf' })
+    expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF')
+    await expect(handle.exportAs!('docx')).rejects.toThrow()
+    handle.dispose()
   })
 
   it('one editor at a time: mounting again disposes the previous one', async () => {

@@ -761,6 +761,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (r.kind === 'master' || r.kind === 'layout') &&
         (r.layout === undefined || typeof r.layout === 'string') &&
         (r.ownBackground === undefined || typeof r.ownBackground === 'boolean') &&
+        (r.hidesMaster === undefined || typeof r.hidesMaster === 'boolean') &&
         !!page &&
         typeof page.id === 'string' &&
         (typeof page.background === 'string' ||

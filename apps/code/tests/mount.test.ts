@@ -82,6 +82,24 @@ describe('Code & Text editor', () => {
     handle.dispose()
   })
 
+  it("the workspace control runs the editor's own history and goes to a line", async () => {
+    const original = file('notes.txt', new TextEncoder().encode('one\ntwo\nthree'))
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context(original))
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    expect(await handle.undo!()).toBe(false)
+    editor.dispatch({ changes: { from: 0, insert: 'zero\n' } })
+    expect(await handle.undo!()).toBe(true)
+    expect(editor.state.doc.toString()).toBe('one\ntwo\nthree')
+    expect(await handle.redo!()).toBe(true)
+    expect(editor.state.doc.line(1).text).toBe('zero')
+    expect(await handle.navigate!({ line: 3 })).toBe(true)
+    expect(editor.state.selection.main.head).toBe(editor.state.doc.line(3).from)
+    expect(await handle.navigate!({ line: 9 })).toBe(false)
+    expect(await handle.navigate!({ page: 1 })).toBe(false)
+    handle.dispose()
+  })
+
   it('refuses binary files', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     await expect(

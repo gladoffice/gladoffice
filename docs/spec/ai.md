@@ -50,7 +50,9 @@ panel language, never as host text`.
     Undo ([agent-rpc.md](agent-rpc.md)).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
-  - The panel never saves files; saving stays a user action.
+  - Editor tools never save files. The AI saves, exports and opens or creates
+    documents only through the workspace control's tools, which run the shell's own
+    save flow ([agent-rpc.md](agent-rpc.md#workspace-control)).
 - **Generation.**
   - "Describe a design or deck" asks the provider for a `.glad` document that follows
     the template schema in `packages/templates`.

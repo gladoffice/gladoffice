@@ -256,3 +256,68 @@ it('a no-op external tool changes nothing and leaves nothing to undo', async () 
   expect(await f.undo()).toBe('gone')
   expect(f.stores.capture()).toEqual(before)
 })
+
+it("set_track_changes switches the document's Track Changes mode outside the run's undo", async () => {
+  const f = await fixture()
+  const tools = value(await f.adapter.surface.inspect({})).manifest.tools
+  expect(tools.map((tool) => tool.name)).toContain('set_track_changes')
+  const body = f.controller.editor.getJSON()
+  const on = await f.call('set_track_changes', { on: true })
+  expect(on.mutated).toBe(false)
+  expect(on.output).toContain('Track Changes is on')
+  expect(f.controller.trackChanges).toBe(true)
+  expect(f.controller.editor.storage.trackChanges.enabled).toBe(true)
+  expect((await f.call('set_track_changes', { on: true })).output).toBe(
+    'Track Changes was already on.',
+  )
+  // Undo run reverts the run's body edits and leaves the mode alone
+  await f.call('replace_blocks', { startBlockIndex: 0, endBlockIndex: 0, html: '<p>AI.</p>' })
+  expect(await f.undo()).toBe('undone')
+  flushSync()
+  expect(f.controller.editor.getJSON()).toEqual(body)
+  expect(f.controller.trackChanges).toBe(true)
+  // a document protected for tracked changes keeps tracking
+  f.controller.setProtection({ enforced: true, edit: 'trackedChanges' })
+  flushSync()
+  value(await f.adapter.surface.beginRun({ runId: 'forced', attachmentIds: [] }))
+  const off = value(
+    await f.adapter.surface.execute({
+      runId: 'forced',
+      call: { id: 'off', name: 'set_track_changes', input: { on: false } },
+    }),
+  )
+  expect(off.isError).toBe(true)
+  expect(off.output).toContain('cannot be turned off')
+  expect(f.controller.trackChanges).toBe(true)
+  expect(f.save).not.toHaveBeenCalled()
+})
+
+it('set_design and set_page_setup pageBorder write the Design tab state in the run undo', async () => {
+  const f = await fixture()
+  const before = f.stores.capture()
+  const bad = value(
+    await f.adapter.surface.execute({
+      runId: 'run',
+      call: { id: 'bad', name: 'set_design', input: { theme: 'Nope' } },
+    }),
+  )
+  expect(bad.isError).toBe(true)
+  expect(bad.output).toContain('available: Office, Facet, Ion, Retrospect')
+  const design = await f.call('set_design', { pageColor: '#fef3c7', theme: 'Facet' })
+  expect(design.output).toBe('Design updated: page color #FEF3C7; theme Facet.')
+  flushSync()
+  expect(f.controller.pageColor).toBe('FEF3C7')
+  expect(f.controller.themeFonts).toMatchObject({ major: 'Trebuchet MS' })
+  expect(f.controller.themeColors).toMatchObject({ name: 'Facet' })
+  await f.call('set_design', { themeColors: 'Blue' })
+  await f.call('set_page_setup', { pageBorder: true })
+  flushSync()
+  expect(f.controller.themeColors).toMatchObject({ name: 'Blue' })
+  expect(f.controller.section?.pageBorder).toBe(true)
+  expect(await f.undo()).toBe('undone')
+  flushSync()
+  const after = f.stores.capture()
+  for (const key of ['pageColor', 'themeFonts', 'themeColors', 'section'] as const)
+    expect(after[key]).toEqual(before[key])
+  expect(f.save).not.toHaveBeenCalled()
+})

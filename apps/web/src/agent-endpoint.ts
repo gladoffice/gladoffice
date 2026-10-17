@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createAgentRpcServer, type EditorHandle } from '@gladoffice/platform'
+import {
+  createAgentRpcServer,
+  type AgentErrorCode,
+  type EditorControlPort,
+  type EditorHandle,
+  type NavigateTarget,
+  type Reply,
+} from '@gladoffice/platform'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -16,14 +23,82 @@ export interface EditorAgentEndpointOptions {
   setAvailability(available: boolean): void
 }
 
+const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
+const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
+const unsupported = <T>() => fail<T>('unsupported', 'This editor cannot do that yet.')
+const NAVIGATE_KEYS = ['page', 'slide', 'line', 'cell', 'block'] as const
+
+/** One navigation target, or undefined when the request is malformed. */
+function navigateTarget(request: unknown): NavigateTarget | undefined {
+  if (!request || typeof request !== 'object') return undefined
+  const entries = Object.entries(request)
+  if (entries.length !== 1) return undefined
+  const [key, value] = entries[0]!
+  if (!(NAVIGATE_KEYS as readonly string[]).includes(key)) return undefined
+  if (key === 'cell')
+    return typeof value === 'string' && value.length > 0 && value.length <= 256
+      ? { cell: value }
+      : undefined
+  const min = key === 'block' ? 0 : 1
+  return Number.isSafeInteger(value) && (value as number) >= min
+    ? { [key]: value as number }
+    : undefined
+}
+
+/**
+ * The workspace control's editor actions over `EditorHandle` hooks
+ * (docs/spec/agent-rpc.md, Workspace control). Docs and Sheets cells and blocks go
+ * through their citation links when the editor has no `navigate` of its own.
+ */
+export function editorControlFor(handle: () => EditorHandle | undefined): EditorControlPort {
+  const history = async (direction: 'undo' | 'redo') => {
+    const editor = handle()
+    const run = editor?.[direction]
+    return run ? ok((await run.call(editor)) === true) : unsupported<boolean>()
+  }
+  return {
+    undo: () => history('undo'),
+    redo: () => history('redo'),
+    async navigate(request) {
+      const target = navigateTarget(request)
+      if (!target) return fail('invalid', 'Give exactly one valid place to go to.')
+      const editor = handle()
+      if (editor?.navigate) return ok((await editor.navigate(target)) === true)
+      const href =
+        target.cell !== undefined
+          ? `sheetnav://${target.cell}`
+          : target.block !== undefined
+            ? `docnav://block/${target.block}`
+            : undefined
+      if (!href || !editor?.navigateAgentLink) return unsupported()
+      editor.focus?.()
+      editor.navigateAgentLink(href)
+      return ok(true)
+    },
+    async exportFormats() {
+      return ok(handle()?.exportFormats?.() ?? [])
+    },
+    async exportAs(request) {
+      const editor = handle()
+      const format = (request as { format?: unknown })?.format
+      if (typeof format !== 'string' || !format) return fail('invalid', 'Name an export format.')
+      if (!editor?.exportAs || !editor.exportFormats?.().some((entry) => entry.id === format))
+        return unsupported()
+      return ok(await editor.exportAs(format))
+    },
+  }
+}
+
 /** Multiplex the existing owned channel; never create a global message listener. */
 export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
   let disposed = false
   let available = false
   const { sessionId } = options
+  const control = editorControlFor(options.handle)
   const server = createAgentRpcServer({
     sessionId,
     surface: () => options.handle()?.agent,
+    control: () => control,
     send: options.send,
   })
   // The editor-owned batch edit queue and selection release share the owned channel.

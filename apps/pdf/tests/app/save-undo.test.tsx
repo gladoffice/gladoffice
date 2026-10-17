@@ -8,6 +8,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
+import { useViewStore } from '@/app/stores/viewStore';
 import { editorStore, enterEditMode, isEditorAttached } from '@/app/editor/editorSession';
 import { undoEditorOp } from '@/app/document/runDocumentOp';
 import { readPage } from '@/engine/text/session';
@@ -148,4 +149,18 @@ it('PDF Save of a signed document without text history shows no notice', async (
   await save();
   await waitFor(() => expect(useDocumentStore.getState().doc === document).toBe(false));
   expect(useUiStore.getState().toasts).toEqual([]);
+});
+
+it("the workspace control runs the PDF editor's own Undo and Redo and goes to a page", async () => {
+  await open(ORIGINAL);
+  await editFox();
+  expect(await handle!.undo!()).toBe(true);
+  expect(editorStore.history.canUndo).toBe(false);
+  expect(await handle!.redo!()).toBe(true);
+  expect(editorStore.history.canUndo).toBe(true);
+  const pages = useDocumentStore.getState().pages.length;
+  expect(await handle!.navigate!({ page: pages })).toBe(true);
+  expect(useViewStore.getState().currentPage).toBe(pages - 1);
+  expect(await handle!.navigate!({ page: pages + 1 })).toBe(false);
+  expect(await handle!.navigate!({ slide: 1 })).toBe(false);
 });

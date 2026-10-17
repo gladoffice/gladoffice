@@ -2,6 +2,7 @@
 import {
   AgentLoop,
   composeSkills,
+  type AgentSkill,
   sanitizeAgentPayload,
   type AgentImage,
   type AgentMessage,
@@ -102,8 +103,20 @@ export interface AgentSession {
     accept: readonly string[],
   ): Promise<Reply<{ name: string; bytes: Uint8Array }>>
 }
+/**
+ * Workspace tools offered beside the editor's own (docs/spec/agent-rpc.md, Workspace
+ * control › The dock): tabs, files, saving, history and other tabs' surfaces.
+ */
+export interface AgentSessionWorkspace {
+  /** The tools for one run; `reserved` names the editor's tools, which win. */
+  skill(isCurrent: () => boolean, reserved: readonly string[]): AgentSkill
+  /** The run ended: end the editor runs its tools began in other tabs. */
+  endRun(): Promise<void>
+}
 export interface AgentSessionOptions {
   surface: AgentSurface
+  /** Loads the workspace tools at a Send; without them the dock works in its own tab. */
+  workspace?(): Promise<AgentSessionWorkspace | undefined>
   sessionId: string
   fetch?: typeof fetch
   /** A trusted local File registry for this mounted source; disposed with the session. */
@@ -119,6 +132,7 @@ interface ActiveRun {
   canceled: boolean
   changes: string[]
   attachmentCapture?: AgentAttachmentCapture
+  workspace?: AgentSessionWorkspace
   loop?: AgentLoop
   syncMessages?(): void
   done: Promise<AgentSessionRunResult>
@@ -302,6 +316,10 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       await options.surface.endRun({ runId: run.id }).catch(() => {
         /* The editor ends its run on disposal too. */
       })
+    if (run.accepted)
+      await run.workspace?.endRun().catch(() => {
+        /* Each editor ends its run on disposal too. */
+      })
     if (run.changes.length)
       state.runs = [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
     if (run.loop) {
@@ -412,6 +430,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             )
               throw new Error('The editor uses a reserved attachment tool name.')
             state.context = context
+            const workspace = await options.workspace?.().catch(() => undefined)
+            if (workspace) run.workspace = workspace
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
@@ -479,12 +499,30 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     accessGeneration: run.generation,
                     ...(options.fetch ? { fetch: options.fetch } : {}),
                   }),
-                  skill: attachments.length
-                    ? composeSkills(context.manifest.domain, '', [
-                        skill,
-                        createAttachmentSkill(attachments, attachmentCapture, () => current(run)),
-                      ])
-                    : skill,
+                  skill: (() => {
+                    const editorTools = context.manifest.tools.map((tool) => tool.name)
+                    const skills: AgentSkill[] = [
+                      skill,
+                      ...(run.workspace
+                        ? [
+                            run.workspace.skill(
+                              () => current(run),
+                              [...editorTools, 'read_attachment'],
+                            ),
+                          ]
+                        : []),
+                      ...(attachments.length
+                        ? [
+                            createAttachmentSkill(attachments, attachmentCapture, () =>
+                              current(run),
+                            ),
+                          ]
+                        : []),
+                    ]
+                    return skills.length > 1
+                      ? composeSkills(context.manifest.domain, '', skills)
+                      : skill
+                  })(),
                   formatUserMessage: (instruction, context) => {
                     const text = context ? `${instruction}\n\n${context}` : instruction
                     submittedText = sanitizeAgentPayload(text)

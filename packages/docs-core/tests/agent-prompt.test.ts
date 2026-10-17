@@ -8,3 +8,17 @@ it('the Docs agent prompt names only catalog tools', () => {
   const named = new Set(AGENT_SYSTEM_PROMPT.match(/\b[a-z]+(?:_[a-z]+)+\b/g))
   expect([...named].filter((name) => !tools.has(name))).toEqual([])
 })
+
+it('Docs tool descriptions name only catalog tools (no deleted hosted tools)', () => {
+  const tools = new Set(AGENT_TOOLS.map((tool) => tool.name))
+  const descriptions: string[] = []
+  const collect = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return
+    for (const [key, entry] of Object.entries(value))
+      if (key === 'description' && typeof entry === 'string') descriptions.push(entry)
+      else collect(entry)
+  }
+  collect(AGENT_TOOLS)
+  const named = new Set(descriptions.join('\n').match(/\b[a-z]+(?:_[a-z]+)+\b/g))
+  expect([...named].filter((name) => !tools.has(name))).toEqual([])
+})

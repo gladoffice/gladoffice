@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import { addBatesNumbers, type BatesOptions } from '@/engine/pdfium/bates';
 import {
+  addBackground,
   addHeaderFooter,
+  addPageNumbers,
   addWatermark,
+  type BackgroundSpec,
   type HeaderFooterSpec,
+  type PageNumberSpec,
   type WatermarkSpec,
 } from '@/engine/pdfium/decorations';
 import { removeDecorationGroup } from '@/engine/pdfium/decoration-groups';
@@ -54,6 +59,30 @@ export const decorationActions = {
       },
       { ...guard, assertCurrent },
     );
+  },
+  pageNumbers(spec: PageNumberSpec, guard: DecorationActionGuard = {}) {
+    const assertCurrent = captureDecorationAction(guard);
+    return runDocumentOp('pageNumbers', (doc) => addPageNumbers(doc, spec), {
+      ...guard,
+      assertCurrent,
+    });
+  },
+  bates(spec: BatesOptions, guard: DecorationActionGuard = {}) {
+    const assertCurrent = captureDecorationAction(guard);
+    return runDocumentOp(
+      'bates',
+      async (doc) => {
+        await addBatesNumbers(doc, spec);
+      },
+      { ...guard, assertCurrent },
+    );
+  },
+  background(spec: BackgroundSpec, guard: DecorationActionGuard = {}) {
+    const assertCurrent = captureDecorationAction(guard);
+    return runDocumentOp('background', (doc) => addBackground(doc, spec), {
+      ...guard,
+      assertCurrent,
+    });
   },
   remove(groupId: string, guard: DecorationActionGuard = {}) {
     return runDocumentOp(
