@@ -6,7 +6,9 @@
   "type": "module",
   "description": "local PDF \u2192 DOCX conversion: PDFium char-level extraction, pure-geometry layout analysis, docx-engine rebuild",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./convert-pages": "./src/convert-pages.ts",
+    "./script": "./src/script.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

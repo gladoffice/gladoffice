@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * chars → IR lines: the composed per-line pipeline (cluster marks → visual
  * lines → RTL logical reorder where needed → words → spans). Shared by the
@@ -216,6 +218,13 @@ export function normalizeRegionalFontArtifacts(chars: ExtractedPage['chars']): v
   }
 }
 
+/** the source paragraph all of a line's chars share, if any */
+function sourceParagraphOf(chars: readonly ExtractedPage['chars'][number][]): number | undefined {
+  const first = chars[0]?.sourceParagraph
+  if (first === undefined) return undefined
+  return chars.every((c) => c.sourceParagraph === first) ? first : undefined
+}
+
 /** chars → IR lines (cluster marks → visual lines → words → spans) */
 export function analyzeChars(chars: ExtractedPage['chars']): Line[] {
   const clustered = clusterCombiningMarks(normalizeArabicForms(chars))
@@ -225,11 +234,13 @@ export function analyzeChars(chars: ExtractedPage['chars']): Line[] {
     const ordered = rtl ? reorderVisualToLogical(raw.chars) : raw.chars
     const spans = buildSpans(groupIntoWords(ordered, { inferSpaces: !rtl }))
     if (spans.length === 0) continue
+    const source = sourceParagraphOf(raw.chars)
     lines.push({
       spans,
       box: raw.box,
       baseline: raw.baseline,
       endsWithHyphen: raw.endsWithHyphen,
+      ...(source !== undefined ? { sourceParagraph: source } : {}),
     })
   }
   return lines

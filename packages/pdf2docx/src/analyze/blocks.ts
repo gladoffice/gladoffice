@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * lines → paragraph blocks + paragraph-format inference (alignment,
  * first-line indent). Median-based gap clustering follows pdftext; the
@@ -72,6 +74,14 @@ function isParagraphBreak(
   medianLineH: number,
   body: BodyContext,
 ): boolean {
+  // a source that knows its paragraphs (the Design export) says where they end
+  if (
+    prev.sourceParagraph !== undefined &&
+    cur.sourceParagraph !== undefined &&
+    prev.sourceParagraph !== cur.sourceParagraph
+  ) {
+    return true
+  }
   const fontSize = Math.max(lineFontSize(prev), lineFontSize(cur))
   const tol = 0.4 * fontSize
 

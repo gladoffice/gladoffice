@@ -89,4 +89,40 @@ describe('convertExtractedPagesToDocx', () => {
     expect(doc.pageResults[0]).toMatchObject({ status: 'degraded', reason: 'content-lost' })
     expect(doc.irPages[0]?.render).toBe(render)
   })
+
+  it('keeps a page coloured edge to edge when the graphics guard is off', () => {
+    const dark = (): ExtractedPage => {
+      const page = syntheticPage()
+      page.paths = [
+        {
+          ...page.paths[0]!,
+          subpaths: [
+            {
+              points: [
+                { x: 0, y: 0 },
+                { x: 612, y: 0 },
+                { x: 612, y: 792 },
+                { x: 0, y: 792 },
+              ],
+              closed: true,
+              hasCurves: false,
+            },
+          ],
+          fillColor: '233D48',
+        },
+      ]
+      return page
+    }
+    const render = {
+      data: new Uint8Array([1]),
+      mime: 'image/png' as const,
+      pixelWidth: 1,
+      pixelHeight: 1,
+    }
+    const guarded = analyzeExtractedPages([dark()], { renderPage: () => render })
+    expect(guarded.pageResults[0]).toMatchObject({ status: 'degraded', reason: 'graphics-lost' })
+    const kept = analyzeExtractedPages([dark()], { renderPage: () => render, graphicsGuard: false })
+    expect(kept.pageResults[0]?.status).toBe('ok')
+    expect(kept.irPages[0]?.bgColor).toBe('233D48')
+  })
 })

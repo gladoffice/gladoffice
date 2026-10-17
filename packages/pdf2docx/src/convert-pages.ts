@@ -16,7 +16,11 @@ import type { ListSeq } from './analyze/lists'
 import type { ExtractedPage } from './extract'
 import type { IrPage, PageBlock, PageRender, TextBlock } from './ir'
 import { coverageRatio, type Rect } from './geometry'
-import { rebuildDocx } from './rebuild'
+import { rebuildDocx, type GeometryOptions } from './rebuild'
+
+export type { ExtractedImage, ExtractedPage } from './extract'
+export type { PageRender, PdfChar, RawPath, RawSubpath } from './ir'
+export type { Rect } from './geometry'
 
 /** how the shared page loop treats the document (see ConvertOptions in pipeline.ts) */
 export interface PageAnalysisOptions {
@@ -38,6 +42,13 @@ export interface PageAnalysisOptions {
   ) => { page: IrPage; confidence: number } | null
   /** document producer/creator: priors for the canvas-page classifier */
   meta?: DocMeta
+  /**
+   * the graphics-loss guard (P29 E), default on. A source that already turned every
+   * path it could not map into a picture (the Design export) turns it off: a page
+   * coloured edge to edge would otherwise read as dropped vector art and ship as a
+   * bitmap.
+   */
+  graphicsGuard?: boolean
 }
 
 /** per-page conversion outcome (P4): lets callers surface degraded/scanned pages */
@@ -395,6 +406,7 @@ export function analyzeExtractedPages(
     // (skipped for OCR-recovered pages: the "authored ink" is the scan
     // bitmap itself, which the recovered text intentionally supersedes)
     if (
+      opts.graphicsGuard !== false &&
       !page.scanned &&
       !page.degraded &&
       !page.ocrRecovered &&
@@ -521,9 +533,12 @@ export interface ExtractedConvertResult {
  */
 export async function convertExtractedPagesToDocx(
   pages: ExtractedPage[],
-  opts: PageAnalysisOptions = {},
+  opts: PageAnalysisOptions & GeometryOptions = {},
 ): Promise<ExtractedConvertResult> {
   const { irPages, warnings, pageResults, furnitureHf } = analyzeExtractedPages(pages, opts)
-  const docx = await rebuildDocx(irPages, { furnitureHf })
+  const docx = await rebuildDocx(irPages, {
+    furnitureHf,
+    behindFloatMargins: opts.behindFloatMargins,
+  })
   return { docx, pages: irPages.length, warnings, pageResults }
 }

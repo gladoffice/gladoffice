@@ -155,7 +155,7 @@ function clampMargin(pt: number, maxPt = MARGIN_MAX_PT): number {
 }
 
 /** One section from page 1's geometry; margins hug the content across all pages. */
-function computeGeometry(pages: IrPage[]): PageGeometry {
+function computeGeometry(pages: IrPage[], opts: GeometryOptions = {}): PageGeometry {
   const first = pages[0]
   const widthPt = first?.widthPt || 612
   const heightPt = first?.heightPt || 792
@@ -172,9 +172,14 @@ function computeGeometry(pages: IrPage[]): PageGeometry {
     block.kind === 'image' &&
     block.float !== undefined &&
     (block.box.y1 <= 0.12 * page.heightPt || block.box.y0 >= 0.88 * page.heightPt)
+  /** behind-the-text floats are pinned to the page: with `behindFloatMargins` off
+   * they leave the horizontal margins to the text (designed pages, where a photo
+   * bleeding off the edge would pull the text column to the paper's edge) */
+  const isBehindFloat = (block: PageBlock): boolean =>
+    opts.behindFloatMargins === false && block.kind === 'image' && block.float?.wrap === 'behind'
   for (const page of pages) {
     for (const block of page.blocks) {
-      if (!isEdgeBandFloat(block, page)) {
+      if (!isEdgeBandFloat(block, page) && !isBehindFloat(block)) {
         // A block PAST the page edge is an off-page artifact, not a margin
         // measurement: `widthPt - x1` goes negative and clampMargin reads that
         // as "content TOUCHING the edge" (MARGIN_MIN_PT), so a full-bleed
@@ -1797,6 +1802,7 @@ function internalLinkTargets(pages: readonly IrPage[]): Set<number> {
 export function pagesToSaveBlocks(
   pages: IrPage[],
   furnitureHf: readonly FurnitureHf[] = [],
+  geometry: GeometryOptions = {},
 ): {
   blocks: SaveBlock[]
   section: SectionSettings
@@ -1809,7 +1815,7 @@ export function pagesToSaveBlocks(
   /** re-emitted page furniture (P17): header/footer parts + first-page flags */
   hf?: FurnitureHfSave
 } {
-  const geo = computeGeometry(pages)
+  const geo = computeGeometry(pages, geometry)
   // header/footer re-emission first: it sets pgMar header/footer distances on
   // geo.section, which every emitted sectPr copies
   const hf = furnitureHf.length > 0 ? furnitureHfToSave(furnitureHf, geo) : undefined
@@ -2551,7 +2557,13 @@ function dominantBgColor(pages: IrPage[]): string | undefined {
   return bestCluster * 2 >= flowPages.length ? best : undefined
 }
 
-export interface RebuildOptions {
+/** how the section's margins are measured */
+export interface GeometryOptions {
+  /** behind-the-text floats measure the horizontal margins (default true) */
+  behindFloatMargins?: boolean
+}
+
+export interface RebuildOptions extends GeometryOptions {
   /** page furniture to re-emit as real docx headers/footers (P17) */
   furnitureHf?: readonly FurnitureHf[]
 }
@@ -2575,6 +2587,7 @@ export async function rebuildDocx(pages: IrPage[], opts: RebuildOptions = {}): P
   const { blocks, section, sectionStartType, numbering, footnotes, hf } = pagesToSaveBlocks(
     pages,
     opts.furnitureHf ?? [],
+    { behindFloatMargins: opts.behindFloatMargins },
   )
   const parsed = await parseDocx(await buildBlankDocx())
   const pageColor = dominantBgColor(pages)

@@ -1373,6 +1373,20 @@ describe('pagesToSaveBlocks margins', () => {
   // comment claims it means "content TOUCHING the page edge" — an overhang is
   // not a measurement at all. Measured: clean content 72pt, one shape 88pt
   // past the edge 12pt, i.e. the text column widened ~60pt on every page.
+  it('leaves the horizontal margins to the text when behind floats do not measure', () => {
+    const bleed: ImageBlock = {
+      ...shape(612),
+      box: { x0: 0, y0: 400, x1: 612, y1: 460 },
+      float: { wrap: 'behind', xOffsetPt: 0 },
+    }
+    const margins = (geometry?: { behindFloatMargins: boolean }) => {
+      const { section } = pagesToSaveBlocks([page([body(540), bleed])], [], geometry)
+      return [section.marginLeft / 20, section.marginRight / 20]
+    }
+    expect(margins()).toEqual([12, 12])
+    expect(margins({ behindFloatMargins: false })).toEqual([72, 72])
+  })
+
   it('keeps a sane right margin when a shape hangs off the right edge', () => {
     expect(rightMarginPt([body(540)])).toBe(72)
 
