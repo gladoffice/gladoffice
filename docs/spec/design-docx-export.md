@@ -30,6 +30,10 @@ arrive as subset names; the PDF's 144 px to the inch makes a Letter page 5.67 ×
    `extractIrDocument` (PDF) calls the same loop with its PDFium renders, so both paths
    share one conversion policy.
 
+`withRenderedPage` only waits for fonts already requested, so the caller loads the
+document's fonts first (`ensureDocumentFonts`; the harness renders every page once), or
+characters are measured in fallback faces. The menu entry (phase 2) must do this.
+
 pdf2docx is loaded only when someone exports. In a browser build its Node-only corners
 (`node:zlib`, `font-metrics`) resolve to the stand-ins in `apps/pdf/vite.gladoffice.ts`
 (`pdfResolve`); a bundle that imports the exporter needs that plugin.
@@ -52,9 +56,11 @@ Design pages are CSS px at 96 dpi: 1 px = 0.75 pt. An 816 × 1056 px page is Let
 | Page background, solid                                                                      | page-covering filled path                                           | page colour (`w:background`) or a full-page panel                 |
 | Picture                                                                                     | the rendered element captured (crop, filters, masks)                | inline or floating picture                                        |
 | Anything else: other shapes, gradients, icons, effects, charts                              | the rendered element captured                                       | floating picture behind the text                                  |
-| Table                                                                                       | its cells' characters, plus the table captured with its text hidden | text over a picture of the grid                                   |
-| Rotated group, rotated, vertical or warped text                                             | captured with its element                                           | floating picture (not editable)                                   |
-| Gradient or picture page background                                                         | the page's background captured                                      | full-page picture behind the text                                 |
+| Table                                                                                       | its cells' characters, plus the table captured with its text hidden | text over a picture of the grid (untested)                        |
+| Rotated group, rotated, vertical or warped text                                             | captured with its element                                           | floating picture, not editable (untested)                         |
+| Gradient or picture page background                                                         | the page's background captured                                      | full-page picture behind the text (untested)                      |
+
+Rows marked untested have no case in the ten acceptance templates yet.
 
 Text is never captured into a picture unless it cannot be upright Word text, and plain
 solid panels are never captured. A captured element is cut to its painted pixels: JPEG
