@@ -16,6 +16,7 @@ import {
   renderScale,
   renderTool,
 } from '@gladoffice/platform/agent-render'
+import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { OpExecutorContext } from '../op-executor'
 import { sheetPrintPayload } from '../page-layout-actions'
 
@@ -49,11 +50,28 @@ export async function renderSheet(
   if (!worksheet) throw new AgentSurfaceError('stale', 'No sheet is active.')
   const name = worksheet.getSheetName()
   if (range === undefined && !print) {
-    const canvas = fitCanvas(await visibleGrid(ctx), scale)
+    let canvas: HTMLCanvasElement
+    let image: AgentImage
+    try {
+      canvas = fitCanvas(await visibleGrid(ctx), scale)
+      image = await canvasImage(canvas)
+    } catch (error) {
+      // WebKit taints the grid canvas (Univer draws SVG pictures into it): the visible
+      // cells are laid out as printed instead
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
+      const visible = worksheet.getVisibleRange()
+      if (!visible) throw new AgentSurfaceError('unsupported', 'The grid is not on screen.')
+      const cells = `${columnLabel(visible.startColumn)}${visible.startRow + 1}:${columnLabel(visible.endColumn)}${visible.endRow + 1}`
+      const printed = await printedPages(ctx, worksheet, name, cells, scale)
+      return {
+        ...printed,
+        output: `This browser cannot copy the grid picture; the visible cells ${cells} are shown as printed. ${printed.output}`,
+      }
+    }
     return {
       output: `Rendered the visible grid of sheet "${name}" at ${canvas.width}×${canvas.height}.`,
       summary: 'Rendered the grid',
-      images: [await canvasImage(canvas)],
+      images: [image],
     }
   }
   return printedPages(

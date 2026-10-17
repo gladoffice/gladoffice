@@ -167,16 +167,18 @@ describe('AgentDock', () => {
     await vi.waitFor(() => expect(within(dock()).getByText('notes.txt')).toBeTruthy())
     Object.defineProperty(input, 'files', {
       configurable: true,
-      value: [new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' })],
+      value: [new File([new Uint8Array([1, 2, 3])], 'archive.zip', { type: 'application/zip' })],
     })
     fireEvent.change(input)
     await vi.waitFor(() =>
-      // The registry's reason is shown: images need the OCR opt-in.
+      // The registry's reason is shown for a file type it cannot read.
       expect(
-        within(dock()).getByText('Turn on text recognition (OCR) to attach images.'),
+        within(dock()).getByText(
+          'This file type cannot be attached. Attach text, Word, Excel, PowerPoint, PDF or picture files.',
+        ),
       ).toBeTruthy(),
     )
-    expect(within(dock()).queryByText('photo.png')).toBeNull()
+    expect(within(dock()).queryByText('archive.zip')).toBeNull()
     expect(fake.session.send).not.toHaveBeenCalled()
   })
 

@@ -40,7 +40,8 @@ editor while loading disposes the eventual controller without launching the dock
 ## Render
 
 `render {range?, print?, scale?}` returns the visible grid as the user sees it
-(Univer's canvas with the floating charts and pictures over it), or, with `range` (A1
+(Univer's canvas with the floating charts and pictures over it; in WebKit, which
+taints that canvas, the visible cells laid out as printed), or, with `range` (A1
 on the active sheet) or `print`, the active sheet laid out as it prints through the
 Print/Export PDF frame, its first four pages. See
 [agent-editors.md](agent-editors.md#render).

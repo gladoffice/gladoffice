@@ -216,7 +216,7 @@ describe('agent dock controller', () => {
     expect(model.snapshot.attachments).toEqual([{ id: expect.any(String), name: 'notes.txt' }])
     // An unsupported file is an explicit error, never a silent drop or a partial attach.
     await model.prepareAttachments([
-      new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'photo.png', { type: 'image/png' }),
+      new File([new Uint8Array([0x50, 0x4b, 3, 4])], 'archive.zip', { type: 'application/zip' }),
     ])
     expect(model.snapshot.notice).toBe('attachmentFailed')
     expect(model.snapshot.attachments).toHaveLength(1)
