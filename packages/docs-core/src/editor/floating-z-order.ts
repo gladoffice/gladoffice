@@ -13,6 +13,9 @@ export function shapeWrapOf(box: TextboxDisplay): ImageWrap | null {
   if (box.wrapSide === 'left') return 'square-left'
   if (box.wrapSide === 'right') return 'square-right'
   if (box.bandBottomPx != null) return 'topBottom'
+  // a page-relative top-and-bottom box floats without a flow band (the parser
+  // floats one lying in a page margin): it is neither no-wrap nor side-wrapped
+  if (box.floating && box.pageRelV && !box.noWrap && !box.wrapSides) return 'topBottom'
   if (box.floating) return 'front'
   return null
 }

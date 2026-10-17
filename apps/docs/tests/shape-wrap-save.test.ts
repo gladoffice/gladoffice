@@ -116,6 +116,20 @@ describe('shape wrap and stacking survive save', () => {
     editor.destroy()
   })
 
+  it('reports a page-foot top-and-bottom strip as top-and-bottom wrap', async () => {
+    // A4 body ends 1440 twips above the paper bottom: the strip sits in the margin
+    const strip = SHAPE_XML.replace(
+      /<wp:positionV relativeFrom="\w+">[\s\S]*?<\/wp:positionV>/,
+      '<wp:positionV relativeFrom="page"><wp:posOffset>9900000</wp:posOffset></wp:positionV>',
+    ).replace(
+      /<wp:wrap\w+(?: [^>]*)?\/>|<wp:wrap\w+[^>]*>[\s\S]*?<\/wp:wrap\w+>/,
+      '<wp:wrapTopAndBottom/>',
+    )
+    const box = firstBox(await parseDocx(await buildDocx({ bodyXml: strip })))
+    expect(box.floating).toBe(true)
+    expect(shapeWrapOf(box)).toBe('topBottom')
+  })
+
   it('converts a loaded shape back to inline', async () => {
     const { editor, parsed } = await openShapeDoc()
     selectShape(editor)

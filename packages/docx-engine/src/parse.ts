@@ -2682,6 +2682,20 @@ function extractTextboxes(
     ) {
       box.pageRelV = true
       box.pageRelVFrom = meta.relV
+      // a top-and-bottom box lying mostly in a page margin (a contact strip
+      // at the page foot): no body text runs there, so its band excludes
+      // nothing. It floats at its page position on the anchor's page instead
+      // of stacking into the flow, where the page offset would count from the
+      // anchor paragraph (an anchor late on the page put the strip pages below)
+      const page = opts?.section
+      const h = box.heightPx !== undefined ? box.heightPx * EMU_PER_PX : meta.extentYEmu
+      if (meta.topBottom && page && h !== undefined && h > 0) {
+        // offsetYEmu counts from the body top here (page offsets were rebased)
+        const y = meta.offsetYEmu
+        const bodyH = (page.pageHeight - page.marginTop - page.marginBottom) * EMU_PER_TWIP
+        const inBody = Math.max(0, Math.min(bodyH, y + h) - Math.max(0, y))
+        if (inBody * 2 < h) box.floating = true
+      }
     }
     // wrapSquare box spanning (nearly) the whole column: no text fits in the
     // leftover sliver, so Word floats the box at its offset (the anchor line
