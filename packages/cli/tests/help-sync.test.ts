@@ -57,12 +57,14 @@ async function helpFor(argv: string[]): Promise<string> {
 }
 
 /**
- * Host-only commands the agent skill may omit (none today); such a command must
+ * Host-only commands the agent skill may omit; such a command must
  * stay in `gladoffice help` and the CLI README. Enforced in both directions below,
  * so extending the skill (or dropping a command) fails loudly instead of
  * silently changing coverage.
  */
-const SKILL_COMMAND_OMISSIONS = new Map<string, string>()
+const SKILL_COMMAND_OMISSIONS = new Map<string, string>([
+  ['bridge-host', 'the browser starts it through the native messaging host; agents never run it'],
+])
 
 /**
  * Flags the README example fences legitimately omit: the fences show one common

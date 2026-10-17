@@ -1,0 +1,254 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The MCP `live_*` tools (docs/spec/browser-bridge.md, CLI): `live_pages` and
+ * `live_connect` are always listed; `live_connect` registers one `live_<tool>` per
+ * workspace control tool from the live catalog and notifies the client. Nothing
+ * connects before the model asks, so starting a harness never prompts the user.
+ */
+import type { McpServer, RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
+import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
+import { VERSION } from '../cli'
+import type { PathContext } from '../fs'
+import { CliError, toJsonError } from '../result'
+import {
+  exportToPath,
+  liveStatus,
+  LiveSession,
+  openPath,
+  saveToPath,
+  type JsonObject,
+} from '../live/ops'
+
+const CLI_NAME = 'gladoffice CLI'
+const APP = z
+  .string()
+  .optional()
+  .describe('Which app: web, desktop or a process id from live_pages (default: the newest)')
+
+export const LIVE_STATIC_TOOLS = ['live_pages', 'live_connect'] as const
+
+type Schema = { [key: string]: Json }
+const PATH: Schema = {
+  type: 'string',
+  minLength: 1,
+  description: 'Path of the file on this computer (absolute, or relative to the working directory)',
+}
+
+/** The bytes-shaped tools take paths here; everything else is the control's own schema. */
+export function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } {
+  const schema = tool.inputSchema as { properties?: Schema; required?: string[] }
+  const properties = { ...((schema.properties as Schema | undefined) ?? {}) }
+  let required = schema.required ? [...schema.required] : undefined
+  let description = tool.description
+  const without = (...names: string[]) => names.forEach((name) => delete properties[name])
+  switch (tool.name) {
+    case 'file_open':
+      without('name', 'bytesBase64')
+      properties.path = PATH
+      description =
+        'Open a file in a new tab and wait until its editor has started: path (read here) or recentId from recent_list.'
+      break
+    case 'document_save':
+    case 'document_save_as':
+      without('deliver')
+      properties.path = { ...PATH, description: 'Where to write the file (any path).' }
+      required = [...(required ?? []), 'path']
+      description =
+        tool.name === 'document_save'
+          ? "Write the tab's file to path in its own format; the tab is then saved under that name."
+          : 'Write the tab to path, optionally in another of its Save As formats (tabs_list saveFormats); in its own format the tab is then saved under that name.'
+      break
+    case 'document_export':
+      without('deliver')
+      properties.path = { ...PATH, description: 'Where to write the export (with format).' }
+      description =
+        'Export or convert the tab without changing it: without format, lists the formats; with format, writes the file to path.'
+      break
+  }
+  return {
+    description,
+    inputSchema: {
+      ...(tool.inputSchema as Schema),
+      properties,
+      ...(required ? { required } : {}),
+    },
+  }
+}
+
+const text = (value: unknown): CallToolResult => ({
+  content: [{ type: 'text', text: JSON.stringify(value) }],
+})
+const failure = (value: unknown): CallToolResult => ({
+  isError: true,
+  content: [{ type: 'text', text: JSON.stringify(value) }],
+})
+function errorResult(error: unknown): CallToolResult {
+  if (error instanceof CliError) return failure(toJsonError(null, error))
+  return failure({ status: 'error', message: (error as Error).message })
+}
+
+/** Registers `live_pages` and `live_connect`; the mirrored tools follow a connection. */
+export function registerLiveTools(server: McpServer, ctx: PathContext): void {
+  let session: LiveSession | undefined
+  let app: string | undefined
+  const mirrored = new Map<string, RegisteredTool>()
+  let reconnecting: Promise<unknown> | undefined
+
+  const clientName = () => server.server.getClientVersion()?.name || CLI_NAME
+
+  const connect = async (choice: { app?: string; pageId?: string }) => {
+    session?.close()
+    session = undefined
+    app = choice.app
+    session = await LiveSession.start(ctx.env, {
+      ...(choice.app ? { app: choice.app } : {}),
+      ...(choice.pageId ? { pageId: choice.pageId } : {}),
+      client: { name: clientName(), version: VERSION },
+    })
+    const { tools } = await session.connection.listTools()
+    const names = new Set(tools.map((tool) => `live_${tool.name}`))
+    for (const [name, registered] of mirrored)
+      if (!names.has(name)) {
+        registered.remove()
+        mirrored.delete(name)
+      }
+    for (const tool of tools) {
+      const name = `live_${tool.name}`
+      if (mirrored.has(name)) mirrored.get(name)!.remove()
+      const { description, inputSchema } = liveTool(tool)
+      mirrored.set(
+        name,
+        server.registerTool(
+          name,
+          {
+            description,
+            // the control validates the input again; the schema is advertised as it is
+            inputSchema: z.looseObject({}).meta(inputSchema),
+            annotations: { readOnlyHint: tool.effect === 'read', openWorldHint: false },
+          },
+          async (args, extra) => run(tool.name, args as JsonObject, extra.signal),
+        ),
+      )
+    }
+    return { session, tools }
+  }
+
+  const run = async (tool: string, args: JsonObject, signal: AbortSignal) => {
+    try {
+      // the tab closed or reloaded since live_connect: connect again (the user may be asked)
+      // (one reconnection for calls that arrive together)
+      if (!session || session.closed)
+        await (reconnecting ??= connect(app ? { app } : {}).finally(() => {
+          reconnecting = undefined
+        }))
+      const live = session!
+      switch (tool) {
+        case 'file_open':
+          if (typeof args.path === 'string' && args.recentId !== undefined)
+            return failure({ code: 'invalid', message: 'Give either path or recentId.' })
+          if (typeof args.path === 'string')
+            return text(
+              await openPath(
+                live,
+                {
+                  path: args.path,
+                  ...(typeof args.activate === 'boolean' ? { activate: args.activate } : {}),
+                },
+                ctx,
+                signal,
+              ),
+            )
+          break
+        case 'document_save':
+        case 'document_save_as':
+          return text(
+            await saveToPath(
+              live,
+              {
+                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
+                ...(typeof args.format === 'string' ? { format: args.format } : {}),
+                path: String(args.path ?? ''),
+                as: tool === 'document_save_as',
+              },
+              ctx,
+              signal,
+            ),
+          )
+        case 'document_export':
+          return text(
+            await exportToPath(
+              live,
+              {
+                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
+                ...(typeof args.format === 'string' ? { format: args.format } : {}),
+                ...(typeof args.path === 'string' ? { path: args.path } : {}),
+              },
+              ctx,
+              signal,
+            ),
+          )
+      }
+      const reply = await live.call(tool, args, signal)
+      return reply.ok ? text(reply.value) : failure({ code: reply.code, message: reply.message })
+    } catch (error) {
+      return errorResult(error)
+    }
+  }
+
+  server.registerTool(
+    'live_pages',
+    {
+      description:
+        'List the GladOffice apps running on this computer (browser tabs through the extension, the desktop app) and their open pages, without asking the user. Then live_connect.',
+      inputSchema: { app: APP },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args) => {
+      try {
+        const status = await liveStatus(ctx.env, args.app)
+        return text({
+          ...status,
+          connected:
+            session && !session.closed
+              ? { app: session.app, pageId: session.pageId ?? null, client: clientName() }
+              : null,
+        })
+      } catch (error) {
+        return errorResult(error)
+      }
+    },
+  )
+
+  server.registerTool(
+    'live_connect',
+    {
+      description:
+        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (tabs, open, save, export, undo) and each tab's own tools through live_tab_inspect and live_tab_execute.",
+      inputSchema: {
+        app: APP,
+        pageId: z
+          .string()
+          .optional()
+          .describe('A page id from live_pages (default: the last focused tab)'),
+      },
+      annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    async (args) => {
+      try {
+        const { session: live, tools } = await connect({
+          ...(args.app ? { app: args.app } : {}),
+          ...(args.pageId ? { pageId: args.pageId } : {}),
+        })
+        return text({
+          app: live.app,
+          pageId: live.pageId ?? null,
+          tools: tools.map((tool) => `live_${tool.name}`),
+        })
+      } catch (error) {
+        return errorResult(error)
+      }
+    },
+  )
+}
