@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
+import { CELL_STYLE_PRESETS } from './cell-styles'
 import {
   columnIndex,
   columnLabel,
@@ -205,6 +208,13 @@ const copyRangeSchema = z.object({
   /** matched against the cell's value as text, trimmed, case-insensitive;
    * capped at the cell text limit so any real cell value is a legal filter */
   filterValues: z.array(z.string().trim().min(1).max(32_767)).min(1).max(100).optional(),
+  /** Paste Special: what lands on the target. 'all' (default) pastes values,
+   * formulas and formats; 'values' pastes computed values only; 'formulas'
+   * pastes formulas and constants; 'formats' pastes cell formats only. The
+   * last three keep what the target has of the rest. */
+  paste: z.enum(['all', 'values', 'formulas', 'formats']).optional(),
+  /** Paste Special › Transpose: source rows become target columns */
+  transpose: z.boolean().optional(),
 })
 
 // Freezes formulas into their current computed values (Excel's copy →
@@ -353,12 +363,13 @@ const editShapeSchema = z.object({
   anchorCell: cellAddressSchema.optional(),
 })
 
-// Inserts an image (PNG/JPEG/GIF): a local file (≤20MB) the user pointed at,
-// or an https URL from image_search / generate_image.
+// Inserts an image (PNG/JPEG/GIF, ≤20MB): in the editor's dock a picture
+// attached to the message ("attachment:<index>"); headless a local file the
+// user pointed at, or an https URL.
 const addImageSchema = z.object({
   op: z.literal('add_image'),
   sheetId: z.string().min(1),
-  /** absolute path on this machine (~/ allowed) or an http(s) image URL */
+  /** "attachment:<index>" in the dock; headless an absolute path (~/ allowed) or an http(s) URL */
   path: z.string().min(1).max(2048),
   anchorCell: cellAddressSchema,
 })
@@ -556,6 +567,25 @@ const addPivotSchema = z.object({
     .regex(/^[\p{L}_\\][\p{L}\p{N}_.\\ ]{0,254}$/u)
     .optional(),
 })
+
+// Edit PivotTable: new row, column and value fields, groupings and filters
+// for an existing pivot (cell is any cell of its output, on sheetId) over its
+// own source; the output is recomputed where the pivot starts. A pivot that
+// already has report filters, calculated fields, groupings or filters cannot
+// be edited yet.
+const editPivotSchema = addPivotSchema
+  .omit({
+    op: true,
+    sourceRange: true,
+    targetSheetId: true,
+    pageFields: true,
+    name: true,
+    targetCell: true,
+  })
+  .extend({
+    op: z.literal('edit_pivot'),
+    cell: cellAddressSchema,
+  })
 
 const setRowsHiddenSchema = z
   .object({
@@ -996,6 +1026,160 @@ const findReplaceSchema = z.object({
   wholeCell: z.boolean().optional(),
 })
 
+// Data › Remove Duplicates: keeps the first occurrence of each row of the
+// range (text compared case-insensitively), moves the kept rows up and clears
+// the rows left over. Values move with their type, formats stay in place, and
+// a formula in a moved row lands as its computed value.
+const removeDuplicatesSchema = z.object({
+  op: z.literal('remove_duplicates'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  /** the first row holds headers: it stays and is never compared */
+  hasHeader: z.boolean().optional(),
+  /** column letters inside the range that decide a duplicate; default: all */
+  columns: z.array(columnLabelSchema).min(1).max(100).optional(),
+})
+
+// Data › Text to Columns: splits one column's text at a delimiter into the
+// cells to its right (they are overwritten); a blank cell, or text without
+// the delimiter, stays as it is. Numeric fields land as numbers.
+const textToColumnsSchema = z.object({
+  op: z.literal('text_to_columns'),
+  sheetId: z.string().min(1),
+  /** one column, e.g. "A2:A200" */
+  range: cellRangeSchema,
+  delimiter: z.enum(['comma', 'semicolon', 'space', 'tab', 'custom']),
+  /** the one character to split at, with delimiter "custom" */
+  custom: z.string().length(1).optional(),
+  /** consecutive delimiters count as one */
+  treatConsecutiveAsOne: z.boolean().optional(),
+})
+
+// Home › Insert Cells / Delete Cells with a shift: the neighbours of the range
+// move right or down to make room, or left or up to close the gap; formulas
+// that point at moved cells follow them.
+const insertCellsSchema = z.object({
+  op: z.literal('insert_cells'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  shift: z.enum(['right', 'down']),
+})
+
+const deleteCellsSchema = z.object({
+  op: z.literal('delete_cells'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  shift: z.enum(['left', 'up']),
+})
+
+// Data › Outline: group (outline level +1) or ungroup (-1) rows/columns, or
+// hide/show a group's detail (the summary row/column is the one right after
+// the span, and is marked collapsed or expanded).
+const outlineActionSchema = z.enum(['group', 'ungroup', 'hide_detail', 'show_detail'])
+
+const groupRowsSchema = z
+  .object({
+    op: z.literal('group_rows'),
+    sheetId: z.string().min(1),
+    /** 1-based first row of the span */
+    row: rowStartSchema,
+    count: z.number().int().min(1).max(100_000),
+    /** default "group" */
+    action: outlineActionSchema.optional(),
+  })
+  .refine(rowSpanFits, ROW_SPAN_ERROR)
+
+const groupColsSchema = z.object({
+  op: z.literal('group_cols'),
+  sheetId: z.string().min(1),
+  column: columnLabelSchema,
+  count: z.number().int().min(1).max(16_384),
+  action: outlineActionSchema.optional(),
+})
+
+// Data › Subtotal: range's first row holds headers; at each change of the
+// groupBy column's value a total row is inserted below the group ("<label>
+// Total" plus a SUBTOTAL formula per column), then a Grand Total row.
+const subtotalSchema = z.object({
+  op: z.literal('subtotal'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  /** column letter inside range whose value changes start a new group */
+  groupBy: columnLabelSchema,
+  /** column letters inside range that get a SUBTOTAL formula */
+  columns: z.array(columnLabelSchema).min(1).max(50),
+  function: z.enum(['sum', 'count', 'average']),
+})
+
+// Review › Protect Workbook: locks the workbook structure (sheets cannot be
+// added, deleted, moved, renamed or hidden). No password is written; a
+// structure protected with a password cannot be changed.
+const protectWorkbookSchema = z.object({
+  op: z.literal('protect_workbook'),
+  protected: z.boolean(),
+})
+
+// Review › Allow Edit Ranges: replaces the sheet's list of ranges people may
+// edit while the sheet is protected (protect_sheet). [] removes them all.
+const setAllowEditRangesSchema = z.object({
+  op: z.literal('set_allow_edit_ranges'),
+  sheetId: z.string().min(1),
+  ranges: z
+    .array(z.object({ name: z.string().trim().min(1).max(255), range: cellRangeSchema }).strict())
+    .max(64),
+})
+
+// Home › Cell Styles: one of the gallery's built-in named styles, applied as
+// its format patches (the same as format_range).
+const applyCellStyleSchema = z.object({
+  op: z.literal('apply_cell_style'),
+  sheetId: z.string().min(1),
+  range: cellRangeSchema,
+  style: z.enum(Object.keys(CELL_STYLE_PRESETS) as [string, ...string[]]),
+})
+
+// The sheet's tab color; null removes it.
+const setTabColorSchema = z.object({
+  op: z.literal('set_tab_color'),
+  sheetId: z.string().min(1),
+  color: hexColorSchema.nullable(),
+})
+
+// Page Layout › Themes: a theme preset (its colors and fonts), or a Theme
+// Colors / Theme Fonts scheme on its own; ids are the editor's (see the
+// guide). Cells using theme colors and fonts follow.
+const themeIdSchema = z.string().regex(/^[a-z0-9-]{1,32}$/)
+const setThemeSchema = z.object({
+  op: z.literal('set_theme'),
+  theme: themeIdSchema.optional(),
+  colors: themeIdSchema.optional(),
+  fonts: themeIdSchema.optional(),
+})
+
+// Formulas › Calculation Options: automatic, or manual (formulas recalculate
+// only on calculate). Editor state for this session, not saved in the file.
+const setCalculationModeSchema = z.object({
+  op: z.literal('set_calculation_mode'),
+  mode: z.enum(['automatic', 'manual']),
+})
+
+// Formulas › Calculate Now (the whole workbook), or Calculate Sheet with sheetId.
+const calculateSchema = z.object({
+  op: z.literal('calculate'),
+  sheetId: z.string().min(1).optional(),
+})
+
+// Data › What-If Analysis › Goal Seek: changes byCell (a number or empty)
+// until the formula in setCell reaches toValue (within 0.001, at most 100
+// steps); without a solution byCell keeps its value.
+const goalSeekSchema = z.object({
+  op: z.literal('goal_seek'),
+  sheetId: z.string().min(1),
+  setCell: cellAddressSchema,
+  toValue: z.number().finite(),
+  byCell: cellAddressSchema,
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1022,6 +1206,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   deleteTableRowSchema,
   deleteTableColumnSchema,
   addPivotSchema,
+  editPivotSchema,
   setRowsHiddenSchema,
   setColsHiddenSchema,
   setHyperlinkSchema,
@@ -1052,6 +1237,21 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   deleteTableSchema,
   findReplaceSchema,
   addSparklineSchema,
+  removeDuplicatesSchema,
+  textToColumnsSchema,
+  insertCellsSchema,
+  deleteCellsSchema,
+  groupRowsSchema,
+  groupColsSchema,
+  subtotalSchema,
+  protectWorkbookSchema,
+  setAllowEditRangesSchema,
+  applyCellStyleSchema,
+  setTabColorSchema,
+  setThemeSchema,
+  setCalculationModeSchema,
+  calculateSchema,
+  goalSeekSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1126,6 +1326,9 @@ export type StructuralOperation =
   | z.infer<typeof duplicateSheetSchema>
   | z.infer<typeof setSheetHiddenSchema>
   | z.infer<typeof moveSheetSchema>
+  | z.infer<typeof insertCellsSchema>
+  | z.infer<typeof deleteCellsSchema>
+  | z.infer<typeof subtotalSchema>
 export type EditChartOperation = z.infer<typeof editChartSchema>
 export type AddChartOperation = z.infer<typeof addChartSchema>
 export type AddShapeOperation = z.infer<typeof addShapeSchema>
@@ -1137,6 +1340,7 @@ export type AddTableColumnOperation = z.infer<typeof addTableColumnSchema>
 export type DeleteTableRowOperation = z.infer<typeof deleteTableRowSchema>
 export type DeleteTableColumnOperation = z.infer<typeof deleteTableColumnSchema>
 export type AddPivotOperation = z.infer<typeof addPivotSchema>
+export type EditPivotOperation = z.infer<typeof editPivotSchema>
 export type SetHyperlinkOperation = z.infer<typeof setHyperlinkSchema>
 export type AddConditionalFormatOperation = z.infer<typeof addConditionalFormatSchema>
 export type SetDataValidationOperation = z.infer<typeof setDataValidationSchema>
@@ -1160,6 +1364,7 @@ export type LayoutOperation =
   | DeleteTableRowOperation
   | DeleteTableColumnOperation
   | AddPivotOperation
+  | EditPivotOperation
   | z.infer<typeof setRowsHiddenSchema>
   | z.infer<typeof setColsHiddenSchema>
   | SetHyperlinkOperation
@@ -1179,6 +1384,14 @@ export type LayoutOperation =
   | DeleteVisualOperation
   | DeleteTableOperation
   | AddSparklineOperation
+  | z.infer<typeof groupRowsSchema>
+  | z.infer<typeof groupColsSchema>
+  | z.infer<typeof protectWorkbookSchema>
+  | z.infer<typeof setAllowEditRangesSchema>
+  | z.infer<typeof setTabColorSchema>
+  | z.infer<typeof setThemeSchema>
+  | z.infer<typeof setCalculationModeSchema>
+  | z.infer<typeof calculateSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1186,6 +1399,9 @@ export type FindReplaceOperation = z.infer<typeof findReplaceSchema>
 export type CopyRangeOperation = z.infer<typeof copyRangeSchema>
 export type ConvertToValuesOperation = z.infer<typeof convertToValuesSchema>
 export type SortRangeOperation = z.infer<typeof sortRangeSchema>
+export type RemoveDuplicatesOperation = z.infer<typeof removeDuplicatesSchema>
+export type TextToColumnsOperation = z.infer<typeof textToColumnsSchema>
+export type GoalSeekOperation = z.infer<typeof goalSeekSchema>
 export type CellContentOperation = SetCellOperation | SetFormulaOperation | ClearCellOperation
 /** what range ops expand into; the only shapes executors have to handle.
  * fill_range, copy_range, convert_to_values, and large clear_range /
@@ -1201,6 +1417,9 @@ export type PrimitiveOperation =
   | ClearRangeOperation
   | FindReplaceOperation
   | SortRangeOperation
+  | RemoveDuplicatesOperation
+  | TextToColumnsOperation
+  | GoalSeekOperation
   | LayoutOperation
   | StructuralOperation
   | z.infer<typeof renameSheetSchema>
@@ -1215,6 +1434,9 @@ const STRUCTURAL_OPS = new Set([
   'duplicate_sheet',
   'set_sheet_hidden',
   'move_sheet',
+  'insert_cells',
+  'delete_cells',
+  'subtotal',
 ])
 const LAYOUT_OPS = new Set([
   'merge_cells',
@@ -1228,6 +1450,7 @@ const LAYOUT_OPS = new Set([
   'add_image',
   'add_table',
   'add_pivot',
+  'edit_pivot',
   'add_table_row',
   'add_table_column',
   'delete_table_row',
@@ -1251,6 +1474,14 @@ const LAYOUT_OPS = new Set([
   'delete_visual',
   'delete_table',
   'add_sparkline',
+  'group_rows',
+  'group_cols',
+  'protect_workbook',
+  'set_allow_edit_ranges',
+  'set_tab_color',
+  'set_theme',
+  'set_calculation_mode',
+  'calculate',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -1267,6 +1498,10 @@ const CELL_CONTENT_OPS = new Set([
   'format_range',
   'sort_range',
   'find_replace',
+  'remove_duplicates',
+  'text_to_columns',
+  'apply_cell_style',
+  'goal_seek',
   ...LAYOUT_OPS,
 ])
 
@@ -1372,14 +1607,28 @@ export function copyTargetBounds(operation: CopyRangeOperation): {
   const source = parseRange(operation.source)
   const target = parseRange(operation.target)
   if (rangeCellCount(target) === 1) {
+    const rows = source.endRow - source.startRow
+    const columns = source.endColumn - source.startColumn
     return {
       startRow: target.startRow,
-      endRow: target.startRow + (source.endRow - source.startRow),
+      endRow: target.startRow + (operation.transpose ? columns : rows),
       startColumn: target.startColumn,
-      endColumn: target.startColumn + (source.endColumn - source.startColumn),
+      endColumn: target.startColumn + (operation.transpose ? rows : columns),
     }
   }
   return target
+}
+
+/** The source cell a copy_range writes to the target cell `offset` rows and
+ * columns from its top-left corner (swapped by transpose). */
+export function copySourceOffset(
+  operation: Pick<CopyRangeOperation, 'transpose'>,
+  rowOffset: number,
+  columnOffset: number,
+): { row: number; column: number } {
+  return operation.transpose
+    ? { row: columnOffset, column: rowOffset }
+    : { row: rowOffset, column: columnOffset }
 }
 
 /** The text a copy_range filter compares a cell against: trimmed and
@@ -1427,13 +1676,23 @@ function validateCopyRange(operation: CopyRangeOperation): void {
   }
   const rawTarget = parseRange(operation.target)
   const target = copyTargetBounds(operation)
+  const rows = source.endRow - source.startRow
+  const columns = source.endColumn - source.startColumn
   if (
     rangeCellCount(rawTarget) !== 1 &&
-    (target.endRow - target.startRow !== source.endRow - source.startRow ||
-      target.endColumn - target.startColumn !== source.endColumn - source.startColumn)
+    (target.endRow - target.startRow !== (operation.transpose ? columns : rows) ||
+      target.endColumn - target.startColumn !== (operation.transpose ? rows : columns))
   ) {
     throw new Error(
-      `copy_range target ${operation.target} does not match the source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}.`,
+      `copy_range target ${operation.target} does not match the ${operation.transpose ? 'transposed ' : ''}source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}${operation.transpose ? ' with rows and columns swapped' : ''}.`,
+    )
+  }
+  if (
+    operation.filterColumn !== undefined &&
+    (operation.transpose || operation.paste === 'formats')
+  ) {
+    throw new Error(
+      'A filtered copy_range extracts rows as values — it cannot transpose or paste formats; copy the extracted rows in a second operation.',
     )
   }
   const sameSheet =
@@ -1536,7 +1795,11 @@ export function copyOpLabel(op: CopyRangeOperation): string {
   const filter = op.filterColumn
     ? ` (rows where ${op.filterColumn} matches: ${(op.filterValues ?? []).join(', ')})`
     : ''
-  return `Copy ${op.source} → ${op.target}${filter}`
+  const special = [
+    op.paste && op.paste !== 'all' ? `${op.paste} only` : '',
+    op.transpose ? 'transposed' : '',
+  ].filter(Boolean)
+  return `Copy ${op.source} → ${op.target}${filter}${special.length ? ` (${special.join(', ')})` : ''}`
 }
 
 export function convertToValuesOpLabel(op: ConvertToValuesOperation): string {
@@ -1549,6 +1812,20 @@ export function clearRangeOpLabel(op: ClearRangeOperation): string {
 
 export function findReplaceOpLabel(op: FindReplaceOperation): string {
   return `Replace "${op.find}" → "${op.replace}" in ${op.range}`
+}
+
+export function removeDuplicatesOpLabel(op: RemoveDuplicatesOperation): string {
+  const columns = op.columns ? ` comparing ${op.columns.join(', ')}` : ''
+  return `Remove duplicate rows in ${op.range}${columns}${op.hasHeader ? ' (header kept)' : ''}`
+}
+
+export function goalSeekOpLabel(op: GoalSeekOperation): string {
+  return `Goal seek ${op.setCell} = ${op.toValue} by changing ${op.byCell}`
+}
+
+export function textToColumnsOpLabel(op: TextToColumnsOperation): string {
+  const at = op.delimiter === 'custom' ? `"${op.custom ?? ''}"` : op.delimiter
+  return `Split ${op.range} into columns at ${at}`
 }
 
 export function sortOpLabel(op: SortRangeOperation): string {
@@ -1628,6 +1905,87 @@ function setRangeOrigin(operation: SetRangeOperation): { startRow: number; start
     }
   }
   return bounds
+}
+
+/// add_pivot / edit_pivot layout guards; returns rowFields as an array.
+function pivotLayoutRowFields(
+  operation: Pick<
+    AddPivotOperation,
+    'rowFields' | 'columnField' | 'values' | 'groupings' | 'filters'
+  > & {
+    pageFields?: readonly string[] | undefined
+  },
+): string[] {
+  const columnFieldsArray =
+    operation.columnField === undefined
+      ? []
+      : Array.isArray(operation.columnField)
+        ? operation.columnField
+        : [operation.columnField]
+  if (columnFieldsArray.length > 0 && operation.values.length !== 1) {
+    throw new Error('With a columnField the pivot supports exactly one values entry.')
+  }
+  if (new Set(columnFieldsArray).size !== columnFieldsArray.length) {
+    throw new Error('columnField must not repeat a field.')
+  }
+  const rowFieldsArray = Array.isArray(operation.rowFields)
+    ? operation.rowFields
+    : [operation.rowFields]
+  if (new Set(rowFieldsArray).size !== rowFieldsArray.length) {
+    throw new Error('rowFields must not repeat a field.')
+  }
+  if (columnFieldsArray.some((field) => rowFieldsArray.includes(field))) {
+    throw new Error('A field cannot be both a row and a column dimension.')
+  }
+  const allDimensionFields = [
+    ...rowFieldsArray,
+    ...columnFieldsArray,
+    ...(operation.pageFields ?? []),
+  ]
+  if (operation.values.some((value) => allDimensionFields.includes(value.field))) {
+    throw new Error('A values field cannot also be a row, column, or page filter field.')
+  }
+  // Calculated fields always aggregate with SUM (the formula operates on each
+  // referenced field's in-group sum).
+  if (operation.values.some((value) => value.formula !== undefined && value.agg !== 'sum')) {
+    throw new Error('A calculated field must use agg "sum".')
+  }
+  // Grouping may only target row/column dimension fields, with at most one
+  // rule per field.
+  const axisFields = [...rowFieldsArray, ...columnFieldsArray]
+  const groupedFields = (operation.groupings ?? []).map((grouping) => grouping.field)
+  if (groupedFields.some((field) => !axisFields.includes(field))) {
+    throw new Error('A grouping field must be a row or column dimension field.')
+  }
+  if (new Set(groupedFields).size !== groupedFields.length) {
+    throw new Error('A field can only have one grouping rule.')
+  }
+  // Filters may only target row/column dimension fields, at most one per
+  // field; value-filter params must be complete for the op, and the
+  // referenced values entry must exist.
+  const filteredFields = (operation.filters ?? []).map((filter) => filter.field)
+  if (filteredFields.some((field) => !axisFields.includes(field))) {
+    throw new Error('A filter field must be a row or column dimension field.')
+  }
+  if (new Set(filteredFields).size !== filteredFields.length) {
+    throw new Error('A field can only have one filter.')
+  }
+  for (const filter of operation.filters ?? []) {
+    if (filter.kind !== 'value') continue
+    if (filter.valueIndex >= operation.values.length) {
+      throw new Error(`Filter valueIndex ${filter.valueIndex} is out of range.`)
+    }
+    if (filter.op === 'top' && filter.count === undefined) {
+      throw new Error('A top-N value filter needs "count".')
+    }
+    if (filter.op === 'greaterThan' && filter.from === undefined) {
+      throw new Error('A greaterThan value filter needs "from".')
+    }
+    if (filter.op === 'between' && (filter.from === undefined || filter.to === undefined)) {
+      throw new Error('A between value filter needs "from" and "to".')
+    }
+  }
+  return rowFieldsArray
 }
 
 /// Expands set_range/clear_range into per-cell primitives so the preview,
@@ -1800,81 +2158,97 @@ export function expandToPrimitiveOps(
           expectedValue: change.expectedValue,
         })
       }
-    } else if (operation.op === 'add_pivot') {
-      const columnFieldsArray =
-        operation.columnField === undefined
-          ? []
-          : Array.isArray(operation.columnField)
-            ? operation.columnField
-            : [operation.columnField]
-      if (columnFieldsArray.length > 0 && operation.values.length !== 1) {
-        throw new Error('With a columnField the pivot supports exactly one values entry.')
+    } else if (operation.op === 'remove_duplicates') {
+      // Range-level like a large sort: the executor reads the block from the
+      // grid, keeps the first of each row and rewrites only rows that move.
+      const bounds = parseRange(operation.range)
+      if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `remove_duplicates covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells — use a smaller range.`,
+        )
       }
-      if (new Set(columnFieldsArray).size !== columnFieldsArray.length) {
-        throw new Error('columnField must not repeat a field.')
+      if (bounds.endRow - bounds.startRow + 1 < (operation.hasHeader ? 3 : 2)) {
+        throw new Error('remove_duplicates needs at least two data rows.')
       }
-      const rowFieldsArray = Array.isArray(operation.rowFields)
-        ? operation.rowFields
-        : [operation.rowFields]
-      if (new Set(rowFieldsArray).size !== rowFieldsArray.length) {
-        throw new Error('rowFields must not repeat a field.')
-      }
-      if (columnFieldsArray.some((field) => rowFieldsArray.includes(field))) {
-        throw new Error('A field cannot be both a row and a column dimension.')
-      }
-      const allDimensionFields = [
-        ...rowFieldsArray,
-        ...columnFieldsArray,
-        ...(operation.pageFields ?? []),
-      ]
-      if (operation.values.some((value) => allDimensionFields.includes(value.field))) {
-        throw new Error('A values field cannot also be a row, column, or page filter field.')
-      }
-      // Calculated fields always aggregate with SUM (the formula operates on each
-      // referenced field's in-group sum).
-      if (operation.values.some((value) => value.formula !== undefined && value.agg !== 'sum')) {
-        throw new Error('A calculated field must use agg "sum".')
-      }
-      // Grouping may only target row/column dimension fields, with at most one
-      // rule per field.
-      const axisFields = [...rowFieldsArray, ...columnFieldsArray]
-      const groupedFields = (operation.groupings ?? []).map((grouping) => grouping.field)
-      if (groupedFields.some((field) => !axisFields.includes(field))) {
-        throw new Error('A grouping field must be a row or column dimension field.')
-      }
-      if (new Set(groupedFields).size !== groupedFields.length) {
-        throw new Error('A field can only have one grouping rule.')
-      }
-      // Filters may only target row/column dimension fields, at most one per
-      // field; value-filter params must be complete for the op, and the
-      // referenced values entry must exist.
-      const filteredFields = (operation.filters ?? []).map((filter) => filter.field)
-      if (filteredFields.some((field) => !axisFields.includes(field))) {
-        throw new Error('A filter field must be a row or column dimension field.')
-      }
-      if (new Set(filteredFields).size !== filteredFields.length) {
-        throw new Error('A field can only have one filter.')
-      }
-      for (const filter of operation.filters ?? []) {
-        if (filter.kind !== 'value') continue
-        if (filter.valueIndex >= operation.values.length) {
-          throw new Error(`Filter valueIndex ${filter.valueIndex} is out of range.`)
-        }
-        if (filter.op === 'top' && filter.count === undefined) {
-          throw new Error('A top-N value filter needs "count".')
-        }
-        if (filter.op === 'greaterThan' && filter.from === undefined) {
-          throw new Error('A greaterThan value filter needs "from".')
-        }
-        if (filter.op === 'between' && (filter.from === undefined || filter.to === undefined)) {
-          throw new Error('A between value filter needs "from" and "to".')
-        }
-      }
-      // Normalize rowFields → always array for downstream consumers
-      expanded.push({
-        ...operation,
-        rowFields: rowFieldsArray,
+      const outside = (operation.columns ?? []).filter((label) => {
+        const column = columnIndex(label)
+        return column < bounds.startColumn || column > bounds.endColumn
       })
+      if (outside.length > 0) {
+        throw new Error(
+          `remove_duplicates columns ${outside.join(', ')} lie outside the range ${operation.range}.`,
+        )
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'text_to_columns') {
+      const bounds = parseRange(operation.range)
+      if (bounds.startColumn !== bounds.endColumn) {
+        throw new Error('text_to_columns splits one column — give a range like "A2:A200".')
+      }
+      if ((operation.delimiter === 'custom') !== (operation.custom !== undefined)) {
+        throw new Error(
+          'text_to_columns takes custom (one character) exactly when delimiter is "custom".',
+        )
+      }
+      if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `text_to_columns covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells — split it in several ranges.`,
+        )
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'apply_cell_style') {
+      // Expands to the gallery's format patches, applied in order like the
+      // ribbon does (per-edge borders need separate patches).
+      if (rangeCellCount(parseRange(operation.range)) > MAX_RANGE_OP_CELLS) {
+        throw new Error(
+          `apply_cell_style covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells.`,
+        )
+      }
+      for (const format of CELL_STYLE_PRESETS[operation.style] ?? []) {
+        expanded.push({
+          op: 'format_range',
+          sheetId: operation.sheetId,
+          range: operation.range,
+          format: { ...format },
+        })
+      }
+    } else if (operation.op === 'goal_seek') {
+      if (operation.setCell === operation.byCell) {
+        throw new Error('goal_seek setCell and byCell must be different cells.')
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'set_theme') {
+      if (!operation.theme && !operation.colors && !operation.fonts) {
+        throw new Error('set_theme needs theme, colors or fonts.')
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'set_allow_edit_ranges') {
+      const names = operation.ranges.map((entry) => entry.name)
+      if (new Set(names).size !== names.length) {
+        throw new Error('set_allow_edit_ranges names must be unique.')
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'subtotal') {
+      const bounds = parseRange(operation.range)
+      const outside = [operation.groupBy, ...operation.columns].filter((label) => {
+        const column = columnIndex(label)
+        return column < bounds.startColumn || column > bounds.endColumn
+      })
+      if (outside.length > 0) {
+        throw new Error(
+          `subtotal columns ${outside.join(', ')} lie outside the range ${operation.range}.`,
+        )
+      }
+      if (operation.columns.includes(operation.groupBy)) {
+        throw new Error('subtotal groupBy cannot also be one of the subtotalled columns.')
+      }
+      if (bounds.endRow === bounds.startRow) {
+        throw new Error('subtotal needs a header row and at least one data row.')
+      }
+      expanded.push(operation)
+    } else if (operation.op === 'add_pivot' || operation.op === 'edit_pivot') {
+      // Normalize rowFields → always array for downstream consumers
+      expanded.push({ ...operation, rowFields: pivotLayoutRowFields(operation) })
     } else if (operation.op === 'edit_shape') {
       if (
         operation.text === undefined &&
@@ -2004,6 +2378,37 @@ export function formatOpLabel(op: FormatRangeOperation): string {
 
 export function layoutOpLabel(op: LayoutOperation): string {
   switch (op.op) {
+    case 'group_rows': {
+      const span = op.count === 1 ? `row ${op.row}` : `rows ${op.row}–${op.row + op.count - 1}`
+      return `${outlineActionLabel(op.action)} ${span}`
+    }
+    case 'group_cols': {
+      const span =
+        op.count === 1
+          ? `column ${op.column}`
+          : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
+      return `${outlineActionLabel(op.action)} ${span}`
+    }
+    case 'set_calculation_mode':
+      return `Calculation ${op.mode}`
+    case 'calculate':
+      return op.sheetId === undefined ? 'Calculate now' : `Calculate sheet ${op.sheetId}`
+    case 'set_theme':
+      return `Theme ${[
+        op.theme && `preset ${op.theme}`,
+        op.colors && `colors ${op.colors}`,
+        op.fonts && `fonts ${op.fonts}`,
+      ]
+        .filter(Boolean)
+        .join(', ')}`
+    case 'set_tab_color':
+      return op.color === null ? 'Remove tab color' : `Tab color ${op.color}`
+    case 'protect_workbook':
+      return op.protected ? 'Protect workbook structure' : 'Unprotect workbook structure'
+    case 'set_allow_edit_ranges':
+      return op.ranges.length === 0
+        ? 'Remove allow-edit ranges'
+        : `Allow edit ranges: ${op.ranges.map((entry) => `${entry.name} ${entry.range}`).join(', ')}`
     case 'delete_visual':
       return `Delete visual ${op.visualId}`
     case 'delete_table':
@@ -2088,6 +2493,20 @@ export function layoutOpLabel(op: LayoutOperation): string {
       return `Delete ${op.count ?? 1} row(s) from table ${op.tableName} at position ${op.row}`
     case 'delete_table_column':
       return `Delete ${op.count ?? 1} column(s) from table ${op.tableName} at position ${op.column}`
+    case 'edit_pivot': {
+      const rows = Array.isArray(op.rowFields) ? op.rowFields : [op.rowFields]
+      const columns =
+        op.columnField === undefined
+          ? []
+          : Array.isArray(op.columnField)
+            ? op.columnField
+            : [op.columnField]
+      return (
+        `Edit pivot at ${op.cell} (rows: ${rows.join(' > ')}` +
+        `${columns.length > 0 ? `, columns: ${columns.join(' > ')}` : ''}, ` +
+        `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')})`
+      )
+    }
     case 'add_pivot': {
       const rowFieldsArray = Array.isArray(op.rowFields) ? op.rowFields : [op.rowFields]
       const columnFieldsArray =
@@ -2179,6 +2598,19 @@ export function layoutOpLabel(op: LayoutOperation): string {
   }
 }
 
+function outlineActionLabel(action: z.infer<typeof outlineActionSchema> | undefined): string {
+  switch (action ?? 'group') {
+    case 'group':
+      return 'Group'
+    case 'ungroup':
+      return 'Ungroup'
+    case 'hide_detail':
+      return 'Hide detail of'
+    case 'show_detail':
+      return 'Show detail of'
+  }
+}
+
 function cfRuleLabel(rule: CfRule): string {
   switch (rule.kind) {
     case 'number':
@@ -2245,5 +2677,11 @@ export function structuralOpLabel(op: StructuralOperation): string {
       return `${op.hidden ? 'Hide' : 'Unhide'} sheet ${op.sheetId}`
     case 'move_sheet':
       return `Move sheet ${op.sheetId} to position ${op.position}`
+    case 'insert_cells':
+      return `Insert cells ${op.range}, shifting cells ${op.shift}`
+    case 'delete_cells':
+      return `Delete cells ${op.range}, shifting cells ${op.shift}`
+    case 'subtotal':
+      return `Subtotal ${op.range}: ${op.function} of ${op.columns.join(', ')} at each change in ${op.groupBy}`
   }
 }

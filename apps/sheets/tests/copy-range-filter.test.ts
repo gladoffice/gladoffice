@@ -243,6 +243,55 @@ describe('filtered copy_range on the demo workbook', () => {
   })
 })
 
+describe('Paste Special copy_range on the demo workbook', () => {
+  const adapter = () =>
+    new InMemoryWorkbookAdapter({
+      revision: 0,
+      sheets: [
+        {
+          id: 'sheet-1',
+          name: 'Sheet1',
+          cells: {
+            A1: { value: 1 },
+            B1: { value: 2 },
+            A2: { value: 'x' },
+            B2: { value: 10, formula: '=A1*10' },
+          },
+        },
+      ],
+    })
+  const plan = (operation: Record<string, unknown>) =>
+    adapter().plan({
+      dslVersion: 1,
+      transactionId: 't',
+      baseRevision: 0,
+      summary: 'paste',
+      operations: [{ op: 'copy_range', sheetId: 'sheet-1', source: 'A1:B2', ...operation }],
+    })
+
+  it('transposes rows into columns and shifts each formula by its own offset', () => {
+    const written = new Map(
+      plan({ target: 'D1', transpose: true }).cellChanges.map((c) => [c.address, c.after]),
+    )
+    expect(written.get('D1')).toEqual({ value: 1 })
+    expect(written.get('E1')).toEqual({ value: 'x' })
+    expect(written.get('D2')).toEqual({ value: 2 })
+    // B2 lands on E2, three columns right: =A1*10 becomes =D1*10
+    expect(written.get('E2')).toEqual({ value: null, formula: '=D1*10' })
+  })
+
+  it("refuses paste 'formats' and paste 'values' over formulas", () => {
+    expect(() => plan({ target: 'D1', paste: 'formats' })).toThrow('needs a workbook opened')
+    expect(() => plan({ target: 'D1', paste: 'values' })).toThrow('convert_to_values')
+  })
+
+  it('rejects a filtered copy that transposes', () => {
+    expect(() =>
+      plan({ target: 'D1', transpose: true, filterColumn: 'A', filterValues: ['x'] }),
+    ).toThrow('cannot transpose')
+  })
+})
+
 describe('add_sheet rows/columns', () => {
   it('parses the optional grid size', () => {
     expect(

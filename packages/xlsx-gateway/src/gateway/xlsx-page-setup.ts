@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Page Layout writer: merges the user's session changes into the worksheet's
 /// `<printOptions>`, `<pageMargins>`, `<pageSetup>` (and `sheetView` display
 /// attributes), and maintains the sheet-scoped `_xlnm.Print_Area` defined
@@ -44,6 +46,8 @@ export interface SheetPageSetupState {
   /// Presence replaces the sheet's break set; [] clears all manual breaks.
   readonly rowBreaks?: readonly number[] | undefined
   readonly colBreaks?: readonly number[] | undefined
+  /// Sheet tab color "#RRGGBB" (`<sheetPr><tabColor>`), or null to remove it.
+  readonly tabColor?: string | null | undefined
 }
 
 /// Inches, using the standard margin presets.
@@ -145,6 +149,26 @@ function setFitToPage(xml: string, enabled: boolean): string {
   if (!worksheetOpen) throw new PageSetupError('Worksheet has no root element.')
   const at = worksheetOpen.index + worksheetOpen[0].length
   return `${xml.slice(0, at)}<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${xml.slice(at)}`
+}
+
+/// The tab color is `<sheetPr><tabColor rgb="FFRRGGBB"/>`, sheetPr's first
+/// child (before outlinePr and pageSetUpPr).
+function setTabColor(xml: string, color: string | null): string {
+  const element = color === null ? '' : `<tabColor rgb="FF${color.slice(1).toUpperCase()}"/>`
+  const existing = /<tabColor\b[^>]*\/>|<tabColor\b[^>]*>[\s\S]*?<\/tabColor>/.exec(xml)
+  if (existing) return xml.replace(existing[0], element)
+  if (color === null) return xml
+  const sheetPr = /<sheetPr\b[^>]*(\/?)>/.exec(xml)
+  if (sheetPr) {
+    if (sheetPr[1] === '/')
+      return xml.replace(sheetPr[0], `${sheetPr[0].slice(0, -2)}>${element}</sheetPr>`)
+    const at = sheetPr.index + sheetPr[0].length
+    return `${xml.slice(0, at)}${element}${xml.slice(at)}`
+  }
+  const worksheetOpen = /<worksheet\b[^>]*>/.exec(xml)
+  if (!worksheetOpen) throw new PageSetupError('Worksheet has no root element.')
+  const at = worksheetOpen.index + worksheetOpen[0].length
+  return `${xml.slice(0, at)}<sheetPr>${element}</sheetPr>${xml.slice(at)}`
 }
 
 function setSheetViewAttr(xml: string, name: string, value: string | null): string {
@@ -425,6 +449,9 @@ export function applyPageSetupState(worksheetXml: string, state: SheetPageSetupS
   }
   if (state.colBreaks !== undefined) {
     xml = setPageBreaks(xml, 'colBreaks', state.colBreaks, AFTER_COL_BREAKS)
+  }
+  if (state.tabColor !== undefined) {
+    xml = setTabColor(xml, state.tabColor)
   }
   return xml
 }

@@ -24,22 +24,22 @@ export interface GuideEntry {
 export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   writing: {
     description:
-      'Content writing: field definitions for set_cell/set_formula/set_range/clear_*, formula rules, share columns and value/unit conventions',
+      'Content writing: field definitions for set_cell/set_formula/set_range/clear_*, copy_range (incl. Paste Special values/formulas/formats/transpose), formula rules, share columns and value/unit conventions',
     content: writingGuide,
   },
   formatting: {
     description:
-      'Formatting: all format_range fields (incl. borders), number formats, table style rules (headers/alignment/total rows/financial palette)',
+      'Formatting: all format_range fields (incl. borders), number formats, gallery cell styles (apply_cell_style), workbook theme (set_theme), table style rules (headers/alignment/total rows/financial palette)',
     content: formattingGuide,
   },
   layout: {
     description:
-      'Sorting & layout: sort_range semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns',
+      'Sorting & layout: sort_range semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns, group/outline',
     content: layoutGuide,
   },
   structure: {
     description:
-      'Structural changes: row/column insert-delete, sheet add/delete/duplicate/move/hide, sheet protection, two-batch discipline, automatic formula reference rewriting and #REF!',
+      'Structural changes: row/column insert-delete, insert/delete cells with a shift, sheet add/delete/duplicate/move/hide/tab color, sheet and workbook protection, allow-edit ranges, two-batch discipline, automatic formula reference rewriting and #REF!',
     content: structureGuide,
   },
   charts: {
@@ -49,7 +49,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names',
+      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal, Goal Seek, calculation mode',
     content: dataGuide,
   },
   'financial-formatting': {
@@ -69,7 +69,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   pivot: {
     description:
-      'Pivot tables: add_pivot creates native PivotTables (real OOXML, recognized and refreshable in Excel) + refresh_pivot recomputes existing pivot tables',
+      'Pivot tables: add_pivot creates native PivotTables (real OOXML, recognized and refreshable in Excel), edit_pivot changes an existing pivot layout, refresh_pivot recomputes existing pivot tables',
     content: pivotGuide,
   },
   'shape-image': {

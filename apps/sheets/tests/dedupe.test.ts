@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dedupeRows } from '../src/renderer/dedupe'
+import { dedupeRows } from '@gladoffice/xlsx-gateway/domain/dedupe'
 
 describe('dedupeRows', () => {
   it('keeps the first occurrence and reports the removed count', () => {
@@ -41,5 +41,23 @@ describe('dedupeRows', () => {
     )
     expect(removed).toBe(1)
     expect(rows).toHaveLength(5)
+  })
+
+  it('compares only the key columns and reports the kept row indexes', () => {
+    const { rows, removed, kept } = dedupeRows(
+      [
+        ['a', 1],
+        ['a', 2],
+        ['b', 2],
+      ],
+      false,
+      [0],
+    )
+    expect(rows).toEqual([
+      ['a', 1],
+      ['b', 2],
+    ])
+    expect(removed).toBe(1)
+    expect(kept).toEqual([0, 2])
   })
 })

@@ -6,6 +6,8 @@
  * records. Extracted from App.tsx so ribbon actions can run the same ops the
  * AI proposes; every function receives its App-scope context explicitly.
  */
+import { ICommandService } from '@univerjs/core'
+import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { beginUndoBatch } from './undo-batch'
 import { nextSheetName } from './workbook-ops'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -19,6 +21,7 @@ import {
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import {
+  copySourceOffset,
   copyTargetBounds,
   filteredCopySourceRows,
   matchableCellText,
@@ -31,6 +34,25 @@ import type {
   StructuralChange,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { pushBulkFillUndo } from './bulk-fill-undo'
+import { removeDuplicateRows } from './remove-duplicates'
+import { applyOutline, insertSubtotals } from './data-tools-actions'
+import { setAllowEditRanges, setWorkbookStructureLock } from './protection-actions'
+import { applyWorkbookTheme, restyleForTheme } from './page-layout-actions'
+import {
+  calculateNow,
+  calculateSheet,
+  isManualCalculation,
+  setManualCalculation,
+} from './calc-options'
+import { solveGoalSeek, type GoalSeekResult } from './goal-seek'
+import { themeSchemes } from './themes'
+import type { StringKey } from './i18n/locale'
+import { cellsCommandId } from './insert-delete-cells'
+import {
+  SPLIT_TEXT_TO_COLUMNS_ID,
+  ensureTextToColumns,
+  type SplitTextToColumnsParams,
+} from './text-to-columns'
 import {
   journalCellContentAt,
   plainCellValue,
@@ -52,6 +74,7 @@ import type { PivotActionContext } from './pivot-actions'
 import { refreshPivotTables } from './pivot-actions'
 import {
   carryCopyFormulasPlan,
+  editPivotTarget,
   collectStreamedFormulaPrecedents,
   lazyGateFailure,
   streamedRefSheetList,
@@ -109,6 +132,8 @@ export interface LoadedImage {
   mediaType: string
   width: number
   height: number
+  /** the picture's file name, when it came from a file */
+  name?: string
 }
 
 /** App-scope refs/state the executors need; built fresh per apply by App. */
@@ -162,12 +187,96 @@ export interface ApplyPlanOptions {
   /** Ribbon/dialog caller: gate refusals show their localized string instead
    * of the model-facing reason. */
   userFacing?: boolean
+  /** add_image bytes the caller already holds (run attachments), by op path */
+  images?: ReadonlyMap<string, LoadedImage>
 }
 
 export function richCellText(cell: unknown): string | null {
   const stream = (cell as { p?: { body?: { dataStream?: unknown } } } | null | undefined)?.p?.body
     ?.dataStream
   return typeof stream === 'string' ? stream.replace(/\r\n$/, '').replace(/\r/g, '\n') : null
+}
+
+/** The DSL's outline actions as the ribbon's. */
+const OUTLINE_ACTIONS = {
+  group: 'group',
+  ungroup: 'ungroup',
+  hide_detail: 'hide-detail',
+  show_detail: 'show-detail',
+} as const
+
+/** Model-facing reasons for the Subtotal dialog's refusals. */
+const SUBTOTAL_REFUSALS: Partial<Record<StringKey, string>> = {
+  appSelectRangeWithHeader: 'subtotal needs a header row and at least one data row.',
+  appRangeNoDataRows: 'subtotal needs a header row and at least one data row.',
+  appSubtotalTooManyGroups: 'subtotal makes at most 200 groups — sort or narrow the range first.',
+}
+
+/** Model-facing reasons for the Goal Seek dialog's refusals. */
+function goalSeekReason(error: unknown, op: { setCell: string; byCell: string }): string {
+  const message = error instanceof Error ? error.message : ''
+  if (message === t('appGoalSeekNeedsFormula'))
+    return `goal_seek: ${op.setCell} must hold a formula.`
+  if (message === t('appGoalSeekByCellNotNumber'))
+    return `goal_seek: ${op.byCell} must hold a number or nothing (not a formula or text).`
+  if (message === t('appGoalSeekTargetNotNumber'))
+    return `goal_seek: the formula in ${op.setCell} does not give a number.`
+  return message || 'goal_seek failed.'
+}
+
+/** text_to_columns delimiters as Univer's SplitDelimiterEnum. */
+const SPLIT_DELIMITERS = {
+  tab: SplitDelimiterEnum.Tab,
+  comma: SplitDelimiterEnum.Comma,
+  semicolon: SplitDelimiterEnum.Semicolon,
+  space: SplitDelimiterEnum.Space,
+  custom: SplitDelimiterEnum.Custom,
+} as const
+
+/// Formula cells checked for results before values are read; above this the
+/// range is read as it is (a wait would rescan it every poll).
+const FORMULA_RESULT_WAIT_MAX_CELLS = 20_000
+const FORMULA_RESULT_WAIT_MS = 5_000
+
+/**
+ * A workbook just opened holds its formulas without results until the
+ * engine's first calculation lands (fully loaded mode recalculates instead of
+ * installing the file's cached values); reading results then would freeze
+ * blanks. Waits, bounded, until every formula cell of `bounds` has a result.
+ */
+async function awaitFormulaResults(
+  state: LazyWorkbookState,
+  sheet: UniverWorksheet,
+  bounds: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+): Promise<void> {
+  if (!state.formulaMode) return
+  const rows = bounds.endRow - bounds.startRow + 1
+  const columns = bounds.endColumn - bounds.startColumn + 1
+  if (rows * columns > FORMULA_RESULT_WAIT_MAX_CELLS) return
+  const deadline = Date.now() + FORMULA_RESULT_WAIT_MS
+  for (;;) {
+    const pending = sheet
+      .getRange(bounds.startRow, bounds.startColumn, rows, columns)
+      .getCellDatas()
+      .some((row) => row.some((cell) => (cell?.f || cell?.si) && (cell.v ?? null) === null))
+    if (!pending || Date.now() >= deadline) return
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+}
+
+/** The computed value Paste Special › Values writes for a formula cell. A
+ * formula the engine cannot compute still shows the file's cached result
+ * through a display-only interceptor while the model holds an error, so that
+ * case pastes the visible text (as convert_to_values does). */
+function pastedFormulaValue(cell: {
+  v: string | number | boolean | null
+  t: number | null
+  display: string | number | boolean | null
+}): { v: string | number | boolean | null; t?: number } {
+  const engineError = typeof cell.v === 'string' && cell.v.startsWith('#')
+  if ((cell.v === null || engineError) && cell.display !== null && cell.display !== cell.v)
+    return { v: cell.display }
+  return { v: cell.v, ...(cell.t != null ? { t: cell.t } : {}) }
 }
 
 const SHEET_LIFECYCLE_OPS = new Set([
@@ -185,8 +294,9 @@ const SHEET_LIFECYCLE_OPS = new Set([
  */
 export async function prefetchOpImages(
   ops: readonly PlannedOp[],
+  provided?: ReadonlyMap<string, LoadedImage>,
 ): Promise<Map<string, LoadedImage>> {
-  const imageData = new Map<string, LoadedImage>()
+  const imageData = new Map<string, LoadedImage>(provided)
   for (const op of ops) {
     if (op.op !== 'add_image' || imageData.has(op.path)) continue
     // Remote images are never fetched; a path names a run attachment.
@@ -247,7 +357,10 @@ export async function precheckStructuralDeletes(
       op.op === 'insert_rows' ||
       op.op === 'insert_cols' ||
       op.op === 'add_table_row' ||
-      op.op === 'add_table_column'
+      op.op === 'add_table_column' ||
+      op.op === 'insert_cells' ||
+      op.op === 'delete_cells' ||
+      op.op === 'subtotal'
     ) {
       return 'shifts'
     }
@@ -321,7 +434,7 @@ async function applyChangePlanNow(
   const notices: string[] = []
   let imageData: Map<string, LoadedImage>
   try {
-    imageData = await prefetchOpImages(plannedOps)
+    imageData = await prefetchOpImages(plannedOps, options.images)
     const spanError = await precheckStructuralDeletes(state, workbook, plannedOps)
     if (spanError) throw new Error(options.userFacing ? t('appDeleteSpanFormulas') : spanError)
   } catch (error: unknown) {
@@ -619,6 +732,71 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiTableColumnDelete(runtime, state, op)
   } else if (op.op === 'add_pivot') {
     applyAiPivotAdd(runtime, state, op)
+  } else if (op.op === 'edit_pivot') {
+    // The Edit PivotTable dialog's apply (pivot-actions.ts): a relayout of the
+    // file pivot over its own source. Its bookkeeping (cache refresh, the new
+    // definition for the save, the output's bounds) gets an undo step; the
+    // grid writes undo natively.
+    const target = editPivotTarget(state, runtime, op)
+    if ('error' in target) throw new Error(target.error)
+    const { context } = target
+    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === context.targetSheetId)
+    const range = sheetMeta?.pivotRanges.find(
+      (candidate) =>
+        candidate.startRow === context.oldBounds.startRow &&
+        candidate.startColumn === context.oldBounds.startColumn &&
+        candidate.endRow === context.oldBounds.endRow &&
+        candidate.endColumn === context.oldBounds.endColumn,
+    )
+    const meta = sheetMeta?.pivotTables.find((entry) => entry.path === context.pivotPath)
+    const snapshot = () => ({
+      refreshed: state.editJournal.pivotCacheRefresh.has(context.cachePath),
+      update: state.editJournal.pivotRefreshUpdates.get(context.cachePath),
+      definition: state.pivotDefinitions.get(context.pivotPath),
+      end: range ? { row: range.endRow, column: range.endColumn } : null,
+      outputRef: meta?.outputRef,
+    })
+    const before = snapshot()
+    applyAiPivotAdd(
+      runtime,
+      state,
+      {
+        op: 'add_pivot',
+        sheetId: context.sourceSheetId,
+        ...(context.targetSheetId === context.sourceSheetId
+          ? {}
+          : { targetSheetId: context.targetSheetId }),
+        sourceRange: context.sourceRange,
+        targetCell: formatAddress(context.oldBounds.startRow, context.oldBounds.startColumn),
+        rowFields: op.rowFields,
+        ...(op.columnField === undefined ? {} : { columnField: op.columnField }),
+        values: op.values,
+        ...(op.groupings === undefined ? {} : { groupings: op.groupings }),
+        ...(op.filters === undefined ? {} : { filters: op.filters }),
+      },
+      {
+        pivotPath: context.pivotPath,
+        cachePath: context.cachePath,
+        oldBounds: context.oldBounds,
+      },
+    )
+    const after = snapshot()
+    const restore = (to: typeof before) => () => {
+      if (to.refreshed) state.editJournal.pivotCacheRefresh.add(context.cachePath)
+      else state.editJournal.pivotCacheRefresh.delete(context.cachePath)
+      if (to.update) state.editJournal.pivotRefreshUpdates.set(context.cachePath, to.update)
+      else state.editJournal.pivotRefreshUpdates.delete(context.cachePath)
+      if (to.definition) state.pivotDefinitions.set(context.pivotPath, to.definition)
+      else state.pivotDefinitions.delete(context.pivotPath)
+      if (range && to.end) {
+        range.endRow = to.end.row
+        range.endColumn = to.end.column
+      }
+      if (meta && to.outputRef !== undefined) meta.outputRef = to.outputRef
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
     applyAiHyperlink(state, sheetById(op.sheetId), op)
   } else if (op.op === 'protect_sheet') {
@@ -987,6 +1165,11 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const sourceSheet = sheetById(op.sourceSheetId ?? op.sheetId)
     const src = parseRange(op.source)
     const dst = copyTargetBounds(op)
+    // Paste Special: 'values' and 'formats' never write formulas.
+    const paste = op.paste ?? 'all'
+    const pastesContent = paste !== 'formats'
+    const pastesFormulas = paste === 'all' || paste === 'formulas'
+    const pastesFormats = paste === 'all' || paste === 'formats'
     const rowDelta = dst.startRow - src.startRow
     const columnDelta = dst.startColumn - src.startColumn
     // v/t/s come from the raw cell model: getValues() reads the view
@@ -1011,6 +1194,10 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // dominated bulk-copy time and transient memory. Filter matching
     // needs the grid's display text, so filtered copies keep the grid
     // path; so does full-load mode (already resident, no load cost).
+    if (paste === 'values') {
+      await awaitFormulaResults(state, sourceSheet, src)
+      run.assertCurrent()
+    }
     const directSource =
       op.filterColumn === undefined &&
       lazyWorkbookRef.current &&
@@ -1112,7 +1299,9 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // formula, or a failed pin read) the copy falls back to the source
     // cells' current values and says so in the tool result.
     const carriedFormulas = new Map<string, string>()
-    if (!filtered) {
+    // A transposed paste shifts each formula by its own cell's offset, which
+    // the streamed precedent pinning below (one block offset) cannot cover.
+    if (!filtered && pastesFormulas) {
       const lazy = lazyWorkbookRef.current
       if (lazy && !lazy.formulaMode) {
         const copySourceSheetId = op.sourceSheetId ?? op.sheetId
@@ -1127,6 +1316,13 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
               : indexedFormulaText(lazy, copySourceSheetId, row, column)
             if (text) carriedFormulas.set(`${row}:${column}`, text)
           }
+        }
+        if (carriedFormulas.size > 0 && op.transpose) {
+          notices.push(
+            `copy_range ${op.source}: ${carriedFormulas.size} formula cell(s) were copied as their ` +
+              'current values — a transposed paste carries only formulas the engine already holds.',
+          )
+          carriedFormulas.clear()
         }
         if (carriedFormulas.size > 0 && workbook) {
           const freezeAll = (reason: string): void => {
@@ -1162,64 +1358,82 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // Copied formulas need real neighbor values at the target to
     // compute against; value-only copies load just the target columns.
     const copyWritesFormulas =
-      carriedFormulas.size > 0 ||
-      (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null)))
+      pastesFormulas &&
+      (carriedFormulas.size > 0 ||
+        (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null))))
+    type PasteCell = {
+      v?: string | number | boolean | null
+      f?: string | null
+      si?: null
+      p?: null
+      t?: number
+      s?: Record<string, unknown> | null
+    }
     await applyRangeInLoadedChunks(
       runtime,
       lazyWorkbookRef,
       targetSheet,
       writeBounds,
       guardedChunk(run, (chunk) => {
-        const matrix: {
-          v: string | number | boolean | null
-          f: string | null
-          si: null
-          t?: number
-          s?: Record<string, unknown>
-        }[][] = []
+        const matrix: PasteCell[][] = []
         for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
-          const matrixRow: (typeof matrix)[number] = []
-          const sourceRow = sourceRows[row - dst.startRow]
+          const matrixRow: PasteCell[] = []
           for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
-            const cell =
-              sourceRow === undefined
-                ? undefined
-                : sourceCells[sourceRow - src.startRow]?.[column - dst.startColumn]
+            // A filtered copy compacts its matched rows; any other copy maps
+            // the target cell back through the (possibly transposed) offset.
+            const offset = filtered
+              ? {
+                  row: (sourceRows[row - dst.startRow] ?? -1) - src.startRow,
+                  column: column - dst.startColumn,
+                }
+              : copySourceOffset(op, row - dst.startRow, column - dst.startColumn)
+            const sourceRow = src.startRow + offset.row
+            const sourceColumn = src.startColumn + offset.column
+            const cell = offset.row < 0 ? undefined : sourceCells[offset.row]?.[offset.column]
+            const style = pastesFormats && cell?.s ? { s: cell.s } : {}
+            if (!pastesContent) {
+              matrixRow.push(style)
+              continue
+            }
             const formulaText =
-              !filtered && cell && sourceRow !== undefined
-                ? (cell.f ??
-                  carriedFormulas.get(
-                    `${sourceRow}:${src.startColumn + (column - dst.startColumn)}`,
-                  ) ??
-                  null)
+              !filtered && pastesFormulas && cell
+                ? (cell.f ?? carriedFormulas.get(`${sourceRow}:${sourceColumn}`) ?? null)
                 : null
             if (formulaText && cell) {
               matrixRow.push({
                 v: null,
-                f: offsetFormulaRefs(formulaText, rowDelta, columnDelta),
+                f: offsetFormulaRefs(formulaText, row - sourceRow, column - sourceColumn),
                 si: null,
-                ...(cell.s ? { s: cell.s } : {}),
+                ...(paste === 'all' ? {} : { p: null }),
+                ...style,
               })
+            } else if (paste === 'values' && cell?.f) {
+              matrixRow.push({ ...pastedFormulaValue(cell), f: null, si: null, p: null })
             } else {
               matrixRow.push({
                 v: cell?.v ?? null,
                 f: null,
                 si: null,
+                ...(paste === 'all' ? {} : { p: null }),
                 ...(cell?.t != null ? { t: cell.t } : {}),
-                ...(cell?.s ? { s: cell.s } : {}),
+                ...style,
               })
             }
           }
           matrix.push(matrixRow)
         }
-        targetSheet
-          .getRange(
-            chunk.startRow,
-            chunk.startColumn,
-            chunk.endRow - chunk.startRow + 1,
-            chunk.endColumn - chunk.startColumn + 1,
-          )
-          .setValues(matrix)
+        const target = targetSheet.getRange(
+          chunk.startRow,
+          chunk.startColumn,
+          chunk.endRow - chunk.startRow + 1,
+          chunk.endColumn - chunk.startColumn + 1,
+        )
+        // Paste Special › Formats replaces the target's formats: reset them
+        // first (the journal records a style reset), then lay the source's.
+        if (paste === 'formats')
+          target.setValues(matrix.map((cells) => cells.map(() => ({ s: null }))))
+        if (!pastesContent && matrix.every((cells) => cells.every((cell) => !cell.s))) return
+        target.setValues(matrix)
       }),
       setMessage,
       { neighborColumns: copyWritesFormulas },
@@ -1231,6 +1445,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // only the formula cells, one command per chunk — non-formula
     // cells, including rich text, are never touched.
     const targetSheet = sheetById(op.sheetId)
+    await awaitFormulaResults(state, targetSheet, parseRange(op.range))
+    run.assertCurrent()
     await applyRangeInLoadedChunks(
       runtime,
       lazyWorkbookRef,
@@ -1500,6 +1716,221 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       )
     }
     return
+  } else if (op.op === 'text_to_columns') {
+    // The ribbon's Text to Columns command (text-to-columns.ts), addressed
+    // to the op's sheet instead of the selection.
+    sheetById(op.sheetId)
+    const bounds = parseRange(op.range)
+    const commands = runtime.univer.__getInjector().get(ICommandService)
+    ensureTextToColumns(commands)
+    const params: SplitTextToColumnsParams = {
+      unitId: workbook.getId(),
+      subUnitId: op.sheetId,
+      range: bounds,
+      delimiter: SPLIT_DELIMITERS[op.delimiter],
+      ...(op.custom === undefined ? {} : { customDelimiter: op.custom }),
+      ...(op.treatConsecutiveAsOne ? { treatMultipleDelimitersAsOne: true } : {}),
+    }
+    if (!(await commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params))) {
+      throw new Error(`text_to_columns could not split ${op.range}.`)
+    }
+  } else if (op.op === 'insert_cells' || op.op === 'delete_cells') {
+    // Home › Insert/Delete Cells with a shift: Univer's range-shift commands
+    // act on the active sheet, so the op's sheet becomes active first.
+    const target = sheetById(op.sheetId)
+    if (workbook.getActiveSheet().getSheetId() !== op.sheetId) workbook.setActiveSheet(target)
+    const commands = runtime.univer.__getInjector().get(ICommandService)
+    const choice =
+      op.shift === 'right' || op.shift === 'left' ? 'shift-horizontal' : 'shift-vertical'
+    const mode = op.op === 'insert_cells' ? 'insert' : 'delete'
+    if (
+      !(await commands.executeCommand(cellsCommandId(mode, choice), {
+        range: parseRange(op.range),
+      }))
+    ) {
+      throw new Error(
+        `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
+      )
+    }
+  } else if (op.op === 'set_calculation_mode') {
+    // Formulas › Calculation Options (calc-options.ts): session state, with
+    // an undo step; back to automatic recalculates, as in Excel.
+    const before = isManualCalculation(runtime)
+    const manual = op.mode === 'manual'
+    const apply = (to: boolean) => () => {
+      setManualCalculation(runtime, to)
+      if (!to) calculateNow(runtime)
+    }
+    apply(manual)()
+    if (before !== manual) pushVisualUndo(runtime, { undo: apply(before), redo: apply(manual) })
+  } else if (op.op === 'calculate') {
+    // Formulas › Calculate Now / Calculate Sheet.
+    if (op.sheetId === undefined) calculateNow(runtime)
+    else calculateSheet(runtime, sheetById(op.sheetId))
+  } else if (op.op === 'goal_seek') {
+    // Data › What-If Analysis › Goal Seek (goal-seek.ts): each guess is a
+    // journaled write; inside the batch they are one undo step.
+    let result: GoalSeekResult
+    try {
+      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId))
+    } catch (error) {
+      throw new Error(goalSeekReason(error, op), { cause: error })
+    }
+    if (!result.found) {
+      throw new Error(
+        `goal_seek found no solution: ${op.byCell} = ${result.solution} gives ${result.reached} after ${result.iterations} steps; ${op.byCell} keeps its value.`,
+      )
+    }
+    notices.push(
+      `goal_seek: ${op.setCell} = ${result.reached} with ${op.byCell} = ${result.solution} (${result.iterations} steps)`,
+    )
+  } else if (op.op === 'set_theme') {
+    // Page Layout › Themes (page-layout-actions.ts), with an undo step that
+    // restores the palette, fonts, styles and the journaled scheme.
+    const { colors, fonts } = themeSchemes(op)
+    const snapshot = () => ({
+      journal: { ...state.editJournal.theme },
+      themeColors: state.file.themeColors,
+      themeFonts: state.file.themeFonts,
+      styles: state.file.styles,
+    })
+    const before = snapshot()
+    const applied = applyWorkbookTheme(runtime, lazyWorkbookRef, state, { colors, fonts })
+    if (applied === 'no-theme') {
+      throw new Error(
+        "This workbook has no theme part (or no font scheme for fonts), so its theme can't change.",
+      )
+    }
+    const after = snapshot()
+    const restore = (to: typeof before) => () => {
+      if (to.journal.colors) state.editJournal.theme.colors = to.journal.colors
+      else delete state.editJournal.theme.colors
+      if (to.journal.fonts) state.editJournal.theme.fonts = to.journal.fonts
+      else delete state.editJournal.theme.fonts
+      state.file.themeColors = to.themeColors
+      state.file.themeFonts = to.themeFonts
+      state.file.styles = to.styles
+      if (lazyWorkbookRef.current !== state) return
+      restyleForTheme(runtime, lazyWorkbookRef, state)
+      setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'set_tab_color') {
+    // Univer's tab color command paints the tab; the journal's page-setup
+    // state carries it to the save (<sheetPr><tabColor>), with an undo step.
+    const target = sheetById(op.sheetId)
+    const prior = state.editJournal.pageSetup.get(op.sheetId)?.tabColor
+    target.setTabColor(op.color ?? '')
+    const restore = (color: string | null | undefined) => () => {
+      const current = state.editJournal.pageSetup.get(op.sheetId)
+      if (color !== undefined) recordPageSetup(state.editJournal, op.sheetId, { tabColor: color })
+      else if (current) delete current.tabColor
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    recordPageSetup(state.editJournal, op.sheetId, { tabColor: op.color })
+    pushVisualUndo(runtime, { undo: restore(prior), redo: restore(op.color) })
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'protect_workbook') {
+    // Review › Protect Workbook (protection-actions.ts), plus the undo step
+    // the ribbon's toggle does not take, so the run can revert it.
+    const before = state.editJournal.workbookProtection.desired
+    const result = setWorkbookStructureLock(state, op.protected)
+    if (result === 'password') {
+      throw new Error(
+        'The workbook structure is protected with a password; it can only be changed in a program that knows the password.',
+      )
+    }
+    if (result === 'unchanged') {
+      notices.push(
+        `protect_workbook: the structure is already ${op.protected ? 'protected' : 'unprotected'}`,
+      )
+      return
+    }
+    const after = state.editJournal.workbookProtection.desired
+    const restore = (desired: boolean | null) => () => {
+      state.editJournal.workbookProtection.desired = desired
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'set_allow_edit_ranges') {
+    // Review › Allow Edit Ranges (protection-actions.ts), with an undo step.
+    sheetById(op.sheetId)
+    const ranges = state.sheetProtectedRanges.get(op.sheetId)
+    const wasDirty = state.editJournal.protectedRangesDirty.has(op.sheetId)
+    const refused = setAllowEditRanges(
+      state,
+      op.sheetId,
+      op.ranges.map((entry) => ({ name: entry.name, sqref: entry.range })),
+    )
+    if (refused !== null) {
+      throw new Error(
+        refused === 'appRangesPasswordBlocked'
+          ? 'This sheet has allow-edit ranges protected with a password; they cannot be rewritten.'
+          : "This sheet's protection is still being indexed — retry after workbook indexing completes.",
+      )
+    }
+    const next = state.sheetProtectedRanges.get(op.sheetId)
+    const restore =
+      (list: typeof ranges, dirty: boolean): (() => void) =>
+      () => {
+        if (list) state.sheetProtectedRanges.set(op.sheetId, list)
+        else state.sheetProtectedRanges.delete(op.sheetId)
+        if (dirty) state.editJournal.protectedRangesDirty.add(op.sheetId)
+        else state.editJournal.protectedRangesDirty.delete(op.sheetId)
+        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+      }
+    pushVisualUndo(runtime, { undo: restore(ranges, wasDirty), redo: restore(next, true) })
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'group_rows' || op.op === 'group_cols') {
+    // The ribbon's Data › Outline core (data-tools-actions.ts).
+    const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
+    const result = applyOutline(
+      runtime,
+      state,
+      sheetById(op.sheetId),
+      { start, end: start + op.count - 1 },
+      OUTLINE_ACTIONS[op.action ?? 'group'],
+      op.op === 'group_rows' ? 'rows' : 'cols',
+      () => {
+        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+      },
+    )
+    if (!result.changed) {
+      throw new Error(
+        result.message === 'appOutlineMaxLevel'
+          ? `${op.op}: the span is already at the deepest outline level (8).`
+          : `${op.op}: the span is not grouped, nothing to ungroup.`,
+      )
+    }
+    setPendingEdits(journalSize(state.editJournal))
+  } else if (op.op === 'subtotal') {
+    // The Data › Subtotal dialog's core (data-tools-actions.ts).
+    const result = insertSubtotals(runtime, sheetById(op.sheetId), parseRange(op.range), {
+      groupCol: columnIndex(op.groupBy),
+      valueCols: op.columns.map(columnIndex),
+      agg: op.function,
+    })
+    if (!result.ok)
+      throw new Error(result.error ?? SUBTOTAL_REFUSALS[result.message] ?? t(result.message))
+    notices.push(
+      `subtotal ${op.range}: ${result.groups} group total row(s) and a Grand Total row inserted`,
+    )
+  } else if (op.op === 'remove_duplicates') {
+    // The ribbon's Remove Duplicates core (remove-duplicates.ts).
+    const removed = removeDuplicateRows(
+      sheetById(op.sheetId),
+      parseRange(op.range),
+      op.hasHeader ?? false,
+      op.columns?.map(columnIndex),
+    )
+    notices.push(
+      removed === 0
+        ? `remove_duplicates ${op.range}: no duplicate rows, nothing changed`
+        : `remove_duplicates ${op.range}: removed ${removed} duplicate row(s)`,
+    )
+    if (removed === 0) return
   } else if (op.op === 'set_note') {
     const target = sheetById(op.sheetId)
     const noteRange = target.getRange(op.address)

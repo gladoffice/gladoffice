@@ -40,7 +40,9 @@ import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import { isSheetRemoved } from './edit-journal'
 import { cellKey, parseFormulaReferences } from './formula-closure'
 import { fillFormulaCostError, quadraticFormulaError, type FormulaCostSheet } from './formula-cost'
-import type { StringKey } from './i18n/locale'
+import { t, type StringKey } from './i18n/locale'
+import { findPivotAt, pivotEditTarget, type PivotEditContext } from './pivot-actions'
+import { COLOR_SCHEMES, FONT_SCHEMES, themeSchemes } from './themes'
 import { buildLazyChangePlan } from './lazy-plan'
 import {
   lazyCellEditable,
@@ -138,6 +140,13 @@ export function proposeOperations(
           recordPendingWrite(operation.sheetId, parseRange(operation.target))
         } else if (operation.op === 'copy_range') {
           recordPendingWrite(operation.sheetId, copyTargetBounds(operation))
+        } else if (operation.op === 'set_theme') {
+          const { unknown } = themeSchemes(operation)
+          if (unknown)
+            return {
+              ok: false,
+              error: `set_theme: unknown ${unknown}. Themes and colors: ${COLOR_SCHEMES.map((entry) => entry.id).join(', ')}; fonts: ${FONT_SCHEMES.map((entry) => entry.id).join(', ')}.`,
+            }
         }
         // Every sheet-addressed op must reference an existing sheet BEFORE the
         // batch starts applying: apply routes through sheetById and a mid-batch
@@ -263,6 +272,7 @@ export function proposeOperations(
           if (
             operation.op === 'add_image' &&
             !/^https?:\/\//i.test(operation.path) &&
+            !/^attachment:\d+$/.test(operation.path) &&
             !/\.(png|jpe?g|gif)$/i.test(operation.path)
           ) {
             return {
@@ -328,6 +338,19 @@ export function proposeOperations(
                 'and tell the user the result is a formula summary, not a native pivot table.',
             }
           }
+          continue
+        }
+        if (operation.op === 'edit_pivot') {
+          // The Edit PivotTable dialog's checks, on the pivot at `cell`.
+          if (!state.formulaMode || !state.flags.preloadComplete) {
+            return {
+              ok: false,
+              error:
+                'edit_pivot needs the fully-loaded mode — this workbook is streamed in partially.',
+            }
+          }
+          const target = editPivotTarget(state, ctx.univerRef.current, operation)
+          if ('error' in target) return { ok: false, error: target.error }
           continue
         }
         if (operation.op === 'refresh_pivot') {
@@ -411,7 +434,9 @@ export function proposeOperations(
           operation.op === 'copy_range' ||
           operation.op === 'convert_to_values' ||
           operation.op === 'find_replace' ||
-          operation.op === 'sort_range'
+          operation.op === 'sort_range' ||
+          operation.op === 'remove_duplicates' ||
+          operation.op === 'text_to_columns'
         ) {
           // Range-level bulk ops (fill / copy / convert / large clear,
           // find_replace and sort_range): validate the whole target rectangle
@@ -545,6 +570,7 @@ export function proposeOperations(
           }
           continue
         }
+        if (operation.op === 'goal_seek') continue
         if (
           operation.op === 'rename_sheet' ||
           operation.op === 'format_range' ||
@@ -872,6 +898,7 @@ const PIVOT_GATED_OPS = new Set([
   'delete_cols',
   'merge_cells',
   'unmerge_cells',
+  'subtotal',
 ])
 const FILTER_GATED_OPS = new Set(['set_filter', 'clear_filter', 'set_filter_criteria'])
 /// Ops that only rewrite workbook.xml, never the sheet's own part.
@@ -941,6 +968,31 @@ export function lazyGateFailure(
       }
     }
   }
+  // The App's BeforeCommandExecute gate on Text to Columns and the range
+  // shifts: content rewrites need every row in the grid, with live formulas.
+  if (
+    (operation.op === 'text_to_columns' ||
+      operation.op === 'insert_cells' ||
+      operation.op === 'delete_cells' ||
+      operation.op === 'subtotal' ||
+      operation.op === 'goal_seek') &&
+    !isAddedSheet &&
+    (!state.formulaMode || !state.flags.preloadComplete)
+  ) {
+    return {
+      reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
+      messageKey: 'appNeedFullLoadSort',
+    }
+  }
+  if (
+    (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
+    state.file.sheets.find((sheet) => sheet.id === sheetId)?.pivotRanges.length
+  ) {
+    return {
+      reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
+      messageKey: 'appPivotSheetNoMove',
+    }
+  }
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
     if (sheetMeta && sheetMeta.pivotRanges.length > 0) {
@@ -987,6 +1039,19 @@ export function lazyGateFailure(
       }
     }
     return null
+  }
+  // Same data-dependency gate as the ribbon's Remove Duplicates: partially
+  // streamed rows would dedupe against data that is not in the grid.
+  if (
+    operation.op === 'remove_duplicates' &&
+    !isAddedSheet &&
+    (!state.formulaMode || !state.flags.preloadComplete)
+  ) {
+    return {
+      reason:
+        'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
+      messageKey: 'appDedupeNeedsFullLoad',
+    }
   }
   if (
     operation.op === 'set_data_validation' &&
@@ -1250,4 +1315,42 @@ function demoFormulaCostSheets(
     }
     return { name: sheet.name, rows, columns }
   })
+}
+
+/** Model-facing reasons for the Edit PivotTable refusals. */
+const PIVOT_EDIT_REFUSALS: Partial<Record<StringKey, string>> = {
+  appPivotNoCacheDef: 'the pivot has no cache definition, so its layout cannot be rebuilt',
+  appPivotDefNotLoadedSave:
+    'the pivot definition is still loading or could not be read — retry shortly, or save and reopen',
+  appPivotEditHasFeatures:
+    'the pivot has report filters, calculated fields, groupings or filters, which editing would drop',
+  appPivotEditValuesOnRows: 'the pivot shows its values on rows',
+  appPivotEditAggUnsupported: 'the pivot uses a summary other than sum, count, average, max or min',
+}
+
+/** The pivot an edit_pivot op names and its edit context, or why it cannot be edited. */
+export function editPivotTarget(
+  state: LazyWorkbookState,
+  runtime: UniverRuntime | null,
+  op: { sheetId: string; cell: string },
+): { context: PivotEditContext } | { error: string } {
+  const cell = parseAddress(op.cell)
+  const found = findPivotAt(state, op.sheetId, {
+    startRow: cell.row,
+    endRow: cell.row,
+    startColumn: cell.column,
+    endColumn: cell.column,
+  })
+  if (!found) return { error: `edit_pivot: ${op.cell} is not inside a pivot table on this sheet.` }
+  const target = pivotEditTarget(state, runtime, found)
+  if ('refusal' in target) {
+    const reason =
+      target.refusal === 'appPivotEditUnsupported'
+        ? `the pivot uses features the editor cannot rebuild: ${target.params?.reasons ?? ''}`
+        : target.refusal === 'appPivotSourceSheetNotFound'
+          ? `its source sheet "${target.params?.name ?? ''}" is missing`
+          : (PIVOT_EDIT_REFUSALS[target.refusal] ?? t(target.refusal))
+    return { error: `edit_pivot: the pivot at ${op.cell} cannot be edited — ${reason}.` }
+  }
+  return { context: target.context }
 }

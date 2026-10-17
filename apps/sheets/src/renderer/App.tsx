@@ -198,6 +198,7 @@ import {
   STRUCTURE_LOCK_COMMANDS,
 } from './app-constants'
 import type { WorkbookReadContext } from './ai/workbook-readers'
+import { allowEditRanges, setAllowEditRanges } from './protection-actions'
 import {
   getSourceRange as getSourceRangeImpl,
   handleCreatePivot as handleCreatePivotImpl,
@@ -340,7 +341,6 @@ import {
   recordDefinedNamesChange,
   recordDvChange,
   recordNoteChange,
-  recordProtectedRangesChange,
   recordFilterChange,
   recordSetNumfmt,
   recordSetRangeValues,
@@ -364,6 +364,7 @@ import {
   calculateNow,
   calculateSheet,
   resetCalculationMode,
+  onCalculationModeChange,
   setManualCalculation,
 } from './calc-options'
 import { solveGoalSeek } from './goal-seek'
@@ -908,6 +909,8 @@ export function App({
     // the grid is sized to the data, so a blank sheet stops scrolling a few
     // columns past its last cell; this extends it ahead of the viewport
     const gridGrowthDispose = installGridGrowth(runtime)
+    // the ribbon's Calculation Options echo follows the AI's mode changes too
+    const calcModeDispose = onCalculationModeChange(runtime, setCalcManual)
     // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
     const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
     // a GladOffice font a paste, AI edit or format painter brings in loads too
@@ -2271,6 +2274,7 @@ export function App({
       undoRedoSub.unsubscribe()
       findRevealDispose()
       gridGrowthDispose()
+      calcModeDispose()
       fontRedrawDispose()
       mutationFontsDispose()
       wrapMeasureDisposable.dispose()
@@ -2828,7 +2832,6 @@ export function App({
       if (!runtime) return
       const manual = command === 'calc-mode:manual'
       setManualCalculation(runtime, manual)
-      setCalcManual(manual)
       // Excel recalculates when flipping back to automatic.
       if (!manual) calculateNow(runtime)
       setMessage(t(manual ? 'appCalcManualOn' : 'appCalcAutoOn'))
@@ -3044,7 +3047,6 @@ export function App({
     // Calculation mode is workbook state: the next file starts automatic,
     // in the engine and in the menu alike.
     resetCalculationMode(univerRef.current)
-    setCalcManual(false)
     const previous = lazyWorkbookRef.current
     if (previous) {
       clearLazyState(previous)
@@ -3801,28 +3803,16 @@ export function App({
     const state = lazyWorkbookRef.current
     const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
     if (!state || !sheetId) return { ranges: [], error: t('appProtectionNeedsFile') }
-    const file = state.sheetProtectedRanges.get(sheetId)
-    if (!file && !state.editJournal.sheets.added.has(sheetId)) {
-      return { ranges: [], error: t('appProtectionNeedsIndexed') }
-    }
-    return { ranges: file ?? [], error: null }
+    const snapshot = allowEditRanges(state, sheetId)
+    return { ranges: snapshot.ranges, error: snapshot.error === null ? null : t(snapshot.error) }
   }
 
   function applyProtectedRanges(ranges: readonly { name: string; sqref: string }[]): string | null {
     const state = lazyWorkbookRef.current
     const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
     if (!state || !sheetId) return t('appProtectionNeedsFile')
-    const snapshot = protectedRangesSnapshot()
-    if (snapshot.error !== null) return snapshot.error
-    // A rewrite cannot preserve per-range password hashes; fail closed.
-    if (snapshot.ranges.some((range) => range.hasPassword)) {
-      return t('appRangesPasswordBlocked')
-    }
-    state.sheetProtectedRanges.set(
-      sheetId,
-      ranges.map((range) => ({ name: range.name, sqref: range.sqref, hasPassword: false })),
-    )
-    recordProtectedRangesChange(state.editJournal, sheetId)
+    const refused = setAllowEditRanges(state, sheetId, ranges)
+    if (refused !== null) return t(refused)
     setPendingEdits(journalSize(state.editJournal))
     setMessage(t('appRangesRecorded', { count: ranges.length }))
     return null

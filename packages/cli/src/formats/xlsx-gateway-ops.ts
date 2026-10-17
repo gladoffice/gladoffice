@@ -87,11 +87,14 @@ export const GATEWAY_DSL_OPS = [
   'delete_defined_name',
   'add_pivot',
   'add_sparkline',
+  'protect_workbook',
+  'set_tab_color',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
 export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   refresh_pivot: 'the pivot layout is computed by the editor',
+  edit_pivot: 'the pivot layout is computed by the editor',
   add_table_row: 'edits a table created in the same editor session',
   add_table_column: 'edits a table created in the same editor session',
   delete_table_row: 'edits a table created in the same editor session',
@@ -99,6 +102,26 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   delete_table: 'removes a table created in the same editor session',
   edit_shape: 'targets a shape created in the same editor session',
   delete_visual: 'targets a visual by its editor session id',
+  text_to_columns: "the split runs in the editor's grid",
+  insert_cells: "shifting part of a row or column runs in the editor's grid",
+  delete_cells: "shifting part of a row or column runs in the editor's grid",
+  group_rows: 'outline levels are tracked by the editor',
+  group_cols: 'outline levels are tracked by the editor',
+  subtotal: 'the total rows are built in the editor',
+  set_allow_edit_ranges: "the sheet's allow-edit ranges are read by the editor",
+  set_theme: 'the theme presets and the styles that follow them live in the editor',
+  set_calculation_mode: "calculation mode is the editor's session state",
+  calculate: 'the CLI evaluates formulas on every write',
+  goal_seek: "the solver recalculates in the editor's formula engine",
+}
+
+/** Variants of supported ops only the live editor can apply, with the reason the agent sees. */
+export function refusedOpVariant(
+  op: Record<string, unknown>,
+): { variant: string; reason: string } | undefined {
+  if (op.op === 'copy_range' && op.paste === 'formats')
+    return { variant: "paste 'formats'", reason: 'it copies cell formats the editor holds' }
+  return undefined
 }
 
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
@@ -146,6 +169,8 @@ export interface GatewayPayloads {
   definedNamesState: DefinedNamesState | null
   visualAdditions: SheetVisualAddition[]
   sheetProtections: SheetProtectionState[]
+  /** Review › Protect Workbook: the structure lock to write, or null to leave it */
+  workbookProtectionState: { lockStructure: boolean } | null
   tableAdditions: SheetTableAddition[]
   chartEdits: WorkbookChartEdit[]
   hiddenOps: SheetStructuralOps[]
@@ -166,6 +191,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   definedNamesState: null,
   visualAdditions: [],
   sheetProtections: [],
+  workbookProtectionState: null,
   tableAdditions: [],
   chartEdits: [],
   hiddenOps: [],
@@ -194,7 +220,9 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.tabs.duplicates.length +
       p.pivotAdditions.length +
       p.sparklineAdditions.length >
-      0 || p.definedNamesState !== null
+      0 ||
+    p.definedNamesState !== null ||
+    p.workbookProtectionState !== null
   )
 }
 
@@ -259,6 +287,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
   const protections = new Map<string, boolean>()
+  let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
@@ -302,6 +331,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           frozenRows: op.rows,
           frozenColumns: op.columns,
         })
+        break
+      }
+      case 'set_tab_color': {
+        const sheet = name(op.sheetId)
+        pageSetup.set(sheet, { ...pageSetup.get(sheet), tabColor: op.color })
         break
       }
       case 'set_page_setup': {
@@ -377,6 +411,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'protect_sheet':
         protections.set(name(op.sheetId), op.protected)
+        break
+      case 'protect_workbook':
+        workbookProtection = { lockStructure: op.protected }
         break
       case 'set_filter': {
         const sheet = name(op.sheetId)
@@ -783,6 +820,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
     sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
+    workbookProtectionState: workbookProtection,
     tableAdditions: tables,
     chartEdits,
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),

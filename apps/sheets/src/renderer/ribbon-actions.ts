@@ -38,7 +38,6 @@ import type {
   WorkbookVisualObject,
 } from '../shared/desktop-api'
 import {
-  CELL_STYLE_PRESETS,
   CHART_LABEL_COMMANDS,
   CHART_LEGEND_COMMANDS,
   CHART_PALETTES,
@@ -53,7 +52,9 @@ import {
   openAdvancedFilterDialog,
   type DataToolsContext,
 } from './data-tools-actions'
-import { dedupeRows } from './dedupe'
+import { removeDuplicateRows } from './remove-duplicates'
+import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/domain/cell-styles'
+import { setWorkbookStructureLock } from './protection-actions'
 import { runStreamedErrorCheck } from './error-checking'
 import {
   isSheetRemoved,
@@ -64,7 +65,6 @@ import {
   recordSparklineAdd,
   recordStructuralOp,
   removeStructuralOp,
-  recordWorkbookProtection,
   removeSparklineAdd,
 } from './edit-journal'
 import { applyShowFormulasView, formulaViewSheets } from './formula-view'
@@ -412,16 +412,11 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         ctx.setMessage(t('appProtectionNeedsFile'))
         return
       }
-      const file = state.file.workbookProtection
-      const original = file?.lockStructure ?? false
-      const current = state.editJournal.workbookProtection.desired ?? original
-      // Locking would be as irreversible as unlocking is impossible: the
-      // gateway refuses to touch a password-bearing element either way.
-      if (file?.hasPassword) {
+      const current = workbookStructureLocked(state)
+      if (setWorkbookStructureLock(state, !current) === 'password') {
         ctx.setMessage(t('appWorkbookProtectedWithPassword'))
         return
       }
-      recordWorkbookProtection(state.editJournal, !current, original)
       ctx.setPendingEdits(journalSize(state.editJournal))
       ctx.setMessage(
         !current ? t('appWorkbookProtectionWillWrite') : t('appWorkbookProtectionWillRemove'),
@@ -1655,27 +1650,26 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
           ctx.setMessage(t('appDedupeSelectRows'))
           return
         }
-        const values = range.getValues().map((row) => row.map((value) => value ?? null))
-        const { rows, removed } = dedupeRows(values, argument === '1')
+        // One undo step for the rows it rewrites.
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        let removed: number
+        try {
+          removed = removeDuplicateRows(
+            worksheet,
+            {
+              startRow: range.getRow(),
+              endRow: range.getRow() + range.getHeight() - 1,
+              startColumn: range.getColumn(),
+              endColumn: range.getColumn() + range.getWidth() - 1,
+            },
+            argument === '1',
+          )
+        } finally {
+          undoBatch.settle()
+        }
         if (removed === 0) {
           ctx.setMessage(t('appNoDuplicates'))
           return
-        }
-        while (rows.length < values.length) {
-          rows.push(Array.from({ length: range.getWidth() }, () => null))
-        }
-        const startRow = range.getRow()
-        const startColumn = range.getColumn()
-        // Only rewrite rows that actually change, so formulas in rows that
-        // stay put survive; moved rows land as their computed values.
-        for (const [offset, row] of rows.entries()) {
-          const current = values[offset]
-          if (current && row.every((value, index) => value === current[index])) continue
-          worksheet
-            .getRange(startRow + offset, startColumn, 1, range.getWidth())
-            // null clears the cell (the facade type omits it, the runtime
-            // treats it as a full delete — same as Clear All).
-            .setValues([[...row]] as unknown as ICellData[][])
         }
         ctx.setMessage(t('appDuplicatesRemoved', { count: removed }))
         return

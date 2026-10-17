@@ -275,10 +275,11 @@ describe('mcp server', () => {
     }
     const bytes = JSON.stringify(list).length
     // 90 KiB, plus the three template tools (docs/spec/ai.md, 2026-10-14), the design
-    // catalog's arrange, format, table, chart, animation, slide and document ops and the
-    // Docs ops setLink, changeCase, setTableLayout and splitTable (2026-10-17). Too big:
-    // descriptions are to shrink with op guides read on demand (TODO.md, token budget).
-    expect(bytes).toBeLessThanOrEqual(112 * 1024)
+    // catalog's arrange, format, table, chart, animation, slide and document ops, the
+    // Docs ops setLink, changeCase, setTableLayout and splitTable and the editor ops
+    // sheet_apply gained (2026-10-17). Too big: descriptions are to shrink with op guides
+    // read on demand (TODO.md, token budget).
+    expect(bytes).toBeLessThanOrEqual(118 * 1024)
     expect(bytes).toBeGreaterThan(60 * 1024)
   })
 

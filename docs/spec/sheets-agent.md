@@ -47,6 +47,78 @@ Print/Export PDF layout in a frame of its own (`preparePictureFrame`: a print th
 user started keeps the shared print frame), its first four pages. See
 [agent-editors.md](agent-editors.md#render).
 
+## Editor operations
+
+`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/domain/workbook-dsl.ts`),
+the one op catalog shared by the dock, the harness and the CLI (`gladoffice sheet apply`). An op
+added for the editor runs the editor's own command or store function, records what the save
+needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot apply headless
+are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
+answer "not available headless … use the GladOffice app".
+
+- **Paste Special** is `copy_range` with `paste` (`all` by default, `values`, `formulas`,
+  `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
+  constants, both keep the target's formats; formats reset the target's formats and lay the
+  source's, keeping its contents. Transpose swaps the target's size and shifts each formula by
+  its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
+  is refused and `values` over formula cells is rejected (the CLI holds no formula results).
+- **remove_duplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
+  Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared
+  case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
+  rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
+  algorithm (`dedupeRows`) runs on the CLI's snapshot.
+- **text_to_columns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
+  runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
+  fields overwrite the cells to the right. **insert_cells** / **delete_cells**
+  `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
+  does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
+  App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
+  the range shifts are structural (own batch). Headless they are refused.
+- **group_rows** / **group_cols** `{sheetId, row|column, count, action?}` run the ribbon's
+  Data › Outline core (`applyOutline`): group/ungroup shift outline levels (0-7), hide/show
+  detail hide the span and mark the summary row/column collapsed. The outline is recorded as
+  journal outline ops with one undo step. **subtotal**
+  `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
+  columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
+  gates. Headless all three are refused.
+- **protect_workbook** `{protected}` and **set_allow_edit_ranges** `{sheetId, ranges}` run the
+  Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
+  dialog use: the structure lock and the sheet's range list are save payloads in the journal;
+  password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
+  take, so Undo run reverts them. Headless `protect_workbook` writes `workbookProtection`
+  through the gateway; `set_allow_edit_ranges` is refused (the CLI does not read the ranges).
+- **apply_cell_style** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
+  The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
+  share them; the op expands to the preset's `format_range` patches, the ribbon's path.
+- **set_theme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
+  shared with the ribbon): the schemes are journaled for the save's theme rewrite and
+  theme-provenance styles re-resolve at once. Ids are the editor's presets, checked when the
+  batch is proposed; the op adds an undo step restoring palette, fonts and styles. Headless it
+  is refused.
+- **set_tab_color** `{sheetId, color}` (null removes) runs Univer's tab color command and records
+  the color in the sheet's page-setup journal state; the gateway writes it as
+  `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
+  way.
+- **edit_pivot** `{sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` runs the
+  Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
+  checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
+  and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
+  layout rules shared with `add_pivot`. The journal's cache refresh and new definition, and the
+  output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
+  natively. Headless it is refused.
+- **goal_seek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
+  (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
+  run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
+  its value. **set_calculation_mode** `{mode}` and **calculate** `{sheetId?}` run Formulas ›
+  Calculation Options and Calculate Now / Sheet (`calc-options.ts`); the mode is session state
+  (never saved), and its change now notifies the ribbon's echo. Headless all three are refused.
+- **add_image** in the dock inserts a picture the user attached to the Send:
+  `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
+  only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
+  the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
+  and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
+  https URL.
+
 ## CSV output
 
 `create_document {type: 'csv', sheetId?, title?}` copies one worksheet's displayed
@@ -76,6 +148,38 @@ editable and the shell host can read run attachments.
 ## Acceptance
 
 - `a render frame never replaces or removes the print frame`
+
+- `paste 'values' writes computed values and keeps the target's formats`
+- `paste 'formulas' shifts formulas and keeps the target's formats`
+- `paste 'formats' replaces the target's formats and keeps its contents`
+- `transpose turns source rows into target columns`
+- `pastes transposed and refuses Paste Special formats headless`
+- `convert_to_values waits for a formula result the engine has not computed yet`
+- `keeps the first of each row, moves kept rows up and clears the rest`
+- `compares only the chosen columns`
+- `needs the whole workbook loaded`
+- `removes duplicate rows headless and moves the kept rows up`
+- `splits one column at the delimiter through the ribbon command`
+- `insert_cells shifts the neighbours right on the op sheet`
+- `delete_cells shifts the cells below up`
+- `refuses editor-only ops with the reason and points to the app`
+- `groups rows into the outline the save writes, and undoes with the run`
+- `hides a column group detail and marks the summary column collapsed`
+- `subtotal inserts a total row per group and a grand total`
+- `protect_workbook records the structure lock for the save and undoes with the run`
+- `set_allow_edit_ranges replaces the sheet ranges the save writes`
+- `protects and unprotects the workbook structure headless`
+- `applies the gallery style as the ribbon does and undoes with the run`
+- `applies a gallery cell style headless as its format patches`
+- `applies a theme preset for the save and undoes with the run`
+- `colors the tab, records it for the save and undoes with the run`
+- `colors a sheet tab headless and removes the color`
+- `relays the pivot out through the Edit PivotTable path and undoes with the run`
+- `refuses a cell outside any pivot and a pivot with report filters`
+- `manual mode holds results until calculate, and undo returns to automatic`
+- `goal_seek solves the input cell through the dialog solver and undoes with the run`
+- `inserts an attached picture through the picture insert and undoes with the run`
+- `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`
@@ -93,3 +197,5 @@ editable and the shell host can read run attachments.
 - `chosen indexes refuse a non-spreadsheet attachment without opening anything`
 - `a locked workbook structure refuses the merge before reading or importing`
 - Chromium `the dock merges attached spreadsheets into the open workbook`
+- Chromium `editor operations an AI run applies survive Save As and reopening`
+- Chromium `an AI run edits a saved pivot table and the new layout survives reopening`

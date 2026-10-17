@@ -18,7 +18,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
-import { t } from './i18n/locale'
+import { t, type StringKey } from './i18n/locale'
 import type { OoXmlPivotConfig, PivotEditSeed, PivotField } from './dialog-models'
 import type {
   PivotFieldPicker,
@@ -72,11 +72,35 @@ function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
   })
 }
 
-export function findPivotAtSelection(ctx: PivotActionContext): {
+export interface FoundPivot {
   sheetId: string
   pivot: WorkbookFile['sheets'][number]['pivotTables'][number]
   definition: WorkbookPivotDefinition | undefined
-} | null {
+}
+
+/** The file pivot whose output overlaps `area` on the sheet, or null. */
+export function findPivotAt(
+  state: LazyWorkbookState,
+  sheetId: string,
+  area: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+): FoundPivot | null {
+  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
+  if (!sheetMeta) return null
+  for (const pivot of sheetMeta.pivotTables) {
+    const bounds = parseRange(pivot.outputRef)
+    if (
+      area.startRow <= bounds.endRow &&
+      area.endRow >= bounds.startRow &&
+      area.startColumn <= bounds.endColumn &&
+      area.endColumn >= bounds.startColumn
+    ) {
+      return { sheetId, pivot, definition: state.pivotDefinitions.get(pivot.path) }
+    }
+  }
+  return null
+}
+
+export function findPivotAtSelection(ctx: PivotActionContext): FoundPivot | null {
   const runtime = ctx.univerRef.current
   const state = ctx.lazyWorkbookRef.current
   if (!runtime || !state) return null
@@ -84,25 +108,12 @@ export function findPivotAtSelection(ctx: PivotActionContext): {
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!worksheet || !range) return null
-  const sheetId = worksheet.getSheetId()
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  if (!sheetMeta) return null
-  const selRow = range.getRow()
-  const selCol = range.getColumn()
-  const selEndRow = selRow + range.getHeight() - 1
-  const selEndCol = selCol + range.getWidth() - 1
-  for (const pivot of sheetMeta.pivotTables) {
-    const bounds = parseRange(pivot.outputRef)
-    if (
-      selRow <= bounds.endRow &&
-      selEndRow >= bounds.startRow &&
-      selCol <= bounds.endColumn &&
-      selEndCol >= bounds.startColumn
-    ) {
-      return { sheetId, pivot, definition: state.pivotDefinitions.get(pivot.path) }
-    }
-  }
-  return null
+  return findPivotAt(state, worksheet.getSheetId(), {
+    startRow: range.getRow(),
+    endRow: range.getRow() + range.getHeight() - 1,
+    startColumn: range.getColumn(),
+    endColumn: range.getColumn() + range.getWidth() - 1,
+  })
 }
 
 /// Recomputes every pivot table on the sheet from fresh source values and
@@ -269,18 +280,34 @@ export function pivotEditInitial(ctx: PivotActionContext): PivotEditSeed | null 
     ctx.setMessage(t('appPutCursorInPivot'))
     return null
   }
+  const target = pivotEditTarget(state, ctx.univerRef.current, found)
+  if ('refusal' in target) {
+    ctx.setMessage(t(target.refusal, target.params))
+    return null
+  }
+  ctx.pivotEditContextRef.current = target.context
+  return target.seed
+}
+
+/**
+ * Whether a found pivot can be edited, and its edit context and dialog seed: shared
+ * by the Edit PivotTable dialog and the AI edit_pivot op.
+ */
+export function pivotEditTarget(
+  state: LazyWorkbookState,
+  runtime: UniverRuntime | null,
+  found: FoundPivot,
+):
+  | { context: PivotEditContext; seed: PivotEditSeed }
+  | { refusal: StringKey; params?: Record<string, string> } {
   const { sheetId, pivot, definition } = found
-  if (pivot.cachePath === null) {
-    ctx.setMessage(t('appPivotNoCacheDef'))
-    return null
-  }
-  if (!definition) {
-    ctx.setMessage(t('appPivotDefNotLoadedSave'))
-    return null
-  }
+  if (pivot.cachePath === null) return { refusal: 'appPivotNoCacheDef' }
+  if (!definition) return { refusal: 'appPivotDefNotLoadedSave' }
   if (definition.unsupported.length > 0) {
-    ctx.setMessage(t('appPivotEditUnsupported', { reasons: definition.unsupported.join('; ') }))
-    return null
+    return {
+      refusal: 'appPivotEditUnsupported',
+      params: { reasons: definition.unsupported.join('; ') },
+    }
   }
   // MVP boundary: existing grouping/filters/report filters/calculated fields
   // cannot be prefilled into the dialog, and a layout change would drop them —
@@ -292,25 +319,18 @@ export function pivotEditInitial(ctx: PivotActionContext): PivotEditSeed | null 
     definition.filters.length > 0 ||
     definition.pageFields.length > 0
   ) {
-    ctx.setMessage(t('appPivotEditHasFeatures'))
-    return null
+    return { refusal: 'appPivotEditHasFeatures' }
   }
   if (definition.rowFields.some((field) => field < 0)) {
-    ctx.setMessage(t('appPivotEditValuesOnRows'))
-    return null
+    return { refusal: 'appPivotEditValuesOnRows' }
   }
   const supportedAggs = new Set(['sum', 'count', 'average', 'max', 'min'])
   if (definition.dataFields.some((dataField) => !supportedAggs.has(dataField.subtotal))) {
-    ctx.setMessage(t('appPivotEditAggUnsupported'))
-    return null
+    return { refusal: 'appPivotEditAggUnsupported' }
   }
   const sourceSheet = state.file.sheets.find((sheet) => sheet.name === definition.sourceSheet)
-  if (
-    !sourceSheet ||
-    !ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheet.id)
-  ) {
-    ctx.setMessage(t('appPivotSourceSheetNotFound', { name: definition.sourceSheet }))
-    return null
+  if (!sourceSheet || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheet.id)) {
+    return { refusal: 'appPivotSourceSheetNotFound', params: { name: definition.sourceSheet } }
   }
   const sourceBounds = parseRange(definition.sourceRef)
   const bounds = parseRange(pivot.outputRef)
@@ -320,32 +340,34 @@ export function pivotEditInitial(ctx: PivotActionContext): PivotEditSeed | null 
     label: field.name,
     colIndex: sourceBounds.startColumn + index,
   }))
-  ctx.pivotEditContextRef.current = {
-    sourceSheetId: sourceSheet.id,
-    targetSheetId: sheetId,
-    sourceRange: definition.sourceRef,
-    pivotPath: pivot.path,
-    cachePath: pivot.cachePath,
-    oldBounds: {
-      startRow: bounds.startRow,
-      startColumn: bounds.startColumn,
-      endRow: bounds.endRow,
-      endColumn: bounds.endColumn,
-    },
-    fields,
-  }
   return {
-    fields,
-    sourceRange: definition.sourceRef,
-    initial: {
-      rowFieldIndices: definition.rowFields.filter((field) => field >= 0),
-      colFieldIndices: definition.colFields.filter((field) => field >= 0),
-      values: definition.dataFields.map((dataField) => ({
-        fieldIndex: dataField.field,
-        agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
-        ...(dataField.showDataAs !== undefined ? { showDataAs: dataField.showDataAs } : {}),
-      })),
-      targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,
+    context: {
+      sourceSheetId: sourceSheet.id,
+      targetSheetId: sheetId,
+      sourceRange: definition.sourceRef,
+      pivotPath: pivot.path,
+      cachePath: pivot.cachePath,
+      oldBounds: {
+        startRow: bounds.startRow,
+        startColumn: bounds.startColumn,
+        endRow: bounds.endRow,
+        endColumn: bounds.endColumn,
+      },
+      fields,
+    },
+    seed: {
+      fields,
+      sourceRange: definition.sourceRef,
+      initial: {
+        rowFieldIndices: definition.rowFields.filter((field) => field >= 0),
+        colFieldIndices: definition.colFields.filter((field) => field >= 0),
+        values: definition.dataFields.map((dataField) => ({
+          fieldIndex: dataField.field,
+          agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
+          ...(dataField.showDataAs !== undefined ? { showDataAs: dataField.showDataAs } : {}),
+        })),
+        targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,
+      },
     },
   }
 }
