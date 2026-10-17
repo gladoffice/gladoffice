@@ -204,7 +204,9 @@ client), all through one endpoint and, for the web, one native port.
   Escape counts as Deny. If every session waiting for a prompt leaves (`bye`) before the
   user answers, the prompt closes and nothing is remembered.
 - **Indicator.** With several welcomed sessions the header names each client once,
-  listed in the UI language (`Intl.ListFormat`), in the order they were welcomed.
+  listed in the UI language (`Intl.ListFormat`), in the order they were welcomed. On
+  phone widths it shrinks to an icon and Disconnect (the text stays for screen readers
+  and as a tooltip) and the GitHub link steps aside while it shows.
   Disconnect forgets every answer of this page load (allowed and declined), so the next
   `hello` asks again.
 
@@ -222,6 +224,7 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 
 - `an outside client edits a document through the page bridge`
 - `the page bridge ignores another origin and another frame`
+- `the page bridge prompt and indicator fit a phone`
 
 ## CLI (W2b)
 

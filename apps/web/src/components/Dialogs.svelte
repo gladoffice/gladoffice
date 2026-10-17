@@ -122,7 +122,7 @@
   id="bridge-dialog"
   class="shell-dialog"
   aria-labelledby="bridge-title"
-  aria-describedby="bridge-message"
+  aria-describedby="bridge-message bridge-detail"
   bind:this={bridgeDialog}
   onclose={() => dialogs.bridge?.answer(bridgeDialog!.returnValue === 'allow')}
 >
@@ -131,7 +131,7 @@
     <p id="bridge-message">
       {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
     </p>
-    <p>{t('bridgeAskDetail')}</p>
+    <p id="bridge-detail">{t('bridgeAskDetail')}</p>
     <div class="dialog-actions">
       <button value="deny" class="quiet-button">{t('bridgeDeny')}</button>
       <button value="allow" class="primary-button">{t('bridgeAllow')}</button>

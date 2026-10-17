@@ -1185,10 +1185,16 @@ h2 {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 2px 2px 2px 10px;
+  padding: 2px 2px 2px 8px;
   border-radius: 8px;
   background: var(--accent-soft);
   font-size: 12.5px;
+}
+.bridge-status > .icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
 }
 .bridge-status-text {
   max-inline-size: 16rem;
@@ -1198,11 +1204,28 @@ h2 {
 }
 .shell-tools .bridge-status .quiet-button {
   padding: 4px 8px;
+  gap: 4px;
   font-size: 12.5px;
 }
 @media (max-width: 650px) {
+  /* phones: the icon and Disconnect; the text stays for screen readers and the tooltip */
+  .bridge-status {
+    gap: 2px;
+    padding-inline-start: 6px;
+  }
   .bridge-status-text {
-    max-inline-size: 6rem;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .shell-tools .bridge-status .quiet-button {
+    padding: 4px;
+  }
+  /* room for the indicator: the GitHub link comes back after Disconnect */
+  .shell-tools:has(.bridge-status) #github-link {
+    display: none;
   }
 }
 .drop-overlay {

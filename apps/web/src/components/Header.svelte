@@ -21,8 +21,11 @@
   let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
 
   let online = $state(navigator.onLine)
-  const bridgeClients = $derived(
-    new Intl.ListFormat(currentLang(), { type: 'unit' }).format(pageBridge.clients),
+  // An outside AI connected through the browser bridge (docs/spec/browser-bridge.md)
+  const bridgeStatus = $derived(
+    t('bridgeConnected', {
+      name: new Intl.ListFormat(currentLang(), { type: 'unit' }).format(pageBridge.clients),
+    }),
   )
   let strip: HTMLElement
 
@@ -189,15 +192,15 @@
       aria-label={t('connectionStatus')}>{online ? '' : t('offline')}</span
     >
     {#if pageBridge.clients.length}
-      <div class="bridge-status" id="bridge-status">
-        <span
-          class="bridge-status-text"
-          role="status"
-          title={t('bridgeConnected', { name: bridgeClients })}
-          >{t('bridgeConnected', { name: bridgeClients })}</span
-        >
-        <button class="quiet-button" id="bridge-disconnect" onclick={disconnectPageBridge}
-          >{t('bridgeDisconnect')}</button
+      <div class="bridge-status" id="bridge-status" title={bridgeStatus}>
+        {@html icon('ai')}<span class="bridge-status-text" role="status">{bridgeStatus}</span>
+        <button
+          class="quiet-button"
+          id="bridge-disconnect"
+          aria-label={t('bridgeDisconnect')}
+          title={t('bridgeDisconnect')}
+          onclick={disconnectPageBridge}
+          >{@html icon('close')}<span>{t('bridgeDisconnect')}</span></button
         >
       </div>
     {/if}

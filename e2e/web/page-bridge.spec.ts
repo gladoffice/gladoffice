@@ -156,3 +156,29 @@ test('the page bridge ignores another origin and another frame', async ({ page }
   expect(await answer(page, 'denied', 'h')).toMatchObject({ reason: 'declined' })
   await expect(page.locator('#bridge-status')).toBeHidden()
 })
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the page bridge prompt and indicator fit a phone', async ({ page }) => {
+    await page.goto('/')
+    await answer(page, 'page_ready')
+    await send(page, hello('A harness with a rather long name'))
+    const prompt = page.locator('#bridge-dialog')
+    for (const name of ['Deny', 'Allow'])
+      await expect(prompt.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+    await prompt.getByRole('button', { name: 'Allow' }).click()
+    const status = page.locator('#bridge-status')
+    await expect(status.getByRole('status')).toHaveText(
+      'Outside AI connected: A harness with a rather long name',
+    )
+    const disconnect = status.getByRole('button', { name: 'Disconnect' })
+    await expect(disconnect).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#about-button')).toBeInViewport({ ratio: 1 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1)
+    await disconnect.click()
+    await expect(status).toBeHidden()
+  })
+})
