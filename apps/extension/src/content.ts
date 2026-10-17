@@ -17,7 +17,7 @@ import {
 import { PAGE_PORT, type PagePortMessage, type PageState, type Port } from './browser'
 
 export interface ContentApi {
-  /** The page's window, as `readPageEvent` checks it. */
+  /** The page's window itself (`readPageEvent` compares `event.source` with it). */
   window: {
     location: { origin: string }
     postMessage(message: unknown, targetOrigin: string): void

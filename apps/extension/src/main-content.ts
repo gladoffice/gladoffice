@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Content script entry, on GladOffice's own origin only (the manifest's matches).
-import type { WindowMessageEvent } from '@gladoffice/bridge-protocol'
-import { createContentScript } from './content'
+import { createContentScript, type ContentApi } from './content'
 
 createContentScript({
-  window: {
-    location: window.location,
-    postMessage: (message, targetOrigin) => window.postMessage(message, targetOrigin),
-    addEventListener: (type, listener) =>
-      window.addEventListener(type, (event) => listener(event as WindowMessageEvent)),
-  },
+  // the window itself: readPageEvent compares event.source with it
+  window: window as unknown as ContentApi['window'],
   connect: (name) => chrome.runtime.connect({ name }),
   alive: () => {
     try {
