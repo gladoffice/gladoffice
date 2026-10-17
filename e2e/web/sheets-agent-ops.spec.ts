@@ -176,6 +176,11 @@ test('editor operations an AI run applies survive Save As and reopening', async 
         { op: 'protect_workbook', protected: true },
         { op: 'set_tab_color', sheetId: id.Shift, color: '#FF0000' },
         { op: 'apply_cell_style', sheetId: id.Split, range: 'A1', style: 'good' },
+        {
+          op: 'set_allow_edit_ranges',
+          sheetId: id.Paste,
+          ranges: [{ name: 'Inputs', range: 'A1:B2' }],
+        },
       ],
     }),
     toolReply('propose_operations', {
@@ -237,6 +242,9 @@ test('editor operations an AI run applies survive Save As and reopening', async 
     /<sheetPr\b[^>]*>\s*<tabColor rgb="FFFF0000"\/>/,
   )
   expect(await zip.file('xl/styles.xml')!.async('string')).toContain('C6EFCE')
+  expect(await zip.file('xl/worksheets/sheet1.xml')!.async('string')).toMatch(
+    /<protectedRange\b[^>]*name="Inputs"/,
+  )
 
   // Reopen the saved file: everything the run did is in it.
   await openFile(page, saved.path)

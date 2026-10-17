@@ -109,7 +109,7 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   group_cols: 'outline levels are tracked by the editor',
   subtotal: 'the total rows are built in the editor',
   set_allow_edit_ranges: "the sheet's allow-edit ranges are read by the editor",
-  set_theme: "the theme presets and the styles that follow them live in the editor",
+  set_theme: 'the theme presets and the styles that follow them live in the editor',
   set_calculation_mode: "calculation mode is the editor's session state",
   calculate: 'the CLI evaluates formulas on every write',
   goal_seek: "the solver recalculates in the editor's formula engine",
