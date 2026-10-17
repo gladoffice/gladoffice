@@ -79,6 +79,7 @@ export const zh = {
   aiSumInsertSectionBreak: '插入分节符',
   aiSumApplyCommands: '执行格式命令',
   aiSumFindText: '搜索文档',
+  aiSumReadGuide: '阅读编辑指南',
   aiSumTrackChangesOn: '开启修订',
   aiSumTrackChangesOff: '关闭修订',
   aiSumReplacePicture: '替换图片',

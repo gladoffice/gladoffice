@@ -81,6 +81,7 @@ export const ms = {
   aiSumInsertSectionBreak: 'Pemisah seksyen disisipkan',
   aiSumApplyCommands: 'Guna perintah pemformatan',
   aiSumFindText: 'Carian dokumen dilakukan',
+  aiSumReadGuide: 'Panduan penyuntingan dibaca',
   aiSumTrackChangesOn: 'Jejak Perubahan dihidupkan',
   aiSumTrackChangesOff: 'Jejak Perubahan dimatikan',
   aiSumReplacePicture: 'Gambar diganti',

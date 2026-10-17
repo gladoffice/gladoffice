@@ -80,6 +80,7 @@ export const hi = {
   aiSumInsertSectionBreak: 'अनुभाग विराम डाला गया',
   aiSumApplyCommands: 'स्वरूपण आदेश लागू करें',
   aiSumFindText: 'दस्तावेज़ में खोजा गया',
+  aiSumReadGuide: 'संपादन गाइड पढ़ी गई',
   aiSumTrackChangesOn: 'परिवर्तन ट्रैक करें चालू किया गया',
   aiSumTrackChangesOff: 'परिवर्तन ट्रैक करें बंद किया गया',
   aiSumReplacePicture: 'चित्र बदला गया',

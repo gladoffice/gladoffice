@@ -80,6 +80,7 @@ export const ko = {
   aiSumInsertSectionBreak: '구역 나누기 삽입',
   aiSumApplyCommands: '서식 명령 실행',
   aiSumFindText: '문서 검색',
+  aiSumReadGuide: '편집 가이드 읽기',
   aiSumTrackChangesOn: '변경 내용 추적 켜기',
   aiSumTrackChangesOff: '변경 내용 추적 끄기',
   aiSumReplacePicture: '그림 바꾸기',

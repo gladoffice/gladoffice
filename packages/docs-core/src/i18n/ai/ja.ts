@@ -81,6 +81,7 @@ export const ja = {
   aiSumInsertSectionBreak: 'セクション区切りを挿入',
   aiSumApplyCommands: '書式コマンドを実行',
   aiSumFindText: '文書内を検索',
+  aiSumReadGuide: '編集ガイドを参照',
   aiSumTrackChangesOn: '変更履歴の記録をオンに設定',
   aiSumTrackChangesOff: '変更履歴の記録をオフに設定',
   aiSumReplacePicture: '画像を置換',

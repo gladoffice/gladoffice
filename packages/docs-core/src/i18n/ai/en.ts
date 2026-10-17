@@ -82,6 +82,7 @@ export const en = {
   aiSumInsertSectionBreak: 'Inserted section break',
   aiSumApplyCommands: 'Apply formatting commands',
   aiSumFindText: 'Searched the document',
+  aiSumReadGuide: 'Read the editing guide',
   aiSumTrackChangesOn: 'Turned on Track Changes',
   aiSumTrackChangesOff: 'Turned off Track Changes',
   aiSumReplacePicture: 'Replaced picture',

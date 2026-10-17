@@ -83,6 +83,7 @@ export const nl = {
   aiSumInsertSectionBreak: 'Sectie-einde ingevoegd',
   aiSumApplyCommands: 'Opmaakopdrachten toepassen',
   aiSumFindText: 'Document doorzocht',
+  aiSumReadGuide: 'Bewerkingsgids gelezen',
   aiSumTrackChangesOn: 'Wijzigingen bijhouden ingeschakeld',
   aiSumTrackChangesOff: 'Wijzigingen bijhouden uitgeschakeld',
   aiSumReplacePicture: 'Afbeelding vervangen',

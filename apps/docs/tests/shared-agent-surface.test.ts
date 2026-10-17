@@ -72,13 +72,43 @@ describe('Docs shared agent surface', () => {
     const context: AgentContext = await f.inspect(selection.id)
     expect(context.document).toContain('Selected text (5 characters): "Alpha"')
     expect(context.selection).toEqual({ id: selection.id, summary: 'Alpha' })
-    for (const tool of context.manifest.tools)
-      expect(tool).toEqual(AGENT_TOOLS.find((entry) => entry.name === tool.name))
+    // catalog tools are the canonical ones, those with a guide topic in their compact view
+    expect(context.manifest.tools[0]!.name).toBe('guide')
+    for (const tool of context.manifest.tools.slice(1)) {
+      const canonical = AGENT_TOOLS.find((entry) => entry.name === tool.name)!
+      if (tool.description.includes('Fields and rules: guide ')) {
+        expect(Object.keys(tool.inputSchema.properties as object)).toEqual(
+          Object.keys(canonical.inputSchema.properties as object),
+        )
+        expect(tool.inputSchema.required ?? []).toEqual(canonical.inputSchema.required ?? [])
+      } else expect(tool).toEqual(canonical)
+    }
     expect(context.manifest.tools.some((tool) => tool.name === 'web_search')).toBe(false)
     await f.begin(selection.id)
     value(await f.call('replace_selection', { html: 'First' }))
     expect(f.text(0)).toBe('First original.')
     expect(f.text(1)).toBe('Beta original.')
+  })
+
+  it('the Docs guide answers the apply_ops reference and the fields of a guided tool', async () => {
+    const f = fixture()
+    const { manifest } = await f.inspect()
+    expect(manifest.systemPrompt).toContain('read guide ops')
+    const box = manifest.tools.find((tool) => tool.name === 'insert_text_box')!
+    expect(box.description).toContain('Fields and rules: guide objects.')
+    await f.begin()
+    const ops = value(await f.call('guide', { topic: 'ops' }))
+    expect(ops.output).toContain('Common recipes:')
+    expect(ops.mutated).toBe(false)
+    const page = value(await f.call('guide', { topic: 'objects' }))
+    expect(page.output).toContain('insert_text_box: ')
+    // the full field descriptions are in the guide
+    const canonical = AGENT_TOOLS.find((tool) => tool.name === 'insert_text_box')!
+    const first = Object.values(canonical.inputSchema.properties as Record<string, any>).find(
+      (field) => typeof field.description === 'string',
+    )
+    expect(page.output).toContain(first.description)
+    expect(value(await f.call('guide', { topic: 'nope' })).isError).toBe(true)
   })
 
   it('body tools edit the real document once and retain canonical tool output', async () => {

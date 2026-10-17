@@ -43,6 +43,7 @@ const PREVIEW_TIGHT_CHARS = 20
  * Guide for the apply_ops tool: format, structure and batch operations travel
  * as a flat op list executed atomically by ops.ts. The signature lines come
  * from the op registry, so the guide cannot drift from the implementation.
+ * The model reads it on demand (`guide ops`), not in the system prompt.
  */
 export const OPS_GUIDE = [
   'apply_ops runs a list of ops as ONE atomic transaction: every op is validated first and any invalid op rejects the whole batch (the error quotes the op\'s usage line). Each op is a flat object { op, target?, ...fields }. Fields are patches: a present field is set, null clears it, an absent field is left untouched — never repeat properties the user did not ask to change. Colors are "#RRGGBB", font sizes are points, lengths are twips (1 pt = 20 twips). Pass dryRun: true to validate and see the plan without changing the document.',
@@ -113,6 +114,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '- Content changes: use insert_content for new content, and replace_blocks to rewrite/replace existing blocks (pass a block index range and the new HTML); replaced blocks pass their paragraph and text formatting (font, size, color, indent, spacing, alignment) on to the new blocks automatically, and a rewritten table keeps its widths, borders, shading and cell formatting, so a rewrite never needs follow-up formatting commands;',
   '- Long new content (drafting a whole document, a chapter, a full report/article/translation — anything beyond a few paragraphs) goes through write_document: you pass the plan and the reference material, and the system writer streams the text into the document while the user watches; never paste long content into insert_content. When the document is blank and the user asks for content, use write_document;',
   '- Formatting, structure, and batch operations (color/font size/line spacing/alignment/indent/heading level/find & replace/delete/move/list conversion) go through apply_ops — do not rewrite whole blocks with replace_blocks;',
+  '- Before your first apply_ops, read guide ops (every op with its fields, targets, recipes and known mistakes); before the first call of a tool whose description names a guide topic, read that topic. Tool descriptions here are short; the guide has the fields;',
   '- Small in-place text fixes (changing a few words inside a sentence) go through apply_ops findReplace with a target — do not rewrite the whole block; styling every occurrence of a phrase (e.g. bold each "TODO") uses setMatchedFont;',
   '- When the user has text selected, the message includes the selection block indexes and content; rewrite-style requests apply to the selection by default;',
   '- When only part of a block is selected, the selected span is delimited by <sel>…</sel> and repeated as "Selected text": "this"/"the selected text" means exactly that span. Restyle it with apply_ops and target {"scope":"selection"} (run-level ops then touch only the selected characters); rewrite it with replace_selection. Never restyle or rewrite the whole block for a partial selection;',
@@ -156,9 +158,6 @@ export const AGENT_SYSTEM_PROMPT = [
   '',
   '# HTML fragment rules',
   HTML_RULES,
-  '',
-  '# apply_ops guide',
-  OPS_GUIDE,
 ].join('\n')
 
 export { countWords }
