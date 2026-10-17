@@ -8,30 +8,6 @@ import {
 
 export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
 
-/**
- * Home's create cards, in the spec's order. A category is an editor, or an editor
- * opened on a particular blank: Web & App is the design editor on a website canvas.
- */
-export const homeCategories: {
-  id: EditorKind | 'web'
-  kind: EditorKind
-  blank?: DesignBlank
-  /** the typical file types it opens, on the card's tag */
-  formats: string[]
-}[] = [
-  { id: 'docs', kind: 'docs', formats: ['.docx', '.doc', '.odt'] },
-  { id: 'sheets', kind: 'sheets', formats: ['.xlsx', '.csv', '.ods'] },
-  { id: 'slides', kind: 'slides', formats: ['.pptx'] },
-  { id: 'pdf', kind: 'pdf', formats: ['.pdf'] },
-  { id: 'design', kind: 'design', formats: ['.glad'] },
-  {
-    id: 'web',
-    kind: 'design',
-    blank: { kind: 'site', width: 1440, height: 1024 },
-    formats: ['.glad'],
-  },
-  { id: 'code', kind: 'code', formats: ['.md', '.txt', '.html'] },
-]
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 /**
@@ -51,26 +27,39 @@ export const designSizes = [
 /** the custom size's bounds, in pixels: the design editor's Resize allows the same */
 export const DESIGN_SIZE_MIN = 50
 export const DESIGN_SIZE_MAX = 8000
-// Display names and actions live in the shell dictionaries under each kind.
-export const editors: Record<EditorKind, { extensions: string[] }> = {
+/**
+ * What each editor opens. The first `typical` extensions are the ones people know it
+ * by, and Home's card names them (docs/spec/shell.md): put a format first to show it
+ * there. `saves` is the format a new document saves as when it is not one of those.
+ * Display names and actions live in the shell dictionaries under each kind.
+ */
+export const editors: Record<
+  EditorKind,
+  { extensions: string[]; typical: number; saves?: string }
+> = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
-  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'] },
+  docs: { extensions: ['docx', 'doc', 'odt', 'docm', 'dotx', 'dotm', 'rtf'], typical: 3 },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
-  sheets: { extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
+  sheets: {
+    extensions: ['xlsx', 'csv', 'ods', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'tsv'],
+    typical: 3,
+  },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
-  slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx', 'ppt', 'odp'] },
-  pdf: { extensions: ['pdf'] },
+  // a new deck is a design document and saves as .glad (docs/spec/editors.md)
+  slides: { extensions: ['pptx', 'ppt', 'pptm', 'ppsx', 'potx', 'odp'], typical: 2, saves: 'glad' },
+  pdf: { extensions: ['pdf'], typical: 1 },
   // .gladoffice is the format's name before GladOffice (docs/spec/editors.md, Design)
-  design: { extensions: ['glad', 'gladoffice'] },
+  design: { extensions: ['glad', 'gladoffice'], typical: 1 },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
+    typical: 3,
     extensions: [
-      'txt',
       'md',
-      'markdown',
+      'txt',
       'html',
+      'markdown',
       'htm',
       'svg',
       'css',
@@ -91,6 +80,40 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
       'log',
     ],
   },
+}
+
+/**
+ * Home's create cards, in the spec's order. A category is an editor, or an editor
+ * opened on a particular blank: Web & App is the design editor on a website canvas.
+ * The tag on each card names its editor's typical formats (`cardFormats`).
+ */
+export const homeCategories: {
+  id: EditorKind | 'web'
+  kind: EditorKind
+  blank?: DesignBlank
+  /** the typical file types it opens, on the card's tag */
+  formats: string[]
+}[] = [
+  { id: 'docs', kind: 'docs', formats: cardFormats('docs') },
+  { id: 'sheets', kind: 'sheets', formats: cardFormats('sheets') },
+  { id: 'slides', kind: 'slides', formats: cardFormats('slides') },
+  { id: 'pdf', kind: 'pdf', formats: cardFormats('pdf') },
+  { id: 'design', kind: 'design', formats: cardFormats('design') },
+  {
+    id: 'web',
+    kind: 'design',
+    blank: { kind: 'site', width: 1440, height: 1024 },
+    formats: cardFormats('design'),
+  },
+  { id: 'code', kind: 'code', formats: cardFormats('code') },
+]
+
+/** an editor's typical formats, then the format its new files save as, each once */
+function cardFormats(kind: EditorKind): string[] {
+  const { extensions, typical, saves } = editors[kind]
+  return [...new Set([...extensions.slice(0, typical), ...(saves ? [saves] : [])])].map(
+    (ext) => `.${ext}`,
+  )
 }
 
 // Formats that are binary by definition, even when a short sample looks like text.

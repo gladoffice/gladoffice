@@ -115,6 +115,21 @@ describe('Home categories', () => {
     expect(web.kind).toBe('design')
     expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
   })
+
+  it('each card names the typical formats its editor opens, and what a new file saves as', () => {
+    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.formats.join(' ')]))).toEqual({
+      docs: '.docx .doc .odt',
+      sheets: '.xlsx .csv .ods',
+      slides: '.pptx .ppt .glad',
+      pdf: '.pdf',
+      design: '.glad',
+      web: '.glad',
+      code: '.md .txt .html',
+    })
+    // a format on a card is one the app opens: from that card's editor, or a design
+    for (const { kind, formats } of homeCategories)
+      for (const format of formats) expect([kind, 'design']).toContain(fileKind(`file${format}`))
+  })
 })
 
 describe('safe display helpers', () => {

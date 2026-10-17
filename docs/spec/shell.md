@@ -97,9 +97,13 @@ window` (`e2e/web/layout.spec.ts`).
 - **Create.** One compact card per category (icon, name, one-line description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
   App, Code & Text; seven across on a desktop.
-  - A tag on each card's bottom edge names the typical file types it opens: `.docx .doc
-.odt`, `.xlsx .csv .ods`, `.pptx`, `.pdf`, `.glad` (Design and Web & App), `.md .txt
-.html`.
+  - A tag on each card's bottom edge names the typical file types it opens:
+    `.docx .doc .odt`, `.xlsx .csv .ods`, `.pptx .ppt .glad` (a new deck saves as
+    `.glad`), `.pdf`, `.glad` (Design and Web & App), `.md .txt .html`. The tag comes from
+    the list of formats each editor opens (`editors` in `apps/web/src/file-kind.ts`): its
+    first few, then the format a new file saves as. A format moved to the front of that
+    list appears on the card. Acceptance: `each card names the typical formats its editor
+opens, and what a new file saves as`.
   - A tag on the top edge of Presentation, Design and Web & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
     The counts appear once the template catalogue has loaded, after the first paint.
