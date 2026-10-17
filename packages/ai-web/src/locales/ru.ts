@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Тогда запросы на принятие решений отправляются на openrouter.ai с этим ключом, только когда шаг требует решения. Ключ сохраняется согласно настройке «Запомнить мой ключ» выше.',
   error_decisionsKey: 'Введите свой API-ключ OpenRouter для Jev.',
+  instructionsTitle: 'Инструкции',
+  instructionsNote:
+    'Постоянные инструкции, которым ИИ следует в одном редакторе, например форматы чисел или правила бренда. Они хранятся в этом браузере и отправляются с каждым запросом из этого редактора.',
+  instructionsEditor: 'Редактор',
+  instructionsText: 'Инструкции для этого редактора',
+  instructionsPlaceholder: 'Например: используйте даты ISO и два знака после запятой.',
+  saveInstructions: 'Сохранить инструкции',
+  instructionsSaved: 'Сохранено в этом браузере.',
+  instructionsFailed: 'Не удалось сохранить инструкции.',
+  editor_docs: 'Документы',
+  editor_sheets: 'Таблицы',
+  editor_slides: 'Презентации',
+  editor_pdf: 'PDF',
+  editor_design: 'Дизайны, сайты и приложения',
+  editor_code: 'Код и текст',
   error_decisionsKeyRejected:
     'OpenRouter отклонил ключ для принятия решений с Jev. Проверьте ключ в настройках ИИ.',
 } satisfies AiPanelStrings

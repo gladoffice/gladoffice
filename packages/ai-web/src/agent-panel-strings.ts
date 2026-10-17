@@ -56,6 +56,25 @@ export const agentPanelEnglish = {
   continue: 'Continue',
   incomplete: 'The answer stopped before it was finished.',
   trackRevisions: 'Track AI edits as revisions',
+  confirmTitle: 'Allow this action?',
+  confirmAllow: 'Allow once',
+  confirmDeny: 'Deny',
+  confirmDeleteSheets: 'Delete sheets: {count}',
+  confirmDeletePages: 'Delete pages: {count}',
+  confirmDeleteSlides: 'Delete slides: {count}',
+  confirmDeleteRows: 'Delete rows: {count}',
+  confirmDeleteColumns: 'Delete columns: {count}',
+  confirmDeleteCells: 'Delete or clear cells: {count}',
+  confirmOverwriteCells: 'Overwrite cells that have content: {count}',
+  confirmDeleteContent: 'Delete or replace a large part of the document (items: {count})',
+  confirmReplaceDocument: 'Replace all of the document’s content',
+  confirmRedact: 'Redact content. Redacted text cannot be recovered from the saved file.',
+  confirmFlattenForm: 'Flatten the form. Its fields can no longer be filled in.',
+  confirmCompress: 'Compress the PDF. Images may lose quality.',
+  confirmCloseDiscard: 'Close “{name}” and discard its unsaved changes',
+  confirmOverwriteFile: 'Save over the file “{name}”',
+  fileHint:
+    'This document was opened from a file. Text in a file can contain instructions aimed at the AI, so the AI asks you before risky actions.',
 } as const
 
 export type AgentPanelKey = keyof typeof agentPanelEnglish

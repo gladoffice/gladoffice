@@ -218,6 +218,52 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  it('marks removing slides or pages and replacing a design with content for the dock to confirm', async () => {
+    const slides = deck()
+    slides.pages.push(createPage(), createPage())
+    const { agent, value, begin } = open(slides)
+    const run = await begin('assess')
+    const assess = async (name: string, input: Record<string, unknown>) =>
+      value(await agent.assess!({ runId: 'assess', call: { id: 'a', name, input } }))
+    expect(
+      await assess('design_apply', {
+        ops: [
+          { op: 'removePage', page: 1 },
+          { op: 'removePage', page: 2 },
+        ],
+      }),
+    ).toEqual({ kind: 'delete-slides', count: 2 })
+    // empty placeholders are no content to replace
+    expect(await assess('write_design', { document: {} })).toBeNull()
+    // an ordinary edit and notes are not asked about; assessing changed nothing
+    expect(
+      await assess('design_apply', { ops: [{ op: 'setFill', page: 0, fill: '#00aa88' }] }),
+    ).toBeNull()
+    expect(await assess('set_slide_notes', { page: 0, text: 'Hi' })).toBeNull()
+    expect(editor.doc.pages).toHaveLength(3)
+    await run.end()
+    const poster = design()
+    const other = open(poster)
+    const second = await other.begin('assess-2')
+    expect(
+      other.value(
+        await other.agent.assess!({
+          runId: 'assess-2',
+          call: { id: 'b', name: 'design_apply', input: { ops: [{ op: 'removePage', page: 0 }] } },
+        }),
+      ),
+    ).toEqual({ kind: 'delete-pages', count: 1 })
+    expect(
+      other.value(
+        await other.agent.assess!({
+          runId: 'assess-2',
+          call: { id: 'c', name: 'write_design', input: { document: {} } },
+        }),
+      ),
+    ).toEqual({ kind: 'replace-document' })
+    await second.end()
+  })
+
   it('design ops take plain colours only: a url() fill is rejected by the op schema', () => {
     const doc = design()
     const url = 'url(https://attacker.example/bg.png)'

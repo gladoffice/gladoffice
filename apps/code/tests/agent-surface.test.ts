@@ -103,6 +103,27 @@ describe('Code & Text agent surface', () => {
     expect(view.state.doc.toString()).toBe('# Title\n\nold text\n')
   })
 
+  it('text surface marks deleting a long run of lines for the dock to confirm', async () => {
+    const lines = Array.from({ length: 80 }, (_, i) => `line ${i + 1}`)
+    const { view, agent, value } = await open(file('long.txt', utf8(`${lines.join('\n')}\n`)))
+    value(await agent.beginRun({ runId: 'assess', attachmentIds: [] }))
+    const assess = async (ops: Record<string, unknown>[]) =>
+      value(
+        await agent.assess!({
+          runId: 'assess',
+          call: { id: 'a', name: 'text_apply', input: { ops } },
+        }),
+      )
+    expect(await assess([{ op: 'replaceLines', from: 1, to: 60, text: '' }])).toEqual({
+      kind: 'delete-content',
+      count: 60,
+    })
+    expect(await assess([{ op: 'replaceLines', from: 1, to: 60, text: 'new' }])).toBeNull()
+    expect(await assess([{ op: 'replaceLines', from: 1, to: 3, text: '' }])).toBeNull()
+    expect(view.state.doc.lines).toBe(81)
+    value(await agent.endRun({ runId: 'assess' }))
+  })
+
   it('text surface rejects an invalid batch without changing the document', async () => {
     const { view, run, undo } = await open(file('a.txt', utf8('one\ntwo\n')))
     const [result] = await run('bad', [

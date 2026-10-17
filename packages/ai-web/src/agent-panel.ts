@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentTrackPort, AgentTrackState } from '@gladoffice/platform'
+import type { AgentTrackPort, AgentTrackState, DestructiveKind } from '@gladoffice/platform'
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
 import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
 import type { ProviderErrorKind } from './client'
@@ -46,6 +46,11 @@ export interface AgentPanelModelOptions {
   ocr?: { set(enabled: boolean): void }
   /** The editor's "Track AI edits as revisions" state (Docs). */
   track?: AgentTrackPort
+  /**
+   * The document was opened from a file, not created here: the first Send shows a
+   * one-line hint that a file's text can carry instructions (docs/spec/ai.md).
+   */
+  fromFile?: () => boolean
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -73,6 +78,8 @@ export interface AgentPanelSnapshot {
   attachmentError: AgentAttachmentErrorCode | null
   /** The editor's track state; null when the editor offers no toggle. */
   track: AgentTrackState | null
+  /** Show the hint about instructions inside files (a document opened from a file). */
+  fileHint: boolean
 }
 export interface AgentPanelProps {
   model: AgentPanelModel
@@ -87,8 +94,25 @@ export interface AgentPanelProps {
   focusRequest?: number
   spellcheck?: boolean
   onClose?: () => void
-  /** Follow a trusted citation link (docnav:// or sheetnav://) in the tab's editor. */
+  /** Follow a trusted citation link (docnav://, sheetnav:// or pagenav://) in the tab's editor. */
   onNavigate?: (href: string) => void
+}
+/** The panel string that says what a destructive call would do. */
+export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
+  'delete-sheets': 'confirmDeleteSheets',
+  'delete-pages': 'confirmDeletePages',
+  'delete-slides': 'confirmDeleteSlides',
+  'delete-rows': 'confirmDeleteRows',
+  'delete-columns': 'confirmDeleteColumns',
+  'delete-cells': 'confirmDeleteCells',
+  'overwrite-cells': 'confirmOverwriteCells',
+  'delete-content': 'confirmDeleteContent',
+  'replace-document': 'confirmReplaceDocument',
+  redact: 'confirmRedact',
+  'flatten-form': 'confirmFlattenForm',
+  compress: 'confirmCompress',
+  'close-discard': 'confirmCloseDiscard',
+  'overwrite-file': 'confirmOverwriteFile',
 }
 
 type SendInput = Parameters<AgentSession['send']>[0]
@@ -99,12 +123,13 @@ const cloneAttachment = (item: AgentSessionAttachment): AgentSessionAttachment =
 export type AgentReplySegment = { text: string } | { label: string; href: string }
 /**
  * Split an answer into plain text and trusted citation links, `[label](docnav://block/N)`
- * (Docs) or `[label](sheetnav://Sheet!A1)` (Sheets). Everything else stays text.
+ * (Docs), `[label](sheetnav://Sheet!A1)` (Sheets) or `[label](pagenav://N)` (a one-based
+ * page of a PDF or a design, a slide of a deck). Everything else stays text.
  */
 export function agentReplySegments(text: string): AgentReplySegment[] {
   const segments: AgentReplySegment[] = []
   const link =
-    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
+    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:pagenav:\/\/[1-9]\d{0,5})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
   let last = 0
   for (const match of text.matchAll(link)) {
     if (match.index > last) segments.push({ text: text.slice(last, match.index) })
@@ -153,6 +178,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     ocrEnabled: false,
     attachmentError: null,
     track: options.track?.snapshot ?? null,
+    fileHint: false,
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
   let actionGeneration = 0
@@ -173,6 +199,17 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     consumption?: Promise<void>
   } | null = null
   let heldAttachments = new Set<string>()
+  /** The file hint is shown once per tab, at its first Send. */
+  let hinted = false
+  function hintOnce() {
+    if (hinted || state.disposed) return
+    hinted = true
+    try {
+      if (options.fromFile?.()) emit({ fileHint: true })
+    } catch {
+      /* The hint is advisory. */
+    }
+  }
   function emit(next: Partial<AgentPanelSnapshot> = {}) {
     if (state.disposed) return
     state = { ...state, ...next }
@@ -386,6 +423,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     async sendPreset(input: Pick<SendInput, 'text' | 'selectionId'>) {
       if (blocked() || state.preparingAttachments || !state.session.access.available)
         return undefined
+      hintOnce()
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send({
@@ -424,6 +462,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         accepted: false,
       }
       sendingAttachments = input.attachments ?? []
+      hintOnce()
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send(input)
@@ -527,6 +566,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
           accepted: false,
           batch,
         }
+        hintOnce()
         emit({ submitting: true, queuePending: false, queuePreparing: false })
         const result = await session.send(input)
         if (result.accepted) acceptPending()
@@ -565,6 +605,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         emit({ submitting: false })
       }
     },
+    /** The user's Allow once (true) or Deny (false) for the waiting destructive call. */
+    answerConfirm(allow: boolean) {
+      const request = state.session.confirm
+      if (state.disposed || !request) return
+      session.confirm(request.id, allow)
+    },
     restoreLastRequest() {
       if (!lastRequest || agentPanelBusy(state.session.status) || state.submitting) return
       draftVersion++
@@ -597,7 +643,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const queued = state.queue
       lastRequest = null
       lastSelection = null
-      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null })
+      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null, fileHint: false })
       release(queued)
       return true
     },

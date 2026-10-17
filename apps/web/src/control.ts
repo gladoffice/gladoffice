@@ -12,6 +12,7 @@ import type {
   AgentProgress,
   AgentSurface,
   AgentToolDef,
+  DestructiveNotice,
   EditorControlPort,
   EditorKind,
   NavigateTarget,
@@ -27,6 +28,11 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 
 export interface ControlTool extends AgentToolDef {
   effect: 'read' | 'edit'
+  /**
+   * Some inputs delete, discard or overwrite (docs/spec/ai.md, Confirming destructive
+   * actions): the dock asks the user first; a bridge caller is never asked.
+   */
+  destructive?: true
 }
 export interface ControlTabInfo {
   id: string
@@ -124,8 +130,19 @@ export interface WorkspaceControlHost {
   /** The tab's own dock conversation is running. */
   conversing(tabId: string): boolean
 }
+/**
+ * Who calls. `dock`: the in-app dock of one tab; a destructive call runs only after
+ * `ControlCallOptions.confirm` allowed it. `bridge`: an outside harness, which has its
+ * own permission system, so the control never asks it to confirm anything.
+ */
 export type ControlCaller = { caller: 'dock'; tabId: string } | { caller: 'bridge' }
 export interface ControlCallOptions {
+  /**
+   * Dock callers: ask the user before a destructive call (Allow once or Deny). A dock
+   * call that would be destructive without it is refused (`forbidden`). Ignored for a
+   * bridge caller, which is never asked.
+   */
+  confirm?(notice: DestructiveNotice): Promise<boolean>
   signal?: AbortSignal
   /**
    * Progress of a long editor call (`tab_execute`, `document_export`): each report
@@ -173,7 +190,12 @@ interface ToolSpec {
   required?: string[]
   /** The whole tool, or these properties, only for a bridge caller. */
   bridgeOnly?: true | string[]
+  /** What this input would destroy in `target` (the tab it names), or null. */
+  destructive?(input: Record<string, unknown>, target: ControlTabInfo): DestructiveNotice | null
 }
+/** A dock call the user denied: the refusal the model reads. */
+export const DECLINED =
+  'The user declined this action, so nothing changed. Do not try it again in this run; say what you meant to do and ask the user how to continue.'
 const id = (description: string): Schema => ({
   type: 'string',
   minLength: 1,
@@ -230,6 +252,8 @@ const TOOLS: ToolSpec[] = [
       discard: { type: 'boolean', description: 'Close even with unsaved changes, losing them.' },
     },
     required: ['tabId'],
+    destructive: (input, target) =>
+      target.dirty && input.discard === true ? { kind: 'close-discard', name: target.title } : null,
   },
   {
     name: 'recent_list',
@@ -289,6 +313,11 @@ const TOOLS: ToolSpec[] = [
       'Save the tab as the Save button does: back to its file, or (a new document) where the user picks. The user may have to confirm in a prompt; saved is false when they closed it.',
     properties: { tabId, deliver },
     bridgeOnly: ['deliver'],
+    // writing back over the file it was opened from or saved to
+    destructive: (input, target) =>
+      target.named && input.deliver !== 'bytes'
+        ? { kind: 'overwrite-file', name: target.title }
+        : null,
   },
   {
     name: 'document_save_as',
@@ -403,6 +432,8 @@ function definition(spec: ToolSpec, bridge: boolean): ControlTool {
   return {
     name: spec.name,
     effect: spec.effect,
+    // tab_execute asks the tab's editor (AgentSurface.assess)
+    ...(spec.destructive || spec.name === 'tab_execute' ? { destructive: true as const } : {}),
     description: spec.description,
     inputSchema: {
       type: 'object',
@@ -612,10 +643,31 @@ export function createWorkspaceControl(
     ]
   }
 
+  /**
+   * Ask the dock's user before a destructive call; a bridge caller is never asked (the
+   * harness has its own permission system). Throws when the call must not run.
+   */
+  const confirmed = async (
+    notice: DestructiveNotice | null,
+    confirm: ControlCallOptions['confirm'],
+  ): Promise<void> => {
+    if (!notice || bridge) return
+    if (!confirm)
+      throw new ControlError('forbidden', 'This action needs the user to confirm it first.')
+    if (!(await confirm(notice))) throw new ControlError('forbidden', DECLINED)
+  }
+  /** The tool's own `destructive` check of this input, then `confirmed`. */
+  const guard = (
+    name: string,
+    input: Record<string, unknown>,
+    target: ControlTabInfo,
+    confirm: ControlCallOptions['confirm'],
+  ) => confirmed(TOOLS.find((spec) => spec.name === name)!.destructive!(input, target), confirm)
   type Handler = (
     input: Record<string, unknown>,
     signal?: AbortSignal,
     onProgress?: ControlCallOptions['onProgress'],
+    confirm?: ControlCallOptions['confirm'],
   ) => Promise<unknown>
   const progressOptions = (onProgress?: ControlCallOptions['onProgress']) =>
     onProgress ? { onProgress } : {}
@@ -632,7 +684,7 @@ export function createWorkspaceControl(
       host.activate(target.id)
       return { active: target.id }
     },
-    async tab_close(input) {
+    async tab_close(input, signal, _onProgress, confirm) {
       const target = tab(input.tabId)
       if (target.id === own)
         throw new ControlError('forbidden', "The conversation's own tab cannot close itself.")
@@ -641,6 +693,8 @@ export function createWorkspaceControl(
           'forbidden',
           'This tab has unsaved changes. Save it first, or pass discard: true to lose them.',
         )
+      await guard('tab_close', input, target, confirm)
+      if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       held.delete(target.id)
       return { closed: await host.close(target.id, input.discard === true) }
     },
@@ -696,9 +750,11 @@ export function createWorkspaceControl(
         throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
       return started(await host.openBytes({ name, bytes: decoded }, activate), signal)
     },
-    async document_save(input, signal) {
+    async document_save(input, signal, _onProgress, confirm) {
       const target = tab(input.tabId)
       if (input.deliver === 'bytes') return deliverBytes(target, undefined)
+      await guard('document_save', input, target, confirm)
+      if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       return host.save(target.id, { saveAs: false, ...(signal ? { signal } : {}) })
     },
     async document_save_as(input, signal) {
@@ -807,7 +863,7 @@ export function createWorkspaceControl(
         ),
       )
     },
-    async tab_execute(input, signal, onProgress) {
+    async tab_execute(input, signal, onProgress, confirm) {
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       let run = held.get(target.id)
@@ -815,6 +871,11 @@ export function createWorkspaceControl(
       if (run && run.surface !== surface) {
         held.delete(target.id)
         run = undefined
+      }
+      const call = {
+        id: globalThis.crypto.randomUUID(),
+        name: input.tool as string,
+        input: input.input as Record<string, unknown>,
       }
       if (!run) {
         run = { runId: `control:${globalThis.crypto.randomUUID()}`, surface }
@@ -830,17 +891,14 @@ export function createWorkspaceControl(
         held.set(target.id, run)
         last.set(target.id, run)
       }
-      const reply = await surface.execute(
-        {
-          runId: run.runId,
-          call: {
-            id: globalThis.crypto.randomUUID(),
-            name: input.tool as string,
-            input: input.input as Record<string, unknown>,
-          },
-        },
-        progressOptions(onProgress),
-      )
+      // assessed inside the run, so a selection run's own catalog decides
+      if (!bridge && surface.assess) {
+        const assessed = await surface.assess({ runId: run.runId, call })
+        // an editor that cannot tell (unsupported) runs the call as before
+        await confirmed(assessed.ok ? assessed.value : null, confirm)
+        if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
+      }
+      const reply = await surface.execute({ runId: run.runId, call }, progressOptions(onProgress))
       if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
         held.delete(target.id)
       return unwrap(reply)
@@ -883,6 +941,7 @@ export function createWorkspaceControl(
           structuredClone(input) as Record<string, unknown>,
           options.signal,
           options.onProgress,
+          options.confirm,
         )
         return ok(json(value))
       } catch (error) {
@@ -910,11 +969,12 @@ export function createControlSkill(
   isCurrent: () => boolean,
   reserved: readonly string[] = [],
   onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
+  confirm?: (call: AgentToolCall, notice: DestructiveNotice) => Promise<boolean>,
 ): AgentSkill {
   const tools = control
     .listTools()
     .tools.filter((tool) => !reserved.includes(tool.name))
-    .map(({ effect: _effect, ...tool }) => tool)
+    .map(({ effect: _effect, destructive: _destructive, ...tool }) => tool)
   return {
     id: 'workspace',
     systemPrompt:
@@ -926,6 +986,7 @@ export function createControlSkill(
       if (!tools.some((tool) => tool.name === call.name))
         return { output: `Unknown tool: ${call.name}`, isError: true, summary: call.name }
       const reply = await control.call(call.name, call.input, {
+        ...(confirm ? { confirm: (notice: DestructiveNotice) => confirm(call, notice) } : {}),
         ...(signal ? { signal } : {}),
         ...(onProgress
           ? { onProgress: (progress: AgentProgress) => onProgress(call, progress) }

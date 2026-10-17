@@ -40,6 +40,11 @@ export interface ToolInfo {
   description: string
   inputSchema: { [key: string]: Json }
   effect: 'read' | 'edit'
+  /**
+   * Some inputs delete, discard or overwrite (the in-app dock asks the user first); a
+   * harness maps it onto its own permission prompt, such as MCP's `destructiveHint`.
+   */
+  destructive?: true
 }
 
 /** Fields every message may carry. */
@@ -218,7 +223,8 @@ function problem(type: MessageType, m: Record<string, unknown>): string | undefi
           !isText(tool.name, 1, MAX_ID) ||
           typeof tool.description !== 'string' ||
           !isObject(tool.inputSchema) ||
-          (tool.effect !== 'read' && tool.effect !== 'edit'),
+          (tool.effect !== 'read' && tool.effect !== 'edit') ||
+          (tool.destructive !== undefined && tool.destructive !== true),
       )
       if (bad) return 'Each tool needs name, description, inputSchema and effect.'
       return optional(m.id, isId) ? undefined : 'id must be a short string.'

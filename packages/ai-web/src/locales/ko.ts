@@ -56,6 +56,21 @@ export default {
   help_jev:
     '판단이 필요한 단계에서만 이 키로 openrouter.ai에 요청을 보냅니다. 키 저장은 위의 키 기억하기 설정을 따릅니다.',
   error_decisionsKey: 'Jev에 사용할 OpenRouter API 키를 입력하세요.',
+  instructionsTitle: '지침',
+  instructionsNote:
+    'AI가 한 편집기에서 항상 따르는 지침입니다(예: 숫자 형식, 브랜드 규칙). 이 브라우저에 저장되며 해당 편집기의 모든 요청과 함께 전송됩니다.',
+  instructionsEditor: '편집기',
+  instructionsText: '이 편집기의 지침',
+  instructionsPlaceholder: '예: 날짜는 ISO 형식으로, 소수점은 두 자리까지 사용하세요.',
+  saveInstructions: '지침 저장',
+  instructionsSaved: '이 브라우저에 저장했습니다.',
+  instructionsFailed: '지침을 저장하지 못했습니다.',
+  editor_docs: '문서',
+  editor_sheets: '스프레드시트',
+  editor_slides: '프레젠테이션',
+  editor_pdf: 'PDF',
+  editor_design: '디자인, 웹사이트, 앱',
+  editor_code: '코드 및 텍스트',
   error_decisionsKeyRejected:
     'OpenRouter가 Jev 판단용 키를 거부했습니다. AI 설정에서 키를 확인하세요.',
 } satisfies AiPanelStrings

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
 import PanelHost from './agent-panel-host/PanelHost.svelte'
-import { createAgentPanelModel } from '../src/agent-panel'
+import { agentReplySegments, createAgentPanelModel } from '../src/agent-panel'
 import type {
   AgentSession,
   AgentSessionSnapshot,
@@ -59,6 +59,7 @@ function fakeSession() {
     })),
     stop: vi.fn(async () => {}),
     undo: vi.fn<AgentSession['undo']>(async () => ({ ok: true, value: 'undone' })),
+    confirm: vi.fn<AgentSession['confirm']>(),
     deactivate: vi.fn(async () => {}),
     dispose: vi.fn(async () => {}),
   }
@@ -635,4 +636,65 @@ it('a running tool row shows how far the tool has come', () => {
   session.emit({ status: 'running', tools: [{ call, progress: { done: 3, total: 12 } }] })
   flushSync()
   expect(ui.getByText('Running pdf_ocr… 3 of 12')).toBeTruthy()
+})
+
+it('a destructive call waits in the panel for Allow once or Deny', async () => {
+  const { session, ui } = setup()
+  const call = { id: 'call-1', name: 'pdf_pages_delete', input: {} }
+  session.emit({
+    status: 'running',
+    tools: [{ call }],
+    confirm: { id: 'confirm-1', tool: call.name, notice: { kind: 'delete-pages', count: 12 } },
+  })
+  flushSync()
+  expect(ui.getByText('Allow this action?')).toBeTruthy()
+  expect(ui.getByText('Delete pages: 12')).toBeTruthy()
+  await fireEvent.click(ui.getByRole('button', { name: 'Deny' }))
+  expect(session.confirm).toHaveBeenLastCalledWith('confirm-1', false)
+  session.emit({
+    confirm: {
+      id: 'confirm-2',
+      tool: 'tab_close',
+      notice: { kind: 'close-discard', name: 'Q3.xlsx' },
+    },
+  })
+  flushSync()
+  expect(ui.getByText('Close “Q3.xlsx” and discard its unsaved changes')).toBeTruthy()
+  await fireEvent.click(ui.getByRole('button', { name: 'Allow once' }))
+  expect(session.confirm).toHaveBeenLastCalledWith('confirm-2', true)
+  session.emit({ confirm: null })
+  flushSync()
+  expect(ui.queryByText('Allow this action?')).toBeNull()
+})
+
+it('the first Send of a document opened from a file shows the file hint once', async () => {
+  const opened = setup({ fromFile: () => true })
+  expect(opened.ui.queryByText(agentPanelEnglish.fileHint)).toBeNull()
+  opened.model.setDraft('Summarize')
+  await opened.model.send()
+  flushSync()
+  expect(opened.ui.getByText(agentPanelEnglish.fileHint)).toBeTruthy()
+  expect(opened.model.snapshot.fileHint).toBe(true)
+  // a document created here never shows it
+  const created = setup({ fromFile: () => false })
+  created.model.setDraft('Summarize')
+  await created.model.send()
+  flushSync()
+  expect(created.model.snapshot.fileHint).toBe(false)
+})
+
+it('page citations of PDF, Slides and Design answers are links like Docs and Sheets ones', () => {
+  expect(
+    agentReplySegments(
+      'See [page 3](pagenav://3), [slide 12](pagenav://12) and [B2](sheetnav://B2); not [x](pagenav://0) or [y](https://example.com).',
+    ),
+  ).toEqual([
+    { text: 'See ' },
+    { label: 'page 3', href: 'pagenav://3' },
+    { text: ', ' },
+    { label: 'slide 12', href: 'pagenav://12' },
+    { text: ' and ' },
+    { label: 'B2', href: 'sheetnav://B2' },
+    { text: '; not [x](pagenav://0) or [y](https://example.com).' },
+  ])
 })

@@ -203,6 +203,11 @@ describe('MCP live tools', () => {
       const { $schema: _draft, ...tabs } = tools.get('live_tabs_list')!.inputSchema as any
       expect(tabs).toEqual(FAKE_TOOLS[0]!.inputSchema)
       expect(tools.get('live_tabs_list')!.annotations?.readOnlyHint).toBe(true)
+      // a tool the control marks destructive is a destructive hint to the harness
+      expect(tools.get('live_tabs_list')!.annotations?.destructiveHint).toBe(false)
+      expect(tools.get('live_document_save')!.annotations?.destructiveHint).toBe(true)
+      expect(tools.get('live_tab_execute')!.annotations?.destructiveHint).toBe(true)
+      expect(tools.get('live_document_export')!.annotations?.destructiveHint).toBe(false)
       const save = tools.get('live_document_save')!.inputSchema as any
       expect(Object.keys(save.properties).sort()).toEqual(['path', 'tabId'])
       expect(save.required).toEqual(['path'])

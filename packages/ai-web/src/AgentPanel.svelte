@@ -6,6 +6,7 @@
     agentPanelBusy,
     agentPanelErrorKey,
     agentReplySegments,
+    CONFIRM_KEYS,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
@@ -89,6 +90,16 @@
   const t = (key: AgentPanelKey, values?: Record<string, string>) =>
     format(platformShortcuts(strings[key], normalizeLang(lang)), values)
 
+  // what a destructive call would do, in the panel's language
+  const confirmText = $derived.by(() => {
+    const request = snapshot.session.confirm
+    if (!request) return ''
+    const { kind, count, name } = request.notice
+    return t(CONFIRM_KEYS[kind] ?? 'confirmTitle', {
+      count: new Intl.NumberFormat(lang).format(count ?? 0),
+      name: name ?? '',
+    })
+  })
   const tq = (key: AgentPanelQueueKey, values?: Record<string, string>) =>
     format(queueStrings[key], values)
 
@@ -344,6 +355,25 @@
             {/each}
           </div>
         {/each}
+      </section>
+    {/if}
+    {#if snapshot.fileHint}
+      <p class="muted file-hint" role="note">{t('fileHint')}</p>
+    {/if}
+    {#if snapshot.session.confirm}
+      <section class="confirm" aria-label={t('confirmTitle')}>
+        <p aria-live="assertive">
+          <strong>{t('confirmTitle')}</strong>
+          <span dir="auto">{confirmText}</span>
+        </p>
+        <div class="row">
+          <button type="button" class="primary" onclick={() => model.answerConfirm(true)}
+            >{t('confirmAllow')}</button
+          >
+          <button type="button" onclick={() => model.answerConfirm(false)}
+            >{t('confirmDeny')}</button
+          >
+        </div>
       </section>
     {/if}
     <div class="status" role="status" aria-live="polite">
@@ -722,6 +752,17 @@
   }
   .status:empty {
     display: none;
+  }
+  .confirm {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+  }
+  .confirm .row {
+    justify-content: flex-start;
   }
   .presets {
     display: flex;

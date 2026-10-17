@@ -38,6 +38,12 @@ interface AgentSurface {
     text: string
     executed: ExecutedToolCall[]
   }): Promise<Reply<string | null>>
+  assess?(request: { runId: string; call: AgentToolCall }): Promise<Reply<DestructiveNotice | null>>
+}
+interface DestructiveNotice {
+  kind: DestructiveKind // 'delete-pages', 'redact', 'overwrite-cells', 'close-discard', …
+  count?: number // sheets, pages, slides, rows, columns, cells or blocks
+  name?: string // a tab's title
 }
 interface AgentProgress {
   done?: number // whole, non-negative counts: pages, images, blocks
@@ -66,6 +72,13 @@ interface AgentContext {
   with the editor's own Undo (their later edits first, then the AI step). A run with
   no changes, an unknown run, or a run whose source was replaced answers `gone`.
   Selective undo of an AI run under later user edits is not offered.
+- **Assess** says whether a call would be destructive, before the dock runs it
+  ([ai.md](ai.md), Confirming destructive actions). The helper finds the tool in the
+  run's catalog and answers its entry's `destructive(input)` predicate
+  (`AgentToolCapability.destructive`), or null: no predicate, a read-only document
+  (execute refuses the edit itself) or input the predicate cannot read (execute reports
+  it). It changes nothing and runs outside the call queue. An editor without it answers
+  `unsupported` over the RPC, which the dock treats as null.
 - **Errors** are `Reply` failures with a code (`invalid`, `unsupported`,
   `forbidden`, `stale`, `busy`, `timeout`, `disposed`) and a short message the
   editor wrote. A thrown exception never crosses: the surface helper and the RPC
@@ -200,11 +213,16 @@ gives it a small host
 const CONTROL_VERSION = 1
 interface WorkspaceControl {
   readonly version: 1
-  listTools(): { version: 1; tools: ControlTool[] } // ControlTool = AgentToolDef + effect
+  // ControlTool = AgentToolDef + effect (+ destructive: true when some inputs are)
+  listTools(): { version: 1; tools: ControlTool[] }
   call(
     tool: string,
     input: unknown,
-    options?: { signal?: AbortSignal; onProgress?(progress: AgentProgress): void },
+    options?: {
+      confirm?(notice: DestructiveNotice): Promise<boolean> // dock callers only
+      signal?: AbortSignal
+      onProgress?(progress: AgentProgress): void
+    },
   ): Promise<Reply<Json>>
   /** End every editor run this caller began (its turn or connection ended). */
   endRuns(): Promise<void>
@@ -230,6 +248,15 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   tab), so documents the dock opens or creates open in the background, like other AI
   outputs, and the dock cannot close its own tab. A bridge caller's `tabId` defaults
   to the active tab.
+- **Confirming.** A dock call that would be destructive runs only after
+  `options.confirm(notice)` answered true (the dock's Allow once); false is `forbidden`
+  with the message the model reads ("The user declined this action, …"), and a dock call
+  without `confirm` is `forbidden` too. Destructive: `tab_close` with `discard` on a tab
+  with unsaved changes (`close-discard`), `document_save` of a tab that has a file
+  (`overwrite-file`; a new document's first save picks a place and is not asked), and
+  `tab_execute` when the tab's `AgentSurface.assess` says so. `listTools()` marks these
+  three `destructive: true`. A **bridge** caller is never asked and its `confirm` is
+  ignored: the outside harness (Claude Code, Codex, …) has its own permission system.
 - **Tab ids** are the workspace's tab ids, as `tabs_list` reports them.
 
 ### Tools
@@ -314,7 +341,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   there itself. **`navigate`** moves the editor to a one-based page (PDF), slide or
   page (Slides, Design), line (Code & Text), sheet cell or range such as `Data!B2`
   (Sheets, through `sheetnav://`) or block index from the document context (Docs,
-  through `docnav://`). A place the document does not have answers `moved: false`; an
+  through `docnav://`). A `pagenav://N` citation in an answer reaches the same `navigate`
+  hook with `{ page: N }` (PDF, Slides, Design). A place the document does not have answers `moved: false`; an
   editor without navigation is `unsupported`.
 - **Pass-through.** `tab_inspect`, `tab_execute`, `tab_end_run` and `tab_undo_run`
   reach the tab's `AgentSurface` unchanged: the editor validates the tool and its
@@ -383,6 +411,7 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control runs another tab's tools inside one run and ends it with the caller`
 - `control answers busy for a tab whose own conversation is running`
 - `the dock skill answers workspace calls as tool results without changes`
+- `control asks the dock before a destructive call and never asks a bridge caller`
 - `control passes a long editor call's progress to its caller`
 - `editor endpoint sends an export hook's progress before its reply`,
   `editor endpoint answers an export hook's own failure with its message and leaves other errors to the RPC`
@@ -451,6 +480,8 @@ shows how far the tool has come` (`packages/ai-web/tests/agent-panel.test.ts`)
   (`apps/docs/tests/docs-writer-card.test.ts`)
 - `agent RPC disposal fails pending requests and ignores late replies`
 - `agent RPC carries tool images and refuses a tool reply over the reply limit`
+- `agent RPC carries assess and answers unsupported for an editor without it`
+- `agent surface assesses a destructive call without running it`
 - `agent surface bounds the images a tool returns`
 - `a tool result carries its images to the next request`
 - `tool images are bounded: unknown formats, bad base64 and oversize images are left out`

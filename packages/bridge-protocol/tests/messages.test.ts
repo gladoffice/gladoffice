@@ -33,6 +33,13 @@ const valid: BridgeMessage[] = [
     version: 1,
     tools: [
       { name: 'tabs_list', description: 'List.', inputSchema: { type: 'object' }, effect: 'read' },
+      {
+        name: 'tab_close',
+        description: 'Close.',
+        inputSchema: { type: 'object' },
+        effect: 'edit',
+        destructive: true,
+      },
     ],
   },
   { v: 1, type: 'call', id: 'c1', tool: 'tabs_list', input: {} },
@@ -86,6 +93,14 @@ describe('bridge messages', () => {
       { v: 1, type: 'result', id: 'c1', reply: { ok: false, code: 'oops', message: 'x' } },
       { v: 1, type: 'result', id: 'c1', reply: { ok: true } },
       { v: 1, type: 'tools', version: 1, tools: [{ name: 'a' }] },
+      {
+        v: 1,
+        type: 'tools',
+        version: 1,
+        tools: [
+          { name: 'a', description: '', inputSchema: {}, effect: 'edit', destructive: 'yes' },
+        ],
+      },
       { v: 1, type: 'pages', pages: [{ pageId: 'p', title: 't' }] },
       { v: 1, type: 'chunk', id: 'k', seq: -1, last: true, data: '' },
       { v: 1, type: 'bye' },

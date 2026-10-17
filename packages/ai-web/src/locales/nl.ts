@@ -56,6 +56,21 @@ export default {
   help_jev:
     'Verzoeken om een beslissing gaan dan met deze sleutel naar openrouter.ai, alleen wanneer een stap een beslissing nodig heeft. De bovenstaande instelling voor het onthouden van sleutels geldt ook voor deze sleutel.',
   error_decisionsKey: 'Voer je OpenRouter-API-sleutel voor Jev in.',
+  instructionsTitle: 'Instructies',
+  instructionsNote:
+    'Vaste instructies die de AI volgt in één editor, zoals getalnotaties of merkregels. Ze worden in deze browser opgeslagen en met elk verzoek vanuit die editor meegestuurd.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Instructies voor deze editor',
+  instructionsPlaceholder: 'Bijvoorbeeld: gebruik ISO-datums en twee decimalen.',
+  saveInstructions: 'Instructies opslaan',
+  instructionsSaved: 'Opgeslagen in deze browser.',
+  instructionsFailed: 'De instructies konden niet worden opgeslagen.',
+  editor_docs: 'Documenten',
+  editor_sheets: 'Spreadsheets',
+  editor_slides: 'Presentaties',
+  editor_pdf: 'PDF',
+  editor_design: 'Ontwerpen, websites en apps',
+  editor_code: 'Code en tekst',
   error_decisionsKeyRejected:
     'OpenRouter heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
 } satisfies AiPanelStrings

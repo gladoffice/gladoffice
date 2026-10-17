@@ -38,6 +38,7 @@ import {
   type FrozenSelection,
   type SheetsSkillDeps,
 } from './tools'
+import { destructiveOperations } from './destructive'
 import { verifySheetsResponse } from './response-verify'
 import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
@@ -199,10 +200,17 @@ export function createSheetsAgentSurface(
 
   function tools(): AgentToolCapability[] {
     return [
-      ...WORKBOOK_TOOLS.map((tool) => ({
-        tool,
-        effect: tool.name === 'propose_operations' ? ('edit' as const) : ('read' as const),
-      })),
+      ...WORKBOOK_TOOLS.map((tool) =>
+        tool.name === 'propose_operations'
+          ? {
+              tool,
+              effect: 'edit' as const,
+              // deleting sheets, many rows or cells, overwriting cells with content
+              destructive: (input: Record<string, unknown>) =>
+                destructiveOperations(input, options.readers()),
+            }
+          : { tool, effect: 'read' as const },
+      ),
       SHEETS_RENDER,
       ...(merging() ? [{ tool: MERGE_TOOL, effect: 'edit' as const }] : []),
       ...(options.openNew ? [{ tool: OUTPUT_TOOL, effect: 'read' as const }] : []),

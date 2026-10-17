@@ -1652,6 +1652,27 @@ const failure = (error: string): ExecuteOutcome => ({ ok: false, results: [], su
  * rejects the whole batch (atomic) with every error listed, each followed by
  * the op's usage line; dryRun stops after planning.
  */
+/**
+ * How many top-level blocks the batch's deleteBlocks ops would remove from the current
+ * document (docs/spec/ai.md, Confirming destructive actions). Read-only; an op it
+ * cannot read counts nothing (executeOps reports it).
+ */
+export function deletedBlockCount(editor: Editor, ops: unknown): number {
+  if (!Array.isArray(ops)) return 0
+  const { from, to } = editor.state.selection
+  const deleted = new Set<number>()
+  for (const raw of ops) {
+    if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
+    try {
+      for (const block of matchTarget(editor.state.doc, targetOf(raw as Op), { from, to }))
+        if (!isTrackedDeleted(block.node)) deleted.add(block.index)
+    } catch {
+      /* executeOps reports the op */
+    }
+  }
+  return deleted.size
+}
+
 export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): ExecuteOutcome {
   if (!Array.isArray(ops) || ops.length === 0) return failure('ops must be a non-empty array')
   const plan: string[] = []

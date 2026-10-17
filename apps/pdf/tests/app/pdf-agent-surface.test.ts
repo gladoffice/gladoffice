@@ -345,6 +345,31 @@ it('PDF captured selection follows its own successful replacements', async () =>
   expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
 });
 
+it('PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm', async () => {
+  const agent = await setup();
+  await agent.beginRun({ runId: 'assess', attachmentIds: [] });
+  const assess = (name: string, input: Record<string, unknown> = {}) =>
+    agent.assess!({ runId: 'assess', call: call(name, input) });
+  expect(await assess('pdf_pages_delete', { pages: [1, 1, 2] })).toEqual({
+    ok: true,
+    value: { kind: 'delete-pages', count: 2 },
+  });
+  expect(await assess('pdf_redact_text', { page: 1, find: 'Page one' })).toEqual({
+    ok: true,
+    value: { kind: 'redact' },
+  });
+  expect(await assess('pdf_compress')).toEqual({ ok: true, value: { kind: 'compress' } });
+  expect(await assess('pdf_fields_flatten')).toEqual({ ok: true, value: { kind: 'flatten-form' } });
+  // rotating is undone with the run: nothing to confirm; assessing changed nothing
+  expect(await assess('pdf_pages_rotate', { pages: [1], quarterTurns: 1 })).toEqual({
+    ok: true,
+    value: null,
+  });
+  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+  await agent.endRun({ runId: 'assess' });
+});
+
 it('the PDF guide spells out what the compact tools leave out; inputs are still checked in full', async () => {
   const agent = await setup();
   const context = await agent.inspect({});

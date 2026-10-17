@@ -38,10 +38,44 @@ export interface AgentCallOptions {
   onProgress?(progress: AgentProgress): void
 }
 
+/**
+ * What a destructive call would do, shown in the dock's confirm before it runs
+ * (docs/spec/ai.md, Confirming destructive actions). `count` is how many sheets,
+ * pages, slides, rows, columns, cells or blocks; `name` is a tab's title.
+ */
+export type DestructiveKind =
+  | 'delete-sheets'
+  | 'delete-pages'
+  | 'delete-slides'
+  | 'delete-rows'
+  | 'delete-columns'
+  | 'delete-cells'
+  | 'overwrite-cells'
+  | 'delete-content'
+  | 'replace-document'
+  | 'redact'
+  | 'flatten-form'
+  | 'compress'
+  | 'close-discard'
+  | 'overwrite-file'
+export interface DestructiveNotice {
+  kind: DestructiveKind
+  count?: number
+  name?: string
+}
 /** An editor catalog entry: the tool and whether it only reads. */
 export interface AgentToolCapability {
   tool: AgentToolDef
   effect: 'read' | 'edit'
+  /**
+   * Whether this input would delete or overwrite a lot (sheets, pages, slides, large
+   * ranges, cells with content, the whole document) or cannot be taken back in the file
+   * (redaction, flattening, compression): the notice, or null. Read-only and quick; the
+   * dock asks the user before such a call, a harness over the bridge never is asked.
+   */
+  destructive?(
+    input: Record<string, unknown>,
+  ): DestructiveNotice | null | Promise<DestructiveNotice | null>
 }
 export interface AgentManifest {
   domain: AgentDomain
@@ -93,6 +127,12 @@ export interface AgentSurface {
   /** Undo the run's group if it is still the latest change in the editor. */
   undoRun(request: RunRequest): Promise<Reply<UndoStatus>>
   verifyResponse?(request: VerifyResponseRequest): Promise<Reply<string | null>>
+  /**
+   * Whether the call would be destructive (`AgentToolCapability.destructive`), asked
+   * by the dock before `execute`; changes nothing. Null when not, or when the editor
+   * cannot tell.
+   */
+  assess?(request: CallRequest): Promise<Reply<DestructiveNotice | null>>
 }
 
 /**

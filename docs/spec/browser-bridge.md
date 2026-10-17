@@ -233,6 +233,11 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
   `live_tab_execute`, …), plus `live_pages` and `live_connect`. The mirrored ones are
   listed only from the live catalog (`list_tools`), never copied into the CLI, with the
   control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
+  Their MCP annotations: `readOnlyHint` for a read tool, `destructiveHint` for a tool
+  the control lists `destructive: true` (`tab_close`, `document_save`, `tab_execute`:
+  [ai.md](ai.md), Confirming destructive actions), so the harness's own permission
+  system can ask; the page never asks a bridge caller itself
+  (`MCP live tools connect on request and mirror the live catalog`).
   Nothing connects when the MCP server starts (that would ask the user in every
   GladOffice tab whenever a harness starts):
   - `live_pages { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
