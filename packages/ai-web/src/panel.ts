@@ -61,7 +61,7 @@ export async function mountAiPanel(
   root.innerHTML = `<style>
     :host {display:block; font:14px/1.5 system-ui,sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
     * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label {display:block;margin:10px 0}
-    select,input,button {font:inherit;color:inherit} input:not([type=checkbox]),select {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas)}
+    select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas)}
     button {padding:8px 12px;border-radius:6px;border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
