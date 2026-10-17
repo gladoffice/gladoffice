@@ -45,6 +45,8 @@ export default {
     'La limite de débit ou le quota du fournisseur a été atteint. Patientez un instant ou vérifiez votre forfait, puis réessayez.',
   providerUnreachable:
     'Le fournisseur est injoignable. Vérifiez votre connexion. Un point de terminaison personnalisé doit autoriser les requêtes depuis cette application (CORS).',
+  providerUnreachableDesktop:
+    'Le fournisseur est injoignable. Vérifiez votre connexion et le point de terminaison dans les paramètres d’IA.',
   providerError:
     'Le fournisseur a renvoyé une erreur. Vérifiez l’ID du modèle et le point de terminaison dans les paramètres d’IA.',
   providerUnavailable:

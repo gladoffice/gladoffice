@@ -42,6 +42,7 @@ export default {
   providerRateLimited: '已达到服务商的速率限制或配额。请稍等片刻或检查你的套餐，然后重试。',
   providerUnreachable:
     '无法连接到服务商。请检查网络连接。自定义端点必须允许来自此应用的请求（CORS）。',
+  providerUnreachableDesktop: '无法连接到服务商。请检查网络连接，以及AI设置中的端点。',
   providerError: '服务商返回了错误。请在AI设置中检查模型ID和端点。',
   providerUnavailable: '请在设置中配置服务商，以发送新请求。',
   tools: '工具活动',

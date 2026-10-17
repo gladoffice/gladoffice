@@ -44,6 +44,8 @@ export default {
     'Osiągnięto limit częstotliwości żądań lub limit wykorzystania u dostawcy. Poczekaj chwilę lub sprawdź swój plan, a następnie spróbuj ponownie.',
   providerUnreachable:
     'Nie można połączyć się z dostawcą. Sprawdź połączenie. Własny punkt końcowy musi zezwalać na żądania z tej aplikacji (CORS).',
+  providerUnreachableDesktop:
+    'Nie można połączyć się z dostawcą. Sprawdź połączenie i punkt końcowy w ustawieniach AI.',
   providerError:
     'Dostawca zwrócił błąd. Sprawdź identyfikator modelu i punkt końcowy w ustawieniach AI.',
   providerUnavailable: 'Skonfiguruj dostawcę w ustawieniach, aby wysłać nowe żądanie.',

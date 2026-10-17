@@ -44,6 +44,8 @@ export default {
     '제공업체의 속도 제한 또는 할당량에 도달했습니다. 잠시 기다리거나 요금제를 확인한 다음 다시 시도하세요.',
   providerUnreachable:
     '제공업체에 연결할 수 없습니다. 연결 상태를 확인하세요. 사용자 지정 엔드포인트는 이 앱의 요청을 허용해야 합니다(CORS).',
+  providerUnreachableDesktop:
+    '제공업체에 연결할 수 없습니다. 연결 상태와 AI 설정의 엔드포인트를 확인하세요.',
   providerError: '제공업체에서 오류를 반환했습니다. AI 설정에서 모델 ID와 엔드포인트를 확인하세요.',
   providerUnavailable: '새 요청을 보내려면 설정에서 제공업체를 구성하세요.',
   tools: '도구 활동',

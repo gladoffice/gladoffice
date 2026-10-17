@@ -4,7 +4,9 @@
 // system keychain, provider and decision requests through the app's own fetch, and Jev
 // through TypeSafe's own API.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { complete } from '../src/client'
+import { complete, ProviderError } from '../src/client'
+import { agentPanelErrorKey } from '../src/agent-panel'
+import { agentPanelEnglish } from '../src/agent-panel-strings'
 import { decide } from '../src/decide'
 import { JEV_TYPESAFE_URL } from '../src/jev'
 import { mountAiPanel } from '../src/panel'
@@ -119,6 +121,21 @@ describe('AI requests on the desktop', () => {
     expect(desktop.fetch.mock.calls[0]![0]).toBe('https://api.anthropic.com/v1/messages')
     expect(stub).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+
+  it('an unreachable provider is reported without the browser or CORS on the desktop', async () => {
+    desktop.fetch.mockRejectedValue(new TypeError('Failed to fetch'))
+    const error = await complete(config, {
+      system: 's',
+      messages: [{ role: 'user', text: 'q' }],
+    }).catch((caught: unknown) => caught as ProviderError)
+    expect(error).toBeInstanceOf(ProviderError)
+    expect((error as ProviderError).kind).toBe('network')
+    expect((error as Error).message).not.toMatch(/browser|CORS/i)
+    expect(agentPanelErrorKey('network')).toBe('providerUnreachableDesktop')
+    expect(agentPanelEnglish.providerUnreachableDesktop).not.toMatch(/browser|CORS/i)
+    expect(agentPanelErrorKey('network', false)).toBe('providerUnreachable')
+    expect(agentPanelErrorKey('unauthorized')).toBe('providerUnauthorized')
   })
 
   it("decisions call Jev through TypeSafe's own API on the desktop", async () => {

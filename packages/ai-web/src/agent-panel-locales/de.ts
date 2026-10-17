@@ -45,6 +45,8 @@ export default {
     'Das Anfragelimit oder Kontingent des Anbieters wurde erreicht. Warten Sie einen Moment oder prüfen Sie Ihren Tarif und versuchen Sie es dann erneut.',
   providerUnreachable:
     'Der Anbieter ist nicht erreichbar. Prüfen Sie Ihre Verbindung. Ein benutzerdefinierter Endpunkt muss Anfragen von dieser App zulassen (CORS).',
+  providerUnreachableDesktop:
+    'Der Anbieter ist nicht erreichbar. Prüfen Sie Ihre Verbindung und den Endpunkt in den KI-Einstellungen.',
   providerError:
     'Der Anbieter hat einen Fehler zurückgegeben. Prüfen Sie die Modell-ID und den Endpunkt in den KI-Einstellungen.',
   providerUnavailable:

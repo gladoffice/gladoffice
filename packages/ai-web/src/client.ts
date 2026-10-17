@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { providerFetch, validateConfiguration } from './settings'
+import { isDesktopAi, providerFetch, validateConfiguration } from './settings'
 import {
   assertNoKey,
   assertCompletedTools,
@@ -376,7 +376,9 @@ async function fetchCompletion(
     if (options.signal?.aborted) throw new Error('Request canceled.')
     throw new ProviderError(
       'network',
-      'The browser could not reach this provider. Possible causes include CORS, a blocked redirect, offline access, or local-network permissions. The endpoint must allow your origin; GladOffice cannot bypass browser security.',
+      isDesktopAi()
+        ? 'GladOffice could not reach this provider. Check your connection, the endpoint address, and any proxy or firewall.'
+        : 'The browser could not reach this provider. Possible causes include CORS, a blocked redirect, offline access, or local-network permissions. The endpoint must allow your origin; GladOffice cannot bypass browser security.',
     )
   }
   if (options.signal?.aborted) {

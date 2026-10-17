@@ -44,6 +44,8 @@ export default {
     'Bylo dosaženo limitu četnosti požadavků nebo kvóty poskytovatele. Chvíli počkejte nebo zkontrolujte svůj tarif a zkuste to znovu.',
   providerUnreachable:
     'Poskytovatele se nepodařilo kontaktovat. Zkontrolujte připojení. Vlastní koncový bod musí povolovat požadavky z této aplikace (CORS).',
+  providerUnreachableDesktop:
+    'Poskytovatele se nepodařilo kontaktovat. Zkontrolujte připojení a koncový bod v nastavení AI.',
   providerError: 'Poskytovatel vrátil chybu. Zkontrolujte ID modelu a koncový bod v nastavení AI.',
   providerUnavailable: 'Pro odeslání nového požadavku nastavte poskytovatele v nastavení.',
   tools: 'Aktivita nástrojů',

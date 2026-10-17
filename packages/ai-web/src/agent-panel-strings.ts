@@ -43,6 +43,8 @@ export const agentPanelEnglish = {
     'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.',
   providerUnreachable:
     'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).',
+  providerUnreachableDesktop:
+    'The provider could not be reached. Check your connection and the endpoint in AI settings.',
   providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.',
   providerUnavailable: 'Configure a provider in settings to send a new request.',
   tools: 'Tool activity',
