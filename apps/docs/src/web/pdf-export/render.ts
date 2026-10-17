@@ -55,17 +55,9 @@ export async function renderSheets(
   }
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(await loadFontkit())
-  // the document's own faces and the CJK fallback, from sfntBytes
-  const prepared = await exportFonts(sheets, documentFamilies)
+  const { prepared, load, subset, font } = await pictureFonts(sheets, documentFamilies)
   check()
   const chooseFaces = faceChooser(prepared.fonts)
-  const load = faceLoader(async (url) => prepared.bytes.get(url) ?? (await fetchFace(url)))
-  const subset = subsetter(fetchSubsetWasm)
-  // one font stylesheet for every page picture, cut to the document's characters; its
-  // CJK stand-ins share the subsets cut for the text
-  const fontCss = await pictureFontCss(sheets, load, subset, prepared.cjk)
-  check()
-  const font = fontCss ? { cssText: fontCss } : (false as const)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
   const holder = createHolder(preview)
   try {
@@ -99,6 +91,53 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   return { bytes: await pdf.save(), substituted: [...substituted] }
+}
+
+/** The faces the sheets use and one font stylesheet for every page picture. */
+async function pictureFonts(sheets: readonly HTMLElement[], documentFamilies: readonly string[]) {
+  // the document's own faces and the CJK fallback, from sfntBytes
+  const prepared = await exportFonts(sheets, documentFamilies)
+  const load = faceLoader(async (url) => prepared.bytes.get(url) ?? (await fetchFace(url)))
+  const subset = subsetter(fetchSubsetWasm)
+  // cut to the document's characters; its CJK stand-ins share the subsets cut for the text
+  const fontCss = await pictureFontCss(sheets, load, subset, prepared.cjk)
+  const font = fontCss ? { cssText: fontCss } : (false as const)
+  return { prepared, load, subset, font }
+}
+
+/**
+ * Pictures of `sheets` with their text (the AI's render tool), drawn as the PDF export
+ * draws its page pictures; `ratio` gives the pixels per CSS px of a sheet's size.
+ */
+export async function sheetPictures(
+  sheets: readonly HTMLElement[],
+  isCurrent: () => boolean,
+  documentFamilies: readonly string[],
+  ratio: (width: number, height: number) => number,
+): Promise<Uint8Array[]> {
+  const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
+  if (!preview) throw new PdfExportCancelled()
+  const check = () => {
+    if (!isCurrent()) throw new PdfExportCancelled()
+  }
+  const { font } = await pictureFonts(sheets, documentFamilies)
+  check()
+  const pictures: Uint8Array[] = []
+  const holder = createHolder(preview)
+  try {
+    for (const sheet of sheets) {
+      check()
+      const copy = await copySheet(sheet, holder)
+      check()
+      const { width, height } = copy.getBoundingClientRect()
+      const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
+      pictures.push(await pagePicture(copy, svg, ratio(width, height)))
+    }
+  } finally {
+    holder.remove()
+  }
+  check()
+  return pictures
 }
 
 /** A face file of our own origin. */

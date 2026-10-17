@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Permet aux outils d’IA de cet ordinateur de travailler dans vos onglets GladOffice, avec votre accord."
+  },
+  "statusIdle": {
+    "message": "Ouvrez GladOffice dans un onglet pour vous connecter."
+  },
+  "statusInstalled": {
+    "message": "Le programme auxiliaire GladOffice est installé. Ouvrez GladOffice dans un onglet pour vous connecter."
+  },
+  "statusConnecting": {
+    "message": "Connexion au programme auxiliaire GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Connecté. Les outils d’IA de cet ordinateur peuvent demander à travailler dans vos onglets GladOffice."
+  },
+  "statusMissing": {
+    "message": "Non connecté : le programme auxiliaire GladOffice n’est pas installé sur cet ordinateur."
+  },
+  "statusForbidden": {
+    "message": "Non connecté : le programme auxiliaire GladOffice installé n’accepte pas cette extension. Exécutez de nouveau la commande d’installation."
+  },
+  "statusFailed": {
+    "message": "Non connecté : le programme auxiliaire GladOffice s’est arrêté."
+  },
+  "installHeading": {
+    "message": "Installer le programme auxiliaire"
+  },
+  "installHint": {
+    "message": "Exécutez cette commande dans un terminal (Node.js est requis), puis sélectionnez Réessayer :"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "pagesHeading": {
+    "message": "Onglets connectés"
+  },
+  "noPages": {
+    "message": "Aucun onglet GladOffice n’est connecté. Rechargez les onglets GladOffice qui étaient ouverts avant l’installation de cette extension."
+  },
+  "defaultPage": {
+    "message": "Par défaut"
+  },
+  "untitled": {
+    "message": "Sans titre"
+  }
+}

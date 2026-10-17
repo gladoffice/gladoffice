@@ -13,6 +13,7 @@ import {
 import type {
   AgentContext,
   AgentErrorCode,
+  AgentProgress,
   AgentSurface,
   Reply,
   UndoStatus,
@@ -77,7 +78,8 @@ export interface AgentSessionSnapshot {
   error: string | null
   /** Set when the provider request failed; null for every other error. */
   errorKind?: ProviderErrorKind | null
-  tools: readonly { call: AgentToolCall; execution?: ToolExecution }[]
+  /** `progress` is the latest report of a tool that is still running. */
+  tools: readonly { call: AgentToolCall; execution?: ToolExecution; progress?: AgentProgress }[]
   /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
   incomplete?: boolean
 }
@@ -109,7 +111,11 @@ export interface AgentSession {
  */
 export interface AgentSessionWorkspace {
   /** The tools for one run; `reserved` names the editor's tools, which win. */
-  skill(isCurrent: () => boolean, reserved: readonly string[]): AgentSkill
+  skill(
+    isCurrent: () => boolean,
+    reserved: readonly string[],
+    onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
+  ): AgentSkill
   /** The run ended: end the editor runs its tools began in other tabs. */
   endRun(): Promise<void>
 }
@@ -443,6 +449,18 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             else {
               run.begun = true
               if (current(run)) {
+                // a running tool's latest report, shown on its row until it finishes
+                const progressed = (call: AgentToolCall, progress: AgentProgress) => {
+                  if (!current(run)) return
+                  const index = state.tools.findIndex(
+                    (row) => row.call.id === call.id && !row.execution,
+                  )
+                  if (index < 0) return
+                  const rows = [...state.tools]
+                  rows[index] = { call: rows[index]!.call, progress: { ...progress } }
+                  state.tools = rows
+                  notify()
+                }
                 const skill = createSurfaceAgentSkill({
                   surface: options.surface,
                   context,
@@ -459,6 +477,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     error = EDITOR_LOST
                     cancelActive()
                   },
+                  onProgress: progressed,
                 })
                 let resolveLoop!: (value: AgentRunResult | null) => void
                 const loopDone = new Promise<AgentRunResult | null>((complete) => {
@@ -508,6 +527,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                             run.workspace.skill(
                               () => current(run),
                               [...editorTools, 'read_attachment'],
+                              progressed,
                             ),
                           ]
                         : []),
@@ -545,8 +565,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                       const index = rows.findIndex(
                         (row) => row.call.id === call.id && !row.execution,
                       )
-                      if (index >= 0)
-                        rows[index] = { call: clone(call), execution: clone(execution) }
+                      // the activity row shows text; pictures stay in model history only
+                      const { images: _images, ...shown } = execution
+                      if (index >= 0) rows[index] = { call: clone(call), execution: clone(shown) }
                       state.tools = rows
                       notify()
                     },

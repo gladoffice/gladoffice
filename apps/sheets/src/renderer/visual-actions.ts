@@ -538,15 +538,12 @@ export function insertAiImageVisual(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddImageOperation,
-  image: { dataUrl: string; mediaType: string; width: number; height: number },
+  image: { dataUrl: string; mediaType: string; width: number; height: number; name?: string },
 ): void {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!workbook?.getSheetBySheetId(op.sheetId)) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  // ~80px per column, ~22px per row; scale down to a ≤480px-wide frame
-  // (same sizing as the picker-based insert).
-  const scale = Math.min(1, 480 / Math.max(1, image.width))
-  const columns = Math.min(16, Math.max(2, Math.round((image.width * scale) / 80)))
-  const rows = Math.min(40, Math.max(2, Math.round((image.height * scale) / 22)))
+  // The picker-based insert's frame (picture-paste.ts).
+  const { columns, rows } = fitPictureFrame(image.width, image.height)
   const base = parseAddress(op.anchorCell)
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
@@ -564,7 +561,7 @@ export function insertAiImageVisual(
     },
     mediaType: image.mediaType,
     mediaDataUrl: image.dataUrl,
-    name: op.path.split('/').pop() ?? 'image',
+    name: image.name ?? op.path.split('/').pop() ?? 'image',
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
   queueCtxVisualInstall(ctx, runtime)

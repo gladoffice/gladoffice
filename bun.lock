@@ -50,6 +50,7 @@
         "dompurify": "^3.4.16",
         "katex": "^0.18.2",
         "marked": "^17.0.6",
+        "modern-screenshot": "^4.7.0",
         "svelte": "^5.57.2",
         "zod": "^4.3.6",
       },
@@ -103,6 +104,19 @@
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
         "vite": "^7.3.1",
+        "vitest": "^4.1.11",
+      },
+    },
+    "apps/extension": {
+      "name": "@gladoffice/extension",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/bridge-protocol": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "fflate": "^0.8.2",
+        "typescript": "^5.9.3",
         "vitest": "^4.1.11",
       },
     },
@@ -327,6 +341,7 @@
       "devDependencies": {
         "@embedpdf/pdfium": "*",
         "@gladoffice/artboard": "*",
+        "@gladoffice/bridge-protocol": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/markdown-docx": "*",
@@ -956,6 +971,8 @@
     "@gladoffice/docs-core": ["@gladoffice/docs-core@workspace:packages/docs-core"],
 
     "@gladoffice/docx-engine": ["@gladoffice/docx-engine@workspace:packages/docx-engine"],
+
+    "@gladoffice/extension": ["@gladoffice/extension@workspace:apps/extension"],
 
     "@gladoffice/file-parse": ["@gladoffice/file-parse@workspace:packages/file-parse"],
 

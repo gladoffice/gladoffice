@@ -5,6 +5,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Step, type Mappable } from '@tiptap/pm/transform'
 import type {
   AgentErrorCode,
+  AgentProgress,
   AgentToolCapability,
   AgentToolDef,
   EditorContext,
@@ -52,6 +53,7 @@ import {
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type { DocsAgentStorePort } from './store-access'
+import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
 import {
   DocsStoreStep,
   equalStoreValue,
@@ -84,9 +86,13 @@ export interface DocsAgentOptions {
     attachmentIds: readonly string[]
     /** The validated write_document input, for the live draft position. */
     input: Record<string, unknown>
+    /** The call's progress, which keeps it alive while the writer works. */
+    progress(progress: AgentProgress): void
   }): AiDocWriter | undefined
   /** Opens an unsaved document in a new tab (create_document). */
   openNew?: EditorContext['openNew']
+  /** The page preview the render tool draws pages from. */
+  pagePreview?: DocsPagePreview
 }
 /** A captured selection: the source it belongs to, its scope and an optional queue batch. */
 interface Captured {
@@ -315,6 +321,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         effect: READS.has(tool.name) ? 'read' : 'edit',
       }))
       .concat(created)
+      .concat(options.pagePreview ? [DOCS_RENDER] : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(
@@ -389,6 +396,14 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     if (call.name === CREATE_TOOL.name) {
       return createDocument(call.input, gate)
     }
+    if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
+      return renderDocs(editor, options.pagePreview, call.input, run.signal, () => {
+        try {
+          return current() === edits.source
+        } catch {
+          return false
+        }
+      })
     if (READS.has(call.name)) {
       const available = reads()
       const execution = await executeTool(
@@ -472,6 +487,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
                   runId: run.id,
                   attachmentIds: run.attachmentIds,
                   input: structuredClone(call.input),
+                  progress: run.progress,
                 })
               : undefined,
             access.pageSetup,

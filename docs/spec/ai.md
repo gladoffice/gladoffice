@@ -78,6 +78,23 @@ panel language, never as host text`.
     cache reads (Anthropic `cache_read_input_tokens`, OpenAI
     `prompt_tokens_details.cached_tokens`, Gemini `cachedContentTokenCount`) and cache
     writes (Anthropic `cache_creation_input_tokens`). There is no usage UI.
+- **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
+  each provider gets a tool's pictures as close to the result as it allows.
+  - Anthropic: the `tool_result` content becomes a text block and `image` blocks
+    (base64 source).
+  - OpenAI and custom endpoints: Chat Completions `tool` messages take text only, so
+    after the turn's tool messages one `user` message follows with, per tool result
+    with pictures, the line `Images returned by tool call <id> (<name>):` and its
+    `image_url` data URLs. A custom endpoint whose model has no vision rejects it.
+  - Gemini: `functionResponse.parts` takes pictures only on some models (a 400
+    elsewhere), so the pictures follow the function responses as `text` and
+    `inlineData` parts of the same user turn.
+  - Checked against each provider's request schema in unit tests
+    (`Anthropic puts tool images in the tool_result as image blocks`,
+    `OpenAI and custom endpoints follow the tool messages with one user message of images`,
+    `Gemini adds tool images as inline parts after the function responses`,
+    `a turn without tool images is sent exactly as before`); a live check per provider
+    is part of P0 (a real key).
 - **Decisions.** Steps that choose rather than write (the user's intent, a page's role,
   which template or layout fits, an element's role) go through one interface,
   `decide(state, questions)` in `@gladoffice/ai-web/decide`. Questions and answers have
@@ -303,6 +320,15 @@ their page roles` (CLI).
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
+  - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
+    commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
+    the GladOffice tab the user has open (through the extension) or the desktop app,
+    through the workspace control ([agent-rpc.md](agent-rpc.md#workspace-control)); the
+    mirrored tools come from the live catalog after `live_connect`, so the MCP tool list
+    grows only when the model connects. Saving writes to any path the harness gives
+    (within `GLADOFFICE_ALLOWED_ROOTS`). `gladoffice bridge-host` is the native
+    messaging relay the browser starts, and `mcp install|uninstall|list` also handle
+    its native host registration for Chrome, Chromium, Edge, Brave and Firefox.
 - **Removed:**
   - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
   - `selection`, `open` and `install-cli`, which needed the desktop app.

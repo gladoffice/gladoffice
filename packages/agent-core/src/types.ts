@@ -24,9 +24,11 @@ export interface AgentToolResult {
   name: string
   output: string
   isError?: boolean | undefined
+  /** pictures the tool returned (a render), bounded by boundToolImages; model context, never stored */
+  images?: AgentImage[] | undefined
 }
 
-/** inline image attached to a user turn, fed to vision-capable providers as multimodal input */
+/** inline image attached to a user turn or returned by a tool, fed to vision-capable providers as multimodal input */
 export interface AgentImage {
   /** raw base64 (no data: URL prefix) */
   base64: string
@@ -62,6 +64,11 @@ export interface ToolDisplay {
 export interface ToolExecution {
   /** result text fed back to the model */
   output: string
+  /**
+   * Pictures fed back to the model with the text (PNG, JPEG or WebP; a `render` tool).
+   * The loop keeps what boundToolImages allows and drops older ones from history.
+   */
+  images?: AgentImage[]
   isError?: boolean
   /** true when the tool changed the underlying artifact (document / sheet / deck) */
   mutated?: boolean

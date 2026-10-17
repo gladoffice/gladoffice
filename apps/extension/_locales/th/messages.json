@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "ให้เครื่องมือ AI บนคอมพิวเตอร์เครื่องนี้ทำงานในแท็บ GladOffice ของคุณได้ เมื่อคุณอนุมัติ"
+  },
+  "statusIdle": {
+    "message": "เปิด GladOffice ในแท็บเพื่อเชื่อมต่อ"
+  },
+  "statusInstalled": {
+    "message": "ติดตั้งโปรแกรมตัวช่วย GladOffice แล้ว เปิด GladOffice ในแท็บเพื่อเชื่อมต่อ"
+  },
+  "statusConnecting": {
+    "message": "กำลังเชื่อมต่อกับโปรแกรมตัวช่วย GladOffice…"
+  },
+  "statusConnected": {
+    "message": "เชื่อมต่อแล้ว เครื่องมือ AI บนคอมพิวเตอร์เครื่องนี้สามารถขอทำงานในแท็บ GladOffice ของคุณได้"
+  },
+  "statusMissing": {
+    "message": "ไม่ได้เชื่อมต่อ: ไม่ได้ติดตั้งโปรแกรมตัวช่วย GladOffice บนคอมพิวเตอร์เครื่องนี้"
+  },
+  "statusForbidden": {
+    "message": "ไม่ได้เชื่อมต่อ: โปรแกรมตัวช่วย GladOffice ที่ติดตั้งไว้ไม่ยอมรับส่วนขยายนี้ โปรดเรียกใช้คำสั่งติดตั้งอีกครั้ง"
+  },
+  "statusFailed": {
+    "message": "ไม่ได้เชื่อมต่อ: โปรแกรมตัวช่วย GladOffice หยุดทำงาน"
+  },
+  "installHeading": {
+    "message": "ติดตั้งโปรแกรมตัวช่วย"
+  },
+  "installHint": {
+    "message": "เรียกใช้คำสั่งนี้ในเทอร์มินัล (ต้องใช้ Node.js) แล้วเลือก “ลองอีกครั้ง”:"
+  },
+  "copy": {
+    "message": "คัดลอก"
+  },
+  "copied": {
+    "message": "คัดลอกแล้ว"
+  },
+  "retry": {
+    "message": "ลองอีกครั้ง"
+  },
+  "pagesHeading": {
+    "message": "แท็บที่เชื่อมต่อ"
+  },
+  "noPages": {
+    "message": "ไม่มีแท็บ GladOffice ที่เชื่อมต่อ โปรดโหลดแท็บ GladOffice ที่เปิดอยู่ก่อนติดตั้งส่วนขยายนี้ใหม่"
+  },
+  "defaultPage": {
+    "message": "ค่าเริ่มต้น"
+  },
+  "untitled": {
+    "message": "ไม่มีชื่อ"
+  }
+}

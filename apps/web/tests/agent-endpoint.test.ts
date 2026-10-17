@@ -283,3 +283,46 @@ it('endpoint routes citation navigation and the track toggle to the editor handl
   endpoint.receive({ type: 'agent-navigate', sessionId: 'mount-a', href: 'docnav://block/4' })
   expect(navigateAgentLink).toHaveBeenCalledOnce()
 })
+
+it("editor endpoint sends an export hook's progress before its reply", async () => {
+  const current: EditorHandle = {
+    ...handle(),
+    exportFormats: () => [{ id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' }],
+    exportAs: vi.fn(async (_format, options) => {
+      options?.onProgress?.({ done: 1, total: 2 })
+      return {
+        id: 'f',
+        name: 'deck.pdf',
+        bytes: new Uint8Array([37]),
+        mimeType: 'application/pdf',
+        lastModified: 1,
+      }
+    }),
+  }
+  const send = vi.fn()
+  const endpoint = createEditorAgentEndpoint({
+    sessionId: 'mount-a',
+    handle: () => current,
+    send,
+    setAvailability: vi.fn(),
+  })
+  endpoint.receive({
+    type: 'agent-request',
+    sessionId: 'mount-a',
+    requestId: 'export',
+    method: 'exportAs',
+    args: { format: 'pdf' },
+  })
+  await vi.waitFor(() =>
+    expect(send.mock.calls.map(([message]) => message.type)).toEqual([
+      'agent-progress',
+      'agent-response',
+    ]),
+  )
+  expect(send.mock.calls[0]![0]).toEqual({
+    type: 'agent-progress',
+    sessionId: 'mount-a',
+    requestId: 'export',
+    progress: { done: 1, total: 2 },
+  })
+})

@@ -47,6 +47,7 @@ export default {
   providerUnavailable: 'ตั้งค่าผู้ให้บริการในการตั้งค่าเพื่อส่งคำขอใหม่',
   tools: 'กิจกรรมของเครื่องมือ',
   toolRunning: 'กำลังเรียกใช้ {name}…',
+  toolProgress: 'กำลังเรียกใช้ {name}… {done} จาก {total}',
   toolFailed: 'เครื่องมือทำงานล้มเหลว',
   keyboardHint: 'Enter เพื่อส่ง · Shift+Enter เพื่อขึ้นบรรทัดใหม่ · Esc เพื่อหยุด',
   noSaveNote: 'การเปลี่ยนแปลงจาก AI จะไม่ถูกบันทึกโดยอัตโนมัติ',

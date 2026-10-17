@@ -397,18 +397,27 @@ it('workspace OCR is off by default and set per session with the UI language', a
   await vi.waitFor(() => expect(b.agentSession).toBeDefined())
   const image = () =>
     new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'scan.png', { type: 'image/png' })
-  // An image needs the opt-in.
-  expect(() => a.agentMount!.attachments!.register([image()])).toThrow(
-    expect.objectContaining({ code: 'needsOcr' }),
-  )
+  // Pictures register with OCR off; the choice applies to the session's next Send.
+  expect(a.agentMount!.attachments!.register([image()])[0]).toMatchObject({
+    name: 'scan.png',
+    picture: true,
+  })
+  const ocrAtSend = (tab: typeof a) => {
+    const registry = tab.agentMount!.attachments!
+    const [reference] = registry.register([image()])
+    const capture = registry.capture(registry.sessionId, [reference!.id])
+    const ocr = capture.ocr
+    capture.dispose()
+    registry.remove(reference!.id)
+    return ocr
+  }
+  expect(ocrAtSend(a)).toBe(false)
   a.agentMount!.setOcr(true)
-  expect(a.agentMount!.attachments!.register([image()])[0]!.name).toBe('scan.png')
+  expect(ocrAtSend(a)).toBe(true)
   // The other tab's session keeps its own choice.
-  expect(() => b.agentMount!.attachments!.register([image()])).toThrow(
-    expect.objectContaining({ code: 'needsOcr' }),
-  )
+  expect(ocrAtSend(b)).toBe(false)
   a.agentMount!.setOcr(false)
-  expect(() => a.agentMount!.attachments!.register([image()])).toThrow()
+  expect(ocrAtSend(a)).toBe(false)
   expect(fetch).not.toHaveBeenCalled()
 })
 

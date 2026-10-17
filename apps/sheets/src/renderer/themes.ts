@@ -237,3 +237,28 @@ export function rethemeStyles(
     return next
   })
 }
+
+/**
+ * The schemes a set_theme op names: a preset's colors and fonts, each
+ * overridden by an explicit Theme Colors / Theme Fonts id; `unknown` names
+ * the first id the editor does not have.
+ */
+export function themeSchemes(pick: {
+  theme?: string | undefined
+  colors?: string | undefined
+  fonts?: string | undefined
+}): {
+  colors?: ThemeColorScheme
+  fonts?: ThemeFontScheme
+  unknown?: string
+} {
+  const preset = pick.theme ? THEME_PRESETS.find((entry) => entry.id === pick.theme) : undefined
+  if (pick.theme && !preset) return { unknown: `theme "${pick.theme}"` }
+  const colors = pick.colors
+    ? COLOR_SCHEMES.find((entry) => entry.id === pick.colors)
+    : preset?.colors
+  if (pick.colors && !colors) return { unknown: `colors "${pick.colors}"` }
+  const fonts = pick.fonts ? FONT_SCHEMES.find((entry) => entry.id === pick.fonts) : preset?.fonts
+  if (pick.fonts && !fonts) return { unknown: `fonts "${pick.fonts}"` }
+  return { ...(colors ? { colors } : {}), ...(fonts ? { fonts } : {}) }
+}

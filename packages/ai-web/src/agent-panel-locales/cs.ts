@@ -48,6 +48,7 @@ export default {
   providerUnavailable: 'Pro odeslání nového požadavku nastavte poskytovatele v nastavení.',
   tools: 'Aktivita nástrojů',
   toolRunning: 'Provádění {name}…',
+  toolProgress: 'Provádění {name}… {done} z {total}',
   toolFailed: 'Nástroj selhal',
   keyboardHint: 'Enter pro odeslání · Shift+Enter pro nový řádek · Esc pro zastavení',
   noSaveNote: 'Změny AI se neukládají automaticky.',

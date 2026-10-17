@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
-import type { AgentWriterHandle, AgentWriterPort, AgentWriterSpec } from '@gladoffice/platform'
+import type {
+  AgentProgress,
+  AgentWriterHandle,
+  AgentWriterPort,
+  AgentWriterSpec,
+} from '@gladoffice/platform'
 import {
   DraftLanding,
   type AiDocWriter,
@@ -24,9 +29,20 @@ export interface DocsAgentWriter {
   decide(keep: boolean): Promise<boolean>
   /** Hard cancel (permission loss, closing): no Keep is offered. */
   cancel(): void
-  forRun(run: { runId: string; input: Record<string, unknown> }): AiDocWriter
+  forRun(run: WriterRun): AiDocWriter
   dispose(): void
 }
+export interface WriterRun {
+  runId: string
+  input: Record<string, unknown>
+  /** The tool call's progress (blocks written), which keeps the call alive. */
+  progress?(progress: AgentProgress): void
+}
+/**
+ * How often an open write reports that it is still working when the stream is quiet
+ * or a Keep/Discard choice is open; well inside the RPC's 30-second deadline.
+ */
+const ALIVE_MS = 10_000
 interface Active {
   abort: AbortController
   handle?: AgentWriterHandle
@@ -85,6 +101,16 @@ export function createDocsAgentWriter(options: {
           write.abort.signal.addEventListener('abort', settle, { once: true })
           active = write
           view = { status: 'writing', blocks: 0 }
+          // The open write keeps its write_document call alive (docs/spec/agent-rpc.md, Long
+          // calls); an open Keep/Discard choice waits on the user, which never counts toward
+          // the call's cap, so waiting never throws away the text.
+          const alive = () =>
+            run.progress?.(
+              view.status === 'partial'
+                ? { done: view.blocks, waiting: true }
+                : { done: view.status === 'idle' ? 0 : view.blocks },
+            )
+          const heartbeat = setInterval(alive, ALIVE_MS)
           const request: AgentWriterSpec = { plan: spec.plan }
           if (spec.title !== undefined) request.title = spec.title
           if (spec.context !== undefined) request.context = spec.context
@@ -104,6 +130,7 @@ export function createDocsAgentWriter(options: {
                   update.status === 'partial'
                     ? { status: 'partial', blocks: update.blocks, reason: update.reason }
                     : { status: 'writing', blocks: update.blocks }
+                alive()
               },
               write.abort.signal,
             )
@@ -111,6 +138,7 @@ export function createDocsAgentWriter(options: {
           } catch {
             return failed('Document writing is unavailable.')
           } finally {
+            clearInterval(heartbeat)
             signal?.removeEventListener('abort', forward)
             settle()
           }

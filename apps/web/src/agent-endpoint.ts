@@ -78,13 +78,15 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
     async exportFormats() {
       return ok(handle()?.exportFormats?.() ?? [])
     },
-    async exportAs(request) {
+    async exportAs(request, options) {
       const editor = handle()
       const format = (request as { format?: unknown })?.format
       if (typeof format !== 'string' || !format) return fail('invalid', 'Name an export format.')
       if (!editor?.exportAs || !editor.exportFormats?.().some((entry) => entry.id === format))
         return unsupported()
-      return ok(await editor.exportAs(format))
+      // a long export reports per page, which keeps the request alive
+      const onProgress = options?.onProgress
+      return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
     },
   }
 }

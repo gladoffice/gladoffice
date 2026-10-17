@@ -54,7 +54,7 @@ function setup(options: AgentPanelModelOptions, attachmentStrings = true) {
                 attachmentStrings: {
                   ...agentAttachmentEnglish,
                   ocrToggle: 'en:ocrToggle',
-                  needsOcr: 'en:needsOcr',
+                  tooMany: 'en:tooMany',
                 },
               }
             : {}),
@@ -96,7 +96,7 @@ it('a panel without an OCR port shows no toggle', () => {
 })
 
 it('attachment failures show the localized reason for their code', async () => {
-  let fail: unknown = new AgentAttachmentError('needsOcr', 'Images need OCR.')
+  let fail: unknown = new AgentAttachmentError('tooMany', 'Too many files.')
   const { model, ui, target } = setup({
     prepareAttachments: async () => {
       throw fail
@@ -108,8 +108,8 @@ it('attachment failures show the localized reason for their code', async () => {
     target: { files: [new File(['x'], 'photo.png', { type: 'image/png' })] },
   })
   await settle()
-  expect(model.snapshot.attachmentError).toBe('needsOcr')
-  expect(ui.getByText('en:needsOcr')).toBeTruthy()
+  expect(model.snapshot.attachmentError).toBe('tooMany')
+  expect(ui.getByText('en:tooMany')).toBeTruthy()
   // Anything else keeps the generic message.
   fail = new Error('boom')
   fireEvent.change(input, {

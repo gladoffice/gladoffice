@@ -6,9 +6,10 @@
  * now; the extension bridge, the CLI's MCP tools and the desktop app call the same
  * interface later. Framework-free: the shell supplies a `WorkspaceControlHost`.
  */
-import type { AgentSkill, ToolExecution } from '@gladoffice/agent-core'
+import type { AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
 import type {
   AgentErrorCode,
+  AgentProgress,
   AgentSurface,
   AgentToolDef,
   EditorControlPort,
@@ -121,10 +122,18 @@ export interface WorkspaceControlHost {
   conversing(tabId: string): boolean
 }
 export type ControlCaller = { caller: 'dock'; tabId: string } | { caller: 'bridge' }
+export interface ControlCallOptions {
+  signal?: AbortSignal
+  /**
+   * Progress of a long editor call (`tab_execute`, `document_export`): each report
+   * means the editor is still working (docs/spec/agent-rpc.md, Long calls).
+   */
+  onProgress?(progress: AgentProgress): void
+}
 export interface WorkspaceControl {
   readonly version: typeof CONTROL_VERSION
   listTools(): { version: typeof CONTROL_VERSION; tools: ControlTool[] }
-  call(tool: string, input: unknown, options?: { signal?: AbortSignal }): Promise<Reply<Json>>
+  call(tool: string, input: unknown, options?: ControlCallOptions): Promise<Reply<Json>>
   /** End every editor run this caller began (its turn or its connection ended). */
   endRuns(): Promise<void>
 }
@@ -600,7 +609,13 @@ export function createWorkspaceControl(
     ]
   }
 
-  type Handler = (input: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>
+  type Handler = (
+    input: Record<string, unknown>,
+    signal?: AbortSignal,
+    onProgress?: ControlCallOptions['onProgress'],
+  ) => Promise<unknown>
+  const progressOptions = (onProgress?: ControlCallOptions['onProgress']) =>
+    onProgress ? { onProgress } : {}
   const handlers: Record<string, Handler> = {
     async tabs_list() {
       const active = host.activeTab() ?? null
@@ -704,7 +719,7 @@ export function createWorkspaceControl(
         ...(signal ? { signal } : {}),
       })
     },
-    async document_export(input, signal) {
+    async document_export(input, signal, onProgress) {
       const target = tab(input.tabId)
       const formats = await exportFormats(target)
       if (input.format === undefined) return { formats }
@@ -718,7 +733,9 @@ export function createWorkspaceControl(
         )
       const file =
         chosen.via === 'export'
-          ? unwrap(await editor(target).exportAs({ format: chosen.id }))
+          ? unwrap(
+              await editor(target).exportAs({ format: chosen.id }, progressOptions(onProgress)),
+            )
           : await host.capture(target.id, chosen.id)
       if (input.deliver === 'bytes') return { file: fileJson(file) }
       const exported = await host.exportFile(file, signal)
@@ -787,7 +804,7 @@ export function createWorkspaceControl(
         ),
       )
     },
-    async tab_execute(input, signal) {
+    async tab_execute(input, signal, onProgress) {
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       let run = held.get(target.id)
@@ -810,14 +827,17 @@ export function createWorkspaceControl(
         held.set(target.id, run)
         last.set(target.id, run)
       }
-      const reply = await surface.execute({
-        runId: run.runId,
-        call: {
-          id: globalThis.crypto.randomUUID(),
-          name: input.tool as string,
-          input: input.input as Record<string, unknown>,
+      const reply = await surface.execute(
+        {
+          runId: run.runId,
+          call: {
+            id: globalThis.crypto.randomUUID(),
+            name: input.tool as string,
+            input: input.input as Record<string, unknown>,
+          },
         },
-      })
+        progressOptions(onProgress),
+      )
       if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
         held.delete(target.id)
       return unwrap(reply)
@@ -859,6 +879,7 @@ export function createWorkspaceControl(
         const value = await handlers[name]!(
           structuredClone(input) as Record<string, unknown>,
           options.signal,
+          options.onProgress,
         )
         return ok(json(value))
       } catch (error) {
@@ -885,6 +906,7 @@ export function createControlSkill(
   control: WorkspaceControl,
   isCurrent: () => boolean,
   reserved: readonly string[] = [],
+  onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
 ): AgentSkill {
   const tools = control
     .listTools()
@@ -900,7 +922,12 @@ export function createControlSkill(
         return { output: 'The run was canceled.', isError: true, summary: call.name }
       if (!tools.some((tool) => tool.name === call.name))
         return { output: `Unknown tool: ${call.name}`, isError: true, summary: call.name }
-      const reply = await control.call(call.name, call.input, signal ? { signal } : {})
+      const reply = await control.call(call.name, call.input, {
+        ...(signal ? { signal } : {}),
+        ...(onProgress
+          ? { onProgress: (progress: AgentProgress) => onProgress(call, progress) }
+          : {}),
+      })
       if (!reply.ok)
         return {
           output: `The workspace refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,

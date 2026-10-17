@@ -51,6 +51,7 @@ export default {
     'Configurez un fournisseur dans les paramètres pour envoyer une nouvelle requête.',
   tools: 'Activité des outils',
   toolRunning: 'Exécution de {name}…',
+  toolProgress: 'Exécution de {name}… {done} sur {total}',
   toolFailed: 'Échec de l’outil',
   keyboardHint: 'Entrée pour envoyer · Shift+Enter pour un saut de ligne · Échap pour arrêter',
   noSaveNote: 'Les modifications de l’IA ne sont pas enregistrées automatiquement.',

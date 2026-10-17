@@ -51,6 +51,7 @@ export default {
     'Richten Sie in den Einstellungen einen Anbieter ein, um eine neue Anfrage zu senden.',
   tools: 'Werkzeugaktivität',
   toolRunning: '{name} wird ausgeführt…',
+  toolProgress: '{name} wird ausgeführt… {done} von {total}',
   toolFailed: 'Werkzeug fehlgeschlagen',
   keyboardHint: 'Eingabetaste zum Senden · Shift+Enter für eine neue Zeile · Esc zum Stoppen',
   noSaveNote: 'KI-Änderungen werden nicht automatisch gespeichert.',

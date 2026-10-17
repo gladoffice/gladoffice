@@ -100,6 +100,7 @@ describe('shared session local attachment composition', () => {
       expect(state.surface.execute).toHaveBeenCalledOnce()
       expect(state.surface.execute).toHaveBeenCalledWith(
         expect.objectContaining({ call: expect.objectContaining({ name: 'append' }) }),
+        expect.objectContaining({ onProgress: expect.any(Function) }),
       )
       expect(state.surface.verifyResponse).toHaveBeenCalledWith(
         expect.objectContaining({ executed: [{ name: 'append', ok: true }] }),

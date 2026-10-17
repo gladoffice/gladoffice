@@ -25,9 +25,11 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'find_replace',
     'sort_range',
     'convert_to_values',
+    'remove_duplicates',
   ],
   format: [
     'format_range',
+    'apply_cell_style',
     'add_conditional_format',
     'clear_conditional_formats',
     'set_data_validation',
@@ -45,6 +47,8 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'clear_filter',
     'set_page_setup',
     'protect_sheet',
+    'protect_workbook',
+    'set_tab_color',
   ],
   data: [
     'set_hyperlink',
@@ -70,7 +74,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
 }
 
 const GROUP_SUMMARIES: Record<string, string> = {
-  content: 'cell values, formulas, fills, find/replace, sorting',
+  content: 'cell values, formulas, fills, find/replace, sorting, duplicates',
   format: 'cell formats, conditional formats, data validation',
   layout: 'merges, sizes, hidden rows/columns, panes, filters, page setup, protection',
   data: 'hyperlinks, notes, defined names, Excel tables, pivot tables',
@@ -85,6 +89,7 @@ const NOTES: Record<string, string> = {
   set_range: 'start is the top-left cell; range, when given instead, must match the values grid',
   format_range:
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
+  apply_cell_style: 'a Cell Styles gallery style, as format_range patches',
   add_conditional_format:
     'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}',
   clear_conditional_formats:
@@ -92,6 +97,8 @@ const NOTES: Record<string, string> = {
   set_data_validation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
   set_freeze: '0/0 unfreezes',
+  set_tab_color: 'null removes the color',
+  protect_workbook: 'locks the sheet structure; no password',
   set_filter_criteria: 'needs a filter without criteria; null clears the column',
   set_page_setup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
@@ -114,6 +121,8 @@ const NOTES: Record<string, string> = {
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
   sort_range: 'hasHeader keeps the first row in place',
+  remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
+  copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 

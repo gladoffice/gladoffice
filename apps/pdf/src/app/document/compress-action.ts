@@ -12,7 +12,12 @@ export const COMPRESS_PRESETS = {
 
 export function compressPdf(
   preset: keyof typeof COMPRESS_PRESETS,
-  options: { removeMetadata: boolean; flattenAnnotations: boolean },
+  options: {
+    removeMetadata: boolean;
+    flattenAnnotations: boolean;
+    /** Pages done of the page count, after each page. */
+    onProgress?: (done: number, total: number) => void;
+  },
   guard: DocumentOpGuard = {},
 ): Promise<boolean> {
   return runDocumentOp(

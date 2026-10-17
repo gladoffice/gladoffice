@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import {
   copyTargetBounds,
   expandToPrimitiveOps,
@@ -18,6 +20,7 @@ import {
   type LayoutOperation,
   type StructuralOperation,
 } from './workbook-dsl'
+import { dedupeRows } from './dedupe'
 import {
   fillDisplayColor,
   normalizeStyleColor,
@@ -172,7 +175,6 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         const source = parseRange(operation.source)
         const sourceSheet = findSheet(working, operation.sourceSheetId ?? operation.sheetId)
         const targetBefore = findSheet(working, operation.sheetId)
-        const rowDelta = target.startRow - source.startRow
         const columnDelta = target.startColumn - source.startColumn
         // Filtered copies extract matching rows, compacted at the target, as
         // static values (the snapshot only knows written values, not what
@@ -185,19 +187,58 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             `copy_range filter matched no source rows — none of the ${operation.filterColumn} cells equal ${(operation.filterValues ?? []).join(', ')} (matching is trimmed and case-insensitive).`,
           )
         }
+        // Paste Special: the snapshot holds neither formula results nor the
+        // file's cell formats, so those two modes need the live editor.
+        if (operation.paste === 'formats') {
+          throw new WorkbookConflictError(
+            "copy_range paste 'formats' needs a workbook opened in the editor (cell formats are not available here).",
+          )
+        }
+        const copyCell = (row: number, column: number, targetRow: number, targetColumn: number) => {
+          const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
+          if (
+            cell.formula &&
+            operation.paste === 'values' &&
+            operation.filterColumn === undefined
+          ) {
+            throw new WorkbookConflictError(
+              `copy_range paste 'values' cannot read the result of the formula in ${formatAddress(row, column)} here — copy with paste 'formulas', then convert_to_values on the target in a later batch.`,
+            )
+          }
+          const after: CellState =
+            operation.filterColumn !== undefined
+              ? { value: cell.value }
+              : cell.formula
+                ? {
+                    value: null,
+                    formula: offsetFormulaRefs(
+                      cell.formula,
+                      targetRow - row,
+                      targetColumn - column,
+                    ),
+                  }
+                : { value: cell.value }
+          const address = formatAddress(targetRow, targetColumn)
+          const before = targetBefore.cells[address] ?? { value: null }
+          cellChanges.push({ sheetId: targetBefore.id, address, before, after })
+          replaceCell(working, targetBefore.id, address, after)
+        }
+        if (operation.transpose) {
+          for (let row = source.startRow; row <= source.endRow; row += 1) {
+            for (let column = source.startColumn; column <= source.endColumn; column += 1) {
+              copyCell(
+                row,
+                column,
+                target.startRow + (column - source.startColumn),
+                target.startColumn + (row - source.startRow),
+              )
+            }
+          }
+          continue
+        }
         for (const [targetOffset, row] of sourceRows.entries()) {
           for (let column = source.startColumn; column <= source.endColumn; column += 1) {
-            const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
-            const after: CellState =
-              operation.filterColumn !== undefined
-                ? { value: cell.value }
-                : cell.formula
-                  ? { value: null, formula: offsetFormulaRefs(cell.formula, rowDelta, columnDelta) }
-                  : { value: cell.value }
-            const address = formatAddress(target.startRow + targetOffset, column + columnDelta)
-            const before = targetBefore.cells[address] ?? { value: null }
-            cellChanges.push({ sheetId: targetBefore.id, address, before, after })
-            replaceCell(working, targetBefore.id, address, after)
+            copyCell(row, column, target.startRow + targetOffset, column + columnDelta)
           }
         }
         continue
@@ -237,6 +278,50 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
           cellChanges.push({ sheetId: sheet.id, address, before: cell, after: { value: null } })
           replaceCell(working, sheet.id, address, { value: null })
         }
+        continue
+      }
+      if (operation.op === 'text_to_columns' || operation.op === 'goal_seek') {
+        throw new WorkbookConflictError(
+          `${operation.op} needs an imported xlsx file — the demo workbook does not support it.`,
+        )
+      }
+      if (operation.op === 'remove_duplicates') {
+        // The editor's Remove Duplicates over the snapshot: kept rows move up
+        // as values (a formula in a moved row lands as its stored result) and
+        // the rows left over are cleared.
+        const bounds = parseRange(operation.range)
+        const sheet = findSheet(working, operation.sheetId)
+        const read = (row: number, column: number): CellState =>
+          sheet.cells[formatAddress(row, column)] ?? { value: null }
+        const rows: CellState[][] = []
+        for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+          const cells: CellState[] = []
+          for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1)
+            cells.push(read(row, column))
+          rows.push(cells)
+        }
+        const { kept, removed } = dedupeRows(
+          rows.map((cells) => cells.map((cell) => cell.value)),
+          operation.hasHeader ?? false,
+          operation.columns?.map((label) => columnIndex(label) - bounds.startColumn),
+        )
+        if (removed === 0) warnings.push(`remove_duplicates ${operation.range}: no duplicate rows`)
+        rows.forEach((cells, offset) => {
+          const source = kept[offset]
+          if (source === offset) return
+          cells.forEach((before, columnOffset) => {
+            const after: CellState = {
+              value: source === undefined ? null : (rows[source]?.[columnOffset]?.value ?? null),
+            }
+            if (before.formula === undefined && before.value === after.value) return
+            const address = formatAddress(
+              bounds.startRow + offset,
+              bounds.startColumn + columnOffset,
+            )
+            cellChanges.push({ sheetId: sheet.id, address, before, after })
+            replaceCell(working, sheet.id, address, after)
+          })
+        })
         continue
       }
       if (isLayoutOp(operation)) {
@@ -438,7 +523,14 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
 /// formula of the workbook (deleted targets become #REF!, ranges shrink).
 /// Returns the cells whose formulas ended up with #REF!.
 function applyStructuralOp(snapshot: WorkbookSnapshot, op: StructuralOperation): string[] {
-  if (op.op === 'duplicate_sheet' || op.op === 'set_sheet_hidden' || op.op === 'move_sheet') {
+  if (
+    op.op === 'duplicate_sheet' ||
+    op.op === 'set_sheet_hidden' ||
+    op.op === 'move_sheet' ||
+    op.op === 'insert_cells' ||
+    op.op === 'delete_cells' ||
+    op.op === 'subtotal'
+  ) {
     throw new WorkbookConflictError(
       `${op.op} needs an imported xlsx file — the demo workbook does not support it.`,
     )

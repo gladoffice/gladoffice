@@ -16,7 +16,7 @@ import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
 import { createDocsAgentSurface } from './agent-surface'
 import { createDocsAgentQueue } from './agent-queue'
-import { createDocsAgentWriter } from './agent-writer.svelte'
+import { createDocsAgentWriter, type WriterRun } from './agent-writer.svelte'
 
 /** Per-mount document authority. This does not mount or replace the AI panel. */
 export function createDocsAgentMount(controller: DocumentController, context: EditorContext) {
@@ -96,10 +96,16 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     getNumIds,
     ...(writer
       ? {
-          getWriter: (run: { runId: string; input: Record<string, unknown> }) => writer.forRun(run),
+          getWriter: (run: WriterRun) => writer.forRun(run),
         }
       : {}),
     getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
+    pagePreview: {
+      get shown() {
+        return controller.showPagePreview
+      },
+      show: (shown: boolean) => controller.setShowPagePreview(shown),
+    },
     // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
     ...(context.openNew
       ? {

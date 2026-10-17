@@ -29,6 +29,10 @@
 - When **new categories** appear in the source data, the layout grows automatically: new members are appended at the end of their level (with new subtotal rows for multi-level layouts) and the output region expands — but the area the growth occupies must be empty, otherwise it errors and asks you to clear it first.
 - Cases that still fail with explicit errors: renamed headers / moved data sources, calculated fields, grouped fields, value filters, and growth of compact (non-tabular) layouts. Other edge cases are in the data guide's "Pivot tables" section.
 
+## Editing an existing pivot table (edit_pivot)
+
+`{op:"edit_pivot", sheetId, cell:"F3", rowFields, columnField?, values, groupings?, filters?}` — the Edit PivotTable dialog: gives the pivot whose output contains `cell` (on `sheetId`) a new layout over its own source — fields, aggregations, "show values as", groupings and label/value filters, with the same rules as add_pivot. The output is recomputed where the pivot starts; growing needs empty cells below/right of it. read_sheet_features lists each pivot's fields first. Pivots that already have report filters, calculated fields, groupings or filters, or values on rows, cannot be edited yet (the op says why); the save rewrites the pivot's definition so Excel shows the new layout.
+
 ## Fallback plan: formula aggregation table (for irregular data or when live formulas are needed)
 
 Compute the summary grid directly with `SUMIFS`/`COUNTIFS`/`AVERAGEIFS`:

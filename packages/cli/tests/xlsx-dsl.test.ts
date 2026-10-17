@@ -133,6 +133,129 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(guide.stdout).not.toContain('sourceSheetId')
   })
 
+  it('pastes transposed and refuses Paste Special formats headless', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['a', 1],
+      ['b', 2],
+    ])
+    const ops = join(dir, 'paste.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', transpose: true },
+      ]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('E1')).toEqual({ value: 'b' })
+    expect(sheet.get('D2')).toEqual({ value: 1 })
+    const formats = join(dir, 'formats.json')
+    writeFileSync(
+      formats,
+      JSON.stringify([
+        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', paste: 'formats' },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', out, '--ops', formats, '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toContain("with paste 'formats' is not available headless")
+  })
+
+  it('removes duplicate rows headless and moves the kept rows up', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['name', 'qty'],
+      ['Ann', 1],
+      ['ann', 1],
+      ['Bob', 2],
+    ])
+    const ops = join(dir, 'dedupe.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'remove_duplicates', sheet: 'table', range: 'A1:B4', hasHeader: true },
+      ]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('A3')).toEqual({ value: 'Bob' })
+    expect(sheet.get('B3')).toEqual({ value: 2 })
+    expect(sheet.get('A4')).toBeUndefined()
+  })
+
+  it('applies a gallery cell style headless as its format patches', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['ok']])
+    const ops = join(dir, 'style.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'apply_cell_style', sheet: 'table', range: 'A1', style: 'good' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const styles = await part(out, 'xl/styles.xml')
+    expect(styles).toContain('C6EFCE')
+    expect(styles).toContain('006100')
+  })
+
+  it('colors a sheet tab headless and removes the color', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    const color = join(dir, 'tab.json')
+    writeFileSync(
+      color,
+      JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: '#ff0000' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', color])).code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).toMatch(
+      /<sheetPr\b[^>]*>\s*<tabColor rgb="FFFF0000"\/>/,
+    )
+    const clear = join(dir, 'untab.json')
+    writeFileSync(clear, JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: null }]))
+    expect((await run(['sheet', 'apply', out, '--ops', clear])).code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).not.toContain('tabColor')
+  })
+
+  it('protects and unprotects the workbook structure headless', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    const lock = join(dir, 'lock.json')
+    writeFileSync(lock, JSON.stringify([{ op: 'protect_workbook', protected: true }]))
+    expect((await run(['sheet', 'apply', out, '--ops', lock])).code).toBe(0)
+    expect(await part(out, 'xl/workbook.xml')).toMatch(/<workbookProtection[^>]*lockStructure="1"/)
+    const unlock = join(dir, 'unlock.json')
+    writeFileSync(unlock, JSON.stringify([{ op: 'protect_workbook', protected: false }]))
+    expect((await run(['sheet', 'apply', out, '--ops', unlock])).code).toBe(0)
+    expect(await part(out, 'xl/workbook.xml')).not.toContain('lockStructure="1"')
+  })
+
+  it('refuses editor-only ops with the reason and points to the app', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a,b']])
+    for (const op of [
+      { op: 'text_to_columns', sheet: 'table', range: 'A1:A1', delimiter: 'comma' },
+      { op: 'insert_cells', sheet: 'table', range: 'A1', shift: 'right' },
+      { op: 'delete_cells', sheet: 'table', range: 'A1', shift: 'up' },
+      { op: 'group_rows', sheet: 'table', row: 1, count: 1 },
+      { op: 'set_allow_edit_ranges', sheet: 'table', ranges: [] },
+      {
+        op: 'subtotal',
+        sheet: 'table',
+        range: 'A1:B3',
+        groupBy: 'A',
+        columns: ['B'],
+        function: 'sum',
+      },
+    ]) {
+      const ops = join(dir, `${op.op}.json`)
+      writeFileSync(ops, JSON.stringify([op]))
+      const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain(`"${op.op}" is not available headless`)
+      expect(r.json().detail.not_available).toContain(op.op)
+    }
+  })
+
   it('refuses unsupported ops, runs structural and content ops in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

@@ -1202,6 +1202,8 @@ const workbookPageSetupStateSchema = z
     /// Presence replaces the sheet's break set; [] clears all manual breaks.
     rowBreaks: z.array(z.number().int().min(1).max(1_048_575)).max(1_023).optional(),
     colBreaks: z.array(z.number().int().min(1).max(16_383)).max(1_023).optional(),
+    /// Sheet tab color "#RRGGBB", or null to remove it.
+    tabColor: z.union([z.string().regex(/^#[0-9A-Fa-f]{6}$/), z.null()]).optional(),
   })
   .strict()
   .refine((state) => Object.keys(state).length > 1, {

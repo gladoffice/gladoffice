@@ -48,6 +48,7 @@ export default {
   providerUnavailable: 'Hãy cấu hình nhà cung cấp trong cài đặt để gửi yêu cầu mới.',
   tools: 'Hoạt động công cụ',
   toolRunning: 'Đang chạy {name}…',
+  toolProgress: 'Đang chạy {name}… {done}/{total}',
   toolFailed: 'Công cụ thất bại',
   keyboardHint: 'Enter để gửi · Shift+Enter để xuống dòng · Esc để dừng',
   noSaveNote: 'Các thay đổi của AI không được lưu tự động.',

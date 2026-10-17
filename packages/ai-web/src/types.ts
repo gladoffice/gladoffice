@@ -36,7 +36,14 @@ export type Message =
     }
   | {
       role: 'tool'
-      results: { id: string; name: string; output: string; isError?: boolean | undefined }[]
+      results: {
+        id: string
+        name: string
+        output: string
+        isError?: boolean | undefined
+        /** a tool's pictures (docs/spec/ai.md, Images in tool results) */
+        images?: { base64: string; mime: string }[] | undefined
+      }[]
     }
 export interface CompletionRequest {
   system: string

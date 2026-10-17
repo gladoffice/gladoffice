@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "מאפשר לכלי בינה מלאכותית במחשב הזה לעבוד בכרטיסיות GladOffice שלך, באישורך."
+  },
+  "statusIdle": {
+    "message": "פתח את GladOffice בכרטיסייה כדי להתחבר."
+  },
+  "statusInstalled": {
+    "message": "תוכנית העזר של GladOffice מותקנת. פתח את GladOffice בכרטיסייה כדי להתחבר."
+  },
+  "statusConnecting": {
+    "message": "מתחבר לתוכנית העזר של GladOffice…"
+  },
+  "statusConnected": {
+    "message": "מחובר. כלי בינה מלאכותית במחשב הזה יכולים לבקש לעבוד בכרטיסיות GladOffice שלך."
+  },
+  "statusMissing": {
+    "message": "לא מחובר: תוכנית העזר של GladOffice אינה מותקנת במחשב הזה."
+  },
+  "statusForbidden": {
+    "message": "לא מחובר: תוכנית העזר של GladOffice המותקנת אינה מקבלת את התוסף הזה. הפעל שוב את פקודת ההתקנה."
+  },
+  "statusFailed": {
+    "message": "לא מחובר: תוכנית העזר של GladOffice הפסיקה לפעול."
+  },
+  "installHeading": {
+    "message": "התקנת תוכנית העזר"
+  },
+  "installHint": {
+    "message": "הפעל את הפקודה הזו בטרמינל (נדרש Node.js) ואז בחר באפשרות “נסה שוב”:"
+  },
+  "copy": {
+    "message": "העתק"
+  },
+  "copied": {
+    "message": "הועתק"
+  },
+  "retry": {
+    "message": "נסה שוב"
+  },
+  "pagesHeading": {
+    "message": "כרטיסיות מחוברות"
+  },
+  "noPages": {
+    "message": "אין כרטיסיית GladOffice מחוברת. טען מחדש כרטיסיות GladOffice שהיו פתוחות לפני שהתקנת את התוסף הזה."
+  },
+  "defaultPage": {
+    "message": "ברירת מחדל"
+  },
+  "untitled": {
+    "message": "ללא כותרת"
+  }
+}

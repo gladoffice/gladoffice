@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Jenis file ini tidak dapat dilampirkan. Lampirkan file teks, Word, Excel, PowerPoint, atau PDF.',
-  needsOcr: 'Aktifkan pengenalan teks (OCR) untuk melampirkan gambar.',
+    'Jenis file ini tidak dapat dilampirkan. Lampirkan file teks, Word, Excel, PowerPoint, PDF, atau gambar.',
   fileTooLarge: 'File ini terlalu besar untuk dilampirkan.',
   totalTooLarge:
     'Total ukuran file yang dilampirkan terlalu besar. Hapus satu file lalu coba lagi.',

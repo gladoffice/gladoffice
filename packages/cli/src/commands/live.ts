@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import { VERSION } from '../cli'
+import { resolveInput } from '../fs'
+import {
+  exportToPath,
+  liveStatus,
+  LiveSession,
+  openPath,
+  saveToPath,
+  type JsonObject,
+} from '../live/ops'
+import type { CommandContext, CommandDef } from '../registry'
+import { CliError, EXIT, type CommandResult } from '../result'
+import { didYouMean } from '../suggest'
+
+/** Subcommand, its arguments and what it does: the help and the dispatch share it. */
+const SUBCOMMANDS: [string, string, string][] = [
+  ['status', '', 'the running GladOffice apps and their tabs (asks the user nothing)'],
+  ['tools', '', 'the workspace control tools with their input schemas'],
+  ['tabs', '', 'the open tabs (tabs_list)'],
+  ['open', '<path>', 'open a file of this computer in a new tab'],
+  [
+    'save',
+    '<tab> <path> [--format f]',
+    'write the tab to path (in its own format the tab is then saved; --format: another of its Save As formats)',
+  ],
+  ['export', '<tab> <format> <path>', 'write an export or converted copy of the tab'],
+  ['inspect', '<tab>', "the tab's AI context: its own tools, text and selection"],
+  ['run', '<tab> <tool> <json>', "run one of the tab's tools (from inspect) with its input"],
+  ['call', '<tool> [json]', 'call any workspace control tool (from tools) with its input'],
+]
+
+const USAGE = SUBCOMMANDS.map(([name, args]) => `live ${name}${args ? ` ${args}` : ''}`).join(' | ')
+
+export const liveCommand: CommandDef = {
+  name: 'live',
+  summary: [
+    'Work in the GladOffice app the user has open (the browser tab through the GladOffice extension, or the desktop app), through its workspace control: the same operations as the MCP live_* tools. The first command after a page load asks the user to allow "gladoffice CLI". Each command is one connection, so each `live run` is its own AI run (undo it with `live call tab_undo_run`). Prints the control\'s answer as JSON.',
+    ...SUBCOMMANDS.map(([name, args, what]) => `  live ${name}${args ? ` ${args}` : ''}: ${what}`),
+    'JSON arguments may be @file to read them from a file.',
+  ].join('\n'),
+  usage: `${USAGE} [--app <kind|pid>] [--page <pageId>]`,
+  options: [
+    {
+      name: 'app',
+      value: 'kind|pid',
+      description:
+        'which app: web, desktop or a process id from `live status` (default: the newest)',
+    },
+    {
+      name: 'page',
+      value: 'pageId',
+      description: 'which GladOffice tab, a page id from `live status` (default: the last focused)',
+    },
+    {
+      name: 'format',
+      value: 'f',
+      description: "save: another of the tab's Save As formats (tabs saveFormats)",
+    },
+  ],
+  async run(args, ctx) {
+    const [sub, ...rest] = args.positionals
+    const known = SUBCOMMANDS.map(([name]) => name)
+    if (!sub || !known.includes(sub)) {
+      const guess = sub ? didYouMean(sub, known) : undefined
+      throw new CliError(
+        EXIT.usage,
+        sub ? `unknown live subcommand: ${sub}` : 'live needs a subcommand',
+        { supported: known },
+        {
+          reason: sub ? 'invalid_argument' : 'missing_argument',
+          suggestion: guess ? `did you mean \`live ${guess}\`?` : 'run `gladoffice help live`',
+        },
+      )
+    }
+    if (flagBool(args, 'format') && sub !== 'save')
+      throw new CliError(EXIT.usage, '--format applies to `live save`', undefined, {
+        reason: 'invalid_argument',
+      })
+    const app = flagString(args, 'app')
+    if (sub === 'status') return output(await liveStatus(ctx.env, app), args)
+    const need = (count: number) => {
+      const spec = SUBCOMMANDS.find(([name]) => name === sub)![1]
+      const required = spec.split(' ').filter((part) => part.startsWith('<')).length
+      if (rest.length < required || rest.length > count)
+        throw new CliError(EXIT.usage, `usage: gladoffice live ${sub} ${spec}`, undefined, {
+          reason: rest.length < required ? 'missing_argument' : 'invalid_argument',
+        })
+    }
+    need({ tools: 0, tabs: 0, open: 1, save: 2, export: 3, inspect: 1, run: 3, call: 2 }[sub]!)
+    const page = flagString(args, 'page')
+    const session = await LiveSession.start(ctx.env, {
+      ...(app ? { app } : {}),
+      ...(page ? { pageId: page } : {}),
+      client: { name: 'gladoffice CLI', version: VERSION },
+    })
+    try {
+      return output(await perform(session, sub, rest, args, ctx), args)
+    } finally {
+      session.close()
+    }
+  },
+}
+
+async function perform(
+  session: LiveSession,
+  sub: string,
+  rest: string[],
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<unknown> {
+  const [a, b, c] = rest as [string, string, string]
+  switch (sub) {
+    case 'tools':
+      return session.connection.listTools()
+    case 'tabs':
+      return session.value('tabs_list', {})
+    case 'open':
+      return openPath(session, { path: a }, ctx)
+    case 'save': {
+      const format = flagString(args, 'format')
+      const saved = await saveToPath(
+        session,
+        { tabId: a, path: b, ...(format ? { format } : {}) },
+        ctx,
+      )
+      // without --json stdout stays one JSON value; the answer carries them anyway
+      if (!flagBool(args, 'json')) return saved
+      for (const notice of (saved.notices as string[] | undefined) ?? [])
+        ctx.warn({ code: 'save_notice', message: notice })
+      if (saved.markError)
+        ctx.warn({
+          code: 'not_marked_saved',
+          message: `the file was written but the tab was not marked saved: ${(saved.markError as JsonObject).message}`,
+        })
+      return saved
+    }
+    case 'export':
+      return exportToPath(session, { tabId: a, format: b, path: c }, ctx)
+    case 'inspect':
+      return session.value('tab_inspect', { tabId: a })
+    case 'run':
+      return session.value('tab_execute', { tabId: a, tool: b, input: jsonArg(c, ctx) })
+    default:
+      return session.value(a, b === undefined ? {} : jsonArg(b, ctx))
+  }
+}
+
+/** A JSON object argument, or `@file` holding one. */
+function jsonArg(text: string, ctx: CommandContext): JsonObject {
+  const source = text.startsWith('@')
+    ? readFileSync(resolveInput(text.slice(1), ctx), 'utf8')
+    : text
+  let value: unknown
+  try {
+    value = JSON.parse(source)
+  } catch (error) {
+    throw new CliError(EXIT.usage, `not JSON: ${(error as Error).message}`, undefined, {
+      reason: 'invalid_json',
+    })
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new CliError(EXIT.usage, 'the input must be a JSON object', undefined, {
+      reason: 'invalid_json',
+    })
+  return value as JsonObject
+}
+
+/** Pretty JSON for people and harnesses; with --json the usual envelope, the answer as detail. */
+function output(value: unknown, args: ParsedArgs): CommandResult {
+  if (flagBool(args, 'json')) return { summary: 'ok', detail: value as Record<string, unknown> }
+  return { summary: JSON.stringify(value, null, 2) }
+}

@@ -6,8 +6,7 @@ import type { ShellToEditor } from '../src/protocol'
 const f = vi.hoisted(() => ({
   order: [] as string[],
   received: [] as unknown[],
-  hostOptions: undefined as
-    undefined | { getLang(): string; session(): unknown; onActivity(runId: string): void },
+  hostOptions: undefined as undefined | { getLang(): string; session(): unknown },
 }))
 vi.mock('@gladoffice/ai-web/agent-session', () => ({
   createAgentSession: () => ({
@@ -90,38 +89,4 @@ it('workspace routes writer messages and disposes the host before the channel', 
     'session.dispose',
     'changed:none',
   ])
-})
-
-it('writer liveness keeps the pending write call alive and still times out after activity stops', async () => {
-  const sent: ShellToEditor[] = []
-  let session: unknown
-  const mount = createWorkspaceAgentMount({
-    sessionId: 'live-session',
-    send: (message) => sent.push(structuredClone(message)),
-    alive: () => true,
-    changed: (value) => {
-      session = value
-    },
-    launch: () => {},
-  })
-  mount.receive({ type: 'agent-ready', sessionId: 'live-session', available: true })
-  await vi.waitFor(() => expect(session).toBeDefined())
-  vi.useFakeTimers()
-  try {
-    let settled = false
-    const write = mount.surface.execute({
-      runId: 'run',
-      call: { id: 'write', name: 'write_document', input: {} },
-    })
-    void write.then(() => (settled = true))
-    await vi.advanceTimersByTimeAsync(25_000)
-    f.hostOptions!.onActivity('run')
-    await vi.advanceTimersByTimeAsync(25_000)
-    expect(settled).toBe(false)
-    await vi.advanceTimersByTimeAsync(6_000)
-    expect(await write).toMatchObject({ ok: false, code: 'timeout' })
-  } finally {
-    vi.useRealTimers()
-    await mount.dispose()
-  }
 })

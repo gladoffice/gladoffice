@@ -136,8 +136,9 @@ client), all through one endpoint and, for the web, one native port.
   everything through `createReassembler().push`, which answers whole messages, validates
   the rebuilt one, refuses chunks out of order and keeps at most eight partial messages.
 - The background opens the native port when the first GladOffice tab announces
-  `page_ready` and closes it when the last one goes, so the relay (and its endpoint) lives
-  while a GladOffice tab is open.
+  `page_ready` and closes it 10 seconds after the last one goes (`CLOSE_GRACE_MS`), so
+  the relay (and its endpoint) lives while a GladOffice tab is open and a reload keeps
+  it. Chrome keeps the service worker alive while the native port is open.
 
 ### Hop D: content script and page
 
@@ -229,26 +230,65 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 ## CLI (W2b)
 
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
-  `live_tab_execute`, …) with compact descriptions, plus `live_pages`. They are listed
-  only from the live catalog (`list_tools`), never copied into the CLI. The bytes-shaped
-  parts take paths instead: `live_file_open { path }` reads the file and sends `name` +
-  `bytesBase64`; `live_document_save` and `live_document_save_as` take
-  `{ tabId?, format?, path }`, ask for `deliver: "bytes"`, write the file (any path: the owner
-  allowed saving everywhere) and, in the tab's own format, send `document_mark_saved`
-  with the returned `revision`; `live_document_export { tabId?, format, path }` writes
-  the export. The MCP process's `hello.client.name` is the MCP client's name from
-  `initialize` (else `gladoffice CLI`).
-- **`gladoffice live …`** commands, each with built-in help: `live status` (endpoints,
-  pages, connection), `live tools`, `live tabs`, `live open <path>`,
-  `live save <tab> <path> [--format f]`, `live export <tab> <format> <path>`,
-  `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`;
-  options `--app <kind|pid>` and `--page <pageId>`.
-- **`gladoffice bridge-host`**: the native messaging relay. It ensures the endpoint
-  directory, listens on `endpointAddress(dir, 'web', pid)`, publishes its manifest
-  (label: the browser), assigns sessions, and relays between socket clients (NDJSON)
-  and stdin/stdout (frames + chunks). It exits when stdin closes, removing its files.
+  `live_tab_execute`, …), plus `live_pages` and `live_connect`. The mirrored ones are
+  listed only from the live catalog (`list_tools`), never copied into the CLI, with the
+  control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
+  Nothing connects when the MCP server starts (that would ask the user in every
+  GladOffice tab whenever a harness starts):
+  - `live_pages { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
+    with their GladOffice tabs (`pages`, answered without `hello`, so without asking
+    the user) and the current connection.
+  - `live_connect { app?, pageId? }` is the endpoint and page selection: it sends
+    `hello` (the user approves), then `list_tools`, registers one `live_<tool>` per
+    control tool and notifies the client (`notifications/tools/list_changed`). Its
+    answer names the app, the page and the tools. Connecting to another endpoint or
+    page first says `bye { reason: 'disconnect' }` on the old one. A `live_<tool>`
+    called after the connection ended (the tab closed or reloaded) connects again first.
+  - The bytes-shaped parts take paths instead: `live_file_open { recentId | path,
+activate? }` reads the file and sends `name` + `bytesBase64`;
+    `live_document_save { tabId?, path }` and `live_document_save_as
+{ tabId?, format?, path }` pin the tab first (`tabs_list` answers the active one when
+    `tabId` is absent), ask for `deliver: "bytes"`, write the file (any path: the owner
+    allowed saving everywhere, within `GLADOFFICE_ALLOWED_ROOTS` when set; written
+    atomically, an existing file replaced) and, when a `revision` came back (the tab's
+    own format), send `document_mark_saved` with the path's file name;
+    `live_document_export { tabId?, format?, path? }` lists the formats without
+    `format`, else writes the export. The path's extension must be the delivered
+    file's (checked before writing, so a `.docx` never lands in `report.odt`; another
+    format is `format`). The delivery's `notices` stay in the answer (with `--json`, `gladoffice live save` also lists them under `warnings`).
+  - The MCP process's `hello.client.name` is the MCP client's name from `initialize`
+    (else `gladoffice CLI`).
+- **`gladoffice live …`** commands with the same operations and built-in help:
+  `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
+  `live open <path>`, `live save <tab> <path> [--format f]` (`document_save`, or
+  `document_save_as` with `--format`), `live export <tab> <format> <path>`,
+  `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`
+  (any control tool, its input as JSON; `@file` reads the JSON from a file); options
+  `--app <kind|pid>` and `--page <pageId>`. They print the control's answer (with
+  `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
+  is one session named `gladoffice CLI` (asked once per page load) that ends with
+  `bye { reason: 'disconnect' }`, so each `live run` is its own AI run, undone with
+  `tab_undo_run` or the editor's Undo. A refused call exits with the control's code under
+  `detail.code` (error `live_refused`); no endpoint, a declined `hello` or a lost
+  connection is `live_unavailable`.
+- **`gladoffice bridge-host`**: the native messaging relay (host-only: the browser
+  starts it). It ensures the endpoint directory, removes stale endpoints, listens on
+  `endpointAddress(dir, 'web', pid)`, publishes its manifest, assigns each socket client
+  a session, and relays between socket clients (NDJSON) and stdin/stdout (frames +
+  chunks; nothing else is written to stdout). Socket clients may send only `hello`,
+  `list_tools`, `call`, `cancel`, `bye` and `pages`; anything else is dropped, and a
+  `session` they set is replaced. Messages from the extension without a known session
+  are dropped. The label is `Firefox` when the browser passed `FIREFOX_EXTENSION_ID`,
+  else the parent process on Linux (`Chrome`, `Chromium`, `Edge`, `Brave`), else
+  `Chrome-family browser`. When stdin closes (the last GladOffice tab or the browser
+  went away), or on SIGTERM/SIGINT, it sends `bye { reason: 'page-closed' }` to every
+  client, closes their sockets, removes its files and exits.
 - **`gladoffice mcp install`** also registers the native host (below) for every
-  supported browser found, and `mcp uninstall` removes it.
+  supported browser found, and `mcp uninstall` removes it once no coding agent has
+  gladoffice registered any more (another agent may still use the bridge). `mcp list`
+  shows each browser's registration.
+- The endpoint directory follows `GLADOFFICE_HOME` like the rest of the CLI (tests point
+  it at a temporary home on every OS).
 
 ### Native host registration
 
@@ -256,24 +296,46 @@ The manifest is named `com.gladoffice.bridge.json`:
 `{ name: "com.gladoffice.bridge", description, path, type: "stdio", allowed_origins }`
 for the Chrome family (`chromeAllowedOrigins()`) and `allowed_extensions:
 ["bridge@gladoffice.com"]` instead for Firefox. `path` is a launcher script the install
-writes, since a manifest cannot pass arguments: it runs the absolute Node binary of the
+writes (mode 0755, rewritten by every install, since the Node path changes with
+upgrades), as a manifest cannot pass arguments: it runs the absolute Node binary of the
 install (`process.execPath`; the browser's `PATH` may lack Node) with the CLI's absolute
-entry and `bridge-host`. Linux `~/.local/share/gladoffice/bridge-host`, macOS
+launcher, `bridge-host --` and the browser's own arguments (the caller's origin;
+Windows Chrome adds `--parent-window=…`; Firefox passes the manifest path and the add-on
+id), which `--` keeps from being read as options. Linux
+`~/.local/share/gladoffice/bridge-host`, macOS
 `~/Library/Application Support/GladOffice/bridge-host`, Windows
 `%LOCALAPPDATA%\GladOffice\bridge-host.cmd`. An install run from a temporary `npx`
 cache warns and recommends a global install.
 
-| Browser  | Linux                                                         | macOS (`~/Library/Application Support/…`)           | Windows (`HKCU\Software\…\NativeMessagingHosts\com.gladoffice.bridge`) |
-| -------- | ------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
-| Chrome   | `~/.config/google-chrome/NativeMessagingHosts/`               | `Google/Chrome/NativeMessagingHosts/`               | `Google\Chrome`                                                        |
-| Chromium | `~/.config/chromium/NativeMessagingHosts/`                    | `Chromium/NativeMessagingHosts/`                    | `Chromium`                                                             |
-| Edge     | `~/.config/microsoft-edge/NativeMessagingHosts/`              | `Microsoft Edge/NativeMessagingHosts/`              | `Microsoft\Edge`                                                       |
-| Brave    | `~/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts/` | `BraveSoftware/Brave-Browser/NativeMessagingHosts/` | `BraveSoftware\Brave-Browser`                                          |
-| Firefox  | `~/.mozilla/native-messaging-hosts/`                          | `Mozilla/NativeMessagingHosts/`                     | `Mozilla`                                                              |
+A browser is _found_ when its user data directory exists: Linux
+`$XDG_CONFIG_HOME` (else `~/.config`) `/google-chrome`, `/chromium`, `/microsoft-edge`,
+`/BraveSoftware/Brave-Browser`, and `~/.mozilla`; macOS `~/Library/Application Support/`
+`Google/Chrome`, `Chromium`, `Microsoft Edge`, `BraveSoftware/Brave-Browser`, `Firefox`;
+Windows `%LOCALAPPDATA%\` `Google\Chrome\User Data`, `Chromium\User Data`,
+`Microsoft\Edge\User Data`, `BraveSoftware\Brave-Browser\User Data`, and
+`%APPDATA%\Mozilla\Firefox`.
 
-On Windows the manifests live in `%LOCALAPPDATA%\GladOffice\native-host\` (one for the
-Chrome family, one for Firefox) and the registry key's default value is the manifest's
-path. W2b verifies each location against the browser before relying on it.
+| Browser  | Linux (`$XDG_CONFIG_HOME`, else `~/.config`)               | macOS (`~/Library/Application Support/…`)           | Windows (`HKCU\Software\…\NativeMessagingHosts\com.gladoffice.bridge`) |
+| -------- | ---------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| Chrome   | `google-chrome/NativeMessagingHosts/`                      | `Google/Chrome/NativeMessagingHosts/`               | `Google\Chrome`                                                        |
+| Chromium | `chromium/NativeMessagingHosts/`                           | `Chromium/NativeMessagingHosts/`                    | `Chromium`                                                             |
+| Edge     | `microsoft-edge/NativeMessagingHosts/`                     | `Microsoft Edge/NativeMessagingHosts/`              | `Microsoft\Edge`                                                       |
+| Brave    | `BraveSoftware/Brave-Browser/NativeMessagingHosts/`        | `BraveSoftware/Brave-Browser/NativeMessagingHosts/` | `Google\Chrome` (Brave reads Chrome's key)                             |
+| Firefox  | `~/.mozilla/native-messaging-hosts/` (not under `.config`) | `Mozilla/NativeMessagingHosts/`                     | `Mozilla`                                                              |
+
+Sources (checked 2026-10-17): Chrome's native messaging guide (Chrome and Chromium, all
+three systems), Microsoft Edge's native messaging guide (Edge; Edge also falls back to
+the Chromium and Chrome keys on Windows), MDN "Native manifests" (Firefox), Chromium's
+`user_data_dir.md` (`$XDG_CONFIG_HOME` on Linux). Brave publishes no guide; its paths
+follow its user data directory, and on Windows it reads Chrome's registry key, as
+established installers do (KeePassXC's `NativeMessageInstaller.cpp`). Snap and Flatpak
+browsers on Linux may not start hosts outside their sandbox.
+
+On Windows the manifests live in `%LOCALAPPDATA%\GladOffice\native-host\`
+(`com.gladoffice.bridge.chrome.json` for the Chrome family,
+`com.gladoffice.bridge.firefox.json` for Firefox) and each registry key's default value
+is its manifest's path (`reg add … /ve /t REG_SZ /d <path> /f`; `reg delete … /f` to
+remove).
 
 ## Extension (W2c)
 
@@ -287,14 +349,59 @@ path. W2b verifies each location against the browser before relying on it.
   `CHROME_STORE_EXTENSION_IDS` after the first upload (owner), which updates
   `allowed_origins`. Firefox: `browser_specific_settings.gecko.id` =
   `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["none"] }`.
-- **Background** (Chrome service worker, Firefox background script): keeps the
+- **Background** (Chrome service worker, Firefox background script; `src/background.ts`,
+  `createBackground` over an injected API so it is tested with fakes): keeps the
   GladOffice tabs that announced `page_ready` (with their focus order), the native port,
-  session bindings and `pages` answers, and forwards between the port (with chunking) and
-  the tabs' content scripts (`chrome.tabs.sendMessage` / `runtime.sendMessage`, which
-  needs no `tabs` permission for its own content scripts).
-- **Content script:** forwards between hop D and the background; nothing else.
-- **Popup:** whether the relay is installed and running and which tabs are connected; if
-  the native host is missing, how to install it (`npx gladoffice mcp install`).
+  session bindings and `pages` answers, and forwards between the native port and the
+  tabs' content scripts. Each content script holds one long-lived `runtime.connect`
+  port named `page` (no `tabs` permission needed: the port's sender gives the tab id,
+  and its disconnect means the tab closed or navigated). Both ports carry chunks:
+  hop C because of the 1 MB native limit, the `page` port because a runtime message is
+  at most 64 MiB. All state is in memory; when Chrome stops an idle worker, the content
+  scripts reconnect and announce `page_ready` again.
+  - **Routing.** From the relay: `pages` is answered; a `hello` goes to its `pageId`,
+    else the last focused tab (`denied { reason: 'no-page' }` without one) and the
+    session is pending there; `list_tools`, `call` and `cancel` go to their `pageId`,
+    else the session's tab, else the last focused tab (without one: `denied` for
+    `list_tools`, a `stale` result for `call`); `bye` goes to the session's tab and
+    unbinds it. From a tab: `welcome` binds the session (the background adds its
+    `pageId`), `denied` drops a pending one, `bye` unbinds, `tools` and `result` pass;
+    a tab cannot answer for a session bound to another tab, and messages without a
+    `session` are dropped.
+  - **`pages`.** `title` is the tab's `document.title` as its content script reports it
+    (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
+    `pageId` would go to: the last one focused, else the newest.
+  - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
+    is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`,
+    and the browser's error decides what follows: not installed (`missing`: Chrome's
+    "not found", Firefox's "No such native application") and installed for other ids
+    (`forbidden`) are tried again only when a GladOffice tab gains focus or the popup
+    asks; any other exit (`failed`) is retried after 1, 2, 4 … 30 s while tabs are
+    open (a connection that lasted 10 s resets the delay).
+- **Content script** (`src/content.ts`): posts `ext_ready` when it loads and connects its
+  `page` port only after the page announced `page_ready`, so a GladOffice page without
+  the bridge costs nothing. It forwards hop D envelopes both ways (a malformed `call`
+  from the page gets its `invalid` result from `replyToInvalid`), and reports the tab's
+  title and focus when they change. When the worker stops it reconnects after a second,
+  once the tab is visible; it stops for good when the extension is gone (`runtime.id`).
+- **Popup:** whether the relay is installed and running and which tabs are connected (the
+  default one marked); if the native host is missing or refuses the extension, how to
+  install it (`npx gladoffice mcp install`, with Copy), and Try again. Opened without a
+  GladOffice tab, it probes the host (opens the native port and closes it after
+  `SETTLE_MS`) to tell installed from missing.
+- **Build.** `bun run --filter @gladoffice/extension build` (`scripts/build.ts`, Bun's
+  bundler, one plain unminified script per entry) writes `dist/chrome/`,
+  `dist/firefox/`, the store zips `gladoffice-bridge-{chrome,firefox}-<version>.zip`
+  (sorted entries, fixed dates: reproducible) and the development builds
+  `dist/dev-chrome/` and `dist/dev-firefox/`, which never go into a zip. Firefox needs
+  140 or later (`data_collection_permissions`). Icons are the app icon scaled to
+  16/32/48/128.
+- **Languages.** The popup and the description use `chrome.i18n` (`_locales/<locale>/
+messages.json`, English the source and default): Chrome's folder names for the 21
+  languages (`zh_CN`, `pt_BR`, …). `zh_TW` is generated at build time from `zh_CN`
+  with `tools/zh-tw.mjs`'s `convertJson`, and `pt_PT` is a copy of `pt_BR`. The install
+  command is never inside a translated string.
+- **Store listing** text and answers: `apps/extension/STORE.md`.
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
   ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging`
   justification; no remote code; no data collected (the disclosure forms say so);
@@ -374,8 +481,23 @@ To be written by W2a/b/c (names to keep):
 - `bridge host publishes its endpoint and removes it when stdin closes` (W2b)
 - `live save writes the bytes and marks the tab saved` (W2b)
 - `mcp install registers the native host for each browser` (W2b)
+- `bridge host chunks long messages both ways through the real process` (W2b)
+- `bridge host cleans up stale endpoints` (W2b)
+- `endpoint choice skips a refused endpoint and removes its files` (W2b)
+- `MCP live tools connect on request and mirror the live catalog` (W2b)
+- `live open sends the file's bytes and live export writes the export` (W2b)
+- `live save refuses a path whose extension is not the delivered file's` (W2b)
+- `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
 - `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
   (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension)
+- More W2c tests (`apps/extension/tests/`): the native port's grace period, page-closed,
+  chunks both ways, backoff, missing and forbidden hosts, the popup's probe, a page
+  answering only its own sessions, the content script's envelopes, reconnection and
+  state, the store zips' contents and reproducibility. More E2E in the same spec file:
+  `the extension relays a page and a fake relay, with chunks both ways` (a stub page on
+  the dev server's origin) and `the popup shows how to install a missing native host`.
+  Chromium (Linux, macOS) finds the test's native host manifest in the profile's own
+  `NativeMessagingHosts` folder, so the test never touches the user's.

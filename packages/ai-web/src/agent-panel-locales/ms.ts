@@ -48,6 +48,7 @@ export default {
   providerUnavailable: 'Tetapkan pembekal dalam tetapan untuk menghantar permintaan baharu.',
   tools: 'Aktiviti alat',
   toolRunning: 'Menjalankan {name}…',
+  toolProgress: 'Menjalankan {name}… {done} daripada {total}',
   toolFailed: 'Alat gagal',
   keyboardHint: 'Enter untuk menghantar · Shift+Enter untuk baris baharu · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara automatik.',

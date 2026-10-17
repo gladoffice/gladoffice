@@ -6,6 +6,7 @@ export type {
   AgentRpcMethod,
   AgentRpcRequest,
   AgentRpcResponse,
+  AgentRpcProgress,
   AgentRpcClient,
   AgentRpcClientOptions,
   AgentRpcServer,

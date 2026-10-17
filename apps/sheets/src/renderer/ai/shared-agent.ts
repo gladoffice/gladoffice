@@ -25,7 +25,7 @@ import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/w
 import { proposeOperations, type PlanContext } from '../plan-operations'
 import { applyChangePlan, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
-import { lazyWorkbookCellReader } from '../univer-sync'
+import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { journalSize } from '../edit-journal'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
@@ -39,6 +39,8 @@ import {
   type SheetsSkillDeps,
 } from './tools'
 import { verifySheetsResponse } from './response-verify'
+import { SHEETS_RENDER, renderSheet } from './render'
+import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
 import { t } from '../i18n/locale'
 
 const PROMPT =
@@ -201,6 +203,7 @@ export function createSheetsAgentSurface(
         tool,
         effect: tool.name === 'propose_operations' ? ('edit' as const) : ('read' as const),
       })),
+      SHEETS_RENDER,
       ...(merging() ? [{ tool: MERGE_TOOL, effect: 'edit' as const }] : []),
       ...(options.openNew ? [{ tool: OUTPUT_TOOL, effect: 'read' as const }] : []),
     ]
@@ -210,6 +213,7 @@ export function createSheetsAgentSurface(
     call: Parameters<Parameters<typeof createAgentSurface<FrozenSelection>>[0]['execute']>[0],
     run: AgentSurfaceRun<FrozenSelection>,
   ): Promise<ToolExecution> {
+    if (call.name === SHEETS_RENDER.tool.name) return renderSheet(context(), call.input)
     const edits = editsOf(run)
     const assertCurrent = () => {
       if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
@@ -223,13 +227,9 @@ export function createSheetsAgentSurface(
       ...readers(run.selection, edits.sheetId),
       proposeOperations: (operations, summary) => {
         assertCurrent()
-        // The old image path can fetch arbitrary remote/local resources.
-        if (operations.some((op) => op.op === 'add_image'))
-          return {
-            ok: false,
-            error:
-              'Image insertion requires an attached image; arbitrary paths and URLs are unavailable.',
-          }
+        // Pictures come only from the run's attachments, never paths or URLs.
+        const pictures = attachmentImagePaths(operations)
+        if (!pictures.ok) return pictures
         return proposeOperations(
           {
             ...options.planContext(),
@@ -237,8 +237,21 @@ export function createSheetsAgentSurface(
             autoApplySafePlan: (plan: ChangePlan): Promise<ApplyOutcome> =>
               recorded(edits, async () => {
                 assertCurrent()
+                let images
+                try {
+                  images = await readAttachmentImages(
+                    pictures.paths,
+                    run,
+                    options.readAttachment,
+                    measureImage,
+                  )
+                } catch (error) {
+                  return { ok: false, reason: (error as Error).message }
+                }
+                assertCurrent()
                 const ctx = context()
                 const outcome = await applyChangePlan(plan, ctx, {
+                  images,
                   agentGuard: { assertCurrent },
                   verifyBeforeApply: () =>
                     planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))

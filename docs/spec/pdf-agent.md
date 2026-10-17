@@ -48,6 +48,7 @@ no receipt and no reservation.
 | `pdf_background_add`                                       | modify          | source edit (`decorationActions`)                 |
 | `pdf_bookmarks_list`                                       | copy            | read                                              |
 | `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
+| `pdf_ocr`                                                  | modify          | source edit (Convert › OCR)                       |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
@@ -153,16 +154,27 @@ is one tagged history entry like the tools above.
   deeper than the previous item, and links are limited to http, https and
   mailto. `pdf_metadata_remove` is Remove metadata
   (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
-  (`compressPdf`, the dialog's three quality presets and options).
+  (`compressPdf`, the dialog's three quality presets and options); it reports each
+  page it has gone through. `pdf_ocr` is Convert › OCR (`convertActions.ocr`, the
+  dialog's action): it recognizes the listed pages (default all) and adds their
+  invisible text layer as one history entry. Pages that already have text are left
+  alone unless `skipPagesWithText` is false; when every page has text nothing
+  changes and no entry is recorded. The languages are Tesseract codes from the OCR
+  dialog's list (at most three), by default English plus the interface language, as
+  for Office conversion ([pdf-office-ocr.md](pdf-office-ocr.md)); their data comes
+  from our own origin. It reports one progress step per page and checks the run
+  before each page, so Stop or a changed PDF ends it between pages with nothing
+  changed.
 
-Not offered (2026-10-17): text recognition (OCR), password protection and
-removing security, and digital signing. OCR runs for seconds per page, longer
-than the dock's 30-second tool deadline, so a reply would report a timeout while
-the edit still lands; it needs a keep-alive for long tool calls first. `pdf_compress` on a large,
-image-heavy file can pass the same deadline; its edit still lands as one
-entry of the run, so Undo run still removes it. Passwords
-and certificates are secrets the model would have to receive or choose; those
-stay user actions until the owner decides otherwise.
+Long tools (`pdf_ocr`, `pdf_compress`) report progress per page, which keeps the
+call alive past the RPC's 30-second deadline up to its 10-minute cap
+([agent-rpc.md](agent-rpc.md#long-calls)); the dock shows "3 of 12". A call that
+outlives the cap ends the run: the tool stops at its next page, or its commit is
+refused, and nothing changes. The tool asks the model to recognize a long scan in batches of about 30 pages.
+
+Not offered (2026-10-17): password protection and removing security, and digital
+signing. Passwords and certificates are secrets the model would have to receive or
+choose; those stay user actions until the owner decides otherwise.
 
 ### Run attachments
 
@@ -171,8 +183,15 @@ in the attachment list the dock shows the model. The surface reads the bytes
 with `AgentHostPort.readAttachment` (the PDF mount passes its host's reader to
 `createPdfAgentSurface`), only for the active run and only with the extensions
 the tool accepts; these tools are left out of the catalog when the host cannot
-read attachments. Pictures reach the registry only while the dock's text
-recognition (OCR) switch is on, as for every attached picture.
+read attachments. Pictures attach whether or not the dock's text recognition (OCR)
+switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
+
+## Render
+
+`render {pages?, scale?}` draws one-based pages (default: the page in view) with
+PDFium as the viewer does, annotations and form fields included, and returns them as
+images. It is a read tool that needs the copy permission, like `pdf_read_pages`. See
+[agent-editors.md](agent-editors.md#render).
 
 ## Protected sources and bounds
 
@@ -293,6 +312,13 @@ Whole file (`apps/pdf/tests/app/pdf-agent-file.test.ts`):
 
 - `PDF agent reads and replaces the bookmark outline through the bookmark command`
 - `PDF agent removes metadata and compresses through the Protect and Compress commands`
+
+Text recognition (`apps/pdf/tests/app/pdf-agent-ocr.test.ts`; Tesseract is replaced by
+a fake page loop):
+
+- `PDF agent recognizes scanned pages, reports each page and undoes them with the run`
+- `PDF agent OCR leaves pages with text alone and checks its languages`
+- `PDF agent OCR stops between pages when the run is stopped`
 
 Mount (`apps/pdf/tests/app/mount.test.tsx`):
 

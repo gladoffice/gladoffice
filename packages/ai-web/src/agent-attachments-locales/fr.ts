@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'Ce type de fichier ne peut pas être joint. Joignez des fichiers texte, Word, Excel, PowerPoint ou PDF.',
-  needsOcr: 'Activez la reconnaissance de texte (OCR) pour joindre des images.',
+    'Ce type de fichier ne peut pas être joint. Joignez des fichiers texte, Word, Excel, PowerPoint, PDF ou des images.',
   fileTooLarge: 'Ce fichier est trop volumineux pour être joint.',
   totalTooLarge: 'Les fichiers joints sont trop volumineux au total. Retirez-en un et réessayez.',
   tooMany: 'Trop de fichiers sont joints. Retirez-en un et réessayez.',

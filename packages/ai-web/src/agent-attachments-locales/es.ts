@@ -3,8 +3,7 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'No se puede adjuntar este tipo de archivo. Adjunta archivos de texto, Word, Excel, PowerPoint o PDF.',
-  needsOcr: 'Activa el reconocimiento de texto (OCR) para adjuntar imágenes.',
+    'No se puede adjuntar este tipo de archivo. Adjunta archivos de texto, Word, Excel, PowerPoint, PDF o imágenes.',
   fileTooLarge: 'Este archivo es demasiado grande para adjuntarlo.',
   totalTooLarge:
     'Los archivos adjuntos son demasiado grandes en conjunto. Quita uno e inténtalo de nuevo.',

@@ -58,7 +58,7 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 - `{op:"refresh_pivot", sheetId}` — **recomputes all pivot tables on the sheet**: using the layout recorded in the file, recomputes the data area from current source data and writes it back (on save it also makes Excel rebuild the cache when the file is opened). Use it after the source data has changed to bring pivot results up to date.
 - If refresh finds **new category members** in the source data, the layout grows automatically (new members appended, output region expanded — the growth area must be empty); moved field columns, renamed headers, or pivots using calculated fields/grouping/value filters still fail with an explicit error (suggest the user refresh in Excel in that case).
 - read_sheet_features lists each pivot table's row/column/value fields, source range, and whether it is recomputable.
-- Modifying an existing pivot table's field layout is not supported yet; the output region is read-only (direct AI writes are rejected).
+- `{op:"edit_pivot", sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` — changes an existing pivot table's layout (see the pivot guide); the output region is otherwise read-only (direct AI writes are rejected).
 - When the data is irregular, live formulas are needed for further computation, or add_pivot limits are exceeded, fall back to a **formula aggregation table** (SUMIFS/COUNTIFS, see the pivot guide's fallback plan).
 - Summary tables follow the formatting guide's table style rules (headers, alignment, total rows).
 
@@ -66,3 +66,16 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 
 - `{op:"add_defined_name", name:"SalesRegion", ref:"Sheet1!$A$1:$B$10"}` — name starts with a letter/underscore; ref is an A1 reference (absolute $ references recommended) or a constant.
 - `{op:"delete_defined_name", name}` — deletes the name (formula text referencing it is untouched, but those formulas will turn into #NAME? — confirm no formulas use it before deleting).
+
+## Cleaning data
+
+These rewrite cells, so like content operations they cannot share a batch with structural operations.
+
+- `{op:"remove_duplicates", sheetId, range:"A1:F500", hasHeader?, columns?:["A","C"]}` — Data › Remove Duplicates: keeps the first occurrence of each row (text compared case-insensitively), moves the kept rows up and clears the rows left over. `columns` (letters inside range) limits which columns decide a duplicate; whole rows are kept or removed either way. Values move with their type; formats stay in place; a formula in a moved row lands as its computed value. The result says how many rows went. Needs the whole workbook loaded.
+- `{op:"text_to_columns", sheetId, range:"A2:A500", delimiter:"comma"|"semicolon"|"space"|"tab"|"custom", custom?:"|", treatConsecutiveAsOne?}` — Data › Text to Columns on ONE column: each cell's text splits at the delimiter into that cell and the cells to its right, **overwriting** them — read the columns to the right first and insert_cols if they hold data. A blank cell, or text without the delimiter, stays as it is; numeric fields land as numbers. `custom` is one character. Needs the whole workbook loaded.
+- `{op:"subtotal", sheetId, range:"A1:D200", groupBy:"A", columns:["C","D"], function:"sum"|"count"|"average"}` — Data › Subtotal: range's first row holds headers and the data must be **sorted by groupBy** first (sort_range). At each change of the groupBy value a row is inserted below the group with "<value> Total" and a `SUBTOTAL` formula per column, then a "Grand Total" row at the end (SUBTOTAL skips the nested totals). It inserts rows, so it is **structural** (its own batch; addresses below move). At most 200 groups; needs the whole workbook loaded; not on sheets with a pivot table.
+
+## Calculation and What-If
+
+- `{op:"goal_seek", sheetId, setCell:"B10", toValue:1000, byCell:"B2"}` — Data › What-If Analysis › Goal Seek: changes `byCell` (a number or empty, on the same sheet) until the formula in `setCell` reaches `toValue` (within 0.001, at most 100 steps). The result reports the value found; with no solution `byCell` keeps its value and the op fails. Needs the whole workbook loaded with live formulas.
+- `{op:"set_calculation_mode", mode:"automatic"|"manual"}` — Formulas › Calculation Options for this session (not saved in the file). In manual mode formulas recalculate only on `{op:"calculate"}` (Calculate Now) or `{op:"calculate", sheetId}` (Calculate Sheet) — calculate before reading results back. Switching back to automatic recalculates.

@@ -47,6 +47,7 @@ export default {
   providerUnavailable: 'יש להגדיר ספק בהגדרות כדי לשלוח בקשה חדשה.',
   tools: 'פעילות כלים',
   toolRunning: 'הרצת {name}…',
+  toolProgress: 'הרצת {name}… {done} מתוך {total}',
   toolFailed: 'הכלי נכשל',
   keyboardHint: 'Enter לשליחה · Shift+Enter לשורה חדשה · Esc לעצירה',
   noSaveNote: 'שינויי AI אינם נשמרים אוטומטית.',

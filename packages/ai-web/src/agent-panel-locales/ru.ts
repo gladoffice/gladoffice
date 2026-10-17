@@ -48,6 +48,7 @@ export default {
   providerUnavailable: 'Настройте поставщика в настройках, чтобы отправить новый запрос.',
   tools: 'Активность инструментов',
   toolRunning: 'Выполняется {name}…',
+  toolProgress: 'Выполняется {name}… {done} из {total}',
   toolFailed: 'Ошибка инструмента',
   keyboardHint: 'Ввод — отправить · Shift+Enter — новая строка · Esc — остановить',
   noSaveNote: 'Изменения ИИ не сохраняются автоматически.',

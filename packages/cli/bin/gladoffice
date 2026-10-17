@@ -16,6 +16,7 @@ const bundle = join(root, 'dist', 'gladoffice.cjs')
 /** Source folders the bundle is built from (relative to the repository root). */
 const SOURCES = [
   'packages/cli/src',
+  'packages/bridge-protocol/src',
   'packages/docx-engine/src',
   'packages/pdf2docx/src',
   'packages/pipelines/src',

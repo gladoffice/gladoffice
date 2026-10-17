@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Permite que las herramientas de IA de este equipo trabajen en tus pestañas de GladOffice, con tu aprobación."
+  },
+  "statusIdle": {
+    "message": "Abre GladOffice en una pestaña para conectar."
+  },
+  "statusInstalled": {
+    "message": "El programa auxiliar de GladOffice está instalado. Abre GladOffice en una pestaña para conectar."
+  },
+  "statusConnecting": {
+    "message": "Conectando con el programa auxiliar de GladOffice…"
+  },
+  "statusConnected": {
+    "message": "Conectado. Las herramientas de IA de este equipo pueden pedir permiso para trabajar en tus pestañas de GladOffice."
+  },
+  "statusMissing": {
+    "message": "No conectado: el programa auxiliar de GladOffice no está instalado en este equipo."
+  },
+  "statusForbidden": {
+    "message": "No conectado: el programa auxiliar de GladOffice instalado no acepta esta extensión. Vuelve a ejecutar el comando de instalación."
+  },
+  "statusFailed": {
+    "message": "No conectado: el programa auxiliar de GladOffice se ha detenido."
+  },
+  "installHeading": {
+    "message": "Instalar el programa auxiliar"
+  },
+  "installHint": {
+    "message": "Ejecuta este comando en un terminal (requiere Node.js) y selecciona Reintentar:"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "pagesHeading": {
+    "message": "Pestañas conectadas"
+  },
+  "noPages": {
+    "message": "No hay ninguna pestaña de GladOffice conectada. Recarga las pestañas de GladOffice que estaban abiertas antes de instalar esta extensión."
+  },
+  "defaultPage": {
+    "message": "Predeterminada"
+  },
+  "untitled": {
+    "message": "Sin título"
+  }
+}

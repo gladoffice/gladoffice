@@ -1,0 +1,53 @@
+{
+  "extDescription": {
+    "message": "Laat AI-tools op deze computer met jouw toestemming werken in je GladOffice-tabbladen."
+  },
+  "statusIdle": {
+    "message": "Open GladOffice in een tabblad om verbinding te maken."
+  },
+  "statusInstalled": {
+    "message": "Het GladOffice-hulpprogramma is geïnstalleerd. Open GladOffice in een tabblad om verbinding te maken."
+  },
+  "statusConnecting": {
+    "message": "Verbinden met het GladOffice-hulpprogramma…"
+  },
+  "statusConnected": {
+    "message": "Verbonden. AI-tools op deze computer kunnen vragen om in je GladOffice-tabbladen te werken."
+  },
+  "statusMissing": {
+    "message": "Niet verbonden: het GladOffice-hulpprogramma is niet geïnstalleerd op deze computer."
+  },
+  "statusForbidden": {
+    "message": "Niet verbonden: het geïnstalleerde GladOffice-hulpprogramma accepteert deze extensie niet. Voer de installatieopdracht opnieuw uit."
+  },
+  "statusFailed": {
+    "message": "Niet verbonden: het GladOffice-hulpprogramma is gestopt."
+  },
+  "installHeading": {
+    "message": "Hulpprogramma installeren"
+  },
+  "installHint": {
+    "message": "Voer deze opdracht uit in een terminal (Node.js is vereist) en selecteer daarna Opnieuw proberen:"
+  },
+  "copy": {
+    "message": "Kopiëren"
+  },
+  "copied": {
+    "message": "Gekopieerd"
+  },
+  "retry": {
+    "message": "Opnieuw proberen"
+  },
+  "pagesHeading": {
+    "message": "Verbonden tabbladen"
+  },
+  "noPages": {
+    "message": "Er is geen GladOffice-tabblad verbonden. Laad GladOffice-tabbladen opnieuw die open stonden voordat je deze extensie installeerde."
+  },
+  "defaultPage": {
+    "message": "Standaard"
+  },
+  "untitled": {
+    "message": "Naamloos"
+  }
+}

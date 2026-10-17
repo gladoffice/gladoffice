@@ -3952,27 +3952,34 @@ export function applyJournalOverlay(
   }
   for (const entry of journalEntriesInRange(journal, sheetId, range)) {
     const cellRange = worksheet.getRange(entry.row, entry.column, 1, 1)
+    // The set-range-values mutation merges style patches, so re-applying the
+    // delta over the just-installed original reproduces the edited look. A
+    // formula takes its delta in the same write (after any reset): a
+    // style-only write after a formula makes Univer's formula controller
+    // drop the formula.
+    const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
+    const formula = entry.hasValue && entry.formula ? entry.formula : null
+    if (formula !== null) {
+      if (entry.styleReset) cellRange.setValues([[{ s: null } as unknown as ICellData]])
+      cellRange.setValues([[{ f: formula, ...style }]])
+      continue
+    }
     if (entry.hasValue) {
       // Replayed rich/multiline docs need the same cell-font base as the
       // load path; the cell's composed style is already installed here.
       const baseFont = (): IStyleData =>
         fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(entry.row, entry.column))
-      if (entry.formula) cellRange.setValues([[{ f: entry.formula }]])
-      else if (entry.value === null) cellRange.clearContent()
+      if (entry.value === null) cellRange.clearContent()
       else if (entry.rich && typeof entry.value === 'string') {
         cellRange.setValues([[{ p: toRichTextDocument(entry.value, [...entry.rich], baseFont()) }]])
       } else if (typeof entry.value === 'string' && entry.value.includes('\n')) {
         cellRange.setValues([[{ p: toRichTextDocument(entry.value, [], baseFont()) }]])
       } else cellRange.setValues([[{ v: entry.value }]])
     }
-    // The set-range-values mutation merges style patches, so re-applying the
-    // delta over the just-installed original reproduces the edited look.
     if (entry.styleReset) {
       cellRange.setValues([[{ s: null } as unknown as ICellData]])
     }
-    if (entry.style) {
-      cellRange.setValues([[{ s: fromNeutralStyle(entry.style) as IStyleData }]])
-    }
+    if (style) cellRange.setValues([[style]])
   }
 }
 

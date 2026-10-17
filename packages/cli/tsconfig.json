@@ -11,6 +11,8 @@
     "allowJs": true,
     // resolve sibling source packages by path (worktree-safe, see pdf2docx/tsconfig.json)
     "paths": {
+      "@gladoffice/bridge-protocol": ["../bridge-protocol/src/index.ts"],
+      "@gladoffice/bridge-protocol/node": ["../bridge-protocol/src/node.ts"],
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
       "@gladoffice/markdown-docx": ["../markdown-docx/src/index.ts"],
       "@gladoffice/markdown-docx/diagrams": ["../markdown-docx/src/diagrams.ts"],

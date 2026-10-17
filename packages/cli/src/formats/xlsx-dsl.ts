@@ -88,6 +88,7 @@ import {
   editedCells,
   GATEWAY_DSL_OPS,
   REFUSED_DSL_OPS,
+  refusedOpVariant,
   type GatewayPayloads,
   type SheetFileState,
   type SheetTabOps,
@@ -126,6 +127,8 @@ export const ADAPTER_DSL_OPS = [
   'delete_sheet',
   'rename_sheet',
   'convert_to_values',
+  'remove_duplicates',
+  'apply_cell_style',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
@@ -136,6 +139,8 @@ const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'add
 const TAB_ONLY = new Set([
   'rename_sheet',
   'protect_sheet',
+  'protect_workbook',
+  'set_tab_color',
   'set_sheet_hidden',
   'move_sheet',
   'add_defined_name',
@@ -157,7 +162,13 @@ const ROW_COL = new Set([
   'set_cols_hidden',
 ])
 /** Ops without a worksheet of their own. */
-const NO_SHEET = new Set(['add_sheet', 'add_defined_name', 'delete_defined_name', 'edit_chart'])
+const NO_SHEET = new Set([
+  'add_sheet',
+  'add_defined_name',
+  'delete_defined_name',
+  'edit_chart',
+  'protect_workbook',
+])
 
 const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicate_sheet'])
 /** Saved from their own addresses after the structural pass, so they must come after any shift of their sheet. */
@@ -721,6 +732,16 @@ function normalizeOp(
           ? 'open the workbook in GladOffice for this edit'
           : unknownOpSuggestion(op.op),
       },
+    )
+  }
+  const variant = refusedOpVariant(op)
+  if (variant) {
+    const message = `"${op.op}" with ${variant.variant} is not available headless (${variant.reason}); use the GladOffice app`
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}]: ${message}`,
+      pinned(index, op.op, message, 'unsupported'),
+      { reason: 'unsupported', suggestion: 'open the workbook in GladOffice for this edit' },
     )
   }
   // same convention as set_range and --cells: a value starting with "=" is a formula,

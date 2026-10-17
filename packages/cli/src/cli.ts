@@ -13,6 +13,8 @@ import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
+import { liveCommand } from './commands/live'
+import { bridgeHostCommand } from './commands/bridge-host'
 import { pdfCommand } from './commands/pdf'
 import { renderCommand } from './commands/render'
 import { sheetCommand } from './commands/sheet'
@@ -62,6 +64,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(renderCommand)
     .register(guideCommand)
     .register(mcpCommand)
+    .register(liveCommand)
+    .register(bridgeHostCommand)
     .register(skillCommand)
 }
 
@@ -226,7 +230,7 @@ function globalHelp(registry: CommandRegistry): string {
     'Usage: gladoffice <command> [options]',
     '',
     'Commands:',
-    ...defs.map((d) => `  ${d.name.padEnd(width)}  ${d.summary}`),
+    ...defs.map((d) => `  ${d.name.padEnd(width)}  ${d.summary.split('\n')[0]}`),
     '',
     'Global options:',
     '  --json     machine-readable output (one JSON object on stdout)',

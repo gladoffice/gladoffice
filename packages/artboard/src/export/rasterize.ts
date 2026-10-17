@@ -120,6 +120,23 @@ export async function rasterizePage(
   )
 }
 
+/** Rasterize one page to a canvas (the AI's `render` tool encodes it itself). */
+export async function rasterizePageToCanvas(
+  page: Page,
+  width: number,
+  height: number,
+  opts: Omit<RasterizeOptions, 'format' | 'quality'> = {},
+): Promise<HTMLCanvasElement> {
+  const { domToCanvas } = await screenshot()
+  return withRenderedPage(
+    page,
+    width,
+    height,
+    (node) => domToCanvas(node, captureOptions(opts)),
+    opts.number,
+  )
+}
+
 /** Rasterize one page to a PNG data URL (the slide sorter's zoom, the pages bar). */
 export async function rasterizePageToDataUrl(
   page: Page,

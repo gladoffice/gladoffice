@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel's Calculation Options. Univer has no runtime auto/manual switch —
  * `initialFormulaComputing` only applies at workbook construction — so Manual
@@ -10,13 +12,15 @@
  */
 import { CustomCommandExecutionError, ICommandService } from '@univerjs/core'
 
-import type { UniverRuntime } from './univer-state'
+import type { UniverRuntime, UniverWorksheet } from './univer-state'
 
 const START_MUTATION = 'formula.mutation.set-formula-calculation-start'
 
 interface CalcState {
   manual: boolean
   allowNext: boolean
+  /// The ribbon's Manual/Automatic echo follows changes from any caller.
+  readonly listeners: Set<(manual: boolean) => void>
 }
 
 /// Keyed by runtime so a disposed Univer instance takes its veto hook and
@@ -26,7 +30,7 @@ const states = new WeakMap<UniverRuntime, CalcState>()
 function stateFor(runtime: UniverRuntime): CalcState {
   const existing = states.get(runtime)
   if (existing) return existing
-  const state: CalcState = { manual: false, allowNext: false }
+  const state: CalcState = { manual: false, allowNext: false, listeners: new Set() }
   states.set(runtime, state)
   const commandService = runtime.univer.__getInjector().get(ICommandService)
   commandService.beforeCommandExecuted((command) => {
@@ -56,13 +60,26 @@ export function isManualCalculation(runtime: UniverRuntime | null): boolean {
 }
 
 export function setManualCalculation(runtime: UniverRuntime, manual: boolean): void {
-  stateFor(runtime).manual = manual
+  const state = stateFor(runtime)
+  if (state.manual === manual) return
+  state.manual = manual
+  for (const listener of state.listeners) listener(manual)
+}
+
+/** Calls `listener` whenever the mode changes; returns the unsubscribe. */
+export function onCalculationModeChange(
+  runtime: UniverRuntime,
+  listener: (manual: boolean) => void,
+): () => void {
+  const { listeners } = stateFor(runtime)
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
 
 /// Opening another file in the same runtime starts back at automatic —
 /// calculation mode is workbook state here, not editor state.
 export function resetCalculationMode(runtime: UniverRuntime | null): void {
-  if (runtime) stateFor(runtime).manual = false
+  if (runtime) setManualCalculation(runtime, false)
 }
 
 export function calculateNow(runtime: UniverRuntime): void {
@@ -73,9 +90,9 @@ export function calculateNow(runtime: UniverRuntime): void {
 /// every formula on the sheet dirty (Shift+F9 semantics — formulas whose
 /// precedents live on other sheets recalc too); dirtyRanges additionally
 /// dirties dependents of this sheet's cells elsewhere in the workbook.
-export function calculateSheet(runtime: UniverRuntime): void {
+export function calculateSheet(runtime: UniverRuntime, target?: UniverWorksheet): void {
   const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
+  const worksheet = target ?? workbook?.getActiveSheet()
   if (!workbook || !worksheet) return
   const sheet = worksheet.getSheet()
   const commandService = runtime.univer.__getInjector().get(ICommandService)

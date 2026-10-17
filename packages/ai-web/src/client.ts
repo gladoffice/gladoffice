@@ -19,12 +19,39 @@ import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall 
 
 export { ProviderError, type ProviderErrorKind } from './provider-stream'
 
+type ToolResults = Extract<Message, { role: 'tool' }>['results']
+/** The line before a tool's pictures where a provider cannot put them in the result itself. */
+const imagesOf = (r: ToolResults[number]) => `Images returned by tool call ${r.id} (${r.name}):`
+
+/**
+ * Chat Completions tool messages take text only: the turn's tool pictures follow in one
+ * user message, after every tool message of the turn (they must follow the call).
+ */
+function openAiToolMessages(results: ToolResults): Json[] {
+  const messages: Json[] = results.map((r) => ({
+    role: 'tool',
+    tool_call_id: r.id,
+    content: r.output,
+  }))
+  const pictured = results.filter((r) => r.images?.length)
+  if (pictured.length)
+    messages.push({
+      role: 'user',
+      content: pictured.flatMap((r): Json[] => [
+        { type: 'text', text: imagesOf(r) },
+        ...r.images!.map((i) => ({
+          type: 'image_url',
+          image_url: { url: `data:${i.mime};base64,${i.base64}` },
+        })),
+      ]),
+    })
+  return messages
+}
 function openAiMessages(request: CompletionRequest): Json[] {
   return [
     { role: 'system', content: request.system },
     ...request.messages.flatMap((message): Json[] => {
-      if (message.role === 'tool')
-        return message.results.map((r) => ({ role: 'tool', tool_call_id: r.id, content: r.output }))
+      if (message.role === 'tool') return openAiToolMessages(message.results)
       if (message.role === 'assistant')
         return [
           {
@@ -66,7 +93,16 @@ function anthropicMessages(messages: Message[]): Json[] {
         content: m.results.map((r) => ({
           type: 'tool_result',
           tool_use_id: r.id,
-          content: r.output,
+          // a tool_result holds text and image blocks
+          content: r.images?.length
+            ? [
+                { type: 'text', text: r.output },
+                ...r.images.map((i) => ({
+                  type: 'image',
+                  source: { type: 'base64', media_type: i.mime, data: i.base64 },
+                })),
+              ]
+            : r.output,
           is_error: r.isError === true,
         })),
       }
@@ -113,13 +149,23 @@ function geminiMessages(messages: Message[]): Json[] {
     if (m.role === 'tool')
       return {
         role: 'user',
-        parts: m.results.map((r) => ({
-          functionResponse: {
-            id: r.id,
-            name: r.name,
-            response: { output: r.output, isError: r.isError === true },
-          },
-        })),
+        parts: [
+          ...m.results.map((r) => ({
+            functionResponse: {
+              id: r.id,
+              name: r.name,
+              response: { output: r.output, isError: r.isError === true },
+            },
+          })),
+          // functionResponse.parts takes pictures on some models only: they follow the
+          // responses as ordinary parts of the same turn
+          ...m.results
+            .filter((r) => r.images?.length)
+            .flatMap((r): Json[] => [
+              { text: imagesOf(r) },
+              ...r.images!.map((i) => ({ inlineData: { mimeType: i.mime, data: i.base64 } })),
+            ]),
+        ],
       }
     const parts: Json[] = m.text ? [{ text: m.text }] : []
     if (m.role === 'assistant')

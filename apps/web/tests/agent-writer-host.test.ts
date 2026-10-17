@@ -52,7 +52,6 @@ function fixture() {
       },
     }
   }
-  const activity: string[] = []
   const toShell: AgentWriterRequest[] = []
   const toEditor: AgentWriterEvent[] = []
   const editor: { receive?(message: unknown): boolean } = {}
@@ -70,7 +69,6 @@ function fixture() {
       return () => accessListeners.delete(listener)
     },
     createTransport: transport,
-    onActivity: (runId) => activity.push(runId),
   })
   const client = createAgentWriterClient({
     sessionId: SESSION,
@@ -90,7 +88,6 @@ function fixture() {
   return {
     host,
     client,
-    activity,
     start,
     updates,
     toShell,
@@ -370,24 +367,5 @@ describe('Docs writer host and channel', () => {
     expect(await pending.result).toEqual({ ok: false, error: 'The writer was canceled.' })
     expect(await decision).toBe(false)
     expect(sent.at(-1)).toMatchObject({ action: 'cancel' })
-  })
-
-  it('writer host keeps the pending write call alive only while a write is active', async () => {
-    const f = fixture()
-    const write = f.start()
-    await flush()
-    expect(f.activity).toEqual(['run-1'])
-    await vi.advanceTimersByTimeAsync(25_000)
-    expect(f.activity).toHaveLength(3)
-    f.stream.onDelta('<p>Part</p>')
-    f.stream.onError('interrupted')
-    await flush()
-    // An open Keep/Discard choice is still an active write.
-    await vi.advanceTimersByTimeAsync(20_000)
-    expect(f.activity).toHaveLength(5)
-    expect(await write.decide(1, false)).toBe(true)
-    await write.result
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(f.activity).toHaveLength(5)
   })
 })

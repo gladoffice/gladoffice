@@ -62,11 +62,12 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - [x] P1c Docs（2026-10-17 合并）：新工具 `find_text`、`set_track_changes`、`replace_picture`、`crop_picture`、`insert_break`、`set_design`；`apply_ops` 新增 `setLink`、`changeCase`、`setTableLayout`、`splitTable`，表格单元格文字方向和边距、图片旋转翻转环绕、首字下沉、页面边框。未做：编号重新开始/设值（AI 的草稿编辑器里新列表定义到不了实时编辑器）、形状、平均分布行高、已有图片的替代文字。`insert_image` 从网址取图不在应用内开放（浏览器替模型去请求第三方网址违反 AGENTS.md）；第二批里由 harness 在本机取图再作为附件传入。
   - [x] P1b（2026-10-17 合并）：`apps/web/src/control.ts`（`CONTROL_VERSION = 1`、`listTools()`、`call()`），17 个工作区工具；对话栏在第一次发送时加载它们；`EditorHandle` 新增 undo/redo/navigate/exportFormats/exportAs 钩子。未做（后续）：Sheets 撤销/重做、Docs/Sheets/PDF 的 `exportAs`（目前只有另存为转换）、`templates_search` 只匹配 id 和类别。
   - 第二批（2026-10-17 开始）：协议和分工见 `dot-handoff-20261015/claude-ref/BROWSER-BRIDGE-BRIEF.md`。W2-0 先做协议包 `packages/bridge-protocol` + 规格 `docs/spec/browser-bridge.md`，再分 W2a 页面桥、W2b CLI、W2c 扩展；同时做长工具调用保活（`feat/ai-keepalive`，含 PDF OCR）。
+  - [x] 截图 P1a、Sheets P1c、长调用保活（含 `pdf_ocr`；Docs 整篇写入 30 分钟上限，等待用户选保留/丢弃不计时）都已合并（2026-10-17）。Sheets 未做：批注（引擎不读写 threaded comments）、切片器（只存在会话里）。
   - [ ] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限临时放到 112 KiB），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
   - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
-  - [ ] P2 页面侧的桥：一个消息处理函数、批准提示、已连接指示和断开。
-  - [ ] P3 CLI：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
-  - [ ] P4 扩展（内容脚本 + 后台，只匹配 gladoffice.com）。
+  - [ ] P2 页面侧的桥（W2a 进行中）：一个消息处理函数、批准提示、已连接指示和断开。
+  - [x] P3 CLI（2026-10-17 合并）：`gladoffice bridge-host` 中转、`gladoffice live …` 命令、MCP `live_pages`/`live_connect` + 连接后出现的 `live_<tool>`、`mcp install` 登记各浏览器 native host。原计划：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
+  - [x] P4 扩展（2026-10-17 合并，`apps/extension`；Firefox 版未在浏览器里验证；**你**：首次上架 Chrome/Edge 商店后把商店 ID 填进 `CHROME_STORE_EXTENSION_IDS`，在那之前商店版会显示"不接受此扩展"）。原计划：（内容脚本 + 后台，只匹配 gladoffice.com）。
   - [ ] P5 桌面：Tauri 提供本地端点和 IPC；key 存系统钥匙串；AI 请求走 Rust。
   - [ ] P6 手机：Tauri mobile 跑通方式 1。手机的方式 2（电脑上的 harness 经局域网配对连手机）以后再说。
   - [ ] P7 隐私页加扩展一节（新文字交 Sonnet 翻译）、规格 `docs/spec/browser-bridge.md`、E2E（Playwright 加载未打包扩展 + 假本机中转）。
