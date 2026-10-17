@@ -54,8 +54,7 @@ test('edits a header, inserts page fields and switches to the footer', async ({
   const { frame, content, header, tools } = await openDocument(page)
   const bodyBefore = await content.innerHTML()
   // Word draws the dashed guide line under a header only while it is being edited
-  const guideLine = () =>
-    header.evaluate((element) => getComputedStyle(element).borderBottomColor)
+  const guideLine = () => header.evaluate((element) => getComputedStyle(element).borderBottomColor)
   expect(await guideLine()).toBe('rgba(0, 0, 0, 0)')
   await header.dblclick()
   const stripEditor = header.locator('.page-hf-editor')
