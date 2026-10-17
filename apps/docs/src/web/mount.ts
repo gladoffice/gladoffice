@@ -9,11 +9,13 @@ import {
   type EditorHandle,
   type EditorSaveOptions,
   type OfficeFile,
+  type SaveFormat,
 } from '@gladoffice/platform'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
@@ -30,6 +32,7 @@ import {
   signal,
 } from './shared'
 import type { DocsHost } from './host'
+import type { DocsExportFormat } from '../renderer/file-actions'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
@@ -58,6 +61,15 @@ import { askOpenPassword, WRONG_PASSWORD } from './open-password'
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
   [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((value, index) => bytes[index] === value)
+
+/** File › Export's formats beyond Save As (docs/spec/agent-rpc.md, Workspace control). */
+const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat })[] = [
+  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  // every page as a PNG in a ZIP; one PNG for a one-page document
+  { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
+  // a standalone page that looks like the document (Save As html writes its structure)
+  { id: 'html', extensions: ['html'], mimeType: 'text/html' },
+]
 
 export interface DocsFormatOptions {
   converter?: DocsLegacyConverter
@@ -712,6 +724,28 @@ export async function mountEditor(
       redo() {
         const editor = controller?.editor
         return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
+      },
+      // File › Export's PDF, page images and HTML for the workspace control
+      // (docs/spec/agent-rpc.md); the other formats are Save As conversions
+      exportFormats: () => DOCS_EXPORT_FORMATS.map((format) => ({ ...format })),
+      async exportAs(format, options) {
+        const entry = DOCS_EXPORT_FORMATS.find((candidate) => candidate.id === format)
+        if (!entry)
+          throw new AgentSurfaceError('unsupported', `A document does not export as ${format}.`)
+        const notReady = nothingToSave()
+        if (notReady) throw new AgentSurfaceError('stale', notReady.message)
+        await waitUntilReady()
+        if (disposed || !controller) throw new AgentSurfaceError('disposed', closedError().message)
+        // a long document reports each page, which keeps the control's request alive
+        const file = await controller.exportFile(entry.id, (done, total) =>
+          options?.onProgress?.({ done, total }),
+        )
+        if (!file)
+          throw new AgentSurfaceError(
+            'busy',
+            'The export did not finish: another export is running, the preview closed or the document changed.',
+          )
+        return { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
       },
       save(options?: EditorSaveOptions) {
         // answered at once: a capture queued behind the open would only wait for it

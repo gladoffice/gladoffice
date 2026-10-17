@@ -47,7 +47,11 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: f.askSaveFormat,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+const shell = vi.hoisted(() => ({ lang: 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => shell.lang,
+}))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -92,6 +96,7 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   handle = {}
+  shell.lang = 'en'
   vi.stubGlobal(
     '$state',
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
@@ -178,6 +183,94 @@ it("the shell control reaches an in-page editor's own undo and navigation", asyn
     code: 'unsupported',
   })
 })
+
+it('the shell control redoes what undo took back and says when nothing is left', async () => {
+  let past = 1
+  let future = 0
+  handle = {
+    undo: vi.fn(() => past > 0 && (past--, future++, true)),
+    redo: vi.fn(async () => future > 0 && (future--, past++, true)),
+  }
+  const tab = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const changed = async (tool: string) => {
+    const reply = await control.call(tool, { tabId: tab.id })
+    return reply.ok && (reply.value as { changed: boolean }).changed
+  }
+  expect(await changed('undo')).toBe(true)
+  expect(await changed('undo')).toBe(false)
+  expect(await changed('redo')).toBe(true)
+  expect(await changed('redo')).toBe(false)
+  expect(handle.redo).toHaveBeenCalledTimes(2)
+})
+
+it("the shell control exports through the editor's own export with progress, as a file or bytes", async () => {
+  const exported = {
+    id: 'export',
+    name: 'Report.pdf',
+    bytes: new Uint8Array([37, 80, 68, 70]),
+    mimeType: 'application/pdf',
+    lastModified: 3,
+  }
+  handle = {
+    exportFormats: () => [{ id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' }],
+    exportAs: vi.fn(async (_format, options) => {
+      options?.onProgress?.({ done: 1, total: 2 })
+      options?.onProgress?.({ done: 2, total: 2 })
+      return exported
+    }),
+  }
+  f.files.export.mockResolvedValue('download')
+  const tab = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  expect(await control.call('document_export', { tabId: tab.id })).toEqual({
+    ok: true,
+    value: {
+      formats: [
+        { id: 'pdf', extensions: ['pdf'], via: 'export' },
+        { id: 'md', via: 'convert' },
+      ],
+    },
+  })
+  const progress = vi.fn()
+  const bytes = await control.call(
+    'document_export',
+    { tabId: tab.id, format: 'pdf', deliver: 'bytes' },
+    { onProgress: progress },
+  )
+  expect(bytes).toMatchObject({
+    ok: true,
+    value: { file: { name: 'Report.pdf', mimeType: 'application/pdf', base64: 'JVBERg==' } },
+  })
+  // reports cross at most four times a second: the first one at once
+  expect(progress).toHaveBeenCalledWith({ done: 1, total: 2 })
+  // the in-app dock's export goes through the shell's export path
+  const dock = host.createShellControl({ caller: 'dock', tabId: tab.id })
+  expect(await dock.call('document_export', { format: 'pdf' })).toEqual({
+    ok: true,
+    value: { exported: true, name: 'Report.pdf' },
+  })
+  expect(f.files.export).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.pdf' }))
+})
+
+it("the shell control searches templates as Home does, by a name in any language, shown in the UI's", async () => {
+  const control = host.createShellControl({ caller: 'bridge' })
+  const search = async (query: string) => {
+    const reply = await control.call('templates_search', { query, limit: 5 })
+    if (!reply.ok) throw new Error(reply.message)
+    return (reply.value as { templates: { id: string; name: string; tags: string[] }[] }).templates
+  }
+  // the French name: none of these words is in the template's id or category
+  const english = await search('salon écoute Accra')
+  const found = english.find((entry) => entry.id === 'accra-vinyl-listening-astra150')
+  expect(found).toMatchObject({ name: 'Accra Highlife Listening Room', category: 'social-post' })
+  expect(found!.tags).toContain('vinyl')
+  shell.lang = 'fr'
+  expect((await search('Accra Highlife Listening Room'))[0]).toMatchObject({
+    id: 'accra-vinyl-listening-astra150',
+    name: 'Salon d’écoute highlife à Accra',
+  })
+}, 120_000)
 
 it('the shell control marks a tab saved from delivered bytes and keeps later edits unsaved', async () => {
   const tab = await mounted()

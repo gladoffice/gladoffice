@@ -10,7 +10,7 @@ import {
   type ImageInput,
 } from '@/engine/convert';
 import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
-import { getPlatform, IMAGE_FILTER, type OpenedFile } from '@/platform';
+import { getPlatform, IMAGE_FILTER, type OpenedFile, type Platform } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -26,6 +26,15 @@ import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
+
+/**
+ * Where an export goes: the host's Save As, or a caller that takes the file instead
+ * (the workspace control's export, docs/spec/agent-rpc.md).
+ */
+export type Deliver = Platform['saveAs'];
+/** Each page done of a long export; it keeps the workspace control's call alive. */
+export type ExportProgress = (done: number, total: number) => void;
+const saveAs: Deliver = (name, bytes, filters) => getPlatform().saveAs(name, bytes, filters);
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
 function mimeFor(name: string): string {
@@ -110,7 +119,10 @@ export const convertActions = {
   },
 
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
-  async toOffice(target: OfficeTarget): Promise<boolean> {
+  async toOffice(
+    target: OfficeTarget,
+    dest: { deliver?: Deliver; onProgress?: ExportProgress } = {},
+  ): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
@@ -119,17 +131,21 @@ export const convertActions = {
     // Loaded on first use: the converter and its worker stay out of the editor's first download.
     const { pdfToOffice } = await import('@/engine/convert/office');
     if (!source.isCurrent()) return false;
-    const out = await withCancellableBusy('toOffice', (options) =>
+    const result = await withCancellableBusy('toOffice', (options) =>
       pdfToOffice(bytes, target, {
         ...options,
+        onProgress: (page, total) => {
+          options.onProgress?.(page, total);
+          dest.onProgress?.(page, total);
+        },
         ocrLangs: officeOcrLanguages(i18n.language),
       }),
     );
-    if (!out || !source.isCurrent()) return false;
-    if (out.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
+    if (!result || !source.isCurrent()) return false;
+    if (result.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
-      await getPlatform().saveAs(`${source.name}.${target}`, out.bytes, [
+      await (dest.deliver ?? saveAs)(`${source.name}.${target}`, result.bytes, [
         { name: label, extensions: [target] },
       ])
     ).ok;
@@ -140,6 +156,8 @@ export const convertActions = {
     dpi: number;
     pages: number[];
     quality?: number;
+    deliver?: Deliver;
+    onProgress?: ExportProgress;
   }): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
@@ -159,23 +177,24 @@ export const convertActions = {
           if (!bytes) bytes = await encodeRgbaAsPng({ rgba, width: p.width, height: p.height });
           out[`${source.name}-${p.pageIndex + 1}.${ext}`] = bytes;
         },
-        (done, total) => ui.setBusyDetail(`${done} / ${total}`),
+        (done, total) => {
+          ui.setBusyDetail(`${done} / ${total}`);
+          opts.onProgress?.(done, total);
+        },
       );
       return out;
     });
     if (!files || !source.isCurrent()) return false;
+    const deliver = opts.deliver ?? saveAs;
     const names = Object.keys(files);
     if (names.length === 1) {
       const name = names[0]!;
       const ext = name.split('.').pop()!;
-      return (
-        await getPlatform().saveAs(name, files[name]!, [
-          { name: ext.toUpperCase(), extensions: [ext] },
-        ])
-      ).ok;
+      return (await deliver(name, files[name]!, [{ name: ext.toUpperCase(), extensions: [ext] }]))
+        .ok;
     }
     const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
+    return (await deliver(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
   },
 
   async text(pages?: number[]): Promise<string | null> {
@@ -185,16 +204,12 @@ export const convertActions = {
     return source.isCurrent() ? text : null;
   },
 
-  async toText(pages?: number[]): Promise<boolean> {
+  async toText(pages?: number[], deliver: Deliver = saveAs): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     if (text === null || !source.isCurrent()) return false;
-    return (
-      await getPlatform().saveAs(`${source.name}.txt`, new TextEncoder().encode(text), [
-        TEXT_FILTER,
-      ])
-    ).ok;
+    return (await deliver(`${source.name}.txt`, new TextEncoder().encode(text), [TEXT_FILTER])).ok;
   },
 
   async extractImages(pages?: number[]): Promise<boolean> {

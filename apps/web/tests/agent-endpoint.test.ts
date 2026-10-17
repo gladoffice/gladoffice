@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it, vi } from 'vitest'
 import type { AgentSurface, EditorHandle } from '@gladoffice/platform'
-import { createEditorAgentEndpoint } from '../src/agent-endpoint'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { createEditorAgentEndpoint, editorControlFor } from '../src/agent-endpoint'
 
 function agent(): AgentSurface {
   const unsupported = async () =>
@@ -325,4 +326,22 @@ it("editor endpoint sends an export hook's progress before its reply", async () 
     requestId: 'export',
     progress: { done: 1, total: 2 },
   })
+})
+
+it("editor endpoint answers an export hook's own failure with its message and leaves other errors to the RPC", async () => {
+  const exportAs = vi.fn<NonNullable<EditorHandle['exportAs']>>(async () => {
+    throw new AgentSurfaceError('busy', 'Another export is running.')
+  })
+  const control = editorControlFor(() => ({
+    ...handle(),
+    exportFormats: () => [{ id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' }],
+    exportAs,
+  }))
+  expect(await control.exportAs({ format: 'pdf' })).toEqual({
+    ok: false,
+    code: 'busy',
+    message: 'Another export is running.',
+  })
+  exportAs.mockRejectedValueOnce(new Error('internal detail'))
+  await expect(control.exportAs({ format: 'pdf' })).rejects.toThrow('internal detail')
 })

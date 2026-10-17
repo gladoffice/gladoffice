@@ -7,6 +7,7 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import { App } from '@/app/App';
@@ -27,6 +28,7 @@ import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
 import { gladofficePlatform } from './platform';
+import { exportPdfAs, PDF_EXPORT_FORMATS } from './control-export';
 import { configureFonts } from './fonts';
 import { fontCache } from './font-cache';
 import '@gladoffice/ui/tokens.css';
@@ -344,6 +346,14 @@ export async function mountEditor(
     // Undo and Redo as the toolbar's
     undo: () => (disposed ? false : undoEditorOp()),
     redo: () => (disposed ? false : redoEditorOp()),
+    // the Convert tab's exports, handed back instead of saved
+    exportFormats: () =>
+      PDF_EXPORT_FORMATS.map((format) => ({ ...format, extensions: [...format.extensions] })),
+    async exportAs(format, options) {
+      if (disposed || getPlatform() !== platform)
+        throw new AgentSurfaceError('disposed', 'The PDF was closed.');
+      return exportPdfAs(format, options);
+    },
     navigate(target) {
       const pages = useDocumentStore.getState().pages.length;
       if (disposed || target.page === undefined || target.page > pages) return false;

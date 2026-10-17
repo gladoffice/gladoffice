@@ -195,7 +195,7 @@
         data-tip={t('appUndo')}
         aria-label={t('appUndo')}
         disabled={!s.canUndo}
-        onclick={() => chrome.actions.undo()}>{@html ICONS.undo}</button
+        onclick={() => void chrome.actions.undo()}>{@html ICONS.undo}</button
       >
       <button
         type="button"
@@ -203,7 +203,7 @@
         data-tip={t('appRedo')}
         aria-label={t('appRedo')}
         disabled={!s.canRedo}
-        onclick={() => chrome.actions.redo()}>{@html ICONS.redo}</button
+        onclick={() => void chrome.actions.redo()}>{@html ICONS.redo}</button
       >
       <span class="qa-sep" aria-hidden="true"></span>
       {#each tabs as tab (tab.id)}

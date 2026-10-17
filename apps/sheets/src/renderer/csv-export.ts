@@ -6,6 +6,7 @@
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
+import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
 import { t } from './i18n/locale'
 import { showToast } from './toast-bus'
@@ -113,28 +114,36 @@ export function csvSheetById(runtime: UniverRuntime | null, sheetId?: string): C
   return worksheet ? (worksheet as unknown as CsvWorksheet) : null
 }
 
-export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
+/// Export CSV's request for the active sheet (the File menu's and the workspace
+/// control's export), the reason it cannot be made, or null without an active sheet.
+export function activeSheetCsvRequest(
+  ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
+): WorkbookExportCsvRequest | string | null {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
-  if (!runtime || !active) return
+  if (!runtime || !active) return null
   const { sheet, sheetCount } = active
   const state = ctx.lazyWorkbookRef.current
-  if (state && !state.flags.preloadComplete) {
-    ctx.setMessage(t('appCsvExportNeedsFullLoad'))
-    return
+  if (state && !state.flags.preloadComplete) return t('appCsvExportNeedsFullLoad')
+  const content = serializeActiveSheetCsv(sheet, state)
+  if (content === 'too-large') return t('appCsvExportTooLarge')
+  const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
+  return {
+    fileName: `${baseName}.csv`,
+    content,
+    ...(sheetCount > 1 ? { activeSheetName: sheet.getSheetName() } : {}),
   }
+}
+
+export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
   try {
-    const content = serializeActiveSheetCsv(sheet, state)
-    if (content === 'too-large') {
-      ctx.setMessage(t('appCsvExportTooLarge'))
+    const request = activeSheetCsvRequest(ctx)
+    if (request === null) return
+    if (typeof request === 'string') {
+      ctx.setMessage(request)
       return
     }
-    const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
-    const result = await window.desktopApi.exportCsv({
-      fileName: `${baseName}.csv`,
-      content,
-      ...(sheetCount > 1 ? { activeSheetName: sheet.getSheetName() } : {}),
-    })
+    const result = await window.desktopApi.exportCsv(request)
     if (result.canceled) {
       ctx.setMessage(t('appCsvExportCanceled'))
       return
@@ -143,8 +152,8 @@ export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
     // miss, and a CSV Save As keeps the window on the source workbook — with
     // no prominent confirmation the export reads as "nothing was saved".
     const exported =
-      sheetCount > 1
-        ? t('appCsvExportedActiveOnly', { name: sheet.getSheetName(), path: result.path })
+      request.activeSheetName !== undefined
+        ? t('appCsvExportedActiveOnly', { name: request.activeSheetName, path: result.path })
         : t('appCsvExported', { path: result.path })
     ctx.setMessage(exported)
     showToast(exported)

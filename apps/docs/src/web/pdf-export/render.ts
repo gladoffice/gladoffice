@@ -47,6 +47,8 @@ export async function renderSheets(
   sheets: readonly HTMLElement[],
   isCurrent: () => boolean,
   documentFamilies: readonly string[] = [],
+  /** each sheet drawn: a long export reports per page, which keeps the workspace control's call alive */
+  onPage?: (done: number, total: number) => void,
 ): Promise<RenderedPdf> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
   if (!preview) throw new PdfExportCancelled()
@@ -75,6 +77,7 @@ export async function renderSheets(
       page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
       addLinks(page, links, pxToPt)
       drawn.push({ page, words, pxToPt })
+      onPage?.(drawn.length, sheets.length)
     }
   } finally {
     holder.remove()

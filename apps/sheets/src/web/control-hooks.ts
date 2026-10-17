@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+// The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
+// Workspace control): the QAT's Undo and Redo and File › Export PDF and Export CSV of
+// the active sheet, the file handed back instead of written.
+import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import type { ChromeActions } from '../chrome/types'
+import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
+
+/** What writes the Export menu's files (the bridge), here without writing them. */
+export interface SheetsExportWriter {
+  renderPdf(
+    request: WorkbookExportPdfRequest,
+    onPage?: (done: number, total: number) => void,
+  ): Promise<{ bytes: Uint8Array }>
+  csvBytes(content: string): Uint8Array
+}
+
+const FORMATS: readonly SaveFormat[] = [
+  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  { id: 'csv', extensions: ['csv'], mimeType: 'text/csv' },
+]
+
+const opening = () => new AgentSurfaceError('stale', 'The workbook is still opening.')
+
+export function sheetsControlHooks(
+  /** the controller's latest actions (they close over its current render) */
+  actions: () => ChromeActions,
+  writer: SheetsExportWriter,
+  closed: () => boolean,
+): Required<Pick<EditorHandle, 'undo' | 'redo' | 'exportFormats' | 'exportAs'>> {
+  const file = (name: string, bytes: Uint8Array, mimeType: string): OfficeFile => ({
+    id: crypto.randomUUID(),
+    name,
+    bytes,
+    mimeType,
+    lastModified: Date.now(),
+  })
+  return {
+    // before the controller connects its actions answer null: nothing was undone
+    undo: async () => !closed() && (await actions().undo()) === true,
+    redo: async () => !closed() && (await actions().redo()) === true,
+    exportFormats: () =>
+      FORMATS.map((format) => ({ ...format, extensions: [...format.extensions] })),
+    async exportAs(format, options) {
+      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      if (format === 'pdf') {
+        const request = await actions().pdfExportRequest()
+        if (!request) throw opening()
+        if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
+        // a long sheet reports each page, which keeps the control's request alive
+        const { bytes } = await writer.renderPdf(request, (done, total) =>
+          options?.onProgress?.({ done, total }),
+        )
+        return file(request.fileName, bytes, 'application/pdf')
+      }
+      if (format === 'csv') {
+        const request = actions().csvExportRequest()
+        if (!request) throw opening()
+        if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
+        return file(request.fileName, writer.csvBytes(request.content), 'text/csv')
+      }
+      throw new AgentSurfaceError('unsupported', `A workbook does not export as ${format}.`)
+    },
+  }
+}
