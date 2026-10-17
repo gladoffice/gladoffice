@@ -22,6 +22,8 @@ export interface OcrOptions {
   /** Try the other three orientations when the first pass reads poorly (default true). */
   detectOrientation?: boolean;
   assets?: OcrAssets;
+  /** Called before each page is recognized; throw to stop (the document is a working copy). */
+  beforePage?: () => void;
   onProgress?: (p: {
     page: number;
     done: number;
@@ -121,6 +123,7 @@ export async function ocrPages(
   try {
     renderer = await createOcrRenderer(doc);
     for (const i of todo) {
+      opts.beforePage?.();
       current = i;
       const best = await recognizeBestOrientation(
         worker,

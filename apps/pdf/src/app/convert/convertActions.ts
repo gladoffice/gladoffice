@@ -13,7 +13,12 @@ import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { getPlatform, IMAGE_FILTER, type OpenedFile } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
-import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
+import {
+  DocumentOpCancelled,
+  readDocument,
+  runDocumentOp,
+  type DocumentOpGuard,
+} from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { useUiStore } from '@/app/stores/uiStore';
 import i18n, { t } from 'i18next';
@@ -220,11 +225,18 @@ export const convertActions = {
     return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
   },
 
+  /**
+   * Recognize `pages` (zero-based) and add their invisible text layer, as one history
+   * entry. The OCR dialog and the AI's pdf_ocr share it: `guard` is the AI run's,
+   * checked before each page, and `onPage` reports the pages done of those to recognize.
+   */
   async ocr(opts: {
     langs: string[];
     pages: number[];
     skipPagesWithText: boolean;
     dpi?: number;
+    guard?: DocumentOpGuard;
+    onPage?: (done: number, total: number) => void;
   }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
     let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
     // Loaded on first use, with tesseract.js.
@@ -232,20 +244,33 @@ export const convertActions = {
       import('@/engine/ocr'),
       import('@/engine/ocr/browserAssets'),
     ]);
-    const ok = await runDocumentOp('ocr', async (doc) => {
-      result = await ocrPages(doc, opts.pages, {
-        langs: opts.langs,
-        dpi: opts.dpi ?? 300,
-        skipPagesWithText: opts.skipPagesWithText,
-        assets: browserOcrAssets(),
-        onProgress: (p) =>
-          useUiStore
-            .getState()
-            .setBusyDetail(
-              `${p.status} · ${p.page + 1} (${p.done + 1}/${p.total}) ${Math.round(p.progress * 100)}%`,
-            ),
-      });
-    });
-    return ok ? result : null;
+    let reported = -1;
+    let nothing = false;
+    const ok = await runDocumentOp(
+      'ocr',
+      async (doc) => {
+        result = await ocrPages(doc, opts.pages, {
+          langs: opts.langs,
+          dpi: opts.dpi ?? 300,
+          skipPagesWithText: opts.skipPagesWithText,
+          assets: browserOcrAssets(),
+          ...(opts.guard?.assertCurrent ? { beforePage: opts.guard.assertCurrent } : {}),
+          onProgress: (p) => {
+            useUiStore
+              .getState()
+              .setBusyDetail(
+                `${p.status} · ${p.page + 1} (${p.done + 1}/${p.total}) ${Math.round(p.progress * 100)}%`,
+              );
+            // once per page, not per recognition percent
+            if (p.done !== reported) opts.onPage?.((reported = p.done), p.total);
+          },
+        });
+        // every page already had text: no history entry for an unchanged document
+        nothing = result.pagesProcessed === 0;
+        if (nothing) throw new DocumentOpCancelled();
+      },
+      opts.guard,
+    );
+    return ok || nothing ? result : null;
   },
 };

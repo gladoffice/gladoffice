@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Whole-file operations: bookmarks, metadata removal and compression (docs/spec/pdf-agent.md). */
+/**
+ * Whole-file operations: bookmarks, metadata removal, compression and text recognition
+ * (docs/spec/pdf-agent.md).
+ */
+import i18n from 'i18next';
+import { convertActions } from '@/app/convert/convertActions';
 import { compressPdf } from '@/app/document/compress-action';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
+import { OCR_LANGUAGES, officeOcrLanguages } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 
@@ -138,11 +144,59 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         {
           removeMetadata: input.removeMetadata === true,
           flattenAnnotations: input.flattenAnnotations === true,
+          onProgress: context.progress,
         },
         context.guard,
       );
       const after = useDocumentStore.getState().file?.bytes.length ?? 0;
       return edited(applied, `Compressed the PDF from ${before} to ${after} bytes.`);
+    },
+  },
+  {
+    tool: opTool(
+      'pdf_ocr',
+      "Recognize the text of scanned pages and add it as an invisible, searchable and selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language.",
+      {
+        pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
+        languages: {
+          type: 'array',
+          items: { type: 'string', enum: OCR_LANGUAGES.map((language) => language.code) },
+          minItems: 1,
+          maxItems: 3,
+          uniqueItems: true,
+          description: 'Tesseract language codes, such as eng, deu or chi_sim.',
+        },
+        skipPagesWithText: {
+          type: 'boolean',
+          description: 'Leave pages that already have text alone (default true).',
+        },
+      },
+      ['pages', 'languages', 'skipPagesWithText'],
+    ),
+    needs: ['modify'],
+    effect: 'source-edit',
+    async execute(input, context) {
+      const pages =
+        (input.pages as number[] | undefined)?.map((page) => pageIndex(page, context.pageCount)) ??
+        Array.from({ length: context.pageCount }, (_, index) => index);
+      const result = await convertActions.ocr({
+        langs:
+          (input.languages as string[] | undefined) ?? officeOcrLanguages(i18n.language || 'en'),
+        pages,
+        skipPagesWithText: input.skipPagesWithText !== false,
+        guard: context.guard,
+        onPage: context.progress,
+      });
+      if (result && !result.pagesProcessed)
+        return {
+          output: `Nothing changed: the ${result.pagesSkipped} listed page(s) already have text.`,
+        };
+      return edited(
+        !!result,
+        result
+          ? `Recognized ${result.words} words on ${result.pagesProcessed} page(s); skipped ${result.pagesSkipped} page(s) that already had text.`
+          : 'Text recognition did not finish.',
+      );
     },
   },
 ];
