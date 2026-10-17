@@ -9,7 +9,10 @@ import {
   desktopFetch,
   isTauri,
   isTauriFrame,
+  isTauriMobile,
+  tauriFrameOptions,
   tauriKeychain,
+  tauriPlatformOptions,
 } from '../src/tauri'
 
 type Handler = (command: string, args: unknown, headers?: Record<string, string>) => unknown
@@ -41,6 +44,7 @@ const described = (call: { headers?: Record<string, string> }) =>
 
 afterEach(() => {
   delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  delete (globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__
   delete (globalThis as Record<string, unknown>).top
   calls.length = 0
   callbacks = []
@@ -250,5 +254,37 @@ describe('editor frames in the desktop app', () => {
       },
     })
     expect(isTauriFrame()).toBe(false)
+  })
+})
+
+describe('the mobile app', () => {
+  it('keeps the keychain and fetch but opens and saves files as a browser does', () => {
+    fakeDesktop(() => null)
+    const desktop = tauriPlatformOptions()
+    expect(desktop.app).toBe('desktop')
+    expect(desktop.pickers).toBeDefined()
+    expect(isTauriMobile()).toBe(false)
+    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = true
+    expect(isTauriMobile()).toBe(true)
+    const mobile = tauriPlatformOptions()
+    expect(mobile).toEqual({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    const platform = createPlatform(mobile)
+    expect(platform.app).toBe('mobile')
+    expect(platform.keychain).toBe(tauriKeychain)
+    expect(platform.network?.fetch).toBe(desktopFetch)
+    expect(createPlatform().app).toBeUndefined()
+  })
+
+  it('an editor frame reads the mobile app from its top window', () => {
+    ;(globalThis as Record<string, unknown>).top = {
+      __TAURI_INTERNALS__: fakeInternals(() => null),
+      __GLADOFFICE_MOBILE__: true,
+    }
+    expect(isTauriFrame()).toBe(true)
+    expect(isTauriMobile()).toBe(true)
+    expect(tauriFrameOptions().app).toBe('mobile')
+    // a flag without the app's IPC is not the app
+    ;(globalThis as Record<string, unknown>).top = { __GLADOFFICE_MOBILE__: true }
+    expect(isTauriMobile()).toBe(false)
   })
 })

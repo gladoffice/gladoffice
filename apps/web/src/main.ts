@@ -22,7 +22,6 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import {
   desktopBridgeChannel,
-  isTauri,
   onDesktopOpen,
   platform,
   type BrowserFileHandle,
@@ -39,11 +38,12 @@ mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 // An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
 // browser, from the app's own endpoint on the desktop. The bridge loads on the first one.
-if (isTauri())
+// The mobile app has no bridge (docs/spec/mobile.md).
+if (platform.app === 'desktop')
   void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>
     import('./lib/page-bridge.svelte').then((bridge) => bridge.loadDesktopBridge(channel)),
   ).catch((error: unknown) => console.error('GladOffice could not start the bridge', error))
-else
+else if (!platform.app)
   listenForBridge(window, () =>
     import('./lib/page-bridge.svelte').then((bridge) => bridge.loadWindowBridge()),
   )
@@ -88,7 +88,7 @@ async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
     notify(() => t('openFailed', { error: messageForError(error) }), true)
   }
 }
-if (isTauri()) void onDesktopOpen(openFromSystem)
+if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
 ;(
   window as Window & {
     launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }

@@ -3,6 +3,8 @@
 // return handles that read and write through native commands, so the shared
 // File System Access code path saves in place. No Tauri package is imported;
 // the webview's own IPC entry point is enough, and a browser never loads it.
+// The mobile app (docs/spec/mobile.md) is the same app on a phone: it keeps the
+// keychain and fetch, and opens and saves files as a browser does.
 import { mimeTypeForName } from './browser'
 import { IndexedDbStorage } from './storage'
 import type {
@@ -25,20 +27,25 @@ interface TauriInternals {
   ): Promise<T>
   transformCallback(callback: (event: unknown) => void, once?: boolean): number
 }
-type TauriWindow = { __TAURI_INTERNALS__?: TauriInternals }
+type TauriWindow = {
+  __TAURI_INTERNALS__?: TauriInternals
+  /** Set by the mobile app before the page runs (apps/desktop/src-tauri/src/mobile.rs). */
+  __GLADOFFICE_MOBILE__?: boolean
+}
 const own = () => (globalThis as TauriWindow).__TAURI_INTERNALS__
 /**
  * Tauri gives its IPC entry point to the main frame only. An editor frame of the same
  * origin reaches it through the top window, as it could anyway; another origin cannot.
  */
-function topInternals(): TauriInternals | undefined {
+function topWindow(): TauriWindow | undefined {
   try {
     const top = (globalThis as { top?: unknown }).top as TauriWindow | null | undefined
-    return top && top !== (globalThis as unknown) ? top.__TAURI_INTERNALS__ : undefined
+    return top && top !== (globalThis as unknown) && top.__TAURI_INTERNALS__ ? top : undefined
   } catch {
     return undefined // a frame of another origin
   }
 }
+const topInternals = () => topWindow()?.__TAURI_INTERNALS__
 const internals = () => own() ?? topInternals()
 
 /** The desktop app's main frame (the shell). */
@@ -49,6 +56,12 @@ export function isTauri(): boolean {
 /** A same-origin frame inside the desktop app (an editor): no files, but keychain and fetch. */
 export function isTauriFrame(): boolean {
   return own() === undefined && topInternals() !== undefined
+}
+
+/** The mobile app, in its main frame or an editor frame. */
+export function isTauriMobile(): boolean {
+  const app = own() ? (globalThis as TauriWindow) : topWindow()
+  return app?.__GLADOFFICE_MOBILE__ === true
 }
 
 function invoke<T>(command: string, args?: unknown, headers?: Record<string, string>): Promise<T> {
@@ -278,17 +291,26 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
   }
 }
 
-/** An editor frame inside the desktop app: the app's keychain and fetch, nothing else. */
+/**
+ * An editor frame inside the app, and the mobile app's shell: the app's keychain and
+ * fetch, nothing else. Files open and save as in a browser there.
+ */
 export function tauriFrameOptions(): PlatformOptions {
-  return { keychain: tauriKeychain, fetch: desktopFetch }
+  return {
+    keychain: tauriKeychain,
+    fetch: desktopFetch,
+    app: isTauriMobile() ? 'mobile' : 'desktop',
+  }
 }
 
 export function tauriPlatformOptions(): PlatformOptions {
+  if (isTauriMobile()) return tauriFrameOptions()
   return {
     pickers: () => tauriPickers,
     storage: pathHandleStorage(new IndexedDbStorage()),
     keychain: tauriKeychain,
     fetch: desktopFetch,
+    app: 'desktop',
   }
 }
 

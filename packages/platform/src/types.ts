@@ -207,18 +207,26 @@ export interface Platform {
   }
   dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
   /**
-   * The operating system's keychain, in the desktop app only (its editor frames included;
-   * absent in a browser). The
+   * The operating system's keychain, in the desktop and mobile apps only (their editor
+   * frames included; absent in a browser; on Android a Keystore-encrypted store). The
    * AI settings keep a remembered configuration there instead of IndexedDB.
    */
   keychain?: PlatformKeychain
   /**
-   * In the desktop app only (its editor frames included): `fetch` sent by the app itself,
+   * In the desktop and mobile apps only (their editor frames included): `fetch` sent by the app itself,
    * so browser CORS and the webview's CSP do not apply. POST with a text or byte body only:
    * AI providers and decisions, PDF timestamps (docs/spec/desktop-network.md).
    */
   network?: { fetch: typeof fetch }
+  /**
+   * Which GladOffice app hosts the page, its editor frames included: the desktop app, or
+   * the mobile app (docs/spec/mobile.md), which has the keychain and `network` but no
+   * native file dialogs and no bridge endpoint. Absent in a browser.
+   */
+  app?: PlatformApp
 }
+
+export type PlatformApp = 'desktop' | 'mobile'
 
 /** Named entries of GladOffice's own keychain service; the app allows only known names. */
 export interface PlatformKeychain {
