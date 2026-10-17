@@ -182,6 +182,14 @@ offered only there (`docs/spec/ai.md` → Desktop). All app commands are checked
 the main window's capability (`build.rs`). The webview's CSP allows no outside host: AI
 and PDF timestamp requests are sent by the app (`docs/spec/desktop-network.md`).
 
+The mobile app (2026-10-17, `docs/spec/mobile.md`) is the same crate and page for
+Android (iOS is prepared, not built): the phone layout in the system WebView, the in-app
+AI only (no bridge), keys encrypted with an Android Keystore key by a small Kotlin plugin
+in `gen/android`, requests through the same `fetch_*` commands with Android's own
+certificate checks. A capability per platform grants the mobile window only the keychain
+and the requests; the desktop-only plugins are not compiled there. Files open through the
+WebView's file input; saving on Android is still to do.
+
 ### 3.8 CLI and MCP
 
 `packages/cli` is the npm package `gladoffice` (Node 22+, no Electron): read, edit and

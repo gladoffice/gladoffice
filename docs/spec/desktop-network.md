@@ -2,7 +2,8 @@
 
 # Desktop network access
 
-The desktop webview talks to nothing but the app itself. Every request it makes is
+The desktop webview talks to nothing but the app itself. The mobile app has the same CSP
+and commands ([mobile.md](mobile.md)). Every request it makes is
 either to its own content or to the app's IPC; the few requests that must leave the
 computer are sent by the app's Rust code on the webview's behalf (`fetch_send`,
 `fetch_read`, `fetch_cancel` in `apps/desktop/src-tauri/src/fetch.rs`), so the webview's

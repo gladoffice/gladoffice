@@ -35,7 +35,8 @@ Inputs are still validated against the full schema when they run.
   OpenAI-compatible endpoint), a model and a key, all in `packages/ai-web`.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
-    system keychain instead ([Desktop](#desktop)).
+    system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
+    secure storage ([mobile.md](mobile.md#in-app-ai)).
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
     Forget, and, once a provider is configured, the Decisions choice and the
@@ -104,7 +105,9 @@ panel language, never as host text`.
   other settings (`platform.settings`, IndexedDB key `gladoffice.ai.instructions.v1`,
   never with the key, whether or not Remember is ticked) and each Send of that editor's
   dock reads them into the system prompt, after the editor's prompt and before the date,
-  labelled as the user's standing instructions.
+  labelled as the user's standing instructions. The section says where they are kept:
+  "in this browser" in a browser, "in GladOffice on this device" in the desktop and mobile
+  apps (`instructionsNoteApp`, `instructionsSavedApp`), whose webview keeps them.
 - **Long conversations.** A conversation lives only in the tab's session in memory. At
   each Send, a history over 256 KB or over 40 messages folds its older part into a
   summary the user's model writes (one extra request at that Send, no tools, pictures
@@ -212,7 +215,8 @@ begin a run, execute a tool, end the run, undo the run.
 
 The desktop app runs the same in-app AI with three differences, all behind
 `@gladoffice/platform` capabilities that exist only there (a browser keeps the paths
-above unchanged):
+above unchanged). The mobile app has the same three, with its keys in the Android
+Keystore (or the iOS Keychain) and its own wording ([mobile.md](mobile.md#in-app-ai)):
 
 - **Keys in the system keychain** (`platform.keychain`; Rust `keychain.rs`, the
   `keyring` crate: macOS Keychain, Windows Credential Manager, the Secret Service on
