@@ -204,6 +204,14 @@ export default {
   agentDockLoadFailed: 'Der KI-Assistent konnte nicht geladen werden: {error}',
   agentLaunchFailed: 'Der KI-Assistent konnte diese Aktion nicht starten. Versuchen Sie es erneut.',
   agentNewChat: 'Neuer Chat',
+  bridgeAskTitle: 'Externe KI zulassen?',
+  bridgeAskMessage: '{name} möchte GladOffice steuern.',
+  bridgeAskDetail:
+    'Es kann Ihre Dokumente in diesem Tab öffnen, bearbeiten, speichern und schließen, bis Sie die Verbindung trennen. Lassen Sie es nur zu, wenn Sie dieses KI-Tool selbst gestartet haben.',
+  bridgeAllow: 'Zulassen',
+  bridgeDeny: 'Ablehnen',
+  bridgeConnected: 'Externe KI verbunden: {name}',
+  bridgeDisconnect: 'Trennen',
   errorPermissionDenied:
     'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
   errorStorageFull:

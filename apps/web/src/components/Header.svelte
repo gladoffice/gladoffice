@@ -3,7 +3,7 @@
   import { tick } from 'svelte'
   import { gladofficeLogo, version } from '../brand'
   import { fileTile, githubMark, icon } from '../icons'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {
     workspace,
@@ -15,11 +15,15 @@
     type Tab,
   } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
+  import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
   import LanguageMenu from './LanguageMenu.svelte'
 
   let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
 
   let online = $state(navigator.onLine)
+  const bridgeClients = $derived(
+    new Intl.ListFormat(currentLang(), { type: 'unit' }).format(pageBridge.clients),
+  )
   let strip: HTMLElement
 
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
@@ -184,6 +188,19 @@
       role="status"
       aria-label={t('connectionStatus')}>{online ? '' : t('offline')}</span
     >
+    {#if pageBridge.clients.length}
+      <div class="bridge-status" id="bridge-status">
+        <span
+          class="bridge-status-text"
+          role="status"
+          title={t('bridgeConnected', { name: bridgeClients })}
+          >{t('bridgeConnected', { name: bridgeClients })}</span
+        >
+        <button class="quiet-button" id="bridge-disconnect" onclick={disconnectPageBridge}
+          >{t('bridgeDisconnect')}</button
+        >
+      </div>
+    {/if}
     <LanguageMenu />
     <button
       class="icon-button"

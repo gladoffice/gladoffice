@@ -1180,6 +1180,31 @@ h2 {
   font-size: 12px;
   color: var(--text-secondary);
 }
+.bridge-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 2px 2px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 12.5px;
+}
+.bridge-status-text {
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-tools .bridge-status .quiet-button {
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+@media (max-width: 650px) {
+  .bridge-status-text {
+    max-inline-size: 6rem;
+  }
+}
 .drop-overlay {
   display: grid;
   place-items: center;

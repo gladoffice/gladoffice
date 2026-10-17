@@ -200,6 +200,14 @@ export default {
   agentDockLoadFailed: 'Pembantu AI tidak dapat dimuatkan: {error}',
   agentLaunchFailed: 'Pembantu AI tidak dapat memulakan tindakan ini. Cuba lagi.',
   agentNewChat: 'Sembang baharu',
+  bridgeAskTitle: 'Benarkan AI luaran?',
+  bridgeAskMessage: '{name} mahu mengawal GladOffice.',
+  bridgeAskDetail:
+    'Ia boleh membuka, mengedit, menyimpan dan menutup dokumen anda dalam tab ini sehingga anda memutuskan sambungan. Benarkan hanya jika anda sendiri yang memulakan alat AI ini.',
+  bridgeAllow: 'Benarkan',
+  bridgeDeny: 'Tolak',
+  bridgeConnected: 'AI luaran bersambung: {name}',
+  bridgeDisconnect: 'Putuskan sambungan',
   errorPermissionDenied:
     'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
   errorStorageFull:

@@ -192,6 +192,14 @@ export default {
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',
+  bridgeAskTitle: 'לאשר AI חיצוני?',
+  bridgeAskMessage: '{name} מבקש לשלוט ב-GladOffice.',
+  bridgeAskDetail:
+    'הכלי יכול לפתוח, לערוך, לשמור ולסגור את המסמכים שלך בכרטיסייה זו עד שהחיבור ינותק. יש לאשר זאת רק אם הפעלת בעצמך את כלי ה-AI הזה.',
+  bridgeAllow: 'אישור',
+  bridgeDeny: 'דחייה',
+  bridgeConnected: 'AI חיצוני מחובר: {name}',
+  bridgeDisconnect: 'ניתוק',
   errorPermissionDenied:
     'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
   errorStorageFull:
