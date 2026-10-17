@@ -101,8 +101,15 @@ export function createDocsAgentWriter(options: {
           write.abort.signal.addEventListener('abort', settle, { once: true })
           active = write
           view = { status: 'writing', blocks: 0 }
-          // The open write keeps its write_document call alive (docs/spec/agent-rpc.md, Long calls).
-          const alive = () => run.progress?.({ done: view.status === 'idle' ? 0 : view.blocks })
+          // The open write keeps its write_document call alive (docs/spec/agent-rpc.md, Long
+          // calls); an open Keep/Discard choice waits on the user, which never counts toward
+          // the call's cap, so waiting never throws away the text.
+          const alive = () =>
+            run.progress?.(
+              view.status === 'partial'
+                ? { done: view.blocks, waiting: true }
+                : { done: view.status === 'idle' ? 0 : view.blocks },
+            )
           const heartbeat = setInterval(alive, ALIVE_MS)
           const request: AgentWriterSpec = { plan: spec.plan }
           if (spec.title !== undefined) request.title = spec.title

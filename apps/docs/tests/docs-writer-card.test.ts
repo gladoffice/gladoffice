@@ -129,7 +129,8 @@ it('the Docs writer keeps its write_document call alive while the write is open'
   // a quiet stream and an open Keep/Discard choice still report every 10 seconds
   onUpdate({ status: 'partial', writeId: 1, html: '<p>a</p>', blocks: 1, reason: 'stopped' })
   await vi.advanceTimersByTimeAsync(30_000)
-  expect(progress).toHaveLength(5)
+  // the open choice waits on the user: that time does not count toward the call's cap
+  expect(progress.slice(1)).toEqual(Array(4).fill({ done: 1, waiting: true }))
   finish({ ok: true, html: '<p>a</p>' })
   await pending
   await vi.advanceTimersByTimeAsync(60_000)

@@ -93,6 +93,7 @@ function progressOf(value: unknown): AgentProgress | undefined {
   const progress: AgentProgress = {}
   if (count(value.done)) progress.done = value.done as number
   if (count(value.total)) progress.total = value.total as number
+  if (value.waiting === true) progress.waiting = true
   return progress
 }
 function validReply(value: unknown): value is Reply<unknown> {
@@ -109,9 +110,14 @@ export interface AgentRpcClientOptions {
    * each progress report of the request starts this wait again.
    */
   timeoutMs?: number
-  /** The hard cap of one request, however often it reports progress (default 10 minutes). */
+  /**
+   * The hard cap of one request, however often it reports progress (default 10 minutes;
+   * tools in `TOOL_MAX_MS` have their own). Time spent waiting on the user does not count.
+   */
   maxMs?: number
 }
+/** Tools with a longer cap than the default: the Docs writer streams long documents. */
+const TOOL_MAX_MS: Readonly<Record<string, number>> = { write_document: 30 * 60_000 }
 export interface AgentRpcClient {
   surface: AgentSurface
   /** The editor's history, navigation and exports. */
@@ -131,7 +137,11 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
   interface Pending {
     resolve(reply: Reply<unknown>): void
     timer?: ReturnType<typeof setTimeout>
+    /** When the cap's clock started; moved on by the time spent waiting on the user. */
     started: number
+    cap: number
+    /** Set while the tool reports that it waits on the user: the cap's clock stands still. */
+    waitingSince?: number
     onProgress?: AgentCallOptions['onProgress']
   }
   const pending = new Map<string, Pending>()
@@ -145,9 +155,19 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
   /** Wait `timeoutMs` again, but never past the request's hard cap. */
   const arm = (requestId: string, entry: Pending) => {
     clearTimeout(entry.timer)
-    const left = entry.started + maxMs - Date.now()
+    const now = Date.now()
+    const waiting = entry.waitingSince !== undefined
+    const left = entry.started + entry.cap - (waiting ? entry.waitingSince! : now)
     const capped = failure<never>('timeout', 'The editor did not finish in time.')
     if (left <= 0) return settle(requestId, capped)
+    // a wait on the user only needs the editor to keep saying so
+    if (waiting) {
+      entry.timer = setTimeout(
+        () => settle(requestId, failure('timeout', 'The editor did not respond.')),
+        timeoutMs,
+      )
+      return
+    }
     entry.timer = setTimeout(
       () =>
         settle(
@@ -166,9 +186,15 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     if (!plain(args)) return Promise.resolve(failure('invalid', 'The request is not valid.'))
     const requestId = `${prefix}:${++sequence}`
     return new Promise<Reply<T>>((resolve) => {
+      const tool =
+        method === 'execute' && record(args) && record(args.call) ? args.call.name : undefined
       const entry: Pending = {
         resolve: resolve as (reply: Reply<unknown>) => void,
         started: Date.now(),
+        cap:
+          (typeof tool === 'string' && Object.hasOwn(TOOL_MAX_MS, tool)
+            ? TOOL_MAX_MS[tool]
+            : undefined) ?? maxMs,
         ...(callOptions?.onProgress ? { onProgress: callOptions.onProgress } : {}),
       }
       pending.set(requestId, entry)
@@ -217,6 +243,12 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
         const entry = pending.get(message.requestId)
         const progress = progressOf(message.progress)
         if (!entry || !progress) return true
+        const now = Date.now()
+        if (progress.waiting && entry.waitingSince === undefined) entry.waitingSince = now
+        if (!progress.waiting && entry.waitingSince !== undefined) {
+          entry.started += now - entry.waitingSince
+          delete entry.waitingSince
+        }
         arm(message.requestId, entry)
         try {
           entry.onProgress?.(progress)

@@ -247,6 +247,73 @@ describe('agent RPC', () => {
     expect(capped()).toMatchObject({ ok: false, code: 'timeout' })
   })
 
+  /** A Docs writer: streams for `writeMs`, then waits on Keep/Discard for `choiceMs`. */
+  function writer(writeMs: number, choiceMs: number, afterMs = 0): AgentSurface {
+    return backend({
+      async execute(_request, options) {
+        const report = async (ms: number, waiting: boolean) => {
+          for (let spent = 0; spent < ms; spent += 10_000) {
+            await new Promise((resolve) => setTimeout(resolve, 10_000))
+            options?.onProgress?.(waiting ? { done: 5, waiting: true } : { done: 5 })
+          }
+        }
+        await report(writeMs, false)
+        await report(choiceMs, true)
+        await report(afterMs, false)
+        return { ok: true, value: { output: 'kept', summary: 'Wrote', mutated: true } }
+      },
+    })
+  }
+  const write = (client: { surface: AgentSurface }) => {
+    let settled: Reply<unknown> | undefined
+    void client.surface
+      .execute({ runId: 'r', call: { id: 'c', name: 'write_document', input: {} } })
+      .then((reply) => (settled = reply))
+    return () => settled
+  }
+
+  it('agent RPC gives write_document a 30-minute cap', async () => {
+    vi.useFakeTimers()
+    const { client } = pair(writer(60 * 60_000, 0))
+    const settled = write(client)
+    await vi.advanceTimersByTimeAsync(30 * 60_000 - 1)
+    expect(settled()).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(settled()).toMatchObject({ ok: false, code: 'timeout' })
+  })
+
+  it("agent RPC does not count the user's Keep or Discard wait toward the cap", async () => {
+    vi.useFakeTimers()
+    // 29 minutes of writing, then the choice stays open for an hour: the text is kept
+    const kept = pair(writer(29 * 60_000, 60 * 60_000))
+    const settled = write(kept.client)
+    await vi.advanceTimersByTimeAsync(89 * 60_000 + 1_000)
+    expect(settled()).toMatchObject({ ok: true, value: { output: 'kept' } })
+    // the cap's clock runs again once the wait ends: one more minute of work is the limit
+    const resumed = pair(writer(29 * 60_000, 60 * 60_000, 5 * 60_000))
+    const capped = write(resumed.client)
+    await vi.advanceTimersByTimeAsync(90 * 60_000 - 1)
+    expect(capped()).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(capped()).toEqual({
+      ok: false,
+      code: 'timeout',
+      message: 'The editor did not finish in time.',
+    })
+    // a wait the editor stops reporting still times out after 30 seconds
+    const silent = pair(
+      backend({
+        async execute(_request, options) {
+          options?.onProgress?.({ done: 1, waiting: true })
+          return new Promise(() => {})
+        },
+      }),
+    )
+    const gone = write(silent.client)
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(gone()).toEqual({ ok: false, code: 'timeout', message: 'The editor did not respond.' })
+  })
+
   it('agent RPC ignores progress of another session or request and keeps only counts', async () => {
     vi.useFakeTimers()
     const sent: AgentRpcRequest[] = []

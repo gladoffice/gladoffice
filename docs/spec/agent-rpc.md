@@ -42,6 +42,7 @@ interface AgentSurface {
 interface AgentProgress {
   done?: number // whole, non-negative counts: pages, images, blocks
   total?: number
+  waiting?: true // the tool waits on the user; this time is not counted toward the cap
 }
 interface AgentContext {
   manifest: { domain: AgentDomain; tools: AgentToolDef[]; systemPrompt: string }
@@ -120,19 +121,27 @@ Docs writer, exporting a long deck. One mechanism keeps them alive (decided
   (a page, an image, a block), not per percent. The RPC server sends each report as
   `{ type: 'agent-progress', sessionId, requestId, progress }` over the same port, at
   most four a second per request (the latest report wins) and none after the reply.
-  Only whole, non-negative `done` and `total` cross.
+  Only whole, non-negative `done` and `total`, and `waiting: true`, cross.
 - **Deadline.** Each report restarts that request's 30-second deadline, so a tool
   that keeps reporting lives on and one that goes silent fails with `timeout` 30
-  seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request)
-  ends any request however often it reports (`timeout`, "The editor did not finish
-  in time."). The dock then ends the run, which aborts the run's signal: a tool that
+  seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request;
+  30 minutes for the Docs `write_document`, owner decision 2026-10-17) ends any request
+  however often it reports (`timeout`, "The editor did not finish in time.").
+- **Waiting on the user** is not work: from a report with `waiting: true` until the
+  next report without it, the cap's clock stands still (the 30-second deadline still
+  applies, so the editor keeps reporting). Waiting on the user must never throw away
+  what a tool made (owner decision, 2026-10-17). The dock then ends the run, which aborts the run's signal: a tool that
   checks it (PDF does, before each page and before it commits) changes nothing.
 - **Showing it.** The dock shows the latest report on the running tool's row
   ("Running pdf_ocr… 3 of 12"); without a `total` the row keeps "Running …". The
   workspace control's `call` takes the same `onProgress` and passes it to
   `tab_execute` and `document_export`, so a bridge caller sees the same reports.
 - **The Docs writer** reports the blocks written on each update and, while the write
-  is open (a quiet stream or an open Keep/Discard choice), every 10 seconds.
+  is open, every 10 seconds. While its Keep/Discard choice is open the reports say
+  `waiting`, so the cap never ends the run during that choice and the written text
+  stays for the user to keep or discard, however long they take. (Keeping the text
+  after the run ended instead would need an edit outside any run; the wait is simply
+  not counted.)
 
 ## Runtime plumbing
 
@@ -335,6 +344,8 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `agent RPC progress keeps a slow tool alive past the deadline`
 - `agent RPC times out a tool that goes silent after reporting progress`
 - `agent RPC ends a request at its hard cap however often it reports progress`
+- `agent RPC gives write_document a 30-minute cap`
+- `agent RPC does not count the user's Keep or Discard wait toward the cap`
 - `agent RPC ignores progress of another session or request and keeps only counts`
 - `agent RPC sends a burst of progress at most four times a second, the latest last`
 - `agent surface hands a tool's progress to its own call only`
@@ -342,7 +353,8 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `the dock shows a running tool's progress on its row until it finishes`
   (`packages/ai-web/tests/agent-session-workspace.test.ts`), `a running tool row
 shows how far the tool has come` (`packages/ai-web/tests/agent-panel.test.ts`)
-- `the Docs writer keeps its write_document call alive while the write is open`
+- `the Docs writer keeps its write_document call alive while the write is open` (its
+  open Keep/Discard choice reports `waiting`)
   (`apps/docs/tests/docs-writer-card.test.ts`)
 - `agent RPC disposal fails pending requests and ignores late replies`
 - `agent surface keeps a captured selection after focus moves`

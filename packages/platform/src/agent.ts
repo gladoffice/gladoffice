@@ -25,6 +25,11 @@ export type Reply<T> = { ok: true; value: T } | { ok: false; code: AgentErrorCod
 export interface AgentProgress {
   done?: number
   total?: number
+  /**
+   * The tool waits on the user (the Docs writer's Keep/Discard choice): the time until
+   * a report without it does not count toward the request's hard cap.
+   */
+  waiting?: true
 }
 /** Options of a call that may run long. */
 export interface AgentCallOptions {
