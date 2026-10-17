@@ -15,6 +15,7 @@ import type {
   AgentErrorCode,
   AgentProgress,
   AgentSurface,
+  DestructiveNotice,
   Reply,
   UndoStatus,
 } from '@gladoffice/platform'
@@ -82,6 +83,17 @@ export interface AgentSessionSnapshot {
   tools: readonly { call: AgentToolCall; execution?: ToolExecution; progress?: AgentProgress }[]
   /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
   incomplete?: boolean
+  /**
+   * A destructive call waits for the user's Allow once or Deny (docs/spec/ai.md,
+   * Confirming destructive actions); answered with `confirm(id, allow)`.
+   */
+  confirm?: AgentConfirmRequest | null
+}
+export interface AgentConfirmRequest {
+  id: string
+  /** The tool's name, as on its activity row. */
+  tool: string
+  notice: DestructiveNotice
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot
@@ -93,6 +105,8 @@ export interface AgentSession {
   dispose(): Promise<void>
   /** Undo a run as one group while it is the latest change in the editor. */
   undo(runId: string): Promise<Reply<UndoStatus>>
+  /** Answer the pending confirm: run the call once, or deny it. Unknown ids are ignored. */
+  confirm(id: string, allow: boolean): void
   /** New chat: drop the conversation and the stored context; runs stay undoable. */
   clear(): Promise<boolean>
   /**
@@ -110,11 +124,15 @@ export interface AgentSession {
  * control › The dock): tabs, files, saving, history and other tabs' surfaces.
  */
 export interface AgentSessionWorkspace {
-  /** The tools for one run; `reserved` names the editor's tools, which win. */
+  /**
+   * The tools for one run; `reserved` names the editor's tools, which win. `confirm`
+   * asks the user before a destructive call, as for the editor's own tools.
+   */
   skill(
     isCurrent: () => boolean,
     reserved: readonly string[],
     onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
+    confirm?: (call: AgentToolCall, notice: DestructiveNotice) => Promise<boolean>,
   ): AgentSkill
   /** The run ended: end the editor runs its tools began in other tabs. */
   endRun(): Promise<void>
@@ -200,6 +218,17 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
   let disposed = false
   let pendingUndo: Promise<unknown> | null = null
   let active: ActiveRun | null = null
+  /** The confirm waiting for the user; a run asks one at a time (calls are serialized). */
+  let asking: { id: string; run: ActiveRun; resolve(allow: boolean): void } | null = null
+  let confirmSequence = 0
+  /** Settle the waiting confirm (a deny unless the user allowed it) and hide it. */
+  const settleConfirm = (allow = false) => {
+    const pending = asking
+    if (!pending) return
+    asking = null
+    state.confirm = null
+    pending.resolve(allow)
+  }
   let state: AgentSessionSnapshot = {
     status: 'idle',
     access: getAgentAccess(),
@@ -213,6 +242,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     errorKind: null,
     tools: [],
     incomplete: false,
+    confirm: null,
   }
   // One read-only snapshot per change, shared by every listener: nothing is
   // deep-copied per streamed token. Data crossing to the editor is cloned there.
@@ -225,6 +255,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       ...(state.displayMessages ? { displayMessages: deepFreeze(state.displayMessages) } : {}),
       runs: deepFreeze(state.runs),
       tools: deepFreeze(state.tools),
+      confirm: deepFreeze(state.confirm ?? null),
     })
   const notify = () => {
     const snapshot = publish()
@@ -240,6 +271,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     token++
     if (!active) return
     active.canceled = true
+    settleConfirm()
     active.attachmentCapture?.dispose()
     state.status = 'stopping'
     active.loop?.cancel()
@@ -317,6 +349,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     error: string | null,
     errorKind: ProviderErrorKind | null = null,
   ): Promise<AgentSessionRunResult> => {
+    if (asking?.run === run) settleConfirm()
     run.attachmentCapture?.dispose()
     if (run.begun)
       await options.surface.endRun({ runId: run.id }).catch(() => {
@@ -414,6 +447,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       errorKind: null,
       tools: [],
       incomplete: false,
+      confirm: null,
     }
     notify()
     void (async () => {
@@ -449,6 +483,16 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             else {
               run.begun = true
               if (current(run)) {
+                // a destructive call waits for Allow once or Deny; Stop denies it
+                const confirm = (call: AgentToolCall, notice: DestructiveNotice) =>
+                  new Promise<boolean>((resolve) => {
+                    if (!current(run)) return resolve(false)
+                    settleConfirm()
+                    const id = `${run.id}:confirm:${++confirmSequence}`
+                    asking = { id, run, resolve }
+                    state.confirm = { id, tool: call.name, notice: clone(notice) }
+                    notify()
+                  })
                 // a running tool's latest report, shown on its row until it finishes
                 const progressed = (call: AgentToolCall, progress: AgentProgress) => {
                   if (!current(run)) return
@@ -478,6 +522,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     cancelActive()
                   },
                   onProgress: progressed,
+                  confirm,
                 })
                 let resolveLoop!: (value: AgentRunResult | null) => void
                 const loopDone = new Promise<AgentRunResult | null>((complete) => {
@@ -528,6 +573,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                               () => current(run),
                               [...editorTools, 'read_attachment'],
                               progressed,
+                              confirm,
                             ),
                           ]
                         : []),
@@ -667,6 +713,11 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     },
     inspect,
     send,
+    confirm(id, allow) {
+      if (disposed || asking?.id !== id) return
+      settleConfirm(allow === true)
+      notify()
+    },
     stop,
     deactivate: stop,
     undo,

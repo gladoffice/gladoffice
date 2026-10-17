@@ -10,6 +10,7 @@ import type {
   AgentToolCall,
   AgentToolCapability,
   AgentToolDef,
+  DestructiveNotice,
   OfficeFile,
   ToolExecution,
   UndoStatus,
@@ -139,6 +140,18 @@ const SELECTION_EDITS = [
   entry(PDF_TEXT_TOOLS[1]!, 'edit', 'modify', 'copy'),
   entry(PDF_REDACTION_TOOLS[1]!, 'edit', 'modify', 'copy'),
 ];
+/**
+ * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
+ * deleting pages, redaction, flattening a form and compression.
+ */
+const DESTRUCTIVE: Record<string, (input: Record<string, unknown>) => DestructiveNotice | null> = {
+  pdf_pages_delete: (input) =>
+    Array.isArray(input.pages) ? { kind: 'delete-pages', count: new Set(input.pages).size } : null,
+  pdf_redact_text: () => ({ kind: 'redact' }),
+  pdf_redact_selection: () => ({ kind: 'redact' }),
+  pdf_fields_flatten: () => ({ kind: 'flatten-form' }),
+  pdf_compress: () => ({ kind: 'compress' }),
+};
 const opEntry = (op: PdfOpDefinition) =>
   entry(op.tool, op.effect === 'source-edit' ? 'edit' : 'read', ...op.needs);
 
@@ -421,7 +434,11 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   const surface = createAgentSurface<PdfAgentSelection>({
     domain: 'pdf',
     systemPrompt: () => SYSTEM_PROMPT,
-    tools: (selection) => catalog(selection).map(({ tool, effect }) => ({ tool, effect })),
+    tools: (selection) =>
+      catalog(selection).map(({ tool, effect }) => {
+        const destructive = DESTRUCTIVE[tool.name];
+        return { tool, effect, ...(destructive ? { destructive } : {}) };
+      }),
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => selection.text,

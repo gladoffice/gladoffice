@@ -41,6 +41,7 @@ import {
   templateQuestion,
 } from './templates'
 import { artboardTools } from './tools'
+import { destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 
 /**
@@ -276,12 +277,17 @@ export function createArtboardAgentSurface(
           : `${json(describe(Math.min(store.pageIndex, doc.pages.length - 1))).slice(0, CONTEXT_CHARS)}\n(current page only: use design_read for the others)`
       return [...head, body].join('\n')
     },
-    tools: () => [
-      ...common,
-      ARTBOARD_RENDER,
-      ...(library ? templates : []),
-      ...(deck() ? slides : []),
-    ],
+    tools: () =>
+      [...common, ARTBOARD_RENDER, ...(library ? templates : []), ...(deck() ? slides : [])].map(
+        (entry) =>
+          entry.effect === 'edit'
+            ? {
+                ...entry,
+                destructive: (input: Record<string, unknown>) =>
+                  destructiveDesignCall(entry.tool.name, input, store.documentNow),
+              }
+            : entry,
+      ),
     async execute(call, run) {
       const input = call.input
       const edited = (output: unknown, summary: string): ToolExecution => ({

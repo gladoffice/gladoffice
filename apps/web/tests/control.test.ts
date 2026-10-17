@@ -11,6 +11,7 @@ import type {
 import {
   CONTROL_VERSION,
   ControlError,
+  DECLINED,
   createControlSkill,
   createWorkspaceControl,
   type ControlTabInfo,
@@ -140,6 +141,8 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
   } satisfies WorkspaceControlHost
   return { host, tabs, surfaces, editors, conversing, edit }
 }
+/** The dock user's answer to every confirm. */
+const allow = { confirm: async () => true }
 const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
   return reply.value
@@ -269,7 +272,7 @@ describe('workspace control', () => {
       ok: false,
       code: 'forbidden',
     })
-    expect(value(await control.call('tab_close', { tabId: 'b', discard: true }))).toEqual({
+    expect(value(await control.call('tab_close', { tabId: 'b', discard: true }, allow))).toEqual({
       closed: true,
     })
     expect(host.close).toHaveBeenCalledWith('b', true)
@@ -331,7 +334,7 @@ describe('workspace control', () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
     const signal = new AbortController().signal
-    expect(value(await dock.call('document_save', {}, { signal }))).toEqual({
+    expect(value(await dock.call('document_save', {}, { signal, ...allow }))).toEqual({
       saved: true,
       name: 'a.docx',
       method: 'file-system',
@@ -352,7 +355,7 @@ describe('workspace control', () => {
       message: 'This tab saves as docx, odt, md.',
     })
     host.save.mockResolvedValueOnce({ saved: false } as never)
-    expect(value(await dock.call('document_save', {}))).toEqual({ saved: false })
+    expect(value(await dock.call('document_save', {}, allow))).toEqual({ saved: false })
   })
 
   it('control hands the bytes to a bridge caller and leaves the tab unsaved', async () => {
@@ -677,6 +680,76 @@ describe('workspace control', () => {
       input: { tabId: 'b', tool: 'pdf_ocr', input: {} },
     })
     expect(rows).toEqual([['row-1', { done: 2, total: 5 }]])
+  })
+
+  it('control asks the dock before a destructive call and never asks a bridge caller', async () => {
+    const { host, surfaces } = setup([
+      info('a'),
+      info('b', { dirty: true, title: 'Notes.docx' }),
+      info('c', { named: false }),
+    ])
+    const assess = vi.fn<NonNullable<AgentSurface['assess']>>(async ({ call }) => ({
+      ok: true,
+      value: call.name === 'delete_all' ? { kind: 'delete-content', count: 9 } : null,
+    }))
+    surfaces.get('c')!.assess = assess
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const asked: unknown[] = []
+    const deny = {
+      confirm: async (notice: unknown) => {
+        asked.push(notice)
+        return false
+      },
+    }
+    // closing with discard, saving over a file and a destructive editor call are asked
+    expect(await dock.call('tab_close', { tabId: 'b', discard: true }, deny)).toEqual({
+      ok: false,
+      code: 'forbidden',
+      message: DECLINED,
+    })
+    expect(await dock.call('document_save', {}, deny)).toMatchObject({ code: 'forbidden' })
+    expect(
+      await dock.call('tab_execute', { tabId: 'c', tool: 'delete_all', input: {} }, deny),
+    ).toMatchObject({ code: 'forbidden', message: DECLINED })
+    expect(asked).toEqual([
+      { kind: 'close-discard', name: 'Notes.docx' },
+      { kind: 'overwrite-file', name: 'a.docx' },
+      { kind: 'delete-content', count: 9 },
+    ])
+    expect(host.close).not.toHaveBeenCalled()
+    expect(host.save).not.toHaveBeenCalled()
+    expect(surfaces.get('c')!.execute).not.toHaveBeenCalled()
+    // a dock call that would be destructive without a confirm is refused
+    expect(await dock.call('tab_close', { tabId: 'b', discard: true })).toMatchObject({
+      code: 'forbidden',
+    })
+    // a new document's first save picks a place: nothing to overwrite, nothing asked
+    expect(value(await dock.call('document_save', { tabId: 'c' }, deny))).toMatchObject({
+      saved: true,
+    })
+    expect(
+      value(await dock.call('tab_execute', { tabId: 'c', tool: 'append', input: {} }, deny)),
+    ).toMatchObject({ output: 'ran append' })
+    expect(asked).toHaveLength(3)
+    // allowed once, the call runs
+    expect(value(await dock.call('document_save', {}, allow))).toMatchObject({ saved: true })
+    await dock.endRuns()
+    // a bridge caller (a harness with its own permissions) is never asked
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(
+      value(await bridge.call('tab_execute', { tabId: 'c', tool: 'delete_all', input: {} }, deny)),
+    ).toMatchObject({ output: 'ran delete_all' })
+    expect(value(await bridge.call('tab_close', { tabId: 'b', discard: true }, deny))).toEqual({
+      closed: true,
+    })
+    expect(asked).toHaveLength(3)
+    expect(assess).toHaveBeenCalledTimes(2)
+    const listed = bridge.listTools().tools
+    expect(listed.filter((tool) => tool.destructive).map((tool) => tool.name)).toEqual([
+      'tab_close',
+      'document_save',
+      'tab_execute',
+    ])
   })
 
   it('the dock skill answers workspace calls as tool results without changes', async () => {

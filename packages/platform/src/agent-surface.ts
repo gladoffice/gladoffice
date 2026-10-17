@@ -257,6 +257,22 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         }
       })
     },
+    async assess({ runId, call }) {
+      if (disposed) return closed()
+      // read-only, so outside the call queue; the run's captured selection picks the catalog
+      const run = active?.id === runId ? active : null
+      try {
+        const entry = host
+          .tools(run?.selection ?? null)
+          .find((candidate) => candidate.tool.name === call.name)
+        if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
+          return ok(null)
+        return ok(await entry.destructive(structuredClone(call.input)))
+      } catch {
+        // input the predicate cannot read is refused by execute itself
+        return ok(null)
+      }
+    },
     async verifyResponse({ runId, text, executed }) {
       const run = active
       if (disposed || !host.verify || !run || run.id !== runId || run.signal.aborted)

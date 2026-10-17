@@ -82,6 +82,25 @@ describe('agent RPC', () => {
     expect(new Set(requests.map((request) => request.requestId)).size).toBe(5)
   })
 
+  it('agent RPC carries assess and answers unsupported for an editor without it', async () => {
+    const assess = vi.fn(async () => ({
+      ok: true as const,
+      value: { kind: 'delete-pages' as const, count: 2 },
+    }))
+    const call = { id: 'call-1', name: 'pdf_pages_delete', input: { pages: [1, 2] } }
+    const { client } = pair(backend({ assess }))
+    expect(await client.surface.assess!({ runId: 'run-1', call })).toEqual({
+      ok: true,
+      value: { kind: 'delete-pages', count: 2 },
+    })
+    expect(assess).toHaveBeenCalledWith({ runId: 'run-1', call })
+    const without = pair(backend())
+    expect(await without.client.surface.assess!({ runId: 'run-1', call })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+  })
+
   it('agent RPC ignores foreign sessions and rejects malformed requests', async () => {
     const replies: AgentRpcResponse[] = []
     const inspect = vi.fn(async () => ({ ok: true as const, value: context }))

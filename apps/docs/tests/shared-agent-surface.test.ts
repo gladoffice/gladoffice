@@ -81,6 +81,38 @@ describe('Docs shared agent surface', () => {
     expect(f.text(1)).toBe('Beta original.')
   })
 
+  it('marks deleting many blocks and rewriting the whole document for the dock to confirm', async () => {
+    const f = fixture({ getWriter: () => undefined as never })
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: Array.from({ length: 12 }, (_, index) => paragraph(`Paragraph ${index}.`)),
+    })
+    await f.begin()
+    const assess = async (name: string, input: Record<string, unknown>) =>
+      value(await f.surface.assess!({ runId: 'run-1', call: { id: 'a', name, input } }))
+    const blockIndexes = Array.from({ length: 12 }, (_, index) => index)
+    expect(
+      await assess('apply_ops', { ops: [{ op: 'deleteBlocks', target: { blockIndexes } }] }),
+    ).toEqual({ kind: 'delete-content', count: 12 })
+    expect(
+      await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p></p>' }),
+    ).toEqual({ kind: 'delete-content', count: 12 })
+    expect(await assess('write_document', { plan: 'A new report', replaceDocument: true })).toEqual(
+      { kind: 'replace-document' },
+    )
+    // a few blocks, a rewrite with new text and an insertion are not asked about
+    expect(
+      await assess('apply_ops', {
+        ops: [{ op: 'deleteBlocks', target: { blockIndexes: [0, 1] } }],
+      }),
+    ).toBeNull()
+    expect(
+      await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p>New</p>' }),
+    ).toBeNull()
+    expect(await assess('write_document', { plan: 'A new chapter', afterBlockIndex: 3 })).toBeNull()
+    expect(f.editor.state.doc.childCount).toBe(12)
+  })
+
   it('body tools edit the real document once and retain canonical tool output', async () => {
     const f = fixture()
     await f.begin()

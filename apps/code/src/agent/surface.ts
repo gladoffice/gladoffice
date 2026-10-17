@@ -2,7 +2,7 @@
 import { isolateHistory, undo, undoDepth } from '@codemirror/commands'
 import { ChangeSet, Text, Transaction } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
-import type { ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type { DestructiveNotice, ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -10,6 +10,17 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { applyTextOps, type TextFile } from './text-ops'
 import { textTools } from './tools'
+
+/** Deleting this many lines in one batch is confirmed. */
+export const LARGE_LINE_DELETION = 50
+/** The lines a text_apply batch deletes outright (replaceLines with no text). */
+function deletedLines(input: Record<string, unknown>): DestructiveNotice | null {
+  let count = 0
+  for (const op of Array.isArray(input.ops) ? (input.ops as Record<string, unknown>[]) : [])
+    if (op?.op === 'replaceLines' && op.text === '')
+      count += Math.max(0, Number(op.to) - Number(op.from) + 1) || 0
+  return count >= LARGE_LINE_DELETION ? { kind: 'delete-content', count } : null
+}
 import { TEXT_RENDER, renderPreview } from './render'
 
 /**
@@ -96,7 +107,10 @@ export function createTextAgentSurface(
     return { out, last, total }
   }
 
-  const tools = textTools()
+  // deleting a long run of lines asks the dock's user first (docs/spec/ai.md)
+  const tools = textTools().map((entry) =>
+    entry.tool.name === 'text_apply' ? { ...entry, destructive: deletedLines } : entry,
+  )
 
   function apply(live: EditorView, ops: unknown, runId: string): ToolExecution {
     if (!Array.isArray(ops) || !ops.length)

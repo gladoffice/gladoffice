@@ -39,6 +39,8 @@ export interface AgentDockSource {
   track?: AgentTrackPort
   /** Follow a citation link from an answer in the tab's editor. */
   navigate?(href: string): void
+  /** The document came from a file, not created here (the dock's file hint). */
+  fromFile?(): boolean
 }
 export interface AgentDockDependencies {
   createModel(session: AgentSession, options: AgentPanelModelOptions): AgentPanelModel
@@ -84,6 +86,7 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     const model = deps.createModel(source.session, {
       ...(release ? { releaseSelection: (id: string) => release(id) } : {}),
       ...(source.track ? { track: source.track } : {}),
+      ...(source.fromFile ? { fromFile: source.fromFile } : {}),
       ...(registry && source.setOcr
         ? { ocr: { set: (enabled: boolean) => source.setOcr!(enabled) } }
         : {}),
