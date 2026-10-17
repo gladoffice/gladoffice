@@ -46,8 +46,8 @@ function cellXml(ref: string, value: Cell): string {
   return `<c r="${ref}"><f>${value.f}</f><v>${value.v}</v></c>`
 }
 
-async function workbook(): Promise<Buffer> {
-  const names = Object.keys(SHEETS)
+async function workbook(sheets: Record<string, Cell[][]> = SHEETS): Promise<Buffer> {
+  const names = Object.keys(sheets)
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
@@ -88,7 +88,7 @@ async function workbook(): Promise<Buffer> {
       '</Relationships>',
   )
   names.forEach((name, i) => {
-    const rows = SHEETS[name]!.map(
+    const rows = sheets[name]!.map(
       (cells, r) =>
         `<row r="${r + 1}">${cells
           .map((value, c) => cellXml(`${String.fromCharCode(65 + c)}${r + 1}`, value))
@@ -256,4 +256,106 @@ test('editor operations an AI run applies survive Save As and reopening', async 
         ?.getTabColor() ?? null,
   )
   expect(String(shiftTab).toUpperCase()).toContain('FF0000')
+})
+
+test('an AI run edits a saved pivot table and the new layout survives reopening', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('agent-pivot.xlsx')
+  await writeFile(
+    path,
+    await workbook({
+      Data: [
+        ['Region', 'Rep', 'Sales'],
+        ['East', 'Ann', 1],
+        ['East', 'Bob', 2],
+        ['West', 'Ann', 4],
+        ['West', 'Cy', 8],
+      ],
+      Report: [],
+    }),
+  )
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await configureProvider(page)
+  await openFile(page, path)
+  const frame = await editor(page, 'sheets')
+  await expect.poll(() => sheetIds(frame)).toHaveProperty('Report')
+  const first = await sheetIds(frame)
+  const requests = await mockMessages(page, [
+    toolReply('propose_operations', {
+      summary: 'Sales by region',
+      operations: [
+        {
+          op: 'add_pivot',
+          sheetId: first.Data,
+          sourceRange: 'A1:C5',
+          targetSheetId: first.Report,
+          targetCell: 'A1',
+          rowFields: 'Region',
+          values: [{ field: 'Sales', agg: 'sum' }],
+        },
+      ],
+    }),
+    textReply('Pivot added.'),
+  ])
+  await page.locator('#agent-dock-button').click()
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Summarize sales by region.')
+  await composer.press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('Pivot added.')
+  expect(requests[1]).toContain('Auto-applied')
+  const saved = await saveDownload(page, testInfo, 'agent-pivot-saved.xlsx')
+
+  // The saved pivot is now a file pivot: edit its layout in the reopened file.
+  await page.unroute('https://api.anthropic.com/v1/messages')
+  await openFile(page, saved.path)
+  await editor(page, 'sheets')
+  const reopened = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  await expect.poll(() => cellOf(reopened, 'Report', 'A2')).toBe('East')
+  const second = await sheetIds(reopened)
+  const edits = await mockMessages(page, [
+    toolReply('propose_operations', {
+      summary: 'Max sales by rep',
+      operations: [
+        {
+          op: 'edit_pivot',
+          sheetId: second.Report,
+          cell: 'B2',
+          rowFields: ['Rep'],
+          values: [{ field: 'Sales', agg: 'max' }],
+        },
+      ],
+    }),
+    textReply('Pivot edited.'),
+  ])
+  if (!(await dock(page).isVisible())) await page.locator('#agent-dock-button').click()
+  const reopenedComposer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await reopenedComposer.fill('Show the best sale per rep instead.')
+  await reopenedComposer.press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('Pivot edited.')
+  expect(edits[1]).toContain('Auto-applied')
+  const layout: [string, unknown][] = [
+    ['A2', 'Ann'],
+    ['B2', 4],
+    ['A4', 'Cy'],
+    ['B4', 8],
+    ['A5', 'Grand Total'],
+  ]
+  for (const [a1, value] of layout)
+    await expect.poll(() => cellOf(reopened, 'Report', a1), { message: a1 }).toBe(value)
+
+  const edited = await saveDownload(page, testInfo, 'agent-pivot-edited.xlsx')
+  const zip = await JSZip.loadAsync(edited.bytes)
+  const pivotPart = Object.keys(zip.files).find((name) =>
+    /^xl\/pivotTables\/pivotTable\d+\.xml$/.test(name),
+  )!
+  const pivotXml = await zip.file(pivotPart)!.async('string')
+  expect(pivotXml).toMatch(/subtotal="max"/)
+  expect(pivotXml).toMatch(/<location ref="A1:B5"/)
+  await openFile(page, edited.path)
+  await editor(page, 'sheets')
+  const final = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  for (const [a1, value] of layout)
+    await expect.poll(() => cellOf(final, 'Report', a1), { message: `reopened ${a1}` }).toBe(value)
 })

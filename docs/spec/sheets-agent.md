@@ -186,3 +186,4 @@ editable and the shell host can read run attachments.
 - `a locked workbook structure refuses the merge before reading or importing`
 - Chromium `the dock merges attached spreadsheets into the open workbook`
 - Chromium `editor operations an AI run applies survive Save As and reopening`
+- Chromium `an AI run edits a saved pivot table and the new layout survives reopening`
