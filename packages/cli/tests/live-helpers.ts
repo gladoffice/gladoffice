@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: Apache-2.0
+// A fake GladOffice endpoint for the live tests: a local socket that answers protocol v1
+// the way the page bridge and the workspace control do (docs/spec/browser-bridge.md).
+import { mkdtempSync } from 'node:fs'
+import { createServer, type Server, type Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import {
+  createLineDecoder,
+  encodeLine,
+  message,
+  type BridgeMessage,
+  type Json,
+  type Reply,
+  type ToolInfo,
+} from '@gladoffice/bridge-protocol'
+import {
+  endpointAddress,
+  ensureEndpointDirectory,
+  removeEndpoint,
+  writeEndpointManifest,
+} from '@gladoffice/bridge-protocol/node'
+import { liveDirectory } from '../src/live/client'
+
+/** A short home: macOS limits Unix socket paths to 104 bytes and its tmpdir is long. */
+export function shortHome(): string {
+  return mkdtempSync(process.platform === 'win32' ? join(tmpdir(), 'go-') : '/tmp/go-')
+}
+
+/** An environment whose endpoint directory is inside `home` on every system. */
+export function liveEnv(home: string): NodeJS.ProcessEnv {
+  return { GLADOFFICE_HOME: home, LOCALAPPDATA: join(home, 'AppData', 'Local') }
+}
+
+const object = (properties: Record<string, Json>, required?: string[]) => ({
+  type: 'object',
+  additionalProperties: false,
+  properties,
+  ...(required ? { required } : {}),
+})
+const str = { type: 'string', minLength: 1 }
+
+/** A slice of the control catalog, with its schemas' shape. */
+export const FAKE_TOOLS: ToolInfo[] = [
+  {
+    name: 'tabs_list',
+    effect: 'read',
+    description: 'List the open tabs.',
+    inputSchema: object({}),
+  },
+  {
+    name: 'file_open',
+    effect: 'edit',
+    description: 'Open a file in a tab.',
+    inputSchema: object({
+      recentId: str,
+      name: str,
+      bytesBase64: str,
+      activate: { type: 'boolean' },
+    }),
+  },
+  {
+    name: 'document_save',
+    effect: 'edit',
+    description: 'Save the tab.',
+    inputSchema: object({ tabId: str, deliver: { type: 'string', enum: ['picker', 'bytes'] } }),
+  },
+  {
+    name: 'document_save_as',
+    effect: 'edit',
+    description: 'Save the tab to a new place.',
+    inputSchema: object({
+      tabId: str,
+      format: str,
+      deliver: { type: 'string', enum: ['picker', 'bytes'] },
+    }),
+  },
+  {
+    name: 'document_export',
+    effect: 'edit',
+    description: 'Export the tab.',
+    inputSchema: object({
+      tabId: str,
+      format: str,
+      deliver: { type: 'string', enum: ['picker', 'bytes'] },
+    }),
+  },
+  {
+    name: 'document_mark_saved',
+    effect: 'edit',
+    description: 'Mark the tab saved.',
+    inputSchema: object({ tabId: str, name: str, revision: str }, ['tabId', 'name', 'revision']),
+  },
+  {
+    name: 'tab_execute',
+    effect: 'edit',
+    description: "Run one tool of a tab's catalog.",
+    inputSchema: object({ tabId: str, tool: str, input: { type: 'object' } }, [
+      'tabId',
+      'tool',
+      'input',
+    ]),
+  },
+]
+
+export interface FakeCall {
+  tool: string
+  input: Record<string, Json>
+}
+
+export interface FakeApp {
+  env: NodeJS.ProcessEnv
+  dir: string
+  /** Every hello's client name. */
+  hellos: string[]
+  calls: FakeCall[]
+  /** Answers a call; the default plays a docs tab `t1` named Report.docx. */
+  answer: (call: FakeCall) => Reply | Promise<Reply>
+  /** Sends bye to every connected client (the tab was closed). */
+  closeTab(): void
+  close(): Promise<void>
+}
+
+const ok = (value: Json): Reply => ({ ok: true, value })
+export const DOCX_BYTES = Buffer.from('PK\u0003\u0004 fake docx')
+
+function defaultAnswer({ tool, input }: FakeCall): Reply {
+  switch (tool) {
+    case 'tabs_list':
+      return ok({ active: 't1', tabs: [{ id: 't1', kind: 'docs', title: 'Report.docx' }] })
+    case 'document_save':
+    case 'document_save_as': {
+      const format = (input.format as string | undefined) ?? 'docx'
+      const file = {
+        name: `Report.${format}`,
+        mimeType: 'application/octet-stream',
+        size: DOCX_BYTES.byteLength,
+        base64: DOCX_BYTES.toString('base64'),
+      }
+      return ok(
+        format === 'docx'
+          ? { file, notices: ['Comments were kept.'], revision: 'rev-1' }
+          : { file, notices: [] },
+      )
+    }
+    case 'document_mark_saved':
+      return input.revision === 'rev-1'
+        ? ok({ saved: true, name: input.name as string, dirty: false })
+        : { ok: false, code: 'stale', message: 'Not the latest revision.' }
+    case 'document_export':
+      return input.format
+        ? ok({
+            file: {
+              name: `Report.${input.format as string}`,
+              mimeType: 'application/pdf',
+              size: 4,
+              base64: Buffer.from('%PDF').toString('base64'),
+            },
+          })
+        : ok({ formats: [{ id: 'pdf', via: 'export' }] })
+    case 'file_open':
+      return ok({ tabId: 't2', kind: 'docs', title: input.name as string })
+    default:
+      return ok({ tool, input })
+  }
+}
+
+/** Starts the fake app as a `desktop` endpoint of this process. */
+export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
+  const env = liveEnv(home)
+  const dir = liveDirectory(env)
+  await ensureEndpointDirectory(dir)
+  const sockets = new Set<Socket>()
+  const app: FakeApp = {
+    env,
+    dir,
+    hellos: [],
+    calls: [],
+    answer: defaultAnswer,
+    closeTab() {
+      for (const socket of sockets)
+        socket.write(encodeLine(message({ type: 'bye', reason: 'page-closed' })))
+    },
+    async close() {
+      for (const socket of sockets) socket.destroy()
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+      await removeEndpoint(dir, 'desktop', process.pid)
+    },
+  }
+  const server: Server = createServer((socket) => {
+    sockets.add(socket)
+    socket.on('close', () => sockets.delete(socket))
+    const send = (msg: BridgeMessage) => socket.write(encodeLine(msg))
+    const decoder = createLineDecoder(async (result) => {
+      if (!result.ok) return
+      const msg = result.message
+      switch (msg.type) {
+        case 'pages':
+          send(
+            message({
+              type: 'pages',
+              ...(msg.id ? { id: msg.id } : {}),
+              pages: [{ pageId: 'p1', title: 'GladOffice', focused: true }],
+            }),
+          )
+          break
+        case 'hello':
+          app.hellos.push(msg.client.name)
+          send(
+            message({
+              type: 'welcome',
+              ...(msg.id ? { id: msg.id } : {}),
+              app: { kind: 'desktop', version: 'test', controlVersion: 1 },
+              pageId: 'p1',
+            }),
+          )
+          break
+        case 'list_tools':
+          send(
+            message({
+              type: 'tools',
+              ...(msg.id ? { id: msg.id } : {}),
+              version: 1,
+              tools: FAKE_TOOLS,
+            }),
+          )
+          break
+        case 'call': {
+          const call = { tool: msg.tool, input: msg.input }
+          app.calls.push(call)
+          send(message({ type: 'result', id: msg.id, reply: await app.answer(call) }))
+          break
+        }
+      }
+    })
+    socket.on('data', (data: Buffer) => decoder.push(data))
+    socket.on('error', () => {})
+  })
+  const address = endpointAddress(dir, 'desktop', process.pid)
+  await new Promise<void>((resolve) => server.listen(address, resolve))
+  await writeEndpointManifest(dir, {
+    kind: 'desktop',
+    pid: process.pid,
+    startedAt: Date.now(),
+    label: 'Fake app',
+  })
+  return app
+}

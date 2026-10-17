@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: Apache-2.0
+// `gladoffice live …` and the MCP live_* tools against a fake app that answers like the
+// workspace control (docs/spec/browser-bridge.md, CLI).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
+import { createContext, disposeContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { run } from './helpers'
+import { DOCX_BYTES, FAKE_TOOLS, startFakeApp, type FakeApp } from './live-helpers'
+
+let app: FakeApp | undefined
+afterEach(async () => {
+  await app?.close()
+  app = undefined
+})
+
+describe('gladoffice live', () => {
+  it('live save writes the bytes and marks the tab saved', async () => {
+    app = await startFakeApp()
+    const out = join(app.env.GLADOFFICE_HOME!, 'out', 'Final.docx')
+    const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(readFileSync(out)).toEqual(DOCX_BYTES)
+    expect(app.hellos).toEqual(['gladoffice CLI'])
+    expect(app.calls).toEqual([
+      { tool: 'document_save', input: { tabId: 't1', deliver: 'bytes' } },
+      {
+        tool: 'document_mark_saved',
+        input: { tabId: 't1', name: 'Final.docx', revision: 'rev-1' },
+      },
+    ])
+    const json = r.json()
+    expect(json.detail).toMatchObject({ path: out, marked: true, saved: true, dirty: false })
+    expect(json.warnings).toEqual([{ code: 'save_notice', message: 'Comments were kept.' }])
+
+    // another format is a copy: written, and the tab is not marked saved
+    const odt = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
+    const copy = await run(['live', 'save', 't1', odt, '--format', 'odt', '--json'], {
+      env: app.env,
+    })
+    expect(copy.code, copy.stdout).toBe(0)
+    expect(copy.json().detail).toMatchObject({ path: odt, marked: false })
+    expect(app.calls.at(-1)).toEqual({
+      tool: 'document_save_as',
+      input: { tabId: 't1', format: 'odt', deliver: 'bytes' },
+    })
+  })
+
+  it("live save refuses a path whose extension is not the delivered file's", async () => {
+    app = await startFakeApp()
+    const out = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
+    const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(r.code).toBe(1)
+    expect(r.json()).toMatchObject({
+      error: 'invalid_argument',
+      detail: { delivered: 'Report.docx' },
+    })
+    expect(existsSync(out)).toBe(false)
+    expect(app.calls.map((c) => c.tool)).toEqual(['document_save'])
+  })
+
+  it("live open sends the file's bytes and live export writes the export", async () => {
+    app = await startFakeApp()
+    const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
+    writeFileSync(file, '# Notes\n')
+    const opened = await run(['live', 'open', file, '--json'], { env: app.env })
+    expect(opened.code, opened.stdout).toBe(0)
+    expect(app.calls[0]).toEqual({
+      tool: 'file_open',
+      input: { name: 'Notes.md', bytesBase64: Buffer.from('# Notes\n').toString('base64') },
+    })
+    expect(opened.json().detail).toEqual({ tabId: 't2', kind: 'docs', title: 'Notes.md' })
+
+    const pdf = join(app.env.GLADOFFICE_HOME!, 'Report.pdf')
+    const exported = await run(['live', 'export', 't1', 'pdf', pdf], { env: app.env })
+    expect(exported.code, exported.stderr).toBe(0)
+    expect(readFileSync(pdf, 'utf8')).toBe('%PDF')
+    // without --json the answer is printed as JSON
+    expect(JSON.parse(exported.stdout)).toMatchObject({ path: pdf, name: 'Report.pdf', size: 4 })
+    expect(app.calls[1]).toEqual({
+      tool: 'document_export',
+      input: { tabId: 't1', format: 'pdf', deliver: 'bytes' },
+    })
+  })
+
+  it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
+    app = await startFakeApp()
+    const ran = await run(['live', 'run', 't1', 'apply_ops', '{"ops":[]}', '--json'], {
+      env: app.env,
+    })
+    expect(ran.code, ran.stdout).toBe(0)
+    expect(app.calls[0]).toEqual({
+      tool: 'tab_execute',
+      input: { tabId: 't1', tool: 'apply_ops', input: { ops: [] } },
+    })
+    const inputFile = join(app.env.GLADOFFICE_HOME!, 'input.json')
+    writeFileSync(inputFile, '{"query":"x"}')
+    expect(
+      (await run(['live', 'call', 'recent_list', `@${inputFile}`], { env: app.env })).code,
+    ).toBe(0)
+    expect(app.calls[1]).toEqual({ tool: 'recent_list', input: { query: 'x' } })
+
+    app.answer = () => ({ ok: false, code: 'busy', message: 'An AI conversation is running.' })
+    const busy = await run(['live', 'call', 'undo', '--json'], { env: app.env })
+    expect(busy.code).toBe(3)
+    expect(busy.json()).toMatchObject({
+      error: 'live_refused',
+      message: 'An AI conversation is running.',
+      detail: { code: 'busy' },
+    })
+    const bad = await run(['live', 'call', 'undo', '[1]', '--json'], { env: app.env })
+    expect(bad.json().error).toBe('invalid_json')
+  })
+
+  it('lists apps and tabs without asking, and says when no app runs', async () => {
+    app = await startFakeApp()
+    const status = await run(['live', 'status', '--json'], { env: app.env })
+    expect(status.json().detail.endpoints).toEqual([
+      expect.objectContaining({
+        kind: 'desktop',
+        pid: process.pid,
+        label: 'Fake app',
+        pages: [{ pageId: 'p1', title: 'GladOffice', focused: true }],
+      }),
+    ])
+    expect(app.hellos).toEqual([])
+    const env = app.env
+    await app.close()
+    app = undefined
+    const none = await run(['live', 'tabs', '--json'], { env })
+    expect(none.code).toBe(2)
+    expect(none.json()).toMatchObject({
+      error: 'live_unavailable',
+      message: 'no GladOffice app is running',
+    })
+  })
+
+  it('skips an endpoint whose socket refuses and removes its files', async () => {
+    app = await startFakeApp()
+    // a newer manifest of a live process (the test runner's parent) with no socket behind it
+    const ghost = process.ppid
+    await writeEndpointManifest(app.dir, {
+      kind: 'web',
+      pid: ghost,
+      startedAt: Date.now() + 1000,
+      label: 'Ghost',
+    })
+    const r = await run(['live', 'tabs', '--json'], { env: app.env })
+    expect(r.code, r.stdout).toBe(0)
+    expect(existsSync(join(app.dir, `web-${ghost}.json`))).toBe(false)
+  })
+})
+
+describe('MCP live tools', () => {
+  it('MCP live tools connect on request and mirror the live catalog', async () => {
+    app = await startFakeApp()
+    const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
+    const server = await createMcpServer(ctx, { compactSchemas: true })
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    await server.connect(serverSide)
+    const client = new Client({ name: 'claude-code', version: '9' })
+    let changed = 0
+    client.setNotificationHandler(ToolListChangedNotificationSchema, () => {
+      changed++
+    })
+    await client.connect(clientSide)
+    try {
+      const before = (await client.listTools()).tools.map((t) => t.name)
+      expect(before).toContain('live_pages')
+      expect(before).toContain('live_connect')
+      expect(before.filter((n) => n.startsWith('live_'))).toHaveLength(2)
+
+      const pages = await client.callTool({ name: 'live_pages', arguments: {} })
+      expect(JSON.parse((pages.content as any)[0].text)).toMatchObject({
+        endpoints: [{ kind: 'desktop', pages: [{ pageId: 'p1' }] }],
+        connected: null,
+      })
+      expect(app.hellos).toEqual([])
+
+      const connected = await client.callTool({ name: 'live_connect', arguments: {} })
+      expect(JSON.parse((connected.content as any)[0].text)).toMatchObject({
+        app: { kind: 'desktop', controlVersion: 1 },
+        pageId: 'p1',
+        tools: FAKE_TOOLS.map((t) => `live_${t.name}`),
+      })
+      expect(app.hellos).toEqual(['claude-code'])
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(changed).toBeGreaterThan(0)
+
+      const tools = new Map((await client.listTools()).tools.map((t) => [t.name, t]))
+      const { $schema: _draft, ...tabs } = tools.get('live_tabs_list')!.inputSchema as any
+      expect(tabs).toEqual(FAKE_TOOLS[0]!.inputSchema)
+      expect(tools.get('live_tabs_list')!.annotations?.readOnlyHint).toBe(true)
+      const save = tools.get('live_document_save')!.inputSchema as any
+      expect(Object.keys(save.properties).sort()).toEqual(['path', 'tabId'])
+      expect(save.required).toEqual(['path'])
+      const open = tools.get('live_file_open')!.inputSchema as any
+      expect(Object.keys(open.properties).sort()).toEqual(['activate', 'path', 'recentId'])
+
+      // save with the active tab pinned first
+      const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
+      const saved = await client.callTool({ name: 'live_document_save', arguments: { path: out } })
+      expect(saved.isError).toBeFalsy()
+      expect(readFileSync(out)).toEqual(DOCX_BYTES)
+      expect(app.calls.map((c) => c.tool)).toEqual([
+        'tabs_list',
+        'document_save',
+        'document_mark_saved',
+      ])
+      expect(app.calls[2]!.input).toEqual({ tabId: 't1', name: 'Saved.docx', revision: 'rev-1' })
+
+      const refused = await client.callTool({
+        name: 'live_tab_execute',
+        arguments: { tabId: 't1', tool: 'x', input: {} },
+      })
+      expect(refused.isError).toBeFalsy()
+      app.answer = () => ({ ok: false, code: 'forbidden', message: 'No.' })
+      const denied = await client.callTool({ name: 'live_tabs_list', arguments: {} })
+      expect(denied.isError).toBe(true)
+      expect(JSON.parse((denied.content as any)[0].text)).toEqual({
+        code: 'forbidden',
+        message: 'No.',
+      })
+
+      // the tab closes: the next live call connects again (asking the user again)
+      app.closeTab()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      app.answer = () => ({ ok: true, value: { active: 't1', tabs: [] } })
+      const again = await client.callTool({ name: 'live_tabs_list', arguments: {} })
+      expect(again.isError).toBeFalsy()
+      expect(app.hellos).toEqual(['claude-code', 'claude-code'])
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
+  })
+})

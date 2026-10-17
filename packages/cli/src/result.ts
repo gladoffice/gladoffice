@@ -33,6 +33,8 @@ export type ErrorReason =
   | 'output_exists'
   | 'outside_allowed_roots'
   | 'conversion_failed'
+  | 'live_unavailable'
+  | 'live_refused'
   | 'invalid_usage'
 
 export interface ErrorHints {

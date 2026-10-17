@@ -9,6 +9,7 @@ import type { OpFailure } from '../op-errors'
 import type { CommandRegistry } from '../registry'
 import type { JsonOk } from '../result'
 import { DECK_TOOLS, runDeckTool } from './deck'
+import { registerLiveTools } from './live'
 import { loadTypedSchemas, type TypedSchemas } from './op-schemas'
 import { attachOutputs, defaultOut, materializeInputs, urlErrorOutcome } from './remote'
 import {
@@ -143,6 +144,9 @@ export async function createMcpServer(
         toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), { ctx }),
     )
   }
+
+  // the live app is on this computer: not for a remote client
+  if (!remote) registerLiveTools(server, { cwd: ctx.cwd, env: ctx.env })
 
   for (const g of GUIDES) {
     server.registerResource(

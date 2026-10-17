@@ -326,6 +326,7 @@
       "devDependencies": {
         "@embedpdf/pdfium": "*",
         "@gladoffice/artboard": "*",
+        "@gladoffice/bridge-protocol": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/markdown-docx": "*",
