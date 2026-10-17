@@ -312,12 +312,17 @@ import {
 } from './ribbon-actions'
 import {
   handleApplyHeaderFooter as handleApplyHeaderFooterImpl,
+  activeSheetPdfRequest,
   handleExportPdf as handleExportPdfImpl,
   handlePageLayoutCommand as handlePageLayoutCommandImpl,
   handlePrint as handlePrintImpl,
   type PageLayoutContext,
 } from './page-layout-actions'
-import { handleExportCsv as handleExportCsvImpl, type CsvExportContext } from './csv-export'
+import {
+  activeSheetCsvRequest,
+  handleExportCsv as handleExportCsvImpl,
+  type CsvExportContext,
+} from './csv-export'
 import { effectivePageBreaks, installPageBreakPreview } from './page-break-preview'
 import { mapProtectedRanges } from './protected-ranges'
 import { handleSave as handleSaveImpl, type SaveContext } from './save-actions'
@@ -2655,7 +2660,8 @@ export function App({
     }
   }
 
-  function handleUndo(steps?: number): void {
+  /// QAT Undo, also the workspace control's (EditorHandle.undo): true when a step was undone.
+  async function handleUndo(steps?: number): Promise<boolean> {
     const count =
       typeof steps === 'number' && Number.isFinite(steps) ? Math.max(1, Math.floor(steps)) : 1
     // Mirror ⌘Z: interactive grid edits live on Univer's undo stack even in a
@@ -2663,11 +2669,10 @@ export function App({
     // revision history (AI plan applies) is the fallback once it is empty.
     if (lazyWorkbookRef.current || univerHist.canUndo) {
       const api = univerRef.current?.univerAPI
-      if (!api) return
-      void (async () => {
-        for (let step = 0; step < count; step += 1) await api.undo()
-      })()
-      return
+      if (!api) return false
+      let undone = false
+      for (let step = 0; step < count; step += 1) undone = (await api.undo()) || undone
+      return undone
     }
     try {
       let receipt = adapterRef.current.undo()
@@ -2683,15 +2688,17 @@ export function App({
       queueDemoVisualInstallForActiveSheet()
       setRevision(receipt.revision)
       setMessage(t('appUndoCommitted', { revision: receipt.revision }))
+      return true
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appUndoFailed'))
+      return false
     }
   }
 
   /// QAT Redo: workbook history via Univer, same path as the app menu's ⇧⌘Z
   /// (the demo adapter has no redo, matching the menu's behavior).
-  function handleRedo(): void {
-    void univerRef.current?.univerAPI.redo()
+  async function handleRedo(): Promise<boolean> {
+    return (await univerRef.current?.univerAPI.redo()) === true
   }
 
   function disposePageBreakLayers(sheetId: string): void {
@@ -3574,6 +3581,8 @@ export function App({
     saveAs: () => void handleSave('save-as'),
     undo: () => handleUndo(),
     redo: handleRedo,
+    pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
+    csvExportRequest: () => activeSheetCsvRequest(csvExportContext()),
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
     // The ribbon AI assistant opens the shell's agent dock with the selection.

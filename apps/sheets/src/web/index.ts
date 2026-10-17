@@ -13,6 +13,7 @@ import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
 import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
 import { installEditorFocusGuard } from './editor-focus-guard'
+import { sheetsControlHooks } from './control-hooks'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
@@ -75,6 +76,7 @@ export async function mountEditor(
       }),
     }),
   )
+  let disposed = false
   return {
     ...(agentBinding ? { agent: agentBinding.surface } : {}),
     ...(agentBinding
@@ -86,8 +88,15 @@ export async function mountEditor(
       : {}),
     save: bridge.save,
     saveFormats: bridge.saveFormats,
+    // the workspace control's history and exports, as the QAT and File › Export run them
+    ...sheetsControlHooks(
+      () => frame.chrome.actions,
+      bridge,
+      () => disposed,
+    ),
     focus: () => window.focus(),
     dispose: () => {
+      disposed = true
       agentBinding?.dispose()
       stopLang()
       root.unmount()
