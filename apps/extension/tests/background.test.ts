@@ -258,6 +258,19 @@ describe('the native port', () => {
     expect(bg.natives).toHaveLength(2)
   })
 
+  it('opening the popup reaches a missing host again, for the open tabs', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.close('Specified native messaging host not found.')
+    void page
+    // the user installs the host, then opens the popup
+    const popup = bg.openPopup()
+    expect(bg.natives).toHaveLength(2)
+    vi.advanceTimersByTime(SETTLE_MS)
+    expect(bg.natives[1]!.disconnected).toBe(false)
+    expect(lastStatus(popup).host).toBe('connected')
+  })
+
   it('probes the host for the popup without a tab and lets it go', () => {
     const bg = setup()
     const popup = bg.openPopup()

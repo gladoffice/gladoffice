@@ -161,8 +161,7 @@ export function createBackground(api: BackgroundApi) {
           },
           ...(msg.session ? { session: msg.session } : {}),
         })
-        if (msg.type === 'result') send(native, failed, false)
-        else toNative(failed)
+        toNative(failed)
       }
       return
     }
@@ -254,7 +253,11 @@ export function createBackground(api: BackgroundApi) {
 
   /** Reach the host again now, after a focus or the popup's request; not too often. */
   function retryNow() {
-    if (native || Date.now() - lastAttempt < EVENT_RETRY_MS) return
+    if (Date.now() - lastAttempt >= EVENT_RETRY_MS) reach()
+  }
+  /** Open the native port for the tabs, or without any, probe whether it is installed. */
+  function reach() {
+    if (native) return
     if (readyPages().length > 0) openNative()
     else probeHost()
   }
@@ -438,13 +441,11 @@ export function createBackground(api: BackgroundApi) {
       popups.add(port)
       port.onDisconnect.addListener(() => popups.delete(port))
       port.onMessage.addListener((value) => {
-        if ((value as { retry?: unknown } | null)?.retry === true) {
-          lastAttempt = -Infinity
-          retryNow()
-        }
+        if ((value as { retry?: unknown } | null)?.retry === true) reach()
       })
       post(port, status())
-      if (!native && host !== 'installed') probeHost()
+      // opening the popup is a retry (the user may just have installed the host)
+      if (host !== 'installed' || readyPages().length > 0) reach()
       return
     }
     const tabId = port.sender?.tab?.id
