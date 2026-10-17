@@ -56,7 +56,10 @@ export interface ControlRecentFile {
 }
 export interface ControlTemplate {
   id: string
+  /** name, description and tags in the UI language where the template has them */
   name: string
+  description?: string
+  tags: string[]
   category: string
   width: number
   height: number
@@ -241,7 +244,7 @@ const TOOLS: ToolSpec[] = [
     name: 'templates_search',
     effect: 'read',
     description:
-      'Find design templates (presentations, posters, social posts, websites, apps) by words in their id or category (such as poster, presentation, resume, menu).',
+      "Find design templates (presentations, posters, social posts, websites, apps, resumes, menus…) as Home's template search does: words of their names, descriptions, tags and categories, in any language. Without a query, the first templates of the catalog.",
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       limit,
