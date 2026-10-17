@@ -144,7 +144,9 @@ const SELECTION_EDITS = [
  * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
  * deleting pages, redaction, flattening a form and compression.
  */
-const DESTRUCTIVE: Record<string, (input: Record<string, unknown>) => DestructiveNotice | null> = {
+const DESTRUCTIVE: Partial<
+  Record<string, (input: Record<string, unknown>) => DestructiveNotice | null>
+> = {
   pdf_pages_delete: (input) =>
     Array.isArray(input.pages) ? { kind: 'delete-pages', count: new Set(input.pages).size } : null,
   pdf_redact_text: () => ({ kind: 'redact' }),

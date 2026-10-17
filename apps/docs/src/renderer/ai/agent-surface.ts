@@ -130,9 +130,8 @@ const LARGE_BLOCKS = 10
  * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
  * deleting many blocks, and rewriting the whole document.
  */
-const DESTRUCTIVE: Record<
-  string,
-  (input: Record<string, unknown>, editor: Editor) => DestructiveNotice | null
+const DESTRUCTIVE: Partial<
+  Record<string, (input: Record<string, unknown>, editor: Editor) => DestructiveNotice | null>
 > = {
   apply_ops(input, editor) {
     const count = deletedBlockCount(editor, input.ops)
