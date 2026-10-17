@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Yêu cầu ra quyết định sẽ được gửi đến openrouter.ai bằng khóa này, chỉ khi một bước cần ra quyết định. Khóa tuân theo cài đặt Ghi nhớ ở trên.',
   error_decisionsKey: 'Hãy nhập khóa API OpenRouter của bạn cho Jev.',
+  instructionsTitle: 'Hướng dẫn',
+  instructionsNote:
+    'Hướng dẫn cố định mà AI tuân theo trong một trình chỉnh sửa, như định dạng số hoặc quy tắc thương hiệu. Chúng được lưu trong trình duyệt này và gửi kèm mọi yêu cầu từ trình chỉnh sửa đó.',
+  instructionsEditor: 'Trình chỉnh sửa',
+  instructionsText: 'Hướng dẫn cho trình chỉnh sửa này',
+  instructionsPlaceholder: 'Ví dụ: dùng ngày theo ISO và hai chữ số thập phân.',
+  saveInstructions: 'Lưu hướng dẫn',
+  instructionsSaved: 'Đã lưu trong trình duyệt này.',
+  instructionsFailed: 'Không thể lưu hướng dẫn.',
+  editor_docs: 'Tài liệu',
+  editor_sheets: 'Bảng tính',
+  editor_slides: 'Bản trình bày',
+  editor_pdf: 'PDF',
+  editor_design: 'Thiết kế, trang web và ứng dụng',
+  editor_code: 'Mã và văn bản',
   error_decisionsKeyRejected:
     'OpenRouter đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
 } satisfies AiPanelStrings

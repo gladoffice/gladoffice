@@ -55,6 +55,21 @@ export default {
   help_jev:
     'تُرسَل طلبات اتخاذ القرارات عندئذٍ إلى openrouter.ai باستخدام هذا المفتاح، فقط عندما تتطلب خطوة اتخاذ قرار. يخضع المفتاح لإعداد تذكّر المفتاح أعلاه.',
   error_decisionsKey: 'أدخل مفتاح API الخاص بك لدى OpenRouter لاستخدام Jev.',
+  instructionsTitle: 'التعليمات',
+  instructionsNote:
+    'تعليمات دائمة يتبعها الذكاء الاصطناعي في محرر واحد، مثل تنسيقات الأرقام أو قواعد العلامة التجارية. تُخزَّن في هذا المتصفح وتُرسل مع كل طلب من ذلك المحرر.',
+  instructionsEditor: 'المحرر',
+  instructionsText: 'تعليمات هذا المحرر',
+  instructionsPlaceholder: 'على سبيل المثال: استخدم تواريخ ISO ومنزلتين عشريتين.',
+  saveInstructions: 'حفظ التعليمات',
+  instructionsSaved: 'تم الحفظ في هذا المتصفح.',
+  instructionsFailed: 'تعذّر حفظ التعليمات.',
+  editor_docs: 'المستندات',
+  editor_sheets: 'جداول البيانات',
+  editor_slides: 'العروض التقديمية',
+  editor_pdf: 'PDF',
+  editor_design: 'التصاميم والمواقع والتطبيقات',
+  editor_code: 'الكود والنص',
   error_decisionsKeyRejected:
     'رفض OpenRouter المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
 } satisfies AiPanelStrings

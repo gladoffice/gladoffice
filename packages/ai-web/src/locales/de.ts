@@ -57,6 +57,21 @@ export default {
   help_jev:
     'Entscheidungsanfragen gehen dann mit diesem Schlüssel an openrouter.ai, nur wenn ein Schritt eine Entscheidung benötigt. Die Option zum Merken des Schlüssels oben gilt auch für diesen Schlüssel.',
   error_decisionsKey: 'Geben Sie Ihren OpenRouter-API-Schlüssel für Jev ein.',
+  instructionsTitle: 'Anweisungen',
+  instructionsNote:
+    'Dauerhafte Anweisungen, denen die KI in einem Editor folgt, etwa Zahlenformate oder Markenregeln. Sie werden in diesem Browser gespeichert und mit jeder Anfrage aus diesem Editor gesendet.',
+  instructionsEditor: 'Editor',
+  instructionsText: 'Anweisungen für diesen Editor',
+  instructionsPlaceholder: 'Zum Beispiel: ISO-Datumsangaben und zwei Dezimalstellen verwenden.',
+  saveInstructions: 'Anweisungen speichern',
+  instructionsSaved: 'In diesem Browser gespeichert.',
+  instructionsFailed: 'Die Anweisungen konnten nicht gespeichert werden.',
+  editor_docs: 'Dokumente',
+  editor_sheets: 'Tabellen',
+  editor_slides: 'Präsentationen',
+  editor_pdf: 'PDF',
+  editor_design: 'Designs, Websites und Apps',
+  editor_code: 'Code und Text',
   error_decisionsKeyRejected:
     'OpenRouter hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
 } satisfies AiPanelStrings

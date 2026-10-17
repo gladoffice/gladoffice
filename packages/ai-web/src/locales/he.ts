@@ -54,6 +54,21 @@ export default {
   help_jev:
     'בקשות לקבלת החלטות יישלחו אז אל openrouter.ai עם המפתח הזה, רק כששלב דורש החלטה. המפתח נשמר בהתאם להגדרת זכירת המפתח שלמעלה.',
   error_decisionsKey: 'יש להזין את מפתח ה-API שלך ב-OpenRouter לשימוש ב-Jev.',
+  instructionsTitle: 'הוראות',
+  instructionsNote:
+    'הוראות קבועות שה-AI ממלא בעורך אחד, כמו תבניות מספרים או כללי מותג. הן נשמרות בדפדפן הזה ונשלחות עם כל בקשה מהעורך הזה.',
+  instructionsEditor: 'עורך',
+  instructionsText: 'הוראות לעורך הזה',
+  instructionsPlaceholder: 'לדוגמה: להשתמש בתאריכי ISO ובשתי ספרות אחרי הנקודה העשרונית.',
+  saveInstructions: 'שמירת ההוראות',
+  instructionsSaved: 'נשמר בדפדפן הזה.',
+  instructionsFailed: 'לא ניתן היה לשמור את ההוראות.',
+  editor_docs: 'מסמכים',
+  editor_sheets: 'גיליונות אלקטרוניים',
+  editor_slides: 'מצגות',
+  editor_pdf: 'PDF',
+  editor_design: 'עיצובים, אתרים ואפליקציות',
+  editor_code: 'קוד וטקסט',
   error_decisionsKeyRejected:
     'OpenRouter דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
 } satisfies AiPanelStrings
