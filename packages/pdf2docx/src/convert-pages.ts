@@ -14,6 +14,7 @@ import { classifyPages, type DocMeta } from './analyze/canvas'
 import { detectFurniture, type FurnitureHf } from './analyze/furniture'
 import type { ListSeq } from './analyze/lists'
 import type { ExtractedPage } from './extract'
+import { encodeRgbaPng } from './extract/png'
 import type { IrPage, PageBlock, PageRender, TextBlock } from './ir'
 import { coverageRatio, type Rect } from './geometry'
 import { rebuildDocx, type GeometryOptions } from './rebuild'
@@ -527,15 +528,55 @@ export interface ExtractedConvertResult {
   pageResults: PageResult[]
 }
 
+export interface PageColorOptions {
+  /**
+   * each page's colour as a full-page picture behind everything instead of the
+   * document's page colour (w:background), default off. A document with a page
+   * colour makes Word lay out an extra empty paragraph after the header, which
+   * pushes the body below a top margin smaller than that line (Design pages
+   * often have one), and Word prints no page colour by default.
+   */
+  pageColorAsPicture?: boolean
+}
+
+/** a page's colour → its background picture (a page with a picture already keeps that) */
+function pinPageColor(page: IrPage): void {
+  if (page.bgColor === undefined) return
+  if (page.bgRender === undefined && page.render === undefined) {
+    page.bgRender = solidRender(page.bgColor)
+  }
+  delete page.bgColor
+}
+
+/** a small opaque picture of one RRGGBB colour; the rebuild stretches it over the page */
+function solidRender(hex: string): PageRender {
+  const side = 8
+  const rgba = new Uint8Array(side * side * 4)
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  for (let i = 0; i < rgba.length; i += 4) {
+    rgba[i] = r!
+    rgba[i + 1] = g!
+    rgba[i + 2] = b!
+    rgba[i + 3] = 255
+  }
+  return {
+    data: encodeRgbaPng(rgba, side, side),
+    mime: 'image/png',
+    pixelWidth: side,
+    pixelHeight: side,
+  }
+}
+
 /**
  * Pages extracted by another source than PDFium (the Design editor's rendered
  * pages) → .docx bytes, through the same analysis and rebuild as a PDF.
  */
 export async function convertExtractedPagesToDocx(
   pages: ExtractedPage[],
-  opts: PageAnalysisOptions & GeometryOptions = {},
+  opts: PageAnalysisOptions & GeometryOptions & PageColorOptions = {},
 ): Promise<ExtractedConvertResult> {
   const { irPages, warnings, pageResults, furnitureHf } = analyzeExtractedPages(pages, opts)
+  if (opts.pageColorAsPicture) for (const page of irPages) pinPageColor(page)
   const docx = await rebuildDocx(irPages, {
     furnitureHf,
     behindFloatMargins: opts.behindFloatMargins,

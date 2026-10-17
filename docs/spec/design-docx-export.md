@@ -49,11 +49,11 @@ Design pages are CSS px at 96 dpi: 1 px = 0.75 pt. An 816 × 1056 px page is Let
 | Design                                                                                      | Read as                                                             | Word result (pdf2docx decides)                                    |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Text (upright, no warp, horizontal)                                                         | one character per grapheme from the DOM                             | paragraphs, lists, tables of text, runs with family, size, colour |
-| Rectangle shape, solid fill, upright, no effects                                            | filled path (its outline as a stroke)                               | page colour, cell shading, card text box, panel behind the text   |
+| Rectangle shape, solid fill, upright, no effects                                            | filled path (its outline as a stroke)                               | page picture, cell shading, card text box, panel behind the text  |
 | Rule (a line, or a rectangle at most 4 px across) next to text it spans, or between columns | stroked path                                                        | paragraph border or table rule that travels with the text         |
 | Rule away from text (page frames, writing lines, spines)                                    | the rendered element captured                                       | floating picture behind the text, where the design put it         |
 | Outline-only rectangle (frames, check boxes)                                                | the rendered element captured                                       | floating picture behind the text                                  |
-| Page background, solid                                                                      | page-covering filled path                                           | page colour (`w:background`) or a full-page panel                 |
+| Page background, solid                                                                      | page-covering filled path                                           | full-page picture of the colour behind the text                   |
 | Picture                                                                                     | the rendered element captured (crop, filters, masks)                | inline or floating picture                                        |
 | Anything else: other shapes, gradients, icons, effects, charts                              | the rendered element captured                                       | floating picture behind the text                                  |
 | Table                                                                                       | its cells' characters, plus the table captured with its text hidden | text over a picture of the grid (untested)                        |
@@ -76,6 +76,11 @@ sets none of them, so PDF conversion is unchanged:
 - `graphicsGuard: false`: the graphics-loss guard degrades a page to a bitmap when its
   painted area is mostly lost. Here every path is mapped and everything else is already
   a picture, so the guard would only misfire on pages coloured edge to edge.
+- `pageColorAsPicture: true`: a page's colour becomes a full-page picture behind the
+  text, never the document's page colour (`w:background`). A document with a page colour
+  makes Word lay out an extra empty paragraph after the header; under the small top
+  margins of Design pages it pushes the whole body down (GladOffice Docs does the same,
+  so a two-page brief came out as four). Word also prints no page colour by default.
 - `behindFloatMargins: false`: pictures pinned behind the text leave the horizontal page
   margins to the text, or a photo bleeding off the page would pull the text column to the
   paper's edge.

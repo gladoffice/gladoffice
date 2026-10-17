@@ -77,6 +77,8 @@ export async function exportDocx(
       graphicsGuard: false,
       // a photo bleeding off the page must not pull the text column to the paper's edge
       behindFloatMargins: false,
+      // Word's page colour pushes the body below a small top margin and does not print
+      pageColorAsPicture: true,
     })
   } finally {
     if (shim) delete scope.process

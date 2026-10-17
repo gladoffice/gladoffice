@@ -125,4 +125,42 @@ describe('convertExtractedPagesToDocx', () => {
     expect(kept.pageResults[0]?.status).toBe('ok')
     expect(kept.irPages[0]?.bgColor).toBe('233D48')
   })
+
+  it('writes the page colour as a picture behind the page when asked', async () => {
+    const coloured = (): ExtractedPage => {
+      const page = syntheticPage()
+      page.paths.push({
+        ...page.paths[0]!,
+        subpaths: [
+          {
+            points: [
+              { x: 0, y: 0 },
+              { x: 612, y: 0 },
+              { x: 612, y: 792 },
+              { x: 0, y: 792 },
+            ],
+            closed: true,
+            hasCurves: false,
+          },
+        ],
+        fillColor: '9E3E27',
+        z: -1,
+      })
+      return page
+    }
+    const documentXml = async (docx: Uint8Array) =>
+      (await JSZip.loadAsync(docx)).file('word/document.xml')!.async('string')
+    const asColour = await convertExtractedPagesToDocx([coloured()], { graphicsGuard: false })
+    expect(await documentXml(asColour.docx)).toContain('<w:background w:color="9E3E27"')
+    const asPicture = await convertExtractedPagesToDocx([coloured()], {
+      graphicsGuard: false,
+      pageColorAsPicture: true,
+    })
+    const xml = await documentXml(asPicture.docx)
+    expect(xml).not.toContain('<w:background')
+    // a behind-the-text picture pinned to the page's corner, the page's size
+    expect(xml).toMatch(
+      /<wp:anchor [^>]*behindDoc="1"[^>]*>.*?<wp:positionH relativeFrom="page"><wp:posOffset>0<\/wp:posOffset>.*?<wp:extent cx="7772400" cy="10058400"\/>/s,
+    )
+  })
 })

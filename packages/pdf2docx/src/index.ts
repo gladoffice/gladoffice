@@ -32,6 +32,7 @@ export {
   convertExtractedPagesToDocx,
   type ExtractedConvertResult,
   type PageAnalysisOptions,
+  type PageColorOptions,
 } from './convert-pages'
 export type { OcrEngine, OcrLine, OcrChar } from './ocr'
 export { convertPdfToPptx, type ConvertPptxResult } from './rebuild-pptx'
