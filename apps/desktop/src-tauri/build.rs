@@ -1,4 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
+/// The app's own commands. Listing them makes Tauri check each one against the
+/// capabilities (capabilities/default.json): only the main window, with the app's own
+/// content, may call them.
+pub const COMMANDS: &[&str] = &[
+    "get_launch_files",
+    "pick_open_files",
+    "pick_save_file",
+    "read_file",
+    "write_file",
+    "bridge_receive",
+    "bridge_send",
+    "keychain_get",
+    "keychain_set",
+    "keychain_delete",
+    "ai_fetch",
+    "ai_fetch_read",
+    "ai_fetch_cancel",
+];
+
 fn main() {
-    tauri_build::build()
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
+    )
+    .expect("failed to run tauri-build");
 }

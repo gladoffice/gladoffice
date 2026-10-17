@@ -1,7 +1,23 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window: the app's own file commands, which run the native dialogs",
+  "description": "The main window with the app's own content: its file commands (which run the native dialogs), the bridge endpoint, the keychain entries for remembered AI settings and the AI requests",
   "windows": ["main"],
-  "permissions": ["core:default", "window-state:default"]
+  "permissions": [
+    "core:default",
+    "window-state:default",
+    "allow-get-launch-files",
+    "allow-pick-open-files",
+    "allow-pick-save-file",
+    "allow-read-file",
+    "allow-write-file",
+    "allow-bridge-receive",
+    "allow-bridge-send",
+    "allow-keychain-get",
+    "allow-keychain-set",
+    "allow-keychain-delete",
+    "allow-ai-fetch",
+    "allow-ai-fetch-read",
+    "allow-ai-fetch-cancel"
+  ]
 }
