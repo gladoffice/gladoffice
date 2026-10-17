@@ -1137,6 +1137,30 @@ const setThemeSchema = z.object({
   fonts: themeIdSchema.optional(),
 })
 
+// Formulas › Calculation Options: automatic, or manual (formulas recalculate
+// only on calculate). Editor state for this session, not saved in the file.
+const setCalculationModeSchema = z.object({
+  op: z.literal('set_calculation_mode'),
+  mode: z.enum(['automatic', 'manual']),
+})
+
+// Formulas › Calculate Now (the whole workbook), or Calculate Sheet with sheetId.
+const calculateSchema = z.object({
+  op: z.literal('calculate'),
+  sheetId: z.string().min(1).optional(),
+})
+
+// Data › What-If Analysis › Goal Seek: changes byCell (a number or empty)
+// until the formula in setCell reaches toValue (within 0.001, at most 100
+// steps); without a solution byCell keeps its value.
+const goalSeekSchema = z.object({
+  op: z.literal('goal_seek'),
+  sheetId: z.string().min(1),
+  setCell: cellAddressSchema,
+  toValue: z.number().finite(),
+  byCell: cellAddressSchema,
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1205,6 +1229,9 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   applyCellStyleSchema,
   setTabColorSchema,
   setThemeSchema,
+  setCalculationModeSchema,
+  calculateSchema,
+  goalSeekSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1341,6 +1368,8 @@ export type LayoutOperation =
   | z.infer<typeof setAllowEditRangesSchema>
   | z.infer<typeof setTabColorSchema>
   | z.infer<typeof setThemeSchema>
+  | z.infer<typeof setCalculationModeSchema>
+  | z.infer<typeof calculateSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1350,6 +1379,7 @@ export type ConvertToValuesOperation = z.infer<typeof convertToValuesSchema>
 export type SortRangeOperation = z.infer<typeof sortRangeSchema>
 export type RemoveDuplicatesOperation = z.infer<typeof removeDuplicatesSchema>
 export type TextToColumnsOperation = z.infer<typeof textToColumnsSchema>
+export type GoalSeekOperation = z.infer<typeof goalSeekSchema>
 export type CellContentOperation = SetCellOperation | SetFormulaOperation | ClearCellOperation
 /** what range ops expand into; the only shapes executors have to handle.
  * fill_range, copy_range, convert_to_values, and large clear_range /
@@ -1367,6 +1397,7 @@ export type PrimitiveOperation =
   | SortRangeOperation
   | RemoveDuplicatesOperation
   | TextToColumnsOperation
+  | GoalSeekOperation
   | LayoutOperation
   | StructuralOperation
   | z.infer<typeof renameSheetSchema>
@@ -1426,6 +1457,8 @@ const LAYOUT_OPS = new Set([
   'set_allow_edit_ranges',
   'set_tab_color',
   'set_theme',
+  'set_calculation_mode',
+  'calculate',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -1445,6 +1478,7 @@ const CELL_CONTENT_OPS = new Set([
   'remove_duplicates',
   'text_to_columns',
   'apply_cell_style',
+  'goal_seek',
   ...LAYOUT_OPS,
 ])
 
@@ -1762,6 +1796,10 @@ export function removeDuplicatesOpLabel(op: RemoveDuplicatesOperation): string {
   return `Remove duplicate rows in ${op.range}${columns}${op.hasHeader ? ' (header kept)' : ''}`
 }
 
+export function goalSeekOpLabel(op: GoalSeekOperation): string {
+  return `Goal seek ${op.setCell} = ${op.toValue} by changing ${op.byCell}`
+}
+
 export function textToColumnsOpLabel(op: TextToColumnsOperation): string {
   const at = op.delimiter === 'custom' ? `"${op.custom ?? ''}"` : op.delimiter
   return `Split ${op.range} into columns at ${at}`
@@ -2070,6 +2108,11 @@ export function expandToPrimitiveOps(
           format: { ...format },
         })
       }
+    } else if (operation.op === 'goal_seek') {
+      if (operation.setCell === operation.byCell) {
+        throw new Error('goal_seek setCell and byCell must be different cells.')
+      }
+      expanded.push(operation)
     } else if (operation.op === 'set_theme') {
       if (!operation.theme && !operation.colors && !operation.fonts) {
         throw new Error('set_theme needs theme, colors or fonts.')
@@ -2314,6 +2357,10 @@ export function layoutOpLabel(op: LayoutOperation): string {
           : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
       return `${outlineActionLabel(op.action)} ${span}`
     }
+    case 'set_calculation_mode':
+      return `Calculation ${op.mode}`
+    case 'calculate':
+      return op.sheetId === undefined ? 'Calculate now' : `Calculate sheet ${op.sheetId}`
     case 'set_theme':
       return `Theme ${[
         op.theme && `preset ${op.theme}`,

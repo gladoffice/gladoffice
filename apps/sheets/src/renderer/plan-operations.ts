@@ -556,6 +556,7 @@ export function proposeOperations(
           }
           continue
         }
+        if (operation.op === 'goal_seek') continue
         if (
           operation.op === 'rename_sheet' ||
           operation.op === 'format_range' ||
@@ -959,7 +960,8 @@ export function lazyGateFailure(
     (operation.op === 'text_to_columns' ||
       operation.op === 'insert_cells' ||
       operation.op === 'delete_cells' ||
-      operation.op === 'subtotal') &&
+      operation.op === 'subtotal' ||
+      operation.op === 'goal_seek') &&
     !isAddedSheet &&
     (!state.formulaMode || !state.flags.preloadComplete)
   ) {

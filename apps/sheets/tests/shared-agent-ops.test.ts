@@ -7,6 +7,8 @@ import type { ICommandService } from '@univerjs/core'
 import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
+import { isManualCalculation } from '../src/renderer/calc-options'
+import { FFormula } from '@univerjs/engine-formula/facade'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -690,5 +692,66 @@ describe('set_theme', () => {
     const noTheme = value(await f.execute(run([{ op: 'set_theme', fonts: 'georgia' }])))
     expect(noTheme.isError).toBe(true)
     expect(noTheme.output).toContain('no theme part')
+  })
+})
+
+describe('set_calculation_mode, calculate and goal_seek', () => {
+  /** The fixture's facade stub plus the formula facade the calculation commands use. */
+  const calcFixture = () => {
+    const f = fixture()
+    const formula = f.runtime.univer.__getInjector().createInstance(FFormula)
+    Object.assign(f.runtime.univerAPI, { getFormula: () => formula })
+    return f
+  }
+  it('manual mode holds results until calculate, and undo returns to automatic', async () => {
+    const f = calcFixture()
+    const data = f.workbook.getSheetBySheetId('data')!
+    const total = f.workbook.getSheetBySheetId('total')!
+    await vi.waitFor(() => expect(total.getRange('A1').getValue()).toBe(4))
+    await f.begin()
+    value(await f.execute(run([{ op: 'set_calculation_mode', mode: 'manual' }])))
+    expect(isManualCalculation(f.runtime)).toBe(true)
+    data.getRange('A1').setValue(5)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(total.getRange('A1').getValue()).toBe(4)
+    value(await f.execute(run([{ op: 'calculate' }])))
+    await vi.waitFor(() => expect(total.getRange('A1').getValue()).toBe(10))
+    await f.end()
+    // the manual edit is newer than the run: undo it first, then the run
+    await f.runtime.univerAPI.undo()
+    expect(await f.undo()).toBe('undone')
+    expect(isManualCalculation(f.runtime)).toBe(false)
+  })
+
+  it('goal_seek solves the input cell through the dialog solver and undoes with the run', async () => {
+    const f = calcFixture()
+    const sheet = f.workbook.getSheetBySheetId('total')!
+    sheet.getRange('B1:B2').setValues([[{ v: 1 }], [{ f: '=B1*2+1' }]])
+    await vi.waitFor(() => expect(sheet.getRange('B2').getValue()).toBe(3))
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'goal_seek', sheetId: 'total', setCell: 'B2', toValue: 11, byCell: 'B1' }]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(result.output).toContain('goal_seek: B2 = 11')
+    expect(sheet.getRange('B1').getValue()).toBeCloseTo(5)
+    expect(journalCell(f, 'total', '0:1')?.value).toBeCloseTo(5)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('B1').getValue()).toBe(1)
+  })
+
+  it('goal_seek needs a formula in setCell', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([{ op: 'goal_seek', sheetId: 'data', setCell: 'C1', toValue: 1, byCell: 'D1' }]),
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('C1 must hold a formula')
   })
 })

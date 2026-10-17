@@ -38,6 +38,13 @@ import { removeDuplicateRows } from './remove-duplicates'
 import { applyOutline, insertSubtotals } from './data-tools-actions'
 import { setAllowEditRanges, setWorkbookStructureLock } from './protection-actions'
 import { applyWorkbookTheme, restyleForTheme } from './page-layout-actions'
+import {
+  calculateNow,
+  calculateSheet,
+  isManualCalculation,
+  setManualCalculation,
+} from './calc-options'
+import { solveGoalSeek, type GoalSeekResult } from './goal-seek'
 import { themeSchemes } from './themes'
 import type { StringKey } from './i18n/locale'
 import { cellsCommandId } from './insert-delete-cells'
@@ -202,6 +209,18 @@ const SUBTOTAL_REFUSALS: Partial<Record<StringKey, string>> = {
   appSelectRangeWithHeader: 'subtotal needs a header row and at least one data row.',
   appRangeNoDataRows: 'subtotal needs a header row and at least one data row.',
   appSubtotalTooManyGroups: 'subtotal makes at most 200 groups — sort or narrow the range first.',
+}
+
+/** Model-facing reasons for the Goal Seek dialog's refusals. */
+function goalSeekReason(error: unknown, op: { setCell: string; byCell: string }): string {
+  const message = error instanceof Error ? error.message : ''
+  if (message === t('appGoalSeekNeedsFormula'))
+    return `goal_seek: ${op.setCell} must hold a formula.`
+  if (message === t('appGoalSeekByCellNotNumber'))
+    return `goal_seek: ${op.byCell} must hold a number or nothing (not a formula or text).`
+  if (message === t('appGoalSeekTargetNotNumber'))
+    return `goal_seek: the formula in ${op.setCell} does not give a number.`
+  return message || 'goal_seek failed.'
 }
 
 /** text_to_columns delimiters as Univer's SplitDelimiterEnum. */
@@ -1667,6 +1686,38 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
     }
+  } else if (op.op === 'set_calculation_mode') {
+    // Formulas › Calculation Options (calc-options.ts): session state, with
+    // an undo step; back to automatic recalculates, as in Excel.
+    const before = isManualCalculation(runtime)
+    const manual = op.mode === 'manual'
+    const apply = (to: boolean) => () => {
+      setManualCalculation(runtime, to)
+      if (!to) calculateNow(runtime)
+    }
+    apply(manual)()
+    if (before !== manual) pushVisualUndo(runtime, { undo: apply(before), redo: apply(manual) })
+  } else if (op.op === 'calculate') {
+    // Formulas › Calculate Now / Calculate Sheet.
+    if (op.sheetId === undefined) calculateNow(runtime)
+    else calculateSheet(runtime, sheetById(op.sheetId))
+  } else if (op.op === 'goal_seek') {
+    // Data › What-If Analysis › Goal Seek (goal-seek.ts): each guess is a
+    // journaled write; inside the batch they are one undo step.
+    let result: GoalSeekResult
+    try {
+      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId))
+    } catch (error) {
+      throw new Error(goalSeekReason(error, op), { cause: error })
+    }
+    if (!result.found) {
+      throw new Error(
+        `goal_seek found no solution: ${op.byCell} = ${result.solution} gives ${result.reached} after ${result.iterations} steps; ${op.byCell} keeps its value.`,
+      )
+    }
+    notices.push(
+      `goal_seek: ${op.setCell} = ${result.reached} with ${op.byCell} = ${result.solution} (${result.iterations} steps)`,
+    )
   } else if (op.op === 'set_theme') {
     // Page Layout › Themes (page-layout-actions.ts), with an undo step that
     // restores the palette, fonts, styles and the journaled scheme.

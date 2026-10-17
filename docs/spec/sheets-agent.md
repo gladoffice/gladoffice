@@ -89,6 +89,12 @@ answer "not available headless … use the GladOffice app".
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
   way.
+- **goal_seek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
+  (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
+  run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
+  its value. **set_calculation_mode** `{mode}` and **calculate** `{sheetId?}` run Formulas ›
+  Calculation Options and Calculate Now / Sheet (`calc-options.ts`); the mode is session state
+  (never saved), and its change now notifies the ribbon's echo. Headless all three are refused.
 - **add_image** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
@@ -149,6 +155,8 @@ editable and the shell host can read run attachments.
 - `applies a theme preset for the save and undoes with the run`
 - `colors the tab, records it for the save and undoes with the run`
 - `colors a sheet tab headless and removes the color`
+- `manual mode holds results until calculate, and undo returns to automatic`
+- `goal_seek solves the input cell through the dialog solver and undoes with the run`
 - `inserts an attached picture through the picture insert and undoes with the run`
 - `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`

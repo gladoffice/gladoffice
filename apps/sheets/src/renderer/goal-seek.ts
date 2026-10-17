@@ -11,7 +11,7 @@ import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { calculateNow, isManualCalculation } from './calc-options'
 import { t } from './i18n/locale'
 import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
-import type { UniverRuntime } from './univer-state'
+import type { UniverRuntime, UniverWorksheet } from './univer-state'
 
 export interface GoalSeekResult {
   readonly found: boolean
@@ -86,8 +86,10 @@ function solverHistory(runtime: UniverRuntime) {
 export async function solveGoalSeek(
   runtime: UniverRuntime,
   input: { readonly setCell: string; readonly toValue: number; readonly byCell: string },
+  /** the sheet both cells are on; the active sheet when omitted (the dialog) */
+  sheet?: UniverWorksheet,
 ): Promise<GoalSeekResult> {
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  const worksheet = sheet ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
   if (!worksheet) throw new Error(t('appNoActiveSheet'))
   const target = parseAddress(input.setCell.toUpperCase())
   const changing = parseAddress(input.byCell.toUpperCase())

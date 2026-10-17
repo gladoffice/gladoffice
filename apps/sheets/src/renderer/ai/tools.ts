@@ -469,7 +469,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'pivot(add_pivot/refresh_pivot) | ' +
       'table(add_table/add_table_row/add_table_column/delete_table_row/delete_table_column/delete_table) | ' +
       'data(set_hyperlink/set_filter/clear_filter/set_filter_criteria/add_conditional_format/' +
-      'clear_conditional_formats/set_data_validation/set_note/add_defined_name/delete_defined_name/remove_duplicates/text_to_columns/subtotal). ' +
+      'clear_conditional_formats/set_data_validation/set_note/add_defined_name/delete_defined_name/remove_duplicates/text_to_columns/subtotal/goal_seek/set_calculation_mode/calculate). ' +
       'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fill_range / copy_range / convert_to_values / clear_range / find_replace / sort_range / format_range, which handle up to 200,000 cells in one op ' +
       '(use fill_range to fill a formula or pattern down a whole column instead of huge set_range batches, ' +

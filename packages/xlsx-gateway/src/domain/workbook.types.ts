@@ -8,6 +8,7 @@ import type {
   CopyRangeOperation,
   FillRangeOperation,
   FindReplaceOperation,
+  GoalSeekOperation,
   LayoutOperation,
   RemoveDuplicatesOperation,
   SortRangeOperation,
@@ -99,6 +100,7 @@ export interface StructuralChange {
     | SortRangeOperation
     | RemoveDuplicatesOperation
     | TextToColumnsOperation
+    | GoalSeekOperation
   readonly label: string
 }
 

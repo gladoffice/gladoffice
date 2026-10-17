@@ -364,6 +364,7 @@ import {
   calculateNow,
   calculateSheet,
   resetCalculationMode,
+  onCalculationModeChange,
   setManualCalculation,
 } from './calc-options'
 import { solveGoalSeek } from './goal-seek'
@@ -908,6 +909,8 @@ export function App({
     // the grid is sized to the data, so a blank sheet stops scrolling a few
     // columns past its last cell; this extends it ahead of the viewport
     const gridGrowthDispose = installGridGrowth(runtime)
+    // the ribbon's Calculation Options echo follows the AI's mode changes too
+    const calcModeDispose = onCalculationModeChange(runtime, setCalcManual)
     // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
     const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
     // a GladOffice font a paste, AI edit or format painter brings in loads too
@@ -2271,6 +2274,7 @@ export function App({
       undoRedoSub.unsubscribe()
       findRevealDispose()
       gridGrowthDispose()
+      calcModeDispose()
       fontRedrawDispose()
       mutationFontsDispose()
       wrapMeasureDisposable.dispose()
@@ -2828,7 +2832,6 @@ export function App({
       if (!runtime) return
       const manual = command === 'calc-mode:manual'
       setManualCalculation(runtime, manual)
-      setCalcManual(manual)
       // Excel recalculates when flipping back to automatic.
       if (!manual) calculateNow(runtime)
       setMessage(t(manual ? 'appCalcManualOn' : 'appCalcAutoOn'))
@@ -3044,7 +3047,6 @@ export function App({
     // Calculation mode is workbook state: the next file starts automatic,
     // in the engine and in the menu alike.
     resetCalculationMode(univerRef.current)
-    setCalcManual(false)
     const previous = lazyWorkbookRef.current
     if (previous) {
       clearLazyState(previous)

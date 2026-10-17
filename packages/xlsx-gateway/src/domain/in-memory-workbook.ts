@@ -280,9 +280,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         }
         continue
       }
-      if (operation.op === 'text_to_columns') {
+      if (operation.op === 'text_to_columns' || operation.op === 'goal_seek') {
         throw new WorkbookConflictError(
-          'text_to_columns needs an imported xlsx file — the demo workbook does not support it.',
+          `${operation.op} needs an imported xlsx file — the demo workbook does not support it.`,
         )
       }
       if (operation.op === 'remove_duplicates') {
