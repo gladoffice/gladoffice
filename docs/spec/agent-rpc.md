@@ -121,8 +121,9 @@ running run; see [workspace-agent-host.md](workspace-agent-host.md)).
 One module in the shell, `apps/web/src/control.ts`, is the only way an AI acts on the
 workspace: tabs, files, saving, history, navigation, and every tab's agent surface. The
 in-app dock calls it today; the browser extension bridge, the CLI's MCP tools and the
-desktop app (wave 2) call exactly the same interface over their own transport, with no
-second catalog anywhere. It is framework-free: the shell gives it a small host
+desktop app ([browser-bridge.md](browser-bridge.md)) call exactly the same interface over
+their own transport, with no second catalog anywhere. It is framework-free: the shell
+gives it a small host
 (`createWorkspaceControlHost` in `apps/web/src/lib/control-host.svelte.ts`) over
 `workspace.svelte.ts`, and its tests use a fake host.
 
@@ -149,8 +150,9 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 - **Callers.** One catalog with two profiles. The `bridge` caller (an outside harness)
   gets every tool and property. The `dock` caller is bound to the tab whose
   conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
-  out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`, the
-  `activate` property of `document_new` and `file_open`, and `deliver: "bytes"`.
+  out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`,
+  `document_mark_saved`, the `activate` property of `document_new` and `file_open`,
+  `file_open`'s `name` and `bytesBase64`, and `deliver: "bytes"`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
   outputs, and the dock cannot close its own tab. A bridge caller's `tabId` defaults
@@ -159,32 +161,38 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 
 ### Tools
 
-| Tool               | Effect | Input                                                     | Result                                                                                                                                                     |
-| ------------------ | ------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tabs_list`        | read   | —                                                         | `{ active, tabs: [{ id, kind, title, dirty, active, named, ready, ai, saveFormats, format? }] }`                                                           |
-| `tab_activate`     | edit   | `{ tabId }`                                               | `{ active }` (bridge only)                                                                                                                                 |
-| `tab_close`        | edit   | `{ tabId, discard? }`                                     | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy |
-| `recent_list`      | read   | `{ query?, limit? }`                                      | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                         |
-| `templates_search` | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, category, width, height, pages }] }`                                                                                            |
-| `document_new`     | edit   | `{ kind, template?, width?, height?, activate? }`         | `{ tabId, kind, title }` once the editor has started                                                                                                       |
-| `file_open`        | edit   | `{ recentId, activate? }`                                 | `{ tabId, kind, title }` once the editor has started                                                                                                       |
-| `document_save`    | edit   | `{ tabId? }`                                              | `{ saved: true, name, method? }` or `{ saved: false }`                                                                                                     |
-| `document_save_as` | edit   | `{ tabId?, format?, deliver? }`                           | as `document_save`; `deliver: "bytes"` returns `{ file }`                                                                                                  |
-| `document_export`  | edit   | `{ tabId?, format?, deliver? }`                           | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                       |
-| `undo`, `redo`     | edit   | `{ tabId? }`                                              | `{ changed }`: false when there was nothing to undo or redo                                                                                                |
-| `navigate`         | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }` | `{ moved }`                                                                                                                                                |
-| `tab_inspect`      | read   | `{ tabId, selectionId? }`                                 | the tab's `AgentContext`                                                                                                                                   |
-| `tab_execute`      | edit   | `{ tabId, tool, input, selectionId? }`                    | the editor's `ToolExecution`                                                                                                                               |
-| `tab_end_run`      | edit   | `{ tabId }`                                               | `{ ended }`                                                                                                                                                |
-| `tab_undo_run`     | edit   | `{ tabId }`                                               | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                             |
+| Tool                  | Effect | Input                                                     | Result                                                                                                                                                     |
+| --------------------- | ------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs_list`           | read   | —                                                         | `{ active, tabs: [{ id, kind, title, dirty, active, named, ready, ai, saveFormats, format? }] }`                                                           |
+| `tab_activate`        | edit   | `{ tabId }`                                               | `{ active }` (bridge only)                                                                                                                                 |
+| `tab_close`           | edit   | `{ tabId, discard? }`                                     | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy |
+| `recent_list`         | read   | `{ query?, limit? }`                                      | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                         |
+| `templates_search`    | read   | `{ query?, limit? }`                                      | `{ templates: [{ id, name, category, width, height, pages }] }`                                                                                            |
+| `document_new`        | edit   | `{ kind, template?, width?, height?, activate? }`         | `{ tabId, kind, title }` once the editor has started                                                                                                       |
+| `file_open`           | edit   | `{ recentId \| name, bytesBase64; activate? }`            | `{ tabId, kind, title }` once the editor has started                                                                                                       |
+| `document_save`       | edit   | `{ tabId?, deliver? }`                                    | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                           |
+| `document_save_as`    | edit   | `{ tabId?, format?, deliver? }`                           | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                    |
+| `document_mark_saved` | edit   | `{ tabId, name, revision }`                               | `{ saved: true, name, dirty }` (bridge only)                                                                                                               |
+| `document_export`     | edit   | `{ tabId?, format?, deliver? }`                           | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                       |
+| `undo`, `redo`        | edit   | `{ tabId? }`                                              | `{ changed }`: false when there was nothing to undo or redo                                                                                                |
+| `navigate`            | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }` | `{ moved }`                                                                                                                                                |
+| `tab_inspect`         | read   | `{ tabId, selectionId? }`                                 | the tab's `AgentContext`                                                                                                                                   |
+| `tab_execute`         | edit   | `{ tabId, tool, input, selectionId? }`                    | the editor's `ToolExecution`                                                                                                                               |
+| `tab_end_run`         | edit   | `{ tabId }`                                               | `{ ended }`                                                                                                                                                |
+| `tab_undo_run`        | edit   | `{ tabId }`                                               | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                             |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
   new design; `template` (an id from `templates_search`, which matches words in the
-  template ids and categories) starts a design from that template. **`file_open`** opens a file from the recent list (`recent_list`); wave 2
-  adds the alternatives `{ name, base64 }` (bytes the harness read) and `{ path }`
-  (desktop), exactly one source per call. A file that is already open answers its tab.
-  Both wait until the editor has started (or failed, `stale` with its message).
+  template ids and categories) starts a design from that template. **`file_open`** opens a file from the recent list (`recentId` from
+  `recent_list`; a file that is already open answers its tab) or, for a bridge caller,
+  bytes the harness read: `name` (a file name with its extension, no folders) and
+  `bytesBase64` (at most 64 MiB of file), exactly one source per call. Bytes carry no
+  identity, so they always open a new tab; they become a recent file as a dropped file
+  does, and a type GladOffice cannot open is `unsupported` before anything is stored.
+  The CLI reads a path and sends its bytes; a later wave may add `{ path }` for the
+  desktop app. Both wait until the editor has started (or failed, `stale` with its
+  message).
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
   location is written back, a new or Save As target opens the save picker (a download
   where the browser has none), and `format` is a Save As format id (the tab's
@@ -199,8 +207,23 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   storage (recent files and recovery copies) or a place the user picks; never a path
   of its own choosing. A bridge caller may instead pass `deliver: "bytes"`: the
   tab's content in that format comes back as `{ file }` for the harness to write
-  where it likes, and the tab's saved state does not change (a later wave adds an
-  acknowledgement that marks it saved).
+  where it likes, and the tab's saved state does not change until the caller marks it
+  saved.
+- **`document_mark_saved`** is that acknowledgement ([browser-bridge.md](browser-bridge.md)). Bytes
+  delivered by `document_save` or `document_save_as` in the tab's own format come with
+  an opaque `revision`; a conversion to another format has none (it is a copy, the tab
+  stays as it is). After writing the file, the caller sends the revision with the
+  written file's `name`. The tab takes that name (it must keep the delivered file's
+  extension when the editor saves several formats, as the name decides the next save's
+  format) and the delivered content as its saved state: a recent file with no file
+  handle, since the browser cannot write the harness's path, so the next Save in the
+  app asks where. Its recovery copy is removed and it is clean, unless it was edited
+  after the bytes were taken (`dirty: true`: the change counter is read before the
+  capture, so an edit landing during it counts). A revision is used once, only by the
+  caller it was given to and only while it is that tab's latest delivery; otherwise
+  `stale`. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
+  opened or saved for a tab is replaced by its next outside save, so the recent list
+  keeps one.
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
   exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). The file goes
@@ -252,6 +275,9 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control creates and opens documents in the background for the dock`
 - `control saves through the shell flow with the chosen format and reports a closed prompt`
 - `control hands the bytes to a bridge caller and leaves the tab unsaved`
+- `control marks a tab saved with the revision of the bytes it delivered`
+- `control keeps a tab edited after the capture unsaved and refuses foreign revisions`
+- `control opens a file from bytes for a bridge caller`
 - `control converts and exports through the editor's formats`
 - `control runs the editor's own undo and refuses it during a dock run`
 - `control routes navigation to the editor hook or its citation link`
@@ -263,7 +289,9 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `the shell control saves in the chosen format without the type dialog`,
   `the shell control closes a tab with unsaved changes only when told to discard`,
   `the shell control creates a document in the background and waits for its editor`,
-  `the shell control reaches an in-page editor's own undo and navigation`
+  `the shell control reaches an in-page editor's own undo and navigation`,
+  `the shell control marks a tab saved from delivered bytes and keeps later edits unsaved`,
+  `the shell control opens bytes in a new background tab and refuses unknown types`
   (`apps/web/tests/control-host.test.ts`)
 - editor hooks: `the workspace control runs the editor's own history and moves between
 pages` (`packages/artboard/src/mount.test.ts`), `the workspace control runs the

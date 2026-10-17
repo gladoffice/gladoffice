@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control's host over the shell's tabs and files (docs/spec/agent-rpc.md,
 // Workspace control). Loaded lazily with a tab's agent session.
-import { platform, type DesignBlank, type EditorKind } from '@gladoffice/platform'
+import { mimeTypeForName, platform, type DesignBlank, type EditorKind } from '@gladoffice/platform'
 import type { AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import {
   ControlError,
@@ -22,6 +22,7 @@ import {
   currentTabFormat,
   exportFromEditor,
   findTab,
+  markTabSaved,
   openFile,
   recent,
   refreshRecent,
@@ -179,6 +180,25 @@ export function createWorkspaceControlHost(): WorkspaceControlHost {
         : { saved }
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format),
+    revision: (tabId) => tabOf(tabId).generation,
+    async markSaved(tabId, file, revision) {
+      const tab = tabOf(tabId)
+      if (tab.saving) throw new ControlError('busy', 'This tab is saving already.')
+      await markTabSaved(tab, file, revision)
+      return { dirty: tab.dirty }
+    },
+    async openBytes({ name, bytes }, show) {
+      const mimeType = mimeTypeForName(name)
+      if (!kindForFile({ name, mimeType, bytes }))
+        throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
+      const file = await platform.files.fromFile(new File([bytes], name, { type: mimeType }))
+      const tab = await openFile(file, { background: !show })
+      if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
+      // bytes carry no identity: the tab is new, and its first outside save replaces this copy
+      if (tab.file?.id === file.id) tab.outsideFileId = file.id
+      void refreshRecent()
+      return tab.id
+    },
     exportFile: (file, signal) => exportFromEditor(file, signal),
     editor(tabId) {
       const tab = findTab(tabId)
