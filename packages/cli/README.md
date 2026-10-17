@@ -76,7 +76,6 @@ gladoffice skill list
 gladoffice skill install --dir ./skills --force
 gladoffice mcp                                              # stdio
 gladoffice mcp --http 3000 [--host 127.0.0.1] [--token secret]
-gladoffice mcp --compact-schemas                            # ops/cells/data as plain arrays (also GLADOFFICE_MCP_COMPACT_SCHEMAS=1)
 gladoffice mcp install all                                  # or one agent: claude-code, codex, cursor, gemini, copilot, opencode, windsurf
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```

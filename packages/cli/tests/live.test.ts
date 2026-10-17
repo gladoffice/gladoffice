@@ -167,7 +167,7 @@ describe('MCP live tools', () => {
   it('MCP live tools connect on request and mirror the live catalog', async () => {
     app = await startFakeApp()
     const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
-    const server = await createMcpServer(ctx, { compactSchemas: true })
+    const server = await createMcpServer(ctx)
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
     await server.connect(serverSide)
     const client = new Client({ name: 'claude-code', version: '9' })
