@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
 import PanelHost from './agent-panel-host/PanelHost.svelte'
-import { createAgentPanelModel } from '../src/agent-panel'
+import { agentReplySegments, createAgentPanelModel } from '../src/agent-panel'
 import type {
   AgentSession,
   AgentSessionSnapshot,
@@ -681,4 +681,20 @@ it('the first Send of a document opened from a file shows the file hint once', a
   await created.model.send()
   flushSync()
   expect(created.model.snapshot.fileHint).toBe(false)
+})
+
+it('page citations of PDF, Slides and Design answers are links like Docs and Sheets ones', () => {
+  expect(
+    agentReplySegments(
+      'See [page 3](pagenav://3), [slide 12](pagenav://12) and [B2](sheetnav://B2); not [x](pagenav://0) or [y](https://example.com).',
+    ),
+  ).toEqual([
+    { text: 'See ' },
+    { label: 'page 3', href: 'pagenav://3' },
+    { text: ', ' },
+    { label: 'slide 12', href: 'pagenav://12' },
+    { text: ' and ' },
+    { label: 'B2', href: 'sheetnav://B2' },
+    { text: '; not [x](pagenav://0) or [y](https://example.com).' },
+  ])
 })

@@ -123,12 +123,13 @@ const cloneAttachment = (item: AgentSessionAttachment): AgentSessionAttachment =
 export type AgentReplySegment = { text: string } | { label: string; href: string }
 /**
  * Split an answer into plain text and trusted citation links, `[label](docnav://block/N)`
- * (Docs) or `[label](sheetnav://Sheet!A1)` (Sheets). Everything else stays text.
+ * (Docs), `[label](sheetnav://Sheet!A1)` (Sheets) or `[label](pagenav://N)` (a one-based
+ * page of a PDF or a design, a slide of a deck). Everything else stays text.
  */
 export function agentReplySegments(text: string): AgentReplySegment[] {
   const segments: AgentReplySegment[] = []
   const link =
-    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
+    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:pagenav:\/\/[1-9]\d{0,5})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
   let last = 0
   for (const match of text.matchAll(link)) {
     if (match.index > last) segments.push({ text: text.slice(last, match.index) })

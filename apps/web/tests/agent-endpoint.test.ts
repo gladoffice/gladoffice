@@ -284,6 +284,30 @@ it('endpoint routes citation navigation and the track toggle to the editor handl
   expect(navigateAgentLink).toHaveBeenCalledOnce()
 })
 
+it('a page citation moves a PDF, Slides or Design editor through its navigate hook', () => {
+  const navigate = vi.fn(() => true)
+  const navigateAgentLink = vi.fn()
+  const current = { ...handle(), navigate, navigateAgentLink } as EditorHandle
+  const endpoint = createEditorAgentEndpoint({
+    sessionId: 'mount-a',
+    handle: () => current,
+    send: vi.fn(),
+    setAvailability: vi.fn(),
+  })
+  endpoint.receive({ type: 'agent-navigate', sessionId: 'mount-a', href: 'pagenav://3' })
+  expect(navigate).toHaveBeenCalledExactlyOnceWith({ page: 3 })
+  // anything else is the editor's own link to check, never a page move
+  for (const href of ['pagenav://0', 'pagenav://3x', 'docnav://block/2'])
+    endpoint.receive({ type: 'agent-navigate', sessionId: 'mount-a', href })
+  expect(navigate).toHaveBeenCalledOnce()
+  expect(navigateAgentLink.mock.calls).toEqual([
+    ['pagenav://0'],
+    ['pagenav://3x'],
+    ['docnav://block/2'],
+  ])
+  endpoint.dispose()
+})
+
 it("editor endpoint sends an export hook's progress before its reply", async () => {
   const current: EditorHandle = {
     ...handle(),
