@@ -57,6 +57,27 @@ describe('image text wrap (wp:anchor)', () => {
     expect(inline.blocks[0].imageWrap).toBeUndefined()
   })
 
+  it('records a page- or margin-relative X, so a full-page background starts at the paper edge', async () => {
+    const at = (relH: string, h: string) =>
+      ANCHOR_SQUARE_RIGHT_XML.replace('behindDoc="0"', 'behindDoc="1"')
+        .replace('<wp:wrapSquare wrapText="bothSides"/>', '<wp:wrapNone/>')
+        .replace(
+          '<wp:positionH relativeFrom="column"><wp:align>right</wp:align></wp:positionH>',
+          `<wp:positionH relativeFrom="${relH}">${h}</wp:positionH>`,
+        )
+    const parsed = async (xml: string) =>
+      (await parseDocx(await buildDocx({ bodyXml: xml, withImage: true }))).blocks[0]
+    const page = await parsed(at('page', '<wp:posOffset>0</wp:posOffset>'))
+    expect(page.imageRelH).toBe('page')
+    expect(page.imageOffsetXEmu).toBe(0)
+    expect((await parsed(at('margin', '<wp:posOffset>9525</wp:posOffset>'))).imageRelH).toBe(
+      'margin',
+    )
+    // a column offset, or an aligned position, has no paper-edge basis
+    expect((await parsed(at('column', '<wp:posOffset>0</wp:posOffset>'))).imageRelH).toBeUndefined()
+    expect((await parsed(at('page', '<wp:align>left</wp:align>'))).imageRelH).toBeUndefined()
+  })
+
   it('parses the picture outline (pic:spPr a:ln solid fill, tdf#162551)', async () => {
     const withLn = ANCHOR_SQUARE_RIGHT_XML.replace(
       '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>',

@@ -5764,10 +5764,11 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   translate: 0 var(--page-float-dy, 0px);
 }
 
-/* a banded picture may overhang the column (cover art at the paper edge): it
-   keeps its wp:extent instead of the wrapper-width cap */
-.doc-img-float.img-wrap-band > .doc-img-wrap,
-.doc-img-float.img-wrap-band > .doc-img-wrap > .doc-protected-img {
+/* a floating picture may overhang the column (cover art at the paper edge, a
+   full-page background behind the text): it keeps its wp:extent instead of the
+   wrapper-width cap, as in Word */
+.doc-img-float > .doc-img-wrap,
+.doc-img-float > .doc-img-wrap > .doc-protected-img {
   max-width: none;
 }
 

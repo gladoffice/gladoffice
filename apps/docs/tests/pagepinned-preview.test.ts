@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { pinnedFloatPage, type PageSlice } from '@gladoffice/docs-core/pagination'
@@ -129,14 +129,15 @@ describe('hoistPaperClamp', () => {
   })
 })
 
-describe('banded picture width', () => {
+describe('floating picture width', () => {
   const css = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), '../src/renderer/styles.css'),
     'utf8',
   )
-  it('keeps the wp:extent of a banded picture overhanging the column', () => {
+  // banded pictures and wrapNone / behind-text ones (a full-page background) alike
+  it('keeps the wp:extent of a floating picture overhanging the column', () => {
     const rule =
-      /\.doc-img-float\.img-wrap-band > \.doc-img-wrap,\s*\.doc-img-float\.img-wrap-band > \.doc-img-wrap > \.doc-protected-img\s*\{([^}]*)\}/.exec(
+      /\.doc-img-float > \.doc-img-wrap,\s*\.doc-img-float > \.doc-img-wrap > \.doc-protected-img\s*\{([^}]*)\}/.exec(
         css,
       )
     expect(rule).not.toBeNull()

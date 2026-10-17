@@ -39,3 +39,66 @@ test('Docs canvas pagination follows page breaks, edits and undo', async ({ page
   await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 2/)
   await expect(gaps).toHaveCount(1)
 })
+
+test('a full-page picture behind the text covers each paper, after continuous sections too', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  // A4 at the paper edge: relativeFrom page, offset 0, the page's extent
+  const background = (id: number) =>
+    '<w:p><w:r><w:drawing>' +
+    `<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${id}" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1">` +
+    '<wp:simplePos x="0" y="0"/>' +
+    '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+    '<wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+    '<wp:extent cx="7560310" cy="10692130"/><wp:wrapNone/>' +
+    `<wp:docPr id="${id}" name="Background ${id}"/>` +
+    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
+  const text = (t: string) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`
+  // continuous sections (one column, then two), as a PDF converted to Word writes them: page 1's
+  // boundary then lies below its gap, which once pushed page 2's background down by the difference
+  const section = (cols: number) =>
+    '<w:p><w:pPr><w:sectPr><w:type w:val="continuous"/><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +
+    `<w:cols w:num="${cols}" w:space="720"/></w:sectPr></w:pPr></w:p>`
+  // each page: its background, text, then continuous sections; a page break between pages
+  const pageXml = (n: number) =>
+    background(n) +
+    text(`Page ${n}`) +
+    text('Body text on the page.') +
+    section(1) +
+    text('Left column') +
+    text('Right column') +
+    section(2)
+  const bytes = await buildDocx({
+    bodyXml: pageXml(1) + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' + pageXml(2),
+    withImage: true,
+  })
+  await dropFile(
+    page,
+    'Backgrounds.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 2/)
+  const pictures = frame.locator('.doc-img-float > .doc-img-wrap')
+  await expect(pictures).toHaveCount(2)
+  // the paper: the page column's box; page 2 starts its top margin above the flow after the gap
+  const paper = (await frame.locator('.page-wrap').boundingBox())!
+  const gap = (await frame.locator('.page-gap:not(.page-gap-carry)').first().boundingBox())!
+  const scale = paper.width / ((11906 / 1440) * 96)
+  const page2Top = gap.y + gap.height - 96 * scale
+  await expect
+    .poll(async () => {
+      const [one, two] = [
+        (await pictures.nth(0).boundingBox())!,
+        (await pictures.nth(1).boundingBox())!,
+      ]
+      return [one.x, one.y, one.width, two.x, two.y].map((v) => Math.round(v))
+    })
+    .toEqual([paper.x, paper.y, paper.width, paper.x, page2Top].map((v) => Math.round(v)))
+})

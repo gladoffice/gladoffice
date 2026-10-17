@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -1182,7 +1182,7 @@ export function syncFloatShifts(
   firstPagePush = 0,
 ): void {
   if (floats.length === 0) return
-  const gaps: Array<{ v: number; h: number; push?: number }> = []
+  const gaps: Array<{ v: number; at: number; h: number; push?: number }> = []
   let acc = 0
   // in-table gap rows / repeated-header clones displace the DOM below them just
   // like top-level gap widgets: a float anchored after a multi-page table would
@@ -1197,8 +1197,12 @@ export function syncFloatShifts(
     // while its boundary lies inside trailing float-spill space, which would
     // otherwise pull every below-flow box of the same page onto the next one
     const b = parseFloat(el.dataset.boundaryY ?? '')
+    const at = (r.top - origin - acc) / factor
     gaps.push({
-      v: Number.isFinite(b) ? b : (r.top - origin - acc) / factor,
+      v: Number.isFinite(b) ? b : at,
+      // where the widget sits: the next page's flow starts its height below it,
+      // even when the boundary lies further down in trailing float-spill space
+      at,
       h: r.height,
       // only page gaps know their page's header push; float hosts and repeated
       // header rows sit at the same virtual Y and must not clear it
@@ -1222,8 +1226,8 @@ export function syncFloatShifts(
     for (const g of gaps) {
       if (g.v <= ref) {
         above += g.h
-        if (abs && g.v >= pageStart) {
-          pageStart = g.v
+        if (abs && g.at >= pageStart) {
+          pageStart = g.at
           if (g.push !== undefined) pagePush = g.push
         }
       }

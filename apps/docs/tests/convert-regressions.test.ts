@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import type { Block, GeneratedBlock, SectionInfo, TableModel } from '@gladoffice/docx-engine'
@@ -91,6 +91,7 @@ describe('runsToInline image runs', () => {
           offsetXEmu: null,
           offsetYEmu: null,
           relV: null,
+          relH: null,
           wrapDistTopEmu: null,
           wrapDistBottomEmu: null,
           wrapDistLeftEmu: null,
@@ -137,6 +138,7 @@ describe('runsToInline image runs', () => {
           offsetXEmu: null,
           offsetYEmu: null,
           relV: null,
+          relH: null,
           wrapDistTopEmu: null,
           wrapDistBottomEmu: null,
           wrapDistLeftEmu: null,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import { ScriptFonts } from './script-fonts'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render'
@@ -1015,6 +1015,7 @@ export const DocInlineImage = Node.create({
       offsetXEmu: { default: null as number | null },
       offsetYEmu: { default: null as number | null },
       relV: { default: null as string | null },
+      relH: { default: null as string | null },
       wrapDistTopEmu: { default: null as number | null },
       wrapDistBottomEmu: { default: null as number | null },
       wrapDistLeftEmu: { default: null as number | null },
@@ -1123,9 +1124,14 @@ export const DocInlineImage = Node.create({
       // page-relative Y in content-area coordinates; pagination re-pins it on the anchor's page
       const dy =
         relV === 'page' ? `calc(${px(top - ty)} - var(--doc-margin-top,0px))` : px(top - ty)
+      // page-edge X likewise, in content-area coordinates (the paragraph starts at the left margin)
+      const dx =
+        node.attrs.relH === 'page'
+          ? `calc(${px(left - lx)} - var(--doc-margin-left,0px))`
+          : px(left - lx)
       styles.push(
         `position:absolute;left:${px(lx)};top:${px(ty)}`,
-        `transform:translate(${px(left - lx)}, ${dy})${xf.length ? ` ${xf.join(' ')}` : ''}`,
+        `transform:translate(${dx}, ${dy})${xf.length ? ` ${xf.join(' ')}` : ''}`,
         'max-width:none',
       )
       attrs.style = styles.join(';')
@@ -4016,6 +4022,7 @@ export const DocProtected = Node.create({
       imagePosV: { default: null as string | null },
       imageOffsetYEmu: { default: null as number | null },
       imageRelV: { default: null as string | null },
+      imageRelH: { default: null as string | null },
       /** display-only table structure (blockType === 'table') */
       table: { default: null as TableModel | null },
       /** display-only rendering for field passthrough paragraphs */
@@ -4738,7 +4745,12 @@ function protectedDomSpec(node: PmNode): DomSpec {
       } else if (posH === 'right') {
         imgFloatPos = `right:0;top:${topCss}${imgZIndexCss}`
       } else {
-        imgFloatPos = `left:${tx.toFixed(1)}px;top:${topCss}${imgZIndexCss}`
+        // a paper-edge X counts back over the left margin (the column starts there)
+        const leftCss =
+          node.attrs.imageRelH === 'page'
+            ? `calc(${tx.toFixed(1)}px - var(--doc-margin-left,0px))`
+            : `${tx.toFixed(1)}px`
+        imgFloatPos = `left:${leftCss};top:${topCss}${imgZIndexCss}`
       }
     } else if (banded) {
       const tx = Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX

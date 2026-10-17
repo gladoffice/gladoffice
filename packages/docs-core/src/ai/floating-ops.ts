@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import type { Editor, JSONContent } from '@tiptap/core'
 import {
@@ -277,7 +277,10 @@ export function pictureNode(
     attrs.imageWrap = genImage.wrap
     attrs.imageOffsetXEmu = xEmu
     attrs.imageOffsetYEmu = yEmu
-    if (anchor !== 'paragraph') attrs.imageRelV = anchor
+    if (anchor !== 'paragraph') {
+      attrs.imageRelV = anchor
+      attrs.imageRelH = anchor
+    }
   }
   attrs.genImage = genImage
   return { node: { type: 'docProtected', attrs }, widthPx, heightPx }
