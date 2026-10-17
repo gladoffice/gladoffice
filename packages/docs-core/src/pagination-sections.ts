@@ -315,6 +315,18 @@ export function columnLayoutSpecs(
       })
     }
   })
+  // section-break marks take no flow height and are never measured as blocks:
+  // each rides with the block before it, or its hover label stays at the
+  // stacked place (below the paper of a balanced page)
+  for (const spec of [...specs]) {
+    for (
+      let mark = spec.el.nextElementSibling;
+      mark instanceof HTMLElement && mark.classList.contains('doc-protected-sectbreak');
+      mark = mark.nextElementSibling
+    ) {
+      specs.push({ el: mark, dx: spec.dx, dy: spec.dy })
+    }
+  }
   return specs
 }
 

@@ -102,3 +102,60 @@ test('a full-page picture behind the text covers each paper, after continuous se
     })
     .toEqual([paper.x, paper.y, paper.width, paper.x, page2Top].map((v) => Math.round(v)))
 })
+
+test('a page ending in balanced columns keeps the paper height, and its foot strip stays on it', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const text = (t: string) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`
+  const section = (cols: number, first = false) =>
+    `<w:p><w:pPr><w:sectPr>${first ? '' : '<w:type w:val="continuous"/>'}<w:pgSz w:w="11906" w:h="16838"/>` +
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +
+    `<w:cols w:num="${cols}" w:space="720"/></w:sectPr></w:pPr></w:p>`
+  // a contact strip across the page foot, anchored in the last paragraph:
+  // page-relative and top-and-bottom, lying in the bottom margin
+  const strip =
+    '<w:p><w:r><w:drawing>' +
+    '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="5" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
+    '<wp:simplePos x="0" y="0"/>' +
+    '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+    '<wp:positionV relativeFrom="page"><wp:posOffset>10311130</wp:posOffset></wp:positionV>' +
+    '<wp:extent cx="7560310" cy="381000"/><wp:wrapTopAndBottom/><wp:docPr id="5" name="Strip"/>' +
+    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+    '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+    '<wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr txBox="1"/>' +
+    '<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7560310" cy="381000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
+    '<a:solidFill><a:srgbClr val="9E3E27"/></a:solidFill></wps:spPr>' +
+    '<wps:txbx><w:txbxContent><w:p><w:r><w:t>Contact strip</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>' +
+    '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
+  // one column, then three continuous columns whose stacked flow is taller
+  // than the page but fits it once balanced, then one column again
+  const lines = Array.from({ length: 60 }, (_, i) => text(`Column line ${i + 1}`)).join('')
+  const bytes = await buildDocx({
+    bodyXml: text('Title') + section(1, true) + lines + section(3) + text('Closing line') + strip,
+    sectPrExtra: '<w:type w:val="continuous"/>',
+  })
+  await dropFile(
+    page,
+    'Balanced.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 1/)
+  const paper = frame.locator('.page-wrap')
+  const scale = async () => (await paper.boundingBox())!.width / ((11906 / 1440) * 96)
+  // the canvas ends at the A4 paper bottom, not at the stacked flow's end
+  await expect
+    .poll(async () => Math.round((await paper.boundingBox())!.height / (await scale())))
+    .toBe(Math.round((16838 / 1440) * 96))
+  // the strip sits at the paper foot (Word), not its page offset below the anchor
+  const box = frame.locator('.doc-textbox', { hasText: 'Contact strip' })
+  await expect
+    .poll(async () => {
+      const [p, b] = [(await paper.boundingBox())!, (await box.boundingBox())!]
+      return Math.abs(p.y + p.height - (b.y + b.height)) / (await scale())
+    })
+    .toBeLessThan(1.5)
+})

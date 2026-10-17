@@ -3941,6 +3941,51 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
     expect(specs[3].widthPx).toBeUndefined()
   })
 
+  it('columnLayoutSpecs: a section-break mark rides with the block before it', () => {
+    // the mark takes no flow height and is never measured as a block: left at
+    // its stacked place, its hover label hung below the paper of a balanced page
+    const root = document.createElement('div')
+    const [p0, p1, p2] = Array.from({ length: 3 }, () => document.createElement('p'))
+    const mark = document.createElement('div')
+    mark.className = 'doc-protected doc-protected-sectbreak'
+    root.append(p0, p1, mark, p2)
+    const blocks: BlockBox[] = [
+      { ...lineBlock(0, [20]), section: 1, el: p0 },
+      { ...lineBlock(20, [20]), section: 1, el: p1 },
+      { ...lineBlock(40, [20]), section: 2, el: p2 },
+    ]
+    const slices: PageSlice[] = [
+      {
+        start: 0,
+        end: 60,
+        section: 1,
+        physHeight: 40,
+        regions: [
+          {
+            top: 0,
+            height: 20,
+            section: 1,
+            columns: [
+              { start: 0, end: 20 },
+              { start: 20, end: 40 },
+            ],
+          },
+          { top: 20, height: 40, section: 2, columns: [{ start: 40, end: 60 }] },
+        ],
+      },
+    ]
+    const secs = [
+      sec({}),
+      sec({ columns: 2, colSpace: 720 }, { startType: 'continuous' }),
+      sec({}, { startType: 'continuous' }),
+    ]
+    const specs = columnLayoutSpecs(blocks, slices, secs)
+    const g = sectionColGeom(secs[1])
+    const ofMark = specs.find((s) => s.el === mark)
+    expect(ofMark).toMatchObject({ dx: g.colWidthPx + g.gapPx, dy: -20 })
+    expect(ofMark?.widthPx).toBeUndefined()
+  })
+
   it('vAlignShiftSpecs: center/bottom pages translate whole blocks into the free space', () => {
     const els = Array.from({ length: 4 }, () => document.createElement('p'))
     const blocks: BlockBox[] = [

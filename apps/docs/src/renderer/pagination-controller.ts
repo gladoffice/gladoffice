@@ -1551,16 +1551,40 @@ export function mountPagination(context: PaginationContext): () => void {
       // extend the canvas to that page's paper bottom, measured from the last gap
       const gapEls = pm.querySelectorAll('.page-gap:not(.page-gap-carry)')
       const lastGapEl = gapEls[gapEls.length - 1]
-      if (lastGapEl && slices.length > 1) {
-        const last = slices[slices.length - 1]
-        const lastSec = secList?.[last.section]?.settings ?? section
+      const last = slices[slices.length - 1]
+      // a mixed-column last page paints its blocks pulled up over the vacated
+      // stacked-column space, and no gap below it takes that space back (the
+      // gaps above do, pullUp): the flow would run the canvas past the paper
+      const lastPullUp =
+        viewMode === 'print' &&
+        !readMode &&
+        last?.regions &&
+        colMode === 'mixed' &&
+        last.physHeight !== undefined
+          ? last.end - last.start + (last.repeatHeader?.height ?? 0) - last.physHeight
+          : 0
+      const lastSec = last ? (secList?.[last.section]?.settings ?? section) : undefined
+      let sheetBottom: number | null = null
+      if (lastGapEl && slices.length > 1 && lastSec) {
         const lastHf = hfHs?.[last.section] ?? singleHfPx
         const paperTop =
           (lastGapEl.getBoundingClientRect().bottom - pm.getBoundingClientRect().top) / factor -
           effectiveTopPx(lastSec, lastHf.headerPx)
-        pm.style.minHeight = `${Math.round(paperTop + twipsToPx(lastSec.pageHeight))}px`
+        sheetBottom = paperTop + twipsToPx(lastSec.pageHeight)
+      } else if (lastPullUp > 0.5 && lastSec) {
+        sheetBottom = twipsToPx(lastSec.pageHeight)
+      }
+      if (sheetBottom !== null && lastPullUp > 0.5) {
+        // the page's content fits its paper (the engine sliced it by physical
+        // height): the canvas ends at the paper bottom, not the stacked flow end
+        pm.style.height = `${Math.round(sheetBottom)}px`
+        pm.style.removeProperty('min-height')
+      } else if (sheetBottom !== null) {
+        pm.style.minHeight = `${Math.round(sheetBottom)}px`
+        pm.style.removeProperty('height')
       } else {
         pm.style.removeProperty('min-height')
+        pm.style.removeProperty('height')
       }
       // endnote area: Word puts it right after the last body line, not at the page
       // bottom — anchor it to the flow end measured in the final display state
