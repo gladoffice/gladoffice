@@ -44,8 +44,7 @@ editor while loading disposes the eventual controller without launching the dock
 taints that canvas, the visible cells laid out as printed), or, with `range` (A1
 on the active sheet) or `print`, the active sheet laid out as it prints through the
 Print/Export PDF layout in a frame of its own (`preparePictureFrame`: a print the
-user started keeps the shared print frame), its first four pages.
-`a render frame never replaces or removes the print frame`. See
+user started keeps the shared print frame), its first four pages. See
 [agent-editors.md](agent-editors.md#render).
 
 ## CSV output
@@ -76,6 +75,7 @@ editable and the shell host can read run attachments.
 
 ## Acceptance
 
+- `a render frame never replaces or removes the print frame`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
 - `Sheets run undo reverts a value and a format written to the same cell in one plan`
