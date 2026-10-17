@@ -25,10 +25,30 @@ interface TauriInternals {
   ): Promise<T>
   transformCallback(callback: (event: unknown) => void, once?: boolean): number
 }
-const internals = () => (globalThis as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__
+type TauriWindow = { __TAURI_INTERNALS__?: TauriInternals }
+const own = () => (globalThis as TauriWindow).__TAURI_INTERNALS__
+/**
+ * Tauri gives its IPC entry point to the main frame only. An editor frame of the same
+ * origin reaches it through the top window, as it could anyway; another origin cannot.
+ */
+function topInternals(): TauriInternals | undefined {
+  try {
+    const top = (globalThis as { top?: unknown }).top as TauriWindow | null | undefined
+    return top && top !== (globalThis as unknown) ? top.__TAURI_INTERNALS__ : undefined
+  } catch {
+    return undefined // a frame of another origin
+  }
+}
+const internals = () => own() ?? topInternals()
 
+/** The desktop app's main frame (the shell). */
 export function isTauri(): boolean {
-  return internals() !== undefined
+  return own() !== undefined
+}
+
+/** A same-origin frame inside the desktop app (an editor): no files, but keychain and fetch. */
+export function isTauriFrame(): boolean {
+  return own() === undefined && topInternals() !== undefined
 }
 
 function invoke<T>(command: string, args?: unknown, headers?: Record<string, string>): Promise<T> {
@@ -144,29 +164,36 @@ interface FetchHead {
   headers: [string, string][]
 }
 
+/** A request body the app can send: text or bytes. */
+function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
+  if (typeof body === 'string') return new TextEncoder().encode(body)
+  if (body instanceof ArrayBuffer) return new Uint8Array(body)
+  if (ArrayBuffer.isView(body)) return new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
+  return undefined
+}
+
 /**
- * `fetch` sent by the desktop app (docs/spec/ai.md, Desktop): `ai_fetch` sends the
- * request, `ai_fetch_read` hands the body over piece by piece, `ai_fetch_cancel` aborts
- * it. Only POST with a text body; the app never follows a redirect, so `redirect:
- * 'error'` fails on one like a browser does.
+ * `fetch` sent by the desktop app (docs/spec/desktop-network.md): `fetch_send` sends the
+ * request (the body raw, the rest in a header), `fetch_read` hands the response body over
+ * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body; the app
+ * never follows a redirect, so `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init = {}) => {
   const url = input instanceof Request ? input.url : String(input)
-  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || typeof init.body !== 'string')
-    throw new TypeError('The desktop app sends only POST requests with a text body.')
+  const bytes = bodyBytes(init.body)
+  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !bytes)
+    throw new TypeError('The desktop app sends only POST requests with a text or byte body.')
   const signal = init.signal ?? undefined
   if (signal?.aborted) throw aborted()
   const id = crypto.randomUUID()
-  const cancel = () => void invoke<void>('ai_fetch_cancel', { id }).catch(() => undefined)
+  const cancel = () => void invoke<void>('fetch_cancel', { id }).catch(() => undefined)
   signal?.addEventListener('abort', cancel, { once: true })
   const finish = () => signal?.removeEventListener('abort', cancel)
   let head: FetchHead
   try {
-    head = await invoke<FetchHead>('ai_fetch', {
-      id,
-      url,
-      headers: [...new Headers(init.headers).entries()],
-      body: init.body,
+    const request = { id, url, headers: [...new Headers(init.headers).entries()] }
+    head = await invoke<FetchHead>('fetch_send', bytes, {
+      request: encodeURIComponent(JSON.stringify(request)),
     })
   } catch {
     finish()
@@ -187,7 +214,7 @@ export const desktopFetch: typeof fetch = async (input, init = {}) => {
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
-        const piece = new Uint8Array(await invoke<ArrayBuffer>('ai_fetch_read', { id }))
+        const piece = new Uint8Array(await invoke<ArrayBuffer>('fetch_read', { id }))
         if (piece.byteLength) return controller.enqueue(piece)
         finish()
         controller.close()
@@ -249,6 +276,11 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
     },
     send: (lines) => invoke<void>('bridge_send', encoder.encode(lines)),
   }
+}
+
+/** An editor frame inside the desktop app: the app's keychain and fetch, nothing else. */
+export function tauriFrameOptions(): PlatformOptions {
+  return { keychain: tauriKeychain, fetch: desktopFetch }
 }
 
 export function tauriPlatformOptions(): PlatformOptions {

@@ -1,0 +1,84 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Desktop network access
+
+The desktop webview talks to nothing but the app itself. Every request it makes is
+either to its own content or to the app's IPC; the few requests that must leave the
+computer are sent by the app's Rust code on the webview's behalf (`fetch_send`,
+`fetch_read`, `fetch_cancel` in `apps/desktop/src-tauri/src/fetch.rs`), so the webview's
+CSP can close everything else (decided 2026-10-17).
+
+## The CSP's `connect-src`
+
+`tauri.conf.json`: `connect-src 'self' ipc: http://ipc.localhost blob:`.
+
+| Source                         | Who needs it                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'self'`                       | The app's own files: editor chunks and WASM (`prefetch.ts`, the wasm prefetch worker), fonts (`fonts/`, the desktop build has no font site), templates (`templates/`, no template site), the LibreOffice converter (`convert/`, when bundled), OCR data, PDF faces and subsets, `editor-preload.json`. In `tauri dev`, the dev server. |
+| `ipc:`, `http://ipc.localhost` | Tauri's IPC (Linux and macOS use `ipc:`, Windows `http://ipc.localhost`): every app command, the bridge endpoint's mail, the keychain and `fetch_*`.                                                                                                                                                                                   |
+| `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                                                                                                                                |
+
+Removed: `https:`. It was there for the in-app AI and the PDF timestamp authority,
+which now go through the app. What else was checked (2026-10-17): no update check
+exists (the app has no updater); the service worker is the web build's and does not
+run under the app's own scheme; Docs fetches image URLs only from its own origin
+(`apps/docs/src/web/shared.ts`); the template and font sites are used only when a build
+sets `GLADOFFICE_TEMPLATES_URL` or `GLADOFFICE_FONTS_URL`, which the desktop build does
+not; external links open in the system browser (navigation, not `connect-src`). A future
+feature that needs another host goes through `fetch_send` or adds that host here, with a
+line in this table.
+
+## Requests sent by the app
+
+- **What.** `platform.network.fetch` (`desktopFetch` in `@gladoffice/platform`) is a
+  `fetch` for POST requests with a text or byte body: the AI providers and decisions
+  (`providerFetch()` in `@gladoffice/ai-web`, [ai.md](ai.md#desktop)) and the PDF
+  timestamp authority the user names (the PDF editor's `Platform.fetch`, passed to
+  `signDocument` as `fetch`).
+- **The wire.** `fetch_send` takes the body as the raw invoke body and
+  `{ id, url, headers }` as a percent-encoded JSON header, sends the request and answers
+  status and headers; `fetch_read` answers the next piece of the response body (empty at
+  the end); `fetch_cancel` aborts a request being sent or read (the request's abort
+  signal). A page load cancels the page's open requests.
+- **Limits.** HTTPS only, or HTTP to `localhost` and `127.0.0.1`; no credentials in the
+  URL; no cookies, `Origin`, `Referer`, `Host`, `Proxy-*` or `Sec-*` headers from the
+  page; never a redirect (a 3xx is answered as it is, and `redirect: 'error'` then fails
+  as in a browser); at most 32 open at once.
+- **Editor frames.** Tauri gives its IPC entry point to the main frame only. An editor
+  frame of the app's own origin uses the top window's (`isTauriFrame()`): its platform
+  gets the keychain and `network.fetch`, and nothing else (no file pickers, no file
+  commands). A same-origin frame could reach the top window's IPC anyway; a frame of
+  another origin cannot, and gets neither.
+- **Errors.** A request that cannot be sent fails like a browser's network error
+  (`TypeError: Failed to fetch`); the AI panel then says the provider could not be
+  reached, without mentioning CORS, which does not apply here.
+
+## Acceptance (test names)
+
+Rust (`cargo test` in `apps/desktop/src-tauri`):
+`requests_go_only_to_https_or_local_http_without_credentials`,
+`the_page_cannot_set_connection_or_identity_headers`,
+`a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
+`a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`,
+`refused_urls_and_ids_send_nothing`.
+
+Platform (`packages/platform/tests/tauri-ai.test.ts`):
+`sends the request through the app and streams the body piece by piece`,
+`sends a byte body as it is, as a PDF timestamp request needs`,
+`cancels in the app when the signal aborts, before or while the body streams`,
+`fails on a redirect like a browser asked not to follow one, and on an unreachable host`,
+`an editor frame uses the app through its top window's IPC, a browser frame does not`.
+
+PDF (`apps/pdf/tests/engine/signAdvanced.test.ts`):
+`sends the timestamp request through the host's fetch when it has one`.
+
+AI (`packages/ai-web/tests/desktop-ai.test.ts`):
+`an unreachable provider is reported without the browser or CORS on the desktop`.
+
+Smoke test (2026-10-17, Linux, a nested Xephyr display, this CSP): the app starts; a
+design from a library template opens with its pictures and fonts; the bridge answers
+`live status`, `templates_search` and `document_new`; a chat in the shell reaches a fake
+provider on `http://127.0.0.1` through the app (no `Origin` header), and so does the
+decision `template_search` asks from inside the Design editor's frame; with the provider
+stopped, the panel says it could not be reached without mentioning CORS; a normal quit
+removes the endpoint's files.

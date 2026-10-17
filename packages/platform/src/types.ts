@@ -207,13 +207,15 @@ export interface Platform {
   }
   dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
   /**
-   * The operating system's keychain, in the desktop app only (absent in a browser). The
+   * The operating system's keychain, in the desktop app only (its editor frames included;
+   * absent in a browser). The
    * AI settings keep a remembered configuration there instead of IndexedDB.
    */
   keychain?: PlatformKeychain
   /**
-   * In the desktop app only: `fetch` sent by the app itself, so browser CORS does not
-   * apply. POST with a text body only (AI providers and decisions, docs/spec/ai.md).
+   * In the desktop app only (its editor frames included): `fetch` sent by the app itself,
+   * so browser CORS and the webview's CSP do not apply. POST with a text or byte body only:
+   * AI providers and decisions, PDF timestamps (docs/spec/desktop-network.md).
    */
   network?: { fetch: typeof fetch }
 }

@@ -201,6 +201,30 @@ describe('signature trust, timestamps and embedded validation', () => {
     ).rejects.toThrow('trusted root');
   });
 
+  it("sends the timestamp request through the host's fetch when it has one", async () => {
+    const browser = vi.fn(async () => {
+      throw new Error('the browser must not send it');
+    });
+    vi.stubGlobal('fetch', browser);
+    const host = tsaFetch();
+    const signed = await signDocument(await makeFixture('text'), {
+      id: id(),
+      pageIndex: 0,
+      timestampUrl: 'https://tsa.test/',
+      trustedCertificates: [der(root)],
+      fetch: host as typeof fetch,
+    });
+    expect(host).toHaveBeenCalledOnce();
+    expect(host.mock.calls[0]![0]).toBe('https://tsa.test/');
+    expect(browser).not.toHaveBeenCalled();
+    const doc = await PdfDocument.open(signed);
+    expect((await verifySignaturesDetailed(doc, signed, [der(root)]))[0]).toMatchObject({
+      timestamp: { trusted: true, valid: true },
+    });
+    doc.dispose();
+    vi.unstubAllGlobals();
+  });
+
   it('signs with a verified timestamp, embeds a CRL incrementally, and detects revocation', async () => {
     vi.stubGlobal('fetch', tsaFetch());
     const signed = await signDocument(await makeFixture('text'), {

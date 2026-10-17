@@ -198,6 +198,7 @@ export async function timestampCms(
   cmsDer: Uint8Array,
   url: string,
   roots: Uint8Array[],
+  fetcher?: typeof fetch,
 ): Promise<Uint8Array> {
   const cms = cmsData(cmsDer);
   const signer = cms.signerInfos[0];
@@ -206,6 +207,7 @@ export async function timestampCms(
     signer.signature.valueBlock.valueHexView,
     url,
     roots.map((b) => pki.Certificate.fromBER(asBuffer(b))),
+    fetcher,
   );
   signer.unsignedAttrs ??= new pki.SignedAndUnsignedAttributes({ type: 1, attributes: [] });
   signer.unsignedAttrs.attributes = signer.unsignedAttrs.attributes.filter(

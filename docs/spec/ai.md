@@ -225,16 +225,15 @@ above unchanged):
   only the entry names it knows and at most 1,200 UTF-16 units (Windows' credential
   limit); its errors are fixed text, never the secret. The panel words Remember and its
   messages for the keychain.
-- **Requests sent by the app** (`platform.network.fetch`; Rust `ai_http.rs`): every
-  provider and decision request (`providerFetch()` in `settings.ts`, the default `fetch`
-  of `client.ts` and `decide.ts`) goes through the commands `ai_fetch` (send, answer
-  status and headers), `ai_fetch_read` (the next piece of the body; empty at the end)
-  and `ai_fetch_cancel` (the request's abort signal). So CORS does not apply. Only
-  POST with a text body, to HTTPS or HTTP on `localhost`/`127.0.0.1`, without cookies,
-  origin or referrer, never following a redirect (`redirect: 'error'` then fails as in
-  a browser), at most 32 open at once; a page load cancels them. The body streams, so
-  streamed completions arrive as they are written. The custom endpoint's help says CORS
-  does not apply.
+- **Requests sent by the app** (`platform.network.fetch`;
+  [desktop-network.md](desktop-network.md)): every provider and decision request
+  (`providerFetch()` in `settings.ts`, the default `fetch` of `client.ts` and
+  `decide.ts`), from the shell and from editor frames alike, goes through the app's
+  `fetch_send`, `fetch_read` and `fetch_cancel` commands. So neither CORS nor the
+  webview's CSP (which allows no outside host) applies. The body streams, so streamed
+  completions arrive as they are written. The custom endpoint's help says CORS does not
+  apply, and an unreachable provider is reported without mentioning the browser or CORS
+  (`providerUnreachableDesktop`; the client's own message likewise).
 - **Jev through TypeSafe** (`decisions.via: 'jev-typesafe'`): a third Decisions choice,
   shown only in the desktop app, with a TypeSafe API key under the same Remember and
   Forget. Decisions then go to `api.typesafe.ai/v1/systemone` with

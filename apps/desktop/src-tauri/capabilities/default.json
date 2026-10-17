@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window with the app's own content: its file commands (which run the native dialogs), the bridge endpoint, the keychain entries for remembered AI settings and the AI requests",
+  "description": "The main window with the app's own content: its file commands (which run the native dialogs), the bridge endpoint, the keychain entries for remembered AI settings and the outgoing requests (AI, PDF timestamps)",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -16,8 +16,8 @@
     "allow-keychain-get",
     "allow-keychain-set",
     "allow-keychain-delete",
-    "allow-ai-fetch",
-    "allow-ai-fetch-read",
-    "allow-ai-fetch-cancel"
+    "allow-fetch-send",
+    "allow-fetch-read",
+    "allow-fetch-cancel"
   ]
 }

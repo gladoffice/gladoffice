@@ -179,7 +179,8 @@ endpoint), so `gladoffice live …` and the MCP live tools work unchanged; harne
 still go through the CLI. In-app AI: remembered settings in the system keychain,
 provider and Jev requests sent by Rust (no CORS), and Jev through TypeSafe's own API
 offered only there (`docs/spec/ai.md` → Desktop). All app commands are checked against
-the main window's capability (`build.rs`).
+the main window's capability (`build.rs`). The webview's CSP allows no outside host: AI
+and PDF timestamp requests are sent by the app (`docs/spec/desktop-network.md`).
 
 ### 3.8 CLI and MCP
 

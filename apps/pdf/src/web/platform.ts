@@ -17,6 +17,8 @@ export function gladofficePlatform(
   },
 ): Platform {
   return {
+    // the desktop app sends outside requests itself (docs/spec/desktop-network.md)
+    ...(host.network ? { fetch: host.network.fetch } : {}),
     // The shell's own New route, as Home and Docs use: an "Untitled PDF" tab that starts clean.
     newDocument() {
       if (options.isCurrent?.() === false) return false;

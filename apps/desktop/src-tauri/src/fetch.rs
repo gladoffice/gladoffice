@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-//! AI requests from the desktop app (docs/spec/ai.md, In-app agent, Desktop): the
-//! webview's provider and decision requests go out from here, so browser CORS does not
-//! apply. Only what those requests need: POST with a text body to an HTTPS URL (HTTP
-//! only on localhost), no cookies, no redirects, the response streamed back in pieces
-//! the page reads one at a time.
+//! The webview's outgoing requests (docs/spec/desktop-network.md): AI providers and
+//! decisions, and PDF timestamps, go out from here, so neither browser CORS nor the
+//! webview's CSP (which allows no other host) applies. Only what those requests need:
+//! POST with a body to an HTTPS URL (HTTP only on localhost), no cookies, no redirects,
+//! the response streamed back in pieces the page reads one at a time.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -47,7 +47,7 @@ pub fn check_url(text: &str) -> Result<reqwest::Url, String> {
         _ => false,
     };
     if !allowed || url.host_str().is_none() {
-        return Err("AI requests use HTTPS (or HTTP on localhost).".into());
+        return Err("Requests use HTTPS (or HTTP on localhost).".into());
     }
     if !url.username().is_empty() || url.password().is_some() {
         return Err("The request URL cannot contain credentials.".into());
@@ -122,7 +122,7 @@ impl Fetches {
         id: &str,
         url: &str,
         headers: &[(String, String)],
-        body: String,
+        body: Vec<u8>,
     ) -> Result<Head, String> {
         if id.is_empty() || id.len() > 64 {
             return Err("The request id is not valid.".into());
@@ -137,7 +137,7 @@ impl Fetches {
         {
             let mut open = self.open.lock().unwrap();
             if open.len() >= MAX_OPEN || open.contains_key(id) {
-                return Err("Too many AI requests are open.".into());
+                return Err("Too many requests are open.".into());
             }
             open.insert(id.into(), fetch.clone());
         }
@@ -302,7 +302,7 @@ mod tests {
             ("cookie".to_string(), "x".to_string()),
         ];
         let head = fetches
-            .start("r1", &url, &headers, "{\"a\":1}".into())
+            .start("r1", &url, &headers, b"{\"a\":1}".to_vec())
             .await
             .unwrap();
         assert_eq!(head.status, 200);
@@ -328,7 +328,7 @@ mod tests {
         .await;
         let fetches = Fetches::default();
         let head = fetches
-            .start("r1", &url, &[], "{\"a\":1}".into())
+            .start("r1", &url, &[], b"{\"a\":1}".to_vec())
             .await
             .unwrap();
         assert_eq!(head.status, 307);
@@ -346,7 +346,7 @@ mod tests {
         .await;
         let fetches = Arc::new(Fetches::default());
         fetches
-            .start("r1", &url, &[], "{\"a\":1}".into())
+            .start("r1", &url, &[], b"{\"a\":1}".to_vec())
             .await
             .unwrap();
         assert_eq!(fetches.read("r1").await.unwrap(), b"a");
@@ -365,11 +365,11 @@ mod tests {
     async fn refused_urls_and_ids_send_nothing() {
         let fetches = Fetches::default();
         assert!(fetches
-            .start("r1", "http://example.com/", &[], String::new())
+            .start("r1", "http://example.com/", &[], Vec::new())
             .await
             .is_err());
         assert!(fetches
-            .start("", "https://example.com/", &[], String::new())
+            .start("", "https://example.com/", &[], Vec::new())
             .await
             .is_err());
         assert!(fetches.open.lock().unwrap().is_empty());

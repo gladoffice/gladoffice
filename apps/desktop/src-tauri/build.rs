@@ -13,9 +13,9 @@ pub const COMMANDS: &[&str] = &[
     "keychain_get",
     "keychain_set",
     "keychain_delete",
-    "ai_fetch",
-    "ai_fetch_read",
-    "ai_fetch_cancel",
+    "fetch_send",
+    "fetch_read",
+    "fetch_cancel",
 ];
 
 fn main() {

@@ -21,11 +21,11 @@ pub use launch_files::{openable_files, openable_paths, LaunchQueue};
 mod granted_paths;
 pub use granted_paths::GrantedPaths;
 
-mod ai_http;
 mod bridge;
 mod bridge_server;
+mod fetch;
 mod keychain;
-use ai_http::{Fetches, Head};
+use fetch::{Fetches, Head};
 use bridge_server::Bridge;
 
 /// Files handed to the app before the page was ready to receive them.
@@ -225,26 +225,39 @@ async fn keychain_delete(name: String) -> Result<(), String> {
         .map_err(|_| "The system keychain could not be used.".to_string())?
 }
 
-/// An AI provider or decision request (docs/spec/ai.md, Desktop); the body follows
-/// through `ai_fetch_read`.
-#[tauri::command]
-async fn ai_fetch(
-    fetches: State<'_, Fetches>,
+#[derive(Deserialize)]
+struct FetchRequest {
     id: String,
     url: String,
     headers: Vec<(String, String)>,
-    body: String,
-) -> Result<Head, String> {
-    fetches.start(&id, &url, &headers, body).await
+}
+
+/// A request for the webview (docs/spec/desktop-network.md): the body is the raw invoke
+/// body, the rest a percent-encoded JSON header; the response body follows through
+/// `fetch_read`.
+#[tauri::command]
+async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result<Head, String> {
+    let head = request
+        .headers()
+        .get("request")
+        .and_then(|value| value.to_str().ok())
+        .ok_or("The request has no description.")?;
+    let head: FetchRequest =
+        serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
+    let InvokeBody::Raw(body) = request.body() else {
+        return Err("The request has no body.".into());
+    };
+    let body = body.clone();
+    fetches.start(&head.id, &head.url, &head.headers, body).await
 }
 
 #[tauri::command]
-async fn ai_fetch_read(fetches: State<'_, Fetches>, id: String) -> Result<Response, String> {
+async fn fetch_read(fetches: State<'_, Fetches>, id: String) -> Result<Response, String> {
     fetches.read(&id).await.map(Response::new)
 }
 
 #[tauri::command]
-fn ai_fetch_cancel(fetches: State<'_, Fetches>, id: String) {
+fn fetch_cancel(fetches: State<'_, Fetches>, id: String) {
     fetches.cancel(&id);
 }
 
@@ -280,7 +293,7 @@ pub fn run() {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {
                 webview.state::<LaunchFiles>().0.lock().unwrap().page_loading();
-                // the outside clients' sessions and the AI requests end with the page
+                // the outside clients' sessions and the page's requests end with the page
                 if webview.label() == "main" {
                     if let Some(bridge) = webview.try_state::<Arc<Bridge>>() {
                         bridge.page_loading();
@@ -300,9 +313,9 @@ pub fn run() {
             keychain_get,
             keychain_set,
             keychain_delete,
-            ai_fetch,
-            ai_fetch_read,
-            ai_fetch_cancel
+            fetch_send,
+            fetch_read,
+            fetch_cancel
         ])
         .setup(|app| {
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));

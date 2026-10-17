@@ -50,9 +50,11 @@ validation do not turn same-origin code into an isolated principal.
 `apps/web/public/_headers` supplies the static-host CSP and other response
 headers. The deployment must actually serve these headers; merely copying the
 HTML is insufficient. The Tauri CSP is separately configured in
-`apps/desktop/src-tauri/tauri.conf.json`. Both permit HTTPS connections broadly,
-and the web policy also permits HTTP localhost/127.0.0.1 endpoints. They are not
-an allowlist of the single configured AI provider. Application-level request
+`apps/desktop/src-tauri/tauri.conf.json`. The web policy permits HTTPS
+connections broadly and HTTP localhost/127.0.0.1 endpoints; it is not an
+allowlist of the single configured AI provider. The desktop policy permits no
+outside host at all: its few outgoing requests are sent by the app
+([desktop network access](docs/spec/desktop-network.md)). Application-level request
 controls and input handling remain necessary.
 
 Untrusted previews have narrower, route-specific controls:
@@ -93,12 +95,12 @@ Its data handling, charges and availability are outside this repository.
   Embedded credentials, query strings and fragments are rejected. The user must
   trust the endpoint; local HTTP is unencrypted and is not permitted by every
   deployment's CSP. Do not enter keys on an untrusted GladOffice host.
-- In the desktop app, provider and decision requests are sent by the app itself
-  (`ai_http.rs`), so browser CORS does not apply: only POST with a text body,
-  HTTPS (HTTP only to `localhost` and `127.0.0.1`), no cookies, origin or
-  referrer, and no redirects. This lets the webview read responses from any
-  HTTPS host it posts to, which a compromised frontend could already reach for
-  sending (the CSP allows `https:`).
+- In the desktop app, provider and decision requests (and PDF timestamp
+  requests) are sent by the app itself (`fetch.rs`), so browser CORS does not
+  apply: only POST, HTTPS (HTTP only to `localhost` and `127.0.0.1`), no cookies,
+  origin or referrer, and no redirects. This lets a compromised frontend post to
+  and read from any HTTPS host through the app; the webview's own CSP no longer
+  allows outside hosts, so this is the one way out and is limited to POST.
 - The shared runtime starts provider calls on explicit Send/action, not on
   settings, context inspection or editor opening. It validates operation
   contracts and guards source/session/access generations. Cancellation cannot
