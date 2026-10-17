@@ -183,40 +183,51 @@ const DROPPED_KEYS = new Set([
 /** Object nesting kept under an op; deeper objects are a bare `object` (the guide and the usage line of a rejected op have the rest). */
 export const MAX_DEPTH = 2
 
+/** What a guide keeps that a tool schema drops: field descriptions and every nesting level. */
+export interface CompactKeep {
+  descriptions?: boolean
+  depth?: number
+}
+
 /**
  * The client-safe subset of JSON Schema: no `type` arrays, no `const`, no `$ref`, no
  * leaf descriptions; `oneOf` becomes `anyOf`, nested unions are flattened and deduplicated.
  */
-export function compactSchema(schema: JsonSchema, depth = 0): JsonSchema {
-  const variants = unionVariants(schema, depth)
+export function compactSchema(schema: JsonSchema, depth = 0, keep?: CompactKeep): JsonSchema {
+  const variants = unionVariants(schema, depth, keep)
   if (variants) return variants.length === 1 ? variants[0]! : { anyOf: variants }
   if (Array.isArray(schema.type)) {
     if (schema.type.length !== 1) {
       const split = dedupeSchemas(
-        schema.type.map((t) => compactSchema({ ...schema, type: t }, depth)),
+        schema.type.map((t) => compactSchema({ ...schema, type: t }, depth, keep)),
       )
       return split.length === 1 ? split[0]! : { anyOf: split }
     }
     const { type: _types, ...rest } = schema
-    return compactSchema({ ...rest, type: schema.type[0]! }, depth)
+    return compactSchema({ ...rest, type: schema.type[0]! }, depth, keep)
   }
+  const maxDepth = keep?.depth ?? MAX_DEPTH
   const out: JsonSchema = {}
   for (const [key, value] of Object.entries(schema)) {
-    if (DROPPED_KEYS.has(key) || value === undefined) continue
-    if (key === 'const') {
+    if (value === undefined) continue
+    if (key === 'description' && keep?.descriptions && typeof value === 'string') {
+      out.description = value
+    } else if (DROPPED_KEYS.has(key)) {
+      continue
+    } else if (key === 'const') {
       out.enum = [value]
     } else if (key === 'properties') {
-      if (depth >= MAX_DEPTH) continue
+      if (depth >= maxDepth) continue
       out.properties = Object.fromEntries(
         Object.entries(value as Record<string, JsonSchema>).map(([k, v]) => [
           k,
-          compactSchema(v, depth + 1),
+          compactSchema(v, depth + 1, keep),
         ]),
       )
     } else if (key === 'items') {
-      out.items = compactSchema(value as JsonSchema, depth)
+      out.items = compactSchema(value as JsonSchema, depth, keep)
     } else if (key === 'required') {
-      if (depth < MAX_DEPTH && (value as string[]).length) out.required = value as string[]
+      if (depth < maxDepth && (value as string[]).length) out.required = value as string[]
     } else if (key === 'enum') {
       out.enum = value as unknown[]
     } else if (key === 'type') {
@@ -227,12 +238,16 @@ export function compactSchema(schema: JsonSchema, depth = 0): JsonSchema {
   return out
 }
 
-function unionVariants(schema: JsonSchema, depth: number): JsonSchema[] | undefined {
+function unionVariants(
+  schema: JsonSchema,
+  depth: number,
+  keep: CompactKeep | undefined,
+): JsonSchema[] | undefined {
   const raw = schema.anyOf ?? schema.oneOf
   if (!raw) return undefined
   const flat: JsonSchema[] = []
   for (const v of raw) {
-    const c = compactSchema(v, depth)
+    const c = compactSchema(v, depth, keep)
     if (c.anyOf && Object.keys(c).length === 1) flat.push(...c.anyOf)
     else flat.push(c)
   }
@@ -288,4 +303,143 @@ export function schemaVariant(entry: OpEntry): JsonSchema {
 export function schemaOpsArray(catalog: Pick<OpCatalogBody, 'ops'>): JsonSchema {
   const items = catalog.ops.filter((e) => e.available !== false).map(schemaVariant)
   return { type: 'array', items: { anyOf: items } }
+}
+
+// ── guides read on demand (docs/spec/agent-editors.md, Guides and the token budget) ──
+
+/** The name every surface's guide tool has, as the CLI command and the MCP tool. */
+export const GUIDE_TOOL = 'guide'
+
+/** One topic of a surface's guide: an op group, a group of tools or a prose guide. */
+export interface GuideTopic {
+  name: string
+  /** one line for the guide tool's description */
+  summary: string
+  text(): string
+}
+
+/** What a tool definition needs (agent-core's `AgentToolDef`, without importing it). */
+export interface GuideToolDef {
+  name: string
+  description: string
+  inputSchema: Record<string, unknown>
+}
+
+/**
+ * The `guide {topic}` read tool: its description lists the topics, so the model knows
+ * what to read before it writes an op or calls a tool it has not used yet.
+ */
+export function guideTool(topics: readonly GuideTopic[]): GuideToolDef {
+  return {
+    name: GUIDE_TOOL,
+    description: `The fields, rules and examples of a group of ops or tools. Read a topic before the first use of anything in it. Topics: ${topics
+      .map((t) => `${t.name} (${t.summary})`)
+      .join('; ')}.`,
+    inputSchema: {
+      type: 'object',
+      properties: { topic: { enum: topics.map((t) => t.name) } },
+      required: ['topic'],
+    },
+  }
+}
+
+/** The text of the asked topic, or a refusal that lists the topics. */
+export function readGuide(
+  topics: readonly GuideTopic[],
+  input: Record<string, unknown>,
+): { output: string; isError?: true } {
+  const name = typeof input.topic === 'string' ? input.topic.trim() : ''
+  const topic = topics.find((t) => t.name === name)
+  if (topic) return { output: topic.text() }
+  const names = topics.map((t) => t.name)
+  const guess = name ? didYouMean(name, names) : undefined
+  return {
+    output: `${name ? `Unknown topic "${name}"` : 'topic is required'}${guess ? ` (did you mean "${guess}"?)` : ''}. Topics: ${names.join(', ')}.`,
+    isError: true,
+  }
+}
+
+/** A catalog's `ops` parameter by op name only; each op's fields are in its group's guide topic. */
+export function opNamesArray(catalog: Pick<OpCatalogBody, 'ops'>): JsonSchema {
+  return {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        op: { enum: catalog.ops.filter((e) => e.available !== false).map((e) => e.op) },
+      },
+      required: ['op'],
+    },
+  }
+}
+
+/** The guide schema of one op or tool input: types, enums, required and descriptions, no limits. */
+export function guideSchema(schema: JsonSchema): JsonSchema {
+  return compactSchema(schema, 0, { descriptions: true, depth: Infinity })
+}
+
+/** One topic per group of a schema catalog: each op with its note and its fields as JSON schema. */
+export function opGroupTopics(
+  catalog: Pick<OpCatalogBody, 'groups' | 'ops'>,
+  extra: Partial<Record<string, string[]>> = {},
+): GuideTopic[] {
+  return catalog.groups.map((group) => ({
+    name: group.name,
+    summary: group.summary ?? group.ops.join(', '),
+    text: () => {
+      const lines: string[] = []
+      for (const op of group.ops) {
+        const entry = catalog.ops.find((e) => e.op === op)
+        if (!entry || entry.available === false) continue
+        const { properties = {}, required = [] } = guideSchema(entry.schema ?? {})
+        const { op: _op, ...fields } = properties
+        const needed = required.filter((k) => k !== 'op')
+        lines.push(
+          `${op}${entry.note ? `: ${entry.note}` : ''}`,
+          `  fields ${JSON.stringify(fields)}${needed.length ? ` required ${needed.join(', ')}` : ''}`,
+          ...(entry.examples ?? []).map((example) => `  e.g. ${example}`),
+        )
+      }
+      return [...lines, ...(extra[group.name] ?? [])].join('\n')
+    },
+  }))
+}
+
+/** A topic made of whole tools: each tool's full description and input schema. */
+export function toolTopic(
+  name: string,
+  summary: string,
+  tools: readonly GuideToolDef[],
+  notes: string[] = [],
+): GuideTopic {
+  return {
+    name,
+    summary,
+    text: () =>
+      [
+        ...notes,
+        ...tools.flatMap((tool) => [
+          `${tool.name}: ${tool.description}`,
+          `  input ${JSON.stringify(guideSchema(tool.inputSchema as JsonSchema))}`,
+        ]),
+      ].join('\n'),
+  }
+}
+
+/**
+ * How a tool of a guide topic is advertised: its first sentence, where its fields are,
+ * and a compact schema (names, types, enums, required). The full definition stays the
+ * one the surface validates against.
+ */
+export function advertisedTool<T extends GuideToolDef>(tool: T, topic: string): T {
+  const first = /^(.+?[.!?])(\s|$)/s.exec(tool.description.replace(/\s+/g, ' ').trim())?.[1]
+  return {
+    ...tool,
+    description: `${first ?? tool.description} Fields and rules: ${GUIDE_TOOL} ${topic}.`,
+    // top-level fields only: nested objects are a bare `object` here and spelled out in the guide
+    inputSchema: compactSchema(tool.inputSchema as JsonSchema, 0, { depth: 1 }) as Record<
+      string,
+      unknown
+    >,
+  }
 }

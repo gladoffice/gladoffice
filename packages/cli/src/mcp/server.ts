@@ -26,7 +26,7 @@ import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 const ABOUT =
   'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, plain text). Everything runs in this process; nothing is sent anywhere.'
 const WORKFLOW = [
-  'Editing: read the file with the *_read tool, write the ops with the op reference from guide (or the gladoffice://guide/* resources), then *_apply. A rejected op names its index and reason; fix that op and resend the whole batch.',
+  'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
@@ -95,8 +95,6 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
 
 export interface ServerOptions {
   registry?: CommandRegistry
-  /** advertise ops / cells / data as untyped `array | object` (GLADOFFICE_MCP_COMPACT_SCHEMAS=1, --compact-schemas) */
-  compactSchemas?: boolean
 }
 
 let typedSchemas: Promise<TypedSchemas> | undefined
@@ -107,7 +105,7 @@ export async function createMcpServer(
 ): Promise<McpServer> {
   const registry = opts.registry ?? defaultRegistry()
   const remote = ctx.mode === 'http'
-  const typed = opts.compactSchemas ? undefined : await (typedSchemas ??= loadTypedSchemas())
+  const typed = await (typedSchemas ??= loadTypedSchemas())
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },
     { instructions: remote ? remoteInstructions(ctx.baseUrl ?? '') : INSTRUCTIONS },

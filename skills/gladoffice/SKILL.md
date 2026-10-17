@@ -59,7 +59,7 @@ The domains are `docs` (.docx), `sheet` (.xlsx), `slides` (.pptx), `design` (.gl
 - Tools mirror the commands (`info`, `convert`, `create_docx` / `create_xlsx` / `create_pptx`, `docs_read` / `docs_apply` / `docs_check`, `sheet_read` / `sheet_apply` / `sheet_check`, `slides_read` / `slides_apply` / `slides_audit` / `slides_check` / `slides_replace`, `design_read` / `design_apply` / `design_check` / `design_create`, `template_search` / `apply_template` / `write_content`, `text_read` / `text_apply`, `pdf_read`, `merge`, `render`, `guide`); ops, cells, specs and Markdown go inline, results are the `--json` envelope (a `partial` batch is not `isError`).
 - `deck_start` / `deck_page` / `deck_build` / `deck_replace` are the staged deck flow below with the deck folder as state; a short deck with concrete content is one `create_pptx` call.
 - The op references are resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`.
-- `ops`, `cells` and `data` carry the per-op schema of `guide <domain> --json`; `mcp --compact-schemas` (or `GLADOFFICE_MCP_COMPACT_SCHEMAS=1`) advertises plain arrays for clients with a small context budget.
+- The `*_apply` tools list their ops by name only, so the tool list stays small: read `guide(<domain>, <group>)` for a group's fields before its first op (`guide <domain> --json` has each op's JSON schema); `cells` and `data` keep their schemas.
 - `--http`: files travel with the calls (`PUT /files/<name>` uploads one and returns a URL, every path parameter also takes an http(s) URL, `out` omitted returns the file as a download URL).
 
 ## Working in the open app

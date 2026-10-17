@@ -2,8 +2,10 @@
 import { z } from 'zod'
 import {
   didYouMean,
+  opGroupTopics,
   OpError,
   signatureOf,
+  type GuideTopic,
   type JsonSchema,
   type OpCatalogBody,
   type OpFailure,
@@ -696,6 +698,14 @@ export function designOpCatalogBody(): OpCatalogBody {
   return catalogCache
 }
 
+let topicsCache: GuideTopic[] | undefined
+
+/** The in-app `guide` topics: one per op group, the element fields with the elements. */
+export function designGuideTopics(): GuideTopic[] {
+  topicsCache ??= opGroupTopics(designOpCatalogBody(), { elements: DESIGN_ELEMENT_FIELDS })
+  return topicsCache
+}
+
 /** The introduction of `guide design`, before the op list. */
 export const DESIGN_GUIDE_INTRO = [
   'Design ops (gladoffice design apply --ops): a JSON array; every entry has "op".',
@@ -742,7 +752,7 @@ function parseOp(raw: unknown, index: number): Op {
     const issue = parsed.error.issues[0]!
     const where = issue.path.length ? issue.path.join('.') : name
     throw new OpError(`${where}: ${issueMessage(issue)}`, 'op_rejected', {
-      usage: `Usage: ${name} ${signatureOf(z.toJSONSchema(OP_SCHEMAS[name as DesignOpName], { io: 'input' }) as JsonSchema)}`,
+      usage: `Usage: ${name} ${signatureOf(z.toJSONSchema(OP_SCHEMAS[name as DesignOpName], { io: 'input' }) as JsonSchema)} (fields: guide ${GROUPS.find((g) => g.ops.includes(name as DesignOpName))!.name})`,
     })
   }
   return parsed.data as Op

@@ -80,6 +80,7 @@ export const th = {
   aiSumInsertSectionBreak: 'แทรกตัวแบ่งส่วนแล้ว',
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
   aiSumFindText: 'ค้นหาในเอกสารแล้ว',
+  aiSumReadGuide: 'อ่านคู่มือการแก้ไขแล้ว',
   aiSumTrackChangesOn: 'เปิดการติดตามการเปลี่ยนแปลงแล้ว',
   aiSumTrackChangesOff: 'ปิดการติดตามการเปลี่ยนแปลงแล้ว',
   aiSumReplacePicture: 'แทนที่รูปภาพแล้ว',

@@ -53,7 +53,9 @@ import {
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type { DocsAgentStorePort } from './store-access'
+import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
+import { advertiseDocsTools, readDocsGuide } from './guide'
 import {
   DocsStoreStep,
   equalStoreValue,
@@ -302,6 +304,16 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     const created: AgentToolCapability[] = options.openNew
       ? [{ tool: CREATE_TOOL, effect: 'read' }]
       : []
+    return advertiseDocsTools(offered(available))
+      .map((tool): AgentToolCapability => ({
+        tool,
+        effect: READS.has(tool.name) || tool.name === GUIDE_TOOL ? 'read' : 'edit',
+      }))
+      .concat(created)
+      .concat(options.pagePreview ? [DOCS_RENDER] : [])
+  }
+  /** The catalog tools this document offers now, with their full definitions. */
+  function offered(available: DocsAgentReads) {
     return AGENT_TOOLS.filter((tool) => {
       if (tool.name === 'read_comments') return !!available.comments
       if (tool.name === 'read_notes') return !!available.notes
@@ -316,12 +328,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         (!!options.stores && STORE_WRITES.has(tool.name))
       )
     })
-      .map((tool): AgentToolCapability => ({
-        tool,
-        effect: READS.has(tool.name) ? 'read' : 'edit',
-      }))
-      .concat(created)
-      .concat(options.pagePreview ? [DOCS_RENDER] : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(
@@ -396,6 +402,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     if (call.name === CREATE_TOOL.name) {
       return createDocument(call.input, gate)
     }
+    if (call.name === GUIDE_TOOL)
+      return {
+        ...readDocsGuide(offered(reads()), call.input),
+        summary: t('aiSumReadGuide'),
+        mutated: false,
+      }
     if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
       return renderDocs(editor, options.pagePreview, call.input, run.signal, () => {
         try {

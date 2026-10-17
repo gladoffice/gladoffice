@@ -81,6 +81,7 @@ export const cs = {
   aiSumInsertSectionBreak: 'Vložen konec oddílu',
   aiSumApplyCommands: 'Použít příkazy formátování',
   aiSumFindText: 'Dokument prohledán',
+  aiSumReadGuide: 'Průvodce úpravami přečten',
   aiSumTrackChangesOn: 'Sledování změn zapnuto',
   aiSumTrackChangesOff: 'Sledování změn vypnuto',
   aiSumReplacePicture: 'Obrázek nahrazen',

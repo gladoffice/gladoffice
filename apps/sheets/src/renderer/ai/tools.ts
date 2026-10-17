@@ -23,7 +23,8 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { t } from '../i18n/locale'
 import { formatRangeAggregate, type RangeAggregate } from './aggregate'
-import { guideCatalogSummary, loadGuides } from './guides'
+import { guideTool, readGuide } from '@gladoffice/platform/op-catalog'
+import { GUIDE_TOPICS } from './guides'
 
 /**
  * The workbook DSL as an AgentSkill tool set: read-only context/reader tools
@@ -287,23 +288,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       required: ['range'],
     },
   },
-  {
-    name: 'load_guide',
-    description:
-      'Load operation guide documents into context (field definitions, conventions, common mistakes). Except for the most basic single-cell reads/writes, load the relevant guides before generating propose_operations; several can be loaded at once. ' +
-      `Available guides: ${guideCatalogSummary()}`,
-    inputSchema: {
-      type: 'object',
-      properties: {
-        guides: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Guide names to load, e.g. ["writing","formatting"]',
-        },
-      },
-      required: ['guides'],
-    },
-  },
+  guideTool(GUIDE_TOPICS),
   {
     name: 'read_formats',
     description:
@@ -460,7 +445,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). Basic operations: ' +
       '{op:"set_cell",sheetId,address,value} | {op:"set_formula",sheetId,address,formula(starts with =)} | ' +
       '{op:"clear_cell",sheetId,address} | {op:"rename_sheet",sheetId,name}. ' +
-      'Field definitions for the remaining operations live in the guides — load_guide before using them: ' +
+      'Field definitions for the remaining operations live in the guides — read guide <topic> before using them: ' +
       'writing(set_range/fill_range/copy_range/convert_to_values/clear_range/find_replace) | formatting(format_range/apply_cell_style/set_theme) | ' +
       'layout(sort_range/merge_cells/unmerge_cells/set_row_height/set_col_width/set_rows_hidden/set_cols_hidden/group_rows/group_cols/set_freeze/set_page_setup) | ' +
       'structure(insert_rows/delete_rows/insert_cols/delete_cols/insert_cells/delete_cells/add_sheet/delete_sheet/' +
@@ -872,16 +857,13 @@ export function executeWorkbookTool(
       )
     }
 
-    case 'load_guide': {
-      const raw = call.input.guides
-      if (!Array.isArray(raw) || raw.length === 0)
-        return fail(t('aiToolLoadGuide'), 'guides must be a non-empty array')
-      const outcome = loadGuides(raw.map(String))
-      if (!outcome.ok) return fail(t('aiToolLoadGuide'), outcome.error)
+    case 'guide': {
+      const outcome = readGuide(GUIDE_TOPICS, call.input)
+      if (outcome.isError) return fail(t('aiToolLoadGuide'), outcome.output)
       return {
-        output: outcome.content,
+        output: outcome.output,
         mutated: false,
-        summary: t('aiToolLoadGuideOf', { names: raw.join(', ') }),
+        summary: t('aiToolLoadGuideOf', { names: String(call.input.topic) }),
       }
     }
 
