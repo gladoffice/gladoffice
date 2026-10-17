@@ -103,6 +103,23 @@ test('a full-page picture behind the text covers each paper, after continuous se
     .toEqual([paper.x, paper.y, paper.width, paper.x, page2Top].map((v) => Math.round(v)))
 })
 
+// a contact strip across an A4 page foot:
+// page-relative and top-and-bottom, lying in the bottom margin
+const footStrip =
+  '<w:p><w:r><w:drawing>' +
+  '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="5" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
+  '<wp:simplePos x="0" y="0"/>' +
+  '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+  '<wp:positionV relativeFrom="page"><wp:posOffset>10311130</wp:posOffset></wp:positionV>' +
+  '<wp:extent cx="7560310" cy="381000"/><wp:wrapTopAndBottom/><wp:docPr id="5" name="Strip"/>' +
+  '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+  '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+  '<wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr txBox="1"/>' +
+  '<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7560310" cy="381000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
+  '<a:solidFill><a:srgbClr val="9E3E27"/></a:solidFill></wps:spPr>' +
+  '<wps:txbx><w:txbxContent><w:p><w:r><w:t>Contact strip</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>' +
+  '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
+
 test('a page ending in balanced columns keeps the paper height, and its foot strip stays on it', async ({
   page,
 }) => {
@@ -113,27 +130,12 @@ test('a page ending in balanced columns keeps the paper height, and its foot str
     `<w:p><w:pPr><w:sectPr>${first ? '' : '<w:type w:val="continuous"/>'}<w:pgSz w:w="11906" w:h="16838"/>` +
     '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +
     `<w:cols w:num="${cols}" w:space="720"/></w:sectPr></w:pPr></w:p>`
-  // a contact strip across the page foot, anchored in the last paragraph:
-  // page-relative and top-and-bottom, lying in the bottom margin
-  const strip =
-    '<w:p><w:r><w:drawing>' +
-    '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="5" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
-    '<wp:simplePos x="0" y="0"/>' +
-    '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
-    '<wp:positionV relativeFrom="page"><wp:posOffset>10311130</wp:posOffset></wp:positionV>' +
-    '<wp:extent cx="7560310" cy="381000"/><wp:wrapTopAndBottom/><wp:docPr id="5" name="Strip"/>' +
-    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
-    '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
-    '<wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr txBox="1"/>' +
-    '<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7560310" cy="381000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
-    '<a:solidFill><a:srgbClr val="9E3E27"/></a:solidFill></wps:spPr>' +
-    '<wps:txbx><w:txbxContent><w:p><w:r><w:t>Contact strip</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>' +
-    '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
   // one column, then three continuous columns whose stacked flow is taller
   // than the page but fits it once balanced, then one column again
   const lines = Array.from({ length: 60 }, (_, i) => text(`Column line ${i + 1}`)).join('')
   const bytes = await buildDocx({
-    bodyXml: text('Title') + section(1, true) + lines + section(3) + text('Closing line') + strip,
+    bodyXml:
+      text('Title') + section(1, true) + lines + section(3) + text('Closing line') + footStrip,
     sectPrExtra: '<w:type w:val="continuous"/>',
   })
   await dropFile(
@@ -158,4 +160,47 @@ test('a page ending in balanced columns keeps the paper height, and its foot str
       return Math.abs(p.y + p.height - (b.y + b.height)) / (await scale())
     })
     .toBeLessThan(1.5)
+})
+
+test('a foot strip anchored on page 1 stays at that page foot and opens no page', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const text = (t: string) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`
+  const bytes = await buildDocx({
+    bodyXml:
+      text('First page') +
+      footStrip +
+      '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' +
+      text('Second page'),
+  })
+  await dropFile(
+    page,
+    'Strip.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 2/)
+  const paper = frame.locator('.page-wrap')
+  const gap = frame.locator('.page-gap:not(.page-gap-carry)')
+  await expect(gap).toHaveCount(1)
+  const scale = async () => (await paper.boundingBox())!.width / ((11906 / 1440) * 96)
+  // page 1's paper ends above the gray band and page 2's top margin (1440 twips)
+  const box = frame.locator('.doc-textbox', { hasText: 'Contact strip' })
+  await expect
+    .poll(async () => {
+      const [g, b] = [(await gap.boundingBox())!, (await box.boundingBox())!]
+      const paperFoot = g.y + g.height - (96 + 28) * (await scale())
+      return Math.abs(paperFoot - (b.y + b.height)) / (await scale())
+    })
+    .toBeLessThan(2)
+  // two A4 sheets and the gray band between them: the strip extends no page
+  const sheet = (16838 / 1440) * 96
+  await expect
+    .poll(async () =>
+      Math.abs((await paper.boundingBox())!.height / (await scale()) - (2 * sheet + 28)),
+    )
+    .toBeLessThan(2)
 })
