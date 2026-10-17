@@ -5,5 +5,5 @@
     "verbatimModuleSyntax": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "dev", "tools"]
+  "include": ["src", "dev", "tools", "../pdf2docx/src/bidi-js.d.ts"]
 }
