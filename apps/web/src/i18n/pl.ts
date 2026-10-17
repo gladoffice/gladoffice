@@ -200,6 +200,14 @@ export default {
   agentDockLoadFailed: 'Nie udało się wczytać asystenta AI: {error}',
   agentLaunchFailed: 'Asystent AI nie mógł rozpocząć tej czynności. Spróbuj ponownie.',
   agentNewChat: 'Nowy czat',
+  bridgeAskTitle: 'Zezwolić zewnętrznej AI?',
+  bridgeAskMessage: '{name} chce sterować GladOffice.',
+  bridgeAskDetail:
+    'Może otwierać, edytować, zapisywać i zamykać dokumenty na tej karcie, dopóki nie zakończysz połączenia. Zezwól tylko wtedy, gdy to narzędzie AI zostało uruchomione przez Ciebie.',
+  bridgeAllow: 'Zezwól',
+  bridgeDeny: 'Odmów',
+  bridgeConnected: 'Połączono zewnętrzną AI: {name}',
+  bridgeDisconnect: 'Rozłącz',
   errorPermissionDenied:
     'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
   errorStorageFull:

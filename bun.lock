@@ -233,6 +233,7 @@
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
         "@gladoffice/artboard": "*",
+        "@gladoffice/bridge-protocol": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",

@@ -1,0 +1,520 @@
+// SPDX-License-Identifier: Apache-2.0
+// The page side of the browser bridge (docs/spec/browser-bridge.md, Page side): sessions,
+// approval, calls through a fake control, Disconnect, and hop D with a fake content script
+// over a fake window's messages.
+import { describe, expect, it, vi } from 'vitest'
+import {
+  PAGE_MARK as PROTOCOL_PAGE_MARK,
+  PROTOCOL_VERSION,
+  parseMessage,
+  type BridgeMessage,
+  type EndpointKind,
+  type ParseResult,
+} from '@gladoffice/bridge-protocol'
+import type { Json, WorkspaceControl } from '../src/control'
+import {
+  createPageBridge,
+  createWindowTransport,
+  type BridgeTransport,
+  type PageBridge,
+} from '../src/page-bridge'
+import { PAGE_MARK, listenForBridge, type ListenerEvent } from '../src/page-bridge-listener'
+
+// ---- doubles ----
+
+/** The seam's test double: what a Tauri IPC transport does, in memory. */
+function memoryTransport(kind: EndpointKind = 'web') {
+  let receive: ((result: ParseResult) => void) | undefined
+  const sent: BridgeMessage[] = []
+  const transport: BridgeTransport & {
+    sent: BridgeMessage[]
+    deliver(fields: Record<string, unknown>): void
+  } = {
+    kind,
+    sent,
+    send: (msg) => void sent.push(structuredClone(msg)),
+    listen: (receiver) => void (receive = receiver),
+    deliver: (fields) => receive?.(parseMessage({ v: 1, ...fields })),
+  }
+  return transport
+}
+
+/** A workspace control whose `slow` tool waits until its signal aborts. */
+function fakeControl() {
+  const control = {
+    version: 1 as const,
+    listTools: () => ({
+      version: 1 as const,
+      tools: [
+        {
+          name: 'tabs_list',
+          description: 'List the tabs.',
+          inputSchema: { type: 'object', properties: {} },
+          effect: 'read' as const,
+        },
+      ],
+    }),
+    call: vi.fn(
+      (tool: string, input: unknown, options: { signal?: AbortSignal } = {}) =>
+        new Promise<{ ok: true; value: Json } | { ok: false; code: 'stale'; message: string }>(
+          (resolve) => {
+            if (tool !== 'slow') return resolve({ ok: true, value: { tool, input: input as Json } })
+            options.signal?.addEventListener('abort', () =>
+              resolve({ ok: false, code: 'stale', message: 'The request was canceled.' }),
+            )
+          },
+        ),
+    ),
+    endRuns: vi.fn(async () => undefined),
+  }
+  return control
+}
+
+/** The user's prompt: each question waits until the test answers it. */
+function fakeUser() {
+  const questions: {
+    name: string
+    signal: AbortSignal
+    answer(allowed: boolean): void
+  }[] = []
+  return {
+    questions,
+    ask: vi.fn(
+      (name: string, signal: AbortSignal) =>
+        new Promise<boolean>((resolve) => questions.push({ name, signal, answer: resolve })),
+    ),
+  }
+}
+
+function setup(kind: EndpointKind = 'web') {
+  const transport = memoryTransport(kind)
+  const user = fakeUser()
+  const controls: ReturnType<typeof fakeControl>[] = []
+  const clients: string[][] = []
+  const bridge: PageBridge = createPageBridge({
+    transport,
+    version: '1.2.3',
+    controlVersion: 1,
+    createControl: () => {
+      const control = fakeControl()
+      controls.push(control)
+      return control as unknown as WorkspaceControl
+    },
+    ask: user.ask,
+    onClients: (names) => void clients.push(names),
+  })
+  /** The messages sent to one session (undefined: the default one). */
+  const to = (session?: string) =>
+    transport.sent.filter((msg) => msg.session === session) as unknown as Record<string, unknown>[]
+  return { transport, user, controls, clients, bridge, to }
+}
+
+const hello = (session: string | undefined, name: string, id = 'h') => ({
+  type: 'hello',
+  id,
+  client: { name, version: '1' },
+  ...(session ? { session } : {}),
+})
+const welcome = (session?: string, id = 'h') => ({
+  v: 1,
+  type: 'welcome',
+  id,
+  app: { kind: 'web', version: '1.2.3', controlVersion: 1 },
+  ...(session ? { session } : {}),
+})
+
+// ---- the bridge ----
+
+describe('page bridge', () => {
+  it('page bridge asks once per client name and welcomes it again without asking', async () => {
+    const { transport, user, to, clients } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    transport.deliver(hello('s2', 'Claude Code'))
+    // another name waits until the open prompt is answered
+    transport.deliver(hello('s3', 'Codex'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    expect(user.questions[0]!.name).toBe('Claude Code')
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(user.questions).toHaveLength(2))
+    expect(to('s1')).toEqual([welcome('s1')])
+    expect(to('s2')).toEqual([welcome('s2')])
+    expect(clients.at(-1)).toEqual(['Claude Code'])
+    expect(user.questions[1]!.name).toBe('Codex')
+    user.questions[1]!.answer(false)
+    await vi.waitFor(() =>
+      expect(to('s3')).toEqual([
+        { v: 1, type: 'denied', id: 'h', session: 's3', reason: 'declined' },
+      ]),
+    )
+    // remembered for this page load, both ways
+    transport.deliver(hello('s4', 'Claude Code', 'again'))
+    transport.deliver(hello('s5', 'Codex', 'again'))
+    await vi.waitFor(() => expect(to('s4')).toEqual([welcome('s4', 'again')]))
+    await vi.waitFor(() => expect(to('s5')).toHaveLength(1))
+    expect(to('s5')[0]).toMatchObject({ type: 'denied', reason: 'declined' })
+    expect(user.ask).toHaveBeenCalledTimes(2)
+  })
+
+  it('page bridge answers calls through the control and cancels them', async () => {
+    const { transport, user, to, controls } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+
+    transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(2))
+    expect(to('s1')[1]).toEqual({
+      v: 1,
+      type: 'tools',
+      id: 't',
+      session: 's1',
+      ...fakeControl().listTools(),
+    })
+
+    transport.deliver({ type: 'call', id: 'c1', tool: 'tabs_list', input: { a: 1 }, session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(3))
+    expect(to('s1')[2]).toEqual({
+      v: 1,
+      type: 'result',
+      id: 'c1',
+      session: 's1',
+      reply: { ok: true, value: { tool: 'tabs_list', input: { a: 1 } } },
+    })
+
+    transport.deliver({ type: 'call', id: 'c2', tool: 'slow', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(2))
+    // a second pending call with the same id is refused, the first keeps running
+    transport.deliver({ type: 'call', id: 'c2', tool: 'slow', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(4))
+    expect(to('s1')[3]).toMatchObject({ type: 'result', id: 'c2', reply: { code: 'invalid' } })
+    const signal = controls[0]!.call.mock.calls[1]![2]!.signal!
+    expect(signal.aborted).toBe(false)
+    transport.deliver({ type: 'cancel', id: 'c2', session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(5))
+    expect(signal.aborted).toBe(true)
+    expect(to('s1')[4]).toMatchObject({
+      type: 'result',
+      id: 'c2',
+      reply: { ok: false, code: 'stale' },
+    })
+    // one control for the session, its runs still going
+    expect(controls).toHaveLength(1)
+    expect(controls[0]!.endRuns).not.toHaveBeenCalled()
+  })
+
+  it('page bridge refuses calls from a session it has not welcomed', async () => {
+    const { transport, user, to, controls } = setup()
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(2))
+    expect(to('s1')[0]).toMatchObject({
+      type: 'result',
+      id: 'c',
+      reply: { ok: false, code: 'forbidden' },
+    })
+    expect(to('s1')[1]).toEqual({
+      v: 1,
+      type: 'denied',
+      id: 't',
+      session: 's1',
+      reason: 'not-welcomed',
+    })
+
+    // still waiting for the user: refused as well
+    transport.deliver(hello('s2', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's2' })
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(1))
+    expect(to('s2')[0]).toMatchObject({ reply: { code: 'forbidden' } })
+    // declined
+    user.questions[0]!.answer(false)
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(2))
+    transport.deliver({ type: 'call', id: 'd', tool: 'tabs_list', input: {}, session: 's2' })
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(3))
+    expect(to('s2')[2]).toMatchObject({ id: 'd', reply: { code: 'forbidden' } })
+    expect(controls).toHaveLength(0)
+  })
+
+  it('disconnect sends bye to every session and ends their runs', async () => {
+    const { transport, user, to, controls, clients, bridge } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    transport.deliver(hello('s2', 'Codex'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(user.questions).toHaveLength(2))
+    user.questions[1]!.answer(true)
+    await vi.waitFor(() => expect(clients.at(-1)).toEqual(['Claude Code', 'Codex']))
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    transport.deliver({ type: 'call', id: 'slow', tool: 'slow', input: {}, session: 's2' })
+    await vi.waitFor(() => expect(controls).toHaveLength(2))
+    await vi.waitFor(() => expect(controls[1]!.call).toHaveBeenCalled())
+    const pending = controls[1]!.call.mock.calls[0]![2]!.signal!
+
+    bridge.disconnect()
+    expect(to('s1').at(-1)).toEqual({ v: 1, type: 'bye', reason: 'disconnect', session: 's1' })
+    expect(to('s2').at(-1)).toEqual({ v: 1, type: 'bye', reason: 'disconnect', session: 's2' })
+    expect(pending.aborted).toBe(true)
+    await vi.waitFor(() => {
+      expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1)
+      expect(controls[1]!.endRuns).toHaveBeenCalledTimes(1)
+    })
+    expect(clients.at(-1)).toEqual([])
+    // the aborted call's result does not follow the bye
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(to('s2').at(-1)).toMatchObject({ type: 'bye' })
+    // the answers are forgotten: the same client is asked again
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(3))
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(to('s1').at(-1)).toMatchObject({ reply: { code: 'forbidden' } }))
+  })
+
+  it('page bridge keeps the runs of several sessions apart', async () => {
+    const { transport, user, to, controls, clients } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    transport.deliver(hello('s2', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(1))
+    transport.deliver({ type: 'call', id: 'a', tool: 'tabs_list', input: {}, session: 's1' })
+    transport.deliver({ type: 'call', id: 'b', tool: 'slow', input: {}, session: 's1' })
+    transport.deliver({ type: 'call', id: 'a', tool: 'tabs_list', input: {}, session: 's2' })
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(2))
+    expect(controls).toHaveLength(2)
+    const [first, second] = controls as [
+      ReturnType<typeof fakeControl>,
+      ReturnType<typeof fakeControl>,
+    ]
+    await vi.waitFor(() => expect(first.call).toHaveBeenCalledTimes(2))
+    const pending = first.call.mock.calls[1]![2]!.signal!
+
+    transport.deliver({ type: 'bye', reason: 'closed', session: 's1' })
+    await vi.waitFor(() => expect(first.endRuns).toHaveBeenCalledTimes(1))
+    expect(pending.aborted).toBe(true)
+    expect(second.endRuns).not.toHaveBeenCalled()
+    // one name connected through s2 still
+    expect(clients.at(-1)).toEqual(['Claude Code'])
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's2' })
+    await vi.waitFor(() => expect(to('s2')).toHaveLength(3))
+    expect(to('s2')[2]).toMatchObject({ id: 'c', reply: { ok: true } })
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    await vi.waitFor(() =>
+      expect(to('s1').at(-1)).toMatchObject({ id: 'c', reply: { code: 'forbidden' } }),
+    )
+    transport.deliver({ type: 'bye', reason: 'closed', session: 's2' })
+    await vi.waitFor(() => expect(clients.at(-1)).toEqual([]))
+  })
+
+  it('page bridge asks for a waiting name once and closes the prompt when its clients leave', async () => {
+    const { transport, user, to } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    transport.deliver(hello('s2', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    const { signal } = user.questions[0]!
+    transport.deliver({ type: 'bye', reason: 'closed', session: 's1' })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(signal.aborted).toBe(false)
+    transport.deliver({ type: 'bye', reason: 'closed', session: 's2' })
+    expect(signal.aborted).toBe(true)
+    // a late answer of the closed prompt is neither sent nor remembered
+    user.questions[0]!.answer(true)
+    transport.deliver(hello('s3', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(2))
+    expect(to('s1')).toEqual([])
+    expect(to('s2')).toEqual([])
+    user.questions[1]!.answer(true)
+    await vi.waitFor(() => expect(to('s3')).toEqual([welcome('s3')]))
+  })
+
+  it('page bridge answers malformed messages and ends a session on another version', async () => {
+    const { transport, user, to, controls } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(2))
+
+    // a call without a tool: an invalid result; other garbage: nothing
+    transport.deliver({ type: 'call', id: 'bad', input: {}, session: 's1' })
+    transport.deliver({ type: 'nonsense', session: 's1' })
+    transport.deliver({ type: 'welcome', session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(3))
+    expect(to('s1')[2]).toMatchObject({ type: 'result', id: 'bad', reply: { code: 'invalid' } })
+
+    // another protocol version: bye, and the session is over
+    transport.deliver({ v: 2, type: 'list_tools', session: 's1' })
+    expect(to('s1').at(-1)).toEqual({
+      v: 1,
+      type: 'bye',
+      reason: 'unsupported-version',
+      session: 's1',
+    })
+    await vi.waitFor(() => expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1))
+    expect(to('s1')).toHaveLength(4)
+  })
+
+  it('page bridge welcomes a desktop client over a transport without session ids', async () => {
+    const { transport, user, to } = setup('desktop')
+    transport.deliver(hello(undefined, 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to()).toHaveLength(1))
+    expect(to()[0]).toEqual({
+      v: 1,
+      type: 'welcome',
+      id: 'h',
+      app: { kind: 'desktop', version: '1.2.3', controlVersion: 1 },
+    })
+    transport.deliver({ type: 'call', id: 'c', tool: 'tabs_list', input: {} })
+    await vi.waitFor(() => expect(to()).toHaveLength(2))
+    expect(to()[1]).toEqual({
+      v: 1,
+      type: 'result',
+      id: 'c',
+      reply: { ok: true, value: { tool: 'tabs_list', input: {} } },
+    })
+    expect(transport.sent.every((msg) => !('session' in msg))).toBe(true)
+  })
+})
+
+// ---- hop D ----
+
+/** A window whose `postMessage` reaches its own listeners, as a browser does. */
+function fakeWindow(origin = 'https://gladoffice.com') {
+  const listeners = new Set<(event: ListenerEvent) => void>()
+  const win = {
+    location: { origin },
+    addEventListener: (_type: 'message', listener: (event: ListenerEvent) => void) =>
+      void listeners.add(listener),
+    postMessage(data: unknown, targetOrigin: string) {
+      if (targetOrigin !== origin) return
+      const event = { source: win, origin, data: structuredClone(data) }
+      setTimeout(() => listeners.forEach((listener) => listener(event)))
+    },
+    /** A message from somewhere else: another window or origin. */
+    dispatch: (event: ListenerEvent) => listeners.forEach((listener) => listener(event)),
+  }
+  return win
+}
+
+/** The extension's content script on that window: what it posts and what it reads. */
+function fakeContentScript(win: ReturnType<typeof fakeWindow>) {
+  const received: Record<string, unknown>[] = []
+  win.addEventListener('message', (event) => {
+    const data = event.data as { gladofficeBridge?: number; dir?: string; msg?: unknown }
+    if (event.source === win && data?.gladofficeBridge === 1 && data.dir === 'to-ext')
+      received.push(data.msg as Record<string, unknown>)
+  })
+  return {
+    received,
+    send: (msg: Record<string, unknown>) =>
+      win.postMessage(
+        { gladofficeBridge: 1, dir: 'to-page', msg: { v: 1, ...msg } },
+        win.location.origin,
+      ),
+  }
+}
+
+function windowBridge(win: ReturnType<typeof fakeWindow>) {
+  const controls: ReturnType<typeof fakeControl>[] = []
+  const load = vi.fn(async () => {
+    // a dynamic import takes a while: envelopes queue meanwhile
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const transport = createWindowTransport(win)
+    createPageBridge({
+      transport,
+      version: '1.2.3',
+      controlVersion: 1,
+      createControl: () => {
+        const control = fakeControl()
+        controls.push(control)
+        return control as unknown as WorkspaceControl
+      },
+      ask: async () => true,
+      onClients: () => undefined,
+    })
+    return transport.deliver
+  })
+  listenForBridge(win, load)
+  return { load, controls }
+}
+
+describe('page listener', () => {
+  it('page listener announces page_ready, answers ext_ready and loads the bridge on the first message', async () => {
+    expect(PAGE_MARK).toBe(PROTOCOL_PAGE_MARK)
+    expect(PROTOCOL_VERSION).toBe(1)
+    const win = fakeWindow()
+    const script = fakeContentScript(win)
+    const { load } = windowBridge(win)
+    await vi.waitFor(() => expect(script.received).toEqual([{ v: 1, type: 'page_ready' }]))
+    expect(parseMessage(script.received[0]).ok).toBe(true)
+    script.send({ type: 'ext_ready' })
+    await vi.waitFor(() => expect(script.received).toHaveLength(2))
+    expect(script.received[1]).toEqual({ v: 1, type: 'page_ready' })
+    expect(load).not.toHaveBeenCalled()
+
+    // envelopes that arrive while the bridge loads wait for it, in order
+    script.send({
+      type: 'hello',
+      id: 'h',
+      session: 's1',
+      client: { name: 'Claude Code', version: '1' },
+    })
+    script.send({ type: 'list_tools', id: 't', session: 's1' })
+    script.send({ type: 'call', id: 'c', tool: 'tabs_list', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(script.received).toHaveLength(5))
+    expect(load).toHaveBeenCalledTimes(1)
+    // the queued list_tools and call came before the welcome: refused, then the welcome
+    expect(
+      script.received
+        .slice(2)
+        .map((msg) => msg.type)
+        .sort(),
+    ).toEqual(['denied', 'result', 'welcome'])
+    script.send({ type: 'call', id: 'd', tool: 'tabs_list', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(script.received).toHaveLength(6))
+    expect(script.received[5]).toMatchObject({
+      type: 'result',
+      id: 'd',
+      session: 's1',
+      reply: { ok: true },
+    })
+    // ext_ready is still answered once the bridge runs
+    script.send({ type: 'ext_ready' })
+    await vi.waitFor(() => expect(script.received).toHaveLength(7))
+    expect(script.received[6]).toEqual({ v: 1, type: 'page_ready' })
+  })
+
+  it("page listener ignores another window, another origin and the page's own envelopes", async () => {
+    const win = fakeWindow()
+    const script = fakeContentScript(win)
+    const { load } = windowBridge(win)
+    const envelope = {
+      gladofficeBridge: 1,
+      dir: 'to-page',
+      msg: { v: 1, type: 'hello', id: 'h', client: { name: 'Evil', version: '1' } },
+    }
+    win.dispatch({ source: {}, origin: win.location.origin, data: envelope })
+    win.dispatch({ source: win, origin: 'https://evil.example', data: envelope })
+    win.dispatch({ source: null, origin: 'null', data: envelope })
+    win.postMessage({ ...envelope, dir: 'to-ext' }, win.location.origin)
+    win.postMessage({ ...envelope, gladofficeBridge: 2 }, win.location.origin)
+    win.postMessage(envelope.msg, win.location.origin)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(load).not.toHaveBeenCalled()
+
+    // once loaded, the window transport checks every envelope again
+    script.send({ type: 'hello', id: 'h', client: { name: 'Claude Code', version: '1' } })
+    await vi.waitFor(() => expect(script.received.at(-1)).toMatchObject({ type: 'welcome' }))
+    const transport = createWindowTransport(win)
+    const receive = vi.fn()
+    transport.listen(receive)
+    transport.deliver({ source: {}, origin: win.location.origin, data: envelope })
+    transport.deliver({ source: win, origin: 'https://evil.example', data: envelope })
+    expect(receive).not.toHaveBeenCalled()
+    transport.deliver({ source: win, origin: win.location.origin, data: envelope })
+    expect(receive).toHaveBeenCalledWith(expect.objectContaining({ ok: true }))
+  })
+})

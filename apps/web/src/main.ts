@@ -22,6 +22,7 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { isTauri, onDesktopOpen, platform, type BrowserFileHandle } from '@gladoffice/platform'
 import { registerServiceWorker } from './service-worker'
+import { listenForBridge } from './page-bridge-listener'
 
 const startupRoute = readHashRoute(location.hash)
 // a template link opens on Home, whatever tab the session had in front
@@ -30,6 +31,10 @@ const startupLink = templateRoute(startupRoute)
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
+// An outside AI's envelopes (docs/spec/browser-bridge.md); the bridge loads on the first one.
+listenForBridge(window, () =>
+  import('./lib/page-bridge.svelte').then((bridge) => bridge.loadWindowBridge()),
+)
 
 registerServiceWorker(
   (apply) =>

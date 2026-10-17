@@ -200,6 +200,14 @@ export default {
   agentDockLoadFailed: 'AIアシスタントを読み込めませんでした: {error}',
   agentLaunchFailed: 'AIアシスタントがこの操作を開始できませんでした。もう一度お試しください。',
   agentNewChat: '新しいチャット',
+  bridgeAskTitle: '外部のAIを許可しますか？',
+  bridgeAskMessage: '{name}がGladOfficeの操作を要求しています。',
+  bridgeAskDetail:
+    '切断するまで、このタブでドキュメントを開いたり、編集したり、保存したり、閉じたりできます。このAIツールを自分で起動した場合にのみ許可してください。',
+  bridgeAllow: '許可',
+  bridgeDeny: '拒否',
+  bridgeConnected: '外部AIに接続中: {name}',
+  bridgeDisconnect: '切断',
   errorPermissionDenied:
     'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
   errorStorageFull:

@@ -1,0 +1,307 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The page side of the browser bridge (docs/spec/browser-bridge.md, Page side): the
+ * sessions of outside clients, the user's approval per client name, and their calls into
+ * the workspace control, one control per session. Framework-free: the shell supplies the
+ * control, the prompt and the indicator (lib/page-bridge.svelte.ts). Messages come and go
+ * through a `BridgeTransport`: hop D below, or Tauri IPC in the desktop app (wave 3).
+ */
+import {
+  message,
+  pageEnvelope,
+  readPageEvent,
+  replyToInvalid,
+  type BridgeMessage,
+  type ByeMessage,
+  type CallMessage,
+  type DeniedMessage,
+  type EndpointKind,
+  type HelloMessage,
+  type ListToolsMessage,
+  type OwnWindow,
+  type ParseResult,
+  type Reply,
+  type ResultMessage,
+  type ToolInfo,
+  type ToolsMessage,
+  type Unversioned,
+  type WelcomeMessage,
+  type WindowMessageEvent,
+} from '@gladoffice/bridge-protocol'
+import type { WorkspaceControl } from './control'
+
+/** Carries protocol messages between the page bridge and its clients. */
+export interface BridgeTransport {
+  /** Who serves the clients: the welcome's `app.kind`. */
+  readonly kind: EndpointKind
+  send(message: BridgeMessage): void
+  /** Hand every received message (or why it was refused) to `receive` from now on. */
+  listen(receive: (result: ParseResult) => void): void
+}
+
+export interface PageBridgeOptions {
+  transport: BridgeTransport
+  /** The app's version, for the welcome. */
+  version: string
+  /** The control's `CONTROL_VERSION`, for the welcome. */
+  controlVersion: number
+  /** A control of its own for one session (`caller: 'bridge'`). */
+  createControl(): WorkspaceControl | Promise<WorkspaceControl>
+  /** Ask the user whether `name` may control the page; an aborted `signal` closes the prompt. */
+  ask(name: string, signal: AbortSignal): Promise<boolean>
+  /** The names of the welcomed clients, once each, in the order they were welcomed. */
+  onClients(names: string[]): void
+}
+
+export interface PageBridge {
+  /** The user's Disconnect: `bye` to every session, their runs ended, the answers forgotten. */
+  disconnect(): void
+  /** The page is going away: end every session and its runs (no `bye`: the extension tells the clients). */
+  close(): void
+}
+
+interface Session {
+  /** Its `session` id; '' for a transport without session ids. */
+  key: string
+  name?: string
+  /** When it was welcomed (the indicator's order); undefined until then. */
+  welcomed?: number
+  control?: Promise<WorkspaceControl>
+  /** Pending calls by id, for `cancel`. */
+  calls: Map<string, AbortController>
+  /** Stop waiting for a prompt (the session left before the user answered). */
+  leave?: () => void
+}
+
+interface Prompt {
+  answer: Promise<boolean | undefined>
+  waiters: number
+  stop: AbortController
+}
+
+const fail = (code: 'forbidden' | 'invalid', text: string): Reply => ({
+  ok: false,
+  code,
+  message: text,
+})
+
+export function createPageBridge(options: PageBridgeOptions): PageBridge {
+  const { transport } = options
+  const sessions = new Map<string, Session>()
+  /** The user's answers of this page load, by client name. */
+  const answers = new Map<string, boolean>()
+  /** Open or queued prompts by client name; one is shown at a time. */
+  const prompts = new Map<string, Prompt>()
+  let queue: Promise<unknown> = Promise.resolve()
+  let welcomes = 0
+
+  const send = <M extends BridgeMessage>(key: string, fields: Unversioned<M>) =>
+    transport.send(message<M>({ ...fields, ...(key ? { session: key } : {}) } as Unversioned<M>))
+  const current = (session: Session) => sessions.get(session.key) === session
+
+  function publish(): void {
+    const welcomed = [...sessions.values()]
+      .filter((session) => session.welcomed !== undefined)
+      .sort((a, b) => a.welcomed! - b.welcomed!)
+    options.onClients([...new Set(welcomed.map((session) => session.name!))])
+  }
+
+  /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
+  async function approval(session: Session, name: string): Promise<boolean | undefined> {
+    const known = answers.get(name)
+    if (known !== undefined) return known
+    let prompt = prompts.get(name)
+    if (!prompt) {
+      const stop = new AbortController()
+      const answer = queue.then(async () => {
+        if (stop.signal.aborted) return undefined
+        let allowed: boolean
+        try {
+          allowed = await options.ask(name, stop.signal)
+        } catch {
+          return false // a prompt that failed to show declines, and is not remembered
+        }
+        if (stop.signal.aborted) return undefined
+        answers.set(name, allowed)
+        return allowed
+      })
+      const created: Prompt = { answer, waiters: 0, stop }
+      prompt = created
+      prompts.set(name, created)
+      queue = answer.finally(() => {
+        if (prompts.get(name) === created) prompts.delete(name)
+      })
+    }
+    const waiting = prompt
+    waiting.waiters++
+    let left = false
+    const leave = () => {
+      if (left) return
+      left = true
+      if (--waiting.waiters > 0) return
+      waiting.stop.abort()
+      if (prompts.get(name) === waiting) prompts.delete(name)
+    }
+    session.leave = leave
+    try {
+      return await waiting.answer
+    } finally {
+      left = true
+      if (session.leave === leave) session.leave = undefined
+    }
+  }
+
+  async function hello(key: string, msg: HelloMessage): Promise<void> {
+    let session = sessions.get(key)
+    if (!session) {
+      session = { key, calls: new Map() }
+      sessions.set(key, session)
+    }
+    session.leave?.()
+    const allowed = await approval(session, msg.client.name)
+    if (!current(session) || allowed === undefined) return
+    const id = msg.id !== undefined ? { id: msg.id } : {}
+    if (!allowed) return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'declined' })
+    session.name = msg.client.name
+    session.welcomed ??= ++welcomes
+    send<WelcomeMessage>(key, {
+      type: 'welcome',
+      ...id,
+      app: {
+        kind: transport.kind,
+        version: options.version,
+        controlVersion: options.controlVersion,
+      },
+    })
+    publish()
+  }
+
+  const controlOf = (session: Session): Promise<WorkspaceControl> => {
+    session.control ??= Promise.resolve()
+      .then(() => options.createControl())
+      .catch((error: unknown) => {
+        session.control = undefined
+        throw error
+      })
+    return session.control
+  }
+
+  async function listTools(key: string, msg: ListToolsMessage): Promise<void> {
+    const id = msg.id !== undefined ? { id: msg.id } : {}
+    const session = sessions.get(key)
+    if (session?.welcomed === undefined)
+      return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'not-welcomed' })
+    let listed: ReturnType<WorkspaceControl['listTools']>
+    try {
+      listed = (await controlOf(session)).listTools()
+    } catch {
+      return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'control-unavailable' })
+    }
+    if (!current(session)) return
+    send<ToolsMessage>(key, {
+      type: 'tools',
+      ...id,
+      version: listed.version,
+      tools: listed.tools as unknown as ToolInfo[],
+    })
+  }
+
+  async function call(key: string, msg: CallMessage): Promise<void> {
+    const answer = (reply: Reply) => send<ResultMessage>(key, { type: 'result', id: msg.id, reply })
+    const session = sessions.get(key)
+    if (session?.welcomed === undefined)
+      return answer(fail('forbidden', 'Send hello and wait until the user allows the connection.'))
+    if (session.calls.has(msg.id))
+      return answer(fail('invalid', 'A call with this id is still running.'))
+    const abort = new AbortController()
+    session.calls.set(msg.id, abort)
+    let reply: Reply
+    try {
+      const control = await controlOf(session)
+      reply = (await control.call(msg.tool, msg.input, { signal: abort.signal })) as Reply
+    } catch {
+      reply = fail('invalid', 'The workspace could not answer.')
+    } finally {
+      if (session.calls.get(msg.id) === abort) session.calls.delete(msg.id)
+    }
+    if (current(session)) answer(reply)
+  }
+
+  /** Forget a session: its prompt, its pending calls and its runs. */
+  function end(session: Session | undefined): void {
+    if (!session || !current(session)) return
+    sessions.delete(session.key)
+    session.leave?.()
+    for (const pending of session.calls.values()) pending.abort()
+    session.calls.clear()
+    void session.control?.then((control) => control.endRuns()).catch(() => undefined)
+    if (session.welcomed !== undefined) publish()
+  }
+
+  function receive(result: ParseResult): void {
+    if (!result.ok) {
+      const reply = replyToInvalid(result)
+      if (reply) transport.send(reply)
+      // another version or an oversize message closes the connection: here, its session
+      if (result.reason !== 'invalid') end(sessions.get(result.session ?? ''))
+      return
+    }
+    const msg = result.message
+    const key = msg.session ?? ''
+    switch (msg.type) {
+      case 'hello':
+        return void hello(key, msg)
+      case 'list_tools':
+        return void listTools(key, msg)
+      case 'call':
+        return void call(key, msg)
+      case 'cancel':
+        return sessions.get(key)?.calls.get(msg.id)?.abort()
+      case 'bye':
+        return end(sessions.get(key))
+      default:
+      // answers, `pages` and the hop C and D messages are not for the page
+    }
+  }
+
+  transport.listen(receive)
+  return {
+    disconnect() {
+      for (const session of [...sessions.values()]) {
+        send<ByeMessage>(session.key, { type: 'bye', reason: 'disconnect' })
+        end(session)
+      }
+      answers.clear()
+    },
+    close() {
+      for (const session of [...sessions.values()]) end(session)
+    },
+  }
+}
+
+/** The page's window, as hop D needs it (a fake one in tests). */
+export interface BridgeWindow extends OwnWindow {
+  postMessage(message: unknown, targetOrigin: string): void
+}
+
+/**
+ * Hop D: the content script's envelopes come in through `deliver` (the startup listener,
+ * page-bridge-listener.ts, hands them over) and answers go out with `postMessage` to this
+ * window's own origin.
+ */
+export function createWindowTransport(
+  win: BridgeWindow,
+): BridgeTransport & { deliver(event: WindowMessageEvent): void } {
+  let receiver: ((result: ParseResult) => void) | undefined
+  return {
+    kind: 'web',
+    send: (msg) => win.postMessage(pageEnvelope('to-ext', msg), win.location.origin),
+    listen(receive) {
+      receiver = receive
+    },
+    deliver(event) {
+      const result = readPageEvent(event, 'to-page', win)
+      if (result) receiver?.(result)
+    },
+  }
+}

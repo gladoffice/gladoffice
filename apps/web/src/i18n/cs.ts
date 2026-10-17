@@ -200,6 +200,14 @@ export default {
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',
+  bridgeAskTitle: 'Povolit externí AI?',
+  bridgeAskMessage: '{name} chce ovládat GladOffice.',
+  bridgeAskDetail:
+    'Může otevírat, upravovat, ukládat a zavírat vaše dokumenty na této kartě, dokud se neodpojíte. Povolte to jen tehdy, pokud jste tento nástroj AI spustili sami.',
+  bridgeAllow: 'Povolit',
+  bridgeDeny: 'Zamítnout',
+  bridgeConnected: 'Externí AI připojena: {name}',
+  bridgeDisconnect: 'Odpojit',
   errorPermissionDenied:
     'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
   errorStorageFull:

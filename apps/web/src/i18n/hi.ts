@@ -196,6 +196,14 @@ export default {
   agentDockLoadFailed: 'AI सहायक लोड नहीं हो सका: {error}',
   agentLaunchFailed: 'AI सहायक यह कार्रवाई शुरू नहीं कर सका। फिर कोशिश करें।',
   agentNewChat: 'नई चैट',
+  bridgeAskTitle: 'बाहरी AI को अनुमति दें?',
+  bridgeAskMessage: '{name} GladOffice को नियंत्रित करना चाहता है।',
+  bridgeAskDetail:
+    'जब तक आप कनेक्शन नहीं तोड़ते, यह इस टैब में आपके दस्तावेज़ खोल, संपादित, सहेज और बंद कर सकता है। अनुमति तभी दें जब यह AI टूल आपने खुद शुरू किया हो।',
+  bridgeAllow: 'अनुमति दें',
+  bridgeDeny: 'अस्वीकार करें',
+  bridgeConnected: 'बाहरी AI जुड़ा है: {name}',
+  bridgeDisconnect: 'कनेक्शन तोड़ें',
   errorPermissionDenied:
     'ब्राउज़र ने अनुमति अस्वीकार कर दी। आपका दस्तावेज़ अब भी खुला है; एक्सेस की अनुमति दें या इस रूप में सहेजें का उपयोग करें।',
   errorStorageFull:

@@ -9,6 +9,7 @@
   let saveDialog = $state<HTMLDialogElement>()
   let confirmDialog = $state<HTMLDialogElement>()
   let formatDialog = $state<HTMLDialogElement>()
+  let bridgeDialog = $state<HTMLDialogElement>()
 
   $effect(() => {
     if (!dialogs.close || !closeDialog || closeDialog.open) return
@@ -28,6 +29,15 @@
     if (!dialogs.saveFormat || !formatDialog || formatDialog.open) return
     formatDialog.returnValue = 'cancel'
     formatDialog.showModal()
+  })
+  $effect(() => {
+    if (!bridgeDialog) return
+    // closed unanswered when every client waiting for it left
+    if (!dialogs.bridge) return void (bridgeDialog.open && bridgeDialog.close())
+    if (bridgeDialog.open) return
+    // Escape closes without a value: Deny
+    bridgeDialog.returnValue = 'deny'
+    bridgeDialog.showModal()
   })
   const chosenFormat = $derived(
     dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
@@ -104,6 +114,27 @@
     <div class="dialog-actions">
       <button value="cancel" class="quiet-button">{t('cancel')}</button>
       <button value="confirm" class="primary-button">{dialogs.confirm?.confirm ?? ''}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog
+  id="bridge-dialog"
+  class="shell-dialog"
+  aria-labelledby="bridge-title"
+  aria-describedby="bridge-message bridge-detail"
+  bind:this={bridgeDialog}
+  onclose={() => dialogs.bridge?.answer(bridgeDialog!.returnValue === 'allow')}
+>
+  <form method="dialog">
+    <h2 id="bridge-title">{t('bridgeAskTitle')}</h2>
+    <p id="bridge-message">
+      {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
+    </p>
+    <p id="bridge-detail">{t('bridgeAskDetail')}</p>
+    <div class="dialog-actions">
+      <button value="deny" class="quiet-button">{t('bridgeDeny')}</button>
+      <button value="allow" class="primary-button">{t('bridgeAllow')}</button>
     </div>
   </form>
 </dialog>

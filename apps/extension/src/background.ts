@@ -353,6 +353,8 @@ export function createBackground(api: BackgroundApi) {
         return
       }
       case 'bye': {
+        // a client that never said hello (`live status`, a probe) has nothing to end
+        if (msg.session && !session) return
         const page = target()
         if (msg.session) sessions.delete(msg.session)
         if (page?.ready) forward(page)

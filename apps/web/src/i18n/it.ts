@@ -200,6 +200,14 @@ export default {
   agentDockLoadFailed: 'Impossibile caricare l’assistente AI: {error}',
   agentLaunchFailed: 'L’assistente AI non è riuscito ad avviare questa azione. Riprova.',
   agentNewChat: 'Nuova chat',
+  bridgeAskTitle: 'Consentire un’AI esterna?',
+  bridgeAskMessage: '{name} vuole controllare GladOffice.',
+  bridgeAskDetail:
+    'Può aprire, modificare, salvare e chiudere i tuoi documenti in questa scheda finché non ti disconnetti. Consentilo solo se hai avviato tu questo strumento AI.',
+  bridgeAllow: 'Consenti',
+  bridgeDeny: 'Rifiuta',
+  bridgeConnected: 'AI esterna connessa: {name}',
+  bridgeDisconnect: 'Disconnetti',
   errorPermissionDenied:
     'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
   errorStorageFull:

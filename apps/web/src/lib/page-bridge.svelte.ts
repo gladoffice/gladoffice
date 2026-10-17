@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+// The browser bridge in the shell (docs/spec/browser-bridge.md, Page side): the header's
+// indicator state and the wiring of the lazily loaded bridge to the control and the prompt.
+import { version } from '../brand'
+import type { DeliverEnvelope } from '../page-bridge-listener'
+import type { BridgeTransport, BridgeWindow, PageBridge } from '../page-bridge'
+import { askBridgeApproval } from './dialogs.svelte'
+
+/** The clients connected now, for the header's "Outside AI connected" indicator. */
+export const pageBridge = $state<{ clients: string[] }>({ clients: [] })
+
+/** Running bridges (the window's, and the desktop app's own) and their clients. */
+const bridges = new Map<PageBridge, string[]>()
+const publish = () => (pageBridge.clients = [...new Set([...bridges.values()].flat())])
+
+/** The header's Disconnect. */
+export function disconnectPageBridge(): void {
+  for (const bridge of bridges.keys()) bridge.disconnect()
+}
+
+/**
+ * Start a bridge over `transport`. The web build passes hop D (`loadWindowBridge`); the
+ * desktop app (wave 3) passes its Tauri IPC transport.
+ */
+export async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
+  const [{ createPageBridge }, { CONTROL_VERSION }] = await Promise.all([
+    import('../page-bridge'),
+    import('../control'),
+  ])
+  const bridge: PageBridge = createPageBridge({
+    transport,
+    version: version.slice(0, 64),
+    controlVersion: CONTROL_VERSION,
+    createControl: () =>
+      import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
+    ask: askBridgeApproval,
+    onClients(names) {
+      bridges.set(bridge, names)
+      publish()
+    },
+  })
+  bridges.set(bridge, [])
+  addEventListener('pagehide', () => bridge.close())
+  return bridge
+}
+
+/** Hop D: the bridge over this window's messages, for the startup listener. */
+export async function loadWindowBridge(win: BridgeWindow = window): Promise<DeliverEnvelope> {
+  const { createWindowTransport } = await import('../page-bridge')
+  const transport = createWindowTransport(win)
+  await startPageBridge(transport)
+  return transport.deliver
+}
