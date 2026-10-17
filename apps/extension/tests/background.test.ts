@@ -67,6 +67,21 @@ it('extension routes a hello to the last focused page and binds the session', ()
   expect(two.take()).toHaveLength(1)
 })
 
+it('extension drops a bye from a client that never said hello', () => {
+  const bg = setup()
+  const page = bg.openPage(1, { title: 'One', focused: true })
+  bg.native.receive(msg({ type: 'bye', session: 'probe', reason: 'closed' }))
+  bg.native.receive(msg({ type: 'bye', session: 'probe', reason: 'closed', pageId: '1' }))
+  expect(page.take()).toEqual([])
+  // a client that did is still heard
+  bg.native.receive(hello('s1'))
+  page.take()
+  bg.native.receive(msg({ type: 'bye', session: 's1', reason: 'closed' }))
+  expect(page.take()).toEqual([
+    { ...msg({ type: 'bye', session: 's1', reason: 'closed' }), pageId: '1' },
+  ])
+})
+
 it('extension answers pages and no-page without a GladOffice tab', () => {
   const bg = setup()
   const one = bg.openPage(1, { title: 'Report.docx', focused: true })

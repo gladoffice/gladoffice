@@ -364,7 +364,8 @@ remove).
     session is pending there; `list_tools`, `call` and `cancel` go to their `pageId`,
     else the session's tab, else the last focused tab (without one: `denied` for
     `list_tools`, a `stale` result for `call`); `bye` goes to the session's tab and
-    unbinds it. From a tab: `welcome` binds the session (the background adds its
+    unbinds it, and one for a session that never sent a `hello` (a `live status`
+    probe) is dropped. From a tab: `welcome` binds the session (the background adds its
     `pageId`), `denied` drops a pending one, `bye` unbinds, `tools` and `result` pass;
     a tab cannot answer for a session bound to another tab, and messages without a
     `session` are dropped.
@@ -490,6 +491,7 @@ To be written by W2a/b/c (names to keep):
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
+- `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
   (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension)
