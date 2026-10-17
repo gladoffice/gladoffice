@@ -43,7 +43,9 @@ editor while loading disposes the eventual controller without launching the dock
 (Univer's canvas with the floating charts and pictures over it; in WebKit, which
 taints that canvas, the visible cells laid out as printed), or, with `range` (A1
 on the active sheet) or `print`, the active sheet laid out as it prints through the
-Print/Export PDF frame, its first four pages. See
+Print/Export PDF layout in a frame of its own (`preparePictureFrame`: a print the
+user started keeps the shared print frame), its first four pages.
+`a render frame never replaces or removes the print frame`. See
 [agent-editors.md](agent-editors.md#render).
 
 ## CSV output

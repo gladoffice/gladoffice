@@ -160,13 +160,13 @@ async function printedPages(
       error instanceof Error ? error.message : 'The sheet could not be laid out.',
     )
   }
-  const [{ preparePrintFrame, removePrintFrame }, { domToForeignObjectSvg }, { pagePicture }] =
-    await Promise.all([
-      import('../../web/print-pages'),
-      import('modern-screenshot'),
-      import('@gladoffice/pdf-text'),
-    ])
-  const frame = await preparePrintFrame(payload)
+  const [{ preparePictureFrame }, { domToForeignObjectSvg }, { pagePicture }] = await Promise.all([
+    import('../../web/print-pages'),
+    import('modern-screenshot'),
+    import('@gladoffice/pdf-text'),
+  ])
+  // its own frame: a print the user started keeps the shared print frame
+  const frame = await preparePictureFrame(payload)
   try {
     const pages = Array.from(
       frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
@@ -192,6 +192,6 @@ async function printedPages(
       images,
     }
   } finally {
-    removePrintFrame()
+    frame.remove()
   }
 }

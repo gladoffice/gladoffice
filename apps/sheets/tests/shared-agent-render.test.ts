@@ -11,15 +11,24 @@ const printed = vi.hoisted(() => ({
   pages: 0,
 }))
 vi.mock('../src/web/print-pages', () => ({
-  preparePrintFrame: async (request: WorkbookExportPdfRequest) => {
+  // the render's own frame; the shared print frame is never asked for or removed
+  preparePictureFrame: async (request: WorkbookExportPdfRequest) => {
     printed.requests.push(request)
     const pages = Array.from({ length: printed.pages }, () => ({
       getBoundingClientRect: () => ({ width: 816, height: 1056 }),
     }))
-    return { contentDocument: { querySelectorAll: () => pages } }
+    return {
+      contentDocument: { querySelectorAll: () => pages },
+      remove: () => {
+        printed.removed++
+      },
+    }
+  },
+  preparePrintFrame: () => {
+    throw new Error('the render used the print frame')
   },
   removePrintFrame: () => {
-    printed.removed++
+    throw new Error('the render removed the print frame')
   },
 }))
 vi.mock('modern-screenshot', () => ({ domToForeignObjectSvg: async () => ({}) }))
