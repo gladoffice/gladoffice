@@ -205,6 +205,45 @@ Without `--token`, requests from a web page on another origin (any `Origin`
 header that is not a loopback host) are refused, so a website cannot reach
 the server through your browser.
 
+## Live app (browser bridge)
+
+`gladoffice live …` and the MCP `live_*` tools work in the GladOffice tab the user
+has open (with the GladOffice browser extension) or in the desktop app, through the
+same workspace control the in-app assistant uses (`docs/spec/browser-bridge.md`). The
+user allows the connection once per page load.
+
+```bash
+gladoffice live status                                  # running apps and their tabs
+gladoffice live tabs                                    # tabs_list
+gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
+gladoffice live inspect t1                              # the tab's own tools and text
+gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
+gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
+gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
+gladoffice live export t1 pdf ~/Reports/Q3.pdf
+gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page 1234
+gladoffice bridge-host                                  # started by the browser, not by you
+```
+
+Answers are JSON (`--json` wraps them in the usual envelope under `detail`); JSON
+arguments may be `@file`. A refused call exits with error `live_refused` and the
+control's code in `detail.code`; no running app, a declined connection or a closed
+tab is `live_unavailable`. Each command is one connection, so each `live run` is its
+own undo group (`tab_undo_run`).
+
+Over MCP, `live_pages` lists the apps and tabs without asking the user and
+`live_connect [app] [pageId]` connects, then adds one `live_<tool>` per control tool
+(the live catalog, announced with `tools/list_changed`); `live_tab_inspect` gives each
+editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
+`live_document_save_as` and `live_document_export` write the file to `path` (its
+extension must match the delivered file) and mark the tab saved in its own format.
+
+`gladoffice mcp install` also registers the native messaging host
+`com.gladoffice.bridge` for every Chrome, Chromium, Edge, Brave and Firefox found
+(Linux and macOS: manifest files; Windows: `HKCU` registry keys), with a launcher that
+runs `gladoffice bridge-host`. `mcp uninstall` removes it once no coding agent has
+gladoffice registered; `mcp list` shows it per browser.
+
 ## Agent skill
 
 `skills/gladoffice/SKILL.md` (shipped in the package) teaches an agent the
@@ -261,5 +300,9 @@ other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
   jsdom), `xlsx*.ts` (`@gladoffice/xlsx-gateway` plus the in-process WASM engine in
   `xlsx-engine.ts`), `pptx.ts` / `slide-spec.ts`, `pdf.ts`, `markdown.ts`,
   `design.ts`, `text.ts`.
-- `src/mcp/` — the MCP server, tool table, typed op schemas and HTTP transport.
+- `src/mcp/` — the MCP server, tool table, typed op schemas and HTTP transport;
+  `live.ts` the `live_*` tools.
+- `src/live/` — the browser bridge: `relay.ts` (`bridge-host`), `client.ts` (endpoint
+  discovery and protocol v1 over the local socket), `ops.ts` (what `live` and
+  `live_*` share). `src/native-host.ts` registers the native messaging host.
 - `src/resources.ts` — finds the WASM binaries and the skill beside the bundle or in the checkout.

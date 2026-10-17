@@ -303,6 +303,15 @@ their page roles` (CLI).
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
+  - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
+    commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
+    the GladOffice tab the user has open (through the extension) or the desktop app,
+    through the workspace control ([agent-rpc.md](agent-rpc.md#workspace-control)); the
+    mirrored tools come from the live catalog after `live_connect`, so the MCP tool list
+    grows only when the model connects. Saving writes to any path the harness gives
+    (within `GLADOFFICE_ALLOWED_ROOTS`). `gladoffice bridge-host` is the native
+    messaging relay the browser starts, and `mcp install|uninstall|list` also handle
+    its native host registration for Chrome, Chromium, Edge, Brave and Firefox.
 - **Removed:**
   - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
   - `selection`, `open` and `install-cli`, which needed the desktop app.

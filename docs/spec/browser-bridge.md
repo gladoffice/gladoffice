@@ -212,7 +212,7 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
     `live_document_export { tabId?, format?, path? }` lists the formats without
     `format`, else writes the export. The path's extension must be the delivered
     file's (checked before writing, so a `.docx` never lands in `report.odt`; another
-    format is `format`). The delivery's `notices` come back as `warnings`.
+    format is `format`). The delivery's `notices` stay in the answer (`gladoffice live save` also prints them as `warnings`).
   - The MCP process's `hello.client.name` is the MCP client's name from `initialize`
     (else `gladoffice CLI`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
