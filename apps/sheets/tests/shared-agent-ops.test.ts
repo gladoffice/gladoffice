@@ -9,6 +9,7 @@ import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { isManualCalculation } from '../src/renderer/calc-options'
 import { FFormula } from '@univerjs/engine-formula/facade'
+import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -753,5 +754,126 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
     )
     expect(result.isError).toBe(true)
     expect(result.output).toContain('C1 must hold a formula')
+  })
+})
+
+describe('edit_pivot', () => {
+  const PIVOT = 'xl/pivotTables/pivotTable1.xml'
+  const CACHE = 'xl/pivotCache/pivotCacheDefinition1.xml'
+  /** Data!A1:C5 (Region, Rep, Sales) with a file pivot of sum Sales by Region at Total!D1:E4. */
+  function pivotFixture(definition: Partial<PivotDefinition> = {}) {
+    const f = fixture()
+    const data = f.workbook.getSheetBySheetId('data')!
+    data.getRange('A1:C5').setValues([
+      [{ v: 'Region' }, { v: 'Rep' }, { v: 'Sales' }],
+      [{ v: 'East' }, { v: 'Ann' }, { v: 1 }],
+      [{ v: 'East' }, { v: 'Bob' }, { v: 2 }],
+      [{ v: 'West' }, { v: 'Ann' }, { v: 4 }],
+      [{ v: 'West' }, { v: 'Cy' }, { v: 8 }],
+    ])
+    const total = f.workbook.getSheetBySheetId('total')!
+    total.getRange('D1:E4').setValues([
+      [{ v: 'Region' }, { v: 'Sum of Sales' }],
+      [{ v: 'East' }, { v: 3 }],
+      [{ v: 'West' }, { v: 12 }],
+      [{ v: 'Grand Total' }, { v: 15 }],
+    ])
+    const meta = f.state.file.sheets.find((sheet) => sheet.id === 'total')!
+    const pivotTables = meta.pivotTables as { path: string; cachePath: string; outputRef: string }[]
+    pivotTables.push({ path: PIVOT, cachePath: CACHE, outputRef: 'D1:E4' })
+    ;(meta.pivotRanges as unknown[]).push({ startRow: 0, endRow: 3, startColumn: 3, endColumn: 4 })
+    f.state.pivotDefinitions.set(PIVOT, {
+      outputRef: 'D1:E4',
+      firstDataRow: 1,
+      firstDataCol: 1,
+      fields: [
+        { name: 'Region', sharedItems: [] },
+        { name: 'Rep', sharedItems: [] },
+        { name: 'Sales', sharedItems: [] },
+      ],
+      fieldItems: [[], [], []],
+      rowFields: [0],
+      colFields: [],
+      rowLines: [],
+      colLines: [],
+      dataFields: [{ name: 'Sum of Sales', field: 2, subtotal: 'sum' }],
+      pageFields: [],
+      filters: [],
+      sourceSheet: 'Data',
+      sourceRef: 'A1:C5',
+      unsupported: [],
+      ...definition,
+    } as PivotDefinition)
+    return { f, total, meta: pivotTables[0]! }
+  }
+
+  it('relays the pivot out through the Edit PivotTable path and undoes with the run', async () => {
+    const { f, total, meta } = pivotFixture()
+    await f.begin()
+    const result = value(
+      await f.execute(
+        run([
+          {
+            op: 'edit_pivot',
+            sheetId: 'total',
+            cell: 'E2',
+            rowFields: ['Rep'],
+            values: [{ field: 'Sales', agg: 'max' }],
+          },
+        ]),
+      ),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(total.getRange('D2').getValue()).toBe('Ann')
+    expect(total.getRange('E2').getValue()).toBe(4)
+    expect(total.getRange('D5').getValue()).toBe('Grand Total')
+    expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(true)
+    expect(f.state.editJournal.pivotRefreshUpdates.get(CACHE)).toMatchObject({
+      sheetId: 'total',
+      newOutputRef: 'D1:E5',
+    })
+    expect(meta.outputRef).toBe('D1:E5')
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(total.getRange('D2').getValue()).toBe('East')
+    expect(total.getRange('D5').getValue()).toBeFalsy()
+    expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(false)
+    expect(f.state.editJournal.pivotRefreshUpdates.has(CACHE)).toBe(false)
+    expect(f.state.pivotDefinitions.has(PIVOT)).toBe(true)
+    expect(meta.outputRef).toBe('D1:E4')
+  })
+
+  it('refuses a cell outside any pivot and a pivot with report filters', async () => {
+    const { f } = pivotFixture({ pageFields: [{ field: 1, item: null }] })
+    await f.begin()
+    const outside = value(
+      await f.execute(
+        run([
+          {
+            op: 'edit_pivot',
+            sheetId: 'total',
+            cell: 'H9',
+            rowFields: ['Rep'],
+            values: [{ field: 'Sales', agg: 'sum' }],
+          },
+        ]),
+      ),
+    )
+    expect(outside.output).toContain('H9 is not inside a pivot table')
+    const filtered = value(
+      await f.execute(
+        run([
+          {
+            op: 'edit_pivot',
+            sheetId: 'total',
+            cell: 'D1',
+            rowFields: ['Rep'],
+            values: [{ field: 'Sales', agg: 'sum' }],
+          },
+        ]),
+      ),
+    )
+    expect(filtered.isError).toBe(true)
+    expect(filtered.output).toContain('report filters')
   })
 })

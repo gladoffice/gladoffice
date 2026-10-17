@@ -69,7 +69,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   pivot: {
     description:
-      'Pivot tables: add_pivot creates native PivotTables (real OOXML, recognized and refreshable in Excel) + refresh_pivot recomputes existing pivot tables',
+      'Pivot tables: add_pivot creates native PivotTables (real OOXML, recognized and refreshable in Excel), edit_pivot changes an existing pivot layout, refresh_pivot recomputes existing pivot tables',
     content: pivotGuide,
   },
   'shape-image': {

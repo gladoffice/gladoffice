@@ -568,6 +568,25 @@ const addPivotSchema = z.object({
     .optional(),
 })
 
+// Edit PivotTable: new row, column and value fields, groupings and filters
+// for an existing pivot (cell is any cell of its output, on sheetId) over its
+// own source; the output is recomputed where the pivot starts. A pivot that
+// already has report filters, calculated fields, groupings or filters cannot
+// be edited yet.
+const editPivotSchema = addPivotSchema
+  .omit({
+    op: true,
+    sourceRange: true,
+    targetSheetId: true,
+    pageFields: true,
+    name: true,
+    targetCell: true,
+  })
+  .extend({
+    op: z.literal('edit_pivot'),
+    cell: cellAddressSchema,
+  })
+
 const setRowsHiddenSchema = z
   .object({
     op: z.literal('set_rows_hidden'),
@@ -1187,6 +1206,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   deleteTableRowSchema,
   deleteTableColumnSchema,
   addPivotSchema,
+  editPivotSchema,
   setRowsHiddenSchema,
   setColsHiddenSchema,
   setHyperlinkSchema,
@@ -1320,6 +1340,7 @@ export type AddTableColumnOperation = z.infer<typeof addTableColumnSchema>
 export type DeleteTableRowOperation = z.infer<typeof deleteTableRowSchema>
 export type DeleteTableColumnOperation = z.infer<typeof deleteTableColumnSchema>
 export type AddPivotOperation = z.infer<typeof addPivotSchema>
+export type EditPivotOperation = z.infer<typeof editPivotSchema>
 export type SetHyperlinkOperation = z.infer<typeof setHyperlinkSchema>
 export type AddConditionalFormatOperation = z.infer<typeof addConditionalFormatSchema>
 export type SetDataValidationOperation = z.infer<typeof setDataValidationSchema>
@@ -1343,6 +1364,7 @@ export type LayoutOperation =
   | DeleteTableRowOperation
   | DeleteTableColumnOperation
   | AddPivotOperation
+  | EditPivotOperation
   | z.infer<typeof setRowsHiddenSchema>
   | z.infer<typeof setColsHiddenSchema>
   | SetHyperlinkOperation
@@ -1428,6 +1450,7 @@ const LAYOUT_OPS = new Set([
   'add_image',
   'add_table',
   'add_pivot',
+  'edit_pivot',
   'add_table_row',
   'add_table_column',
   'delete_table_row',
@@ -1884,6 +1907,87 @@ function setRangeOrigin(operation: SetRangeOperation): { startRow: number; start
   return bounds
 }
 
+/// add_pivot / edit_pivot layout guards; returns rowFields as an array.
+function pivotLayoutRowFields(
+  operation: Pick<
+    AddPivotOperation,
+    'rowFields' | 'columnField' | 'values' | 'groupings' | 'filters'
+  > & {
+    pageFields?: readonly string[] | undefined
+  },
+): string[] {
+  const columnFieldsArray =
+    operation.columnField === undefined
+      ? []
+      : Array.isArray(operation.columnField)
+        ? operation.columnField
+        : [operation.columnField]
+  if (columnFieldsArray.length > 0 && operation.values.length !== 1) {
+    throw new Error('With a columnField the pivot supports exactly one values entry.')
+  }
+  if (new Set(columnFieldsArray).size !== columnFieldsArray.length) {
+    throw new Error('columnField must not repeat a field.')
+  }
+  const rowFieldsArray = Array.isArray(operation.rowFields)
+    ? operation.rowFields
+    : [operation.rowFields]
+  if (new Set(rowFieldsArray).size !== rowFieldsArray.length) {
+    throw new Error('rowFields must not repeat a field.')
+  }
+  if (columnFieldsArray.some((field) => rowFieldsArray.includes(field))) {
+    throw new Error('A field cannot be both a row and a column dimension.')
+  }
+  const allDimensionFields = [
+    ...rowFieldsArray,
+    ...columnFieldsArray,
+    ...(operation.pageFields ?? []),
+  ]
+  if (operation.values.some((value) => allDimensionFields.includes(value.field))) {
+    throw new Error('A values field cannot also be a row, column, or page filter field.')
+  }
+  // Calculated fields always aggregate with SUM (the formula operates on each
+  // referenced field's in-group sum).
+  if (operation.values.some((value) => value.formula !== undefined && value.agg !== 'sum')) {
+    throw new Error('A calculated field must use agg "sum".')
+  }
+  // Grouping may only target row/column dimension fields, with at most one
+  // rule per field.
+  const axisFields = [...rowFieldsArray, ...columnFieldsArray]
+  const groupedFields = (operation.groupings ?? []).map((grouping) => grouping.field)
+  if (groupedFields.some((field) => !axisFields.includes(field))) {
+    throw new Error('A grouping field must be a row or column dimension field.')
+  }
+  if (new Set(groupedFields).size !== groupedFields.length) {
+    throw new Error('A field can only have one grouping rule.')
+  }
+  // Filters may only target row/column dimension fields, at most one per
+  // field; value-filter params must be complete for the op, and the
+  // referenced values entry must exist.
+  const filteredFields = (operation.filters ?? []).map((filter) => filter.field)
+  if (filteredFields.some((field) => !axisFields.includes(field))) {
+    throw new Error('A filter field must be a row or column dimension field.')
+  }
+  if (new Set(filteredFields).size !== filteredFields.length) {
+    throw new Error('A field can only have one filter.')
+  }
+  for (const filter of operation.filters ?? []) {
+    if (filter.kind !== 'value') continue
+    if (filter.valueIndex >= operation.values.length) {
+      throw new Error(`Filter valueIndex ${filter.valueIndex} is out of range.`)
+    }
+    if (filter.op === 'top' && filter.count === undefined) {
+      throw new Error('A top-N value filter needs "count".')
+    }
+    if (filter.op === 'greaterThan' && filter.from === undefined) {
+      throw new Error('A greaterThan value filter needs "from".')
+    }
+    if (filter.op === 'between' && (filter.from === undefined || filter.to === undefined)) {
+      throw new Error('A between value filter needs "from" and "to".')
+    }
+  }
+  return rowFieldsArray
+}
+
 /// Expands set_range/clear_range into per-cell primitives so the preview,
 /// CAS checks, and both apply paths keep working on single cells. sort_range
 /// additionally needs `readCell` to compute the reordered values.
@@ -2142,81 +2246,9 @@ export function expandToPrimitiveOps(
         throw new Error('subtotal needs a header row and at least one data row.')
       }
       expanded.push(operation)
-    } else if (operation.op === 'add_pivot') {
-      const columnFieldsArray =
-        operation.columnField === undefined
-          ? []
-          : Array.isArray(operation.columnField)
-            ? operation.columnField
-            : [operation.columnField]
-      if (columnFieldsArray.length > 0 && operation.values.length !== 1) {
-        throw new Error('With a columnField the pivot supports exactly one values entry.')
-      }
-      if (new Set(columnFieldsArray).size !== columnFieldsArray.length) {
-        throw new Error('columnField must not repeat a field.')
-      }
-      const rowFieldsArray = Array.isArray(operation.rowFields)
-        ? operation.rowFields
-        : [operation.rowFields]
-      if (new Set(rowFieldsArray).size !== rowFieldsArray.length) {
-        throw new Error('rowFields must not repeat a field.')
-      }
-      if (columnFieldsArray.some((field) => rowFieldsArray.includes(field))) {
-        throw new Error('A field cannot be both a row and a column dimension.')
-      }
-      const allDimensionFields = [
-        ...rowFieldsArray,
-        ...columnFieldsArray,
-        ...(operation.pageFields ?? []),
-      ]
-      if (operation.values.some((value) => allDimensionFields.includes(value.field))) {
-        throw new Error('A values field cannot also be a row, column, or page filter field.')
-      }
-      // Calculated fields always aggregate with SUM (the formula operates on each
-      // referenced field's in-group sum).
-      if (operation.values.some((value) => value.formula !== undefined && value.agg !== 'sum')) {
-        throw new Error('A calculated field must use agg "sum".')
-      }
-      // Grouping may only target row/column dimension fields, with at most one
-      // rule per field.
-      const axisFields = [...rowFieldsArray, ...columnFieldsArray]
-      const groupedFields = (operation.groupings ?? []).map((grouping) => grouping.field)
-      if (groupedFields.some((field) => !axisFields.includes(field))) {
-        throw new Error('A grouping field must be a row or column dimension field.')
-      }
-      if (new Set(groupedFields).size !== groupedFields.length) {
-        throw new Error('A field can only have one grouping rule.')
-      }
-      // Filters may only target row/column dimension fields, at most one per
-      // field; value-filter params must be complete for the op, and the
-      // referenced values entry must exist.
-      const filteredFields = (operation.filters ?? []).map((filter) => filter.field)
-      if (filteredFields.some((field) => !axisFields.includes(field))) {
-        throw new Error('A filter field must be a row or column dimension field.')
-      }
-      if (new Set(filteredFields).size !== filteredFields.length) {
-        throw new Error('A field can only have one filter.')
-      }
-      for (const filter of operation.filters ?? []) {
-        if (filter.kind !== 'value') continue
-        if (filter.valueIndex >= operation.values.length) {
-          throw new Error(`Filter valueIndex ${filter.valueIndex} is out of range.`)
-        }
-        if (filter.op === 'top' && filter.count === undefined) {
-          throw new Error('A top-N value filter needs "count".')
-        }
-        if (filter.op === 'greaterThan' && filter.from === undefined) {
-          throw new Error('A greaterThan value filter needs "from".')
-        }
-        if (filter.op === 'between' && (filter.from === undefined || filter.to === undefined)) {
-          throw new Error('A between value filter needs "from" and "to".')
-        }
-      }
+    } else if (operation.op === 'add_pivot' || operation.op === 'edit_pivot') {
       // Normalize rowFields → always array for downstream consumers
-      expanded.push({
-        ...operation,
-        rowFields: rowFieldsArray,
-      })
+      expanded.push({ ...operation, rowFields: pivotLayoutRowFields(operation) })
     } else if (operation.op === 'edit_shape') {
       if (
         operation.text === undefined &&
@@ -2461,6 +2493,20 @@ export function layoutOpLabel(op: LayoutOperation): string {
       return `Delete ${op.count ?? 1} row(s) from table ${op.tableName} at position ${op.row}`
     case 'delete_table_column':
       return `Delete ${op.count ?? 1} column(s) from table ${op.tableName} at position ${op.column}`
+    case 'edit_pivot': {
+      const rows = Array.isArray(op.rowFields) ? op.rowFields : [op.rowFields]
+      const columns =
+        op.columnField === undefined
+          ? []
+          : Array.isArray(op.columnField)
+            ? op.columnField
+            : [op.columnField]
+      return (
+        `Edit pivot at ${op.cell} (rows: ${rows.join(' > ')}` +
+        `${columns.length > 0 ? `, columns: ${columns.join(' > ')}` : ''}, ` +
+        `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')})`
+      )
+    }
     case 'add_pivot': {
       const rowFieldsArray = Array.isArray(op.rowFields) ? op.rowFields : [op.rowFields]
       const columnFieldsArray =

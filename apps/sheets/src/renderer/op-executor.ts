@@ -74,6 +74,7 @@ import type { PivotActionContext } from './pivot-actions'
 import { refreshPivotTables } from './pivot-actions'
 import {
   carryCopyFormulasPlan,
+  editPivotTarget,
   collectStreamedFormulaPrecedents,
   lazyGateFailure,
   streamedRefSheetList,
@@ -731,6 +732,71 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiTableColumnDelete(runtime, state, op)
   } else if (op.op === 'add_pivot') {
     applyAiPivotAdd(runtime, state, op)
+  } else if (op.op === 'edit_pivot') {
+    // The Edit PivotTable dialog's apply (pivot-actions.ts): a relayout of the
+    // file pivot over its own source. Its bookkeeping (cache refresh, the new
+    // definition for the save, the output's bounds) gets an undo step; the
+    // grid writes undo natively.
+    const target = editPivotTarget(state, runtime, op)
+    if ('error' in target) throw new Error(target.error)
+    const { context } = target
+    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === context.targetSheetId)
+    const range = sheetMeta?.pivotRanges.find(
+      (candidate) =>
+        candidate.startRow === context.oldBounds.startRow &&
+        candidate.startColumn === context.oldBounds.startColumn &&
+        candidate.endRow === context.oldBounds.endRow &&
+        candidate.endColumn === context.oldBounds.endColumn,
+    )
+    const meta = sheetMeta?.pivotTables.find((entry) => entry.path === context.pivotPath)
+    const snapshot = () => ({
+      refreshed: state.editJournal.pivotCacheRefresh.has(context.cachePath),
+      update: state.editJournal.pivotRefreshUpdates.get(context.cachePath),
+      definition: state.pivotDefinitions.get(context.pivotPath),
+      end: range ? { row: range.endRow, column: range.endColumn } : null,
+      outputRef: meta?.outputRef,
+    })
+    const before = snapshot()
+    applyAiPivotAdd(
+      runtime,
+      state,
+      {
+        op: 'add_pivot',
+        sheetId: context.sourceSheetId,
+        ...(context.targetSheetId === context.sourceSheetId
+          ? {}
+          : { targetSheetId: context.targetSheetId }),
+        sourceRange: context.sourceRange,
+        targetCell: formatAddress(context.oldBounds.startRow, context.oldBounds.startColumn),
+        rowFields: op.rowFields,
+        ...(op.columnField === undefined ? {} : { columnField: op.columnField }),
+        values: op.values,
+        ...(op.groupings === undefined ? {} : { groupings: op.groupings }),
+        ...(op.filters === undefined ? {} : { filters: op.filters }),
+      },
+      {
+        pivotPath: context.pivotPath,
+        cachePath: context.cachePath,
+        oldBounds: context.oldBounds,
+      },
+    )
+    const after = snapshot()
+    const restore = (to: typeof before) => () => {
+      if (to.refreshed) state.editJournal.pivotCacheRefresh.add(context.cachePath)
+      else state.editJournal.pivotCacheRefresh.delete(context.cachePath)
+      if (to.update) state.editJournal.pivotRefreshUpdates.set(context.cachePath, to.update)
+      else state.editJournal.pivotRefreshUpdates.delete(context.cachePath)
+      if (to.definition) state.pivotDefinitions.set(context.pivotPath, to.definition)
+      else state.pivotDefinitions.delete(context.pivotPath)
+      if (range && to.end) {
+        range.endRow = to.end.row
+        range.endColumn = to.end.column
+      }
+      if (meta && to.outputRef !== undefined) meta.outputRef = to.outputRef
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
     applyAiHyperlink(state, sheetById(op.sheetId), op)
   } else if (op.op === 'protect_sheet') {

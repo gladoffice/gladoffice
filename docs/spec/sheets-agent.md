@@ -89,6 +89,13 @@ answer "not available headless … use the GladOffice app".
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
   way.
+- **edit_pivot** `{sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` runs the
+  Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
+  checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
+  and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
+  layout rules shared with `add_pivot`. The journal's cache refresh and new definition, and the
+  output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
+  natively. Headless it is refused.
 - **goal_seek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
   (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
   run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
@@ -155,6 +162,8 @@ editable and the shell host can read run attachments.
 - `applies a theme preset for the save and undoes with the run`
 - `colors the tab, records it for the save and undoes with the run`
 - `colors a sheet tab headless and removes the color`
+- `relays the pivot out through the Edit PivotTable path and undoes with the run`
+- `refuses a cell outside any pivot and a pivot with report filters`
 - `manual mode holds results until calculate, and undo returns to automatic`
 - `goal_seek solves the input cell through the dialog solver and undoes with the run`
 - `inserts an attached picture through the picture insert and undoes with the run`

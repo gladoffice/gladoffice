@@ -58,7 +58,7 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 - `{op:"refresh_pivot", sheetId}` — **recomputes all pivot tables on the sheet**: using the layout recorded in the file, recomputes the data area from current source data and writes it back (on save it also makes Excel rebuild the cache when the file is opened). Use it after the source data has changed to bring pivot results up to date.
 - If refresh finds **new category members** in the source data, the layout grows automatically (new members appended, output region expanded — the growth area must be empty); moved field columns, renamed headers, or pivots using calculated fields/grouping/value filters still fail with an explicit error (suggest the user refresh in Excel in that case).
 - read_sheet_features lists each pivot table's row/column/value fields, source range, and whether it is recomputable.
-- Modifying an existing pivot table's field layout is not supported yet; the output region is read-only (direct AI writes are rejected).
+- `{op:"edit_pivot", sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` — changes an existing pivot table's layout (see the pivot guide); the output region is otherwise read-only (direct AI writes are rejected).
 - When the data is irregular, live formulas are needed for further computation, or add_pivot limits are exceeded, fall back to a **formula aggregation table** (SUMIFS/COUNTIFS, see the pivot guide's fallback plan).
 - Summary tables follow the formatting guide's table style rules (headers, alignment, total rows).
 
