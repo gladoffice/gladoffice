@@ -874,12 +874,6 @@ export function createWorkspaceControl(
         name: input.tool as string,
         input: input.input as Record<string, unknown>,
       }
-      if (!bridge && surface.assess) {
-        const assessed = await surface.assess({ runId: run?.runId ?? '', call })
-        // an editor that cannot tell (unsupported) runs the call as before
-        await confirmed(assessed.ok ? assessed.value : null, confirm)
-        if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
-      }
       if (!run) {
         run = { runId: `control:${globalThis.crypto.randomUUID()}`, surface }
         unwrap(
@@ -893,6 +887,13 @@ export function createWorkspaceControl(
         )
         held.set(target.id, run)
         last.set(target.id, run)
+      }
+      // assessed inside the run, so a selection run's own catalog decides
+      if (!bridge && surface.assess) {
+        const assessed = await surface.assess({ runId: run.runId, call })
+        // an editor that cannot tell (unsupported) runs the call as before
+        await confirmed(assessed.ok ? assessed.value : null, confirm)
+        if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       }
       const reply = await surface.execute({ runId: run.runId, call }, progressOptions(onProgress))
       if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
