@@ -15,6 +15,7 @@ import { ui } from './components/uiState.svelte'
 import { overlays } from './components/overlays.svelte'
 import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
+import { exportPdf } from './export/pdf'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -370,8 +371,19 @@ describe('mountEditor', () => {
     expect(await handle.navigate!({ slide: 3 })).toBe(false)
     expect(await handle.navigate!({ line: 1 })).toBe(false)
     expect(handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'png'])
-    const pdf = await handle.exportAs!('pdf')
+    const progress: unknown[] = []
+    vi.mocked(exportPdf).mockImplementationOnce(async (_doc, options) => {
+      options?.onProgress?.(1, 2)
+      options?.onProgress?.(2, 2)
+      return new Blob(['%PDF'], { type: 'application/pdf' })
+    })
+    const pdf = await handle.exportAs!('pdf', { onProgress: (report) => progress.push(report) })
     expect(pdf).toMatchObject({ name: 'Untitled design.pdf', mimeType: 'application/pdf' })
+    // each exported page is reported, which keeps a long export alive
+    expect(progress).toEqual([
+      { done: 1, total: 2 },
+      { done: 2, total: 2 },
+    ])
     expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF')
     await expect(handle.exportAs!('docx')).rejects.toThrow()
     handle.dispose()
