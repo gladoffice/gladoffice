@@ -274,8 +274,10 @@ describe('mcp server', () => {
       expect(forbiddenConstructs(schema), tool.name).toEqual([])
     }
     const bytes = JSON.stringify(list).length
-    // 90 KiB, plus the three template tools (docs/spec/ai.md, 2026-10-14)
-    expect(bytes).toBeLessThanOrEqual(95 * 1024)
+    // 90 KiB, plus the three template tools (docs/spec/ai.md, 2026-10-14) and the
+    // editor ops sheet_apply gained (remove_duplicates, apply_cell_style,
+    // protect_workbook, set_tab_color, Paste Special; docs/spec/sheets-agent.md)
+    expect(bytes).toBeLessThanOrEqual(100 * 1024)
     expect(bytes).toBeGreaterThan(60 * 1024)
   })
 

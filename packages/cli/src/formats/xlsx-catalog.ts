@@ -89,8 +89,7 @@ const NOTES: Record<string, string> = {
   set_range: 'start is the top-left cell; range, when given instead, must match the values grid',
   format_range:
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
-  apply_cell_style:
-    'Home › Cell Styles: good, bad, neutral, input, output, calculation, warning-text, title, heading-1, heading-2, total, accent1-20, accent1-40, accent1 — applied as format_range patches',
+  apply_cell_style: 'a Cell Styles gallery style, as format_range patches',
   add_conditional_format:
     'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}',
   clear_conditional_formats:
@@ -98,9 +97,8 @@ const NOTES: Record<string, string> = {
   set_data_validation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
   set_freeze: '0/0 unfreezes',
-  set_tab_color: 'color "#RRGGBB" colors the sheet tab; null removes it',
-  protect_workbook:
-    'locks the sheet structure (no adding, deleting, moving, renaming or hiding sheets); no password; a password-protected structure is refused',
+  set_tab_color: 'null removes the color',
+  protect_workbook: 'locks the sheet structure; no password',
   set_filter_criteria: 'needs a filter without criteria; null clears the column',
   set_page_setup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
@@ -123,10 +121,8 @@ const NOTES: Record<string, string> = {
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
   sort_range: 'hasHeader keeps the first row in place',
-  remove_duplicates:
-    'keeps the first of each row (text compared case-insensitively; columns limits the comparison), moves kept rows up as values and clears the rest; formats stay in place',
-  copy_range:
-    "Paste Special: paste values|formulas|formats (default all) and transpose; paste 'formats' needs the app, and paste 'values' over formula cells needs the app (or copy, then convert_to_values on the target)",
+  remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
+  copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 
