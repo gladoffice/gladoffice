@@ -299,6 +299,8 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control answers busy for a tab whose own conversation is running`
 - `the dock skill answers workspace calls as tool results without changes`
 - `control passes a long editor call's progress to its caller`
+- `editor endpoint sends an export hook's progress before its reply`
+  (`apps/web/tests/agent-endpoint.test.ts`)
 - `agent RPC carries editor control methods and answers unsupported without a hook`
   (`packages/platform/tests/agent-rpc.test.ts`)
 - `the shell control saves in the chosen format without the type dialog`,
