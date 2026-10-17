@@ -41,6 +41,7 @@ import { isSheetRemoved } from './edit-journal'
 import { cellKey, parseFormulaReferences } from './formula-closure'
 import { fillFormulaCostError, quadraticFormulaError, type FormulaCostSheet } from './formula-cost'
 import type { StringKey } from './i18n/locale'
+import { COLOR_SCHEMES, FONT_SCHEMES, themeSchemes } from './themes'
 import { buildLazyChangePlan } from './lazy-plan'
 import {
   lazyCellEditable,
@@ -138,6 +139,13 @@ export function proposeOperations(
           recordPendingWrite(operation.sheetId, parseRange(operation.target))
         } else if (operation.op === 'copy_range') {
           recordPendingWrite(operation.sheetId, copyTargetBounds(operation))
+        } else if (operation.op === 'set_theme') {
+          const { unknown } = themeSchemes(operation)
+          if (unknown)
+            return {
+              ok: false,
+              error: `set_theme: unknown ${unknown}. Themes and colors: ${COLOR_SCHEMES.map((entry) => entry.id).join(', ')}; fonts: ${FONT_SCHEMES.map((entry) => entry.id).join(', ')}.`,
+            }
         }
         // Every sheet-addressed op must reference an existing sheet BEFORE the
         // batch starts applying: apply routes through sheetById and a mid-batch

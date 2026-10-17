@@ -1126,6 +1126,17 @@ const setTabColorSchema = z.object({
   color: hexColorSchema.nullable(),
 })
 
+// Page Layout › Themes: a theme preset (its colors and fonts), or a Theme
+// Colors / Theme Fonts scheme on its own; ids are the editor's (see the
+// guide). Cells using theme colors and fonts follow.
+const themeIdSchema = z.string().regex(/^[a-z0-9-]{1,32}$/)
+const setThemeSchema = z.object({
+  op: z.literal('set_theme'),
+  theme: themeIdSchema.optional(),
+  colors: themeIdSchema.optional(),
+  fonts: themeIdSchema.optional(),
+})
+
 export const workbookOperationSchema = z.discriminatedUnion('op', [
   setCellSchema,
   setFormulaSchema,
@@ -1193,6 +1204,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   setAllowEditRangesSchema,
   applyCellStyleSchema,
   setTabColorSchema,
+  setThemeSchema,
 ])
 
 export type WorkbookOperation = z.infer<typeof workbookOperationSchema>
@@ -1328,6 +1340,7 @@ export type LayoutOperation =
   | z.infer<typeof protectWorkbookSchema>
   | z.infer<typeof setAllowEditRangesSchema>
   | z.infer<typeof setTabColorSchema>
+  | z.infer<typeof setThemeSchema>
 export type DeleteVisualOperation = z.infer<typeof deleteVisualSchema>
 export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
@@ -1412,6 +1425,7 @@ const LAYOUT_OPS = new Set([
   'protect_workbook',
   'set_allow_edit_ranges',
   'set_tab_color',
+  'set_theme',
 ])
 // Content addresses cells, so it must not ride in the same batch as
 // row/column shifts that would move those addresses. Layout ops keep their
@@ -2056,6 +2070,11 @@ export function expandToPrimitiveOps(
           format: { ...format },
         })
       }
+    } else if (operation.op === 'set_theme') {
+      if (!operation.theme && !operation.colors && !operation.fonts) {
+        throw new Error('set_theme needs theme, colors or fonts.')
+      }
+      expanded.push(operation)
     } else if (operation.op === 'set_allow_edit_ranges') {
       const names = operation.ranges.map((entry) => entry.name)
       if (new Set(names).size !== names.length) {
@@ -2295,6 +2314,14 @@ export function layoutOpLabel(op: LayoutOperation): string {
           : `columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)}`
       return `${outlineActionLabel(op.action)} ${span}`
     }
+    case 'set_theme':
+      return `Theme ${[
+        op.theme && `preset ${op.theme}`,
+        op.colors && `colors ${op.colors}`,
+        op.fonts && `fonts ${op.fonts}`,
+      ]
+        .filter(Boolean)
+        .join(', ')}`
     case 'set_tab_color':
       return op.color === null ? 'Remove tab color' : `Tab color ${op.color}`
     case 'protect_workbook':

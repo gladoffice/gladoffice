@@ -29,7 +29,7 @@ export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   formatting: {
     description:
-      'Formatting: all format_range fields (incl. borders), number formats, gallery cell styles (apply_cell_style), table style rules (headers/alignment/total rows/financial palette)',
+      'Formatting: all format_range fields (incl. borders), number formats, gallery cell styles (apply_cell_style), workbook theme (set_theme), table style rules (headers/alignment/total rows/financial palette)',
     content: formattingGuide,
   },
   layout: {

@@ -37,6 +37,8 @@ import { pushBulkFillUndo } from './bulk-fill-undo'
 import { removeDuplicateRows } from './remove-duplicates'
 import { applyOutline, insertSubtotals } from './data-tools-actions'
 import { setAllowEditRanges, setWorkbookStructureLock } from './protection-actions'
+import { applyWorkbookTheme, restyleForTheme } from './page-layout-actions'
+import { themeSchemes } from './themes'
 import type { StringKey } from './i18n/locale'
 import { cellsCommandId } from './insert-delete-cells'
 import {
@@ -1665,6 +1667,38 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
     }
+  } else if (op.op === 'set_theme') {
+    // Page Layout › Themes (page-layout-actions.ts), with an undo step that
+    // restores the palette, fonts, styles and the journaled scheme.
+    const { colors, fonts } = themeSchemes(op)
+    const snapshot = () => ({
+      journal: { ...state.editJournal.theme },
+      themeColors: state.file.themeColors,
+      themeFonts: state.file.themeFonts,
+      styles: state.file.styles,
+    })
+    const before = snapshot()
+    const applied = applyWorkbookTheme(runtime, lazyWorkbookRef, state, { colors, fonts })
+    if (applied === 'no-theme') {
+      throw new Error(
+        "This workbook has no theme part (or no font scheme for fonts), so its theme can't change.",
+      )
+    }
+    const after = snapshot()
+    const restore = (to: typeof before) => () => {
+      if (to.journal.colors) state.editJournal.theme.colors = to.journal.colors
+      else delete state.editJournal.theme.colors
+      if (to.journal.fonts) state.editJournal.theme.fonts = to.journal.fonts
+      else delete state.editJournal.theme.fonts
+      state.file.themeColors = to.themeColors
+      state.file.themeFonts = to.themeFonts
+      state.file.styles = to.styles
+      if (lazyWorkbookRef.current !== state) return
+      restyleForTheme(runtime, lazyWorkbookRef, state)
+      setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_tab_color') {
     // Univer's tab color command paints the tab; the journal's page-setup
     // state carries it to the save (<sheetPr><tabColor>), with an undo step.

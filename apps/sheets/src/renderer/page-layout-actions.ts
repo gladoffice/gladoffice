@@ -25,7 +25,14 @@ import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
-import { COLOR_SCHEMES, FONT_SCHEMES, rethemeStyles, THEME_PRESETS } from './themes'
+import {
+  COLOR_SCHEMES,
+  FONT_SCHEMES,
+  rethemeStyles,
+  THEME_PRESETS,
+  type ThemeColorScheme,
+  type ThemeFontScheme,
+} from './themes'
 import { loadVisibleRange } from './univer-sync'
 import {
   buildSheetPrintPayload,
@@ -202,50 +209,22 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
     case 'theme':
     case 'theme-colors':
     case 'theme-fonts': {
-      if (!state.file.themeColors || (key === 'theme-fonts' && !state.file.themeFonts)) {
-        ctx.setMessage(t('appThemeNeedsThemePart'))
-        return
-      }
       const colors =
         key === 'theme-fonts' ? undefined : COLOR_SCHEMES.find((entry) => entry.id === value)
-      // A theme without a rewritable fontScheme keeps its fonts: journaling
-      // one would poison every subsequent save.
       const fonts =
-        key === 'theme-colors' || !state.file.themeFonts
+        key === 'theme-colors'
           ? undefined
           : key === 'theme'
             ? THEME_PRESETS.find((entry) => entry.id === value)?.fonts
             : FONT_SCHEMES.find((entry) => entry.id === value)
       if (colors === undefined && fonts === undefined) return
-      if (colors !== undefined) {
-        recordThemeColors(state.editJournal, colors.name, colors.values)
-        state.file.themeColors = [...colors.values]
-      }
-      if (fonts !== undefined) {
-        recordThemeFonts(state.editJournal, fonts.name, fonts.major, fonts.minor)
-        state.file.themeFonts = { major: fonts.major, minor: fonts.minor }
-      }
-      // Live re-resolution: styles carrying theme provenance recolor now;
-      // charts/CF colors follow on the save's reopen (which reparses the
-      // rewritten theme part).
-      state.file.styles = rethemeStyles(
-        state.file.styles,
-        state.file.themeColors,
-        state.file.themeFonts ?? null,
-      )
-      for (const loadedSheetId of [...state.loadedRanges.keys()]) {
-        state.loadedRanges.delete(loadedSheetId)
-        state.appliedRowKeys.delete(loadedSheetId)
+      const applied = applyWorkbookTheme(runtime, ctx.lazyWorkbookRef, state, { colors, fonts })
+      if (applied === 'no-theme') {
+        ctx.setMessage(t('appThemeNeedsThemePart'))
+        return
       }
       ctx.setPendingEdits(journalSize(state.editJournal))
-      const active = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
-      if (active) {
-        // Silent repaint: this reload only re-applies the re-themed styles;
-        // its async streaming progress would otherwise land after (and wipe)
-        // the theme confirmation below.
-        void loadVisibleRange(runtime, ctx.lazyWorkbookRef, active, () => undefined)
-      }
-      ctx.setMessage(t('appThemeApplied', { name: (colors ?? fonts)?.name ?? value }))
+      ctx.setMessage(t('appThemeApplied', { name: applied.name || value }))
       return
     }
     case 'breaks': {
@@ -490,4 +469,60 @@ async function loadHeaderFooterPictures(
     }),
   )
   return pictures
+}
+
+/**
+ * Page Layout › Themes / Colors / Fonts, shared by the ribbon and the AI op: records the
+ * scheme(s) for the save (which rewrites the theme part) and re-resolves the styles that
+ * carry theme provenance, so cells recolor now; charts and conditional formats follow on
+ * the save's reopen. A workbook without a theme part cannot take one; fonts apply only
+ * where the theme has a rewritable font scheme.
+ */
+export function applyWorkbookTheme(
+  runtime: UniverRuntime,
+  lazyWorkbookRef: { current: LazyWorkbookState | null },
+  state: LazyWorkbookState,
+  pick: { colors?: ThemeColorScheme | undefined; fonts?: ThemeFontScheme | undefined },
+): 'no-theme' | { name: string } {
+  if (!state.file.themeColors || (pick.colors === undefined && !state.file.themeFonts)) {
+    return 'no-theme'
+  }
+  const { colors } = pick
+  // A theme without a rewritable fontScheme keeps its fonts: journaling
+  // one would poison every subsequent save.
+  const fonts = state.file.themeFonts ? pick.fonts : undefined
+  if (colors !== undefined) {
+    recordThemeColors(state.editJournal, colors.name, colors.values)
+    state.file.themeColors = [...colors.values]
+  }
+  if (fonts !== undefined) {
+    recordThemeFonts(state.editJournal, fonts.name, fonts.major, fonts.minor)
+    state.file.themeFonts = { major: fonts.major, minor: fonts.minor }
+  }
+  restyleForTheme(runtime, lazyWorkbookRef, state)
+  return { name: (colors ?? fonts)?.name ?? '' }
+}
+
+/** Re-resolves theme-provenance styles against the current palette and repaints. */
+export function restyleForTheme(
+  runtime: UniverRuntime,
+  lazyWorkbookRef: { current: LazyWorkbookState | null },
+  state: LazyWorkbookState,
+): void {
+  state.file.styles = rethemeStyles(
+    state.file.styles,
+    state.file.themeColors ?? [],
+    state.file.themeFonts ?? null,
+  )
+  for (const loadedSheetId of [...state.loadedRanges.keys()]) {
+    state.loadedRanges.delete(loadedSheetId)
+    state.appliedRowKeys.delete(loadedSheetId)
+  }
+  const active = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  if (active) {
+    // Silent repaint: this reload only re-applies the re-themed styles;
+    // its async streaming progress would otherwise land after (and wipe)
+    // the theme confirmation.
+    void loadVisibleRange(runtime, lazyWorkbookRef, active, () => undefined)
+  }
 }

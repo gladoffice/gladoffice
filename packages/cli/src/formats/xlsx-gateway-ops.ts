@@ -108,6 +108,7 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   group_cols: 'outline levels are tracked by the editor',
   subtotal: 'the total rows are built in the editor',
   set_allow_edit_ranges: "the sheet's allow-edit ranges are read by the editor",
+  set_theme: "the theme presets and the styles that follow them live in the editor",
 }
 
 /** Variants of supported ops only the live editor can apply, with the reason the agent sees. */

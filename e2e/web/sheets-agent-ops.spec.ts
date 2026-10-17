@@ -15,10 +15,11 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const PART = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 
-type Cell = string | number | { f: string }
+/** A formula carries its cached result, as Excel writes it. */
+type Cell = string | number | { f: string; v: number }
 const SHEETS: Record<string, Cell[][]> = {
   Paste: [
-    [1, { f: 'A1*10' }],
+    [1, { f: 'A1*10', v: 10 }],
     ['x', 5],
   ],
   Dup: [
@@ -42,7 +43,7 @@ const SHEETS: Record<string, Cell[][]> = {
 function cellXml(ref: string, value: Cell): string {
   if (typeof value === 'number') return `<c r="${ref}"><v>${value}</v></c>`
   if (typeof value === 'string') return `<c r="${ref}" t="inlineStr"><is><t>${value}</t></is></c>`
-  return `<c r="${ref}"><f>${value.f}</f></c>`
+  return `<c r="${ref}"><f>${value.f}</f><v>${value.v}</v></c>`
 }
 
 async function workbook(): Promise<Buffer> {
@@ -117,13 +118,15 @@ type Debug = Window & {
 
 /** Sheet name → Univer sheet id of the open workbook. */
 const sheetIds = (frame: FrameLocator) =>
-  frame.locator('body').evaluate(() =>
-    Object.fromEntries(
-      ((window as Debug).__gladofficeDebug?.univerAPI?.getActiveWorkbook().getSheets() ?? []).map(
-        (sheet) => [sheet.getSheetName(), sheet.getSheetId()],
+  frame
+    .locator('body')
+    .evaluate(() =>
+      Object.fromEntries(
+        ((window as Debug).__gladofficeDebug?.univerAPI?.getActiveWorkbook().getSheets() ?? []).map(
+          (sheet) => [sheet.getSheetName(), sheet.getSheetId()],
+        ),
       ),
-    ),
-  )
+    )
 
 /** A cell of a named sheet: its value, or `=formula` for a formula cell. */
 const cellOf = (frame: FrameLocator, sheet: string, a1: string) =>

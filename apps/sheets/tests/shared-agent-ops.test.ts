@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ICommandService } from '@univerjs/core'
 import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
+import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -645,5 +646,49 @@ describe('set_tab_color', () => {
     expect(await f.undo()).toBe('undone')
     expect(sheet.getTabColor()).toBeFalsy()
     expect(toSavePageSetupStates(f.state.editJournal)).toEqual([])
+  })
+})
+
+describe('set_theme', () => {
+  function themedFixture() {
+    const f = fixture()
+    const file = f.state.file as unknown as {
+      themeColors?: string[]
+      themeFonts?: { major: string; minor: string }
+      styles: unknown[]
+    }
+    file.themeColors = COLOR_SCHEMES[0]!.values.slice()
+    file.themeFonts = { major: 'Calibri Light', minor: 'Calibri' }
+    file.styles = []
+    return { f, file }
+  }
+
+  it('applies a theme preset for the save and undoes with the run', async () => {
+    const { f, file } = themedFixture()
+    const ember = COLOR_SCHEMES.find((entry) => entry.id === 'ember')!
+    await f.begin()
+    const result = value(await f.execute(run([{ op: 'set_theme', theme: 'ember' }])))
+    expect(result.isError).not.toBe(true)
+    expect(f.state.editJournal.theme.colors).toEqual({ name: ember.name, values: ember.values })
+    expect(f.state.editJournal.theme.fonts?.major).toBe('Trebuchet MS')
+    expect(file.themeColors).toEqual(ember.values)
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.state.editJournal.theme).toEqual({})
+    expect(file.themeColors).toEqual(COLOR_SCHEMES[0]!.values)
+    expect(file.themeFonts).toEqual({ major: 'Calibri Light', minor: 'Calibri' })
+  })
+
+  it('names the available schemes for an unknown one, and needs a theme part', async () => {
+    const { f, file } = themedFixture()
+    await f.begin()
+    const unknown = value(await f.execute(run([{ op: 'set_theme', colors: 'neon' }])))
+    expect(unknown.isError).toBe(true)
+    expect(unknown.output).toContain('unknown colors "neon"')
+    expect(unknown.output).toContain('ember')
+    delete file.themeColors
+    const noTheme = value(await f.execute(run([{ op: 'set_theme', fonts: 'georgia' }])))
+    expect(noTheme.isError).toBe(true)
+    expect(noTheme.output).toContain('no theme part')
   })
 })
