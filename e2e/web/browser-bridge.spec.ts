@@ -17,12 +17,12 @@ import {
   type Unversioned,
 } from '@gladoffice/bridge-protocol'
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { repoRoot } from './helpers'
+import { editor, repoRoot } from './helpers'
 
 test.skip(
   ({ browserName }) => browserName !== 'chromium' || process.platform === 'win32',
@@ -132,17 +132,20 @@ test.afterAll(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-/** A Chromium profile with the development extension and, given a port, the fake host. */
-async function launch(name: string, relayPort?: number): Promise<BrowserContext> {
+/**
+ * A Chromium profile with the development extension and, given one, a native host: the
+ * fake host relaying to a port of this test, or a shell line that starts another one.
+ */
+async function launch(name: string, host?: number | { exec: string }): Promise<BrowserContext> {
   const profile = join(root, name)
-  if (relayPort !== undefined) {
+  if (host !== undefined) {
     const hosts = join(profile, 'NativeMessagingHosts')
     mkdirSync(hosts, { recursive: true })
     const launcher = join(root, `${name}-host.sh`)
-    const host = resolve(repoRoot, 'e2e/web/fixtures/fake-bridge-host.mjs')
-    writeFileSync(launcher, `#!/bin/sh\nexec "${process.execPath}" "${host}" ${relayPort} "$@"\n`, {
-      mode: 0o755,
-    })
+    const fake = resolve(repoRoot, 'e2e/web/fixtures/fake-bridge-host.mjs')
+    const line =
+      typeof host === 'number' ? `exec "${process.execPath}" "${fake}" ${host} "$@"` : host.exec
+    writeFileSync(launcher, `#!/bin/sh\n${line}\n`, { mode: 0o755 })
     writeFileSync(
       join(hosts, `${NATIVE_HOST_NAME}.json`),
       JSON.stringify({
@@ -301,5 +304,63 @@ test('an outside client edits a document through the extension and a fake relay'
   } finally {
     await context.close()
     relay.close()
+  }
+})
+
+test('the real CLI works in the page through the real relay and the extension', async ({
+  baseURL,
+}) => {
+  test.setTimeout(240_000)
+  const cli = resolve(repoRoot, 'packages/cli/bin/gladoffice')
+  // the launcher builds the bundle from the checkout when it is missing or stale
+  execFileSync(process.execPath, [cli, '--version'], { stdio: 'pipe' })
+  // the relay's endpoint directory, apart from the user's own
+  const xdg = mkdtempSync(join(root, 'xdg-'))
+  const env = { ...process.env, XDG_RUNTIME_DIR: xdg }
+  const live = (...args: string[]) =>
+    new Promise<Record<string, unknown>>((done, fail) =>
+      execFile(process.execPath, [cli, 'live', ...args], { env }, (error, stdout, stderr) =>
+        error
+          ? fail(new Error(`live ${args[0]}: ${stderr || error.message}`))
+          : done(JSON.parse(stdout) as Record<string, unknown>),
+      ),
+    )
+  const context = await launch('cli', {
+    exec: `XDG_RUNTIME_DIR="${xdg}" exec "${process.execPath}" "${cli}" bridge-host "$@"`,
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(baseURL!)
+    // the browser starts the relay once the page is up; status asks the user nothing
+    type Status = { endpoints: { kind: string; pages?: { pageId: string }[] }[] }
+    await expect
+      .poll(async () => ((await live('status')) as Status).endpoints[0]?.pages?.length ?? 0, {
+        timeout: 30_000,
+      })
+      .toBe(1)
+    expect(((await live('status')) as Status).endpoints[0]!.kind).toBe('web')
+
+    const created = live('call', 'document_new', '{"kind":"code"}')
+    const prompt = page.locator('#bridge-dialog')
+    await expect(prompt).toContainText('gladoffice CLI wants to control GladOffice.')
+    await prompt.getByRole('button', { name: 'Allow' }).click()
+    const { tabId } = (await created) as { tabId: string }
+    expect(tabId).toEqual(expect.any(String))
+
+    // a new connection of an allowed client: no prompt this time
+    await live(
+      'run',
+      tabId,
+      'text_apply',
+      '{"ops":[{"op":"insert","line":1,"text":"From the CLI"}]}',
+    )
+    const code = await editor(page, 'code')
+    await expect(code.locator('.cm-content')).toContainText('From the CLI')
+    const tabs = (await live('tabs')) as { tabs: { id: string; dirty: boolean }[] }
+    expect(tabs.tabs).toContainEqual(expect.objectContaining({ id: tabId, dirty: true }))
+    // each command was one connection: the indicator goes when it ends
+    await expect(page.locator('#bridge-status')).toBeHidden()
+  } finally {
+    await context.close()
   }
 })

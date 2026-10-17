@@ -494,7 +494,11 @@ To be written by W2a/b/c (names to keep):
 - `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
-  (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension)
+  (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension), and
+  `the real CLI works in the page through the real relay and the extension`: the
+  profile's native host runs the checkout's `gladoffice bridge-host` with its own
+  `XDG_RUNTIME_DIR`, and the test runs `gladoffice live status`, `live call` and
+  `live run` against it (Linux, macOS)
 - More W2c tests (`apps/extension/tests/`): the native port's grace period, page-closed,
   chunks both ways, backoff, missing and forbidden hosts, the popup's probe, a page
   answering only its own sessions, the content script's envelopes, reconnection and
