@@ -423,9 +423,11 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   `desktop-<pid>.sock` (Windows: `\\.\pipe\gladoffice-<user>-desktop-<pid>`, the user
   from `USERNAME` sanitized like `endpointAddress`, remote clients refused), then writes
   `desktop-<pid>.json` = `{ kind: 'desktop', pid, startedAt, label: 'GladOffice desktop' }`
-  (mode 0600, renamed into place). On exit every client hears `bye { reason:
-'page-closed' }` and both files are removed. Files of other dead endpoints are left to
-  the clients (`listEndpoints` removes them). If the endpoint cannot start, the app runs
+  (mode 0600, renamed into place). When the app quits normally both files are removed
+  and the clients see their sockets close (a `bye { reason: 'page-closed' }` is queued
+  for each but may not be written before the process ends); a killed app leaves its
+  files, which the clients remove as those of a dead process. Files of other dead
+  endpoints are left to the clients (`listEndpoints` removes them). If the endpoint cannot start, the app runs
   without it.
 - **Hop B** is the relay's: NDJSON (split anywhere, a carriage return before the newline
   dropped, empty lines skipped, 96 MiB a line), one session per connection, only
@@ -493,10 +495,14 @@ Page and platform (`apps/web/tests/page-bridge.test.ts`,
 - `desktop listener loads the bridge on the first mail and queues mail while it loads`
 - `takes waiting mail when it starts listening and again on each notification, in order`
 
-Smoke test (manual, Linux with a display): start the app (a debug build with the
-embedded web build), then `gladoffice live status` lists the `desktop` endpoint with
-its page, `gladoffice live call document_new '{"kind":"docs"}' --app desktop` opens a tab
-after the user allows "gladoffice CLI", and `gladoffice live save` writes the file.
+Smoke test (manual, Linux with a display; done 2026-10-17 in a nested Xephyr display):
+start the app (`cargo build --features tauri/custom-protocol` after `bun run build:web`),
+then `gladoffice live status` lists the `desktop` endpoint with its page,
+`gladoffice live call document_new '{"kind":"docs"}' --app desktop` opens a tab after
+the user allows "gladoffice CLI", `gladoffice live save` writes the file and marks the
+tab saved, `live open` and `live save` of a 4 MB file round-trip byte for byte in under
+a second each, a normal quit removes the endpoint's files, and `live status` removes
+those of a killed app.
 
 ## Security model
 
