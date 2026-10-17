@@ -25,10 +25,14 @@ export interface AgentRpcResponse {
 
 const MAX_BYTES = 1024 * 1024
 /**
- * Replies carry tool pictures (a render: at most 8 MiB of base64, agent-core
- * `MAX_TOOL_IMAGES_BASE64`) besides bounded text; anything larger is refused.
+ * A tool call's reply carries its pictures (a render: at most 8 MiB of base64,
+ * agent-core `MAX_TOOL_IMAGES_BASE64`) besides bounded text; a larger `execute` reply
+ * is refused. Other replies keep their own bounds.
  */
 export const MAX_REPLY_BYTES = 12 * 1024 * 1024
+/** Whether a reply to `method` is within its bound. */
+const replyFits = (method: string, reply: unknown) =>
+  method !== 'execute' || fits(reply, MAX_REPLY_BYTES)
 const CODES: readonly AgentErrorCode[] = [
   'invalid',
   'unsupported',
@@ -94,7 +98,11 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
   let disposed = false
   const pending = new Map<
     string,
-    { resolve(reply: Reply<unknown>): void; timer: ReturnType<typeof setTimeout> }
+    {
+      method: AgentRpcMethod
+      resolve(reply: Reply<unknown>): void
+      timer: ReturnType<typeof setTimeout>
+    }
   >()
   const settle = (requestId: string, reply: Reply<unknown>) => {
     const entry = pending.get(requestId)
@@ -114,6 +122,7 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     const requestId = `${prefix}:${++sequence}`
     return new Promise<Reply<T>>((resolve) => {
       pending.set(requestId, {
+        method,
         resolve: resolve as (reply: Reply<unknown>) => void,
         timer: deadline(requestId),
       })
@@ -146,11 +155,12 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     receive(message) {
       if (!record(message) || message.type !== 'agent-response') return false
       if (message.sessionId !== options.sessionId || !id(message.requestId)) return true
+      const method = pending.get(message.requestId)?.method
       settle(
         message.requestId,
         !validReply(message.reply)
           ? failure('invalid', 'The editor returned an invalid reply.')
-          : !fits(message.reply, MAX_REPLY_BYTES)
+          : method && !replyFits(method, message.reply)
             ? failure('invalid', TOO_LARGE)
             : structuredClone(message.reply),
       )
@@ -213,7 +223,7 @@ export function createAgentRpcServer(options: AgentRpcServerOptions): AgentRpcSe
     try {
       const reply = await handler.call(surface, structuredClone(message.args))
       if (!validReply(reply)) return failure('invalid', GENERIC)
-      return fits(reply, MAX_REPLY_BYTES) ? structuredClone(reply) : failure('invalid', TOO_LARGE)
+      return replyFits(method, reply) ? structuredClone(reply) : failure('invalid', TOO_LARGE)
     } catch {
       return failure('invalid', GENERIC)
     }

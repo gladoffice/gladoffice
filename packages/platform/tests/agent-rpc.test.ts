@@ -122,7 +122,7 @@ describe('agent RPC', () => {
     })
   })
 
-  it('agent RPC carries tool images and refuses a reply over the reply limit', async () => {
+  it('agent RPC carries tool images and refuses a tool reply over the reply limit', async () => {
     const image = { base64: 'A'.repeat(2 * 1024 * 1024), mime: 'image/png' }
     const { client } = pair(
       backend({
@@ -148,6 +148,16 @@ describe('agent RPC', () => {
       code: 'invalid',
       message: 'The editor reply is too large.',
     })
+    // the bound is the tool call's: other replies (an export's bytes) keep their own
+    const big = pair(
+      backend({
+        inspect: async () => ({
+          ok: true,
+          value: { ...context, document: 'x'.repeat(13 * 1024 * 1024) },
+        }),
+      }),
+    )
+    expect(await big.client.surface.inspect({})).toMatchObject({ ok: true })
   })
 
   it('agent RPC answers a thrown editor error with a generic message', async () => {

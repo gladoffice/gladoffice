@@ -88,9 +88,9 @@ without a `data:` prefix). Each editor's `render` tool uses them
   the compaction summary request drop tool pictures. Pictures live only in the
   in-memory conversation: nothing stores a transcript, and the activity rows the dock
   shows carry the text only.
-- **RPC.** Pictures travel as base64 strings in the ordinary reply. A reply over
-  12 MiB (`MAX_REPLY_BYTES`: 8 MiB of pictures plus bounded text) is refused with
-  `invalid` on both ends.
+- **RPC.** Pictures travel as base64 strings in the ordinary reply. An `execute`
+  reply over 12 MiB (`MAX_REPLY_BYTES`: 8 MiB of pictures plus bounded text) is
+  refused with `invalid` on both ends; other replies keep their own bounds.
 
 `createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the
 contract around a small editor host: selection capture, one active run,
@@ -112,7 +112,7 @@ listener.
   `{ type: 'agent-response', sessionId, requestId, reply }`. The request ID only
   pairs a reply with its request. Messages for another session, unknown methods,
   arguments that are not plain JSON objects, request arguments over 1 MiB and
-  replies over 12 MiB are ignored or answered `invalid`.
+  `execute` replies over 12 MiB are ignored or answered `invalid`.
 - A request without a reply fails with `timeout` after 30 seconds. A Docs
   `write_document` call streams for longer: while the writer reports activity the
   workspace calls `extend()`, which restarts the deadline of the pending requests.
@@ -153,7 +153,7 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `agent RPC times out a request the editor never answers`
 - `agent RPC extend keeps a long tool call alive and still times out after activity stops`
 - `agent RPC disposal fails pending requests and ignores late replies`
-- `agent RPC carries tool images and refuses a reply over the reply limit`
+- `agent RPC carries tool images and refuses a tool reply over the reply limit`
 - `agent surface bounds the images a tool returns`
 - `a tool result carries its images to the next request`
 - `tool images are bounded: unknown formats, bad base64 and oversize images are left out`
