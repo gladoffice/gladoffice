@@ -65,16 +65,19 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - [x] 截图 P1a、Sheets P1c、长调用保活（含 `pdf_ocr`；Docs 整篇写入 30 分钟上限，等待用户选保留/丢弃不计时）都已合并（2026-10-17）。Sheets 未做：批注（引擎不读写 threaded comments）、切片器（只存在会话里）。
   - [x] 编辑器钩子补全、token 预算（MCP 工具清单 113.6 KB → 45.9 KB，各编辑器加 `guide {topic}`）、对话栏体验（危险操作确认、来自文件的提示注入提醒、每个编辑器的固定指令、长对话摘要修好、`pagenav://` 页码引用）都已合并（2026-10-17）。
   - [x] P5 桌面（2026-10-17 合并）：Tauri 自己当 `desktop` 端点；key 存系统钥匙串（一个条目 `ai-configuration`）；AI 和 Jev 请求经 Rust（`fetch_send/read/cancel`），桌面可直接用 TypeSafe 的 Jev；webview CSP `connect-src` 收紧到 `'self' ipc: http://ipc.localhost blob:`（`docs/spec/desktop-network.md`）。harness 保存仍经 CLI（同网页一条路）。未在 Windows/macOS 上实测；Linux 的"记住"需要 Secret Service。
-  - [ ] P6 手机（2026-10-17 开始，`feat/mobile-ai`）：同一个 Tauri 应用的 Android 目标，方式 1；key 用 Android Keystore；iOS 只能保持代码就绪（Linux 上无法构建）。
+  - [x] P6 手机（2026-10-17 合并，规格 `docs/spec/mobile.md`）：同一个 Tauri 应用加 Android 目标（`gen/android` 已提交），方式 1；key 用 Android Keystore 加密后存放（Kotlin `KeychainPlugin.kt`）；AI 请求走同一组 Rust `fetch_*`（rustls）；手机上关掉桥和文件对话框，打开文件用系统选择器；页面避开状态栏、手势条和键盘；设置面板在桌面和手机上说"保存在本设备的 GladOffice 里"（10 条新文字，Sonnet 译）。Android 16 模拟器实测：记住 key、强退后恢复、忘记、对话到假服务商并显示回复、打开 .docx 都通过；存储里搜不到明文 key。顺带修好桌面 `beforeBuildCommand` 在 Bun 1.4.2 下只打印帮助、`tauri build` 找不到网页文件的问题。
+    - [ ] **上架前必须解决：APK 太大。** 应用把整个网页构建打包进去约 1.8 GB（模板 1.4 GB、字体 322 MB），双架构调试包 3.6 GB；Google Play 基础模块上限 200 MB。我的建议：手机版不打包模板和字体，改从模板站和字体站（自己的域名，加进 CSP）按需下载并缓存，和网页版同一条路。
+    - [ ] Android 上"保存"没反应：Tauri 用的 WebView 没有下载处理。需要下载处理或经系统文档选择器保存的命令。别的应用传来的文件也还不能打开（Android/iOS 的文件类型列表先清空了）。
+    - [ ] 发布准备：签名、Android 许可声明（现有脚本只管 Linux）、备份规则。
+    - [ ] iOS：代码已按 iOS 写好（key 走系统 Keychain），需要 Mac + Xcode 跑 `tauri ios init` 再实测。
+    - [ ] 小项：Anthropic、OpenAI 的帮助文字在桌面和手机应用里仍提到浏览器和 CORS。
   - [x] **token 预算：** CLI 的 MCP 工具清单已 109 KB（测试上限临时放到 112 KiB），应用内 `design_apply` 描述也变长。改成"工具描述精简 + 操作说明按需读取"（Sheets 已有 `load_guide` 的做法），应用内和 MCP 同一套；P3 设计 MCP 时一起做。
-  - [ ] 长时间的工具调用（OCR、大文件压缩）需要保活：工具报告进度时延长 30 秒时限（Docs `write_document` 已有 `extend()`），之后再把 OCR 开放给 AI。
+  - [x] 长时间的工具调用保活（已合并，见上）。
   - [x] P2 页面侧的桥（2026-10-17 合并；整条链路 E2E 通过：真 CLI → 真中转 → 扩展 → 页面，Chromium 14/14）。原计划：一个消息处理函数、批准提示、已连接指示和断开。
   - [x] P3 CLI（2026-10-17 合并）：`gladoffice bridge-host` 中转、`gladoffice live …` 命令、MCP `live_pages`/`live_connect` + 连接后出现的 `live_<tool>`、`mcp install` 登记各浏览器 native host。原计划：连接正在运行的 App 的 MCP 工具、本机中转（Native Messaging host）、`gladoffice mcp install` 顺带登记各浏览器的 host manifest；现有文件工具不变。
   - [x] P4 扩展（2026-10-17 合并，`apps/extension`；Firefox 版未在浏览器里验证；**你**：首次上架 Chrome/Edge 商店后把商店 ID 填进 `CHROME_STORE_EXTENSION_IDS`，在那之前商店版会显示"不接受此扩展"）。原计划：（内容脚本 + 后台，只匹配 gladoffice.com）。
-  - [ ] P5 桌面：Tauri 提供本地端点和 IPC；key 存系统钥匙串；AI 请求走 Rust。
-  - [ ] P6 手机：Tauri mobile 跑通方式 1。手机的方式 2（电脑上的 harness 经局域网配对连手机）以后再说。
-  - [ ] P7 隐私页加扩展一节（新文字交 Sonnet 翻译）、规格 `docs/spec/browser-bridge.md`、E2E（Playwright 加载未打包扩展 + 假本机中转）。
-- 已建的空分支和 worktree：`feat/browser-bridge`（`worktrees/browser-bridge`）。`dot-handoff-20261015/claude-ref/BROWSER-BRIDGE-BRIEF.md` 是旧版需求说明，开工前按上面的计划重写（保存规则已改为完全放开）。
+  - [ ] 以后再说：手机的方式 2（电脑上的 harness 经局域网配对连手机）。
+  - [x] P7（2026-10-17）：规格 `docs/spec/browser-bridge.md` 和 E2E 随 P2–P4 完成；隐私页新增「浏览器扩展和你电脑上的 AI 工具」一节，「桌面应用与命令行」改为也涵盖手机应用，日期改为 2026-10-17（英文由 Claude 写，简中由 Sonnet 译）。**你**：隐私页文字仍待你过目。
 
 ## 修复进行中（2026-10-16，子代理，电脑没电可能中断）
 
