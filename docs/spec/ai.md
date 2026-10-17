@@ -513,6 +513,8 @@ their page roles` (CLI).
 
 ## Acceptance (test names)
 
+The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
+
 - `no AI control is visible until a provider is configured`
 - `agent run applies catalog ops as one undo group (mocked provider)`
 - `generated design is schema-valid or rejected with a message`
