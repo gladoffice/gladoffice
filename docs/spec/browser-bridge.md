@@ -183,6 +183,45 @@ client), all through one endpoint and, for the web, one native port.
   id; `cancel` aborts it. `bye` and a page unload end the session's runs (`endRuns()`).
 - The welcome's `app` is `{ kind: 'web', version, controlVersion: CONTROL_VERSION }`,
   `version` being the app's version.
+- **Modules.** `page-bridge-listener.ts` is the startup listener, in the shell bundle
+  without the protocol package: it checks the envelope by hand (same window, same origin,
+  marker, `to-page`), answers `ext_ready` with `page_ready` itself, and loads the bridge
+  on any other envelope, queueing envelopes until it is up. `page-bridge.ts` is the
+  framework-free bridge (`createPageBridge`) and the hop D transport
+  (`createWindowTransport`); `lib/page-bridge.svelte.ts` wires it to the shell (control,
+  prompt, indicator).
+- **Transport seam.** The bridge talks to a `BridgeTransport`
+  `{ kind, send(message), listen(receive) }`, `receive` taking each `ParseResult`. The
+  web build uses the hop D transport; the desktop app (wave 3) implements the same
+  interface over Tauri IPC (`kind: 'desktop'`) and starts the bridge with it
+  (`startPageBridge(transport)`). A message without `session` belongs to one default
+  session, so a transport with a single client needs no session ids.
+- **Refusals.** A `list_tools` before a welcome answers `denied { reason: 'not-welcomed' }`;
+  a `call` answers `result { reply: { ok: false, code: 'forbidden' } }`. A second
+  pending `call` with the same id answers `invalid`. Malformed messages get
+  `replyToInvalid`; an `unsupported-version` or `too-large` one also ends its session.
+- **Prompt.** The approval is the shell's own modal dialog, not a browser `confirm`.
+  Escape counts as Deny. If every session waiting for a prompt leaves (`bye`) before the
+  user answers, the prompt closes and nothing is remembered.
+- **Indicator.** With several welcomed sessions the header names each client once,
+  listed in the UI language (`Intl.ListFormat`), in the order they were welcomed.
+  Disconnect forgets every answer of this page load (allowed and declined), so the next
+  `hello` asks again.
+
+Acceptance (`apps/web/tests/page-bridge.test.ts`, W2a), besides the four names below:
+
+- `page bridge keeps the runs of several sessions apart`
+- `page bridge asks for a waiting name once and closes the prompt when its clients leave`
+- `page bridge answers malformed messages and ends a session on another version`
+- `page bridge welcomes a desktop client over a transport without session ids`
+- `page listener announces page_ready, answers ext_ready and loads the bridge on the first message`
+- `page listener ignores another window, another origin and the page's own envelopes`
+
+E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwright's
+`addInitScript`; the real extension is tested by the browser-bridge E2E below):
+
+- `an outside client edits a document through the page bridge`
+- `the page bridge ignores another origin and another frame`
 
 ## CLI (W2b)
 
