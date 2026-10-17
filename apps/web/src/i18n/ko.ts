@@ -51,8 +51,7 @@ export default {
   recentUnavailable:
     '최근 파일을 사용할 수 없습니다. 파일을 만들거나 여는 것은 계속할 수 있습니다.',
   dropTitle: '모든 파일을 위한 공간',
-  dropText:
-    '문서를 아무 곳에나 끌어다 놓으면 열립니다. DOCX, XLSX, PPTX, PDF, Markdown, HTML을 지원합니다.',
+  dropText: '문서를 아무 곳에나 끌어다 놓으면 열립니다. {formats}를 지원합니다.',
   browseFiles: '파일 찾아보기',
   clearHistory: '기록 지우기',
   clearHistoryTitle: '최근 파일을 지울까요?',

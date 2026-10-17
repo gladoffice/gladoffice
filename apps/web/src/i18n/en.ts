@@ -50,7 +50,7 @@ export const en = {
   emptyText: 'Create something new or open a file. Your recent work will appear here.',
   recentUnavailable: 'Recent files are unavailable. You can still create or open a file.',
   dropTitle: 'A place for all your files',
-  dropText: 'Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.',
+  dropText: 'Drop a document anywhere to open it. {formats}.',
   browseFiles: 'Browse files',
   clearHistory: 'Clear history',
   clearHistoryTitle: 'Clear recent files?',

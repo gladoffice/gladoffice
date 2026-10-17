@@ -51,8 +51,7 @@ export default {
   recentUnavailable:
     'Los archivos recientes no están disponibles. Aun así puedes crear o abrir un archivo.',
   dropTitle: 'Un lugar para todos tus archivos',
-  dropText:
-    'Suelta un documento en cualquier lugar para abrirlo. DOCX, XLSX, PPTX, PDF, Markdown y HTML.',
+  dropText: 'Suelta un documento en cualquier lugar para abrirlo. {formats}.',
   browseFiles: 'Explorar archivos',
   clearHistory: 'Borrar historial',
   clearHistoryTitle: '¿Borrar los archivos recientes?',

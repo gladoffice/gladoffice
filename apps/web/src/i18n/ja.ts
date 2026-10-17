@@ -50,8 +50,7 @@ export default {
   emptyText: '新しく作成するか、ファイルを開いてください。最近の作業がここに表示されます。',
   recentUnavailable: '最近のファイルを利用できません。ファイルの作成や読み込みは引き続きできます。',
   dropTitle: 'すべてのファイルをここに',
-  dropText:
-    'ドキュメントをどこにでもドロップすると開きます。DOCX、XLSX、PPTX、PDF、Markdown、HTMLに対応。',
+  dropText: 'ドキュメントをどこにでもドロップすると開きます。{formats}に対応。',
   browseFiles: 'ファイルを参照',
   clearHistory: '履歴を消去',
   clearHistoryTitle: '最近のファイルを消去しますか？',

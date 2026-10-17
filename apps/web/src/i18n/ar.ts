@@ -50,7 +50,7 @@ export default {
   emptyText: 'أنشئ شيئًا جديدًا أو افتح ملفًا. سيظهر عملك الأخير هنا.',
   recentUnavailable: 'الملفات الأخيرة غير متاحة. لا يزال بإمكانك إنشاء ملف أو فتحه.',
   dropTitle: 'مكان لكل ملفاتك',
-  dropText: 'أفلت مستندًا في أي مكان لفتحه. DOCX وXLSX وPPTX وPDF وMarkdown وHTML.',
+  dropText: 'أفلت مستندًا في أي مكان لفتحه. {formats}.',
   browseFiles: 'استعراض الملفات',
   clearHistory: 'مسح السجل',
   clearHistoryTitle: 'هل تريد مسح الملفات الأخيرة؟',

@@ -52,8 +52,7 @@ export default {
   recentUnavailable:
     'Zuletzt verwendete Dateien sind nicht verfügbar. Sie können trotzdem Dateien erstellen oder öffnen.',
   dropTitle: 'Ein Ort für alle Ihre Dateien',
-  dropText:
-    'Legen Sie ein Dokument irgendwo ab, um es zu öffnen. DOCX, XLSX, PPTX, PDF, Markdown und HTML.',
+  dropText: 'Legen Sie ein Dokument irgendwo ab, um es zu öffnen. {formats}.',
   browseFiles: 'Dateien durchsuchen',
   clearHistory: 'Verlauf löschen',
   clearHistoryTitle: 'Zuletzt verwendete Dateien löschen?',

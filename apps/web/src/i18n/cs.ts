@@ -52,7 +52,7 @@ export default {
   recentUnavailable:
     'Nedávné soubory nejsou k dispozici. Soubor můžete stále vytvořit nebo otevřít.',
   dropTitle: 'Místo pro všechny vaše soubory',
-  dropText: 'Přetáhněte dokument kamkoli a otevře se. DOCX, XLSX, PPTX, PDF, Markdown a HTML.',
+  dropText: 'Přetáhněte dokument kamkoli a otevře se. {formats}.',
   browseFiles: 'Procházet soubory',
   clearHistory: 'Vymazat historii',
   clearHistoryTitle: 'Vymazat nedávné soubory?',

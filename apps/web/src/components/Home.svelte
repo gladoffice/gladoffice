@@ -2,7 +2,7 @@
 <script lang="ts">
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
-  import { homeCategories, kindForFile, formatBytes } from '../file-kind'
+  import { dropFormats, homeCategories, kindForFile, formatBytes } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
   import { templateCounts } from '../template-counts'
@@ -250,7 +250,11 @@
   >
     {@html icon('open')}
     <span id="drop-hint-text" class="drop-hint-text"
-      ><strong>{t('dropTitle')}</strong><span>{t('dropText')}</span></span
+      ><strong>{t('dropTitle')}</strong><span
+        >{t('dropText', {
+          formats: new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(dropFormats),
+        })}</span
+      ></span
     >
     <span class="drop-hint-action quiet-button">{t('browseFiles')}</span>
   </button>

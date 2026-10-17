@@ -51,8 +51,7 @@ export default {
     'Cipta sesuatu yang baharu atau buka fail. Kerja terkini anda akan dipaparkan di sini.',
   recentUnavailable: 'Fail terkini tidak tersedia. Anda masih boleh mencipta atau membuka fail.',
   dropTitle: 'Tempat untuk semua fail anda',
-  dropText:
-    'Lepaskan dokumen di mana-mana untuk membukanya. DOCX, XLSX, PPTX, PDF, Markdown dan HTML.',
+  dropText: 'Lepaskan dokumen di mana-mana untuk membukanya. {formats}.',
   browseFiles: 'Semak imbas fail',
   clearHistory: 'Kosongkan sejarah',
   clearHistoryTitle: 'Kosongkan fail terkini?',

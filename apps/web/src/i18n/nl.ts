@@ -51,8 +51,7 @@ export default {
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
   dropTitle: 'Eén plek voor al je bestanden',
-  dropText:
-    'Zet een document ergens neer om het te openen. DOCX, XLSX, PPTX, PDF, Markdown en HTML.',
+  dropText: 'Zet een document ergens neer om het te openen. {formats}.',
   browseFiles: 'Bladeren door bestanden',
   clearHistory: 'Geschiedenis wissen',
   clearHistoryTitle: 'Recente bestanden wissen?',

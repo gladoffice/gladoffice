@@ -50,7 +50,7 @@ export default {
   emptyText: '新建或打开一个文件，最近的工作会显示在这里。',
   recentUnavailable: '最近的文件不可用。你仍然可以新建或打开文件。',
   dropTitle: '所有文件都能放在这里',
-  dropText: '把文件拖到任意位置即可打开。支持DOCX、XLSX、PPTX、PDF、Markdown和HTML。',
+  dropText: '把文件拖到任意位置即可打开。支持{formats}。',
   browseFiles: '浏览文件',
   clearHistory: '清除历史记录',
   clearHistoryTitle: '清除最近的文件？',

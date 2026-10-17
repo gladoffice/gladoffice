@@ -42,7 +42,7 @@ export const editors: Record<
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   sheets: {
-    extensions: ['xlsx', 'csv', 'ods', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'tsv'],
+    extensions: ['xlsx', 'xls', 'csv', 'ods', 'xlsm', 'xltx', 'xltm', 'xlsb', 'tsv'],
     typical: 3,
   },
   // pptm keeps its macros and ppsx stays a show when saved
@@ -107,6 +107,9 @@ export const homeCategories: {
   },
   { id: 'code', kind: 'code', formats: cardFormats('code') },
 ]
+
+/** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD */
+export const dropFormats = editorKinds.map((kind) => editors[kind].extensions[0].toUpperCase())
 
 /** an editor's typical formats, then the format its new files save as, each once */
 function cardFormats(kind: EditorKind): string[] {

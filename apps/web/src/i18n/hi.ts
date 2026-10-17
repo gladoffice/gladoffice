@@ -50,7 +50,7 @@ export default {
   emptyText: 'कुछ नया बनाएँ या कोई फ़ाइल खोलें। आपका हाल का काम यहाँ दिखेगा।',
   recentUnavailable: 'हाल की फ़ाइलें उपलब्ध नहीं हैं। आप अब भी फ़ाइल बना या खोल सकते हैं।',
   dropTitle: 'आपकी सभी फ़ाइलों के लिए एक जगह',
-  dropText: 'खोलने के लिए कोई दस्तावेज़ कहीं भी छोड़ें। DOCX, XLSX, PPTX, PDF, Markdown और HTML।',
+  dropText: 'खोलने के लिए कोई दस्तावेज़ कहीं भी छोड़ें। {formats}।',
   browseFiles: 'फ़ाइलें ब्राउज़ करें',
   clearHistory: 'इतिहास साफ़ करें',
   clearHistoryTitle: 'हाल की फ़ाइलें साफ़ करें?',

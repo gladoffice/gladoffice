@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
+  dropFormats,
   homeCategories,
   editorKinds,
   editors,
@@ -119,7 +120,7 @@ describe('Home categories', () => {
   it('each card names the typical formats its editor opens, and what a new file saves as', () => {
     expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.formats.join(' ')]))).toEqual({
       docs: '.docx .doc .odt',
-      sheets: '.xlsx .csv .ods',
+      sheets: '.xlsx .xls .csv',
       slides: '.pptx .ppt .glad',
       pdf: '.pdf',
       design: '.glad',
@@ -129,6 +130,10 @@ describe('Home categories', () => {
     // a format on a card is one the app opens: from that card's editor, or a design
     for (const { kind, formats } of homeCategories)
       for (const format of formats) expect([kind, 'design']).toContain(fileKind(`file${format}`))
+  })
+
+  it('the drop zone names one format for each editor', () => {
+    expect(dropFormats).toEqual(['DOCX', 'XLSX', 'PPTX', 'PDF', 'GLAD', 'MD'])
   })
 })
 

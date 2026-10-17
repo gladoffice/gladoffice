@@ -50,8 +50,7 @@ export default {
   emptyText: 'Crea qualcosa di nuovo o apri un file. Il tuo lavoro recente comparirà qui.',
   recentUnavailable: 'I file recenti non sono disponibili. Puoi comunque creare o aprire un file.',
   dropTitle: 'Un posto per tutti i tuoi file',
-  dropText:
-    'Trascina un documento in qualsiasi punto per aprirlo. DOCX, XLSX, PPTX, PDF, Markdown e HTML.',
+  dropText: 'Trascina un documento in qualsiasi punto per aprirlo. {formats}.',
   browseFiles: 'Sfoglia file',
   clearHistory: 'Cancella cronologia',
   clearHistoryTitle: 'Cancellare i file recenti?',

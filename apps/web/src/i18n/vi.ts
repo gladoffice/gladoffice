@@ -50,7 +50,7 @@ export default {
   emptyText: 'Tạo tệp mới hoặc mở một tệp. Công việc gần đây của bạn sẽ xuất hiện ở đây.',
   recentUnavailable: 'Không dùng được tệp gần đây. Bạn vẫn có thể tạo hoặc mở tệp.',
   dropTitle: 'Một nơi cho mọi tệp của bạn',
-  dropText: 'Thả tài liệu vào bất kỳ đâu để mở. Hỗ trợ DOCX, XLSX, PPTX, PDF, Markdown và HTML.',
+  dropText: 'Thả tài liệu vào bất kỳ đâu để mở. Hỗ trợ {formats}.',
   browseFiles: 'Duyệt tệp',
   clearHistory: 'Xóa lịch sử',
   clearHistoryTitle: 'Xóa các tệp gần đây?',

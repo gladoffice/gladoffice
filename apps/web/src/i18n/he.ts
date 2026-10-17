@@ -50,7 +50,7 @@ export default {
   emptyText: 'אפשר ליצור משהו חדש או לפתוח קובץ. העבודה האחרונה שלך תופיע כאן.',
   recentUnavailable: 'הקבצים האחרונים אינם זמינים. עדיין אפשר ליצור או לפתוח קובץ.',
   dropTitle: 'מקום לכל הקבצים שלך',
-  dropText: 'אפשר לשחרר מסמך בכל מקום כדי לפתוח אותו. DOCX,‏ XLSX,‏ PPTX,‏ PDF,‏ Markdown ו-HTML.',
+  dropText: 'אפשר לשחרר מסמך בכל מקום כדי לפתוח אותו. {formats}.',
   browseFiles: 'עיון בקבצים',
   clearHistory: 'ניקוי היסטוריה',
   clearHistoryTitle: 'לנקות את הקבצים האחרונים?',

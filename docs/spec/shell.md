@@ -98,7 +98,7 @@ window` (`e2e/web/layout.spec.ts`).
   section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
   App, Code & Text; seven across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens:
-    `.docx .doc .odt`, `.xlsx .csv .ods`, `.pptx .ppt .glad` (a new deck saves as
+    `.docx .doc .odt`, `.xlsx .xls .csv`, `.pptx .ppt .glad` (a new deck saves as
     `.glad`), `.pdf`, `.glad` (Design and Web & App), `.md .txt .html`. The tag comes from
     the list of formats each editor opens (`editors` in `apps/web/src/file-kind.ts`): its
     first few, then the format a new file saves as. A format moved to the front of that
@@ -169,7 +169,8 @@ sorted by name and removed on its own`.
     acceptance: `a design in Recent files shows a thumbnail of its first page`
     (`e2e/web/design.spec.ts`).
 - **Drop hint.** "A place for all your files": clicking anywhere on it browses for
-  files. Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
+  files. Its line names each editor's first format (`dropFormats`: DOCX, XLSX, PPTX,
+  PDF, GLAD and MD), as a list in the interface language (`Intl.ListFormat`). Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the
   site under `licenses/`.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:

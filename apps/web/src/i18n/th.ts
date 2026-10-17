@@ -50,7 +50,7 @@ export default {
   emptyText: 'สร้างสิ่งใหม่หรือเปิดไฟล์ งานล่าสุดของคุณจะแสดงที่นี่',
   recentUnavailable: 'ไม่สามารถใช้ไฟล์ล่าสุดได้ คุณยังคงสร้างหรือเปิดไฟล์ได้',
   dropTitle: 'ที่สำหรับไฟล์ทั้งหมดของคุณ',
-  dropText: 'วางเอกสารที่ใดก็ได้เพื่อเปิด รองรับ DOCX, XLSX, PPTX, PDF, Markdown และ HTML',
+  dropText: 'วางเอกสารที่ใดก็ได้เพื่อเปิด รองรับ {formats}',
   browseFiles: 'เลือกไฟล์',
   clearHistory: 'ล้างประวัติ',
   clearHistoryTitle: 'ล้างไฟล์ล่าสุดหรือไม่',

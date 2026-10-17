@@ -50,8 +50,7 @@ export default {
   emptyText: 'Buat sesuatu yang baru atau buka file. Pekerjaan terbaru Anda akan muncul di sini.',
   recentUnavailable: 'File terbaru tidak tersedia. Anda tetap dapat membuat atau membuka file.',
   dropTitle: 'Tempat untuk semua file Anda',
-  dropText:
-    'Lepaskan dokumen di mana saja untuk membukanya. DOCX, XLSX, PPTX, PDF, Markdown, dan HTML.',
+  dropText: 'Lepaskan dokumen di mana saja untuk membukanya. {formats}.',
   browseFiles: 'Telusuri file',
   clearHistory: 'Hapus riwayat',
   clearHistoryTitle: 'Hapus file terbaru?',

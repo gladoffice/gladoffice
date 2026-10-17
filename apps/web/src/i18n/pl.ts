@@ -51,8 +51,7 @@ export default {
   emptyText: 'Utwórz coś nowego lub otwórz plik. Tutaj pojawią się Twoje ostatnie prace.',
   recentUnavailable: 'Ostatnie pliki są niedostępne. Nadal możesz utworzyć lub otworzyć plik.',
   dropTitle: 'Miejsce na wszystkie Twoje pliki',
-  dropText:
-    'Upuść dokument w dowolnym miejscu, aby go otworzyć. DOCX, XLSX, PPTX, PDF, Markdown i HTML.',
+  dropText: 'Upuść dokument w dowolnym miejscu, aby go otworzyć. {formats}.',
   browseFiles: 'Przeglądaj pliki',
   clearHistory: 'Wyczyść historię',
   clearHistoryTitle: 'Wyczyścić ostatnie pliki?',
