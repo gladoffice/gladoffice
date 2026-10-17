@@ -4,8 +4,8 @@
 // as a tool_result image that a browser decodes to real, non-blank pixels.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type FrameLocator, type Page, type Route } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis, repoRoot, type Kind } from './helpers'
+import { expect, test, type Page, type Route } from '@playwright/test'
+import { dropFile, editor, fallbackFileApis, repoRoot, type EditorRoot, type Kind } from './helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -169,7 +169,7 @@ test('render shows the AI a PDF page drawn by PDFium', async ({ page }) => {
 })
 
 /** A1 gets a value through the debug API (the grid and its print layout show it). */
-async function typeIntoA1(sheets: FrameLocator) {
+async function typeIntoA1(sheets: EditorRoot) {
   await sheets.locator('body').evaluate(() => {
     type Api = {
       getActiveWorkbook(): {
