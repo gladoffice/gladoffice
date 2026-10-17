@@ -24,7 +24,11 @@ function editor() {
     summarize: (selection) => `Selected ${selection}`,
     document: () => doc.lines.join('\n'),
     execute(call, run) {
-      if (call.name === 'read') return { output: doc.lines.join('\n'), summary: 'Read' }
+      if (call.name === 'read') {
+        run.progress({ done: 1, total: 2 })
+        run.progress({ done: 2, total: 2 })
+        return { output: doc.lines.join('\n'), summary: 'Read' }
+      }
       if (call.name === 'explode') throw new Error('internal detail')
       if (call.name === 'refuse') throw new AgentSurfaceError('invalid', 'Line 9 does not exist.')
       past.push(doc.lines)
@@ -137,5 +141,32 @@ describe('agent surface helper', () => {
       ok: false,
       code: 'unsupported',
     })
+  })
+
+  it("agent surface hands a tool's progress to its own call only", async () => {
+    const { surface } = editor()
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    const seen: unknown[] = []
+    const read = await surface.execute(
+      { runId: 'r1', call: call('read') },
+      { onProgress: (progress) => seen.push(progress) },
+    )
+    expect(read.ok).toBe(true)
+    expect(seen).toEqual([
+      { done: 1, total: 2 },
+      { done: 2, total: 2 },
+    ])
+    // a call without a listener, and a listener that throws, change nothing
+    expect((await surface.execute({ runId: 'r1', call: call('read') })).ok).toBe(true)
+    const throwing = await surface.execute(
+      { runId: 'r1', call: call('read') },
+      {
+        onProgress: () => {
+          throw new Error('panel gone')
+        },
+      },
+    )
+    expect(throwing.ok).toBe(true)
+    expect(seen).toHaveLength(2)
   })
 })

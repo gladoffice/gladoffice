@@ -17,6 +17,20 @@ export type AgentDomain = 'docs' | 'sheets' | 'artboard' | 'text' | 'pdf'
 export type AgentErrorCode =
   'invalid' | 'unsupported' | 'forbidden' | 'stale' | 'busy' | 'timeout' | 'disposed'
 export type Reply<T> = { ok: true; value: T } | { ok: false; code: AgentErrorCode; message: string }
+/**
+ * How far a long call has come: `done` of `total` items (pages, images, blocks);
+ * either may be left out. Each report keeps the call alive (docs/spec/agent-rpc.md,
+ * Long calls).
+ */
+export interface AgentProgress {
+  done?: number
+  total?: number
+}
+/** Options of a call that may run long. */
+export interface AgentCallOptions {
+  /** Called on each report of the running call; the caller shows it. */
+  onProgress?(progress: AgentProgress): void
+}
 
 /** An editor catalog entry: the tool and whether it only reads. */
 export interface AgentToolCapability {
@@ -66,7 +80,8 @@ export interface AgentSurface {
   inspect(request: InspectRequest): Promise<Reply<AgentContext>>
   /** One Send; refused with `busy` while another run is active. */
   beginRun(request: BeginRequest): Promise<Reply<null>>
-  execute(request: CallRequest): Promise<Reply<ToolExecution>>
+  /** Runs one tool; a long tool reports progress through `options.onProgress`. */
+  execute(request: CallRequest, options?: AgentCallOptions): Promise<Reply<ToolExecution>>
   /** Ends the run (also after Stop); edits already made stay in its undo group. */
   endRun(request: RunRequest): Promise<Reply<null>>
   /** Undo the run's group if it is still the latest change in the editor. */
@@ -98,7 +113,7 @@ export interface EditorControlPort {
   navigate(request: NavigateTarget): Promise<Reply<boolean>>
   /** Formats the editor exports beyond its Save As formats. */
   exportFormats(request: Record<string, never>): Promise<Reply<SaveFormat[]>>
-  exportAs(request: { format: string }): Promise<Reply<OfficeFile>>
+  exportAs(request: { format: string }, options?: AgentCallOptions): Promise<Reply<OfficeFile>>
 }
 
 export interface AgentLaunchRequest {

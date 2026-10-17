@@ -8,6 +8,7 @@
  */
 import type {
   AgentContext,
+  AgentProgress,
   AgentDomain,
   AgentErrorCode,
   AgentSurface,
@@ -36,6 +37,12 @@ export interface AgentSurfaceRun<S> {
   readonly attachmentIds: readonly string[]
   /** Aborted by Stop (end of run) and disposal. */
   readonly signal: AbortSignal
+  /**
+   * Report how far the running tool call has come; each report keeps the call alive
+   * past the RPC's 30-second deadline (docs/spec/agent-rpc.md, Long calls). Report per
+   * item (page, image), not per percent; outside a tool call it does nothing.
+   */
+  progress(progress: AgentProgress): void
 }
 
 export interface AgentSurfaceHost<S> {
@@ -89,7 +96,11 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   let sequence = 0
   let disposed = false
   let queue: Promise<unknown> = Promise.resolve()
-  let active: (AgentSurfaceRun<S> & { controller: AbortController }) | null = null
+  type ActiveRun = AgentSurfaceRun<S> & {
+    controller: AbortController
+    reporter?: ((progress: AgentProgress) => void) | undefined
+  }
+  let active: ActiveRun | null = null
   const selections = new Map<string, S>()
   const editable = () => host.editable?.() ?? true
   const capture = (selection: S | null): string | null => {
@@ -162,16 +173,24 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       if (selectionId !== undefined && !selections.has(selectionId))
         return fail('stale', 'The captured selection is no longer available.')
       const controller = new AbortController()
-      active = {
+      const run: ActiveRun = {
         id: runId,
         selection: selectionId !== undefined ? selections.get(selectionId)! : null,
         attachmentIds: [...attachmentIds],
         signal: controller.signal,
         controller,
+        progress(progress) {
+          try {
+            run.reporter?.(progress)
+          } catch {
+            /* Reporting progress is best effort. */
+          }
+        },
       }
+      active = run
       return ok(null)
     },
-    execute({ runId, call }) {
+    execute({ runId, call }, options) {
       if (disposed) return Promise.resolve(closed())
       const run = active
       if (!run || run.id !== runId) return Promise.resolve(fail('stale', 'The run has ended.'))
@@ -191,9 +210,13 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
               isError: true,
               summary: 'Rejected',
             })
+          // calls are serialized: the run's reports belong to this call until it settles
+          run.reporter = options?.onProgress
           return ok(await host.execute(structuredClone(call), run))
         } catch (error) {
           return failure(error)
+        } finally {
+          run.reporter = undefined
         }
       })
     },
