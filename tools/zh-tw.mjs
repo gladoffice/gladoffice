@@ -215,6 +215,10 @@ export const OVERRIDES = [
   ['另存为 PDF', '另存為 PDF'],
   // apply has its own word in Taiwan; the app (application) keeps the old one
   ['应用', '套用'],
+  // On the About and Privacy pages 应用 is always the app, never Apply
+  ['应用', '應用程式', /apps\/web\/site\//],
+  ['桌面应用', '桌面應用程式'],
+  ['移动应用', '行動應用程式'],
   ['应用程序', '應用程式'],
   ['应用服务器', '應用程式伺服器'],
   ['网页与应用', '網頁與應用程式'],

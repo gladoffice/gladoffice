@@ -56,7 +56,8 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources); documents; AI; external content in documents; server logs (the
   owner's text, naming `tmpl0.gladoffice.com`, `font0.gladoffice.com` and the converter
-  files); desktop app and command line; changes; suggestions and questions; the date.
+  files); the browser extension and AI tools on the user's computer (the bridge,
+  `docs/spec/browser-bridge.md`); desktop and mobile apps and command line; changes; suggestions and questions; the date.
 
 ## Acceptance (test names)
 

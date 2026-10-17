@@ -126,9 +126,9 @@ describe('site pages', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     const last = (html: string) => html.slice(html.lastIndexOf('<p'), html.indexOf('</main>'))
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">October 15, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">October 17, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年10月15日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年10月17日')
     expect(files['about.html']).not.toContain('<time')
   })
 

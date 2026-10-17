@@ -17,7 +17,7 @@ import { sitePagePath, type SitePage } from '../src/site-links'
 
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy']
 /** the day the privacy text last changed; update it with the text, never per build */
-export const PRIVACY_UPDATED = '2026-10-15'
+export const PRIVACY_UPDATED = '2026-10-17'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = 'https://github.com/gladoffice/gladoffice'
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
@@ -128,6 +128,8 @@ function renderPage(
               fonts: 'font0.gladoffice.com',
             }),
           ),
+          h2('extensionHeading'),
+          p(text('extensionText')),
           h2('desktopHeading'),
           p(text('desktopText')),
           h2('changesHeading'),
