@@ -422,7 +422,7 @@
                   {lang}
                 />{/if}
               <div
-                class={`${vm.mixedPaper ? 'page-wrap paper-mixed' : 'page-wrap'}${vm.hfEditing ? ' hf-editing' : ''}`}
+                class={`${vm.mixedPaper ? 'page-wrap paper-mixed' : 'page-wrap'}${vm.hfEditing ? ' hf-editing' : ''}${vm.isProtected || vm.readMode ? ' hf-locked' : ''}`}
               >
                 {#if vm.watermark && vm.watermarkDirty}<div
                     class="page-watermark"

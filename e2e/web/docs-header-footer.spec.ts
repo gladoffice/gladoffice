@@ -53,9 +53,14 @@ test('edits a header, inserts page fields and switches to the footer', async ({
 }, testInfo) => {
   const { frame, content, header, tools } = await openDocument(page)
   const bodyBefore = await content.innerHTML()
+  // Word draws the dashed guide line under a header only while it is being edited
+  const guideLine = () =>
+    header.evaluate((element) => getComputedStyle(element).borderBottomColor)
+  expect(await guideLine()).toBe('rgba(0, 0, 0, 0)')
   await header.dblclick()
   const stripEditor = header.locator('.page-hf-editor')
   await expect(stripEditor).toBeFocused()
+  expect(await guideLine()).not.toBe('rgba(0, 0, 0, 0)')
   await stripEditor.press('End')
   await page.keyboard.type(' revised ')
   await tools.getByRole('button', { name: 'Page Number', exact: true }).click()
@@ -70,6 +75,7 @@ test('edits a header, inserts page fields and switches to the footer', async ({
   await page.keyboard.type('Saved footer')
   await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
   await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
+  expect(await guideLine()).toBe('rgba(0, 0, 0, 0)')
   expect(await content.innerHTML()).toBe(bodyBefore)
   const saved = await saveDownload(page, testInfo, 'header-footer-fields.docx')
   const parsed = await parseDocx(saved.bytes)

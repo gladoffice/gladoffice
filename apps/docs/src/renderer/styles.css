@@ -3063,14 +3063,21 @@ th.cell-rev-del {
 
 .page-hf-header {
   top: var(--header-dist, 48px);
-  border-bottom: 1px dashed var(--docs-paper-hf-line);
+  border-bottom: 1px dashed transparent;
   padding-bottom: 2px;
 }
 
 .page-hf-footer {
   bottom: var(--footer-dist, 48px);
-  border-top: 1px dashed var(--docs-paper-hf-line);
+  border-top: 1px dashed transparent;
   padding-top: 2px;
+}
+
+/* Word draws the header/footer guide line only while that part is being edited;
+   the border stays (transparent) otherwise so the strip's geometry never shifts */
+.page-hf-header.page-hf-editing,
+.page-hf-footer.page-hf-editing {
+  border-color: var(--docs-paper-hf-line);
 }
 
 /* navigation pane */
@@ -4468,7 +4475,8 @@ th.cell-rev-del {
   cursor: default;
 }
 
-.page-gap-hf:hover:not(.page-hf-editing) {
+/* the same hint on every editable strip in the canvas (never in previews or read-only) */
+.editor-scroll .page-wrap:not(.hf-locked) .page-hf:hover:not(.page-hf-editing) {
   outline: 1px dashed var(--docs-paper-hf-line);
   outline-offset: 2px;
 }
