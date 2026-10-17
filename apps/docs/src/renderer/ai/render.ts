@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The Docs `render` tool (docs/spec/docs-shared-agent.md, Render): pages of the
+ * pagination preview, drawn as the PDF export draws its page pictures but with their
+ * text. A closed preview opens for the render and closes again.
+ */
+import type { Editor } from '@tiptap/core'
+import type { AgentImage, ToolExecution } from '@gladoffice/platform'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import {
+  bytesImage,
+  renderPages,
+  renderRatio,
+  renderScale,
+  renderTool,
+} from '@gladoffice/platform/agent-render'
+import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
+import { documentFonts } from '../gladoffice-fonts'
+
+/** The page preview's switch (the View menu's Page preview). */
+export interface DocsPagePreview {
+  readonly shown: boolean
+  show(shown: boolean): void
+}
+
+export const DOCS_RENDER = renderTool(
+  'Picture of document pages as laid out for print and PDF (paper size, margins, headers and footers, page breaks). pages lists one-based page numbers, up to 4 (default: the first page in view of the page preview, else page 1).',
+  {
+    pages: {
+      type: 'array',
+      items: { type: 'integer', minimum: 1 },
+      minItems: 1,
+      maxItems: 4,
+      uniqueItems: true,
+      description: 'One-based page numbers (default: the page in view)',
+    },
+  },
+)
+
+/** How long a preview that was just opened may take to lay out its first page. */
+const PREVIEW_WAIT_MS = 15_000
+
+const previewPages = (doc: Document) =>
+  Array.from(doc.querySelectorAll<HTMLElement>('.pagination-preview .pv-page'))
+
+/** Pages in the preview, waiting for a freshly opened one to lay them out and settle. */
+async function laidOutPages(doc: Document, signal: AbortSignal): Promise<HTMLElement[]> {
+  const deadline = Date.now() + PREVIEW_WAIT_MS
+  let previous = -1
+  for (;;) {
+    if (signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
+    const count = previewPages(doc).length
+    // the preview lays pages out in passes: the count holds still once it is done
+    if (count > 0 && count === previous) return previewPages(doc)
+    if (Date.now() > deadline)
+      throw new AgentSurfaceError('unsupported', 'The page preview did not lay out the pages.')
+    previous = count
+    await new Promise((resolve) => setTimeout(resolve, 300))
+  }
+}
+
+/** The first preview page on screen, else the first page (0-based). */
+function pageInView(pages: readonly HTMLElement[]): number {
+  const view = pages[0]?.ownerDocument.defaultView
+  const index = pages.findIndex((page) => {
+    const box = page.getBoundingClientRect()
+    return box.bottom > 0 && box.top < (view?.innerHeight ?? 0)
+  })
+  return Math.max(0, index)
+}
+
+export async function renderDocs(
+  editor: Editor,
+  preview: DocsPagePreview,
+  input: Record<string, unknown>,
+  signal: AbortSignal,
+  isCurrent: () => boolean,
+): Promise<ToolExecution> {
+  const scale = renderScale(input)
+  const doc = editor.view.dom.ownerDocument
+  // the preview lays out the whole document
+  await waitForFullContent(editor.view)
+  const opened = !preview.shown
+  if (opened) preview.show(true)
+  try {
+    const pages = await laidOutPages(doc, signal)
+    const indexes = renderPages(input, pages.length, opened ? 0 : pageInView(pages), 1)
+    const { sheetPictures } = await import('../../web/pdf-export/render')
+    let pictures: Uint8Array[]
+    try {
+      pictures = await sheetPictures(
+        indexes.map((index) => pages[index]!),
+        () => isCurrent() && !signal.aborted,
+        documentFonts(editor),
+        (width, height) => renderRatio(width, height, scale),
+      )
+    } catch (error) {
+      if (error instanceof Error && error.name === 'PdfExportCancelled')
+        throw new AgentSurfaceError(
+          'stale',
+          'The document or its preview changed during the render.',
+        )
+      throw error
+    }
+    const images: AgentImage[] = pictures.map((jpeg) => bytesImage(jpeg, 'image/jpeg'))
+    const numbers = indexes.map((index) => index + 1)
+    return {
+      output: `Rendered page${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')} of ${pages.length}.`,
+      summary: numbers.length === 1 ? `Rendered page ${numbers[0]}` : 'Rendered pages',
+      images,
+    }
+  } finally {
+    if (opened) preview.show(false)
+  }
+}

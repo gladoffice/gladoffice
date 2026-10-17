@@ -21,6 +21,8 @@ import type {
 } from '@gladoffice/platform'
 
 export const CONTROL_VERSION = 1
+/** The largest file a call takes or returns. */
+const MAX_FILE_BYTES = 64 * 1024 * 1024
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 
 export interface ControlTool extends AgentToolDef {
@@ -98,6 +100,18 @@ export interface WorkspaceControlHost {
   ): Promise<SaveOutcome>
   /** The tab's content in a Save As format, written nowhere; the tab stays as it is. */
   capture(tabId: string, format?: string): Promise<OfficeFile & { notices?: string[] }>
+  /** The tab's change counter: it grows with every edit. */
+  revision(tabId: string): number
+  /**
+   * The tab was saved by the caller (a file it captured when the counter was `revision`):
+   * it takes the file as its saved state, and is clean unless edited since.
+   */
+  markSaved(tabId: string, file: OfficeFile, revision: number): Promise<{ dirty: boolean }>
+  /** Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open. */
+  openBytes(
+    file: { name: string; bytes: Uint8Array<ArrayBuffer> },
+    activate: boolean,
+  ): Promise<string>
   /** The shell's export path (picker or download); false when the user closed it. */
   exportFile(file: OfficeFile, signal?: AbortSignal): Promise<boolean>
   /** The editor's history, navigation and exports, once it has started. */
@@ -169,8 +183,15 @@ const deliver: Schema = {
   type: 'string',
   enum: ['picker', 'bytes'],
   description:
-    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write; the tab stays unsaved.',
+    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write; the tab stays unsaved until document_mark_saved.',
 }
+/** A file name, never a path. */
+const fileName = (description: string): Schema => ({
+  type: 'string',
+  minLength: 1,
+  maxLength: 255,
+  description,
+})
 const page = (description: string): Schema => ({ type: 'integer', minimum: 1, description })
 const MAX_LIMIT = 100
 const limit: Schema = {
@@ -245,20 +266,26 @@ const TOOLS: ToolSpec[] = [
     name: 'file_open',
     effect: 'edit',
     description:
-      'Open a file from the recent list (recent_list) in a tab and wait until its editor has started. A file that is already open answers its tab.',
+      'Open a file in a tab and wait until its editor has started: a recent file (recentId from recent_list; one already open answers its tab) or, for an outside tool, bytes it read (name and bytesBase64; always a new tab).',
     properties: {
       recentId: id('A file id from recent_list.'),
+      name: fileName('The file name with its extension, such as Report.docx (no folders).'),
+      bytesBase64: {
+        type: 'string',
+        maxLength: Math.ceil(MAX_FILE_BYTES / 3) * 4,
+        description: 'The file content in base64 (at most 64 MiB of file).',
+      },
       activate: { type: 'boolean', description: 'Show the tab (default true).' },
     },
-    required: ['recentId'],
-    bridgeOnly: ['activate'],
+    bridgeOnly: ['name', 'bytesBase64', 'activate'],
   },
   {
     name: 'document_save',
     effect: 'edit',
     description:
       'Save the tab as the Save button does: back to its file, or (a new document) where the user picks. The user may have to confirm in a prompt; saved is false when they closed it.',
-    properties: { tabId },
+    properties: { tabId, deliver },
+    bridgeOnly: ['deliver'],
   },
   {
     name: 'document_save_as',
@@ -283,6 +310,19 @@ const TOOLS: ToolSpec[] = [
       deliver,
     },
     bridgeOnly: ['deliver'],
+  },
+  {
+    name: 'document_mark_saved',
+    effect: 'edit',
+    description:
+      'After writing a file from deliver "bytes" in the tab\'s own format: mark the tab saved under that name. dirty is true when the tab changed after the bytes were taken.',
+    properties: {
+      tabId: bridgeTabId,
+      name: fileName('The written file name with its extension (no folders).'),
+      revision: id('The revision that came with the bytes.'),
+    },
+    required: ['tabId', 'name', 'revision'],
+    bridgeOnly: true,
   },
   {
     name: 'undo',
@@ -416,7 +456,6 @@ function problem(schema: Schema, value: unknown, path: string): string | undefin
 
 // ---- results ----
 
-const MAX_FILE_BYTES = 64 * 1024 * 1024
 /** A file as JSON, its bytes in base64. */
 export function fileJson(file: OfficeFile): Json {
   if (file.bytes.byteLength > MAX_FILE_BYTES)
@@ -431,6 +470,26 @@ export function fileJson(file: OfficeFile): Json {
     base64: btoa(binary),
   }
 }
+/** Bytes from base64, or undefined when it is not base64. */
+function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return undefined
+  let binary: string
+  try {
+    binary = atob(text)
+  } catch {
+    return undefined
+  }
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return bytes
+}
+/** A refusal unless `name` is a plain file name. */
+function checkFileName(name: string): void {
+  if (/[/\\]/.test(name) || [...name].some((c) => c < ' ') || name === '.' || name === '..')
+    throw new ControlError('invalid', 'name must be a file name without folders.')
+}
+const extension = (name: string) =>
+  name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
 const json = (value: unknown): Json => JSON.parse(JSON.stringify(value)) as Json
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
@@ -447,6 +506,12 @@ interface HeldRun {
   runId: string
   surface: AgentSurface
 }
+/** Bytes handed to the caller in the tab's own format, until it marks them saved. */
+interface Delivery {
+  token: string
+  file: OfficeFile
+  revision: number
+}
 
 export function createWorkspaceControl(
   host: WorkspaceControlHost,
@@ -459,6 +524,8 @@ export function createWorkspaceControl(
   /** Runs this caller began in other tabs, by tab id, and the last one per tab. */
   const held = new Map<string, HeldRun>()
   const last = new Map<string, HeldRun>()
+  /** The latest delivery per tab id. */
+  const delivered = new Map<string, Delivery>()
 
   const tab = (requested: unknown): ControlTabInfo => {
     const wanted = typeof requested === 'string' ? requested : (own ?? host.activeTab())
@@ -512,6 +579,20 @@ export function createWorkspaceControl(
           : 'This tab saves only in its own format.',
       )
     return format as string
+  }
+  /**
+   * The tab's content for the caller to write. In the tab's own format it comes with a
+   * revision for `document_mark_saved`; the counter is read first, so an edit landing
+   * during the capture leaves the tab unsaved.
+   */
+  const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
+    const revision = host.revision(target.id)
+    const { notices = [], ...file } = await host.capture(target.id, format)
+    const result = { file: fileJson(file), notices }
+    if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
+    const token = globalThis.crypto.randomUUID()
+    delivered.set(target.id, { token, file, revision })
+    return { ...result, revision: token }
   }
   const exportFormats = async (target: ControlTabInfo) => {
     const converted = target.saveFormats.filter(
@@ -593,12 +674,28 @@ export function createWorkspaceControl(
       return started(id, signal)
     },
     async file_open(input, signal) {
-      const id = await host.open(input.recentId as string, bridge && input.activate !== false)
-      if (!id) throw new ControlError('stale', 'There is no recent file with this id.')
-      return started(id, signal)
+      const activate = bridge && input.activate !== false
+      const bytes = input.name !== undefined || input.bytesBase64 !== undefined
+      if ((input.recentId !== undefined) === bytes)
+        throw new ControlError('invalid', 'Give either recentId, or name and bytesBase64.')
+      if (!bytes) {
+        const id = await host.open(input.recentId as string, activate)
+        if (!id) throw new ControlError('stale', 'There is no recent file with this id.')
+        return started(id, signal)
+      }
+      if (input.name === undefined || input.bytesBase64 === undefined)
+        throw new ControlError('invalid', 'Give both name and bytesBase64.')
+      const name = input.name as string
+      checkFileName(name)
+      const decoded = fromBase64(input.bytesBase64 as string)
+      if (!decoded) throw new ControlError('invalid', 'bytesBase64 is not base64.')
+      if (decoded.byteLength > MAX_FILE_BYTES)
+        throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
+      return started(await host.openBytes({ name, bytes: decoded }, activate), signal)
     },
     async document_save(input, signal) {
       const target = tab(input.tabId)
+      if (input.deliver === 'bytes') return deliverBytes(target, undefined)
       return host.save(target.id, { saveAs: false, ...(signal ? { signal } : {}) })
     },
     async document_save_as(input, signal) {
@@ -615,10 +712,7 @@ export function createWorkspaceControl(
           'forbidden',
           "Saving this conversation's own tab in another format would close the conversation; the user can do it with File > Save As, or use document_export to write a converted copy.",
         )
-      if (input.deliver === 'bytes') {
-        const { notices = [], ...file } = await host.capture(target.id, format)
-        return { file: fileJson(file), notices }
-      }
+      if (input.deliver === 'bytes') return deliverBytes(target, format)
       return host.save(target.id, {
         saveAs: true,
         ...(format ? { format } : {}),
@@ -646,6 +740,30 @@ export function createWorkspaceControl(
       if (input.deliver === 'bytes') return { file: fileJson(file) }
       const exported = await host.exportFile(file, signal)
       return exported ? { exported, name: file.name } : { exported }
+    },
+    async document_mark_saved(input) {
+      const target = tab(input.tabId)
+      const delivery = delivered.get(target.id)
+      if (!delivery || delivery.token !== input.revision)
+        throw new ControlError(
+          'stale',
+          'This is not the latest revision delivered for this tab; take the bytes again.',
+        )
+      const name = input.name as string
+      checkFileName(name)
+      // the name decides the format the tab saves in next (its title)
+      if (target.saveFormats.length && extension(name) !== extension(delivery.file.name))
+        throw new ControlError(
+          'invalid',
+          `The file is ${extension(delivery.file.name) || 'without an extension'}; its name must keep that extension.`,
+        )
+      delivered.delete(target.id)
+      const { dirty } = await host.markSaved(
+        target.id,
+        { ...delivery.file, name },
+        delivery.revision,
+      )
+      return { saved: true, name, dirty }
     },
     async undo(input) {
       const target = tab(input.tabId)
@@ -771,6 +889,7 @@ export function createWorkspaceControl(
       }
     },
     async endRuns() {
+      delivered.clear()
       await Promise.all([...held.keys()].map(endRun))
     },
   }

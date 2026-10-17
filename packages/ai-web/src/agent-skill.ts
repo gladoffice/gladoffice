@@ -25,7 +25,9 @@ const execution = (value: unknown): value is ToolExecution =>
   !!value &&
   typeof value === 'object' &&
   typeof (value as ToolExecution).output === 'string' &&
-  typeof (value as ToolExecution).summary === 'string'
+  typeof (value as ToolExecution).summary === 'string' &&
+  // pictures are bounded by the loop (boundToolImages); here only their shape
+  ((value as ToolExecution).images === undefined || Array.isArray((value as ToolExecution).images))
 
 /** The editor's tools for one run, over its captured context. */
 export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): AgentSkill {

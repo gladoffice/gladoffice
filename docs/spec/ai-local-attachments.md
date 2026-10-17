@@ -19,7 +19,7 @@ HTML/SVG is plain untrusted text, never rendered or executed.
 It also reads documents, locally and lazily, with the parsers GladOffice already ships
 (see "Documents, PDF and OCR" below): Word (docx, docm, dotx, dotm), PowerPoint
 (pptx, pptm, ppsx, ppsm, potx, potm), Excel (xlsx, xlsm, xltx, xltm, xls, xlsb, ods)
-and PDF. Images (png, jpg, jpeg, webp, bmp) are read only through opt-in OCR.
+and PDF, and pictures (png, jpg, jpeg, webp, bmp; see "Pictures" below).
 Other formats (legacy doc/ppt, odt, rtf, archives, media, executables) are
 rejected at registration. The type comes from the extension, then the MIME type;
 a text extension with a binary document or image MIME type is rejected as
@@ -72,6 +72,26 @@ names and contents are untrusted data. Read-only attachment calls neither invoke
 from the editor response verifier's executed-tool list. A colliding editor
 `read_attachment` tool rejects the send rather than gaining local-file authority.
 
+## Pictures
+
+A picture registers like any other file, with or without OCR. Its metadata carries
+`picture: true`, and the attachment list the model receives marks it the same way.
+
+- **For editor tools.** Its exact bytes reach an executing editor tool through
+  `capture.file` / `AgentHostPort.readAttachment` (PDF signatures and pictures,
+  Docs and Sheets picture insertion, picture backgrounds), within the same limits
+  as every attachment (16 MiB per file and in total).
+- **For the model.** `read_attachment` on a picture returns it as a tool-result image
+  (docs/spec/agent-rpc.md, Images in tool results), which each provider receives as
+  described in [ai.md](ai.md) (Images in tool results). In the browser the picture is
+  decoded and drawn at most 1,568 px on its long side, as PNG or, when that is over
+  the per-image budget, JPEG (`agent-attachments-picture.ts`); where no canvas exists
+  (Node), PNG, JPEG and WebP pass unchanged within the budget and BMP fails. The
+  bytes must be a PNG, JPEG, WebP or BMP picture; anything else fails explicitly.
+- **OCR adds text.** With OCR on at Send, the same result also carries the
+  recognized text, paged like any attachment text; with OCR off it says so and
+  carries the picture only.
+
 ## Documents, PDF and OCR
 
 Registration stays metadata-only for every type. The first `read_attachment` call
@@ -110,8 +130,8 @@ OCR is an explicit opt-in. A host passes
 getter returns `{ languages }` while the user has turned text recognition on and
 `null` otherwise. Languages are limited to the bundled tessdata codes (the PDF
 editor's list, eng by default); anything else is dropped. The getter is sampled at
-registration (an image registered while OCR is off is rejected with the
-`needsOcr` code) and again at capture (Send); a run never changes its setting.
+capture (Send), and `capture.ocr` tells the run's tools; a run never changes its
+setting. Pictures register whatever the setting.
 With OCR on, images are recognized as a whole and PDF pages whose text layer has
 fewer than 10 non-space characters are rendered and recognized (up to the OCR page
 limit). With OCR off, such PDF pages read as `[Page N has no text layer; text
@@ -131,9 +151,8 @@ settled, and a late result is discarded.
 Read failures are explicit English tool results for the model and never carry
 parser or host exception text: content that does not match the type,
 password-protected documents, unreadable documents, time budget exceeded, OCR off
-for an image. Registration failures throw `AgentAttachmentError` with a `code`
-(`unsupported`, `needsOcr`, `fileTooLarge`, `totalTooLarge`, `tooMany`,
-`unavailable`); `agent-attachments-strings.ts` has the user-facing English text per
+for an image read as text. Registration failures throw `AgentAttachmentError` with a `code`
+(`unsupported`, `fileTooLarge`, `totalTooLarge`, `tooMany`, `unavailable`); `agent-attachments-strings.ts` has the user-facing English text per
 code (and the OCR toggle label) with lazily loaded dictionaries for the other 20
 languages, for the panel to show instead of the generic attachment error.
 
@@ -151,6 +170,10 @@ text registry.
 - `invalid indexes, offsets and path or URL arguments never read bytes`
 - `UTF BOM text decodes locally while binary, malformed and unsupported files fail`
 - `Office, PDF and image attachments register by type without reading bytes`
+- `a picture attachment registers without OCR and its bytes reach an editor tool`
+- `read_attachment shows a picture as an image, without OCR text when OCR is off`
+- `with OCR on a picture also brings its recognized text`
+- `a picture whose bytes are not a picture fails explicitly`
 - `docx, pptx and xlsx attachments extract bounded text`
 - `xls and ods attachments convert locally before sheet text extraction`
 - `PDF attachments read the text layer page by page`
@@ -181,9 +204,9 @@ Unit tests run the real parsers on small fixtures in Node (Office parsers in-thr
 instead of the worker, the Sheets WASM converter instantiated directly, pdf.js with
 its in-process worker, tesseract.js with the repository's tessdata); the browser
 worker, pdf.js worker and own-origin asset paths are covered by the Chromium E2E,
-which attaches a docx and a PDF in the shell dock, and an image with the dock's OCR
-toggle off (refused with the `needsOcr` message) and on (recognized in the browser
-from own-origin tessdata). No real provider is used.
+which attaches a docx and a PDF in the shell dock, and a picture with the dock's OCR
+toggle off (sent as an image only) and on (sent as an image with the text recognized
+in the browser from own-origin tessdata). No real provider is used.
 
 ## Shell dock OCR toggle
 
@@ -201,7 +224,7 @@ failure keeps the panel's generic attachment error.
 - `a panel without an OCR port shows no toggle`
 - `without localized attachment strings the English reason is shown`
 - `workspace OCR is off by default and set per session with the UI language`
-- `an image needs the OCR opt-in, and with OCR on its recognized text reaches the provider`
+- `a picture reaches the provider as an image, with its recognized text only when OCR is on`
 
 Additional bounded-resource acceptance:
 

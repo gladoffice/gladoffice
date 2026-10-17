@@ -1,0 +1,22 @@
+{
+  "name": "@gladoffice/bridge-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Browser bridge protocol v1: messages, validators, NDJSON and native-messaging framing, chunking, page envelopes and (Node only) endpoint discovery",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

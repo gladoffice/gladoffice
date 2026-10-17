@@ -50,6 +50,7 @@
         "dompurify": "^3.4.16",
         "katex": "^0.18.2",
         "marked": "^17.0.6",
+        "modern-screenshot": "^4.7.0",
         "svelte": "^5.57.2",
         "zod": "^4.3.6",
       },
@@ -302,6 +303,15 @@
         "tailwindcss": "^4.3.0",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
+        "vitest": "^4.1.11",
+      },
+    },
+    "packages/bridge-protocol": {
+      "name": "@gladoffice/bridge-protocol",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
         "vitest": "^4.1.11",
       },
     },
@@ -934,6 +944,8 @@
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
 
     "@gladoffice/artboard": ["@gladoffice/artboard@workspace:packages/artboard"],
+
+    "@gladoffice/bridge-protocol": ["@gladoffice/bridge-protocol@workspace:packages/bridge-protocol"],
 
     "@gladoffice/code": ["@gladoffice/code@workspace:apps/code"],
 

@@ -80,6 +80,9 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
   const editors = new Map(tabs.map((tab) => [tab.id, editorPort()]))
   const conversing = new Set<string>()
   let active: string | undefined = tabs[0]?.id
+  // the change counter the fake tabs share; a test edits by raising it
+  let revisions = 7
+  const edit = () => (revisions += 1)
   const host = {
     tabs: vi.fn(() => tabs),
     activeTab: vi.fn(() => active),
@@ -120,12 +123,22 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
     templates: vi.fn(async () => []),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
     capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
+    openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
+      if (opened.name.endsWith('.exe'))
+        throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
+      tabs.push(info('bytes', { title: opened.name }))
+      return 'bytes'
+    }),
+    revision: vi.fn(() => revisions),
+    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number) => ({
+      dirty: revisions !== 7,
+    })),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
   } satisfies WorkspaceControlHost
-  return { host, tabs, surfaces, editors, conversing }
+  return { host, tabs, surfaces, editors, conversing, edit }
 }
 const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
@@ -151,6 +164,7 @@ describe('workspace control', () => {
         'document_save',
         'document_save_as',
         'document_export',
+        'document_mark_saved',
         'undo',
         'redo',
         'navigate',
@@ -166,8 +180,21 @@ describe('workspace control', () => {
     }
     const docked = dock.listTools().tools
     expect(docked.map((tool) => tool.name)).not.toContain('tab_activate')
-    const saveAs = docked.find((tool) => tool.name === 'document_save_as')!
-    expect(Object.keys(saveAs.inputSchema.properties as object)).not.toContain('deliver')
+    expect(docked.map((tool) => tool.name)).not.toContain('document_mark_saved')
+    for (const name of ['document_save', 'document_save_as']) {
+      const saving = docked.find((tool) => tool.name === name)!
+      expect(Object.keys(saving.inputSchema.properties as object)).not.toContain('deliver')
+    }
+    const open = docked.find((tool) => tool.name === 'file_open')!
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(await dock.call('file_open', { name: 'a.txt', bytesBase64: 'QQ==' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(await dock.call('document_save', { deliver: 'bytes' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
     expect(await dock.call('tab_activate', { tabId: 'b' })).toMatchObject({
       ok: false,
       code: 'forbidden',
@@ -338,6 +365,142 @@ describe('workspace control', () => {
     expect(host.save).not.toHaveBeenCalled()
     expect(result.file).toMatchObject({ name: 'a.md', size: 3 })
     expect(atob(result.file.base64)).toBe('DOC')
+    // a converted copy cannot mark the tab saved: no revision
+    expect(result).not.toHaveProperty('revision')
+  })
+
+  it('control marks a tab saved with the revision of the bytes it delivered', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
+      file: { name: string }
+      revision: string
+    }
+    expect(host.capture).toHaveBeenCalledWith('b', undefined)
+    expect(saved.file.name).toBe('a.docx')
+    expect(typeof saved.revision).toBe('string')
+    expect(
+      value(
+        await bridge.call('document_mark_saved', {
+          tabId: 'b',
+          name: 'Final.docx',
+          revision: saved.revision,
+        }),
+      ),
+    ).toEqual({ saved: true, name: 'Final.docx', dirty: false })
+    expect(host.markSaved).toHaveBeenCalledWith(
+      'b',
+      expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
+      7,
+    )
+    const stored = host.markSaved.mock.calls[0]![1]
+    expect(new TextDecoder().decode(stored.bytes)).toBe('DOC')
+    // the revision is used up
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'b',
+        name: 'Final.docx',
+        revision: saved.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    // in the tab's own format by Save As too
+    const again = value(
+      await bridge.call('document_save_as', { tabId: 'b', format: 'docx', deliver: 'bytes' }),
+    ) as { revision: string }
+    expect(typeof again.revision).toBe('string')
+  })
+
+  it('control keeps a tab edited after the capture unsaved and refuses foreign revisions', async () => {
+    const { host, edit } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const other = createWorkspaceControl(host, { caller: 'bridge' })
+    const first = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    // another caller, another tab, or a later delivery: the revision does not count
+    expect(
+      await other.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'b',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    const second = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    // a name in another format, or a path, is refused and keeps the revision
+    for (const name of ['a.md', 'dir/a.docx', 'C:\\a.docx'])
+      expect(
+        await bridge.call('document_mark_saved', { tabId: 'a', name, revision: second.revision }),
+      ).toMatchObject({ ok: false, code: 'invalid' })
+    edit()
+    expect(
+      value(
+        await bridge.call('document_mark_saved', {
+          tabId: 'a',
+          name: 'a.docx',
+          revision: second.revision,
+        }),
+      ),
+    ).toEqual({ saved: true, name: 'a.docx', dirty: true })
+    // the connection ended: deliveries are forgotten
+    const third = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    await bridge.endRuns()
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: third.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+  })
+
+  it('control opens a file from bytes for a bridge caller', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(
+      value(await bridge.call('file_open', { name: 'Notes.md', bytesBase64: btoa('# Hi') })),
+    ).toEqual({ tabId: 'bytes', kind: 'docs', title: 'Notes.md' })
+    const [opened, activate] = host.openBytes.mock.calls[0]!
+    expect(opened.name).toBe('Notes.md')
+    expect(new TextDecoder().decode(opened.bytes)).toBe('# Hi')
+    expect(activate).toBe(true)
+    await bridge.call('file_open', { name: 'Empty.txt', bytesBase64: '', activate: false })
+    expect(host.openBytes).toHaveBeenLastCalledWith(
+      { name: 'Empty.txt', bytes: new Uint8Array() },
+      false,
+    )
+    const refused = [
+      await bridge.call('file_open', {}),
+      await bridge.call('file_open', { recentId: 'r1', name: 'a.md', bytesBase64: 'QQ==' }),
+      await bridge.call('file_open', { name: 'a.md' }),
+      await bridge.call('file_open', { bytesBase64: 'QQ==' }),
+      await bridge.call('file_open', { name: 'a.md', bytesBase64: '***' }),
+      await bridge.call('file_open', { name: '../a.md', bytesBase64: 'QQ==' }),
+    ]
+    for (const reply of refused) expect(reply).toMatchObject({ ok: false, code: 'invalid' })
+    expect(await bridge.call('file_open', { name: 'x.exe', bytesBase64: 'QQ==' })).toEqual({
+      ok: false,
+      code: 'unsupported',
+      message: 'GladOffice cannot open this type of file.',
+    })
+    expect(host.openBytes).toHaveBeenCalledTimes(3)
   })
 
   it("control converts and exports through the editor's formats", async () => {

@@ -30,6 +30,7 @@ import {
 } from './content'
 import { applyDesignOpsInPlace, describeDesign, newErrors } from './design-ops'
 import { buildDesign, restyle } from './generate'
+import { ARTBOARD_RENDER, renderArtboard } from './render'
 import {
   CHOICE_HITS,
   ROLE_HITS,
@@ -275,7 +276,12 @@ export function createArtboardAgentSurface(
           : `${json(describe(Math.min(store.pageIndex, doc.pages.length - 1))).slice(0, CONTEXT_CHARS)}\n(current page only: use design_read for the others)`
       return [...head, body].join('\n')
     },
-    tools: () => [...common, ...(library ? templates : []), ...(deck() ? slides : [])],
+    tools: () => [
+      ...common,
+      ARTBOARD_RENDER,
+      ...(library ? templates : []),
+      ...(deck() ? slides : []),
+    ],
     async execute(call, run) {
       const input = call.input
       const edited = (output: unknown, summary: string): ToolExecution => ({
@@ -284,6 +290,13 @@ export function createArtboardAgentSurface(
         mutated: true,
       })
       switch (call.name) {
+        case 'render':
+          // Slide Master view draws the slides as saved; the current slide is the one it left
+          return renderArtboard(
+            store.documentNow,
+            store.masterView?.pageIndex ?? store.pageIndex,
+            input,
+          )
         case 'design_read': {
           const doc = store.documentNow
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)

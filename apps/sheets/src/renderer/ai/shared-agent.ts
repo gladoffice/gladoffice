@@ -39,6 +39,7 @@ import {
   type SheetsSkillDeps,
 } from './tools'
 import { verifySheetsResponse } from './response-verify'
+import { SHEETS_RENDER, renderSheet } from './render'
 import { t } from '../i18n/locale'
 
 const PROMPT =
@@ -201,6 +202,7 @@ export function createSheetsAgentSurface(
         tool,
         effect: tool.name === 'propose_operations' ? ('edit' as const) : ('read' as const),
       })),
+      SHEETS_RENDER,
       ...(merging() ? [{ tool: MERGE_TOOL, effect: 'edit' as const }] : []),
       ...(options.openNew ? [{ tool: OUTPUT_TOOL, effect: 'read' as const }] : []),
     ]
@@ -210,6 +212,7 @@ export function createSheetsAgentSurface(
     call: Parameters<Parameters<typeof createAgentSurface<FrozenSelection>>[0]['execute']>[0],
     run: AgentSurfaceRun<FrozenSelection>,
   ): Promise<ToolExecution> {
+    if (call.name === SHEETS_RENDER.tool.name) return renderSheet(context(), call.input)
     const edits = editsOf(run)
     const assertCurrent = () => {
       if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
