@@ -4776,6 +4776,18 @@ th.cell-rev-del {
   text-overflow: ellipsis;
 }
 
+/* a page's column windows each hold a clone of the document, and every clone
+   root is its own stacking context (.doc-page isolation): a later window's
+   behind-text page art then painted over the earlier windows' text. The
+   windows of one page share one stacking context instead, above the page's
+   watermark and header/footer layers like the single window of a plain page */
+.pv-regions {
+  isolation: isolate;
+}
+.pv-regions .pv-content {
+  isolation: auto;
+}
+
 /* column flow: regions stack vertically; narrow clipped columns sit side by side within a region */
 .pv-region {
   display: flex;
@@ -4785,6 +4797,22 @@ th.cell-rev-del {
 
 .pv-col {
   flex: none;
+}
+
+/* a single-column region clips at the paper edge like a plain page's window
+   (.pv-sheet > .pv-clip): page-wide shapes and over-wide tables reach into the
+   margins there; multi-column regions keep their per-column windows */
+.pv-region-wide {
+  overflow: visible;
+}
+.pv-region-wide > .pv-col {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pv-region-wide > .pv-col > .pv-clip {
+  margin-right: calc(-1 * var(--pv-mr, 0px));
+  margin-left: calc(-1 * var(--pv-ml, 0px));
+  padding-left: var(--pv-ml, 0px);
 }
 
 /* the clone is a gapless continuous flow (slices use virtual coordinates); canvas page gaps don't enter the clone */
@@ -5711,6 +5739,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   pointer-events: auto;
   /* anchored shapes keep their declared extent past the column (Word) */
   max-width: none;
+  margin-left: var(--band-x, 0px);
 }
 
 /* inline shapes (WordArt) follow their paragraph's justification like Word */

@@ -50,7 +50,7 @@ describe('page-band textbox rendering', () => {
     expect(band.style.width).toBe('100%')
     expect(band.style.marginTop).toContain('--tblp-dy')
     // the box keeps its X inside the band
-    expect((band.querySelector('.doc-textbox') as HTMLElement).style.marginLeft).toBe('10px')
+    expect(band.style.getPropertyValue('--band-x')).toBe('10.0px')
     // the anchor paragraph's own line follows the float in source
     const kids = [...el.children].map((c) => c.className)
     expect(kids.indexOf('doc-textbox-band')).toBeLessThan(

@@ -491,51 +491,80 @@
                     : html}
                 </div>
               </div>
-            </div>{/if}{#if slice.regions}{#each slice.regions as region, ri}
-              {@const rSec = secs[Math.min(region.section, secs.length - 1)]}
-              {@const rg = rSec
-                ? sectionColGeom(rSec)
-                : (colFlow ?? { cols: 1, colWidthPx: canvasContentW, gapPx: 0 })}
-              {@const extent =
-                ri + 1 < slice.regions!.length
-                  ? slice.regions![ri + 1].top - region.top
-                  : undefined}
-              {@const multi = rg.cols > 1}
-              {@const rtl = multi && rSec != null && sectionBidi(rSec)}
-              {@const geo = rg as Partial<{ widths: number[]; gaps: number[] }> & typeof rg}
-              {@const widthOf = (ci: number) =>
-                multi ? (geo.widths?.[ci] ?? rg.colWidthPx) : undefined}
-              {@const gapAfter = (ci: number) =>
-                multi && ci < region.columns.length - 1 ? (geo.gaps?.[ci] ?? rg.gapPx) : 0}
-              <div
-                class="pv-region"
-                style={previewStyle({
-                  ...(extent !== undefined ? { height: extent } : {}),
-                  // RTL section (w:bidi): columns fill right-to-left
-                  ...(rtl ? { flexDirection: 'row-reverse' as const } : {}),
-                })}
-              >
-                {#each region.columns as col, ci}
-                  {@const tailWindow =
-                    i === slices.length - 1 &&
-                    ri === slice.regions!.length - 1 &&
-                    ci === region.columns.length - 1 &&
-                    vOffset <= 0.5}
-                  <div
-                    class="pv-col"
-                    style={previewStyle({
-                      width: widthOf(ci),
-                      ...(rtl ? { marginLeft: gapAfter(ci) } : { marginRight: gapAfter(ci) }),
-                    })}
-                  >
-                    {#if col.repeatHeader}<div
+            </div>{/if}{#if slice.regions}<div class="pv-regions">
+              {#each slice.regions as region, ri}
+                {@const rSec = secs[Math.min(region.section, secs.length - 1)]}
+                {@const rg = rSec
+                  ? sectionColGeom(rSec)
+                  : (colFlow ?? { cols: 1, colWidthPx: canvasContentW, gapPx: 0 })}
+                {@const extent =
+                  ri + 1 < slice.regions!.length
+                    ? slice.regions![ri + 1].top - region.top
+                    : undefined}
+                {@const multi = rg.cols > 1}
+                {@const rtl = multi && rSec != null && sectionBidi(rSec)}
+                {@const geo = rg as Partial<{ widths: number[]; gaps: number[] }> & typeof rg}
+                {@const widthOf = (ci: number) =>
+                  multi ? (geo.widths?.[ci] ?? rg.colWidthPx) : undefined}
+                {@const gapAfter = (ci: number) =>
+                  multi && ci < region.columns.length - 1 ? (geo.gaps?.[ci] ?? rg.gapPx) : 0}
+                <div
+                  class={multi ? 'pv-region' : 'pv-region pv-region-wide'}
+                  style={previewStyle({
+                    ...(extent !== undefined ? { height: extent } : {}),
+                    // RTL section (w:bidi): columns fill right-to-left
+                    ...(rtl ? { flexDirection: 'row-reverse' as const } : {}),
+                  })}
+                >
+                  {#each region.columns as col, ci}
+                    {@const tailWindow =
+                      i === slices.length - 1 &&
+                      ri === slice.regions!.length - 1 &&
+                      ci === region.columns.length - 1 &&
+                      vOffset <= 0.5}
+                    <div
+                      class="pv-col"
+                      style={previewStyle({
+                        width: widthOf(ci),
+                        ...(rtl ? { marginLeft: gapAfter(ci) } : { marginRight: gapAfter(ci) }),
+                      })}
+                    >
+                      {#if col.repeatHeader}<div
+                          class="pv-clip"
+                          style={previewStyle({ height: col.repeatHeader.height })}
+                        >
+                          <div
+                            class="pv-offset"
+                            style={previewStyle({
+                              marginTop: -col.repeatHeader.top,
+                              width: wrapWOf(region.section),
+                            })}
+                          >
+                            <div class="doc-page pv-content">
+                              {@html cloneKids
+                                ? prunedCloneHtml(
+                                    cloneKids,
+                                    col.repeatHeader.top,
+                                    col.repeatHeader.top + col.repeatHeader.height,
+                                  )
+                                : html}
+                            </div>
+                          </div>
+                        </div>{/if}
+                      <div
                         class="pv-clip"
-                        style={previewStyle({ height: col.repeatHeader.height })}
+                        style={previewStyle({
+                          height: bodyWindowHeight(col, region.height, {
+                            full: tailWindow,
+                            hasNotes: notes.length > 0,
+                            seamExtend: 0,
+                          }),
+                        })}
                       >
                         <div
                           class="pv-offset"
                           style={previewStyle({
-                            marginTop: -col.repeatHeader.top,
+                            marginTop: -col.start,
                             width: wrapWOf(region.section),
                           })}
                         >
@@ -543,45 +572,18 @@
                             {@html cloneKids
                               ? prunedCloneHtml(
                                   cloneKids,
-                                  col.repeatHeader.top,
-                                  col.repeatHeader.top + col.repeatHeader.height,
+                                  col.start,
+                                  tailWindow ? col.start + region.height : col.end,
                                 )
                               : html}
                           </div>
                         </div>
-                      </div>{/if}
-                    <div
-                      class="pv-clip"
-                      style={previewStyle({
-                        height: bodyWindowHeight(col, region.height, {
-                          full: tailWindow,
-                          hasNotes: notes.length > 0,
-                          seamExtend: 0,
-                        }),
-                      })}
-                    >
-                      <div
-                        class="pv-offset"
-                        style={previewStyle({
-                          marginTop: -col.start,
-                          width: wrapWOf(region.section),
-                        })}
-                      >
-                        <div class="doc-page pv-content">
-                          {@html cloneKids
-                            ? prunedCloneHtml(
-                                cloneKids,
-                                col.start,
-                                tailWindow ? col.start + region.height : col.end,
-                              )
-                            : html}
-                        </div>
                       </div>
                     </div>
-                  </div>
-                {/each}
-              </div>
-            {/each}{:else}<div
+                  {/each}
+                </div>
+              {/each}
+            </div>{:else}<div
               class="pv-clip"
               style={previewStyle({
                 // last page opens to full capacity: slice bounds can drift a few

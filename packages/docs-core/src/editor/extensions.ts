@@ -4343,22 +4343,19 @@ function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
  * covers only the part below that line, which is what the text must clear.
  */
 function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
-  const inner = renderTextboxSpec(box) as [string, Record<string, string>, ...DomSpec[]]
+  // the box's X rides a variable: the textbox node view rewrites the box's own
+  // style attribute (geometry) after mounting
   const x = (box.offsetXEmu ?? 0) / EMU_PER_PX
-  if (Math.abs(x) >= 0.05) {
-    const attrs = { ...inner[1] }
-    attrs.style = `${attrs.style ? `${attrs.style};` : ''}margin-left:${x.toFixed(1)}px`
-    inner[1] = attrs
-  }
   return [
     'div',
     {
       class: 'doc-textbox-band',
       style:
         'float:left;width:100%;margin-top:var(--tblp-dy,0px);' +
-        'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)',
+        'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)' +
+        (Math.abs(x) >= 0.05 ? `;--band-x:${x.toFixed(1)}px` : ''),
     },
-    inner,
+    renderTextboxSpec(box),
   ]
 }
 
