@@ -364,11 +364,34 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
   return out
 }
 
-/** Where overflow-clipping ancestors cut the element, in page px. */
+/** Whether `style` makes its element the containing block of positioned descendants. */
+function holdsPositioned(style: CSSStyleDeclaration, fixed: boolean): boolean {
+  const set = (value: string | undefined) => !!value && value !== 'none'
+  return (
+    (!fixed && !!style.position && style.position !== 'static') ||
+    set(style.transform) ||
+    set(style.filter) ||
+    set(style.perspective) ||
+    /\b(?:paint|layout|strict|content)\b/.test(style.contain ?? '')
+  )
+}
+
+/**
+ * Where overflow-clipping ancestors cut the element, in page px. A positioned
+ * box only meets the clips from its containing block up: a page-anchored box
+ * in a column window escapes the window's clip, as the browser draws it.
+ */
 function clipOf(element: Element, page: Element, view: Window, origin: DOMRect): Rect | null {
   let clip: Rect | null = null
+  // set while walking from an absolute/fixed box up to its containing block
+  let escaping: 'absolute' | 'fixed' | null = null
   for (let e: Element | null = element; e && e !== page; e = e.parentElement) {
     const style = view.getComputedStyle(e)
+    if (escaping && e !== element) {
+      if (!holdsPositioned(style, escaping === 'fixed')) continue
+      escaping = null
+    }
+    if (style.position === 'absolute' || style.position === 'fixed') escaping = style.position
     if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
     const r = e.getBoundingClientRect()
     const box = {

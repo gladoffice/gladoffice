@@ -76,6 +76,29 @@ describe('Export PDF page DOM', () => {
     expect(holder('clipped')).toBe('clipped')
   })
 
+  it('an absolutely positioned box escapes the clips below its containing block', async () => {
+    // a page-anchored box in a preview column window: the window clips its
+    // flow, but the box's containing block is the sheet above the window
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}; position: relative">` +
+      `<div data-rect="0,0,200,40" style="${text}; overflow-x: hidden; overflow-y: hidden">` +
+      `<div style="${text}"><span id="escaped" data-rect="10,80,70,12" style="${text}; position: absolute">Escaped</span></div>` +
+      `</div>` +
+      `<div data-rect="0,0,200,40" style="${text}; overflow-x: hidden; overflow-y: hidden; position: relative">` +
+      `<span id="held" data-rect="10,60,40,12" style="${text}; position: absolute">Held</span>` +
+      `</div>` +
+      `</div>`
+    const page = document.getElementById('page')!
+    const words = await readWords(
+      page,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['Escaped'])
+    expect(words[0].clip).toBeNull()
+  })
+
   it('measured spaces remain in PDF text without moving adjacent words', async () => {
     layOut()
     const value = 'draws this line'
