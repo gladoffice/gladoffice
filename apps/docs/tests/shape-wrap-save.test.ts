@@ -116,18 +116,66 @@ describe('shape wrap and stacking survive save', () => {
     editor.destroy()
   })
 
-  it('reports a page-foot top-and-bottom strip as top-and-bottom wrap', async () => {
-    // A4 body ends 1440 twips above the paper bottom: the strip sits in the margin
-    const strip = SHAPE_XML.replace(
+  /** the gallery shape at a page Y (EMU), wrapped top and bottom */
+  const pageShape = (yEmu: number) =>
+    SHAPE_XML.replace(
       /<wp:positionV relativeFrom="\w+">[\s\S]*?<\/wp:positionV>/,
-      '<wp:positionV relativeFrom="page"><wp:posOffset>9900000</wp:posOffset></wp:positionV>',
+      `<wp:positionV relativeFrom="page"><wp:posOffset>${yEmu}</wp:posOffset></wp:positionV>`,
     ).replace(
       /<wp:wrap\w+(?: [^>]*)?\/>|<wp:wrap\w+[^>]*>[\s\S]*?<\/wp:wrap\w+>/,
       '<wp:wrapTopAndBottom/>',
     )
-    const box = firstBox(await parseDocx(await buildDocx({ bodyXml: strip })))
+
+  it('reports a page-foot top-and-bottom strip as top-and-bottom wrap', async () => {
+    // A4 body ends 1440 twips above the paper bottom: the strip sits in the margin
+    const box = firstBox(await parseDocx(await buildDocx({ bodyXml: pageShape(9900000) })))
     expect(box.floating).toBe(true)
     expect(shapeWrapOf(box)).toBe('topBottom')
+  })
+
+  it('re-picking top and bottom keeps a page-foot strip at its page position', async () => {
+    const { editor, parsed } = await openShapeDoc(pageShape(9900000))
+    selectShape(editor)
+    setFloatingWrap(editor, 'topBottom')
+    // no band from the page offset in the open document (it pushed the body
+    // down by the whole offset until the file was reopened)
+    const box = (editor.getAttributes('docProtected').textboxes as TextboxDisplay[])[0]
+    expect(box.bandBottomPx).toBeUndefined()
+    expect(box.floating).toBe(true)
+    const saved = await saveShape(editor, parsed)
+    expect(firstBox(await parseDocx(saved)).floating).toBe(true)
+    const xml = await documentXml(saved)
+    expect(xml).toContain('<wp:positionV relativeFrom="page">')
+    expect(xml).toContain('<wp:wrapTopAndBottom')
+    editor.destroy()
+  })
+
+  it('a top-and-bottom box over the body keeps its page band through wrap changes', async () => {
+    const { editor, parsed } = await openShapeDoc(pageShape(3000000))
+    const original = firstBox(parsed)
+    expect(original.pageBandYPx).toBe(Math.round(3000000 / 9525))
+    expect(shapeWrapOf(original)).toBe('topBottom')
+    selectShape(editor)
+    setFloatingWrap(editor, 'topBottom')
+    expect(firstBox(await parseDocx(await saveShape(editor, parsed))).pageBandYPx).toBe(
+      original.pageBandYPx,
+    )
+    // in front of the text: an ordinary page-relative float, no band
+    setFloatingWrap(editor, 'front')
+    const front = (editor.getAttributes('docProtected').textboxes as TextboxDisplay[])[0]
+    expect(front.pageBandYPx).toBeUndefined()
+    expect(front.floating).toBe(true)
+    editor.destroy()
+  })
+
+  it('a stacking rank leaves a page band box banded', async () => {
+    const { editor } = await openShapeDoc(pageShape(3000000))
+    selectShape(editor)
+    bringToFront(editor)
+    const box = (editor.getAttributes('docProtected').textboxes as TextboxDisplay[])[0]
+    expect(box.pageBandYPx).toBe(Math.round(3000000 / 9525))
+    expect(box.floating).toBeFalsy()
+    editor.destroy()
   })
 
   it('converts a loaded shape back to inline', async () => {

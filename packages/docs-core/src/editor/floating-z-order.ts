@@ -12,7 +12,7 @@ export function shapeWrapOf(box: TextboxDisplay): ImageWrap | null {
   if (box.behind) return 'behind'
   if (box.wrapSide === 'left') return 'square-left'
   if (box.wrapSide === 'right') return 'square-right'
-  if (box.bandBottomPx != null) return 'topBottom'
+  if (box.bandBottomPx != null || box.pageBandYPx !== undefined) return 'topBottom'
   // a page-relative top-and-bottom box floats without a flow band (the parser
   // floats one lying in a page margin): it is neither no-wrap nor side-wrapped
   if (box.floating && box.pageRelV && !box.noWrap && !box.wrapSides) return 'topBottom'
@@ -34,6 +34,7 @@ function withWrapFields(box: TextboxDisplay, wrap: ImageWrap | null): TextboxDis
   delete next.bandBottomPx
   delete next.bandOverflow
   delete next.bandBeside
+  delete next.pageBandYPx
   if (wrap === 'front') return { ...next, floating: true, noWrap: true }
   if (wrap === 'behind') return { ...next, floating: true, behind: true, noWrap: true }
   if (wrap === 'square-left' || wrap === 'square-right') {
@@ -46,6 +47,15 @@ function withWrapFields(box: TextboxDisplay, wrap: ImageWrap | null): TextboxDis
     }
   }
   if (wrap === 'topBottom') {
+    // a page-relative box keeps its page placement: over the body the layout
+    // bands it from its page Y; elsewhere it floats without a band until the
+    // saved file is reopened (a band from the page offset, counted from the
+    // anchor paragraph, pushed the body text down by the whole offset)
+    if (box.pageRelV) {
+      return box.pageBandYPx !== undefined
+        ? { ...next, pageBandYPx: box.pageBandYPx }
+        : { ...next, floating: true }
+    }
     const top = box.bandTopPx ?? Math.round((box.offsetYEmu ?? 0) / EMU_PER_PX)
     const bottom = box.bandBottomPx ?? top + (box.heightPx ?? 0)
     return { ...next, floating: true, bandTopPx: top, bandBottomPx: bottom }
@@ -58,7 +68,7 @@ export function boxWithZ(box: TextboxDisplay, z: number): TextboxDisplay {
   const next = { ...box, z }
   // a banded box already floats; a side-wrapped one keeps its CSS float, so
   // its rank only paints once the box is front/behind (Word keeps the wrap)
-  if (box.wrapSides || box.bandBottomPx != null) return next
+  if (box.wrapSides || box.bandBottomPx != null || box.pageBandYPx !== undefined) return next
   if (!box.floating) return { ...next, floating: true, behind: false, noWrap: true }
   return next
 }
@@ -132,7 +142,13 @@ function documentZOrders(editor: Editor, rank: number): number[] {
     const boxes = n.attrs.textboxes as TextboxDisplay[] | undefined
     if (Array.isArray(boxes) && boxes.length > 0) {
       const box = boxes[0]
-      if (box.floating || box.wrapSides || box.bandBottomPx != null) zs.push(Number(box.z ?? 0))
+      if (
+        box.floating ||
+        box.wrapSides ||
+        box.bandBottomPx != null ||
+        box.pageBandYPx !== undefined
+      )
+        zs.push(Number(box.z ?? 0))
       return
     }
     if (n.attrs.imageWrap === 'front' || n.attrs.imageWrap === 'behind')
