@@ -187,7 +187,15 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 需要你自己做
 
 - [ ] 模板站上线：在 Cloudflare 新建 Pages 项目，绑定 `tmpl0.gladoffice.com`，部署 `dist-tmpl/`；主站的部署构建设 `GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/`。每次先部署模板站，再部署主站。上线前在真实子域名上跑一次 `e2e/web/template-site.spec.ts`（`*.pages.dev` 预览地址是另一个 site，测不出真实情况）。
-- [ ] 建好 GitHub 仓库 `gladoffice/gladoffice` 后推送，第一次跑 macOS 和 Windows 的 CI（`.github/workflows`，从没跑过）。
+- [ ] 首次推送（2026-10-18 你已决定：公开仓库，只推 `main`，模板图片和字体都移出 git，放进 GitHub Release 的包里）。推送前的准备已做完，见下。**你要做的**：在 GitHub 建一个空的公开仓库 `gladoffice/gladoffice`，确认 `gh auth status` 有写权限，然后叫我开始。之后由我按以下顺序做（详细步骤在 `../scratch-assets/RUNBOOK.md`）：
+  1. 冻结：所有工作区干净，没有在跑的代理；完整备份 `git clone --mirror --no-local` 到 `backup-before-filter.git`。
+  2. 把分支 `feat/assets-packs`（提交 `1ce634ce2`：`tools/packs/`、根目录 `packs.json`、CI 取包步骤、构建和校验检查、AGENTS.md 那一行）rebase 到 next；若图片或字体有增改，先 `bun run assets:pack` 再提交；合并进 next，main 快进。
+  3. 在新副本上改写历史：只留 main、next、feat/svg；`git filter-repo --invert-paths` 去掉 `packages/templates/assets/img/*.webp`、`packages/templates/assets/src/*.png`、`packages/templates/assets/src/*.webp` 和所有 `*.woff2`、`*.woff`、`*.ttf`、`*.otf`、`*.ttc`；`gc --aggressive`。核对每个分支的文件树等于原树减去这些文件。
+  4. 推送前在 GitHub 暂停 Actions；`git push` main；`bun run assets:upload --run` 上传 9 个包到 release `assets-20261018`（标记为非最新）；恢复 Actions，重跑 CI。release 必须挂在提交上，所以先推再传。
+  5. 本地换仓库：旧目录改名 `gladoffice-old`，从新仓库 clone 回原路径，`bun install && bun run assets:fetch`，重建 `worktrees/morph` 和 `worktrees/svg`（feat/svg 用改写后的版本，不推）。
+  6. 验证：全新 clone 取包后构建，CI 全绿；第一次跑 macOS 和 Windows 的 CI（`.github/workflows`，从没跑过）。
+  7. 一周后删除 `gladoffice-old`、备份和演练目录 `scratch-assets`。
+  演练结果（2026-10-18）：main 从约 11 GB 降到 187 MiB；9 个包共 10.8 GB（图片 2 个、PNG 原图 6 个、字体 1 个，每个 <1.5 GB），21,475 个文件逐一核对 SHA-256，与正式仓库逐字节一致；改写后的文件树与原树减去这些文件完全相同。
 - [ ] 用真实 API key 测各 AI 服务商的跨域请求（会产生费用）。
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
