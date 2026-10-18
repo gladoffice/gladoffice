@@ -2,36 +2,36 @@
 
 ## Direction
 
-Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
+Queenslander house, with a little Piña cloth embroidery; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall light, nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
+- **Light** (+1.58): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
 - **Nostalgic** (-1.5): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.33): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.25): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
-- **Realistic** (-1.08): Light behaves physically: one consistent source, believable shadows and reflections. Colours stay close to what the eye sees. Textures and materials read correctly at the size they are shown. Natural perspective and proportions. Crops and viewpoints are ones a camera or an observer could have. Avoid stylised shortcuts such as outlines around everything.
+- **Restrained** (-1.42): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Quill and bistre wash
+### Queenslander house
 
-**How it works.** Draw with a cut quill or reed pen in warm brown bistre ink made from wood soot, letting the line swell with pressure and run dry in places. Then brush on two or three diluted washes of the same ink: a pale one over the shadow side, a darker one for cast shadows and the deepest pockets. Never add a second colour. Leave the light as cream paper and reduce the background to a few strokes.
+**How it works.** Lift a timber house on stumps so air moves underneath, and screen the gap with battened lattice. Wrap deep verandahs around two or three sides, with white balustrades, slim posts and a corrugated-iron roof. Paint the weatherboards pale, cream, sage or duck-egg blue, with white trim. Plant mango, frangipani or palms close by. Keep the verandah in cool shade and the lawn in hot glare.
 
-**As an accent.** Borrow only one brown transparent wash with a few quick pen lines over it.
+**As an accent.** Borrow only the battened lattice pattern, or the curved verandah roofline.
 
-**Avoid.** Black ink, coloured washes, mechanical even lines, full tonal rendering, bright white paper.
+**Avoid.** Brick or concrete, cottage-garden roses, dark heavy colours, glossy new suburban finishes.
 
 Image prompt template (replace {subject}):
 
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
 
-### Accent style: Pen line and wash
+### Accent style: Piña cloth embroidery
 
-Borrow only this from the accent style: Borrow only a few hand-drawn hatched lines as a divider or a small spot illustration.
+Borrow only this from the accent style: Borrow only one panel of white openwork lattice on a translucent ground.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -45,44 +45,44 @@ Default mode: dark. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F3F5FB` | `oklch(0.97 0.008 271)` | 60% |
-| Panel | `#E5E7F0` | `oklch(0.929 0.012 276)` | 20% |
-| Text | `#181A24` | `oklch(0.22 0.02 276)` | — |
-| Secondary text | `#666872` | `oklch(0.519 0.016 277)` | — |
-| Accent | `#838AAB` | `oklch(0.64 0.05 276)` | 10% |
-| Second accent | `#C16048` | `oklch(0.6 0.13 35)` | 5% |
+| Ground | `#F1F6FA` | `oklch(0.971 0.008 242)` | 60% |
+| Panel | `#E2E9F0` | `oklch(0.931 0.012 248)` | 20% |
+| Text | `#131C23` | `oklch(0.221 0.019 242)` | — |
+| Secondary text | `#626A71` | `oklch(0.52 0.015 244)` | — |
+| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
+| Second accent | `#A9890F` | `oklch(0.642 0.128 92)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0C121A` | `oklch(0.18 0.019 256)` | 60% |
-| Panel | `#1A222E` | `oklch(0.25 0.026 258)` | 20% |
-| Text | `#E0E5EB` | `oklch(0.92 0.01 253)` | — |
-| Secondary text | `#797D81` | `oklch(0.588 0.008 248)` | — |
-| Accent | `#C4CCEF` | `oklch(0.85 0.05 275)` | 10% |
-| Second accent | `#C16048` | `oklch(0.6 0.13 35)` | 5% |
+| Ground | `#2A2F36` | `oklch(0.303 0.014 257)` | 60% |
+| Panel | `#444C57` | `oklch(0.414 0.021 256)` | 20% |
+| Text | `#EDF0F3` | `oklch(0.954 0.005 248)` | — |
+| Secondary text | `#9A9D9F` | `oklch(0.694 0.005 237)` | — |
+| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
+| Second accent | `#E3C25A` | `oklch(0.823 0.128 92)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.89 | 14.84 |
-| ink / panel | 14.04 | 12.63 |
-| ink2 / ground | 5.09 | 4.53 |
-| accent / ground | 3.11 | 11.84 |
-| accent2 / ground | 3.83 | 4.51 |
+| ink / ground | 15.85 | 11.78 |
+| ink / panel | 14.08 | 7.60 |
+| ink2 / ground | 5.05 | 4.94 |
+| accent / ground | 3.23 | 3.84 |
+| accent2 / ground | 3.08 | 7.78 |
 
 ### Status colours
 
-- Success: `#298032` / `#419547`
-- Warning: `#996600` / `#AC7300`
-- Error: `#B84D49` / `#C95C57`
-- Info: `#1B72BC` / `#3284D0`
+- Success: `#298032` / `#54A859`
+- Warning: `#996600` / `#C68B2E`
+- Error: `#B84D49` / `#E5756E`
+- Info: `#1B72BC` / `#499AE8`
 
 ### Chart colours
 
-- Categorical: `#5A649D` `#C98FBB` `#955544` `#B6A461` `#387852` `#5AB3C8`
-- Sequential: `#E2E7FD` `#BEC5E9` `#9BA5D4` `#7A85C0` `#5A65AB` `#3E4595` `#262380`
-- Diverging: `#3B4278` `#636DA6` `#9BA2C7` `#E6E7EF` `#AFA57E` `#82712D` `#554700`
+- Categorical: `#3A6D9A` `#B396D1` `#945260` `#CB9A66` `#5B7236` `#5AB7AE`
+- Sequential: `#D9EAFB` `#AECBE7` `#84ACD2` `#5A8EBD` `#2E70A8` `#00538A` `#00385F`
+- Diverging: `#154B75` `#4376A3` `#8AA8C5` `#E3E9EE` `#BC9F81` `#956733` `#673D00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -107,7 +107,7 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -137,10 +137,10 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
-- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
-- Factual and specific. Say exactly what something is and does; no hype.
 
 ## Baseline rules
 
@@ -256,10 +256,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/oil-classical--scene.webp` https://byeskills.com/design/stimuli/img/oil-classical--scene.webp: Classical glazed oil (scene)
-- `refs/shadow-puppet--scene.webp` https://byeskills.com/design/stimuli/img/shadow-puppet--scene.webp: Shadow puppetry (scene)
-- `refs/photo-bw--still.webp` https://byeskills.com/design/stimuli/img/photo-bw--still.webp: Black-and-white documentary (still)
-- `refs/clay--still.webp` https://byeskills.com/design/stimuli/img/clay--still.webp: Clay stop-motion (still)
+- `refs/pressed-flowers--scene.webp` https://byeskills.com/design/stimuli/img/pressed-flowers--scene.webp: Pressed flowers (scene)
+- `refs/prof-home-repair--scene.webp` https://byeskills.com/design/stimuli/img/prof-home-repair--scene.webp: Home repair (scene)
+- `refs/queenslander-house--still.webp` https://byeskills.com/design/stimuli/img/queenslander-house--still.webp: Queenslander house (still)
+- `refs/metaphysical--still.webp` https://byeskills.com/design/stimuli/img/metaphysical--still.webp: Metaphysical painting (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

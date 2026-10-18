@@ -2,43 +2,39 @@
 
 ## Direction
 
-Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature.
+8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-2): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Blueprint
+### 8-bit pixel art
 
-**How it works.** Draw the subject as a technical drawing: thin, even white lines on deep blue paper, with front, side or plan views and simple axonometric projections. Construction lines, centre lines and dimension lines with arrows are part of the picture. Curves are drawn with compass precision. There is no shading; depth comes from overlapping views and line hierarchy.
+**How it works.** Work on a very small grid, about 128 pixels wide, and scale up with nearest-neighbour so each pixel is a hard square. Give each sprite three colours plus transparency from a fixed palette of about 25, with no anti-aliasing and no dithered gradients. Backgrounds are flat colour or simple repeating tiles; the subject is a readable silhouette a few dozen pixels tall. Generated images are downscaled, quantised and enlarged the same way.
 
-**Texture and composition.** Use two or three line weights: heavy for outlines, medium for details, hairline for construction. A faint grid may sit under the drawing. The paper can show slight mottling and fold marks. Arrange several views of the subject on the right, aligned on shared axes, and keep a clear area on the left for text.
+**As an accent.** Borrow only one chunky sprite or a row of square pixel tiles.
 
-**As an accent.** Borrow only a few dimension lines or a faint grid behind one section.
-
-**Avoid.** Readable text or numbers inside the drawing, shading, colour other than white and blue, sloppy freehand lines, decorative grid lines with no drawing on them.
-
-**Code notes.** This style is well suited to SVG: white strokes at two or three fixed widths, no fills, aligned to a grid. Keep each drawing under 60 paths and check it after rendering. Use the deep blue as ground, off-white for text and a monospace face only for measurements and data.
+**Avoid.** Blurred or uneven pixels, smooth gradients, more than four colours per sprite, mixed pixel sizes, high-resolution detail.
 
 Image prompt template (replace {subject}):
 
-`Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
+`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
 
-### Accent style: Charcoal drawing
+### Accent style: Big-flower cotton print
 
-Borrow only this from the accent style: Borrow only a smudged charcoal stroke as a divider or behind a heading.
+Borrow only this from the accent style: Borrow only one oversized flat peony on saturated red.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Split complementary.** Use the main colour as the base and the two split partners as smaller accents with distinct jobs, for instance one for actions and one for highlights. This gives contrast with less tension than a direct complement. Keep the neutrals calm so three colours do not crowd. Avoid: Using all three at equal weight, adding a fourth hue, saturated colour behind body text.
+**Complementary.** Let the main colour dominate and use its complement sparingly for contrast and emphasis: calls to action, highlights, a single object. Keep one of the two less saturated or different in lightness so the pair does not vibrate painfully. Neutrals sit between them. Avoid: A fifty-fifty split, both colours at full saturation side by side in large areas, red and green pairs that fail for colour-blind readers without labels.
 
 **Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
@@ -52,27 +48,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
 | Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
 | Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
-| Accent | `#008FF4` | `oklch(0.64 0.181 250)` | 10% |
-| Second accent | `#F55D1A` | `oklch(0.67 0.199 40)` | 5% |
+| Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
+| Second accent | `#00A36A` | `oklch(0.631 0.143 160)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
-| Panel | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
-| Text | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
-| Secondary text | `#7C8288` | `oklch(0.604 0.012 248)` | — |
-| Accent | `#299CFF` | `oklch(0.68 0.176 250)` | 10% |
-| Second accent | `#F9601F` | `oklch(0.68 0.2 40)` | 5% |
+| Ground | `#1A1017` | `oklch(0.189 0.021 338)` | 60% |
+| Panel | `#281E25` | `oklch(0.25 0.02 337)` | 20% |
+| Text | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
+| Secondary text | `#867E83` | `oklch(0.602 0.012 340)` | — |
+| Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
+| Second accent | `#28B378` | `oklch(0.681 0.145 159)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 16.09 | 15.44 |
-| ink / panel | 14.30 | 13.47 |
-| ink2 / ground | 5.08 | 4.74 |
-| accent / ground | 3.13 | 6.39 |
-| accent2 / ground | 3.02 | 5.89 |
+| ink / ground | 16.09 | 15.46 |
+| ink / panel | 14.30 | 13.42 |
+| ink2 / ground | 5.08 | 4.71 |
+| accent / ground | 3.07 | 5.81 |
+| accent2 / ground | 3.02 | 6.91 |
 
 ### Status colours
 
@@ -83,22 +79,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#006BB9` `#C583F3` `#B42F52` `#E19000` `#4D7800` `#00BDB6`
-- Sequential: `#D9EAFC` `#AFCBE7` `#86ACD3` `#5E8DBE` `#336FA9` `#00518F` `#003763`
-- Diverging: `#004981` `#0074C7` `#72A9E2` `#E3E8EE` `#CE995A` `#9D6300` `#653E00`
+- Categorical: `#A43687` `#FB794A` `#786A00` `#00C381` `#00758F` `#9498FF`
+- Sequential: `#F7E1EE` `#DFBBD2` `#C697B6` `#AE739A` `#955080` `#7C2C66` `#60004C`
+- Diverging: `#7D0563` `#AE4090` `#D08BB9` `#EDE5EA` `#67B88F` `#008758` `#005636`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
+**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
 
-- Display: Silkscreen
-- Body: Pixelify Sans
-- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
+- Display: Kaushan Script
+- Body: Alegreya Sans
+- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Humanist sans may appear in one supporting role.
+A little of Geometric sans may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.4):
 
@@ -116,7 +112,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
+**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -135,7 +131,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Industry conventions
 
@@ -226,10 +222,10 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Pagination labels (02 / 06) and version stamps (v2.0, BETA)
 - Em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine
 - Middle-dot strips (A · B · C · D)
+- Decorative status dots, and crosshairs or grid lines drawn only to look designed
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -239,7 +235,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -259,10 +254,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/blueprint--scene.webp` https://byeskills.com/design/stimuli/img/blueprint--scene.webp: Blueprint (scene)
-- `refs/oil-classical--scene.webp` https://byeskills.com/design/stimuli/img/oil-classical--scene.webp: Classical glazed oil (scene)
-- `refs/swiss--still.webp` https://byeskills.com/design/stimuli/img/swiss--still.webp: Swiss International Style (still)
-- `refs/pen-line--still.webp` https://byeskills.com/design/stimuli/img/pen-line--still.webp: Pen line and wash (still)
+- `refs/pixel-8bit--scene.webp` https://byeskills.com/design/stimuli/img/pixel-8bit--scene.webp: 8-bit pixel art (scene)
+- `refs/lit-sturm-und-drang--scene.webp` https://byeskills.com/design/stimuli/img/lit-sturm-und-drang--scene.webp: Sturm und Drang (scene)
+- `refs/big-flower-cloth--still.webp` https://byeskills.com/design/stimuli/img/big-flower-cloth--still.webp: Big-flower cotton print (still)
+- `refs/web1--still.webp` https://byeskills.com/design/stimuli/img/web1--still.webp: Early web (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

@@ -1,25 +1,25 @@
 ---
-name: "Blueprint"
-description: "Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature."
+name: "8-bit pixel art"
+description: "8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic."
 colors:
-  primary: "#008FF4"
-  secondary: "#F55D1A"
+  primary: "#E159BB"
+  secondary: "#00A36A"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
   text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Silkscreen, sans-serif"
+    fontFamily: "Kaushan Script, cursive"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Pixelify Sans, sans-serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "16px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: Blueprint
+# Design System: 8-bit pixel art
 
 ## Overview
 
-**Creative North Star: "Blueprint"**
+**Creative North Star: "8-bit pixel art"**
 
-Blueprint, with a little Charcoal drawing; Split complementary; Pixel; Editorial layout, medium density; Sketchy; overall mature.
+8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#008FF4): main accent.
-- **Secondary** (#F55D1A): second accent.
+- **Primary** (#E159BB): main accent.
+- **Secondary** (#00A36A): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #0D151C, text #E4ECF5, primary #299CFF.
+- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
 
 ## Typography
 
-**Display Font:** Silkscreen
-**Body Font:** Pixelify Sans
+**Display Font:** Kaushan Script
+**Body Font:** Alegreya Sans
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
@@ -68,19 +68,19 @@ Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacin
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border none (drawn with rough.js).
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 
@@ -97,6 +97,6 @@ Radius 0 (controls 0); border none (drawn with rough.js).
 - **Don't** pagination labels (02 / 06) and version stamps (v2.0, BETA).
 - **Don't** em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine.
 - **Don't** middle-dot strips (A · B · C · D).
+- **Don't** decorative status dots, and crosshairs or grid lines drawn only to look designed.
 - **Don't** rotated vertical side text and decorative word strips.
 - **Don't** pills or tags laid over images, and fake photo credits as decoration.
-- **Don't** rows of coloured blocks with nothing in them.

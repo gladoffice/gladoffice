@@ -1,25 +1,25 @@
 ---
-name: "Rishtan ceramics"
-description: "Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted."
+name: "Early childhood"
+description: "Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light."
 colors:
-  primary: "#2058D4"
-  secondary: "#011A5B"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#1D55D1"
-  text-secondary: "#3462C3"
+  primary: "#EB9384"
+  secondary: "#A4D8E2"
+  ground: "#004A54"
+  panel: "#005C68"
+  text: "#E3F6F9"
+  text-secondary: "#A4B3B5"
 typography:
   display:
-    fontFamily: "Zilla Slab, serif"
+    fontFamily: "Fredoka, sans-serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Nunito, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Rishtan ceramics
+# Design System: Early childhood
 
 ## Overview
 
-**Creative North Star: "Rishtan ceramics"**
+**Creative North Star: "Early childhood"**
 
-Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted.
+Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#2058D4): main accent.
-- **Secondary** (#011A5B): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#1D55D1), **Secondary text** (#3462C3).
-- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
+- **Primary** (#EB9384): main accent.
+- **Secondary** (#A4D8E2): second accent.
+- **Ground** (#004A54) and **Panel** (#005C68): surfaces. **Text** (#E3F6F9), **Secondary text** (#A4B3B5).
+- Dark mode: ground #004A54, text #E3F6F9, primary #EB9384.
 
 ## Typography
 
-**Display Font:** Zilla Slab
-**Body Font:** Source Sans 3
+**Display Font:** Fredoka
+**Body Font:** Nunito
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

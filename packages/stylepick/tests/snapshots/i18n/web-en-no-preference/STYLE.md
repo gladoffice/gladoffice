@@ -2,38 +2,34 @@
 
 ## Direction
 
-Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted.
+Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.42): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+- **Nostalgic** (-1.58): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Stained glass
+### Bookstore
 
-**How it works.** Divide the whole picture into pieces of coloured glass held by dark lead lines of even width. Each piece is one colour, with slight variations of density and small bubbles, as handmade glass has. Light shines through from behind, so colours glow and the leading reads almost black. Shapes are simplified to pieces a glazier could cut.
+**How it works.** Show the shop as a place: wood shelves, tables of face-out books, a chair under a lamp. The identity is small and stamped: a rubber-stamp mark on kraft bags, bookmarks and receipts, in one ink colour such as deep green or oxblood. Type is a warm book serif; staff picks are handwritten on cards. Pages are cream with dark brown text.
 
-**Texture and composition.** Panes are larger in the background and smaller where detail is needed. Painted details such as leaves may be added in dark grisaille lines on top of the glass. Frame the scene in an arched or rectangular window shape if it fits. Use larger, paler panes on the left so text has a calmer field.
+**As an accent.** Borrow only the handwritten recommendation card or the one-colour rubber stamp.
 
-**As an accent.** Borrow only a band of leaded panes in two or three colours as a divider.
-
-**Avoid.** Religious figures or iconography, gradients across a pane, thin wobbly leading, opaque colours with no glow, more than seven hues.
-
-**Code notes.** Hero images should be generated rasters. Leaded dividers and small panels can be SVG: flat panes in palette colours, one lead-line width, under 40 shapes, checked after rendering. Use a very dark ground so colours glow, and light text.
+**Avoid.** Stacks of books with a coffee cup and glasses, open books with pages fanning into birds, library-ladder clichés.
 
 Image prompt template (replace {subject}):
 
-`Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
+`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
 
-### Accent style: Mixed-media collage
+### Accent style: Classical glazed oil
 
-Borrow only this from the accent style: Borrow only one torn-paper edge or a strip of tape on an image.
+Borrow only this from the accent style: Borrow only the warm amber light and a dark background for one image or panel.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -51,27 +47,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
-| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
-| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
-| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
-| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
+| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
+| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
+| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
+| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.48 |
-| ink / panel | 12.92 | 13.50 |
-| ink2 / ground | 4.83 | 4.70 |
-| accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
+| ink / ground | 14.57 | 15.46 |
+| ink / panel | 12.92 | 13.45 |
+| ink2 / ground | 4.83 | 4.74 |
+| accent / ground | 4.64 | 5.99 |
+| accent2 / ground | 3.44 | 6.73 |
 
 ### Status colours
 
@@ -82,17 +78,17 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
-- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
-- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
+- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
+- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
+- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -100,7 +96,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -115,7 +111,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 
@@ -233,10 +229,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/stained-glass--scene.webp` https://byeskills.com/design/stimuli/img/stained-glass--scene.webp: Stained glass (scene)
-- `refs/rubberhose--scene.webp` https://byeskills.com/design/stimuli/img/rubberhose--scene.webp: Rubber hose (scene)
-- `refs/pixel--still.webp` https://byeskills.com/design/stimuli/img/pixel--still.webp: 16-bit pixel art (still)
-- `refs/collage--still.webp` https://byeskills.com/design/stimuli/img/collage--still.webp: Mixed-media collage (still)
+- `refs/oil-classical--scene.webp` https://byeskills.com/design/stimuli/img/oil-classical--scene.webp: Classical glazed oil (scene)
+- `refs/pixel-8bit--scene.webp` https://byeskills.com/design/stimuli/img/pixel-8bit--scene.webp: 8-bit pixel art (scene)
+- `refs/prof-bookstore--still.webp` https://byeskills.com/design/stimuli/img/prof-bookstore--still.webp: Bookstore (still)
+- `refs/lianhuanhua--still.webp` https://byeskills.com/design/stimuli/img/lianhuanhua--still.webp: Chinese picture-story book (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

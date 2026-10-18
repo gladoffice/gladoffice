@@ -1,20 +1,20 @@
 ---
-name: "1990s TV cartoon"
+name: "Bicycle shop"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#652553"
-  secondary: "#A26A8F"
-  ground: "#FEF3FA"
-  panel: "#F4E4EE"
-  text: "#24151F"
-  text-secondary: "#73646E"
+  primary: "#32397A"
+  secondary: "#6F7AB3"
+  ground: "#F4F6FF"
+  panel: "#E5E9F8"
+  text: "#161929"
+  text-secondary: "#656878"
 typography:
   display:
-    fontFamily: "Fredoka, sans-serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Nunito, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,25 +37,25 @@ components:
     padding: "16px"
 ---
 
-# Design System: 1990s TV cartoon
+# Design System: Bicycle shop
 
 ## Overview
 
-**Creative North Star: "1990s TV cartoon"**
+**Creative North Star: "Bicycle shop"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#652553): main accent.
-- **Secondary** (#A26A8F): second accent.
-- **Ground** (#FEF3FA) and **Panel** (#F4E4EE): surfaces. **Text** (#24151F), **Secondary text** (#73646E).
-- Dark mode: ground #1A1017, text #F3E7EE, primary #C57DAD.
+- **Primary** (#32397A): main accent.
+- **Secondary** (#6F7AB3): second accent.
+- **Ground** (#F4F6FF) and **Panel** (#E5E9F8): surfaces. **Text** (#161929), **Secondary text** (#656878).
+- Dark mode: ground #11131D, text #E8EBF6, primary #8592DC.
 
 ## Typography
 
-**Display Font:** Fredoka
-**Body Font:** Nunito
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.

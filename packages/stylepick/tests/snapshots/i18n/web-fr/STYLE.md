@@ -2,135 +2,118 @@
 
 ## Direction
 
-Giallo, avec une touche de Fanzine photocopié ; Surimpression trois encres ; Serif très contrasté ; Éditorial (mise en page), Équilibré (densité) ; Pixel ; dans l’ensemble exagéré, audacieux.
+Brique émaillée mésopotamienne, avec une touche de Peinture murale romaine ; Immersion ; Sans géométrique ; Deux colonnes (mise en page), Équilibré (densité) ; Doux ; dans l’ensemble mûr, nostalgique.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Exagéré** (+1.83) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Audacieux** (+1.83) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Sombre** (-1.5) : L’essentiel du cadre est dans l’ombre, éclairé par une seule source. Les sombres ne sont jamais d’un noir pur : ils portent un peu de la teinte du fond. Les lumières sont petites et précieuses. Utilisez aussi le fond sombre pour les panneaux, séparés par de petits écarts de clarté. Le sujet est découpé dans l’obscurité par la lumière. L’espace vide est sombre lui aussi, et le texte s’y pose en couleurs claires avec un espacement généreux. La lueur n’est permise que sur l’unique source lumineuse d’une scène.
-- **Grotesque** (+1.42) : Des couleurs maladives ou inattendues, une lumière dure ou sinistre, des ombres profondes. Laissez une couleur paraître un peu fausse, comme un voile de lumière verdâtre sur tout. Des proportions bizarres, des cadrages inconfortables, des choses légèrement de travers. Le malaise sans le gore. Les détails étranges récompensent l’attention sans gêner la lecture ; gardez les panneaux de texte calmes et propres.
-- **Déformé** (+1.25) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
-- **Artificiel** (+1.08) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Mûr** (-1.92) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
+- **Nostalgique** (-1.92) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Giallo
+### Brique émaillée mésopotamienne
 
-**Technique.** Éclairez chaque scène avec des gélatines colorées, jamais en lumière blanche : un rouge saturé, un bleu profond et parfois un vert acide, chacun sur un plan différent de la pièce. Remplissez l’espace de laque noire brillante, de miroirs, de verre, de rideaux de velours et de mobilier moderniste, pour que les couleurs rebondissent et se scindent. Poussez les ombres presque au noir et gardez un contraste dur. Cadrez le sujet de loin à travers reflets et embrasures. Suggérez la menace par la lumière et le vide, jamais par la violence.
+**Technique.** Traitez l’image comme un mur de briques émaillées vu de face, les joints visibles partout. Faites saillir le sujet en bas-relief ; lions ou taureaux avancent de profil en file, émaillés de jaune et de blanc, cernés de bleu-noir. Le fond est un bleu lapis profond, un peu inégal d’une brique à l’autre. Posez une frise de rosettes blanches et jaunes en haut et en bas, et gardez une bande de bleu uni pour le texte.
 
-**En appoint.** N’empruntez que deux éclairages, rouge et bleu, qui se partagent une surface sombre.
+**En appoint.** N’empruntez qu’une frise de rosettes sur brique émaillée bleu profond.
 
-**À éviter.** Sang, couteaux et victimes, lumière du jour, étalonnage pastel, enseignes LED modernes.
+**À éviter.** Divinités ailées et génies gardiens, cunéiforme ou toute lettre, beige désert comme couleur dominante, carreaux 3D brillants.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
 
-### Style d’appoint : Fanzine photocopié
+### Style d’appoint : Peinture murale romaine
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’une bande de toner moucheté ou un bord de papier découpé.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’un panneau rouge pompéien profond bordé d’un fin cadre peint.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Surimpression trois encres.** Attribuez un rôle à chaque encre et laissez les superpositions créer les couleurs supplémentaires, comme en risographie et en sérigraphie. Les petits défauts de repérage sont bienvenus. Gardez des formes plates et granuleuses, et laissez le papier visible. Le texte se pose dans l’encre la plus foncée ou la surimpression la plus sombre. À éviter : Les dégradés numériques lisses, plus de trois encres, un repérage parfait partout, du texte en encre fluo.
+**Immersion.** Peignez toute la page de la couleur principale et construisez chaque autre élément à partir de ses teintes et nuances : panneaux un peu plus clairs ou plus foncés, texte très foncé ou très clair de la même teinte. Une complémentaire peut apparaître à un seul petit endroit comme une étincelle. L’effet est immersif et assuré. À éviter : Des panneaux blancs ou gris qui cassent le champ coloré, un texte à faible contraste dans une teinte moyenne, plusieurs accents concurrents.
 
-Mode par défaut : sombre. Livrez les deux jeux.
+**Vif.** Utilisez les couleurs vives en blocs nets et en accents là où il faut de l’énergie : appels à l’action, illustrations, bandeaux de section. Associez-les à beaucoup de fond neutre ou de blanc pour qu’elles restent puissantes. Vérifiez le contraste de chaque association de texte. À éviter : Une couleur vive derrière un long texte courant, plusieurs couleurs vives qui se touchent partout, des dégradés entre teintes vives.
+
+Mode par défaut : clair. Livrez les deux jeux.
 
 ### Clair
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
-| Panneau | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
-| Texte | `#7050A0` | `oklch(0.502 0.126 300)` | — |
-| Texte secondaire | `#735B9B` | `oklch(0.522 0.101 300)` | — |
-| Accent | `#00838A` | `oklch(0.555 0.094 201)` | 10% |
-| Second accent | `#DF5D31` | `oklch(0.638 0.173 38)` | 5% |
+| Fond | `#B09300` | `oklch(0.67 0.138 95)` | 60% |
+| Panneau | `#9E8400` | `oklch(0.619 0.127 95)` | 20% |
+| Texte | `#19160B` | `oklch(0.2 0.021 95)` | — |
+| Texte secondaire | `#2F2C23` | `oklch(0.293 0.016 92)` | — |
+| Accent | `#29159F` | `oklch(0.35 0.2 275)` | 10% |
+| Second accent | `#382D00` | `oklch(0.301 0.062 94)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#081718` | `oklch(0.192 0.021 201)` | 60% |
-| Panneau | `#162526` | `oklch(0.251 0.02 201)` | 20% |
-| Texte | `#E0EEEF` | `oklch(0.939 0.015 202)` | — |
-| Texte secondaire | `#798384` | `oklch(0.602 0.012 204)` | — |
-| Accent | `#42AAB1` | `oklch(0.681 0.095 201)` | 10% |
-| Second accent | `#EE6B3F` | `oklch(0.68 0.172 39)` | 5% |
+| Fond | `#171409` | `oklch(0.191 0.021 95)` | 60% |
+| Panneau | `#252217` | `oklch(0.252 0.02 95)` | 20% |
+| Texte | `#EEEBE0` | `oklch(0.939 0.015 94)` | — |
+| Texte secondaire | `#838179` | `oklch(0.603 0.012 95)` | — |
+| Accent | `#7C8CFF` | `oklch(0.681 0.169 275)` | 10% |
+| Second accent | `#A4986D` | `oklch(0.679 0.061 94)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 5.16 | 15.40 |
-| ink / panel | 4.57 | 13.30 |
-| ink2 / ground | 4.66 | 4.71 |
-| accent / ground | 3.74 | 6.65 |
-| accent2 / ground | 3.00 | 5.94 |
-
-Rôle des encres : l’encre principale porte l’illustration et les titres ; la seconde ne marque que dates, notes ou un objet choisi. Le papier reste visible ; les superpositions se font en multiply.
-
-`#7656A6`
-
-```html
-<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.000 0.914"/>
-    <feFuncG type="table" tableValues="0.514 0.914"/>
-    <feFuncB type="table" tableValues="0.541 0.898"/>
-  </feComponentTransfer>
-</filter></svg>
-```
+| ink / ground | 6.05 | 15.43 |
+| ink / panel | 4.96 | 13.33 |
+| ink2 / ground | 4.66 | 4.72 |
+| accent / ground | 4.12 | 6.18 |
+| accent2 / ground | 4.55 | 6.39 |
 
 ### Couleurs d’état
 
-- Succès: `#1E7629` / `#419547`
-- Avertissement: `#8E5E00` / `#AC7300`
-- Erreur: `#AE4440` / `#CD5F5A`
-- Information: `#0B69B2` / `#3284D0`
+- Succès: `#003608` / `#20B339`
+- Avertissement: `#402800` / `#C78600`
+- Erreur: `#65000B` / `#F85452`
+- Information: `#002F56` / `#1999FF`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#00787E` `#72AADD` `#6A5E9B` `#CB8EBB` `#985151` `#CD9963` `#6B6E25` `#71B78C`
-- Séquentielles: `#D2EEF0` `#A2D2D5` `#70B5BA` `#3799A0` `#007B81` `#005B60` `#003E41`
-- Divergentes: `#005257` `#008188` `#7AB0B3` `#E1EAEB` `#C69795` `#A15A59` `#722F30`
+- Catégorielles: `#505AC8` `#E477CE` `#B63613` `#C2A200` `#007E47` `#00B8D6`
+- Séquentielles: `#E2E7FD` `#BDC5E9` `#9AA5D4` `#7985C0` `#5A65AB` `#3D4596` `#252380`
+- Divergentes: `#3334A0` `#5863D2` `#929FE5` `#E6E7EF` `#B8A455` `#867000` `#564700`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Serif très contrasté.** Utilisez Gloock pour le titrage en grande taille seulement et Newsreader pour le texte, avec Source Han Serif Heavy pour les titres chinois. Les déliés ont besoin de taille et d’un bon contraste pour survivre, gardez donc un titrage grand et sur des fonds calmes. À éviter : Le didone en petit corps, sur des images chargées ou des fonds peu contrastés, comme texte courant.
+**Sans géométrique.** Composez les titres en Sora et le texte en Figtree, avec Source Han Sans pour le chinois. Utilisez des écarts de taille généreux et des graisses moyennes à grasses pour le titrage, régulière pour le texte. L’approche peut se resserrer légèrement sur les grands titres. Cette voix paraît précise et contemporaine, associez-la à des grilles nettes et à un ornement retenu. À éviter : Les graisses ultra-fines pour le texte courant, des paragraphes en capitales, une seconde police géométrique mélangée.
 
-- Titrage: Gloock
-- Texte: Newsreader
-- Association chinoise: Source Han Serif SC Heavy / Source Han Serif SC
+- Titrage: Sora
+- Texte: Figtree
+- Association chinoise: Source Han Sans SC Bold / Source Han Sans SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Arrondi peut apparaître dans un rôle secondaire.
+Une touche de Pixel peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.4) :
+Échelle typographique (base 16 px, rapport 1.367) :
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Mise en page et espacements
 
-**Éditorial.** Laissez le titre occuper l’essentiel de l’espace, composé très grand, et placez l’image plus petite et légèrement hors grille, chevauchant le titre ou une marge. Utilisez des colonnes asymétriques et un généreux espace blanc. Le texte courant tient dans une colonne étroite au rythme clair. À éviter : Casser la grille partout, des chevauchements qui cachent le texte, des titres trop petits qui perdent la tension éditoriale.
+**Deux colonnes.** Divisez la vue en deux colonnes, texte d’un côté et image de l’autre, alignés sur une ligne de base ou un haut communs. Le partage peut alterner d’une section à l’autre, mais jamais plus de deux fois de suite. Sur mobile, les colonnes s’empilent avec l’image toujours avant ou toujours après. À éviter : Des partages moitié-moitié sans hiérarchie, trois sections partagées de suite, des images serrées dans une colonne étroite.
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 9/10, densité 5/10, énergie 7/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 4/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Pixel.** Découpez les angles en escalier avec clip-path, utilisez des bordures de 2 px et une ombre pixel dure de 2 px. Gardez les tailles sur une grille de pixels pour des bords nets. Associez à une police pixel et à une palette limitée. À éviter : Les angles arrondis lisses, les ombres floues, des tailles qui cassent la grille.
+**Doux.** Utilisez des rayons de 12 à 16 px, sans bordure, et des ombres douces, décalées et floues pour l’élévation. Les surfaces paraissent amicales et tactiles. Gardez une couleur d’ombre teintée vers la teinte du fond et la même ombre pour la même élévation partout. À éviter : Des ombres décalées dures, des rayons mélangés au hasard, des ombres sur tout.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -139,22 +122,18 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Animation
 
-**Image par image.** Animez avec un minutage steps(4) pour que le mouvement paraisse image par image, et ajoutez à l’entrée une infime rotation d’environ un degré à graine fixe. Cela paraît fait main, comme une animation de papier ou de pâte. Réservez-le aux entrées et aux petits accents. À éviter : Une interpolation lisse qui casse l’effet, une rotation aléatoire à chaque rendu, de longues séquences.
+**Fluide.** Faites entrer les éléments par un court déplacement vers le haut d’environ 12 px et un fondu, en 320 ms avec cubic-bezier(0.22, 1, 0.36, 1). Décalez légèrement les listes, de 40 à 60 ms par élément. Le résultat paraît soigné et posé. À éviter : Les longs décalages, les grandes distances, l’animation de chaque élément au défilement.
 
-- duration: 400ms
-- easing: `steps(4)`
-- enter: opacity, rotate(±1deg) seeded
+- duration: 320ms
+- easing: `cubic-bezier(0.22, 1, 0.36, 1)`
+- enter: opacity, translateY(12px)
 
 Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un élément signature devient une image fixe soignée.
 
 ## Ton des textes
 
-- Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
-- Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
-- Des phrases courtes et retenues. Pas de points d’exclamation, pas d’emoji. Laissez une image ou une phrase parler seule.
-- Un esprit sec et noir, des tournures inattendues. Des détails précis et étranges plutôt que des mots chocs.
-- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
-- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
+- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
+- Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
 
 ## Règles de base
 
@@ -241,6 +220,7 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
 - Des étiquettes posées sur les images, et de faux crédits photo décoratifs
 - Des rangées de pavés de couleur vides
+- Des ombres portées dures, décalées et sans flou
 - Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
 - Des emoji ou des glyphes Unicode à la place des icônes
 - Des cartes imbriquées dans des cartes
@@ -270,10 +250,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/glitch--scene.webp` https://byeskills.com/design/stimuli/img/glitch--scene.webp: Glitch art (scene)
 - `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Ténébrisme baroque (scene)
-- `refs/xerox-zine--still.webp` https://byeskills.com/design/stimuli/img/xerox-zine--still.webp: Fanzine photocopié (still)
-- `refs/synthwave--still.webp` https://byeskills.com/design/stimuli/img/synthwave--still.webp: Synthwave (still)
+- `refs/lit-i-novel--scene.webp` https://byeskills.com/design/stimuli/img/lit-i-novel--scene.webp: Roman du je (shishōsetsu) (scene)
+- `refs/chiaroscuro-woodcut--still.webp` https://byeskills.com/design/stimuli/img/chiaroscuro-woodcut--still.webp: Gravure en camaïeu (still)
+- `refs/gekiga--still.webp` https://byeskills.com/design/stimuli/img/gekiga--still.webp: Gekiga (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

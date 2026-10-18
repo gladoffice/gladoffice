@@ -2,53 +2,36 @@
 
 ## Direction
 
-Atomic age, with a little Long-shadow flat; From the illustration; Condensed display; Full bleed layout, medium density; Pixel; overall light, sweet.
+Ndebele-inspired painting, with a little African wax print; From the illustration; Retro display; Full bleed layout, medium density; Sketchy; overall light, distorted.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
 - **Light** (+1.25): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Sweet** (-1.08): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
+- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Atomic age
+### Ndebele-inspired painting
 
-**How it works.** Stylise objects with the forward-leaning optimism of 1950s graphics: tapered legs, boomerang curves, kidney shapes and asymmetric ovals. Decorate the background with starbursts, atom orbits and scattered dots. Colours are turquoise, tangerine, mustard and charcoal on a warm cream ground, flat with occasional textured screen-print grain. Furniture-like objects stand on thin splayed legs, and even a teapot or a house can take that stance.
+**How it works.** Treat the image as a painted wall with a white ground. Divide it with thick black outlines into geometric fields: steps, chevrons, nested rectangles and simplified architectural shapes such as gables and stairs. Fill each field with one flat bright colour, yellow, red, blue, green or pink, and keep white bands between groups. Paint the lines by hand, straight but with a slight wobble. Arrange everything in mirror symmetry around a central doorway or vertical axis.
 
-**Texture and composition.** Shapes float and tilt as if in motion. Scatter small starbursts and boomerangs across the background, but keep them to a sparse rhythm. Objects are simplified and slightly angular, with thin black legs or details. Leave a cream area on the left with one boomerang shape behind the text. A slight print texture and offset adds period charm. Repeat a few motif shapes at several sizes rather than inventing new ones for every gap.
+**As an accent.** Borrow only one band of stepped black-outlined shapes in flat bright colour.
 
-**As an accent.** Borrow only a scattered starburst motif or one boomerang shape.
-
-**Avoid.** Real brands or period advertisements, gradients, photographic realism, neon colour, overcrowded starbursts.
-
-**Code notes.** Suits SVG: flat fills, a few boomerang and starburst motifs reused, thin charcoal strokes, under 50 shapes, rendered and checked. Pair with a period-flavoured display face and rounded asymmetric shapes for panels.
+**Avoid.** Gradients or shading, figures in traditional dress, beadwork pasted onto people, safari or tribal stereotypes.
 
 Image prompt template (replace {subject}):
 
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
 
-### Accent style: Long-shadow flat
+### Accent style: African wax print
 
-Borrow only this from the accent style: Borrow only the 45-degree long shadow on one flat icon.
+Borrow only this from the accent style: Borrow only one large repeating motif in two contrasting colours.
 
-This style may use SVG illustration, but every SVG must pass this check:
-
-Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.
-
-- It is recognisable at a glance, including at 300 px wide
-- Restraint: at most one main illustration plus up to three small ones per view; do not fill empty space with SVG
-- Not fussy: no swarms of tiny shapes, scattered decorative dots or meaningless curves; usually no more than 60 paths and shapes per illustration
-- Colours come only from the current palette, at most five
-- Consistent strokes: at most two stroke widths per page, with consistent caps and joins
-- Clean shapes: no holes, misalignments, accidental overlaps or clipped edges
-- It matches the chosen style and the rest of the page; it does not look like clip art from elsewhere
-- Usually under 30 KB per file, with no embedded bitmaps
-
-Fix it once and check again. If it still fails, simplify to fewer shapes, switch to a raster illustration, or remove it. Never leave an ugly SVG in place.
+Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
@@ -64,27 +47,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
+| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
+| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
-| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
-| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
-| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
-| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
+| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
+| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
+| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
+| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
+| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
+| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.48 |
-| ink / panel | 12.92 | 13.50 |
-| ink2 / ground | 4.83 | 4.70 |
-| accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 3.44 | 6.74 |
+| ink / ground | 14.57 | 15.46 |
+| ink / panel | 12.92 | 13.45 |
+| ink2 / ground | 4.83 | 4.74 |
+| accent / ground | 4.64 | 5.99 |
+| accent2 / ground | 3.02 | 6.34 |
 
 ### Status colours
 
@@ -95,22 +78,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
-- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
-- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
+- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
+- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
+- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
+**Retro display.** Use Shrikhand for short, punchy headings and Hanken Grotesk for text, with ZCOOL QingKe HuangYou for Chinese display. Retro faces carry a lot of personality, so use them for one or two headings per view and let a neutral sans do the rest. Avoid: Retro display for long headings or paragraphs, several retro faces together, distorting the letters.
 
-- Display: Big Shoulders Display
+- Display: Shrikhand
 - Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
+- Chinese pairing: ZCOOL QingKe HuangYou / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Handwritten may appear in one supporting role.
+A little of High-contrast serif may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.367):
 
@@ -128,7 +111,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
+**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -148,7 +131,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
+- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
 
 ## Baseline rules
 
@@ -233,6 +216,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -247,6 +231,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Monospace used as a costume for “technical”
+- Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%
@@ -262,10 +247,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
-- `refs/persian-miniature--scene.webp` https://byeskills.com/design/stimuli/img/persian-miniature--scene.webp: Persian miniature (scene)
-- `refs/atomic--still.webp` https://byeskills.com/design/stimuli/img/atomic--still.webp: Atomic age (still)
-- `refs/kidcore--still.webp` https://byeskills.com/design/stimuli/img/kidcore--still.webp: Kidcore (still)
+- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
+- `refs/ink-blot--scene.webp` https://byeskills.com/design/stimuli/img/ink-blot--scene.webp: Symmetrical ink blot (scene)
+- `refs/ndebele--still.webp` https://byeskills.com/design/stimuli/img/ndebele--still.webp: Ndebele-inspired painting (still)
+- `refs/hand-painted-3d-game--still.webp` https://byeskills.com/design/stimuli/img/hand-painted-3d-game--still.webp: Hand-painted 3D game art (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

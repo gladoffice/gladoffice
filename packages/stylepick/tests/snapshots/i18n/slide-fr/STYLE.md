@@ -2,45 +2,61 @@
 
 ## Direction
 
-3D douce, avec une touche de Voxel ; Tétrade ; Sans géométrique ; Image d’abord (mise en page), Équilibré (densité) ; Pilule ; dans l’ensemble lumineux, artificiel.
+Memphis, avec une touche de Sticker bomb ; Complémentaires ; Sans géométrique ; Image d’abord (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, lumineux.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Lumineux** (+1.42) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Artificiel** (+1.33) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
-- **Enfantin** (+1.25) : Une lumière vive et joyeuse et des couleurs primaires ou bonbon nettes, avec des ombres douces. Les ombres sont douces et courtes, jamais dramatiques. De grandes formes simples, des volumes arrondis, une échelle généreuse. Les objets peuvent avoir un visage ; peu de détails. Les éléments interactifs peuvent vaciller ou rebondir légèrement.
+- **Audacieux** (+1.58) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
+- **Lumineux** (+1.5) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
+- **Artificiel** (+1.42) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Exagéré** (+1.42) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
+- **Déformé** (+1.17) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
+- **Enfantin** (+1.08) : Une lumière vive et joyeuse et des couleurs primaires ou bonbon nettes, avec des ombres douces. Les ombres sont douces et courtes, jamais dramatiques. De grandes formes simples, des volumes arrondis, une échelle généreuse. Les objets peuvent avoir un visage ; peu de détails. Les éléments interactifs peuvent vaciller ou rebondir légèrement.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### 3D douce
+### Memphis
 
-**Technique.** Modélisez chaque objet comme une forme 3D douce aux volumes arrondis, un peu gonflés, avec de généreux chanfreins, comme en pâte mate ou en plastique souple. Les couleurs sont pastel et unies, sans textures. L’éclairage est une illumination globale douce avec une légère occlusion ambiante là où les objets touchent le sol, si bien que tout paraît léger et palpable. Donnez à chaque objet une ou deux couleurs au plus et des proportions courtes et dodues.
+**Technique.** Construisez les objets à partir de volumes géométriques affirmés, cylindres, cubes, cônes et demi-cercles, et couvrez-les de motifs bruyants : gribouillis, points confettis, zigzags, terrazzo et grilles noir et blanc. Faites heurter les couleurs exprès, rose et menthe pastel à côté du jaune et du bleu primaires, avec contours et rayures noirs. Les objets ressemblent à du mobilier ou à des jouets ludiques plutôt qu’à des choses réalistes.
 
-**Matière et composition.** Les surfaces sont lisses et mates, avec au plus un léger satiné. Posez les objets sur un sol continu dans une teinte pâle de la palette. Simplifiez les formes comme des jouets : une théière trapue, un toit comme un coussin. Placez la caméra un peu au-dessus de la scène avec une longue focale pour une perspective douce. Laissez la gauche du cadre en fond pastel vide pour le texte.
+**Matière et composition.** Chaque surface reçoit un motif différent, mais limitez-vous à quatre ou cinq motifs et répétez-les. Semez des gribouillis et des triangles libres dans le fond. La composition est vivante et un peu déséquilibrée, mais un objet doit être le centre visuel. Gardez à gauche un panneau pastel uni pour le texte. Cernez les formes de noir pour que le choc reste organisé, et gardez une échelle de motif cohérente d’un objet à l’autre.
 
-**En appoint.** N’empruntez qu’un petit objet en 3D douce comme illustration.
+**En appoint.** N’empruntez qu’un gribouillis, un motif de confettis ou un panneau terrazzo.
 
-**À éviter.** Le chrome miroir, les reflets durs, les visages de mascotte sur les objets, les matières réalistes, l’éclairage sombre et dramatique, les scènes encombrées.
+**À éviter.** Les dégradés, le réalisme, les tons terreux assourdis, le minimalisme subtil, une page si chargée que rien n’en est le centre.
 
-**Notes pour le code.** Les images doivent être des bitmaps générés (ou de vrais rendus 3D) ; ne simulez pas le volume en CSS. Utilisez un fond pastel pâle, un texte gris violet foncé, une typographie arrondie et des composants en forme de pilule avec des ombres douces et courtes.
+**Notes pour le code.** Idéal pour le SVG et les motifs CSS : aplats, traits noirs d’une seule épaisseur, tuiles de motif réutilisables, moins de 60 formes par illustration, contrôlées après rendu. Utilisez une typographie géométrique grasse, des bordures épaisses et des panneaux pastel.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
 
-### Style d’appoint : Voxel
+### Style d’appoint : Sticker bomb
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’un petit objet en voxels ou une bordure de cubes en escalier.
+N’empruntez au style d’appoint que ceci : N’empruntez que deux ou trois autocollants à bord blanc qui se chevauchent dans un coin.
 
-Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
+Ce style peut utiliser des illustrations SVG, mais chaque SVG doit passer ce contrôle :
+
+Affichez chaque illustration SVG après l’avoir générée et regardez-la en taille réelle et à 300 px de large. Si vous ne pouvez pas voir le rendu, ne dessinez que des formes géométriques simples.
+
+- On la reconnaît d’un coup d’œil, y compris à 300 px de large
+- Sobriété : au plus une illustration principale et trois petites par écran ; ne pas remplir les vides avec du SVG
+- Pas de fouillis : pas d’essaims de petites formes, de points décoratifs épars ni de courbes gratuites ; en général pas plus de 60 tracés et formes par illustration
+- Les couleurs viennent uniquement de la palette, cinq au plus
+- Traits cohérents : deux épaisseurs au plus par page, extrémités et angles traités de la même façon
+- Formes propres : pas de trous, de décalages, de chevauchements accidentels ni de bords coupés
+- Elle s’accorde avec le style choisi et le reste de la page ; elle ne ressemble pas à un clipart venu d’ailleurs
+- En général moins de 30 Ko par fichier, sans image bitmap intégrée
+
+Corrigez-la une fois puis vérifiez à nouveau. Si elle échoue encore, simplifiez-la, passez à une illustration bitmap ou supprimez-la. Ne laissez jamais un SVG laid.
 
 ## Couleur
 
-**Tétrade.** Donnez à la couleur principale la plus grande surface, à la deuxième une surface nettement plus petite, et gardez les deux dernières pour de petits détails comme les étiquettes, graphiques ou icônes. C’est la structure la plus riche, d’où l’importance accrue des neutres et de l’espace blanc. Vérifiez graphiques et états pour le daltonisme. À éviter : Une répartition égale de quatre couleurs, de la couleur dans le texte courant, toutes les couleurs sur chaque composant.
+**Complémentaires.** Laissez dominer la couleur principale et utilisez sa complémentaire avec parcimonie pour le contraste et l’emphase : appels à l’action, mises en valeur, un seul objet. Gardez l’une des deux moins saturée ou d’une autre clarté pour que la paire ne vibre pas douloureusement. Les neutres se placent entre elles. À éviter : Un partage moitié-moitié, les deux couleurs saturées côte à côte sur de grandes surfaces, des paires rouge et vert qui échouent pour les daltoniens sans libellés.
 
 **Assourdi.** Utilisez des couleurs assourdies pour une surface calme et raffinée : bleus poudrés, sauge, argile, pierre. La hiérarchie repose sur les écarts de clarté, gardez donc le texte nettement plus foncé. Un accent un peu plus riche peut réveiller la palette. À éviter : Tout à la même clarté de gris moyen, des couleurs ternes qui paraissent sales, des accents saturés soudains.
 
@@ -50,31 +66,31 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F4F6FF` | `oklch(0.974 0.012 276)` | 60% |
-| Panneau | `#E5E9F8` | `oklch(0.935 0.021 274)` | 20% |
-| Texte | `#161929` | `oklch(0.219 0.032 275)` | — |
-| Texte secondaire | `#656878` | `oklch(0.52 0.025 277)` | — |
-| Accent | `#848CAD` | `oklch(0.645 0.05 274)` | 10% |
-| Second accent | `#A98189` | `oklch(0.644 0.05 5)` | 5% |
+| Fond | `#F4F9EE` | `oklch(0.975 0.015 127)` | 60% |
+| Panneau | `#E6ECDD` | `oklch(0.934 0.021 125)` | 20% |
+| Texte | `#171D0D` | `oklch(0.219 0.03 126)` | — |
+| Texte secondaire | `#666C5D` | `oklch(0.521 0.024 125)` | — |
+| Accent | `#879372` | `oklch(0.644 0.049 124)` | 10% |
+| Second accent | `#9586A7` | `oklch(0.645 0.051 306)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#11131C` | `oklch(0.189 0.019 275)` | 60% |
-| Panneau | `#1F212B` | `oklch(0.25 0.019 276)` | 20% |
-| Texte | `#E8EBF6` | `oklch(0.941 0.015 274)` | — |
-| Texte secondaire | `#7E8188` | `oklch(0.603 0.011 267)` | — |
-| Accent | `#8E97B8` | `oklch(0.681 0.05 273)` | 10% |
-| Second accent | `#B48C94` | `oklch(0.68 0.05 5)` | 5% |
+| Fond | `#12150C` | `oklch(0.189 0.018 123)` | 60% |
+| Panneau | `#20231A` | `oklch(0.25 0.017 123)` | 20% |
+| Texte | `#E9EDE2` | `oklch(0.94 0.015 123)` | — |
+| Texte secondaire | `#7F827A` | `oklch(0.602 0.012 124)` | — |
+| Accent | `#929E7D` | `oklch(0.681 0.049 124)` | 10% |
+| Second accent | `#A091B2` | `oklch(0.681 0.051 306)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.16 | 15.56 |
-| ink / panel | 14.39 | 13.46 |
-| ink2 / ground | 5.12 | 4.75 |
-| accent / ground | 3.07 | 6.41 |
-| accent2 / ground | 3.15 | 6.28 |
+| ink / ground | 16.12 | 15.53 |
+| ink / panel | 14.29 | 13.42 |
+| ink2 / ground | 5.08 | 4.72 |
+| accent / ground | 3.05 | 6.51 |
+| accent2 / ground | 3.14 | 6.31 |
 
 ### Couleurs d’état
 
@@ -85,9 +101,9 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#59649D` `#C88FBC` `#955545` `#B7A461` `#3A7851` `#5AB3C7`
-- Séquentielles: `#E1E7FD` `#BDC6E9` `#9AA5D4` `#7885C0` `#5965AB` `#3C4696` `#232480`
-- Divergentes: `#394278` `#616DA6` `#9AA3C7` `#E6E7EF` `#AFA57E` `#83702C` `#564600`
+- Catégorielles: `#5E7234` `#5BB7AB` `#366E99` `#B197D3` `#945263` `#CC9968`
+- Séquentielles: `#E3ECD6` `#C0CDAA` `#9EB07F` `#7E9354` `#5F7625` `#445900` `#2D3C00`
+- Divergentes: `#3E4F0E` `#677A3D` `#9DAB86` `#E6E9E2` `#AC9DC1` `#7D649C` `#523A6F`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
@@ -118,7 +134,7 @@ Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Pilule.** Arrondissez entièrement boutons, champs et étiquettes, et les cartes à environ 20 px. Les ombres sont légères. L’aspect est amical, moderne et accessible, et s’associe bien à une typographie arrondie et à des couleurs vives. Les champs partagent le rayon pilule des boutons pour qu’un formulaire forme une famille, et les anneaux de focus suivent la même forme. À éviter : De grands conteneurs en forme de pilule, des éléments à angles droits à côté des pilules, des bordures épaisses.
+**Néo-brutal.** Utilisez des bordures sombres de 3 px, peu ou pas de rayon et une ombre décalée dure de 4 px dans la couleur du texte. Remplissez les blocs de couleur saturée plate. Gardez la direction et la taille du décalage identiques partout pour que cela se lise comme un système. À éviter : Les ombres floues, des décalages incohérents, une douceur pastel qui affaiblit l’impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -137,8 +153,11 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
+- Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
 - Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
 - Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
+- Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
+- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
 - Des mots simples, des phrases courtes, de la chaleur et un peu d’humour. Parlez simplement, sans jamais être condescendant.
 
 ## Règles de base
@@ -225,7 +244,6 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
 - Des étiquettes posées sur les images, et de faux crédits photo décoratifs
 - Des rangées de pavés de couleur vides
-- Des ombres portées dures, décalées et sans flou
 - Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
 - Des emoji ou des glyphes Unicode à la place des icônes
 - Des cartes imbriquées dans des cartes
@@ -240,11 +258,8 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - La palette « IA de bon goût » : fond crème ou beige, serif très contrasté, accent terre cuite, laiton ou sang-de-bœuf (ne s’applique pas aux couleurs choisies ci-dessus)
 - Les polices de titrage réflexes : Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Une police à chasse fixe utilisée comme déguisement « technique »
-- Des cliparts faits de formes simples présentés comme des illustrations
 - Des dégradés, des aplats ou des tuiles d’icônes à la place d’une image
 - Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats
-- Garder la saturation sous environ 80 %
-- Un seul geste dominant par écran
 
 Jamais, quel que soit le style :
 
@@ -256,10 +271,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: 3D douce (scene)
-- `refs/xerox-zine--scene.webp` https://byeskills.com/design/stimuli/img/xerox-zine--scene.webp: Fanzine photocopié (scene)
-- `refs/bold-cartoon--still.webp` https://byeskills.com/design/stimuli/img/bold-cartoon--still.webp: Dessin animé à gros contours (still)
-- `refs/gongbi--still.webp` https://byeskills.com/design/stimuli/img/gongbi--still.webp: Gongbi, pinceau minutieux (still)
+- `refs/memphis--scene.webp` https://byeskills.com/design/stimuli/img/memphis--scene.webp: Memphis (scene)
+- `refs/shoujo--scene.webp` https://byeskills.com/design/stimuli/img/shoujo--scene.webp: Shōjo manga (scene)
+- `refs/kidcore--still.webp` https://byeskills.com/design/stimuli/img/kidcore--still.webp: Kidcore (still)
+- `refs/coptic-textile--still.webp` https://byeskills.com/design/stimuli/img/coptic-textile--still.webp: Textile copte (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

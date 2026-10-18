@@ -1,35 +1,35 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #0C121A;
-	--bd-panel: #1A222E;
-	--bd-ink: #E0E5EB;
-	--bd-ink-2: #797D81;
-	--bd-accent: #C4CCEF;
-	--bd-accent-2: #C16048;
-	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #C95C57;
-	--bd-info: #3284D0;
-	--bd-chart-1: #5A649D;
-	--bd-chart-2: #C98FBB;
-	--bd-chart-3: #955544;
-	--bd-chart-4: #B6A461;
-	--bd-chart-5: #387852;
-	--bd-chart-6: #5AB3C8;
-	--bd-seq-1: #E2E7FD;
-	--bd-seq-2: #BEC5E9;
-	--bd-seq-3: #9BA5D4;
-	--bd-seq-4: #7A85C0;
-	--bd-seq-5: #5A65AB;
-	--bd-seq-6: #3E4595;
-	--bd-seq-7: #262380;
-	--bd-div-1: #3B4278;
-	--bd-div-2: #636DA6;
-	--bd-div-3: #9BA2C7;
-	--bd-div-4: #E6E7EF;
-	--bd-div-5: #AFA57E;
-	--bd-div-6: #82712D;
-	--bd-div-7: #554700;
+	--bd-ground: #2A2F36;
+	--bd-panel: #444C57;
+	--bd-ink: #EDF0F3;
+	--bd-ink-2: #9A9D9F;
+	--bd-accent: #6E8CA8;
+	--bd-accent-2: #E3C25A;
+	--bd-success: #54A859;
+	--bd-warning: #C68B2E;
+	--bd-error: #E5756E;
+	--bd-info: #499AE8;
+	--bd-chart-1: #3A6D9A;
+	--bd-chart-2: #B396D1;
+	--bd-chart-3: #945260;
+	--bd-chart-4: #CB9A66;
+	--bd-chart-5: #5B7236;
+	--bd-chart-6: #5AB7AE;
+	--bd-seq-1: #D9EAFB;
+	--bd-seq-2: #AECBE7;
+	--bd-seq-3: #84ACD2;
+	--bd-seq-4: #5A8EBD;
+	--bd-seq-5: #2E70A8;
+	--bd-seq-6: #00538A;
+	--bd-seq-7: #00385F;
+	--bd-div-1: #154B75;
+	--bd-div-2: #4376A3;
+	--bd-div-3: #8AA8C5;
+	--bd-div-4: #E3E9EE;
+	--bd-div-5: #BC9F81;
+	--bd-div-6: #956733;
+	--bd-div-7: #673D00;
 	--bd-font-display: "Newsreader", "Source Han Serif SC SemiBold", serif;
 	--bd-font-body: "Literata", "Source Han Serif SC", serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
@@ -63,12 +63,12 @@
 
 @media (prefers-color-scheme: light) {
 	:root:not([data-theme="dark"]) {
-		--bd-ground: #F3F5FB;
-		--bd-panel: #E5E7F0;
-		--bd-ink: #181A24;
-		--bd-ink-2: #666872;
-		--bd-accent: #838AAB;
-		--bd-accent-2: #C16048;
+		--bd-ground: #F1F6FA;
+		--bd-panel: #E2E9F0;
+		--bd-ink: #131C23;
+		--bd-ink-2: #626A71;
+		--bd-accent: #6E8CA8;
+		--bd-accent-2: #A9890F;
 		--bd-success: #298032;
 		--bd-warning: #996600;
 		--bd-error: #B84D49;
@@ -77,12 +77,12 @@
 }
 
 :root[data-theme="light"] {
-	--bd-ground: #F3F5FB;
-	--bd-panel: #E5E7F0;
-	--bd-ink: #181A24;
-	--bd-ink-2: #666872;
-	--bd-accent: #838AAB;
-	--bd-accent-2: #C16048;
+	--bd-ground: #F1F6FA;
+	--bd-panel: #E2E9F0;
+	--bd-ink: #131C23;
+	--bd-ink-2: #626A71;
+	--bd-accent: #6E8CA8;
+	--bd-accent-2: #A9890F;
 	--bd-success: #298032;
 	--bd-warning: #996600;
 	--bd-error: #B84D49;

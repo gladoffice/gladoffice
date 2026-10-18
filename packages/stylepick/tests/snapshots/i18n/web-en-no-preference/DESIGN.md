@@ -1,9 +1,9 @@
 ---
-name: "Stained glass"
-description: "Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted."
+name: "Bookstore"
+description: "Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature."
 colors:
-  primary: "#6B3FA0"
-  secondary: "#2F6DB8"
+  primary: "#B8432F"
+  secondary: "#3F8F4A"
   ground: "#F2EDE4"
   panel: "#E5E0D7"
   text: "#1E1C1A"
@@ -11,7 +11,7 @@ colors:
 typography:
   display:
     fontFamily: "serif"
-    fontSize: "76.4px"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
     fontFamily: "sans-serif"
@@ -37,22 +37,22 @@ components:
     padding: "16px"
 ---
 
-# Design System: Stained glass
+# Design System: Bookstore
 
 ## Overview
 
-**Creative North Star: "Stained glass"**
+**Creative North Star: "Bookstore"**
 
-Stained glass, with a little Mixed-media collage; From the illustration; Image-led layout, medium density; overall nostalgic, distorted.
+Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6B3FA0): main accent.
-- **Secondary** (#2F6DB8): second accent.
+- **Primary** (#B8432F): main accent.
+- **Secondary** (#3F8F4A): second accent.
 - **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
-- Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
+- Dark mode: ground #1C110E, text #F5E8E5, primary #E86E58.
 
 ## Typography
 
@@ -60,11 +60,11 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** see STYLE.md
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

@@ -1,25 +1,25 @@
 ---
-name: "Giallo"
+name: "Mesopotamian glazed brick"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#42AAB1"
-  secondary: "#EE6B3F"
-  ground: "#081718"
-  panel: "#162526"
-  text: "#E0EEEF"
-  text-secondary: "#798384"
+  primary: "#29159F"
+  secondary: "#382D00"
+  ground: "#B09300"
+  panel: "#9E8400"
+  text: "#19160B"
+  text-secondary: "#2F2C23"
 typography:
   display:
-    fontFamily: "Gloock, serif"
-    fontSize: "86.1px"
+    fontFamily: "Sora, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "14px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Giallo
+# Design System: Mesopotamian glazed brick
 
 ## Overview
 
-**Creative North Star: "Giallo"**
+**Creative North Star: "Mesopotamian glazed brick"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#42AAB1): main accent.
-- **Secondary** (#EE6B3F): second accent.
-- **Ground** (#081718) and **Panel** (#162526): surfaces. **Text** (#E0EEEF), **Secondary text** (#798384).
-- Dark mode: ground #081718, text #E0EEEF, primary #42AAB1.
+- **Primary** (#29159F): main accent.
+- **Secondary** (#382D00): second accent.
+- **Ground** (#B09300) and **Panel** (#9E8400): surfaces. **Text** (#19160B), **Secondary text** (#2F2C23).
+- Dark mode: ground #171409, text #EEEBE0, primary #7C8CFF.
 
 ## Typography
 
-**Display Font:** Gloock
-**Body Font:** Newsreader
+**Display Font:** Sora
+**Body Font:** Figtree
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 4, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 

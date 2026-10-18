@@ -1,48 +1,46 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #081718;
-	--bd-panel: #162526;
-	--bd-ink: #E0EEEF;
-	--bd-ink-2: #798384;
-	--bd-accent: #42AAB1;
-	--bd-accent-2: #EE6B3F;
-	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #CD5F5A;
-	--bd-info: #3284D0;
-	--bd-chart-1: #00787E;
-	--bd-chart-2: #72AADD;
-	--bd-chart-3: #6A5E9B;
-	--bd-chart-4: #CB8EBB;
-	--bd-chart-5: #985151;
-	--bd-chart-6: #CD9963;
-	--bd-chart-7: #6B6E25;
-	--bd-chart-8: #71B78C;
-	--bd-seq-1: #D2EEF0;
-	--bd-seq-2: #A2D2D5;
-	--bd-seq-3: #70B5BA;
-	--bd-seq-4: #3799A0;
-	--bd-seq-5: #007B81;
-	--bd-seq-6: #005B60;
-	--bd-seq-7: #003E41;
-	--bd-div-1: #005257;
-	--bd-div-2: #008188;
-	--bd-div-3: #7AB0B3;
-	--bd-div-4: #E1EAEB;
-	--bd-div-5: #C69795;
-	--bd-div-6: #A15A59;
-	--bd-div-7: #722F30;
-	--bd-font-display: "Gloock", "Source Han Serif SC Heavy", serif;
-	--bd-font-body: "Newsreader", "Source Han Serif SC", serif;
+	--bd-ground: #B09300;
+	--bd-panel: #9E8400;
+	--bd-ink: #19160B;
+	--bd-ink-2: #2F2C23;
+	--bd-accent: #29159F;
+	--bd-accent-2: #382D00;
+	--bd-success: #003608;
+	--bd-warning: #402800;
+	--bd-error: #65000B;
+	--bd-info: #002F56;
+	--bd-chart-1: #505AC8;
+	--bd-chart-2: #E477CE;
+	--bd-chart-3: #B63613;
+	--bd-chart-4: #C2A200;
+	--bd-chart-5: #007E47;
+	--bd-chart-6: #00B8D6;
+	--bd-seq-1: #E2E7FD;
+	--bd-seq-2: #BDC5E9;
+	--bd-seq-3: #9AA5D4;
+	--bd-seq-4: #7985C0;
+	--bd-seq-5: #5A65AB;
+	--bd-seq-6: #3D4596;
+	--bd-seq-7: #252380;
+	--bd-div-1: #3334A0;
+	--bd-div-2: #5863D2;
+	--bd-div-3: #929FE5;
+	--bd-div-4: #E6E7EF;
+	--bd-div-5: #B8A455;
+	--bd-div-6: #867000;
+	--bd-div-7: #564700;
+	--bd-font-display: "Sora", "Source Han Sans SC Bold", sans-serif;
+	--bd-font-body: "Figtree", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
-	--bd-scale: 1.4;
-	--bd-text-sm: 11.4px;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
 	--bd-text-base: 16px;
-	--bd-text-lg: 22.4px;
-	--bd-text-xl: 31.4px;
-	--bd-text-2xl: 43.9px;
-	--bd-text-3xl: 61.5px;
-	--bd-text-4xl: 86.1px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
 	--bd-space: 1;
 	--bd-space-1: 4px;
 	--bd-space-2: 8px;
@@ -52,43 +50,43 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 0;
-	--bd-radius-control: 0;
-	--bd-border: 2px solid var(--bd-ink);
-	--bd-shadow: 2px 2px 0 var(--bd-ink);
+	--bd-radius: 14px;
+	--bd-radius-control: 12px;
+	--bd-border: none;
+	--bd-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 	--bd-surface: none;
-	--bd-motion-duration: 400ms;
-	--bd-motion-easing: steps(4);
+	--bd-motion-duration: 320ms;
+	--bd-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
 	--bd-image: none;
-	--bd-image-filter: url(#bd-ink-map);
+	--bd-image-filter: none;
 }
 
-@media (prefers-color-scheme: light) {
-	:root:not([data-theme="dark"]) {
-		--bd-ground: #E9E9E5;
-		--bd-panel: #DCDCD8;
-		--bd-ink: #7050A0;
-		--bd-ink-2: #735B9B;
-		--bd-accent: #00838A;
-		--bd-accent-2: #DF5D31;
-		--bd-success: #1E7629;
-		--bd-warning: #8E5E00;
-		--bd-error: #AE4440;
-		--bd-info: #0B69B2;
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bd-ground: #171409;
+		--bd-panel: #252217;
+		--bd-ink: #EEEBE0;
+		--bd-ink-2: #838179;
+		--bd-accent: #7C8CFF;
+		--bd-accent-2: #A4986D;
+		--bd-success: #20B339;
+		--bd-warning: #C78600;
+		--bd-error: #F85452;
+		--bd-info: #1999FF;
 	}
 }
 
-:root[data-theme="light"] {
-	--bd-ground: #E9E9E5;
-	--bd-panel: #DCDCD8;
-	--bd-ink: #7050A0;
-	--bd-ink-2: #735B9B;
-	--bd-accent: #00838A;
-	--bd-accent-2: #DF5D31;
-	--bd-success: #1E7629;
-	--bd-warning: #8E5E00;
-	--bd-error: #AE4440;
-	--bd-info: #0B69B2;
+:root[data-theme="dark"] {
+	--bd-ground: #171409;
+	--bd-panel: #252217;
+	--bd-ink: #EEEBE0;
+	--bd-ink-2: #838179;
+	--bd-accent: #7C8CFF;
+	--bd-accent-2: #A4986D;
+	--bd-success: #20B339;
+	--bd-warning: #C78600;
+	--bd-error: #F85452;
+	--bd-info: #1999FF;
 }
 
 @media (prefers-reduced-motion: reduce) {

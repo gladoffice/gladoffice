@@ -23,14 +23,18 @@ const swatchOf = (id: string) => map.get(`en/style/${id}`)?.swatch ?? null;
 const finishOf = (id: string) => map.get(`en/style/${id}`)?.finish ?? null;
 const manifest = JSON.parse(readFileSync(join(ROOT, 'stimuli/manifest.json'), 'utf8')) as {
 	id: string;
+	status: string;
 	palette: { hex: string }[];
 	leftZoneL: number;
 }[];
-const entries: StimulusEntry[] = manifest.map((e) => ({
-	id: e.id,
-	palette: e.palette.map((p) => p.hex),
-	leftZoneL: e.leftZoneL
-}));
+// As on the site: only accepted pictures are shown.
+const entries: StimulusEntry[] = manifest
+	.filter((e) => e.status === 'accepted')
+	.map((e) => ({
+		id: e.id,
+		palette: e.palette.map((p) => p.hex),
+		leftZoneL: e.leftZoneL
+	}));
 const stimuli = stimulusLookups(entries, swatchOf);
 
 function differing(round: Round, cards: Candidate[], ctx: SpecimenContext): string[] {

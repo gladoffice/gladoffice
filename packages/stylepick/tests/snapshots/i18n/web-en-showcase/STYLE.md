@@ -2,111 +2,101 @@
 
 ## Direction
 
-Rishtan ceramics, with a little Stained glass; One ink; Slab serif; Editorial layout, medium density; Glass; overall nostalgic, distorted.
+Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+- **Sweet** (-1.42): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
+- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Childlike** (+1.17): Bright, cheerful light and clear primary or candy colours, with soft shadows. Shadows are soft and short, never dramatic. Big simple shapes, rounded forms, generous scale. Objects can have faces; details stay few. Interactive elements can wobble or bounce slightly.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Rishtan ceramics
+### Early childhood
 
-**How it works.** Paint round plates and bowls seen from above. On white-slipped red earthenware, paint cobalt and turquoise rosettes with fine dark-brown outlines, then cover the decoration with a transparent ishkor glaze. Radiate the design from the centre: a rosette ringed by pomegranates, almond shapes and leafy branches. The glaze pools slightly darker in hollows and shows a fine crackle. The rim is a narrow band of repeating leaves.
+**How it works.** Use warm cream with soft pastels, peach, mint, butter yellow and lilac, and one deep plum for text so it stays readable. Set a rounded sans in large sizes with short lines. Illustrations are chunky and flat: rounded animals with simple dot eyes, wooden toys, felt and paper textures, few elements per scene. Keep layouts uncluttered, with big tap targets and plenty of space.
 
-**As an accent.** Borrow only a radiating rosette in cobalt and turquoise with brown outlines on a white ground.
+**As an accent.** Borrow only one chunky rounded animal in a soft pastel.
 
-**Avoid.** Matte surfaces, square formats, red or purple, crowded naturalistic flowers.
+**Avoid.** Rainbow everything, crayon fonts, alphabet-block clip art, overexcited cartoon eyes, bright primary overload, stock photos of babies.
 
 Image prompt template (replace {subject}):
 
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
 
-### Accent style: Stained glass
+### Accent style: Naive doodle
 
-Borrow only this from the accent style: Borrow only a band of leaded panes in two or three colours as a divider.
+Borrow only this from the accent style: Borrow only a few hand-drawn squiggles or stars near headings.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**One ink.** Print everything in one ink on the chosen paper: solid ink for headings and key shapes, screened tints for panels and illustrations. The paper always shows. If the ink is too light for text, set body text in charcoal and keep the ink for display, shapes and images. Avoid: A second ink, full-page floods that hide the paper, digital gradients that do not look printed.
+**Drenched.** Paint the whole page in the main colour and build every other element from tints and shades of it: panels slightly lighter or darker, text very deep or very pale in the same hue. A complementary colour may appear in one small place as a spark. The effect is immersive and confident. Avoid: White or grey panels breaking the colour field, low-contrast text in a mid tint, several competing accents.
 
-Default mode: light. Ship both sets.
+**Deep.** Use deep colours for large fields, headers or dark modes, with cream or pale text on top. They feel rich and serious. Metallic or light accents can sparkle against them sparingly. Avoid: Deep text on deep grounds, black used instead of a deep colour, too many deep hues at once.
+
+Default mode: dark. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
-| Panel | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
-| Text | `#1D55D1` | `oklch(0.495 0.2 263)` | — |
-| Secondary text | `#3462C3` | `oklch(0.518 0.16 263)` | — |
-| Accent | `#2058D4` | `oklch(0.504 0.2 263)` | 10% |
-| Second accent | `#011A5B` | `oklch(0.254 0.12 263)` | 5% |
+| Ground | `#EFF7F8` | `oklch(0.97 0.009 206)` | 60% |
+| Panel | `#DFEAEC` | `oklch(0.929 0.012 210)` | 20% |
+| Text | `#0F1D20` | `oklch(0.219 0.02 213)` | — |
+| Secondary text | `#5F6C6E` | `oklch(0.521 0.016 208)` | — |
+| Accent | `#CC7769` | `oklch(0.659 0.109 30)` | 10% |
+| Second accent | `#63959F` | `oklch(0.638 0.055 212)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
-| Panel | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
-| Text | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
-| Secondary text | `#7D8189` | `oklch(0.602 0.013 264)` | — |
-| Accent | `#5F94FF` | `oklch(0.68 0.168 263)` | 10% |
-| Second accent | `#7097E2` | `oklch(0.68 0.12 263)` | 5% |
+| Ground | `#004A54` | `oklch(0.375 0.065 210)` | 60% |
+| Panel | `#005C68` | `oklch(0.435 0.075 210)` | 20% |
+| Text | `#E3F6F9` | `oklch(0.96 0.02 208)` | — |
+| Secondary text | `#A4B3B5` | `oklch(0.756 0.017 206)` | — |
+| Accent | `#EB9384` | `oklch(0.75 0.11 30)` | 10% |
+| Second accent | `#A4D8E2` | `oklch(0.849 0.055 211)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 5.27 | 15.45 |
-| ink / panel | 4.67 | 13.36 |
-| ink2 / ground | 4.69 | 4.72 |
-| accent / ground | 5.06 | 6.30 |
-| accent2 / ground | 13.27 | 6.34 |
-
-Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
-
-```html
-<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.125 0.914"/>
-    <feFuncG type="table" tableValues="0.345 0.914"/>
-    <feFuncB type="table" tableValues="0.831 0.898"/>
-  </feComponentTransfer>
-</filter></svg>
-```
+| ink / ground | 15.88 | 8.93 |
+| ink / panel | 14.07 | 6.89 |
+| ink2 / ground | 5.01 | 4.60 |
+| accent / ground | 3.02 | 4.29 |
+| accent2 / ground | 3.05 | 6.41 |
 
 ### Status colours
 
-- Success: `#1E7629` / `#419547`
-- Warning: `#8E5E00` / `#AC7300`
-- Error: `#AE4440` / `#C95C57`
-- Info: `#0B69B2` / `#3284D0`
+- Success: `#26652B` / `#7EBE7F`
+- Warning: `#734C00` / `#D4A86A`
+- Error: `#883835` / `#F39891`
+- Info: `#1A588F` / `#77B3F1`
 
 ### Chart colours
 
-- Categorical: `#3161C9` `#D67CE1` `#B63137` `#D19A00` `#0B8010` `#00BAC6`
-- Sequential: `#DDE8FD` `#B6C8E9` `#91A8D5` `#6C89C0` `#496AAB` `#274B96` `#052B80`
-- Diverging: `#0F3CA1` `#396BD3` `#83A4E5` `#E4E8EF` `#C49F55` `#916A00` `#5D4300`
+- Categorical: `#9E4E42` `#BFA14D` `#317A46` `#3AB7CB` `#5164A8` `#CC8BC5`
+- Sequential: `#FBE1DC` `#E6BCB4` `#D0988E` `#B97468` `#A25144` `#892B1F` `#690500`
+- Diverging: `#782B21` `#A8574A` `#CB968C` `#EEE6E4` `#72B0BC` `#008090` `#00515C`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Slab serif.** Set headings in Zilla Slab and body text in Source Sans 3, with Source Han Serif Bold for Chinese headings. Slabs feel sturdy, honest and a little industrial or retro. Use bold weights for headings and let the serifs carry the character. Avoid: Slab for long body text, very light slab weights, combining with another serif.
+**Rounded.** Use Fredoka for headings and Nunito for text, with ZCOOL KuaiLe for playful Chinese headings and Source Han Sans for body. Rounded type pairs naturally with pill buttons, soft corners and bright colours. Keep weights medium to bold for headings. Avoid: Rounded type in serious legal or financial contexts, very thin weights, mixing with sharp geometric display faces.
 
-- Display: Zilla Slab
-- Body: Source Sans 3
-- Chinese pairing: Source Han Serif SC Bold / Source Han Sans SC
+- Display: Fredoka
+- Body: Nunito
+- Chinese pairing: ZCOOL KuaiLe / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Old-style serif may appear in one supporting role.
+A little of Retro display may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.4):
 
@@ -114,17 +104,17 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
-**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
+**Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases. Avoid: Tiny unreadable text, too many images of equal size, decoration competing with the images.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
+**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -139,17 +129,18 @@ button, input { border-radius: var(--bd-radius-control); }
 - easing: `cubic-bezier(0.16, 1, 0.3, 1)`
 - enter: one signature element; everything else opacity only
 
-Signature technique: Kinetic typography. Card: https://byeskills.com/design/kinetic-type
+Signature technique: WebGL or three.js scene. Card: https://byeskills.com/design/webgl-3d
 Full method for a showcase page: https://byeskills.com/design/showcase-site
 
-Make the headline or key words move: letters assemble, weights shift with variable fonts, words slide into place. Keep the text accessible in the DOM and readable at rest, and limit motion to one moment. Avoid: Animating body text, constant looping motion, text that is unreadable while moving.
+Build one 3D scene with three.js or raw WebGL that reacts to scroll or pointer. Cap device pixel ratio at 2, pause when the tab is hidden or the canvas is off screen, dispose resources and provide a designed static fallback if WebGL fails. Avoid: Heavy scenes on phones without simplification, blank heroes when WebGL fails, unrelated 3D props.
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
+- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Simple words, short sentences, warmth and a little humour. Speak plainly, never condescend.
 
 ## Baseline rules
 
@@ -236,7 +227,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -246,6 +236,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
+- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -266,10 +257,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/persian-miniature--scene.webp` https://byeskills.com/design/stimuli/img/persian-miniature--scene.webp: Persian miniature (scene)
-- `refs/shadow-puppet--scene.webp` https://byeskills.com/design/stimuli/img/shadow-puppet--scene.webp: Shadow puppetry (scene)
-- `refs/stained-glass--still.webp` https://byeskills.com/design/stimuli/img/stained-glass--still.webp: Stained glass (still)
-- `refs/charcoal--still.webp` https://byeskills.com/design/stimuli/img/charcoal--still.webp: Charcoal drawing (still)
+- `refs/naive-doodle--scene.webp` https://byeskills.com/design/stimuli/img/naive-doodle--scene.webp: Naive doodle (scene)
+- `refs/soviet-mosaic--scene.webp` https://byeskills.com/design/stimuli/img/soviet-mosaic--scene.webp: Soviet modernist mosaic (scene)
+- `refs/prof-early-childhood--still.webp` https://byeskills.com/design/stimuli/img/prof-early-childhood--still.webp: Early childhood (still)
+- `refs/photo-tiltshift--still.webp` https://byeskills.com/design/stimuli/img/photo-tiltshift--still.webp: Tilt-shift miniature (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

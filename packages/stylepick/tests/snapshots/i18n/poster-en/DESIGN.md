@@ -1,13 +1,13 @@
 ---
-name: "Quill and bistre wash"
-description: "Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature."
+name: "Queenslander house"
+description: "Queenslander house, with a little Piña cloth embroidery; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall light, nostalgic."
 colors:
-  primary: "#C4CCEF"
-  secondary: "#C16048"
-  ground: "#0C121A"
-  panel: "#1A222E"
-  text: "#E0E5EB"
-  text-secondary: "#797D81"
+  primary: "#6E8CA8"
+  secondary: "#E3C25A"
+  ground: "#2A2F36"
+  panel: "#444C57"
+  text: "#EDF0F3"
+  text-secondary: "#9A9D9F"
 typography:
   display:
     fontFamily: "Newsreader, serif"
@@ -37,22 +37,22 @@ components:
     padding: "16px"
 ---
 
-# Design System: Quill and bistre wash
+# Design System: Queenslander house
 
 ## Overview
 
-**Creative North Star: "Quill and bistre wash"**
+**Creative North Star: "Queenslander house"**
 
-Quill and bistre wash, with a little Pen line and wash; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
+Queenslander house, with a little Piña cloth embroidery; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall light, nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#C4CCEF): main accent.
-- **Secondary** (#C16048): second accent.
-- **Ground** (#0C121A) and **Panel** (#1A222E): surfaces. **Text** (#E0E5EB), **Secondary text** (#797D81).
-- Dark mode: ground #0C121A, text #E0E5EB, primary #C4CCEF.
+- **Primary** (#6E8CA8): main accent.
+- **Secondary** (#E3C25A): second accent.
+- **Ground** (#2A2F36) and **Panel** (#444C57): surfaces. **Text** (#EDF0F3), **Secondary text** (#9A9D9F).
+- Dark mode: ground #2A2F36, text #EDF0F3, primary #6E8CA8.
 
 ## Typography
 
@@ -64,7 +64,7 @@ Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 7, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

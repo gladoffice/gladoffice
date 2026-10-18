@@ -1,25 +1,25 @@
 ---
-name: "Swiss International Style"
+name: "Lubok"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#848CAD"
-  secondary: "#484D65"
-  ground: "#F2F7FD"
-  panel: "#E3EAF3"
-  text: "#141B24"
-  text-secondary: "#636A73"
+  primary: "#FB4BA5"
+  secondary: "#3657A8"
+  ground: "#FAFAF7"
+  panel: "#EDEDEA"
+  text: "#3657A8"
+  text-secondary: "#5370B2"
 typography:
   display:
-    fontFamily: "Kaushan Script, cursive"
-    fontSize: "59.4px"
+    fontFamily: "Shrikhand, serif"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Swiss International Style
+# Design System: Lubok
 
 ## Overview
 
-**Creative North Star: "Swiss International Style"**
+**Creative North Star: "Lubok"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#848CAD): main accent.
-- **Secondary** (#484D65): second accent.
-- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #11131C, text #E8EBF6, primary #8E97B8.
+- **Primary** (#FB4BA5): main accent.
+- **Secondary** (#3657A8): second accent.
+- **Ground** (#FAFAF7) and **Panel** (#EDEDEA): surfaces. **Text** (#3657A8), **Secondary text** (#5370B2).
+- Dark mode: ground #1B1014, text #F4E7EC, primary #FB4BA5.
 
 ## Typography
 
-**Display Font:** Kaushan Script
-**Body Font:** Alegreya Sans
+**Display Font:** Shrikhand
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.3: sm 12.3px, base 16px, lg 20.8px, xl 27px, 2xl 35.2px, 3xl 45.7px, 4xl 59.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 3, density 6, energy 4. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout bleed, density medium. Dials: variance 6, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 
@@ -91,10 +91,10 @@ Radius 14px (controls 12px); border none.
 - **Don't** real brands, identifiable people, or imitation of a named living artist in images.
 - **Don't** invented precise data and commercial claims (customers, awards, benchmarks).
 - **Don't** a small, tracked, all-caps eyebrow label above headings.
+- **Don't** decorative section numbers (01 —, 001 · About) unless the order itself is information.
 - **Don't** pagination labels (02 / 06) and version stamps (v2.0, BETA).
 - **Don't** em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine.
 - **Don't** middle-dot strips (A · B · C · D).
 - **Don't** decorative status dots, and crosshairs or grid lines drawn only to look designed.
 - **Don't** rotated vertical side text and decorative word strips.
 - **Don't** pills or tags laid over images, and fake photo credits as decoration.
-- **Don't** rows of coloured blocks with nothing in them.

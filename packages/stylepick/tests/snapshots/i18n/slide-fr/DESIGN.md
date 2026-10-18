@@ -1,13 +1,13 @@
 ---
-name: "Soft 3D"
+name: "Memphis"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#848CAD"
-  secondary: "#A98189"
-  ground: "#F4F6FF"
-  panel: "#E5E9F8"
-  text: "#161929"
-  text-secondary: "#656878"
+  primary: "#879372"
+  secondary: "#9586A7"
+  ground: "#F4F9EE"
+  panel: "#E6ECDD"
+  text: "#171D0D"
+  text-secondary: "#666C5D"
 typography:
   display:
     fontFamily: "Sora, sans-serif"
@@ -18,8 +18,8 @@ typography:
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "20px"
-  control: "999px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,20 +37,20 @@ components:
     padding: "16px"
 ---
 
-# Design System: Soft 3D
+# Design System: Memphis
 
 ## Overview
 
-**Creative North Star: "Soft 3D"**
+**Creative North Star: "Memphis"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#848CAD): main accent.
-- **Secondary** (#A98189): second accent.
-- **Ground** (#F4F6FF) and **Panel** (#E5E9F8): surfaces. **Text** (#161929), **Secondary text** (#656878).
-- Dark mode: ground #11131C, text #E8EBF6, primary #8E97B8.
+- **Primary** (#879372): main accent.
+- **Secondary** (#9586A7): second accent.
+- **Ground** (#F4F9EE) and **Panel** (#E6ECDD): surfaces. **Text** (#171D0D), **Secondary text** (#666C5D).
+- Dark mode: ground #12150C, text #E9EDE2, primary #929E7D.
 
 ## Typography
 
@@ -66,19 +66,19 @@ Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 
 
 ## Elevation & Depth
 
-Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 20px (controls 999px); border none.
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 999px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 20px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

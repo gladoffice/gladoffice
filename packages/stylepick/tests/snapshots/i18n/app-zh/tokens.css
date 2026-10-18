@@ -1,37 +1,37 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #FEF3FA;
-	--bd-panel: #F4E4EE;
-	--bd-ink: #24151F;
-	--bd-ink-2: #73646E;
-	--bd-accent: #652553;
-	--bd-accent-2: #A26A8F;
+	--bd-ground: #F4F6FF;
+	--bd-panel: #E5E9F8;
+	--bd-ink: #161929;
+	--bd-ink-2: #656878;
+	--bd-accent: #32397A;
+	--bd-accent-2: #6F7AB3;
 	--bd-success: #26652B;
 	--bd-warning: #734C00;
 	--bd-error: #883835;
 	--bd-info: #1A588F;
-	--bd-chart-1: #924E7C;
-	--bd-chart-2: #DF8C6F;
-	--bd-chart-3: #786A00;
-	--bd-chart-4: #60BA8D;
-	--bd-chart-5: #00758E;
-	--bd-chart-6: #979DE8;
-	--bd-seq-1: #F7E1EE;
-	--bd-seq-2: #DFBBD2;
-	--bd-seq-3: #C697B6;
-	--bd-seq-4: #AE739A;
-	--bd-seq-5: #955080;
-	--bd-seq-6: #7C2C66;
-	--bd-seq-7: #60004C;
-	--bd-div-1: #6C2C5A;
-	--bd-div-2: #9B5685;
-	--bd-div-3: #C195B2;
-	--bd-div-4: #EDE5EA;
-	--bd-div-5: #81B297;
-	--bd-div-6: #26855B;
-	--bd-div-7: #005636;
-	--bd-font-display: "Fredoka", "ZCOOL KuaiLe", sans-serif;
-	--bd-font-body: "Nunito", "Source Han Sans SC", sans-serif;
+	--bd-chart-1: #5762A7;
+	--bd-chart-2: #CF8AC0;
+	--bd-chart-3: #9E4F3B;
+	--bd-chart-4: #BAA44E;
+	--bd-chart-5: #267B4C;
+	--bd-chart-6: #3EB6CF;
+	--bd-seq-1: #E2E7FD;
+	--bd-seq-2: #BDC5E9;
+	--bd-seq-3: #9BA5D4;
+	--bd-seq-4: #7985C0;
+	--bd-seq-5: #5A65AB;
+	--bd-seq-6: #3D4596;
+	--bd-seq-7: #252380;
+	--bd-div-1: #384082;
+	--bd-div-2: #606BB1;
+	--bd-div-3: #98A2CE;
+	--bd-div-4: #E6E7EF;
+	--bd-div-5: #B1A575;
+	--bd-div-6: #86700C;
+	--bd-div-7: #564700;
+	--bd-font-display: "Alegreya Sans", "Source Han Sans SC Medium", sans-serif;
+	--bd-font-body: "Source Sans 3", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.367;
 	--bd-text-sm: 11.7px;
@@ -63,12 +63,12 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
-		--bd-ground: #1A1017;
-		--bd-panel: #281E25;
-		--bd-ink: #F3E7EE;
-		--bd-ink-2: #867E83;
-		--bd-accent: #C57DAD;
-		--bd-accent-2: #BD83A9;
+		--bd-ground: #11131D;
+		--bd-panel: #1F212B;
+		--bd-ink: #E8EBF6;
+		--bd-ink-2: #7F8189;
+		--bd-accent: #8592DC;
+		--bd-accent-2: #8894CF;
 		--bd-success: #4D8C50;
 		--bd-warning: #A17739;
 		--bd-error: #BC6761;
@@ -77,12 +77,12 @@
 }
 
 :root[data-theme="dark"] {
-	--bd-ground: #1A1017;
-	--bd-panel: #281E25;
-	--bd-ink: #F3E7EE;
-	--bd-ink-2: #867E83;
-	--bd-accent: #C57DAD;
-	--bd-accent-2: #BD83A9;
+	--bd-ground: #11131D;
+	--bd-panel: #1F212B;
+	--bd-ink: #E8EBF6;
+	--bd-ink-2: #7F8189;
+	--bd-accent: #8592DC;
+	--bd-accent-2: #8894CF;
 	--bd-success: #4D8C50;
 	--bd-warning: #A17739;
 	--bd-error: #BC6761;

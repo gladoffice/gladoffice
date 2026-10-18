@@ -1,25 +1,25 @@
 ---
-name: "Neo-Pharaonic revival"
+name: "News media"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#D567B5"
-  secondary: "#00A26A"
+  primary: "#009F8C"
+  secondary: "#4A5956"
   ground: "#F7F7F7"
   panel: "#E9E9E9"
   text: "#1B1B1B"
   text-secondary: "#6A6A6A"
 typography:
   display:
-    fontFamily: "Caveat, cursive"
+    fontFamily: "Shrikhand, serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "4px"
-  control: "4px"
+  md: "14px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Neo-Pharaonic revival
+# Design System: News media
 
 ## Overview
 
-**Creative North Star: "Neo-Pharaonic revival"**
+**Creative North Star: "News media"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#D567B5): main accent.
-- **Secondary** (#00A26A): second accent.
+- **Primary** (#009F8C): main accent.
+- **Secondary** (#4A5956): second accent.
 - **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
-- Dark mode: ground #1A1017, text #F3E7EE, primary #D96AB8.
+- Dark mode: ground #091714, text #E1EFEB, primary #29AF9B.
 
 ## Typography
 
-**Display Font:** Caveat
-**Body Font:** Source Sans 3
+**Display Font:** Shrikhand
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout split, density medium. Dials: variance 5, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 4, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 4px.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 4px.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 
