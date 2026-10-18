@@ -4334,6 +4334,34 @@ function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
   ]
 }
 
+/**
+ * Page-relative wrapTopAndBottom box over the body: a column-wide float that
+ * pagination pushes down to the box's page Y (--tblp-dy, like a page-anchored
+ * w:tblpPr table). Body text keeps the full width above it (the shape starts at
+ * the box) and resumes below it, wherever on the page the anchor sits (Word).
+ * A negative shift hangs the box above its anchor line: the margin box then
+ * covers only the part below that line, which is what the text must clear.
+ */
+function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
+  const inner = renderTextboxSpec(box) as [string, Record<string, string>, ...DomSpec[]]
+  const x = (box.offsetXEmu ?? 0) / EMU_PER_PX
+  if (Math.abs(x) >= 0.05) {
+    const attrs = { ...inner[1] }
+    attrs.style = `${attrs.style ? `${attrs.style};` : ''}margin-left:${x.toFixed(1)}px`
+    inner[1] = attrs
+  }
+  return [
+    'div',
+    {
+      class: 'doc-textbox-band',
+      style:
+        'float:left;width:100%;margin-top:var(--tblp-dy,0px);' +
+        'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)',
+    },
+    inner,
+  ]
+}
+
 /** wrapTopAndBottom band bottom (px) for a box at the given (live) height */
 export function textboxBandBottom(box: TextboxDisplay, height = box.heightPx): number {
   if (box.bandTopPx !== undefined && height !== undefined) {
@@ -4447,6 +4475,14 @@ function protectedDomSpec(node: PmNode): DomSpec {
     const strayRuns = node.attrs.strayRuns as Run[] | null
     let strayStyle = ''
     const sideBox = boxes.length === 1 && !diagram && boxes[0].wrapSide ? boxes[0] : null
+    const bandBox =
+      !anyFloating &&
+      boxes.length === 1 &&
+      !diagram &&
+      !strayRuns?.length &&
+      boxes[0].pageBandYPx !== undefined
+        ? boxes[0]
+        : null
     if (anyFloating) {
       attrs.class += ' doc-protected-floating'
       // behindDoc anchors paint under the body text (Word z-order); mirrors
@@ -4498,6 +4534,11 @@ function protectedDomSpec(node: PmNode): DomSpec {
       // body text (the anchor paragraph's own runs and the blocks after it)
       // flows beside the floated box like Word's square wrap
       attrs.class += ' doc-protected-wrapside'
+    } else if (bandBox) {
+      // pagination resolves the box's page Y into the float's --tblp-dy
+      attrs.class += ' doc-protected-wrapside doc-protected-pageband'
+      attrs['data-tblp-vy'] = String(bandBox.pageBandYPx)
+      attrs['data-tblp-vanchor'] = bandBox.pageRelVFrom === 'margin' ? 'margin' : 'page'
     } else {
       const offsetX = node.attrs.imageOffsetXEmu
       const offsetY = node.attrs.imageOffsetYEmu
@@ -4513,7 +4554,9 @@ function protectedDomSpec(node: PmNode): DomSpec {
     }
     const children: DomSpec[] = sideBox
       ? [sideWrappedBoxSpec(sideBox)]
-      : boxes.map((b) => renderTextboxSpec(b))
+      : bandBox
+        ? [pageBandBoxSpec(bandBox)]
+        : boxes.map((b) => renderTextboxSpec(b))
     // the anchor paragraph's own text (e.g. a heading sharing its paragraph
     // with a sidebar box) renders as a display-only line before the boxes
     if (strayRuns?.length) {
@@ -4552,8 +4595,7 @@ function protectedDomSpec(node: PmNode): DomSpec {
       if (sideBox) children.push(stray)
       else children.unshift(stray)
     } else if (
-      attrs.class.includes('doc-protected-floating-stray') &&
-      allFloating &&
+      ((attrs.class.includes('doc-protected-floating-stray') && allFloating) || bandBox) &&
       (fieldDisplay as FieldDisplay | null)?.kind !== 'pageBreak'
     ) {
       // the anchor paragraph's empty line (the break-chip branch below renders
@@ -4561,12 +4603,16 @@ function protectedDomSpec(node: PmNode): DomSpec {
       // With the paragraph's own format at hand the line carries its style,
       // spacing and line rule like Word's empty anchor paragraph
       const line = node.attrs.anchorLine as Record<string, unknown> | null
+      let strut: DomSpec = ['div', { class: 'doc-anchor-strut' }, ['br']]
       if (line) {
-        const spec = anchorLineSpec(line)
-        const lineAttrs = spec[1] as Record<string, string>
+        strut = anchorLineSpec(line)
+        const lineAttrs = strut[1] as Record<string, string>
         lineAttrs.class += ' doc-anchor-strut'
-        children.unshift(spec)
-      } else children.unshift(['div', { class: 'doc-anchor-strut' }, ['br']])
+      }
+      // the band float opens at the paragraph top, so the line follows it in
+      // source (it then sits above the box, or below it when the box is higher)
+      if (bandBox) children.push(strut)
+      else children.unshift(strut)
     }
     if (diagram?.shapes?.length) children.push(diagramSpecOf(diagram))
     // corner resize handle; multi-box nodes keep per-box autogrow semantics only

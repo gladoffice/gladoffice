@@ -204,3 +204,53 @@ test('a foot strip anchored on page 1 stays at that page foot and opens no page'
     )
     .toBeLessThan(2)
 })
+
+test('a page-anchored top-and-bottom card over the body keeps its page Y and the text flows around it', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const text = (t: string) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`
+  // a card at 600px from the page top (5715000 EMU), anchored in the third paragraph
+  const card = footStrip
+    .replace('<wp:posOffset>10311130</wp:posOffset>', '<wp:posOffset>5715000</wp:posOffset>')
+    .replace(/cx="7560310" cy="381000"/g, 'cx="3000000" cy="1905000"')
+    .replace('Contact strip', 'Card')
+  const paras = Array.from({ length: 40 }, (_, i) => text(`Body line ${i + 1}`))
+  const bytes = await buildDocx({
+    bodyXml: paras.slice(0, 2).join('') + card + paras.slice(2).join(''),
+  })
+  await dropFile(
+    page,
+    'Card.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const paper = frame.locator('.page-wrap')
+  const box = frame.locator('.doc-textbox', { hasText: 'Card' })
+  const scale = async () => (await paper.boundingBox())!.width / ((11906 / 1440) * 96)
+  await expect
+    .poll(async () => {
+      const [p, b] = [(await paper.boundingBox())!, (await box.boundingBox())!]
+      return Math.abs((b.y - p.y) / (await scale()) - 600)
+    })
+    .toBeLessThan(4)
+  // no body line runs under the card, and the text resumes right below it
+  // (measured in the editor frame's own coordinates)
+  const { card: c, lines } = await frame.locator('.editor-scroll .doc-page').evaluate((pm) => {
+    const cardEl = [...pm.querySelectorAll('.doc-textbox')].find((e) => e.textContent === 'Card')!
+    const r = cardEl.getBoundingClientRect()
+    const out: Array<{ top: number; bottom: number }> = []
+    for (const p of pm.querySelectorAll(':scope > p')) {
+      if (!p.textContent?.startsWith('Body line')) continue
+      const range = document.createRange()
+      range.selectNodeContents(p)
+      for (const l of range.getClientRects()) out.push({ top: l.top, bottom: l.bottom })
+    }
+    return { card: { top: r.top, bottom: r.bottom }, lines: out }
+  })
+  expect(lines.filter((l) => l.bottom > c.top + 1 && l.top < c.bottom - 1)).toEqual([])
+  const below = lines.filter((l) => l.top >= c.bottom - 1).map((l) => l.top)
+  expect(Math.min(...below) - c.bottom).toBeLessThan(40)
+})

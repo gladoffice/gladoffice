@@ -5691,6 +5691,28 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   z-index: 1;
 }
 
+/* a section break into a column-painted region clears a page band: those
+   regions paint their blocks by translate from the flow, so text cannot wrap
+   around the band there — the region starts below it instead (Word keeps
+   the band clear of every column) */
+.doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block) {
+  clear: both;
+}
+
+/* a page band's float, likewise above the following paragraphs; it spans the
+   column but only its box is a target, so the lines beside its top margin
+   stay clickable */
+.doc-textbox-band {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.doc-textbox-band > .doc-textbox {
+  pointer-events: auto;
+  /* anchored shapes keep their declared extent past the column (Word) */
+  max-width: none;
+}
+
 /* inline shapes (WordArt) follow their paragraph's justification like Word */
 .doc-protected-textboxes.doc-protected-boxes-center {
   margin-left: auto;

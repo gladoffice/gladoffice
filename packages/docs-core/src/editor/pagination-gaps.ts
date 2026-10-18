@@ -288,17 +288,29 @@ export function setFloatVShifts(
     try {
       // a top-level table / protected block resolves from the walk; nested ones (cell content) still scan
       const top = shift.el.parentElement === view.dom ? positions.of(shift.el) : null
-      const $inside = view.state.doc.resolve(top ? top.from + 1 : view.posAtDOM(shift.el, 0))
-      for (let d = $inside.depth; d > 0; d--) {
-        const name = $inside.node(d).type.name
-        if (name !== 'docTable' && name !== 'docProtected') continue
-        const from = $inside.before(d)
+      let range: { from: number; to: number } | null = null
+      // a protected block is an atom: a position inside it resolves past it,
+      // so the walk below never meets it (page-anchored wrapped pictures and
+      // textboxes then kept their flow position)
+      const atTop = top ? view.state.doc.nodeAt(top.from) : null
+      if (top && atTop?.type.name === 'docProtected') {
+        range = { from: top.from, to: top.from + atTop.nodeSize }
+      } else {
+        const $inside = view.state.doc.resolve(top ? top.from + 1 : view.posAtDOM(shift.el, 0))
+        for (let d = $inside.depth; d > 0; d--) {
+          const name = $inside.node(d).type.name
+          if (name !== 'docTable' && name !== 'docProtected') continue
+          range = { from: $inside.before(d), to: $inside.after(d) }
+          break
+        }
+      }
+      if (range) {
         if (shift.flow) {
-          flowKeys.push(String(from))
+          flowKeys.push(String(range.from))
           decos.push(
             Decoration.node(
-              from,
-              $inside.after(d),
+              range.from,
+              range.to,
               { class: 'doc-table-float-flow' },
               { key: `tblp-flow-${i}`, flow: true },
             ),
@@ -306,14 +318,13 @@ export function setFloatVShifts(
         } else {
           decos.push(
             Decoration.node(
-              from,
-              $inside.after(d),
+              range.from,
+              range.to,
               { style: `--tblp-dy:${dy}px`, 'data-tblp-dy': String(dy) },
               { key: `tblp-dy-${i}-${dy}` },
             ),
           )
         }
-        break
       }
     } catch {
       // unmapped DOM: skip, the table keeps its flow position

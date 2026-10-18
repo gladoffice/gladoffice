@@ -1814,6 +1814,11 @@ export interface TextboxDisplay {
   pageRelV?: boolean
   /** `page` keeps its page Y under a header push; `margin` follows the body top (Word) */
   pageRelVFrom?: 'page' | 'margin'
+  /** page/margin-relative wrapTopAndBottom box over the body (single-column
+   *  section): its Y on the anchor's page (px, from the page top for `page`,
+   *  from the margin top for `margin`). Body text flows down to the box and
+   *  resumes below it, wherever on the page the anchor paragraph sits (Word) */
+  pageBandYPx?: number
   /** page/margin-relative X: absolute on the page in Word — a column-translated
    *  anchor block must not drag the box sideways (the canvas undoes --col-dx) */
   pageRelX?: boolean

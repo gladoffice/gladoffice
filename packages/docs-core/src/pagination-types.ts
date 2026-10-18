@@ -74,6 +74,12 @@ export interface BlockBox {
    *  the engine resolves it into a --tblp-dy shift (SliceOutputs.floatVShifts) */
   pageRelVyPx?: number
   pageRelVAnchor?: 'page' | 'margin'
+  /** page-relative wrapTopAndBottom textbox over the body: an in-flow anchor
+   *  paragraph holding a column-wide float that pageRelVyPx shifts down to its
+   *  page Y; the block itself flows (its anchor line), only the float moves */
+  pageBand?: boolean
+  /** pageBand: the box float's height (px) */
+  pageBandHeightPx?: number
   /** w:tblpYSpec keyword: the target is the anchor box edge/centre minus the
    *  block's own height instead of a fixed Y */
   pageRelVSpec?: 'top' | 'center' | 'bottom'

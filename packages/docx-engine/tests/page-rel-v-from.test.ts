@@ -62,12 +62,44 @@ describe('page/margin-relative posOffset V keeps its reference edge', () => {
     expect(box.offsetYEmu).toBe(9900000 - MARGIN_EMU)
   })
 
-  it('a top-and-bottom page anchor over the body keeps its place in the flow', async () => {
+  it('a square-wrapped page anchor in the bottom margin floats at its page position', async () => {
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: anchorPara('page', 9900000, '<wp:wrapSquare wrapText="bothSides"/>'),
+      }),
+    )
+    const [box] = doc.blocks[0].textboxes!
+    expect(box.floating).toBe(true)
+    expect(box.pageRelV).toBe(true)
+  })
+
+  it('a top-and-bottom page anchor over the body keeps its page Y for the layout', async () => {
     const doc = await parseDocx(
       await buildDocx({ bodyXml: anchorPara('page', 2000000, '<wp:wrapTopAndBottom/>') }),
     )
     const [box] = doc.blocks[0].textboxes!
     expect(box.floating).toBeUndefined()
+    // from the page top, not the margin-rebased offset
+    expect(box.pageBandYPx).toBe(Math.round(2000000 / 9525))
+  })
+
+  it('a top-and-bottom margin anchor over the body counts its Y from the margin', async () => {
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: anchorPara('margin', 2000000, '<wp:wrapTopAndBottom/>') }),
+    )
+    const [box] = doc.blocks[0].textboxes!
+    expect(box.pageBandYPx).toBe(Math.round(2000000 / 9525))
+    expect(box.pageRelVFrom).toBe('margin')
+  })
+
+  it('a top-and-bottom page anchor in a multi-column section keeps the flow placement', async () => {
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: anchorPara('page', 2000000, '<wp:wrapTopAndBottom/>'),
+        sectPrExtra: '<w:cols w:num="2" w:space="720"/>',
+      }),
+    )
+    expect(doc.blocks[0].textboxes![0].pageBandYPx).toBeUndefined()
   })
 
   it('paragraph anchors are not page-relative', async () => {

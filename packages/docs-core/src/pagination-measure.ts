@@ -249,10 +249,14 @@ export function measureBlocks(
     // page/margin-anchored floated table: strip the applied --tblp-dy shift so
     // the engine sees the natural flow position (float margins move only the
     // float's own box, so no gapAccum contribution)
-    const relVy = floated ? parseFloat(el.dataset.tblpVy ?? '') : NaN
+    // a page-relative top-and-bottom textbox shifts only the float inside its
+    // in-flow anchor paragraph: the paragraph's own top never moves
+    const pageBand = el.classList.contains('doc-protected-pageband')
+    const relVy = floated || pageBand ? parseFloat(el.dataset.tblpVy ?? '') : NaN
     const relVAnchor = el.dataset.tblpVanchor
     const relVSpec = el.dataset.tblpVspec
-    const relVApplied = Number.isFinite(relVy) ? parseFloat(el.dataset.tblpDy ?? '') || 0 : 0
+    const relVApplied =
+      floated && Number.isFinite(relVy) ? parseFloat(el.dataset.tblpDy ?? '') || 0 : 0
     const emptyPara = !(el.textContent ?? '').trim() && !imgsByBlock.get(el)?.length
     // non-reflowable blocks keep their rendered width in any column (tables,
     // anchored/inline textbox shapes; protected text paragraphs still reflow)
@@ -274,6 +278,14 @@ export function measureBlocks(
       ...(bandKeep && wrapFloatBottom !== undefined ? { floatBottom: wrapFloatBottom } : {}),
       ...(Number.isFinite(relVy) && (relVAnchor === 'page' || relVAnchor === 'margin')
         ? {
+            ...(pageBand
+              ? {
+                  pageBand: true,
+                  pageBandHeightPx:
+                    (el.querySelector(':scope > .doc-textbox-band')?.getBoundingClientRect()
+                      .height ?? 0) / zoomFactor,
+                }
+              : {}),
             pageRelVyPx: relVy,
             pageRelVAnchor: relVAnchor,
             ...(relVSpec === 'top' || relVSpec === 'center' || relVSpec === 'bottom'

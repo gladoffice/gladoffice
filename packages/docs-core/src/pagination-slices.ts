@@ -409,6 +409,10 @@ export function computeSectionedSlicesF2(
   // starts below it (a landscape form built as one page-filling positioned
   // table otherwise collapses to a sliver, prod100r2/109)
   let pageFloatBottom = 0
+  // flow-coord bottom of the current page's last page-band float: CSS stacks a
+  // column-wide float below the previous one, so the next band's shift counts
+  // from there rather than from its anchor line
+  let pageBandBottom = 0
   // clamp to pageStart too: startPage resets the float bottom, so a second
   // forced start in the same iteration (crossed empty sections, double breaks)
   // must not reopen above the already-clamped previous start (inverted slice)
@@ -488,6 +492,7 @@ export function computeSectionedSlicesF2(
     openRegion(y, section, headerH, headerTop)
     pageNoteSepPx = curBlockNotes ? FOOTNOTE_SEPARATOR_H : 0
     pageFloatBottom = 0
+    pageBandBottom = 0
   }
   // advance on overflow: change column if not the last, turn the page on the last (headerH/headerTop: table header repeated at column top after a table break)
   const newColumn = (y: number, section: number, headerH = 0, headerTop = 0) => {
@@ -764,6 +769,29 @@ export function computeSectionedSlicesF2(
   }
 
   // ── Main loop ───────────────────────────────────────────────────────────────
+  // page/margin-anchored Y target (content coords) on the page the block
+  // lands on, and as a shift below its flow position (pageRelVyPx blocks)
+  const pageRelTarget = (b: BlockBox): number => {
+    const topPx = geomOf(curSection).topPx ?? 0
+    const pageRel = b.pageRelVAnchor === 'page'
+    const spanH = pageRel ? (geomOf(curSection).pageHeightPx ?? topPx + contentH) : contentH
+    const spec = b.pageRelVSpec
+    const alignY =
+      spec === 'bottom'
+        ? spanH - b.height
+        : spec === 'center'
+          ? (spanH - b.height) / 2
+          : spec === 'top'
+            ? 0
+            : b.pageRelVyPx!
+    return pageRel ? alignY - topPx : alignY
+  }
+  // single-column pages: the float's measured top is where CSS puts it
+  // (below an earlier float it stacked under); the virtual flow position
+  // stands in where columns make the DOM column-agnostic
+  const pageRelShift = (b: BlockBox): number =>
+    pageRelTarget(b) - (colCount === 1 ? b.top - pageStart : regionTop + usedInCol)
+
   for (let bi = 0; bi < blocks.length; bi++) {
     const block = blocks[bi]
     curBi = bi
@@ -904,6 +932,55 @@ export function computeSectionedSlicesF2(
       if (flowing) out.floatFlows.push({ blockTop: block.top })
     }
 
+    // page-relative top-and-bottom textbox: the float inside the anchor
+    // paragraph moves to the box's page Y on the page the paragraph lands on,
+    // the paragraph itself flows like any other block. A float only pushes the
+    // text after it: a box above its anchor would cover the lines before the
+    // anchor, so it stays at the anchor line (like a page-anchored table),
+    // except below nothing but blank lines, where it may hang up to the page top.
+    if (block.pageBand && block.pageRelVyPx !== undefined && !block.floated) {
+      if (!fits(block.height) && !colEmpty()) advance(block.top, curSection)
+      const bandH = block.pageBandHeightPx ?? 0
+      // where the float sits unshifted: its anchor line, or below the page's
+      // previous band float (page-relative content coords)
+      const start = () =>
+        Math.max(
+          colCount === 1 ? block.top - pageStart : regionTop + usedInCol,
+          pageBandBottom - pageStart,
+        )
+      // nothing on the page above the anchor a hanging box could cover: empty
+      // paragraphs and the zero-height carriers of floating pictures only
+      const blankAbove = () => {
+        for (let j = bi - 1; j >= 0 && blocks[j].top >= pageStart - 0.5; j--) {
+          const b = blocks[j]
+          if (!b.emptyPara && !b.floated && b.height >= 2) return false
+        }
+        return true
+      }
+      const shift = () => {
+        const from = start()
+        const dy = pageRelTarget(block) - from
+        if (dy >= 0) return dy
+        const topPx = geomOf(curSection).topPx ?? 0
+        const floor = block.pageRelVAnchor === 'page' ? -topPx - from : -from
+        return pageBlank() || blankAbove() ? Math.max(dy, floor) : 0
+      }
+      let dy = shift()
+      // kept where it sits, the box must fit the rest of the page, or the
+      // anchor and its box move on together (a float past the page bottom
+      // would push the next page's text down instead)
+      if (dy === 0 && !colEmpty() && start() + bandH > colH + 0.01) {
+        advance(block.top, curSection)
+        dy = shift()
+      }
+      pageBandBottom = pageStart + start() + dy + bandH
+      out?.floatVShifts?.push({ blockTop: block.top, dyPx: dy })
+      place(block.height)
+      queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
+      continue
+    }
+
     if (block.floated) {
       // whole-row cuts only: an in-row cut would leave the continuation where
       // it is in the DOM, and the wrapping text follows the real box
@@ -933,24 +1010,10 @@ export function computeSectionedSlicesF2(
       let floatDy = 0
       if (block.pageRelVyPx !== undefined && !flowing) {
         const topPx = geomOf(curSection).topPx ?? 0
-        const pageRel = block.pageRelVAnchor === 'page'
-        const spanH = pageRel ? (geomOf(curSection).pageHeightPx ?? topPx + contentH) : contentH
-        const spec = block.pageRelVSpec
-        const alignY =
-          spec === 'bottom'
-            ? spanH - block.height
-            : spec === 'center'
-              ? (spanH - block.height) / 2
-              : spec === 'top'
-                ? 0
-                : block.pageRelVyPx
-        const target = pageRel ? alignY - topPx : alignY
-        // single-column pages: the float's measured top is where CSS puts it
-        // (below an earlier float it stacked under); the virtual flow position
-        // stands in where columns make the DOM column-agnostic
         const flowY = colCount === 1 ? block.top - pageStart : regionTop + usedInCol
-        floatDy = target - flowY
+        floatDy = pageRelShift(block)
         if (floatDy < 0) {
+          const pageRel = block.pageRelVAnchor === 'page'
           floatDy = pageBlank() ? Math.max(floatDy, pageRel ? -topPx - flowY : -flowY) : 0
         }
         out?.floatVShifts?.push({ blockTop: block.top, dyPx: floatDy })
