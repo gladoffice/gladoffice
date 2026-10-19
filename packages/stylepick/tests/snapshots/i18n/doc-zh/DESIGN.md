@@ -3,7 +3,7 @@ name: "News media"
 description: "Design profile from the byeskills visual taste test"
 colors:
   primary: "#009F8C"
-  secondary: "#4A5956"
+  secondary: "#008B7A"
   ground: "#F7F7F7"
   panel: "#E9E9E9"
   text: "#1B1B1B"
@@ -18,7 +18,7 @@ typography:
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
+  md: "16px"
   control: "12px"
 spacing:
   sm: "8px"
@@ -48,7 +48,7 @@ This design system was chosen by the user with the byeskills visual taste test. 
 ## Colors
 
 - **Primary** (#009F8C): main accent.
-- **Secondary** (#4A5956): second accent.
+- **Secondary** (#008B7A): second accent.
 - **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
 - Dark mode: ground #091714, text #E1EFEB, primary #29AF9B.
 
@@ -66,11 +66,11 @@ Layout split, density medium. Dials: variance 4, density 5, energy 7. Spacing 4,
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
@@ -78,7 +78,7 @@ Radius 14px (controls 12px); border none.
 - **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 

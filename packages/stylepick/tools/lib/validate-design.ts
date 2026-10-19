@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
 import { readJson, type RecipeEntry } from './data';
 import { checkFragment, loadFragments } from './fragments';
+import { checkKeywords } from './keywords';
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS, SOURCE_LANG } from '../../src/core/i18n';
 import { analyze, tagSignature } from '../../src/core/template';
 import { readBody } from './content';
@@ -57,12 +58,13 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 	const j = <T>(f: string) => readJson<T>(d(f), root);
 
 	const axes = j<{ axes: Named[] }>('temperament.json').axes.map((a) => a.id);
-	// Tag label → [axis, sign]: a tag must name a pole the style's temperament leans to.
+	// Tag id (`<axis>-<pole>`, e.g. era-nostalgic) → [axis, sign]: a tag must name a pole the
+	// style's temperament leans to.
 	const poleOfTag = new Map<string, [string, number]>();
-	for (const a of j<{ axes: { id: string; poles: { value: number; zh: string }[] }[] }>(
+	for (const a of j<{ axes: { id: string; poles: { value: number; en: string }[] }[] }>(
 		'temperament.json'
 	).axes)
-		for (const p of a.poles) poleOfTag.set(p.zh, [a.id, Math.sign(p.value)]);
+		for (const p of a.poles) poleOfTag.set(`${a.id}-${p.en}`, [a.id, Math.sign(p.value)]);
 	const families = j<Named[]>('families.json').map((f) => f.id);
 	const styles = j<Style[]>('styles.json');
 	const styleById = new Map(styles.map((s) => [s.id, s]));
@@ -300,6 +302,12 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 					where: `data/design/fragments/${lang}/style/${s.id}.md`,
 					message: 'missing fragment for a catalogue style'
 				});
+	checkKeywords(
+		root,
+		styles.map((s) => s.id),
+		[...poleOfTag.keys()],
+		err
+	);
 	return issues;
 }
 

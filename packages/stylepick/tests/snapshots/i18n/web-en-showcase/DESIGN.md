@@ -1,6 +1,6 @@
 ---
 name: "Early childhood"
-description: "Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light."
+description: "Early childhood, with a little Toy bricks; Drenched; Old-style serif; Image-led layout, medium density; Sharp; overall light, sweet."
 colors:
   primary: "#EB9384"
   secondary: "#A4D8E2"
@@ -10,11 +10,11 @@ colors:
   text-secondary: "#A4B3B5"
 typography:
   display:
-    fontFamily: "Fredoka, sans-serif"
-    fontSize: "86.1px"
+    fontFamily: "Newsreader, serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Nunito, sans-serif"
+    fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Early childhood"**
 
-Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light.
+Early childhood, with a little Toy bricks; Drenched; Old-style serif; Image-led layout, medium density; Sharp; overall light, sweet.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -56,23 +56,23 @@ This design system was chosen by the user with the byeskills visual taste test. 
 
 ## Typography
 
-**Display Font:** Fredoka
-**Body Font:** Nunito
+**Display Font:** Newsreader
+**Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 0 (controls 0); border 1px solid var(--bd-ink).
 
 ## Components
 

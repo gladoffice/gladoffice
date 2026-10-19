@@ -2,34 +2,34 @@
 
 ## Direction
 
-Ndebele-inspired painting, with a little African wax print; From the illustration; Retro display; Full bleed layout, medium density; Sketchy; overall light, distorted.
+Child's crayon drawing, with a little Ndebele-inspired painting; From the illustration; Rounded; Full bleed layout, medium density; Ink outline; overall light, bold.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.25): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+- **Light** (+1.5): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Bold** (+1.17): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Ndebele-inspired painting
+### Child's crayon drawing
 
-**How it works.** Treat the image as a painted wall with a white ground. Divide it with thick black outlines into geometric fields: steps, chevrons, nested rectangles and simplified architectural shapes such as gables and stairs. Fill each field with one flat bright colour, yellow, red, blue, green or pink, and keep white bands between groups. Paint the lines by hand, straight but with a slight wobble. Arrange everything in mirror symmetry around a central doorway or vertical axis.
+**How it works.** Keep the child logic, now in wax crayons and felt-tip markers on white paper. Outline each symbol in marker, then fill it with hard back-and-forth scribbles that leave white gaps and run past the lines. The sky is a blue strip along the top edge, the ground a green strip below, with white air between. Colours are free: a purple tree is fine. Press hard so the wax shines.
 
-**As an accent.** Borrow only one band of stepped black-outlined shapes in flat bright colour.
+**As an accent.** Borrow only a scribbled blue sky strip along the top edge.
 
-**Avoid.** Gradients or shading, figures in traditional dress, beadwork pasted onto people, safari or tribal stereotypes.
+**Avoid.** Smooth even fills, blended shading, smiling suns, neat colouring inside the lines, picture-book polish.
 
 Image prompt template (replace {subject}):
 
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`Young child's wax-crayon and felt-tip marker drawing of {subject} on white paper, by a five-to-seven-year-old: simple symbolic shapes outlined in marker, hard-pressed back-and-forth scribbled fills running outside the outlines with white gaps, a blue sky strip along the top edge, a green ground strip at the bottom, white air between, arbitrary bright colours, wrong proportions. No text, no letters, no numbers, no logos, no people, no faces, no smiling sun.`
 
-### Accent style: African wax print
+### Accent style: Ndebele-inspired painting
 
-Borrow only this from the accent style: Borrow only one large repeating motif in two contrasting colours.
+Borrow only this from the accent style: Borrow only one band of stepped black-outlined shapes in flat bright colour.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -47,27 +47,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
-| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
+| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
+| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
-| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
-| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
-| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
-| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
-| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
+| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
+| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
+| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
+| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
+| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
+| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.46 |
-| ink / panel | 12.92 | 13.45 |
-| ink2 / ground | 4.83 | 4.74 |
-| accent / ground | 4.64 | 5.99 |
-| accent2 / ground | 3.02 | 6.34 |
+| ink / ground | 14.57 | 15.48 |
+| ink / panel | 12.92 | 13.50 |
+| ink2 / ground | 4.83 | 4.70 |
+| accent / ground | 6.33 | 6.07 |
+| accent2 / ground | 4.50 | 6.40 |
 
 ### Status colours
 
@@ -78,26 +78,26 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
-- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
-- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
+- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
+- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
+- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Retro display.** Use Shrikhand for short, punchy headings and Hanken Grotesk for text, with ZCOOL QingKe HuangYou for Chinese display. Retro faces carry a lot of personality, so use them for one or two headings per view and let a neutral sans do the rest. Avoid: Retro display for long headings or paragraphs, several retro faces together, distorting the letters.
+**Rounded.** Use Fredoka for headings and Nunito for text, with ZCOOL KuaiLe for playful Chinese headings and Source Han Sans for body. Rounded type pairs naturally with pill buttons, soft corners and bright colours. Keep weights medium to bold for headings. Avoid: Rounded type in serious legal or financial contexts, very thin weights, mixing with sharp geometric display faces.
 
-- Display: Shrikhand
-- Body: Hanken Grotesk
-- Chinese pairing: ZCOOL QingKe HuangYou / Source Han Sans SC
+- Display: Fredoka
+- Body: Nunito
+- Chinese pairing: ZCOOL KuaiLe / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of High-contrast serif may appear in one supporting role.
+A little of Condensed display may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -105,13 +105,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 6/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
+**Ink outline.** Outline cards, buttons and inputs with a dark border of 2 to 3 px and a radius around 6 px. No shadows. The outline gives a printed, illustrated feel and works with flat colour fills. Avoid: Thin grey borders that look weak, mixing outlined and borderless components, adding shadows.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -131,7 +131,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
+- Direct and confident. Active verbs, short sentences, no hedging.
 
 ## Baseline rules
 
@@ -231,7 +231,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Monospace used as a costume for “technical”
-- Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%

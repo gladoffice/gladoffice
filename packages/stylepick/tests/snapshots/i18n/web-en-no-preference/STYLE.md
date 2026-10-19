@@ -2,14 +2,13 @@
 
 ## Direction
 
-Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature.
+Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.58): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1.42): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
@@ -111,7 +110,6 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 

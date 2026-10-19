@@ -2,18 +2,18 @@
 
 ## Direction
 
-Memphis, avec une touche de Sticker bomb ; Complémentaires ; Sans géométrique ; Image d’abord (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, lumineux.
+Memphis, avec une touche de Jeu 3D peint à la main ; Immersion ; Sans géométrique ; Image d’abord (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble lumineux, exagéré.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Audacieux** (+1.58) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Lumineux** (+1.5) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Artificiel** (+1.42) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Lumineux** (+1.67) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
 - **Exagéré** (+1.42) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Déformé** (+1.17) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
-- **Enfantin** (+1.08) : Une lumière vive et joyeuse et des couleurs primaires ou bonbon nettes, avec des ombres douces. Les ombres sont douces et courtes, jamais dramatiques. De grandes formes simples, des volumes arrondis, une échelle généreuse. Les objets peuvent avoir un visage ; peu de détails. Les éléments interactifs peuvent vaciller ou rebondir légèrement.
+- **Audacieux** (+1.33) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
+- **Artificiel** (+1.25) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Enfantin** (+1.17) : Une lumière vive et joyeuse et des couleurs primaires ou bonbon nettes, avec des ombres douces. Les ombres sont douces et courtes, jamais dramatiques. De grandes formes simples, des volumes arrondis, une échelle généreuse. Les objets peuvent avoir un visage ; peu de détails. Les éléments interactifs peuvent vaciller ou rebondir légèrement.
+- **Déformé** (+1) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
 
 ## Images et illustration
 
@@ -35,9 +35,9 @@ Modèle de prompt d’image (remplacez {subject}) :
 
 `Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
 
-### Style d’appoint : Sticker bomb
+### Style d’appoint : Jeu 3D peint à la main
 
-N’empruntez au style d’appoint que ceci : N’empruntez que deux ou trois autocollants à bord blanc qui se chevauchent dans un coin.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’un accessoire trapu aux arêtes supérieures rehaussées à la peinture.
 
 Ce style peut utiliser des illustrations SVG, mais chaque SVG doit passer ce contrôle :
 
@@ -56,7 +56,7 @@ Corrigez-la une fois puis vérifiez à nouveau. Si elle échoue encore, simplifi
 
 ## Couleur
 
-**Complémentaires.** Laissez dominer la couleur principale et utilisez sa complémentaire avec parcimonie pour le contraste et l’emphase : appels à l’action, mises en valeur, un seul objet. Gardez l’une des deux moins saturée ou d’une autre clarté pour que la paire ne vibre pas douloureusement. Les neutres se placent entre elles. À éviter : Un partage moitié-moitié, les deux couleurs saturées côte à côte sur de grandes surfaces, des paires rouge et vert qui échouent pour les daltoniens sans libellés.
+**Immersion.** Peignez toute la page de la couleur principale et construisez chaque autre élément à partir de ses teintes et nuances : panneaux un peu plus clairs ou plus foncés, texte très foncé ou très clair de la même teinte. Une complémentaire peut apparaître à un seul petit endroit comme une étincelle. L’effet est immersif et assuré. À éviter : Des panneaux blancs ou gris qui cassent le champ coloré, un texte à faible contraste dans une teinte moyenne, plusieurs accents concurrents.
 
 **Assourdi.** Utilisez des couleurs assourdies pour une surface calme et raffinée : bleus poudrés, sauge, argile, pierre. La hiérarchie repose sur les écarts de clarté, gardez donc le texte nettement plus foncé. Un accent un peu plus riche peut réveiller la palette. À éviter : Tout à la même clarté de gris moyen, des couleurs ternes qui paraissent sales, des accents saturés soudains.
 
@@ -66,12 +66,12 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F4F9EE` | `oklch(0.975 0.015 127)` | 60% |
-| Panneau | `#E6ECDD` | `oklch(0.934 0.021 125)` | 20% |
-| Texte | `#171D0D` | `oklch(0.219 0.03 126)` | — |
-| Texte secondaire | `#666C5D` | `oklch(0.521 0.024 125)` | — |
-| Accent | `#879372` | `oklch(0.644 0.049 124)` | 10% |
-| Second accent | `#9586A7` | `oklch(0.645 0.051 306)` | 5% |
+| Fond | `#879372` | `oklch(0.644 0.049 124)` | 60% |
+| Panneau | `#788464` | `oklch(0.595 0.049 125)` | 20% |
+| Texte | `#14180E` | `oklch(0.201 0.02 126)` | — |
+| Texte secondaire | `#24271F` | `oklch(0.267 0.015 124)` | — |
+| Accent | `#413450` | `oklch(0.351 0.05 305)` | 10% |
+| Second accent | `#2B3022` | `oklch(0.3 0.025 124)` | 5% |
 
 ### Sombre
 
@@ -81,29 +81,29 @@ Mode par défaut : clair. Livrez les deux jeux.
 | Panneau | `#20231A` | `oklch(0.25 0.017 123)` | 20% |
 | Texte | `#E9EDE2` | `oklch(0.94 0.015 123)` | — |
 | Texte secondaire | `#7F827A` | `oklch(0.602 0.012 124)` | — |
-| Accent | `#929E7D` | `oklch(0.681 0.049 124)` | 10% |
-| Second accent | `#A091B2` | `oklch(0.681 0.051 306)` | 5% |
+| Accent | `#9F91B2` | `oklch(0.68 0.05 304)` | 10% |
+| Second accent | `#959B8A` | `oklch(0.68 0.025 123)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.12 | 15.53 |
-| ink / panel | 14.29 | 13.42 |
-| ink2 / ground | 5.08 | 4.72 |
-| accent / ground | 3.05 | 6.51 |
-| accent2 / ground | 3.14 | 6.31 |
+| ink / ground | 5.53 | 15.53 |
+| ink / panel | 4.53 | 13.42 |
+| ink2 / ground | 4.65 | 4.72 |
+| accent / ground | 3.52 | 6.30 |
+| accent2 / ground | 4.16 | 6.44 |
 
 ### Couleurs d’état
 
-- Succès: `#457C47` / `#659E67`
-- Avertissement: `#956925` / `#B18442`
-- Erreur: `#A55A55` / `#C3756F`
-- Information: `#3E74A8` / `#5C92C8`
+- Succès: `#002F06` / `#659E67`
+- Avertissement: `#382200` / `#B18442`
+- Erreur: `#510C0E` / `#C3756F`
+- Information: `#00294B` / `#5C92C8`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#5E7234` `#5BB7AB` `#366E99` `#B197D3` `#945263` `#CC9968`
-- Séquentielles: `#E3ECD6` `#C0CDAA` `#9EB07F` `#7E9354` `#5F7625` `#445900` `#2D3C00`
-- Divergentes: `#3E4F0E` `#677A3D` `#9DAB86` `#E6E9E2` `#AC9DC1` `#7D649C` `#523A6F`
+- Catégorielles: `#755B92` `#D58D9D` `#8C5D2B` `#97AF70` `#077970` `#74ABDA`
+- Séquentielles: `#ECE3F8` `#CFC0E2` `#B29DCB` `#967BB5` `#7B5A9E` `#613888` `#481271`
+- Divergentes: `#533A6E` `#7E649C` `#AC9CC0` `#E9E6ED` `#9DAB86` `#657B3E` `#3C5010`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
@@ -153,12 +153,12 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
-- Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
 - Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
-- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
 - Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
-- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
+- Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
+- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
 - Des mots simples, des phrases courtes, de la chaleur et un peu d’humour. Parlez simplement, sans jamais être condescendant.
+- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
 
 ## Règles de base
 

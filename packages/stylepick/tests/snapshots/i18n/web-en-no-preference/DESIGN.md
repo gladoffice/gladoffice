@@ -1,6 +1,6 @@
 ---
 name: "Bookstore"
-description: "Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature."
+description: "Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic."
 colors:
   primary: "#B8432F"
   secondary: "#3F8F4A"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Bookstore"**
 
-Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic, mature.
+Bookstore, with a little Classical glazed oil; From the illustration; Image-led layout, medium density; overall nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 

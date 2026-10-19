@@ -2,15 +2,14 @@
 
 ## Direction
 
-Early childhood, with a little Naive doodle; Drenched; Rounded; Image-led layout, medium density; Pixel; overall sweet, light.
+Early childhood, with a little Toy bricks; Drenched; Old-style serif; Image-led layout, medium density; Sharp; overall light, sweet.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Sweet** (-1.42): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
-- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Childlike** (+1.17): Bright, cheerful light and clear primary or candy colours, with soft shadows. Shadows are soft and short, never dramatic. Big simple shapes, rounded forms, generous scale. Objects can have faces; details stay few. Interactive elements can wobble or bounce slightly.
+- **Light** (+1.25): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Sweet** (-1.08): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
 
 ## Imagery and illustration
 
@@ -28,9 +27,9 @@ Image prompt template (replace {subject}):
 
 `Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
 
-### Accent style: Naive doodle
+### Accent style: Toy bricks
 
-Borrow only this from the accent style: Borrow only a few hand-drawn squiggles or stars near headings.
+Borrow only this from the accent style: Borrow only one brick-built shape or a row of studs as a border.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -89,18 +88,18 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Rounded.** Use Fredoka for headings and Nunito for text, with ZCOOL KuaiLe for playful Chinese headings and Source Han Sans for body. Rounded type pairs naturally with pill buttons, soft corners and bright colours. Keep weights medium to bold for headings. Avoid: Rounded type in serious legal or financial contexts, very thin weights, mixing with sharp geometric display faces.
+**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
 
-- Display: Fredoka
-- Body: Nunito
-- Chinese pairing: ZCOOL KuaiLe / Source Han Sans SC
+- Display: Newsreader
+- Body: Literata
+- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
 A little of Retro display may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.4):
+Type scale (base 16 px, ratio 1.367):
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -108,13 +107,13 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
+**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -138,9 +137,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Simple words, short sentences, warmth and a little humour. Speak plainly, never condescend.
+- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
 
 ## Baseline rules
 
@@ -227,6 +225,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards

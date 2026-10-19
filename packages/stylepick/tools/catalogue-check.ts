@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
-import { LANGS } from '../src/core/i18n';
+import { AUTHORED_PROMPT_LANGS as LANGS } from '../src/core/i18n';
 import { checkFragment, parseFragment, FRAGMENT_ROOT } from './lib/fragments';
 import { ROOT, readJson } from './lib/data';
 
@@ -42,11 +42,12 @@ const warn = (w: string, m: string) => warns.push(`${w}: ${m}`);
 const existing = readJson<Style[]>('data/design/styles.json');
 const byId = new Map(existing.map((s) => [s.id, s]));
 const families = readJson<{ id: string }[]>('data/design/families.json').map((f) => f.id);
-const axes = readJson<{ axes: { id: string; poles: { value: number; zh: string }[] }[] }>(
+const axes = readJson<{ axes: { id: string; poles: { value: number; en: string }[] }[] }>(
 	'data/design/temperament.json'
 ).axes;
 const poleLabel = new Map<string, [string, number]>();
-for (const a of axes) for (const p of a.poles) poleLabel.set(p.zh, [a.id, Math.sign(p.value)]);
+for (const a of axes)
+	for (const p of a.poles) poleLabel.set(`${a.id}-${p.en}`, [a.id, Math.sign(p.value)]);
 const iso = new Set(iso31661.map((c) => c.alpha2));
 const lists: Record<string, Set<string>> = {};
 for (const l of ['art-movements', 'literary-movements', 'professions'])

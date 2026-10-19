@@ -2,12 +2,12 @@
 name: "Memphis"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#879372"
-  secondary: "#9586A7"
-  ground: "#F4F9EE"
-  panel: "#E6ECDD"
-  text: "#171D0D"
-  text-secondary: "#666C5D"
+  primary: "#413450"
+  secondary: "#2B3022"
+  ground: "#879372"
+  panel: "#788464"
+  text: "#14180E"
+  text-secondary: "#24271F"
 typography:
   display:
     fontFamily: "Sora, sans-serif"
@@ -47,10 +47,10 @@ This design system was chosen by the user with the byeskills visual taste test. 
 
 ## Colors
 
-- **Primary** (#879372): main accent.
-- **Secondary** (#9586A7): second accent.
-- **Ground** (#F4F9EE) and **Panel** (#E6ECDD): surfaces. **Text** (#171D0D), **Secondary text** (#666C5D).
-- Dark mode: ground #12150C, text #E9EDE2, primary #929E7D.
+- **Primary** (#413450): main accent.
+- **Secondary** (#2B3022): second accent.
+- **Ground** (#879372) and **Panel** (#788464): surfaces. **Text** (#14180E), **Secondary text** (#24271F).
+- Dark mode: ground #12150C, text #E9EDE2, primary #9F91B2.
 
 ## Typography
 
