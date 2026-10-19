@@ -75,3 +75,10 @@ upstream internal names, layout features and hinting are retained. Source hashes
 and reproduction are in ASSET-MODIFICATIONS.md. The complete OFL.txt is beside
 each family in packages/fonts/hosted/xiaolaisc and xiaolaimonosc, and is included
 in the generated web third-party notices.
+
+byeskills
+
+packages/stylepick (the style catalogue, its prompt fragments and keywords, and the
+design core) comes from byeskills (https://byeskills.com), by the same author as
+GladOffice, imported with its history. Its licences and the notices of the sources
+it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.

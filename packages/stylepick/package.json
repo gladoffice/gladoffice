@@ -1,0 +1,26 @@
+{
+  "name": "@gladoffice/stylepick",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Visual styles for every document and template: the style catalogue, taxonomy, item libraries and the pure style engine",
+  "exports": {
+    ".": "./src/core/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate": "bun tools/validate.ts"
+  },
+  "dependencies": {
+    "iso-3166": "^4.4.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

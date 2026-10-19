@@ -1,0 +1,10 @@
+Copyright (c) 2026 Tom Chen and GladOffice contributors
+
+Licensed under the Apache License, Version 2.0 (LICENSE-APACHE at the root of the GladOffice repository).
+
+Exceptions and other licences
+
+data/bans.json and ai/prompts/<lang>/base/*.md are adapted from pbakaus/impeccable
+(Apache-2.0) and leonxlnx/taste-skill (MIT) and are distributed under Apache-2.0;
+see NOTICE. Pictures referenced in stimuli/manifest.json are CC0-1.0 and are not
+part of this repository.
