@@ -1198,7 +1198,12 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     languages, not only its category or style. Every style of the style vocabulary is a
     concept too, and the gallery's style menu puts a style's name into the search box
     (template-semantics.md, Styles). `scripts/build-lexicon.mjs` fails when a language
-    covers less than 95 % of the concepts or of the styles.
+    covers less than 95 % of the concepts or of the styles. The lexicon comes one
+    language at a time (`searchCatalog`): the UI language's, those of the query's writing
+    systems, and every Latin-script language once a Latin word matches nothing, so a
+    word typed in another language than the UI's is still found. Acceptance: `loads
+the shards of the query's writing system`, `a Latin word that matches nothing loads
+the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - The catalogue derives search words from each template's pictures, by the kind the
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames

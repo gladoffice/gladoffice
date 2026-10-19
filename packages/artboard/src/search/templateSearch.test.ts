@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   buildTemplateSearch,
@@ -254,5 +255,35 @@ describe('natural-language queries', () => {
   it('does not prefix-match one- or two-letter words', () => {
     expect(s.search('cr')).toEqual([]) // would prefix-match "Crumb"
     expect(s.search('cru')).toEqual(['bakery'])
+  })
+})
+
+describe('query expansion', () => {
+  it('a word for a concept and a narrower one keeps the general concept first', () => {
+    const tpl = (id: string, tags: string[]) => ({
+      id,
+      name: id,
+      category: 'poster',
+      tags,
+      width: 1,
+      height: 1,
+      palette: [],
+    })
+    const s = buildTemplateSearch(
+      [
+        tpl('vase', ['porcelain']),
+        tpl('plate', ['blue', 'white', 'porcelain', 'and']),
+        tpl('mug', ['blue', 'white']),
+      ],
+      {
+        lexicon: {
+          porcelain: ['เครื่องลายคราม'],
+          'blue-and-white porcelain': ['เครื่องลายคราม'],
+        },
+      },
+    )
+    const hits = s.search('เครื่องลายคราม')
+    expect(hits.slice(0, 2).sort()).toEqual(['plate', 'vase'])
+    expect(hits).not.toContain('mug')
   })
 })

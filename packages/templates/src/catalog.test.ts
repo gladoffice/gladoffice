@@ -19,7 +19,9 @@ describe('category catalogue', () => {
       expect(Object.keys(search)).toEqual(['extras'])
       ids.push(...metas.map((m) => m.id))
     }
-    expect(Object.keys(json('./search/lexicon.json')).length).toBeGreaterThan(1000)
+    // one lexicon shard per language, each with most concepts
+    for (const lang of json('./lexicon-langs.json') as string[])
+      expect(Object.keys(json(`./search/lexicon.${lang}.json`)).length, lang).toBeGreaterThan(1000)
     expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
     // names files: a reader language of a category, naming only its templates
     for (const file of readdirSync(new URL('./catalog/', import.meta.url))) {
@@ -48,8 +50,10 @@ describe('category catalogue', () => {
     for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
       expect(bytes(`./catalog/${file}`), file).toBeLessThan(256 * 1024)
     for (const file of readdirSync(new URL('./search/', import.meta.url)))
-      if (file !== 'lexicon.json') expect(bytes(`./search/${file}`), file).toBeLessThan(1024 * 1024)
-    expect(bytes('./search/lexicon.json')).toBeLessThan(512 * 1024)
+      expect(bytes(`./search/${file}`), file).toBeLessThan(
+        // a reader fetches the shard of each language they type in
+        file.startsWith('lexicon.') ? 128 * 1024 : 1024 * 1024,
+      )
   })
 })
 

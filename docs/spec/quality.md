@@ -112,13 +112,19 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   candidates now total 77.8 KiB. Opening Poster adds 22.2 KiB of metadata; searching
   that category adds 273.0 KiB, including its lexicon. The largest category,
   Presentation, is 49.2 KiB of metadata and 380.0 KiB of search data. These are JSON
-  bytes compressed at Brotli quality 11. Since 2026-10-19 every category shares one
-  lexicon, `search/lexicon.json`, below 512 KiB and fetched once: the 31 per-category
-  copies had summed to 5,400 KiB for a 364.7 KiB union. With 5,718 templates the
-  search files total 1,858.5 KiB with that lexicon (were 6,893 KiB), Poster's own search
-  file is 50.2 KiB and Presentation's 286.6 KiB. Acceptance: `category files cover
-every template without duplicate metadata`, `catalogue payloads stay within their
-Brotli budgets`. All-category browsing/searching explicitly
+  bytes compressed at Brotli quality 11. Since 2026-10-19 the categories share the
+  lexicon instead of each carrying the concepts it uses (the 31 copies had summed to
+  5,400 KiB for a 364.7 KiB union), and it comes in one shard per language,
+  `search/lexicon.<lang>.json`, each below 128 KiB: after the lexicon grew to 4,791 tag
+  concepts and the 1,108 styles (2026-10-19, Sol 6.1), one file would have been
+  1,429 KiB. A search loads the shard of the UI language (none for English, whose
+  concepts are the keys), those of the writing systems a query uses (Han and kana: the
+  Chinese, Japanese and Korean shards), and, when a Latin word matches nothing, the
+  Latin-script ones. Concepts no template can match are left out. With 5,718 templates
+  the 26 shards are 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
+  KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `category
+files cover every template without duplicate metadata`, `catalogue payloads stay within
+their Brotli budgets`, `loads the shards of the query's writing system`. All-category browsing/searching explicitly
   requests every category in scope; it is not part of Home's initial data load.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert

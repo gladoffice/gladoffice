@@ -3,9 +3,8 @@
   import { Search } from 'lucide'
   import type { TemplateMeta } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
-  import type { TemplateSearch } from '../../search/templateSearch'
-  import { getCatalogSearch, loadCatalog } from '../../gallery/catalogSearch'
+  import { locale, t } from '../../i18n'
+  import { loadCatalog, searchCatalog } from '../../gallery/catalogSearch'
   import { sameAspect } from '../../utils/lang'
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
@@ -42,21 +41,11 @@
   // Web & App: websites or app screens, the open document's own kind first
   let webCategory = $state<string | null>(null)
 
-  let engine = $state.raw<TemplateSearch | null>(null)
   let loading = $state(true)
   let failed = $state(false)
   let retry = $state(0)
-  const wantsSearch = $derived(!!query.trim())
   $effect(() => {
-    const scope =
-      kind === 'deck'
-        ? ['presentation']
-        : web
-          ? [webShown]
-          : category === 'all'
-            ? categories
-            : [category]
-    const search = wantsSearch
+    const inScope = scope
     void retry
     if (!library) {
       loading = false
@@ -65,21 +54,47 @@
     let alive = true
     loading = true
     failed = false
-    engine = null
-    void Promise.all([
-      loadCatalog(library, scope),
-      search ? getCatalogSearch(library, scope) : null,
-    ])
-      .then(([metas, built]) => {
+    void loadCatalog(library, inScope)
+      .then((metas) => {
         if (!alive) return
         templates = metas
-        engine = built
         loading = false
       })
       .catch(() => {
         if (!alive) return
         failed = true
         loading = false
+      })
+    return () => {
+      alive = false
+    }
+  })
+
+  // ranked ids for the query, once the search data and lexicon shards it needs are in
+  let hits = $state.raw<string[] | null>(null)
+  let pending = $state(false)
+  $effect(() => {
+    const q = query.trim()
+    const lang = locale.current
+    const inScope = scope
+    void retry
+    hits = null
+    if (!q || !library) {
+      pending = false
+      return
+    }
+    let alive = true
+    pending = true
+    void searchCatalog(library, q, lang, inScope)
+      .then((ids) => {
+        if (!alive) return
+        hits = ids
+        pending = false
+      })
+      .catch(() => {
+        if (!alive) return
+        failed = true
+        pending = false
       })
     return () => {
       alive = false
@@ -99,14 +114,23 @@
       .filter(({ count }) => count > 0),
   )
   const webShown = $derived(webCategory ?? (kind === 'app' ? 'mobile-app' : 'website'))
+  const scope = $derived(
+    kind === 'deck'
+      ? ['presentation']
+      : web
+        ? [webShown]
+        : category === 'all'
+          ? categories
+          : [category],
+  )
 
   const filtered = $derived.by(() => {
     const q = query.trim()
     let list = templates
-    if (q && engine) {
+    if (q) {
+      if (!hits) return []
       const byId = new Map(templates.map((meta) => [meta.id, meta]))
-      list = engine
-        .search(q)
+      list = hits
         .map((id) => byId.get(id))
         .filter((meta): meta is TemplateMeta => meta !== undefined)
     }
@@ -209,7 +233,7 @@
           onclick={() => retry++}>{t('Search')}</button
         >
       </div>
-    {:else if loading}
+    {:else if loading || pending}
       <p class="px-6 py-4 text-xs text-ink-400">{t('Searching…')}</p>
     {:else if filtered.length === 0}
       <div class="px-6 py-10 text-center text-xs text-ink-400">

@@ -55,25 +55,29 @@ it('loads category metadata and search data from the configured template files',
         JSON.stringify(
           url.pathname.includes('/catalog/')
             ? [{ id: 'category-fixture', category: 'fixture' }]
-            : url.pathname.endsWith('/lexicon.json')
-              ? { poster: ['affiche'] }
-              : { extras: { 'category-fixture': { x: 'Search me' } } },
+            : { extras: { 'category-fixture': { x: 'Search me' } } },
         ),
       ),
   )
   vi.stubGlobal('fetch', fetch)
   expect((await loadCategory('fixture'))[0]?.id).toBe('category-fixture')
-  const resources = await loadSearchResources('fixture')
-  expect(resources.extras?.['category-fixture']?.x).toBe('Search me')
-  expect(resources.lexicon).toEqual({ poster: ['affiche'] })
-  // a second category shares the lexicon: only its own search file is fetched
-  expect((await loadSearchResources('fixture-two')).lexicon).toBe(resources.lexicon)
+  expect((await loadSearchResources('fixture')).extras?.['category-fixture']?.x).toBe('Search me')
+  // the lexicon is not part of a category's search data: it comes per language
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
     `${site}catalog/fixture.json`,
     `${site}search/fixture.json`,
-    `${site}search/lexicon.json`,
-    `${site}search/fixture-two.json`,
   ])
+})
+
+it('a lexicon shard is fetched once per language, none for English', async () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  const { loadLexicon } = await import('./index')
+  const fetch = vi.fn(async (_url: URL) => new Response('{"poster":["ポスター"]}'))
+  vi.stubGlobal('fetch', fetch)
+  expect(await loadLexicon('ja')).toEqual({ poster: ['ポスター'] })
+  await loadLexicon('ja')
+  expect(await loadLexicon('en')).toEqual({})
+  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}search/lexicon.ja.json`])
 })
 
 it('style names come in the reader language, English where it has none', async () => {
@@ -107,7 +111,7 @@ it('retries a category file after a failed request', async () => {
 it("names in a reader language come from the category's names file", async () => {
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
   const { loadNames } = await import('./index')
-  const fetch = vi.fn(async () => new Response('{"poster-x":"Cartel"}'))
+  const fetch = vi.fn(async (_url: URL) => new Response('{"poster-x":"Cartel"}'))
   vi.stubGlobal('fetch', fetch)
   expect(await loadNames('poster', 'es')).toEqual({ 'poster-x': 'Cartel' })
   // French names are in the metadata: nothing to fetch

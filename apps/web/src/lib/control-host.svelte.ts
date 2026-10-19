@@ -139,13 +139,14 @@ export function createWorkspaceControlHost(): WorkspaceControlHost {
       })
     },
     async templates(query, limit) {
-      const [{ templateLibrary }, { getCatalogSearch, loadCatalog, localized }] = await Promise.all(
-        [import('@gladoffice/templates'), import('@gladoffice/artboard/template-search')],
-      )
+      const [{ templateLibrary }, { searchCatalog, loadCatalog, localized }] = await Promise.all([
+        import('@gladoffice/templates'),
+        import('@gladoffice/artboard/template-search'),
+      ])
       // Home's template search (names, descriptions, tags and categories in every
       // language); without a query, the catalog's own order
       const ids = query
-        ? (await getCatalogSearch(templateLibrary)).search(query).slice(0, limit)
+        ? (await searchCatalog(templateLibrary, query, currentLang())).slice(0, limit)
         : templateLibrary.index.slice(0, limit).map((meta) => meta.id)
       const categories = [
         ...new Set(

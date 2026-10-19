@@ -21,6 +21,8 @@ export const DECK_PAGE_ROLES: string[]
 export const SITE_PAGE_ROLES: string[]
 export const APP_PAGE_ROLES: string[]
 export const SECTION_KINDS: string[]
+/** Element ids that occur more than once among `elements` and their groups' children. */
+export function repeatedIds(elements: unknown[]): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]

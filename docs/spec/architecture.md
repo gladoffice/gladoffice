@@ -394,7 +394,8 @@ the build check`), and when a build without the variable has no `dist/templates/
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
     `search/<category>.json`, and the multilingual lexicon, the same for every category,
-    in `search/lexicon.json`, fetched once with the first search; the style menu's names
+    in one shard per language, `search/lexicon.<lang>.json`, each fetched once when a
+    search needs that language (quality.md, Template catalogue); the style menu's names
     in `search/styles.<lang>.json`, fetched when it first opens. All are served alongside
     templates in either build mode and cached by the template service worker on use.
     Home reads no category catalogue or search data until the user browses or searches.

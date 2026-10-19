@@ -6,7 +6,6 @@
   import { inView } from '@gladoffice/ui/in-view'
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
-  import type { TemplateSearch } from '../search/templateSearch'
   import { rankByLanguage } from '../utils/lang'
   import {
     DEFAULT_TEMPLATE_VIEW,
@@ -14,7 +13,7 @@
     filterByFacets,
     type TemplateView,
   } from './facets'
-  import { getCatalogSearch, loadCatalog } from './catalogSearch'
+  import { loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
   import StyleMenu from './StyleMenu.svelte'
   import { withSearchTerm } from './styles'
@@ -69,33 +68,25 @@
   let choices = $state<Record<string, string>>({})
   const choice = (id: string) => choices[id] ?? TEMPLATE_FACETS[id]?.filter?.any ?? ''
 
-  let engine = $state.raw<TemplateSearch | null>(null)
-  const wantsSearch = $derived(!!query.trim())
-  let searching = $state(true)
+  let loading = $state(true)
   let failed = $state(false)
   let retry = $state(0)
   $effect(() => {
     const scope = category ? [category] : undefined
-    const search = wantsSearch
     void retry
     let alive = true
-    searching = true
+    loading = true
     failed = false
-    engine = null
-    void Promise.all([
-      loadCatalog(library, scope),
-      search ? getCatalogSearch(library, scope) : null,
-    ])
-      .then(([metas, built]) => {
+    void loadCatalog(library, scope)
+      .then((metas) => {
         if (!alive) return
         index = metas
-        engine = built
-        searching = false
+        loading = false
       })
       .catch(() => {
         if (!alive) return
         failed = true
-        searching = false
+        loading = false
         index = []
       })
     return () => {
@@ -103,15 +94,44 @@
     }
   })
 
+  // ranked ids for the query, once the search data and lexicon shards it needs are in
+  let hits = $state.raw<string[] | null>(null)
+  let pending = $state(false)
+  $effect(() => {
+    const q = query.trim()
+    const scope = category ? [category] : undefined
+    const lang = locale.current
+    void retry
+    hits = null
+    if (!q) {
+      pending = false
+      return
+    }
+    let alive = true
+    pending = true
+    void searchCatalog(library, q, lang, scope)
+      .then((ids) => {
+        if (!alive) return
+        hits = ids
+        pending = false
+      })
+      .catch(() => {
+        if (!alive) return
+        failed = true
+        pending = false
+      })
+    return () => {
+      alive = false
+    }
+  })
+  const searching = $derived(loading || pending)
+
   const results = $derived.by(() => {
     let list: TemplateMeta[] = index
     if (query.trim()) {
-      // show nothing until the search engine is ready
-      if (!engine) return []
-      list = engine
-        .search(query)
-        .map((id) => byId.get(id))
-        .filter((meta): meta is TemplateMeta => !!meta)
+      // show nothing until the search is done
+      if (!hits) return []
+      list = hits.map((id) => byId.get(id)).filter((meta): meta is TemplateMeta => !!meta)
     }
     if (category) list = list.filter((meta) => meta.category === category)
     list = filterByFacets(list, Object.fromEntries(filters.map(({ id }) => [id, choice(id)])))

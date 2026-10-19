@@ -56,6 +56,17 @@ function libraryDir(): string {
 }
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
+
+/** concept → its words in every language, from the per-language shards */
+function mergedLexicon(src: string): Record<string, string[]> {
+  const merged: Record<string, string[]> = {}
+  for (const lang of readJson<string[]>(join(src, 'lexicon-langs.json')))
+    for (const [concept, terms] of Object.entries(
+      readJson<Record<string, string[]>>(join(src, 'search', `lexicon.${lang}.json`)),
+    ))
+      merged[concept] = [...(merged[concept] ?? []), ...terms]
+  return merged
+}
 let catalogue: TemplateCatalog | undefined
 
 function library(): TemplateCatalog {
@@ -67,8 +78,8 @@ function library(): TemplateCatalog {
       loadCategory: async (category) => readJson(join(src, 'catalog', `${category}.json`)),
       loadSearchResources: async (category) => ({
         ...readJson<object>(join(src, 'search', `${category}.json`)),
-        // one lexicon for every category (docs/spec/architecture.md, Templates)
-        lexicon: (lexicon ??= readJson(join(src, 'search', 'lexicon.json'))),
+        // every language's lexicon shard, merged once (docs/spec/architecture.md, Templates)
+        lexicon: (lexicon ??= mergedLexicon(src)),
         categoryTerms: CATEGORY_SYNONYMS,
       }),
     }

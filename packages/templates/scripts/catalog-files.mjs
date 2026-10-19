@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Build tools and the CLI read category metadata without a monolithic catalogue. */
@@ -90,8 +90,30 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
       if (pick) shelf.set(pick.id, pick)
     }
   }
-  // one lexicon for every category: searching a second category downloads nothing new
-  write('search/lexicon.json', lexicon)
+  // The lexicon, one shard per language for every category (`search/lexicon.<lang>.json`),
+  // keeps only concepts whose English words all occur in the catalogue: a concept no
+  // template can match (a style nobody uses yet) only costs bytes.
+  const text = JSON.stringify([metas, extras])
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+  const known = new Map()
+  const matches = (concept) => {
+    if (!known.has(concept))
+      known.set(
+        concept,
+        concept.split(/[\s-]+/).every((word) => text.includes(word)),
+      )
+    return known.get(concept)
+  }
+  for (const file of readdirSync(join(root, 'src/search')))
+    if (/^lexicon(\..+)?\.json$/.test(file)) rmSync(join(root, 'src/search', file))
+  for (const [lang, shard] of Object.entries(lexicon))
+    write(
+      `search/lexicon.${lang}.json`,
+      Object.fromEntries(Object.entries(shard).filter(([concept]) => matches(concept))),
+    )
+  write('lexicon-langs.json', Object.keys(lexicon).sort())
   write(
     'shelf.json',
     metas

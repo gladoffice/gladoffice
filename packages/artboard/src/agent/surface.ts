@@ -9,7 +9,8 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import type { TemplateLibrary } from '../components/config'
 import { resolveKind } from '../export/html/kind'
-import { getCatalogSearch, loadCatalog, catalogCategories } from '../gallery/catalogSearch'
+import { catalogCategories, loadCatalog, searchCatalog } from '../gallery/catalogSearch'
+import { locale } from '../i18n'
 import { fetchTemplate } from '../gallery/templateCache'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
@@ -159,7 +160,7 @@ export function createArtboardAgentSurface(
   }
   const loadTemplate = (id: string) => fetchTemplate(id, '', library!.load)
   const search = async (query: string, scope: string[]) =>
-    query ? (await getCatalogSearch(library!, scope)).search(query) : null
+    query ? await searchCatalog(library!, query, locale.current, scope) : null
   const scopeFor = (category?: string, kind?: DocKind) =>
     catalogCategories(library!).filter(
       (c) => (!category || c === category) && (!kind || docKindFor(c) === kind),

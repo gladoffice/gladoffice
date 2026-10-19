@@ -5,6 +5,7 @@ import type { SearchResources, Template, TemplateLibrary, TemplateMeta } from '@
 import metas from './index.json'
 import featured from './featured.json'
 import shelf from './shelf.json'
+import lexiconLangs from './lexicon-langs.json'
 import { resolveAssetRefs } from './assets'
 import {
   applyTranslation,
@@ -145,35 +146,41 @@ export function loadNames(category: string, lang: string): Promise<Record<string
   return pending
 }
 
-let lexicon: Promise<Record<string, string[]>> | undefined
+/** Languages with a search lexicon shard (`search/lexicon.<lang>.json`). */
+export const LEXICON_LANGS: string[] = lexiconLangs
 
-/** The multilingual lexicon all categories share, fetched once. */
-function loadLexicon(): Promise<Record<string, string[]>> {
-  if (!lexicon) {
-    const pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
-      ? readCategoryFile<Record<string, string[]>>('search/lexicon.json')
-      : import('./catalog-bundled').then((m) => m.lexicon())
+const lexicons = new Map<string, Promise<Record<string, string[]>>>()
+
+/**
+ * One language's search lexicon (concept → its words in that language), shared by
+ * every category and fetched once; `{}` for a language without one (English is the
+ * concepts themselves).
+ */
+export function loadLexicon(lang: string): Promise<Record<string, string[]>> {
+  if (!LEXICON_LANGS.includes(lang)) return Promise.resolve({})
+  let pending = lexicons.get(lang)
+  if (!pending) {
+    pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? readCategoryFile<Record<string, string[]>>(`search/lexicon.${lang}.json`)
+      : import('./catalog-bundled').then((m) => m.lexicon(lang))
+    lexicons.set(lang, pending)
     // a failed fetch must not stick: the next search tries again
-    void pending.catch(() => {
-      if (lexicon === pending) lexicon = undefined
-    })
-    lexicon = pending
+    void pending.catch(() => lexicons.delete(lang))
   }
-  return lexicon
+  return pending
 }
 
 export function loadSearchResources(category: string): Promise<SearchResources> {
   let pending = searches.get(category)
   if (!pending) {
+    // the lexicon comes per language, as the search needs it (loadLexicon)
     pending = Promise.all([
       import.meta.env.GLADOFFICE_TEMPLATES_URL
         ? readCategoryFile<SearchResources>(`search/${category}.json`)
         : import('./catalog-bundled').then((m) => m.search(category)),
-      loadLexicon(),
       import('./category-synonyms'),
-    ]).then(([resources, lexicon, { CATEGORY_SYNONYMS }]) => ({
+    ]).then(([resources, { CATEGORY_SYNONYMS }]) => ({
       ...resources,
-      lexicon,
       categoryTerms: CATEGORY_SYNONYMS,
     }))
     searches.set(category, pending)
@@ -222,4 +229,6 @@ export const templateLibrary: TemplateLibrary = {
   loadSearchResources,
   loadStyleNames,
   loadNames,
+  lexiconLangs: LEXICON_LANGS,
+  loadLexicon,
 }

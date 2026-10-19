@@ -21,9 +21,11 @@ it('CLI category search reads only its category files', async () => {
     .mock.calls.map(([path]) => String(path).replaceAll('\\', '/'))
     .filter((path) => /\/src\/(catalog|search)\//.test(path))
   expect(files.length).toBeGreaterThan(0)
-  // its own category files, and the lexicon every category shares
+  // its own category files, and the lexicon shards every category shares
   expect(
-    files.every((path) => path.endsWith('/poster.json') || path.endsWith('/search/lexicon.json')),
+    files.every(
+      (path) => path.endsWith('/poster.json') || /\/search\/lexicon\.[\w-]+\.json$/.test(path),
+    ),
   ).toBe(true)
 })
 

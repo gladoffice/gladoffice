@@ -138,8 +138,10 @@ function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
 type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[] }
 
 /** folded term → the English concepts it stands for (a concept maps to itself) */
-function buildReverse(lexicon: Record<string, string[]>): Map<string, string[]> {
-  const rev = new Map<string, string[]>()
+function buildReverse(
+  lexicon: Record<string, string[]>,
+  rev = new Map<string, string[]>(),
+): Map<string, string[]> {
   const add = (term: string, concept: string) => {
     const key = foldDiacritics(term.toLowerCase().trim())
     if (!key) return
@@ -175,9 +177,27 @@ const QUERY_STOPWORDS = new Set(
 const MAX_PHRASE_WORDS = 4
 const MAX_CJK_WORD = 8
 
+const conceptWords = (concept: string) => concept.split(/[\s-]+/).filter(Boolean)
+
+/**
+ * The concepts a term stands for, without those that only narrow another one: a word
+ * for porcelain is also a word for blue-and-white porcelain, but every template of the
+ * narrower concept already matches the general one, which must not lose its rank.
+ */
+function broadest(concepts: string[]): string[] {
+  return concepts.filter((c) => {
+    const words = conceptWords(c)
+    return !concepts.some((other) => {
+      if (other === c) return false
+      const inner = conceptWords(other)
+      return inner.length < words.length && inner.every((w) => words.includes(w))
+    })
+  })
+}
+
 /** one query position: the typed text OR any concept it stands for */
 function slot(text: string, concepts: string[]): Query {
-  const alts = [text, ...concepts.filter((c) => c !== text)]
+  const alts = [text, ...broadest(concepts).filter((c) => c !== text)]
   // each alternative is its own AND node: a string's terms are combined with the
   // enclosing operator, and CJK text tokenizes into many unigrams/bigrams
   return { combineWith: 'OR', queries: alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })) }
@@ -242,6 +262,10 @@ function expandQuery(q: string, rev: Map<string, string[]>): Query[] {
 export interface TemplateSearch {
   /** ranked ids for a free-text query (all locales, fuzzy, prefix, CJK-aware) */
   search: (query: string) => string[]
+  /** add a language's lexicon (concept → terms) to the query expansion */
+  extend: (lexicon: Record<string, string[]>) => void
+  /** the query's words that match no template and no lexicon term */
+  unknownWords: (query: string) => string[]
 }
 
 function createIndex(resources?: SearchResources) {
@@ -280,7 +304,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
     const name = id.replace(/-/g, ' ')
     expansions[name] = [...(expansions[name] ?? []), ...terms]
   }
-  const rev = Object.keys(expansions).length ? buildReverse(expansions) : null
+  let rev = Object.keys(expansions).length ? buildReverse(expansions) : null
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
@@ -294,6 +318,19 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
     )
 
   return {
+    extend: (lexicon) => {
+      rev = buildReverse(lexicon, rev ?? new Map())
+    },
+    unknownWords: (query) =>
+      foldDiacritics(query.toLowerCase())
+        .split(/\s+/)
+        .filter(
+          (word) =>
+            word &&
+            !QUERY_STOPWORDS.has(word) &&
+            !rev?.has(word) &&
+            mini.search(word, { fuzzy: false, prefix: word.length > 2 }).length === 0,
+        ),
     search: (query: string) => {
       const q = query.trim()
       if (!q) return []

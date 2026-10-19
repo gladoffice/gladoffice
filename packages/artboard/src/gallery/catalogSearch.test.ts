@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
-import { getCatalogSearch, loadCatalog } from './catalogSearch'
+import { getCatalogSearch, loadCatalog, searchCatalog } from './catalogSearch'
 const meta: TemplateMeta = {
   id: 'a',
   name: 'Clean resume',
@@ -44,5 +44,50 @@ describe('getCatalogSearch', () => {
     expect((await getCatalogSearch(library, ['resume'])).search('clean')).toEqual(['a'])
     expect(loadCategory.mock.calls.every(([category]) => category === 'resume')).toBe(true)
     expect(loadSearchResources).toHaveBeenCalledExactlyOnceWith('resume')
+  })
+})
+
+describe('searchCatalog', () => {
+  const shards: Record<string, Record<string, string[]>> = {
+    de: { 'clean resume': ['lebenslauf'] },
+    fr: { 'clean resume': ['cv épuré'] },
+    ja: { 'clean resume': ['履歴書'] },
+    zh: { 'clean resume': ['简历'] },
+  }
+  const libraryWith = () => {
+    const loadLexicon = vi.fn(async (lang: string) => shards[lang] ?? {})
+    const library: TemplateLibrary = {
+      index: [meta],
+      loadCategory: async () => [meta],
+      loadSearchResources: async () => ({}),
+      load: vi.fn(),
+      lexiconLangs: ['de', 'fr', 'ja', 'ko', 'zh', 'zh-TW'],
+      loadLexicon,
+    }
+    return { library, loaded: () => loadLexicon.mock.calls.map(([lang]) => lang).sort() }
+  }
+
+  it("loads the UI language's shard, and none for English", async () => {
+    const english = libraryWith()
+    expect(await searchCatalog(english.library, 'resume', 'en')).toEqual(['a'])
+    expect(english.loaded()).toEqual([])
+    const german = libraryWith()
+    expect(await searchCatalog(german.library, 'lebenslauf', 'de')).toEqual(['a'])
+    expect(german.loaded()).toEqual(['de'])
+  })
+
+  it("loads the shards of the query's writing system", async () => {
+    const { library, loaded } = libraryWith()
+    expect(await searchCatalog(library, '履歴書', 'en')).toEqual(['a'])
+    expect(loaded()).toEqual(['ja', 'ko', 'zh', 'zh-TW'])
+    // once per engine
+    await searchCatalog(library, '简历', 'en')
+    expect(loaded()).toEqual(['ja', 'ko', 'zh', 'zh-TW'])
+  })
+
+  it('a Latin word that matches nothing loads the Latin-script shards', async () => {
+    const { library, loaded } = libraryWith()
+    expect(await searchCatalog(library, 'lebenslauf', 'en')).toEqual(['a'])
+    expect(loaded()).toEqual(['de', 'fr'])
   })
 })

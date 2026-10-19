@@ -38,11 +38,24 @@ export interface TemplateLibrary {
    * in the metadata's `i18n`; cards show them once loaded
    */
   loadNames?: (category: string, lang: string) => Promise<Record<string, string>>
+  /** languages with a search lexicon shard */
+  lexiconLangs?: string[]
+  /**
+   * one language's search lexicon (concept → its words), loaded as queries need it
+   * (`searchCatalog`); without it, `loadSearchResources` carries the whole lexicon
+   */
+  loadLexicon?: (lang: string) => Promise<Record<string, string[]>>
 }
 
 export type TemplateCatalog = Pick<
   TemplateLibrary,
-  'index' | 'categories' | 'loadCategory' | 'loadSearchResources' | 'loadNames'
+  | 'index'
+  | 'categories'
+  | 'loadCategory'
+  | 'loadSearchResources'
+  | 'loadNames'
+  | 'lexiconLangs'
+  | 'loadLexicon'
 >
 
 /** Small key-value store the host provides (the uploads library lives here). */

@@ -62,3 +62,56 @@ export function getCatalogSearch(
   }
   return engine
 }
+
+// ── lexicon shards: the languages a query needs ────────────────────────────────
+/** writing systems → the lexicon languages written in them */
+const SCRIPT_LANGS: [RegExp, string[]][] = [
+  [/[぀-ヿ㐀-鿿豈-﫿가-힯ᄀ-ᇿ]/, ['zh', 'zh-TW', 'ja', 'ko']],
+  [/[Ѐ-ӿ]/, ['ru', 'uk']],
+  [/[؀-ۿ]/, ['ar', 'fa']],
+  [/[֐-׿]/, ['he']],
+  [/[ऀ-ॿ]/, ['hi']],
+  [/[ঀ-৿]/, ['bn']],
+  [/[฀-๿]/, ['th']],
+  [/[Ͱ-Ͽ]/, ['el']],
+]
+const LATIN_LANGS = ['cs', 'de', 'es', 'fr', 'id', 'it', 'ms', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']
+const LATIN = /[a-zÀ-ɏ]/i
+
+/** each engine's lexicon languages already added */
+const extended = new WeakMap<TemplateSearch, Set<string>>()
+
+async function addLexicons(library: TemplateCatalog, engine: TemplateSearch, langs: string[]) {
+  let done = extended.get(engine)
+  if (!done) extended.set(engine, (done = new Set()))
+  const wanted = langs.filter((lang) => library.lexiconLangs?.includes(lang) && !done.has(lang))
+  const tables = await Promise.all(wanted.map((lang) => library.loadLexicon!(lang)))
+  wanted.forEach((lang, i) => {
+    if (done.has(lang)) return
+    engine.extend(tables[i]!)
+    done.add(lang)
+  })
+}
+
+/**
+ * Ranked ids for `query` in `categories`, with the lexicon shards it needs: the UI
+ * language's, those of the query's writing systems, and, when a Latin word matches
+ * nothing, every Latin-script language (a word typed in another language than the
+ * UI's). A library without shards (the CLI loads all of them) searches as it is.
+ */
+export async function searchCatalog(
+  library: TemplateCatalog,
+  query: string,
+  lang: string,
+  categories = catalogCategories(library),
+): Promise<string[]> {
+  const engine = await getCatalogSearch(library, categories)
+  if (!library.loadLexicon) return engine.search(query)
+  await addLexicons(library, engine, [
+    lang,
+    ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+  ])
+  if (engine.unknownWords(query).some((word) => LATIN.test(word)))
+    await addLexicons(library, engine, LATIN_LANGS)
+  return engine.search(query)
+}

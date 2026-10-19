@@ -12,8 +12,8 @@ export const category = async (id: string): Promise<TemplateMeta[]> =>
   JSON.parse(await catalogues[`./catalog/${id}.json`]!())
 export const search = async (id: string): Promise<SearchResources> =>
   JSON.parse(await searches[`./search/${id}.json`]!())
-export const lexicon = async (): Promise<Record<string, string[]>> =>
-  JSON.parse(await searches['./search/lexicon.json']!())
+export const lexicon = async (lang: string): Promise<Record<string, string[]>> =>
+  JSON.parse(await searches[`./search/lexicon.${lang}.json`]!())
 export const styleNames = async (lang: string): Promise<Record<string, string>> =>
   JSON.parse((await searches[`./search/styles.${lang}.json`]?.()) ?? '{}')
 /** `<category>.<lang>` names; a category without names in that language has none */

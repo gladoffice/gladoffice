@@ -46,9 +46,13 @@ test('a category gallery searches and opens a template without other categories'
   await openCategory(page)
   expect([...paths]).toEqual(['/catalog/poster.json'])
   await searchPosters(page)
+  // a Chinese query under the English UI: the shards of the Han-script languages
   expect([...paths].sort()).toEqual([
     '/catalog/poster.json',
-    '/search/lexicon.json',
+    '/search/lexicon.ja.json',
+    '/search/lexicon.ko.json',
+    '/search/lexicon.zh-TW.json',
+    '/search/lexicon.zh.json',
     '/search/poster.json',
   ])
   await gallery(page).getByTestId('template-card').first().click()
@@ -95,7 +99,7 @@ test('editor template panels load only their category scope', async ({ page }) =
   expect([...paths].sort()).toEqual([
     '/catalog/mobile-app.json',
     '/catalog/website.json',
-    '/search/lexicon.json',
+    // an English word under the English UI needs no lexicon shard
     '/search/mobile-app.json',
   ])
   await frame.locator('button.group[title]').first().click()
@@ -149,7 +153,7 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
           return (
             paths.some((p) => p.endsWith('/catalog/poster.json')) &&
             paths.some((p) => p.endsWith('/search/poster.json')) &&
-            paths.some((p) => p.endsWith('/search/lexicon.json'))
+            paths.some((p) => p.endsWith('/search/lexicon.zh.json'))
           )
         }),
       )
@@ -213,10 +217,17 @@ for (const kind of ['slides', 'design'] as const) {
     const tile = frame.locator('button.group[title]').first()
     await expect(tile).toBeVisible()
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
-    expect(searchPaths).toEqual([
-      '/search/lexicon.json',
-      `/search/${kind === 'slides' ? 'presentation' : 'poster'}.json`,
-    ])
+    expect(searchPaths).toEqual(
+      kind === 'slides'
+        ? ['/search/presentation.json']
+        : [
+            '/search/lexicon.ja.json',
+            '/search/lexicon.ko.json',
+            '/search/lexicon.zh-TW.json',
+            '/search/lexicon.zh.json',
+            '/search/poster.json',
+          ],
+    )
     if (kind === 'slides')
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([
         '/catalog/presentation.json',

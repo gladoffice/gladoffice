@@ -19,10 +19,15 @@ import { readStyleNames, readStyles } from './style-names.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const dir = join(here, '..', 'lexicon')
 const concepts = JSON.parse(readFileSync(join(dir, 'concepts.json'), 'utf8'))
+/**
+ * language → concept → that language's search terms for it. Languages are the UI's
+ * codes (`zh-TW` for the generated Traditional Chinese), one shard each: a reader
+ * downloads the shards of the languages they type in (docs/spec/architecture.md).
+ */
 export function buildLexicon() {
-  const merged = Object.fromEntries(concepts.map((c) => [c, new Set()]))
   const MIN_COVERAGE = 0.95
   let failed = false
+  const out = {}
 
   const tables = Object.fromEntries(
     readdirSync(dir)
@@ -30,21 +35,30 @@ export function buildLexicon() {
       .map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(join(dir, f), 'utf8'))]),
   )
   // both spellings: with the UI overrides (template) and plain OpenCC (monogram)
-  tables['zh-Hant'] = Object.fromEntries(
+  tables['zh-TW'] = Object.fromEntries(
     Object.entries(tables.zh).map(([c, terms]) => [
       c,
       [...new Set(terms.flatMap((t) => [toTraditional(String(t)), s2twp(String(t))]))],
     ]),
   )
+  const add = (lang, concept, terms) => {
+    const shard = (out[lang] ??= {})
+    for (const t of terms) {
+      // a word spelled as in English ("logo" in German) covers the concept; the search
+      // already matches it, so only the other spellings are stored
+      if (t === concept) continue
+      const list = (shard[concept] ??= [])
+      if (!list.includes(t)) list.push(t)
+    }
+  }
+  const clean = (terms) => (terms ?? []).map((t) => String(t).toLowerCase().trim()).filter(Boolean)
 
   for (const [lang, table] of Object.entries(tables).sort(([a], [b]) => (a < b ? -1 : 1))) {
     let covered = 0
     for (const c of concepts) {
-      const terms = (table[c] ?? []).map((t) => String(t).toLowerCase().trim()).filter(Boolean)
-      // a word spelled as in English ("logo" in German) covers the concept; the search
-      // already matches it, so only the other spellings are stored
+      const terms = clean(table[c])
       if (terms.length) covered++
-      for (const t of terms) if (t !== c) merged[c].add(t)
+      add(lang, c, terms)
     }
     const ratio = covered / concepts.length
     console.log(
@@ -58,11 +72,9 @@ export function buildLexicon() {
     if (lang === 'en') continue
     let covered = 0
     for (const style of styles) {
-      const concept = style.en.toLowerCase()
-      const set = (merged[concept] ??= new Set())
-      const terms = (table[style.id] ?? []).map((t) => String(t).toLowerCase().trim())
+      const terms = clean(table[style.id])
       if (terms.length) covered++
-      for (const t of terms) if (t && t !== concept) set.add(t)
+      add(lang, style.en.toLowerCase(), terms)
     }
     const ratio = covered / styles.length
     console.log(
@@ -71,7 +83,6 @@ export function buildLexicon() {
     if (ratio < MIN_COVERAGE) failed = true
   }
 
-  const out = Object.fromEntries(Object.entries(merged).map(([c, set]) => [c, [...set]]))
   if (failed) throw new Error('Search lexicon coverage is below 95%')
   return out
 }
