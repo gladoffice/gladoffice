@@ -338,7 +338,6 @@ export default {
   'Made with {author}': '作成：{author}',
   'Long page': '縦長ページ',
   'Opening…': '開いています…',
-  'Click to edit': 'クリックして編集',
   Categories: 'カテゴリ',
   'All templates': 'すべてのテンプレート',
   'Search by name, tag or style': '名前、タグ、スタイルで検索',

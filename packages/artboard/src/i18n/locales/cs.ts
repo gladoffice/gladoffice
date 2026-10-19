@@ -338,7 +338,6 @@ export default {
   'Made with {author}': 'Vytvořeno pomocí {author}',
   'Long page': 'Dlouhá stránka',
   'Opening…': 'Otevírá se…',
-  'Click to edit': 'Kliknutím upravíte',
   Categories: 'Kategorie',
   'All templates': 'Všechny šablony',
   'Search by name, tag or style': 'Hledat podle názvu, štítku nebo stylu',

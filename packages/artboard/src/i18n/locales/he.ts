@@ -335,7 +335,6 @@ export default {
   'Made with {author}': 'נוצר באמצעות {author}',
   'Long page': 'עמוד ארוך',
   'Opening…': 'פותח…',
-  'Click to edit': 'לחץ לעריכה',
   Categories: 'קטגוריות',
   'All templates': 'כל התבניות',
   'Search by name, tag or style': 'חיפוש לפי שם, תגית או סגנון',

@@ -26,7 +26,7 @@ beforeAll(async () => {
 async function renderGallery(category?: string, view?: { filters: string[]; badges: string[] }) {
   const rendered = render(TemplateGallery, {
     library: templateLibrary,
-    onOpen: vi.fn(),
+    onPreview: vi.fn(),
     category,
     ...(view ? { view } : {}),
   })

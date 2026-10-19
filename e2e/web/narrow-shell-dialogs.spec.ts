@@ -87,7 +87,7 @@ test('Shell phone template gallery and preview keep filters pages and actions re
   await gallery.getByPlaceholder('Search by name, tag or style').fill('Acorn Cloud Storytable')
   await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
   await inspectPhoneDialog(gallery)
-  await clickReachable(gallery.getByRole('button', { name: 'Preview', exact: true }))
+  await clickReachable(gallery.getByTestId('template-card'))
   const preview = gallery.getByRole('dialog')
   await expect(preview.getByRole('button', { name: 'Use this template' })).toBeEnabled()
   await inspectPhoneDialog(preview)

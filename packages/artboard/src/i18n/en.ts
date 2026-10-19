@@ -536,7 +536,6 @@ export const en = {
   'Made with {author}': 'Made with {author}',
   'Long page': 'Long page',
   'Opening…': 'Opening…',
-  'Click to edit': 'Click to edit',
   Categories: 'Categories',
   'All templates': 'All templates',
   'Search by name, tag or style': 'Search by name, tag or style',
