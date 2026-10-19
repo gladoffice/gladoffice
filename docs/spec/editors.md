@@ -1211,9 +1211,20 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"
-    lists flyers and bakery templates alternately, a flyer first.
+    lists flyers and bakery templates alternately, a flyer first. A word naming a style
+    that the searched templates have, in any language, is never the missing word: results
+    in another style would look like matches, so 「蓝色水彩婚礼邀请」 (no watercolor
+    wedding invitation exists) lists watercolor templates only. When nothing keeps the
+    style words and all but one other word, the style words alone are searched. A style
+    no searched template has (the profession styles "Weddings", "Cafe") is no condition:
+    its words stay subject words.
   - Acceptance: `a template's subject is found from every UI language`,
     `keeps the named category when no template matches every word`,
+    `the results missing one word never miss a style word`,
+    `keep the style and drop the category when nothing in it has the style`,
+    `keep only the style words when nothing else matches with them`
+    (`packages/artboard/src/search/templateSearch.test.ts`), `keep the style word`
+    (`packages/templates/src/search.multilingual.test.ts`),
     `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
