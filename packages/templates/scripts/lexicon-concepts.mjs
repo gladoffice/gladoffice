@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
- * Concepts for the multilingual search lexicon: every English tag that at least
- * two catalog templates share (minus category ids and language names, which have
- * their own handling) plus a fixed list of common search intents, so a template's
- * subject can be found from any UI language.
+ * Concepts for the multilingual search lexicon: the English tags that catalog
+ * templates share (minus category ids and language names, which have their own
+ * handling) plus a fixed list of common search intents, so a template's subject can
+ * be found from any UI language. A concept already in lexicon/concepts.json stays
+ * while at least two templates share its tag; a new concept needs at least three,
+ * so one-off pairs of tags do not grow every language's lexicon shard.
  * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
  */
 import { readCatalog } from './catalog-files.mjs'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,6 +50,11 @@ illustrated, photo, no photos`
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
 
+// the current concepts: kept at two templates, new ones need three (see above)
+const conceptsFile = join(root, 'lexicon', 'concepts.json')
+const previous = new Set(
+  existsSync(conceptsFile) ? JSON.parse(readFileSync(conceptsFile, 'utf8')) : [],
+)
 const freq = new Map()
 for (const m of index)
   for (const t of m.tags) {
@@ -56,14 +63,16 @@ for (const m of index)
     freq.set(k, (freq.get(k) ?? 0) + 1)
   }
 const top = [...freq.entries()]
-  .filter(([, n]) => n >= 2)
+  .filter(([k, n]) => n >= (previous.has(k) ? 2 : 3))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([k]) => k)
 const concepts = [...new Set([...top, ...INTENTS])]
 writeFileSync(
-  join(root, 'lexicon', 'concepts.json'),
+  conceptsFile,
   `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`,
 )
+const added = concepts.filter((c) => !previous.has(c)).length
+const dropped = [...previous].filter((c) => !concepts.includes(c)).length
 console.log(
-  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents)`,
+  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents; ${added} new, ${dropped} dropped)`,
 )
