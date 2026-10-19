@@ -16,16 +16,16 @@ byeskills drops its design module once this ships (section 11).
 
 ## 1. Decisions
 
-| Topic            | Decision                                                                                                                                                                                                                                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mechanism        | **Role annotation, values rewritten** (not references resolved at render time). Elements keep literal values, so the renderer, every export and PPTX import stay as they are. Each element carries a style role; the document records its style; applying a style writes the style's values into every element by role. |
-| Layers           | A **style** sets all eleven items at once; **fine-tuning** changes one item. A tuned set can be saved as the user's own style.                                                                                                                                                                                          |
-| Items            | Colour, font pairing, lines and borders, shapes and frames, layout, motion, texture, ornaments, icon style, chart style, photo treatment.                                                                                                                                                                               |
-| Pictures         | Pictures are chosen **only when a document is created**, ranked by how well subject and style match (section 6). Changing style or template later never changes a picture; the user replaces pictures by hand. Generating a picture with the user's own AI is an extra, not the main path.                              |
-| Frames vs photos | Frame shape and border follow the style (they belong to shapes and frames). Colour filters on photos do not, unless the user turns on "Apply the style's colour to photos".                                                                                                                                             |
-| Picker           | Recommendations first, search, "more like this", browse by category and facets, and a short "Not sure?" guide. While editing, every style card previews the user's own current page.                                                                                                                                    |
-| Taxonomy         | One category tree (two levels, each style in exactly one place) plus facets: era, region, temperament, suitable uses, complexity.                                                                                                                                                                                       |
-| Package          | `packages/stylepick` (`@gladoffice/stylepick`): data and pure functions, no editor code. The editor parts live in `packages/artboard`.                                                                                                                                                                                  |
+| Topic            | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Mechanism        | **Role annotation, values rewritten** (not references resolved at render time). Elements keep literal values, so the renderer, every export and PPTX import stay as they are. Content elements take their style role from their existing `role` ([template-semantics.md](template-semantics.md) › Roles); decoration (no `role`) gets a `deco` kind. The document records its style; applying a style writes the style's values into every element by role or deco kind. |
+| Layers           | A **style** sets all eleven items at once; **fine-tuning** changes one item. A tuned set can be saved as the user's own style.                                                                                                                                                                                                                                                                                                                                           |
+| Items            | Colour, font pairing, lines and borders, shapes and frames, layout, motion, texture, ornaments, icon style, chart style, photo treatment.                                                                                                                                                                                                                                                                                                                                |
+| Pictures         | Pictures are chosen **only when a document is created**, ranked by how well subject and style match (section 6). Changing style or template later never changes a picture; the user replaces pictures by hand. Generating a picture with the user's own AI is an extra, not the main path.                                                                                                                                                                               |
+| Frames vs photos | Frame shape and border follow the style (they belong to shapes and frames). Colour filters on photos do not, unless the user turns on "Apply the style's colour to photos".                                                                                                                                                                                                                                                                                              |
+| Picker           | Recommendations first, search, "more like this", browse by category and facets, and a short "Not sure?" guide. While editing, every style card previews the user's own current page.                                                                                                                                                                                                                                                                                     |
+| Taxonomy         | One category tree (two levels, each style in exactly one place) plus facets: era, region, temperament, suitable uses, complexity.                                                                                                                                                                                                                                                                                                                                        |
+| Package          | `packages/stylepick` (`@gladoffice/stylepick`): data and pure functions, no editor code. The editor parts live in `packages/artboard`.                                                                                                                                                                                                                                                                                                                                   |
 
 ## 2. Order of work
 
@@ -36,9 +36,9 @@ Each step gets its own section in this file (or its own spec) and its own plan b
    (`packages/templates/styles/`) is generated from the catalogue.
 2. **Item libraries** (section 4): the options of the eleven items and each style's
    defaults.
-3. **Style roles and the apply engine** (section 5.1–5.5): annotations, custom flags, the
+3. **Style roles and the apply engine** (section 5.1–5.5): the role map, `deco`, custom flags, the
    pure apply function, new line renderers, export fallbacks.
-4. **Template annotation** (section 5.6): style roles on all 5,754 templates.
+4. **Template annotation** (section 5.6): `deco` on the decoration of all 5,754 templates.
 5. **Picker and restyling UI** (section 7).
 6. **Picture library** (section 6): runs in parallel from step 1 on, because producing
    pictures takes longest. Until it lands, templates keep their own pictures, ranked by
@@ -86,7 +86,9 @@ GladOffice-only ids (`gladoffice-styles.json`), the 25 per-language label lists
 (`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19), the 261
 aliases (moved verbatim) and one label override (the current Chinese label of `ukiyo-e`). New styles
 get English names that collide with no existing style name or category id
-(case-insensitively), since search matches on them.
+(case-insensitively), since search matches on them. The category tree never renames the
+English names of existing ids: the template search treats style words as hard, keyed on
+those names.
 
 ## 4. Item libraries
 
@@ -113,13 +115,21 @@ suits, and its PPTX fallback.
 
 - `ArtboardDocument.style`: the style id, the option id of each item (tuned values
   included) and the data version, so older documents keep their values after the catalogue
-  changes.
-- Each element: `styleRole` and `custom` (the list of properties the user set by hand).
+  changes. No `style` means "As designed": the template's own values. A template's
+  `styles` field (descriptive ids for search, template-semantics.md › Styles) is a
+  different thing and never changes when a style is applied.
+- Content elements already carry `role` (template-semantics.md › Roles). Their style role
+  is derived by a fixed map in `packages/stylepick`, for example title, subtitle, eyebrow,
+  heading → heading text; body, list, caption → body text; quote → quote; stat → number;
+  label, stat-label, date, price → label; cta → button; picture, logo → frame; icon → icon;
+  chart, table → chart. No second content annotation is added.
+- Decoration elements (no `role`) get `deco`, one of: ground, accent, card, divider,
+  border, ornament-line, connector, ornament, texture. An element with `deco` is still
+  decoration for keeping content (applying another template replaces it).
+- `custom`: the properties the user set by hand. Only user edits add it; templates never
+  carry it (the validator rejects it).
 
-Style roles (about twenty): text roles (title, subtitle, body, emphasis, quote, number,
-label, button text), fills (ground block, accent block, card), lines (divider, border,
-ornament line, connector), and frame, ornament, icon, chart, texture. Elements without a
-style role are never changed by a style.
+Elements with neither `role` nor `deco` are never changed by a style.
 
 ### 5.2 Custom properties
 
@@ -131,7 +141,7 @@ the element's other properties. "Reset to style" clears `custom` for the selecti
 `applyStyle(doc, style, options) → doc` in `packages/stylepick`, pure and deterministic,
 one undo step in the editor:
 
-1. Write colour, font, line, shape, icon and chart values by style role.
+1. Write colour, font, line, shape, icon and chart values by style role and deco kind.
 2. Ornaments: replace each ornament with the piece of the same kind from the new style's
    set, in the same box; hide it when the set has no such kind.
 3. Texture: set the page ground texture.
@@ -141,26 +151,41 @@ one undo step in the editor:
    (`packages/artboard/src/keep/fit.ts`).
 6. Pictures keep their source. Frames take the new mask and border; photo filters change
    only with the option above.
+7. Decks: the colour and font items are also written to `doc.theme` (colour roles to the
+   theme slots dk1, lt1, dk2, lt2, accent1–6, hyperlink; heading and body fonts to the
+   major and minor fonts), so PPTX export carries a real theme
+   (`packages/pptx-artboard/src/theme.ts`). The existing Themes (editors.md › Themes) and
+   Design's Recolor become presets on this path (a colour and font option each), not a
+   second engine; `applyTheme` keeps working for documents without `style`.
 
 ### 5.4 New line kinds
 
 Drawn lines (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon) are generated from
 their parameters with a fixed seed per element, so the same document renders the same
-every time. SVG, PDF, HTML and images draw them as they are; PPTX gets a freeform shape or
-a picture.
+every time. They extend the stroke fields of shapes and lines (`packages/artboard/src/types.ts`,
+`packages/templates/scripts/validate-core.mjs`), the renderer and the PDF, SVG, HTML and
+PPTX exports; SVG, PDF, HTML and images draw them as they are, PPTX gets a freeform shape
+or a picture. TASTE.md §12 and AUTHORING.md › Lines, edges and depth then point to these
+kinds instead of path-drawn workarounds.
 
 ### 5.5 Changing layout
 
 "Change layout" picks from templates whose layout option fits, and reuses keeping content
-(`packages/artboard/src/keep/`), which must also carry over the user's own animations and
-photo filters and crop (it drops them today).
+(`packages/artboard/src/keep/`, template-semantics.md › Keeping content). Today a picture
+keeps its source and crop focus but its zoom (`cropScale`) is reset, and the user's own
+element animations and photo filters and recolour are not carried over. Carrying them over
+is specified in template-semantics.md › Keeping content, with its acceptance tests there.
 
 ### 5.6 Templates, imports and old documents
 
-All 5,754 templates get style roles: a script infers them from element type, size,
-position and content role; a model reviews the uncertain ones; the validator requires them.
-PPTX imports and older documents get roles from the same inference when opened; an element
-the inference is unsure about gets no role and is left alone.
+Step 4 annotates decoration only: every element without `role` in the 5,754 templates
+gets a `deco` kind, inferred by a script from type, size and position and reviewed by a
+model where unsure. The validator rule that requires `deco` on decoration is switched on
+only once every template is annotated, in the same commit that updates AUTHORING.md, the
+template-making instructions and the Dot handoff, because new templates keep arriving.
+PPTX imports and older documents get `role` (existing `tools/infer-roles.mjs` logic) and
+`deco` from the same inference when opened; an element the inference is unsure about gets
+neither and is left alone.
 
 ## 6. Picture library
 
@@ -185,8 +210,9 @@ the inference is unsure about gets no role and is left alone.
   configured by the user it also offers "Generate in this style".
 - **Production**: first the top 300 styles × top 30 subjects (about 9,000 pictures) in
   batches through Dot; popularity from the styles' uses, template usage and Tom's choice;
-  the rest follows in batches. Pictures are hosted on our own domain as an asset pack and
-  never enter git.
+  the rest follows in batches. Pictures never enter git; they are served from our own
+  domain, on the template and picture hosting still to be decided (TODO.md, the template
+  and picture site split).
 
 ## 7. Picker and restyling
 
@@ -210,7 +236,9 @@ pictures, built from the byeskills session engine; favourites and recently used;
 my style".
 
 **Speed.** Only visible cards render, styled in a worker and drawn small; large documents
-preview the current page only.
+preview the current page only. Stylepick data and the picker load on demand: they never
+enter the initial bundle or the template catalogue index and shelf (their size budgets
+stay as they are); restyling gallery cards adds nothing to the index.
 
 ## 8. AI
 
@@ -221,7 +249,7 @@ GladOffice calls only the user's own AI.
   instruction to answer in the user's language): tone of copy, layout tendency, what to
   avoid.
 - The AI writes content by role (`write_content`); styling is the engine's job.
-- `restyle_design` takes a style id or item options and calls `applyStyle`.
+- `restyle_design` is extended without breaking its signature: `{style?, items?, palette?, mode?, font?}`; `style` or `items` call `applyStyle`, the existing fields keep their meaning (agent-editors.md).
 - `gladoffice guide style` prints the current style brief for external agents.
 
 ## 9. Tests
@@ -232,12 +260,13 @@ GladOffice calls only the user's own AI.
   existing id (a test regenerates and diffs) and adds exactly the new styles; every alias
   points to a vocabulary id; keywords align with English (same count in `tr`, at most five
   `extra`, no duplicates).
-- **Engine**: same document and style give byte-identical output; ten successive style
+- **Engine**: same document and style give byte-identical output; the style role map covers every `role`; ten successive style
   changes and back equal a direct application; custom properties stay; one undo restores
   the document.
-- **Templates**: all 5,754 pass the role validator; each renders in 20 reference styles
+- **Templates**: all 5,754 pass the `deco` validator, and none carries `custom`; each renders in 20 reference styles
   without errors or text overflow; comparison images for spot checks.
 - **Exports**: each new line kind in PPTX, PDF, SVG and HTML.
+- **Decks**: applying a style writes `doc.theme`, and a PPTX round trip keeps the theme colours and fonts.
 - **UI**: creating with a style, changing style, fine-tuning and undo end to end.
 - The byeskills design core keeps its unit tests (session, palette, compile, specimen) when
   it moves; the ten profile snapshots stay byte-identical.
