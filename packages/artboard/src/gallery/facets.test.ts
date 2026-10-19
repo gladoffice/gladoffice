@@ -21,9 +21,9 @@ const meta = (overrides: Partial<TemplateMeta>): TemplateMeta => ({
 })
 
 const index = [
-  meta({ id: 'a', width: 1920, height: 1080, author: 'Opus 4.8', lang: 'en', pageCount: 6 }),
-  meta({ id: 'b', width: 1080, height: 1920, author: 'Fable 5', lang: 'fr', photos: 2 }),
-  meta({ id: 'c', palette: ['#3a86ff'], author: 'Opus 4.8', lang: 'zh', scroll: true }),
+  meta({ id: 'a', width: 1920, height: 1080, author: 'Opus 4.8 xhigh', lang: 'en', pageCount: 6 }),
+  meta({ id: 'b', width: 1080, height: 1920, author: 'Fable 5 xhigh', lang: 'fr', photos: 2 }),
+  meta({ id: 'c', palette: ['#3a86ff'], author: 'Opus 4.8 xhigh', lang: 'zh', scroll: true }),
 ]
 const ids = (list: TemplateMeta[]) => list.map((m) => m.id)
 
@@ -49,19 +49,19 @@ describe('template facets', () => {
   it('combines several facet choices', () => {
     expect(orientationOf(index[0]!)).toBe('landscape')
     expect(ids(filterByFacets(index, { orientation: 'square' }))).toEqual(['c'])
-    expect(ids(filterByFacets(index, { author: 'Opus 4.8', language: 'en' }))).toEqual(['a'])
+    expect(ids(filterByFacets(index, { author: 'Opus 4.8 xhigh', language: 'en' }))).toEqual(['a'])
     expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['c'])
-    expect(ids(filterByFacets(index, { photos: 'none', author: 'Fable 5' }))).toEqual([])
+    expect(ids(filterByFacets(index, { photos: 'none', author: 'Fable 5 xhigh' }))).toEqual([])
   })
 
   it('derives the model choices from the catalogue', () => {
     const options = TEMPLATE_FACETS.author!.filter!.options(index, 'en').map((o) => o.value)
-    expect(options).toEqual(['all', 'Opus 4.8', 'Fable 5'])
+    expect(options).toEqual(['all', 'Opus 4.8 xhigh', 'Fable 5 xhigh'])
   })
 
   it('cards show only the badges the host asks for', () => {
     expect(cardBadges(index[0]!, ['author', 'pages']).map((b) => b.text)).toEqual([
-      'Opus 4.8',
+      'Opus 4.8 xhigh',
       '{count} pages',
     ])
     expect(cardBadges(index[0]!, ['pages']).map((b) => b.text)).toEqual(['{count} pages'])

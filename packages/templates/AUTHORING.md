@@ -11,8 +11,17 @@ validator prints `✓ … templates valid` for it.
 - Slug: lowercase `a-z0-9-`, starts with its category prefix (`poster-`, `flyer-`, `calendar-`,
   `story-` for social-story, `youtube-` for youtube-thumbnail, otherwise the category id).
 - Never run `scripts/build-index.mjs` and never edit `src/index.json` — the orchestrator does that once at the end.
-- Set `"author"` to the model authoring the file (e.g. `"Opus 4.8"`), placed right after `"category"`.
-  Every template ships with an author string; the validator and catalog tests require it.
+- Set `"author"` to the model authoring the file and its reasoning effort, placed right after
+  `"category"`. Every template ships with an author string; the validator and catalog tests
+  require it, and the gallery's model filter lists the strings as they are, so keep one format:
+  - `<model> <effort>`, single spaces, no commas, semicolons, brackets or hyphens:
+    `GPT 6 Astra xhigh`, `GPT 6.1 Sol max`, `Opus 5.5 xhigh`, `Fable 5.1 max`, `Kimi K3 max`.
+  - GPT models are `GPT <version> <Name>` (not `gpt-6-astra` or `GPT-6 Astra`).
+  - The effort is required: `minimal`, `low`, `medium`, `high`, `xhigh` or `max`. If it cannot be
+    found while authoring, write `unknown` (the validator warns) and fill it in later. A model
+    without an effort setting is listed in `AUTHOR_NO_EFFORT` (`scripts/validate-core.mjs`) and
+    written alone.
+  - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
 
 ## Top-level schema
 
