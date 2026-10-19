@@ -14,7 +14,13 @@
     setTheme,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery'
-  import { templateLibrary, SHELF_CANDIDATES } from '@gladoffice/templates'
+  import {
+    templateLibrary,
+    FEATURED,
+    SHELF_CANDIDATES,
+    SHELF_CATEGORIES as categories,
+    SHELF_POOL,
+  } from '@gladoffice/templates'
   import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../file-kind'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -23,24 +29,19 @@
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab } from '../lib/workspace.svelte'
 
-  // One template from each of the most used categories, one scrolling row; the
-  // same categories are chips that open the gallery there.
-  const categories = [
-    'presentation',
-    'social-post',
-    'poster',
-    'flyer',
-    'resume',
-    'invitation',
-    'infographic',
-    'business-card',
-    'website',
-    'mobile-app',
-    'social-story',
-    'certificate',
-  ]
+  // One template from each of the most used categories, one scrolling row, taking turns
+  // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
+  // categories are chips that open the gallery there. The date is the day Home loaded.
+  const today = new Date()
+  const curated = Object.values(FEATURED).flat()
   const items = $derived(
-    pickOnePerCategory(SHELF_CANDIDATES, { categories, locale: currentLang() }),
+    pickOnePerCategory(SHELF_CANDIDATES, {
+      categories,
+      locale: currentLang(),
+      curated,
+      pool: SHELF_POOL,
+      date: today,
+    }),
   )
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)

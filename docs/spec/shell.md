@@ -128,6 +128,33 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Home strip.** One card for each of twelve categories (Presentation, Social post,
+    Poster, Flyer, Resume, Invitation, Infographic, Business card, Website, Mobile app,
+    Social story, Certificate), in that order. The card changes once a day: each
+    category and interface language has a rotation of up to 10 templates, its pool,
+    and the strip shows the pool entry for the visitor's local calendar date. Everyone
+    with the same date and language sees the same strip, and it stays the same through
+    the day, across reloads, offline and under the service worker; a page open across
+    midnight keeps its cards until it is loaded again. A pool lists the hand-picked
+    templates of that category (`packages/templates/src/featured.json`) first, then the
+    usual preference: the visitor's language with artwork, the visitor's language ready
+    to edit (no empty photo frames), any language with artwork, ready to edit, anything
+    (Traditional Chinese uses the Chinese pool). Hand-picked templates take their turn
+    in the rotation like the others; they are no longer shown every day. The day number
+    is the count of days from 1970-01-01 to the local date; the category at position
+    `i` of the strip shows pool entry `(day + i) mod pool size`, so neighbouring
+    categories are one step apart in their rotations and do not all turn to the same
+    language or kind of template on the same day. The picker takes the date as an
+    option, so tests pin it. Home loads the pools of every language at once
+    (`src/shelf.json`), with only what a card and its preview need (no tags, styles or
+    descriptions; names only in the languages whose pools hold that template), within
+    the catalogue budget (quality.md, Budgets). Tests: `the same date gives the same
+picks`, `the next day moves each category to its next candidate`, `the rotation keeps
+the visitor's language first`, `neighbouring categories are a step apart in their
+rotations`, `hand-picked templates join the rotation`, `the local calendar date sets
+the day` (`packages/artboard/src/gallery/shelves.test.ts`), `Home shelf candidates give
+every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
+what a card needs` (`packages/templates/src/catalog.test.ts`).
   - **Cards.** A card in the strip or the gallery is one control, named after the
     template and marked as opening a dialog; it has no hover caption and no separate
     preview button. Clicking it, or Enter or Space on it, opens the template's preview
