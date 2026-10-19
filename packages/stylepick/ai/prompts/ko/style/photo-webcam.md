@@ -19,4 +19,4 @@ tier: short
 요즘 휴대폰의 선명함, 필름 그레인이나 필름 색감, VHS 트래킹 선, 인터페이스 오버레이, 타임스탬프, 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Early-2000s 0.3-megapixel webcam capture of {subject}: tiny 640x480 frame slightly enlarged with soft blocky pixels, dim light, heavy colour noise in the shadows, any window or sky blown out to flat white with bloom, a green or purple colour cast from bad white balance, ghosted motion smear, fixed soft focus, low straight-on viewpoint. No text, no timestamp, no interface, no logos, no people, no faces.`
+`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`

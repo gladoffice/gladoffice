@@ -19,4 +19,4 @@ tier: short
 선명한 금색 윤곽선으로 두른 청록산수, 서양 수채화의 워시, 아크릴 푸어링의 셀 무늬, 네온색, 형태를 알아볼 수 없는 화면.
 
 ## 이미지 프롬프트 템플릿
-`Chinese splashed-colour painting of {subject}: large pools of mineral azurite blue and malachite green poured and tilted over wet ink on paper, colours running and bleeding into each other in soft blooms and tide lines, half-abstract masses with only a few fine dark ink lines and small precise details anchoring the forms, one small touch of vermilion, white paper showing through like mist. No text, no seals, no calligraphy, no logos.`
+`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`

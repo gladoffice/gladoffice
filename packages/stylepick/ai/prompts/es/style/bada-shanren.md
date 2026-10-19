@@ -19,4 +19,4 @@ Toma solo una forma solitaria, pesada en su parte superior, dibujada con pocos t
 Detalles recargados, muchos trazos, color, una composición bonita y decorativa, tinta rápida y salpicada, sellos e inscripciones.
 
 ## Plantilla de prompt de imagen
-`Bada Shanren ink painting of {subject}: each object reduced to a few slow, rounded, blunt strokes of black and grey ink, strange top-heavy shapes balanced on one small point, slightly tilted, isolated from one another with only a hint of ground, a lonely and quiet mood, no colour, more than two thirds of the paper blank. No text, no seals, no calligraphy, no logos.`
+`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`

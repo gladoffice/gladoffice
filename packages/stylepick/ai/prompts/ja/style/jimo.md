@@ -19,4 +19,4 @@ tier: short
 黒のベタ塗りのシルエット、1回できれいに塗ったウォッシュ、霧のような淡い墨、すべての物を囲む広く軽やかな余白、木炭や黒鉛の質感。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese accumulated-ink painting of {subject}: many layers of wet and dry ink built up stroke on stroke until the forms are dense, heavy and nearly black, countless small dotted and broken texture strokes, tiny glints of untouched paper sparkling through the dark as highlights, faint ochre and indigo inside the black, deep luminous darkness, the surroundings pale grey and quiet. No text, no seals, no calligraphy, no logos.`
+`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`

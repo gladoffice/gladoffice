@@ -19,4 +19,4 @@ tier: short
 평평한 검정 실루엣, 한 번에 깔끔하게 칠한 워시, 안개처럼 옅은 먹, 모든 물체 주변의 가볍고 넓은 여백, 목탄이나 흑연 질감.
 
 ## 이미지 프롬프트 템플릿
-`Chinese accumulated-ink painting of {subject}: many layers of wet and dry ink built up stroke on stroke until the forms are dense, heavy and nearly black, countless small dotted and broken texture strokes, tiny glints of untouched paper sparkling through the dark as highlights, faint ochre and indigo inside the black, deep luminous darkness, the surroundings pale grey and quiet. No text, no seals, no calligraphy, no logos.`
+`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`

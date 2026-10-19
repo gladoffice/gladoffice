@@ -19,4 +19,4 @@ tier: short
 번잡한 세부 묘사, 많은 붓질, 색채, 예쁘게 꾸민 배치, 빠르게 흩뿌린 먹, 인장과 제발.
 
 ## 이미지 프롬프트 템플릿
-`Bada Shanren ink painting of {subject}: each object reduced to a few slow, rounded, blunt strokes of black and grey ink, strange top-heavy shapes balanced on one small point, slightly tilted, isolated from one another with only a hint of ground, a lonely and quiet mood, no colour, more than two thirds of the paper blank. No text, no seals, no calligraphy, no logos.`
+`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`

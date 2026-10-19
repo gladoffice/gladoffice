@@ -19,7 +19,7 @@ tier: short
 메인 이미지로 쓰는 동작 흐림의 열차, 일반적인 화살표, 유명 교통망을 베낀 지도, 광택 있는 3D 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Public-transport visual style showing {subject}: diagrammatic line map feel with 45-degree angles and one saturated colour per line, round interchange markers, tiled station walls, pictogram wayfinding panels. No text, no logos, no real network maps, no faces.`
+`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
 
 ## 관습에서 벗어나는 방법
 회색조에서도 구분할 수 있도록 노선마다 색과 함께 고유한 패턴을 주세요. 출구마다 주변 동네 지도를 그리세요. 역 타일의 모듈을 인쇄물 그리드로 쓰세요.

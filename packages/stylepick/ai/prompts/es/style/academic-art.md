@@ -19,4 +19,4 @@ Toma solo una superficie de mármol pulido o seda representada con detalle exact
 Desnudos, pinceladas visibles, bordes de boceto, objetos modernos, color gráfico plano.
 
 ## Plantilla de prompt de imagen
-`Academic salon painting of {subject}: porcelain-smooth invisible brushwork, theatrical staged composition, archaeologically exact marble, silk and bronze props, cool silvery daylight, polished varnish. No text, no logos, no nudity, no faces.`
+`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`

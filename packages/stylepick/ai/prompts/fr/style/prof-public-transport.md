@@ -19,7 +19,7 @@ N’empruntez qu’une ligne de couleur avec ses pastilles de station.
 Trains flous de vitesse en image principale, flèches génériques, plans copiés d’un réseau célèbre, icônes 3D brillantes.
 
 ## Modèle de prompt d’image
-`Public-transport visual style showing {subject}: diagrammatic line map feel with 45-degree angles and one saturated colour per line, round interchange markers, tiled station walls, pictogram wayfinding panels. No text, no logos, no real network maps, no faces.`
+`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
 
 ## Au-delà des codes
 Donnez à chaque ligne un motif en plus de sa couleur, pour qu’elle se lise en gris ; dessinez le plan du quartier autour de chaque sortie ; prenez le module des carreaux des stations comme grille des imprimés.

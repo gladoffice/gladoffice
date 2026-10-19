@@ -19,4 +19,4 @@ tier: short
 硬朗的几何边、挥洒的笔触、颜色太多、细节或人物、光滑的数码渐变。
 
 ## 生图提示词模板
-`Colour field painting evoking {subject}: two or three large soft-edged rectangles of luminous stained colour floating on a slightly different ground, close values, feathered edges, meditative calm, no detail. No text, no logos, no faces.`
+`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`

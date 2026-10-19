@@ -19,4 +19,4 @@ tier: short
 硬い幾何学的な縁、身振りを感じる飛沫、多すぎる色、細部や人物、つるりとしたデジタルのグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Colour field painting evoking {subject}: two or three large soft-edged rectangles of luminous stained colour floating on a slightly different ground, close values, feathered edges, meditative calm, no detail. No text, no logos, no faces.`
+`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`

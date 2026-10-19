@@ -19,7 +19,7 @@ tier: short
 拿运动模糊的列车当主图、通用箭头、照搬某个著名线网的地图、光亮的立体图标。
 
 ## 生图提示词模板
-`Public-transport visual style showing {subject}: diagrammatic line map feel with 45-degree angles and one saturated colour per line, round interchange markers, tiled station walls, pictogram wayfinding panels. No text, no logos, no real network maps, no faces.`
+`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
 
 ## 不落俗套的做法
 每条线再配一种花纹，灰度下也能分辨；在每个出口周围画步行街区图；用车站瓷砖的模数做印刷品的网格。

@@ -19,4 +19,4 @@ tier: short
 現代のスマートフォンの鮮明さ、フィルム粒子やフィルム調の色、VHSのトラッキング線、インターフェースの重ね表示、タイムスタンプ、顔。
 
 ## 画像生成プロンプトのテンプレート
-`Early-2000s 0.3-megapixel webcam capture of {subject}: tiny 640x480 frame slightly enlarged with soft blocky pixels, dim light, heavy colour noise in the shadows, any window or sky blown out to flat white with bloom, a green or purple colour cast from bad white balance, ghosted motion smear, fixed soft focus, low straight-on viewpoint. No text, no timestamp, no interface, no logos, no people, no faces.`
+`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`

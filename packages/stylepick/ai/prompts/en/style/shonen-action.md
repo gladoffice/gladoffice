@@ -19,4 +19,4 @@ Borrow only a burst of radiating impact lines around one object.
 A static calm composition, delicate thin lines, pastel colour, grey screentone only, sound-effect lettering.
 
 ## Image prompt template
-`Shonen action manga style of {subject} as a full-colour cover: thick confident ink outlines, extreme foreshortened perspective, radiating impact lines and speed lines, bursts of glowing energy aura and flying debris, high-contrast cel shading, saturated primary colours, everything charged with motion. No text, no sound-effect lettering, no logos, no people, no faces.`
+`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`

@@ -19,4 +19,4 @@ Borrow only one dense patch of layered ink dots with a few glints of bare paper.
 Flat black silhouettes, single clean washes, misty pale ink, airy emptiness around every object, charcoal or graphite texture.
 
 ## Image prompt template
-`Chinese accumulated-ink painting of {subject}: many layers of wet and dry ink built up stroke on stroke until the forms are dense, heavy and nearly black, countless small dotted and broken texture strokes, tiny glints of untouched paper sparkling through the dark as highlights, faint ochre and indigo inside the black, deep luminous darkness, the surroundings pale grey and quiet. No text, no seals, no calligraphy, no logos.`
+`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`
