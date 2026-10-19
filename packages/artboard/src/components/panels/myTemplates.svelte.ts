@@ -40,7 +40,7 @@ export function templateFromDeck(doc: ArtboardDocument, name: string): Template 
   const visible = doc.pages.filter((page) => !page.hidden)
   const pages = copyPages({ width: doc.width, height: doc.height, pages: visible }).map(
     (page): Page => {
-      const { notes: _n, comments: _c, hidden: _h, layout: _l, ...kept } = page
+      const { notes: _n, comments: _c, hidden: _h, layout: _l, custom: _m, ...kept } = page
       return { ...kept, elements: styleOnly(page.elements) }
     },
   )

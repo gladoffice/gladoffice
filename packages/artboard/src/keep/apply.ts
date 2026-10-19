@@ -210,6 +210,7 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
     ...(role ? { role } : {}),
     ...(source.name ? { name: source.name } : {}),
     ...(source.transition ? { transition: source.transition } : {}),
+    ...(source.custom ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
     ...(source.comments ? { comments: source.comments } : {}),
     ...(source.hidden ? { hidden: true } : {}),

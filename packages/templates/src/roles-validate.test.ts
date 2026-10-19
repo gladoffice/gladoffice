@@ -299,6 +299,23 @@ describe('validator: visual style fields', () => {
     ).toMatch(/style needs an id, an option for each of its eleven items and a version/)
   })
 
+  it("a page's custom marks are checked like an element's", () => {
+    expect(check('presentation', { custom: ['transition'] }, content).join()).toMatch(
+      /page 0: custom marks a user's own edits and never appears in a template/,
+    )
+    const doc = (custom: unknown) => ({
+      schema: 3,
+      name: 'Doc',
+      width: 1920,
+      height: 1080,
+      pages: [{ id: 'p1', background: '#ffffff', custom, elements: [] }],
+    })
+    expect(validateDocument(doc(['transition']), cat).errors).toEqual([])
+    expect(validateDocument(doc([7]), cat).errors.join()).toMatch(
+      /page 0: custom must be a list of property names/,
+    )
+  })
+
   it('the validator lists the same style values as the document model', () => {
     expect(rules.DECO_KINDS).toEqual([...model.DECO_KINDS])
     expect(rules.ORNAMENT_KINDS).toEqual([...model.ORNAMENT_KINDS])

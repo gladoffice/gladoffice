@@ -341,7 +341,7 @@ describe('keeping content', () => {
   }
   const frameOf = (p: Page) => p.elements.find((e): e is ImageElement => e.type === 'image')!
 
-  it('a picture keeps its zoom, filters and recolour in its new frame', () => {
+  it('a picture keeps its zoom, and the filters and recolour set by hand, in its new frame', () => {
     const source = threeSlides()
     const img = frameOf(source.pages[2]!)
     // zoomed in 1.5× on the middle of a 2:1 picture, in sepia and greyscale
@@ -366,6 +366,21 @@ describe('keeping content', () => {
     // a picture without filters takes the frame's
     const plain = threeSlides()
     expect(frameOf(keepContent(plain, tpl, { measurer }).pages[2]!).filters.blur).toBe(3)
+    // filters and recolour a template gave it are the next template's to set; the zoom stays
+    const designed = threeSlides()
+    Object.assign(frameOf(designed.pages[2]!), {
+      cropScale: 1.5,
+      filters: { ...img.filters, sepia: 40 },
+      recolor: { kind: 'grayscale' },
+    })
+    const next = frameOf(keepContent(designed, tpl, { measurer }).pages[2]!)
+    expect([next.cropScale, next.filters.blur, next.filters.sepia, next.recolor]).toEqual([
+      1.5,
+      3,
+      0,
+      undefined,
+    ])
+    expect(next.custom).toBeUndefined()
   })
 
   it('a picture shown smaller than its box covers the new frame', () => {
@@ -386,12 +401,14 @@ describe('keeping content', () => {
     expect(z.cropScale).toBeCloseTo(3)
   })
 
-  it('content keeps its own animations; content without them takes the slot’s', () => {
+  it('content keeps the animations set by hand; others take the slot’s', () => {
     const source = threeSlides()
     const [, content, pic] = source.pages
     const title = content!.elements[0]!
     Object.assign(title, { animation: fade, animations: [spin], custom: ['animation', 'color'] })
-    frameOf(pic!).animation = { ...fade, order: 3 }
+    Object.assign(frameOf(pic!), { animation: { ...fade, order: 3 }, custom: ['animations'] })
+    // the picture page's title has an animation a template gave it
+    pic!.elements[0]!.animation = spin
     const tpl = template()
     // the template animates its content title and its picture title
     const [, tplContent, tplPic] = tpl.pages
@@ -404,9 +421,27 @@ describe('keeping content', () => {
     // the body had none, nor had its slot
     expect(texts(result.pages[1]!)[1]!.animation).toBeUndefined()
     expect(frameOf(result.pages[2]!).animation).toEqual({ ...fade, order: 3 })
-    // the picture page's title had no animation of its own: the slot's stays
+    // the picture page's title had no animation set by hand: the slot's stays
     const picTitle = texts(result.pages[2]!)[0]!
     expect([picTitle.text, picTitle.animation]).toEqual(['Our new depot', zoomIn])
+
+    // template A, then B: B's animations
+    const a = keepContent(threeSlides(), tpl, { measurer })
+    const b = template()
+    b.pages[1]!.elements[0]!.animation = spin
+    const again = keepContent({ width: W, height: H, pages: a.pages }, b, { measurer })
+    expect(texts(again.pages[1]!)[0]!.animation).toEqual(spin)
+    expect(texts(again.pages[1]!)[0]!.custom).toBeUndefined()
+  })
+
+  it('a page keeps its transition and its custom mark', () => {
+    const source = threeSlides()
+    Object.assign(source.pages[1]!, {
+      transition: { effect: 'push', duration: 700 },
+      custom: ['transition'],
+    })
+    const p = keepContent(source, template(), { measurer }).pages[1]!
+    expect([p.transition, p.custom]).toEqual([{ effect: 'push', duration: 700 }, ['transition']])
   })
 
   it('a page takes the template page with its own role', () => {

@@ -44,11 +44,12 @@ function handmadePoster(): { width: number; height: number; pages: Page[] } {
 }
 
 describe('keeping content in designs, websites and apps', () => {
-  it('a design keeps its animations and picture zoom in a design template', () => {
+  it('a design keeps its animations set by hand and its picture zoom in a design template', () => {
     const source = handmadePoster()
     const [title, , photo] = source.pages[0]!.elements
     title!.animation = { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 1 }
-    Object.assign(photo!, { cropScale: 2, recolor: { kind: 'grayscale' } })
+    title!.custom = ['animation']
+    Object.assign(photo!, { cropScale: 2, recolor: { kind: 'grayscale' }, custom: ['recolor'] })
     const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })
     const p = result.pages[0]!
     expect(textsOf(p)[0]!.animation).toEqual(title!.animation)

@@ -521,6 +521,8 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
     doc.style = { id: 'ukiyo-e', items, version: 1, photoColour: true }
     const page = doc.pages[0]
+    page.transition = { effect: 'fade', duration: 600 }
+    page.custom = ['transition']
     page.elements.push(
       createShape({ deco: 'ground' }),
       createShape({
@@ -564,8 +566,10 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     })
     Object.assign(line, { strokeCompound: 'quad', strokeParams: { wobble: 0.5 } })
     Object.assign(text, { deco: 'accent', custom: [] })
+    raw.pages[0].custom = 'transition'
     const back = parseGladOfficeFile(JSON.stringify(raw))
     expect(back.style).toBeUndefined()
+    expect(back.pages[0].custom).toBeUndefined()
     const [s, o, l, t] = back.pages[0].elements as [
       ShapeElement,
       ShapeElement,

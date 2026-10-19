@@ -5,6 +5,7 @@ import {
   createDocument,
   createImage,
   createLine,
+  markImported,
   ADJUSTABLE,
   absoluteCommands,
   MASKS,
@@ -1673,6 +1674,8 @@ export async function importPptx(
       page.comments = comments
       from.comments = refs
     }
+    // what the deck brings was set by hand in PowerPoint: a style leaves it
+    markImported(page)
     return page
   })
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]

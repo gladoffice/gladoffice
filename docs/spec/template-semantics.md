@@ -138,17 +138,26 @@ and writes; the renderers for drawn lines come next.
   `updateElements`, and the in-place text editor through `setEditedText`), and for each
   element an AI design op (`design_apply`, `gladoffice design apply`) names. Applying a
   template, keeping content, themes (also the AI's `applyTheme` and `restyle_design`),
-  Recolor, Animate All, new elements and imports record nothing. A template never
-  carries `custom` (the validator rejects it; Save as template drops it).
+  Recolor, Animate All and new elements record nothing. What a PowerPoint deck brings
+  was set by hand in PowerPoint: its import marks `animation`, `animations`, `filters`
+  (other than neutral) and `recolor` on the elements that have them.
+- **Page `custom`** lists what the user set on a page by hand; its only key so far is
+  `transition`, recorded when they set a transition, its duration or Apply to All in
+  the Animate panel or through the AI's `setTransition` op (`setTransition` and
+  `transitionToAll` in `animation/effects.ts`), and on import when a PowerPoint slide
+  has one. Keeping content keeps it with the page's transition.
+- A template never carries `custom` on an element or a page (the validator rejects it;
+  Save as template drops it).
 - **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
   are GladOffice's own: PPTX export leaves out `deco`, `ornamentKind`, `custom` and
   `style`.
 - **Validator** (`validate-rules.mjs`, shared by templates and documents): `deco` and
   `ornamentKind` take only the values above, `ornamentKind` only with `deco: 'ornament'`,
   never `deco` with `role`; `strokeKind`, `strokeParams` (all five, each 0–1) and
-  `strokeCompound` only on shapes and lines; a document's `custom` is a list of names and
-  its `style` has an id, an option for every item and a version; a template carries no
-  `custom` (`validate-core.mjs`).
+  `strokeCompound` only on shapes and lines; a document's element and page `custom` are
+  lists of names and its `style` has an id, an option for every item and a version; a
+  template carries no `custom` (`validate-core.mjs`). A line's `strokeStyle` is `solid`,
+  `dashed`, `dotted` or `dash-dot`.
 - Acceptance: `deco, ornament kinds, custom properties, drawn lines and the style survive
 saving`, `malformed style fields are dropped on load`
   (`packages/artboard/src/export/gladoffice-file.test.ts`), `a drawn line kind draws its
@@ -158,12 +167,17 @@ record nothing`, `a font, a colour or formatting part of a text records it`, `an
 and photo filters and recolour set by hand are custom`, `a look pasted on a group marks
 its children`, `a template, a theme or Recolor records nothing`, `duplicating, copying,
 grouping and ungrouping keep the style fields`, `an AI design edit counts as an edit by
-hand`, `an AI theme records nothing, nor does a new element`
+hand`, `an AI theme records nothing, nor does a new element`, `a page transition set
+by hand is custom`
   (`packages/artboard/src/utils/custom.test.ts`), `decoration kinds take the listed
 values, an ornament kind only on an ornament`, `an element with a role has no decoration
 kind`, `drawn lines and compound lines on shapes and lines`, `custom properties never
 appear in a template; a document may carry them`, `the validator lists the same style
-values as the document model` (`packages/templates/src/roles-validate.test.ts`),
+values as the document model`, `a page's custom marks are checked like an element's`,
+  `lines take every dash style the editor draws`
+  (`packages/templates/src/roles-validate.test.ts`), `animations, picture looks and
+transitions from PowerPoint count as set by hand`
+  (`packages/pptx-artboard/tests/import.test.ts`),
   `compound lines and style fields round-trip through PowerPoint`
   (`packages/pptx-artboard/tests/lines.test.ts`).
 
@@ -211,7 +225,8 @@ Website & App share it.
   then left to right): text with its paragraphs, list levels and inline emphasis (bold,
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
   focus and zoom, tables, charts, media, and collections with their items; each with
-  its own animations, and a picture with its filters and recolour. Notes, transitions,
+  the animations, and a picture with the filters and recolour, the user set by hand
+  (`custom`, Visual styles). Notes, transitions,
   comments, hidden state, name and the page id (links and sections) stay with the page.
   On the user's page a text without a role still counts when it has a letter in it (a
   text box added to a design that came from a template), with the role inferred as on a
@@ -252,14 +267,16 @@ Website & App share it.
 - **Pictures** cover their frame at their focus (the centre of what the original crop
   showed) and keep their zoom: `cropScale`, the picture's size over the size that just
   covers its box (a PowerPoint stretch crop counts as the zoom it showed), at least 1 so
-  the picture still covers the new frame. A picture's own filters (brightness, contrast,
-  saturation, blur, greyscale, sepia, hue; `filters` other than neutral) and recolour
-  (`recolor`) come with it; a picture without them takes the frame's.
-- **Animations:** an element's own animations (entrance, emphasis, exit and motion path
-  effects, `animation` and `animations`, with their timing and play order) go to the
-  element that receives its content; content without animations takes the slot's.
-  The `custom` marks of what is carried (Visual styles) come along. Tables, charts and
-  media are kept whole, so theirs stay too.
+  the picture still covers the new frame (the zoom is part of the picture's content).
+  Its filters (brightness, contrast, saturation, blur, greyscale, sepia, hue) and its
+  recolour come with it when the user set them by hand (its `custom` has `filters`,
+  `recolor`); otherwise the frame's stay.
+- **Animations:** the animations a user set by hand (entrance, emphasis, exit and motion
+  path effects, `animation` and `animations`, with their timing and play order; the
+  element's `custom` has `animation` or `animations`) go to the element that receives
+  its content and replace the slot's. Otherwise the slot's stay, so applying template A
+  and then B gives B's animations. The `custom` marks of what is carried come along.
+  Tables, charts and media are kept whole, so theirs stay too.
 - **Nothing is lost:** in a deck, text with no slot goes to the page's notes. Designs,
   websites and apps show no notes, so there it goes to a new page right after the page
   it came from: the template page's background, one text box with the text in reading
@@ -292,10 +309,11 @@ template to one page of a design is one undo step`, `a button keeps its backing 
 its text is filled`, `a tile draws the template with the
 page's own content`, `applying a design template keeps a design's content` (E2E),
   `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
-and pictures`, `a picture keeps its zoom, filters and recolour in its new frame`, `a
-picture shown smaller than its box covers the new frame`, `content keeps its own
-animations; content without them takes the slot's`, `a design keeps its animations and
-picture zoom in a design template`, `a collection takes as many items as the content has`, `text that does
+and pictures`, `a picture keeps its zoom, and the filters and recolour set by hand, in
+its new frame`, `a picture shown smaller than its box covers the new frame`, `content
+keeps the animations set by hand; others take the slot's`, `a design keeps its
+animations set by hand and its picture zoom in a design template`, `a page keeps its
+transition and its custom mark`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
 is asked whether to keep it`, `a deck with only empty placeholders takes the template

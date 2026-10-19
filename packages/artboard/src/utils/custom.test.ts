@@ -3,6 +3,7 @@
 // hand joins the element's `custom` list; a style leaves it.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyDesignOps } from '../agent/design-ops'
+import { setTransition, transitionToAll } from '../animation/effects'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { styleRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, GroupElement, TextElement } from '../types'
@@ -167,5 +168,24 @@ describe('custom properties from the AI', () => {
       { op: 'addElement', page: 0, element: { type: 'shape', fill: '#ff0000' } },
     ])
     expect(els.map((e) => e.custom)).toEqual([undefined, undefined])
+  })
+})
+
+describe('custom marks on pages', () => {
+  it('a page transition set by hand is custom', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    doc.pages.push({ id: 'p2', background: '#ffffff', elements: [] })
+    const [first, second] = doc.pages
+    setTransition(first!, 'fade')
+    setTransition(first!, 'push', 900)
+    expect(first!.custom).toEqual(['transition'])
+    expect(second!.custom).toBeUndefined()
+    transitionToAll(doc, first!)
+    expect(second!.custom).toEqual(['transition'])
+    // through the AI
+    const fresh = createDocument({ width: 1000, height: 800 })
+    const out = applyDesignOps(fresh, [{ op: 'setTransition', page: 0, effect: 'wipe' }])
+    if ('failure' in out) throw new Error(out.failure.error)
+    expect(out.doc.pages[0]!.custom).toEqual(['transition'])
   })
 })

@@ -233,12 +233,16 @@ function checkStyleFields(errors, el, where, cat) {
     errors.push(`${where}: strokeParams needs wobble, pressure, grain, taper and segment, each 0–1`)
   if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
     errors.push(`${where}: bad strokeCompound`)
-  if (el.custom !== undefined) {
-    if (cat.noCustom)
-      errors.push(`${where}: custom marks a user's own edits and never appears in a template`)
-    else if (!Array.isArray(el.custom) || !el.custom.every((n) => typeof n === 'string'))
-      errors.push(`${where}: custom must be a list of property names`)
-  }
+  checkCustom(errors, el.custom, where, cat)
+}
+
+/** an element's or a page's `custom`: a list of names in a document, never in a template */
+function checkCustom(errors, custom, where, cat) {
+  if (custom === undefined) return
+  if (cat.noCustom)
+    errors.push(`${where}: custom marks a user's own edits and never appears in a template`)
+  else if (!Array.isArray(custom) || !custom.every((n) => typeof n === 'string'))
+    errors.push(`${where}: custom must be a list of property names`)
 }
 
 function checkRole(errors, el, where) {
@@ -745,6 +749,7 @@ export function validatePages(
       errors.push(`page ${i}: height must be a number in 300–20000`)
     if (p.name !== undefined && (typeof p.name !== 'string' || !p.name.trim()))
       errors.push(`page ${i}: name must be a non-empty string`)
+    checkCustom(errors, p.custom, `page ${i}`, catWithUsage)
     if (p.role !== undefined) {
       if (!ALL_PAGE_ROLES.has(p.role)) errors.push(`page ${i}: unknown page role "${p.role}"`)
       else if (kindRoles && !kindRoles.has(p.role))

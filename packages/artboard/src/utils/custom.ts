@@ -3,8 +3,8 @@
 // edit that changes an element's look adds the changed properties to its `custom` list,
 // which a visual style then leaves as they are. Only user edits (the editor's element
 // updates and the AI's design ops) record them; templates, keeping content, themes and
-// Recolor do not.
-import type { CanvasElement } from '../types'
+// Recolor do not. A page records its transition the same way (animation/effects.ts).
+import { NEUTRAL_FILTERS, type CanvasElement, type ImageFilters, type Page } from '../types'
 
 /** the look of an element: what a style writes and a user edit marks as the user's own */
 export const LOOK_KEYS = [
@@ -96,11 +96,15 @@ function mark(el: CanvasElement, before: Look) {
   const after = lookOf(el)
   const changed = LOOK_KEYS.filter((k) => before.values.get(k) !== after.values.get(k))
   if ([...after.runs].some((s) => !before.runs.has(s))) changed.push(RUNS as never)
-  if (!changed.length) return
-  const custom = new Set(el.custom ?? [])
+  markCustom(el, ...changed)
+}
+
+/** add property names to an element's or a page's custom list, once each */
+export function markCustom(target: { custom?: string[] }, ...keys: string[]): void {
+  const custom = new Set(target.custom ?? [])
   const size = custom.size
-  for (const k of changed) custom.add(k)
-  if (custom.size !== size) el.custom = [...custom]
+  for (const k of keys) custom.add(k)
+  if (custom.size !== size) target.custom = [...custom]
 }
 
 /**
@@ -124,4 +128,27 @@ export function markChanges(el: CanvasElement, before: Map<string, Look>): void 
     if (e.type === 'group') e.children.forEach(visit)
   }
   visit(el)
+}
+
+const neutral = (f: ImageFilters) =>
+  (Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]).every((k) => f[k] === NEUTRAL_FILTERS[k])
+
+/**
+ * An imported page (PowerPoint): its animations, picture filters and recolour and its
+ * transition were set by hand in the other app, so they are marked as the user's own.
+ */
+export function markImported(page: Page): void {
+  if (page.transition) markCustom(page, 'transition')
+  const visit = (el: CanvasElement) => {
+    const keys: string[] = []
+    if (el.animation) keys.push('animation')
+    if (el.animations?.length) keys.push('animations')
+    if (el.type === 'image') {
+      if (el.filters && !neutral(el.filters)) keys.push('filters')
+      if (el.recolor) keys.push('recolor')
+    }
+    if (keys.length) markCustom(el, ...keys)
+    if (el.type === 'group') el.children.forEach(visit)
+  }
+  page.elements.forEach(visit)
 }

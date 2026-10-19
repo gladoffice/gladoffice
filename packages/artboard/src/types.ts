@@ -825,6 +825,9 @@ export interface Page {
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
   transition?: PageTransition
+  /** what the user set on the page by hand ('transition'), which a style leaves; never in
+   * templates (docs/spec/template-semantics.md, Visual styles) */
+  custom?: string[]
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number
   /** review comments on the page (schema 3) */

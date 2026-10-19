@@ -5,15 +5,13 @@
 // shrinks, and what finds no slot goes to the notes or stays at its own size.
 import type { ElementRole } from '../roles'
 import { paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
-import {
-  NEUTRAL_FILTERS,
-  type CanvasElement,
-  type GroupElement,
-  type ImageElement,
-  type ImageFilters,
-  type Page,
-  type TextElement,
-  type TextParagraph,
+import type {
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  Page,
+  TextElement,
+  TextParagraph,
 } from '../types'
 import { cloneElement } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
@@ -359,16 +357,17 @@ function fillPicture(el: ImageElement, item: ContentPicture) {
   else delete el.naturalAspect
   el.cropScale = item.zoom
   Object.assign(el, coverCrop(el, aspect, item.focus, item.zoom))
-  // the picture's own look comes with it; without one it takes the frame's
+  // the look the user gave the picture by hand comes with it; otherwise the frame's stays
+  const mine = new Set(src.custom ?? [])
   const own: Partial<Pick<ImageElement, 'filters' | 'recolor'>> = {}
-  if (src.filters && !neutral(src.filters)) own.filters = src.filters
-  if (src.recolor) own.recolor = src.recolor
+  if (mine.has('filters')) own.filters = src.filters
+  if (mine.has('recolor')) {
+    if (src.recolor) own.recolor = src.recolor
+    else delete el.recolor
+  }
   carry(el, own, src.custom)
   takeMotion(el, motionOf(src))
 }
-
-const neutral = (f: ImageFilters) =>
-  (Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]).every((k) => f[k] === NEUTRAL_FILTERS[k])
 
 /** set what the content brings on the element that receives it, with the custom marks of it */
 function carry(el: CanvasElement, own: object, marks: string[] | undefined) {
@@ -379,7 +378,7 @@ function carry(el: CanvasElement, own: object, marks: string[] | undefined) {
   if (custom.size) el.custom = [...custom]
 }
 
-/** the content's own animations replace the slot's; content without any takes the slot's */
+/** animations the user set replace the slot's; otherwise the slot's stay */
 function takeMotion(el: CanvasElement, motion: Motion | undefined) {
   if (!motion) return
   delete el.animation

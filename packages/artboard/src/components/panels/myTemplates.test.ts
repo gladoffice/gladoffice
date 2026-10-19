@@ -45,6 +45,8 @@ function sampleDeck(): ArtboardDocument {
   const first = doc.pages[0]!
   first.notes = 'Say hello'
   first.layout = 'title'
+  first.transition = { effect: 'fade', duration: 600 }
+  first.custom = ['transition']
   first.comments = [{ id: 'c', author: 'A', text: 'Fix', createdAt: 1 } as never]
   first.elements = [
     createText({ id: 'title', text: 'Q3 review', color: '#123456', custom: ['color'] }),
@@ -131,6 +133,7 @@ describe('my templates', () => {
     expect(page!.comments).toBeUndefined()
     expect(page!.layout).toBeUndefined()
     expect(page!.hidden).toBeUndefined()
+    expect(page!.custom).toBeUndefined()
     const els = all(page!.elements)
     expect(els.some((el) => el.type === 'media')).toBe(false)
     expect(els.find((el) => el.type === 'text' && el.text === 'Inner')).toBeDefined()

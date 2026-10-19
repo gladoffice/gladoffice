@@ -452,6 +452,16 @@ const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitaliz
 /** a property name in an element's `custom` list */
 const PROPERTY = /^[a-zA-Z]{1,32}$/
 
+/** an element's or a page's custom list: distinct property names, or none */
+function sanitizeCustom(target: { custom?: string[] }) {
+  if (target.custom === undefined) return
+  const names = Array.isArray(target.custom)
+    ? [...new Set(target.custom.filter((n) => typeof n === 'string' && PROPERTY.test(n)))]
+    : []
+  if (names.length) target.custom = names.slice(0, 64)
+  else delete target.custom
+}
+
 /** a drawn line's parameters: all five, each 0–1 */
 function validStrokeParams(v: unknown): boolean {
   if (typeof v !== 'object' || v === null) return false
@@ -547,13 +557,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !(el.deco === 'ornament' && ORNAMENT_SET.has(el.ornamentKind))
       )
         delete el.ornamentKind
-      if (el.custom !== undefined) {
-        const names = Array.isArray(el.custom)
-          ? [...new Set(el.custom.filter((n) => typeof n === 'string' && PROPERTY.test(n)))]
-          : []
-        if (names.length) el.custom = names.slice(0, 64)
-        else delete el.custom
-      }
+      sanitizeCustom(el)
       if (el.type === 'shape' || el.type === 'line') {
         if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
           delete el.strokeCompound
@@ -838,6 +842,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
+    sanitizeCustom(p)
     if (
       p.advanceAfter !== undefined &&
       !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)

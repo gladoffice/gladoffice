@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The content of a page (docs/spec/template-semantics.md, Keeping content): its elements
 // with a role, in reading order, without their design: text keeps paragraphs, list levels
-// and inline emphasis; pictures keep their crop focus and zoom, filters and recolour;
-// tables, charts and media are kept whole; collections keep their items. Each keeps its
-// own animations.
+// and inline emphasis; pictures keep their crop focus and zoom; tables, charts and media
+// are kept whole; collections keep their items. Each keeps the animations, and a picture
+// the filters and recolour, the user set by hand (`custom`).
 import type { ElementRole, PageRole } from '../roles'
 import { baseStyle, resolveStyle, textParagraphs } from '../text/runs'
 import type {
@@ -34,7 +34,7 @@ export interface ContentParagraph {
   runs: ContentRun[]
 }
 
-/** an element's own animations, and the `custom` marks of them */
+/** the animations the user set on an element by hand, and the `custom` marks of them */
 export interface Motion {
   animation?: ElementAnimation
   animations?: ElementAnimation[]
@@ -90,14 +90,14 @@ export interface PageContent {
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 
-/** the element's own animations, if it has any */
+/** the animations the user set on the element by hand, if any (a template's are not theirs) */
 export function motionOf(el: CanvasElement): Motion | undefined {
-  if (!el.animation && !el.animations?.length) return undefined
   const marks = el.custom?.filter((k) => k === 'animation' || k === 'animations')
+  if (!marks?.length) return undefined
   return copy({
     ...(el.animation ? { animation: el.animation } : {}),
     ...(el.animations?.length ? { animations: el.animations } : {}),
-    ...(marks?.length ? { custom: marks } : {}),
+    custom: marks,
   })
 }
 
