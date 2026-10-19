@@ -69,13 +69,49 @@ export function tokenize(text: string): string[] {
       else
         tokens.push(
           ...foldDiacritics(sub.toLowerCase())
-            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
+            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/)
             .filter(Boolean),
         )
     }
   }
   return tokens
 }
+
+/**
+ * The index stores each CJK character as four C1 control characters (U+0080–U+009F,
+ * which `tokenize` never leaves in a word): its offset from U+3040 in base 32. The
+ * radix tree compares a key's first character with every child of a node in turn, and
+ * the thousands of different CJK characters that start the catalogue's unigrams and
+ * bigrams made the root node thousands of children wide: indexing took seconds, three
+ * times longer in Safari (JavaScriptCore), which also allocates a string for each
+ * non-Latin-1 character it compares. Coded, no node has more than 32 CJK children.
+ * Lengths are four times the characters', so the prefix-match weight (length over
+ * length plus 0.3 x distance) is unchanged.
+ */
+const CJK_CODE_LENGTH = 4
+const CJK_CODED_RE = /^[\x80-\x9f]/
+
+function codeCjk(token: string): string {
+  if (!CJK_RE.test(token[0]!)) return token
+  let out = ''
+  for (let i = 0; i < token.length; i++) {
+    const o = token.charCodeAt(i) - 0x3040
+    out += String.fromCharCode(
+      0x80 + ((o >> 15) & 31),
+      0x80 + ((o >> 10) & 31),
+      0x80 + ((o >> 5) & 31),
+      0x80 + (o & 31),
+    )
+  }
+  return out
+}
+
+/** the index's tokens: `tokenize`, with CJK words coded */
+export const indexTokens = (text: string): string[] => tokenize(text).map(codeCjk)
+
+/** characters of the word a token stands for */
+const wordLength = (term: string) =>
+  CJK_CODED_RE.test(term) ? term.length / CJK_CODE_LENGTH : term.length
 
 interface SearchExtra {
   /** descriptions in every locale (stored as word bags) */
@@ -296,7 +332,7 @@ function createIndex(resources?: SearchResources) {
   return new MiniSearch<IndexedTemplate>({
     fields: ['names', 'tagsText', 'category', 'facets', 'styles', 'descriptions', 'text', 'author'],
     storeFields: ['id'],
-    tokenize,
+    tokenize: indexTokens,
     searchOptions: {
       boost: {
         names: 3,
@@ -309,12 +345,12 @@ function createIndex(resources?: SearchResources) {
       },
       // with the multilingual data loaded, 1–2 letter words must match whole words:
       // as prefixes "a" or "d" match nearly every template
-      prefix: resources ? (term: string) => term.length > 2 : true,
+      prefix: resources ? (term: string) => wordLength(term) > 2 : true,
       // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
       // must match exactly or everything matches everything.
       // With the multilingual data loaded, short words are names ("ppt", "cv", "ui"): one
       // typo would turn "ppt" into "app", so they match exactly or as a prefix only
-      fuzzy: (term) => (CJK_RE.test(term) || (resources && term.length < 4) ? false : 0.2),
+      fuzzy: (term) => (CJK_CODED_RE.test(term) || (resources && term.length < 4) ? false : 0.2),
       combineWith: 'AND',
     },
   })

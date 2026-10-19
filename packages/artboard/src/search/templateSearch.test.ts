@@ -6,6 +6,7 @@ import {
   buildTemplateSearch,
   buildTemplateSearchAsync,
   foldDiacritics,
+  indexTokens,
   tokenize,
 } from './templateSearch'
 
@@ -25,6 +26,42 @@ describe('tokenize', () => {
   })
   it('keeps the CJK unigram+bigram behaviour', () => {
     expect(tokenize('音乐海报')).toEqual(['音', '音乐', '乐', '乐海', '海', '海报', '报'])
+  })
+})
+
+describe('indexTokens', () => {
+  // docs/spec/editors.md, Templates: a radix node is as wide as the different first
+  // characters of its children, so CJK words are coded in 32 characters
+  it('codes CJK words in 32 characters, one to one', () => {
+    const ranges = [
+      [0x3040, 0x30ff],
+      [0x3400, 0x4dbf],
+      [0x4e00, 0x9fff],
+      [0xf900, 0xfaff],
+      [0xac00, 0xd7af],
+    ]
+    const chars = ranges.flatMap(([from, to]) =>
+      Array.from({ length: to! - from! + 1 }, (_, i) => String.fromCharCode(from! + i)),
+    )
+    const words = chars.flatMap((c, i) => [c, c + chars[(i * 7919) % chars.length]])
+    const codes = new Map<string, string>()
+    for (const word of words) {
+      const plain = tokenize(word)
+      const coded = indexTokens(word)
+      expect(coded).toHaveLength(plain.length)
+      plain.forEach((token, i) => codes.set(token, coded[i]!))
+    }
+    const alphabet = new Set([...codes.values()].flatMap((code) => [...code]))
+    expect(alphabet.size).toBeLessThanOrEqual(32)
+    expect([...alphabet].every((c) => c >= '\x80' && c <= '\x9f')).toBe(true)
+    expect(new Set(codes.values()).size).toBe(codes.size)
+    // four characters per CJK character, so prefix weights stay those of the words
+    expect([...codes].every(([token, code]) => code.length === 4 * token.length)).toBe(true)
+  })
+  it('leaves every other word as tokenize has it, without the coding characters', () => {
+    const text = 'Café crème \x85poster\x9f шаблон งานแต่งงาน 1920'
+    expect(indexTokens(text)).toEqual(tokenize(text))
+    expect(tokenize(text)).toContain('poster')
   })
 })
 

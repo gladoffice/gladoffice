@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
-import { buildTemplateSearch } from '../../artboard/src/search/templateSearch'
+import { buildTemplateSearch, indexTokens } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
 const index = TEST_INDEX
@@ -132,6 +132,41 @@ describe('the results missing one word (real catalog)', () => {
     const hits = top('蓝色水彩婚礼邀请', 50)
     expect(hits.length).toBeGreaterThan(0)
     for (const m of hits) expect(m.styles, m.id).toContain('watercolor')
+  })
+})
+
+describe('the search index (real catalog)', () => {
+  // docs/spec/editors.md, Templates: the radix tree compares a word's first character
+  // with each child of a node in turn, so a wide node makes indexing slow
+  it("no node of the catalogue's search index has more than 1,000 children", () => {
+    const texts = index.flatMap((m) => [
+      m.name,
+      m.description ?? '',
+      m.category.replace(/-/g, ' '),
+      m.author ?? '',
+      ...m.tags,
+      ...Object.values(m.i18n ?? {}).flatMap((l) => [
+        l.name ?? '',
+        l.description ?? '',
+        ...(l.tags ?? []),
+      ]),
+    ])
+    for (const e of Object.values(TEST_SEARCH.extras!))
+      texts.push(...(e.d ?? []), ...(e.t ?? []), e.x ?? '', ...(e.f ?? []), ...(e.s ?? []))
+    const terms = new Set(texts.flatMap((text) => indexTokens(text)))
+    // a radix node has as many children as the characters that follow its prefix
+    const next = new Map<string, Set<string>>()
+    for (const term of terms)
+      for (let i = 0; i < term.length; i++) {
+        const prefix = term.slice(0, i)
+        const chars = next.get(prefix) ?? new Set<string>()
+        chars.add(term[i]!)
+        next.set(prefix, chars)
+      }
+    let widest = 0
+    for (const chars of next.values()) widest = Math.max(widest, chars.size)
+    expect(terms.size).toBeGreaterThan(50_000)
+    expect(widest).toBeLessThanOrEqual(1_000)
   })
 })
 

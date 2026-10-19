@@ -1226,6 +1226,25 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     (`packages/artboard/src/search/templateSearch.test.ts`), `keep the style word`
     (`packages/templates/src/search.multilingual.test.ts`),
     `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
+  - The search index is built in the browser when a search first needs it, in chunks
+    that keep typing responsive (`buildTemplateSearchAsync`). Its radix tree compares a
+    word's first character with each child of a node in turn, so a node with thousands
+    of children makes indexing slow: the catalogue's CJK unigrams and bigrams once gave
+    the root 5,051 children, and indexing all 5,754 templates took 15 s in
+    JavaScriptCore (Bun; about 26 s to the first results in WebKit) and 4.5 s in V8
+    (2026-10-20). The index therefore stores each CJK character as four characters of
+    a 32-character alphabet (U+0080–U+009F, which `tokenize` never leaves in a word):
+    no node has more than 32 CJK children, and a CJK word's coded length is four times
+    its length, so prefix weights and every result stay those of the uncoded index.
+    The lexicon shards a search needs (UI language, query's writing systems) are
+    fetched while the index builds, not after. Indexing the whole catalogue then takes
+    1.7 s in Bun and 1.5 s in Node, and the first results of a search in All
+    templates show within about 3 s in WebKit on the development machine (E2E,
+    `e2e/web/template-translations.spec.ts`). Acceptance: `codes CJK words in 32
+characters, one to one` (`packages/artboard/src/search/templateSearch.test.ts`),
+    `no node of the catalogue's search index has more than 1,000 children`
+    (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon
+shards while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
