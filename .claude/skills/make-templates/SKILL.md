@@ -20,7 +20,10 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
    the decision tree (native → API → code-art). Register every image; never inline base64.
 3. **Layout** — write `templates/<slug>.json` (slug = `<category-prefix>-<stem>-g<N>`, next free N).
-   `author` = the model actually running (add an effort tier only if truly run at it).
+   `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Opus 5.5 xhigh`,
+   `GPT 6.1 Sol xhigh`; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
+   "Restylable templates"): roles on content, decoration as separate simple elements, texture
+   at the bottom, palette colours only, at most three font families with fixed jobs.
 4. **Look** — `node tools/render.mjs <slug>`; Read every PNG; fix; re-render. At least 2 rounds.
    (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.

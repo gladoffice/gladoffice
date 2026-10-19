@@ -32,7 +32,7 @@ validator prints `✓ … templates valid` for it.
   "category": "poster",                  // one of the canonical ids in src/categories.ts
   "tags": ["poster", "…7-10 english tags…"],   // >= 3 required; include style, colors, mood, use
   "width": 1296, "height": 1728,         // page px, >= 50
-  "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // 2-6 dominant colors, hex only
+  "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // hex only: the colours of every fill, stroke and text (Restylable templates)
   "description": "One vivid sentence selling the design.",
   "styles": ["naive-doodle", "shaped-pictures"],  // 1-4 ids from styles/styles.json (see Styles)
   "i18n": {
@@ -333,6 +333,33 @@ bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles 
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
 every page.
+
+## Restylable templates
+
+Users will switch a whole document to another visual style (colours, fonts, lines, shapes,
+ornaments, texture, motion; docs/spec/stylepick.md). The look you draw does not change; how
+it is built does:
+
+1. Every content element has its correct `role`. A styled element without a role is pure
+   decoration.
+2. Decoration is made of separate, simple elements with one job each: a divider or border
+   is one line or shape; each ornament (corner piece, sticker, edge strip, badge, frame
+   piece) is its own element. Never bake text, ornaments, dividers, frames or texture into a
+   background picture.
+3. Page texture (paper, grain, cloth) is the page `background` or one full-bleed element at
+   the very bottom of the page. Artwork pictures never contain the texture.
+4. Fills, strokes and text use the `palette` colours (or a palette colour with `opacity`);
+   photos and artwork are exempt. List every such colour in `palette`, so a palette swap
+   maps every colour.
+5. At most three font families with fixed jobs: one for the title and heading roles, one for
+   body text, and an optional accent font on one role only. Don't switch families inside a
+   text run.
+6. Every generated picture's prompt names its subject in plain words in a `Subject:`
+   sentence (for example "Subject: night city street, wet road, neon signs."), so pictures
+   can be grouped by subject. The manifest keeps the exact prompt; never rewrite a prompt
+   after generation.
+7. Hand-drawn or textured lines are still paths for now (Lines, edges and depth), but each
+   drawn line is one element, so it can later become a native line kind.
 
 ## Websites (multi-page, scrolling)
 
