@@ -187,6 +187,72 @@ PPTX imports and older documents get `role` (existing `tools/infer-roles.mjs` lo
 `deco` from the same inference when opened; an element the inference is unsure about gets
 neither and is left alone.
 
+### 5.7 Contract
+
+Agreed 2026-10-20 between the stylepick side (catalogue, item libraries, the pure engine)
+and the artboard and templates side (fields, renderer, exports, keeping content, template
+annotation, picker UI).
+
+**Package direction.** `@gladoffice/stylepick` imports `@gladoffice/artboard` for types
+only; artboard never imports stylepick. `apps/web` passes a lazily loaded `stylepick`
+service through `EditorContext`, as it passes the template library, so neither the initial
+JavaScript nor the gallery index grows.
+
+**Fields** (`packages/artboard/src/types.ts`):
+
+```ts
+export type DecoKind =
+  | 'ground' | 'accent' | 'card' | 'divider' | 'border'
+  | 'ornament-line' | 'connector' | 'ornament' | 'texture'
+export type StyleItem =
+  | 'colour' | 'fonts' | 'lines' | 'shapes' | 'layout' | 'motion'
+  | 'texture' | 'ornaments' | 'icons' | 'charts' | 'photos'
+
+// every element
+deco?: DecoKind
+ornamentKind?: 'corner' | 'divider' | 'sticker' | 'edge' | 'frame' // only with deco: 'ornament'
+custom?: string[] // top-level properties set by hand ('fill', 'stroke', 'strokeWidth',
+// 'fontFamily', 'color', 'animation', 'filter', 'radius', 'shadow'…); 'runs' for text runs
+
+// shapes and lines
+strokeKind?: 'hand-drawn' | 'yarn' | 'stitch' | 'chalk' | 'woodcut' | 'brush' | 'crayon'
+strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number } // 0–1 each
+strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri' // now on lines too
+
+// ArtboardDocument
+style?: { id: string; items: Record<StyleItem, string>; version: number; photoColour?: boolean }
+```
+
+- `deco: 'border'` and `'divider'` are plain strokes styled by the lines item;
+  `ornamentKind: 'frame'` and `'divider'` are pieces of the ornament set (pictures or
+  paths), swapped like for like. The validator rejects `ornamentKind` without
+  `deco: 'ornament'` and `custom` in templates.
+- Texture is a full-bleed element with `deco: 'texture'` at the bottom of the page;
+  `applyStyle` adds, replaces or removes that one element per page. No new page field.
+- Drawn lines: dash patterns stay in `strokeStyle`; the seed is a hash of the element id
+  and is never stored. Yarn reads its twist from `grain` and `wobble`; `taper` serves
+  brush, woodcut and crayon; `segment` is the stitch length relative to the width
+  (0 = continuous).
+- Icon and chart item fields are added by an addendum before anything is built for them.
+
+**Stylepick API** (pure, no DOM):
+
+```ts
+styleRoleOf(el: CanvasElement): StyleRole | DecoKind | null // fixed map from role, else deco, else null
+resolveStyle(id: string, items?: Partial<Record<StyleItem, string>>): ResolvedStyle
+applyStyle(
+  doc: ArtboardDocument,
+  style: ResolvedStyle,
+  options?: { photoColour?: boolean; pages?: number[] },
+): { doc: ArtboardDocument; refit: string[] }
+```
+
+`applyStyle` never mutates its input, skips properties in `custom`, writes `doc.style`
+and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed. The
+editor runs `keep/fit.ts` on them and commits everything as one undo step.
+`inferDeco` (with `ornamentKind`) lives on the templates side (`packages/templates/tools`)
+and in artboard for imports.
+
 ## 6. Picture library
 
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
