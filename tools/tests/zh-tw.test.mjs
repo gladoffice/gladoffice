@@ -80,15 +80,21 @@ test("overrides replace OpenCC's phrase", () => {
   // limited to some files: row height in Sheets, line height in the artboard
   assert.equal(toTraditional('行高', 'apps/sheets/src/renderer/i18n/app/zh.ts'), '列高')
   assert.equal(toTraditional('行高', 'packages/artboard/src/i18n/locales/zh.ts'), '行高')
-  // every override changes what OpenCC alone would write, or shields a phrase from
-  // another override that it contains or overlaps (save picture as from save as);
-  // otherwise it is dead weight
+  // template text is content: an app and a combination, not Apply and Group
+  const template = 'packages/templates/translations/zh'
+  assert.equal(toTraditional('应用', 'packages/artboard/src/i18n/locales/zh.ts'), '套用')
+  assert.equal(toTraditional('筹备应用与组合', template), '籌備應用與組合')
+  assert.equal(toTraditional('“应用程序”', template), '「應用程式」')
+  // every override changes what OpenCC alone would write, shields a phrase from
+  // another override that it contains or overlaps (save picture as from save as), or
+  // restores OpenCC's word in some files; otherwise it is dead weight
   const overlaps = (a, b) => [...a].some((_, i) => i > 0 && b.startsWith(a.slice(i)))
-  for (const [from, to] of OVERRIDES) {
+  for (const [from, to, only] of OVERRIDES) {
     const shields = OVERRIDES.some(
       ([other]) => other !== from && (from.includes(other) || overlaps(from, other)),
     )
-    assert.ok(s2twp(from) !== to || shields, from)
+    const restores = !!only && OVERRIDES.some(([other, word]) => other === from && word !== to)
+    assert.ok(s2twp(from) !== to || shields || restores, from)
   }
 })
 

@@ -36,7 +36,7 @@ export function readStyleNames() {
   names['zh-TW'] = Object.fromEntries(
     Object.entries(names.zh).map(([id, terms]) => [
       id,
-      [...new Set(terms.flatMap((t) => [toTraditional(t), s2twp(t)]))],
+      [...new Set(terms.flatMap((t) => [toTraditional(t, 'packages/templates/styles'), s2twp(t)]))],
     ]),
   )
   return names

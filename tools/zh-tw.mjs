@@ -235,6 +235,10 @@ export const OVERRIDES = [
   ['组合框', '下拉式方塊'],
   ['字体组合', '字型組合'],
   ['组合页面', '組合頁面'],
+  // Template text is content, not commands: there 应用 is an app or a use and 组合 a
+  // combination, never Apply or Group. These come last, so they win (see above).
+  ['应用', '應用', /packages\/templates\//],
+  ['组合', '組合', /packages\/templates\//],
 ]
 
 let converter
