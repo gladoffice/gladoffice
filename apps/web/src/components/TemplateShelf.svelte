@@ -21,7 +21,7 @@
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { createTab } from '../lib/workspace.svelte'
+  import { activate, createTab } from '../lib/workspace.svelte'
 
   // One template from each of the most used categories, one scrolling row; the
   // same categories are chips that open the gallery there.
@@ -155,16 +155,24 @@
     else leaveLink()
   }
   /**
-   * Use this template: the preview's entry becomes the address it was opened from, and
-   * the new design's tab adds its own, so Back from the design does not reopen the preview.
+   * Use this template. History ends [..., where the preview was opened, the design]:
+   * a preview a card opened gives its own entry to the design's tab; a preview a link
+   * opened leaves Home's or the gallery's address under the design's. Back from the
+   * design never reopens the preview, and no Back is a step that changes nothing.
    */
   function open(meta: TemplateMeta): void {
-    if (templateRoute(readHashRoute(location.hash))?.id)
+    const named = !!templateRoute(readHashRoute(location.hash))?.id
+    const ownEntry = named && previewEntry
+    if (named && !ownEntry)
       history.replaceState(null, '', galleryOpen ? galleryRoute(galleryCategory) : '#/home')
     dialog?.close()
     linked = undefined
     previewEntry = false
-    createTab('design', undefined, undefined, true, meta.id)
+    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id)
+    if (ownEntry) {
+      history.replaceState(null, '', `#/${tab.id}`)
+      activate(tab.id)
+    }
   }
   function seeAll(category?: string, query = ''): void {
     galleryCategory = category
