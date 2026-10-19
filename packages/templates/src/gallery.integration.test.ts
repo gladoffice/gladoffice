@@ -93,11 +93,11 @@ describe('TemplateGallery on the real catalog', () => {
   it('filters by author (model provenance)', async () => {
     await renderGallery()
     await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
-      target: { value: 'Opus 4.8' },
+      target: { value: 'Opus 4.8 xhigh' },
     })
-    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8').length
+    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh').length
     expectResults(opus)
-    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8')).toBe(true)
+    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh')).toBe(true)
   })
 
   it('shows designs in the user’s language first', async () => {
