@@ -1213,7 +1213,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     starting with those that keep a category the query names, so "flyer for a bakery"
     lists flyers and bakery templates alternately, a flyer first. A word naming a style
     that the searched templates have, in any language, is never the missing word: results
-    in another style would look like matches, so 「蓝色水彩婚礼邀请」 (no watercolor
+    in another style would look like matches, so the Chinese for "blue watercolor wedding invitation" (no watercolor
     wedding invitation exists) lists watercolor templates only. When nothing keeps the
     style words and all but one other word, the style words alone are searched. A style
     no searched template has (the profession styles "Weddings", "Cafe") is no condition:
