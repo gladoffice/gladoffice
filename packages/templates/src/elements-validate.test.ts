@@ -109,6 +109,50 @@ describe('validator: table, chart and media elements', () => {
   })
 })
 
+const picture = (extra: Record<string, unknown> = {}) => ({
+  id: 'pic',
+  type: 'image',
+  ...box,
+  src: '',
+  role: 'picture',
+  radius: 0,
+  cropX: 0.5,
+  cropY: 0.5,
+  cropScale: 1,
+  flipH: false,
+  flipV: false,
+  filters: {
+    brightness: 100,
+    contrast: 100,
+    saturate: 100,
+    blur: 0,
+    grayscale: 0,
+    sepia: 0,
+    hueRotate: 0,
+  },
+  ...extra,
+})
+
+describe('validator: pictures cut to a shape', () => {
+  it('the validator accepts a mask only on a picture and only as a library shape', () => {
+    for (const mask of ['blob-1', 'arch', 'heart', 'squircle'])
+      expect(errorsOf(doc([picture({ mask })])), mask).toEqual([])
+    expect(errorsOf(doc([picture({ mask: 'blobby' })])).join()).toMatch(/unknown mask "blobby"/)
+    expect(errorsOf(doc([picture({ mask: 7 })])).join()).toMatch(/unknown mask/)
+    const shape = {
+      id: 's',
+      type: 'shape',
+      ...box,
+      shapeId: 'rect',
+      fill: '#000000',
+      strokeWidth: 0,
+    }
+    expect(errorsOf(doc([{ ...shape, mask: 'blob-1' }])).join()).toMatch(
+      /mask is for pictures only/,
+    )
+  })
+})
+
 describe('validator: fonts that are not GladOffice fonts', () => {
   it('a design may use a device font with a warning; a template may not', () => {
     for (const kind of ['deck', 'design', 'site', 'app', undefined]) {

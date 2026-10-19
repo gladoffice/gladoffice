@@ -32,6 +32,8 @@ import { clonePageWithNewIds } from '../utils/resize'
 import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
+import { MASKS } from '../utils/mask'
+import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
   color,
@@ -350,6 +352,13 @@ const SETTABLE = {
     .regex(/^(data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);.*)?$/is)
     .describe('an embedded data:image URL, or "" for a placeholder'),
   radius: z.union([z.number().min(0), z.literal('circle')]),
+  mask: z
+    .string()
+    .refine(isShapeId, 'not a shape of the library')
+    .nullable()
+    .describe(
+      `a shape id to cut the picture to, which wins over radius (e.g. ${MASKS.filter((id) => id !== 'circle' && id !== 'rounded-rect').join(', ')}); null removes it`,
+    ),
   cropX: z.number().min(0).max(1),
   cropY: z.number().min(0).max(1),
   cropScale: z.number().min(1),
@@ -404,6 +413,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   image: [
     'src',
     'radius',
+    'mask',
     'cropX',
     'cropY',
     'cropScale',
@@ -452,6 +462,8 @@ function foreignFields(type: CanvasElement['type'], set: object): string | null 
 function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   const { text, fill: shapeFill, ...rest } = set
   Object.assign(el, rest)
+  // a picture's mask is a shape id, or none
+  if (set.mask === null) delete (el as { mask?: string }).mask
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
   if (shapeFill !== undefined && el.type === 'shape') setShapeFill(el, shapeFill as Fill)
 }
@@ -490,6 +502,7 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   const foreign = foreignFields(type, plain)
   if (foreign) return foreign
   if (runs && type !== 'text') return `a ${type} element takes no paragraphs`
+  if (plain.mask === null) delete plain.mask
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
   const el = FACTORY[type](plain as never)
   if (runs && el.type === 'text') setParagraphs(el, runs)
