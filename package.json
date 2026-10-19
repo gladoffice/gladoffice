@@ -23,6 +23,7 @@
     "format:check": "node tools/format-changed.mjs --check",
     "check:theme-colors": "node tools/check-theme-colors.mjs",
     "check:english-comments": "node tools/check-english-comments.mjs",
+    "stylepick:vocabulary": "bun packages/stylepick/tools/vocabulary.ts",
     "check:skill-version": "node tools/check-skill-version.mjs",
     "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "fixtures": "bun run --filter @gladoffice/docx-engine fixtures",
