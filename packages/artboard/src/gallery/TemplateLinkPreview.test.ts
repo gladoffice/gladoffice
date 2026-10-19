@@ -56,4 +56,28 @@ describe('TemplateLinkPreview', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Use this template' }))
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
+
+  it('a template that fails to load can still be opened, to say it could not open', async () => {
+    const missing = { ...meta, id: 'poster-missing' }
+    const library: TemplateLibrary = {
+      index: [missing],
+      loadCategory: async () => [missing],
+      load: vi.fn(async () => {
+        throw new Error('HTTP 404')
+      }),
+    }
+    const onOpen = vi.fn(async () => {})
+    const { container } = render(TemplateLinkPreview, {
+      meta: missing,
+      library,
+      onOpen,
+      onClose: vi.fn(),
+    })
+    const use = screen.getByRole('button', { name: 'Use this template' })
+    await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
+    // nothing is loading any more
+    expect(container.querySelector('.animate-spin')).toBeNull()
+    await fireEvent.click(use)
+    expect(onOpen).toHaveBeenCalledWith(missing)
+  })
 })
