@@ -409,7 +409,7 @@ playful), not only for formal ones. Each script has its own choices:
 - Greek: Virgil, Mansalva
 - Hebrew: Amatic SC
 - Thai: Itim, Mali (400,700), Sriracha
-- Simplified Chinese: Xiaolai SC (小赖), ZCOOL KuaiLe, Zhi Mang Xing, Long Cang, Ma Shan Zheng
+- Simplified Chinese: Xiaolai SC (Kose), ZCOOL KuaiLe, Zhi Mang Xing, Long Cang, Ma Shan Zheng
 - Japanese: Yomogi, Zen Kurenaido, Cherry Bomb One, Hachi Maru Pop, Klee One, Xiaolai SC
 - Korean: Gamja Flower, Hi Melody, Poor Story, Dongle (400,700), Gaegu, Nanum Pen Script, Jua
 
