@@ -78,19 +78,28 @@ const SCRIPT_LANGS: [RegExp, string[]][] = [
 const LATIN_LANGS = ['cs', 'de', 'es', 'fr', 'id', 'it', 'ms', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']
 const LATIN = /[a-zÀ-ɏ]/i
 
-/** each engine's lexicon languages already added */
-const extended = new WeakMap<TemplateSearch, Set<string>>()
+/** each engine's lexicon languages already added, by the engine's pending build */
+const extended = new WeakMap<Promise<TemplateSearch>, Set<string>>()
 
-async function addLexicons(library: TemplateCatalog, engine: TemplateSearch, langs: string[]) {
-  let done = extended.get(engine)
-  if (!done) extended.set(engine, (done = new Set()))
+/** the shards are fetched while the engine's index builds, not after */
+async function addLexicons(
+  library: TemplateCatalog,
+  pending: Promise<TemplateSearch>,
+  langs: string[],
+) {
+  let done = extended.get(pending)
+  if (!done) extended.set(pending, (done = new Set()))
   const wanted = langs.filter((lang) => library.lexiconLangs?.includes(lang) && !done.has(lang))
-  const tables = await Promise.all(wanted.map((lang) => library.loadLexicon!(lang)))
+  const [engine, tables] = await Promise.all([
+    pending,
+    Promise.all(wanted.map((lang) => library.loadLexicon!(lang))),
+  ])
   wanted.forEach((lang, i) => {
     if (done.has(lang)) return
     engine.extend(tables[i]!)
     done.add(lang)
   })
+  return engine
 }
 
 /**
@@ -105,13 +114,13 @@ export async function searchCatalog(
   lang: string,
   categories = catalogCategories(library),
 ): Promise<string[]> {
-  const engine = await getCatalogSearch(library, categories)
-  if (!library.loadLexicon) return engine.search(query)
-  await addLexicons(library, engine, [
+  const pending = getCatalogSearch(library, categories)
+  if (!library.loadLexicon) return (await pending).search(query)
+  const engine = await addLexicons(library, pending, [
     lang,
     ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
   ])
   if (engine.unknownWords(query).some((word) => LATIN.test(word)))
-    await addLexicons(library, engine, LATIN_LANGS)
+    await addLexicons(library, pending, LATIN_LANGS)
   return engine.search(query)
 }
