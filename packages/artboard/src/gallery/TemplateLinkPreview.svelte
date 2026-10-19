@@ -28,17 +28,22 @@
   } = $props()
 
   let template = $state.raw<Template | null>(null)
+  // opening a template that failed to load says it could not open (docs/spec/shell.md, Cards)
+  let failed = $state(false)
   let busy = $state(false)
 
   $effect(() => {
     const wanted = templateLang(meta, locale.current)
     let alive = true
+    failed = false
     void fetchTemplate(meta.id, wanted, (...args) => library.load(...args))
       .then(async (loaded) => {
         await ensureDocumentFonts(loaded).catch(() => undefined)
         if (alive) template = loaded
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (alive) failed = true
+      })
     return () => {
       alive = false
     }
@@ -59,6 +64,7 @@
   <TemplatePreview
     {meta}
     {template}
+    {failed}
     {busy}
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}

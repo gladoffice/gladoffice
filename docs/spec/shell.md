@@ -160,11 +160,15 @@ what a card needs` (`packages/templates/src/catalog.test.ts`).
     preview button. Clicking it, or Enter or Space on it, opens the template's preview
     (every page, its facts, **Use this template** and **Copy link**); only Use this
     template opens the template as a new design. A card's preview and a link's preview
-    are the same preview. The editor's own Templates panel is not this card: its tiles
+    are the same preview. A preview whose template fails to load stops its spinner and
+    keeps Use this template enabled: opening it then says it could not open, with Try
+    again (Files › Opening, below), instead of leaving a preview that can do nothing.
+    The editor's own Templates panel is not this card: its tiles
     apply a layout to the open design (`docs/spec/template-semantics.md`).
     Tests: `a card asks the host to preview the template when clicked`, `previews from
 the keyboard` (`packages/artboard/src/gallery/TemplateCard.test.ts`), `Use this template
-opens once on a double click, and again after the host is done`
+opens once on a double click, and again after the host is done`, `a template that fails
+to load can still be opened, to say it could not open`
     (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`); acceptance:
     `a template card opens its preview at the template's address, and Back closes it`,
     `a gallery card's preview returns to the gallery on Back`, `Use this template in a

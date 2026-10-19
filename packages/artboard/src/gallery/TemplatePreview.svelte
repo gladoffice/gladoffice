@@ -14,6 +14,7 @@
   let {
     meta,
     template,
+    failed = false,
     busy,
     categoryLabel = (id) => id,
     onUse,
@@ -22,6 +23,8 @@
   }: {
     meta: TemplateMeta
     template: Template | null
+    /** the template could not be loaded: nothing to show, but it can still be opened */
+    failed?: boolean
     busy: boolean
     /** English category name; translated here */
     categoryLabel?: (id: string) => string
@@ -114,7 +117,7 @@
               targetWidth={fitW}
             />
           </div>
-        {:else}
+        {:else if !failed}
           <div
             class="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600"
           ></div>
@@ -182,7 +185,7 @@
       <div class="mt-auto">
         <button
           type="button"
-          disabled={busy || !template}
+          disabled={busy || (!template && !failed)}
           onclick={onUse}
           class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-60"
         >
