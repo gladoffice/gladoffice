@@ -174,8 +174,14 @@ const QUERY_STOPWORDS = new Set(
     .split(/\s+/),
 )
 
-const MAX_PHRASE_WORDS = 4
 const MAX_CJK_WORD = 8
+
+/** words in the lexicon's longest term: the phrase window a query is matched with */
+const longestPhrase = (rev: Map<string, string[]>) => {
+  let max = 1
+  for (const key of rev.keys()) max = Math.max(max, key.split(/\s+/).length)
+  return max
+}
 
 const conceptWords = (concept: string) => concept.split(/[\s-]+/).filter(Boolean)
 
@@ -230,14 +236,18 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
   return out
 }
 
-/** Greedy longest-phrase match over whitespace segments; each slot = the words + their concepts, ORed */
-function expandQuery(q: string, rev: Map<string, string[]>): Query[] {
+/**
+ * Greedy longest-phrase match over whitespace segments; each slot = the words + their
+ * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name picked
+ * in the style menu ("Журнальное фото при свете дня") is matched as one phrase.
+ */
+function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Query[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
   const slots: Query[] = []
   for (let i = 0; i < segs.length;) {
     let matched = 0
     let concepts: string[] = []
-    for (let n = Math.min(MAX_PHRASE_WORDS, segs.length - i); n >= 1; n--) {
+    for (let n = Math.min(maxWords, segs.length - i); n >= 1; n--) {
       const hit = rev.get(segs.slice(i, i + n).join(' '))
       if (hit) {
         matched = n
@@ -305,6 +315,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
     expansions[name] = [...(expansions[name] ?? []), ...terms]
   }
   let rev = Object.keys(expansions).length ? buildReverse(expansions) : null
+  let maxWords = rev ? longestPhrase(rev) : 1
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
@@ -320,6 +331,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
   return {
     extend: (lexicon) => {
       rev = buildReverse(lexicon, rev ?? new Map())
+      maxWords = longestPhrase(rev)
     },
     unknownWords: (query) =>
       foldDiacritics(query.toLowerCase())
@@ -335,7 +347,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
       const q = query.trim()
       if (!q) return []
       if (!rev) return mini.search(q).map((r) => r.id as string)
-      const slots = expandQuery(q, rev)
+      const slots = expandQuery(q, rev, maxWords)
       // every part must match; if that leaves nothing, accept results missing any one part
       // (one typo or unknown word) — never results matching just one word of a long query
       const hits = mini.search({ combineWith: 'AND', queries: slots } as never)
