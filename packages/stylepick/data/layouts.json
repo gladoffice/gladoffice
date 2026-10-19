@@ -1,0 +1,114 @@
+{
+  "formats": [
+    {
+      "id": "web",
+      "zh": "网站",
+      "size": [
+        1440,
+        900
+      ],
+      "elements": "导航（文字标、4个链接、按钮）、主标题、副标题、主次两个按钮、插图、一张信息卡"
+    },
+    {
+      "id": "app",
+      "zh": "手机App",
+      "size": [
+        390,
+        844
+      ],
+      "elements": "状态栏、页头、插图、标题、副标题、按钮、3条列表、底部标签栏"
+    },
+    {
+      "id": "slide",
+      "zh": "幻灯片",
+      "size": [
+        1920,
+        1080
+      ],
+      "elements": "标题、副标题、插图、页脚日期"
+    },
+    {
+      "id": "poster",
+      "zh": "海报或社交图",
+      "size": [
+        1080,
+        1350
+      ],
+      "elements": "标题、插图、时间地点两行、行动短句"
+    },
+    {
+      "id": "doc",
+      "zh": "文档",
+      "size": [
+        794,
+        1123
+      ],
+      "elements": "标题、导语、两个小标题加段落、一段引文、插图"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "bleed",
+      "zh": "满版出血",
+      "variance": 6,
+      "structure": "插图铺满，文字压在插图左侧40% 的安静区，必要时加0.35–0.7不透明度的衬底"
+    },
+    {
+      "id": "split",
+      "zh": "左右分栏",
+      "variance": 4,
+      "structure": "文字一栏，插图一栏，比例5:7"
+    },
+    {
+      "id": "center",
+      "zh": "居中宣言",
+      "variance": 2,
+      "structure": "大标题居中，插图在下方或作为背景带"
+    },
+    {
+      "id": "editorial",
+      "zh": "编辑式不对称",
+      "variance": 9,
+      "structure": "巨大标题占据大半版面，插图较小且偏离网格，与标题局部重叠"
+    },
+    {
+      "id": "gallery",
+      "zh": "图像主导",
+      "variance": 7,
+      "structure": "插图占约80%，文字缩成角落里的一组小字"
+    },
+    {
+      "id": "dense",
+      "zh": "信息密集",
+      "variance": 3,
+      "structure": "侧栏或顶部导航，列表和信息卡占主体，插图只是一个小块"
+    }
+  ],
+  "density": [
+    {
+      "id": "sparse",
+      "zh": "疏",
+      "dial": 2,
+      "spacing": 1.5,
+      "listItems": 3,
+      "titleBodyRatio": 3.2
+    },
+    {
+      "id": "medium",
+      "zh": "中",
+      "dial": 5,
+      "spacing": 1,
+      "listItems": 5,
+      "titleBodyRatio": 2.4
+    },
+    {
+      "id": "dense",
+      "zh": "密",
+      "dial": 8,
+      "spacing": 0.7,
+      "listItems": 8,
+      "titleBodyRatio": 1.8
+    }
+  ],
+  "wordmark": "文字标一律用当前展示字体排出的文字，不画图形标志。"
+}

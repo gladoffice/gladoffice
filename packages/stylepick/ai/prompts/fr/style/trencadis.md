@@ -1,0 +1,22 @@
+---
+id: trencadis
+dimension: style
+name: "Trencadís"
+summary: "Éclats de carreaux et de vaisselle cassés, sertis dans un mortier blanc sur des surfaces courbes, bleu, jaune, vert et rouge."
+swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Couvrez des surfaces courbes et renflées, bancs, coupoles, cheminées ou formes animales, d’éclats irréguliers de carreaux et de vaisselle cassés, sertis dans un mortier blanc. Les éclats font au plus la taille d’une paume, anguleux, avec des joints réguliers. Surtout des émaux unis vifs, cobalt, jaune, vert, rouge, et quelques morceaux de vaisselle blanche ou à motif. Les couleurs se regroupent par nappes, sans motif régulier, et la courbe reste lisible.
+
+## En appoint
+N’empruntez qu’une bande d’éclats émaillés dans du mortier blanc.
+
+## À éviter
+Tesselles carrées en grille, surfaces planes, couleurs dans l’ordre de l’arc-en-ciel, éclats sans joints.
+
+## Modèle de prompt d’image
+`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`

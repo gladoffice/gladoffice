@@ -1,0 +1,25 @@
+---
+id: lit-surrealist-poetry
+dimension: style
+name: "Poésie surréaliste"
+summary: "Un cadavre exquis sur papier plié en trois, des parties sans rapport qui ne se rejoignent qu’aux plis."
+swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Pliez le papier en trois bandes et dessinez chacune comme une main qui n’aurait pas vu les autres, en ne les raccordant qu’aux plis : une lampe devient un escalier qui finit en nageoires. Trait de plume automatique et rapide, sans reprise, une seule tache plate de bleu ou de vermillon. Gardez les plis visibles et le fond nu.
+
+## En appoint
+N’empruntez qu’un pli visible où se rencontrent deux dessins sans rapport.
+
+## À éviter
+Les montres molles, les paysages de rêve léchés, la fantaisie mignonne, tout ce qui est prévu pour faire étrange.
+
+## Modèle de prompt d’image
+`Surrealist poetry mood showing {subject}: an exquisite-corpse drawing on paper folded in three, each section by a different hand and joined only at the creases, quick automatic pen lines, one flat patch of blue or vermilion, visible fold marks. No text, no logos, no faces.`
+
+## Ton des textes
+Chaînes d’images saisissantes liées par « comme » et « est » ; présent, première personne, aucun connecteur logique, chaque vers une collision de choses sans rapport. Évitez d’expliquer l’image. Exemple : Ta voix est un escalier de sel qui finit dans un lac.

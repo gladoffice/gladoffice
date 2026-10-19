@@ -1,0 +1,22 @@
+---
+id: kano-school
+dimension: style
+name: "École Kanō"
+summary: "Paravents à feuille d’or, pins et rochers massifs tracés d’une encre anguleuse et franche, vert minéral et blanc."
+swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
+winsBack: []
+finish: [metallic, matte]
+tier: short
+---
+
+## Technique
+Étalez le sujet sur un large paravent à feuille d’or, les jointures verticales des panneaux et la grille des carrés d’or à peine visibles. Tracez les grandes formes, tronc de pin, rochers, cascade, d’un contour d’encre anguleux et franc dont l’épaisseur change brusquement. Remplissez-les d’aplats de vert minéral, de blanc et de brun. Couvrez le fond et le lointain de nuages d’or plats. Faites une forme immense qui sort par le haut ou le côté du paravent.
+
+## En appoint
+N’empruntez qu’un fond de feuille d’or avec une branche tracée d’une encre anguleuse.
+
+## À éviter
+Formes douces sans contour à la manière Rinpa, profondeur brumeuse, petits motifs timides, calligraphie et sceaux, or en dégradé.
+
+## Modèle de prompt d’image
+`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`

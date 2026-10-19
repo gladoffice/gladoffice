@@ -1,0 +1,605 @@
+{
+  "note": "全部虚构，不用真实品牌、名人或作品名。中文的数字、标点和货币按中文习惯排，英文按英文习惯排。doc格式的正文段落（doc字段）由主agent每套写约150字，中英法各一（B25：Codex审读代替Tom过目）。listMeta是与list一一对应的日期或金额。poster是海报的时间地点两行，footer是幻灯片页脚日期。",
+  "sets": [
+    {
+      "id": "lifestyle",
+      "zh": "活动与生活方式",
+      "brand": {
+        "zh": "半日",
+        "en": "Half Day",
+        "fr": "Demi-journée"
+      },
+      "about": "周末下午的手作课",
+      "title": {
+        "zh": "把周六下午留给慢慢做的事",
+        "en": "Give Saturday afternoon to something slow",
+        "fr": "Prenez le temps de créer le samedi après-midi"
+      },
+      "subtitle": {
+        "zh": "陶艺、木刻、读书会和城市散步。每周六14:00–18:00，每场24人。",
+        "en": "Pottery, woodcut, reading circles and city walks. Saturdays 2–6 pm, 24 places each.",
+        "fr": "Poterie, gravure sur bois, cercles de lecture et balades en ville. Le samedi de 14 h à 18 h, 24 places par séance."
+      },
+      "buttons": {
+        "zh": [
+          "预约本周",
+          "看看往期"
+        ],
+        "en": [
+          "Book this week",
+          "See past sessions"
+        ],
+        "fr": [
+          "Réserver cette semaine",
+          "Voir les séances passées"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "课程",
+          "地点",
+          "往期",
+          "关于"
+        ],
+        "en": [
+          "Classes",
+          "Venues",
+          "Archive",
+          "About"
+        ],
+        "fr": [
+          "Ateliers",
+          "Lieux",
+          "Archives",
+          "À propos"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "木刻入门",
+          "meta": "11月14日，剩6个名额"
+        },
+        "en": {
+          "title": "Intro to woodcut",
+          "meta": "Nov 14, 6 places left"
+        },
+        "fr": {
+          "title": "Initiation à la gravure sur bois",
+          "meta": "14 novembre, 6 places restantes"
+        }
+      },
+      "list": {
+        "zh": [
+          "陶艺拉坯",
+          "植物拓印",
+          "手工装订",
+          "夜间写生",
+          "城市散步",
+          "布料扎染",
+          "茶与香料",
+          "短篇读书会"
+        ],
+        "en": [
+          "Wheel throwing",
+          "Plant printing",
+          "Bookbinding",
+          "Night sketching",
+          "City walk",
+          "Tie-dye",
+          "Tea and spices",
+          "Short-story circle"
+        ],
+        "fr": [
+          "Poterie au tour",
+          "Empreintes végétales",
+          "Reliure",
+          "Croquis de nuit",
+          "Balade en ville",
+          "Teinture par nouage",
+          "Thé et épices",
+          "Club de lecture de nouvelles"
+        ]
+      },
+      "listMeta": {
+        "zh": [
+          "11月7日",
+          "11月14日",
+          "11月21日",
+          "11月28日",
+          "12月5日",
+          "12月12日",
+          "12月19日",
+          "12月26日"
+        ],
+        "en": [
+          "Nov 7",
+          "Nov 14",
+          "Nov 21",
+          "Nov 28",
+          "Dec 5",
+          "Dec 12",
+          "Dec 19",
+          "Dec 26"
+        ],
+        "fr": [
+          "7 nov.",
+          "14 nov.",
+          "21 nov.",
+          "28 nov.",
+          "5 déc.",
+          "12 déc.",
+          "19 déc.",
+          "26 déc."
+        ]
+      },
+      "name": {
+        "zh": "活动与生活方式",
+        "en": "Events and lifestyle",
+        "fr": "Événements et art de vivre"
+      },
+      "poster": {
+        "zh": [
+          "每周六14:00–18:00",
+          "老城区东街12号"
+        ],
+        "en": [
+          "Saturdays, 2–6 pm",
+          "12 East Street, Old Town"
+        ],
+        "fr": [
+          "Le samedi, 14 h–18 h",
+          "12, rue de l’Est, vieille ville"
+        ]
+      },
+      "footer": {
+        "zh": "2026年11月",
+        "en": "November 2026",
+        "fr": "Novembre 2026"
+      },
+      "doc": {
+        "zh": {
+          "lead": "半日是一组周六下午的小课。每场只收24人，不赶进度，也不考核，做完的东西都可以带回家。",
+          "sections": [
+            {
+              "h": "为什么是周六下午",
+              "p": "工作日的晚上太累，周日要准备新的一周。周六下午刚好空出来，四个小时足够把一件小东西从头做到尾：拉一只杯子，刻一块版，装订一本小册子。"
+            },
+            {
+              "h": "怎么报名",
+              "p": "每周一中午开放下一周的名额。报名后会收到一封邮件，写着地点、要带的东西和老师的名字。临时有事可以在前一天中午前取消，名额会留给候补的人。"
+            }
+          ],
+          "quote": "做得慢一点，手会记住。"
+        },
+        "en": {
+          "lead": "Half Day is a series of small classes held on Saturday afternoons. Each session has 24 places. There is no rush to finish and no grading, and you take home everything you make.",
+          "sections": [
+            {
+              "h": "Why Saturday afternoon",
+              "p": "By the end of a weekday, you are too tired for another activity, while Sunday is for getting ready for the week ahead. Saturday afternoon leaves room to slow down. Four hours is enough to make one small thing from start to finish: throw a cup, carve a printing block or bind a booklet."
+            },
+            {
+              "h": "How to book",
+              "p": "Booking for the following week opens every Monday at noon. Once you have booked, an email tells you where to go, what to bring and who will teach the class. If your plans change, cancel before noon the day before your session so someone on the waiting list can take your place."
+            }
+          ],
+          "quote": "Go a little slower, and your hands remember."
+        },
+        "fr": {
+          "lead": "Demi-journée propose de petits ateliers le samedi après-midi, avec 24 places par séance. Chacun avance à son rythme, sans être noté, et repart avec ce qu’il a fabriqué.",
+          "sections": [
+            {
+              "h": "Pourquoi le samedi après-midi",
+              "p": "Après une journée de travail, on est souvent trop fatigué pour une autre activité. Le dimanche, on prépare déjà la semaine suivante. Le samedi après-midi laisse le temps de faire les choses tranquillement. En quatre heures, on peut réaliser un petit objet de bout en bout : tourner une tasse, graver une planche ou relier un carnet."
+            },
+            {
+              "h": "Comment réserver",
+              "p": "Chaque lundi à midi, vous pouvez réserver les ateliers de la semaine suivante. Un e-mail de confirmation précise le lieu, ce qu’il faut apporter et le nom de l’intervenant. Si vous avez un empêchement, annulez avant midi la veille de l’atelier pour qu’une personne sur la liste d’attente puisse prendre votre place."
+            }
+          ],
+          "quote": "Allez un peu moins vite, et vos mains s’en souviendront."
+        }
+      }
+    },
+    {
+      "id": "product",
+      "zh": "产品与工具",
+      "brand": {
+        "zh": "圆角账本",
+        "en": "Roundsum",
+        "fr": "Roundsum"
+      },
+      "about": "家庭记账App",
+      "title": {
+        "zh": "家里的每一笔钱，一眼看清",
+        "en": "Every household expense, at a glance",
+        "fr": "Chaque dépense du foyer, d’un coup d’œil"
+      },
+      "subtitle": {
+        "zh": "自动归类、共享账本、月底提醒。两个人一起记也不会乱。",
+        "en": "Automatic categories, shared ledgers and month-end reminders. Easy to run as a couple.",
+        "fr": "Classement automatique, carnets de comptes partagés et rappels de fin de mois. Simple à tenir à deux."
+      },
+      "buttons": {
+        "zh": [
+          "免费试用30天",
+          "看看怎么用"
+        ],
+        "en": [
+          "Try free for 30 days",
+          "See how it works"
+        ],
+        "fr": [
+          "Essayer gratuitement pendant 30 jours",
+          "Voir comment ça marche"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "功能",
+          "价格",
+          "下载",
+          "帮助"
+        ],
+        "en": [
+          "Features",
+          "Pricing",
+          "Download",
+          "Help"
+        ],
+        "fr": [
+          "Fonctions",
+          "Tarifs",
+          "Télécharger",
+          "Aide"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "本月已用7,618元",
+          "meta": "比上月少8%"
+        },
+        "en": {
+          "title": "Spent this month: €1,932",
+          "meta": "8% less than last month"
+        },
+        "fr": {
+          "title": "Dépensé ce mois-ci : 1 932 €",
+          "meta": "8 % de moins que le mois dernier"
+        }
+      },
+      "list": {
+        "zh": [
+          "买菜",
+          "房租",
+          "交通",
+          "水电",
+          "外出吃饭",
+          "孩子",
+          "宠物",
+          "订阅"
+        ],
+        "en": [
+          "Groceries",
+          "Rent",
+          "Transport",
+          "Utilities",
+          "Eating out",
+          "Kids",
+          "Pets",
+          "Subscriptions"
+        ],
+        "fr": [
+          "Courses",
+          "Loyer",
+          "Transports",
+          "Eau et énergie",
+          "Restaurants",
+          "Enfants",
+          "Animaux",
+          "Abonnements"
+        ]
+      },
+      "listMeta": {
+        "zh": [
+          "1,860元",
+          "3,200元",
+          "420元",
+          "310元",
+          "680元",
+          "900元",
+          "150元",
+          "98元"
+        ],
+        "en": [
+          "€412",
+          "€950",
+          "€86",
+          "€74",
+          "€138",
+          "€210",
+          "€35",
+          "€27"
+        ],
+        "fr": [
+          "412 €",
+          "950 €",
+          "86 €",
+          "74 €",
+          "138 €",
+          "210 €",
+          "35 €",
+          "27 €"
+        ]
+      },
+      "name": {
+        "zh": "产品与工具",
+        "en": "Products and tools",
+        "fr": "Produits et outils"
+      },
+      "poster": {
+        "zh": [
+          "手机记账应用",
+          "前30天免费"
+        ],
+        "en": [
+          "Mobile budgeting app",
+          "First 30 days free"
+        ],
+        "fr": [
+          "Application mobile de suivi des dépenses",
+          "30 premiers jours offerts"
+        ]
+      },
+      "footer": {
+        "zh": "2026年11月",
+        "en": "November 2026",
+        "fr": "Novembre 2026"
+      },
+      "doc": {
+        "zh": {
+          "lead": "圆角账本把一个家的开销放在一个地方。两个人各记各的，月底看到的是同一本账。",
+          "sections": [
+            {
+              "h": "自动归类",
+              "p": "导入银行流水后，每一笔都会按商户归到买菜、房租、交通等类别。归错了改一次，之后同一家商户都会记对。"
+            },
+            {
+              "h": "月底提醒",
+              "p": "每月最后三天，会提醒你看看本月和上月的差别，以及哪个类别涨得最多。不推送广告，不卖数据，提醒可以随时关掉。"
+            }
+          ],
+          "quote": "记账不难，难的是两个人都愿意看。"
+        },
+        "en": {
+          "lead": "Roundsum brings all of a household’s spending together in one place. Each of you records your own expenses, and at the end of the month you both see the same ledger.",
+          "sections": [
+            {
+              "h": "Automatic categorisation",
+              "p": "After you import a bank statement, each payment is automatically assigned to a category based on the merchant: groceries, rent, transport and so on. If a payment is put in the wrong category, correct it once. Future payments to that merchant will then be assigned to the right category."
+            },
+            {
+              "h": "Month-end reminders",
+              "p": "During the last three days of each month, a short reminder helps you compare your spending with the previous month and see which category has increased the most. There are no ads, and your data is not sold. You can turn these reminders off whenever you want."
+            }
+          ],
+          "quote": "Keeping accounts is easy. Getting both of you to read them is the hard part."
+        },
+        "fr": {
+          "lead": "Roundsum rassemble les dépenses du foyer dans un seul carnet de comptes. Chacun saisit ses propres dépenses, et les deux personnes retrouvent les mêmes comptes à la fin du mois.",
+          "sections": [
+            {
+              "h": "Classement automatique",
+              "p": "Après l’importation de votre relevé bancaire, chaque paiement est automatiquement classé selon le commerçant : courses, loyer, transports, etc. Si une dépense se retrouve dans la mauvaise catégorie, il suffit de la corriger une seule fois. Les paiements suivants chez ce même commerçant seront alors classés dans la bonne catégorie."
+            },
+            {
+              "h": "Rappels de fin de mois",
+              "p": "Pendant les trois derniers jours de chaque mois, un rappel vous invite à comparer vos dépenses avec celles du mois précédent et indique la catégorie qui a le plus augmenté. Aucune publicité ne vous est envoyée et vos données ne sont pas vendues. Vous pouvez désactiver ces rappels quand vous le souhaitez."
+            }
+          ],
+          "quote": "Tenir les comptes est facile. Donner à chacun l’envie de les consulter, c’est le plus difficile."
+        }
+      }
+    },
+    {
+      "id": "culture",
+      "zh": "机构、文化与知识",
+      "brand": {
+        "zh": "河岸城市博物馆",
+        "en": "Riverside City Museum",
+        "fr": "Musée de la Ville-Rivière"
+      },
+      "about": "城市博物馆特展",
+      "title": {
+        "zh": "水的城市：两百年的桥与码头",
+        "en": "City of Water: two centuries of bridges and docks",
+        "fr": "La ville de l’eau : deux siècles de ponts et de quais"
+      },
+      "subtitle": {
+        "zh": "地图、模型和300件居民捐赠的老物件。2026年11月6日至2027年3月28日。",
+        "en": "Maps, models and 300 old objects donated by residents. 6 Nov 2026 to 28 Mar 2027.",
+        "fr": "Cartes, maquettes et 300 objets anciens donnés par les habitants. Du 6 novembre 2026 au 28 mars 2027."
+      },
+      "buttons": {
+        "zh": [
+          "预订参观",
+          "展览导览"
+        ],
+        "en": [
+          "Book a visit",
+          "Exhibition guide"
+        ],
+        "fr": [
+          "Réserver une visite",
+          "Guide de l’exposition"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "展览",
+          "参观",
+          "学习",
+          "关于"
+        ],
+        "en": [
+          "Exhibitions",
+          "Visit",
+          "Learn",
+          "About"
+        ],
+        "fr": [
+          "Expositions",
+          "Visiter",
+          "Apprendre",
+          "À propos"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "周四夜场",
+          "meta": "每周四开放至21:00"
+        },
+        "en": {
+          "title": "Late Thursdays",
+          "meta": "Open until 9 pm every Thursday"
+        },
+        "fr": {
+          "title": "Nocturnes du jeudi",
+          "meta": "Ouvert jusqu’à 21 h chaque jeudi"
+        }
+      },
+      "list": {
+        "zh": [
+          "策展人讲座",
+          "亲子导览",
+          "码头步行",
+          "老地图工作坊",
+          "口述史录音",
+          "模型修复开放日",
+          "学校团体",
+          "无障碍参观"
+        ],
+        "en": [
+          "Curator talk",
+          "Family tour",
+          "Dock walk",
+          "Old-maps workshop",
+          "Oral history recording",
+          "Model restoration open day",
+          "School groups",
+          "Accessible visits"
+        ],
+        "fr": [
+          "Conférence du commissaire de l’exposition",
+          "Visite en famille",
+          "Promenade sur les quais",
+          "Atelier cartes anciennes",
+          "Enregistrement d’histoire orale",
+          "Portes ouvertes : restauration de maquettes",
+          "Groupes scolaires",
+          "Visites accessibles"
+        ]
+      },
+      "listMeta": {
+        "zh": [
+          "11月8日",
+          "11月15日",
+          "11月22日",
+          "11月29日",
+          "12月6日",
+          "12月13日",
+          "12月20日",
+          "12月27日"
+        ],
+        "en": [
+          "8 Nov",
+          "15 Nov",
+          "22 Nov",
+          "29 Nov",
+          "6 Dec",
+          "13 Dec",
+          "20 Dec",
+          "27 Dec"
+        ],
+        "fr": [
+          "8 nov.",
+          "15 nov.",
+          "22 nov.",
+          "29 nov.",
+          "6 déc.",
+          "13 déc.",
+          "20 déc.",
+          "27 déc."
+        ]
+      },
+      "name": {
+        "zh": "机构、文化与知识",
+        "en": "Institutions, culture and knowledge",
+        "fr": "Institutions, culture et savoir"
+      },
+      "poster": {
+        "zh": [
+          "2026.11.6 – 2027.3.28",
+          "河岸路1号"
+        ],
+        "en": [
+          "6 Nov 2026 – 28 Mar 2027",
+          "1 Riverside Road"
+        ],
+        "fr": [
+          "6 nov. 2026 – 28 mars 2027",
+          "1, rue de la Rive"
+        ]
+      },
+      "footer": {
+        "zh": "2026年11月",
+        "en": "November 2026",
+        "fr": "Novembre 2026"
+      },
+      "doc": {
+        "zh": {
+          "lead": "“水的城市”讲的是这座城市怎样靠河生长：先有渡口，再有码头，最后有了十七座桥。",
+          "sections": [
+            {
+              "h": "展览里有什么",
+              "p": "三个展厅按年代排列。第一厅是1820年代的渡口地图和船票，第二厅是码头工人的工具和照片，第三厅是每一座桥的模型，以及居民捐来的老物件。"
+            },
+            {
+              "h": "参观须知",
+              "p": "展期内周二至周日开放，周四延长到21:00。团体参观请提前一周预约。馆内有轮椅和折叠凳可以借用，导览手册备有大字版。"
+            }
+          ],
+          "quote": "桥修好之前，这条河是把城市分开的东西。"
+        },
+        "en": {
+          "lead": "City of Water tells the story of a city that grew along its river. It begins with a ferry crossing, continues with the docks and ends with the city’s seventeen bridges.",
+          "sections": [
+            {
+              "h": "What is on show",
+              "p": "The exhibition spans three rooms arranged in chronological order. In the first, maps and ferry tickets take you back to the 1820s. The second presents the tools and photographs of dockworkers. In the third, you can see a model of each of the city’s bridges, alongside old objects donated by local residents."
+            },
+            {
+              "h": "Visiting",
+              "p": "The museum is open from Tuesday to Sunday throughout the exhibition, with late opening until 9 pm on Thursdays. If you are coming as a group, book your visit a week in advance. Wheelchairs and folding stools are available to borrow, and the exhibition guide is also available in large print."
+            }
+          ],
+          "quote": "Before the bridges, the river was what kept the city apart."
+        },
+        "fr": {
+          "lead": "La ville de l’eau raconte comment une ville s’est développée le long de sa rivière. Son histoire commence par un bac, se poursuit avec les quais et aboutit à la construction de dix-sept ponts.",
+          "sections": [
+            {
+              "h": "Ce qui est exposé",
+              "p": "Le parcours se déploie dans trois salles, organisées par ordre chronologique. La première présente des cartes de traversées en bac et des billets des années 1820. La deuxième rassemble les outils et les photographies des dockers. Dans la troisième, une maquette de chaque pont côtoie les objets anciens donnés par les habitants de la ville."
+            },
+            {
+              "h": "Informations pratiques",
+              "p": "Pendant toute la durée de l’exposition, le musée est ouvert du mardi au dimanche, avec une nocturne jusqu’à 21 h le jeudi. Les groupes doivent réserver leur visite une semaine à l’avance. Des fauteuils roulants et des tabourets pliants sont disponibles en prêt sur place. Le guide existe aussi en gros caractères."
+            }
+          ],
+          "quote": "Avant les ponts, la rivière était ce qui séparait la ville."
+        }
+      }
+    }
+  ]
+}

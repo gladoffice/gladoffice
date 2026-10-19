@@ -1,0 +1,674 @@
+[
+  {
+    "id": "cave",
+    "zh": "洞穴壁画",
+    "en": "Prehistoric cave painting"
+  },
+  {
+    "id": "egyptian",
+    "zh": "古埃及艺术",
+    "en": "Ancient Egyptian art"
+  },
+  {
+    "id": "mesopotamian",
+    "zh": "美索不达米亚艺术",
+    "en": "Mesopotamian art"
+  },
+  {
+    "id": "greek-vase",
+    "zh": "古希腊陶瓶画",
+    "en": "Greek vase painting"
+  },
+  {
+    "id": "greek-geometric",
+    "zh": "希腊几何风格",
+    "en": "Greek Geometric style"
+  },
+  {
+    "id": "roman-wall-painting",
+    "zh": "古罗马壁画",
+    "en": "Roman wall painting"
+  },
+  {
+    "id": "etruscan",
+    "zh": "伊特鲁里亚艺术",
+    "en": "Etruscan art"
+  },
+  {
+    "id": "byzantine-ornament",
+    "zh": "拜占庭装饰",
+    "en": "Byzantine ornament"
+  },
+  {
+    "id": "celtic",
+    "zh": "岛屿艺术（凯尔特手抄本）",
+    "en": "Insular art"
+  },
+  {
+    "id": "romanesque",
+    "zh": "罗马式",
+    "en": "Romanesque"
+  },
+  {
+    "id": "gothic-art",
+    "zh": "哥特艺术",
+    "en": "Gothic art"
+  },
+  {
+    "id": "illuminated",
+    "zh": "泥金手抄本",
+    "en": "Illuminated manuscripts"
+  },
+  {
+    "id": "international-gothic",
+    "zh": "国际哥特式",
+    "en": "International Gothic"
+  },
+  {
+    "id": "renaissance",
+    "zh": "文艺复兴",
+    "en": "Renaissance"
+  },
+  {
+    "id": "northern-renaissance",
+    "zh": "北方文艺复兴",
+    "en": "Northern Renaissance"
+  },
+  {
+    "id": "mannerism",
+    "zh": "风格主义",
+    "en": "Mannerism"
+  },
+  {
+    "id": "baroque",
+    "zh": "巴洛克",
+    "en": "Baroque"
+  },
+  {
+    "id": "dutch-still",
+    "zh": "荷兰黄金时代",
+    "en": "Dutch Golden Age"
+  },
+  {
+    "id": "rococo",
+    "zh": "洛可可",
+    "en": "Rococo"
+  },
+  {
+    "id": "neoclassical",
+    "zh": "新古典主义",
+    "en": "Neoclassicism"
+  },
+  {
+    "id": "romantic",
+    "zh": "浪漫主义",
+    "en": "Romanticism"
+  },
+  {
+    "id": "nazarene",
+    "zh": "拿撒勒画派",
+    "en": "Nazarene movement"
+  },
+  {
+    "id": "realism",
+    "zh": "现实主义",
+    "en": "Realism"
+  },
+  {
+    "id": "barbizon",
+    "zh": "巴比松画派",
+    "en": "Barbizon school"
+  },
+  {
+    "id": "hudson-river",
+    "zh": "哈德逊河画派",
+    "en": "Hudson River School"
+  },
+  {
+    "id": "luminism",
+    "zh": "光亮主义",
+    "en": "Luminism"
+  },
+  {
+    "id": "tonalism",
+    "zh": "色调主义",
+    "en": "Tonalism"
+  },
+  {
+    "id": "prerapha",
+    "zh": "拉斐尔前派",
+    "en": "Pre-Raphaelites"
+  },
+  {
+    "id": "academic-art",
+    "zh": "学院派",
+    "en": "Academic art"
+  },
+  {
+    "id": "impressionism",
+    "zh": "印象派",
+    "en": "Impressionism"
+  },
+  {
+    "id": "pointillism",
+    "zh": "点彩派",
+    "en": "Pointillism"
+  },
+  {
+    "id": "postimpressionism",
+    "zh": "后印象派",
+    "en": "Post-Impressionism"
+  },
+  {
+    "id": "cloisonnism",
+    "zh": "综合主义",
+    "en": "Cloisonnism and Synthetism"
+  },
+  {
+    "id": "nabis",
+    "zh": "纳比派",
+    "en": "Les Nabis"
+  },
+  {
+    "id": "symbolism",
+    "zh": "象征主义",
+    "en": "Symbolism"
+  },
+  {
+    "id": "arts-crafts",
+    "zh": "工艺美术运动",
+    "en": "Arts and Crafts"
+  },
+  {
+    "id": "art-nouveau",
+    "zh": "新艺术",
+    "en": "Art Nouveau"
+  },
+  {
+    "id": "vienna-secession",
+    "zh": "维也纳分离派",
+    "en": "Vienna Secession"
+  },
+  {
+    "id": "art-nouveau",
+    "zh": "青年风格",
+    "en": "Jugendstil"
+  },
+  {
+    "id": "fauvism",
+    "zh": "野兽派",
+    "en": "Fauvism"
+  },
+  {
+    "id": "expressionism",
+    "zh": "表现主义",
+    "en": "Expressionism"
+  },
+  {
+    "id": "die-bruecke",
+    "zh": "桥社",
+    "en": "Die Brücke"
+  },
+  {
+    "id": "blaue-reiter",
+    "zh": "青骑士",
+    "en": "Der Blaue Reiter"
+  },
+  {
+    "id": "cubism",
+    "zh": "立体主义",
+    "en": "Cubism"
+  },
+  {
+    "id": "czech-cubism",
+    "zh": "捷克立体主义",
+    "en": "Czech Cubism"
+  },
+  {
+    "id": "orphism",
+    "zh": "奥费主义",
+    "en": "Orphism"
+  },
+  {
+    "id": "futurism",
+    "zh": "未来主义",
+    "en": "Futurism"
+  },
+  {
+    "id": "rayonism",
+    "zh": "辐射主义",
+    "en": "Rayonism"
+  },
+  {
+    "id": "vorticism",
+    "zh": "漩涡主义",
+    "en": "Vorticism"
+  },
+  {
+    "id": "suprematism",
+    "zh": "至上主义",
+    "en": "Suprematism"
+  },
+  {
+    "id": "constructivism",
+    "zh": "构成主义",
+    "en": "Constructivism"
+  },
+  {
+    "id": "de-stijl",
+    "zh": "风格派",
+    "en": "De Stijl"
+  },
+  {
+    "id": "bauhaus",
+    "zh": "包豪斯",
+    "en": "Bauhaus"
+  },
+  {
+    "id": "dada",
+    "zh": "达达",
+    "en": "Dada"
+  },
+  {
+    "id": "surrealism",
+    "zh": "超现实主义",
+    "en": "Surrealism"
+  },
+  {
+    "id": "metaphysical",
+    "zh": "形而上画派",
+    "en": "Metaphysical painting"
+  },
+  {
+    "id": "neue-sachlichkeit",
+    "zh": "新客观主义",
+    "en": "New Objectivity"
+  },
+  {
+    "id": "magic-realism",
+    "zh": "魔幻现实",
+    "en": "Magic realism"
+  },
+  {
+    "id": "art-deco",
+    "zh": "装饰艺术",
+    "en": "Art Deco"
+  },
+  {
+    "id": "precisionism",
+    "zh": "精确主义",
+    "en": "Precisionism"
+  },
+  {
+    "id": "regionalism",
+    "zh": "美国地方主义",
+    "en": "American Regionalism"
+  },
+  {
+    "id": "ashcan",
+    "zh": "垃圾箱画派",
+    "en": "Ashcan school"
+  },
+  {
+    "id": "harlem-renaissance",
+    "zh": "哈莱姆文艺复兴",
+    "en": "Harlem Renaissance"
+  },
+  {
+    "id": "social-realism",
+    "zh": "社会现实主义",
+    "en": "Social realism"
+  },
+  {
+    "id": "mexican-mural",
+    "zh": "墨西哥壁画运动",
+    "en": "Mexican muralism"
+  },
+  {
+    "id": "primitivism",
+    "zh": "原始主义",
+    "en": "Primitivism"
+  },
+  {
+    "id": "naive-painting",
+    "zh": "素人画",
+    "en": "Naive art"
+  },
+  {
+    "id": "outsider",
+    "zh": "原生艺术",
+    "en": "Outsider art and Art Brut"
+  },
+  {
+    "id": "abstract-expressionism",
+    "zh": "抽象表现主义",
+    "en": "Abstract Expressionism"
+  },
+  {
+    "id": "color-field",
+    "zh": "色域绘画",
+    "en": "Color field"
+  },
+  {
+    "id": "art-informel",
+    "zh": "非形式艺术",
+    "en": "Art Informel"
+  },
+  {
+    "id": "tachisme",
+    "zh": "塔希主义",
+    "en": "Tachisme"
+  },
+  {
+    "id": "cobra",
+    "zh": "眼镜蛇画派",
+    "en": "CoBrA"
+  },
+  {
+    "id": "spatialism",
+    "zh": "空间主义",
+    "en": "Spatialism"
+  },
+  {
+    "id": "gutai",
+    "zh": "具体派",
+    "en": "Gutai"
+  },
+  {
+    "id": "zero-group",
+    "zh": "零派",
+    "en": "ZERO"
+  },
+  {
+    "id": "hard-edge",
+    "zh": "硬边绘画",
+    "en": "Hard-edge painting"
+  },
+  {
+    "id": "lyrical-abstraction",
+    "zh": "抒情抽象",
+    "en": "Lyrical abstraction"
+  },
+  {
+    "id": "op-art",
+    "zh": "欧普艺术",
+    "en": "Op art"
+  },
+  {
+    "id": "kinetic",
+    "zh": "动态艺术",
+    "en": "Kinetic art"
+  },
+  {
+    "id": "halftone-pop",
+    "zh": "波普艺术",
+    "en": "Pop art"
+  },
+  {
+    "id": "nouveau-realisme",
+    "zh": "新现实主义",
+    "en": "Nouveau réalisme"
+  },
+  {
+    "id": "minimalism",
+    "zh": "极简主义",
+    "en": "Minimalism"
+  },
+  {
+    "id": "post-minimalism",
+    "zh": "后极简主义",
+    "en": "Post-minimalism"
+  },
+  {
+    "id": "arte-povera",
+    "zh": "贫穷艺术",
+    "en": "Arte Povera"
+  },
+  {
+    "id": "mono-ha",
+    "zh": "物派",
+    "en": "Mono-ha"
+  },
+  {
+    "id": "land-art",
+    "zh": "大地艺术",
+    "en": "Land art"
+  },
+  {
+    "id": "light-space",
+    "zh": "光与空间",
+    "en": "Light and Space"
+  },
+  {
+    "id": "fluxus",
+    "zh": "激浪派",
+    "en": "Fluxus"
+  },
+  {
+    "id": "conceptual-art",
+    "zh": "观念艺术",
+    "en": "Conceptual art"
+  },
+  {
+    "id": "photorealism",
+    "zh": "照相写实",
+    "en": "Photorealism"
+  },
+  {
+    "id": "pattern-decoration",
+    "zh": "图案与装饰",
+    "en": "Pattern and Decoration"
+  },
+  {
+    "id": "neo-expressionism",
+    "zh": "新表现主义",
+    "en": "Neo-expressionism"
+  },
+  {
+    "id": "neo-geo",
+    "zh": "新几何",
+    "en": "Neo-geo"
+  },
+  {
+    "id": "graffiti",
+    "zh": "街头艺术",
+    "en": "Street art and graffiti"
+  },
+  {
+    "id": "lowbrow",
+    "zh": "波普超现实",
+    "en": "Pop surrealism"
+  },
+  {
+    "id": "chicano",
+    "zh": "奇卡诺艺术",
+    "en": "Chicano art"
+  },
+  {
+    "id": "afrofuturism-art",
+    "zh": "非洲未来主义",
+    "en": "Afrofuturism"
+  },
+  {
+    "id": "psychedelic",
+    "zh": "迷幻艺术",
+    "en": "Psychedelic art"
+  },
+  {
+    "id": "net-art",
+    "zh": "数字艺术与网络艺术",
+    "en": "Digital and net art"
+  },
+  {
+    "id": "new-aesthetic",
+    "zh": "新美学（New Aesthetic）",
+    "en": "New Aesthetic"
+  },
+  {
+    "id": "literati",
+    "zh": "文人画",
+    "en": "Chinese literati painting"
+  },
+  {
+    "id": "song-academy",
+    "zh": "院体画",
+    "en": "Chinese academic court painting"
+  },
+  {
+    "id": "wu-school",
+    "zh": "吴门画派",
+    "en": "Wu school"
+  },
+  {
+    "id": "yangzhou-eccentrics",
+    "zh": "扬州八怪",
+    "en": "Yangzhou eccentrics"
+  },
+  {
+    "id": "haipai",
+    "zh": "海派",
+    "en": "Shanghai school"
+  },
+  {
+    "id": "lingnan",
+    "zh": "岭南画派",
+    "en": "Lingnan school"
+  },
+  {
+    "id": "modern-woodcut-cn",
+    "zh": "新兴木刻运动",
+    "en": "Chinese modern woodcut movement"
+  },
+  {
+    "id": "new-wave-85",
+    "zh": "八五新潮",
+    "en": "'85 New Wave"
+  },
+  {
+    "id": "nihonga",
+    "zh": "日本画",
+    "en": "Nihonga"
+  },
+  {
+    "id": "yamato-e",
+    "zh": "大和绘",
+    "en": "Yamato-e"
+  },
+  {
+    "id": "kano-school",
+    "zh": "狩野派",
+    "en": "Kanō school"
+  },
+  {
+    "id": "rinpa",
+    "zh": "琳派",
+    "en": "Rinpa"
+  },
+  {
+    "id": "ukiyo-e",
+    "zh": "浮世绘",
+    "en": "Ukiyo-e"
+  },
+  {
+    "id": "shin-hanga",
+    "zh": "新版画",
+    "en": "Shin-hanga"
+  },
+  {
+    "id": "sosaku-hanga",
+    "zh": "创作版画",
+    "en": "Sōsaku-hanga"
+  },
+  {
+    "id": "mingei",
+    "zh": "民艺",
+    "en": "Mingei"
+  },
+  {
+    "id": "dansaekhwa",
+    "zh": "单色画",
+    "en": "Dansaekhwa"
+  },
+  {
+    "id": "minhwa",
+    "zh": "韩国民画",
+    "en": "Minhwa"
+  },
+  {
+    "id": "mughal",
+    "zh": "莫卧儿细密画",
+    "en": "Mughal painting"
+  },
+  {
+    "id": "rajput",
+    "zh": "拉杰普特绘画",
+    "en": "Rajput painting"
+  },
+  {
+    "id": "bengal-school",
+    "zh": "孟加拉画派",
+    "en": "Bengal school"
+  },
+  {
+    "id": "progressive-artists",
+    "zh": "孟买进步艺术家团体",
+    "en": "Progressive Artists' Group"
+  },
+  {
+    "id": "persian-miniature",
+    "zh": "波斯细密画",
+    "en": "Persian miniature"
+  },
+  {
+    "id": "ottoman-miniature",
+    "zh": "奥斯曼细密画",
+    "en": "Ottoman miniature"
+  },
+  {
+    "id": "hurufiyya",
+    "zh": "字母艺术",
+    "en": "Hurufiyya"
+  },
+  {
+    "id": "ethiopian-modernism",
+    "zh": "埃塞俄比亚现代主义",
+    "en": "Ethiopian modernism"
+  },
+  {
+    "id": "nsukka-school",
+    "zh": "恩苏卡画派",
+    "en": "Nsukka school"
+  },
+  {
+    "id": null,
+    "zh": "非洲现代主义",
+    "en": "African modernism",
+    "excluded": "No single continent-wide visual style can stand for African modernisms; covered by named schools (ethiopian-modernism, nsukka-school, poto-poto). Codex review, 2026-10-14."
+  },
+  {
+    "id": "neo-concrete",
+    "zh": "新具体主义",
+    "en": "Neo-concretism"
+  },
+  {
+    "id": "brazil-concrete",
+    "zh": "巴西具体艺术",
+    "en": "Brazilian concrete art"
+  },
+  {
+    "id": "tropicalia",
+    "zh": "热带主义",
+    "en": "Tropicália"
+  },
+  {
+    "id": "kinetic",
+    "zh": "拉美动态艺术",
+    "en": "Latin American kinetic art"
+  },
+  {
+    "id": null,
+    "zh": "墨西哥版画工作坊",
+    "en": "Popular graphic workshop prints",
+    "excluded": "A workshop-specific visual treatment still needs research; a generic linocut entry duplicated woodcut and was dropped. Codex review, 2026-10-14; Tom to decide."
+  }
+]

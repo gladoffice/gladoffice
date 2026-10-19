@@ -1,0 +1,22 @@
+---
+id: tatreez
+dimension: style
+name: "Broderie tatreez"
+summary: "Point de croix rouge profond sur lin noir ou naturel : étoiles à huit branches, cyprès et losanges en panneaux denses."
+swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Broder chaque motif en petits points de croix sur une toile de lin régulière, de sorte que les bords avancent d’un point à la fois. Grouper les motifs en panneaux et en bandes de bordure : étoiles à huit branches, cyprès, losanges en escalier, plumes et feuilles. Fil rouge profond dominant sur lin noir ou naturel, avec de petites touches de vert, d’orange, d’indigo ou d’or. Des panneaux denses, et une toile calme autour.
+
+## En appoint
+N’emprunter qu’une bande d’étoiles ou de cyprès rouges au point de croix.
+
+## À éviter
+Costumes portés par des mannequins, courbes vectorielles lisses, faux points imprimés, motifs épars sans panneaux, drapeaux.
+
+## Modèle de prompt d’image
+`Tatreez cross-stitch embroidery style showing {subject}: dense geometric and floral panels in deep red silk cross-stitch on black or natural linen, eight-point stars, cypress trees, stepped diamonds and border bands, visible stitch grid. No text, no logos, no faces.`
