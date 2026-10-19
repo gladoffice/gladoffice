@@ -128,6 +128,20 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Cards.** A card in the strip or the gallery is one control, named after the
+    template and marked as opening a dialog; it has no hover caption and no separate
+    preview button. Clicking it, or Enter or Space on it, opens the template's preview
+    (every page, its facts, **Use this template** and **Copy link**); only Use this
+    template opens the template as a new design. A card's preview and a link's preview
+    are the same preview. The editor's own Templates panel is not this card: its tiles
+    apply a layout to the open design (`docs/spec/template-semantics.md`).
+    Tests: `a card asks the host to preview the template when clicked`, `previews from
+the keyboard` (`packages/artboard/src/gallery/TemplateCard.test.ts`), `Use this template
+opens once on a double click, and again after the host is done`
+    (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`); acceptance:
+    `a template card opens its preview at the template's address, and Back closes it`,
+    `a gallery card's preview returns to the gallery on Back`, `Use this template in a
+card's preview opens the design` (`e2e/web/shell.spec.ts`).
   - **Search.** A search box in the strip's heading searches every template: Enter
     opens the gallery with the words in its own search box. It uses the catalogue's
     multilingual search data (`packages/templates`), which starts loading when the box
@@ -137,9 +151,14 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
     its facts and Use this template); `#/templates` opens the gallery and
     `#/templates?category=<id>` the gallery on that category. The open gallery shows its
     address: opening it adds a history entry, choosing a category replaces it, and Back
-    closes the gallery. A preview has **Copy link**, which copies the template's link for
-    this site. Closing a preview or gallery the link opened leaves `#/home` in the address
-    bar; an unknown id shows a notice and an unknown category shows all templates. The
+    closes the gallery. An open preview shows its address too: opening one from a card
+    adds a history entry `#/templates/<id>`, and Back, Escape or its close button
+    returns to the address it was opened from (`#/home`, or the gallery's address with
+    its category, search and scroll position kept). A preview has **Copy link**, which
+    copies the template's link for this site: the preview's own address. Closing a
+    preview or gallery the link opened leaves `#/home` in the address bar (the gallery's
+    address when the preview was over the gallery); an unknown id shows a notice and an
+    unknown category shows all templates. The
     gallery's own heading names it; the dialog adds only a close button. Tests:
     `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
     acceptance: `a template link opens its preview, and Copy link gives it back`

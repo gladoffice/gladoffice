@@ -333,7 +333,6 @@ export default {
   'Made with {author}': '由{author}创作',
   'Long page': '长页面',
   'Opening…': '打开中…',
-  'Click to edit': '点击编辑',
   Categories: '类别',
   'All templates': '全部模板',
   'Search by name, tag or style': '按名称、标签或风格搜索',

@@ -337,7 +337,6 @@ export default {
   'Made with {author}': 'Erstellt mit {author}',
   'Long page': 'Lange Seite',
   'Opening…': 'Wird geöffnet…',
-  'Click to edit': 'Zum Bearbeiten klicken',
   Categories: 'Kategorien',
   'All templates': 'Alle Vorlagen',
   'Search by name, tag or style': 'Nach Name, Tag oder Stil suchen',

@@ -15,20 +15,20 @@
     title,
     items,
     library,
-    onOpen,
+    onPreview,
     total,
     onSeeAll,
     onCategory,
     badges,
     rowHeight = 168,
     chips = [],
-    previewActions,
     headingTools,
   }: {
     title: string
     items: TemplateMeta[]
     library: TemplateLibrary
-    onOpen: (meta: TemplateMeta) => void | Promise<void>
+    /** show a template's preview (a card was chosen) */
+    onPreview: (meta: TemplateMeta) => void
     /** how many templates "See all" leads to */
     total?: number
     onSeeAll?: () => void
@@ -39,8 +39,6 @@
     rowHeight?: number
     /** category ids shown as chips above the cards; a chip calls `onCategory` */
     chips?: string[]
-    /** the host's controls in a card's preview */
-    previewActions?: Snippet<[TemplateMeta]>
     /** the host's controls in the title row, before "See all" (the shell's search box) */
     headingTools?: Snippet
   } = $props()
@@ -142,14 +140,7 @@
         >
           {#each items as meta (meta.id)}
             <div class="shrink-0 snap-start">
-              <TemplateCard
-                {meta}
-                {library}
-                {onOpen}
-                {badges}
-                height={rowHeight}
-                {previewActions}
-              />
+              <TemplateCard {meta} {library} {onPreview} {badges} height={rowHeight} />
             </div>
           {/each}
         </div>

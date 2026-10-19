@@ -8,7 +8,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { fallbackFileApis, repoRoot } from './helpers'
+import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
@@ -48,11 +48,9 @@ async function openFromGallery(page: Page, category: string, index = 0) {
     .locator('.templates-section')
     .getByRole('button', { name: category, exact: true })
     .click()
-  await page
-    .getByRole('dialog', { name: 'All templates' })
-    .getByTestId('template-card')
-    .nth(index)
-    .click()
+  await useTemplate(
+    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').nth(index),
+  )
   return designReady(page)
 }
 
@@ -209,11 +207,9 @@ test.describe('without the service worker', () => {
       .locator('.templates-section')
       .getByRole('button', { name: 'Presentation', exact: true })
       .click()
-    await page
-      .getByRole('dialog', { name: 'All templates' })
-      .getByTestId('template-card')
-      .first()
-      .click()
+    await useTemplate(
+      page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+    )
     await expect(page.locator('.editor-error')).toBeVisible({ timeout: 30_000 })
   })
 })

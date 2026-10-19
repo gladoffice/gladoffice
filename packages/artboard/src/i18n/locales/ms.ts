@@ -336,7 +336,6 @@ export default {
   'Made with {author}': 'Dibuat dengan {author}',
   'Long page': 'Halaman panjang',
   'Opening…': 'Membuka…',
-  'Click to edit': 'Klik untuk mengedit',
   Categories: 'Kategori',
   'All templates': 'Semua templat',
   'Search by name, tag or style': 'Cari mengikut nama, tag atau gaya',
