@@ -47,6 +47,68 @@ describe('the generated style vocabulary', () => {
     expect(aliases.filter((a) => ids.includes(a))).toEqual([])
   })
 
+  const NEW = [
+    'ai-brainrot',
+    'anime-digital-light',
+    'anime-ova-80s',
+    'anime-pastoral',
+    'bada-shanren',
+    'blind-box',
+    'chibi',
+    'child-drawing-color',
+    'child-drawing-mono',
+    'cursed-image',
+    'cyber-temple',
+    'deep-fried',
+    'dopamine',
+    'elder-meme',
+    'gacha-art',
+    'gaussian-splat',
+    'haipai-jinshi',
+    'jimo',
+    'lofi-anime',
+    'maillard',
+    'photo-screen-moire',
+    'photo-webcam',
+    'photogrammetry-melt',
+    'pocai',
+    'quiet-luxury',
+    'shonen-action',
+    'soft-grunge',
+    'y3k-acid',
+  ]
+
+  test('adds exactly the 28 styles of 2026-10-19', () => {
+    const before = new Set(rows(committed('styles.json')).map((r) => r.id))
+    const after = rows(built.get('styles.json')!).map((r) => r.id)
+    expect(after.filter((id) => !before.has(id))).toEqual(NEW)
+  })
+
+  test('every style has a label in every names language', () => {
+    const ids = rows(built.get('styles.json')!).map((r) => r.id)
+    for (const [rel, text] of built) {
+      if (!rel.startsWith('i18n/')) continue
+      const names = JSON.parse(text) as Record<string, string[]>
+      expect(
+        ids.filter((id) => !names[id]?.[0]?.trim()),
+        rel,
+      ).toEqual([])
+    }
+  })
+
+  test('new English names collide with no style name or category id', () => {
+    const all = rows(built.get('styles.json')!) as unknown as { id: string; en: string }[]
+    const categories = readFileSync(join(ROOT, '../templates/src/categories.ts'), 'utf8')
+    for (const r of all.filter((r) => NEW.includes(r.id))) {
+      const en = r.en.toLowerCase()
+      expect(
+        all.filter((o) => o.id !== r.id && o.en.toLowerCase() === en),
+        r.id,
+      ).toEqual([])
+      expect(categories.includes(`'${en}'`), r.id).toBe(false)
+    }
+  })
+
   test('every alias points to a vocabulary id', () => {
     const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
     const targets = Object.values(JSON.parse(built.get('aliases.json')!) as Record<string, string>)
