@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { createServer } from 'vite'
-import { chromium } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +11,18 @@ export const TEMPLATES_ROOT = join(here, '..', '..')
 /** the artboard dev harness serves render.html (packages/artboard/dev) */
 const DEV_CONFIG = join(TEMPLATES_ROOT, '..', 'artboard', 'dev', 'vite.config.ts')
 
+/**
+ * Chromium by default; GLADOFFICE_RENDER_BROWSER=firefox or webkit where Chromium cannot
+ * start (a sandboxed machine). Renders compare best within one engine.
+ */
 async function launch() {
+  const engine = process.env.GLADOFFICE_RENDER_BROWSER
+  if (engine === 'firefox') return await firefox.launch()
+  if (engine === 'webkit') return await webkit.launch()
+  if (engine && engine !== 'chromium')
+    throw new Error(
+      `GLADOFFICE_RENDER_BROWSER must be chromium, firefox or webkit, not "${engine}"`,
+    )
   try {
     return await chromium.launch()
   } catch {

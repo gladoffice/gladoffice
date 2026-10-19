@@ -607,7 +607,10 @@ it run `node scripts/build-lexicon.mjs` to regenerate the category search files.
       `node tools/render.mjs <slug> --roles`
 - [ ] `node scripts/validate.mjs <your-slugs>` → `✓ … valid`
 - [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
-      or every entry is confirmed harmless
+      or every entry is confirmed harmless (where Chromium cannot start, set
+      `GLADOFFICE_RENDER_BROWSER=firefox` or `webkit`)
+- [ ] `styles` holds 1-4 ids from `styles/styles.json`; shaped pictures, hand-drawn type and doodles
+      as TASTE.md §11 asks
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
 - [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,
