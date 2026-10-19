@@ -267,10 +267,18 @@ export function readHashRoute(hash: string): string {
 
 /**
  * A template link (docs/spec/shell.md, Home › Templates › Links): `templates/<id>`
- * names a template, `templates` the gallery; anything else is not one.
+ * names a template, `templates` the gallery and `templates?category=<id>` the gallery
+ * on one category; anything else is not one.
  */
-export function templateRoute(route: string): { id?: string } | undefined {
-  const match = /^templates(?:\/(.*))?$/.exec(route)
+export function templateRoute(route: string): { id?: string; category?: string } | undefined {
+  const match = /^templates(?:\/([^?]*))?(?:\?(.*))?$/.exec(route)
   if (!match) return undefined
-  return match[1] ? { id: match[1] } : {}
+  if (match[1]) return { id: match[1] }
+  const category = new URLSearchParams(match[2] ?? '').get('category')
+  return category ? { category } : {}
+}
+
+/** The address of the gallery, on `category` when one is chosen */
+export function galleryRoute(category?: string): string {
+  return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'
 }

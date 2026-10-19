@@ -119,8 +119,9 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
     opens a new design of that size. Acceptance: `New Design opens at a chosen size,
 or at a custom size` (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
-  category filters. "See all" opens the gallery, which has search, category, orientation
-  and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card
+  category filters. "See all" opens the gallery, which has search, category, orientation,
+  colour and model filters; it has no language or photo filter, and templates in the
+  interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Preview widths come from resize observations, without forcing a layout for each
@@ -133,9 +134,13 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
     takes focus, so words in any interface language find templates. Acceptance:
     `the Home template search opens the gallery with its results` (`e2e/web/shell.spec.ts`).
   - **Links.** `#/templates/<id>` opens Home with that template's preview (every page,
-    its facts and Use this template); `#/templates` opens the gallery. A preview has
-    **Copy link**, which copies the template's link for this site. Closing a preview the
-    link opened leaves `#/home` in the address bar; an unknown id shows a notice. Tests:
+    its facts and Use this template); `#/templates` opens the gallery and
+    `#/templates?category=<id>` the gallery on that category. The open gallery shows its
+    address: opening it adds a history entry, choosing a category replaces it, and Back
+    closes the gallery. A preview has **Copy link**, which copies the template's link for
+    this site. Closing a preview or gallery the link opened leaves `#/home` in the address
+    bar; an unknown id shows a notice and an unknown category shows all templates. The
+    gallery's own heading names it; the dialog adds only a close button. Tests:
     `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
     acceptance: `a template link opens its preview, and Copy link gives it back`
     (`e2e/web/shell.spec.ts`).

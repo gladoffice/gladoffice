@@ -14,7 +14,7 @@
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery'
   import { templateLibrary, SHELF_CANDIDATES } from '@gladoffice/templates'
-  import { readHashRoute, templateRoute } from '../file-kind'
+  import { galleryRoute, readHashRoute, templateRoute } from '../file-kind'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
@@ -59,7 +59,7 @@
     if (!link) return
     untrack(() => {
       ui.templateLink = undefined
-      if (!link.id) return seeAll()
+      if (!link.id) return seeAll(knownCategory(link.category))
       const summary = templateLibrary.index.find((meta) => meta.id === link.id)
       if (!summary) {
         notify(() => t('templateNotFound'), true)
@@ -84,7 +84,40 @@
 
   /** The address bar stops naming a template once its preview or the gallery closes. */
   function leaveLink(): void {
-    if (templateRoute(readHashRoute(location.hash))) history.replaceState(null, '', '#/home')
+    if (!templateRoute(readHashRoute(location.hash))) return
+    // the gallery added this entry: Back returns to where it was opened
+    if (galleryEntry) history.back()
+    else history.replaceState(null, '', '#/home')
+  }
+  /** whether opening the gallery added the history entry its address is in */
+  let galleryEntry = false
+
+  function knownCategory(category: string | undefined): string | undefined {
+    return category && templateLibrary.index.some((meta) => meta.category === category)
+      ? category
+      : undefined
+  }
+
+  // The gallery's address follows the category shown, so it can be shared or reloaded.
+  $effect(() => {
+    if (!galleryOpen) return
+    const address = galleryRoute(galleryCategory)
+    untrack(() => {
+      if (location.hash === address) return
+      if (templateRoute(readHashRoute(location.hash))) history.replaceState(null, '', address)
+      else {
+        history.pushState(null, '', address)
+        galleryEntry = true
+      }
+    })
+  })
+
+  /** Back, Forward or an edited address that leaves the gallery closes it. */
+  function hashChanged(): void {
+    if (dialog?.open && !templateRoute(readHashRoute(location.hash))) {
+      galleryEntry = false
+      dialog.close()
+    }
   }
 
   function open(meta: TemplateMeta): void {
@@ -151,6 +184,8 @@
   </form>
 {/snippet}
 
+<svelte:window onhashchange={hashChanged} />
+
 <section class="templates-section gladoffice-artboard" aria-label={t('templates')}>
   <TemplateStrip
     title={t('templates')}
@@ -187,14 +222,15 @@
   onclose={() => {
     galleryOpen = false
     leaveLink()
+    galleryEntry = false
   }}
 >
-  <div class="ai-dialog-heading">
-    <h2>{t('templateGallery')}</h2>
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html icon('close')}</button
-    >
-  </div>
+  <!-- the gallery's own heading names it -->
+  <button
+    class="icon-button template-dialog-close"
+    aria-label={t('close')}
+    onclick={() => dialog?.close()}>{@html icon('close')}</button
+  >
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">
       <TemplateGallery

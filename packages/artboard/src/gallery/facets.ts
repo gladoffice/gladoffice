@@ -54,8 +54,10 @@ export interface TemplateView {
   badges: string[]
 }
 
+// No language filter (templates show in the reader's language, which ranks first
+// through the language facet's default) and no photo filter, as in the Slides panel.
 export const DEFAULT_TEMPLATE_VIEW: TemplateView = {
-  filters: ['orientation', 'language', 'color', 'photos', 'author'],
+  filters: ['orientation', 'color', 'author'],
   badges: ['author', 'pages'],
 }
 

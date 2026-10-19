@@ -1505,7 +1505,14 @@ h2 {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 20px 20px;
+  padding: 20px;
+}
+.template-dialog-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  background: var(--surface);
 }
 /* Keyboard shortcuts mean nothing on touch screens; there is no hover to reveal a
    recent file's star and remove buttons. */

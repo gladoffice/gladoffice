@@ -180,6 +180,30 @@ test('the Home template search opens the gallery with its results', async ({ pag
   }
 })
 
+test('the gallery has its address: a category in it, Back closes it', async ({ page }) => {
+  await page.goto('/')
+  const gallery = page.locator('#template-gallery')
+  await page.getByRole('button', { name: /See all/ }).click()
+  await expect(gallery).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates$/)
+  // the gallery's own heading is its only title; no language or photo filter
+  await expect(gallery.getByText('All templates', { exact: true })).toHaveCount(2)
+  await expect(gallery.getByLabel('Language of the design')).toHaveCount(0)
+  await expect(gallery.getByText('No photos needed')).toHaveCount(0)
+  await gallery.getByRole('button', { name: 'Poster', exact: true }).first().click()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await page.goBack()
+  await expect(gallery).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$|\/$/)
+  // the address opens it again on that category; closing leaves Home
+  await page.goto('/#/templates?category=poster')
+  await expect(gallery).toBeVisible({ timeout: 15_000 })
+  await expect(gallery.getByRole('heading', { name: 'Poster' })).toBeVisible()
+  await gallery.getByRole('button', { name: 'Close' }).first().click()
+  await expect(gallery).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$/)
+})
+
 test('a template link opens its preview, and Copy link gives it back', async ({
   page,
   context,

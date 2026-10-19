@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shareable template links (docs/spec/shell.md, Home › Templates › Links).
 import { expect, it } from 'vitest'
-import { readHashRoute, templateRoute } from '../src/file-kind'
+import { galleryRoute, readHashRoute, templateRoute } from '../src/file-kind'
 
 it('template routes name a template or the gallery', () => {
   const route = (hash: string) => templateRoute(readHashRoute(hash))
@@ -11,6 +11,10 @@ it('template routes name a template or the gallery', () => {
   expect(route('#/templates')).toEqual({})
   expect(route('#/templates/')).toEqual({})
   expect(route('#/templates/a%20b')).toEqual({ id: 'a b' })
+  expect(route('#/templates?category=poster')).toEqual({ category: 'poster' })
+  expect(route(galleryRoute('social-post'))).toEqual({ category: 'social-post' })
+  expect(route(galleryRoute())).toEqual({})
+  expect(route('#/templates?other=1')).toEqual({})
   // tabs and Home are not template routes
   expect(route('#/home')).toBeUndefined()
   expect(route('#/2f6c1d0e-tab')).toBeUndefined()
