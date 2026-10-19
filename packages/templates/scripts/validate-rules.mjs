@@ -12,7 +12,7 @@ import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
-const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted'])
+const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted', 'dash-dot'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u

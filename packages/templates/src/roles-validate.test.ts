@@ -316,6 +316,12 @@ describe('validator: visual style fields', () => {
     )
   })
 
+  it('lines take every dash style the editor draws', () => {
+    for (const strokeStyle of ['solid', 'dashed', 'dotted', 'dash-dot'])
+      expect(poster(line('l', { strokeStyle }))).toBe('')
+    expect(poster(line('l', { strokeStyle: 'wavy' }))).toMatch(/l: bad strokeStyle/)
+  })
+
   it('the validator lists the same style values as the document model', () => {
     expect(rules.DECO_KINDS).toEqual([...model.DECO_KINDS])
     expect(rules.ORNAMENT_KINDS).toEqual([...model.ORNAMENT_KINDS])
