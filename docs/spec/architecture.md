@@ -389,7 +389,9 @@ the build check`), and when a build without the variable has no `dist/templates/
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
   - The main site imports only `src/index.json`, a summary of ids, categories and
-    available text translations, and a small set of Home shelf candidates. Full metadata
+    available text translations, and `src/shelf.json`, the Home strip's daily rotation
+    pools for every interface language, reduced to what a card needs (shell.md, Home ›
+    Templates › Home strip). Full metadata
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
