@@ -258,6 +258,53 @@ describe('natural-language queries', () => {
   })
 })
 
+describe('style words', () => {
+  const tpl = (id: string, category: string, tags: string[]) => ({
+    id,
+    name: id,
+    category,
+    tags,
+    width: 1,
+    height: 1,
+    palette: [],
+  })
+  const metas = [
+    tpl('wc-wedding', 'card', ['wedding']),
+    tpl('blue-wedding', 'website', ['wedding', 'blue']),
+    tpl('wc-blue', 'poster', ['blue']),
+    tpl('wc-sea', 'flyer', ['sea']),
+    tpl('sea-invite', 'invitation', ['sea']),
+  ] as never
+  const s = buildTemplateSearch(metas, {
+    extras: {
+      'wc-wedding': { s: ['Transparent watercolor'] },
+      'wc-blue': { s: ['Transparent watercolor'] },
+      'wc-sea': { s: ['Transparent watercolor'] },
+    },
+    // "watercolor" also names a narrower style concept; "weddings" is a style no template has
+    lexicon: {
+      watercolor: ['水彩'],
+      'transparent watercolor': ['水彩'],
+      wedding: ['婚礼'],
+      weddings: ['婚礼'],
+      blue: ['蓝色'],
+      sea: ['海'],
+    },
+    categoryTerms: { invitation: ['邀请'], card: ['贺卡'], poster: ['海报'] },
+  })
+  it('the results missing one word never miss a style word', () => {
+    const hits = s.search('蓝色水彩婚礼')
+    expect(hits.sort()).toEqual(['wc-blue', 'wc-wedding'])
+  })
+  it('keep the style and drop the category when nothing in it has the style', () => {
+    expect(s.search('水彩 海 邀请')).toEqual(['wc-sea'])
+    expect(s.search('水彩 邀请').sort()).toEqual(['wc-blue', 'wc-sea', 'wc-wedding'])
+  })
+  it('keep only the style words when nothing else matches with them', () => {
+    expect(s.search('水彩 zzzz qqqq').sort()).toEqual(['wc-blue', 'wc-sea', 'wc-wedding'])
+  })
+})
+
 describe('query expansion', () => {
   it('a word for a concept and a narrower one keeps the general concept first', () => {
     const tpl = (id: string, tags: string[]) => ({
