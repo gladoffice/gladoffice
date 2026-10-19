@@ -331,6 +331,27 @@ test("Use this template in a card's preview opens the design", async ({ page }) 
   await expect(page.locator('.template-preview')).toHaveCount(0)
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
   await expect(page).not.toHaveURL(/#\/templates/)
+  // Back from the design returns to Home, not to the preview
+  await page.goBack()
+  await expect(page).toHaveURL(/#\/home$/)
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(0)
+  await expect(page.locator('.template-preview')).toHaveCount(0)
+
+  // from the gallery, Back from the design returns to the gallery on its category
+  await page.goto('/#/templates?category=poster')
+  const gallery = page.locator('#template-gallery')
+  await expect(gallery).toBeVisible({ timeout: 15_000 })
+  await gallery.getByTestId('template-card').first().click()
+  await gallery
+    .locator('.template-preview')
+    .getByRole('button', { name: 'Use this template' })
+    .click()
+  await expect(gallery).toBeHidden()
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
+  await page.goBack()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await expect(gallery).toBeVisible()
+  await expect(page.locator('.template-preview')).toHaveCount(0)
 })
 
 test('a recent file can be starred, sorted by name and removed on its own', async ({

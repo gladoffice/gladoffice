@@ -154,8 +154,13 @@
     } else if (galleryOpen) history.replaceState(null, '', galleryRoute(galleryCategory))
     else leaveLink()
   }
-  /** Use this template: the new design's tab takes the address (Back returns to the preview). */
+  /**
+   * Use this template: the preview's entry becomes the address it was opened from, and
+   * the new design's tab adds its own, so Back from the design does not reopen the preview.
+   */
   function open(meta: TemplateMeta): void {
+    if (templateRoute(readHashRoute(location.hash))?.id)
+      history.replaceState(null, '', galleryOpen ? galleryRoute(galleryCategory) : '#/home')
     dialog?.close()
     linked = undefined
     previewEntry = false

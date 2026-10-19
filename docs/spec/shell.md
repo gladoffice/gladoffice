@@ -154,8 +154,11 @@ card's preview opens the design` (`e2e/web/shell.spec.ts`).
     closes the gallery. An open preview shows its address too: opening one from a card
     adds a history entry `#/templates/<id>`, and Back, Escape or its close button
     returns to the address it was opened from (`#/home`, or the gallery's address with
-    its category, search and scroll position kept). A preview has **Copy link**, which
-    copies the template's link for this site: the preview's own address. Closing a
+    its category, search and scroll position kept). Use this template replaces the
+    preview's entry with that address before the new design's tab adds its own, so Back
+    from the design returns there and never reopens the preview. A preview has
+    **Copy link**, which copies the template's link for this site: the preview's own
+    address. Closing a
     preview or gallery the link opened leaves `#/home` in the address bar (the gallery's
     address when the preview was over the gallery); an unknown id shows a notice and an
     unknown category shows all templates. The
