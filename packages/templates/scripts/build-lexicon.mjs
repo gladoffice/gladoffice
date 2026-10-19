@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 /**
  * Merge lexicon/<lang>.json (concept → local search terms) into
  * category search resources (concept → terms in every language), which the
  * search engine uses to expand queries. Fails when a language covers < 95 %.
  * Traditional Chinese (zh-Hant) is generated from zh.json with tools/zh-tw.mjs.
+ * Every style of the vocabulary is a concept too, its English name lowercased, with the
+ * names of styles/i18n (scripts/style-names.mjs).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
+import { readStyleNames, readStyles } from './style-names.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const dir = join(here, '..', 'lexicon')
@@ -49,6 +53,24 @@ export function buildLexicon() {
     if (ratio < MIN_COVERAGE) failed = true
   }
 
+  const styles = readStyles()
+  for (const [lang, table] of Object.entries(readStyleNames())) {
+    if (lang === 'en') continue
+    let covered = 0
+    for (const style of styles) {
+      const concept = style.en.toLowerCase()
+      const set = (merged[concept] ??= new Set())
+      const terms = (table[style.id] ?? []).map((t) => String(t).toLowerCase().trim())
+      if (terms.length) covered++
+      for (const t of terms) if (t && t !== concept) set.add(t)
+    }
+    const ratio = covered / styles.length
+    console.log(
+      `${ratio < MIN_COVERAGE ? '✗' : '✓'} ${lang.padEnd(8)} ${(ratio * 100).toFixed(1)}% of styles`,
+    )
+    if (ratio < MIN_COVERAGE) failed = true
+  }
+
   const out = Object.fromEntries(Object.entries(merged).map(([c, set]) => [c, [...set]]))
   if (failed) throw new Error('Search lexicon coverage is below 95%')
   return out
@@ -66,4 +88,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ),
   )
   writeCatalog(root, metas, extras, buildLexicon())
+  const { writeStyleLabels } = await import('./style-names.mjs')
+  writeStyleLabels(root)
 }

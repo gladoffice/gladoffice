@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
+import { readFileSync, readdirSync } from 'node:fs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import { buildTemplateSearch } from '../../artboard/src/search/templateSearch'
@@ -121,5 +123,37 @@ describe('search in any language (real catalog)', () => {
     }
     tagged('flyer for a bakery', 'bakery')
     tagged('resume for a teacher', 'teacher')
+  })
+})
+
+describe('styles (real catalog)', () => {
+  const names = (lang: string): Record<string, string> =>
+    JSON.parse(readFileSync(new URL(`./search/styles.${lang}.json`, import.meta.url), 'utf8'))
+  const langs = readdirSync(new URL('./search/', import.meta.url))
+    .map((file) => file.match(/^styles\.(.+)\.json$/)?.[1])
+    .filter((lang): lang is string => !!lang)
+  // the styles the style menu offers most, by their number of templates
+  const counts = new Map<string, number>()
+  for (const m of index) for (const id of m.styles ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+  const common = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([id]) => id)
+
+  it('the style menu has names in every language the search lexicon covers', () => {
+    expect(langs).toEqual(expect.arrayContaining(['en', 'zh', 'zh-TW']))
+    for (const lang of langs)
+      for (const id of common) expect(names(lang)[id], `${lang} ${id}`).toBeTruthy()
+  })
+
+  it("a style's name in any language finds templates in that style", () => {
+    for (const lang of langs)
+      for (const id of common) {
+        const q = names(lang)[id]!
+        expect(
+          top(q).some((m) => m.styles?.includes(id)),
+          `${lang}: ${q} → ${id}`,
+        ).toBe(true)
+      }
   })
 })

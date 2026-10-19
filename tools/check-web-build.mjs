@@ -229,6 +229,8 @@ function main() {
     for (const folder of ['catalog', 'search'])
       if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
         errors.push(`Missing template ${folder}/${category}.json`)
+  if (!existsSync(resolve(templateRoot, 'search', 'lexicon.json')))
+    errors.push('Missing template search/lexicon.json')
   if (!worker.includes("'gladoffice-templates'"))
     errors.push('Service worker has no template cache')
   if (!worker.includes("'gladoffice-fonts'")) errors.push('Service worker has no font cache')

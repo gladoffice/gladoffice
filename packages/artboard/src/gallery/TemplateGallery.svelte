@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
@@ -16,6 +16,8 @@
   } from './facets'
   import { getCatalogSearch, loadCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
+  import StyleMenu from './StyleMenu.svelte'
+  import { withSearchTerm } from './styles'
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
@@ -220,7 +222,7 @@
         {/each}
       </div>
 
-      <!-- other filters, in the host's order -->
+      <!-- other filters, in the host's order, then the style menu -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
         {#each filters.filter(({ filter }) => filter.control !== 'segmented') as { id, filter, options } (id)}
           {#if filter.control === 'select'}
@@ -273,6 +275,13 @@
             </label>
           {/if}
         {/each}
+        {#if library.loadStyleNames}
+          <StyleMenu
+            {index}
+            load={library.loadStyleNames}
+            onPick={(name) => (query = withSearchTerm(query, name))}
+          />
+        {/if}
       </div>
 
       <!-- small screens: categories as chips -->

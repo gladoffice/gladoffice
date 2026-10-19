@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 /**
  * Artboard document model (from artboard, Apache-2.0).
  *
@@ -837,6 +838,8 @@ export interface TemplateMeta {
   images?: number
   /** languages the template's text has a translation in (derived by the catalog build) */
   tr?: string[]
+  /** style ids from the template library's style vocabulary */
+  styles?: string[]
 }
 
 export interface Template extends TemplateMeta {

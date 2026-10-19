@@ -10,9 +10,6 @@ export const TEST_INDEX = readdirSync(join(here, 'catalog')).flatMap((file) =>
   read(`./catalog/${file}`),
 ) as TemplateMeta[]
 TEST_INDEX.sort((a, b) => (a.id < b.id ? -1 : 1))
-export const TEST_SEARCH: SearchResources = { extras: {}, lexicon: {} }
-for (const file of readdirSync(join(here, 'search'))) {
-  const part = read(`./search/${file}`)
-  Object.assign(TEST_SEARCH.extras!, part.extras)
-  Object.assign(TEST_SEARCH.lexicon!, part.lexicon)
-}
+export const TEST_SEARCH: SearchResources = { extras: {}, lexicon: read('./search/lexicon.json') }
+for (const file of readdirSync(join(here, 'search')))
+  if (file !== 'lexicon.json') Object.assign(TEST_SEARCH.extras!, read(`./search/${file}`).extras)

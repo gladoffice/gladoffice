@@ -15,9 +15,10 @@ describe('category catalogue', () => {
       const search = json(`./search/${category}.json`)
       expect(metas.every((m) => m.category === category)).toBe(true)
       expect(Object.keys(search.extras).sort()).toEqual(metas.map((m) => m.id).sort())
-      expect(Object.keys(search.lexicon).length).toBeGreaterThan(0)
+      expect(Object.keys(search)).toEqual(['extras'])
       ids.push(...metas.map((m) => m.id))
     }
+    expect(Object.keys(json('./search/lexicon.json')).length).toBeGreaterThan(1000)
     expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
     expect(new Set(ids).size).toBe(ids.length)
     for (const m of summary)
@@ -34,7 +35,8 @@ describe('category catalogue', () => {
     for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
       expect(bytes(`./catalog/${file}`), file).toBeLessThan(256 * 1024)
     for (const file of readdirSync(new URL('./search/', import.meta.url)))
-      expect(bytes(`./search/${file}`), file).toBeLessThan(1024 * 1024)
+      if (file !== 'lexicon.json') expect(bytes(`./search/${file}`), file).toBeLessThan(1024 * 1024)
+    expect(bytes('./search/lexicon.json')).toBeLessThan(512 * 1024)
   })
 })
 

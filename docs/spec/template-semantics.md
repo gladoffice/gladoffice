@@ -83,6 +83,22 @@ any other value and names the id for an old spelling. Test: `template styles com
 the style vocabulary, and an old spelling names its id`
 (`packages/templates/src/elements-validate.test.ts`).
 
+- **Names in every language:** `styles/i18n/<lang>.json` gives each style its name in
+  the 24 other languages of the search lexicon (`{ "<id>": ["label", "search term", …] }`,
+  translated by Sol 6.1 on 2026-10-19); English and Chinese come from `styles.json`,
+  Traditional Chinese is generated. The catalogue build (`scripts/style-names.mjs`)
+  writes the labels to `search/styles.<lang>.json` and adds every style to the search
+  lexicon as a concept, its English name lowercased, so a style is found by its name in
+  any language. A template's catalogue entry lists its style ids; its search data
+  carries their English names, searched with the weight of tags.
+- **Style menu:** the template gallery offers the styles of the templates in scope,
+  most used first with their counts, in the reader's language; picking one adds its
+  name to the search box. The names load when the menu first opens. Tests: `a style's
+name in any language finds templates in that style`
+  (`packages/templates/src/search.multilingual.test.ts`), `the style menu lists the
+styles in scope and puts the picked name in the search`
+  (`packages/templates/src/gallery.integration.test.ts`).
+
 ## Keeping content
 
 Applying a template to a document with content keeps the content and takes the

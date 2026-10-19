@@ -16,6 +16,7 @@ import {
 import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
+import { readStyles, writeStyleLabels } from './style-names.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -23,6 +24,8 @@ const families = readFamilies()
 const manifest = JSON.parse(
   readFileSync(join(here, '..', 'assets', 'manifest.json'), 'utf8'),
 ).assets
+
+const styleNames = new Map(readStyles().map((s) => [s.id, s.en]))
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
 const EXCERPT_MAX = 200
@@ -171,6 +174,8 @@ for (const fname of readdirSync(templatesDir)
     photos: photoCount(t),
     images: imageCount(t),
   }
+  // style ids for the gallery's style menu; their names are searched (`s` below)
+  if (t.styles?.length) meta.styles = t.styles
   // the languages it has a text translation in (template-semantics.md, Translations)
   const tr = await translationLangs(t)
   if (tr.length) meta.tr = tr
@@ -191,7 +196,10 @@ for (const fname of readdirSync(templatesDir)
     x,
     f: facets(t, meta),
   }
+  const styles = (t.styles ?? []).map((id) => styleNames.get(id)).filter(Boolean)
+  if (styles.length) search[t.id].s = styles
 }
 
 writeCatalog(join(here, '..'), metas, search, buildLexicon())
+writeStyleLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)

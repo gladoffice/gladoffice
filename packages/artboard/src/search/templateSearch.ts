@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import MiniSearch from 'minisearch'
 import type { TemplateMeta } from '../types'
 
@@ -85,6 +86,8 @@ interface SearchExtra {
   x?: string
   /** derived English facet keywords */
   f?: string[]
+  /** English names of its styles (packages/templates/styles) */
+  s?: string[]
 }
 
 export interface SearchResources {
@@ -101,6 +104,7 @@ interface IndexedTemplate {
   tagsText: string
   category: string
   facets: string
+  styles: string
   descriptions: string
   text: string
   author: string
@@ -123,6 +127,7 @@ function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
     tagsText: tags.join(' '),
     category: meta.category.replace(/-/g, ' '),
     facets: (extra?.f ?? []).join(' '),
+    styles: (extra?.s ?? []).join(' '),
     descriptions: descriptions.join(' '),
     text: extra?.x ?? '',
     author: meta.author ?? '',
@@ -241,11 +246,19 @@ export interface TemplateSearch {
 
 function createIndex(resources?: SearchResources) {
   return new MiniSearch<IndexedTemplate>({
-    fields: ['names', 'tagsText', 'category', 'facets', 'descriptions', 'text', 'author'],
+    fields: ['names', 'tagsText', 'category', 'facets', 'styles', 'descriptions', 'text', 'author'],
     storeFields: ['id'],
     tokenize,
     searchOptions: {
-      boost: { names: 3, tagsText: 2.2, category: 2, facets: 1.2, descriptions: 1, text: 0.6 },
+      boost: {
+        names: 3,
+        tagsText: 2.2,
+        styles: 2.2,
+        category: 2,
+        facets: 1.2,
+        descriptions: 1,
+        text: 0.6,
+      },
       // with the multilingual data loaded, 1–2 letter words must match whole words:
       // as prefixes "a" or "d" match nearly every template
       prefix: resources ? (term: string) => term.length > 2 : true,

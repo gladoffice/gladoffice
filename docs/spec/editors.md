@@ -1195,8 +1195,10 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
     The lexicon covers every tag at least two templates share, so a template's subject
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
-    languages, not only its category or style. `scripts/build-lexicon.mjs` fails when a
-    language covers less than 95 % of the concepts.
+    languages, not only its category or style. Every style of the style vocabulary is a
+    concept too, and the gallery's style menu puts a style's name into the search box
+    (template-semantics.md, Styles). `scripts/build-lexicon.mjs` fails when a language
+    covers less than 95 % of the concepts or of the styles.
   - The catalogue derives search words from each template's pictures, by the kind the
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames

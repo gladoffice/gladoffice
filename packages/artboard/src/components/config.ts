@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { createContext } from 'svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
@@ -27,6 +28,11 @@ export interface TemplateLibrary {
   categoryLabel?: (id: string) => string
   /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: (category: string) => Promise<SearchResources>
+  /**
+   * style id → its name in `lang` (English where it has none), for the gallery's style
+   * menu; the menu is hidden without it
+   */
+  loadStyleNames?: (lang: string) => Promise<Record<string, string>>
 }
 
 export type TemplateCatalog = Pick<

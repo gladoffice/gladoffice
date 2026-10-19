@@ -544,6 +544,9 @@
 .gladoffice-artboard .h-3 {
     height: calc(var(--spacing) * 3);
   }
+.gladoffice-artboard .h-3\.5 {
+    height: calc(var(--spacing) * 3.5);
+  }
 .gladoffice-artboard .h-4 {
     height: calc(var(--spacing) * 4);
   }

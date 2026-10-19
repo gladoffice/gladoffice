@@ -46,7 +46,11 @@ test('a category gallery searches and opens a template without other categories'
   await openCategory(page)
   expect([...paths]).toEqual(['/catalog/poster.json'])
   await searchPosters(page)
-  expect([...paths].sort()).toEqual(['/catalog/poster.json', '/search/poster.json'])
+  expect([...paths].sort()).toEqual([
+    '/catalog/poster.json',
+    '/search/lexicon.json',
+    '/search/poster.json',
+  ])
   await gallery(page).getByTestId('template-card').first().click()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
@@ -91,6 +95,7 @@ test('editor template panels load only their category scope', async ({ page }) =
   expect([...paths].sort()).toEqual([
     '/catalog/mobile-app.json',
     '/catalog/website.json',
+    '/search/lexicon.json',
     '/search/mobile-app.json',
   ])
   await frame.locator('button.group[title]').first().click()
@@ -143,15 +148,18 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
           const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
           return (
             paths.some((p) => p.endsWith('/catalog/poster.json')) &&
-            paths.some((p) => p.endsWith('/search/poster.json'))
+            paths.some((p) => p.endsWith('/search/poster.json')) &&
+            paths.some((p) => p.endsWith('/search/lexicon.json'))
           )
         }),
       )
       .toBe(true)
     await stop()
     await expect(request.get(origin, { timeout: 5000 })).rejects.toThrow()
+    // the gallery has its own address: the reload reopens it on Poster
     await page.reload()
-    await openCategory(page)
+    await expect(page).toHaveURL(/#\/templates\?category=poster/)
+    await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
     await searchPosters(page)
     await expect(gallery(page).getByTestId('template-count')).toHaveText(count!)
   } finally {
@@ -204,8 +212,11 @@ for (const kind of ['slides', 'design'] as const) {
     await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
     const tile = frame.locator('button.group[title]').first()
     await expect(tile).toBeVisible()
-    const searchPaths = [...paths].filter((path) => path.startsWith('/search/'))
-    expect(searchPaths).toEqual([`/search/${kind === 'slides' ? 'presentation' : 'poster'}.json`])
+    const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
+    expect(searchPaths).toEqual([
+      '/search/lexicon.json',
+      `/search/${kind === 'slides' ? 'presentation' : 'poster'}.json`,
+    ])
     if (kind === 'slides')
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([
         '/catalog/presentation.json',

@@ -42,10 +42,16 @@ export function getCatalogSearch(
       ),
     ]).then(([index, parts]) => {
       const resources: SearchResources = { extras: {}, lexicon: {}, categoryTerms: {} }
+      // categories usually share one lexicon and one synonym table: copy each once
+      const copied = new Set<object>()
+      const merge = (into: object, from: object | undefined) => {
+        if (from && !copied.has(from)) Object.assign(into, from)
+        if (from) copied.add(from)
+      }
       for (const part of parts) {
         Object.assign(resources.extras!, part.extras)
-        Object.assign(resources.lexicon!, part.lexicon)
-        Object.assign(resources.categoryTerms!, part.categoryTerms)
+        merge(resources.lexicon!, part.lexicon)
+        merge(resources.categoryTerms!, part.categoryTerms)
       }
       return buildTemplateSearchAsync(index, resources)
     })

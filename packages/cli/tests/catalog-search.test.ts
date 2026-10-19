@@ -21,5 +21,14 @@ it('CLI category search reads only its category files', async () => {
     .mock.calls.map(([path]) => String(path).replaceAll('\\', '/'))
     .filter((path) => /\/src\/(catalog|search)\//.test(path))
   expect(files.length).toBeGreaterThan(0)
-  expect(files.every((path) => path.endsWith('/poster.json'))).toBe(true)
+  // its own category files, and the lexicon every category shares
+  expect(
+    files.every((path) => path.endsWith('/poster.json') || path.endsWith('/search/lexicon.json')),
+  ).toBe(true)
+})
+
+it('CLI search reads the shared lexicon: a German word finds English-tagged templates', async () => {
+  const result = await run(['design', 'search', 'geburtstag', '--category', 'invitation', '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.hits.length).toBeGreaterThan(0)
 })

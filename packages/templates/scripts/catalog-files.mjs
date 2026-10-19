@@ -23,18 +23,7 @@ export function writeCatalog(root, metas, extras, lexicon) {
     const index = metas.filter((m) => m.category === category)
     write(`catalog/${category}.json`, index)
     const data = Object.fromEntries(index.map((m) => [m.id, extras[m.id]]))
-    // Keep concepts whose English words occur in the category's searchable fields.
-    // Every word must occur; a common word alone must not copy an unrelated concept.
-    const text = JSON.stringify([index, data])
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-    const relevant = Object.fromEntries(
-      Object.entries(lexicon).filter(([concept]) =>
-        concept.split(/[\s-]+/).every((word) => text.includes(word)),
-      ),
-    )
-    write(`search/${category}.json`, { extras: data, lexicon: relevant })
+    write(`search/${category}.json`, { extras: data })
     // The union of each language's first shelf pick; Home never loads category files.
     if (
       ![
@@ -86,6 +75,8 @@ export function writeCatalog(root, metas, extras, lexicon) {
       if (pick) shelf.set(pick.id, pick)
     }
   }
+  // one lexicon for every category: searching a second category downloads nothing new
+  write('search/lexicon.json', lexicon)
   write(
     'shelf.json',
     metas.filter((m) => shelf.has(m.id)),

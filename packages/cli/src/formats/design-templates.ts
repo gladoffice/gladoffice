@@ -61,11 +61,14 @@ let catalogue: TemplateCatalog | undefined
 function library(): TemplateCatalog {
   if (!catalogue) {
     const src = join(libraryDir(), '..', 'src')
+    let lexicon: Record<string, string[]> | undefined
     catalogue = {
       index: readJson(join(src, 'index.json')),
       loadCategory: async (category) => readJson(join(src, 'catalog', `${category}.json`)),
       loadSearchResources: async (category) => ({
         ...readJson<object>(join(src, 'search', `${category}.json`)),
+        // one lexicon for every category (docs/spec/architecture.md, Templates)
+        lexicon: (lexicon ??= readJson(join(src, 'search', 'lexicon.json'))),
         categoryTerms: CATEGORY_SYNONYMS,
       }),
     }

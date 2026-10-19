@@ -112,7 +112,13 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   candidates now total 77.8 KiB. Opening Poster adds 22.2 KiB of metadata; searching
   that category adds 273.0 KiB, including its lexicon. The largest category,
   Presentation, is 49.2 KiB of metadata and 380.0 KiB of search data. These are JSON
-  bytes compressed at Brotli quality 11. All-category browsing/searching explicitly
+  bytes compressed at Brotli quality 11. Since 2026-10-19 every category shares one
+  lexicon, `search/lexicon.json`, below 512 KiB and fetched once: the 31 per-category
+  copies had summed to 5,400 KiB for a 364.7 KiB union. With 5,718 templates the
+  search files total 1,858.5 KiB with that lexicon (were 6,893 KiB), Poster's own search
+  file is 50.2 KiB and Presentation's 286.6 KiB. Acceptance: `category files cover
+every template without duplicate metadata`, `catalogue payloads stay within their
+Brotli budgets`. All-category browsing/searching explicitly
   requests every category in scope; it is not part of Home's initial data load.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert

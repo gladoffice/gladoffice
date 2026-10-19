@@ -124,6 +124,23 @@ export function loadCategory(category: string): Promise<TemplateMeta[]> {
   return pending
 }
 
+let lexicon: Promise<Record<string, string[]>> | undefined
+
+/** The multilingual lexicon all categories share, fetched once. */
+function loadLexicon(): Promise<Record<string, string[]>> {
+  if (!lexicon) {
+    const pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? readCategoryFile<Record<string, string[]>>('search/lexicon.json')
+      : import('./catalog-bundled').then((m) => m.lexicon())
+    // a failed fetch must not stick: the next search tries again
+    void pending.catch(() => {
+      if (lexicon === pending) lexicon = undefined
+    })
+    lexicon = pending
+  }
+  return lexicon
+}
+
 export function loadSearchResources(category: string): Promise<SearchResources> {
   let pending = searches.get(category)
   if (!pending) {
@@ -131,15 +148,43 @@ export function loadSearchResources(category: string): Promise<SearchResources> 
       import.meta.env.GLADOFFICE_TEMPLATES_URL
         ? readCategoryFile<SearchResources>(`search/${category}.json`)
         : import('./catalog-bundled').then((m) => m.search(category)),
+      loadLexicon(),
       import('./category-synonyms'),
-    ]).then(([resources, { CATEGORY_SYNONYMS }]) => ({
+    ]).then(([resources, lexicon, { CATEGORY_SYNONYMS }]) => ({
       ...resources,
+      lexicon,
       categoryTerms: CATEGORY_SYNONYMS,
     }))
     searches.set(category, pending)
     void pending.catch(() => searches.delete(category))
   }
   return pending
+}
+
+const styleNames = new Map<string, Promise<Record<string, string>>>()
+
+/** style id → name in one language's file (`search/styles.<lang>.json`), or nothing. */
+function styleFile(lang: string): Promise<Record<string, string>> {
+  let pending = styleNames.get(lang)
+  if (!pending) {
+    pending = (
+      import.meta.env.GLADOFFICE_TEMPLATES_URL
+        ? readCategoryFile<Record<string, string>>(`search/styles.${lang}.json`)
+        : import('./catalog-bundled').then((m) => m.styleNames(lang))
+    ).catch(() => {
+      // a language without names falls back to English; a failed fetch tries again later
+      styleNames.delete(lang)
+      return {}
+    })
+    styleNames.set(lang, pending)
+  }
+  return pending
+}
+
+/** Style names for the gallery's style menu: `lang`'s, English where it has none. */
+export async function loadStyleNames(lang: string): Promise<Record<string, string>> {
+  const [en, own] = await Promise.all([styleFile('en'), lang === 'en' ? {} : styleFile(lang)])
+  return { ...en, ...own }
 }
 
 /**
@@ -154,4 +199,5 @@ export const templateLibrary: TemplateLibrary = {
   categories: TEMPLATE_CATEGORIES.map((c) => c.id),
   categoryLabel,
   loadSearchResources,
+  loadStyleNames,
 }

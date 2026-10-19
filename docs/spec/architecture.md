@@ -390,8 +390,10 @@ the build check`), and when a build without the variable has no `dist/templates/
     loads one template at a time. The CLI reads the template folder from disk.
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and a small set of Home shelf candidates. Full metadata
-    lives in `catalog/<category>.json`; descriptions, excerpts, facets and the relevant
-    multilingual lexicon live in `search/<category>.json`. Both are served alongside
+    lives in `catalog/<category>.json`; descriptions, excerpts and facets live in
+    `search/<category>.json`, and the multilingual lexicon, the same for every category,
+    in `search/lexicon.json`, fetched once with the first search; the style menu's names
+    in `search/styles.<lang>.json`, fetched when it first opens. All are served alongside
     templates in either build mode and cached by the template service worker on use.
     Home reads no category catalogue or search data until the user browses or searches.
     A category gallery or editor panel loads only its scope; choosing All explicitly
