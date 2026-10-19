@@ -561,7 +561,7 @@ export default {
   'Reset all filters': 'איפוס כל המסננים',
   Reset: 'איפוס',
   Radius: 'רדיוס',
-  'Circle crop': 'חיתוך עגול',
+  'Crop to shape': 'חתוך בהתאם לצורה',
   Replace: 'החלפה',
   'Start cap style': 'סגנון קצה התחלתי',
   Start: 'התחלה',

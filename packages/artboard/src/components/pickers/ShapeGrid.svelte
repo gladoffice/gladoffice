@@ -1,30 +1,43 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { SHAPES, SHAPE_GROUPS, SHADES, shapeGeometry } from '../../data/shapes'
+  import { SHAPES, SHAPE_GROUPS, SHADES, shapeById, shapeGeometry } from '../../data/shapes'
   import { t } from '../../i18n'
   import { dragPayload } from '../panels/dragData'
 
-  /** The shape gallery by group: Insert › Shapes and Change Shape pick from it. */
+  /** The shape gallery by group: Insert › Shapes and Change Shape pick from it; Crop to
+   * shape picks from a list of its own (`ids`, one grid without group headers). */
   let {
     onPick,
     draggable = false,
     current,
-  }: { onPick: (shapeId: string) => void; draggable?: boolean; current?: string } = $props()
+    ids,
+  }: {
+    onPick: (shapeId: string) => void
+    draggable?: boolean
+    current?: string
+    ids?: readonly string[]
+  } = $props()
 
-  const groups = SHAPE_GROUPS.map((g) => ({
-    ...g,
-    shapes: SHAPES.filter((s) => s.group === g.id && !s.hidden),
-  }))
+  const groups = $derived(
+    ids
+      ? [{ id: 'list', label: '', shapes: ids.map((id) => shapeById(id)) }]
+      : SHAPE_GROUPS.map((g) => ({
+          ...g,
+          shapes: SHAPES.filter((s) => s.group === g.id && !s.hidden),
+        })),
+  )
   /** a PowerPoint preset's preview: its square outline, shades and own lines */
   const preview = (id: string) => shapeGeometry({ shapeId: id, width: 100, height: 100 })
 </script>
 
 {#each groups as group (group.id)}
   {#if group.shapes.length}
-    <div class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-      {t(group.label)}
-    </div>
-    <div class="grid grid-cols-4 gap-1 px-3">
+    {#if group.label}
+      <div class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+        {t(group.label)}
+      </div>
+    {/if}
+    <div class="grid {ids ? 'grid-cols-5' : 'grid-cols-4'} gap-1 px-3">
       {#each group.shapes as def (def.id)}
         <button
           type="button"

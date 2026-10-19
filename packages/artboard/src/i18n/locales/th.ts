@@ -560,7 +560,7 @@ export default {
   'Reset all filters': 'รีเซ็ตฟิลเตอร์ทั้งหมด',
   Reset: 'รีเซ็ต',
   Radius: 'รัศมี',
-  'Circle crop': 'ครอบตัดเป็นวงกลม',
+  'Crop to shape': 'ครอบตัดตามรูปร่าง',
   Replace: 'แทนที่',
   'Start cap style': 'รูปแบบปลายเส้นด้านเริ่มต้น',
   Start: 'เริ่มต้น',

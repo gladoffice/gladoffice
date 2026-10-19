@@ -564,7 +564,7 @@ export default {
   'Reset all filters': 'Obnovit všechny filtry',
   Reset: 'Obnovit',
   Radius: 'Poloměr',
-  'Circle crop': 'Kruhový výřez',
+  'Crop to shape': 'Oříznout na obrazec',
   Replace: 'Nahradit',
   'Start cap style': 'Styl počátečního zakončení',
   Start: 'Začátek',

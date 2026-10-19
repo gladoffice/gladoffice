@@ -558,7 +558,7 @@ export default {
   'Reset all filters': '重置所有滤镜',
   Reset: '重置',
   Radius: '圆角',
-  'Circle crop': '圆形裁剪',
+  'Crop to shape': '裁剪为形状',
   Replace: '替换',
   'Start cap style': '起点端点样式',
   Start: '起点',

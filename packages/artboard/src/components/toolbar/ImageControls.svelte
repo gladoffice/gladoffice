@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { Circle, Crop, ImagePlus, SlidersHorizontal } from 'lucide'
+  import { Crop, ImagePlus, SlidersHorizontal, Squircle } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { NEUTRAL_FILTERS, type ImageElement, type ImageFilters } from '../../types'
   import { t } from '../../i18n'
@@ -13,6 +14,8 @@
   import FlipButtons from './FlipButtons.svelte'
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
+  import ShapeGrid from '../pickers/ShapeGrid.svelte'
+  import { MASKS, maskChoice, roundedRadius } from '../../utils/mask'
   import { GHOST_BTN } from './shared'
   import { ui } from '../uiState.svelte'
 
@@ -47,6 +50,19 @@
       },
       { transient },
     )
+
+  /** Crop to shape (docs/spec/editors.md, Pictures cut to a shape): the circle and the
+   * rounded rectangle are radii, the other shapes masks; none is a rectangle */
+  const cropToShape = (choice: string | null) =>
+    update((el) => {
+      delete el.mask
+      if (choice === 'circle') el.radius = 'circle'
+      else if (choice === 'rounded-rect') el.radius = roundedRadius(el)
+      else {
+        el.radius = 0
+        if (choice) el.mask = choice
+      }
+    })
 
   const replaceImage = async (file: File) => {
     const { src, aspect } = await importImageFile(file)
@@ -114,15 +130,47 @@
     min={0}
     max={200}
     width={32}
-    onCommit={(v) => update((el) => (el.radius = v))}
+    onCommit={(v) =>
+      update((el) => {
+        el.radius = v
+        delete el.mask
+      })}
   />
-  <IconBtn
-    label={t('Circle crop')}
-    active={img.radius === 'circle'}
-    onclick={() => update((el) => (el.radius = el.radius === 'circle' ? 0 : 'circle'))}
-  >
-    <Icon icon={Circle} size={15} />
-  </IconBtn>
+  <Popover width={232}>
+    {#snippet trigger(open)}
+      <IconBtn data-crop-to-shape label={t('Crop to shape')} active={open || !!maskChoice(img)}>
+        <Icon icon={Squircle} size={15} />
+      </IconBtn>
+    {/snippet}
+    {#snippet children(close)}
+      <div class="pb-3" data-crop-to-shape-menu>
+        <div class="px-3 pt-3 pb-1">
+          <button
+            type="button"
+            data-shape="none"
+            aria-pressed={!maskChoice(img)}
+            class="w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50 {maskChoice(
+              img,
+            )
+              ? ''
+              : 'bg-brand-50'}"
+            onclick={() => {
+              cropToShape(null)
+              close()
+            }}>{t('None')}</button
+          >
+        </div>
+        <ShapeGrid
+          ids={MASKS}
+          current={maskChoice(img)}
+          onPick={(id) => {
+            cropToShape(id)
+            close()
+          }}
+        />
+      </div>
+    {/snippet}
+  </Popover>
 
   <FlipButtons {ids} type="image" />
   <EffectsPopover {els} />

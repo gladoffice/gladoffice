@@ -567,7 +567,7 @@ export default {
   'Reset all filters': 'Alle filters terugzetten',
   Reset: 'Herstellen',
   Radius: 'Straal',
-  'Circle crop': 'Cirkelvormig bijsnijden',
+  'Crop to shape': 'Bijsnijden op vorm',
   Replace: 'Vervangen',
   'Start cap style': 'Stijl van lijnbegin',
   Start: 'Begin',

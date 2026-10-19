@@ -562,7 +562,7 @@ export default {
   'Reset all filters': 'إعادة تعيين كل المرشحات',
   Reset: 'إعادة تعيين',
   Radius: 'نصف القطر',
-  'Circle crop': 'اقتصاص دائري',
+  'Crop to shape': 'اقتصاص إلى شكل',
   Replace: 'استبدال',
   'Start cap style': 'نمط بداية الخط',
   Start: 'البداية',

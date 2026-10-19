@@ -563,7 +563,7 @@ export default {
   'Reset all filters': 'Tetapkan semula semua penapis',
   Reset: 'Tetapkan semula',
   Radius: 'Jejari',
-  'Circle crop': 'Pangkas bulatan',
+  'Crop to shape': 'Pangkas mengikut bentuk',
   Replace: 'Gantikan',
   'Start cap style': 'Gaya hujung permulaan',
   Start: 'Mula',

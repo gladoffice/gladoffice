@@ -564,7 +564,7 @@ export default {
   'Reset all filters': '모든 필터 재설정',
   Reset: '재설정',
   Radius: '반경',
-  'Circle crop': '원형 자르기',
+  'Crop to shape': '도형에 맞춰 자르기',
   Replace: '바꾸기',
   'Start cap style': '시작점 모양',
   Start: '시작',

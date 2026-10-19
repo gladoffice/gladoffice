@@ -567,7 +567,7 @@ export default {
   'Reset all filters': 'Restablecer todos los filtros',
   Reset: 'Restablecer',
   Radius: 'Radio',
-  'Circle crop': 'Recorte circular',
+  'Crop to shape': 'Recortar a forma',
   Replace: 'Reemplazar',
   'Start cap style': 'Estilo del extremo inicial',
   Start: 'Inicio',

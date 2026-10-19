@@ -917,7 +917,7 @@ export const en = {
   'Reset all filters': 'Reset all filters',
   Reset: 'Reset',
   Radius: 'Radius',
-  'Circle crop': 'Circle crop',
+  'Crop to shape': 'Crop to shape',
   Replace: 'Replace',
   'Start cap style': 'Start cap style',
   Start: 'Start',

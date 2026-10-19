@@ -564,7 +564,7 @@ export default {
   'Reset all filters': 'Atur ulang semua filter',
   Reset: 'Atur ulang',
   Radius: 'Radius',
-  'Circle crop': 'Pangkas lingkaran',
+  'Crop to shape': 'Pangkas ke bentuk',
   Replace: 'Ganti',
   'Start cap style': 'Gaya ujung awal',
   Start: 'Awal',

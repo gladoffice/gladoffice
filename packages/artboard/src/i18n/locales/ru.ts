@@ -566,7 +566,7 @@ export default {
   'Reset all filters': 'Сбросить все фильтры',
   Reset: 'Сбросить',
   Radius: 'Радиус',
-  'Circle crop': 'Круглая обрезка',
+  'Crop to shape': 'Обрезать по фигуре',
   Replace: 'Заменить',
   'Start cap style': 'Стиль начала линии',
   Start: 'Начало',
