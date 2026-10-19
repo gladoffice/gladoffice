@@ -234,6 +234,20 @@ style?: { id: string; items: Record<StyleItem, string>; version: number; photoCo
   brush, woodcut and crayon; `segment` is the stitch length relative to the width
   (0 = continuous).
 - Icon and chart item fields are added by an addendum before anything is built for them.
+- `custom` holds real property keys: fills and outlines, colours, `opacity`, fonts and text
+  formatting (`runs` for runs), `radius`, `mask`, shadows and effects, `animation` and
+  `animations`, `filters`, `recolor`. `applyStyle` skips every listed key. Table cell styling
+  (`rows`), chart styling (`chart`) and icon recolouring (`generated`) are not tracked yet and
+  count as never custom.
+- `Page.custom?: string[]`, for now only `'transition'`: the motion item never overwrites a
+  page transition set by hand or imported.
+- PPTX import marks animations, filters and recolour and slide transitions as custom (they
+  were set by hand in PowerPoint), so restyling and keeping content keep them; imported
+  colours and fonts are not marked, so an imported deck still restyles.
+- The shared validator (`validate-rules.mjs`) also checks user documents: `deco` together
+  with `role`, a malformed `style` (it needs `id`, all eleven items and `version`) and
+  `strokeParams` outside 0–1 are rejected; `applyStyle` output must pass it. `custom` is
+  rejected only in templates.
 
 **Stylepick API** (pure, no DOM):
 
