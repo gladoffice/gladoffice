@@ -40,9 +40,9 @@ Each step gets its own section in this file (or its own spec) and its own plan b
    pure apply function, new line renderers, export fallbacks.
 4. **Template annotation** (section 5.6): `deco` on the decoration of all 5,754 templates.
 5. **Picker and restyling UI** (section 7).
-6. **Picture library** (section 6): runs in parallel from step 1 on, because producing
-   pictures takes longest. Until it lands, templates keep their own pictures, ranked by
-   match.
+6. **Picture library** (section 6): records for the existing pictures (no new picture
+   production) and the ranking; can run in parallel with steps 2–5. Until it lands,
+   templates keep their own pictures.
 7. **AI** (section 8).
 
 Steps 3–5 make "pick a style when creating, change it any time" usable.
@@ -269,30 +269,37 @@ and in artboard for imports.
 
 ## 6. Picture library
 
+No new pictures are produced for the library (Tom, 2026-10-20). It is built from the
+pictures that exist: a chosen style uses its matching pictures where they exist; the
+better a picture matches, the earlier it is used; when the matching ones run out, others
+follow.
+
+- **Sources**: the template pictures (`packages/templates/assets`, about 11,500 `asset:`
+  pictures) and the 2,170 stimuli (a still life and a landscape for every style).
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
   desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
-  geometric…). No faces: people only as silhouettes, from behind or as hands, as with the
-  stimuli.
-- **Template slots**: each picture slot of a template gets a subject, from the asset
-  descriptions in `packages/templates/assets/manifest.json` and the element role, assigned
-  by a model and checked by script.
-- **A picture records** subject, style, main colours, aspect, where text can sit, licence
-  (CC0-1.0), generator and prompt.
-- **Sources**, in this order: pictures made for the library (Dot, reviewed one by one, as
-  the stimuli were); the existing template pictures (about 11,500, once given subjects);
-  the 2,170 stimuli (still life and landscape).
+  geometric…).
+- **A picture record** holds subject, style, main colours, aspect, where text can sit,
+  licence (CC0-1.0), generator and prompt. Subjects come from the generation prompts in
+  `packages/templates/assets/manifest.json` (5,195 of 7,832 prompts already contain a
+  "Subject:" sentence, and new prompts must, AUTHORING.md › Restylable templates), from the
+  "picture subjects" lists Dot delivers for pictures without one, and from model labelling
+  for the rest, checked by script; styles from the template's `styles` and the stimuli
+  plan; colours, aspect and text side are measured from the pictures.
+- **Template slots**: each picture slot of a template gets a subject, from its picture's
+  record and the element role.
 - **Filling at creation**, for each slot, candidates are ranked: same subject and style;
   same subject, similar style (by `similar`); similar subject, same style; same style, any
   subject; anything. Aspect and text side lower the rank when they do not fit; no picture
-  is used twice in a document.
+  is used twice in a document; when the matching pictures run out, the others follow in
+  rank order.
 - **After creation** pictures never change with style or template. "Replace picture" lists
   candidates ranked for the current style and the slot's subject; with an image-capable AI
-  configured by the user it also offers "Generate in this style".
-- **Production**: first the top 300 styles × top 30 subjects (about 9,000 pictures) in
-  batches through Dot; popularity from the styles' uses, template usage and Tom's choice;
-  the rest follows in batches. Pictures never enter git; they are served from our own
-  domain, on the template and picture hosting still to be decided (TODO.md, the template
-  and picture site split).
+  configured by the user it also offers "Generate in this style", an extra, not the main
+  path.
+- **Hosting**: the existing asset packs, on the template and picture hosting already
+  planned (TODO.md, the template and picture site split); the library adds records, not
+  pictures. Pictures never enter git.
 
 ## 7. Picker and restyling
 
