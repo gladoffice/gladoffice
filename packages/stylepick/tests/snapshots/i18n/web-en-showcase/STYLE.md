@@ -2,104 +2,105 @@
 
 ## Direction
 
-Early childhood, with a little Toy bricks; Drenched; Old-style serif; Image-led layout, medium density; Sharp; overall light, sweet.
+Dopamine style, with a little Maasai beadwork; Committed colour; Grotesque sans; Image-led layout, medium density; Sharp; overall bold, exaggerated.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.25): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Sweet** (-1.08): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
+- **Bold** (+1.42): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+- **Exaggerated** (+1.33): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
+- **Light** (+1.08): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Early childhood
+### Dopamine style
 
-**How it works.** Use warm cream with soft pastels, peach, mint, butter yellow and lilac, and one deep plum for text so it stays readable. Set a rounded sans in large sizes with short lines. Illustrations are chunky and flat: rounded animals with simple dot eyes, wooden toys, felt and paper textures, few elements per scene. Keep layouts uncluttered, with big tap targets and plenty of space.
+**How it works.** Use four or five saturated candy colours that clash on purpose: hot pink beside tangerine, lemon beside grass green, cobalt as the deepest note. Give each surface one flat colour, so walls, table, cups and path become large colour blocks. Round off corners, add wavy edges such as a scalloped wall top, and lacquer a few objects glossy. Light is bright and even, with no dark areas.
 
-**As an accent.** Borrow only one chunky rounded animal in a soft pastel.
+**As an accent.** Borrow only two clashing candy colours set side by side as large blocks.
 
-**Avoid.** Rainbow everything, crayon fonts, alphabet-block clip art, overexcited cartoon eyes, bright primary overload, stock photos of babies.
+**Avoid.** Squiggle-and-confetti patterns, terrazzo, pastels, grey or beige, moody shadows, rainbow stripes everywhere.
 
 Image prompt template (replace {subject}):
 
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
 
-### Accent style: Toy bricks
+### Accent style: Maasai beadwork
 
-Borrow only this from the accent style: Borrow only one brick-built shape or a row of studs as a border.
+Borrow only this from the accent style: Borrow only a ring of segmented red, white and blue colour blocks.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Drenched.** Paint the whole page in the main colour and build every other element from tints and shades of it: panels slightly lighter or darker, text very deep or very pale in the same hue. A complementary colour may appear in one small place as a spark. The effect is immersive and confident. Avoid: White or grey panels breaking the colour field, low-contrast text in a mid tint, several competing accents.
+**Committed colour.** Choose where the colour lives, a hero band, a sidebar or a full section, and paint that region solidly in the main colour. Everything else stays neutral and quiet. Text on the coloured field uses a deep or pale tint of the same hue, never generic grey or black. Avoid: Spreading the colour thinly in small accents everywhere, gradients across the coloured field, competing second fields of another colour.
 
 **Deep.** Use deep colours for large fields, headers or dark modes, with cream or pale text on top. They feel rich and serious. Metallic or light accents can sparkle against them sparingly. Avoid: Deep text on deep grounds, black used instead of a deep colour, too many deep hues at once.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#EFF7F8` | `oklch(0.97 0.009 206)` | 60% |
-| Panel | `#DFEAEC` | `oklch(0.929 0.012 210)` | 20% |
-| Text | `#0F1D20` | `oklch(0.219 0.02 213)` | — |
-| Secondary text | `#5F6C6E` | `oklch(0.521 0.016 208)` | — |
-| Accent | `#CC7769` | `oklch(0.659 0.109 30)` | 10% |
-| Second accent | `#63959F` | `oklch(0.638 0.055 212)` | 5% |
+| Ground | `#F7F7F7` | `oklch(0.976 0 0)` | 60% |
+| Panel | `#E9E9E9` | `oklch(0.934 0 0)` | 20% |
+| Text | `#1B1B1B` | `oklch(0.222 0 0)` | — |
+| Secondary text | `#6A6A6A` | `oklch(0.524 0 0)` | — |
+| Accent | `#692D00` | `oklch(0.375 0.1 50)` | 10% |
+| Second accent | `#A96F4E` | `oklch(0.595 0.088 50)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#004A54` | `oklch(0.375 0.065 210)` | 60% |
-| Panel | `#005C68` | `oklch(0.435 0.075 210)` | 20% |
-| Text | `#E3F6F9` | `oklch(0.96 0.02 208)` | — |
-| Secondary text | `#A4B3B5` | `oklch(0.756 0.017 206)` | — |
-| Accent | `#EB9384` | `oklch(0.75 0.11 30)` | 10% |
-| Second accent | `#A4D8E2` | `oklch(0.849 0.055 211)` | 5% |
+| Ground | `#1B110C` | `oklch(0.189 0.02 48)` | 60% |
+| Panel | `#2A1F19` | `oklch(0.251 0.02 50)` | 20% |
+| Text | `#F4E9E2` | `oklch(0.941 0.015 55)` | — |
+| Secondary text | `#877F7A` | `oklch(0.602 0.012 54)` | — |
+| Accent | `#CA855F` | `oklch(0.679 0.1 49)` | 10% |
+| Second accent | `#C48867` | `oklch(0.679 0.087 50)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.88 | 8.93 |
-| ink / panel | 14.07 | 6.89 |
-| ink2 / ground | 5.01 | 4.60 |
-| accent / ground | 3.02 | 4.29 |
-| accent2 / ground | 3.05 | 6.41 |
+| ink / ground | 16.08 | 15.55 |
+| ink / panel | 14.19 | 13.45 |
+| ink2 / ground | 5.05 | 4.72 |
+| accent / ground | 9.92 | 6.21 |
+| accent2 / ground | 3.87 | 6.24 |
 
 ### Status colours
 
-- Success: `#26652B` / `#7EBE7F`
-- Warning: `#734C00` / `#D4A86A`
-- Error: `#883835` / `#F39891`
-- Info: `#1A588F` / `#77B3F1`
+- Success: `#26652B` / `#4D8C50`
+- Warning: `#734C00` / `#A17739`
+- Error: `#883835` / `#BC6761`
+- Info: `#1A588F` / `#4681BC`
 
 ### Chart colours
 
-- Categorical: `#9E4E42` `#BFA14D` `#317A46` `#3AB7CB` `#5164A8` `#CC8BC5`
-- Sequential: `#FBE1DC` `#E6BCB4` `#D0988E` `#B97468` `#A25144` `#892B1F` `#690500`
-- Diverging: `#782B21` `#A8574A` `#CB968C` `#EEE6E4` `#72B0BC` `#008090` `#00515C`
+- Categorical: `#965630` `#A9AA5D` `#0F7B5F` `#5BB0D7` `#685E9E` `#D48AAE`
+- Sequential: `#FAE3D7` `#E3BFAB` `#CD9B81` `#B57957` `#9E562B` `#7F3800` `#582400`
+- Diverging: `#713409` `#A05F39` `#C49A84` `#EEE6E2` `#7EACC3` `#1E7CA0` `#004F6A`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
+**Grotesque sans.** Set headings in Schibsted Grotesk and body text in Hanken Grotesk, with Source Han Sans Heavy for Chinese headings. Large, tight headings in bold weights give it presence; body text stays regular and comfortable. It suits editorial, cultural and confident brands. Avoid: Very wide letterspacing on headings, light weights for display, decorative scripts alongside it.
 
-- Display: Newsreader
-- Body: Literata
-- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
+- Display: Schibsted Grotesk
+- Body: Hanken Grotesk
+- Chinese pairing: Source Han Sans SC Heavy / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Retro display may appear in one supporting role.
+A little of Pixel may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.4):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
@@ -107,7 +108,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -137,8 +138,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
+- Direct and confident. Active verbs, short sentences, no hedging.
+- Bold, punchy lines with energy. Short headlines, big claims only when they are true.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
 
 ## Baseline rules
 
@@ -243,7 +245,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
-- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:
@@ -256,10 +257,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/naive-doodle--scene.webp` https://byeskills.com/design/stimuli/img/naive-doodle--scene.webp: Naive doodle (scene)
-- `refs/soviet-mosaic--scene.webp` https://byeskills.com/design/stimuli/img/soviet-mosaic--scene.webp: Soviet modernist mosaic (scene)
-- `refs/prof-early-childhood--still.webp` https://byeskills.com/design/stimuli/img/prof-early-childhood--still.webp: Early childhood (still)
-- `refs/photo-tiltshift--still.webp` https://byeskills.com/design/stimuli/img/photo-tiltshift--still.webp: Tilt-shift miniature (still)
+- `refs/photo-highspeed--scene.webp` https://byeskills.com/design/stimuli/img/photo-highspeed--scene.webp: High-speed splash photo (scene)
+- `refs/romanian-textile--scene.webp` https://byeskills.com/design/stimuli/img/romanian-textile--scene.webp: Romanian folk embroidery (scene)
+- `refs/dopamine--still.webp` https://byeskills.com/design/stimuli/img/dopamine--still.webp: Dopamine style (still)
+- `refs/lit-new-journalism--still.webp` https://byeskills.com/design/stimuli/img/lit-new-journalism--still.webp: New Journalism (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

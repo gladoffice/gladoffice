@@ -1,25 +1,25 @@
 ---
-name: "News media"
+name: "Cloisonné"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#009F8C"
-  secondary: "#008B7A"
-  ground: "#F7F7F7"
-  panel: "#E9E9E9"
-  text: "#1B1B1B"
-  text-secondary: "#6A6A6A"
+  primary: "#2148B8"
+  secondary: "#C65F38"
+  ground: "#F5F1E8"
+  panel: "#E8E4DB"
+  text: "#2148B8"
+  text-secondary: "#4065BE"
 typography:
   display:
-    fontFamily: "Shrikhand, serif"
-    fontSize: "86.1px"
+    fontFamily: "Kaushan Script, cursive"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: News media
+# Design System: Cloisonné
 
 ## Overview
 
-**Creative North Star: "News media"**
+**Creative North Star: "Cloisonné"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#009F8C): main accent.
-- **Secondary** (#008B7A): second accent.
-- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
-- Dark mode: ground #091714, text #E1EFEB, primary #29AF9B.
+- **Primary** (#2148B8): main accent.
+- **Secondary** (#C65F38): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2148B8), **Secondary text** (#4065BE).
+- Dark mode: ground #0F141D, text #E6EBF6, primary #6492FF.
 
 ## Typography
 
-**Display Font:** Shrikhand
-**Body Font:** Hanken Grotesk
+**Display Font:** Kaushan Script
+**Body Font:** Alegreya Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout split, density medium. Dials: variance 4, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

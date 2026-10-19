@@ -103,8 +103,8 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 		if (s.breadth !== 'general' && s.breadth !== 'niche') err(w, `unknown breadth ${s.breadth}`);
 		for (const r of s.regions)
 			if (!iso.has(r)) err(w, `region ${r} is not an ISO 3166-1 alpha-2 code`);
-		if (s.stimulus && ![1, 2, 3].includes(s.batch ?? 0))
-			err(w, 'stimulus styles need batch 1, 2 or 3');
+		if (s.stimulus && !(Number.isInteger(s.batch) && s.batch! >= 1))
+			err(w, 'stimulus styles need a batch number');
 		if (!s.stimulus && s.batch !== null) err(w, 'styles without stimulus images have batch null');
 	}
 

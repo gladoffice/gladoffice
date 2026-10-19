@@ -2,42 +2,46 @@
 
 ## Direction
 
-Brique émaillée mésopotamienne, avec une touche de Peinture murale romaine ; Immersion ; Sans géométrique ; Deux colonnes (mise en page), Équilibré (densité) ; Doux ; dans l’ensemble mûr, nostalgique.
+Style typographique international, avec une touche de Bauhaus ; Surimpression trois encres ; Manuscrit ; Deux colonnes (mise en page), Équilibré (densité) ; Pilule ; dans l’ensemble artificiel, retenu.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Mûr** (-1.92) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
-- **Nostalgique** (-1.92) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Artificiel** (+1.5) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Retenu** (-1.25) : Une lumière égale et douce et une gamme de couleurs étroite. Un accent au plus, employé avec parcimonie. Les textures sont discrètes et rarement plus d’une par page. Un espace blanc généreux, peu d’éléments, un alignement soigné. Supprimez tout ce qui n’est que décor. L’animation, s’il y en a, est courte et calme.
+- **Mûr** (-1.17) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
+- **Lumineux** (+1) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Brique émaillée mésopotamienne
+### Style typographique international
 
-**Technique.** Traitez l’image comme un mur de briques émaillées vu de face, les joints visibles partout. Faites saillir le sujet en bas-relief ; lions ou taureaux avancent de profil en file, émaillés de jaune et de blanc, cernés de bleu-noir. Le fond est un bleu lapis profond, un peu inégal d’une brique à l’autre. Posez une frise de rosettes blanches et jaunes en haut et en bas, et gardez une bande de bleu uni pour le texte.
+**Technique.** Organisez tout sur une grille modulaire stricte et alignez chaque élément dessus. Équilibrez la page de façon asymétrique : un grand bloc d’image, une colonne de texte, beaucoup d’espace. Utilisez de la photographie ou des formes géométriques simples recadrées en rectangles nets, souvent en noir et blanc avec une couleur forte, en général le rouge. La typographie est l’élément expressif principal : un sans neutre en hiérarchie claire, aligné à gauche, en drapeau.
 
-**En appoint.** N’empruntez qu’une frise de rosettes sur brique émaillée bleu profond.
+**Matière et composition.** Les surfaces sont plates, sans ornement. Le contraste vient de l’échelle : un très grand chiffre ou mot face à un petit texte. N’utilisez filets et séquences numérotées que là où ils organisent l’information. Gardez un généreux espace blanc à gauche ou en haut pour les colonnes de texte. Les images s’alignent sur les lignes de grille et débordent du bord quand cela renforce la composition. Pas plus de deux graisses d’une même famille sans.
 
-**À éviter.** Divinités ailées et génies gardiens, cunéiforme ou toute lettre, beige désert comme couleur dominante, carreaux 3D brillants.
+**En appoint.** N’empruntez qu’une grille stricte et un bloc ou un filet rouge.
+
+**À éviter.** Les mises en page centrées, l’illustration décorative, plus de deux polices, les ombres portées, les formes rondes et amicales, les dégradés de couleur.
+
+**Notes pour le code.** Ce style tient surtout à la mise en page et à la typographie : une grille CSS de 12 colonnes, une grotesque en deux graisses, un texte aligné à gauche, des sections numérotées seulement quand l’ordre est une information. Les images peuvent être des photos bitmap recadrées en rectangles. Fond blanc, texte noir, un accent rouge.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
 
-### Style d’appoint : Peinture murale romaine
+### Style d’appoint : Bauhaus
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’un panneau rouge pompéien profond bordé d’un fin cadre peint.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’une lourde barre noire qui traverse en diagonale un cercle de couleur primaire.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Immersion.** Peignez toute la page de la couleur principale et construisez chaque autre élément à partir de ses teintes et nuances : panneaux un peu plus clairs ou plus foncés, texte très foncé ou très clair de la même teinte. Une complémentaire peut apparaître à un seul petit endroit comme une étincelle. L’effet est immersif et assuré. À éviter : Des panneaux blancs ou gris qui cassent le champ coloré, un texte à faible contraste dans une teinte moyenne, plusieurs accents concurrents.
-
-**Vif.** Utilisez les couleurs vives en blocs nets et en accents là où il faut de l’énergie : appels à l’action, illustrations, bandeaux de section. Associez-les à beaucoup de fond neutre ou de blanc pour qu’elles restent puissantes. Vérifiez le contraste de chaque association de texte. À éviter : Une couleur vive derrière un long texte courant, plusieurs couleurs vives qui se touchent partout, des dégradés entre teintes vives.
+**Surimpression trois encres.** Attribuez un rôle à chaque encre et laissez les superpositions créer les couleurs supplémentaires, comme en risographie et en sérigraphie. Les petits défauts de repérage sont bienvenus. Gardez des formes plates et granuleuses, et laissez le papier visible. Le texte se pose dans l’encre la plus foncée ou la surimpression la plus sombre. À éviter : Les dégradés numériques lisses, plus de trois encres, un repérage parfait partout, du texte en encre fluo.
 
 Mode par défaut : clair. Livrez les deux jeux.
 
@@ -45,61 +49,76 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#B09300` | `oklch(0.67 0.138 95)` | 60% |
-| Panneau | `#9E8400` | `oklch(0.619 0.127 95)` | 20% |
-| Texte | `#19160B` | `oklch(0.2 0.021 95)` | — |
-| Texte secondaire | `#2F2C23` | `oklch(0.293 0.016 92)` | — |
-| Accent | `#29159F` | `oklch(0.35 0.2 275)` | 10% |
-| Second accent | `#382D00` | `oklch(0.301 0.062 94)` | 5% |
+| Fond | `#FAFAF7` | `oklch(0.984 0.004 106)` | 60% |
+| Panneau | `#EDEDEA` | `oklch(0.945 0.004 106)` | 20% |
+| Texte | `#3657A8` | `oklch(0.476 0.136 265)` | — |
+| Texte secondaire | `#5370B2` | `oklch(0.553 0.109 265)` | — |
+| Accent | `#FB4BA5` | `oklch(0.686 0.225 353)` | 10% |
+| Second accent | `#3657A8` | `oklch(0.476 0.136 265)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#171409` | `oklch(0.191 0.021 95)` | 60% |
-| Panneau | `#252217` | `oklch(0.252 0.02 95)` | 20% |
-| Texte | `#EEEBE0` | `oklch(0.939 0.015 94)` | — |
-| Texte secondaire | `#838179` | `oklch(0.603 0.012 95)` | — |
-| Accent | `#7C8CFF` | `oklch(0.681 0.169 275)` | 10% |
-| Second accent | `#A4986D` | `oklch(0.679 0.061 94)` | 5% |
+| Fond | `#1B1014` | `oklch(0.19 0.02 356)` | 60% |
+| Panneau | `#2A1E22` | `oklch(0.251 0.02 357)` | 20% |
+| Texte | `#F4E7EC` | `oklch(0.94 0.016 352)` | — |
+| Texte secondaire | `#877E81` | `oklch(0.602 0.012 355)` | — |
+| Accent | `#FB4BA5` | `oklch(0.686 0.225 353)` | 10% |
+| Second accent | `#6F95EC` | `oklch(0.68 0.136 265)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 6.05 | 15.43 |
-| ink / panel | 4.96 | 13.33 |
-| ink2 / ground | 4.66 | 4.72 |
-| accent / ground | 4.12 | 6.18 |
-| accent2 / ground | 4.55 | 6.39 |
+| ink / ground | 6.51 | 15.47 |
+| ink / panel | 5.80 | 13.38 |
+| ink2 / ground | 4.64 | 4.71 |
+| accent / ground | 3.02 | 5.88 |
+| accent2 / ground | 6.51 | 6.35 |
+
+Rôle des encres : l’encre principale porte l’illustration et les titres ; la seconde ne marque que dates, notes ou un objet choisi. Le papier reste visible ; les superpositions se font en multiply.
+
+`#FFE14D`
+
+```html
+<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.984 0.980"/>
+    <feFuncG type="table" tableValues="0.294 0.980"/>
+    <feFuncB type="table" tableValues="0.647 0.969"/>
+  </feComponentTransfer>
+</filter></svg>
+```
 
 ### Couleurs d’état
 
-- Succès: `#003608` / `#20B339`
-- Avertissement: `#402800` / `#C78600`
-- Erreur: `#65000B` / `#F85452`
-- Information: `#002F56` / `#1999FF`
+- Succès: `#2D8335` / `#419547`
+- Avertissement: `#9D6800` / `#AC7300`
+- Erreur: `#BC504B` / `#C95C57`
+- Information: `#1F75BF` / `#3284D0`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#505AC8` `#E477CE` `#B63613` `#C2A200` `#007E47` `#00B8D6`
-- Séquentielles: `#E2E7FD` `#BDC5E9` `#9AA5D4` `#7985C0` `#5A65AB` `#3D4596` `#252380`
-- Divergentes: `#3334A0` `#5863D2` `#929FE5` `#E6E7EF` `#B8A455` `#867000` `#564700`
+- Catégorielles: `#AD3171` `#FB794E` `#866200` `#84B82F` `#007B64` `#00B7DB` `#3261C9` `#C384F5`
+- Séquentielles: `#F9E0E9` `#E3BBCA` `#CC96AB` `#B4728D` `#9B4E71` `#822955` `#64003B`
+- Divergentes: `#83004F` `#B73B79` `#D789AA` `#EEE5E8` `#56B99F` `#00856C` `#005544`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Sans géométrique.** Composez les titres en Sora et le texte en Figtree, avec Source Han Sans pour le chinois. Utilisez des écarts de taille généreux et des graisses moyennes à grasses pour le titrage, régulière pour le texte. L’approche peut se resserrer légèrement sur les grands titres. Cette voix paraît précise et contemporaine, associez-la à des grilles nettes et à un ornement retenu. À éviter : Les graisses ultra-fines pour le texte courant, des paragraphes en capitales, une seconde police géométrique mélangée.
+**Manuscrit.** Utilisez Caveat pour les titres courts, les notes et les étiquettes, et Source Sans 3 pour tout le texte courant. Pour le chinois, utilisez LXGW WenKai, en gras pour les titres. L’écriture manuscrite doit ressembler à une note en marge : courte, aimable et rare. À éviter : Le manuscrit pour des paragraphes ou des boutons, l’interlettrage des écritures, plus d’une police manuscrite.
 
-- Titrage: Sora
-- Texte: Figtree
-- Association chinoise: Source Han Sans SC Bold / Source Han Sans SC
+- Titrage: Caveat
+- Texte: Source Sans 3
+- Association chinoise: LXGW WenKai Bold / LXGW WenKai
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Pixel peut apparaître dans un rôle secondaire.
+Une touche de Sans géométrique peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.367) :
+Échelle typographique (base 16 px, rapport 1.333) :
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Mise en page et espacements
 
@@ -107,13 +126,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 4/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 4/10, densité 5/10, énergie 5/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Doux.** Utilisez des rayons de 12 à 16 px, sans bordure, et des ombres douces, décalées et floues pour l’élévation. Les surfaces paraissent amicales et tactiles. Gardez une couleur d’ombre teintée vers la teinte du fond et la même ombre pour la même élévation partout. À éviter : Des ombres décalées dures, des rayons mélangés au hasard, des ombres sur tout.
+**Pilule.** Arrondissez entièrement boutons, champs et étiquettes, et les cartes à environ 20 px. Les ombres sont légères. L’aspect est amical, moderne et accessible, et s’associe bien à une typographie arrondie et à des couleurs vives. Les champs partagent le rayon pilule des boutons pour qu’un formulaire forme une famille, et les anneaux de focus suivent la même forme. À éviter : De grands conteneurs en forme de pilule, des éléments à angles droits à côté des pilules, des bordures épaisses.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -122,18 +141,20 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Animation
 
-**Fluide.** Faites entrer les éléments par un court déplacement vers le haut d’environ 12 px et un fondu, en 320 ms avec cubic-bezier(0.22, 1, 0.36, 1). Décalez légèrement les listes, de 40 à 60 ms par élément. Le résultat paraît soigné et posé. À éviter : Les longs décalages, les grandes distances, l’animation de chaque élément au défilement.
+**Calme.** Faites apparaître et disparaître les éléments par l’opacité seule, en environ 200 ms avec une courbe ease-out. Pas de déplacement, de mise à l’échelle ni de rebond. Une animation calme respecte l’attention et convient aux interfaces sérieuses et de lecture. Les changements d’état comme un panneau qui s’ouvre restent en fondu, pour qu’on voie ce qui a changé, mais rien ne traverse l’écran. À éviter : Les glissements, les rebonds, la parallaxe, une animation qui retarde la lecture.
 
-- duration: 320ms
-- easing: `cubic-bezier(0.22, 1, 0.36, 1)`
-- enter: opacity, translateY(12px)
+- duration: 200ms
+- easing: `ease-out`
+- enter: opacity
 
 Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un élément signature devient une image fixe soignée.
 
 ## Ton des textes
 
+- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
+- Sobre et exact. Des phrases affirmatives courtes, pas de superlatifs, pas de points d’exclamation.
 - Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
-- Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
+- Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
 
 ## Règles de base
 
@@ -212,7 +233,6 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Des marques réelles, des personnes identifiables ou l’imitation d’un artiste vivant nommé dans les images
 - Des données précises et des arguments commerciaux inventés (clients, prix, performances)
 - Un petit surtitre en capitales espacées au-dessus des titres
-- Des numéros de section décoratifs (01 —, 001 · À propos), sauf si l’ordre est une information
 - Des mentions de pagination (02 / 06) et de version (v2.0, BETA)
 - Des tirets longs ou demi-cadratins comme séparateurs dans un texte anglais ; la ponctuation propre aux autres langues reste permise
 - Des enchaînements de mots séparés par des points médians (A · B · C · D)
@@ -238,6 +258,7 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Des cliparts faits de formes simples présentés comme des illustrations
 - Des dégradés, des aplats ou des tuiles d’icônes à la place d’une image
 - Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats
+- Garder la saturation sous environ 80 %
 - Un seul geste dominant par écran
 
 Jamais, quel que soit le style :
@@ -250,10 +271,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Ténébrisme baroque (scene)
-- `refs/lit-i-novel--scene.webp` https://byeskills.com/design/stimuli/img/lit-i-novel--scene.webp: Roman du je (shishōsetsu) (scene)
-- `refs/chiaroscuro-woodcut--still.webp` https://byeskills.com/design/stimuli/img/chiaroscuro-woodcut--still.webp: Gravure en camaïeu (still)
-- `refs/gekiga--still.webp` https://byeskills.com/design/stimuli/img/gekiga--still.webp: Gekiga (still)
+- `refs/swiss--scene.webp` https://byeskills.com/design/stimuli/img/swiss--scene.webp: Style typographique international (scene)
+- `refs/spiral-tie-dye--scene.webp` https://byeskills.com/design/stimuli/img/spiral-tie-dye--scene.webp: Tie-dye en spirale (scene)
+- `refs/kamon--still.webp` https://byeskills.com/design/stimuli/img/kamon--still.webp: Kamon (still)
+- `refs/prof-public-transport--still.webp` https://byeskills.com/design/stimuli/img/prof-public-transport--still.webp: Transports publics (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

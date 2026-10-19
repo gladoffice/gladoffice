@@ -35645,8 +35645,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "child-drawing-color",
@@ -35678,8 +35678,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "deep-fried",
@@ -35711,8 +35711,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "ai-brainrot",
@@ -35744,8 +35744,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "cursed-image",
@@ -35776,8 +35776,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "photogrammetry-melt",
@@ -35808,8 +35808,8 @@
     "method": "image",
     "regions": [],
     "breadth": "niche",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "gaussian-splat",
@@ -35840,8 +35840,8 @@
     "method": "image",
     "regions": [],
     "breadth": "niche",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "photo-screen-moire",
@@ -35872,8 +35872,8 @@
     "method": "image",
     "regions": [],
     "breadth": "niche",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "elder-meme",
@@ -35907,8 +35907,8 @@
       "CN"
     ],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "cyber-temple",
@@ -35942,8 +35942,8 @@
       "CN"
     ],
     "breadth": "niche",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "maillard",
@@ -35976,8 +35976,8 @@
       "CN"
     ],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "dopamine",
@@ -36009,8 +36009,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "y3k-acid",
@@ -36042,8 +36042,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "blind-box",
@@ -36075,8 +36075,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "soft-grunge",
@@ -36107,8 +36107,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "photo-webcam",
@@ -36139,8 +36139,8 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
   },
   {
     "id": "quiet-luxury",
@@ -36172,7 +36172,385 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
-    "stimulus": false,
-    "batch": null
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "haipai-jinshi",
+    "family": "art-movement",
+    "name": {
+      "zh": "海派金石写意",
+      "en": "Shanghai school metal-and-stone brush"
+    },
+    "core": false,
+    "tags": [
+      "boldness-bold",
+      "intensity-exaggerated",
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shanghai-school metal-and-stone freehand painting: thick, blunt brush lines with the broken edges of carved stone and seal script, saturated vermilion and rouge-red blossoms against dense black-ink leaves, touches of gamboge yellow and indigo, rustic and heavy, wide raw paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "pocai",
+    "family": "east-asian",
+    "name": {
+      "zh": "泼彩",
+      "en": "Splashed colour"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-distorted",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chinese splashed-colour painting: pools of azurite blue and malachite green poured over ink, running and bleeding into soft blooms and tide lines, a few fine dark ink lines anchoring the half-abstract forms, white paper showing through like mist.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "jimo",
+    "family": "east-asian",
+    "name": {
+      "zh": "积墨",
+      "en": "Accumulated ink"
+    },
+    "core": false,
+    "tags": [
+      "luminance-dark",
+      "maturity-mature"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chinese accumulated-ink painting: layer upon layer of wet and dry ink dots and broken strokes until the forms are dense and nearly black, tiny glints of bare paper sparkling as highlights, faint ochre and indigo hidden in the dark.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "bada-shanren",
+    "family": "art-movement",
+    "name": {
+      "zh": "八大山人",
+      "en": "Bada Shanren"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light",
+      "intensity-restrained"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bada Shanren ink painting: each object in a few slow, rounded, blunt strokes, strange top-heavy forms balanced on one small point, lonely and tilted, black and grey ink only, more than two thirds of the paper blank.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "anime-digital-light",
+    "family": "animation",
+    "name": {
+      "zh": "现代数字动画光影",
+      "en": "Digital anime light"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light",
+      "intensity-exaggerated",
+      "sweetness-sweet"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Modern Japanese digital anime background: hyper-saturated deep blue sky, towering sunlit cumulus, strong backlight with lens flare, bloom and light rays, every edge rimmed with glowing light, sparkling particles in the air.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "anime-pastoral",
+    "family": "animation",
+    "name": {
+      "zh": "田园动画背景",
+      "en": "Pastoral anime background"
+    },
+    "core": false,
+    "tags": [
+      "nature-natural",
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hand-painted pastoral anime background in gouache and watercolour: lush grass and leaves in many small varied brushstrokes, tall soft white clouds, warm summer sunlight, weathered lived-in old buildings, gentle and nostalgic.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "anime-ova-80s",
+    "family": "animation",
+    "name": {
+      "zh": "80年代OVA赛博朋克动画",
+      "en": "1980s OVA cyberpunk anime"
+    },
+    "core": false,
+    "tags": [
+      "luminance-dark",
+      "nature-artificial",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1980s Japanese OVA cyberpunk anime still: night, hand-painted cels with heavy black shadows and hard two-tone shading, saturated red, magenta and cyan neon, backlit light trails, dense hand-drawn mechanical detail, film grain and video colour bleed.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "shonen-action",
+    "family": "animation",
+    "name": {
+      "zh": "少年漫热血",
+      "en": "Shonen action"
+    },
+    "core": false,
+    "tags": [
+      "intensity-exaggerated",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shonen action manga in full colour: thick confident ink outlines, extreme foreshortened perspective, radiating impact and speed lines, bursts of glowing energy aura and flying debris, high-contrast cel shading, saturated primaries.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "chibi",
+    "family": "animation",
+    "name": {
+      "zh": "Q版",
+      "en": "Chibi super-deformed"
+    },
+    "core": false,
+    "tags": [
+      "maturity-childlike",
+      "sweetness-sweet",
+      "fidelity-distorted"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chibi super-deformed anime style: every object squashed into short, round, top-heavy proportions, big simplified shapes on tiny bases, thick soft outlines, flat bright cel colour with one simple highlight, bouncy and cute.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "gacha-art",
+    "family": "animation",
+    "name": {
+      "zh": "二次元手游立绘",
+      "en": "Gacha game splash art"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Japanese gacha game splash art: highly polished digital painting, objects treated as precious items with gold filigree, gemstone inlays and metallic highlights, swirling magical particles and light rings, jewel colours, diagonal composition.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
+  },
+  {
+    "id": "lofi-anime",
+    "family": "animation",
+    "name": {
+      "zh": "Lo-fi动画",
+      "en": "Lo-fi anime"
+    },
+    "core": false,
+    "tags": [
+      "intensity-restrained",
+      "boldness-gentle"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lo-fi anime illustration: quiet evening, soft desaturated warm palette of dusky purple, muted orange and teal, gentle lamp and window glow, simple clean shapes, soft grain, cosy and still.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 4
   }
 ]

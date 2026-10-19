@@ -1,25 +1,25 @@
 ---
-name: "Lubok"
+name: "Record label"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#FB4BA5"
-  secondary: "#3657A8"
-  ground: "#FAFAF7"
-  panel: "#EDEDEA"
-  text: "#3657A8"
-  text-secondary: "#5370B2"
+  primary: "#89A459"
+  secondary: "#A887CC"
+  ground: "#12150B"
+  panel: "#1F2319"
+  text: "#E9EDE2"
+  text-secondary: "#7F827A"
 typography:
   display:
-    fontFamily: "Shrikhand, serif"
-    fontSize: "86.1px"
+    fontFamily: "Sora, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "14px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Lubok
+# Design System: Record label
 
 ## Overview
 
-**Creative North Star: "Lubok"**
+**Creative North Star: "Record label"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#FB4BA5): main accent.
-- **Secondary** (#3657A8): second accent.
-- **Ground** (#FAFAF7) and **Panel** (#EDEDEA): surfaces. **Text** (#3657A8), **Secondary text** (#5370B2).
-- Dark mode: ground #1B1014, text #F4E7EC, primary #FB4BA5.
+- **Primary** (#89A459): main accent.
+- **Secondary** (#A887CC): second accent.
+- **Ground** (#12150B) and **Panel** (#1F2319): surfaces. **Text** (#E9EDE2), **Secondary text** (#7F827A).
+- Dark mode: ground #12150B, text #E9EDE2, primary #89A459.
 
 ## Typography
 
-**Display Font:** Shrikhand
-**Body Font:** Hanken Grotesk
+**Display Font:** Sora
+**Body Font:** Figtree
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout bleed, density medium. Dials: variance 6, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 5, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 

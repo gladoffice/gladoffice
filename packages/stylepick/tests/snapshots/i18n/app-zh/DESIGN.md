@@ -1,25 +1,25 @@
 ---
-name: "Bicycle shop"
+name: "Bento grid"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#32397A"
-  secondary: "#6F7AB3"
-  ground: "#F4F6FF"
-  panel: "#E5E9F8"
-  text: "#161929"
-  text-secondary: "#656878"
+  primary: "#364900"
+  secondary: "#004E36"
+  ground: "#F4F9EE"
+  panel: "#E6ECDD"
+  text: "#171D0D"
+  text-secondary: "#666C5D"
 typography:
   display:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Big Shoulders Display, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Bicycle shop
+# Design System: Bento grid
 
 ## Overview
 
-**Creative North Star: "Bicycle shop"**
+**Creative North Star: "Bento grid"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#32397A): main accent.
-- **Secondary** (#6F7AB3): second accent.
-- **Ground** (#F4F6FF) and **Panel** (#E5E9F8): surfaces. **Text** (#161929), **Secondary text** (#656878).
-- Dark mode: ground #11131D, text #E8EBF6, primary #8592DC.
+- **Primary** (#364900): main accent.
+- **Secondary** (#004E36): second accent.
+- **Ground** (#F4F9EE) and **Panel** (#E6ECDD): surfaces. **Text** (#171D0D), **Secondary text** (#666C5D).
+- Dark mode: ground #12150B, text #E9EDE2, primary #8BA361.
 
 ## Typography
 
-**Display Font:** Alegreya Sans
-**Body Font:** Source Sans 3
+**Display Font:** Big Shoulders Display
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 3, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 

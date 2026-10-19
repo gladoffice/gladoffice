@@ -2,34 +2,33 @@
 
 ## Direction
 
-Child's crayon drawing, with a little Ndebele-inspired painting; From the illustration; Rounded; Full bleed layout, medium density; Ink outline; overall light, bold.
+Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.5): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Bold** (+1.17): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+—
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Child's crayon drawing
+### Hard science fiction
 
-**How it works.** Keep the child logic, now in wax crayons and felt-tip markers on white paper. Outline each symbol in marker, then fill it with hard back-and-forth scribbles that leave white gaps and run past the lines. The sky is a blue strip along the top edge, the ground a green strip below, with white air between. Colours are free: a purple tree is fine. Press hard so the wax shines.
+**How it works.** Design machinery an engineer would believe: white and light-grey hard-surface panels, visible seams, radiators, docking ports and handholds, each with a reason to be there. Use one safety colour, such as orange, for warnings and small markings, and keep everything else neutral. Light is cool and even, with shadows as sharp as in vacuum. Give clear scale cues and generous empty space, and keep the camera steady and documentary.
 
-**As an accent.** Borrow only a scribbled blue sky strip along the top edge.
+**As an accent.** Borrow only white panel seams with one orange safety marking.
 
-**Avoid.** Smooth even fills, blended shading, smiling suns, neat colouring inside the lines, picture-book polish.
+**Avoid.** Glowing neon trim, impossible physics, organic swooshes, a purple nebula behind every shot.
 
 Image prompt template (replace {subject}):
 
-`Young child's wax-crayon and felt-tip marker drawing of {subject} on white paper, by a five-to-seven-year-old: simple symbolic shapes outlined in marker, hard-pressed back-and-forth scribbled fills running outside the outlines with white gaps, a blue sky strip along the top edge, a green ground strip at the bottom, white air between, arbitrary bright colours, wrong proportions. No text, no letters, no numbers, no logos, no people, no faces, no smiling sun.`
+`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
 
-### Accent style: Ndebele-inspired painting
+### Accent style: Cassette futurism
 
-Borrow only this from the accent style: Borrow only one band of stepped black-outlined shapes in flat bright colour.
+Borrow only this from the accent style: Borrow only a green-on-black CRT readout with scanlines.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -86,14 +85,14 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Rounded.** Use Fredoka for headings and Nunito for text, with ZCOOL KuaiLe for playful Chinese headings and Source Han Sans for body. Rounded type pairs naturally with pill buttons, soft corners and bright colours. Keep weights medium to bold for headings. Avoid: Rounded type in serious legal or financial contexts, very thin weights, mixing with sharp geometric display faces.
+**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
 
-- Display: Fredoka
-- Body: Nunito
-- Chinese pairing: ZCOOL KuaiLe / Source Han Sans SC
+- Display: Big Shoulders Display
+- Body: Hanken Grotesk
+- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Condensed display may appear in one supporting role.
+A little of Pixel may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -111,7 +110,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Ink outline.** Outline cards, buttons and inputs with a dark border of 2 to 3 px and a radius around 6 px. No shadows. The outline gives a printed, illustrated feel and works with flat colour fills. Avoid: Thin grey borders that look weak, mixing outlined and borderless components, adding shadows.
+**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -130,8 +129,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Direct and confident. Active verbs, short sentences, no hedging.
+—
 
 ## Baseline rules
 
@@ -231,6 +229,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Monospace used as a costume for “technical”
+- Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%
@@ -246,10 +245,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
-- `refs/ink-blot--scene.webp` https://byeskills.com/design/stimuli/img/ink-blot--scene.webp: Symmetrical ink blot (scene)
-- `refs/ndebele--still.webp` https://byeskills.com/design/stimuli/img/ndebele--still.webp: Ndebele-inspired painting (still)
-- `refs/hand-painted-3d-game--still.webp` https://byeskills.com/design/stimuli/img/hand-painted-3d-game--still.webp: Hand-painted 3D game art (still)
+- `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
+- `refs/prof-medical-devices--scene.webp` https://byeskills.com/design/stimuli/img/prof-medical-devices--scene.webp: Medical devices (scene)
+- `refs/hard-scifi--still.webp` https://byeskills.com/design/stimuli/img/hard-scifi--still.webp: Hard science fiction (still)
+- `refs/pastel--still.webp` https://byeskills.com/design/stimuli/img/pastel--still.webp: Soft pastel (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

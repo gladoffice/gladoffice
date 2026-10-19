@@ -42,8 +42,8 @@ const CASES: Case[] = [
 	},
 	{
 		name: 'slide-fr',
-		seed: 8 * 7919,
-		user: 8,
+		seed: 51 * 7919,
+		user: 51,
 		opening: { format: 'slide', lang: 'fr', content: 'culture' }
 	},
 	{ name: 'poster-en', seed: 9 * 7919, user: 9, opening: { format: 'poster' } },
@@ -59,7 +59,7 @@ const CASES: Case[] = [
 		user: 26,
 		opening: { stack: 'svelte', industry: 'prof-craftsperson' }
 	},
-	{ name: 'web-fr', seed: 32 * 7919, user: 32, opening: { lang: 'fr' } },
+	{ name: 'web-fr', seed: 42 * 7919, user: 42, opening: { lang: 'fr' } },
 	{ name: 'app-en', seed: 15 * 7919, user: 15, opening: { format: 'app' } },
 	{ name: 'poster-zh', seed: 21 * 7919, user: 21, opening: { format: 'poster', lang: 'zh' } },
 	{ name: 'web-en-no-preference', seed: 41 * 7919, user: 41, opening: {}, skip: ['7', '9', '10'] }

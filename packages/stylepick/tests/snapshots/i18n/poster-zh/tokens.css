@@ -1,48 +1,46 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #FAFAF7;
-	--bd-panel: #EDEDEA;
-	--bd-ink: #3657A8;
-	--bd-ink-2: #5370B2;
-	--bd-accent: #FB4BA5;
-	--bd-accent-2: #3657A8;
-	--bd-success: #2D8335;
-	--bd-warning: #9D6800;
-	--bd-error: #BC504B;
-	--bd-info: #1F75BF;
-	--bd-chart-1: #AD3171;
-	--bd-chart-2: #FB794E;
-	--bd-chart-3: #866200;
-	--bd-chart-4: #84B82F;
-	--bd-chart-5: #007B64;
-	--bd-chart-6: #00B7DB;
-	--bd-chart-7: #3261C9;
-	--bd-chart-8: #C384F5;
-	--bd-seq-1: #F9E0E9;
-	--bd-seq-2: #E3BBCA;
-	--bd-seq-3: #CC96AB;
-	--bd-seq-4: #B4728D;
-	--bd-seq-5: #9B4E71;
-	--bd-seq-6: #822955;
-	--bd-seq-7: #64003B;
-	--bd-div-1: #83004F;
-	--bd-div-2: #B73B79;
-	--bd-div-3: #D789AA;
-	--bd-div-4: #EEE5E8;
-	--bd-div-5: #56B99F;
-	--bd-div-6: #00856C;
-	--bd-div-7: #005544;
-	--bd-font-display: "Shrikhand", "ZCOOL QingKe HuangYou", serif;
-	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
+	--bd-ground: #12150B;
+	--bd-panel: #1F2319;
+	--bd-ink: #E9EDE2;
+	--bd-ink-2: #7F827A;
+	--bd-accent: #89A459;
+	--bd-accent-2: #A887CC;
+	--bd-success: #74B075;
+	--bd-warning: #C5954F;
+	--bd-error: #D8847D;
+	--bd-info: #6AA3DD;
+	--bd-chart-1: #5B7329;
+	--bd-chart-2: #46BAAD;
+	--bd-chart-3: #2B6EA1;
+	--bd-chart-4: #B494D9;
+	--bd-chart-5: #9A4D60;
+	--bd-chart-6: #D2975A;
+	--bd-seq-1: #E3ECD6;
+	--bd-seq-2: #C0CEAA;
+	--bd-seq-3: #9DB080;
+	--bd-seq-4: #7C9355;
+	--bd-seq-5: #5D7627;
+	--bd-seq-6: #425900;
+	--bd-seq-7: #2B3C00;
+	--bd-div-1: #3B5000;
+	--bd-div-2: #637C32;
+	--bd-div-3: #9BAC81;
+	--bd-div-4: #E6E9E2;
+	--bd-div-5: #AE9BC5;
+	--bd-div-6: #8061A2;
+	--bd-div-7: #553674;
+	--bd-font-display: "Sora", "Source Han Sans SC Bold", sans-serif;
+	--bd-font-body: "Figtree", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
-	--bd-scale: 1.4;
-	--bd-text-sm: 11.4px;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
 	--bd-text-base: 16px;
-	--bd-text-lg: 22.4px;
-	--bd-text-xl: 31.4px;
-	--bd-text-2xl: 43.9px;
-	--bd-text-3xl: 61.5px;
-	--bd-text-4xl: 86.1px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
 	--bd-space: 1;
 	--bd-space-1: 4px;
 	--bd-space-2: 8px;
@@ -52,43 +50,43 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 2px;
-	--bd-radius-control: 2px;
-	--bd-border: 3px solid var(--bd-ink);
-	--bd-shadow: 4px 4px 0 var(--bd-ink);
+	--bd-radius: 14px;
+	--bd-radius-control: 12px;
+	--bd-border: none;
+	--bd-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 	--bd-surface: none;
-	--bd-motion-duration: 600ms;
-	--bd-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
+	--bd-motion-duration: 450ms;
+	--bd-motion-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
 	--bd-image: none;
-	--bd-image-filter: url(#bd-ink-map);
+	--bd-image-filter: none;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]) {
-		--bd-ground: #1B1014;
-		--bd-panel: #2A1E22;
-		--bd-ink: #F4E7EC;
-		--bd-ink-2: #877E81;
-		--bd-accent: #FB4BA5;
-		--bd-accent-2: #6F95EC;
-		--bd-success: #419547;
-		--bd-warning: #AC7300;
-		--bd-error: #C95C57;
-		--bd-info: #3284D0;
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) {
+		--bd-ground: #F4F9EE;
+		--bd-panel: #E6ECDD;
+		--bd-ink: #171D0D;
+		--bd-ink-2: #666C5D;
+		--bd-accent: #7D974D;
+		--bd-accent-2: #A281C6;
+		--bd-success: #417C44;
+		--bd-warning: #95681C;
+		--bd-error: #A95A54;
+		--bd-info: #3D75AC;
 	}
 }
 
-:root[data-theme="dark"] {
-	--bd-ground: #1B1014;
-	--bd-panel: #2A1E22;
-	--bd-ink: #F4E7EC;
-	--bd-ink-2: #877E81;
-	--bd-accent: #FB4BA5;
-	--bd-accent-2: #6F95EC;
-	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #C95C57;
-	--bd-info: #3284D0;
+:root[data-theme="light"] {
+	--bd-ground: #F4F9EE;
+	--bd-panel: #E6ECDD;
+	--bd-ink: #171D0D;
+	--bd-ink-2: #666C5D;
+	--bd-accent: #7D974D;
+	--bd-accent-2: #A281C6;
+	--bd-success: #417C44;
+	--bd-warning: #95681C;
+	--bd-error: #A95A54;
+	--bd-info: #3D75AC;
 }
 
 @media (prefers-reduced-motion: reduce) {

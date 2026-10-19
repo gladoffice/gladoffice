@@ -1,20 +1,20 @@
 ---
-name: "Queenslander house"
-description: "Queenslander house, with a little Piña cloth embroidery; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall light, nostalgic."
+name: "Esports"
+description: "Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall artificial, exaggerated."
 colors:
-  primary: "#6E8CA8"
-  secondary: "#E3C25A"
-  ground: "#2A2F36"
-  panel: "#444C57"
-  text: "#EDF0F3"
-  text-secondary: "#9A9D9F"
+  primary: "#FF6BE5"
+  secondary: "#83E1DB"
+  ground: "#181224"
+  panel: "#281E39"
+  text: "#F3EBF5"
+  text-secondary: "#878189"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "67.3px"
+    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Queenslander house
+# Design System: Esports
 
 ## Overview
 
-**Creative North Star: "Queenslander house"**
+**Creative North Star: "Esports"**
 
-Queenslander house, with a little Piña cloth embroidery; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall light, nostalgic.
+Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall artificial, exaggerated.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6E8CA8): main accent.
-- **Secondary** (#E3C25A): second accent.
-- **Ground** (#2A2F36) and **Panel** (#444C57): surfaces. **Text** (#EDF0F3), **Secondary text** (#9A9D9F).
-- Dark mode: ground #2A2F36, text #EDF0F3, primary #6E8CA8.
+- **Primary** (#FF6BE5): main accent.
+- **Secondary** (#83E1DB): second accent.
+- **Ground** (#181224) and **Panel** (#281E39): surfaces. **Text** (#F3EBF5), **Secondary text** (#878189).
+- Dark mode: ground #181224, text #F3EBF5, primary #FF6BE5.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Schibsted Grotesk
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 7, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
@@ -72,7 +72,7 @@ No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 0 (controls 0); border none (drawn with rough.js).
 
 ## Components
 

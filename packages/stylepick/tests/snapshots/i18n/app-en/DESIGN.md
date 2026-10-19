@@ -1,6 +1,6 @@
 ---
-name: "Child's crayon drawing"
-description: "Child's crayon drawing, with a little Ndebele-inspired painting; From the illustration; Rounded; Full bleed layout, medium density; Ink outline; overall light, bold."
+name: "Hard science fiction"
+description: "Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp."
 colors:
   primary: "#6B3FA0"
   secondary: "#2F6DB8"
@@ -10,16 +10,16 @@ colors:
   text-secondary: "#696765"
 typography:
   display:
-    fontFamily: "Fredoka, sans-serif"
+    fontFamily: "Big Shoulders Display, sans-serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Nunito, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,13 +37,13 @@ components:
     padding: "16px"
 ---
 
-# Design System: Child's crayon drawing
+# Design System: Hard science fiction
 
 ## Overview
 
-**Creative North Star: "Child's crayon drawing"**
+**Creative North Star: "Hard science fiction"**
 
-Child's crayon drawing, with a little Ndebele-inspired painting; From the illustration; Rounded; Full bleed layout, medium density; Ink outline; overall light, bold.
+Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -56,8 +56,8 @@ This design system was chosen by the user with the byeskills visual taste test. 
 
 ## Typography
 
-**Display Font:** Fredoka
-**Body Font:** Nunito
+**Display Font:** Big Shoulders Display
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
@@ -72,15 +72,15 @@ No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 0 (controls 0); border 1px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

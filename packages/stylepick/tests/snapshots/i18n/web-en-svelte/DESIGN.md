@@ -1,25 +1,25 @@
 ---
-name: "8-bit pixel art"
-description: "8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic."
+name: "Golden-age science fiction"
+description: "Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel."
 colors:
-  primary: "#E159BB"
-  secondary: "#00A36A"
+  primary: "#B26DF6"
+  secondary: "#CF7B00"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
   text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Kaushan Script, cursive"
+    fontFamily: "Silkscreen, sans-serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: 8-bit pixel art
+# Design System: Golden-age science fiction
 
 ## Overview
 
-**Creative North Star: "8-bit pixel art"**
+**Creative North Star: "Golden-age science fiction"**
 
-8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic.
+Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#E159BB): main accent.
-- **Secondary** (#00A36A): second accent.
+- **Primary** (#B26DF6): main accent.
+- **Secondary** (#CF7B00): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
+- Dark mode: ground #16121B, text #EDE9F3, primary #B571FA.
 
 ## Typography
 
-**Display Font:** Kaushan Script
-**Body Font:** Alegreya Sans
+**Display Font:** Silkscreen
+**Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
@@ -68,19 +68,19 @@ Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacin
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

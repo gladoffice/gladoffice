@@ -2,39 +2,39 @@
 
 ## Direction
 
-8-bit pixel art, with a little Big-flower cotton print; Complementary; Brush script; Editorial layout, medium density; Glass; overall nostalgic.
+Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-2): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+—
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### 8-bit pixel art
+### Golden-age science fiction
 
-**How it works.** Work on a very small grid, about 128 pixels wide, and scale up with nearest-neighbour so each pixel is a hard square. Give each sprite three colours plus transparency from a fixed palette of about 25, with no anti-aliasing and no dithered gradients. Backgrounds are flat colour or simple repeating tiles; the subject is a readable silhouette a few dozen pixels tall. Generated images are downscaled, quantised and enlarged the same way.
+**How it works.** Paint in smooth gouache or airbrush: a finned silver rocket rising over strange terrain, a ringed planet in a deep blue sky warming to orange at the horizon. Shapes are streamlined teardrops and domes; landscapes are bare rock spires and crystal plains. Keep the mood clean and sunny, with large calm areas of sky.
 
-**As an accent.** Borrow only one chunky sprite or a row of square pixel tiles.
+**As an accent.** Borrow only one streamlined finned rocket or dome against a blue-to-orange sky.
 
-**Avoid.** Blurred or uneven pixels, smooth gradients, more than four colours per sprite, mixed pixel sizes, high-resolution detail.
+**Avoid.** Grim dystopian grime, screen-interface holograms, ray-gun pin-up clichés, modern photoreal CGI.
 
 Image prompt template (replace {subject}):
 
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
 
-### Accent style: Big-flower cotton print
+### Accent style: Afrofuturist fiction
 
-Borrow only this from the accent style: Borrow only one oversized flat peony on saturated red.
+Borrow only this from the accent style: Borrow only one bold strip-woven pattern used as an architectural surface.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Complementary.** Let the main colour dominate and use its complement sparingly for contrast and emphasis: calls to action, highlights, a single object. Keep one of the two less saturated or different in lightness so the pair does not vibrate painfully. Neutrals sit between them. Avoid: A fifty-fifty split, both colours at full saturation side by side in large areas, red and green pairs that fail for colour-blind readers without labels.
+**Triadic.** Choose one of the three as the lead for large areas and use the other two for smaller, clearly assigned roles. Lower the chroma of the supporting pair or shift their lightness so the page stays balanced. Triadic schemes feel playful and energetic; use neutrals to give the eye rest. Avoid: Three equal colours fighting, full saturation everywhere, colour used without a role.
 
 **Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
@@ -48,27 +48,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
 | Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
 | Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
-| Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
-| Second accent | `#00A36A` | `oklch(0.631 0.143 160)` | 5% |
+| Accent | `#B26DF6` | `oklch(0.669 0.201 305)` | 10% |
+| Second accent | `#CF7B00` | `oklch(0.659 0.149 64)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1A1017` | `oklch(0.189 0.021 338)` | 60% |
-| Panel | `#281E25` | `oklch(0.25 0.02 337)` | 20% |
-| Text | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
-| Secondary text | `#867E83` | `oklch(0.602 0.012 340)` | — |
-| Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
-| Second accent | `#28B378` | `oklch(0.681 0.145 159)` | 5% |
+| Ground | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
+| Panel | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
+| Text | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
+| Secondary text | `#828087` | `oklch(0.604 0.011 299)` | — |
+| Accent | `#B571FA` | `oklch(0.68 0.2 305)` | 10% |
+| Second accent | `#D68113` | `oklch(0.679 0.149 64)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 16.09 | 15.46 |
-| ink / panel | 14.30 | 13.42 |
-| ink2 / ground | 5.08 | 4.71 |
-| accent / ground | 3.07 | 5.81 |
-| accent2 / ground | 3.02 | 6.91 |
+| ink / ground | 16.09 | 15.44 |
+| ink / panel | 14.30 | 13.47 |
+| ink2 / ground | 5.08 | 4.74 |
+| accent / ground | 3.04 | 5.90 |
+| accent2 / ground | 3.01 | 6.17 |
 
 ### Status colours
 
@@ -79,22 +79,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#A43687` `#FB794A` `#786A00` `#00C381` `#00758F` `#9498FF`
-- Sequential: `#F7E1EE` `#DFBBD2` `#C697B6` `#AE739A` `#955080` `#7C2C66` `#60004C`
-- Diverging: `#7D0563` `#AE4090` `#D08BB9` `#EDE5EA` `#67B88F` `#008758` `#005636`
+- Categorical: `#8048B6` `#F97097` `#965800` `#8DB622` `#007A70` `#3AACFF`
+- Sequential: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613988` `#481271`
+- Diverging: `#5E218F` `#8951C0` `#B394D8` `#E9E6ED` `#96B067` `#607E00` `#3C5000`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
+**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
 
-- Display: Kaushan Script
-- Body: Alegreya Sans
-- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
+- Display: Silkscreen
+- Body: Pixelify Sans
+- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Geometric sans may appear in one supporting role.
+A little of Humanist sans may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.4):
 
@@ -112,7 +112,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
+**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -131,7 +131,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Brisk, confident sentences in the third person; clear technical nouns, problems solved by ingenuity, wonder stated plainly. Avoid cynicism and jargon soup. Example: By the third orbit the engineers had stopped worrying about the fuel and started naming the craters.
+- Confident, inventive prose that joins ancestral memory and high technology; first or close third person, proverbs and oral rhythm beside technical terms, a future owned by its people. Avoid victimhood framing. Example: Grandmother's loom still runs on the orbital station, and this year the pattern it weaves is a map home.
 
 ## Industry conventions
 
@@ -235,6 +236,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
+- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -254,10 +256,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/pixel-8bit--scene.webp` https://byeskills.com/design/stimuli/img/pixel-8bit--scene.webp: 8-bit pixel art (scene)
-- `refs/lit-sturm-und-drang--scene.webp` https://byeskills.com/design/stimuli/img/lit-sturm-und-drang--scene.webp: Sturm und Drang (scene)
-- `refs/big-flower-cloth--still.webp` https://byeskills.com/design/stimuli/img/big-flower-cloth--still.webp: Big-flower cotton print (still)
-- `refs/web1--still.webp` https://byeskills.com/design/stimuli/img/web1--still.webp: Early web (still)
+- `refs/solarpunk--scene.webp` https://byeskills.com/design/stimuli/img/solarpunk--scene.webp: Solarpunk (scene)
+- `refs/photo-thermal--scene.webp` https://byeskills.com/design/stimuli/img/photo-thermal--scene.webp: Thermal imaging (scene)
+- `refs/lit-golden-age-sf--still.webp` https://byeskills.com/design/stimuli/img/lit-golden-age-sf--still.webp: Golden-age science fiction (still)
+- `refs/afrofuturism-art--still.webp` https://byeskills.com/design/stimuli/img/afrofuturism-art--still.webp: Afrofuturist art (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

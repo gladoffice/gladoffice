@@ -2,133 +2,117 @@
 
 ## Direction
 
-Memphis, avec une touche de Jeu 3D peint à la main ; Immersion ; Sans géométrique ; Image d’abord (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble lumineux, exagéré.
+Métal découpé haïtien, avec une touche de Panneaux sculptés toraja ; Monochrome ; Sans humaniste ; Dense (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, exagéré.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Lumineux** (+1.67) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Exagéré** (+1.42) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Audacieux** (+1.33) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Artificiel** (+1.25) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
-- **Enfantin** (+1.17) : Une lumière vive et joyeuse et des couleurs primaires ou bonbon nettes, avec des ombres douces. Les ombres sont douces et courtes, jamais dramatiques. De grandes formes simples, des volumes arrondis, une échelle généreuse. Les objets peuvent avoir un visage ; peu de détails. Les éléments interactifs peuvent vaciller ou rebondir légèrement.
-- **Déformé** (+1) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
+- **Audacieux** (+2) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
+- **Exagéré** (+1.5) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
+- **Nostalgique** (-1.5) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Sombre** (-1.42) : L’essentiel du cadre est dans l’ombre, éclairé par une seule source. Les sombres ne sont jamais d’un noir pur : ils portent un peu de la teinte du fond. Les lumières sont petites et précieuses. Utilisez aussi le fond sombre pour les panneaux, séparés par de petits écarts de clarté. Le sujet est découpé dans l’obscurité par la lumière. L’espace vide est sombre lui aussi, et le texte s’y pose en couleurs claires avec un espacement généreux. La lueur n’est permise que sur l’unique source lumineuse d’une scène.
+- **Mûr** (-1) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Memphis
+### Métal découpé haïtien
 
-**Technique.** Construisez les objets à partir de volumes géométriques affirmés, cylindres, cubes, cônes et demi-cercles, et couvrez-les de motifs bruyants : gribouillis, points confettis, zigzags, terrazzo et grilles noir et blanc. Faites heurter les couleurs exprès, rose et menthe pastel à côté du jaune et du bleu primaires, avec contours et rayures noirs. Les objets ressemblent à du mobilier ou à des jouets ludiques plutôt qu’à des choses réalistes.
+**Technique.** Découpez le sujet dans une seule tôle de baril aplatie, en une silhouette d’un seul tenant : branches, oiseaux, poissons, feuilles et soleils reliés entre eux. Ciselez des jours en dentelle dans chaque forme, martelez certaines zones en léger relief et poinçonnez des rangées de points. Finition rouille ou noire. Accrochez la pièce sur un mur clair, en lumière rasante, pour que les jours projettent une seconde ombre plus nette.
 
-**Matière et composition.** Chaque surface reçoit un motif différent, mais limitez-vous à quatre ou cinq motifs et répétez-les. Semez des gribouillis et des triangles libres dans le fond. La composition est vivante et un peu déséquilibrée, mais un objet doit être le centre visuel. Gardez à gauche un panneau pastel uni pour le texte. Cernez les formes de noir pour que le choc reste organisé, et gardez une échelle de motif cohérente d’un objet à l’autre.
+**En appoint.** N’empruntez qu’une silhouette de métal ajouré et son ombre portée sur un mur clair.
 
-**En appoint.** N’empruntez qu’un gribouillis, un motif de confettis ou un panneau terrazzo.
-
-**À éviter.** Les dégradés, le réalisme, les tons terreux assourdis, le minimalisme subtil, une page si chargée que rien n’en est le centre.
-
-**Notes pour le code.** Idéal pour le SVG et les motifs CSS : aplats, traits noirs d’une seule épaisseur, tuiles de motif réutilisables, moins de 60 formes par illustration, contrôlées après rendu. Utilisez une typographie géométrique grasse, des bordures épaisses et des panneaux pastel.
+**À éviter.** Vèvè et figures d’esprits, chrome neuf brillant, bords parfaits de découpe laser, peinture colorée, fond encombré.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
+`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
 
-### Style d’appoint : Jeu 3D peint à la main
+### Style d’appoint : Panneaux sculptés toraja
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’un accessoire trapu aux arêtes supérieures rehaussées à la peinture.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’une bande de spirales imbriquées rouges et noires.
 
-Ce style peut utiliser des illustrations SVG, mais chaque SVG doit passer ce contrôle :
-
-Affichez chaque illustration SVG après l’avoir générée et regardez-la en taille réelle et à 300 px de large. Si vous ne pouvez pas voir le rendu, ne dessinez que des formes géométriques simples.
-
-- On la reconnaît d’un coup d’œil, y compris à 300 px de large
-- Sobriété : au plus une illustration principale et trois petites par écran ; ne pas remplir les vides avec du SVG
-- Pas de fouillis : pas d’essaims de petites formes, de points décoratifs épars ni de courbes gratuites ; en général pas plus de 60 tracés et formes par illustration
-- Les couleurs viennent uniquement de la palette, cinq au plus
-- Traits cohérents : deux épaisseurs au plus par page, extrémités et angles traités de la même façon
-- Formes propres : pas de trous, de décalages, de chevauchements accidentels ni de bords coupés
-- Elle s’accorde avec le style choisi et le reste de la page ; elle ne ressemble pas à un clipart venu d’ailleurs
-- En général moins de 30 Ko par fichier, sans image bitmap intégrée
-
-Corrigez-la une fois puis vérifiez à nouveau. Si elle échoue encore, simplifiez-la, passez à une illustration bitmap ou supprimez-la. Ne laissez jamais un SVG laid.
+Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Immersion.** Peignez toute la page de la couleur principale et construisez chaque autre élément à partir de ses teintes et nuances : panneaux un peu plus clairs ou plus foncés, texte très foncé ou très clair de la même teinte. Une complémentaire peut apparaître à un seul petit endroit comme une étincelle. L’effet est immersif et assuré. À éviter : Des panneaux blancs ou gris qui cassent le champ coloré, un texte à faible contraste dans une teinte moyenne, plusieurs accents concurrents.
+**Monochrome.** Choisissez une teinte et tirez-en toutes les couleurs : une teinte pâle pour le fond, un palier moyen pour les panneaux, une ombre profonde pour le texte et un palier saturé pour l’emphase. Les neutres portent une trace de la même teinte. La hiérarchie vient de la clarté, vérifiez donc que chaque palier est bien distinct. À éviter : Des paliers trop proches pour être distingués, une teinte étrangère introduite sans nécessité pour les alertes, des neutres gris plats qui cassent la famille.
 
-**Assourdi.** Utilisez des couleurs assourdies pour une surface calme et raffinée : bleus poudrés, sauge, argile, pierre. La hiérarchie repose sur les écarts de clarté, gardez donc le texte nettement plus foncé. Un accent un peu plus riche peut réveiller la palette. À éviter : Tout à la même clarté de gris moyen, des couleurs ternes qui paraissent sales, des accents saturés soudains.
+**Vif.** Utilisez les couleurs vives en blocs nets et en accents là où il faut de l’énergie : appels à l’action, illustrations, bandeaux de section. Associez-les à beaucoup de fond neutre ou de blanc pour qu’elles restent puissantes. Vérifiez le contraste de chaque association de texte. À éviter : Une couleur vive derrière un long texte courant, plusieurs couleurs vives qui se touchent partout, des dégradés entre teintes vives.
 
-Mode par défaut : clair. Livrez les deux jeux.
+Mode par défaut : sombre. Livrez les deux jeux.
 
 ### Clair
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#879372` | `oklch(0.644 0.049 124)` | 60% |
-| Panneau | `#788464` | `oklch(0.595 0.049 125)` | 20% |
-| Texte | `#14180E` | `oklch(0.201 0.02 126)` | — |
-| Texte secondaire | `#24271F` | `oklch(0.267 0.015 124)` | — |
-| Accent | `#413450` | `oklch(0.351 0.05 305)` | 10% |
-| Second accent | `#2B3022` | `oklch(0.3 0.025 124)` | 5% |
+| Fond | `#FDF6EC` | `oklch(0.976 0.015 77)` | 60% |
+| Panneau | `#F2E8DA` | `oklch(0.935 0.022 77)` | 20% |
+| Texte | `#23190A` | `oklch(0.222 0.03 76)` | — |
+| Texte secondaire | `#72685B` | `oklch(0.523 0.024 74)` | — |
+| Accent | `#BF8000` | `oklch(0.648 0.137 74)` | 10% |
+| Second accent | `#734C00` | `oklch(0.449 0.095 75)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#12150C` | `oklch(0.189 0.018 123)` | 60% |
-| Panneau | `#20231A` | `oklch(0.25 0.017 123)` | 20% |
-| Texte | `#E9EDE2` | `oklch(0.94 0.015 123)` | — |
-| Texte secondaire | `#7F827A` | `oklch(0.602 0.012 124)` | — |
-| Accent | `#9F91B2` | `oklch(0.68 0.05 304)` | 10% |
-| Second accent | `#959B8A` | `oklch(0.68 0.025 123)` | 5% |
+| Fond | `#19130A` | `oklch(0.191 0.019 77)` | 60% |
+| Panneau | `#272017` | `oklch(0.249 0.019 74)` | 20% |
+| Texte | `#F1EAE0` | `oklch(0.94 0.015 77)` | — |
+| Texte secondaire | `#858079` | `oklch(0.602 0.012 77)` | — |
+| Accent | `#C98A1A` | `oklch(0.68 0.137 75)` | 10% |
+| Second accent | `#BA9052` | `oklch(0.68 0.095 76)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 5.53 | 15.53 |
-| ink / panel | 4.53 | 13.42 |
-| ink2 / ground | 4.65 | 4.72 |
-| accent / ground | 3.52 | 6.30 |
-| accent2 / ground | 4.16 | 6.44 |
+| ink / ground | 16.11 | 15.44 |
+| ink / panel | 14.26 | 13.47 |
+| ink2 / ground | 5.09 | 4.71 |
+| accent / ground | 3.10 | 6.26 |
+| accent2 / ground | 7.08 | 6.32 |
+
+**Finition: Métallique.** Simulez le métal avec un dégradé linéaire à plusieurs arrêts et un liseré lumineux d’un pixel, appliqués seulement aux titres, aux filets fins et aux petits éléments décoratifs. Choisissez un métal et gardez-le partout. Un léger reflet lent au survol est la seule animation qu’il lui faut.
 
 ### Couleurs d’état
 
-- Succès: `#002F06` / `#659E67`
-- Avertissement: `#382200` / `#B18442`
-- Erreur: `#510C0E` / `#C3756F`
-- Information: `#00294B` / `#5C92C8`
+- Succès: `#008320` / `#20B339`
+- Avertissement: `#986600` / `#C78600`
+- Erreur: `#D42F34` / `#F85452`
+- Information: `#0074C8` / `#1999FF`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#755B92` `#D58D9D` `#8C5D2B` `#97AF70` `#077970` `#74ABDA`
-- Séquentielles: `#ECE3F8` `#CFC0E2` `#B29DCB` `#967BB5` `#7B5A9E` `#613888` `#481271`
-- Divergentes: `#533A6E` `#7E649C` `#AC9CC0` `#E9E6ED` `#9DAB86` `#657B3E` `#3C5010`
+- Catégorielles: `#8E5E00` `#7FB75B` `#007978` `#65A7F8` `#854D9F` `#ED7E8A`
+- Séquentielles: `#F4E5D2` `#DBC3A4` `#C2A276` `#A98148` `#916106` `#6D4700` `#4A2F00`
+- Divergentes: `#624000` `#996600` `#C39D69` `#ECE7E1` `#81A7D8` `#3172BF` `#00468B`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Sans géométrique.** Composez les titres en Sora et le texte en Figtree, avec Source Han Sans pour le chinois. Utilisez des écarts de taille généreux et des graisses moyennes à grasses pour le titrage, régulière pour le texte. L’approche peut se resserrer légèrement sur les grands titres. Cette voix paraît précise et contemporaine, associez-la à des grilles nettes et à un ornement retenu. À éviter : Les graisses ultra-fines pour le texte courant, des paragraphes en capitales, une seconde police géométrique mélangée.
+**Sans humaniste.** Utilisez Alegreya Sans pour les titres et Source Sans 3 pour le texte, avec Source Han Sans pour le chinois. Il se lit naturellement en petit corps et paraît aimable sans être enfantin. Utilisez des graisses moyennes pour les titres et gardez une longueur de ligne confortable. À éviter : Les graisses condensées ou extrêmes, les longs textes en capitales, l’association avec une autre humaniste.
 
-- Titrage: Sora
-- Texte: Figtree
-- Association chinoise: Source Han Sans SC Bold / Source Han Sans SC
+- Titrage: Alegreya Sans
+- Texte: Source Sans 3
+- Association chinoise: Source Han Sans SC Medium / Source Han Sans SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Écriture au pinceau peut apparaître dans un rôle secondaire.
+Une touche de Égyptienne peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.367) :
+Échelle typographique (base 16 px, rapport 1.4) :
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Mise en page et espacements
 
-**Image d’abord.** Ouvrez avec des images en grands cadres ou une grille de quelques pièces, et rassemblez le texte en un petit groupe bien aligné dans un coin ou sous les images. Les légendes sont courtes. Cette mise en page convient aux portfolios, aux produits très visuels et aux vitrines. À éviter : Un texte minuscule illisible, trop d’images de même taille, un décor qui rivalise avec les images.
+**Dense.** Organisez le contenu en colonnes, listes et cartes claires avec une barre latérale ou une navigation en haut. Utilisez un espacement serré mais régulier et une hiérarchie typographique forte pour que l’information dense reste parcourable. Les images sont petites et d’appui. Utilisez des en-têtes fixes pour les longs tableaux. À éviter : Du texte entassé sans hiérarchie, de l’espace vide décoratif, des cartes imbriquées dans des cartes.
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 7/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 4/10, densité 6/10, énergie 7/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
@@ -143,22 +127,21 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Animation
 
-**Ressort.** Laissez les éléments et les boutons pressés se poser avec un petit dépassement de ressort, de 0,96 à 1 en environ 450 ms. Gardez un dépassement discret. Cela paraît vivant et ludique sans être chaotique. Utilisez le ressort seulement pour les entrées et les appuis ; le survol reste simple. À éviter : Les gros rebonds, le texte qui vacille, des ressorts à chaque survol.
+**Image par image.** Animez avec un minutage steps(4) pour que le mouvement paraisse image par image, et ajoutez à l’entrée une infime rotation d’environ un degré à graine fixe. Cela paraît fait main, comme une animation de papier ou de pâte. Réservez-le aux entrées et aux petits accents. À éviter : Une interpolation lisse qui casse l’effet, une rotation aléatoire à chaque rendu, de longues séquences.
 
-- duration: 450ms
-- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
-- enter: opacity, scale(0.96)
+- duration: 400ms
+- easing: `steps(4)`
+- enter: opacity, rotate(±1deg) seeded
 
 Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un élément signature devient une image fixe soignée.
 
 ## Ton des textes
 
-- Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
-- Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
 - Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
-- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
-- Des mots simples, des phrases courtes, de la chaleur et un peu d’humour. Parlez simplement, sans jamais être condescendant.
-- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
+- Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
+- Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
+- Des phrases courtes et retenues. Pas de points d’exclamation, pas d’emoji. Laissez une image ou une phrase parler seule.
+- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
 
 ## Règles de base
 
@@ -258,8 +241,10 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - La palette « IA de bon goût » : fond crème ou beige, serif très contrasté, accent terre cuite, laiton ou sang-de-bœuf (ne s’applique pas aux couleurs choisies ci-dessus)
 - Les polices de titrage réflexes : Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Une police à chasse fixe utilisée comme déguisement « technique »
+- Des cliparts faits de formes simples présentés comme des illustrations
 - Des dégradés, des aplats ou des tuiles d’icônes à la place d’une image
 - Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats
+- Un seul geste dominant par écran
 
 Jamais, quel que soit le style :
 
@@ -271,10 +256,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/memphis--scene.webp` https://byeskills.com/design/stimuli/img/memphis--scene.webp: Memphis (scene)
-- `refs/shoujo--scene.webp` https://byeskills.com/design/stimuli/img/shoujo--scene.webp: Shōjo manga (scene)
-- `refs/kidcore--still.webp` https://byeskills.com/design/stimuli/img/kidcore--still.webp: Kidcore (still)
-- `refs/coptic-textile--still.webp` https://byeskills.com/design/stimuli/img/coptic-textile--still.webp: Textile copte (still)
+- `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Ténébrisme baroque (scene)
+- `refs/photo-thermal--scene.webp` https://byeskills.com/design/stimuli/img/photo-thermal--scene.webp: Imagerie thermique (scene)
+- `refs/haitian-cut-steel--still.webp` https://byeskills.com/design/stimuli/img/haitian-cut-steel--still.webp: Métal découpé haïtien (still)
+- `refs/velvet-painting--still.webp` https://byeskills.com/design/stimuli/img/velvet-painting--still.webp: Peinture sur velours noir (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

@@ -30,8 +30,8 @@
 	--bd-div-5: #9BAE6C;
 	--bd-div-6: #657D00;
 	--bd-div-7: #404F00;
-	--bd-font-display: "Fredoka", "ZCOOL KuaiLe", sans-serif;
-	--bd-font-body: "Nunito", "Source Han Sans SC", sans-serif;
+	--bd-font-display: "Big Shoulders Display", "Source Han Sans SC Heavy", sans-serif;
+	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.333;
 	--bd-text-sm: 12px;
@@ -50,9 +50,9 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 6px;
-	--bd-radius-control: 6px;
-	--bd-border: 2.5px solid var(--bd-ink);
+	--bd-radius: 0;
+	--bd-radius-control: 0;
+	--bd-border: 1px solid var(--bd-ink);
 	--bd-shadow: none;
 	--bd-surface: none;
 	--bd-motion-duration: 200ms;

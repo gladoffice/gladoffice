@@ -1,20 +1,20 @@
 ---
-name: "Memphis"
+name: "Haitian cut-steel art"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#413450"
-  secondary: "#2B3022"
-  ground: "#879372"
-  panel: "#788464"
-  text: "#14180E"
-  text-secondary: "#24271F"
+  primary: "#C98A1A"
+  secondary: "#BA9052"
+  ground: "#19130A"
+  panel: "#272017"
+  text: "#F1EAE0"
+  text-secondary: "#858079"
 typography:
   display:
-    fontFamily: "Sora, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Figtree, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,32 +37,32 @@ components:
     padding: "16px"
 ---
 
-# Design System: Memphis
+# Design System: Haitian cut-steel art
 
 ## Overview
 
-**Creative North Star: "Memphis"**
+**Creative North Star: "Haitian cut-steel art"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#413450): main accent.
-- **Secondary** (#2B3022): second accent.
-- **Ground** (#879372) and **Panel** (#788464): surfaces. **Text** (#14180E), **Secondary text** (#24271F).
-- Dark mode: ground #12150C, text #E9EDE2, primary #9F91B2.
+- **Primary** (#C98A1A): main accent.
+- **Secondary** (#BA9052): second accent.
+- **Ground** (#19130A) and **Panel** (#272017): surfaces. **Text** (#F1EAE0), **Secondary text** (#858079).
+- Dark mode: ground #19130A, text #F1EAE0, primary #C98A1A.
 
 ## Typography
 
-**Display Font:** Sora
-**Body Font:** Figtree
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
