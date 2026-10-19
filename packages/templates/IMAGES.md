@@ -149,8 +149,9 @@ shape (AUTHORING.md, shaped pictures; TASTE.md §11). The rules live in `shape-p
 - **Candidates** (conservative): an artwork picture (`role` `picture`, a raster `photo` or
   `illustration` asset without transparency), box aspect 3:4 to 4:3, under 45 % of the page,
   touching no page edge, under no text, not one of 3+ same-size pictures, not in a
-  `collection`, not paired with a same-height block or picture, not framed by a shape, not
-  rotated, not already shaped. Artwork whose prompt shows text-like content (maps, signage) or
+  `collection`, not paired with a same-height block or in a row with another picture (empty
+  frames too), not framed by a shape, not rotated, not already shaped, not in a template on
+  the tool's exclusion list (`EXCLUDED_TEMPLATES`). Artwork whose prompt shows text-like content (maps, signage) or
   draws its own edge (a window frame, a wreath, a vignette) is left alone. Logos, infographics,
   photo collages, YouTube thumbnails, banners, website heroes and galleries (and anything on a
   website's first screen) and app pictures wider than half the screen stay rectangles.
@@ -158,8 +159,9 @@ shape (AUTHORING.md, shaped pictures; TASTE.md §11). The rules live in `shape-p
   (blobs, cloud, seal, heart, star), organic (blobs, leaf, droplet) or elegant (circle, arch,
   pill, squircle). A hash of the template id picks a set of related shapes; the element id picks
   within it. Stretch-sensitive shapes need a near-square box; otherwise an arch (tall) or a pill
-  (wide). Figures never get a heart, star, seal, cloud, leaf or droplet; photos never a heart or
-  a star.
+  (wide). Leaf, droplet, heart and star are for small accents only (under 12 % of the screen);
+  a larger picture takes the next set of the family. Figures never get a heart, star, seal,
+  cloud, leaf or droplet; photos never a heart or a star.
 - **Ring**: a thin border in the palette colour that stands out from the ground behind the
   picture, else white (`--border auto|palette|white|none`). Pictures with a border keep theirs.
 
@@ -170,6 +172,7 @@ node tools/images/shape-pictures.mjs --write --ids a,b [--ratio 0.5]     # --all
 ```
 
 `--ratio` picks that share of the candidates in every category, one picture per page before a
-second. `--sample` writes shaped copies and `samples.json` (ids, shapes, boxes) for rendering;
+second. `--write` edits only the shaped pictures' keys in each file's text, so the rest of the
+file keeps its formatting. `--sample` writes shaped copies and `samples.json` (ids, shapes, boxes) for rendering;
 render a copy with `withRenderPage` and `inlineAssetsForRender` from `tools/lib/browser.mjs`.
 Render and look at what `--write` changed before committing it.

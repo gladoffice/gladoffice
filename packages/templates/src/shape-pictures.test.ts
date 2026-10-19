@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { isShapeId } from '../../artboard/src/data/shapes'
 import { MASKS } from '../../artboard/src/utils/mask'
 import {
+  EXCLUDED_TEMPLATES,
   FAMILIES,
   TOOL_MASKS,
   applyChoices,
+  applyChoicesToText,
   borderColor,
   chooseShapes,
   findCandidates,
@@ -25,6 +27,11 @@ const assets = {
     prompt: 'Subject: a workshop seen through a tram window frame.',
   },
   'cut.webp': { kind: 'illustration', alpha: true },
+  'stamp.webp': {
+    kind: 'illustration',
+    prompt:
+      'A keepsake stamp. Subject: two parcels on cloth, a relief-print border inside the edges.',
+  },
   'mark.svg': { kind: 'graphic' },
 }
 
@@ -107,6 +114,9 @@ describe('candidate rules', () => {
     expect(reasons(template([image({ src: 'asset:cut.webp' })]))).toEqual(['transparent cut-out'])
     expect(reasons(template([image({ src: 'asset:map.webp' })]))).toEqual(['text-like artwork'])
     expect(reasons(template([image({ src: 'asset:frame.webp' })]))).toEqual([
+      'artwork draws its own edge',
+    ])
+    expect(reasons(template([image({ src: 'asset:stamp.webp' })]))).toEqual([
       'artwork draws its own edge',
     ])
   })
@@ -196,6 +206,15 @@ describe('candidate rules', () => {
     expect(
       reasons(template([image(), shape({ x: 590, y: 290, width: 320, height: 320 })])),
     ).toEqual(['framed'])
+    // a picture next to an empty frame of a slightly different height
+    expect(
+      reasons(
+        template([
+          image(),
+          image({ id: 'frame', src: '', x: 930, y: 310, width: 140, height: 270 }),
+        ]),
+      ),
+    ).toEqual(['paired with a picture', 'empty frame'])
     const rotated = {
       id: 'r',
       type: 'group',
@@ -207,6 +226,13 @@ describe('candidate rules', () => {
       children: [image({ x: 10, y: 10 })],
     }
     expect(reasons(template([rotated]))).toEqual(['rotated'])
+  })
+
+  it('never touches an excluded template', () => {
+    expect(EXCLUDED_TEMPLATES.has('card-moon-study-eid-g9000')).toBe(true)
+    expect(reasons(template([image()], { id: 'card-moon-study-eid-g9000' }))).toEqual([
+      'excluded template',
+    ])
   })
 
   it('keeps website heroes and big app pictures rectangular', () => {
@@ -223,6 +249,10 @@ describe('candidate rules', () => {
         },
       ],
     })
+    // on a long web page the share is taken against the screen (1440 × 900)
+    expect(findCandidates(site, { assets }).candidates[0].pageShare).toBeCloseTo(
+      (300 * 300) / (1440 * 900),
+    )
     expect(
       findCandidates(site, { assets }).candidates.map((c: { el: { id: string } }) => c.el.id),
     ).toEqual(['low'])
@@ -265,6 +295,29 @@ describe('shape choice', () => {
     expect(shapeFits('heart', 1, { figure: true })).toBe(false)
     expect(shapeFits('star-5', 1, { photo: true })).toBe(false)
     expect(shapeFits('star-5', 1, { photo: false })).toBe(true)
+  })
+
+  it('keeps leaf, star and heart to small accent pictures', () => {
+    for (const s of ['leaf', 'star-5', 'heart', 'droplet']) {
+      expect(shapeFits(s, 1, {}, 0.05)).toBe(true)
+      expect(shapeFits(s, 1, {}, 0.2)).toBe(false)
+    }
+    expect(shapeFits('blob-1', 1, {}, 0.3)).toBe(true)
+  })
+
+  it('falls back to the next set of the mood family for a large picture', () => {
+    const pick = (id: string, pageShare: number) =>
+      chooseShapes(template([], { id, styles: ['kawaii'] }), [
+        { pageIndex: 0, pageId: 'p1', el: { id: 'x' }, box: { w: 100, h: 100 }, pageShare },
+      ]).get('p1/x').shape
+    // a playful template whose own set is the heart and the star
+    const id = Array.from({ length: 200 }, (_, i) => `tpl-${i}`).find((i) =>
+      ['heart', 'star-5'].includes(pick(i, 0.01)),
+    )
+    expect(id).toBeDefined()
+    const big = pick(id!, 0.3)
+    expect(['heart', 'star-5', 'leaf']).not.toContain(big)
+    expect(FAMILIES.playful.flat()).toContain(big)
   })
 
   it('is deterministic and gives two pictures on a page related, different shapes', () => {
@@ -354,5 +407,29 @@ describe('selection and output', () => {
     expect(
       pictureSubject({ prompt: 'Subject: a shelf of jars, no labels or lettering.' }).textLike,
     ).toBe(false)
+  })
+
+  it('edits only the shaped keys in the file text, keeping its formatting', () => {
+    const t = template([text(), image({ naturalAspect: 1 })], { tags: ['a', 'b'] })
+    // a hand-formatted file: inline arrays, 1.0, a group, no final newline
+    const src = JSON.stringify(t, null, 2)
+      .replace('"tags": []', '"tags": ["a", "b"]')
+      .replace(/"tags": \[\n\s*"a",\n\s*"b"\n\s*\]/, '"tags": ["a", "b"]')
+      .replace('"naturalAspect": 1', '"naturalAspect": 1.0')
+    const choices = new Map([['p1/img', { shape: 'blob-1' }]])
+    const out = applyChoicesToText(src, t, choices)
+    expect(JSON.parse(out)).toEqual(applyChoices(t, choices))
+    expect(out).toContain('"tags": ["a", "b"]')
+    expect(out).toContain('"naturalAspect": 1.0')
+    expect(out).toMatch(/"radius": 0,\n\s+"mask": "blob-1",/)
+    expect(out.endsWith('}')).toBe(true)
+    // every other line is untouched; the last key gains the comma before the ring
+    const added = out.split('\n').filter((l) => !src.split('\n').includes(l))
+    expect(added.map((l) => l.trim().split(':')[0])).toEqual([
+      '"mask"',
+      '"naturalAspect"',
+      '"borderColor"',
+      '"borderWidth"',
+    ])
   })
 })

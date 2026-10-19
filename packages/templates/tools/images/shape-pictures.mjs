@@ -19,6 +19,7 @@ import { ASSETS_ROOT } from '../../scripts/assets-core.mjs'
 import { parseArgs } from './lib.mjs'
 import {
   applyChoices,
+  applyChoicesToText,
   chooseShapes,
   findCandidates,
   hash,
@@ -165,11 +166,13 @@ if (a.sample) {
 }
 
 if (a.write) {
+  // edit the text in place: the files are not all formatted alike, and only the shaped
+  // pictures' keys may change
   for (const [id, m] of choices) {
-    const t = byId.get(id)
+    const file = join(dir, `${id}.json`)
     writeFileSync(
-      join(dir, `${id}.json`),
-      `${JSON.stringify(applyChoices(t, m, { borderMode }), null, 2)}\n`,
+      file,
+      applyChoicesToText(readFileSync(file, 'utf8'), byId.get(id), m, { borderMode }),
     )
   }
   console.log(`✓ shaped ${chosen.length} pictures in ${choices.size} templates`)

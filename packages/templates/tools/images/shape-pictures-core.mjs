@@ -50,6 +50,8 @@ export const RULES = {
   gridCount: 3,
   /** mobile-app screens: only pictures up to this share of the screen width (avatars, thumbs) */
   appMaxWidthShare: 0.5,
+  /** accent shapes (ACCENT_ONLY) only on pictures under this share of the page */
+  maxAccentShare: 0.12,
 }
 
 /**
@@ -71,6 +73,18 @@ export const SKIP_CATEGORIES = new Set([
   'infographic',
   'youtube-thumbnail',
   'banner',
+])
+
+/**
+ * Templates the tool never touches, with the reason:
+ * - card-moon-study-eid-g9000: the owner's choice (2026-10-19), the moon stays in its square.
+ * - presentation-okinawa-festival-compass-g4030, website-amman-night-games-g8214: so-so in the
+ *   sample renders (2026-10-19); the leaf and the star cut too much of the scene.
+ */
+export const EXCLUDED_TEMPLATES = new Set([
+  'card-moon-study-eid-g9000',
+  'presentation-okinawa-festival-compass-g4030',
+  'website-amman-night-games-g8214',
 ])
 
 const near = (a, b, tol) => Math.abs(a - b) <= tol
@@ -170,6 +184,17 @@ export function besideBlock(s, p, W, H) {
   return rowMate || columnMate
 }
 
+/**
+ * Another picture (an empty frame too) in the same row: it overlaps most of the picture's
+ * height, a narrow gutter beside it. A row of pictures reads as a set of frames.
+ */
+export function rowMate(o, p, W) {
+  const shared = Math.min(o.y + o.h, p.y + p.h) - Math.max(o.y, p.y)
+  if (shared < 0.8 * Math.min(o.h, p.h)) return false
+  const gap = o.x >= p.x + p.w - 1 ? o.x - (p.x + p.w) : p.x - (o.x + o.w)
+  return gap >= -1 && gap <= W * 0.06
+}
+
 /** prompt text with the "no text, no people" clauses and "blank label" phrases removed */
 const positive = (text) =>
   text
@@ -207,7 +232,7 @@ const FIGURE =
 
 /** artwork that draws its own edge (a window frame, a wreath, a vignette): a mask cuts it */
 const OWN_EDGE =
-  /\b(wreath|garland|window frame|through an? (?:\w+ ){0,3}window|framed|frame of|border of|porthole|vignette|isolated on|plain background)\b/
+  /\b(wreath|garland|window frame|through an? (?:\w+ ){0,3}window|framed|frame of|borders?|bordered|porthole|vignette|isolated on|plain background|postage stamp|keepsake stamp|stamp-edged|perforated|deckled?|torn[- ]edges?|die-cut|scalloped edge)\b/
 
 /** what the picture shows, as far as its asset record tells */
 export function pictureSubject(asset) {
@@ -256,6 +281,7 @@ export function findCandidates(t, { assets = {} } = {}) {
         if (el.role && el.role !== 'picture') return `role ${el.role}`
         if (el.stretch || el.zoom || el.equation || el.generated) return 'special picture'
         if (el.mask || (el.radius ?? 0) !== 0) return 'already shaped'
+        if (EXCLUDED_TEMPLATES.has(t.id)) return 'excluded template'
         if (SKIP_CATEGORIES.has(t.category)) return `category ${t.category}`
         if (t.category === 'website') {
           const w = websitePicture(t, entry)
@@ -290,7 +316,11 @@ export function findCandidates(t, { assets = {} } = {}) {
         if (shapes.some((s) => framesPicture(s.box, box))) return 'framed'
         if (shapes.some((s) => fillsPanel(s.box, box, W))) return 'fills a panel'
         if (shapes.some((s) => besideBlock(s.box, box, W, H))) return 'paired with a block'
-        if (images.some((x) => x !== entry && besideBlock(x.box, box, W, H)))
+        if (
+          images.some(
+            (x) => x !== entry && (besideBlock(x.box, box, W, H) || rowMate(x.box, box, W)),
+          )
+        )
           return 'paired with a picture'
         const aspect = box.w / box.h
         if (aspect < RULES.minAspect || aspect > RULES.maxAspect) return 'aspect'
@@ -312,6 +342,8 @@ export function findCandidates(t, { assets = {} } = {}) {
           box,
           subject: entry.subject,
           ground: entry.ground,
+          // against the screen, not a long web page: what the viewer sees at once
+          pageShare: (box.w * box.h) / (W * Math.min(H, t.height)),
         })
     }
   })
@@ -468,8 +500,16 @@ const CUTS_FIGURES = new Set(['heart', 'star-5', 'seal', 'cloud', 'droplet', 'le
 /** shapes that cut deep into the middle of the picture: for drawn artwork, not photos */
 const DEEP_CUTS = new Set(['heart', 'star-5'])
 
-/** whether a shape suits a box of this aspect and this subject */
-export function shapeFits(shape, aspect, subject = {}) {
+/**
+ * Shapes for small accent pictures only: on a large picture they cut away too much of the
+ * scene (the leaf and the star in the 2026-10-19 samples, a droplet's point in the
+ * catalogue renders), on a small one they read as a sticker (the leaf on the mint-tea menu).
+ */
+const ACCENT_ONLY = new Set(['leaf', 'star-5', 'heart', 'droplet'])
+
+/** whether a shape suits a box of this aspect and page share, and this subject */
+export function shapeFits(shape, aspect, subject = {}, pageShare = 0) {
+  if (ACCENT_ONLY.has(shape) && pageShare >= RULES.maxAccentShare) return false
   if (subject.figure && CUTS_FIGURES.has(shape)) return false
   if (subject.photo && DEEP_CUTS.has(shape)) return false
   const square = aspect >= 0.9 && aspect <= 1.11
@@ -491,7 +531,9 @@ function fallbackShape(aspect) {
  */
 export function chooseShapes(t, picks, mood = templateMood(t)) {
   const sets = FAMILIES[mood]
-  const set = sets[hash(t.id) % sets.length]
+  const first = hash(t.id) % sets.length
+  // the template's own set, then the next sets of the family when none of it fits
+  const order = sets.map((_, i) => sets[(first + i) % sets.length])
   const out = new Map()
   const byPage = new Map()
   for (const c of picks) byPage.set(c.pageIndex, [...(byPage.get(c.pageIndex) ?? []), c])
@@ -499,7 +541,8 @@ export function chooseShapes(t, picks, mood = templateMood(t)) {
     const used = new Set()
     for (const c of list) {
       const aspect = c.box.w / c.box.h
-      const fits = set.filter((s) => shapeFits(s, aspect, c.subject))
+      const fit = (set) => set.filter((s) => shapeFits(s, aspect, c.subject, c.pageShare ?? 0))
+      const fits = order.map(fit).find((f) => f.length) ?? []
       const fresh = fits.filter((s) => !used.has(s))
       const pool = fresh.length ? fresh : fits
       const shape = pool.length
@@ -618,4 +661,123 @@ export function applyChoices(t, choices, { borderMode = 'auto' } = {}) {
     page.elements = visit(page.elements ?? [])
   }
   return copy
+}
+
+/**
+ * A JSON text as a tree of spans: objects keep each key's value span, so a value can be
+ * replaced or a key inserted without reformatting the rest of the file.
+ */
+export function jsonSpans(text) {
+  let i = 0
+  const ws = () => {
+    while (/\s/.test(text[i] ?? '')) i++
+  }
+  const value = () => {
+    ws()
+    const start = i
+    const c = text[i]
+    if (c === '{') {
+      i++
+      const entries = []
+      ws()
+      if (text[i] === '}') return { type: 'object', start, end: ++i, entries }
+      for (;;) {
+        ws()
+        const k = value()
+        ws()
+        if (text[i++] !== ':') throw new Error(`expected : at ${i - 1}`)
+        const v = value()
+        entries.push({ key: JSON.parse(text.slice(k.start, k.end)), kStart: k.start, node: v })
+        ws()
+        if (text[i] === ',') i++
+        else if (text[i] === '}') return { type: 'object', start, end: ++i, entries }
+        else throw new Error(`expected , or } at ${i}`)
+      }
+    }
+    if (c === '[') {
+      i++
+      const items = []
+      ws()
+      if (text[i] === ']') return { type: 'array', start, end: ++i, items }
+      for (;;) {
+        items.push(value())
+        ws()
+        if (text[i] === ',') i++
+        else if (text[i] === ']') return { type: 'array', start, end: ++i, items }
+        else throw new Error(`expected , or ] at ${i}`)
+      }
+    }
+    if (c === '"') {
+      i++
+      while (text[i] !== '"') i += text[i] === '\\' ? 2 : 1
+      return { type: 'string', start, end: ++i }
+    }
+    while (i < text.length && !/[\s,\]}]/.test(text[i])) i++
+    return { type: 'primitive', start, end: i }
+  }
+  return value()
+}
+
+const entry = (node, key) => node?.entries?.find((e) => e.key === key)
+
+/**
+ * The template's JSON text with the given pictures shaped, as applyChoices does it, but
+ * touching only the changed keys: the rest of the file keeps its formatting byte for byte.
+ * Throws when the edited text does not parse to the same template applyChoices returns.
+ */
+export function applyChoicesToText(text, t, choices, opts = {}) {
+  const expected = applyChoices(t, choices, opts)
+  const root = jsonSpans(text)
+  const edits = []
+  const pages = entry(root, 'pages').node.items
+  t.pages.forEach((page, pi) => {
+    const next = expected.pages[pi]
+    const visit = (nodes, olds, news) =>
+      nodes.forEach((node, k) => {
+        const [el, out] = [olds[k], news[k]]
+        if (el.type === 'group') {
+          visit(entry(node, 'children').node.items, el.children ?? [], out.children ?? [])
+          return
+        }
+        if (el === out || el.type !== 'image') return
+        const keys = Object.keys(out)
+        for (const key of Object.keys(el))
+          if (!(key in out)) throw new Error(`${t.id}: removing "${key}" is not supported`)
+        keys.forEach((key, at) => {
+          const old = entry(node, key)
+          const json = JSON.stringify(out[key])
+          if (old) {
+            if (JSON.stringify(el[key]) !== json)
+              edits.push({ start: old.node.start, end: old.node.end, text: json })
+            return
+          }
+          // insert after the previous key that the text already has
+          const anchorKey = keys
+            .slice(0, at)
+            .reverse()
+            .find((k2) => entry(node, k2))
+          const ai = node.entries.findIndex((e) => e.key === anchorKey)
+          const a = node.entries[ai]
+          const sep =
+            ai + 1 < node.entries.length
+              ? text.slice(a.node.end, node.entries[ai + 1].kStart)
+              : ai > 0
+                ? text.slice(node.entries[ai - 1].node.end, a.kStart)
+                : ', '
+          edits.push({
+            start: a.node.end,
+            end: a.node.end,
+            text: `${sep}${JSON.stringify(key)}: ${json}`,
+          })
+        })
+      })
+    visit(entry(pages[pi], 'elements').node.items, page.elements ?? [], next.elements ?? [])
+  })
+  // apply from the end so earlier offsets stay valid; inserts at one offset keep their order
+  const ordered = edits.map((e, n) => ({ ...e, n })).sort((a, b) => b.start - a.start || b.n - a.n)
+  let out = text
+  for (const e of ordered) out = out.slice(0, e.start) + e.text + out.slice(e.end)
+  if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(expected))
+    throw new Error(`${t.id}: the text edit does not match the shaped template`)
+  return out
 }
