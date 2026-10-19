@@ -103,6 +103,8 @@ export function validateTemplate(t, fname, cat) {
       usedAssets,
       // every template page says what its content is (docs/spec/template-semantics.md)
       requireRoles: true,
+      // translations are keyed by page and element id
+      uniqueIds: true,
     },
   )
   // Templates must also pass the layout and font-quality checks.

@@ -606,14 +606,36 @@ function checkRuns(errors, el, where, cat) {
 }
 
 /**
+ * Ids used by more than one element of a page, groups' children included. Translations
+ * and sizes are keyed by page and element id, so a repeated id would give every element
+ * that shares it the same text (docs/spec/template-semantics.md, Translations).
+ */
+export function repeatedIds(elements) {
+  const seen = new Set()
+  const repeated = new Set()
+  const visit = (els) => {
+    for (const el of els) {
+      if (typeof el?.id === 'string') {
+        if (seen.has(el.id)) repeated.add(el.id)
+        seen.add(el.id)
+      }
+      if (el?.type === 'group' && Array.isArray(el.children)) visit(el.children)
+    }
+  }
+  visit(elements)
+  return [...repeated]
+}
+
+/**
  * The page and element rules shared by templates and documents. `minElements`
  * is the template floor (a template page needs at least two elements; a
- * document page may be empty); `usedAssets` collects the `asset:` images.
+ * document page may be empty); `usedAssets` collects the `asset:` images;
+ * `uniqueIds` holds a template's element ids unique within each page.
  */
 export function validatePages(
   t,
   cat,
-  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles },
+  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles, uniqueIds },
 ) {
   const errors = []
   const warnings = []
@@ -668,6 +690,11 @@ export function validatePages(
       )
       if (requireRoles && !hasContentRole(p.elements))
         errors.push(`page ${i}: no element has a text or media role`)
+      if (uniqueIds) {
+        const repeated = repeatedIds(p.elements)
+        if (repeated.length)
+          errors.push(`page ${i}: element ids must be unique in a page: ${repeated.join(', ')}`)
+      }
     }
   }
   return { errors, warnings }

@@ -257,8 +257,10 @@ Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
   `{ "texts": { "<page id>/<element id>": "…" }, "fonts": { "<page id>/<element id>":
 "<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. Keys name a page
   and an element in it, also an element inside a group (element ids are unique within
-  a page). `texts` holds every text a reader reads: every text element with a role, and
-  every other text with language in it. Text with no language content (numbers, dates,
+  a page, groups' children included, so no two elements share a translation; the
+  validator rejects a repeated id. Acceptance: `element ids are unique within a page,
+groups included`). `texts` holds every text a reader reads: every text element
+  with a role, and every other text with language in it. Text with no language content (numbers, dates,
   prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
   is, and so does a translation that came out the same as the source (a brand name).
   `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
