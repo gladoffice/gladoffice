@@ -52,7 +52,7 @@ import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 
 /**
  * The design op catalog (docs/spec/ai.md, Operation catalogs): reading and editing an
- * GladOffice design (`.glad`: Design, Web & App, Slides). Shared by the CLI and MCP
+ * GladOffice design (`.glad`: Design, Website & App, Slides). Shared by the CLI and MCP
  * server (`gladoffice design read|apply`) and the artboard editor's agent. DOM-free and
  * Node-free: only the editor's own pure modules (model, factory, text runs).
  */

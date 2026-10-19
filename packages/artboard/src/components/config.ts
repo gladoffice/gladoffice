@@ -79,7 +79,7 @@ export interface EditorConfig {
    */
   onCreateDocument?: (doc: ArtboardDocument) => void | Promise<void>
   /**
-   * ask the user's AI provider (Web & App "Generate semantic code"); the button is
+   * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured
    */
   askAi?: (request: SemanticRequest) => Promise<string>

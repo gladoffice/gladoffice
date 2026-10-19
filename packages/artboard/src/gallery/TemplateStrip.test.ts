@@ -48,7 +48,7 @@ describe('TemplateStrip', () => {
       title: 'Templates',
       items,
       library,
-      onOpen: vi.fn(),
+      onPreview: vi.fn(),
     })
     const row = container.querySelector('[data-strip-row]')!
     expect(row).not.toBeNull()
@@ -63,7 +63,7 @@ describe('TemplateStrip', () => {
       title: 'Templates',
       items,
       library,
-      onOpen: vi.fn(),
+      onPreview: vi.fn(),
       chips: ['flyer', 'resume'],
       onCategory,
     })
@@ -84,7 +84,7 @@ describe('TemplateStrip', () => {
     ) {
       return row(this) ? this.children.length * 200 : 0
     })
-    const props = { title: 'Templates', items: items.slice(0, 1), library, onOpen: vi.fn() }
+    const props = { title: 'Templates', items: items.slice(0, 1), library, onPreview: vi.fn() }
     const { rerender } = render(TemplateStrip, props)
     flushSync()
     expect(screen.queryByRole('button', { name: 'Scroll forward' })).toBeNull()

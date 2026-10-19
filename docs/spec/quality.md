@@ -109,7 +109,12 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   rejects category data bundled as JavaScript and missing category files in either mode.
   With 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
   search extras were 884.5 KiB and the lexicon 364.8 KiB. The summary and Home shelf
-  candidates now total 77.8 KiB. Opening Poster adds 22.2 KiB of metadata; searching
+  candidates then totalled 77.8 KiB. With 5,718 templates (2026-10-19) the summary is
+  72.1 KiB; the shelf candidates went from 39.7 KiB (each language's single pick, with
+  full metadata) to 56.2 KiB for the daily rotation's pools of 10 per category and
+  language (shell.md, Home › Templates › Home strip), 128.3 KiB together, after keeping
+  only what a card reads and names only in the languages whose pools hold the template
+  (with every field and name the same pools would be 215.5 KiB). Opening Poster adds 22.2 KiB of metadata; searching
   that category adds 273.0 KiB, including its lexicon. The largest category,
   Presentation, is 49.2 KiB of metadata and 380.0 KiB of search data. These are JSON
   bytes compressed at Brotli quality 11. Since 2026-10-19 the categories share the

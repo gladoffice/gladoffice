@@ -160,7 +160,7 @@ export default {
   action_design: 'Reka bentuk baharu',
   description_design: 'Poster, hantaran media sosial, kad dan banyak lagi',
   untitled_design: 'Reka bentuk tanpa tajuk',
-  label_web: 'Web & Apl',
+  label_web: 'Laman Web & Apl',
   action_web: 'Laman web baharu',
   description_web: 'Laman web, halaman pendaratan dan skrin apl',
   untitled_web: 'Laman web tanpa tajuk',

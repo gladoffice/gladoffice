@@ -334,7 +334,6 @@ export default {
   'Made with {author}': 'สร้างด้วย {author}',
   'Long page': 'หน้ายาว',
   'Opening…': 'กำลังเปิด…',
-  'Click to edit': 'คลิกเพื่อแก้ไข',
   Categories: 'หมวดหมู่',
   'All templates': 'เทมเพลตทั้งหมด',
   'Search by name, tag or style': 'ค้นหาตามชื่อ แท็ก หรือสไตล์',

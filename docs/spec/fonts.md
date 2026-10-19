@@ -2,7 +2,7 @@
 
 # Fonts
 
-One font system for every editor (Docs, Sheets, Design, Web & App, Slides, PDF): one
+One font system for every editor (Docs, Sheets, Design, Website & App, Slides, PDF): one
 catalogue, one loader, one picker. A user sees the same fonts, in the same groups,
 wherever they choose a font.
 
@@ -269,7 +269,7 @@ script fallbacks).
     without bytes keeps its metric-compatible face, and the status message names it.
     Text no face covers falls back to GladOffice Noto Sans SC, TC, JP and KR, the UI
     language's script first.
-- **Design, Web & App, Slides.**
+- **Design, Website & App, Slides.**
   - The picker adds the device group. `.glad` stores the name.
   - An installed family draws in its device face, also an Office family the editor
     would otherwise draw in its metric-compatible face (Calibri: Carlito). A deck's
@@ -328,7 +328,7 @@ Acceptance:
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
 
-## Script fallback (Design, Web & App, Slides)
+## Script fallback (Design, Website & App, Slides)
 
 A text box has one family, but its text may mix scripts: a Chinese translation keeps an
 Arabic shop name, Thai or Devanagari words, Greek letters or Arabic-Indic digits from

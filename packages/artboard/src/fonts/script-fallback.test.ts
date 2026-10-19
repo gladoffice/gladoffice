@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Script fallback in Design, Web & App and Slides (docs/spec/fonts.md, Script fallback).
+// Script fallback in Design, Website & App and Slides (docs/spec/fonts.md, Script fallback).
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { resetDeviceFonts } from '@gladoffice/fonts'
 import { fontStack } from '@gladoffice/fonts/fallback'

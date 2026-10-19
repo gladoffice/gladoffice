@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
 
 /** Build tools and the CLI read category metadata without a monolithic catalogue. */
 export function readCatalog(root) {
@@ -16,8 +17,8 @@ export function readCatalog(root) {
 
 /**
  * `names` (optional): language → template id → name, for CATALOGUE_NAME_LANGS. Each
- * category gets `catalog/<category>.<lang>.json`; Home's shelf candidates carry them
- * in their `i18n`, since Home reads no category file.
+ * category gets `catalog/<category>.<lang>.json`; Home's shelf candidates carry the
+ * names they need in their `i18n`, since Home reads no category file.
  */
 export function writeCatalog(root, metas, extras, lexicon, names) {
   const write = (file, value) => writeFileSync(join(root, 'src', file), JSON.stringify(value))
@@ -27,7 +28,11 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     'index.json',
     metas.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
   )
+  /** template id → the interface languages whose Home pool holds it */
   const shelf = new Map()
+  const curated = Object.values(
+    JSON.parse(readFileSync(join(root, 'src/featured.json'), 'utf8')),
+  ).flat()
   for (const category of new Set(metas.map((m) => m.category))) {
     const index = metas.filter((m) => m.category === category)
     write(`catalog/${category}.json`, index)
@@ -39,56 +44,14 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     }
     const data = Object.fromEntries(index.map((m) => [m.id, extras[m.id]]))
     write(`search/${category}.json`, { extras: data })
-    // The union of each language's first shelf pick; Home never loads category files.
-    if (
-      ![
-        'presentation',
-        'social-post',
-        'poster',
-        'flyer',
-        'resume',
-        'invitation',
-        'infographic',
-        'business-card',
-        'website',
-        'mobile-app',
-        'social-story',
-        'certificate',
-      ].includes(category)
-    )
-      continue
-    for (const lang of [
-      'en',
-      'zh',
-      'fr',
-      'de',
-      'es',
-      'ja',
-      'pt',
-      'ar',
-      'cs',
-      'he',
-      'hi',
-      'id',
-      'it',
-      'ko',
-      'ms',
-      'nl',
-      'pl',
-      'ru',
-      'th',
-      'vi',
-    ]) {
-      const rank = (meta) => (meta.lang === lang ? 0 : !meta.lang || meta.lang === 'und' ? 1 : 2)
-      const ranked = [...index].sort((a, b) => rank(a) - rank(b))
-      const pick =
-        ranked.find((m) => m.lang === lang && m.images > 0) ??
-        ranked.find((m) => m.lang === lang && !m.photos) ??
-        ranked.find((m) => m.images > 0) ??
-        ranked.find((m) => !m.photos) ??
-        ranked[0]
-      if (pick) shelf.set(pick.id, pick)
-    }
+    // Home's strip: every interface language's pool (shelf-core.mjs); Home never
+    // loads category files.
+    if (!SHELF_CATEGORIES.includes(category)) continue
+    for (const lang of SHELF_LANGS)
+      for (const meta of shelfPool(index, lang, SHELF_POOL, curated)) {
+        if (!shelf.has(meta.id)) shelf.set(meta.id, new Set())
+        shelf.get(meta.id).add(lang)
+      }
   }
   // The lexicon, one shard per language for every category (`search/lexicon.<lang>.json`),
   // keeps only concepts whose English words all occur in the catalogue: a concept no
@@ -116,13 +79,32 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   write('lexicon-langs.json', Object.keys(lexicon).sort())
   write(
     'shelf.json',
-    metas
-      .filter((m) => shelf.has(m.id))
-      .map((m) => {
-        const i18n = { ...m.i18n }
-        for (const [lang, table] of Object.entries(names ?? {}))
-          if (table[m.id]) i18n[lang] = { name: table[m.id] }
-        return { ...m, i18n }
-      }),
+    metas.filter((m) => shelf.has(m.id)).map((m) => shelfCard(m, shelf.get(m.id), names)),
   )
+}
+
+/**
+ * What a Home card and its preview read of a template (shell.md, Home › Templates ›
+ * Home strip): no tags, styles or descriptions, two palette colours, and names only in
+ * the interface languages whose pool holds it.
+ */
+function shelfCard(meta, langs, names) {
+  const card = {
+    id: meta.id,
+    name: meta.name,
+    category: meta.category,
+    width: meta.width,
+    height: meta.height,
+    palette: meta.palette.slice(0, 2),
+  }
+  // a missing scroll, photos or images reads as false or 0
+  for (const key of ['author', 'lang', 'pageCount', 'scroll', 'photos', 'images', 'tr'])
+    if (meta[key] !== undefined && meta[key] !== false && meta[key] !== 0) card[key] = meta[key]
+  const i18n = {}
+  for (const lang of langs) {
+    const name = names?.[lang]?.[meta.id] ?? meta.i18n?.[lang]?.name
+    if (lang !== 'en' && name) i18n[lang] = { name }
+  }
+  if (Object.keys(i18n).length) card.i18n = i18n
+  return card
 }

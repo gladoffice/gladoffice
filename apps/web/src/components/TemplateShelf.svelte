@@ -14,41 +14,47 @@
     setTheme,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery'
-  import { templateLibrary, SHELF_CANDIDATES } from '@gladoffice/templates'
-  import { galleryRoute, readHashRoute, templateRoute } from '../file-kind'
+  import {
+    templateLibrary,
+    FEATURED,
+    SHELF_CANDIDATES,
+    SHELF_CATEGORIES as categories,
+    SHELF_POOL,
+  } from '@gladoffice/templates'
+  import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../file-kind'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { createTab } from '../lib/workspace.svelte'
+  import { activate, createTab } from '../lib/workspace.svelte'
 
-  // One template from each of the most used categories, one scrolling row; the
-  // same categories are chips that open the gallery there.
-  const categories = [
-    'presentation',
-    'social-post',
-    'poster',
-    'flyer',
-    'resume',
-    'invitation',
-    'infographic',
-    'business-card',
-    'website',
-    'mobile-app',
-    'social-story',
-    'certificate',
-  ]
+  // One template from each of the most used categories, one scrolling row, taking turns
+  // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
+  // categories are chips that open the gallery there. The date is the day Home loaded.
+  const today = new Date()
+  const curated = Object.values(FEATURED).flat()
   const items = $derived(
-    pickOnePerCategory(SHELF_CANDIDATES, { categories, locale: currentLang() }),
+    pickOnePerCategory(SHELF_CANDIDATES, {
+      categories,
+      locale: currentLang(),
+      curated,
+      pool: SHELF_POOL,
+      date: today,
+    }),
   )
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)
   let galleryCategory = $state<string | undefined>()
   let galleryQuery = $state('')
   let search = $state('')
-  /** the template a link names (docs/spec/shell.md, Home › Templates › Links) */
+  /**
+   * the template whose preview is open: chosen on a card or named by a link
+   * (docs/spec/shell.md, Home › Templates › Cards and Links)
+   */
   let linked = $state<TemplateMeta>()
+  /** whether opening the preview added the history entry its address is in */
+  let previewEntry = false
   let copied = $state<string>()
 
   $effect(() => void setLang(currentLang()))
@@ -60,7 +66,12 @@
     if (!link) return
     untrack(() => {
       ui.templateLink = undefined
-      if (!link.id) return seeAll(knownCategory(link.category))
+      if (!link.id) {
+        // Back from a preview over the gallery: the gallery keeps its search and place
+        if (galleryOpen) galleryCategory = knownCategory(link.category)
+        else seeAll(knownCategory(link.category))
+        return
+      }
       const summary = templateLibrary.index.find((meta) => meta.id === link.id)
       if (!summary) {
         notify(() => t('templateNotFound'), true)
@@ -113,18 +124,56 @@
     })
   })
 
-  /** Back, Forward or an edited address that leaves the gallery closes it. */
+  /** Back, Forward or an edited address that leaves a preview or the gallery closes it. */
   function hashChanged(): void {
-    if (dialog?.open && !templateRoute(readHashRoute(location.hash))) {
+    const link = templateRoute(readHashRoute(location.hash))
+    if (linked && link?.id !== linked.id) {
+      linked = undefined
+      previewEntry = false
+    }
+    if (dialog?.open && !link) {
       galleryEntry = false
       dialog.close()
     }
   }
 
+  /** A card was chosen: its preview, at the template's own address. */
+  function showPreview(meta: TemplateMeta): void {
+    // the card keeps the focus under its preview: a key there is the preview's
+    if (linked) return
+    history.pushState(null, '', templateLinkRoute(meta.id))
+    previewEntry = true
+    linked = meta
+  }
+  /** The preview closes: back to the address it was opened from. */
+  function closePreview(): void {
+    linked = undefined
+    if (!templateRoute(readHashRoute(location.hash))?.id) return
+    if (previewEntry) {
+      previewEntry = false
+      history.back()
+    } else if (galleryOpen) history.replaceState(null, '', galleryRoute(galleryCategory))
+    else leaveLink()
+  }
+  /**
+   * Use this template. History ends [..., where the preview was opened, the design]:
+   * a preview a card opened gives its own entry to the design's tab; a preview a link
+   * opened leaves Home's or the gallery's address under the design's. Back from the
+   * design never reopens the preview, and no Back is a step that changes nothing.
+   */
   function open(meta: TemplateMeta): void {
+    const named = !!templateRoute(readHashRoute(location.hash))?.id
+    const ownEntry = named && previewEntry
+    if (named && !ownEntry)
+      history.replaceState(null, '', galleryOpen ? galleryRoute(galleryCategory) : '#/home')
     dialog?.close()
     linked = undefined
-    createTab('design', undefined, undefined, true, meta.id)
+    previewEntry = false
+    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id)
+    if (ownEntry) {
+      history.replaceState(null, '', `#/${tab.id}`)
+      activate(tab.id)
+    }
   }
   function seeAll(category?: string, query = ''): void {
     galleryCategory = category
@@ -138,7 +187,7 @@
   }
 
   async function copyLink(meta: TemplateMeta): Promise<void> {
-    const link = `${location.origin}${location.pathname}#/templates/${encodeURIComponent(meta.id)}`
+    const link = `${location.origin}${location.pathname}${templateLinkRoute(meta.id)}`
     try {
       await navigator.clipboard.writeText(link)
       copied = meta.id
@@ -170,6 +219,18 @@
   >
 {/snippet}
 
+{#snippet templatePreview(meta: TemplateMeta)}
+  {#key meta.id}
+    <TemplateLinkPreview
+      {meta}
+      library={templateLibrary}
+      onOpen={open}
+      onClose={closePreview}
+      actions={linkButton}
+    />
+  {/key}
+{/snippet}
+
 {#snippet searchBox()}
   <form class="template-search" role="search" onsubmit={submitSearch}>
     <label class="search-field"
@@ -192,28 +253,17 @@
     title={t('templates')}
     {items}
     library={templateLibrary}
-    onOpen={open}
+    onPreview={showPreview}
     total={templateLibrary.index.length}
     onSeeAll={() => seeAll()}
     chips={categories}
     onCategory={seeAll}
-    previewActions={linkButton}
     headingTools={searchBox}
   />
 </section>
 
-{#if linked}
-  <TemplateLinkPreview
-    meta={linked}
-    library={templateLibrary}
-    onOpen={open}
-    onClose={() => {
-      linked = undefined
-      leaveLink()
-    }}
-    actions={linkButton}
-  />
-{/if}
+<!-- over the gallery, inside its modal dialog: outside it would be inert -->
+{#if linked && !galleryOpen}{@render templatePreview(linked)}{/if}
 
 <dialog
   id="template-gallery"
@@ -236,11 +286,11 @@
     <div class="gladoffice-artboard template-gallery-body">
       <TemplateGallery
         library={templateLibrary}
-        onOpen={open}
+        onPreview={showPreview}
         bind:category={galleryCategory}
         bind:query={galleryQuery}
-        previewActions={linkButton}
       />
     </div>
+    {#if linked}{@render templatePreview(linked)}{/if}
   {/if}
 </dialog>

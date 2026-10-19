@@ -826,7 +826,7 @@ export interface TemplateMeta {
   palette: string[]
   /** premium-feeling short description shown in gallery */
   description?: string
-  /** which Claude model authored this template (e.g. 'Fable 5', 'Opus 4.8') */
+  /** the model and effort that authored this template (e.g. 'Opus 5.5 xhigh', 'GPT 6 Astra xhigh') */
   author?: string
   /** translations keyed by locale (e.g. 'zh', 'fr') */
   i18n?: Record<string, TemplateI18nEntry>

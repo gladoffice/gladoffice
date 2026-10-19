@@ -9,7 +9,10 @@
   import { fetchTemplate, templateLang } from './templateCache'
   import TemplatePreview from './TemplatePreview.svelte'
 
-  /** One template's preview on its own, for a link to it (the shell's `#/templates/<id>`). */
+  /**
+   * One template's preview, loading the template itself: the one preview the shell shows,
+   * for a card chosen on Home or in the gallery and for a link (`#/templates/<id>`) alike.
+   */
   let {
     meta,
     library,

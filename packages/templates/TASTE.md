@@ -313,3 +313,66 @@ and why in the delivery report):
   `shaped-pictures` or `sticker-collage` when the layout uses them.
 - Divergent thinking: for each brief, write one unexpected idea (an unusual crop, a
   character, a pun, a material, a scale jump) and use it unless it hurts legibility.
+
+## 12. Lines, edges, light depth and luxury (owner direction, 2026-10-19)
+
+Plain hairlines and flat rectangles everywhere make a catalogue monotonous. Vary them.
+
+- **Lines are a design choice.** Besides solid rules, use dotted and dashed lines, a
+  stitched seam (short dashes in a thread colour just inside an edge), a hand-drawn wobbly
+  line, a dotted trail of small circles, and curved paths. Pick by subject (stitches for
+  crafts, kids and textiles; dotted trails for travel and journeys; wobbly lines for
+  casual and hand-made designs) and keep one or two line kinds per template.
+- **Edges and borders:** paper edges (torn, deckled, scalloped), fabric edges, lace and
+  ornamental borders, double rules, corner flourishes. Generated or code-drawn artwork for
+  anything detailed (lace, flourishes, torn paper); shapes for simple ones
+  (`scalloped-edge`, `wave`, `frame-border`, a double stroke).
+- **Light depth, never real 3D:** a few elements that seem to have thickness: a paper
+  corner curling up, a note or card overlapping another with a soft shadow, tape strips,
+  layered paper-cut flowers and leaves lifting slightly off the page, a sticker with a
+  white border and a shadow. Shadows stay soft and short (blur 8-24 px, offset 2-12 px, a
+  warm dark at 15-30 % alpha), all falling the same way. Use it where paper, crafts,
+  scrapbooks, notes or stationery suit the subject; not on every template.
+- **Luxury invitations:** the catalogue needs bright, opulent, elegant A4 invitations: a
+  vivid gilded ornamental border (bright yellow gold with highlights, not a dull brown
+  gold and not the black-and-gold scrapbook look), a flourished script or high-contrast
+  serif title, fine patterned ornament, generous centred layout; light depth optional.
+  Every batch with invitations includes at least one until the catalogue has a dozen.
+
+**Quotas for every batch of 30** (with §11's; record misses in the delivery report): at
+least 6 use a line other than a plain solid rule or a non-rectangular edge or border; at
+least 4 use light depth.
+
+Recipes for all of these are in AUTHORING.md (Lines, edges and depth).
+
+## 13. Timelines
+
+Timelines are everywhere (deck timeline pages, website history and about sections, app
+progress and onboarding, infographics, whiteboards, résumés, social posts), and in the
+catalogue nearly all are the same: a thin straight rule with small dots and three or four
+text columns, or a table. Use the whole range:
+
+1. **Alternating rail:** one rail, nodes on it, labels alternating above and below.
+2. **Winding path:** an S-curve, snake or loose irregular dotted path that the nodes sit on,
+   numbered or iconed circles at the stops.
+3. **Chevron band:** a row of bold chevrons or arrow blocks, one period each, with notes
+   above and below.
+4. **Gradient year band:** one thick band divided into segments that step through a
+   colour ramp, years on the band.
+5. **Badge row:** coloured year badges or pills on a dotted line, an icon or small picture
+   under each, then a short text.
+6. **Vertical spine:** a central vertical line with cards alternating left and right, or a
+   left spine with dates and notes for a phone screen or a résumé.
+7. **Picture timeline:** photos or illustrations (shaped or round) as the nodes, captions
+   under them, for histories, family albums and portfolios.
+8. **Staircase or mountain:** steps rising to a goal; milestones on a climbing path.
+9. **Card chain:** cards for each phase linked by curved arrows, for a process or a plan.
+10. **Roadmap road:** a road or river drawn as artwork winding across the page with stops.
+11. **Hand-drawn:** a marker or pencil line, hand-lettered years, doodled icons and arrows
+    on paper or a grid; the same layouts in a sketched hand.
+12. **Calendar strip or Gantt:** bars on a time grid for schedules and project plans.
+
+In a batch, no two timelines use the same pattern, and the thin-rule-with-dots look is at
+most one in four. Give the nodes something to hold (a number, an icon, a year, a small
+picture) and let the line carry the subject (a thread for a craft fair, a flight path for
+travel, a vine for a garden).

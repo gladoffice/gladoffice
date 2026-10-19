@@ -84,7 +84,7 @@ export const editors: Record<
 
 /**
  * Home's create cards, in the spec's order. A category is an editor, or an editor
- * opened on a particular blank: Web & App is the design editor on a website canvas.
+ * opened on a particular blank: Website & App is the design editor on a website canvas.
  * The tag on each card names its editor's typical formats (`cardFormats`).
  */
 export const homeCategories: {
@@ -276,6 +276,11 @@ export function templateRoute(route: string): { id?: string; category?: string }
   if (match[1]) return { id: match[1] }
   const category = new URLSearchParams(match[2] ?? '').get('category')
   return category ? { category } : {}
+}
+
+/** The address of one template's preview, which Copy link gives too */
+export function templateLinkRoute(id: string): string {
+  return `#/templates/${encodeURIComponent(id)}`
 }
 
 /** The address of the gallery, on `category` when one is chosen */

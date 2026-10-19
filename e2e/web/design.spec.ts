@@ -15,6 +15,7 @@ import {
   openFile,
   repoRoot,
   saveDownload,
+  useTemplate,
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
@@ -54,7 +55,7 @@ test.beforeEach(async ({ page }) => {
 test('a template opens as a design and saves as .glad', async ({ page }, testInfo) => {
   const strip = page.locator('.templates-section')
   await expect(strip).toBeVisible({ timeout: 15_000 })
-  await strip.getByTestId('template-card').first().click()
+  await useTemplate(strip.getByTestId('template-card').first())
   const frame = await designReady(page)
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
   await frame.locator('body').click({ position: { x: 5, y: 5 } })
@@ -134,11 +135,9 @@ test('fonts load only from our origin', async ({ page }) => {
     if (fontSite && url.startsWith(fontSite)) return
     if (!url.startsWith(new URL(page.url()).origin) && /^https?:/.test(url)) foreign.push(url)
   })
-  await page
-    .locator('.templates-section')
-    .getByTestId('template-card')
-    .first()
-    .click({ timeout: 15_000 })
+  await useTemplate(page.locator('.templates-section').getByTestId('template-card').first(), {
+    timeout: 15_000,
+  })
   await designReady(page)
   await page.waitForTimeout(1500)
   expect(foreign).toEqual([])
@@ -437,7 +436,7 @@ test('home lists the seven categories in order', async ({ page }) => {
     'Presentation',
     'PDF',
     'Design',
-    'Web & App',
+    'Website & App',
     'Code & Text',
   ])
 })
@@ -457,7 +456,7 @@ test('the Design Templates panel offers designs in every language, by category a
   )
 })
 
-test('the Web & App Templates panel switches between websites and app screens', async ({
+test('the Website & App Templates panel switches between websites and app screens', async ({
   page,
 }) => {
   await page.getByRole('button', { name: 'New Website', exact: true }).click()
@@ -561,11 +560,9 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
     .locator('.templates-section')
     .getByRole('button', { name: 'Presentation', exact: true })
     .click()
-  await page
-    .getByRole('dialog', { name: 'All templates' })
-    .getByTestId('template-card')
-    .first()
-    .click()
+  await useTemplate(
+    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+  )
   const frame = await designReady(page)
   const rail = frame.locator('[data-slide-rail]')
   await expect(rail).toBeVisible()
@@ -600,7 +597,7 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
 })
 
 test('a design made from a template is named after it', async ({ page }) => {
-  await page.locator('.templates-section').getByTestId('template-card').first().click()
+  await useTemplate(page.locator('.templates-section').getByTestId('template-card').first())
   await designReady(page)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(/^Untitled/)
 })
@@ -610,11 +607,9 @@ test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
     .locator('.templates-section')
     .getByRole('button', { name: 'Presentation', exact: true })
     .click()
-  await page
-    .getByRole('dialog', { name: 'All templates' })
-    .getByTestId('template-card')
-    .first()
-    .click()
+  await useTemplate(
+    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+  )
   const frame = await designReady(page)
   const slides = await frame.locator('[data-slide-rail] [data-page-thumb]').count()
   await frame.locator('.gladoffice-file-menu-trigger').click()

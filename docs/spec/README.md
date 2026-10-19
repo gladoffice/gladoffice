@@ -47,7 +47,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
    templates. It replaced the GenOffice Slides editor, which stayed as a _compatibility
    mode_ for complex PPTX files until the new editor reached parity and was deleted on
    2026-10-11.
-5. **Design** (Canva-like) and **Web & App design** are artboard. Web & App design
+5. **Design** (Canva-like) and **Website & App design** are artboard. Website & App design
    exports pixel-accurate HTML, and with a configured AI key it can also produce
    semantic, responsive code. The GenOffice HTML editor is dropped.
 6. **Code & Text** is CodeMirror 6, with a split preview (which can be turned off) for
@@ -91,9 +91,9 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
   CodeMirror editor. artboard's editor becomes `packages/artboard` and its templates
   `packages/templates`.
 - **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
-  Web & App, Code & Text.
+  Website & App, Code & Text.
 - **Storage model.** Every editor works on files.
-  - Design, Web & App and Slides documents are saved as `.glad` (an artboard JSON
+  - Design, Website & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.
   - Recent files and recovery copies live in IndexedDB, through `@gladoffice/platform`.
 
@@ -108,7 +108,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 | 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                                     |
 | 3     | gladoffice-pdf replaces the PDF editor; it gains GenOffice's browser conversions; 21 languages            |
 | 4     | Design (artboard) in the shell; template gallery on Home; self-hosted fonts; AI template hooks    |
-| 5     | Web & App design category with HTML export                                                            |
+| 5     | Website & App design category with HTML export                                                        |
 | 6     | Docs UI rewritten in Svelte (Tiptap and docx-engine unchanged)                                        |
 | 7     | Sheets chrome in Svelte around Univer                                                                 |
 | 8     | New Slides on the artboard canvas with rich text and PPTX import and export                           |

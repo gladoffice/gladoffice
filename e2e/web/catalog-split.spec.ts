@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, useTemplate } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
@@ -55,7 +55,7 @@ test('a category gallery searches and opens a template without other categories'
     '/search/lexicon.zh.json',
     '/search/poster.json',
   ])
-  await gallery(page).getByTestId('template-card').first().click()
+  await useTemplate(gallery(page).getByTestId('template-card').first())
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(
@@ -69,7 +69,7 @@ test('Home search finds posters across categories', async ({ page }) => {
   await page.locator('#template-search').press('Enter')
   await expect(gallery(page).getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
   await expect(gallery(page).getByTestId('template-count')).toContainText(/\d+ templates/)
-  await gallery(page).getByTestId('template-card').first().click()
+  await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
     page
       .frameLocator('iframe[data-editor-kind="design"]')

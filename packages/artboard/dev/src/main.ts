@@ -106,9 +106,10 @@ $('gallery').onclick = () => {
     target: host,
     props: {
       library: templateLibrary,
-      onOpen: async (meta) => {
+      // the shell previews a chosen template first; this page opens it at once
+      onPreview: (meta) => {
         host.style.overflow = ''
-        await open({ template: meta.id })
+        void open({ template: meta.id })
       },
     },
   })

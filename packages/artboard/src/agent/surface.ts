@@ -77,7 +77,7 @@ export interface ArtboardSurfaceOptions {
 }
 
 /**
- * The artboard agent surface (Design, Web & App and Slides;
+ * The artboard agent surface (Design, Website & App and Slides;
  * docs/spec/agent-editors.md) around the editor store. Every edit is one
  * `mapDocument` (or one store command); when a run ends its steps are merged into one
  * history entry, which "Undo run" undoes with the editor's own undo while it is the
@@ -113,7 +113,7 @@ const READ_CHARS = 48_000
 const CONTEXT_CHARS = 16_000
 
 const DOMAIN_PROMPT = [
-  'You edit the open GladOffice design in the artboard editor (Design, Web & App or a presentation).',
+  'You edit the open GladOffice design in the artboard editor (Design, Website & App or a presentation).',
   'Read it with design_read (element ids, geometry in page px, text, fills, placeholders) before editing.',
   'Edit with design_apply ops; a batch is atomic and is one undo step. Use fillFields to fill {{Field}} placeholders.',
   'Before the first op of a group, read its fields with guide <topic> (the design_apply description lists the ops of each topic); a rejected op names its topic.',

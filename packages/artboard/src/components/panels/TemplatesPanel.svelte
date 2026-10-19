@@ -38,7 +38,7 @@
   let size = $state('this')
   // Slides: one of the presentation sizes, or all
   let deckSize = $state('all')
-  // Web & App: websites or app screens, the open document's own kind first
+  // Website & App: websites or app screens, the open document's own kind first
   let webCategory = $state<string | null>(null)
 
   let loading = $state(true)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Device fonts in Design, Web & App and Slides (docs/spec/fonts.md, Rendering and saving).
+// Device fonts in Design, Website & App and Slides (docs/spec/fonts.md, Rendering and saving).
 import { resetDeviceFonts } from '@gladoffice/fonts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createText } from '../utils/factory'

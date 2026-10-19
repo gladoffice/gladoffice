@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Generate semantic code asks the user's own AI provider (docs/spec/editors.md, Web & App).
+// Generate semantic code asks the user's own AI provider (docs/spec/editors.md, Website & App).
 import { ProviderError } from '@gladoffice/ai-web'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setLang } from './i18n'

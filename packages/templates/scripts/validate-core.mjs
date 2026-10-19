@@ -51,6 +51,30 @@ export function loadCatalog() {
   return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, STYLES, STYLE_ALIASES, ASSETS: loadAssets() }
 }
 
+/** reasoning efforts an author string may end with; `unknown` marks one to fill in later */
+export const AUTHOR_EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'unknown']
+
+/** models that have no effort setting: their author string is the model alone */
+export const AUTHOR_NO_EFFORT = new Set([])
+
+/**
+ * The one author format (AUTHORING.md, File & identity): `<model> <effort>`, words separated
+ * by single spaces, no commas, semicolons, brackets or hyphens; GPT models as
+ * `GPT <version> <Name>` (`GPT 6 Astra xhigh`, `GPT 6.1 Sol max`). Returns why `author` breaks
+ * it, or null. An `unknown` effort passes here; scripts/validate.mjs warns about it.
+ */
+export function authorProblem(author) {
+  if (/[,;()[\]{}\-_]/.test(author) || /\s{2,}|^\s|\s$/.test(author))
+    return 'use "<model> <effort>" with single spaces and no punctuation, e.g. "GPT 6 Astra xhigh"'
+  if (/^gpt\b/i.test(author) && !/^GPT \d+(\.\d+)? [A-Z][a-z]+ /.test(`${author} `))
+    return 'write GPT models as "GPT <version> <Name>", e.g. "GPT 6.1 Sol max"'
+  const words = author.split(' ')
+  const effort = words.at(-1)
+  if (AUTHOR_EFFORTS.includes(effort)) return words.length > 1 ? null : 'name the model'
+  if (AUTHOR_NO_EFFORT.has(author)) return null
+  return `end with the effort (${AUTHOR_EFFORTS.join(', ')}); write unknown and fill it in later if it cannot be found`
+}
+
 /**
  * Validate one parsed template. `fname` is the source filename (e.g.
  * `poster-x.json`) used only for the id==filename check. Returns error strings.
@@ -63,6 +87,10 @@ export function validateTemplate(t, fname, cat) {
   if (!cat.CATEGORIES.has(t.category)) errors.push(`unknown category "${t.category}"`)
   if (t.author !== undefined && (typeof t.author !== 'string' || t.author.length < 2))
     errors.push('author must be a non-empty string')
+  else if (t.author !== undefined) {
+    const problem = authorProblem(t.author)
+    if (problem) errors.push(`author "${t.author}": ${problem}`)
+  }
   if (!Array.isArray(t.tags) || t.tags.length < 3) errors.push('at least 3 tags required')
   if (t.styles !== undefined) {
     if (!Array.isArray(t.styles)) errors.push('styles must be an array of style ids')

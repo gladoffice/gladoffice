@@ -159,7 +159,7 @@ export default {
   action_design: 'Desain baru',
   description_design: 'Poster, unggahan media sosial, kartu, dan lainnya',
   untitled_design: 'Desain tanpa judul',
-  label_web: 'Web & Aplikasi',
+  label_web: 'Situs Web & Aplikasi',
   action_web: 'Situs web baru',
   description_web: 'Situs web, halaman arahan, dan layar aplikasi',
   untitled_web: 'Situs web tanpa judul',

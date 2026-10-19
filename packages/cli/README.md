@@ -93,7 +93,7 @@ write what applied and answer `status: "partial"`.
 
 ### Designs (`.glad`)
 
-`.glad` is the JSON project the GladOffice Design, Web & App and Slides
+`.glad` is the JSON project the GladOffice Design, Website & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (atomic):
 
