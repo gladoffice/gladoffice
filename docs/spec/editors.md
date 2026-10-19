@@ -1227,24 +1227,34 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     (`packages/templates/src/search.multilingual.test.ts`),
     `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
   - The search index is built in the browser when a search first needs it, in chunks
-    that keep typing responsive (`buildTemplateSearchAsync`). Its radix tree compares a
-    word's first character with each child of a node in turn, so a node with thousands
-    of children makes indexing slow: the catalogue's CJK unigrams and bigrams once gave
-    the root 5,051 children, and indexing all 5,754 templates took 15 s in
+    that keep typing responsive (`lazyTemplateSearch`, `prepare`). Its radix tree
+    compares a word's first character with each child of a node in turn, so a node with
+    thousands of children makes indexing slow: the catalogue's CJK unigrams and bigrams
+    once gave the root 5,051 children, and indexing all 5,754 templates took 15 s in
     JavaScriptCore (Bun; about 26 s to the first results in WebKit) and 4.5 s in V8
-    (2026-10-20). The index therefore stores each CJK character as four characters of
-    a 32-character alphabet (U+0080–U+009F, which `tokenize` never leaves in a word):
-    no node has more than 32 CJK children, and a CJK word's coded length is four times
-    its length, so prefix weights and every result stay those of the uncoded index.
-    The lexicon shards a search needs (UI language, query's writing systems) are
-    fetched while the index builds, not after. Indexing the whole catalogue then takes
-    1.7 s in Bun and 1.5 s in Node, and the first results of a search in All
-    templates show within about 3 s in WebKit on the development machine (E2E,
-    `e2e/web/template-translations.spec.ts`). Acceptance: `codes CJK words in 32
-characters, one to one` (`packages/artboard/src/search/templateSearch.test.ts`),
-    `no node of the catalogue's search index has more than 1,000 children`
-    (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon
-shards while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+    (2026-10-20). Three rules keep the first search fast, and every result the same as
+    one full index would give:
+    - The index stores each CJK character as four characters of a 32-character
+      alphabet (U+0080–U+009F, which `tokenize` never leaves in a word): no node has
+      more than 32 CJK children, and a CJK word's coded length is four times its
+      length, so prefix weights stay those of the uncoded word.
+    - A query without CJK is answered by an index without the CJK words, half of the
+      catalogue's. They still count in its field lengths, so every other word scores as
+      in the full index, and a word without CJK can match no coded CJK word, by prefix
+      or with a typo. The first query with CJK builds the full index, which then answers
+      every query.
+    - The lexicon shards a search needs (UI language, query's writing systems) are
+      fetched while the catalogue's search data loads and its index builds.
+  - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
+    1.7 s; in the browsers the first results of a search in All templates show within
+    about 3 s in WebKit (E2E, `e2e/web/template-translations.spec.ts`). Acceptance:
+    `codes CJK words in 32 characters, one to one`, `answers every query like the full
+index`, `indexes no CJK word for a query without CJK`
+    (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
+catalogue's search index has more than 1,000 children`, `the index without CJK words
+answers every other query like the full index`
+    (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
+while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)

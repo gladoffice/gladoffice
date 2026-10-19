@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { describe, expect, it } from 'vitest'
+import MiniSearch from 'minisearch'
+import { describe, expect, it, vi } from 'vitest'
 import {
   buildTemplateSearch,
-  buildTemplateSearchAsync,
   foldDiacritics,
   indexTokens,
+  lazyTemplateSearch,
   tokenize,
 } from './templateSearch'
 
@@ -43,14 +44,12 @@ describe('indexTokens', () => {
     const chars = ranges.flatMap(([from, to]) =>
       Array.from({ length: to! - from! + 1 }, (_, i) => String.fromCharCode(from! + i)),
     )
-    const words = chars.flatMap((c, i) => [c, c + chars[(i * 7919) % chars.length]])
-    const codes = new Map<string, string>()
-    for (const word of words) {
-      const plain = tokenize(word)
-      const coded = indexTokens(word)
-      expect(coded).toHaveLength(plain.length)
-      plain.forEach((token, i) => codes.set(token, coded[i]!))
-    }
+    // every character, alone and in a pair: a two-character run gives both and the pair
+    const text = chars.map((c, i) => c + chars[(i * 7919) % chars.length]).join(' ')
+    const plain = tokenize(text)
+    const coded = indexTokens(text)
+    expect(coded).toHaveLength(plain.length)
+    const codes = new Map(plain.map((token, i) => [token, coded[i]!]))
     const alphabet = new Set([...codes.values()].flatMap((code) => [...code]))
     expect(alphabet.size).toBeLessThanOrEqual(32)
     expect([...alphabet].every((c) => c >= '\x80' && c <= '\x9f')).toBe(true)
@@ -186,7 +185,7 @@ describe('category terms', () => {
   })
 })
 
-describe('buildTemplateSearchAsync', () => {
+describe('lazyTemplateSearch', () => {
   it('indexes in chunks and answers like the sync builder', async () => {
     const metas = Array.from({ length: 450 }, (_, i) => ({
       id: `t${i}`,
@@ -197,11 +196,64 @@ describe('buildTemplateSearchAsync', () => {
       height: 1,
       palette: [],
     })) as never
-    const s = await buildTemplateSearchAsync(metas, { lexicon: { harbour: ['puerto'] } })
+    const s = lazyTemplateSearch(metas, { lexicon: { harbour: ['puerto'] } })
+    await s.prepare('puerto')
     expect(s.search('puerto')).toEqual(['t321'])
     expect(s.search('harbour lights')).toEqual(
       buildTemplateSearch(metas, { lexicon: { harbour: ['puerto'] } }).search('harbour lights'),
     )
+  })
+
+  // docs/spec/editors.md, Templates: a query without CJK is answered by an index without
+  // the CJK words, which are half the catalogue's
+  describe('CJK words are indexed only for a query that has them', () => {
+    const metas = [
+      ['harbour', 'Harbour Lights', '港口灯光', ['harbour', 'night']],
+      ['market', 'Night Market', '夜市', ['market', 'night', 'food']],
+      ['tea', 'Tea House', '茶馆海报', ['tea', 'poster']],
+      ['lights', 'Lights Out', 'ライト', ['night', 'poster']],
+    ].map(([id, name, zh, tags]) => ({
+      id,
+      name,
+      category: 'poster',
+      tags,
+      width: 1,
+      height: 1,
+      palette: [],
+      i18n: { zh: { name: zh, tags: [`${zh}标签`] } },
+    })) as never
+    const resources = { lexicon: { harbour: ['港口', 'puerto'], night: ['夜'] } }
+    const queries = ['night', 'harbour', 'puerto', 'nigt', 'lights poster', '港口', '夜', 'tea 茶']
+    const full = buildTemplateSearch(metas, resources)
+
+    it('answers every query like the full index', async () => {
+      const lazy = lazyTemplateSearch(metas, resources)
+      for (const q of queries) {
+        await lazy.prepare(q)
+        expect(lazy.search(q), q).toEqual(full.search(q))
+        expect(lazy.unknownWords(q), q).toEqual(full.unknownWords(q))
+      }
+    })
+
+    it('indexes no CJK word for a query without CJK', async () => {
+      const addTerm = vi.spyOn(MiniSearch.prototype as never as { addTerm: () => void }, 'addTerm')
+      const added = () => addTerm.mock.calls.map((call) => (call as unknown[])[2] as string)
+      const lazy = lazyTemplateSearch(metas, resources)
+      await lazy.prepare('night')
+      expect(lazy.search('night')).toEqual(full.search('night'))
+      expect(added().length).toBeGreaterThan(0)
+      expect(added().some((term) => /^[\x80-\x9f]/.test(term))).toBe(false)
+      await lazy.prepare('夜')
+      expect(lazy.search('夜')).toEqual(full.search('夜'))
+      expect(added().some((term) => /^[\x80-\x9f]/.test(term))).toBe(true)
+      addTerm.mockRestore()
+    })
+
+    it('a query searched without prepare is still answered in full', () => {
+      const lazy = lazyTemplateSearch(metas, resources)
+      expect(lazy.search('港口')).toEqual(full.search('港口'))
+      expect(lazy.search('harbour')).toEqual(full.search('harbour'))
+    })
   })
 })
 

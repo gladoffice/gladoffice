@@ -4,7 +4,11 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
-import { buildTemplateSearch, indexTokens } from '../../artboard/src/search/templateSearch'
+import {
+  buildTemplateSearch,
+  indexTokens,
+  lazyTemplateSearch,
+} from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
 const index = TEST_INDEX
@@ -168,6 +172,35 @@ describe('the search index (real catalog)', () => {
     expect(terms.size).toBeGreaterThan(50_000)
     expect(widest).toBeLessThanOrEqual(1_000)
   })
+
+  it(
+    'the index without CJK words answers every other query like the full index',
+    { timeout: 30_000 },
+    async () => {
+      const lazy = lazyTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
+      const cjk = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
+      const words = [
+        ...new Set(
+          index.flatMap((m) => [
+            ...m.tags,
+            ...Object.values(m.i18n ?? {}).flatMap((l) => [l.name ?? '', ...(l.tags ?? [])]),
+          ]),
+        ),
+      ].filter((w) => w && !cjk.test(w))
+      // a deterministic sample: whole tags and names, two of them, prefixes and typos
+      const queries = words
+        .filter((_, i) => i % 1499 === 0)
+        .flatMap((w, i) => [
+          w,
+          `${w} ${words[(i * 7919) % words.length]}`,
+          w.slice(0, Math.ceil(w.length / 2)),
+          w.length > 4 ? w.slice(0, 2) + w.slice(3) : `${w}s`,
+        ])
+      expect(queries.length).toBeGreaterThan(60)
+      await lazy.prepare('poster')
+      for (const q of queries) expect(lazy.search(q), q).toEqual(engine.search(q))
+    },
+  )
 })
 
 describe('styles (real catalog)', () => {

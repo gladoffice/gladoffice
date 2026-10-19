@@ -2,7 +2,7 @@
 import type { TemplateCatalog } from '../components/config'
 import { trackCategories } from '../i18n/template-names'
 import {
-  buildTemplateSearchAsync,
+  lazyTemplateSearch,
   type SearchResources,
   type TemplateSearch,
 } from '../search/templateSearch'
@@ -55,7 +55,7 @@ export function getCatalogSearch(
         merge(resources.lexicon!, part.lexicon)
         merge(resources.categoryTerms!, part.categoryTerms)
       }
-      return buildTemplateSearchAsync(index, resources)
+      return lazyTemplateSearch(index, resources)
     })
     scopes.set(key, engine)
     void engine.catch(() => scopes!.delete(key))
@@ -81,7 +81,7 @@ const LATIN = /[a-zÀ-ɏ]/i
 /** each engine's lexicon languages already added, by the engine's pending build */
 const extended = new WeakMap<Promise<TemplateSearch>, Set<string>>()
 
-/** the shards are fetched while the engine's index builds, not after */
+/** the shards are fetched while the engine's data loads and its index builds, not after */
 async function addLexicons(
   library: TemplateCatalog,
   pending: Promise<TemplateSearch>,
@@ -115,10 +115,17 @@ export async function searchCatalog(
   categories = catalogCategories(library),
 ): Promise<string[]> {
   const pending = getCatalogSearch(library, categories)
-  if (!library.loadLexicon) return (await pending).search(query)
-  const engine = await addLexicons(library, pending, [
-    lang,
-    ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+  const indexed = pending.then((engine) => engine.prepare(query))
+  if (!library.loadLexicon) {
+    await indexed
+    return (await pending).search(query)
+  }
+  const [engine] = await Promise.all([
+    addLexicons(library, pending, [
+      lang,
+      ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+    ]),
+    indexed,
   ])
   if (engine.unknownWords(query).some((word) => LATIN.test(word)))
     await addLexicons(library, pending, LATIN_LANGS)
