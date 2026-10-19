@@ -716,7 +716,10 @@ Search data is derived too: `build-index.mjs` writes `src/search/<category>.json
 (descriptions, i18n tags, on-canvas text excerpts, facet keywords and relevant lexicon
 concepts), loaded on the first search in that category. The multilingual concept lexicon
 lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`); after editing
-it run `node scripts/build-lexicon.mjs` to regenerate the category search files.
+it run `node scripts/build-lexicon.mjs` to regenerate the category search files. A concept is an
+English tag that templates share: one already in `lexicon/concepts.json` stays while at least two
+templates carry it, a new one needs at least three, which keeps each language's lexicon shard
+(`search/lexicon.<lang>.json`, under 128 KiB Brotli) from growing with one-off tag pairs.
 
 ## Pre-flight checklist (run mentally before validating)
 
