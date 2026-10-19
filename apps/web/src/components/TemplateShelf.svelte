@@ -8,6 +8,7 @@
     TemplateGallery,
     TemplateLinkPreview,
     TemplateStrip,
+    loadCatalog,
     pickOnePerCategory,
     setLang,
     setTheme,
@@ -65,8 +66,8 @@
         notify(() => t('templateNotFound'), true)
         leaveLink()
       } else {
-        void templateLibrary
-          .loadCategory(summary.category)
+        // through loadCatalog, so the card gets its name in the reader's language too
+        void loadCatalog(templateLibrary, [summary.category])
           .then((metas) => {
             if (templateRoute(readHashRoute(location.hash))?.id === link.id)
               linked = metas.find((meta) => meta.id === link.id)

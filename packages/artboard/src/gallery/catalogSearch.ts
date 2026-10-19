@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { TemplateCatalog } from '../components/config'
+import { trackCategories } from '../i18n/template-names'
 import {
   buildTemplateSearchAsync,
   type SearchResources,
@@ -18,6 +19,7 @@ export async function loadCatalog(
   const metas = (
     await Promise.all(categories.map((category) => library.loadCategory(category)))
   ).flat()
+  trackCategories(library, categories)
   const byId = new Map(metas.map((meta) => [meta.id, meta]))
   return library.index.flatMap(({ id }) => (byId.has(id) ? [byId.get(id)!] : []))
 }

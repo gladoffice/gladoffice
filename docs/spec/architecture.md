@@ -390,7 +390,9 @@ the build check`), and when a build without the variable has no `dist/templates/
     loads one template at a time. The CLI reads the template folder from disk.
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and a small set of Home shelf candidates. Full metadata
-    lives in `catalog/<category>.json`; descriptions, excerpts and facets live in
+    lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
+    Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
+    only); descriptions, excerpts and facets live in
     `search/<category>.json`, and the multilingual lexicon, the same for every category,
     in `search/lexicon.json`, fetched once with the first search; the style menu's names
     in `search/styles.<lang>.json`, fetched when it first opens. All are served alongside

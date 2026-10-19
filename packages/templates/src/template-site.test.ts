@@ -103,3 +103,14 @@ it('retries a category file after a failed request', async () => {
   await expect(loadCategory('retry-fixture')).rejects.toThrow('HTTP 503')
   expect((await loadCategory('retry-fixture'))[0]?.id).toBe('retry-fixture')
 })
+
+it("names in a reader language come from the category's names file", async () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  const { loadNames } = await import('./index')
+  const fetch = vi.fn(async () => new Response('{"poster-x":"Cartel"}'))
+  vi.stubGlobal('fetch', fetch)
+  expect(await loadNames('poster', 'es')).toEqual({ 'poster-x': 'Cartel' })
+  // French names are in the metadata: nothing to fetch
+  expect(await loadNames('poster', 'fr')).toEqual({})
+  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}catalog/poster.es.json`])
+})

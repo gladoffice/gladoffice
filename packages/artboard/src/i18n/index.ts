@@ -10,6 +10,7 @@ import {
 } from '@gladoffice/i18n'
 import { en, type MessageKey } from './en'
 import { locale } from './locale.svelte'
+import { fetchNamesFor } from './template-names'
 
 /**
  * Natural-key i18n: the English string IS the key. `t('Export')` returns the
@@ -41,6 +42,7 @@ async function loadLang(lang: string): Promise<Lang> {
 /** Switch the UI language once its dictionary has arrived. */
 export async function setLang(lang: string): Promise<void> {
   locale.current = await loadLang(lang)
+  fetchNamesFor(locale.current)
 }
 
 /**

@@ -173,4 +173,33 @@ describe('TemplateGallery on the real catalog', () => {
     await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
     expect(cards().length).toBeGreaterThan(0)
   })
+  it(
+    "cards show names in the reader's language from the catalogue's names files",
+    { timeout: 60_000 },
+    async () => {
+      const { setLang } = await import('../../artboard/src/i18n')
+      const names = {
+        ja: (await import('./catalog/poster.ja.json')).default as Record<string, string>,
+        'zh-TW': (await import('./catalog/poster.zh-TW.json')).default as Record<string, string>,
+      }
+      // every card with a name in that language shows it (a design written in Japanese
+      // has no Japanese name: it keeps its own)
+      const showsNames = (table: Record<string, string>) => {
+        const named = cards().filter((card) => table[card.textContent!.trim()])
+        expect(named.length).toBeGreaterThan(0)
+        for (const card of named)
+          expect(card.getAttribute('data-name')).toBe(table[card.textContent!.trim()])
+      }
+      try {
+        await renderGallery('poster')
+        await setLang('ja')
+        await waitFor(() => showsNames(names.ja))
+        // a language switch fetches that language's names for the categories loaded
+        await setLang('zh-TW')
+        await waitFor(() => showsNames(names['zh-TW']))
+      } finally {
+        await setLang('en')
+      }
+    },
+  )
 })

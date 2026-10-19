@@ -265,10 +265,16 @@ Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
-  and Chinese only); opening the template names the document with it. The gallery's
-  card titles still come from the catalogue's `i18n` names, so Spanish, Japanese and
-  Korean readers see English card titles until the catalogue carries those names (the
-  eager index would grow by about a third).
+  and Chinese only); opening the template names the document with it. Card titles in
+  those languages, and in Traditional Chinese (generated from `i18n.zh`), come from
+  small names files, one per category and language (`catalog/<category>.<lang>.json`,
+  `{ "<id>": "name" }`, about 5–27 KiB Brotli each; 2026-10-19): a category's metadata
+  stays the same size for every reader, and only the reader's language is fetched,
+  with the category and again after a language switch. Home's shelf candidates carry
+  these names in their `i18n`. Tests: `cards show names in the reader's language from
+the catalogue's names files` (`packages/templates/src/gallery.integration.test.ts`),
+  `names in a reader language come from the category's names file`
+  (`packages/templates/src/template-site.test.ts`).
 - **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
   OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
   Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet

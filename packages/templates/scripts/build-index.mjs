@@ -17,6 +17,8 @@ import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
 import { readStyles, writeStyleLabels } from './style-names.mjs'
+import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
+import { toTraditional } from '../../../tools/zh-tw.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -146,8 +148,20 @@ function facets(t, meta) {
   return out
 }
 
+const translationsDir = join(here, '..', 'translations')
+/** The name a stored translation gives the template in `lang`, or undefined */
+function translatedName(lang, id) {
+  try {
+    return JSON.parse(readFileSync(join(translationsDir, lang, `${id}.json`), 'utf8')).name
+  } catch {
+    return undefined
+  }
+}
+
 const metas = []
 const search = {}
+// names outside the metadata (CATALOGUE_NAME_LANGS); zh-TW is generated from zh
+const names = Object.fromEntries(CATALOGUE_NAME_LANGS.map((lang) => [lang, {}]))
 for (const fname of readdirSync(templatesDir)
   .filter((f) => f.endsWith('.json'))
   .sort()) {
@@ -179,6 +193,13 @@ for (const fname of readdirSync(templatesDir)
   // the languages it has a text translation in (template-semantics.md, Translations)
   const tr = await translationLangs(t)
   if (tr.length) meta.tr = tr
+  for (const lang of CATALOGUE_NAME_LANGS) {
+    const name =
+      lang === 'zh-TW'
+        ? t.i18n?.zh?.name && toTraditional(t.i18n.zh.name, 'packages/templates/translations/zh')
+        : translatedName(lang, t.id)
+    if (name) names[lang][t.id] = name
+  }
   metas.push(meta)
   const i18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
   const x = excerpt(text)
@@ -200,6 +221,6 @@ for (const fname of readdirSync(templatesDir)
   if (styles.length) search[t.id].s = styles
 }
 
-writeCatalog(join(here, '..'), metas, search, buildLexicon())
+writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
 writeStyleLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)

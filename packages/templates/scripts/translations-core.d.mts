@@ -26,6 +26,7 @@ interface FontFamilies {
 
 export const TRANSLATED_LANGS: string[]
 export const READER_LANGS: string[]
+export const CATALOGUE_NAME_LANGS: string[]
 export const SHARDS: number
 export function shardOf(id: string): string
 export function textElements(template: TemplateLike): {

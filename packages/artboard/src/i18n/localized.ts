@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Derived from artboard (same author).
+import { templateName } from './template-names'
 
-/** Localized field accessor for template metadata (template content exists in en, fr and zh). */
+/**
+ * Localized field accessor for template metadata: `i18n` (French and Chinese
+ * descriptions and tags, names too) and the catalogue's names files (Traditional
+ * Chinese, Spanish, Japanese and Korean names; see template-names.ts).
+ */
 export function localized<
   T extends {
+    id?: string
     name: string
     description?: string
     tags: string[]
@@ -11,10 +17,10 @@ export function localized<
   },
 >(meta: T, lang: string): { name: string; description?: string; tags: string[] } {
   const loc = lang === 'en' ? undefined : meta.i18n?.[lang]
-  if (!loc) return { name: meta.name, description: meta.description, tags: meta.tags }
+  const name = (lang !== 'en' && meta.id && templateName(meta.id, lang)) || loc?.name
   return {
-    name: loc.name ?? meta.name,
-    description: loc.description ?? meta.description,
-    tags: loc.tags ?? meta.tags,
+    name: name ?? meta.name,
+    description: loc?.description ?? meta.description,
+    tags: loc?.tags ?? meta.tags,
   }
 }

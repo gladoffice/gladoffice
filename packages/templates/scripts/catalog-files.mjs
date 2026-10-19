@@ -4,13 +4,22 @@ import { join } from 'node:path'
 
 /** Build tools and the CLI read category metadata without a monolithic catalogue. */
 export function readCatalog(root) {
-  return readdirSync(join(root, 'src/catalog'))
-    .sort()
-    .flatMap((file) => JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
-    .sort((a, b) => (a.id < b.id ? -1 : 1))
+  return (
+    readdirSync(join(root, 'src/catalog'))
+      // `<category>.json` only: `<category>.<lang>.json` holds names (writeCatalog)
+      .filter((file) => /^[a-z-]+\.json$/.test(file))
+      .sort()
+      .flatMap((file) => JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
+  )
 }
 
-export function writeCatalog(root, metas, extras, lexicon) {
+/**
+ * `names` (optional): language → template id → name, for CATALOGUE_NAME_LANGS. Each
+ * category gets `catalog/<category>.<lang>.json`; Home's shelf candidates carry them
+ * in their `i18n`, since Home reads no category file.
+ */
+export function writeCatalog(root, metas, extras, lexicon, names) {
   const write = (file, value) => writeFileSync(join(root, 'src', file), JSON.stringify(value))
   mkdirSync(join(root, 'src/catalog'), { recursive: true })
   mkdirSync(join(root, 'src/search'), { recursive: true })
@@ -22,6 +31,12 @@ export function writeCatalog(root, metas, extras, lexicon) {
   for (const category of new Set(metas.map((m) => m.category))) {
     const index = metas.filter((m) => m.category === category)
     write(`catalog/${category}.json`, index)
+    for (const [lang, table] of Object.entries(names ?? {})) {
+      const own = Object.fromEntries(
+        index.flatMap((m) => (table[m.id] ? [[m.id, table[m.id]]] : [])),
+      )
+      if (Object.keys(own).length) write(`catalog/${category}.${lang}.json`, own)
+    }
     const data = Object.fromEntries(index.map((m) => [m.id, extras[m.id]]))
     write(`search/${category}.json`, { extras: data })
     // The union of each language's first shelf pick; Home never loads category files.
@@ -79,6 +94,13 @@ export function writeCatalog(root, metas, extras, lexicon) {
   write('search/lexicon.json', lexicon)
   write(
     'shelf.json',
-    metas.filter((m) => shelf.has(m.id)),
+    metas
+      .filter((m) => shelf.has(m.id))
+      .map((m) => {
+        const i18n = { ...m.i18n }
+        for (const [lang, table] of Object.entries(names ?? {}))
+          if (table[m.id]) i18n[lang] = { name: table[m.id] }
+        return { ...m, i18n }
+      }),
   )
 }

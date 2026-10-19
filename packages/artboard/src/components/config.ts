@@ -33,11 +33,16 @@ export interface TemplateLibrary {
    * menu; the menu is hidden without it
    */
   loadStyleNames?: (lang: string) => Promise<Record<string, string>>
+  /**
+   * template id → name in `lang` for one category, for languages whose names are not
+   * in the metadata's `i18n`; cards show them once loaded
+   */
+  loadNames?: (category: string, lang: string) => Promise<Record<string, string>>
 }
 
 export type TemplateCatalog = Pick<
   TemplateLibrary,
-  'index' | 'categories' | 'loadCategory' | 'loadSearchResources'
+  'index' | 'categories' | 'loadCategory' | 'loadSearchResources' | 'loadNames'
 >
 
 /** Small key-value store the host provides (the uploads library lives here). */

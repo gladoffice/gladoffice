@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { brotliCompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
+import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const json = (file: string) => JSON.parse(read(file).toString())
@@ -20,6 +21,18 @@ describe('category catalogue', () => {
     }
     expect(Object.keys(json('./search/lexicon.json')).length).toBeGreaterThan(1000)
     expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
+    // names files: a reader language of a category, naming only its templates
+    for (const file of readdirSync(new URL('./catalog/', import.meta.url))) {
+      const match = file.match(/^([a-z-]+)\.([a-zA-Z-]+)\.json$/)
+      if (!match) continue
+      const [, category, lang] = match
+      expect(CATALOGUE_NAME_LANGS, file).toContain(lang)
+      const own = new Set(summary.filter((m) => m.category === category).map((m) => m.id))
+      expect(
+        Object.keys(json(`./catalog/${file}`)).every((id) => own.has(id)),
+        file,
+      ).toBe(true)
+    }
     expect(new Set(ids).size).toBe(ids.length)
     for (const m of summary)
       expect(

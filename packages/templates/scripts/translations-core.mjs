@@ -13,6 +13,12 @@ import { detectTemplateLanguage } from './detect-lang.mjs'
 export const TRANSLATED_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
 /** Languages a reader can get a translation in. */
 export const READER_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'es', 'ja', 'ko']
+/**
+ * Reader languages whose template names live in their own small catalogue files,
+ * `catalog/<category>.<lang>.json` (English is the name itself; French and Chinese are
+ * in the metadata's `i18n`).
+ */
+export const CATALOGUE_NAME_LANGS = ['zh-TW', 'es', 'ja', 'ko']
 
 /** How many shards each language's translations are packed into. */
 export const SHARDS = 256

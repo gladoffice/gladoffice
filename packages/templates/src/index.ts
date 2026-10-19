@@ -8,6 +8,7 @@ import shelf from './shelf.json'
 import { resolveAssetRefs } from './assets'
 import {
   applyTranslation,
+  CATALOGUE_NAME_LANGS,
   shardOf,
   type TemplateTranslation,
 } from '../scripts/translations-core.mjs'
@@ -124,6 +125,26 @@ export function loadCategory(category: string): Promise<TemplateMeta[]> {
   return pending
 }
 
+const names = new Map<string, Promise<Record<string, string>>>()
+
+/**
+ * Template names in `lang` for one category (`catalog/<category>.<lang>.json`), for
+ * the languages whose names are not in the metadata's `i18n`; empty for the others.
+ */
+export function loadNames(category: string, lang: string): Promise<Record<string, string>> {
+  if (!CATALOGUE_NAME_LANGS.includes(lang)) return Promise.resolve({})
+  const key = `${category}.${lang}`
+  let pending = names.get(key)
+  if (!pending) {
+    pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? readCategoryFile<Record<string, string>>(`catalog/${key}.json`)
+      : import('./catalog-bundled').then((m) => m.names(key))
+    names.set(key, pending)
+    void pending.catch(() => names.delete(key))
+  }
+  return pending
+}
+
 let lexicon: Promise<Record<string, string[]>> | undefined
 
 /** The multilingual lexicon all categories share, fetched once. */
@@ -200,4 +221,5 @@ export const templateLibrary: TemplateLibrary = {
   categoryLabel,
   loadSearchResources,
   loadStyleNames,
+  loadNames,
 }
