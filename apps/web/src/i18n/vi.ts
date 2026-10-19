@@ -159,7 +159,7 @@ export default {
   action_design: 'Thiết kế mới',
   description_design: 'Áp phích, bài đăng mạng xã hội, thiệp và nhiều hơn nữa',
   untitled_design: 'Thiết kế chưa đặt tên',
-  label_web: 'Web & Ứng dụng',
+  label_web: 'Trang web và ứng dụng',
   action_web: 'Trang web mới',
   description_web: 'Trang web, trang đích và màn hình ứng dụng',
   untitled_web: 'Trang web chưa đặt tên',

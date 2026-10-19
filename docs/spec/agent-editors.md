@@ -67,7 +67,7 @@ at apply time against its full schema, and a rejected op says which guide topic 
 its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice guide
 <domain>`).
 
-- **One guide tool per editor.** Docs, Sheets, Design/Web & App/Slides and PDF have a
+- **One guide tool per editor.** Docs, Sheets, Design/Website & App/Slides and PDF have a
   read tool `guide {topic}` built by the shared `guideTool` and `readGuide`
   (`@gladoffice/platform/op-catalog`). Its description lists the topics with one line
   each; a topic answers its ops or tools with their fields (JSON schema with the field
@@ -97,14 +97,14 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
 
-  | Catalog                   | Before   | After   | Test limit |
-  | ------------------------- | -------- | ------- | ---------- |
-  | MCP tool list (35 tools)  | 113.6 KB | 45.9 KB | 48 KiB     |
-  | Docs                      | 57.1 KB  | 32.7 KB | 36,000     |
-  | PDF                       | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Web & App, Slides | 27.4 KB  | 12.3 KB | 13,500     |
-  | Sheets                    | 14.2 KB  | 14.1 KB | 15,500     |
-  | Code & Text               | 2.8 KB   | 2.8 KB  | none       |
+  | Catalog                       | Before   | After   | Test limit |
+  | ----------------------------- | -------- | ------- | ---------- |
+  | MCP tool list (35 tools)      | 113.6 KB | 45.9 KB | 48 KiB     |
+  | Docs                          | 57.1 KB  | 32.7 KB | 36,000     |
+  | PDF                           | 35.2 KB  | 23.7 KB | 26,000     |
+  | Design, Website & App, Slides | 27.4 KB  | 12.3 KB | 13,500     |
+  | Sheets                        | 14.2 KB  | 14.1 KB | 15,500     |
+  | Code & Text                   | 2.8 KB   | 2.8 KB  | none       |
 
 Acceptance:
 
@@ -252,13 +252,13 @@ helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`
 `svgCanvas`). Each editor's renderer is the one its exports use; every executor is
 its own file.
 
-| Editor                    | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Design, Web & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                                                                                                                                                                 |
-| PDF                       | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                   |
-| Docs                      | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
-| Sheets                    | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
-| Code & Text               | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
+| Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design, Website & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                                                                                                                                                                 |
+| PDF                           | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                   |
+| Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
+| Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
+| Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
 
 Pages outside the document, more than four pages, a malformed range or a scale out of
 range are refused with `invalid` and a short message; a hidden Code preview or a grid

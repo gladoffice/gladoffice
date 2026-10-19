@@ -160,7 +160,7 @@ export default {
   action_design: 'Новый дизайн',
   description_design: 'Плакаты, публикации для соцсетей, открытки и многое другое',
   untitled_design: 'Дизайн без названия',
-  label_web: 'Веб и приложения',
+  label_web: 'Сайт и приложение',
   action_web: 'Новый сайт',
   description_web: 'Сайты, лендинги и экраны приложений',
   untitled_web: 'Сайт без названия',

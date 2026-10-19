@@ -161,7 +161,7 @@ export default {
   action_design: 'Novo design',
   description_design: 'Pôsteres, posts para redes sociais, cartões e mais',
   untitled_design: 'Design sem título',
-  label_web: 'Web e app',
+  label_web: 'Site e aplicativo',
   action_web: 'Novo site',
   description_web: 'Sites, landing pages e telas de app',
   untitled_web: 'Site sem título',

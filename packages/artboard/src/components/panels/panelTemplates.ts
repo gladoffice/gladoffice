@@ -3,7 +3,7 @@
 import type { DocKind, TemplateMeta } from '../../types'
 import { docKindFor } from '../../utils/pages'
 
-/** Slides offers presentations; Web & App websites and app screens; Design the rest. */
+/** Slides offers presentations; Website & App websites and app screens; Design the rest. */
 export function panelTemplates<T extends Pick<TemplateMeta, 'category'>>(
   all: T[],
   kind: DocKind,

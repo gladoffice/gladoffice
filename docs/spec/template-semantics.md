@@ -105,7 +105,7 @@ Applying a template to a document with content keeps the content and takes the
 template's design, as PowerPoint's Designer and layouts do: a presentation template on a
 deck, and (2026-10-15) a design template on a design, a website template on a website,
 an app template on an app. The code is `packages/artboard/src/keep/`; Slides, Design and
-Web & App share it.
+Website & App share it.
 
 - **The choice:** an empty document, or a deck of empty placeholders, takes the template
   whole, as before. A template of another kind than the document (a website template on
@@ -119,7 +119,7 @@ Web & App share it.
     current one (unchanged).
   - "Use the template's sample content", hint "Replaces every slide" (or the size it
     changes to): the old "Replace the whole design".
-- **The choice in Design and Web & App:** a design, website or app with content asks
+- **The choice in Design and Website & App:** a design, website or app with content asks
   the same about a template of its kind:
   - "Apply to every page", hint "Keeps your content" (the default; only when the
     document has more than one page): every page is redesigned with its own content.
@@ -199,7 +199,7 @@ Web & App share it.
 - **Preview:** where applying a tile's template would keep content (the document holds
   content and the template is of its kind), the Templates panel draws the tile with the
   current page's own content laid out in the template (the first redesigned page, at
-  the document's size), in Slides, Design and Web & App alike. Text keeps its full size
+  the document's size), in Slides, Design and Website & App alike. Text keeps its full size
   in the thumbnail (no Pretext); a change to the page redraws the tiles after a short
   pause. Other tiles show the template's first page.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,

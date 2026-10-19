@@ -160,7 +160,7 @@ export default {
   action_design: '新しいデザイン',
   description_design: 'ポスター、SNS投稿、カードなど',
   untitled_design: '無題のデザイン',
-  label_web: 'Web・アプリ',
+  label_web: 'ウェブサイトとアプリ',
   action_web: '新しいウェブサイト',
   description_web: 'ウェブサイト、ランディングページ、アプリ画面',
   untitled_web: '無題のウェブサイト',

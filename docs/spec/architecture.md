@@ -12,7 +12,7 @@
 | `apps/pdf`                 | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`        | artboard editor (Svelte 5): Design, Web & App and Slides canvas                                                                                                                | Apache-2.0              |
+| `packages/artboard`        | artboard editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                            | Apache-2.0              |
 | `packages/templates`       | artboard template library, validator, search index                                                                                                                             | MIT              |
 | `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
 | `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
@@ -56,7 +56,7 @@ interface EditorContext {
   request(command: 'save' | 'save-as' | 'open' | 'home'): void
   openNew?(file: OfficeFile, options?: { background?: boolean }): void // a derived, unsaved document in a new tab, in its own editor; AI outputs open in the background
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
-  blank?: DesignBlank // a new design's canvas (Home's Web & App card)
+  blank?: DesignBlank // a new design's canvas (Home's Website & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
 }
 interface EditorHandle {
@@ -85,7 +85,7 @@ Acceptance criteria:
 - `editor capture supports existing zero-argument saves`
 - `editor capture preserves serialization failures for the host`
 
-- **Svelte editors** (Code & Text, Design, Web & App, Slides, and later Docs and
+- **Svelte editors** (Code & Text, Design, Website & App, Slides, and later Docs and
   Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
   shared stores, so a switch reaches them without any messaging.
 - **React islands** (GenOffice Docs and Sheets, and gladoffice-pdf) run in a

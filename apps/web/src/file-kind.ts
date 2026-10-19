@@ -84,7 +84,7 @@ export const editors: Record<
 
 /**
  * Home's create cards, in the spec's order. A category is an editor, or an editor
- * opened on a particular blank: Web & App is the design editor on a website canvas.
+ * opened on a particular blank: Website & App is the design editor on a website canvas.
  * The tag on each card names its editor's typical formats (`cardFormats`).
  */
 export const homeCategories: {

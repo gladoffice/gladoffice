@@ -161,7 +161,7 @@ export default {
   action_design: 'Nieuw ontwerp',
   description_design: 'Posters, socialemediaberichten, kaarten en meer',
   untitled_design: 'Naamloos ontwerp',
-  label_web: 'Web & app',
+  label_web: 'Website en app',
   action_web: 'Nieuwe website',
   description_web: 'Websites, landingpages en app-schermen',
   untitled_web: 'Naamloze website',

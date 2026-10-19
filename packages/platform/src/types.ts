@@ -46,7 +46,7 @@ export interface EditorContext {
    * the desktop dialog. True once written; false if the user closed the dialog.
    */
   exportFile(file: OfficeFile): Promise<boolean>
-  /** Without a file or template: the canvas of a new design (Home's Web & App card). */
+  /** Without a file or template: the canvas of a new design (Home's Website & App card). */
   blank?: DesignBlank
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void

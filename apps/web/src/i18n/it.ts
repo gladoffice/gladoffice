@@ -160,7 +160,7 @@ export default {
   action_design: 'Nuovo design',
   description_design: 'Poster, post per i social, biglietti e altro',
   untitled_design: 'Design senza titolo',
-  label_web: 'Web e app',
+  label_web: 'Sito web e app',
   action_web: 'Nuovo sito web',
   description_web: 'Siti web, landing page e schermate di app',
   untitled_web: 'Sito web senza titolo',

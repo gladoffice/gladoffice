@@ -1126,7 +1126,7 @@ extension of its own file`.
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type
     `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
-    a deck opens in Slides, every other kind in Design (Web & App is Design on a website
+    a deck opens in Slides, every other kind in Design (Website & App is Design on a website
     or app canvas).
   - The format began as artboard's `.oab`; it was renamed before any release, so
     `.oab` files are not read.
@@ -1184,7 +1184,7 @@ it`. A template applied to a document with content keeps the content when the
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one
       size (today all are 1920 × 1080).
-    - Web & App: websites and mobile-app screens, switched by a two-way control that
+    - Website & App: websites and mobile-app screens, switched by a two-way control that
       starts on the open document's kind. No size filter: each kind has one size.
     - Design: every other category, with a category menu and a size menu (the open
       design's shape, all sizes, or one of the sizes ten or more templates share).
@@ -1250,7 +1250,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
 ### Rich text (phase 8a)
 
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
-text model of Design, Web & App and Slides (PPTX text runs map onto it).
+text model of Design, Website & App and Slides (PPTX text runs map onto it).
 
 - **Model** (`TextElement`, `.glad` schema 3):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
@@ -1316,7 +1316,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
 
 ### Tables (Slides P1, schema 3)
 
-A `table` element: a grid of cells with rich text, shared by Design, Web & App and the
+A `table` element: a grid of cells with rich text, shared by Design, Website & App and the
 Slides, and a real PowerPoint table on import and export.
 
 - **Model** (`TableElement`): `columns` (widths, px) and `rows` (`{ height, cells }`),
@@ -1364,7 +1364,7 @@ group scales its columns and rows with its box`.
 
 A `chart` element holds its data and options; it is drawn by the same chart layout as
 the PowerPoint renderer, so a chart looks the same in the editor, in exports and after a
-round trip through PowerPoint. Shared by Slides, Design and Web & App.
+round trip through PowerPoint. Shared by Slides, Design and Website & App.
 
 - **Model** (`ChartElement.chart`): `type` (column, bar, line, area, pie, doughnut,
   scatter, radar, combo: clustered columns and lines, each series on the primary or the
@@ -2395,7 +2395,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   name). Like every AI control it carries `.gladoffice-ai` and is hidden until the user
   configures a provider; without the host's `askAi` it is not drawn at all.
 - **What it does:** one request to the user's own provider (`askAi`, the same entry point
-  as Web & App's "Generate semantic code"), not a dock run. The editor sends the current
+  as Website & App's "Generate semantic code"), not a dock run. The editor sends the current
   slide's text one paragraph at a time (text boxes, also inside groups, and table cells;
   not fields, master shapes or notes), each with an id, and asks for JSON
   `[{ "id", "text" }]` with only the paragraphs it changed. A paragraph of several
@@ -2472,10 +2472,10 @@ the show on a Mac`, `F5 and Shift+F5 start the show elsewhere, and Ctrl+Enter mo
 next placeholder` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
 PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts`).
 
-## Web & App design (`.glad`, kind `site` or `app`)
+## Website & App design (`.glad`, kind `site` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
-  and components. Home's Web & App card opens it on a blank 1440 × 1024 website
+  and components. Home's Website & App card opens it on a blank 1440 × 1024 website
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
   Mobile App templates or Resize.
 - **Export:**

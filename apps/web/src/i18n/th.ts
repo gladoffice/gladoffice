@@ -157,7 +157,7 @@ export default {
   action_design: 'ดีไซน์ใหม่',
   description_design: 'โปสเตอร์ โพสต์โซเชียล การ์ด และอื่น ๆ',
   untitled_design: 'ดีไซน์ไม่มีชื่อ',
-  label_web: 'เว็บและแอป',
+  label_web: 'เว็บไซต์และแอป',
   action_web: 'เว็บไซต์ใหม่',
   description_web: 'เว็บไซต์ แลนดิงเพจ และหน้าจอแอป',
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',

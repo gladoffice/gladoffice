@@ -157,7 +157,7 @@ export default {
   action_design: 'नया डिज़ाइन',
   description_design: 'पोस्टर, सोशल मीडिया पोस्ट, कार्ड और बहुत कुछ',
   untitled_design: 'बिना शीर्षक का डिज़ाइन',
-  label_web: 'वेब और ऐप',
+  label_web: 'वेबसाइट और ऐप',
   action_web: 'नई वेबसाइट',
   description_web: 'वेबसाइट, लैंडिंग पेज और ऐप स्क्रीन',
   untitled_web: 'बिना शीर्षक की वेबसाइट',

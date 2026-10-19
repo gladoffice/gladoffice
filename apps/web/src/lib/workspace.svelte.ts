@@ -127,7 +127,7 @@ export class Tab {
    * created here: its dock warns once that a file's text can carry instructions.
    */
   fromFile = false
-  /** the canvas of a new blank design (Home's Web & App card) */
+  /** the canvas of a new blank design (Home's Website & App card) */
   blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */

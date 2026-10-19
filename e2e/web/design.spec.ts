@@ -437,7 +437,7 @@ test('home lists the seven categories in order', async ({ page }) => {
     'Presentation',
     'PDF',
     'Design',
-    'Web & App',
+    'Website & App',
     'Code & Text',
   ])
 })
@@ -457,7 +457,7 @@ test('the Design Templates panel offers designs in every language, by category a
   )
 })
 
-test('the Web & App Templates panel switches between websites and app screens', async ({
+test('the Website & App Templates panel switches between websites and app screens', async ({
   page,
 }) => {
   await page.getByRole('button', { name: 'New Website', exact: true }).click()

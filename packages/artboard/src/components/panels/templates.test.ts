@@ -156,7 +156,7 @@ it('a deck with only empty placeholders takes the template whole', async () => {
   ])
 })
 
-// Keeping content in Design and Web & App
+// Keeping content in Design and Website & App
 const posterTemplate = (): Template => ({
   ...template('poster'),
   width: 1080,

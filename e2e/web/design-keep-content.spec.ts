@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Keeping content in Design and Web & App (docs/spec/template-semantics.md, Keeping
+// Keeping content in Design and Website & App (docs/spec/template-semantics.md, Keeping
 // content): a design's or website's text and pictures survive a template of their kind
 // from the Templates panel, whose tiles draw the page's own content; text with no slot
 // goes to a new page, and one undo brings the document back.
