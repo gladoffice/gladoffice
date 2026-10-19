@@ -1,0 +1,902 @@
+{
+ "categories": [
+  {
+   "id": "art-movements",
+   "name": {
+    "en": "Art movements",
+    "zh": "艺术流派"
+   },
+   "children": [
+    {
+     "id": "ancient-medieval",
+     "name": {
+      "en": "Ancient and medieval",
+      "zh": "古代与中世纪"
+     }
+    },
+    {
+     "id": "renaissance-baroque",
+     "name": {
+      "en": "Renaissance and Baroque",
+      "zh": "文艺复兴与巴洛克"
+     }
+    },
+    {
+     "id": "neoclassical-romantic-realist",
+     "name": {
+      "en": "Neoclassicism, Romanticism and Realism",
+      "zh": "新古典、浪漫与写实"
+     }
+    },
+    {
+     "id": "impressionism-symbolism",
+     "name": {
+      "en": "Impressionism and Symbolism",
+      "zh": "印象派与象征主义"
+     }
+    },
+    {
+     "id": "early-modernism",
+     "name": {
+      "en": "Early modernism",
+      "zh": "早期现代主义"
+     }
+    },
+    {
+     "id": "geometric-abstraction",
+     "name": {
+      "en": "Geometric abstraction",
+      "zh": "几何抽象"
+     }
+    },
+    {
+     "id": "postwar-abstraction",
+     "name": {
+      "en": "Postwar abstraction",
+      "zh": "战后抽象"
+     }
+    },
+    {
+     "id": "pop-to-contemporary",
+     "name": {
+      "en": "Pop to contemporary",
+      "zh": "波普到当代"
+     }
+    },
+    {
+     "id": "regional-modernisms",
+     "name": {
+      "en": "Modernisms around the world",
+      "zh": "各地现代主义"
+     }
+    },
+    {
+     "id": "naive-outsider",
+     "name": {
+      "en": "Naive and outsider art",
+      "zh": "素人与原生艺术"
+     }
+    }
+   ]
+  },
+  {
+   "id": "painting",
+   "name": {
+    "en": "Painting",
+    "zh": "绘画"
+   },
+   "children": [
+    {
+     "id": "east-asian-painting",
+     "name": {
+      "en": "East Asian painting",
+      "zh": "东方绘画"
+     }
+    },
+    {
+     "id": "oil-acrylic-tempera",
+     "name": {
+      "en": "Oil, acrylic and tempera",
+      "zh": "油画、丙烯与蛋彩"
+     }
+    },
+    {
+     "id": "watercolour-gouache",
+     "name": {
+      "en": "Watercolour, gouache and ink",
+      "zh": "水彩、水粉与墨彩"
+     }
+    },
+    {
+     "id": "pastel-crayon",
+     "name": {
+      "en": "Pastel and crayon",
+      "zh": "色粉与蜡笔"
+     }
+    },
+    {
+     "id": "decorative-wall",
+     "name": {
+      "en": "Murals and decorative painting",
+      "zh": "壁画与装饰绘画"
+     }
+    }
+   ]
+  },
+  {
+   "id": "drawing",
+   "name": {
+    "en": "Drawing",
+    "zh": "素描与手绘"
+   },
+   "children": [
+    {
+     "id": "line-drawing",
+     "name": {
+      "en": "Line drawing",
+      "zh": "线描"
+     }
+    },
+    {
+     "id": "tonal-drawing",
+     "name": {
+      "en": "Pencil, charcoal and chalk",
+      "zh": "铅笔、炭笔与粉笔"
+     }
+    },
+    {
+     "id": "technical-drawing",
+     "name": {
+      "en": "Technical and design drawing",
+      "zh": "技术与设计图"
+     }
+    },
+    {
+     "id": "doodle-cartoon",
+     "name": {
+      "en": "Doodles and cartoons",
+      "zh": "涂鸦与漫画速写"
+     }
+    }
+   ]
+  },
+  {
+   "id": "printmaking",
+   "name": {
+    "en": "Printmaking",
+    "zh": "版画与印刷"
+   },
+   "children": [
+    {
+     "id": "relief-print",
+     "name": {
+      "en": "Woodcut and relief",
+      "zh": "木刻与凸版"
+     }
+    },
+    {
+     "id": "intaglio",
+     "name": {
+      "en": "Etching and intaglio",
+      "zh": "铜版与凹版"
+     }
+    },
+    {
+     "id": "japanese-woodblock",
+     "name": {
+      "en": "Japanese woodblock",
+      "zh": "日本木版画"
+     }
+    },
+    {
+     "id": "screen-stencil",
+     "name": {
+      "en": "Screen, stencil and riso",
+      "zh": "丝网、模版与孔版"
+     }
+    },
+    {
+     "id": "print-ephemera",
+     "name": {
+      "en": "Letterpress and printed ephemera",
+      "zh": "活字与印刷小物"
+     }
+    }
+   ]
+  },
+  {
+   "id": "photography",
+   "name": {
+    "en": "Photography",
+    "zh": "摄影"
+   },
+   "children": [
+    {
+     "id": "historical-processes",
+     "name": {
+      "en": "Historical processes",
+      "zh": "古典工艺"
+     }
+    },
+    {
+     "id": "film-analog",
+     "name": {
+      "en": "Film and analogue",
+      "zh": "胶片与模拟"
+     }
+    },
+    {
+     "id": "light-and-genre",
+     "name": {
+      "en": "Light and genre",
+      "zh": "光线与题材"
+     }
+    },
+    {
+     "id": "camera-technique",
+     "name": {
+      "en": "Camera techniques",
+      "zh": "拍摄技法"
+     }
+    },
+    {
+     "id": "scientific-unusual",
+     "name": {
+      "en": "Scientific and unusual",
+      "zh": "科学与特殊影像"
+     }
+    }
+   ]
+  },
+  {
+   "id": "animation-comics-games",
+   "name": {
+    "en": "Animation, comics and games",
+    "zh": "动画、漫画与游戏"
+   },
+   "children": [
+    {
+     "id": "anime-manga",
+     "name": {
+      "en": "Anime and manga",
+      "zh": "日本动漫"
+     }
+    },
+    {
+     "id": "western-comics",
+     "name": {
+      "en": "Comics and webtoons",
+      "zh": "欧美漫画与条漫"
+     }
+    },
+    {
+     "id": "western-animation",
+     "name": {
+      "en": "Cartoons and feature animation",
+      "zh": "卡通与动画长片"
+     }
+    },
+    {
+     "id": "experimental-animation",
+     "name": {
+      "en": "Experimental animation",
+      "zh": "实验动画"
+     }
+    },
+    {
+     "id": "game-art",
+     "name": {
+      "en": "Game art",
+      "zh": "游戏美术"
+     }
+    },
+    {
+     "id": "picture-books",
+     "name": {
+      "en": "Picture books",
+      "zh": "绘本与连环画"
+     }
+    }
+   ]
+  },
+  {
+   "id": "graphic-design",
+   "name": {
+    "en": "Graphic and interface design",
+    "zh": "平面与界面设计"
+   },
+   "children": [
+    {
+     "id": "ornate-to-deco",
+     "name": {
+      "en": "Victorian to Art Deco",
+      "zh": "维多利亚到装饰艺术"
+     }
+    },
+    {
+     "id": "modernist-graphic",
+     "name": {
+      "en": "Modernist graphic design",
+      "zh": "现代主义平面设计"
+     }
+    },
+    {
+     "id": "postmodern-graphic",
+     "name": {
+      "en": "Postmodern and 1990s",
+      "zh": "后现代与九十年代"
+     }
+    },
+    {
+     "id": "interface-styles",
+     "name": {
+      "en": "Interface styles",
+      "zh": "界面风格"
+     }
+    },
+    {
+     "id": "contemporary-graphic",
+     "name": {
+      "en": "Contemporary graphic design",
+      "zh": "当代平面设计"
+     }
+    },
+    {
+     "id": "vernacular-signage",
+     "name": {
+      "en": "Street signs and vehicle art",
+      "zh": "街头招牌与车绘"
+     }
+    },
+    {
+     "id": "regional-retro",
+     "name": {
+      "en": "Regional retro graphics",
+      "zh": "各地复古平面"
+     }
+    }
+   ]
+  },
+  {
+   "id": "architecture-interiors",
+   "name": {
+    "en": "Architecture and interiors",
+    "zh": "建筑与室内"
+   },
+   "children": [
+    {
+     "id": "historic-architecture",
+     "name": {
+      "en": "Historic architecture",
+      "zh": "历史建筑"
+     }
+    },
+    {
+     "id": "modern-architecture",
+     "name": {
+      "en": "Modern architecture",
+      "zh": "现代建筑"
+     }
+    },
+    {
+     "id": "vernacular-architecture",
+     "name": {
+      "en": "Vernacular houses",
+      "zh": "各地民居"
+     }
+    },
+    {
+     "id": "architectural-ornament",
+     "name": {
+      "en": "Tiles, screens and ornament",
+      "zh": "砖瓦、花窗与建筑装饰"
+     }
+    },
+    {
+     "id": "interiors-furniture",
+     "name": {
+      "en": "Interiors and furniture",
+      "zh": "室内与家具"
+     }
+    }
+   ]
+  },
+  {
+   "id": "digital-internet",
+   "name": {
+    "en": "Digital and internet",
+    "zh": "数字与网络"
+   },
+   "children": [
+    {
+     "id": "vector-3d",
+     "name": {
+      "en": "Vector and 3D",
+      "zh": "矢量与三维"
+     }
+    },
+    {
+     "id": "pixel-retro-computing",
+     "name": {
+      "en": "Pixels and retro computing",
+      "zh": "像素与复古电脑"
+     }
+    },
+    {
+     "id": "generative",
+     "name": {
+      "en": "Generative and procedural",
+      "zh": "生成艺术"
+     }
+    },
+    {
+     "id": "internet-aesthetics",
+     "name": {
+      "en": "Internet aesthetics",
+      "zh": "网络美学"
+     }
+    }
+   ]
+  },
+  {
+   "id": "aesthetics-subcultures",
+   "name": {
+    "en": "Aesthetics and subcultures",
+    "zh": "流行美学与亚文化"
+   },
+   "children": [
+    {
+     "id": "punk-futures",
+     "name": {
+      "en": "Punks and futures",
+      "zh": "朋克与未来"
+     }
+    },
+    {
+     "id": "dark-gothic",
+     "name": {
+      "en": "Dark, gothic and horror",
+      "zh": "暗黑、哥特与恐怖"
+     }
+    },
+    {
+     "id": "cores-cozy",
+     "name": {
+      "en": "Cores and cozy aesthetics",
+      "zh": "核系与田园"
+     }
+    },
+    {
+     "id": "pop-youth",
+     "name": {
+      "en": "Pop and youth trends",
+      "zh": "流行与青年潮流"
+     }
+    },
+    {
+     "id": "settings-moods",
+     "name": {
+      "en": "Settings and moods",
+      "zh": "场景与氛围"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crafts-folk",
+   "name": {
+    "en": "Crafts and folk art",
+    "zh": "工艺与民间艺术"
+   },
+   "children": [
+    {
+     "id": "embroidery-lace",
+     "name": {
+      "en": "Embroidery, quilting and lace",
+      "zh": "刺绣、拼布与蕾丝"
+     }
+    },
+    {
+     "id": "knitting-fibre",
+     "name": {
+      "en": "Knitting, crochet and fibre",
+      "zh": "针织、钩编与纤维"
+     }
+    },
+    {
+     "id": "weaving-carpets",
+     "name": {
+      "en": "Weaving and carpets",
+      "zh": "织造与地毯"
+     }
+    },
+    {
+     "id": "dyed-printed-cloth",
+     "name": {
+      "en": "Dyed and printed cloth",
+      "zh": "染织与印花布"
+     }
+    },
+    {
+     "id": "ceramics-glass",
+     "name": {
+      "en": "Ceramics and glass",
+      "zh": "陶瓷与玻璃"
+     }
+    },
+    {
+     "id": "wood-metal-lacquer",
+     "name": {
+      "en": "Wood, metal and lacquer",
+      "zh": "木、金属与漆"
+     }
+    },
+    {
+     "id": "paper-craft",
+     "name": {
+      "en": "Paper craft and collage",
+      "zh": "纸艺与拼贴"
+     }
+    },
+    {
+     "id": "folk-painting",
+     "name": {
+      "en": "Folk painting and miniatures",
+      "zh": "民间绘画与细密画"
+     }
+    },
+    {
+     "id": "ornament-patterns",
+     "name": {
+      "en": "Folk ornament and patterns",
+      "zh": "民间纹样"
+     }
+    },
+    {
+     "id": "beads-baskets-stone",
+     "name": {
+      "en": "Beads, baskets and stone",
+      "zh": "珠饰、编筐与石雕"
+     }
+    },
+    {
+     "id": "toys-play",
+     "name": {
+      "en": "Toys and play",
+      "zh": "玩具与手作"
+     }
+    }
+   ]
+  },
+  {
+   "id": "literature-mood",
+   "name": {
+    "en": "Literature and mood",
+    "zh": "文学与意境"
+   },
+   "children": [
+    {
+     "id": "chinese-literature",
+     "name": {
+      "en": "Chinese literature",
+      "zh": "中国文学"
+     }
+    },
+    {
+     "id": "japanese-korean-literature",
+     "name": {
+      "en": "Japanese and Korean literature",
+      "zh": "日韩文学"
+     }
+    },
+    {
+     "id": "classical-european",
+     "name": {
+      "en": "Epic, romance and Enlightenment",
+      "zh": "史诗、传奇与启蒙"
+     }
+    },
+    {
+     "id": "nineteenth-century",
+     "name": {
+      "en": "Nineteenth-century movements",
+      "zh": "十九世纪文学流派"
+     }
+    },
+    {
+     "id": "modern-literature",
+     "name": {
+      "en": "Modern and postmodern",
+      "zh": "现代与后现代"
+     }
+    },
+    {
+     "id": "genre-fiction",
+     "name": {
+      "en": "Genre fiction",
+      "zh": "类型小说"
+     }
+    },
+    {
+     "id": "world-oral-poetic",
+     "name": {
+      "en": "Oral epics and world poetry",
+      "zh": "口传史诗与世界诗歌"
+     }
+    }
+   ]
+  },
+  {
+   "id": "professions",
+   "name": {
+    "en": "Professions",
+    "zh": "行业"
+   },
+   "children": [
+    {
+     "id": "finance-law-business",
+     "name": {
+      "en": "Finance, law and business",
+      "zh": "金融、法律与商务"
+     }
+    },
+    {
+     "id": "health-care",
+     "name": {
+      "en": "Health and care",
+      "zh": "医疗与健康"
+     }
+    },
+    {
+     "id": "tech-industry",
+     "name": {
+      "en": "Technology and industry",
+      "zh": "科技与工业"
+     }
+    },
+    {
+     "id": "food-drink",
+     "name": {
+      "en": "Food and drink",
+      "zh": "餐饮"
+     }
+    },
+    {
+     "id": "retail-fashion-beauty",
+     "name": {
+      "en": "Retail, fashion and beauty",
+      "zh": "零售、时尚与美容"
+     }
+    },
+    {
+     "id": "education-culture-media",
+     "name": {
+      "en": "Education, culture and media",
+      "zh": "教育、文化与媒体"
+     }
+    },
+    {
+     "id": "creative-services",
+     "name": {
+      "en": "Creative services",
+      "zh": "创意服务"
+     }
+    },
+    {
+     "id": "home-public-services",
+     "name": {
+      "en": "Home, property and public services",
+      "zh": "家居、物业与公共服务"
+     }
+    },
+    {
+     "id": "leisure-travel-events",
+     "name": {
+      "en": "Leisure, travel and events",
+      "zh": "休闲、旅行与活动"
+     }
+    }
+   ]
+  }
+ ],
+ "eras": [
+  {
+   "id": "prehistoric-ancient",
+   "name": {
+    "en": "Prehistoric and ancient",
+    "zh": "史前与古代"
+   }
+  },
+  {
+   "id": "medieval",
+   "name": {
+    "en": "Medieval",
+    "zh": "中世纪"
+   }
+  },
+  {
+   "id": "1400s-1700s",
+   "name": {
+    "en": "1400s–1700s",
+    "zh": "15至18世纪"
+   }
+  },
+  {
+   "id": "1800s",
+   "name": {
+    "en": "1800s",
+    "zh": "19世纪"
+   }
+  },
+  {
+   "id": "1900s-1910s",
+   "name": {
+    "en": "1900s–1910s",
+    "zh": "20世纪初"
+   }
+  },
+  {
+   "id": "1920s-1930s",
+   "name": {
+    "en": "1920s–1930s",
+    "zh": "20至30年代"
+   }
+  },
+  {
+   "id": "1940s-1950s",
+   "name": {
+    "en": "1940s–1950s",
+    "zh": "40至50年代"
+   }
+  },
+  {
+   "id": "1960s-1970s",
+   "name": {
+    "en": "1960s–1970s",
+    "zh": "60至70年代"
+   }
+  },
+  {
+   "id": "1980s",
+   "name": {
+    "en": "1980s",
+    "zh": "80年代"
+   }
+  },
+  {
+   "id": "1990s",
+   "name": {
+    "en": "1990s",
+    "zh": "90年代"
+   }
+  },
+  {
+   "id": "2000s",
+   "name": {
+    "en": "2000s",
+    "zh": "2000年代"
+   }
+  },
+  {
+   "id": "2010s",
+   "name": {
+    "en": "2010s",
+    "zh": "2010年代"
+   }
+  },
+  {
+   "id": "2020s",
+   "name": {
+    "en": "2020s",
+    "zh": "2020年代"
+   }
+  },
+  {
+   "id": "timeless",
+   "name": {
+    "en": "Timeless",
+    "zh": "无特定年代"
+   }
+  }
+ ],
+ "uses": [
+  {
+   "id": "business",
+   "name": {
+    "en": "Business",
+    "zh": "商务"
+   }
+  },
+  {
+   "id": "education",
+   "name": {
+    "en": "Education",
+    "zh": "教育"
+   }
+  },
+  {
+   "id": "children",
+   "name": {
+    "en": "Children",
+    "zh": "儿童"
+   }
+  },
+  {
+   "id": "food-drink",
+   "name": {
+    "en": "Food and drink",
+    "zh": "餐饮"
+   }
+  },
+  {
+   "id": "wedding-celebration",
+   "name": {
+    "en": "Weddings and celebrations",
+    "zh": "婚礼与庆典"
+   }
+  },
+  {
+   "id": "festival-holiday",
+   "name": {
+    "en": "Festivals and holidays",
+    "zh": "节日"
+   }
+  },
+  {
+   "id": "technology",
+   "name": {
+    "en": "Technology",
+    "zh": "科技"
+   }
+  },
+  {
+   "id": "culture-arts",
+   "name": {
+    "en": "Culture and arts",
+    "zh": "文化艺术"
+   }
+  },
+  {
+   "id": "wellness-beauty",
+   "name": {
+    "en": "Wellness and beauty",
+    "zh": "健康与美容"
+   }
+  },
+  {
+   "id": "fashion-retail",
+   "name": {
+    "en": "Fashion and retail",
+    "zh": "时尚与零售"
+   }
+  },
+  {
+   "id": "real-estate-architecture",
+   "name": {
+    "en": "Real estate and architecture",
+    "zh": "地产与建筑"
+   }
+  },
+  {
+   "id": "travel-outdoors",
+   "name": {
+    "en": "Travel and outdoors",
+    "zh": "旅行与户外"
+   }
+  },
+  {
+   "id": "nonprofit-public",
+   "name": {
+    "en": "Nonprofit and public",
+    "zh": "公益与公共"
+   }
+  },
+  {
+   "id": "personal",
+   "name": {
+    "en": "Personal",
+    "zh": "个人"
+   }
+  }
+ ]
+}
