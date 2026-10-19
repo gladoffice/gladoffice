@@ -160,7 +160,7 @@ export default {
   action_design: 'Nowy projekt',
   description_design: 'Plakaty, posty w mediach społecznościowych, kartki i więcej',
   untitled_design: 'Projekt bez tytułu',
-  label_web: 'Web i aplikacje',
+  label_web: 'Witryna i aplikacja',
   action_web: 'Nowa strona internetowa',
   description_web: 'Witryny, strony docelowe i ekrany aplikacji',
   untitled_web: 'Strona internetowa bez tytułu',

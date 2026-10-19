@@ -35,7 +35,7 @@ const tpl = (src: string) => ({
   id: 'poster-asset-test',
   name: 'Asset Test',
   category: 'poster',
-  author: 'Test',
+  author: 'Opus 5.5 xhigh',
   tags: ['a', 'b', 'c'],
   width: 1000,
   height: 1000,

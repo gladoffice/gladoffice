@@ -102,7 +102,7 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the seven categories in the spec order; Web & App opens a website canvas', () => {
+  it('lists the seven categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',

@@ -30,7 +30,7 @@ import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * GladOffice designs (`.glad`, the artboard JSON project the Design, Web & App
+ * GladOffice designs (`.glad`, the artboard JSON project the Design, Website & App
  * and Slides editors save): read, edit with a small op set, validate with
  * the template validator CI runs (packages/templates/scripts/validate-core.mjs)
  * and create from a template or a blank size. The document model, factory, parser

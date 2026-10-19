@@ -235,6 +235,135 @@ test('a template link opens its preview, and Copy link gives it back', async ({
   await expect(page).toHaveURL(/#\/home$/)
 })
 
+/** Copy link writes here instead of the system clipboard, on every engine. */
+async function recordCopies(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          ;(window as unknown as { copied?: string }).copied = text
+        },
+      },
+    })
+  })
+  return () => page.evaluate(() => (window as unknown as { copied?: string }).copied)
+}
+
+test("a template card opens its preview at the template's address, and Back closes it", async ({
+  page,
+}) => {
+  const copied = await recordCopies(page)
+  await page.goto('/')
+  const card = page.locator('.templates-section').getByTestId('template-card').first()
+  await expect(card).toBeVisible({ timeout: 15_000 })
+  // one control: no caption, no preview button of its own
+  await expect(card.getByRole('button')).toHaveCount(0)
+  await expect(card).not.toContainText('Click to edit')
+  const name = (await card.getAttribute('aria-label'))!
+  await expect(
+    page.locator('.templates-section').getByRole('button', { name }).first(),
+  ).toHaveAttribute('aria-haspopup', 'dialog')
+  await card.click()
+  const preview = page.getByRole('dialog', { name })
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole('button', { name: 'Use this template' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates\/[^/?]+$/)
+  const address = page.url()
+  // Copy link gives the preview's own address
+  await preview.getByRole('button', { name: 'Copy link' }).click()
+  await expect(preview.getByRole('button', { name: 'Link copied.' })).toBeVisible()
+  expect(await copied()).toBe(address)
+  await page.goBack()
+  await expect(preview).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$|\/$/)
+  await expect(page.locator('.tab')).toHaveCount(0)
+  // the address opens the same preview again; Escape leaves Home
+  await page.goto(address)
+  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await page.keyboard.press('Escape')
+  await expect(preview).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$/)
+})
+
+test("a gallery card's preview returns to the gallery on Back", async ({ page }) => {
+  const copied = await recordCopies(page)
+  await page.goto('/#/templates?category=poster')
+  const gallery = page.locator('#template-gallery')
+  await expect(gallery).toBeVisible({ timeout: 15_000 })
+  const search = gallery.getByPlaceholder('Search by name, tag or style')
+  await search.fill('poster')
+  await expect(gallery.getByTestId('template-count')).not.toHaveText('Searching…', {
+    timeout: 60_000,
+  })
+  const card = gallery.getByTestId('template-card').first()
+  const name = (await card.getAttribute('aria-label'))!
+  await card.click()
+  const preview = gallery.getByRole('dialog', { name })
+  await expect(preview).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates\/[^/?]+$/)
+  await preview.getByRole('button', { name: 'Copy link' }).click()
+  expect(await copied()).toBe(page.url())
+  await page.goBack()
+  await expect(preview).toBeHidden()
+  await expect(gallery).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await expect(search).toHaveValue('poster')
+  // the close button returns there too, by the same history entry
+  await card.click()
+  await expect(preview).toBeVisible()
+  await preview.getByRole('button', { name: 'Close' }).click()
+  await expect(preview).toBeHidden()
+  await expect(gallery).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  // the link opened the gallery: closing it leaves Home
+  await gallery.getByRole('button', { name: 'Close' }).first().click()
+  await expect(gallery).toBeHidden()
+  await expect(page).toHaveURL(/#\/home$/)
+})
+
+test("Use this template in a card's preview opens the design", async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('.templates-section').getByTestId('template-card').first()
+  await expect(card).toBeVisible({ timeout: 15_000 })
+  const entries = () => page.evaluate(() => history.length)
+  const home = await entries()
+  await card.click()
+  await expect(page.locator('.tab')).toHaveCount(0)
+  await page.locator('.template-preview').getByRole('button', { name: 'Use this template' }).click()
+  await expect(page.locator('.template-preview')).toHaveCount(0)
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
+  await expect(page).not.toHaveURL(/#\/templates/)
+  // history is [..., Home, the design]: the preview's entry became the design's
+  expect(await entries()).toBe(home + 1)
+  await page.goBack()
+  await expect(page).toHaveURL(/#\/home$|\/$/)
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(0)
+  await expect(page.locator('.template-preview')).toHaveCount(0)
+
+  // from the gallery: one Back reaches the gallery on its category, a second leaves it
+  await page.goto('/')
+  const gallery = page.locator('#template-gallery')
+  await page.getByRole('button', { name: /See all/ }).click()
+  await expect(gallery).toBeVisible()
+  await gallery.getByRole('button', { name: 'Poster', exact: true }).first().click()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await gallery.getByTestId('template-card').first().click()
+  await gallery
+    .locator('.template-preview')
+    .getByRole('button', { name: 'Use this template' })
+    .click()
+  await expect(gallery).toBeHidden()
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
+  await page.goBack()
+  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await expect(gallery).toBeVisible()
+  await expect(page.locator('.template-preview')).toHaveCount(0)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(gallery).toBeHidden()
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(0)
+})
+
 test('a recent file can be starred, sorted by name and removed on its own', async ({
   page,
 }, testInfo) => {

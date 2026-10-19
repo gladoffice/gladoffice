@@ -340,7 +340,6 @@ export default {
   'Made with {author}': 'Gemaakt met {author}',
   'Long page': 'Lange pagina',
   'Opening…': 'Openen…',
-  'Click to edit': 'Klik om te bewerken',
   Categories: 'Categorieën',
   'All templates': 'Alle sjablonen',
   'Search by name, tag or style': 'Zoeken op naam, tag of stijl',

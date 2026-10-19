@@ -201,17 +201,31 @@ function broadest(concepts: string[]): string[] {
   })
 }
 
+/** one query position: its query and every concept its words stand for */
+interface Slot {
+  query: Query
+  concepts: string[]
+}
+
 /** one query position: the typed text OR any concept it stands for */
-function slot(text: string, concepts: string[]): Query {
+function slot(text: string, concepts: string[]): Slot {
   const alts = [text, ...broadest(concepts).filter((c) => c !== text)]
   // each alternative is its own AND node: a string's terms are combined with the
   // enclosing operator, and CJK text tokenizes into many unigrams/bigrams
-  return { combineWith: 'OR', queries: alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })) }
+  return {
+    query: {
+      combineWith: 'OR',
+      queries: alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })),
+    },
+    // all of them, also those broadest() leaves out of the query: a word for watercolor
+    // names the style "transparent watercolor" too
+    concepts: [text, ...concepts],
+  }
 }
 
 /** unspaced CJK: greedy longest dictionary words, leftovers kept as plain text */
-function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
-  const out: Query[] = []
+function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
+  const out: Slot[] = []
   let pending = ''
   for (let i = 0; i < seg.length;) {
     let hit = 0
@@ -241,9 +255,9 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
  * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name picked
  * in the style menu ("Журнальное фото при свете дня") is matched as one phrase.
  */
-function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Query[] {
+function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Slot[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
-  const slots: Query[] = []
+  const slots: Slot[] = []
   for (let i = 0; i < segs.length;) {
     let matched = 0
     let concepts: string[] = []
@@ -319,14 +333,18 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
-  /** a query part that names a category, in its own word or a synonym (see slot()) */
-  const namesCategory = (part: Query) =>
-    typeof part !== 'string' &&
-    part.queries.some(
-      (alt) =>
-        typeof alt !== 'string' &&
-        alt.queries.some((term) => typeof term === 'string' && categories.has(term)),
-    )
+  // the styles the indexed templates have, by their English names: the lexicon's concepts
+  // for them. A style no template has (the profession styles "Weddings", "Cafe") is no
+  // condition: its words stay subject words
+  const styles = new Set(
+    Object.values(resources?.extras ?? {}).flatMap((e) => (e.s ?? []).map((n) => n.toLowerCase())),
+  )
+  const namesStyle = (part: Slot) => part.concepts.some((c) => styles.has(c))
+  const namesCategory = (part: Slot) => part.concepts.some((c) => categories.has(c))
+  const ids = (parts: Slot[]) =>
+    mini
+      .search({ combineWith: 'AND', queries: parts.map((p) => p.query) } as never)
+      .map((r) => r.id as string)
 
   return {
     extend: (lexicon) => {
@@ -349,24 +367,29 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
       if (!rev) return mini.search(q).map((r) => r.id as string)
       const slots = expandQuery(q, rev, maxWords)
       // every part must match; if that leaves nothing, accept results missing any one part
-      // (one typo or unknown word) — never results matching just one word of a long query
-      const hits = mini.search({ combineWith: 'AND', queries: slots } as never)
-      if (hits.length || slots.length < 2) return hits.map((r) => r.id as string)
+      // (one typo or unknown word) — never results matching just one word of a long query,
+      // unless that word is the query's style
+      const hits = ids(slots)
+      if (hits.length || slots.length < 2) return hits
       // the results missing each word take turns, those keeping a named category first,
-      // so neither the category nor the subject disappears from the top of the list
+      // so neither the category nor the subject disappears from the top of the list. A
+      // style word is never the one missing: results in another style would look like matches
+      const isStyle = slots.map(namesStyle)
       const groups = slots
-        .map((part, skip) => ({
-          kept: namesCategory(part) ? 0 : 1,
-          ids: mini
-            .search({ combineWith: 'AND', queries: slots.filter((_, k) => k !== skip) } as never)
-            .map((r) => r.id as string),
-        }))
+        .flatMap((part, skip) =>
+          isStyle[skip]
+            ? []
+            : [{ kept: namesCategory(part) ? 0 : 1, ids: ids(slots.filter((_, k) => k !== skip)) }],
+        )
         .filter((g) => g.ids.length)
         .sort((a, b) => b.kept - a.kept)
       const out = new Set<string>()
       for (let i = 0; groups.some((g) => i < g.ids.length); i++)
         for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
-      return [...out]
+      if (out.size) return [...out]
+      // nothing keeps the style words and all but one other word: the style words alone
+      const style = slots.filter((_, k) => isStyle[k])
+      return style.length && style.length < slots.length ? ids(style) : []
     },
   }
 }

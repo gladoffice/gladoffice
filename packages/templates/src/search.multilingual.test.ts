@@ -126,6 +126,15 @@ describe('search in any language (real catalog)', () => {
   })
 })
 
+describe('the results missing one word (real catalog)', () => {
+  it('keep the style word', () => {
+    // no template is a watercolor wedding invitation: every result is still in watercolor
+    const hits = top('蓝色水彩婚礼邀请', 50)
+    expect(hits.length).toBeGreaterThan(0)
+    for (const m of hits) expect(m.styles, m.id).toContain('watercolor')
+  })
+})
+
 describe('styles (real catalog)', () => {
   const names = (lang: string): Record<string, string> =>
     JSON.parse(readFileSync(new URL(`./search/styles.${lang}.json`, import.meta.url), 'utf8'))

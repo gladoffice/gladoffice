@@ -99,7 +99,7 @@ Sheets acceptance (`e2e/web/narrow-sheets-dialogs.spec.ts`):
 - `Sheets phone page setup print and exports retain real workbook content`
 - `Sheets phone full workbook prompt can be cancelled before loading and filtering`
 
-Slides, Design and Web & App share artboard dialogs. The custom-show editor keeps
+Slides, Design and Website & App share artboard dialogs. The custom-show editor keeps
 its source, actions and ordered slide list reachable on phones. Chart data scrolls within its
 own grid; modal headings and footers remain reachable. Resize, export, print,
 template controls and layout pickers keep every option, including New slide with

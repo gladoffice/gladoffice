@@ -164,7 +164,7 @@ export default {
   action_design: 'Nouveau design',
   description_design: 'Affiches, publications pour les réseaux sociaux, cartes et plus encore',
   untitled_design: 'Design sans titre',
-  label_web: 'Web et app',
+  label_web: 'Site web et application',
   action_web: 'Nouveau site web',
   description_web: 'Sites web, pages d’atterrissage et écrans d’application',
   untitled_web: 'Site web sans titre',

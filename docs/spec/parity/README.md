@@ -68,4 +68,4 @@ persistent-storage request, and design exports going through the shell's platfor
 
 The Markdown and HTML editors' features came back as planned: WYSIWYG Markdown in Docs
 (opening and saving `.md`), math and diagrams in the Code & Text preview, Export to Word and
-Print in the Code & Text File menu, visual web pages in Web & App, and AI in the shared dock.
+Print in the Code & Text File menu, visual web pages in Website & App, and AI in the shared dock.

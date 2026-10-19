@@ -85,7 +85,7 @@
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
 
-  // Web & App: the user's AI provider rebuilds the design as semantic, responsive code
+  // Website & App: the user's AI provider rebuilds the design as semantic, responsive code
   let generating = $state(false)
   const generateCode = async () => {
     if (!config.askAi || !config.onOpenCode || generating) return

@@ -14,13 +14,13 @@ Both use the same operation catalogs, so anything one can do the other can do.
 
 ## Operation catalogs (one source of truth)
 
-| Format                    | Catalog                                                                                         | Lives in                                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| DOCX                      | Block and inline edit ops, comments, revisions, page setup, header/footer, tables, fields       | `packages/docs-core` (`ai/`, `editor/`), shared by the Docs UI and the CLI without React (phase 6a). |
-| XLSX                      | Workbook DSL: cells, formats, charts, tables, filters, validation, …                            | `packages/xlsx-gateway`                                                                              |
-| PPTX                      | Slide ops and page specs                                                                        | `packages/pptx-ops`, `packages/pipelines`                                                            |
-| Design, Web & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
-| Text                      | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
+| Format                        | Catalog                                                                                         | Lives in                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| DOCX                          | Block and inline edit ops, comments, revisions, page setup, header/footer, tables, fields       | `packages/docs-core` (`ai/`, `editor/`), shared by the Docs UI and the CLI without React (phase 6a). |
+| XLSX                          | Workbook DSL: cells, formats, charts, tables, filters, validation, …                            | `packages/xlsx-gateway`                                                                              |
+| PPTX                          | Slide ops and page specs                                                                        | `packages/pptx-ops`, `packages/pipelines`                                                            |
+| Design, Website & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
+| Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
 
 Every op has a JSON schema and a short description. Tools advertise op names and short
 descriptions; the fields of each op group are read on demand with a `guide` tool, in
@@ -132,7 +132,7 @@ panel language, never as host text`.
     the template schema in `packages/templates`.
   - The result is validated with the same validator CI uses.
   - Images are placeholders unless the user supplies them.
-- **Web & App.** "Generate semantic code" sends the design's structured description and
+- **Website & App.** "Generate semantic code" sends the design's structured description and
   a rendered PNG. It returns HTML and CSS, which open in Code & Text.
 - **Prompt caching.** Requests keep a stable prefix and mark it for caching
   (`requests mark a stable prefix for caching`):

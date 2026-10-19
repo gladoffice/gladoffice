@@ -2,7 +2,7 @@
   "name": "@gladoffice/artboard",
   "version": "0.1.0",
   "private": true,
-  "description": "The design editor (Design, Web & App, Slides) and its template gallery components",
+  "description": "The design editor (Design, Website & App, Slides) and its template gallery components",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {

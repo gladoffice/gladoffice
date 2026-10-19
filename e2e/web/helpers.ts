@@ -77,6 +77,19 @@ export async function openFile(page: Page, path: string): Promise<void> {
   await (await chooser).setFiles(path)
 }
 
+/**
+ * Opens a template card's preview, then Use this template (docs/spec/shell.md,
+ * Home › Templates › Cards): the way a template becomes a new design.
+ */
+export async function useTemplate(card: Locator, options: { timeout?: number } = {}) {
+  await card.click(options)
+  await card
+    .page()
+    .locator('.template-preview')
+    .getByRole('button', { name: 'Use this template' })
+    .click(options)
+}
+
 export type IslandKind = Exclude<Kind, 'code'>
 export async function editor(page: Page, kind: 'code'): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>

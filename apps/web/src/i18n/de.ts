@@ -164,7 +164,7 @@ export default {
   action_design: 'Neues Design',
   description_design: 'Poster, Social-Media-Beiträge, Karten und mehr',
   untitled_design: 'Unbenanntes Design',
-  label_web: 'Web & App',
+  label_web: 'Website & App',
   action_web: 'Neue Website',
   description_web: 'Websites, Landingpages und App-Screens',
   untitled_web: 'Unbenannte Website',

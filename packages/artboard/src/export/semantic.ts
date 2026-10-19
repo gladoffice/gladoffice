@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// "Generate semantic code" for Web & App designs: the design's structured
+// "Generate semantic code" for Website & App designs: the design's structured
 // description (the HTML export's README) and a render of its first page go to the
 // user's own AI provider, which answers with one responsive, semantic HTML file.
 import type { ArtboardDocument, DocKind } from '../types'

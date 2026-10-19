@@ -19,8 +19,6 @@ const template: Template = {
 }
 const meta = template as TemplateMeta
 
-vi.mock('./TemplatePreview.svelte', async () => await import('./test/PreviewStub.svelte'))
-
 beforeAll(() => {
   // jsdom has no IntersectionObserver / ResizeObserver
   globalThis.IntersectionObserver = class {
@@ -44,10 +42,9 @@ function renderCard() {
     loadCategory: async () => [meta],
     load: vi.fn(async () => template),
   }
-  let release = () => {}
-  const onOpen = vi.fn(() => new Promise<void>((r) => (release = r)))
-  render(TemplateCard, { meta, library, onOpen })
-  return { onOpen, library, release: () => release() }
+  const onPreview = vi.fn()
+  render(TemplateCard, { meta, library, onPreview })
+  return { onPreview, library }
 }
 
 describe('TemplateCard', () => {
@@ -61,7 +58,7 @@ describe('TemplateCard', () => {
       const { container, unmount } = render(TemplateCard, {
         meta: { ...meta, id: `${width}x${height}`, width, height },
         library,
-        onOpen: vi.fn(),
+        onPreview: vi.fn(),
         height: 160,
       })
       const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
@@ -75,36 +72,24 @@ describe('TemplateCard', () => {
     expect(box(1500, 300)).toEqual(['160px', '2.2'])
   })
 
-  it('asks the host to open the template when the card is clicked', async () => {
-    const { onOpen } = renderCard()
-    await fireEvent.click(screen.getByTestId('template-card'))
-    expect(onOpen).toHaveBeenCalledWith(meta)
+  it('a card asks the host to preview the template when clicked', async () => {
+    const { onPreview, library } = renderCard()
+    const card = screen.getByRole('button', { name: 'T' })
+    expect(card.getAttribute('aria-haspopup')).toBe('dialog')
+    await fireEvent.click(card)
+    expect(onPreview).toHaveBeenCalledWith(meta)
+    // the preview loads the template itself; the card has no caption or button of its own
+    expect(library.load).not.toHaveBeenCalled()
+    expect(screen.queryByText('Click to edit')).toBeNull()
+    expect(card.querySelector('button')).toBeNull()
   })
 
-  it('opens from the keyboard', async () => {
-    const { onOpen } = renderCard()
-    await fireEvent.keyDown(screen.getByTestId('template-card'), { key: 'Enter' })
-    expect(onOpen).toHaveBeenCalledTimes(1)
-  })
-
-  it('previews without opening', async () => {
-    const { onOpen, library } = renderCard()
-    await fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
-    expect(screen.getByText('PREVIEW-DIALOG')).toBeTruthy()
-    expect(onOpen).not.toHaveBeenCalled()
-    await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-t'))
-  })
-
-  it('opens once on a double click, and again after the host is done', async () => {
-    const { onOpen, release } = renderCard()
+  it('previews from the keyboard', async () => {
+    const { onPreview } = renderCard()
     const card = screen.getByTestId('template-card')
-    await fireEvent.click(card)
-    await fireEvent.click(card)
-    expect(onOpen).toHaveBeenCalledTimes(1)
-    release()
-    await waitFor(() => expect(screen.getByText('Click to edit')).toBeTruthy())
-    await fireEvent.click(card)
-    expect(onOpen).toHaveBeenCalledTimes(2)
+    await fireEvent.keyDown(card, { key: 'Enter' })
+    await fireEvent.keyDown(card, { key: ' ' })
+    expect(onPreview).toHaveBeenCalledTimes(2)
   })
 
   it('translated thumbnails: loads the template in the UI language, and again after a switch', async () => {
@@ -116,9 +101,17 @@ describe('TemplateCard', () => {
       load,
     }
     await setLang('fr')
+    // the card is near the screen: it draws page 1
+    const far = globalThis.IntersectionObserver
+    globalThis.IntersectionObserver = class {
+      constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        this.report([{ isIntersecting: true }])
+      }
+      disconnect() {}
+    } as never
     try {
-      render(TemplateCard, { meta: translated, library, onOpen: vi.fn() })
-      await fireEvent.click(screen.getByRole('button', { name: 'Aperçu' }))
+      render(TemplateCard, { meta: translated, library, onPreview: vi.fn() })
       await waitFor(() => expect(load).toHaveBeenCalledWith('poster-tr', 'fr'))
       await setLang('zh')
       await waitFor(() => expect(load).toHaveBeenCalledWith('poster-tr', 'zh'))
@@ -126,6 +119,7 @@ describe('TemplateCard', () => {
       await setLang('de')
       await waitFor(() => expect(load).toHaveBeenLastCalledWith('poster-tr'))
     } finally {
+      globalThis.IntersectionObserver = far
       await setLang('en')
     }
   })

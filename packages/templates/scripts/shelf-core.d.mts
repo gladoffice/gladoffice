@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+// Types for shelf-core.mjs (plain JavaScript, run by Node and bundled by the shell).
+
+export const SHELF_CATEGORIES: string[]
+export const SHELF_POOL: number
+export const SHELF_LANGS: string[]
+
+interface PoolMeta {
+  id: string
+  lang?: string
+  images?: number
+  photos?: number
+}
+
+export function shelfPool<T extends PoolMeta>(
+  index: T[],
+  locale: string,
+  size: number,
+  curated?: string[],
+): T[]
