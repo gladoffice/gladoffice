@@ -203,6 +203,16 @@ describe('.glad text runs', () => {
     expect(h.path).toBeUndefined()
   })
 
+  it('a .glad file keeps a known mask and drops an unknown one', () => {
+    const doc = createDocument({ name: 'masks', width: 100, height: 100 })
+    const known = { ...createImage({ src: '' }), mask: 'blob-1' }
+    const unknown = { ...createImage({ src: '' }), mask: 'url(evil)' }
+    doc.pages[0].elements.push(known, unknown)
+    const [k, u] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ImageElement[]
+    expect(k.mask).toBe('blob-1')
+    expect(u.mask).toBeUndefined()
+  })
+
   it('a pattern fill and a bevel survive save; malformed ones are dropped', () => {
     const doc = createDocument({ name: 'fills', width: 100, height: 100 })
     const good = createShape({

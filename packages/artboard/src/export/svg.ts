@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { strToU8, zipSync } from 'fflate'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { cropGeometry } from '../utils/crop'
@@ -37,6 +38,8 @@ import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 import { connectorSvg } from '../utils/connectors'
+import { scalePath } from '../utils/pathCommands'
+import { maskOutline } from '../utils/mask'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -73,41 +76,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c])
 
 // ───────────────────────────────────────────── paths
 
-const ARITY: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 }
-
-/** scale an SVG path by (sx, sy); arcs scale their radii and keep rotation and flags */
-export function scalePath(d: string, sx: number, sy: number): string {
-  const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
-  let out = ''
-  let cmd = ''
-  let args: number[] = []
-  const flush = () => {
-    const lower = cmd.toLowerCase()
-    const k = ARITY[lower] ?? 0
-    const parts: string[] = []
-    for (let i = 0; i < args.length; i++) {
-      const j = k ? i % k : 0
-      let v = args[i]
-      if (lower === 'h') v *= sx
-      else if (lower === 'v') v *= sy
-      else if (lower === 'a') {
-        if (j === 0 || j === 5) v *= sx
-        else if (j === 1 || j === 6) v *= sy
-      } else v *= j % 2 === 0 ? sx : sy
-      parts.push(n(v))
-    }
-    out += cmd + parts.join(' ')
-  }
-  for (const t of tokens) {
-    if (/^[a-zA-Z]$/.test(t)) {
-      if (cmd) flush()
-      cmd = t
-      args = []
-    } else args.push(parseFloat(t))
-  }
-  if (cmd) flush()
-  return out
-}
+export { scalePath } from '../utils/pathCommands'
 
 // ───────────────────────────────────────────── page
 
@@ -325,8 +294,12 @@ function filterCss(el: ImageElement): string {
 
 function imageSvg(el: ImageElement, defs: Defs): string {
   const clip = defs.id()
-  const shape =
-    el.radius === 'circle'
+  // a picture cut to a shape (utils/mask.ts) clips to its outline, else to its radius
+  const outline = maskOutline(el)
+  const rule = outline?.fillRule ? ` fill-rule="${outline.fillRule}"` : ''
+  const shape = outline
+    ? `<path d="${outline.d}"${rule}/>`
+    : el.radius === 'circle'
       ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n(el.width / 2)}" ry="${n(el.height / 2)}"/>`
       : `<rect width="${n(el.width)}" height="${n(el.height)}"${el.radius ? ` rx="${n(el.radius)}"` : ''}/>`
   defs.add(`<clipPath id="${clip}">${shape}</clipPath>`)
@@ -351,7 +324,10 @@ function imageSvg(el: ImageElement, defs: Defs): string {
     body = `<g${flip(el)}><image href="${esc(el.src)}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
   let border = ''
-  if (el.borderWidth && el.borderColor) {
+  if (el.borderWidth && el.borderColor && outline) {
+    // along the shape, inside it: a stroke twice the border's width, clipped
+    body += `<path d="${outline.d}"${rule} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(el.borderWidth * 2)}" stroke-linejoin="round"/>`
+  } else if (el.borderWidth && el.borderColor) {
     const b = el.borderWidth
     border =
       el.radius === 'circle'
