@@ -44,6 +44,19 @@ function handmadePoster(): { width: number; height: number; pages: Page[] } {
 }
 
 describe('keeping content in designs, websites and apps', () => {
+  it('a design keeps its animations and picture zoom in a design template', () => {
+    const source = handmadePoster()
+    const [title, , photo] = source.pages[0]!.elements
+    title!.animation = { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 1 }
+    Object.assign(photo!, { cropScale: 2, recolor: { kind: 'grayscale' } })
+    const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })
+    const p = result.pages[0]!
+    expect(textsOf(p)[0]!.animation).toEqual(title!.animation)
+    const frame = p.elements.find((e): e is ImageElement => e.type === 'image' && !!e.src)!
+    expect(frame.src).toBe('data:image/png;base64,AAAA')
+    expect([frame.cropScale, frame.recolor]).toEqual([2, { kind: 'grayscale' }])
+  })
+
   it('a design keeps its content in a design template', () => {
     const source = handmadePoster()
     const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })

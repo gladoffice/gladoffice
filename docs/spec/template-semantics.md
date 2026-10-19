@@ -210,7 +210,8 @@ Website & App share it.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
   then left to right): text with its paragraphs, list levels and inline emphasis (bold,
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
-  focus, tables, charts, media, and collections with their items. Notes, transitions,
+  focus and zoom, tables, charts, media, and collections with their items; each with
+  its own animations, and a picture with its filters and recolour. Notes, transitions,
   comments, hidden state, name and the page id (links and sections) stay with the page.
   On the user's page a text without a role still counts when it has a letter in it (a
   text box added to a design that came from a template), with the role inferred as on a
@@ -249,7 +250,16 @@ Website & App share it.
   becomes `autofit: 'shrink'` with that `fontScale` and `lnSpcReduction`, and the
   canvas's own shrink checks it once when the page is first shown.
 - **Pictures** cover their frame at their focus (the centre of what the original crop
-  showed).
+  showed) and keep their zoom: `cropScale`, the picture's size over the size that just
+  covers its box (a PowerPoint stretch crop counts as the zoom it showed), at least 1 so
+  the picture still covers the new frame. A picture's own filters (brightness, contrast,
+  saturation, blur, greyscale, sepia, hue; `filters` other than neutral) and recolour
+  (`recolor`) come with it; a picture without them takes the frame's.
+- **Animations:** an element's own animations (entrance, emphasis, exit and motion path
+  effects, `animation` and `animations`, with their timing and play order) go to the
+  element that receives its content; content without animations takes the slot's.
+  The `custom` marks of what is carried (Visual styles) come along. Tables, charts and
+  media are kept whole, so theirs stay too.
 - **Nothing is lost:** in a deck, text with no slot goes to the page's notes. Designs,
   websites and apps show no notes, so there it goes to a new page right after the page
   it came from: the template page's background, one text box with the text in reading
@@ -282,7 +292,10 @@ template to one page of a design is one undo step`, `a button keeps its backing 
 its text is filled`, `a tile draws the template with the
 page's own content`, `applying a design template keeps a design's content` (E2E),
   `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
-and pictures`, `a collection takes as many items as the content has`, `text that does
+and pictures`, `a picture keeps its zoom, filters and recolour in its new frame`, `a
+picture shown smaller than its box covers the new frame`, `content keeps its own
+animations; content without them takes the slot's`, `a design keeps its animations and
+picture zoom in a design template`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
 is asked whether to keep it`, `a deck with only empty placeholders takes the template

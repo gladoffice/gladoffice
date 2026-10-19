@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The content of a page (docs/spec/template-semantics.md, Keeping content): its elements
 // with a role, in reading order, without their design: text keeps paragraphs, list levels
-// and inline emphasis; pictures keep their crop focus; tables, charts and media are kept
-// whole; collections keep their items.
+// and inline emphasis; pictures keep their crop focus and zoom, filters and recolour;
+// tables, charts and media are kept whole; collections keep their items. Each keeps its
+// own animations.
 import type { ElementRole, PageRole } from '../roles'
 import { baseStyle, resolveStyle, textParagraphs } from '../text/runs'
 import type {
   CanvasElement,
+  ElementAnimation,
   ElementLink,
   GroupElement,
   ImageElement,
@@ -32,10 +34,18 @@ export interface ContentParagraph {
   runs: ContentRun[]
 }
 
+/** an element's own animations, and the `custom` marks of them */
+export interface Motion {
+  animation?: ElementAnimation
+  animations?: ElementAnimation[]
+  custom?: string[]
+}
+
 export interface ContentText {
   kind: 'text'
   role: ElementRole
   box: Box
+  motion?: Motion
   paragraphs: ContentParagraph[]
   /** plain text, paragraphs joined by \n */
   text: string
@@ -50,6 +60,8 @@ export interface ContentPicture {
   el: ImageElement
   /** the centre of what the picture showed, as fractions of the picture */
   focus: { x: number; y: number }
+  /** its size over the size that just covers its box, at least 1 */
+  zoom: number
 }
 
 /** kept whole: a table, chart, video, icon, QR code or equation */
@@ -64,6 +76,7 @@ export interface ContentCollection {
   kind: 'collection'
   role: 'collection'
   box: Box
+  motion?: Motion
   items: ContentItem[][]
 }
 
@@ -76,6 +89,17 @@ export interface PageContent {
 }
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+
+/** the element's own animations, if it has any */
+export function motionOf(el: CanvasElement): Motion | undefined {
+  if (!el.animation && !el.animations?.length) return undefined
+  const marks = el.custom?.filter((k) => k === 'animation' || k === 'animations')
+  return copy({
+    ...(el.animation ? { animation: el.animation } : {}),
+    ...(el.animations?.length ? { animations: el.animations } : {}),
+    ...(marks?.length ? { custom: marks } : {}),
+  })
+}
 
 function textContent(el: TextElement, role: ElementRole, box: Box): ContentText {
   const base = baseStyle(el)
@@ -94,10 +118,12 @@ function textContent(el: TextElement, role: ElementRole, box: Box): ContentText 
     }),
   }))
   const style = el.listStyle && el.listStyle !== 'none' ? el.listStyle : undefined
+  const motion = motionOf(el)
   return {
     kind: 'text',
     role,
     box,
+    ...(motion ? { motion } : {}),
     paragraphs,
     text: el.text,
     ...(style
@@ -120,6 +146,16 @@ export function pictureFocus(el: ImageElement): { x: number; y: number } {
   return { x: f((el.width / 2 - left) / imgW), y: f((el.height / 2 - top) / imgH) }
 }
 
+/**
+ * How far the picture is zoomed in: its size over the size that just covers its box (a
+ * PowerPoint stretch crop included), at least 1, so it covers any frame it goes to.
+ */
+export function pictureZoom(el: ImageElement): number {
+  const { imgW, imgH } = cropGeometry(el)
+  const zoom = Math.min(imgW / el.width, imgH / el.height)
+  return Number.isFinite(zoom) ? Math.max(1, Math.round(zoom * 1e4) / 1e4) : 1
+}
+
 function item(slot: Slot, page: Box): ContentItem | null {
   const { el, role, box } = slot
   if (slot.items) {
@@ -128,11 +164,25 @@ function item(slot: Slot, page: Box): ContentItem | null {
         .map((s) => item(s, page))
         .filter((i): i is ContentItem => !!i),
     )
-    return { kind: 'collection', role: 'collection', box, items: items.filter((i) => i.length) }
+    const motion = motionOf(el)
+    return {
+      kind: 'collection',
+      role: 'collection',
+      box,
+      ...(motion ? { motion } : {}),
+      items: items.filter((i) => i.length),
+    }
   }
   if (el.type === 'text') return textContent(el, role, box)
   if (el.type === 'image' && role === 'picture' && !el.generated && !el.equation && !el.zoom)
-    return { kind: 'picture', role, box, el: copy(el), focus: pictureFocus(el) }
+    return {
+      kind: 'picture',
+      role,
+      box,
+      el: copy(el),
+      focus: pictureFocus(el),
+      zoom: pictureZoom(el),
+    }
   if (el.type === 'group') return null
   return { kind: 'object', role, box, el: { ...copy(el), x: box.x, y: box.y } }
 }

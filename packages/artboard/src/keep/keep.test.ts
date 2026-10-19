@@ -318,6 +318,97 @@ describe('keeping content', () => {
     expect(result.placed).toBe(0)
   })
 
+  const fade = {
+    effect: 'fade' as const,
+    duration: 500,
+    delay: 0,
+    trigger: 'auto' as const,
+    order: 1,
+  }
+  const spin = {
+    effect: 'spin' as const,
+    duration: 800,
+    delay: 200,
+    trigger: 'click' as const,
+    order: 2,
+  }
+  const zoomIn = {
+    effect: 'zoom' as const,
+    duration: 400,
+    delay: 0,
+    trigger: 'auto' as const,
+    order: 1,
+  }
+  const frameOf = (p: Page) => p.elements.find((e): e is ImageElement => e.type === 'image')!
+
+  it('a picture keeps its zoom, filters and recolour in its new frame', () => {
+    const source = threeSlides()
+    const img = frameOf(source.pages[2]!)
+    // zoomed in 1.5× on the middle of a 2:1 picture, in sepia and greyscale
+    Object.assign(img, {
+      cropScale: 1.5,
+      cropX: 0.5,
+      filters: { ...img.filters, sepia: 40, contrast: 120 },
+      recolor: { kind: 'grayscale' },
+      custom: ['filters', 'recolor', 'radius'],
+    })
+    const tpl = template()
+    // the template's frame has a look of its own, which the picture's replaces
+    frameOf(tpl.pages[2]!).filters.blur = 3
+    const frame = frameOf(keepContent(source, tpl, { measurer }).pages[2]!)
+    expect(frame.cropScale).toBe(1.5)
+    expect([frame.cropX, frame.cropY]).toEqual([0.5, 0.5])
+    expect(frame.filters).toEqual({ ...img.filters })
+    expect(frame.recolor).toEqual({ kind: 'grayscale' })
+    // the marks of what came along; the frame's own corners are the template's
+    expect(frame.custom).toEqual(['filters', 'recolor'])
+
+    // a picture without filters takes the frame's
+    const plain = threeSlides()
+    expect(frameOf(keepContent(plain, tpl, { measurer }).pages[2]!).filters.blur).toBe(3)
+  })
+
+  it('a picture shown smaller than its box covers the new frame', () => {
+    const source = threeSlides()
+    const img = frameOf(source.pages[2]!)
+    // a PowerPoint crop that shows the whole picture inside a wider box
+    Object.assign(img, { stretch: { l: -0.25, t: 0, r: -0.25, b: 0 } })
+    delete img.naturalAspect
+    const frame = frameOf(keepContent(source, template(), { measurer }).pages[2]!)
+    expect(frame.cropScale).toBe(1)
+    expect(frame.stretch).toBeUndefined()
+    // a PowerPoint crop that zooms in on the middle third
+    const zoomed = threeSlides()
+    Object.assign(frameOf(zoomed.pages[2]!), {
+      stretch: { l: 1 / 3, t: 1 / 3, r: 1 / 3, b: 1 / 3 },
+    })
+    const z = frameOf(keepContent(zoomed, template(), { measurer }).pages[2]!)
+    expect(z.cropScale).toBeCloseTo(3)
+  })
+
+  it('content keeps its own animations; content without them takes the slot’s', () => {
+    const source = threeSlides()
+    const [, content, pic] = source.pages
+    const title = content!.elements[0]!
+    Object.assign(title, { animation: fade, animations: [spin], custom: ['animation', 'color'] })
+    frameOf(pic!).animation = { ...fade, order: 3 }
+    const tpl = template()
+    // the template animates its content title and its picture title
+    const [, tplContent, tplPic] = tpl.pages
+    tplContent!.elements[0]!.animation = zoomIn
+    tplPic!.elements[1]!.animation = zoomIn
+    const result = keepContent(source, tpl, { measurer })
+    const t = texts(result.pages[1]!)[0]!
+    expect([t.text, t.animation, t.animations]).toEqual(['Highlights', fade, [spin]])
+    expect(t.custom).toEqual(['animation'])
+    // the body had none, nor had its slot
+    expect(texts(result.pages[1]!)[1]!.animation).toBeUndefined()
+    expect(frameOf(result.pages[2]!).animation).toEqual({ ...fade, order: 3 })
+    // the picture page's title had no animation of its own: the slot's stays
+    const picTitle = texts(result.pages[2]!)[0]!
+    expect([picTitle.text, picTitle.animation]).toEqual(['Our new depot', zoomIn])
+  })
+
   it('a page takes the template page with its own role', () => {
     const tpl = template({ title: 'title', content: 'content', picture: 'closing' })
     // a closing page that holds only a title still takes the closing design

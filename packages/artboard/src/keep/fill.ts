@@ -5,21 +5,25 @@
 // shrinks, and what finds no slot goes to the notes or stays at its own size.
 import type { ElementRole } from '../roles'
 import { paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
-import type {
-  CanvasElement,
-  GroupElement,
-  ImageElement,
-  Page,
-  TextElement,
-  TextParagraph,
+import {
+  NEUTRAL_FILTERS,
+  type CanvasElement,
+  type GroupElement,
+  type ImageElement,
+  type ImageFilters,
+  type Page,
+  type TextElement,
+  type TextParagraph,
 } from '../types'
 import { cloneElement } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
 import { scaleInternals } from '../utils/resize'
 import { scaleTable } from '../utils/table'
 import {
+  motionOf,
   plainText,
   type ContentCollection,
+  type Motion,
   type ContentItem,
   type ContentPicture,
   type ContentText,
@@ -329,11 +333,12 @@ export function coverCrop(
   frame: { width: number; height: number },
   aspect: number,
   focus: { x: number; y: number },
+  zoom = 1,
 ): { cropX: number; cropY: number } {
   if (!aspect || !frame.width || !frame.height) return { cropX: 0.5, cropY: 0.5 }
   const wide = aspect > frame.width / frame.height
-  const imgW = wide ? frame.height * aspect : frame.width
-  const imgH = wide ? frame.height : frame.width / aspect
+  const imgW = (wide ? frame.height * aspect : frame.width) * zoom
+  const imgH = (wide ? frame.height : frame.width / aspect) * zoom
   const axis = (f: number, img: number, box: number) =>
     img - box > 0.5 ? Math.min(1, Math.max(0, (f * img - box / 2) / (img - box))) : 0.5
   return { cropX: axis(focus.x, imgW, frame.width), cropY: axis(focus.y, imgH, frame.height) }
@@ -352,8 +357,35 @@ function fillPicture(el: ImageElement, item: ContentPicture) {
   delete el.stretch
   if (aspect) el.naturalAspect = aspect
   else delete el.naturalAspect
-  el.cropScale = 1
-  Object.assign(el, coverCrop(el, aspect, item.focus))
+  el.cropScale = item.zoom
+  Object.assign(el, coverCrop(el, aspect, item.focus, item.zoom))
+  // the picture's own look comes with it; without one it takes the frame's
+  const own: Partial<Pick<ImageElement, 'filters' | 'recolor'>> = {}
+  if (src.filters && !neutral(src.filters)) own.filters = src.filters
+  if (src.recolor) own.recolor = src.recolor
+  carry(el, own, src.custom)
+  takeMotion(el, motionOf(src))
+}
+
+const neutral = (f: ImageFilters) =>
+  (Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]).every((k) => f[k] === NEUTRAL_FILTERS[k])
+
+/** set what the content brings on the element that receives it, with the custom marks of it */
+function carry(el: CanvasElement, own: object, marks: string[] | undefined) {
+  const keys = Object.keys(own)
+  if (!keys.length) return
+  Object.assign(el, JSON.parse(JSON.stringify(own)))
+  const custom = new Set([...(el.custom ?? []), ...(marks ?? []).filter((k) => keys.includes(k))])
+  if (custom.size) el.custom = [...custom]
+}
+
+/** the content's own animations replace the slot's; content without any takes the slot's */
+function takeMotion(el: CanvasElement, motion: Motion | undefined) {
+  if (!motion) return
+  delete el.animation
+  delete el.animations
+  const { custom, ...effects } = motion
+  carry(el, effects, custom)
 }
 
 /** a table, chart or video in a slot's box */
@@ -479,10 +511,14 @@ function fillLevel(
   for (const [item, slot] of pairs) {
     if (item.kind === 'text' && slot.el.type === 'text') {
       fillText(slot.el, item)
+      takeMotion(slot.el, item.motion)
       texts.push({ el: slot.el, list: slot.list })
     } else if (item.kind === 'picture' && slot.el.type === 'image') fillPicture(slot.el, item)
     else if (item.kind === 'object') fillObject(slot, item.el)
-    else if (item.kind === 'collection') fillCollection(slot, item, ctx)
+    else if (item.kind === 'collection') {
+      fillCollection(slot, item, ctx)
+      takeMotion(slot.el, item.motion)
+    }
   }
   const used = new Set(pairs.map(([, s]) => s))
   for (const slot of slots) {
