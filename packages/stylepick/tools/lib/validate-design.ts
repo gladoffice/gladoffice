@@ -9,7 +9,11 @@ import { iso31661 } from 'iso-3166'
 import { readJson } from './data'
 import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
+import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
+
+/** Languages every category, era and use name must have. */
+const TAXONOMY_LANGS = ['en', 'zh']
 
 export interface Issue {
   level: 'error' | 'warn'
@@ -279,6 +283,15 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     [...poleOfTag.keys()],
     err,
   )
+  // The category tree, facets and uses, once data/taxonomy.json exists (stylepick step 1).
+  if (existsSync(join(root, 'data/taxonomy.json')))
+    issues.push(
+      ...checkTaxonomy(
+        readJson<Taxonomy>('data/taxonomy.json', root),
+        styles as TaxonomyStyle[],
+        TAXONOMY_LANGS,
+      ),
+    )
   return issues
 }
 
