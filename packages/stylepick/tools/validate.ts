@@ -4,7 +4,8 @@ import { ROOT } from './lib/data'
 import { validateDesign } from './lib/validate-design'
 
 const issues = validateDesign(ROOT)
-for (const i of issues) console.log(`${i.level === 'error' ? 'ERROR' : 'warn '} ${i.where}: ${i.message}`)
+for (const i of issues)
+  console.log(`${i.level === 'error' ? 'ERROR' : 'warn '} ${i.where}: ${i.message}`)
 const errors = issues.filter((i) => i.level === 'error').length
 console.log(`${errors} errors, ${issues.length - errors} warnings`)
 process.exit(errors ? 1 : 0)

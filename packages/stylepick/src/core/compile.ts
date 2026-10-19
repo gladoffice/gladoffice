@@ -317,7 +317,7 @@ export function compile(input: CompileInput): Compiled {
   const p = input.profile
   const lang = p.lang
   const S = STRINGS[lang]
-  // A bold name followed by its text: "**Name.** Body." / "**名称。**正文。"
+  // A bold name followed by its text: "**Name.** Body." / "**Name。**Body。"
   const lead = (name: string, ...body: (string | null | undefined)[]) =>
     `**${name}${S.stop}**${S.space}${body.filter(Boolean).join(S.space)}`.trimEnd()
   const avoidOf = (f: Fragment | null | undefined) => {
