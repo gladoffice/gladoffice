@@ -78,10 +78,13 @@ describe('the generated style vocabulary', () => {
     'y3k-acid',
   ]
 
-  test('adds exactly the 28 styles of 2026-10-19', () => {
-    const before = new Set(rows(committed('styles.json')).map((r) => r.id))
-    const after = rows(built.get('styles.json')!).map((r) => r.id)
-    expect(after.filter((id) => !before.has(id))).toEqual(NEW)
+  test('the committed vocabulary is exactly what the generator writes', () => {
+    for (const [rel, text] of built) expect(text, rel).toBe(committed(rel))
+  })
+
+  test('has the 28 styles of 2026-10-19', () => {
+    const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
+    expect(NEW.filter((id) => !ids.has(id))).toEqual([])
   })
 
   test('every style has a label in every names language', () => {

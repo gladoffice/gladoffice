@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
-import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from '../tools/lib/taxonomy'
+import {
+  applyAssignments,
+  checkTaxonomy,
+  type Taxonomy,
+  type TaxonomyStyle,
+} from '../tools/lib/taxonomy'
 
 const n = (id: string) => ({ id, name: { en: id, zh: id } })
 const tax: Taxonomy = {
@@ -54,5 +59,30 @@ describe('taxonomy', () => {
   test('ids are unique across the tree', () => {
     const t = { ...tax, categories: [{ ...n('painting'), children: [n('ink'), n('ink')] }] }
     expect(messages(three('painting/ink'), t)).toContain('category painting/ink: duplicate id')
+  })
+})
+
+describe('applying assignments', () => {
+  const styles = [{ id: 'a' }, { id: 'b' }]
+  const a = { category: 'painting/ink', era: ['timeless'], uses: ['business'], complexity: 2 }
+
+  test('adds the four fields to every style', () => {
+    const { styles: out, problems } = applyAssignments(styles, { a, b: a }, tax)
+    expect(problems).toEqual([])
+    expect(out[0]).toEqual({ id: 'a', ...a })
+  })
+
+  test('refuses unknown ids, missing styles and unknown values', () => {
+    const { problems } = applyAssignments(
+      styles,
+      { a: { ...a, category: 'painting/acrylic', uses: ['space'] }, z: a },
+      tax,
+    )
+    expect(problems).toEqual([
+      'z: not in the catalogue',
+      'a: unknown category painting/acrylic',
+      'a: unknown use space',
+      'b: no assignment',
+    ])
   })
 })
