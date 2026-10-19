@@ -213,6 +213,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
+- 可换风格的新字段（`44d6a2405`，Chromium 已过）：`design-keep-content.spec.ts`、`slides-keep-content.spec.ts`（保留内容带动画、滤镜、缩放、切换效果）、`design.spec.ts`、`context-menu.spec.ts`、`file-menu.spec.ts`，待跑 Firefox 和 WebKit。
 - [ ] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**：新开页面在「All templates」里第一次搜索，WebKit 约 26 秒、Firefox 约 14 秒、Chromium 约 4 秒。时间花在给 5,754 个模板建 MiniSearch 索引（`buildTemplateSearchAsync` → `addAllAsync`）：各语言的中日韩单字和双字让索引根节点有 5,051 个子节点，逐个比较的循环在 WebKit 里慢约 3 倍；法文词表要等索引建完才请求。可选做法：在 worker 里建索引、只索引需要的语言、换索引结构。测试时限不加长。
 
 ## 待做
