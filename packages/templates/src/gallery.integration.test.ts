@@ -23,8 +23,13 @@ beforeAll(async () => {
   await getCatalogSearch(templateLibrary)
 }, 120_000)
 
-async function renderGallery(category?: string) {
-  const rendered = render(TemplateGallery, { library: templateLibrary, onOpen: vi.fn(), category })
+async function renderGallery(category?: string, view?: { filters: string[]; badges: string[] }) {
+  const rendered = render(TemplateGallery, {
+    library: templateLibrary,
+    onOpen: vi.fn(),
+    category,
+    ...(view ? { view } : {}),
+  })
   await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
   return rendered
 }
@@ -101,8 +106,20 @@ describe('TemplateGallery on the real catalog', () => {
     expect(cards().every((c) => c.getAttribute('data-lang') === 'en')).toBe(true)
   })
 
-  it('filters by the language a design is written in', async () => {
+  // the default gallery has neither (docs/spec/shell.md, Templates); a host may list them
+  const ALL_FILTERS = {
+    filters: ['orientation', 'language', 'color', 'photos', 'author'],
+    badges: ['author', 'pages'],
+  }
+
+  it('shows no language or photo filter by default', async () => {
     await renderGallery()
+    expect(screen.queryByRole('combobox', { name: 'Language of the design' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: 'No photos needed' })).toBeNull()
+  })
+
+  it('filters by the language a design is written in', async () => {
+    await renderGallery(undefined, ALL_FILTERS)
     await fireEvent.change(screen.getByRole('combobox', { name: 'Language of the design' }), {
       target: { value: 'ja' },
     })
@@ -113,7 +130,7 @@ describe('TemplateGallery on the real catalog', () => {
   })
 
   it('can hide templates that need photos', async () => {
-    await renderGallery()
+    await renderGallery(undefined, ALL_FILTERS)
     await fireEvent.click(screen.getByRole('checkbox', { name: 'No photos needed' }))
     const ready = TEMPLATE_INDEX.filter((t) => !t.photos).length
     expectResults(ready)
