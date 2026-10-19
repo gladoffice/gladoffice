@@ -213,7 +213,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
-- [ ] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**：新开页面在「All templates」里第一次搜索，WebKit 约 26 秒、Firefox 约 14 秒、Chromium 约 4 秒。时间花在给 5,754 个模板建 MiniSearch 索引（`buildTemplateSearchAsync` → `addAllAsync`）：各语言的中日韩单字和双字让索引根节点有 5,051 个子节点，逐个比较的循环在 WebKit 里慢约 3 倍；法文词表要等索引建完才请求。可选做法：在 worker 里建索引、只索引需要的语言、换索引结构。测试时限不加长。
+- [x] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**（2026-10-20，`perf/search-speed`）：原来 WebKit 约 29–32 秒、Firefox 13–15 秒、Chromium 4.4–4.8 秒。三处改动，搜索结果与原来逐条相同（1,500 条抽样查询比对）：索引里每个中日韩字存成 4 个 U+0080–U+009F 字符，根节点不再有 5,051 个子节点；不含中日韩字的查询用不含中日韩词的索引（只占一半词元，字段长度照算，所以打分不变），第一次出现中日韩查询时再建完整索引；词表分片和索引同时加载。现在画廊画完卡片后输入，WebKit 1.9–2.0 秒、Firefox 2.1–2.5 秒、Chromium 1.4–1.5 秒出结果；画廊刚打开就立刻输入时，WebKit 因同时在画卡片约慢 1.5–2 秒。Bun 建索引 15 → 1.3 秒（含中日韩 1.7 秒），Node 4.5 → 约 1.1 秒。见 `docs/spec/editors.md` 模板搜索一节。
 
 ## 待做
 

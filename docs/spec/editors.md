@@ -1246,8 +1246,14 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     - The lexicon shards a search needs (UI language, query's writing systems) are
       fetched while the catalogue's search data loads and its index builds.
   - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
-    1.7 s; in the browsers the first results of a search in All templates show within
-    about 3 s in WebKit (E2E, `e2e/web/template-translations.spec.ts`). Acceptance:
+    1.7 s. On the development machine (2026-10-20), the first results of a French
+    reader's search for "Atlas" in All templates, typed once the gallery has drawn its
+    cards, show after 1.9–2.0 s in WebKit, 2.1–2.5 s in Firefox and 1.4–1.5 s in
+    Chromium (before: 29–32 s, 13–15 s and 4.4–4.8 s). Typed at once, while the gallery
+    still draws its first cards, they take about 1.5–2 s longer in WebKit. A test run
+    is too noisy for a time limit; the structural tests below stand in for one, and the
+    E2E search (`e2e/web/template-translations.spec.ts`) keeps its time limits.
+    Acceptance:
     `codes CJK words in 32 characters, one to one`, `answers every query like the full
 index`, `indexes no CJK word for a query without CJK`
     (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
