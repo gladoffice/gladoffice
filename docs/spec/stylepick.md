@@ -84,7 +84,7 @@ The template style vocabulary keeps its files and formats (`styles.json` array o
 `bun run stylepick:vocabulary` from `packages/stylepick/data/`: the catalogue, the 51
 GladOffice-only ids (`gladoffice-styles.json`), the 25 per-language label lists
 (`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19), the 261
-aliases (moved verbatim) and one label override (the current Chinese label of `ukiyo-e`). New styles
+aliases (moved verbatim). The catalogue's own `name.en` and `name.zh` are the vocabulary's labels. New styles
 get English names that collide with no existing style name or category id
 (case-insensitively), since search matches on them. The category tree never renames the
 English names of existing ids: the template search treats style words as hard, keyed on
@@ -368,16 +368,18 @@ Imported with history by `git filter-repo` on a fresh clone of byeskills (never 
 working repository), keeping only the paths below, dropping every `png`, `webp`, `avif`,
 `jpg` and `woff2`, and merged into `feat/stylepick` with `--allow-unrelated-histories`:
 
-| byeskills                                                                                                     | GladOffice                                                              |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `src/design/core/*.ts` (session engine, palette and colour maths, compiler, profile and share code, specimen) | `packages/stylepick/src/core/`                                          |
-| `data/design/*.json`, `data/design/keywords/`                                                                 | `packages/stylepick/data/`                                              |
-| `data/design/fragments/<lang>/<dimension>/<id>.md`                                                            | `packages/stylepick/ai/prompts/<lang>/<dimension>/<id>.md`              |
-| `stimuli/plan.json`, `stimuli/manifest.json`                                                                  | `packages/stylepick/stimuli/`                                           |
-| `tools/images/*`, `tools/catalogue-*.ts`, `tools/design-simulate.ts`, design parts of `tools/lib/`            | `packages/stylepick/tools/`                                             |
-| design unit tests and profile snapshots                                                                       | `packages/stylepick/src/**/*.test.ts`, snapshots under an `/i18n/` path |
+| byeskills                                                                                                     | GladOffice                                                                 |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `src/design/core/*.ts` (session engine, palette and colour maths, compiler, profile and share code, specimen) | `packages/stylepick/src/core/`                                             |
+| `data/design/*.json`, `data/design/keywords/`                                                                 | `packages/stylepick/data/`                                                 |
+| `data/design/fragments/<lang>/<dimension>/<id>.md`                                                            | `packages/stylepick/ai/prompts/<lang>/<dimension>/<id>.md`                 |
+| `stimuli/plan.json`, `stimuli/manifest.json`                                                                  | `packages/stylepick/stimuli/`                                              |
+| `tools/catalogue-check.ts`, `tools/catalogue-merge.ts`, design parts of `tools/lib/`                          | `packages/stylepick/tools/`                                                |
+| design unit tests and profile snapshots                                                                       | `packages/stylepick/tests/*.test.ts`, snapshots in `tests/snapshots/i18n/` |
 
-The quiz, catalogue and palette pages (`src/design/app/`) do not move. The small shared
-byeskills modules the core uses (language list, PRNG, share codes, string tables) become
-local modules of the package. Pictures are never committed. When the picker ships,
+The quiz, catalogue and palette pages (`src/design/app/`) do not move. The picture tools
+(`tools/images/*`) move with step 6, when the picture library needs them; the coverage
+report, palette check and simulation tools stay in byeskills. The small shared
+byeskills modules the core uses (language list, PRNG, share codes, paths) become local
+modules of the package; zh-Hant conversion is dropped (GladOffice generates zh-TW). Pictures are never committed. When the picker ships,
 byeskills removes its design module and `/design` pages and links to GladOffice instead.
