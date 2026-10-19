@@ -132,7 +132,12 @@ tracking costs +45% width).
 ```
 
 `fill` may be a gradient object. Optional: `stroke` (color, required if strokeWidth>0),
-`strokeStyle` ("solid"|"dashed"|"dotted"), `shadow`, `flipH`, `flipV`.
+`strokeStyle` ("solid"|"dashed"|"dotted"|"dash-dot"), `strokeCap` ("flat"|"round"|"square"),
+`strokeJoin` ("round"|"bevel"|"miter"), `strokeCompound` ("dbl"|"thickThin"|"thinThick"|"tri",
+a double or triple rule), `strokeGradient` (a gradient outline, e.g. gold; `stroke` keeps a
+solid fallback), `path` (an SVG path in a 0 0 100 100 box that replaces the outline and
+stretches with the box; it may be open, for curves: give it `"fill":"transparent"`),
+`shadow`, `flipH`, `flipV`. Recipes: Lines, edges and depth below.
 Shapes stretch to their box (non-uniform OK — wide pills, tall ovals).
 
 **Valid shapeId values (ONLY these):**
@@ -482,6 +487,89 @@ Hind Siliguri (400,500,600,700) | Noto Sans Bengali (100,200,300,400,500,600,700
 ### Tamil
 
 Noto Sans Tamil (100,200,300,400,500,600,700,800,900) | Hind Madurai (400,500,600,700) | Baloo Thambi 2 (400,500,600,700,800) | Arima (100,200,300,400,500,600,700) | Noto Serif Tamil (100,200,300,400,500,600,700,800,900)
+
+## Lines, edges and depth
+
+TASTE.md §12 and §13 say when to use these; this is how. All were checked in the renderer
+(2026-10-19).
+
+**Curves.** A `shape` with an open `path` and a stroke draws any curve; the path's 0-100
+box stretches to the element's box:
+
+```jsonc
+{
+  "id": "trail",
+  "type": "shape",
+  "shapeId": "rect",
+  "path": "M0 50 C12 0 25 0 37 50 S62 100 75 50 S95 0 100 30",
+  "x": 120,
+  "y": 300,
+  "width": 1680,
+  "height": 360,
+  "rotation": 0,
+  "opacity": 1,
+  "fill": "transparent",
+  "stroke": "#2e86ab",
+  "strokeWidth": 5,
+  "strokeStyle": "dashed",
+  "strokeCap": "round",
+}
+```
+
+- S-curve: `M0 50 C25 0 25 100 50 50 S75 0 100 50`; a loose hand-drawn wobble:
+  `M0 52 C8 44 15 58 24 49 S38 41 47 53 S63 60 71 47 S86 42 100 51` (raise the swings for a
+  stronger hand). Put the stops (circles, badges) on the curve: compute each point from the
+  path and the box, don't guess.
+- `dashed` with round caps reads well on curves. `dotted` on a path gives fine ticks (a
+  stitch look), and `dotted` or `dash-dot` with round caps closes up into a solid line, so
+  don't combine them. For a trail of big round dots, place small `circle` shapes along the
+  curve (6-14 px, even spacing).
+
+**Straight lines.** A `line` with `strokeStyle` `dotted` or `dashed` and caps `circle`,
+`arrow` or `bar` makes a timeline rail or a path with a start dot and an arrowhead.
+
+**Stitches.** A seam: a `rounded-rect` (or the shape of the patch) 16-24 px inside the
+filled one, `"fill":"transparent"`, a thread colour, `strokeWidth` 3-5, `dashed`. Yarn and
+cross-stitch with texture are artwork (a generated or code-drawn PNG or SVG).
+
+**Edges and borders.** `scalloped-edge` and `wave` as a strip along an edge; a double
+rule: `frame-border`/`rect` with `"strokeCompound":"dbl"`; lace, doilies, torn paper and
+ornamental corners as transparent artwork.
+
+**Gold.** No text gradient exists: set gold display text in a solid warm gold (`#c9a227`,
+`#d4a017`) on a dark or deep ground, or in ink on a light ground with gold ornament. Gold
+for shapes and frames is a linear gradient with a light streak:
+
+```jsonc
+"strokeGradient": { "type": "linear", "angle": 135, "stops": [
+  {"color":"#ffe27a","offset":0}, {"color":"#d4a017","offset":0.5},
+  {"color":"#fff4c2","offset":0.7}, {"color":"#b8860b","offset":1} ] }
+```
+
+Use it as a `fill` (a gilded `frame-border` or band) or a `strokeGradient` with
+`strokeCompound` `dbl` (an engraved double frame). Rich gilded flourishes, filigree and
+foil florals are artwork: a transparent PNG prompted as bright polished gold leaf.
+
+**Light depth.**
+
+- Lifted card or note: `shadow {x:4-8, y:8-12, blur:16-24, color:"rgba(60,40,20,0.25)"}`,
+  overlapping another element by 10-30 % of its width, rotated 1-4°.
+- Curling corner: a small triangle `path` `M0 0 L100 0 L0 100 Z` (or the mirror for another
+  corner) in the paper colour with a light-to-shade gradient, placed over the card's corner,
+  with a short shadow toward the curl (`x:-3, y:-3, blur:8`).
+- Tape: a `rect` 70-120 × 22-30 px in a pale colour at 60-80 % opacity, rotated -8° to 8°,
+  across a picture's corner.
+- Paper-cut layers: flowers, leaves and shapes as transparent artwork with their own soft
+  shadows, or two or three stacked shapes in tints of one colour, each offset 4-8 px with a
+  soft shadow.
+- Keep one light direction for every shadow on a page.
+
+**Timelines.** Build each pattern of TASTE.md §13 from these parts: a rail (`line` or a
+curved `path`), nodes (`circle`, `pill`, `seal` or a shaped picture) holding a number,
+year or icon, labels and short notes, and arrows (`arrow-curved`, line caps) between cards.
+Chevron bands are `chevron-right` (or `arrow-right`) shapes 6-12 px apart; a gradient year
+band is one `pill` with a gradient fill and dividers, or adjacent `rect`s stepping through
+a ramp. Mark the timeline page `"role": "timeline"` (decks).
 
 ## Recipes & common gotchas (learned from real authoring)
 

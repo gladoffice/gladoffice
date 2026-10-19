@@ -208,6 +208,12 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] 桌面版（你决定暂缓）：恢复时在当前代码上重打 deb，安装后双击一个 .docx 打开、编辑、保存，确认原地保存和文件关联。
 - [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。快捷键名和法语纸张名已按你的决定修正（2026-10-15）：核对 21 种界面语言的微软 Office 惯例，共用转换器按当前语言显示键名，法语恢复 Maj、Échap、Entrée，德语恢复 Strg、Umschalt、Eingabetaste，Mac 的 ⌘⇧⌥ 保留；印地语和马来语的微软帮助页转向英文，沿用英文键名。法语 Letter 改为 Lettre US，设计预设的 Document Letter 和 Docs 纸张选项一并修好；已删除 19 处过期翻译注释。4194 端口 Chromium 的 i18n 用例 13 条通过（中文首次打开超时，单独重跑通过，偶发）。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
 
+## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
+
+平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
+
+- `e2e/web/design.spec.ts`：Website & App 改名（`cd905e900`），一个浏览器都还没跑过，收尾时 Chromium 也要跑。
+
 ## 待做
 
 - [ ] **模板站和图片站拆分（2026-10-19 提出，等 Dot 手上的活结束、byeskills 导入 `packages/taste` 之后再谈）**：模板目标 1 万到 1.1 万个，免费版 Cloudflare Pages 每站最多 2 万个文件，付费 10 万要 Pro 套餐。估算：现在模板站约 15,400 个文件（模板 5,718、图片 7,660、翻译分片 1,792、目录和搜索约 240），约 7,600 个模板时 `tmpl0` 就满；1.1 万个模板时约 27,700 个。建议方案：`tmpl0` 放模板 JSON、翻译分片、目录和搜索（1.1 万时约 13,000）；`img0` 放模板图片（约 14,700）；`img1` 放 byeskills 的测验图和人物图（约 5,000）；图片清单记录每张图在哪个站，满了开下一个号，旧图不搬。要改：图片地址、CSP `img-src`、Service Worker 缓存、check-web-build 按站计数、模板站 E2E；先改 `docs/spec/architecture.md`。
