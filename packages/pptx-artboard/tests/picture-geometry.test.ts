@@ -3,7 +3,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createImage, MASKS, type ImageElement } from '@gladoffice/artboard/model'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const png =
@@ -75,6 +75,7 @@ describe('pictures cut to a shape in PowerPoint', () => {
       expect(pic).not.toContain('<a:prstGeom')
     }
     // the leaf's outline is written mirrored, so PowerPoint's flip draws it as the editor
+    expect(pics[7]).toMatch(/<a:xfrm[^>]*flipH="1"/)
     const leaf = /<a:path w="(\d+)"[^>]*><a:moveTo><a:pt x="(\d+)" y="(\d+)"/.exec(pics[7]!)!
     expect(Number(leaf[2])).toBe(0)
     // the border goes along the outline; the mask wins over the circle
@@ -116,6 +117,32 @@ describe('pictures cut to a shape in PowerPoint', () => {
       { mask: 'prst:star5' },
       { radius: 0 },
     ])
+  })
+
+  it('a picture from the file takes a mask when the deck is saved onto it', async () => {
+    const { bytes: original } = await exported([picture(), picture({ radius: 'circle' }, 1)])
+    const { doc, source } = await importPptx(original)
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
+    const [first, second] = doc.pages[0]!.elements as ImageElement[]
+    Object.assign(first!, { mask: 'heart', borderColor: '#336699', borderWidth: 3 })
+    // an arch keeps its round top through a resize: written again, not stretched
+    Object.assign(second!, { mask: 'arch', radius: 0 })
+    const once = await savePptxOnto(doc, base)
+    const again = await importPptx(once.bytes)
+    const resized = again.doc.pages[0]!.elements as ImageElement[]
+    expect(resized.map(outline)).toEqual([{ mask: 'heart' }, { mask: 'arch' }])
+    expect(resized[0]).toMatchObject({ borderColor: '#336699', borderWidth: 3 })
+    // only resized: an aspect-aware mask is written again, not stretched by PowerPoint
+    const snapshot = structuredClone(again.doc)
+    resized[1]!.height = 400
+    const twice = await savePptxOnto(again.doc, {
+      bytes: once.bytes,
+      source: again.source,
+      snapshot,
+    })
+    const back = await pictures(twice.bytes)
+    expect(back.map(outline)).toEqual([{ mask: 'heart' }, { mask: 'arch' }])
+    expect(back[1]!.height).toBe(400)
   })
 
   it('masks, circles and radii round-trip through PowerPoint', async () => {

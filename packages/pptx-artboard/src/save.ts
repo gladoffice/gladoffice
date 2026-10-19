@@ -97,9 +97,13 @@ function canonical(value: unknown): string {
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
 /** A picture changed only in its frame (position, size, rotation), or a group only moved
- * or turned: a resized group scales its children, which the group's frame cannot say. */
+ * or turned: a resized group scales its children, which the group's frame cannot say;
+ * nor can a resized picture cut to a shape say its outline at the new size (a pill's
+ * or an arch's round ends stay round, docs/spec/editors.md, Pictures cut to a shape). */
 const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
-  ((el.type === 'image' && was.type === 'image') ||
+  ((el.type === 'image' &&
+    was.type === 'image' &&
+    !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
     (el.type === 'group' && el.width === was.width && el.height === was.height)) &&
   same(
     { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },

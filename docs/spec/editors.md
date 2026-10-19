@@ -2012,7 +2012,9 @@ and distance and angle`, `a perspective shadow draws a transformed silhouette`.
     than a symmetric preset (ellipse, rectangle, rounded rectangle, diamond) is written
     as the outline mirrored in `a:custGeom`, so it shows unflipped as in the editor.
     The border is the picture's `a:ln`, which PowerPoint draws along that geometry
-    (centred on it, where the editor draws it inside: approx).
+    (centred on it, where the editor draws it inside: approx). Saving onto the original
+    writes a resized picture with a mask again (a frame-only change would let
+    PowerPoint stretch the outline, and a pill's or an arch's ends would not stay round).
   - Import: `ellipse` gives `radius: 'circle'`; `roundRect` gives its radius in px, or
     the `pill` mask at adj ≥ 50000; any other preset gives `mask` with the library shape
     that draws it (`shapeForPreset`; adjustments are lost, approx). A `custGeom` picture
@@ -2026,7 +2028,7 @@ aspect-aware outline`, `a known mask wins over the radius and an unknown one is
 ignored`, `a .glad file keeps a known mask and drops an unknown one`, `the SVG export
 clips a masked picture and draws its border and shadow along the shape`, `pictures
 write their circle, radius and mask as PowerPoint geometry`, `picture geometry imports
-as radius, circle or mask`, `masks, circles and radii round-trip through PowerPoint`,
+as radius, circle or mask`, `masks, circles and radii round-trip through PowerPoint`, `a picture from the file takes a mask when the deck is saved onto it`,
   `the validator accepts a mask only on a picture and only as a library shape`,
   `updateElement sets and removes a picture's mask`, `crop to shape clips the picture and
 keeps the shape through a pptx round trip` (E2E).
