@@ -500,3 +500,92 @@ describe('roles (template-semantics.md)', () => {
     ])
   })
 })
+
+describe('visual style fields (template-semantics.md, Visual styles)', () => {
+  const params = { wobble: 0.4, pressure: 0.6, grain: 0.2, taper: 0.5, segment: 0 }
+  const items = {
+    colour: 'ink-paper',
+    fonts: 'serif-classic',
+    lines: 'hand-drawn',
+    shapes: 'soft',
+    layout: 'airy',
+    motion: 'calm',
+    texture: 'paper',
+    ornaments: 'botanical',
+    icons: 'line',
+    charts: 'minimal',
+    photos: 'warm',
+  }
+
+  it('deco, ornament kinds, custom properties, drawn lines and the style survive saving', () => {
+    const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
+    doc.style = { id: 'ukiyo-e', items, version: 1, photoColour: true }
+    const page = doc.pages[0]
+    page.transition = { effect: 'fade', duration: 600 }
+    page.custom = ['transition']
+    page.elements.push(
+      createShape({ deco: 'ground' }),
+      createShape({
+        deco: 'ornament',
+        ornamentKind: 'corner',
+        strokeKind: 'stitch',
+        strokeParams: params,
+        custom: ['fill', 'strokeWidth'],
+      }),
+      createLine({
+        deco: 'divider',
+        strokeCompound: 'dbl',
+        strokeKind: 'yarn',
+        strokeParams: params,
+      }),
+      createText({ text: 'Hi', role: 'title', custom: ['fontFamily', 'runs'] }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.style).toEqual(doc.style)
+    expect(back.pages).toEqual(doc.pages)
+  })
+
+  it('malformed style fields are dropped on load', () => {
+    const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
+    doc.pages[0].elements.push(
+      createShape({}),
+      createShape({}),
+      createLine({}),
+      createText({ text: 'Hi', role: 'title' }),
+    )
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.style = { id: 'ukiyo-e', items: { ...items, photos: undefined }, version: 1 }
+    const [shape, ornament, line, text] = raw.pages[0].elements
+    Object.assign(shape, { deco: 'wallpaper', ornamentKind: 'corner', custom: 'fill' })
+    Object.assign(ornament, {
+      deco: 'ornament',
+      ornamentKind: 'flourish',
+      strokeKind: 'neon',
+      strokeParams: { ...params, grain: 2 },
+      custom: ['fill', 'fill', 3, '<b>'],
+    })
+    Object.assign(line, { strokeCompound: 'quad', strokeParams: { wobble: 0.5 } })
+    Object.assign(text, { deco: 'accent', custom: [] })
+    raw.pages[0].custom = 'transition'
+    const back = parseGladOfficeFile(JSON.stringify(raw))
+    expect(back.style).toBeUndefined()
+    expect(back.pages[0].custom).toBeUndefined()
+    const [s, o, l, t] = back.pages[0].elements as [
+      ShapeElement,
+      ShapeElement,
+      LineElement,
+      TextElement,
+    ]
+    expect([s.deco, s.ornamentKind, s.custom]).toEqual([undefined, undefined, undefined])
+    expect([o.deco, o.ornamentKind, o.strokeKind, o.strokeParams, o.custom]).toEqual([
+      'ornament',
+      undefined,
+      undefined,
+      undefined,
+      ['fill'],
+    ])
+    expect([l.strokeCompound, l.strokeParams]).toEqual([undefined, undefined])
+    // a content element is no decoration
+    expect([t.role, t.deco, t.custom]).toEqual(['title', undefined, undefined])
+  })
+})

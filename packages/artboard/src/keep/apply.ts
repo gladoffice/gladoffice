@@ -196,10 +196,13 @@ function spillPage(
   return { page, fit: el.id }
 }
 
-/** the template page as the deck's page: its id, notes, transition and the rest stay */
+/** the template page as the deck's page: its id, notes, a hand-set transition and the rest stay */
 function redesigned(source: Page, design: Page, moved: string[], content: PageContent): Page {
   const notes = [source.notes?.trim(), ...moved].filter(Boolean).join('\n\n')
   const role = design.role ?? (content.ownRole ? content.role : undefined)
+  // a transition the user set by hand stays; otherwise the template page's wins
+  const mine = !!source.custom?.includes('transition')
+  const transition = mine ? source.transition : design.transition
   return {
     id: source.id,
     background: design.background,
@@ -209,7 +212,8 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
     ...(design.layout ? { layout: design.layout } : {}),
     ...(role ? { role } : {}),
     ...(source.name ? { name: source.name } : {}),
-    ...(source.transition ? { transition: source.transition } : {}),
+    ...(transition ? { transition } : {}),
+    ...(source.custom?.length ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
     ...(source.comments ? { comments: source.comments } : {}),
     ...(source.hidden ? { hidden: true } : {}),

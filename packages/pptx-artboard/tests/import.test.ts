@@ -296,6 +296,38 @@ describe('PPTX import', () => {
   })
 })
 
+describe('what PowerPoint brings counts as set by hand', () => {
+  it('animations, picture looks and transitions from PowerPoint count as set by hand', async () => {
+    const png = `data:image/png;base64,${readFileSync(resolve(repo, 'apps/web/public/icon-192.png')).toString('base64')}`
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Hand' })
+    const [first] = doc.pages
+    first!.transition = { effect: 'push', duration: 700 }
+    first!.elements.push(
+      createText({
+        text: 'Animated',
+        animation: { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 },
+      }),
+      createImage({
+        src: png,
+        x: 600,
+        width: 200,
+        height: 200,
+        naturalAspect: 1,
+        recolor: { kind: 'grayscale' },
+      }),
+      createShape({ x: 1000, fill: '#123456' }),
+    )
+    doc.pages.push({ id: 'plain', background: '#ffffff', elements: [createShape({})] })
+    const back = (await importPptx((await exportPptx(doc)).bytes)).doc
+    const els = flat(back.pages[0]!.elements)
+    expect(els.find((e) => e.type === 'text')!.custom).toEqual(['animation'])
+    expect(els.find((e) => e.type === 'image')!.custom).toEqual(['recolor'])
+    expect(els.find((e) => e.type === 'shape')!.custom).toBeUndefined()
+    expect(back.pages[0]!.custom).toEqual(['transition'])
+    expect(back.pages[1]!.custom).toBeUndefined()
+  })
+})
+
 describe('relationship targets', () => {
   it('a relationship target resolves against its part and never leaves the package', () => {
     const slide = 'ppt/slides/slide1.xml'

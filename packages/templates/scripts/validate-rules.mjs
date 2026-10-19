@@ -12,7 +12,7 @@ import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
-const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted'])
+const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted', 'dash-dot'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
@@ -71,6 +71,37 @@ const CHART_TYPES = new Set([
   'radar',
   'combo',
 ])
+
+// A visual style's fields (docs/spec/template-semantics.md, Visual styles): the values of
+// packages/artboard/src/types.ts, repeated here (src/roles-validate.test.ts keeps them equal).
+export const DECO_KINDS = [
+  'ground',
+  'accent',
+  'card',
+  'divider',
+  'border',
+  'ornament-line',
+  'connector',
+  'ornament',
+  'texture',
+]
+export const ORNAMENT_KINDS = ['corner', 'divider', 'sticker', 'edge', 'frame']
+export const STROKE_KINDS = ['hand-drawn', 'yarn', 'stitch', 'chalk', 'woodcut', 'brush', 'crayon']
+export const STROKE_PARAMS = ['wobble', 'pressure', 'grain', 'taper', 'segment']
+export const STYLE_ITEMS = [
+  'colour',
+  'fonts',
+  'lines',
+  'shapes',
+  'layout',
+  'motion',
+  'texture',
+  'ornaments',
+  'icons',
+  'charts',
+  'photos',
+]
+const COMPOUNDS = new Set(['dbl', 'thickThin', 'thinThick', 'tri'])
 
 // What an element or a page is for (docs/spec/template-semantics.md, Roles): the values of
 // packages/artboard/src/roles.ts, repeated here so this file stays plain JavaScript
@@ -168,6 +199,51 @@ const hasContentRole = (els) =>
     (el) =>
       CONTENT_ROLES.has(el?.role) || (Array.isArray(el?.children) && hasContentRole(el.children)),
   )
+
+/**
+ * A visual style's marks on an element: a decoration kind (never on content), an ornament
+ * kind on an ornament, drawn and compound lines on shapes and lines, and the user's own
+ * properties (`custom`), which a template never carries (`cat.noCustom`).
+ */
+function checkStyleFields(errors, el, where, cat) {
+  if (el.deco !== undefined) {
+    if (!DECO_KINDS.includes(el.deco)) errors.push(`${where}: unknown deco "${el.deco}"`)
+    if (el.role !== undefined)
+      errors.push(`${where}: an element with a role is content: it takes no deco`)
+  }
+  if (el.ornamentKind !== undefined) {
+    if (el.deco !== 'ornament') errors.push(`${where}: ornamentKind needs deco "ornament"`)
+    else if (!ORNAMENT_KINDS.includes(el.ornamentKind))
+      errors.push(`${where}: unknown ornamentKind "${el.ornamentKind}"`)
+  }
+  for (const k of ['strokeKind', 'strokeParams', 'strokeCompound'])
+    if (el[k] !== undefined && el.type !== 'shape' && el.type !== 'line')
+      errors.push(`${where}: ${k} is for shapes and lines`)
+  if (el.strokeKind !== undefined && !STROKE_KINDS.includes(el.strokeKind))
+    errors.push(`${where}: unknown strokeKind "${el.strokeKind}"`)
+  const p = el.strokeParams
+  if (
+    p !== undefined &&
+    !(
+      p &&
+      typeof p === 'object' &&
+      STROKE_PARAMS.every((k) => typeof p[k] === 'number' && p[k] >= 0 && p[k] <= 1)
+    )
+  )
+    errors.push(`${where}: strokeParams needs wobble, pressure, grain, taper and segment, each 0–1`)
+  if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
+    errors.push(`${where}: bad strokeCompound`)
+  checkCustom(errors, el.custom, where, cat)
+}
+
+/** an element's or a page's `custom`: a list of names in a document, never in a template */
+function checkCustom(errors, custom, where, cat) {
+  if (custom === undefined) return
+  if (cat.noCustom)
+    errors.push(`${where}: custom marks a user's own edits and never appears in a template`)
+  else if (!Array.isArray(custom) || !custom.every((n) => typeof n === 'string'))
+    errors.push(`${where}: custom must be a list of property names`)
+}
 
 function checkRole(errors, el, where) {
   if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
@@ -312,6 +388,7 @@ function checkElement(errors, el, W, H, path, cat) {
   checkStyle(errors, el, where)
   if (!el.id) errors.push(`element missing id at ${where}`)
   checkRole(errors, el, where)
+  checkStyleFields(errors, el, where, cat)
   for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity']) {
     if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
       errors.push(`${where}: ${k} must be a number`)
@@ -642,7 +719,7 @@ export function repeatedIds(elements) {
 export function validatePages(
   t,
   cat,
-  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles, uniqueIds },
+  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles, uniqueIds, noCustom },
 ) {
   const errors = []
   const warnings = []
@@ -655,6 +732,7 @@ export function validatePages(
     ...cat,
     usedAssets,
     fallbackFonts,
+    noCustom,
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
   }
@@ -671,6 +749,7 @@ export function validatePages(
       errors.push(`page ${i}: height must be a number in 300–20000`)
     if (p.name !== undefined && (typeof p.name !== 'string' || !p.name.trim()))
       errors.push(`page ${i}: name must be a non-empty string`)
+    checkCustom(errors, p.custom, `page ${i}`, catWithUsage)
     if (p.role !== undefined) {
       if (!ALL_PAGE_ROLES.has(p.role)) errors.push(`page ${i}: unknown page role "${p.role}"`)
       else if (kindRoles && !kindRoles.has(p.role))
@@ -723,6 +802,20 @@ export function validateDocument(doc, cat) {
     errors.push('bad dimensions')
   if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
+  const style = doc?.style
+  if (
+    style !== undefined &&
+    !(
+      style &&
+      typeof style.id === 'string' &&
+      style.items &&
+      typeof style.items === 'object' &&
+      STYLE_ITEMS.every((k) => typeof style.items[k] === 'string') &&
+      Number.isFinite(style.version) &&
+      (style.photoColour === undefined || typeof style.photoColour === 'boolean')
+    )
+  )
+    errors.push('style needs an id, an option for each of its eleven items and a version')
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

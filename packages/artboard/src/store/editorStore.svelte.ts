@@ -22,6 +22,7 @@ import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
+import { recordHandEdit } from '../utils/custom'
 import { pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
@@ -406,8 +407,11 @@ class EditorStore {
       for (const id of ids) {
         const el = findElement(page, id)
         if (el) {
-          if (typeof patch === 'function') patch(el)
-          else Object.assign(el, patch)
+          const apply = (e: CanvasElement) =>
+            typeof patch === 'function' ? patch(e) : Object.assign(e, patch)
+          // the look a user sets by hand is theirs: a style leaves it (utils/custom.ts)
+          if (opts.noHistory) apply(el)
+          else recordHandEdit(el, apply)
           continue
         }
         // a table cell's text box: the text commands work on cells too
@@ -429,7 +433,8 @@ class EditorStore {
     this.#mutate(
       (d) => {
         const el = findElement(d.pages[this.pageIndex], id)
-        if (el?.type === 'text') setParagraphs(el, paragraphs)
+        if (el?.type === 'text')
+          recordHandEdit(el, (e) => setParagraphs(e as TextElement, paragraphs))
         const cell = el ? null : parseCellId(id)
         const table = cell ? findElement(d.pages[this.pageIndex], cell.tableId) : undefined
         if (cell && table?.type === 'table')

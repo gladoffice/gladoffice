@@ -514,10 +514,7 @@
           max={3000}
           step={100}
           value={transition.duration}
-          onCommit={(duration) =>
-            editPage((p) => {
-              p.transition = { ...transition, duration }
-            })}
+          onCommit={(duration) => editPage((p) => setTransition(p, transition.effect, duration))}
         />
       {/if}
       <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->

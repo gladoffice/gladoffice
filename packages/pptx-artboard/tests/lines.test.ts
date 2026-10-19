@@ -6,6 +6,7 @@ import {
   createLine,
   createShape,
   createText,
+  type LineElement,
   type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -152,5 +153,78 @@ describe('shape outlines', () => {
     })
     expect(back[1]).toMatchObject({ strokeCap: 'square', strokeJoin: 'bevel' })
     expect(back[1]!.strokeCompound).toBeUndefined()
+  })
+
+  it('compound lines and style fields round-trip through PowerPoint', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const params = { wobble: 0.4, pressure: 0.6, grain: 0.2, taper: 0.5, segment: 0 }
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Rules' })
+    doc.style = {
+      id: 'ukiyo-e',
+      items: {
+        colour: 'a',
+        fonts: 'b',
+        lines: 'c',
+        shapes: 'd',
+        layout: 'e',
+        motion: 'f',
+        texture: 'g',
+        ornaments: 'h',
+        icons: 'i',
+        charts: 'j',
+        photos: 'k',
+      },
+      version: 1,
+    }
+    doc.pages[0]!.elements.push(
+      createLine({ y: 300, strokeWidth: 6, strokeCompound: 'dbl', deco: 'divider' }),
+      createLine({
+        y: 600,
+        strokeWidth: 8,
+        strokeStyle: 'dashed',
+        strokeCompound: 'tri',
+        strokeKind: 'stitch',
+        strokeParams: params,
+        custom: ['stroke'],
+      }),
+      createLine({
+        x: 200,
+        y: 800,
+        width: 400,
+        height: 200,
+        strokeWidth: 6,
+        strokeCompound: 'thinThick',
+        connector: { kind: 'elbow' },
+      }),
+      createShape({
+        x: 900,
+        stroke: '#000000',
+        strokeWidth: 4,
+        strokeKind: 'brush',
+        strokeParams: params,
+        deco: 'ornament',
+        ornamentKind: 'corner',
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements as (LineElement | ShapeElement)[]
+    expect(back.map((e) => [e.type, e.strokeCompound])).toEqual([
+      ['line', 'dbl'],
+      ['line', 'tri'],
+      ['line', 'thinThick'],
+      ['shape', undefined],
+    ])
+    expect((back[1] as LineElement).strokeStyle).toBe('dashed')
+    // GladOffice's own fields stay in .glad files: a drawn line goes out as its plain stroke
+    expect(back[3]!.strokeWidth).toBe(4)
+    for (const e of back)
+      expect([e.deco, e.ornamentKind, e.custom, e.strokeKind]).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      ])
   })
 })

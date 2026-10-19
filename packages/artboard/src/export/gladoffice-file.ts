@@ -2,7 +2,12 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import {
+  DECO_KINDS,
   NEUTRAL_FILTERS,
+  ORNAMENT_KINDS,
+  STROKE_KINDS,
+  STROKE_PARAMS,
+  STYLE_ITEMS,
   type ArtboardDocument,
   type CanvasElement,
   type ChartElement,
@@ -30,6 +35,10 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
+const DECO_SET = new Set<unknown>(DECO_KINDS)
+const ORNAMENT_SET = new Set<unknown>(ORNAMENT_KINDS)
+const STROKE_KIND_SET = new Set<unknown>(STROKE_KINDS)
+const COMPOUNDS = new Set<unknown>(['dbl', 'thickThin', 'thinThick', 'tri'])
 const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
@@ -440,6 +449,26 @@ const ALIGNS = new Set<string>(['left', 'center', 'right', 'justify'])
 const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitalize'])
 
 /** a shadow of finite numbers in a plain colour */
+/** a property name in an element's `custom` list */
+const PROPERTY = /^[a-zA-Z]{1,32}$/
+
+/** an element's or a page's custom list: distinct property names, or none */
+function sanitizeCustom(target: { custom?: string[] }) {
+  if (target.custom === undefined) return
+  const names = Array.isArray(target.custom)
+    ? [...new Set(target.custom.filter((n) => typeof n === 'string' && PROPERTY.test(n)))]
+    : []
+  if (names.length) target.custom = names.slice(0, 64)
+  else delete target.custom
+}
+
+/** a drawn line's parameters: all five, each 0–1 */
+function validStrokeParams(v: unknown): boolean {
+  if (typeof v !== 'object' || v === null) return false
+  const p = v as Record<string, unknown>
+  return STROKE_PARAMS.every((k) => isFiniteNumber(p[k]) && p[k] >= 0 && p[k] <= 1)
+}
+
 function validShadow(v: unknown): boolean {
   const s = v as Record<string, unknown> | null
   return !!s && isPlainColor(s.color) && [s.x, s.y, s.blur].every(isFiniteNumber)
@@ -521,6 +550,21 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
       if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
         delete el.section
+      // a visual style's marks: a decoration kind (never with a role), the user's own properties
+      if (el.deco !== undefined && (!DECO_SET.has(el.deco) || el.role !== undefined)) delete el.deco
+      if (
+        el.ornamentKind !== undefined &&
+        !(el.deco === 'ornament' && ORNAMENT_SET.has(el.ornamentKind))
+      )
+        delete el.ornamentKind
+      sanitizeCustom(el)
+      if (el.type === 'shape' || el.type === 'line') {
+        if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
+          delete el.strokeCompound
+        if (el.strokeKind !== undefined && !STROKE_KIND_SET.has(el.strokeKind)) delete el.strokeKind
+        if (el.strokeParams !== undefined && !validStrokeParams(el.strokeParams))
+          delete el.strokeParams
+      }
       if (el.animations !== undefined) {
         const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
         if (more.length) el.animations = more
@@ -709,16 +753,25 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.strokeCap
         if (el.strokeJoin !== undefined && !['round', 'bevel', 'miter'].includes(el.strokeJoin))
           delete el.strokeJoin
-        if (
-          el.strokeCompound !== undefined &&
-          !['dbl', 'thickThin', 'thinThick', 'tri'].includes(el.strokeCompound)
-        )
-          delete el.strokeCompound
       }
       if (el.type === 'line' && el.connector !== undefined && !validConnector(el.connector))
         delete el.connector
       if (el.type === 'group') visit(el.children)
     }
+  }
+  // the visual style: its id, an option for every item and the data version, or none
+  if (raw.style !== undefined) {
+    const st = raw.style as Record<string, unknown> | null
+    const items = st?.items as Record<string, unknown> | undefined
+    const ok =
+      !!st &&
+      typeof st.id === 'string' &&
+      !!items &&
+      typeof items === 'object' &&
+      STYLE_ITEMS.every((k) => typeof items[k] === 'string') &&
+      isFiniteNumber(st.version) &&
+      (st.photoColour === undefined || typeof st.photoColour === 'boolean')
+    if (!ok) delete raw.style
   }
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
@@ -789,6 +842,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
+    sanitizeCustom(p)
     if (
       p.advanceAfter !== undefined &&
       !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)

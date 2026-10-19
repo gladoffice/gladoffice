@@ -179,7 +179,8 @@ scalloped-edge, leaf, sun, check, x-mark, quote-mark, gear, puzzle, house, crown
 ```
 
 Caps: none|arrow|triangle|circle|square|bar. strokeWidth ≥ 1. The segment runs horizontally
-through the box center; use `rotation` to angle it.
+through the box center; use `rotation` to angle it. Optional: `strokeCompound`
+("dbl"|"thickThin"|"thinThick"|"tri", a double or triple rule, as on shapes).
 
 ### image (placeholder frames — users drop their own photos in)
 
@@ -333,6 +334,18 @@ bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles 
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
 every page.
+
+**Decoration kinds** (optional for now; will become required for decoration): an element
+without a role may say what decoration it is with `"deco"`: `ground` (a page-filling
+background shape), `accent`, `card` (a panel behind content), `divider`, `border`,
+`ornament-line`, `connector`, `ornament` or `texture` (a full-bleed texture at the bottom
+of the page). An ornament says its kind with `"ornamentKind"`: `corner`, `divider`,
+`sticker`, `edge` or `frame`, only with `"deco": "ornament"`. Never put `deco` on an element
+with a role. Visual styles restyle elements by these kinds
+(docs/spec/template-semantics.md, Visual styles).
+
+**`custom` never appears in a template**: it lists the properties a user set by hand, so
+only their edits write it, and the validator rejects it.
 
 ## Restylable templates
 

@@ -26,6 +26,29 @@ describe('scalePath', () => {
 describe('pageToSvg', () => {
   const doc = () => createDocument({ width: 400, height: 300 })
 
+  it('a drawn line kind draws its plain stroke until drawn kinds are drawn', () => {
+    const params = { wobble: 0.5, pressure: 0.5, grain: 0.5, taper: 0.5, segment: 0.2 }
+    const plain = doc()
+    plain.pages[0].elements.push(
+      createShape({ id: 's', stroke: '#000000', strokeWidth: 4 }),
+      createLine({ id: 'l', strokeWidth: 3 }),
+    )
+    const drawn = structuredClone(plain)
+    Object.assign(drawn.pages[0].elements[0]!, {
+      strokeKind: 'brush',
+      strokeParams: params,
+      deco: 'border',
+      custom: ['stroke'],
+    })
+    Object.assign(drawn.pages[0].elements[1]!, {
+      strokeKind: 'stitch',
+      strokeParams: params,
+      strokeCompound: 'dbl',
+      deco: 'divider',
+    })
+    expect(pageToSvg(drawn, 0)).toBe(pageToSvg(plain, 0))
+  })
+
   it('a shape draws its own path and exports it', () => {
     const d = doc()
     d.pages[0].elements.push(

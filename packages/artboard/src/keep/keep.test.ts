@@ -318,6 +318,140 @@ describe('keeping content', () => {
     expect(result.placed).toBe(0)
   })
 
+  const fade = {
+    effect: 'fade' as const,
+    duration: 500,
+    delay: 0,
+    trigger: 'auto' as const,
+    order: 1,
+  }
+  const spin = {
+    effect: 'spin' as const,
+    duration: 800,
+    delay: 200,
+    trigger: 'click' as const,
+    order: 2,
+  }
+  const zoomIn = {
+    effect: 'zoom' as const,
+    duration: 400,
+    delay: 0,
+    trigger: 'auto' as const,
+    order: 1,
+  }
+  const frameOf = (p: Page) => p.elements.find((e): e is ImageElement => e.type === 'image')!
+
+  it('a picture keeps its zoom, and the filters and recolour set by hand, in its new frame', () => {
+    const source = threeSlides()
+    const img = frameOf(source.pages[2]!)
+    // zoomed in 1.5× on the middle of a 2:1 picture, in sepia and greyscale
+    Object.assign(img, {
+      cropScale: 1.5,
+      cropX: 0.5,
+      filters: { ...img.filters, sepia: 40, contrast: 120 },
+      recolor: { kind: 'grayscale' },
+      custom: ['filters', 'recolor', 'radius'],
+    })
+    const tpl = template()
+    // the template's frame has a look of its own, which the picture's replaces
+    frameOf(tpl.pages[2]!).filters.blur = 3
+    const frame = frameOf(keepContent(source, tpl, { measurer }).pages[2]!)
+    expect(frame.cropScale).toBe(1.5)
+    expect([frame.cropX, frame.cropY]).toEqual([0.5, 0.5])
+    expect(frame.filters).toEqual({ ...img.filters })
+    expect(frame.recolor).toEqual({ kind: 'grayscale' })
+    // the marks of what came along; the frame's own corners are the template's
+    expect(frame.custom).toEqual(['filters', 'recolor'])
+
+    // a picture without filters takes the frame's
+    const plain = threeSlides()
+    expect(frameOf(keepContent(plain, tpl, { measurer }).pages[2]!).filters.blur).toBe(3)
+    // filters and recolour a template gave it are the next template's to set; the zoom stays
+    const designed = threeSlides()
+    Object.assign(frameOf(designed.pages[2]!), {
+      cropScale: 1.5,
+      filters: { ...img.filters, sepia: 40 },
+      recolor: { kind: 'grayscale' },
+    })
+    const next = frameOf(keepContent(designed, tpl, { measurer }).pages[2]!)
+    expect([next.cropScale, next.filters.blur, next.filters.sepia, next.recolor]).toEqual([
+      1.5,
+      3,
+      0,
+      undefined,
+    ])
+    expect(next.custom).toBeUndefined()
+  })
+
+  it('a picture shown smaller than its box covers the new frame', () => {
+    const source = threeSlides()
+    const img = frameOf(source.pages[2]!)
+    // a PowerPoint crop that shows the whole picture inside a wider box
+    Object.assign(img, { stretch: { l: -0.25, t: 0, r: -0.25, b: 0 } })
+    delete img.naturalAspect
+    const frame = frameOf(keepContent(source, template(), { measurer }).pages[2]!)
+    expect(frame.cropScale).toBe(1)
+    expect(frame.stretch).toBeUndefined()
+    // a PowerPoint crop that zooms in on the middle third
+    const zoomed = threeSlides()
+    Object.assign(frameOf(zoomed.pages[2]!), {
+      stretch: { l: 1 / 3, t: 1 / 3, r: 1 / 3, b: 1 / 3 },
+    })
+    const z = frameOf(keepContent(zoomed, template(), { measurer }).pages[2]!)
+    expect(z.cropScale).toBeCloseTo(3)
+  })
+
+  it('content keeps the animations set by hand; others take the slot’s', () => {
+    const source = threeSlides()
+    const [, content, pic] = source.pages
+    const title = content!.elements[0]!
+    Object.assign(title, { animation: fade, animations: [spin], custom: ['animation', 'color'] })
+    Object.assign(frameOf(pic!), { animation: { ...fade, order: 3 }, custom: ['animations'] })
+    // the picture page's title has an animation a template gave it
+    pic!.elements[0]!.animation = spin
+    const tpl = template()
+    // the template animates its content title and its picture title
+    const [, tplContent, tplPic] = tpl.pages
+    tplContent!.elements[0]!.animation = zoomIn
+    tplPic!.elements[1]!.animation = zoomIn
+    const result = keepContent(source, tpl, { measurer })
+    const t = texts(result.pages[1]!)[0]!
+    expect([t.text, t.animation, t.animations]).toEqual(['Highlights', fade, [spin]])
+    expect(t.custom).toEqual(['animation'])
+    // the body had none, nor had its slot
+    expect(texts(result.pages[1]!)[1]!.animation).toBeUndefined()
+    expect(frameOf(result.pages[2]!).animation).toEqual({ ...fade, order: 3 })
+    // the picture page's title had no animation set by hand: the slot's stays
+    const picTitle = texts(result.pages[2]!)[0]!
+    expect([picTitle.text, picTitle.animation]).toEqual(['Our new depot', zoomIn])
+
+    // template A, then B: B's animations
+    const a = keepContent(threeSlides(), tpl, { measurer })
+    const b = template()
+    b.pages[1]!.elements[0]!.animation = spin
+    const again = keepContent({ width: W, height: H, pages: a.pages }, b, { measurer })
+    expect(texts(again.pages[1]!)[0]!.animation).toEqual(spin)
+    expect(texts(again.pages[1]!)[0]!.custom).toBeUndefined()
+  })
+
+  it('a page keeps the transition set by hand; otherwise the template page’s wins', () => {
+    const source = threeSlides()
+    const push = { effect: 'push' as const, duration: 700 }
+    const fadeIn = { effect: 'fade' as const, duration: 400 }
+    Object.assign(source.pages[1]!, { transition: push, custom: ['transition'] })
+    // a transition a template gave it, and none set by hand on a page with no transition
+    source.pages[2]!.transition = { effect: 'wipe', duration: 500 }
+    Object.assign(source.pages[0]!, { custom: ['transition'] })
+    const tpl = template()
+    for (const p of tpl.pages) p.transition = fadeIn
+    const pages = keepContent(source, tpl, { measurer }).pages
+    expect(pages.map((p) => [p.transition, p.custom])).toEqual([
+      [undefined, ['transition']],
+      [push, ['transition']],
+      [fadeIn, undefined],
+    ])
+  })
+
   it('a page takes the template page with its own role', () => {
     const tpl = template({ title: 'title', content: 'content', picture: 'closing' })
     // a closing page that holds only a title still takes the closing design

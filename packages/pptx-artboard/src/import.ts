@@ -5,6 +5,7 @@ import {
   createDocument,
   createImage,
   createLine,
+  markImported,
   ADJUSTABLE,
   absoluteCommands,
   MASKS,
@@ -832,6 +833,7 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
       stroke: css(node.stroke.color),
       strokeWidth: width,
       strokeStyle: strokeStyle(node.stroke),
+      ...lineCompound(node.stroke),
       startCap: head ? ARROW_CAPS[head.type] : 'none',
       endCap: tail ? ARROW_CAPS[tail.type] : 'none',
       connector: {
@@ -857,12 +859,17 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     stroke: css(node.stroke.color),
     strokeWidth: width,
     strokeStyle: strokeStyle(node.stroke),
+    ...lineCompound(node.stroke),
     startCap: head ? ARROW_CAPS[head.type] : 'none',
     endCap: tail ? ARROW_CAPS[tail.type] : 'none',
     ...(src?.name ? { name: src.name } : {}),
   })
   return line
 }
+
+/** a line's compound type (`a:ln cmpd`): a double or triple rule, as on shapes */
+const lineCompound = (s: RenderStroke): Partial<LineElement> =>
+  s.compound && s.compound !== 'sng' ? { strokeCompound: s.compound } : {}
 
 /** the adjustments a preset names, from the file's values */
 function pick(
@@ -1667,6 +1674,8 @@ export async function importPptx(
       page.comments = comments
       from.comments = refs
     }
+    // what the deck brings was set by hand in PowerPoint: a style leaves it
+    markImported(page)
     return page
   })
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
