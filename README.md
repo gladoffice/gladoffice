@@ -60,6 +60,9 @@ before the three-browser suite. Do not treat a missing browser as a passing test
 Upstream-derived source stays Apache-2.0 (LICENSE-APACHE), and changed upstream
 files are marked. New original GladOffice code is Apache-2.0 (LICENSE-APACHE). Third-party
 fonts, libraries and vendored code retain their own copyright and licenses.
+Templates (`packages/templates`) are MIT with an additional permission: works made
+from them need no notice or attribution (`packages/templates/LICENSE`). Template
+images are CC0-1.0.
 NOTICE and generated third-party notices accompany the static distribution.
 The enterprise `ee/` directory is removed. Legal attributions and exact upstream
 provenance are retained even where they name the original project.
