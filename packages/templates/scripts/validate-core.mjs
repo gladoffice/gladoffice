@@ -136,6 +136,8 @@ export function validateTemplate(t, fname, cat) {
       requireRoles: true,
       // translations are keyed by page and element id
       uniqueIds: true,
+      // the user's own properties come from their edits, never from a template
+      noCustom: true,
     },
   )
   // Templates must also pass the layout and font-quality checks.

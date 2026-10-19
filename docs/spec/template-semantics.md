@@ -99,6 +99,74 @@ name in any language finds templates in that style`
 styles in scope and puts the picked name in the search`
   (`packages/templates/src/gallery.integration.test.ts`).
 
+## Visual styles
+
+Owner decision, 2026-10-20 (the stylepick plan, step 3): a user picks a visual style for
+any document and can restyle it later. A pure engine (`packages/stylepick`, its own spec)
+rewrites element values by their role or decoration kind. These are the fields it reads
+and writes; the renderers for drawn lines come next.
+
+- **Document field `style`** (optional): `{ id, items, version, photoColour? }`, the style
+  id, the option id of each of the eleven items (`colour`, `fonts`, `lines`, `shapes`,
+  `layout`, `motion`, `texture`, `ornaments`, `icons`, `charts`, `photos`; tuned values
+  included), the style data's version, and whether photos take the style's colour.
+  Absent: "As designed", the template's own values. A template's `styles` (Styles,
+  above) is a different thing.
+- **Decoration kinds:** an element without a `role` may say what decoration it is with
+  `deco`: `ground`, `accent`, `card`, `divider`, `border`, `ornament-line`, `connector`,
+  `ornament` or `texture`. An ornament piece says its kind with `ornamentKind`
+  (`corner`, `divider`, `sticker`, `edge`, `frame`), only with `deco: 'ornament'`. A
+  texture is a full-bleed element with `deco: 'texture'` at the bottom of the page (no
+  page field). An element never has both `role` and `deco`; one with `deco` is still
+  decoration for Keeping content. `deco` is optional for now: the validator requires it
+  on decoration once every template is annotated.
+- **Drawn and compound lines:** shapes and lines take `strokeKind` (`hand-drawn`, `yarn`,
+  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`) with `strokeParams` (`wobble`,
+  `pressure`, `grain`, `taper`, `segment`, each 0–1); dash patterns stay in
+  `strokeStyle`. Until the renderers draw them, an element with a drawn kind draws its
+  plain stroke. Lines take `strokeCompound` as shapes do (editors.md, Shape outline),
+  and PowerPoint's `cmpd` on a line's `a:ln` exports and imports as it.
+- **Custom properties:** `custom` lists the top-level properties of an element the user
+  set by hand (`fill`, `stroke`, `strokeWidth`, `fontFamily`, `color`, `animation`,
+  `filters`, `recolor`, `radius`, `shadow`…; `runs` when they formatted part of a text);
+  a style leaves them as they are. A property joins the list, once, when an edit changes
+  its value; the look counts (`LOOK_KEYS` in `utils/custom.ts`: colours, fills, outlines
+  and drawn lines, opacity, fonts and text formatting, corners, masks, shadows and
+  effects, animations, photo filters and recolour), never place, size, text, picture
+  source or crop. It is recorded where the editor commits element edits (every panel,
+  toolbar, keyboard command and Format Painter goes through the store's
+  `updateElements`, and the in-place text editor through `setEditedText`), and for each
+  element an AI design op (`design_apply`, `gladoffice design apply`) names. Applying a
+  template, keeping content, themes (also the AI's `applyTheme` and `restyle_design`),
+  Recolor, Animate All, new elements and imports record nothing. A template never
+  carries `custom` (the validator rejects it; Save as template drops it).
+- **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
+  are GladOffice's own: PPTX export leaves out `deco`, `ornamentKind`, `custom` and
+  `style`.
+- **Validator** (`validate-rules.mjs`, shared by templates and documents): `deco` and
+  `ornamentKind` take only the values above, `ornamentKind` only with `deco: 'ornament'`,
+  never `deco` with `role`; `strokeKind`, `strokeParams` (all five, each 0–1) and
+  `strokeCompound` only on shapes and lines; a document's `custom` is a list of names and
+  its `style` has an id, an option for every item and a version; a template carries no
+  `custom` (`validate-core.mjs`).
+- Acceptance: `deco, ornament kinds, custom properties, drawn lines and the style survive
+saving`, `malformed style fields are dropped on load`
+  (`packages/artboard/src/export/gladoffice-file.test.ts`), `a drawn line kind draws its
+plain stroke until drawn kinds are drawn` (`export/svg.test.ts`), `a property set in a
+panel joins the element's custom list once`, `moving, sizing, content and derived syncs
+record nothing`, `a font, a colour or formatting part of a text records it`, `animations
+and photo filters and recolour set by hand are custom`, `a look pasted on a group marks
+its children`, `a template, a theme or Recolor records nothing`, `duplicating, copying,
+grouping and ungrouping keep the style fields`, `an AI design edit counts as an edit by
+hand`, `an AI theme records nothing, nor does a new element`
+  (`packages/artboard/src/utils/custom.test.ts`), `decoration kinds take the listed
+values, an ornament kind only on an ornament`, `an element with a role has no decoration
+kind`, `drawn lines and compound lines on shapes and lines`, `custom properties never
+appear in a template; a document may carry them`, `the validator lists the same style
+values as the document model` (`packages/templates/src/roles-validate.test.ts`),
+  `compound lines and style fields round-trip through PowerPoint`
+  (`packages/pptx-artboard/tests/lines.test.ts`).
+
 ## Keeping content
 
 Applying a template to a document with content keeps the content and takes the
