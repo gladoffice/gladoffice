@@ -29,7 +29,10 @@ const editorSrc = join(here, '..', '..', 'artboard', 'src')
 /** Load fonts, shapes and categories from the editor source + font manifest. */
 export function loadCatalog() {
   const shapesSource = readFileSync(join(editorSrc, 'data', 'shapes.ts'), 'utf8')
-  const SHAPE_IDS = new Set([...shapesSource.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]))
+  // shape ids, not the ids of the shape groups (`{ id: 'organic', label: … }`)
+  const SHAPE_IDS = new Set(
+    [...shapesSource.matchAll(/id: '([a-z0-9-]+)'(?!, label:)/g)].map((m) => m[1]),
+  )
   // only self-hosted families (packages/fonts/hosted); a new family needs
   // `bun run --filter @gladoffice/templates fonts:fetch` first
   const { families } = JSON.parse(

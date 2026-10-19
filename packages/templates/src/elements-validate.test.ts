@@ -139,6 +139,8 @@ describe('validator: pictures cut to a shape', () => {
       expect(errorsOf(doc([picture({ mask })])), mask).toEqual([])
     expect(errorsOf(doc([picture({ mask: 'blobby' })])).join()).toMatch(/unknown mask "blobby"/)
     expect(errorsOf(doc([picture({ mask: 7 })])).join()).toMatch(/unknown mask/)
+    // a shape group's id is not a shape
+    expect(errorsOf(doc([picture({ mask: 'organic' })])).join()).toMatch(/unknown mask "organic"/)
     const shape = {
       id: 's',
       type: 'shape',
