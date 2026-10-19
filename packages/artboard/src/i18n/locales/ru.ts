@@ -340,7 +340,6 @@ export default {
   'Made with {author}': 'Создано с помощью {author}',
   'Long page': 'Длинная страница',
   'Opening…': 'Открытие…',
-  'Click to edit': 'Нажмите, чтобы редактировать',
   Categories: 'Категории',
   'All templates': 'Все шаблоны',
   'Search by name, tag or style': 'Поиск по названию, тегу или стилю',

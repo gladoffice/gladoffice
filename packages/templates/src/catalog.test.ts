@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { brotliCompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
+import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL } from '../scripts/shelf-core.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const json = (file: string) => JSON.parse(read(file).toString())
@@ -57,40 +58,84 @@ describe('category catalogue', () => {
   })
 })
 
-it('Home shelf candidates preserve every UI language selection', async () => {
-  const { pickOnePerCategory } = await import('../../artboard/src/gallery/shelves')
-  const candidates = json('./shelf.json')
-  const categories = [...new Set<string>(candidates.map((m: { category: string }) => m.category))]
-  const all = categories
-    .flatMap((category) => json(`./catalog/${category}.json`))
-    .sort((a, b) => (a.id < b.id ? -1 : 1))
-  for (const locale of [
-    'en',
-    'zh',
-    'zh-TW',
-    'fr',
-    'de',
-    'es',
-    'ja',
-    'pt',
-    'ar',
-    'cs',
-    'he',
-    'hi',
+type Meta = {
+  id: string
+  name: string
+  category: string
+  i18n?: Record<string, { name?: string }>
+} & Record<string, unknown>
+
+/** The full catalogue of the strip's categories, its names files merged into `i18n`. */
+function fullCatalogue(): Meta[] {
+  return SHELF_CATEGORIES.flatMap((category) => {
+    const metas = json(`./catalog/${category}.json`) as Meta[]
+    for (const lang of CATALOGUE_NAME_LANGS) {
+      const file = new URL(`./catalog/${category}.${lang}.json`, import.meta.url)
+      const names = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as object) : {}
+      for (const meta of metas) {
+        const name = (names as Record<string, string>)[meta.id]
+        if (name) meta.i18n = { ...meta.i18n, [lang]: { name } }
+      }
+    }
+    return metas
+  }).sort((a, b) => (a.id < b.id ? -1 : 1))
+}
+
+it(
+  'Home shelf candidates give every UI language the rotation of the full catalogue',
+  { timeout: 120_000 },
+  async () => {
+    const { pickOnePerCategory } = await import('../../artboard/src/gallery/shelves')
+    const candidates = json('./shelf.json') as Meta[]
+    const all = fullCatalogue()
+    const curated = Object.values(json('./featured.json') as Record<string, string[]>).flat()
+    const shown = (list: Meta[], locale: string, date: Date) =>
+      pickOnePerCategory(list as never, {
+        categories: SHELF_CATEGORIES,
+        locale,
+        curated,
+        pool: SHELF_POOL,
+        date,
+      }).map((meta) => `${meta.id} ${meta.i18n?.[locale]?.name ?? meta.name}`)
+    expect(SHELF_LANGS).toHaveLength(21)
+    for (const locale of SHELF_LANGS)
+      // one whole cycle of the rotation
+      for (let day = 0; day < SHELF_POOL; day++) {
+        const date = new Date(2026, 9, 19 + day, 12)
+        const picks = shown(candidates, locale, date)
+        expect(picks, `${locale} ${day}`).toEqual(shown(all, locale, date))
+        expect(picks).toHaveLength(SHELF_CATEGORIES.length)
+      }
+  },
+)
+
+it('Home shelf candidates carry only what a card needs', () => {
+  const candidates = json('./shelf.json') as Meta[]
+  const allowed = [
     'id',
-    'it',
-    'ko',
-    'ms',
-    'nl',
-    'pl',
-    'ru',
-    'th',
-    'vi',
-  ]) {
-    const options = { categories, locale }
+    'name',
+    'category',
+    'width',
+    'height',
+    'palette',
+    'author',
+    'lang',
+    'pageCount',
+    'scroll',
+    'photos',
+    'images',
+    'tr',
+    'i18n',
+  ]
+  // a pool for each strip category and language, shared where languages agree
+  expect(candidates.length).toBeGreaterThan(SHELF_CATEGORIES.length * SHELF_POOL)
+  expect(candidates.length).toBeLessThan(SHELF_CATEGORIES.length * SHELF_POOL * SHELF_LANGS.length)
+  for (const meta of candidates) {
     expect(
-      pickOnePerCategory(candidates, options).map((m) => m.id),
-      locale,
-    ).toEqual(pickOnePerCategory(all, options).map((m) => m.id))
+      Object.keys(meta).filter((key) => !allowed.includes(key)),
+      meta.id,
+    ).toEqual([])
+    expect((meta.palette as string[]).length).toBeLessThanOrEqual(2)
+    for (const entry of Object.values(meta.i18n ?? {})) expect(Object.keys(entry)).toEqual(['name'])
   }
 })

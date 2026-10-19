@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { inView } from '@gladoffice/ui/in-view'
@@ -24,23 +23,20 @@
    */
   let {
     library,
-    onOpen,
+    onPreview,
     category = $bindable(),
     query = $bindable(''),
     view = DEFAULT_TEMPLATE_VIEW,
-    previewActions,
   }: {
     library: TemplateLibrary
-    /** open the template as a new design (the host decides how) */
-    onOpen: (meta: TemplateMeta) => void | Promise<void>
+    /** show a template's preview (a card was chosen; the host decides how) */
+    onPreview: (meta: TemplateMeta) => void
     /** category id to show; undefined shows every template */
     category?: string
     /** search text (bind it to keep it in the host's URL) */
     query?: string
     /** which facets filter the gallery and badge the cards */
     view?: TemplateView
-    /** the host's controls in a card's preview */
-    previewActions?: Snippet<[TemplateMeta]>
   } = $props()
 
   let index = $state.raw<TemplateMeta[]>([])
@@ -333,7 +329,7 @@
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} {library} {onOpen} badges={view.badges} {previewActions} />
+              <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
             {/each}
           </div>
           {#if shown < results.length}

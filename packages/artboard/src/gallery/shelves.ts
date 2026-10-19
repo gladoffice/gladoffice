@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import type { TemplateMeta } from '../types'
 import { rankByLanguage } from '../utils/lang'
 
@@ -35,14 +36,29 @@ export function pickShelf(
   return picks
 }
 
+/** Days from 1970-01-01 to `date`'s local calendar date: the Home strip's day number. */
+export function dayNumber(date: Date): number {
+  return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
+}
+
+/**
+ * One template per category for the Home strip (docs/spec/shell.md, Home › Templates ›
+ * Home strip). With `pool` above 1, each category takes turns among its best `pool`
+ * templates (`pickShelf`, curated ids first), one a day: the category at position `i`
+ * shows entry `(day + i) mod pool size` for the local date of `date` (default: now), so
+ * the picks are the same all day and neighbouring categories are a step apart.
+ */
 export function pickOnePerCategory(
   index: TemplateMeta[],
-  opts: { categories: string[]; locale: string; curated?: string[] },
+  opts: { categories: string[]; locale: string; curated?: string[]; pool?: number; date?: Date },
 ): TemplateMeta[] {
+  const count = opts.pool ?? 1
+  const day = count > 1 ? dayNumber(opts.date ?? new Date()) : 0
   return opts.categories
-    .map(
-      (category) =>
-        pickShelf(index, { category, count: 1, locale: opts.locale, curated: opts.curated })[0],
-    )
+    .map((category, i) => {
+      const pool = pickShelf(index, { category, count, locale: opts.locale, curated: opts.curated })
+      // a date before 1970 counts back from the end of the pool
+      return pool[(((day + i) % pool.length) + pool.length) % pool.length]
+    })
     .filter((t): t is TemplateMeta => !!t)
 }

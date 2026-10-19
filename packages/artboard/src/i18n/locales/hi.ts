@@ -338,7 +338,6 @@ export default {
   'Made with {author}': '{author} से बनाया गया',
   'Long page': 'लंबा पेज',
   'Opening…': 'खुल रहा है…',
-  'Click to edit': 'संपादित करने के लिए क्लिक करें',
   Categories: 'श्रेणियाँ',
   'All templates': 'सभी टेम्पलेट',
   'Search by name, tag or style': 'नाम, टैग या स्टाइल से खोजें',

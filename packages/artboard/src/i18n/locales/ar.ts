@@ -336,7 +336,6 @@ export default {
   'Made with {author}': 'صُنع باستخدام {author}',
   'Long page': 'صفحة طويلة',
   'Opening…': 'جارٍ الفتح…',
-  'Click to edit': 'انقر للتحرير',
   Categories: 'الفئات',
   'All templates': 'جميع القوالب',
   'Search by name, tag or style': 'ابحث بالاسم أو الوسم أو النمط',

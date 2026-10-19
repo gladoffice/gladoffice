@@ -213,6 +213,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
 - `e2e/web/design.spec.ts`：Website & App 改名（`cd905e900`），一个浏览器都还没跑过，收尾时 Chromium 也要跑。
+- 模板卡片点开预览（`6d3144d7f`，Chromium 已过 `shell.spec.ts`）：`shell.spec.ts`（3 条新用例）、`design.spec.ts`（5 条改为先点卡片再 Use this template）、`catalog-split.spec.ts`（2 条）、`template-translations.spec.ts`、`narrow-shell-dialogs.spec.ts`、`template-site.spec.ts`（要单独构建模板站、4175 端口，还没跑过）、`long-lists.spec.ts`（只跑 Chromium，卡片结构变了）。
+- 首页模板按日期轮换（`feat/shelf-rotation`，Chromium 已过 104 条）：`catalog-split.spec.ts`、`shell.spec.ts`、`design.spec.ts`、`layout.spec.ts`、`narrow-shell-dialogs.spec.ts`。首页第一张卡片随日期变，这些用例里取 `first()` 的如果某天失败，先用 `page.clock.setFixedTime` 固定日期复现，可能是当天轮到的模板有问题。
 
 ## 待做
 

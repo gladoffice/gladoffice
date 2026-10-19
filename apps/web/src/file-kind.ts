@@ -278,6 +278,11 @@ export function templateRoute(route: string): { id?: string; category?: string }
   return category ? { category } : {}
 }
 
+/** The address of one template's preview, which Copy link gives too */
+export function templateLinkRoute(id: string): string {
+  return `#/templates/${encodeURIComponent(id)}`
+}
+
 /** The address of the gallery, on `category` when one is chosen */
 export function galleryRoute(category?: string): string {
   return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'

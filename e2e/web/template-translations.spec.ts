@@ -40,7 +40,10 @@ test.describe('a French reader', () => {
     // the live render of page 1 draws the French text
     await expect(card.locator('[data-el-type="text"]').first()).toBeAttached({ timeout: 30_000 })
     await expect(card).toContainText(body, { timeout: 30_000 })
+    // the card opens its preview; Enter there is Use this template
     await card.click()
+    await expect(page.locator('.template-preview')).toContainText(body, { timeout: 30_000 })
+    await page.keyboard.press('Enter')
     const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
     await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
       timeout: 30_000,

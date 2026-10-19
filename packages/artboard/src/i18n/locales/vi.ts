@@ -337,7 +337,6 @@ export default {
   'Made with {author}': 'Tạo bằng {author}',
   'Long page': 'Trang dài',
   'Opening…': 'Đang mở…',
-  'Click to edit': 'Nhấp để chỉnh sửa',
   Categories: 'Danh mục',
   'All templates': 'Tất cả mẫu',
   'Search by name, tag or style': 'Tìm theo tên, thẻ hoặc phong cách',
