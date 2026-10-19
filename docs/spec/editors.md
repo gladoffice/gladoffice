@@ -1955,7 +1955,8 @@ style replaces the fill, outline and shadow`.
   SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
   thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
 - **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
-  and `cmpd` import and export as these.
+  and `cmpd` import and export as these. Lines and connectors take `strokeCompound` too
+  (template-semantics.md, Visual styles), and their `cmpd` round-trips the same way.
 - **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
 join round-trip through PowerPoint`.
 
