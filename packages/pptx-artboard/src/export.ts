@@ -29,6 +29,7 @@ import {
   type Shadow,
   type ShapeElement,
   type TextElement,
+  imageMask,
   shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/model'
@@ -72,6 +73,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
+import { custGeomXml, type CustGeomPath } from '@gladoffice/pptx-engine/custgeom'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
@@ -239,6 +241,67 @@ const presetOf = (shapeId: string) => {
   return kind ? { kind } : undefined
 }
 
+/** The preset a library shape writes, with its yellow-handle values; none: a freeform. */
+function presetFor(
+  shapeId: string,
+  adjust?: Record<string, number>,
+): { kind: string; adjustments?: Record<string, number> } | undefined {
+  const adjustable = adjust ? ADJUSTABLE[shapeId] : undefined
+  return adjustable
+    ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...adjust } }
+    : (PRESETS[shapeId] ?? presetOf(shapeId))
+}
+
+/** `<a:prstGeom>` with its adjustments */
+function prstGeomXml(kind: string, adjustments?: Record<string, number>): string {
+  const gds = Object.entries(adjustments ?? {})
+    .map(([name, v]) => `<a:gd name="${escapeXmlAttr(name)}" fmla="val ${Math.round(v)}"/>`)
+    .join('')
+  return `<a:prstGeom prst="${escapeXmlAttr(kind)}"><a:avLst>${gds}</a:avLst></a:prstGeom>`
+}
+
+/** presets that look the same flipped: a flipped picture keeps them as presets */
+const SYMMETRIC = new Set(['rect', 'ellipse', 'roundRect', 'diamond'])
+
+/** a freeform mirrored in its own box, as PowerPoint's flips mirror it back */
+function mirrored(geom: CustGeomPath, flipH: boolean, flipV: boolean): CustGeomPath {
+  return {
+    ...geom,
+    cmds: geom.cmds.map((c) => ({
+      op: c.op,
+      pts: c.pts.map((v, i) => (i % 2 ? (flipV ? geom.h - v : v) : flipH ? geom.w - v : v)),
+    })),
+  }
+}
+
+/**
+ * A picture's outline as PowerPoint geometry (docs/spec/editors.md, Pictures cut to a
+ * shape): its mask as a shape with that id writes it, else `ellipse` for the circle and
+ * `roundRect` for a radius; null for a rectangle. The box is the picture's in EMU.
+ */
+export function pictureGeometryXml(el: ImageElement, cx: number, cy: number): string | null {
+  const mask = imageMask(el)
+  if (mask) {
+    const flipped = el.flipH || el.flipV
+    const preset = presetFor(mask)
+    if (preset && (!flipped || SYMMETRIC.has(preset.kind)))
+      return prstGeomXml(preset.kind, preset.adjustments)
+    // PowerPoint mirrors a flipped picture's geometry: write it mirrored, so it shows as drawn
+    const geom = pathToCustGeom(
+      shapeGeometry({ shapeId: mask, width: el.width, height: el.height }).d,
+      cx,
+      cy,
+    )
+    return custGeomXml(flipped ? mirrored(geom, el.flipH, el.flipV) : geom)
+  }
+  if (el.radius === 'circle') return prstGeomXml('ellipse')
+  if (el.radius > 0) {
+    const adj = Math.min(50000, (el.radius / Math.max(1e-6, Math.min(el.width, el.height))) * 1e5)
+    return prstGeomXml('roundRect', { adj })
+  }
+  return null
+}
+
 /** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
 function colorXml(css: string): string | null {
   const c = hexColor(css)
@@ -301,12 +364,7 @@ async function shape(
 ): Promise<boolean> {
   // a shape with its own path is always a freeform; one with yellow-handle values is
   // PowerPoint's preset with them
-  const adjustable = !el.path && el.adjust ? ADJUSTABLE[el.shapeId] : undefined
-  const preset = el.path
-    ? undefined
-    : adjustable
-      ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...el.adjust } }
-      : (PRESETS[el.shapeId] ?? presetOf(el.shapeId))
+  const preset = el.path ? undefined : presetFor(el.shapeId, el.adjust)
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
@@ -829,15 +887,32 @@ async function picture(
 ) {
   const image = await load(el.src).catch(() => null)
   if (!image || !EXTENSIONS.has(image.ext)) return false
+  const box = offset(el)
   const added = addPicture(opened, slide, {
     bytes: image.bytes,
     ext: image.ext,
-    offset: offset(el),
+    offset: box,
     ...(name ? { name } : {}),
     // an equation's LaTeX is its alternative text, and how it comes back
     ...(el.equation ? { descr: el.equation } : {}),
   })
   if (!added) return false
+  // its outline: a circle, rounded corners or a mask (addPicture writes a rectangle)
+  const geometry = pictureGeometryXml(el, box.cx, box.cy)
+  if (geometry)
+    added.anchor.originalXml = added.anchor.originalXml.replace(
+      /<a:prstGeom\b[^>]*\/>|<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/,
+      geometry,
+    )
+  // its border, along that outline
+  const border = el.borderWidth && el.borderColor ? hexColor(el.borderColor) : null
+  if (border) {
+    added.stroke = {
+      fill: { type: 'solid', color: border.slice(0, 7) },
+      width: emu(el.borderWidth!),
+    }
+    added.dirtyStroke = true
+  }
   // the artboard's cover-fit crop as the fraction cut from each edge
   const { imgW, imgH, left, top } = cropGeometry(el)
   const crop = {

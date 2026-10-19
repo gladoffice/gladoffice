@@ -292,6 +292,40 @@ describe('pageToSvg', () => {
     expect(clip.getAttribute('rx')).toBe('12')
   })
 
+  it('the SVG export clips a masked picture and draws its border and shadow along the shape', () => {
+    const d = doc()
+    const picture = createImage({
+      width: 200,
+      height: 100,
+      src: 'data:image/png;base64,AAAA',
+      naturalAspect: 1,
+      radius: 'circle',
+      flipH: true,
+    })
+    d.pages[0].elements = [
+      Object.assign(picture, {
+        mask: 'pill',
+        borderColor: '#ffffff',
+        borderWidth: 6,
+        shadow: { x: 4, y: 4, blur: 8, color: '#00000066' },
+      }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    // the mask wins over the circle: the clip is the pill's outline at 200 × 100 px
+    const clip = dom.querySelector('clipPath path')!
+    expect(clip.getAttribute('d')).toMatch(/^M50 0H150A50 50 /)
+    expect(dom.querySelector('clipPath ellipse')).toBeNull()
+    // the border is the same outline, stroked twice as wide inside the clip
+    const clipped = dom.querySelector(`g[clip-path="url(#${clip.parentElement!.id})"]`)!
+    const border = clipped.querySelector('path[stroke]')!
+    expect(border.getAttribute('d')).toBe(clip.getAttribute('d'))
+    expect(border.getAttribute('stroke-width')).toBe('12')
+    // the flip turns the picture, not the shape
+    expect(clipped.querySelector('g[transform*="scale(-1 1)"] image')).not.toBeNull()
+    // the drop shadow is a filter on the group around the clip, so it is never clipped
+    expect(clipped.parentElement!.getAttribute('filter')).toMatch(/^url\(#/)
+  })
+
   it('text is real text: one tspan per line, aligned, weighted, colored, spaced', () => {
     const d = doc()
     d.pages[0].elements = [

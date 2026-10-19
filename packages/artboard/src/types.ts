@@ -402,8 +402,12 @@ export interface ImageElement extends ElementBase, Effects {
   /** PowerPoint's crop (schema 3): fractions cut from each side, the rest stretched over
    * the box; overrides the cover-fit crop above */
   stretch?: { l: number; t: number; r: number; b: number }
-  /** corner radius px, or 'circle' */
+  /** corner radius px, or 'circle' (the ellipse inside the box) */
   radius: number | 'circle'
+  /** the shape the picture is cut to (schema 3): a shape library id, as `ShapeElement.shapeId`.
+   * A known mask wins over `radius`; it covers the box, and the crop and flips move the
+   * picture inside it, never the shape (utils/mask.ts) */
+  mask?: string
   flipH: boolean
   flipV: boolean
   filters: ImageFilters

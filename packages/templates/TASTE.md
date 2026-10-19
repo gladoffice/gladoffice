@@ -285,8 +285,8 @@ and why in the delivery report):
   pets, school, clubs, cafés, small shops, friends, family, hobbies), including some in
   business categories (a playful café menu, a doodled workshop flyer, a kawaii app).
 - **Shaped pictures:** at least 60 % of the templates that carry pictures cut at least one
-  of them to a shape (AUTHORING.md, shaped pictures): circles and ellipses now, organic
-  outlines once `mask` arrives. Examples: a résumé portrait in a soft ellipse with a white
+  of them to a shape (AUTHORING.md, shaped pictures): circles and ellipses (`radius`) or
+  organic outlines (`mask`). Examples: a résumé portrait in a soft ellipse with a white
   border on a wavy colour band; two photos cut into interlocking blobs with a drawn leaf
   crossing the seam; a night-club poster with its photo in a circle inside a thin gold
   ring with two sparkles.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import {
   NEUTRAL_FILTERS,
   type ArtboardDocument,
@@ -19,6 +20,7 @@ import {
   sanitizeParagraphs,
 } from '../text/runs'
 import { validStretch } from '../utils/crop'
+import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
 import { SHADOW_ALIGNS } from '../utils/shadow'
@@ -426,6 +428,8 @@ function sanitizeBasics(el: CanvasElement) {
     delete el.textTransform
   if (el.type === 'image') {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    // a mask is a shape of the library, or nothing (utils/mask.ts)
+    if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
     if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
     if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1

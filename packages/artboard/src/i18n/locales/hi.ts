@@ -565,7 +565,7 @@ export default {
   'Reset all filters': 'सभी फ़िल्टर रीसेट करें',
   Reset: 'रीसेट करें',
   Radius: 'त्रिज्या',
-  'Circle crop': 'गोल क्रॉप',
+  'Crop to shape': 'आकृति में क्रॉप करें',
   Replace: 'बदलें',
   'Start cap style': 'आरंभ सिरे की शैली',
   Start: 'आरंभ',

@@ -1971,6 +1971,68 @@ join round-trip through PowerPoint`.
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
+### Pictures cut to a shape (Design and Slides)
+
+- **Model (schema 3, optional):** `ImageElement.mask`, a shape id from the shape library
+  (`data/shapes.ts`, the ids `ShapeElement.shapeId` takes). No schema bump: a reader
+  without it draws the picture as before.
+- **Precedence:** a known `mask` wins: the picture's outline is that shape and `radius`
+  is ignored. A `mask` that is not a library id is ignored (the outline is the radius
+  one), and reading a `.glad` file drops it. With no mask, `radius` works as before:
+  corner radius in px, or `'circle'`, the ellipse inside the box.
+- **`'circle'` stays its own value** (not an alias of a mask): existing documents,
+  templates and PowerPoint's `ellipse` keep `radius: 'circle'`. `mask: 'circle'` draws
+  the same outline. The toolbar writes `radius: 'circle'` for the circle.
+- **The mask belongs to the box:** the shape is stretched over the element's box at its
+  pixel size, with the aspect-aware outline where the shape has one (a pill, an arch).
+  The picture's crop (pan, zoom, stretch) and flips move the picture inside the shape,
+  never the shape.
+- **Drawing** (`utils/mask.ts`, one outline for every renderer): the canvas clips the
+  picture with `clip-path: path(…)` in px (Chromium, Firefox and WebKit; it survives the
+  DOM snapshot that PNG, PDF, print and thumbnails use). The border
+  (`borderColor`, `borderWidth`) is a stroke along the outline, inside it, as wide as the
+  border (like the rectangle's CSS border). An outer shadow is a drop shadow of the
+  clipped picture, so it follows the shape and is never clipped; a perspective shadow is
+  the shape's silhouette and an inner one is cast inside the shape, as for shapes.
+  Selection and handles stay on the box. The SVG export clips the picture to the same
+  path and draws the border and shadows the same way.
+- **The Crop to shape menu** (picture toolbar, beside Radius; replaces the Circle crop
+  button): None (a rectangle), then a curated grid of shape thumbnails (`MASKS` in
+  `utils/mask.ts`): rounded rectangle and circle (written as `radius`), squircle, pill,
+  arch, blob, blob 2, blob 3, cloud, droplet, leaf, heart, flower, flower 8, star, seal,
+  hexagon, diamond, speech bubble. Choosing a shape sets `mask` and resets `radius` to 0;
+  None removes the mask and the radius. Each choice is one undoable edit; the menu is
+  buttons reached with Tab and closed with Escape. Typing a radius removes the mask.
+- **PowerPoint:**
+  - Export writes the picture's geometry in `p:spPr`: `ellipse` for the circle,
+    `roundRect` with `adj = min(50000, radius / min(w, h) × 100000)` for a radius, and
+    for a mask the geometry a shape with that id writes (its preset with its
+    adjustments, else `a:custGeom` with the outline at the element's size). PowerPoint
+    mirrors a flipped picture's geometry with it; a flipped picture with a mask other
+    than a symmetric preset (ellipse, rectangle, rounded rectangle, diamond) is written
+    as the outline mirrored in `a:custGeom`, so it shows unflipped as in the editor.
+    The border is the picture's `a:ln`, which PowerPoint draws along that geometry
+    (centred on it, where the editor draws it inside: approx). Saving onto the original
+    writes a resized picture with a mask again (a frame-only change would let
+    PowerPoint stretch the outline, and a pill's or an arch's ends would not stay round).
+  - Import: `ellipse` gives `radius: 'circle'`; `roundRect` gives its radius in px, or
+    the `pill` mask at adj ≥ 50000; any other preset gives `mask` with the library shape
+    that draws it (`shapeForPreset`; adjustments are lost, approx). A `custGeom` picture
+    whose outline is a library shape of the menu at the picture's size (mirrored back
+    for a flipped picture) gives that `mask`; another `custGeom` is drawn as a
+    rectangle (approx), as before.
+- **Templates and agents:** the template validator accepts `mask` only on pictures and
+  only as a library id; the agent ops set it with `updateElement` (`null` removes it).
+- **Acceptance:** `a mask shape is drawn at the picture's pixel size, with the
+aspect-aware outline`, `a known mask wins over the radius and an unknown one is
+ignored`, `a .glad file keeps a known mask and drops an unknown one`, `the SVG export
+clips a masked picture and draws its border and shadow along the shape`, `pictures
+write their circle, radius and mask as PowerPoint geometry`, `picture geometry imports
+as radius, circle or mask`, `masks, circles and radii round-trip through PowerPoint`, `a picture from the file takes a mask when the deck is saved onto it`,
+  `the validator accepts a mask only on a picture and only as a library shape`,
+  `updateElement sets and removes a picture's mask`, `crop to shape clips the picture and
+keeps the shape through a pptx round trip` (E2E).
+
 ### Header and Footer (Slides P3)
 
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically

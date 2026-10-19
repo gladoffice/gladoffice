@@ -565,7 +565,7 @@ export default {
   'Reset all filters': 'すべてのフィルターをリセット',
   Reset: 'リセット',
   Radius: '角の丸み',
-  'Circle crop': '円形にトリミング',
+  'Crop to shape': '図形に合わせてトリミング',
   Replace: '置き換え',
   'Start cap style': '始点のスタイル',
   Start: '始点',

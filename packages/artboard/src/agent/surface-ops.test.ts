@@ -12,6 +12,7 @@ import type {
   CanvasElement,
   ChartElement,
   GroupElement,
+  ImageElement,
   ShapeElement,
   TableElement,
   TextElement,
@@ -210,6 +211,24 @@ const CASES: [string, unknown[], () => void][] = [
     'updateElement locked',
     [{ op: 'updateElement', id: 'a', set: { locked: true } }],
     () => expect(el('a').locked).toBe(true),
+  ],
+  [
+    "updateElement sets and removes a picture's mask",
+    [
+      { op: 'updateElement', id: 'img', set: { mask: 'blob-1' } },
+      {
+        op: 'addElement',
+        page: 1,
+        element: { type: 'image', id: 'img2', src: '', mask: 'heart' },
+      },
+      { op: 'addElement', page: 1, element: { type: 'image', id: 'img3', src: '', mask: null } },
+      { op: 'updateElement', id: 'img2', set: { mask: null } },
+    ],
+    () => {
+      expect((el('img') as ImageElement).mask).toBe('blob-1')
+      expect('mask' in el('img2')).toBe(false)
+      expect('mask' in el('img3')).toBe(false)
+    },
   ],
   [
     'addTable',
@@ -505,6 +524,11 @@ describe('design ops refuse what the editor would not make', () => {
         /a shape element takes no fontSize/,
       ],
       [[{ op: 'updateElement', id: 'a', set: { opacity: 3 } }], /set\.opacity/],
+      [
+        [{ op: 'updateElement', id: 'a', set: { mask: 'blob-1' } }],
+        /a shape element takes no mask/,
+      ],
+      [[{ op: 'updateElement', id: 'img', set: { mask: 'nope' } }], /not a shape of the library/],
       [
         [{ op: 'addElement', page: 0, element: { type: 'text', text: 'x', animations: [fade] } }],
         /use addAnimation/,

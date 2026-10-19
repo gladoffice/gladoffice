@@ -563,7 +563,7 @@ export default {
   'Reset all filters': 'Đặt lại tất cả bộ lọc',
   Reset: 'Đặt lại',
   Radius: 'Bán kính',
-  'Circle crop': 'Cắt hình tròn',
+  'Crop to shape': 'Xén theo hình dạng',
   Replace: 'Thay thế',
   'Start cap style': 'Kiểu đầu mút bắt đầu',
   Start: 'Bắt đầu',

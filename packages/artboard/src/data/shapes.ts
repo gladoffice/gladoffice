@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { ADJUSTABLE, adjustableFor } from './adjust'
 import { presetDrawing, type PresetDrawing, type PresetShade } from './ooxml-geometry'
 import { OOXML_SHAPES } from './ooxml-shapes'
@@ -117,6 +118,13 @@ export function capsule(width: number, height: number): string {
   const ry = round2((50 * width) / height)
   const y2 = round2(100 - ry)
   return `M0,${ry}A50,${ry} 0 0,1 100,${ry}V${y2}A50,${ry} 0 0,1 0,${y2}Z`
+}
+
+/** an arch (a round-topped window) whose top stays a half circle at any box aspect ratio */
+export function arch(width: number, height: number): string {
+  if (!(width > 0 && height > 0)) return arch(1, 1)
+  const ry = round2(Math.min(100, (50 * width) / height))
+  return `M0,100V${ry}A50,${ry} 0 0,1 100,${ry}V100Z`
 }
 
 function gear(teeth: number): string {
@@ -525,6 +533,14 @@ const LIBRARY: ShapeDef[] = [
     path: 'M100,0 C100,60 66,100 8,100 C2,100 0,98 0,92 C0,34 34,0 92,0Z',
   },
   { id: 'sun', name: 'Sun', group: 'organic', tags: ['summer', 'weather'], path: star(12, 0.62) },
+  {
+    id: 'arch',
+    name: 'Arch',
+    group: 'organic',
+    tags: ['window', 'door', 'frame'],
+    path: arch(1, 1),
+    pathFor: arch,
+  },
 
   // ───────────────────────────── decor
   {
@@ -879,6 +895,11 @@ export const SHAPE_GROUPS: { id: ShapeGroup; label: string }[] = [
 ]
 
 const byId = new Map(SHAPES.map((s) => [s.id, s]))
+
+/** Whether `id` names a shape of the library (`shapeById` falls back to the first one). */
+export function isShapeId(id: unknown): id is string {
+  return typeof id === 'string' && byId.has(id)
+}
 
 export function shapeById(id: string): ShapeDef {
   return byId.get(id) ?? SHAPES[0]!

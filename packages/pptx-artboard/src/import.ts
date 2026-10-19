@@ -6,6 +6,9 @@ import {
   createImage,
   createLine,
   ADJUSTABLE,
+  absoluteCommands,
+  MASKS,
+  maskOutline,
   shapeForPreset,
   connectionSites,
   connectorBox,
@@ -894,6 +897,63 @@ function glueConnectors(ctx: SlideContext, elements: CanvasElement[]): void {
   ctx.glue = []
 }
 
+/** presets that look the same flipped (PowerPoint mirrors a flipped picture's geometry) */
+const SYMMETRIC = new Set(['rect', 'ellipse', 'roundRect', 'diamond'])
+
+/**
+ * A picture's geometry as its radius, circle or mask (docs/spec/editors.md, Pictures cut
+ * to a shape): `roundRect` its radius (a pill at adj ≥ 50000), `ellipse` the circle,
+ * another preset the library shape that draws it, a freeform the menu's mask it outlines.
+ */
+function pictureOutline(
+  el: ImageElement,
+  node: PictureRenderNode,
+  src: PptxPicture | undefined,
+  ctx: SlideContext,
+): void {
+  const { w, h, flipH, flipV } = node.box
+  const prst = src?.presetGeometry
+  const corner = node.clip?.cornerRadiusPx
+  if (prst === 'roundRect' && (corner ?? 0) >= Math.min(w, h) / 2 - 0.5) el.mask = 'pill'
+  else if (corner) el.radius = round(corner)
+  else if (prst === 'ellipse') el.radius = 'circle'
+  else if (prst && prst !== 'rect') {
+    const mask = shapeForPreset(prst)
+    if (mask) el.mask = mask
+    // its yellow handles, and a flip of a shape that is not symmetric, are not kept
+    if (
+      !mask ||
+      (src?.adjust && Object.keys(src.adjust).length) ||
+      ((flipH || flipV) && !SYMMETRIC.has(prst))
+    )
+      note(ctx, 'picture.clip', 'approx')
+  } else if (src?.customGeometry && node.clip?.pathData) {
+    const mask = maskOfPath(node.clip.pathData, w, h, flipH, flipV)
+    if (mask) el.mask = mask
+    else note(ctx, 'picture.clip', 'approx')
+  } else if (node.clip?.polygonPoints || node.clip?.pathData) note(ctx, 'picture.clip', 'approx')
+}
+
+/**
+ * The Crop to shape menu's mask whose outline a freeform picture has at its size (px),
+ * mirrored back when the picture is flipped (how export writes it); none: undefined.
+ */
+function maskOfPath(
+  d: string,
+  w: number,
+  h: number,
+  flipH: boolean,
+  flipV: boolean,
+): string | undefined {
+  const points = (path: string) => absoluteCommands(path).flatMap((c) => c.pts)
+  const got = points(d).map((v, i) => (i % 2 ? (flipV ? h - v : v) : flipH ? w - v : v))
+  const tolerance = Math.max(0.5, Math.max(w, h) / 500)
+  return MASKS.find((id) => {
+    const want = points(maskOutline({ mask: id, width: w, height: h })!.d)
+    return want.length === got.length && want.every((v, i) => Math.abs(v - got[i]!) <= tolerance)
+  })
+}
+
 function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement | null {
   const found = ctx.byId.get(node.sourceId)
   // an OLE object shows the preview picture PowerPoint stored with it
@@ -965,9 +1025,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     const f = (v: number) => round(v * 10000) / 10000
     el.stretch = { l: f(r.l), t: f(r.t), r: f(r.r), b: f(r.b) }
   }
-  if (node.clip?.cornerRadiusPx) el.radius = round(node.clip.cornerRadiusPx)
-  else if (src?.presetGeometry === 'ellipse') el.radius = 'circle'
-  else if (node.clip?.polygonPoints || node.clip?.pathData) note(ctx, 'picture.clip', 'approx')
+  pictureOutline(el, node, src, ctx)
   if (node.stroke && node.stroke.widthPx > 0) {
     el.borderColor = css(node.stroke.color)
     el.borderWidth = round(node.stroke.widthPx)

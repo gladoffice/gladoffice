@@ -249,16 +249,42 @@ self-contained.
 ### shaped pictures
 
 A picture does not have to be a rectangle. Cut it to a shape whenever the picture stands
-on its own (a portrait, a product, a scene inside a poster, a pair of photos): a circle or
-ellipse (`"radius": "circle"`; a non-square box gives an ellipse), and organic outlines
-once `mask` arrives (a shape id from the shape library such as `blob-1`, `blob-2`,
-`blob-3`, `cloud`, `leaf`, `droplet`, `heart`, `flower-5`, `squircle`, `semicircle`; it is
-announced separately, do not write `mask` before then). Make it look intended:
+on its own (a portrait, a product, a scene inside a poster, a pair of photos):
 
-- give the shape a ring or a white border (`borderColor` + `borderWidth`) for a cut-out or
-  sticker look, or echo it with an outline shape slightly offset behind it;
-- let two shaped photos interlock or overlap, or let an illustration (a leaf, a star, a
-  doodle) cross the edge of the shape;
+- a circle or an ellipse: `"radius": "circle"` (a non-square box gives an ellipse);
+- soft corners: `"radius": <px>`;
+- any other outline: `"mask": "<shape id>"`, a shape id from the shape library
+  (`packages/artboard/src/data/shapes.ts`, the ids `shapeId` takes). The validator rejects
+  `mask` on anything but a picture, and ids it does not know.
+
+A `mask` wins over `radius` (leave `radius` at `0`). The shape covers the picture's box,
+stretched to it; `cropX`/`cropY`/`cropScale` and the flips move the photo inside the shape,
+never the shape. The border and the shadow follow the shape.
+
+Recommended masks (the editor's Crop to shape menu offers the same):
+
+| Look              | `mask`                                             |
+| ----------------- | -------------------------------------------------- |
+| organic, friendly | `blob-1`, `blob-2`, `blob-3`, `cloud`, `droplet`   |
+| nature            | `leaf`, `flower-5`, `flower-8`                     |
+| soft geometric    | `squircle`, `pill`, `arch` (a round-topped window) |
+| playful           | `heart`, `star-5`, `seal`, `speech-bubble`         |
+| graphic           | `hexagon`, `diamond`                               |
+
+`pill` and `arch` keep their round ends and top round at any box size; the others stretch
+with the box, so give a blob, a heart or a flower a box close to square. Skip shapes with
+holes (`ring`, `frame-border`) and thin ones (arrows, lines): a photo needs area.
+
+Make it look intended:
+
+- give the shape a ring or a white border (`borderColor` + `borderWidth`, drawn along the
+  shape, inside it) for a cut-out or sticker look, with a soft `shadow` for a sticker
+  lifted off the page;
+- echo it with an offset outline: a `shape` element with the same `shapeId`, no fill and a
+  thin stroke, the same size, moved 12–24 px down and right, behind the picture (a
+  coloured `shape` of the same id offset the same way gives a flat "shadow block");
+- let two shaped photos interlock or overlap (two blobs, a circle over an arch), or let an
+  illustration (a leaf, a star, a doodle) cross the edge of the shape;
 - keep rectangles for full-bleed backgrounds, website heroes, product grids and pictures
   under text.
 

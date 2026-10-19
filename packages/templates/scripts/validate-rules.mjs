@@ -360,6 +360,13 @@ function checkElement(errors, el, W, H, path, cat) {
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
   }
 
+  // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
+  if (el.mask !== undefined) {
+    if (el.type !== 'image') errors.push(`${where}: mask is for pictures only`)
+    else if (typeof el.mask !== 'string' || !cat.SHAPE_IDS.has(el.mask))
+      errors.push(`${where}: unknown mask "${el.mask}": use a shape id from the shape library`)
+  }
+
   switch (el.type) {
     case 'text': {
       // an empty layout placeholder shows its prompt; a field box draws its value

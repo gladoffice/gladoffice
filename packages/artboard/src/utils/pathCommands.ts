@@ -229,3 +229,39 @@ export function moveVertex(
   }
   return out
 }
+
+const ARITY: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 }
+
+/** scale an SVG path by (sx, sy); arcs scale their radii and keep rotation and flags */
+export function scalePath(d: string, sx: number, sy: number): string {
+  const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+  let out = ''
+  let cmd = ''
+  let args: number[] = []
+  const flush = () => {
+    const lower = cmd.toLowerCase()
+    const k = ARITY[lower] ?? 0
+    const parts: string[] = []
+    for (let i = 0; i < args.length; i++) {
+      const j = k ? i % k : 0
+      let v = args[i]
+      if (lower === 'h') v *= sx
+      else if (lower === 'v') v *= sy
+      else if (lower === 'a') {
+        if (j === 0 || j === 5) v *= sx
+        else if (j === 1 || j === 6) v *= sy
+      } else v *= j % 2 === 0 ? sx : sy
+      parts.push(String(Math.round(v * 100) / 100))
+    }
+    out += cmd + parts.join(' ')
+  }
+  for (const t of tokens) {
+    if (/^[a-zA-Z]$/.test(t)) {
+      if (cmd) flush()
+      cmd = t
+      args = []
+    } else args.push(parseFloat(t))
+  }
+  if (cmd) flush()
+  return out
+}

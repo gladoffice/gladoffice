@@ -36,7 +36,8 @@ export { cropGeometry } from './utils/crop'
 export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
-export { SHAPES, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
+export { SHAPES, isShapeId, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
+export { MASKS, imageMask, maskOutline } from './utils/mask'
 export {
   applyTableStyle,
   cellBoxes,
