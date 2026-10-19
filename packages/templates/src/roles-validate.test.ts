@@ -158,3 +158,27 @@ describe('validator: roles', () => {
     ).toMatch(/role "collection" needs a group/)
   })
 })
+
+describe('validator: element ids', () => {
+  it('element ids are unique within a page, groups included', () => {
+    const t1 = text('t1', { role: 'title' })
+    expect(check('poster', {}, [t1, text('t2', { role: 'body', y: 300 })])).toEqual([])
+    // a repeated id, at the top or inside a group, would share one translation
+    expect(check('poster', {}, [t1, text('t1', { role: 'body', y: 300 })]).join()).toMatch(
+      /page 0: element ids must be unique in a page: t1/,
+    )
+    const nested = [
+      group('g1', [text('heading', { role: 'heading' })]),
+      group('g2', [text('heading', { role: 'heading' })], { y: 700 }),
+    ]
+    expect(check('poster', {}, nested).join()).toMatch(/unique in a page: heading/)
+    // the same id on two pages is fine: keys name the page too
+    const twoPages = template('poster', {}, [t1, text('t2', { role: 'body', y: 300 })])
+    twoPages.pages.push({ ...twoPages.pages[0], id: 'p2' })
+    expect(validateTemplate(twoPages, 'poster-roles.json', cat)).toEqual([])
+    expect(rules.repeatedIds([t1, group('g', [text('t1'), text('t3'), text('t3')])])).toEqual([
+      't1',
+      't3',
+    ])
+  })
+})
