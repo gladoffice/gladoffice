@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { createRng } from '../../src/core/prng';
-import { newSession, play, type Session } from '../../src/design/core/session';
+import { createRng } from '../src/core/prng';
+import { newSession, play, type Session } from '../src/core/session';
 
 /** Click through a whole session: pick by a seeded "user", returning the final session. */
 function simulate(seed: number, userSeed: number, opts: { skipMotion?: boolean } = {}): Session {

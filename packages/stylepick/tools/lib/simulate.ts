@@ -7,7 +7,7 @@ import {
 	type Opening,
 	type RoundId,
 	type Session
-} from '../../src/design/core/session';
+} from '../../src/core/session';
 
 export function simulate(
 	seed: number,

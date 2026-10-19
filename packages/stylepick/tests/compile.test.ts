@@ -1,18 +1,18 @@
-import { PROMPT_LANGS, PROMPT_ONLY_LANGS } from '../../src/core/i18n';
-import { STRINGS } from '../../src/design/core/strings';
+import { PROMPT_LANGS, PROMPT_ONLY_LANGS } from '../src/core/i18n';
+import { STRINGS } from '../src/core/strings';
 import { describe, expect, test } from 'vitest';
-import { contrast } from '../../src/design/core/color';
-import { compile } from '../../src/design/core/compile';
+import { contrast } from '../src/core/color';
+import { compile } from '../src/core/compile';
 import {
 	buildProfile,
 	checkProfile,
 	decodeProfile,
 	encodeProfile
-} from '../../src/design/core/profile';
-import { play } from '../../src/design/core/session';
-import { simulate } from '../../tools/lib/simulate';
-import { loadFragments, lookupFrom } from '../../tools/lib/fragments';
-import { ROOT } from '../../tools/lib/data';
+} from '../src/core/profile';
+import { play } from '../src/core/session';
+import { simulate } from '../tools/lib/simulate';
+import { loadFragments, lookupFrom } from '../tools/lib/fragments';
+import { ROOT } from '../tools/lib/data';
 
 const fragments = lookupFrom(loadFragments(ROOT));
 

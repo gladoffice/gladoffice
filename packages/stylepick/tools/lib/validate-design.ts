@@ -6,13 +6,20 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
-import { readJson, type RecipeEntry } from './data';
+import { readJson } from './data';
 import { checkFragment, loadFragments } from './fragments';
 import { checkKeywords } from './keywords';
-import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS, SOURCE_LANG } from '../../src/core/i18n';
-import { analyze, tagSignature } from '../../src/core/template';
-import { readBody } from './content';
-import type { Issue, ValidateOptions } from './validate';
+import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n';
+
+export interface Issue {
+	level: 'error' | 'warn';
+	where: string;
+	message: string;
+}
+/** `release`: a missing fragment translation is an error, not a warning. */
+export interface ValidateOptions {
+	release?: boolean;
+}
 
 interface Style {
 	id: string;
@@ -54,7 +61,7 @@ function duplicates(ids: string[]): string[] {
 export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[] {
 	const issues: Issue[] = [];
 	const err = (where: string, message: string) => issues.push({ level: 'error', where, message });
-	const d = (f: string) => `data/design/${f}`;
+	const d = (f: string) => `data/${f}`;
 	const j = <T>(f: string) => readJson<T>(d(f), root);
 
 	const axes = j<{ axes: Named[] }>('temperament.json').axes.map((a) => a.id);
@@ -204,15 +211,6 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 	for (const s of j<(Named & { affinity?: Record<string, number> })[]>('shapes.json')) {
 		checkAffinity(`${d('shapes.json')} ${s.id}`, s.affinity);
 	}
-	for (const r of readJson<RecipeEntry[]>('data/recipes.json', root)) {
-		checkAffinity(`data/recipes.json ${r.id}`, r.affinity);
-	}
-	const cards = new Set(readJson<Named[]>('data/cards.json', root).map((c) => c.id));
-	for (const t of j<{ signatureTechniques: (Named & { card: string })[] }>('motion.json')
-		.signatureTechniques) {
-		if (!cards.has(t.card))
-			err(d('motion.json'), `signature technique ${t.id} links unknown card ${t.card}`);
-	}
 
 	// Coverage lists point at real styles.
 	for (const list of ['art-movements', 'literary-movements', 'professions']) {
@@ -223,30 +221,7 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 		}
 	}
 
-	// Taste-test presets share /design/<slug> with design cards (design SPEC 12).
-	for (const preset of ['web', 'app', 'slides', 'poster', 'doc', 'styles', 'palettes', 'stimuli'])
-		if (cards.has(preset))
-			err('data/cards.json', `card id "${preset}" collides with /design/${preset}`);
 
-	// Concept-brief word lists (SPEC section 7): at least 60 per list, every language, techniques
-	// match the signature techniques the showcase card offers.
-	const brief = readJson<Record<string, unknown>>('data/brief-words.json', root);
-	for (const list of ['worlds', 'eras', 'purposes', 'signatures']) {
-		const items = (brief[list] ?? []) as Record<string, string>[];
-		if (items.length < 60)
-			err('data/brief-words.json', `${list}: ${items.length} entries, need 60`);
-		for (const dup of duplicates(items.map((x) => x.en ?? '')))
-			err('data/brief-words.json', `${list}: duplicate "${dup}"`);
-		items.forEach((x, i) => {
-			for (const lang of LANGS)
-				if (!x[lang]?.trim()) err('data/brief-words.json', `${list}[${i}]: no ${lang}`);
-		});
-	}
-	const techniques = j<{ signatureTechniques: Named[] }>('motion.json').signatureTechniques.map(
-		(t) => t.id
-	);
-	if (JSON.stringify(brief.techniques) !== JSON.stringify(techniques))
-		err('data/brief-words.json', `techniques must be ${techniques.join(', ')}`);
 
 	// Display names (names.json): every item of each list, in every language (B24).
 	const names = j<{ names: Record<string, Record<string, Record<string, string>>> }>(
@@ -296,10 +271,10 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
 	// Every catalogue style has a fragment in every language (M7; B24: no silent English fallback).
 	for (const s of styles)
 		for (const lang of LANGS)
-			if (!existsSync(join(root, 'data/design/fragments', lang, 'style', `${s.id}.md`)))
+			if (!existsSync(join(root, 'ai/prompts', lang, 'style', `${s.id}.md`)))
 				issues.push({
 					level: 'error',
-					where: `data/design/fragments/${lang}/style/${s.id}.md`,
+					where: `ai/prompts/${lang}/style/${s.id}.md`,
 					message: 'missing fragment for a catalogue style'
 				});
 	checkKeywords(
@@ -318,7 +293,7 @@ function checkFragments(
 	styleById: Map<string, Style>,
 	opts: ValidateOptions
 ): void {
-	const base = join(root, 'data/design/fragments');
+	const base = join(root, 'ai/prompts');
 	if (!existsSync(base)) return;
 	const all = new Map(
 		[...loadFragments(root)].filter(([, f]) =>
@@ -339,40 +314,23 @@ function checkFragments(
 			if (!have.has(k) && (opts.release || (LANGS as readonly string[]).includes(lang)))
 				issues.push({
 					level: opts.release ? 'error' : 'warn',
-					where: `data/design/fragments/${lang}/${k}.md`,
+					where: `ai/prompts/${lang}/${k}.md`,
 					message: 'missing translation'
 				});
 		}
 	}
 	const bans = readJson<{ base: Named[]; hard: Named[]; conditional: Named[] }>(
-		'data/design/bans.json',
+		'data/bans.json',
 		root
 	);
 	const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id));
 	const hard = new Set(bans.hard.map((b) => b.id));
 	for (const [key, f] of all) {
 		const [, dim, id] = key.split('/') as [string, string, string];
-		const where = `data/design/fragments/${key}.md`;
+		const where = `ai/prompts/${key}.md`;
 		if (f.id !== id) issues.push({ level: 'error', where, message: 'id must match the file name' });
 		if (f.dimension !== dim)
 			issues.push({ level: 'error', where, message: `dimension must be ${dim}` });
-		const body = readBody(join(root, where));
-		const parsed = analyze(body);
-		for (const e of parsed.errors)
-			issues.push({ level: 'error', where, message: `template ${e.message}` });
-		if (f.lang !== SOURCE_LANG) {
-			const sourcePath = join(base, SOURCE_LANG, dim, `${id}.md`);
-			if (
-				existsSync(sourcePath) &&
-				JSON.stringify(tagSignature(parsed.tags)) !==
-					JSON.stringify(tagSignature(analyze(readBody(sourcePath)).tags))
-			)
-				issues.push({
-					level: 'error',
-					where,
-					message: 'template tags differ from the source fragment'
-				});
-		}
 		const style = dim === 'style' ? styleById.get(id) : undefined;
 		if (dim === 'style' && !style)
 			issues.push({ level: 'error', where, message: 'no such style in styles.json' });

@@ -1,13 +1,12 @@
 /**
  * Search keywords for styles and synonyms for the 16 tag poles (DECISIONS B42), stored apart
- * from `styles.json` in `data/design/keywords/<lang>.json`. English is the master list; every
+ * from `styles.json` in `data/keywords/<lang>.json`. English is the master list; every
  * other authored prompt language translates it item by item (`tr`, same order and count) and
  * may add up to five words of its own (`extra`). Traditional Chinese is converted from `zh`.
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readJson } from './data';
-import { traditionalValue } from './traditional';
 import {
 	AUTHORED_PROMPT_LANGS,
 	SOURCE_LANG,
@@ -15,7 +14,7 @@ import {
 	type PromptLang
 } from '../../src/core/i18n';
 
-export const KEYWORD_DIR = 'data/design/keywords';
+export const KEYWORD_DIR = 'data/keywords';
 export type Translated = { tr: string[]; extra: string[] };
 export interface KeywordFile<E = string[] | Translated> {
 	tags: Record<string, E>;
@@ -32,7 +31,7 @@ export function loadKeywords(lang: PromptLang, root: string): KeywordFile | null
 	const source = contentLanguage(lang);
 	if (!existsSync(path(root, source))) return null;
 	const file = readJson<KeywordFile>(`${KEYWORD_DIR}/${source}.json`, root);
-	return source === lang ? file : traditionalValue(file);
+	return file;
 }
 
 const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}';

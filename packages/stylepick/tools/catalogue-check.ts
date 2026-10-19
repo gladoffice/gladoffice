@@ -1,6 +1,6 @@
 /**
  * Check a catalogue scope file (tasks/claude/catalogue/styles-<scope>.json) and the fragments of
- * its ids as if they were already merged into data/design/styles.json (M7). Also checks the
+ * its ids as if they were already merged into data/styles.json (M7). Also checks the
  * fragments of existing ids passed with --ids a,b,c. Exit code 1 on errors.
  *
  *   bun tools/catalogue-check.ts tasks/claude/catalogue/styles-sea.json
@@ -39,11 +39,11 @@ const warns: string[] = [];
 const err = (w: string, m: string) => errors.push(`${w}: ${m}`);
 const warn = (w: string, m: string) => warns.push(`${w}: ${m}`);
 
-const existing = readJson<Style[]>('data/design/styles.json');
+const existing = readJson<Style[]>('data/styles.json');
 const byId = new Map(existing.map((s) => [s.id, s]));
-const families = readJson<{ id: string }[]>('data/design/families.json').map((f) => f.id);
+const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id);
 const axes = readJson<{ axes: { id: string; poles: { value: number; en: string }[] }[] }>(
-	'data/design/temperament.json'
+	'data/temperament.json'
 ).axes;
 const poleLabel = new Map<string, [string, number]>();
 for (const a of axes)
@@ -51,7 +51,7 @@ for (const a of axes)
 const iso = new Set(iso31661.map((c) => c.alpha2));
 const lists: Record<string, Set<string>> = {};
 for (const l of ['art-movements', 'literary-movements', 'professions'])
-	lists[l] = new Set(readJson<{ en: string }[]>(`data/design/coverage/${l}.json`).map((x) => x.en));
+	lists[l] = new Set(readJson<{ en: string }[]>(`data/coverage/${l}.json`).map((x) => x.en));
 
 let ids: string[] = [];
 const idsArg = args.indexOf('--ids');
@@ -129,7 +129,7 @@ const bans = readJson<{
 	base: { id: string }[];
 	hard: { id: string }[];
 	conditional: { id: string }[];
-}>('data/design/bans.json');
+}>('data/bans.json');
 const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id));
 const hard = new Set(bans.hard.map((b) => b.id));
 for (const id of ids) {

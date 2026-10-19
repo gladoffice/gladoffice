@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import color from '../../data/design/color.json';
-import palettes from '../../data/design/palettes.json';
-import { contrast, hexToOklch, maxChroma, oklchToHex } from '../../src/design/core/color';
-import { derivePalette, type ColorChoice, type Palette } from '../../src/design/core/palette';
+import color from '../data/color.json';
+import palettes from '../data/palettes.json';
+import { contrast, hexToOklch, maxChroma, oklchToHex } from '../src/core/color';
+import { derivePalette, type ColorChoice, type Palette } from '../src/core/palette';
 
 function assertReadable(p: Palette, label: string) {
 	for (const mode of ['light', 'dark'] as const) {

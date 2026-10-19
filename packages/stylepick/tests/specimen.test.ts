@@ -6,17 +6,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { play, type Candidate, type Round } from '../../src/design/core/session';
+import { play, type Candidate, type Round } from '../src/core/session';
 import {
 	candidateSpec,
 	flatSpec,
 	VARIES_WITH,
 	type SpecimenContext
-} from '../../src/design/core/specimen';
-import { stimulusLookups, type StimulusEntry } from '../../src/design/core/stimuli';
-import { ROOT } from '../../tools/lib/data';
-import { loadFragments } from '../../tools/lib/fragments';
-import { simulate } from '../../tools/lib/simulate';
+} from '../src/core/specimen';
+import { stimulusLookups, type StimulusEntry } from '../src/core/stimuli';
+import { ROOT } from '../tools/lib/data';
+import { loadFragments } from '../tools/lib/fragments';
+import { simulate } from '../tools/lib/simulate';
 
 const map = loadFragments(ROOT);
 const swatchOf = (id: string) => map.get(`en/style/${id}`)?.swatch ?? null;

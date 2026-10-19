@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AUTHORED_PROMPT_LANGS } from '../../src/core/i18n';
-import { KEYWORD_DIR, checkKeywords, loadKeywords } from '../../tools/lib/keywords';
+import { AUTHORED_PROMPT_LANGS } from '../src/core/i18n';
+import { KEYWORD_DIR, checkKeywords, loadKeywords } from '../tools/lib/keywords';
 
 const EN = Array.from({ length: 10 }, (_, i) => `word ${i}`);
 let root = '';
@@ -33,8 +33,8 @@ describe('keywords (B42)', () => {
 	it('accepts aligned translations with local extras', () => {
 		setup({ tr: EN.map((w) => `词${w.slice(-1)}`), extra: ['土味'] });
 		expect(run()).toEqual([]);
-		expect(loadKeywords('zh-Hant', root)?.tags['era-nostalgic']).toEqual({
-			tr: ['懷舊', '復古'],
+		expect(loadKeywords('zh', root)?.tags['era-nostalgic']).toEqual({
+			tr: ['怀旧', '复古'],
 			extra: []
 		});
 	});

@@ -1,7 +1,7 @@
 /**
  * Merge catalogue scope files (tasks/claude/catalogue/styles-<scope>.json) into
- * data/design/styles.json (M7, DECISIONS B29): strips `_covers`/`_mapExisting`, writes the ids
- * into the coverage lists, and rewrites data/design/temperament-scores.tsv from styles.json.
+ * data/styles.json (M7, DECISIONS B29): strips `_covers`/`_mapExisting`, writes the ids
+ * into the coverage lists, and rewrites data/temperament-scores.tsv from styles.json.
  * Run `bun tools/catalogue-check.ts <file>` first; this refuses files with check errors.
  *
  *   bun tools/catalogue-merge.ts tasks/claude/catalogue/styles-sea.json [more files…]
@@ -65,12 +65,12 @@ for (const f of files) {
 	}
 }
 
-const stylesPath = join(ROOT, 'data/design/styles.json');
-const styles = readJson<Entry[]>('data/design/styles.json');
+const stylesPath = join(ROOT, 'data/styles.json');
+const styles = readJson<Entry[]>('data/styles.json');
 const known = new Set(styles.map((s) => s.id));
 const lists: Record<string, { id: string | null; en: string }[]> = {};
 for (const l of ['art-movements', 'literary-movements', 'professions'])
-	lists[l] = readJson(`data/design/coverage/${l}.json`);
+	lists[l] = readJson(`data/coverage/${l}.json`);
 const cover = (spec: string, id: string) => {
 	const [l, en] = spec.split(/:(.*)/s) as [string, string];
 	const item = lists[l]?.find((x) => x.en === en);
@@ -99,12 +99,12 @@ for (const f of files) {
 writeFileSync(stylesPath, JSON.stringify(styles, null, 2) + '\n');
 for (const [l, items] of Object.entries(lists))
 	writeFileSync(
-		join(ROOT, `data/design/coverage/${l}.json`),
+		join(ROOT, `data/coverage/${l}.json`),
 		JSON.stringify(items, null, 2) + '\n'
 	);
 
 // temperament-scores.tsv: keep the header comments, rewrite the rows from styles.json.
-const tsvPath = join(ROOT, 'data/design/temperament-scores.tsv');
+const tsvPath = join(ROOT, 'data/temperament-scores.tsv');
 const header = readFileSync(tsvPath, 'utf8')
 	.split('\n')
 	.filter((l) => l.startsWith('#'));

@@ -1,4 +1,3 @@
-import { traditionalValue } from './traditional';
 /** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,11 +9,11 @@ import {
 	type FragmentDimension,
 	type FragmentLookup,
 	type SectionKey
-} from '../../src/design/core/fragments';
+} from '../../src/core/fragments';
 import { splitFrontMatter } from './content';
 import { parse as parseYaml } from 'yaml';
 
-export const FRAGMENT_ROOT = 'data/design/fragments';
+export const FRAGMENT_ROOT = 'ai/prompts';
 
 export function parseFragment(text: string, lang: PromptLang): Fragment {
 	const { frontMatter, body } = splitFrontMatter(text);
@@ -67,7 +66,6 @@ export function loadFragments(root: string): Map<string, Fragment> {
 				let f: Fragment;
 				try {
 					f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), contentLanguage(lang));
-					if (contentLanguage(lang) !== lang) f = { ...traditionalValue(f), lang };
 				} catch (e) {
 					throw new Error(`${lang}/${dim}/${file}: ${(e as Error).message}`, { cause: e });
 				}

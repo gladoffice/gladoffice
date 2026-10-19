@@ -3,13 +3,13 @@
  * and the same clicks always compile to byte-identical STYLE.md, DESIGN.md and tokens.css.
  */
 import { describe, expect, test } from 'vitest';
-import { compile } from '../../src/design/core/compile';
-import { buildProfile, type Profile } from '../../src/design/core/profile';
-import { play, type ImageLookup, type RoundId } from '../../src/design/core/session';
-import type { Opening } from '../../src/design/core/session';
-import { loadFragments, lookupFrom } from '../../tools/lib/fragments';
-import { ROOT } from '../../tools/lib/data';
-import { simulate } from '../../tools/lib/simulate';
+import { compile } from '../src/core/compile';
+import { buildProfile, type Profile } from '../src/core/profile';
+import { play, type ImageLookup, type RoundId } from '../src/core/session';
+import type { Opening } from '../src/core/session';
+import { loadFragments, lookupFrom } from '../tools/lib/fragments';
+import { ROOT } from '../tools/lib/data';
+import { simulate } from '../tools/lib/simulate';
 
 const map = loadFragments(ROOT);
 const fragments = lookupFrom(map);
@@ -94,7 +94,7 @@ describe('typical profiles', () => {
 			const out = compile({ profile, fragments, imageSwatch });
 			expect(compile({ profile, fragments, imageSwatch }).files).toEqual(out.files);
 			for (const f of ['STYLE.md', 'DESIGN.md', 'tokens.css'] as const)
-				await expect(out.files[f]).toMatchFileSnapshot(`../snapshots/design/${c.name}/${f}`);
+				await expect(out.files[f]).toMatchFileSnapshot(`./snapshots/i18n/${c.name}/${f}`);
 		});
 	}
 });
