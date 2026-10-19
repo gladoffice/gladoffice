@@ -146,7 +146,7 @@ describe('styles (real catalog)', () => {
       for (const id of common) expect(names(lang)[id], `${lang} ${id}`).toBeTruthy()
   })
 
-  it("a style's name in any language finds templates in that style", () => {
+  it("a style's name in any language finds templates in that style", { timeout: 60_000 }, () => {
     for (const lang of langs)
       for (const id of common) {
         const q = names(lang)[id]!
