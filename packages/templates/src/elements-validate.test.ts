@@ -162,6 +162,34 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     ).toEqual([])
   })
 
+  it('template styles come from the style vocabulary, and an old spelling names its id', () => {
+    const template = {
+      id: 'poster-styles',
+      name: 'Styles',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1080,
+      height: 1350,
+      palette: ['#000000', '#ffffff'],
+      i18n: {
+        zh: { name: '风格', tags: ['一', '二', '三'] },
+        fr: { name: 'Styles', tags: ['a', 'b', 'c'] },
+      },
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [text('Inter'), { ...text('Inter'), id: 'txt2', y: 400 }],
+        },
+      ],
+    }
+    const check = (styles: unknown) =>
+      validateTemplate({ ...template, styles }, 'poster-styles.json', cat).join('\n')
+    expect(check(['naive-doodle', 'linocut', 'shaped-pictures'])).toBe('')
+    expect(check(['gouache'])).toMatch(/style "gouache" is spelled "gouache-flat"/)
+    expect(check(['moody-vibes'])).toMatch(/unknown style "moody-vibes"/)
+  })
+
   it('a self-hosted font in a deck still has to cover the text', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })

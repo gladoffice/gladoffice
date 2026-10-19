@@ -58,6 +58,38 @@ const EDITOR_FAMILIES = {
   Montserrat: [400],
   'Open Sans': [400],
 }
+/**
+ * Hand-drawn and playful families offered to template authors before any template uses
+ * them (AUTHORING.md, Hand-drawn type). They keep every script Google serves for them, as
+ * no template text says yet which ones are needed.
+ */
+export const AUTHORING_FAMILIES = {
+  'Amatic SC': [400, 700],
+  'Cherry Bomb One': [400],
+  'Comic Neue': [400, 700],
+  'Coming Soon': [400],
+  'Delicious Handrawn': [400],
+  Dongle: [400, 700],
+  'Fuzzy Bubbles': [400, 700],
+  'Gamja Flower': [400],
+  'Gloria Hallelujah': [400],
+  'Hi Melody': [400],
+  'Indie Flower': [400],
+  Itim: [400],
+  Mali: [400, 700],
+  Mansalva: [400],
+  Pangolin: [400],
+  'Poor Story': [400],
+  'Reenie Beanie': [400],
+  'Rock Salt': [400],
+  Schoolbell: [400],
+  'Shantell Sans': [400, 700],
+  'Short Stack': [400],
+  Sniglet: [400, 800],
+  Sriracha: [400],
+  Yomogi: [400],
+  'Zen Kurenaido': [400],
+}
 /** families we do not host: the system's emoji font renders emoji better and costs nothing */
 const SKIP = new Set(['Noto Color Emoji'])
 
@@ -69,7 +101,7 @@ const isCjk = (info) =>
 // ───────────────────────────── what the templates use
 
 function usage() {
-  const fams = new Map() // family → { weights: Set, chars: Set }
+  const fams = new Map() // family → { weights: Set, chars: Set, allSubsets? }
   const add = (family, weight, text = '') => {
     let u = fams.get(family)
     if (!u) fams.set(family, (u = { weights: new Map(), chars: new Set() }))
@@ -89,6 +121,10 @@ function usage() {
   }
   for (const [family, weights] of Object.entries(EDITOR_FAMILIES))
     for (const w of weights) add(family, w)
+  for (const [family, weights] of Object.entries(AUTHORING_FAMILIES)) {
+    for (const w of weights) add(family, w)
+    fams.get(family).allSubsets = true
+  }
   return fams
 }
 
@@ -286,7 +322,7 @@ async function main() {
         if (!f.unicodeRange) return true // a whole face
         if (cjk) return true // retain the complete upstream CJK family
         if (f.subset.startsWith('[')) return false
-        if (BASE_SUBSETS.has(f.subset)) return true
+        if (BASE_SUBSETS.has(f.subset) || u.allSubsets) return true
         return [...u.chars].some((cp) => inRange(f.unicodeRange, cp))
       })
       plan.push({ family, info, variable, weights, faces: kept, cjk })

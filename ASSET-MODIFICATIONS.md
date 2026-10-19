@@ -93,6 +93,9 @@ Reserved Font Names declared in those families' license preambles:
   NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen,
   Naver NanumPen**.
 
+- Virgil (from github.com/excalidraw/virgil, not Google) reserves **Virgil**; its WOFF2
+  is served unchanged under that name.
+
 The other 45 preambles declare no Reserved Font Name ("all rights reserved" in
 Gothic A1 is a copyright notice, not an RFN declaration). The
 [OFL FAQ, sections 2.6–2.8](https://openfontlicense.org/ofl-faq/) treats webfont

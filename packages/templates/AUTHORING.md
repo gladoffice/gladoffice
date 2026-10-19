@@ -25,6 +25,7 @@ validator prints `✓ … templates valid` for it.
   "width": 1296, "height": 1728,         // page px, >= 50
   "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // 2-6 dominant colors, hex only
   "description": "One vivid sentence selling the design.",
+  "styles": ["naive-doodle", "shaped-pictures"],  // 1-4 ids from styles/styles.json (see Styles)
   "i18n": {
     "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
     "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
@@ -36,6 +37,19 @@ validator prints `✓ … templates valid` for it.
 `i18n.zh` and `i18n.fr` are REQUIRED (name ≥2 chars, tags ≥3). Write natural, idiomatic
 translations — not transliterations. Descriptions in all three languages should read like a
 premium gallery caption.
+
+### Styles
+
+`styles` names what the final pixels look like, with 1-4 ids from
+[`styles/styles.json`](styles/styles.json): the medium or technique of the artwork
+(`naive-doodle`, `crayon-book`, `marker-sketch`, `woodcut`, `photo-editorial`…), a visual
+style (`kawaii`, `memphis`, `swiss`…) and at most one layout id (group `layout`:
+`shaped-pictures`, `sticker-collage`, `full-bleed`, `editorial-layout`…). The vocabulary
+holds byeskills' 1,057 styles (their images and generation prompts are in the Dot
+handoff) plus our own media and layouts. Name the style you actually drew: if an image was
+generated from a style's prompt, that style's id goes in `styles`. The validator rejects
+other words, and names the right id for an old spelling (`styles/aliases.json`). Colours,
+subjects and document types are tags, not styles.
 
 ## Fill / colors
 
@@ -232,6 +246,22 @@ one template. How to make the artwork (and the size limits) is in **[IMAGES.md](
 gallery shows assets by URL; creating a design inlines them as data URLs so documents stay
 self-contained.
 
+### shaped pictures
+
+A picture does not have to be a rectangle. Cut it to a shape whenever the picture stands
+on its own (a portrait, a product, a scene inside a poster, a pair of photos): a circle or
+ellipse (`"radius": "circle"`; a non-square box gives an ellipse), and organic outlines
+once `mask` arrives (a shape id from the shape library such as `blob-1`, `blob-2`,
+`blob-3`, `cloud`, `leaf`, `droplet`, `heart`, `flower-5`, `squircle`, `semicircle`; it is
+announced separately, do not write `mask` before then). Make it look intended:
+
+- give the shape a ring or a white border (`borderColor` + `borderWidth`) for a cut-out or
+  sticker look, or echo it with an outline shape slightly offset behind it;
+- let two shaped photos interlock or overlap, or let an illustration (a leaf, a star, a
+  doodle) cross the edge of the shape;
+- keep rectangles for full-bleed backgrounds, website heroes, product grids and pictures
+  under text.
+
 ### group
 
 `{ "id":"g1","type":"group","x":…,"y":…,"width":…,"height":…,"rotation":0,"opacity":1,"children":[…] }`
@@ -365,6 +395,23 @@ Black Ops One (400) | Lobster Two (400,700) | Changa One (400) | Alfa Slab One (
 ### Handwriting / Script
 
 Dancing Script (400,500,600,700) | Caveat (400,500,600,700) | Pacifico (400) | Shadows Into Light (400) | Kalam (400,700) | Satisfy (400) | Great Vibes (400) | Permanent Marker (400) | Yellowtail (400) | Allura (400) | Courgette (400) | Kaushan Script (400) | Berkshire Swash (400) | Patrick Hand (400) | Sacramento (400) | Tangerine (400,700) | Architects Daughter (400) | Parisienne (400) | Homemade Apple (400) | Cookie (400) | Pinyon Script (400) | Merienda (300,400,500,600,700,800,900) | Italianno (400) | Mr Dafoe (400) | Caveat Brush (400) | Bad Script (400) | Marck Script (400) | Gochi Hand (400) | Ms Madi (400) | Sofia (400) | Herr Von Muellerhoff (400) | Neucha (400) | Playpen Sans (100,200,300,400,500,600,700,800)
+
+### Hand-drawn and playful (by script)
+
+Use these for casual, cute, childlike and doodled designs (TASTE.md, Hand-drawn and
+playful), not only for formal ones. Each script has its own choices:
+
+- Latin: Virgil (400; Excalidraw's hand), Indie Flower, Gloria Hallelujah, Schoolbell,
+  Short Stack, Coming Soon, Comic Neue (400,700), Shantell Sans (400,700), Delicious
+  Handrawn, Fuzzy Bubbles (400,700), Rock Salt, Reenie Beanie, Sniglet (400,800), Chewy,
+  Caveat, Kalam, Patrick Hand, Gochi Hand, Architects Daughter, Playpen Sans, Grandstander
+- Cyrillic: Virgil, Pangolin, Amatic SC (400,700), Neucha, Caveat, Shantell Sans
+- Greek: Virgil, Mansalva
+- Hebrew: Amatic SC
+- Thai: Itim, Mali (400,700), Sriracha
+- Simplified Chinese: Xiaolai SC (小赖), ZCOOL KuaiLe, Zhi Mang Xing, Long Cang, Ma Shan Zheng
+- Japanese: Yomogi, Zen Kurenaido, Cherry Bomb One, Hachi Maru Pop, Klee One, Xiaolai SC
+- Korean: Gamja Flower, Hi Melody, Poor Story, Dongle (400,700), Gaegu, Nanum Pen Script, Jua
 
 ### Mono
 

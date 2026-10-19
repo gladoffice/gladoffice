@@ -158,6 +158,19 @@ Before/after renders of source templates using Ma Shan Zheng, ZCOOL QingKe Huang
 LXGW WenKai TC and Cactus Classical Serif differ in at most 0.028% of pixels
 (LXGW is identical), with no new text overflow.
 
+### Hand-drawn families for authoring
+
+`AUTHORING_FAMILIES` in the fetcher lists hand-drawn and playful families offered to
+template authors before any template uses them (2026-10-19, 25 Google families covering
+Latin, Cyrillic, Greek, Hebrew, Thai, Japanese and Korean; AUTHORING.md lists them by
+script). They keep every subset Google serves for them, since no template text says yet
+which ones are needed. The first fetch added 833 files (11.8 MiB).
+
+**Virgil** (Excalidraw's hand, OFL-1.1, Reserved Font Name Virgil) comes from
+[excalidraw/virgil](https://github.com/excalidraw/virgil) at commit `3d4c829`: its one
+WOFF2 (61,248 bytes; Latin, Latin Extended, Cyrillic and Greek) is served unchanged as a
+single face, so the reserved name stays. Kose is already hosted as Xiaolai SC (below).
+
 ### Slicing non-Google families
 
 `packages/fonts/tools/slice.py` builds pinned upstream TrueType/OpenType releases

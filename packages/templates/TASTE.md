@@ -1,0 +1,315 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# TASTE.md: what makes an GladOffice template stunning
+
+The essence of two design skills, taste-skill (Leonxlnx) and Impeccable (Paul Bakaus).
+They target web front-ends. This file translates only the parts that matter for a static,
+editable template: one or more fixed-size pages of text, shapes, lines and images in the
+GladOffice JSON schema. Where this file and `packages/templates/AUTHORING.md` disagree on
+**taste**, this file wins. AUTHORING.md still wins on **schema and validation**.
+
+Its old "Effects toolkit" (neon glow, glassmorphism, cream paper, wide-tracked kickers)
+describes the catalogue's past, not the target. Section 11 (the owner's direction of
+2026-10-19: playful, hand-made and shaped) wins over the earlier sections where they meet.
+
+## 0. The diagnosis
+
+The catalogue has 3,369 templates. Measured problems:
+
+- **Cream ground.** 713 have a cream or beige first page; only 75 are truly dark.
+- **One display face.** The most common display face is Fraunces (171), followed by
+  Space Grotesk, Archivo Black, Cormorant Garamond, Anton, Playfair Display and Bodoni Moda.
+- **Recycled style words.** Template names keep reusing the same labels: neon,
+  brutalist, bauhaus, chrome, deco, memphis, risograph, glass, aurora.
+
+The two failure modes:
+
+1. **Timid.** Big empty fields with no intent, small text, and a few coloured blocks
+   ("swatch strips") instead of a picture. Clip-art built from five primitive shapes.
+   No real artwork.
+2. **Costumed.** Every AI tell at once: a tracked uppercase kicker above an italic serif
+   headline on cream, "01 —" section numbers, "02 / 06" pagination, mono micro-labels,
+   middle-dot strips, glow.
+
+Both fail the same test: someone could guess the design from the category alone.
+
+## 1. Read the brief, then commit (before any JSON)
+
+Write a short brief per template (keep it in your working notes, not in the repo):
+
+- **Design read**, one line: "Reading this as: <category> for <audience> in <place>, used
+  <scene: where, when, under what light>, with a <vibe> language."
+- **The rut.** Name the look this category always ships, and its predictable opposite.
+  Both are banned for this template.
+- **Seven worlds.** List seven concrete visual systems, artifacts, places or rituals that
+  this audience knows by heart. Give one line each on why it fits, plus its ground colour,
+  type voice and one signature.
+  - Include the audience's graphic traditions: their notation, publications, signage,
+    packaging and print.
+  - The seven must span at least three material families.
+  - At most one may be the subject's most literal artifact.
+- **Build the candidate the slot table assigns** (`buildCandidate`), not your favourite.
+  - Re-roll only on factual grounds, when that world cannot carry the subject truthfully,
+    and say why.
+  - Before building, take one discipline from the strongest losing candidate: a palette's
+    total commitment, a grid's courage, a type scale's nerve. Never take its costume.
+- **Three dials:**
+  - VARIANCE 1-10: symmetric to asymmetric.
+  - DENSITY 1-10: gallery-airy to packed.
+  - ENERGY 1-10: calm to loud.
+  - Derive them from the read, not from habit.
+- **Colour strategy, before any colour.** Pick one and commit at page scale:
+  - Restrained: tinted neutrals plus one accent.
+  - Committed: one saturated colour owns 30-60 % of the surface.
+  - Full palette: 3-4 named roles.
+  - Drenched: the surface is the colour.
+  - Dark ground.
+- **Type pair.** One display voice with a point of view, one workhorse, and an optional
+  accent. Take them from the self-hosted list, in the matching script.
+- **The one signature move.** The thing someone would describe an hour later. If the
+  honest answer is a mood, the concept has not committed yet.
+
+## 2. Colour
+
+- **Colour owns regions.** A colour should fill whole fields, not appear as confetti
+  accents scattered on a neutral ground.
+- **One accent, locked.** It is used identically on every page. Saturation below 80 %
+  unless the world is genuinely loud.
+- **Batch quotas** (the slot table enforces most of them):
+  - cream or paper grounds: at most 10 % of a batch;
+  - committed, drenched or dark: at least 45 %.
+  - **"Warm, bookish, family or child-facing" is not a licence for cream plus serif.**
+    That subject's world spans bookcloth, thread, jackets, endpapers, enamel and paint.
+- **Banned as defaults** (a brief may earn them back by naming why):
+  - purple-to-blue gradients;
+  - cyan or neon on near-black;
+  - zero-offset glow on text or shapes;
+  - beige + brass/clay/oxblood + espresso;
+  - pure `#000000`;
+  - gradients as a substitute for a picture.
+- **Contrast.**
+  - Body text needs at least 4.5:1 against what is really under it.
+  - Large text (about 32 px and up, or bold 24 px) needs at least 3:1.
+  - On a coloured field, derive secondary text from that hue, never a generic grey.
+  - Text on a photo sits on the photo's quiet area or on a scrim (opacity .35-.7).
+
+## 3. Type
+
+- **Scale.**
+  - Each hierarchy step is at least 1.3×, and the cover is often 2-3×.
+  - Control hierarchy with size, weight **and** colour together.
+  - A headline breaks into at most 2-3 lines. If it needs 4, the font size is the error.
+  - Tracking: tight on huge display (-0.01 to -0.03), never below -0.04, and never on
+    script faces.
+- **Reflex faces.** Every model reaches first for:
+  - Fraunces, Playfair Display, Cormorant (Garamond), Instrument Serif, DM Serif Display;
+  - Space Grotesk, Inter as display, DM Sans, Outfit, Plus Jakarta Sans, Syne,
+    Montserrat, Poppins;
+  - Bodoni Moda, Archivo Black, Anton.
+
+  Using one as the display voice needs a reason no other face could satisfy.
+  - "Books want a serif" and "tech wants a mono" are exactly the associations to break.
+  - Never reuse a display face within the same batch of ten.
+
+- **Serif is not the default for "premium".** Use it when the world is genuinely
+  editorial, heritage, publication or manuscript, and name why this serif fits.
+- **Emphasis stays in the family.** Emphasise a word with the italic or bold of the same
+  family, never by dropping in a different font.
+- **Mono is for code, data and measurements**, never a costume for "technical".
+- **Native scripts.**
+  - CJK, Thai, Arabic, Devanagari, Hebrew and Greek text uses a face from that script's
+    list.
+  - Pick the one whose character matches the world: Mincho vs Gothic, Kufi vs Naskh,
+    loopless vs looped Thai.
+  - Never a Latin fallback. No tofu, ever.
+- **Minimum sizes.**
+  - Slides (1920 wide): no text under 20 px; body 28-36 px.
+  - Social (1080): no text under 22 px.
+  - Print-size pages (794-816 wide): no text under 11 px.
+
+## 4. Composition
+
+- **Thesis, not header.** The first page (cover, poster, first screen) is a thesis.
+  Demonstrate the subject at the scale it has in life.
+- **One dominant move per page.** Support it with material, type and space; everything
+  else holds still at real reading size. A second element competing at the same scale
+  is shouting. Busy is louder, not bolder.
+- **Squint test.** Blur it, and you should still see the primary element, the secondary
+  element and the groups, in order.
+- **Spacing.** Tight inside groups, generous between groups, more space above a heading
+  than below it. Use one margin system (6-8 % of width) and align to it.
+- **Lazy containers.** Cards are the lazy container. Never nest them. Never use a row
+  of 3+ identical cards (icon + heading + text) as a structure. Group with proximity,
+  one hairline or a colour field instead.
+- **Anti-centre bias.**
+  - Centred stacks are fine for manifestos, invitations and certificates, where the
+    message is the design.
+  - Elsewhere, use asymmetry: a split field, an offset column, a horizon line, a diagonal,
+    or an oversized glyph as the anchor.
+- **No empty cells.** A grid has exactly as many cells as there is content.
+- **Decks.**
+  - Use at least 4 different layout families across 6 slides.
+  - Never 3 image/text splits in a row, and never two consecutive slides with the same
+    layout.
+  - A dense slide earns a quiet one.
+  - End on a real close (an ask, a contact, a date), not "Thank you".
+
+## 5. Images: author the assets, never substitute chrome
+
+- **Real artwork.** Every template ships at least one real `asset:` image; decks, websites
+  and apps ship at least two. Generate them (native image tool, or `tools/images/gen.mjs`),
+  or draw real code art (`tools/images/art.mjs`). Follow IMAGES.md §3 (the six art
+  direction lines) and §6.
+- **No primitive pictures.**
+  - Never build a picture out of primitive shapes: a fish from a blob and a triangle,
+    a spool from rectangles.
+  - Geometry is fine when it is geometry: rules, frames, data marks, a seal, a pattern
+    field from the region's print tradition.
+- **No fake UI.** Never fake a product screenshot out of rectangles. Use artwork, or an
+  empty photo frame (`"src": ""`) where the user obviously brings their own picture.
+- **One visual language per template.** Same light, medium and grade on every page.
+- **The signature image.** At least one with a bold composition: extreme top-down, vast
+  negative space, macro texture, cutaway or diorama. Leave the negative space where the
+  type goes, and say which side in the prompt.
+- **No text inside images**, no real brands or real people, no named living artist's
+  style.
+
+## 6. Copy: the template sells itself through its words
+
+- **Real-sounding fiction.**
+  - Invented but plausible names, venues, dates in 2026-2027, addresses, handles and
+    prices, local to the language and place.
+  - Never Lorem, John/Jane Doe, Acme, Nexus or SmartFlow.
+- **Concrete verbs.** Ban elevate, seamless, unleash, next-gen, revolutionize, empower,
+  supercharge, cutting-edge, world-class and game-changer.
+- **No aphoristic cadence** ("Not a tool. A partner." / "X. No Y.").
+- **No fake precision** (99.99 %, 4.1×) unless it is a labelled example.
+- **One register per template.**
+- **Self-audit.** Re-read every visible string. Rewrite anything grammatically broken,
+  vague, cute-but-wrong, or "an LLM trying to sound thoughtful". A boring true sentence
+  beats a clever false one.
+
+## 7. Banned tells (default bans; the brief may earn one back in writing)
+
+**Decorative labels**
+
+- A small tracked-uppercase **kicker/eyebrow** above a headline. Delete it and let the
+  headline speak.
+- **Section numbers** ("01 —", "001 · Capabilities") unless the sequence itself is
+  information (steps of a recipe, a real agenda).
+- **Pagination labels** ("02 / 06").
+- **Version stamps** ("v2.0", "BETA").
+
+**Punctuation**
+
+- **Em-dash and en-dash** as separators in Latin text. Use a period, comma, colon,
+  parentheses or a line break. Ranges use a hyphen.
+  - Chinese "——" and Japanese "―" are normal punctuation and stay.
+- **Middle-dot strips** ("A · B · C · D"): at most one dot per line.
+
+**Decoration**
+
+- **Decorative status dots**, crosshair or hairline grids drawn "to feel designed",
+  rotated vertical text, and decoration word strips ("BRAND. MOTION. SPATIAL.").
+- **Pills or tags laid over photos**, and photo-credit captions as decoration.
+- **Swatch strips**: rows of coloured blocks with nothing in them.
+- **Glow, glassmorphism, gradient text** (not possible in the schema anyway) and
+  long-shadow 3D, unless the world is literally that.
+
+## 8. Slides (category `presentation`)
+
+- **Size and story.** 1920 × 1080, 6-8 slides (the audit warns outside 4-8). The deck
+  tells a story with a beginning, middle and close.
+- **Speaker notes.** Every slide has `"notes"`: 2-4 sentences a speaker would actually
+  say, in the deck's language. The notes travel to PowerPoint.
+- **Builds and transitions.**
+  - Use click builds only where a speaker reveals points.
+  - Use one transition family per deck (`fade` or `push`), 400-700 ms.
+- **What PowerPoint keeps.** No tables (the template schema has none). Build grids from
+  text and lines. Keep everything the PPTX export can carry:
+  - solid and gradient fills;
+  - library shapes, lines with caps, images with crop;
+  - text with per-run styles.
+- **Data.** Draw charts as data marks (bars, dots, areas from shapes with real proportions
+  and labels). Never draw decorative "chart-like" shapes.
+- **Users reuse slides.** Give each slide one clear job, and make text boxes large enough
+  for a slightly longer real sentence.
+
+## 9. Graphic design (all other categories)
+
+- **Half a second.** The gallery judges at thumbnail size: the headline and the image
+  must read at 300 px wide.
+- **Native sizes.** Use `src/categories.ts`. Respect each format's safe areas:
+  - Story and reel keep the top 220 px and bottom 300 px free of key text.
+  - YouTube thumbnails carry 3-5 words, huge, at high contrast.
+- **Websites and mobile apps** follow AUTHORING.md (pages, nav, tab bar, links) and §4.
+- **Logos.**
+  - One idea from: monogram + meaning, product action, metaphor fusion, negative space,
+    or construction geometry.
+  - No generic lightning bolts, crests, sparkles or random animals.
+  - Show the mark and the wordmark; it must survive at 48 px.
+- **Resumes and documents.** Real structure with real-length content. The typography
+  carries it.
+
+## 10. Verify in bounded passes
+
+- **The loop.** Build the template completely, render it, look at every PNG, fix
+  everything in one batch, re-render once, and stop. Two look rounds is the ceiling.
+  Endless self-QA does worse what a fresh reviewer does better.
+- **Fresh reviewer.** When you can spawn a subagent, send it the renders, the brief and
+  this file, without your transcript. Ask it for the three weakest things per template,
+  fix them, and stop.
+- **Look like a designer**, not a validator:
+  - Would this stop a scroll?
+  - Is the subject in it?
+  - Could you guess the design from the category alone? If yes, it failed.
+
+## 11. Playful, hand-made and shaped (owner direction, 2026-10-19)
+
+The 5,718-template catalogue reads as competent but uniform: too professional, too
+serious, too rectangular. Measured on 2026-10-19:
+
+- 12,521 of 12,939 pictures (96.8 %) are plain rectangles; 139 are circles, none is an
+  organic shape.
+- About 10 % of templates use a hand-drawn face; Xiaolai SC (a Chinese hand) is used by
+  none.
+- Few templates are casual, cute or funny, even for parties, children, pets or friends.
+
+Aim for templates people want to use for the fun parts of life, and for surprising,
+divergent ideas in the serious ones.
+
+**Quotas for every batch of 30 new templates** (where the category allows; record misses
+and why in the delivery report):
+
+- **Register:** at least 10 are casual, cute, warm or humorous (birthdays, kids' parties,
+  pets, school, clubs, cafés, small shops, friends, family, hobbies), including some in
+  business categories (a playful café menu, a doodled workshop flyer, a kawaii app).
+- **Shaped pictures:** at least 60 % of the templates that carry pictures cut at least one
+  of them to a shape (AUTHORING.md, shaped pictures): circles and ellipses now, organic
+  outlines once `mask` arrives. Examples: a résumé portrait in a soft ellipse with a white
+  border on a wavy colour band; two photos cut into interlocking blobs with a drawn leaf
+  crossing the seam; a night-club poster with its photo in a circle inside a thin gold
+  ring with two sparkles.
+- **Hand-drawn type:** at least 8 use a hand-drawn face from AUTHORING.md (Hand-drawn and
+  playful) for the display line or the whole design, in the template's own script.
+- **Doodle and line artwork:** at least 8 use doodled, crayon, marker, coloured-pencil,
+  continuous-line, kawaii or bold-cartoon artwork. Examples: a birthday invitation in
+  bright scribbled balloons and a smiling cake, stars and squiggles scattered around a
+  hand-lettered message; a pet-sitting logo of a cat and a dog in thick black marker lines
+  with red hand lettering and a small heart.
+
+**How to make them:**
+
+- Doodles are artwork: generate them (transparent PNG or code-drawn SVG with a wobbly,
+  hand-made line), never assemble them from library primitives. Scattered stickers (stars,
+  sparkles, squiggles, arrows, hearts, confetti) are welcome as such artwork; §5's ban on
+  primitive pictures still applies to shapes pretending to be drawings.
+- Colour: bright and cheerful where the subject is (several saturated hues on white or a
+  pale ground is fine here); §2's limits on cream grounds still hold.
+- Centred stacks are natural for invitations, kids' posters and greeting cards (§4).
+- Pick 1-3 styles first (`styles/styles.json`; byeskills' generation prompts in the
+  handoff) and write their medium, line and colour into every image prompt, together with
+  the style's `avoid` list. Then put exactly those ids in `styles`, plus
+  `shaped-pictures` or `sticker-collage` when the layout uses them.
+- Divergent thinking: for each brief, write one unexpected idea (an unusual crop, a
+  character, a pun, a material, a scale jump) and use it unless it hurts legibility.

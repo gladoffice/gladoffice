@@ -26,6 +26,7 @@ tools/ooxml-validate/schemas/
 # Design templates and their data: generated or authored JSON, kept as the tools write it.
 packages/templates/templates/
 packages/templates/lexicon/
+packages/templates/styles/
 packages/templates/assets/
 packages/templates/src/index.json
 packages/templates/src/catalog/

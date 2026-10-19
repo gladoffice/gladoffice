@@ -69,6 +69,20 @@ headings and content without using navigation labels`, `recognizes event locatio
 without treating prose or contacts as venues`, `refreshes inferred roles while keeping
 authored roles and all other bytes`.
 
+## Styles
+
+A template's `styles` lists 1-4 ids from `packages/templates/styles/styles.json`
+(decided 2026-10-19). The vocabulary is byeskills' style catalogue (1,057 styles in 15
+families, with English and Chinese names; byeskills is Apache-2.0 and has the same owner) plus
+51 GladOffice ids: media byeskills lacks (`linocut`, `screen-print`, `torn-paper`…),
+visual styles, and a `layout` group (`editorial-layout`, `shaped-pictures`,
+`sticker-collage`…). `styles/aliases.json` maps 261 earlier free-form spellings to
+their ids; the migration on 2026-10-19 rewrote 2,694 templates and dropped the subject,
+colour and document-type words that had been written as styles. The validator rejects
+any other value and names the id for an old spelling. Test: `template styles come from
+the style vocabulary, and an old spelling names its id`
+(`packages/templates/src/elements-validate.test.ts`).
+
 ## Keeping content
 
 Applying a template to a document with content keeps the content and takes the

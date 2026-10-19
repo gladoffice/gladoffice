@@ -39,7 +39,13 @@ export function loadCatalog() {
   const FONT_SCRIPTS = new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)]))
   const categoriesSource = readFileSync(join(here, '..', 'src', 'categories.ts'), 'utf8')
   const CATEGORIES = new Set([...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]))
-  return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, ASSETS: loadAssets() }
+  // the style vocabulary (AUTHORING.md, Styles): byeskills' styles plus our own media and
+  // layouts; old spellings live in aliases.json so the error can name the right id
+  const STYLES = new Set(
+    JSON.parse(readFileSync(join(here, '..', 'styles', 'styles.json'), 'utf8')).map((s) => s.id),
+  )
+  const STYLE_ALIASES = JSON.parse(readFileSync(join(here, '..', 'styles', 'aliases.json'), 'utf8'))
+  return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, STYLES, STYLE_ALIASES, ASSETS: loadAssets() }
 }
 
 /**
@@ -55,6 +61,19 @@ export function validateTemplate(t, fname, cat) {
   if (t.author !== undefined && (typeof t.author !== 'string' || t.author.length < 2))
     errors.push('author must be a non-empty string')
   if (!Array.isArray(t.tags) || t.tags.length < 3) errors.push('at least 3 tags required')
+  if (t.styles !== undefined) {
+    if (!Array.isArray(t.styles)) errors.push('styles must be an array of style ids')
+    else
+      for (const id of t.styles) {
+        if (cat.STYLES?.has(id)) continue
+        const alias = cat.STYLE_ALIASES?.[id]
+        errors.push(
+          alias
+            ? `style "${id}" is spelled "${alias}" (styles/styles.json)`
+            : `unknown style "${id}": use an id from styles/styles.json`,
+        )
+      }
+  }
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')
   if (!Array.isArray(t.palette) || t.palette.length < 2)
