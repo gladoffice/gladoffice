@@ -140,7 +140,7 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
     usual preference: the visitor's language with artwork, the visitor's language ready
     to edit (no empty photo frames), any language with artwork, ready to edit, anything
     (Traditional Chinese uses the Chinese pool). Hand-picked templates take their turn
-    in the rotation like the others; they are no longer shown every day. The day number
+    in the rotation like the others rather than being shown every day. The day number
     is the count of days from 1970-01-01 to the local date; the category at position
     `i` of the strip shows pool entry `(day + i) mod pool size`, so neighbouring
     categories are one step apart in their rotations and do not all turn to the same
