@@ -145,7 +145,7 @@ and writes; the renderers for drawn lines come next.
   `transition`, recorded when they set a transition, its duration or Apply to All in
   the Animate panel or through the AI's `setTransition` op (`setTransition` and
   `transitionToAll` in `animation/effects.ts`), and on import when a PowerPoint slide
-  has one. Keeping content keeps it with the page's transition.
+  has one. Keeping content carries a page's transition only with this mark.
 - A template never carries `custom` on an element or a page (the validator rejects it;
   Save as template drops it).
 - **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
@@ -226,8 +226,10 @@ Website & App share it.
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
   focus and zoom, tables, charts, media, and collections with their items; each with
   the animations, and a picture with the filters and recolour, the user set by hand
-  (`custom`, Visual styles). Notes, transitions,
-  comments, hidden state, name and the page id (links and sections) stay with the page.
+  (`custom`, Visual styles). Notes, Advance Slide timing, comments, hidden state, name
+  and the page id (links and sections) stay with the page; so does a transition the
+  user set by hand (the page's `custom` has `transition`), with its mark. Otherwise the
+  template page's transition (or none) wins.
   On the user's page a text without a role still counts when it has a letter in it (a
   text box added to a design that came from a template), with the role inferred as on a
   page without roles; a text of digits or signs only (a calendar's day numbers, an
@@ -312,8 +314,8 @@ page's own content`, `applying a design template keeps a design's content` (E2E)
 and pictures`, `a picture keeps its zoom, and the filters and recolour set by hand, in
 its new frame`, `a picture shown smaller than its box covers the new frame`, `content
 keeps the animations set by hand; others take the slot's`, `a design keeps its
-animations set by hand and its picture zoom in a design template`, `a page keeps its
-transition and its custom mark`, `a collection takes as many items as the content has`, `text that does
+animations set by hand and its picture zoom in a design template`, `a page keeps the
+transition set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
 is asked whether to keep it`, `a deck with only empty placeholders takes the template

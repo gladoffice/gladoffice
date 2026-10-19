@@ -434,14 +434,22 @@ describe('keeping content', () => {
     expect(texts(again.pages[1]!)[0]!.custom).toBeUndefined()
   })
 
-  it('a page keeps its transition and its custom mark', () => {
+  it('a page keeps the transition set by hand; otherwise the template page’s wins', () => {
     const source = threeSlides()
-    Object.assign(source.pages[1]!, {
-      transition: { effect: 'push', duration: 700 },
-      custom: ['transition'],
-    })
-    const p = keepContent(source, template(), { measurer }).pages[1]!
-    expect([p.transition, p.custom]).toEqual([{ effect: 'push', duration: 700 }, ['transition']])
+    const push = { effect: 'push' as const, duration: 700 }
+    const fadeIn = { effect: 'fade' as const, duration: 400 }
+    Object.assign(source.pages[1]!, { transition: push, custom: ['transition'] })
+    // a transition a template gave it, and none set by hand on a page with no transition
+    source.pages[2]!.transition = { effect: 'wipe', duration: 500 }
+    Object.assign(source.pages[0]!, { custom: ['transition'] })
+    const tpl = template()
+    for (const p of tpl.pages) p.transition = fadeIn
+    const pages = keepContent(source, tpl, { measurer }).pages
+    expect(pages.map((p) => [p.transition, p.custom])).toEqual([
+      [undefined, ['transition']],
+      [push, ['transition']],
+      [fadeIn, undefined],
+    ])
   })
 
   it('a page takes the template page with its own role', () => {
