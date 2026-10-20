@@ -41,7 +41,9 @@ describe('style coverage', () => {
       ['woodcut', 1, 1],
       ['swiss', 0, 0],
     ])
-    expect(report.categories.find((c: { id: string }) => c.id === 'graphic-design/modernist-graphic')).toEqual({
+    expect(
+      report.categories.find((c: { id: string }) => c.id === 'graphic-design/modernist-graphic'),
+    ).toEqual({
       id: 'graphic-design/modernist-graphic',
       name: 'Graphic design / Modernist',
       styles: 1,
