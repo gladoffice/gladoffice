@@ -50,8 +50,10 @@ export async function setLang(lang: string): Promise<void> {
  * Svelte tracks it (markup, `$derived`), a plain lookup elsewhere (toasts, handlers).
  */
 export function t(source: string, params?: Params): string {
+  const text = tables[locale.current]?.[source as MessageKey] ?? source
+  // `Bold|icon weight`: English shows the word, without its context
   return format(
-    platformShortcuts(tables[locale.current]?.[source as MessageKey] ?? source, locale.current),
+    platformShortcuts(text === source ? text.split('|')[0]! : text, locale.current),
     params,
   )
 }

@@ -168,12 +168,12 @@ export async function iconMarkup(
 
 /** the weights' names in the interface (dictionary keys) */
 export const ICON_WEIGHT_LABELS: Record<IconWeight, string> = {
-  thin: 'Thin',
-  light: 'Light',
-  regular: 'Regular',
-  bold: 'Bold',
-  fill: 'Filled',
-  duotone: 'Duotone',
+  thin: 'Thin|icon weight',
+  light: 'Light|icon weight',
+  regular: 'Regular|icon weight',
+  bold: 'Bold|icon weight',
+  fill: 'Filled|icon weight',
+  duotone: 'Duotone|icon weight',
 }
 
 /** a Lucide icon's line weight for a weight (Lucide has no fills) */
