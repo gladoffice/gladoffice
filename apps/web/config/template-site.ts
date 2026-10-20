@@ -25,8 +25,8 @@ export function templateSiteBase(url: string): string {
  * Writes `<id>.json` for every template, `img/<name>` for every picture (unless
  * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
  * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
- * translations plugin) into `outDir`: the template site, or the main site's own
- * `templates/` folder. Returns the number of files.
+ * translations plugin), the catalogue, search and layout files into `outDir`: the
+ * template site, or the main site's own `templates/` folder. Returns the number of files.
  */
 export function writeTemplateFiles(
   templatesPackage: string,
@@ -57,7 +57,7 @@ export function writeTemplateFiles(
         files++
       }
     }
-  for (const folder of ['catalog', 'search']) {
+  for (const folder of ['catalog', 'search', 'layout']) {
     mkdirSync(resolve(outDir, folder), { recursive: true })
     for (const name of readdirSync(resolve(templatesPackage, 'src', folder))) {
       cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, folder, name))

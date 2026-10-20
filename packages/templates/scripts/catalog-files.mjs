@@ -19,11 +19,18 @@ export function readCatalog(root) {
  * `names` (optional): language → template id → name, for CATALOGUE_NAME_LANGS. Each
  * category gets `catalog/<category>.<lang>.json`; Home's shelf candidates carry the
  * names they need in their `i18n`, since Home reads no category file.
+ * `layout` (optional): template id → its encoded layout features, written per category
+ * to `layout/<category>.json` (template-semantics.md, Layout features).
  */
-export function writeCatalog(root, metas, extras, lexicon, names) {
+export function writeCatalog(root, metas, extras, lexicon, names, layout) {
   const write = (file, value) => writeFileSync(join(root, 'src', file), JSON.stringify(value))
   mkdirSync(join(root, 'src/catalog'), { recursive: true })
   mkdirSync(join(root, 'src/search'), { recursive: true })
+  if (layout) {
+    // a category that no longer exists leaves no file behind
+    rmSync(join(root, 'src/layout'), { recursive: true, force: true })
+    mkdirSync(join(root, 'src/layout'))
+  }
   write(
     'index.json',
     metas.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
@@ -44,6 +51,8 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     }
     const data = Object.fromEntries(index.map((m) => [m.id, extras[m.id]]))
     write(`search/${category}.json`, { extras: data })
+    if (layout)
+      write(`layout/${category}.json`, Object.fromEntries(index.map((m) => [m.id, layout[m.id]])))
     // Home's strip: every interface language's pool (shelf-core.mjs); Home never
     // loads category files.
     if (!SHELF_CATEGORIES.includes(category)) continue

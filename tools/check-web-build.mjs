@@ -21,7 +21,7 @@ const HOST_FILES = 20_000
 const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content: every build serves it as files (docs/spec/architecture.md, Templates)
 const templateContent =
-  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/))/
+  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/|layout\/))/
 
 // hosted font files other than the catalogue: every build serves them as files
 // (docs/spec/architecture.md, Fonts site)
@@ -277,7 +277,7 @@ function main() {
     readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8'),
   )
   for (const category of new Set(summary.map((m) => m.category)))
-    for (const folder of ['catalog', 'search'])
+    for (const folder of ['catalog', 'search', 'layout'])
       if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
         errors.push(`Missing template ${folder}/${category}.json`)
   for (const lang of JSON.parse(

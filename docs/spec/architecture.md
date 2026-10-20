@@ -402,7 +402,9 @@ the build check`), and when a build without the variable has no `dist/templates/
     `search/<category>.json`, and the multilingual lexicon, the same for every category,
     in one shard per language, `search/lexicon.<lang>.json`, each fetched once when a
     search needs that language (quality.md, Template catalogue); the style menu's names
-    in `search/styles.<lang>.json`, fetched when it first opens. All are served alongside
+    in `search/styles.<lang>.json`, fetched when it first opens; each template's layout
+    features in `layout/<category>.json` (template-semantics.md, Layout features), for
+    the visual style picker's ranking (`loadLayoutFeatures`). All are served alongside
     templates in either build mode and cached by the template service worker on use.
     Home reads no category catalogue or search data until the user browses or searches.
     A category gallery or editor panel loads only its scope; choosing All explicitly

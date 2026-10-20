@@ -96,6 +96,7 @@ test('template content in a chunk fails the build check', () => {
       'packages/templates/templates/poster.json',
       'packages/templates/src/catalog/poster.json',
       'packages/templates/src/search/poster.json',
+      'packages/templates/src/layout/poster.json',
       'packages/templates/src/catalog-bundled.ts',
       '/repo/packages/templates/assets/img/sea.webp?url',
       '/repo/packages/templates/generated/translations/fr/a3.json',
