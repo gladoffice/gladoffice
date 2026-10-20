@@ -112,3 +112,101 @@ describe('engine minors', () => {
     expect(messages(empty).join()).toMatch(/corner/)
   })
 })
+
+describe('full-bleed pictures and edge ornaments', () => {
+  const style = resolveStyle('bauhaus', { shapes: 'blob', photos: 'muted' })
+  const pic = (id: string, w: number, h: number): ImageElement =>
+    ({
+      id,
+      type: 'image',
+      role: 'picture',
+      x: 0,
+      y: 0,
+      width: w,
+      height: h,
+      rotation: 0,
+      opacity: 1,
+      src: 'x',
+      cropX: 0.5,
+      cropY: 0.5,
+      cropScale: 1,
+      radius: 12,
+      mask: 'heart',
+      flipH: false,
+      flipV: false,
+      borderColor: '#000',
+      borderWidth: 2,
+      filters: {
+        brightness: 100,
+        contrast: 100,
+        saturate: 100,
+        blur: 0,
+        grayscale: 0,
+        sepia: 0,
+        hueRotate: 0,
+      },
+    }) as ImageElement
+  const doc = (els: CanvasElement[]) =>
+    ({
+      schema: 3,
+      id: 'd',
+      name: 'd',
+      width: 1000,
+      height: 600,
+      pages: [{ id: 'p', background: '#fff', elements: els }],
+      createdAt: 0,
+      updatedAt: 0,
+    }) as ArtboardDocument
+
+  it('give a picture covering 80 % of the page no frame, only the photo treatment', () => {
+    const out = applyStyle(doc([pic('bg', 1000, 500), pic('small', 300, 200)]), style, {
+      photoColour: true,
+    }).doc
+    const find = (id: string) => out.pages[0]!.elements.find((e) => e.id === id) as ImageElement
+    const bg = find('bg')
+    expect([
+      bg.radius,
+      'mask' in bg,
+      'borderColor' in bg,
+      'borderWidth' in bg,
+      'shadow' in bg,
+      'glow' in bg,
+    ]).toEqual([0, false, false, false, false, false])
+    expect(bg.filters.saturate).not.toBe(100)
+    expect(find('small').mask).toBe('blob-1')
+  })
+
+  it('repeat an edge piece with <use>, never a <pattern>', async () => {
+    const { swapOrnament } = await import('../src/engine/ornaments')
+    const piece = {
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 10"><path d="M0 5H120" stroke="var(--role-primary)"/></svg>',
+      aspect: 12,
+    }
+    const s = { ...style, values: { ...style.values, ornaments: { pieces: { edge: piece } } } }
+    const page = { id: 'p', background: '#fff', elements: [] } as unknown as Page
+    const ctx: WriteCtx = {
+      roles: rolesOf(s.values.colour, 'light'),
+      style: s,
+      page,
+      skip: () => false,
+      lineScale: 1,
+    }
+    const el = {
+      id: 'e',
+      type: 'shape',
+      deco: 'ornament',
+      ornamentKind: 'edge',
+      x: 0,
+      y: 0,
+      width: 500,
+      height: 20,
+      rotation: 0,
+      opacity: 1,
+    } as unknown as CanvasElement
+    const svg = decodeURIComponent(
+      (swapOrnament(el, doc([]), ctx) as ImageElement).src.split(',')[1]!,
+    )
+    expect(svg).not.toContain('<pattern')
+    expect(svg.match(/<use href="#edge"/g)).toHaveLength(3)
+  })
+})

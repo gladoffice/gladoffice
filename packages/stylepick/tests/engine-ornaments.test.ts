@@ -106,8 +106,9 @@ describe('ornaments', () => {
         ctx(withPieces({ edge: svgPiece(120, 10) })),
       ),
     )
-    expect(lying.match(/<pattern/g)).toHaveLength(1)
-    expect(lying).toMatch(/<pattern[^>]* width="240" height="20"/)
+    // 400 / 240 → two pieces, each a <use> of one 240 × 20 piece
+    expect(lying.match(/<use href="#edge"/g)).toHaveLength(2)
+    expect(lying).toMatch(/<g id="edge"><svg[^>]* width="240" height="20"/)
     expect(lying).not.toContain('rotate(')
     const standing = decoded(
       swapOrnament(
@@ -116,7 +117,7 @@ describe('ornaments', () => {
         ctx(withPieces({ edge: svgPiece(120, 10) })),
       ),
     )
-    expect(standing).toMatch(/<pattern[^>]* width="20" height="240"/)
+    expect(standing).toMatch(/<use href="#edge" y="240"\/>/)
     expect(standing).toContain('rotate(90)')
   })
 
