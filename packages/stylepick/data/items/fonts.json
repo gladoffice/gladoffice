@@ -464,26 +464,26 @@
  {
   "id": "newsreader-literata",
   "name": {
-   "en": "Old-style serif",
-   "zh": "旧式衬线",
-   "fr": "Sérif ancien",
-   "de": "Renaissance-Antiqua",
-   "es": "Serifa antigua",
-   "ja": "オールドスタイルセリフ",
-   "ko": "올드 스타일 세리프",
-   "pt": "Serifa antiga",
-   "it": "Serif antico",
-   "ru": "Ренессансная антиква",
-   "ar": "بزوائد كلاسيكية",
-   "hi": "पुरानी शैली सेरिफ़",
-   "id": "Serif klasik",
-   "vi": "Có chân cổ điển",
-   "th": "เซอริฟแบบเก่า",
-   "nl": "Klassieke schreefletter",
-   "pl": "Szeryfowy renesansowy",
-   "cs": "Renesanční antikva",
-   "ms": "Serif klasik",
-   "he": "סריף קלאסי"
+   "en": "Literary review",
+   "zh": "文学期刊",
+   "fr": "Revue littéraire",
+   "de": "Literaturzeitschrift",
+   "es": "Revista literaria",
+   "ja": "文芸誌",
+   "ko": "문예지",
+   "pt": "Revista literária",
+   "it": "Rivista letteraria",
+   "ru": "Литературный журнал",
+   "ar": "مجلة أدبية",
+   "hi": "साहित्यिक पत्रिका",
+   "id": "Majalah sastra",
+   "vi": "Tạp chí văn học",
+   "th": "วารสารวรรณกรรม",
+   "nl": "Literair tijdschrift",
+   "pl": "Czasopismo literackie",
+   "cs": "Literární revue",
+   "ms": "Majalah sastera",
+   "he": "כתב עת ספרותי"
   },
   "suits": {
    "temperament": {
@@ -508,7 +508,7 @@
     "weight": 600
    },
    "body": {
-    "family": "Literata",
+    "family": "Source Sans 3",
     "weight": 400
    },
    "scripts": {
@@ -518,7 +518,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Noto Serif SC",
+      "family": "Noto Sans SC",
       "weight": 400
      }
     },
@@ -528,7 +528,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 400
      }
     },
@@ -538,7 +538,7 @@
       "weight": 500
      },
      "body": {
-      "family": "Noto Serif JP",
+      "family": "Noto Sans JP",
       "weight": 400
      }
     },
@@ -548,7 +548,7 @@
       "weight": 700
      },
      "body": {
-      "family": "Noto Serif KR",
+      "family": "Noto Sans KR",
       "weight": 400
      }
     },
@@ -558,7 +558,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Noto Naskh Arabic",
+      "family": "Noto Sans Arabic",
       "weight": 400
      }
     },
@@ -568,7 +568,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Frank Ruhl Libre",
+      "family": "Heebo",
       "weight": 400
      }
     },
@@ -578,7 +578,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Noto Serif Devanagari",
+      "family": "Hind",
       "weight": 400
      }
     },
@@ -588,7 +588,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Noto Serif Thai",
+      "family": "Sarabun",
       "weight": 400
      }
     },
@@ -598,7 +598,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Literata",
+      "family": "Source Sans 3",
       "weight": 400
      }
     },
@@ -608,7 +608,7 @@
       "weight": 600
      },
      "body": {
-      "family": "Literata",
+      "family": "Source Sans 3",
       "weight": 400
      }
     }
@@ -1592,8 +1592,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "Noto Serif SC",
-      "weight": 900
+      "family": "ZCOOL KuaiLe",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans SC",
@@ -1602,7 +1602,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 900
      },
      "body": {
@@ -1612,8 +1612,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Noto Serif JP",
-      "weight": 900
+      "family": "Mochiy Pop One",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans JP",
@@ -1622,8 +1622,8 @@
     },
     "ko": {
      "heading": {
-      "family": "Hahmlet",
-      "weight": 900
+      "family": "Jua",
+      "weight": 400
      },
      "body": {
       "family": "Gothic A1",
@@ -1642,8 +1642,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Frank Ruhl Libre",
-      "weight": 900
+      "family": "Fredoka",
+      "weight": 700
      },
      "body": {
       "family": "Heebo",
@@ -8210,7 +8210,7 @@
    },
    "categories": [
     "literature-mood/world-oral-poetic",
-    "graphic-design/vernacular-signage",
+    "literature-mood/nineteenth-century",
     "professions/education-culture-media"
    ]
   },
@@ -17302,7 +17302,7 @@
     "fidelity": 0,
     "intensity": -2,
     "maturity": 0,
-    "boldness": -1,
+    "boldness": 0,
     "sweetness": -1,
     "era": 0
    },
@@ -18636,8 +18636,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Russo One",
-      "weight": 400
+      "family": "Noto Sans",
+      "weight": 900
      },
      "body": {
       "family": "Source Serif 4",
@@ -18790,8 +18790,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Russo One",
-      "weight": 400
+      "family": "Noto Sans",
+      "weight": 900
      },
      "body": {
       "family": "PT Serif",
@@ -31886,8 +31886,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
-      "weight": 700
+      "family": "Frank Ruhl Libre",
+      "weight": 900
      },
      "body": {
       "family": "Heebo",
@@ -31906,8 +31906,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
-      "weight": 400
+      "family": "Kanit",
+      "weight": 800
      },
      "body": {
       "family": "Noto Sans Thai",
@@ -31916,8 +31916,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Shantell Sans",
-      "weight": 800
+      "family": "Dela Gothic One",
+      "weight": 400
      },
      "body": {
       "family": "Inter",
@@ -31926,7 +31926,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Mansalva",
+      "family": "Dela Gothic One",
       "weight": 400
      },
      "body": {
@@ -32040,8 +32040,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
-      "weight": 700
+      "family": "Frank Ruhl Libre",
+      "weight": 900
      },
      "body": {
       "family": "Assistant",
@@ -32060,8 +32060,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
-      "weight": 400
+      "family": "Kanit",
+      "weight": 800
      },
      "body": {
       "family": "Noto Sans Thai",
@@ -32070,8 +32070,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Shantell Sans",
-      "weight": 800
+      "family": "Dela Gothic One",
+      "weight": 400
      },
      "body": {
       "family": "Open Sans",
@@ -32080,7 +32080,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Mansalva",
+      "family": "Dela Gothic One",
       "weight": 400
      },
      "body": {
@@ -32761,7 +32761,7 @@
     "zh-Hans": {
      "heading": {
       "family": "Noto Sans SC",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans SC",
@@ -32771,7 +32771,7 @@
     "zh-Hant": {
      "heading": {
       "family": "Noto Sans TC",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans TC",
@@ -32801,7 +32801,7 @@
     "arabic": {
      "heading": {
       "family": "Noto Kufi Arabic",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans Arabic",
@@ -32811,7 +32811,7 @@
     "hebrew": {
      "heading": {
       "family": "Heebo",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Heebo",
@@ -32820,8 +32820,8 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Rajdhani",
-      "weight": 500
+      "family": "Poppins",
+      "weight": 600
      },
      "body": {
       "family": "Noto Sans Devanagari",
@@ -32830,8 +32830,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Chakra Petch",
-      "weight": 500
+      "family": "Prompt",
+      "weight": 600
      },
      "body": {
       "family": "Noto Sans Thai",
@@ -32840,8 +32840,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Tektur",
-      "weight": 500
+      "family": "Rampart One",
+      "weight": 400
      },
      "body": {
       "family": "Inter",
@@ -32850,8 +32850,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Tektur",
-      "weight": 500
+      "family": "Comfortaa",
+      "weight": 700
      },
      "body": {
       "family": "Inter",
@@ -32915,7 +32915,7 @@
     "zh-Hans": {
      "heading": {
       "family": "Noto Sans SC",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans SC",
@@ -32925,7 +32925,7 @@
     "zh-Hant": {
      "heading": {
       "family": "Noto Sans TC",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans TC",
@@ -32955,7 +32955,7 @@
     "arabic": {
      "heading": {
       "family": "Noto Kufi Arabic",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Noto Sans Arabic",
@@ -32965,7 +32965,7 @@
     "hebrew": {
      "heading": {
       "family": "Heebo",
-      "weight": 500
+      "weight": 700
      },
      "body": {
       "family": "Assistant",
@@ -32974,8 +32974,8 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Rajdhani",
-      "weight": 500
+      "family": "Poppins",
+      "weight": 600
      },
      "body": {
       "family": "Hind",
@@ -32984,8 +32984,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Chakra Petch",
-      "weight": 500
+      "family": "Prompt",
+      "weight": 600
      },
      "body": {
       "family": "Noto Sans Thai",
@@ -32994,8 +32994,8 @@
     },
     "cyrillic": {
      "heading": {
-      "family": "Tektur",
-      "weight": 500
+      "family": "Rampart One",
+      "weight": 400
      },
      "body": {
       "family": "Open Sans",
@@ -33004,8 +33004,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Tektur",
-      "weight": 500
+      "family": "Comfortaa",
+      "weight": 700
      },
      "body": {
       "family": "Open Sans",
@@ -33684,8 +33684,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "ZCOOL XiaoWei",
-      "weight": 400
+      "family": "Noto Sans SC",
+      "weight": 300
      },
      "body": {
       "family": "Noto Sans SC",
@@ -33694,7 +33694,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 300
      },
      "body": {
@@ -33704,8 +33704,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Kaisei Decol",
-      "weight": 400
+      "family": "Murecho",
+      "weight": 300
      },
      "body": {
       "family": "BIZ UDPGothic",
@@ -33838,8 +33838,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "ZCOOL XiaoWei",
-      "weight": 400
+      "family": "Noto Sans SC",
+      "weight": 300
      },
      "body": {
       "family": "Noto Sans SC",
@@ -33848,7 +33848,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 300
      },
      "body": {
@@ -33858,8 +33858,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Kaisei Decol",
-      "weight": 400
+      "family": "Murecho",
+      "weight": 300
      },
      "body": {
       "family": "Zen Kaku Gothic Antique",
@@ -35544,8 +35544,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "Noto Serif SC",
-      "weight": 900
+      "family": "ZCOOL KuaiLe",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans SC",
@@ -35554,7 +35554,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 900
      },
      "body": {
@@ -35564,8 +35564,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Noto Serif JP",
-      "weight": 900
+      "family": "Mochiy Pop One",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans JP",
@@ -35574,8 +35574,8 @@
     },
     "ko": {
      "heading": {
-      "family": "Hahmlet",
-      "weight": 900
+      "family": "Jua",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans KR",
@@ -35594,8 +35594,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Frank Ruhl Libre",
-      "weight": 900
+      "family": "Fredoka",
+      "weight": 700
      },
      "body": {
       "family": "Heebo",
@@ -35698,8 +35698,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "Noto Serif SC",
-      "weight": 900
+      "family": "ZCOOL KuaiLe",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans SC",
@@ -35708,7 +35708,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 900
      },
      "body": {
@@ -35718,8 +35718,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Noto Serif JP",
-      "weight": 900
+      "family": "Mochiy Pop One",
+      "weight": 400
      },
      "body": {
       "family": "BIZ UDPGothic",
@@ -35728,8 +35728,8 @@
     },
     "ko": {
      "heading": {
-      "family": "Hahmlet",
-      "weight": 900
+      "family": "Jua",
+      "weight": 400
      },
      "body": {
       "family": "Nanum Gothic",
@@ -35748,8 +35748,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Frank Ruhl Libre",
-      "weight": 900
+      "family": "Fredoka",
+      "weight": 700
      },
      "body": {
       "family": "Assistant",
@@ -35852,8 +35852,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "Noto Serif SC",
-      "weight": 900
+      "family": "ZCOOL KuaiLe",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans SC",
@@ -35862,7 +35862,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 900
      },
      "body": {
@@ -35872,8 +35872,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Noto Serif JP",
-      "weight": 900
+      "family": "Mochiy Pop One",
+      "weight": 400
      },
      "body": {
       "family": "Zen Kaku Gothic Antique",
@@ -35882,8 +35882,8 @@
     },
     "ko": {
      "heading": {
-      "family": "Hahmlet",
-      "weight": 900
+      "family": "Jua",
+      "weight": 400
      },
      "body": {
       "family": "Gowun Dodum",
@@ -35902,8 +35902,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Frank Ruhl Libre",
-      "weight": 900
+      "family": "Fredoka",
+      "weight": 700
      },
      "body": {
       "family": "Assistant",
@@ -35922,8 +35922,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Pridi",
-      "weight": 700
+      "family": "Chonburi",
+      "weight": 400
      },
      "body": {
       "family": "Sarabun",
@@ -35942,8 +35942,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Roboto Slab",
-      "weight": 900
+      "family": "Eczar",
+      "weight": 800
      },
      "body": {
       "family": "Source Sans 3",
@@ -36006,8 +36006,8 @@
    "scripts": {
     "zh-Hans": {
      "heading": {
-      "family": "Noto Serif SC",
-      "weight": 900
+      "family": "ZCOOL KuaiLe",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans SC",
@@ -36016,7 +36016,7 @@
     },
     "zh-Hant": {
      "heading": {
-      "family": "Noto Serif TC",
+      "family": "Noto Sans TC",
       "weight": 900
      },
      "body": {
@@ -36026,8 +36026,8 @@
     },
     "ja": {
      "heading": {
-      "family": "Noto Serif JP",
-      "weight": 900
+      "family": "Mochiy Pop One",
+      "weight": 400
      },
      "body": {
       "family": "BIZ UDPGothic",
@@ -36036,8 +36036,8 @@
     },
     "ko": {
      "heading": {
-      "family": "Hahmlet",
-      "weight": 900
+      "family": "Jua",
+      "weight": 400
      },
      "body": {
       "family": "Nanum Gothic",
@@ -36056,8 +36056,8 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Frank Ruhl Libre",
-      "weight": 900
+      "family": "Fredoka",
+      "weight": 700
      },
      "body": {
       "family": "Assistant",
@@ -36076,8 +36076,8 @@
     },
     "thai": {
      "heading": {
-      "family": "Pridi",
-      "weight": 700
+      "family": "Chonburi",
+      "weight": 400
      },
      "body": {
       "family": "Noto Sans Thai",
@@ -36096,8 +36096,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Roboto Slab",
-      "weight": 900
+      "family": "Eczar",
+      "weight": 800
      },
      "body": {
       "family": "Open Sans",
@@ -39906,7 +39906,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -39916,7 +39916,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -39926,7 +39926,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -39946,7 +39946,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
+      "family": "EB Garamond",
       "weight": 400
      },
      "body": {
@@ -40060,7 +40060,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -40070,7 +40070,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -40080,7 +40080,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -40100,7 +40100,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
+      "family": "EB Garamond",
       "weight": 400
      },
      "body": {
@@ -41138,7 +41138,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -41148,7 +41148,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -41158,7 +41158,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Mali",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -41178,8 +41178,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
-      "weight": 300
+      "family": "EB Garamond",
+      "weight": 400
      },
      "body": {
       "family": "Source Sans 3",
@@ -41292,7 +41292,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -41302,7 +41302,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -41312,7 +41312,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Mali",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -41332,8 +41332,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
-      "weight": 300
+      "family": "EB Garamond",
+      "weight": 400
      },
      "body": {
       "family": "Source Sans 3",
@@ -42370,7 +42370,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 700
      },
      "body": {
@@ -42380,7 +42380,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Eczar",
       "weight": 700
      },
      "body": {
@@ -42390,7 +42390,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Chonburi",
       "weight": 400
      },
      "body": {
@@ -42410,8 +42410,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Mansalva",
-      "weight": 400
+      "family": "Eczar",
+      "weight": 700
      },
      "body": {
       "family": "Open Sans",
@@ -42524,7 +42524,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 700
      },
      "body": {
@@ -42534,7 +42534,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Eczar",
       "weight": 700
      },
      "body": {
@@ -42544,7 +42544,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Chonburi",
       "weight": 400
      },
      "body": {
@@ -42564,8 +42564,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Mansalva",
-      "weight": 400
+      "family": "Eczar",
+      "weight": 700
      },
      "body": {
       "family": "Source Sans 3",
@@ -43910,7 +43910,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -43920,7 +43920,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -43930,7 +43930,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Mali",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -43950,8 +43950,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
-      "weight": 300
+      "family": "EB Garamond",
+      "weight": 400
      },
      "body": {
       "family": "Source Sans 3",
@@ -44064,7 +44064,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -44074,7 +44074,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -44084,7 +44084,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Mali",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -44104,8 +44104,8 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
-      "weight": 300
+      "family": "EB Garamond",
+      "weight": 400
      },
      "body": {
       "family": "Source Sans 3",
@@ -44526,7 +44526,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -44536,7 +44536,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -44546,7 +44546,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -44566,7 +44566,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
+      "family": "EB Garamond",
       "weight": 400
      },
      "body": {
@@ -44680,7 +44680,7 @@
     },
     "hebrew": {
      "heading": {
-      "family": "Amatic SC",
+      "family": "Frank Ruhl Libre",
       "weight": 400
      },
      "body": {
@@ -44690,7 +44690,7 @@
     },
     "devanagari": {
      "heading": {
-      "family": "Kalam",
+      "family": "Tiro Devanagari Hindi",
       "weight": 400
      },
      "body": {
@@ -44700,7 +44700,7 @@
     },
     "thai": {
      "heading": {
-      "family": "Sriracha",
+      "family": "Taviraj",
       "weight": 400
      },
      "body": {
@@ -44720,7 +44720,7 @@
     },
     "greek": {
      "heading": {
-      "family": "Playpen Sans",
+      "family": "EB Garamond",
       "weight": 400
      },
      "body": {
