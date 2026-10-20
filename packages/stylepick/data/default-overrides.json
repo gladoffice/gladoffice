@@ -2491,6 +2491,25 @@
         "why": "Flat low-contrast shading preserves the section accent lost in monochrome."
       }
     },
+    "calligraphy": {
+      "fonts": {
+        "to": "tangerine-source-sans-3",
+        "why": "Calligraphic heading; catalogue lacks script headings paired with serif body text."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "type-led",
+          "airy-left",
+          "asymmetric"
+        ],
+        "why": "Wide margins frame one written mark; sparse typographic and asymmetric arrangements also fit."
+      },
+      "lines": {
+        "to": "brush-thin",
+        "why": "Tapered brush strokes suit ink flourishes better than pencil marks."
+      }
+    },
     "canadian-north": {
       "layout": {
         "to": "picture-led",
@@ -5065,6 +5084,29 @@
         "why": "Square frames reflect heavy rectilinear mahogany furniture and formal wall panels."
       }
     },
+    "enamel-sign": {
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "strict-grid",
+          "balanced"
+        ],
+        "why": "Bold lettering leads; centred plaques and orderly panel arrangements also suit enamel signage."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Bold solid rules form the plate's contrasting enamel border."
+      },
+      "photos": {
+        "to": "crisp",
+        "why": "Crisp contrast preserves glossy enamel, solid colours and sharp chipped edges."
+      },
+      "shapes": {
+        "to": "inset",
+        "why": "Rounded corners and inset depth suggest rolled metal edges without neon glow."
+      }
+    },
     "encaustic": {
       "charts": {
         "to": "minimal",
@@ -5650,6 +5692,32 @@
       "photos": {
         "to": "natural",
         "why": "Preserves metallic reflections and matte paper colours without an unrelated magenta cast."
+      }
+    },
+    "folk-art": {
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Flat coloured silhouettes match painted birds, flowers and naive motifs."
+      },
+      "layout": {
+        "to": "gallery",
+        "alts": [
+          "strict-grid",
+          "picture-led"
+        ],
+        "why": "Centred imagery and ordered repeats suit symmetrical motifs and decorative borders."
+      },
+      "lines": {
+        "to": "hand-bold",
+        "why": "Hand-drawn borders suit naive painted flowers and vines."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Bright pure colours preserve the painted palette without sepia muddying it."
+      },
+      "shapes": {
+        "to": "flower",
+        "why": "Flat flower silhouettes directly match the repeated floral motifs."
       }
     },
     "folk-horror": {
@@ -7000,6 +7068,28 @@
       "texture": {
         "to": "halftone-bold",
         "why": "Large visible halftone dots directly match the defining comic print pattern."
+      }
+    },
+    "hand-lettering": {
+      "fonts": {
+        "to": "kaushan-script-open-sans",
+        "why": "Bouncy brush headings match drawn lettering while body text stays readable."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric"
+        ],
+        "why": "Lettering remains dominant, with centred badges and loose asymmetric arrangements as alternatives."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Palette duotone keeps warm lettering and cream grounds instead of stark monochrome."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "Circular badges frame lettered phrases without harsh square shadows."
       }
     },
     "hand-painted-3d-game": {
@@ -19891,6 +19981,29 @@
         "why": "Framed rectangular panels replace glowing electronic-looking frames."
       }
     },
+    "sign-painting": {
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "balanced",
+          "picture-led"
+        ],
+        "why": "Large lettering leads; centred plaques, grouped panels and signboard imagery add variety."
+      },
+      "lines": {
+        "to": "brush-bold",
+        "why": "Bold brush strokes suit painted borders and traditional signwriting flourishes."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Retains enamel colours, gold leaf and visible brushwork without sepia recolouring."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Solid outlines and offset shadows echo painted signboards and dimensional lettering."
+      }
+    },
     "silhouette-animation": {
       "fonts": {
         "to": "cinzel-decorative-lato",
@@ -21597,6 +21710,29 @@
       "shapes": {
         "to": "square",
         "why": "Square corners match rectangular bricks and stepped silhouettes."
+      }
+    },
+    "toy-diorama": {
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "gallery",
+          "airy-centred",
+          "balanced"
+        ],
+        "why": "A single miniature scene leads; uncluttered alternatives preserve its small scale."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Simple solid strokes echo painted toy blocks without adding beadwork."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Preserves miniature materials, toy colours, soft lighting and selective focus."
+      },
+      "shapes": {
+        "to": "soft",
+        "why": "Soft corners and shadows echo small physical toys and studio lighting."
       }
     },
     "transit-wayfinding": {
