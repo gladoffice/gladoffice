@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The picker's per-language data (docs/spec/stylepick.md 7.1): what browse-<lang>.json and
+ * search-<lang>.json hold. Written by tools/engine/build-static.ts with the engine's files.
+ */
+import { gzipSync } from 'node:zlib'
+import { ITEMS, type Item } from '../../src/items/types'
+import { packSearch } from '../../src/picker/pack'
+import type { Axis, BrowseData, Category, OptionEntry, SearchDoc } from '../../src/picker/types'
+import { ROOT, readJson } from '../lib/data'
+import { loadItem } from '../lib/items'
+import { toTraditional } from './traditional'
+
+type Names = Record<string, string>
+interface Style {
+  id: string
+  name: Names
+  category: string
+  era: string[]
+  regions: string[]
+  uses: string[]
+  complexity: number
+  temperament: Record<Axis, number>
+}
+interface Taxon {
+  id: string
+  name: Names
+  children?: Taxon[]
+}
+
+const styles = () => readJson<Style[]>('data/styles.json')
+const cache = new Map<string, unknown>()
+const once = <T>(key: string, f: () => T): T => {
+  if (!cache.has(key)) cache.set(key, f())
+  return cache.get(key) as T
+}
+const fileOf = <T>(path: string, fallback: T): T => {
+  try {
+    return readJson<T>(path)
+  } catch {
+    return fallback
+  }
+}
+
+/** A name in `lang`: zh-TW from zh, else the language's own, else English. */
+function nameIn(names: Names | undefined, lang: string): string {
+  if (!names) return ''
+  if (lang === 'zh-TW') return names.zh ? toTraditional(names.zh) : (names.en ?? '')
+  return names[lang] ?? names.en ?? ''
+}
+/** The style catalogue's alternative names in a language (data/names/<lang>.json). */
+const altNames = (lang: string) =>
+  once(`names-${lang}`, () => fileOf<Record<string, string[]>>(`data/names/${lang}.json`, {}))
+const styleName = (s: Style, lang: string) => {
+  if (lang === 'en') return s.name.en ?? s.id
+  if (lang === 'zh-TW')
+    return toTraditional(s.name.zh ?? altNames('zh')[s.id]?.[0] ?? s.name.en ?? s.id)
+  return (lang === 'zh' ? s.name.zh : undefined) ?? altNames(lang)[s.id]?.[0] ?? s.name.en ?? s.id
+}
+
+const pictures = () =>
+  once('pictures', () => {
+    const out = new Map<string, string[]>()
+    for (const p of readJson<{ id: string; style: string; status: string }[]>(
+      'stimuli/manifest.json',
+    ))
+      if (p.status === 'accepted') out.set(p.style, [...(out.get(p.style) ?? []), p.id])
+    return out
+  })
+
+function regions(lang: string, codes: string[]) {
+  const names = new Intl.DisplayNames([lang], { type: 'region' })
+  return codes
+    .map((id) => ({ id, name: names.of(id) ?? id }))
+    .sort((a, b) => a.id.localeCompare(b.id))
+}
+
+export function browseData(lang: string): BrowseData {
+  const all = styles()
+  const taxonomy = readJson<{ categories: Taxon[]; eras: Taxon[]; uses: Taxon[] }>(
+    'data/taxonomy.json',
+  )
+  const poles = readJson<{ axes: { id: Axis; poles: ({ value: number } & Names)[] }[] }>(
+    'data/temperament.json',
+  )
+  const tree = (t: Taxon[]): Category[] =>
+    t.map((c) => ({
+      id: c.id,
+      name: nameIn(c.name, lang),
+      ...(c.children ? { children: tree(c.children) } : {}),
+    }))
+  const options = Object.fromEntries(
+    ITEMS.map((item) => [
+      item,
+      (loadItem<unknown>(item, ROOT) ?? []).map((o): OptionEntry => ({
+        id: o.id,
+        name: nameIn(o.name, lang),
+        suits: o.suits,
+      })),
+    ]),
+  ) as Record<Item, OptionEntry[]>
+  return {
+    lang,
+    styles: all.map((s) => ({
+      id: s.id,
+      name: styleName(s, lang),
+      category: s.category,
+      facets: {
+        era: s.era,
+        regions: s.regions,
+        uses: s.uses,
+        complexity: s.complexity,
+        temperament: s.temperament,
+      },
+      pictures: pictures().get(s.id) ?? [],
+    })),
+    tree: tree(taxonomy.categories),
+    facets: {
+      era: tree(taxonomy.eras),
+      regions: regions(lang === 'zh-TW' ? 'zh-Hant-TW' : lang, [
+        ...new Set(all.flatMap((s) => s.regions)),
+      ]),
+      uses: tree(taxonomy.uses),
+      complexity: [1, 5],
+      axes: poles.axes.map((a) => {
+        const [low, high] = [a.poles[0]!, a.poles[1]!].map((p) => nameIn(p, lang))
+        return { id: a.id, name: `${low} – ${high}`, low: low!, high: high! }
+      }),
+    },
+    options,
+    ownColour: nameIn({ en: 'From the style', zh: '取自风格' }, lang),
+  }
+}
+
+type Keywords = { styles: Record<string, string[] | { tr: string[]; extra: string[] }> }
+const keywordsOf = (entry: Keywords['styles'][string] | undefined) =>
+  !entry ? [] : Array.isArray(entry) ? entry : [...entry.tr, ...entry.extra]
+
+/** The search file's budget minus a margin (docs/spec/stylepick.md 7.1). */
+const SEARCH_BYTES = 115 * 1024
+
+/**
+ * One document per style: its names in the language, then its keywords in their order (most
+ * telling first), then the English name (other languages) or the aliases (English). Where the
+ * file would pass its budget, each style keeps only its first keywords: the most that fit.
+ */
+export function searchData(lang: string): SearchDoc[] {
+  const source = lang === 'zh-TW' ? 'zh' : lang
+  const keywords = fileOf<Keywords>(`data/keywords/${source}.json`, { styles: {} }).styles
+  const aliases = readJson<Record<string, string>>('data/aliases.json')
+  const aliasOf = new Map<string, string[]>()
+  for (const [alias, id] of Object.entries(aliases))
+    aliasOf.set(id, [...(aliasOf.get(id) ?? []), alias.replace(/-/g, ' ')])
+  const local = (t: string[]) => (lang === 'zh-TW' ? t.map(toTraditional) : t)
+  const parts = styles().map((s) => ({
+    id: s.id,
+    names: local([styleName(s, lang), ...(altNames(source)[s.id] ?? [])]),
+    words: local(keywordsOf(keywords[s.id])),
+    english: lang === 'en' ? (aliasOf.get(s.id) ?? []) : [s.name.en ?? s.id],
+  }))
+  const docs = (n: number): SearchDoc[] =>
+    parts.map((p) => ({
+      id: p.id,
+      terms: [...new Set([...p.names, ...p.words.slice(0, n), ...p.english])],
+    }))
+  const fits = (n: number) => gzipSync(JSON.stringify(packSearch(docs(n)))).length <= SEARCH_BYTES
+  let n = Math.max(...parts.map((p) => p.words.length))
+  while (n > 0 && !fits(n)) n--
+  return docs(n)
+}
