@@ -533,7 +533,12 @@ groups included`). `texts` holds every text a reader reads: every text element
   with a role, and every other text with language in it. Text with no language content (numbers, dates,
   prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
   is, and so does a translation that came out the same as the source (a brand name).
-  `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
+  `{{placeholders}}` stay verbatim. When the translator keeps every text as it is (a
+  template whose words are a brand, figures and names), `texts` is empty: the file
+  records that the template stays in its own text in that language (with its `name` in
+  that language, if any), so it is not extracted or counted as untranslated again.
+  Acceptance: `a job whose texts all stay is recorded with empty texts and its name`.
+  `fonts` and `sizes` are optional and follow the
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
@@ -713,7 +718,8 @@ quotes`.
     the script fallbacks draw it together. Only a script neither has would make the box
     show the original. Acceptance: `a text mixing scripts is kept and drawn with the
 script fallbacks`.
-  - `apply <dir>` checks each job (the checks above) and writes the translation files with their `fonts`.
+  - `apply <dir>` checks each job (the checks above) and writes the translation files with
+    their `fonts`; a job whose texts all stay writes one with empty `texts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW` renders every translated page
     with the editor's renderer and reports each text that overflows: taller than its
     box (and than the original text) or with a word wider than the box. `--fix-sizes`

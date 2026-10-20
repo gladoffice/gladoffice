@@ -748,6 +748,35 @@ describe('the translations tool', () => {
     expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(0)
   })
 
+  it('a job whose texts all stay is recorded with empty texts and its name', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-keep-'))
+    mkdirSync(join(dir, 'templates'))
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
+    const jobs = join(dir, 'jobs')
+    for (const lang of ['es', 'zh']) {
+      expect(extract({ ids: ['poster-fixture'], lang, out: jobs, root: dir })).toHaveLength(1)
+      const file = join(jobs, `poster-fixture.${lang}.json`)
+      const job = JSON.parse(readFileSync(file, 'utf8'))
+      // kept as they are (a brand, a name), confirmed past the script checks
+      for (const item of job.items)
+        Object.assign(item, {
+          translation: item.key === 'name' ? 'Feria de primavera' : item.text,
+          confirmed: true,
+        })
+      writeFileSync(file, JSON.stringify(job))
+    }
+    expect(apply({ dir: jobs, root: dir }).map((r) => [r.lang, r.problems, r.written])).toEqual([
+      ['es', [], true],
+      ['zh', [], true],
+    ])
+    const read = (lang: string) =>
+      JSON.parse(readFileSync(join(dir, 'translations', lang, 'poster-fixture.json'), 'utf8'))
+    expect(read('es')).toEqual({ texts: {}, name: 'Feria de primavera' })
+    expect(read('zh')).toEqual({ texts: {} })
+    // recorded: not extracted again
+    expect(extract({ ids: ['poster-fixture'], lang: 'es', out: jobs, root: dir })).toHaveLength(0)
+  })
+
   it('reports text taller than its box and than the original, or a word wider than the box', () => {
     const fits = { boxW: 100, boxH: 50, contentH: 48, widest: 90, nowrap: false, lineW: 0 }
     expect(overflowOf(fits, null, 20)).toBeNull()
@@ -907,7 +936,8 @@ describe('shipped translations', () => {
       ) as TemplateTranslation
       const template = readTemplate(id)
       const els = new Map(textElements(template).map(({ key, el }) => [key, el]))
-      expect(Object.keys(tr.texts).length).toBeGreaterThan(0)
+      // empty when every text stays as it is
+      expect(tr.texts).toBeTypeOf('object')
       for (const [key, value] of Object.entries(tr.texts)) {
         expect(els.has(key), key).toBe(true)
         const family = tr.fonts?.[key] ?? els.get(key)!.fontFamily
