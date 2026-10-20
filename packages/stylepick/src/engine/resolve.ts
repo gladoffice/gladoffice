@@ -13,7 +13,6 @@ import type { ResolvedStyle } from './types'
 
 export type { ResolvedStyle } from './types'
 
-
 /** Throws an Error naming the id for an unknown style (unless `items` names all eleven), item or option. */
 export function resolveStyle(id: string, items: Partial<Record<Item, string>> = {}): ResolvedStyle {
   for (const key of Object.keys(items))

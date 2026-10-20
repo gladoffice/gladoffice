@@ -60,4 +60,3 @@ export function styleName(styleId: string): Record<string, string> | undefined {
   names ??= new Map(styles.map((s) => [s.id, s.name as Record<string, string>]))
   return names.get(styleId)
 }
-
