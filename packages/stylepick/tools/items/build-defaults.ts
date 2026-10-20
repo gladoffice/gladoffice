@@ -99,8 +99,8 @@ export function buildDefaults(root: string): Record<string, Partial<Record<Item,
     )
     for (const s of styles) {
       const chosen = ranked.get(s.id)!.slice(0, CHOICES)
-      // a style's own colours are always one of its colour choices
-      if (item === 'colour') chosen.splice(1, 0, `from-style:${s.id}`)
+      // a style's own colours are its default colours
+      if (item === 'colour') chosen.unshift(`from-style:${s.id}`)
       out[s.id]![item] = chosen
     }
     // every option belongs to some style: unused options go to the styles they rank best for

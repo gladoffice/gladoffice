@@ -191,7 +191,8 @@
    "categories": [
     "graphic-design/contemporary-graphic",
     "professions/education-culture-media",
-    "professions/creative-services"
+    "professions/creative-services",
+    "graphic-design/modernist-graphic"
    ]
   },
   "values": {
@@ -7595,7 +7596,8 @@
    "categories": [
     "literature-mood/classical-european",
     "professions/leisure-travel-events",
-    "graphic-design/ornate-to-deco"
+    "graphic-design/ornate-to-deco",
+    "crafts-folk/paper-craft"
    ]
   },
   "values": {
@@ -13143,7 +13145,8 @@
    "categories": [
     "architecture-interiors/historic-architecture",
     "professions/education-culture-media",
-    "printmaking/print-ephemera"
+    "printmaking/print-ephemera",
+    "crafts-folk/beads-baskets-stone"
    ]
   },
   "values": {
@@ -17154,8 +17157,7 @@
    },
    "categories": [
     "professions/creative-services",
-    "architecture-interiors/modern-architecture",
-    "graphic-design/modernist-graphic"
+    "architecture-interiors/modern-architecture"
    ]
   },
   "values": {
@@ -24097,7 +24099,8 @@
    "categories": [
     "graphic-design/ornate-to-deco",
     "professions/retail-fashion-beauty",
-    "art-movements/geometric-abstraction"
+    "art-movements/geometric-abstraction",
+    "printmaking/screen-stencil"
    ]
   },
   "values": {
@@ -27807,7 +27810,6 @@
     "era": 0
    },
    "categories": [
-    "printmaking/screen-stencil",
     "graphic-design/vernacular-signage",
     "graphic-design/interface-styles"
    ]
@@ -27965,7 +27967,6 @@
     "era": 0
    },
    "categories": [
-    "printmaking/screen-stencil",
     "graphic-design/vernacular-signage",
     "professions/tech-industry"
    ]
@@ -34293,7 +34294,8 @@
    "categories": [
     "graphic-design/ornate-to-deco",
     "literature-mood/classical-european",
-    "literature-mood/genre-fiction"
+    "literature-mood/genre-fiction",
+    "crafts-folk/ceramics-glass"
    ]
   },
   "values": {
@@ -34447,7 +34449,8 @@
    "categories": [
     "architecture-interiors/historic-architecture",
     "architecture-interiors/architectural-ornament",
-    "literature-mood/classical-european"
+    "literature-mood/classical-european",
+    "crafts-folk/ceramics-glass"
    ]
   },
   "values": {
@@ -43227,7 +43230,6 @@
     "era": 0
    },
    "categories": [
-    "crafts-folk/paper-craft",
     "professions/retail-fashion-beauty",
     "graphic-design/ornate-to-deco"
    ]
@@ -43381,7 +43383,6 @@
     "era": 0
    },
    "categories": [
-    "crafts-folk/paper-craft",
     "literature-mood/modern-literature",
     "professions/leisure-travel-events"
    ]
@@ -45076,7 +45077,6 @@
    },
    "categories": [
     "professions/tech-industry",
-    "graphic-design/interface-styles",
     "drawing/technical-drawing"
    ]
   },

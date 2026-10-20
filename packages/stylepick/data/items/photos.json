@@ -886,7 +886,8 @@
   "suits": {
    "temperament": {
     "nature": 1,
-    "era": 1
+    "era": 1,
+    "fidelity": 1
    }
   },
   "values": {

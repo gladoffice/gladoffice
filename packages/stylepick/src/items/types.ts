@@ -33,7 +33,10 @@ export interface ItemOption<V> {
   id: string
   /** Interface languages; zh-TW is generated. */
   name: Record<string, string>
-  /** Temperament scores −2…2 and level-1 or level-2 category ids the option suits. */
-  suits: { temperament?: Partial<Record<string, number>>; categories?: string[] }
+  /**
+   * Temperament scores −2…2, level-1 or level-2 category ids the option suits, and those it
+   * should stay away from (a flower mask on a photograph).
+   */
+  suits: { temperament?: Partial<Record<string, number>>; categories?: string[]; avoid?: string[] }
   values: V
 }

@@ -185,13 +185,19 @@ ImageRecolor; mask?; border? }`. Mask and border always apply (frames); filters 
 
 ### 4.3 Defaults for every style
 
-For each style and item, options are scored: the dot product of the option's `suits.temperament`
-with the style's temperament, plus a bonus when the style's category is in
-`suits.categories`, plus the byeskills compatibility table (`compat.json`, voices × families)
-for font pairings. The best option is the default and the next two to five are the
-alternatives; ties break by option id, so the result is the same every run. A model reviews
-the defaults of the most used styles (by template `styles` counts) and Tom spot-checks a
-sample.
+For each style and item, options are scored (`src/items/score.ts`): the cosine of the
+option's `suits.temperament` and the style's temperament, damped for suits shorter than
+about three firm axes; +1 when the style's level-2 category is in `suits.categories`, +0.5
+for its level-1, +0.25 for a sibling level-2; an option whose categories miss the style's
+level-1 entirely loses 0.5, so themed options stay with their themes. Colour options also
+score by closeness to the style's stimulus swatches, and the style's own palette
+(`from-style:<id>`) is always the default colour. The best option is the default and the
+next three are the alternatives; ties break by a hash of style and option id, so the result
+is the same every run. No option is the default of more than a quarter of the styles (the
+styles that lose least move to their next choice). The byeskills font compatibility table
+is not used (only 12 of 300 pairings map to a byeskills voice). A model reviews the defaults
+of the most used styles (by template `styles` counts); its expectations become tests
+(`tests/items-defaults.test.ts`), and Tom spot-checks a sample.
 
 ### 4.4 Review sheets
 

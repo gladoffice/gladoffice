@@ -436,6 +436,11 @@ export const GEOMETRIC_SETS: ItemOption<OrnamentValues>[] = [
       ),
     },
     { maturity: 2, intensity: 1 },
+    [
+      'professions/leisure-travel-events',
+      'aesthetics-subcultures/pop-youth',
+      'animation-comics-games/picture-books',
+    ],
   ),
   set(
     'deco-steps',

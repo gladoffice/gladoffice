@@ -871,7 +871,12 @@
    "temperament": {
     "maturity": 2,
     "intensity": 1
-   }
+   },
+   "categories": [
+    "professions/leisure-travel-events",
+    "aesthetics-subcultures/pop-youth",
+    "animation-comics-games/picture-books"
+   ]
   },
   "values": {
    "pieces": {

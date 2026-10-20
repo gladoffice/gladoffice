@@ -25,7 +25,9 @@
   },
   "suits": {
    "temperament": {
-    "intensity": -1
+    "intensity": -1,
+    "nature": 1,
+    "fidelity": -1
    }
   },
   "values": {
@@ -294,7 +296,11 @@
    "temperament": {
     "nature": -1,
     "era": -1
-   }
+   },
+   "categories": [
+    "crafts-folk/dyed-printed-cloth",
+    "aesthetics-subcultures/pop-youth"
+   ]
   },
   "values": {
    "kind": "denim",
@@ -638,7 +644,9 @@
   },
   "suits": {
    "temperament": {
-    "intensity": -1
+    "intensity": -1,
+    "nature": 1,
+    "fidelity": 1
    }
   },
   "values": {
@@ -902,8 +910,13 @@
   "suits": {
    "temperament": {
     "maturity": -2,
-    "era": -1
-   }
+    "era": -1,
+    "luminance": 1
+   },
+   "categories": [
+    "architecture-interiors/historic-architecture",
+    "graphic-design/ornate-to-deco"
+   ]
   },
   "values": {
    "kind": "marble",
@@ -1056,7 +1069,11 @@
    "temperament": {
     "maturity": 2,
     "sweetness": -2
-   }
+   },
+   "categories": [
+    "animation-comics-games/picture-books",
+    "aesthetics-subcultures/pop-youth"
+   ]
   },
   "values": {
    "kind": "stars",
@@ -1128,8 +1145,8 @@
   },
   "suits": {
    "temperament": {
-    "nature": 2,
-    "era": 1
+    "nature": 1,
+    "era": -1
    },
    "categories": [
     "digital-internet/pixel-retro-computing"

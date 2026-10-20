@@ -40,7 +40,8 @@ export function checkItems(
         if (!axes.includes(axis)) at(`unknown axis ${axis}`)
         else if (typeof v !== 'number' || v < -2 || v > 2) at(`temperament ${axis} out of −2…2`)
       }
-      for (const c of o.suits?.categories ?? []) if (!categories.has(c)) at(`unknown category ${c}`)
+      for (const c of [...(o.suits?.categories ?? []), ...(o.suits?.avoid ?? [])])
+        if (!categories.has(c)) at(`unknown category ${c}`)
       checks[item]?.(o.values, at)
     }
   }

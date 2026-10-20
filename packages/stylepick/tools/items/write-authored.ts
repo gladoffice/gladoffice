@@ -11,7 +11,7 @@ import { ROOT } from '../lib/data'
 import { writeItem } from '../lib/items'
 
 type Temperament = Partial<Record<string, number>>
-type Suits = { temperament?: Temperament; categories?: string[] }
+type Suits = { temperament?: Temperament; categories?: string[]; avoid?: string[] }
 const opt = <V>(id: string, en: string, values: V, suits: Suits = {}): ItemOption<V> => ({
   id,
   name: { en },
@@ -54,9 +54,18 @@ const line = (
     const [wobble, pressure, grain, taper, segment] = params
     values.strokeParams = { wobble, pressure, grain, taper, segment }
   }
-  return opt(id, en, values, suits)
+  // hand-drawn and material strokes do not border photographs
+  const avoid = rest.strokeKind ? ['photography', ...(suits.avoid ?? [])] : suits.avoid
+  return opt(id, en, values, avoid ? { ...suits, avoid } : suits)
 }
-const craft = { temperament: { nature: -1, maturity: 1 }, categories: ['crafts-folk'] }
+const stitch = {
+  temperament: { nature: -1, era: -1 },
+  categories: [
+    'crafts-folk/embroidery-lace',
+    'crafts-folk/dyed-printed-cloth',
+    'crafts-folk/knitting-fibre',
+  ],
+}
 const ink = { temperament: { nature: -2, era: -1 }, categories: ['painting/east-asian-painting'] }
 
 export const LINES = [
@@ -67,7 +76,7 @@ export const LINES = [
     [0.75, 0.75, 0.5, 0.75],
     'butt',
     {},
-    { temperament: { intensity: -2, maturity: -1 } },
+    { temperament: { intensity: -2, maturity: -1, fidelity: -1 } },
   ),
   line('fine', 'Fine', 'solid', [1, 1.5, 1, 1], 'butt', {}, { temperament: { intensity: -1 } }),
   line('regular', 'Regular', 'solid', [2, 2, 1.5, 1.5], 'round'),
@@ -206,7 +215,10 @@ export const LINES = [
     [3, 3, 3, 2],
     'round',
     { strokeKind: 'chalk', params: [0.3, 0.5, 0.9, 0.2, 0] },
-    { temperament: { maturity: 1, luminance: -1 } },
+    {
+      temperament: { maturity: 1, luminance: -1, era: -1 },
+      categories: ['drawing/tonal-drawing'],
+    },
   ),
   line(
     'crayon',
@@ -215,7 +227,10 @@ export const LINES = [
     [3, 4, 3, 3],
     'round',
     { strokeKind: 'crayon', params: [0.4, 0.6, 0.8, 0.3, 0] },
-    { temperament: { maturity: 2, sweetness: -1 } },
+    {
+      temperament: { maturity: 2, sweetness: -1 },
+      categories: ['painting/pastel-crayon', 'animation-comics-games/picture-books'],
+    },
   ),
   line(
     'pencil',
@@ -233,7 +248,10 @@ export const LINES = [
     [3, 5, 3, 2],
     'butt',
     { strokeKind: 'woodcut', params: [0.3, 0.8, 0.5, 0.7, 0] },
-    { temperament: { era: -2, boldness: 1 }, categories: ['printmaking'] },
+    {
+      temperament: { era: -2, boldness: 1 },
+      categories: ['printmaking', 'crafts-folk/dyed-printed-cloth'],
+    },
   ),
   line(
     'linocut',
@@ -251,7 +269,7 @@ export const LINES = [
     [2, 2, 2, 2],
     'round',
     { strokeKind: 'stitch', params: [0, 0.2, 0.2, 0, 0.5] },
-    craft,
+    stitch,
   ),
   line(
     'stitch-cross',
@@ -260,7 +278,7 @@ export const LINES = [
     [2.5, 3, 2.5, 2],
     'round',
     { strokeKind: 'stitch', params: [0.1, 0.2, 0.3, 0, 0.3] },
-    craft,
+    stitch,
   ),
   line(
     'stitch-blanket',
@@ -269,7 +287,7 @@ export const LINES = [
     [2, 3, 2, 2],
     'round',
     { strokeKind: 'stitch', params: [0.1, 0.3, 0.3, 0, 0.8] },
-    craft,
+    stitch,
   ),
   line(
     'yarn-fine',
@@ -278,7 +296,10 @@ export const LINES = [
     [3, 3, 3, 2],
     'round',
     { strokeKind: 'yarn', params: [0.3, 0.4, 0.6, 0, 0] },
-    craft,
+    {
+      temperament: { nature: -1, era: -1 },
+      categories: ['crafts-folk/knitting-fibre', 'crafts-folk/weaving-carpets'],
+    },
   ),
   line(
     'yarn-chunky',
@@ -287,7 +308,10 @@ export const LINES = [
     [7, 8, 6, 4],
     'round',
     { strokeKind: 'yarn', params: [0.5, 0.6, 0.8, 0, 0] },
-    { ...craft, temperament: { nature: -1, maturity: 2, sweetness: -1 } },
+    {
+      temperament: { nature: -1, maturity: 2, sweetness: -1 },
+      categories: ['crafts-folk/knitting-fibre', 'crafts-folk/weaving-carpets'],
+    },
   ),
   line(
     'rope',
@@ -296,7 +320,10 @@ export const LINES = [
     [5, 6, 4, 3],
     'round',
     { strokeKind: 'yarn', params: [0.2, 0.5, 0.9, 0, 0] },
-    { temperament: { nature: -2, era: -1 } },
+    {
+      temperament: { nature: -1, era: -2, maturity: -1 },
+      categories: ['aesthetics-subcultures/settings-moods', 'crafts-folk/beads-baskets-stone'],
+    },
   ),
   line(
     'neon',
@@ -305,7 +332,14 @@ export const LINES = [
     [3, 3, 3, 2],
     'round',
     { role: 'primary', glow: true },
-    { temperament: { nature: 2, luminance: -2, intensity: 2, era: 1 } },
+    {
+      temperament: { nature: 2, luminance: -2, intensity: 2, era: 1 },
+      categories: [
+        'aesthetics-subcultures/punk-futures',
+        'graphic-design/vernacular-signage',
+        'digital-internet/internet-aesthetics',
+      ],
+    },
   ),
   line(
     'pixel',
@@ -314,7 +348,10 @@ export const LINES = [
     [4, 4, 4, 4],
     'butt',
     {},
-    { temperament: { nature: 2, era: 1 }, categories: ['digital-internet/pixel-retro-computing'] },
+    {
+      temperament: { nature: 1, era: -1 },
+      categories: ['digital-internet/pixel-retro-computing', 'animation-comics-games/game-art'],
+    },
   ),
   line(
     'tape',
@@ -323,7 +360,10 @@ export const LINES = [
     [10, 12, 8, 6],
     'butt',
     { role: 'accent' },
-    { temperament: { maturity: 1, fidelity: 1 } },
+    {
+      temperament: { maturity: 1, fidelity: 1 },
+      categories: ['crafts-folk/paper-craft', 'aesthetics-subcultures/cores-cozy'],
+    },
   ),
   line(
     'deco-double',
@@ -382,6 +422,8 @@ const sh = (x: number, y: number, blur: number, alpha: number, inner = false): S
   alpha,
   ...(inner ? { inner } : {}),
 })
+// shapes that turn a photograph into a cut-out
+const figurative = ['photography']
 const masked = (id: string, en: string, mask: string, suits: Suits) =>
   opt<ShapeValues>(id, en, { mask }, suits)
 
@@ -390,7 +432,7 @@ export const SHAPES = [
     'square',
     'Square',
     { radius: 0, mask: 'none' },
-    { temperament: { intensity: -1, maturity: -1 } },
+    { temperament: { intensity: -1, maturity: -1, fidelity: -1 } },
   ),
   opt<ShapeValues>(
     'square-outline',
@@ -407,7 +449,7 @@ export const SHAPES = [
     'crisp',
     'Crisp',
     { radius: 0.02, mask: 'none' },
-    { temperament: { maturity: -1 } },
+    { temperament: { maturity: -1, fidelity: -1 } },
   ),
   opt<ShapeValues>(
     'soft',
@@ -492,7 +534,10 @@ export const SHAPES = [
     'stamp',
     'Stamp',
     { radius: 0, mask: 'seal', outline: { width: 2, role: 'line', style: 'dashed' } },
-    { temperament: { era: -1 }, categories: ['printmaking/print-ephemera'] },
+    {
+      temperament: { era: -1 },
+      categories: ['printmaking/print-ephemera', 'printmaking/relief-print'],
+    },
   ),
   opt<ShapeValues>(
     'circle-frame',
@@ -504,18 +549,49 @@ export const SHAPES = [
     'arch',
     'Arch',
     { radius: 0.5, mask: 'arch' },
-    { temperament: { era: -1, intensity: -1 } },
+    {
+      temperament: { era: -1, intensity: -1 },
+      categories: ['architecture-interiors', 'literature-mood/classical-european'],
+    },
   ),
-  masked('blob', 'Blob', 'blob-1', { temperament: { nature: -1, maturity: 1, fidelity: 1 } }),
-  masked('organic', 'Organic', 'blob-2', { temperament: { nature: -2 } }),
-  masked('cloud', 'Cloud', 'cloud', { temperament: { maturity: 2, sweetness: -2 } }),
-  masked('leaf', 'Leaf', 'leaf', { temperament: { nature: -2 } }),
-  masked('flower', 'Flower', 'flower-8', { temperament: { nature: -1, sweetness: -2 } }),
-  masked('heart', 'Heart', 'heart', { temperament: { sweetness: -2, maturity: 1 } }),
-  masked('star', 'Star', 'star-5', { temperament: { maturity: 2, intensity: 1 } }),
+  masked('blob', 'Blob', 'blob-1', {
+    temperament: { nature: -1, maturity: 1, fidelity: 1 },
+    avoid: figurative,
+  }),
+  masked('organic', 'Organic', 'blob-2', {
+    temperament: { nature: -2, fidelity: 1 },
+    avoid: figurative,
+  }),
+  masked('cloud', 'Cloud', 'cloud', {
+    temperament: { maturity: 2, sweetness: -2, fidelity: 1 },
+    categories: [
+      'animation-comics-games/picture-books',
+      'aesthetics-subcultures/pop-youth',
+      'aesthetics-subcultures/cores-cozy',
+    ],
+    avoid: figurative,
+  }),
+  masked('leaf', 'Leaf', 'leaf', { temperament: { nature: -2, fidelity: 1 }, avoid: figurative }),
+  masked('flower', 'Flower', 'flower-8', {
+    temperament: { nature: -1, sweetness: -2, fidelity: 1 },
+    avoid: figurative,
+  }),
+  masked('heart', 'Heart', 'heart', {
+    temperament: { sweetness: -2, maturity: 1, fidelity: 1 },
+    avoid: figurative,
+  }),
+  masked('star', 'Star', 'star-5', {
+    temperament: { maturity: 2, intensity: 1, fidelity: 1 },
+    avoid: figurative,
+  }),
   masked('hexagon', 'Hexagon', 'hexagon', { temperament: { nature: 1, era: 1 } }),
-  masked('diamond', 'Diamond', 'diamond', { temperament: { intensity: 1, maturity: -1 } }),
-  masked('droplet', 'Droplet', 'droplet', { temperament: { nature: -1 } }),
+  masked('diamond', 'Diamond', 'diamond', {
+    temperament: { intensity: 1, maturity: -1, fidelity: 1 },
+  }),
+  masked('droplet', 'Droplet', 'droplet', {
+    temperament: { nature: -1, fidelity: 1 },
+    avoid: figurative,
+  }),
   opt<ShapeValues>(
     'bubble',
     'Speech bubble',
@@ -538,7 +614,10 @@ export const SHAPES = [
       outline: { width: 1, role: 'surface', alpha: 0.4 },
       imageBorder: { width: 1, role: 'surface', alpha: 0.4 },
     },
-    { temperament: { nature: 2, era: 1, luminance: 1 } },
+    {
+      temperament: { nature: 2, era: 2, luminance: 1 },
+      categories: ['graphic-design/interface-styles', 'digital-internet/internet-aesthetics'],
+    },
   ),
   opt<ShapeValues>(
     'neon-frame',
@@ -550,7 +629,14 @@ export const SHAPES = [
       outline: { width: 2, role: 'primary' },
       imageBorder: { width: 2, role: 'primary' },
     },
-    { temperament: { nature: 2, luminance: -2, intensity: 2 } },
+    {
+      temperament: { nature: 2, luminance: -2, intensity: 2 },
+      categories: [
+        'aesthetics-subcultures/punk-futures',
+        'graphic-design/vernacular-signage',
+        'digital-internet/internet-aesthetics',
+      ],
+    },
   ),
   opt<ShapeValues>(
     'inset',
@@ -648,7 +734,7 @@ export const PHOTOS = [
     'cyan-shift',
     'Cyan shift',
     { filters: f(100, 105, 100, { hueRotate: 15 }) },
-    { nature: 1, era: 1 },
+    { nature: 1, era: 1, fidelity: 1 },
   ),
   photo(
     'magenta-shift',
@@ -689,6 +775,7 @@ const motion = (
   emphasis: MotionValues['emphasis'],
   transition: MotionValues['transition'],
   temperament: Temperament,
+  categories?: string[],
 ) =>
   opt<MotionValues>(
     id,
@@ -709,7 +796,7 @@ const motion = (
         transition: transition && { effect: 'fade', duration: Math.min(transition.duration, 400) },
       },
     },
-    { temperament },
+    { temperament, ...(categories ? { categories } : {}) },
   )
 const all = (e: E): [E, E, E, E] => [e, e, e, e]
 
@@ -813,7 +900,12 @@ export const MOTION = [
     160,
     null,
     { effect: 'dissolve', duration: 300 },
-    { era: -2 },
+    { era: -2, fidelity: 1, maturity: 1 },
+    [
+      'literature-mood',
+      'animation-comics-games/experimental-animation',
+      'printmaking/print-ephemera',
+    ],
   ),
   motion(
     'showcase-reveal',
@@ -876,7 +968,7 @@ const tex = (
 const natural = { nature: -1 }
 
 export const TEXTURES = [
-  tex('none', 'No texture', 1, 0, { intensity: -1 }),
+  tex('none', 'No texture', 1, 0, { intensity: -1, nature: 1, fidelity: -1 }),
   tex('paper', 'Paper', 1, 0.08, { ...natural, era: -1 }),
   tex('paper-fibre', 'Fibrous paper', 1, 0.08, { nature: -2, era: -1 }, 'text', [
     'painting/east-asian-painting',
@@ -890,7 +982,10 @@ export const TEXTURES = [
   tex('cloth-weave', 'Woven cloth', 1, 0.07, { nature: -2 }, 'text', [
     'crafts-folk/weaving-carpets',
   ]),
-  tex('denim', 'Denim', 1, 0.08, { nature: -1, era: -1 }),
+  tex('denim', 'Denim', 1, 0.08, { nature: -1, era: -1 }, 'text', [
+    'crafts-folk/dyed-printed-cloth',
+    'aesthetics-subcultures/pop-youth',
+  ]),
   tex('felt', 'Felt', 1, 0.08, { nature: -1, maturity: 1 }, 'text', ['crafts-folk/knitting-fibre']),
   tex('grain-fine', 'Fine grain', 1, 0.06, { fidelity: 1 }),
   tex('grain-heavy', 'Heavy grain', 1, 0.12, { fidelity: 1, era: -1 }, 'text', [
@@ -907,7 +1002,7 @@ export const TEXTURES = [
     'printmaking/screen-stencil',
   ]),
   tex('screen-lines', 'Screen lines', 1, 0.06, { nature: 1, era: -1 }),
-  tex('dot-grid', 'Dot grid', 1, 0.14, { intensity: -1 }),
+  tex('dot-grid', 'Dot grid', 1, 0.14, { intensity: -1, nature: 1, fidelity: 1 }),
   tex('square-grid', 'Square grid', 1, 0.08, { nature: 1, intensity: -1 }),
   tex('graph-paper', 'Graph paper', 1, 0.1, { nature: 1 }, 'primary', [
     'drawing/technical-drawing',
@@ -918,15 +1013,21 @@ export const TEXTURES = [
   tex('watercolour-wash', 'Watercolour wash', 1, 0.08, { nature: -1, boldness: -1 }, 'primary', [
     'painting/watercolour-gouache',
   ]),
-  tex('marble', 'Marble', 1, 0.06, { maturity: -2, era: -1 }),
+  tex('marble', 'Marble', 1, 0.06, { maturity: -2, era: -1, luminance: 1 }, 'text', [
+    'architecture-interiors/historic-architecture',
+    'graphic-design/ornate-to-deco',
+  ]),
   tex('concrete', 'Concrete', 1, 0.1, { nature: 1, intensity: 1 }, 'text', [
     'architecture-interiors/modern-architecture',
   ]),
   tex('cork', 'Cork', 1, 0.1, { nature: -2, maturity: 1 }),
   tex('wood', 'Wood grain', 1, 0.08, { nature: -2 }, 'text', ['crafts-folk/wood-metal-lacquer']),
-  tex('stars', 'Little stars', 1, 0.14, { maturity: 2, sweetness: -2 }, 'primary'),
+  tex('stars', 'Little stars', 1, 0.14, { maturity: 2, sweetness: -2 }, 'primary', [
+    'animation-comics-games/picture-books',
+    'aesthetics-subcultures/pop-youth',
+  ]),
   tex('confetti', 'Confetti', 1, 0.14, { maturity: 2, intensity: 1 }, 'accent'),
-  tex('scanlines', 'Scanlines', 1, 0.06, { nature: 2, era: 1 }, 'text', [
+  tex('scanlines', 'Scanlines', 1, 0.06, { nature: 1, era: -1 }, 'text', [
     'digital-internet/pixel-retro-computing',
   ]),
 ]

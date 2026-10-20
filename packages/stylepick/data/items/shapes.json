@@ -26,7 +26,8 @@
   "suits": {
    "temperament": {
     "intensity": -1,
-    "maturity": -1
+    "maturity": -1,
+    "fidelity": -1
    }
   },
   "values": {
@@ -102,7 +103,8 @@
   },
   "suits": {
    "temperament": {
-    "maturity": -1
+    "maturity": -1,
+    "fidelity": -1
    }
   },
   "values": {
@@ -541,7 +543,8 @@
     "era": -1
    },
    "categories": [
-    "printmaking/print-ephemera"
+    "printmaking/print-ephemera",
+    "printmaking/relief-print"
    ]
   },
   "values": {
@@ -620,7 +623,11 @@
    "temperament": {
     "era": -1,
     "intensity": -1
-   }
+   },
+   "categories": [
+    "architecture-interiors",
+    "literature-mood/classical-european"
+   ]
   },
   "values": {
    "radius": 0.5,
@@ -656,7 +663,10 @@
     "nature": -1,
     "maturity": 1,
     "fidelity": 1
-   }
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "blob-1"
@@ -688,8 +698,12 @@
   },
   "suits": {
    "temperament": {
-    "nature": -2
-   }
+    "nature": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "blob-2"
@@ -722,8 +736,17 @@
   "suits": {
    "temperament": {
     "maturity": 2,
-    "sweetness": -2
-   }
+    "sweetness": -2,
+    "fidelity": 1
+   },
+   "categories": [
+    "animation-comics-games/picture-books",
+    "aesthetics-subcultures/pop-youth",
+    "aesthetics-subcultures/cores-cozy"
+   ],
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "cloud"
@@ -755,8 +778,12 @@
   },
   "suits": {
    "temperament": {
-    "nature": -2
-   }
+    "nature": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "leaf"
@@ -789,8 +816,12 @@
   "suits": {
    "temperament": {
     "nature": -1,
-    "sweetness": -2
-   }
+    "sweetness": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "flower-8"
@@ -823,8 +854,12 @@
   "suits": {
    "temperament": {
     "sweetness": -2,
-    "maturity": 1
-   }
+    "maturity": 1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "heart"
@@ -857,8 +892,12 @@
   "suits": {
    "temperament": {
     "maturity": 2,
-    "intensity": 1
-   }
+    "intensity": 1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "star-5"
@@ -925,7 +964,8 @@
   "suits": {
    "temperament": {
     "intensity": 1,
-    "maturity": -1
+    "maturity": -1,
+    "fidelity": 1
    }
   },
   "values": {
@@ -958,8 +998,12 @@
   },
   "suits": {
    "temperament": {
-    "nature": -1
-   }
+    "nature": -1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "mask": "droplet"
@@ -1064,9 +1108,13 @@
   "suits": {
    "temperament": {
     "nature": 2,
-    "era": 1,
+    "era": 2,
     "luminance": 1
-   }
+   },
+   "categories": [
+    "graphic-design/interface-styles",
+    "digital-internet/internet-aesthetics"
+   ]
   },
   "values": {
    "radius": 0.14,
@@ -1119,7 +1167,12 @@
     "nature": 2,
     "luminance": -2,
     "intensity": 2
-   }
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "graphic-design/vernacular-signage",
+    "digital-internet/internet-aesthetics"
+   ]
   },
   "values": {
    "radius": 0.04,

@@ -26,7 +26,8 @@
   "suits": {
    "temperament": {
     "intensity": -2,
-    "maturity": -1
+    "maturity": -1,
+    "fidelity": -1
    }
   },
   "values": {
@@ -520,7 +521,10 @@
    "temperament": {
     "nature": -1,
     "maturity": 1
-   }
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -571,7 +575,10 @@
     "nature": -1,
     "maturity": 1,
     "boldness": 1
-   }
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -624,6 +631,9 @@
    },
    "categories": [
     "drawing"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -674,7 +684,10 @@
    "temperament": {
     "boldness": 1,
     "maturity": 1
-   }
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -727,6 +740,9 @@
    },
    "categories": [
     "painting/east-asian-painting"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -777,7 +793,10 @@
    "temperament": {
     "boldness": 2,
     "nature": -1
-   }
+   },
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -830,6 +849,9 @@
    },
    "categories": [
     "painting/east-asian-painting"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -879,8 +901,15 @@
   "suits": {
    "temperament": {
     "maturity": 1,
-    "luminance": -1
-   }
+    "luminance": -1,
+    "era": -1
+   },
+   "categories": [
+    "drawing/tonal-drawing"
+   ],
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -930,7 +959,14 @@
    "temperament": {
     "maturity": 2,
     "sweetness": -1
-   }
+   },
+   "categories": [
+    "painting/pastel-crayon",
+    "animation-comics-games/picture-books"
+   ],
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -983,6 +1019,9 @@
    },
    "categories": [
     "drawing"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1035,7 +1074,11 @@
     "boldness": 1
    },
    "categories": [
-    "printmaking"
+    "printmaking",
+    "crafts-folk/dyed-printed-cloth"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1089,6 +1132,9 @@
    },
    "categories": [
     "printmaking"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1138,10 +1184,15 @@
   "suits": {
    "temperament": {
     "nature": -1,
-    "maturity": 1
+    "era": -1
    },
    "categories": [
-    "crafts-folk"
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1191,10 +1242,15 @@
   "suits": {
    "temperament": {
     "nature": -1,
-    "maturity": 1
+    "era": -1
    },
    "categories": [
-    "crafts-folk"
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1244,10 +1300,15 @@
   "suits": {
    "temperament": {
     "nature": -1,
-    "maturity": 1
+    "era": -1
    },
    "categories": [
-    "crafts-folk"
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1297,10 +1358,14 @@
   "suits": {
    "temperament": {
     "nature": -1,
-    "maturity": 1
+    "era": -1
    },
    "categories": [
-    "crafts-folk"
+    "crafts-folk/knitting-fibre",
+    "crafts-folk/weaving-carpets"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1354,7 +1419,11 @@
     "sweetness": -1
    },
    "categories": [
-    "crafts-folk"
+    "crafts-folk/knitting-fibre",
+    "crafts-folk/weaving-carpets"
+   ],
+   "avoid": [
+    "photography"
    ]
   },
   "values": {
@@ -1403,9 +1472,17 @@
   },
   "suits": {
    "temperament": {
-    "nature": -2,
-    "era": -1
-   }
+    "nature": -1,
+    "era": -2,
+    "maturity": -1
+   },
+   "categories": [
+    "aesthetics-subcultures/settings-moods",
+    "crafts-folk/beads-baskets-stone"
+   ],
+   "avoid": [
+    "photography"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -1457,7 +1534,12 @@
     "luminance": -2,
     "intensity": 2,
     "era": 1
-   }
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "graphic-design/vernacular-signage",
+    "digital-internet/internet-aesthetics"
+   ]
   },
   "values": {
    "strokeStyle": "solid",
@@ -1498,11 +1580,12 @@
   },
   "suits": {
    "temperament": {
-    "nature": 2,
-    "era": 1
+    "nature": 1,
+    "era": -1
    },
    "categories": [
-    "digital-internet/pixel-retro-computing"
+    "digital-internet/pixel-retro-computing",
+    "animation-comics-games/game-art"
    ]
   },
   "values": {
@@ -1545,7 +1628,11 @@
    "temperament": {
     "maturity": 1,
     "fidelity": 1
-   }
+   },
+   "categories": [
+    "crafts-folk/paper-craft",
+    "aesthetics-subcultures/cores-cozy"
+   ]
   },
   "values": {
    "strokeStyle": "solid",

@@ -63,6 +63,22 @@ describe('style defaults', () => {
     expect(scoreOption(fits, style)).toBeGreaterThan(scoreOption(clashes, style))
   })
 
+  test('an avoided category costs more than a missing category', () => {
+    const style = { temperament: { nature: -2 }, category: 'photography/light-and-genre' }
+    const option = (suits: ItemOption<unknown>['suits']): ItemOption<unknown> => ({
+      id: 'x',
+      name: {},
+      suits,
+      values: {},
+    })
+    const plain = scoreOption(option({ temperament: { nature: -1 } }), style)
+    const avoided = scoreOption(
+      option({ temperament: { nature: -1 }, avoid: ['photography'] }),
+      style,
+    )
+    expect(plain - avoided).toBe(1)
+  })
+
   test('no option is the default of more than a quarter of the styles', () => {
     const crowded: string[] = []
     for (const item of present) {
@@ -74,5 +90,51 @@ describe('style defaults', () => {
       for (const [id, n] of counts) if (n > styles.length / 4) crowded.push(`${item} ${id}: ${n}`)
     }
     expect(crowded).toEqual([])
+  })
+
+  test("a style's own palette is its default colour", () => {
+    const bad = styles.filter((st) => defaults[st.id]?.colour?.[0] !== `from-style:${st.id}`)
+    expect(bad.map((st) => st.id)).toEqual([])
+  })
+
+  // the obvious choices an art director expects (stylepick defaults review, 2026-10-21)
+  test('obvious defaults win', () => {
+    const first = (style: string, item: Item) => defaults[style]?.[item]?.[0]
+    expect(first('chalkboard', 'lines')).toBe('chalk')
+    expect(first('embroidery', 'lines')).toMatch(/^stitch-/)
+    expect(first('rubber-stamp', 'shapes')).toBe('stamp')
+    expect(first('nautical', 'lines')).toBe('rope')
+    expect(first('crayon-book', 'lines')).toBe('crayon')
+  })
+
+  test('themed options stay with their themes', () => {
+    const organic = ['droplet', 'leaf', 'flower', 'blob', 'organic', 'cloud', 'heart', 'star']
+    const drawn =
+      /^(pencil|rope|neon|ink-wash|brush-|sketchy|crayon|chalk|yarn-|stitch-|marker|tape)/
+    const bad: string[] = []
+    for (const st of styles.filter((x) => x.id.startsWith('photo-'))) {
+      const shape = defaults[st.id]?.shapes?.[0] ?? ''
+      const line = defaults[st.id]?.lines?.[0] ?? ''
+      if (organic.includes(shape)) bad.push(`${st.id} shapes ${shape}`)
+      if (drawn.test(line)) bad.push(`${st.id} lines ${line}`)
+    }
+    for (const id of ['flat-vector', 'isometric', 'glassmorphism', 'generative', 'bauhaus']) {
+      if (defaults[id]?.lines?.[0] === 'pixel') bad.push(`${id} lines pixel`)
+      if (defaults[id]?.texture?.[0] === 'scanlines') bad.push(`${id} texture scanlines`)
+      if (defaults[id]?.shapes?.[0] === 'glass' && id !== 'glassmorphism')
+        bad.push(`${id} shapes glass`)
+    }
+    for (const id of [
+      'oil-classical',
+      'charcoal',
+      'drypoint',
+      'embroidery',
+      'nautical',
+      'shadow-puppet',
+    ])
+      if (defaults[id]?.lines?.[0] === 'deco-double') bad.push(`${id} lines deco-double`)
+    for (const id of ['embroidery', 'iznik', 'mosaic', 'stained-glass'])
+      if (defaults[id]?.motion?.[0] === 'stop-motion-type') bad.push(`${id} motion typewriter`)
+    expect(bad).toEqual([])
   })
 })

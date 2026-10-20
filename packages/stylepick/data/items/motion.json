@@ -648,8 +648,15 @@
   },
   "suits": {
    "temperament": {
-    "era": -2
-   }
+    "era": -2,
+    "fidelity": 1,
+    "maturity": 1
+   },
+   "categories": [
+    "literature-mood",
+    "animation-comics-games/experimental-animation",
+    "printmaking/print-ephemera"
+   ]
   },
   "values": {
    "entrance": {

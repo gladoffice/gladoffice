@@ -8458,7 +8458,7 @@
       "maturity": 1,
       "boldness": 1,
       "sweetness": -1,
-      "era": 0
+      "era": -1
     },
     "temperamentStatus": "draft-scored",
     "prompt": "1950s atomic-age graphics: boomerangs, starbursts, kidney shapes, turquoise and tangerine.",
@@ -44335,7 +44335,7 @@
     ],
     "temperament": {
       "luminance": 2,
-      "nature": 1,
+      "nature": -1,
       "fidelity": 2,
       "intensity": 1,
       "maturity": 0,

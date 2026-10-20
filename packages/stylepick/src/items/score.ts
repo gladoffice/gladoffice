@@ -9,6 +9,9 @@ export interface ScoredStyle {
   category: string
 }
 
+/** suits shorter than this (one firm axis) count as partial */
+const FULL = 2
+
 const AXES = [
   'luminance',
   'nature',
@@ -21,18 +24,25 @@ const AXES = [
 ]
 
 /**
- * Cosine similarity of the temperaments (direction, not size, so extreme options do not win
- * everywhere), plus 0.5 for the style's level-2 category and 0.25 for its level-1. Range about −1…1.75.
+ * Temperament: the cosine of the two directions, damped for options with thin suits (a single
+ * `era: -1` must not match every old style as well as a full profile does). Category: +1 for
+ * the style's level-2 category, +0.5 for its level-1; an option with categories that match
+ * neither loses 0.5, so themed options (chalk, pixel, deco trim) stay with their themes, and
+ * one that avoids the style's category loses 1.
  */
 export function scoreOption(option: ItemOption<unknown>, style: ScoredStyle): number {
   const o = AXES.map((a) => option.suits.temperament?.[a] ?? 0)
   const s = AXES.map((a) => style.temperament[a] ?? 0)
   const dot = o.reduce((sum, v, i) => sum + v * s[i]!, 0)
-  const norm = Math.hypot(...o) * Math.hypot(...s)
+  const norm = Math.max(Math.hypot(...o), FULL) * Math.hypot(...s)
   let score = norm ? dot / norm : 0
   const categories = option.suits.categories ?? []
-  if (categories.includes(style.category)) score += 0.5
-  if (categories.includes(style.category.split('/')[0]!)) score += 0.25
+  const [level1] = style.category.split('/')
+  if (categories.includes(style.category)) score += 1
+  else if (categories.includes(level1!)) score += 0.5
+  else if (categories.length) score -= 0.5
+  const avoid = option.suits.avoid ?? []
+  if (avoid.includes(style.category) || avoid.includes(level1!)) score -= 1
   return score
 }
 
