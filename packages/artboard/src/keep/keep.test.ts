@@ -452,6 +452,31 @@ describe('keeping content', () => {
     ])
   })
 
+  it('a page keeps the background set by hand; otherwise the template page’s wins', () => {
+    const source = threeSlides()
+    const mine = { src: 'data:image/png;base64,AA==', mode: 'tile' as const }
+    const theirs = { src: 'data:image/png;base64,BB==', mode: 'stretch' as const }
+    // a fill set by hand with no picture, a fill and picture set by hand, and a
+    // background a template gave it
+    Object.assign(source.pages[0]!, { background: '#101010', custom: ['background'] })
+    Object.assign(source.pages[1]!, {
+      background: '#202020',
+      backgroundImage: mine,
+      custom: ['transition', 'background'],
+    })
+    Object.assign(source.pages[2]!, { background: '#303030', backgroundImage: mine })
+    const tpl = template()
+    for (const p of tpl.pages) Object.assign(p, { background: '#fafafa', backgroundImage: theirs })
+    const pages = keepContent(source, tpl, { measurer }).pages
+    expect(pages.map((p) => [p.background, p.backgroundImage, p.custom])).toEqual([
+      ['#101010', undefined, ['background']],
+      ['#202020', mine, ['transition', 'background']],
+      ['#fafafa', theirs, undefined],
+    ])
+    // the kept background is the page's own copy
+    expect(pages[1]!.backgroundImage).not.toBe(source.pages[1]!.backgroundImage)
+  })
+
   it('a page takes the template page with its own role', () => {
     const tpl = template({ title: 'title', content: 'content', picture: 'closing' })
     // a closing page that holds only a title still takes the closing design

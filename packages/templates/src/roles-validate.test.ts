@@ -271,6 +271,32 @@ describe('validator: visual style fields', () => {
     )
   })
 
+  it('realistic drawn kinds are accepted; a dash or compound with them only warns', () => {
+    const notes: string[] = []
+    const doc = template('poster', {}, [
+      ...content,
+      line('seam', { strokeKind: 'machine-stitch' }),
+      shape('rope', {
+        strokeWidth: 4,
+        stroke: '#000000',
+        strokeKind: 'jute',
+        strokeParams: params,
+      }),
+      line('zip', { strokeKind: 'zipper', strokeStyle: 'dashed' }),
+      shape('chain', {
+        strokeWidth: 3,
+        stroke: '#000000',
+        strokeKind: 'chain',
+        strokeCompound: 'dbl',
+      }),
+    ])
+    expect(validateTemplate(doc, 'poster-roles.json', cat, notes)).toEqual([])
+    expect(notes).toEqual([
+      'page0#zip: strokeKind "zipper" ignores strokeStyle and strokeCompound',
+      'page0#chain: strokeKind "chain" ignores strokeStyle and strokeCompound',
+    ])
+  })
+
   it('custom properties never appear in a template; a document may carry them', () => {
     expect(poster(shape('s', { custom: ['fill'] }))).toMatch(
       /s: custom marks a user's own edits and never appears in a template/,
@@ -326,6 +352,7 @@ describe('validator: visual style fields', () => {
     expect(rules.DECO_KINDS).toEqual([...model.DECO_KINDS])
     expect(rules.ORNAMENT_KINDS).toEqual([...model.ORNAMENT_KINDS])
     expect(rules.STROKE_KINDS).toEqual([...model.STROKE_KINDS])
+    expect(rules.LAYERED_STROKE_KINDS).toEqual([...model.LAYERED_STROKE_KINDS])
     expect(rules.STROKE_PARAMS).toEqual([...model.STROKE_PARAMS])
     expect(rules.STYLE_ITEMS).toEqual([...model.STYLE_ITEMS])
   })

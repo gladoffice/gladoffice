@@ -6,6 +6,7 @@ import {
   createLine,
   createShape,
   createText,
+  drawnGeometry,
   type LineElement,
   type ShapeElement,
   type TextElement,
@@ -274,6 +275,102 @@ describe('drawn lines', () => {
     expect(back.map((e) => e.type)).toEqual(['shape', 'shape'])
     expect(back[0]!.path).toBeTruthy()
     expect(back[0]!.strokeKind).toBeUndefined()
+  })
+
+  it('a realistic drawn line exports as a group of one freeform per layer', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Real' })
+    doc.pages[0]!.elements.push(
+      createLine({
+        id: 'seam',
+        x: 200,
+        y: 300,
+        width: 800,
+        stroke: '#336699',
+        strokeWidth: 4,
+        strokeKind: 'machine-stitch',
+        rotation: 30,
+        endCap: 'arrow',
+      }),
+      createShape({
+        id: 'rope',
+        shapeId: 'rounded-rect',
+        x: 1000,
+        y: 500,
+        width: 600,
+        height: 400,
+        fill: '#ffeecc',
+        stroke: '#b08a55',
+        strokeWidth: 5,
+        strokeKind: 'jute',
+        flipH: true,
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    const groups = xml.match(/<p:grpSp>[\s\S]*?<\/p:grpSp>/g)!
+    expect(groups).toHaveLength(2)
+    // the line: one freeform per layer, plus its arrowhead, in the layers' colours
+    const seam = groups[0]!.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+    const layers = drawnGeometry({
+      id: 'seam',
+      kind: 'machine-stitch',
+      width: 4,
+      d: `M0 12L${800 - 4 * 3 * 0.55} 12`,
+      rotation: 30,
+    }).layers
+    expect(layers.length).toBeGreaterThan(3)
+    expect(seam).toHaveLength(layers.length + 1)
+    expect(seam[0]).toMatch(/<a:srgbClr val="000000"><a:alpha val="45\d{3}"\/>/) // holes
+    expect(seam.some((sp) => /<a:srgbClr val="336699"\/>/.test(sp))).toBe(true) // the thread
+    expect(seam.some((sp) => /<a:srgbClr val="FFFFFF"><a:alpha val="50\d{3}"\/>/.test(sp))).toBe(
+      true,
+    ) // its highlight
+    for (const sp of seam) {
+      expect(sp).toContain('rot="1800000"')
+      expect(sp).toContain('<a:ln><a:noFill/></a:ln>')
+    }
+    // the shape: its fill, then the rope's layers, flipped with it
+    const rope = groups[1]!.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+    expect(rope[0]).toContain('FFEECC')
+    expect(rope.length).toBeGreaterThan(5)
+    for (const sp of rope.slice(1)) expect(sp).toContain('flipH="1"')
+    // a mixed shade, never a picture
+    expect(groups[1]).toMatch(/<a:srgbClr val="66503[0-9A-F]"\/>/)
+    expect(xml).not.toContain('<p:pic>')
+    // it comes back as groups of freeforms, as other drawn outlines do
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements
+    expect(back.map((e) => e.type)).toEqual(['group', 'group'])
+    for (const e of back)
+      if (e.type === 'group')
+        expect(e.children.every((c) => c.type === 'shape' && !c.strokeKind)).toBe(true)
+  })
+
+  it('a long realistic line keeps to the point budget by dropping its finest layers', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Budget' })
+    doc.pages[0]!.elements.push(
+      createLine({
+        id: 'weave',
+        x: 40,
+        y: 500,
+        width: 1840,
+        strokeWidth: 6,
+        strokeKind: 'darning',
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    expect(xml.match(/<a:pt /g)!.length).toBeLessThanOrEqual(6000)
+    // the warps and wefts stay; highlights went first
+    const fills = [...xml.matchAll(/<p:sp>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map(
+      (m) => m[1],
+    )
+    expect(fills.some((f) => f!.includes('FFFFFF'))).toBe(false)
+    expect(
+      fills.filter((f) => /^<a:srgbClr val="[0-9A-F]{6}"\/>$/.test(f!)).length,
+    ).toBeGreaterThan(1)
   })
 
   it('a shape with a drawn outline exports as a group of the shape and its outline', async () => {

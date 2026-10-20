@@ -62,6 +62,9 @@
             d: scalePath(outline, el.width / 100, el.height / 100),
             dash: el.strokeStyle,
             compound: el.strokeCompound,
+            rotation: el.rotation,
+            flipH: el.flipH,
+            flipV: el.flipV,
           }),
           el.stroke ?? '#000',
         )

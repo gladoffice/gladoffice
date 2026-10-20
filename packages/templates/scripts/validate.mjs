@@ -32,6 +32,7 @@ const files = only.length
   : allFiles
 
 const errors = []
+const notes = []
 const unknownEffort = []
 const seenIds = new Set()
 for (const fname of files) {
@@ -44,7 +45,9 @@ for (const fname of files) {
   }
   if (seenIds.has(t.id)) errors.push(`${fname}: duplicate id`)
   seenIds.add(t.id)
-  for (const msg of validateTemplate(t, fname, catalog)) errors.push(`${fname}: ${msg}`)
+  const own = []
+  for (const msg of validateTemplate(t, fname, catalog, own)) errors.push(`${fname}: ${msg}`)
+  for (const msg of own) notes.push(`${fname}: ${msg}`)
   if (typeof t.author === 'string' && t.author.endsWith(' unknown')) unknownEffort.push(fname)
 }
 
@@ -53,6 +56,7 @@ if (errors.length) {
   for (const e of errors) console.error('  - ' + e)
   process.exit(1)
 }
+if (notes.length) console.warn(`! ${notes.length} note(s):\n  ${notes.join('\n  ')}`)
 if (unknownEffort.length)
   console.warn(
     `! ${unknownEffort.length} template(s) have an unknown author effort; fill it in:\n  ${unknownEffort.join('\n  ')}`,

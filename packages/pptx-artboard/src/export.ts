@@ -6,6 +6,7 @@
 import {
   ADJUSTABLE,
   connectorEnds,
+  drawnToneColor,
   cropGeometry,
   effectsOf,
   paragraphBuild,
@@ -457,14 +458,21 @@ const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'oval'>> = {
   circle: 'oval',
 }
 
-function line(slide: Slide, el: LineElement): void {
+function line(opened: OpenedPptx, index: number, slide: Slide, el: LineElement): void {
   const head = ENDS[el.startCap]
   const tail = ENDS[el.endCap]
   const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
   if (el.connector) return connector(slide, el, color, head, tail)
   const drawn = drawnLineFreeform(el)
   if (drawn) {
-    freeform(slide, drawn, el.stroke, el.opacity, el.rotation)
+    const parts = freeform(slide, drawn, el.stroke, el.opacity, el.rotation)
+    // a realistic kind: its layers grouped
+    if (parts.length > 1)
+      groupElements(
+        opened,
+        index,
+        parts.map((p) => p.id),
+      )
     return
   }
   const added = addElement(slide, {
@@ -486,8 +494,9 @@ function line(slide: Slide, el: LineElement): void {
 }
 
 /**
- * A drawn line or outline (drawn.ts) as a freeform filled with the stroke colour, no
- * outline, turned and flipped as its element.
+ * A drawn line or outline (drawn.ts) as freeforms filled with the stroke colour, no
+ * outline, turned and flipped as its element: one for a plain kind, one per layer in the
+ * layer's colour and alpha for a realistic kind.
  */
 function freeform(
   slide: Slide,
@@ -496,6 +505,29 @@ function freeform(
   opacity: number,
   rotation: number,
   flips: { flipH?: boolean; flipV?: boolean } = {},
+): SlideElement[] {
+  const plain = f.layers.length === 1 && f.layers[0]!.tone === 'body' && f.layers[0]!.alpha >= 1
+  return f.layers.map((layer) =>
+    freeformLayer(
+      slide,
+      f,
+      layer,
+      plain ? color : drawnToneColor(color, layer.tone),
+      opacity * layer.alpha,
+      rotation,
+      flips,
+    ),
+  )
+}
+
+function freeformLayer(
+  slide: Slide,
+  f: Freeform,
+  layer: Freeform['layers'][number],
+  color: string,
+  opacity: number,
+  rotation: number,
+  flips: { flipH?: boolean; flipV?: boolean },
 ): SlideElement {
   const cx = Math.max(1, emu(f.width))
   const cy = Math.max(1, emu(f.height))
@@ -517,7 +549,7 @@ function freeform(
   })
   // one a:path per piece (the engine writes one)
   added.anchor.originalXml = added.anchor.originalXml
-    .replace(/<a:custGeom>[\s\S]*?<\/a:custGeom>/, () => freeformXml(f))
+    .replace(/<a:custGeom>[\s\S]*?<\/a:custGeom>/, () => freeformXml(f, layer))
     .replace('</p:spPr>', '<a:ln><a:noFill/></a:ln></p:spPr>')
   rotate(added, rotation)
   return added
@@ -1040,9 +1072,9 @@ export async function writeElements(
             el.rotation,
             el,
           )
-          groupElements(opened, index, [body.id, drawn.id])
+          groupElements(opened, index, [body.id, ...drawn.map((d) => d.id)])
         }
-      } else if (el.type === 'line') line(slide, el)
+      } else if (el.type === 'line') line(opened, index, slide, el)
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)

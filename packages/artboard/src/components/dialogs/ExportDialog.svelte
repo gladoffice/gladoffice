@@ -15,7 +15,7 @@
   } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { rasterizePage } from '../../export/rasterize'
+  import { pictureFonts, rasterizePage } from '../../export/rasterize'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
@@ -114,13 +114,23 @@
     }
   }
 
-  /** a page as exported: optionally without its background */
-  const rasterize = (page: Page, clear: boolean, type: 'png' | 'jpeg') =>
+  /** a page as exported: optionally without its background; `fonts` shared by an export's pages */
+  const rasterize = (
+    page: Page,
+    clear: boolean,
+    type: 'png' | 'jpeg',
+    fonts?: ReturnType<typeof pictureFonts>,
+  ) =>
     rasterizePage(
       clear ? { ...page, background: 'transparent' } : page,
       doc.width,
       pageHeight(doc, page),
-      { scale: parseInt(scale, 10), format: type, number: doc.pages.indexOf(page) + 1 },
+      {
+        scale: parseInt(scale, 10),
+        format: type,
+        number: doc.pages.indexOf(page) + 1,
+        ...(fonts ? { fonts } : {}),
+      },
     )
 
   const pickFormat = (f: Format) => {
@@ -191,10 +201,12 @@
         const ext = format === 'jpeg' ? '.jpg' : '.png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
+          // one set of picture fonts for every page: each font file is fetched once
+          const fonts = pictureFonts()
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
             saved = await save(
-              await rasterize(doc.pages[i], clear, format),
+              await rasterize(doc.pages[i], clear, format, fonts),
               `${name}-${i + 1}${ext}`,
             )
             if (!saved) break

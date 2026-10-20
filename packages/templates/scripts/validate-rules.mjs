@@ -94,7 +94,35 @@ export const DECO_KINDS = [
   'drawing',
 ]
 export const ORNAMENT_KINDS = ['corner', 'divider', 'sticker', 'edge', 'frame']
-export const STROKE_KINDS = ['hand-drawn', 'yarn', 'stitch', 'chalk', 'woodcut', 'brush', 'crayon']
+/** realistic drawn kinds: their own pattern, so a dash style or compound type is ignored */
+export const LAYERED_STROKE_KINDS = [
+  'machine-stitch',
+  'sashiko',
+  'back-stitch',
+  'darning',
+  'topstitch',
+  'saddle-stitch',
+  'stem-stitch',
+  'cross-stitch',
+  'blanket-stitch',
+  'jute',
+  'cotton-cord',
+  'braid',
+  'wire',
+  'beads',
+  'chain',
+  'zipper',
+]
+export const STROKE_KINDS = [
+  'hand-drawn',
+  'yarn',
+  'stitch',
+  'chalk',
+  'woodcut',
+  'brush',
+  'crayon',
+  ...LAYERED_STROKE_KINDS,
+]
 export const STROKE_PARAMS = ['wobble', 'pressure', 'grain', 'taper', 'segment']
 export const STYLE_ITEMS = [
   'colour',
@@ -230,6 +258,16 @@ function checkStyleFields(errors, el, where, cat) {
       errors.push(`${where}: ${k} is for shapes and lines`)
   if (el.strokeKind !== undefined && !STROKE_KINDS.includes(el.strokeKind))
     errors.push(`${where}: unknown strokeKind "${el.strokeKind}"`)
+  // a realistic kind is its own pattern: say so, never fail
+  if (
+    LAYERED_STROKE_KINDS.includes(el.strokeKind) &&
+    ((el.strokeStyle !== undefined && el.strokeStyle !== 'solid') ||
+      el.strokeCompound !== undefined)
+  )
+    cat.warnings?.push({
+      code: 'ignored',
+      message: `${where}: strokeKind "${el.strokeKind}" ignores strokeStyle and strokeCompound`,
+    })
   const p = el.strokeParams
   if (
     p !== undefined &&

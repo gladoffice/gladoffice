@@ -11,10 +11,42 @@
  * plies, with holes for specks and streaks. Each piece is one `<path>` (nonzero rule): its
  * rings never cross one another, so PowerPoint draws it the same. Open runs are split into
  * pieces wherever they turn more than 150°, so a piece never overlaps itself.
+ *
+ * The realistic kinds (LAYERED_STROKE_KINDS) are drawn by drawnReal.ts in layers of
+ * shading; the plain ones are one opaque body layer.
  */
-import type { StrokeCompound, StrokeKind, StrokeParams } from '../types'
-import { absoluteCommands } from './pathCommands'
+import {
+  LAYERED_STROKE_KINDS,
+  type StrokeCompound,
+  type StrokeKind,
+  type StrokeParams,
+} from '../types'
+import { parseColor, formatColor } from './color'
+import { layeredGeometry, type DrawnLight } from './drawnReal'
+import {
+  DRAWN_DEFAULTS,
+  DRAWN_TONE_MIX,
+  type DrawnGeometry,
+  type DrawnLayer,
+  type DrawnTone,
+} from './drawnKinds'
 import { compoundBands } from './outline'
+import {
+  along,
+  hashId,
+  makeRun,
+  orient,
+  pointAt,
+  prng,
+  resample,
+  ribbon,
+  signedArea,
+  slice,
+  smooth,
+  flatten,
+  type End,
+  type Run,
+} from './drawnPath'
 
 export interface DrawnStroke {
   /** the element id: the seed */
@@ -27,28 +59,26 @@ export interface DrawnStroke {
   d: string
   dash?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
   compound?: StrokeCompound
+  /** the element's rotation (degrees clockwise) and flips: the light stays at the top
+   * left of the page (realistic kinds only; the plain kinds ignore them) */
+  rotation?: number
+  flipH?: boolean
+  flipV?: boolean
 }
 
-export interface DrawnGeometry {
-  /** filled pieces; each a list of rings `[x0, y0, x1, y1, …]` (holes run the other way) */
-  pieces: number[][][]
-  /** each piece as SVG path data */
-  paths: string[]
-  /** 0.85 for crayon, else 1 */
-  opacity: number
-  /** how many points in all */
-  points: number
-}
+export {
+  DRAWN_DEFAULTS,
+  DRAWN_FOOTPRINT,
+  type DrawnGeometry,
+  type DrawnLayer,
+  type DrawnTone,
+} from './drawnKinds'
 
-/** each kind's parameters when the element has none (editors.md, Drawn and compound lines) */
-export const DRAWN_DEFAULTS: Record<StrokeKind, StrokeParams> = {
-  'hand-drawn': { wobble: 0.5, pressure: 0.3, grain: 0, taper: 0, segment: 0 },
-  yarn: { wobble: 0.3, pressure: 0.2, grain: 0.5, taper: 0, segment: 0 },
-  stitch: { wobble: 0.2, pressure: 0, grain: 0, taper: 0, segment: 0.3 },
-  chalk: { wobble: 0.2, pressure: 0.3, grain: 0.6, taper: 0, segment: 0 },
-  woodcut: { wobble: 0.3, pressure: 0.6, grain: 0.4, taper: 0.6, segment: 0 },
-  brush: { wobble: 0.2, pressure: 0.7, grain: 0.2, taper: 0.7, segment: 0 },
-  crayon: { wobble: 0.2, pressure: 0.3, grain: 0.6, taper: 0.3, segment: 0 },
+const LAYERED = new Set<StrokeKind>(LAYERED_STROKE_KINDS)
+
+/** a realistic kind: drawn in layers, its own pattern (no dash, no compound) */
+export function isLayeredKind(kind: StrokeKind | undefined): boolean {
+  return !!kind && LAYERED.has(kind)
 }
 
 // ───────────────────────────────────────────── cache
@@ -63,6 +93,7 @@ export function clearDrawnCache(): void {
 /** The drawn stroke's geometry, cached per element (the last 2000). */
 export function drawnGeometry(stroke: DrawnStroke): DrawnGeometry {
   const params = paramsOf(stroke.kind, stroke.params)
+  if (LAYERED.has(stroke.kind)) return layered(stroke, params)
   const key = JSON.stringify([
     stroke.id,
     stroke.kind,
@@ -88,11 +119,99 @@ export function drawnGeometry(stroke: DrawnStroke): DrawnGeometry {
   return g
 }
 
+/** a realistic kind's geometry, cached with the light (rotation and flips) */
+function layered(stroke: DrawnStroke, params: StrokeParams): DrawnGeometry {
+  const rotation = ((Math.round(stroke.rotation ?? 0) % 360) + 360) % 360
+  const flipH = !!stroke.flipH
+  const flipV = !!stroke.flipV
+  const key = JSON.stringify([
+    stroke.id,
+    stroke.kind,
+    params.wobble,
+    params.pressure,
+    params.grain,
+    params.taper,
+    params.segment,
+    stroke.width,
+    stroke.d,
+    rotation,
+    flipH,
+    flipV,
+  ])
+  const hit = cache.get(key)
+  if (hit) {
+    cache.delete(key)
+    cache.set(key, hit)
+    return hit
+  }
+  const raw = layeredGeometry(stroke.id, stroke.kind, params, stroke.width, stroke.d, {
+    ...lightOf(rotation, flipH, flipV),
+  })
+  const layers = raw.flatMap((l) => {
+    const out = finish(l.pieces)
+    return out.pieces.length
+      ? [{ tone: l.tone, alpha: l.alpha, pieces: out.pieces, paths: out.paths }]
+      : []
+  })
+  const g: DrawnGeometry = {
+    layers,
+    opacity: 1,
+    points: layers.reduce((a, l) => a + countPoints(l.pieces), 0),
+  }
+  cache.set(key, g)
+  if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!)
+  return g
+}
+
+/**
+ * The light in the element's own space: towards the top left of the page, turned back by
+ * the element's rotation and flips (so it does not turn with the element), and the
+ * shadow's offset per px of width at pressure 0.5, `(0.3, 0.45)` on the page.
+ */
+export function lightOf(rotation: number, flipH: boolean, flipV: boolean): DrawnLight {
+  const a = (-rotation * Math.PI) / 180
+  const [c, s] = [Math.cos(a), Math.sin(a)]
+  const turn = (x: number, y: number): [number, number] => [
+    (x * c - y * s) * (flipH ? -1 : 1),
+    (x * s + y * c) * (flipV ? -1 : 1),
+  ]
+  const [sx, sy] = turn(0.3, 0.45)
+  const l = Math.hypot(sx, sy)
+  return { lx: -sx / l, ly: -sy / l, sx, sy }
+}
+
+/** a tone's colour mixed from the stroke colour (an unreadable colour stays itself) */
+export function drawnToneColor(color: string, tone: DrawnTone): string {
+  const mix = DRAWN_TONE_MIX[tone]
+  if (!mix) return color
+  if (mix[1] >= 1) return mix[0]
+  const c = parseColor(color)
+  if (!c) return color
+  const m = parseColor(mix[0])!
+  return formatColor({
+    r: c.r + (m.r - c.r) * mix[1],
+    g: c.g + (m.g - c.g) * mix[1],
+    b: c.b + (m.b - c.b) * mix[1],
+    a: c.a,
+  })
+}
+
 /** The geometry as SVG markup in `color` (safe for `{@html}`: only the colour's own text). */
 export function drawnSvg(g: DrawnGeometry, color: string): string {
   const paint = color.replace(/["<>&]/g, '')
   const opacity = g.opacity < 1 ? ` opacity="${g.opacity}"` : ''
-  return `<g fill="${paint}"${opacity}>${g.paths.map((d) => `<path d="${d}"/>`).join('')}</g>`
+  const paths = (l: DrawnLayer) => l.paths.map((d) => `<path d="${d}"/>`).join('')
+  const only = g.layers.length === 1 ? g.layers[0]! : null
+  // a plain kind: one opaque body layer, as it always was
+  if (only && only.tone === 'body' && only.alpha >= 1)
+    return `<g fill="${paint}"${opacity}>${paths(only)}</g>`
+  const layers = g.layers
+    .map(
+      (l) =>
+        `<g fill="${drawnToneColor(paint, l.tone)}"${l.alpha < 1 ? ` fill-opacity="${l.alpha}"` : ''} data-tone="${l.tone}">${paths(l)}</g>`,
+    )
+    .join('')
+  return `<g${opacity} data-layers="${g.layers.length}">${layers}</g>`
 }
 
 function paramsOf(kind: StrokeKind, p?: StrokeParams): StrokeParams {
@@ -108,297 +227,12 @@ function paramsOf(kind: StrokeKind, p?: StrokeParams): StrokeParams {
   }
 }
 
-// ───────────────────────────────────────────── noise
-
-/** FNV-1a of the element id */
-function hashId(s: string): number {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i)
-    h = Math.imul(h, 0x01000193)
-  }
-  return h >>> 0
-}
-
-/** mulberry32: a small fixed PRNG, [0, 1) */
-function prng(seed: number): () => number {
-  let a = seed | 0
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/** a random value in [-1, 1] for lattice point `i` of channel `seed` */
-function lattice(seed: number, i: number): number {
-  let t = Math.imul(seed ^ Math.imul(i | 0, 0x9e3779b1), 0x85ebca6b)
-  t ^= t >>> 13
-  t = Math.imul(t, 0xc2b2ae35)
-  t ^= t >>> 16
-  return ((t >>> 0) / 4294967296) * 2 - 1
-}
-
-/** smooth value noise in [-1, 1]; with a period it wraps (closed outlines have no seam) */
-function noise(seed: number, x: number, period = 0): number {
-  const i = Math.floor(x)
-  const f = x - i
-  const u = f * f * (3 - 2 * f)
-  let a = i
-  let b = i + 1
-  if (period > 0) {
-    a = ((a % period) + period) % period
-    b = ((b % period) + period) % period
-  }
-  return lattice(seed, a) * (1 - u) + lattice(seed, b) * u
-}
-
-/** two octaves */
-function fbm(seed: number, x: number, period = 0): number {
-  return (noise(seed, x, period) + 0.5 * noise(seed + 101, x * 2, period * 2)) / 1.5
-}
-
-/** noise along a run: `s` px with features about `wave` px apart, wrapping on a loop */
-function along(seed: number, s: number, wave: number, run: Run, octaves = 2): number {
-  if (run.closed) {
-    const period = Math.max(1, Math.round(run.len / wave))
-    const x = (s / run.len) * period
-    return octaves > 1 ? fbm(seed, x, period) : noise(seed, x, period)
-  }
-  return octaves > 1 ? fbm(seed, s / wave) : noise(seed, s / wave)
-}
-
-// ───────────────────────────────────────────── paths
-
-interface Poly {
-  x: number[]
-  y: number[]
-  closed: boolean
-}
-
-/** the path as polylines (curves cut into short chords) */
-function flatten(d: string): Poly[] {
-  const out: Poly[] = []
-  let cur: Poly | null = null
-  let x = 0
-  let y = 0
-  let sx = 0
-  let sy = 0
-  const add = (px: number, py: number) => {
-    if (!cur) cur = { x: [x], y: [y], closed: false }
-    const n = cur.x.length
-    if (Math.abs(cur.x[n - 1]! - px) > 1e-6 || Math.abs(cur.y[n - 1]! - py) > 1e-6) {
-      cur.x.push(px)
-      cur.y.push(py)
-    }
-    x = px
-    y = py
-  }
-  const end = () => {
-    if (cur && cur.x.length > 1) out.push(cur)
-    cur = null
-  }
-  for (const c of absoluteCommands(d)) {
-    const p = c.pts
-    if (c.op === 'M') {
-      end()
-      x = sx = p[0]!
-      y = sy = p[1]!
-      cur = { x: [x], y: [y], closed: false }
-    } else if (c.op === 'L') add(p[0]!, p[1]!)
-    else if (c.op === 'C' || c.op === 'Q') {
-      const ctrl =
-        c.op === 'C'
-          ? [x, y, p[0]!, p[1]!, p[2]!, p[3]!, p[4]!, p[5]!]
-          : [x, y, p[0]!, p[1]!, p[2]!, p[3]!]
-      let len = 0
-      for (let i = 2; i < ctrl.length; i += 2)
-        len += Math.hypot(ctrl[i]! - ctrl[i - 2]!, ctrl[i + 1]! - ctrl[i - 1]!)
-      const n = Math.min(64, Math.max(2, Math.ceil(len / 4)))
-      for (let k = 1; k <= n; k++) {
-        const t = k / n
-        const u = 1 - t
-        if (c.op === 'C') {
-          const [a, b, cc, dd] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]
-          add(
-            a * ctrl[0]! + b * ctrl[2]! + cc * ctrl[4]! + dd * ctrl[6]!,
-            a * ctrl[1]! + b * ctrl[3]! + cc * ctrl[5]! + dd * ctrl[7]!,
-          )
-        } else {
-          const [a, b, cc] = [u * u, 2 * u * t, t * t]
-          add(
-            a * ctrl[0]! + b * ctrl[2]! + cc * ctrl[4]!,
-            a * ctrl[1]! + b * ctrl[3]! + cc * ctrl[5]!,
-          )
-        }
-      }
-    } else if (c.op === 'Z') {
-      const poly = cur as Poly | null
-      if (poly) {
-        const n = poly.x.length
-        // the closing segment is implied
-        if (n > 1 && Math.hypot(poly.x[n - 1]! - sx, poly.y[n - 1]! - sy) < 1e-6) {
-          poly.x.pop()
-          poly.y.pop()
-        }
-        poly.closed = poly.x.length > 2
-      }
-      end()
-      x = sx
-      y = sy
-    }
-  }
-  end()
-  return out
-}
-
-/** a centre line, sampled about evenly: points, left normals, distance along */
-interface Run {
-  x: number[]
-  y: number[]
-  nx: number[]
-  ny: number[]
-  s: number[]
-  len: number
-  closed: boolean
-}
-
-function resample(poly: Poly, step: number): { x: number[]; y: number[] } {
-  const px = poly.closed ? [...poly.x, poly.x[0]!] : poly.x
-  const py = poly.closed ? [...poly.y, poly.y[0]!] : poly.y
-  const cum = [0]
-  for (let i = 1; i < px.length; i++)
-    cum.push(cum[i - 1]! + Math.hypot(px[i]! - px[i - 1]!, py[i]! - py[i - 1]!))
-  const len = cum[cum.length - 1]!
-  const n = poly.closed
-    ? Math.max(8, Math.round(len / step))
-    : Math.max(2, Math.ceil(len / step) + 1)
-  const x: number[] = []
-  const y: number[] = []
-  let j = 0
-  for (let i = 0; i < n; i++) {
-    const at = poly.closed ? (i / n) * len : (i / (n - 1)) * len
-    while (j < cum.length - 2 && cum[j + 1]! < at) j++
-    const seg = cum[j + 1]! - cum[j]!
-    const t = seg > 0 ? (at - cum[j]!) / seg : 0
-    x.push(px[j]! + (px[j + 1]! - px[j]!) * t)
-    y.push(py[j]! + (py[j + 1]! - py[j]!) * t)
-  }
-  return { x, y }
-}
-
-/** a moving average over `k` samples each side (ends stay put): rounds the corners */
-function smooth(x: number[], y: number[], closed: boolean, k: number): void {
-  const n = x.length
-  if (k < 1 || n < 3) return
-  for (let pass = 0; pass < 2; pass++) {
-    const ox = x.slice()
-    const oy = y.slice()
-    for (let i = 0; i < n; i++) {
-      const r = closed ? Math.min(k, Math.floor((n - 1) / 2)) : Math.min(k, i, n - 1 - i)
-      if (r < 1) continue
-      let sx = 0
-      let sy = 0
-      for (let o = -r; o <= r; o++) {
-        const j = closed ? (i + o + n) % n : i + o
-        sx += ox[j]!
-        sy += oy[j]!
-      }
-      x[i] = sx / (2 * r + 1)
-      y[i] = sy / (2 * r + 1)
-    }
-  }
-}
-
-function makeRun(x: number[], y: number[], closed: boolean): Run {
-  const n = x.length
-  const nx: number[] = []
-  const ny: number[] = []
-  const s: number[] = [0]
-  for (let i = 0; i < n; i++) {
-    const a = closed ? (i - 1 + n) % n : Math.max(0, i - 1)
-    const b = closed ? (i + 1) % n : Math.min(n - 1, i + 1)
-    const tx = x[b]! - x[a]!
-    const ty = y[b]! - y[a]!
-    const l = Math.hypot(tx, ty) || 1
-    nx.push(-ty / l)
-    ny.push(tx / l)
-    if (i > 0) s.push(s[i - 1]! + Math.hypot(x[i]! - x[i - 1]!, y[i]! - y[i - 1]!))
-  }
-  const len = s[n - 1]! + (closed ? Math.hypot(x[0]! - x[n - 1]!, y[0]! - y[n - 1]!) : 0)
-  return { x, y, nx, ny, s, len, closed }
-}
-
-/** the run's point and normal at distance `at` (wraps on a loop, clamps on a line) */
-function pointAt(run: Run, at: number): [number, number, number, number] {
-  const n = run.x.length
-  if (run.closed) at = ((at % run.len) + run.len) % run.len
-  else at = Math.min(run.len, Math.max(0, at))
-  // binary search for the sample before `at`
-  let lo = 0
-  let hi = n - 1
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1
-    if (run.s[mid]! <= at) lo = mid
-    else hi = mid - 1
-  }
-  const i = lo
-  const j = run.closed ? (i + 1) % n : Math.min(n - 1, i + 1)
-  const seg = (j === 0 ? run.len : run.s[j]!) - run.s[i]!
-  const t = seg > 0 && j !== i ? (at - run.s[i]!) / seg : 0
-  const mx = run.nx[i]! + (run.nx[j]! - run.nx[i]!) * t
-  const my = run.ny[i]! + (run.ny[j]! - run.ny[i]!) * t
-  const ml = Math.hypot(mx, my) || 1
-  return [
-    run.x[i]! + (run.x[j]! - run.x[i]!) * t,
-    run.y[i]! + (run.y[j]! - run.y[i]!) * t,
-    mx / ml,
-    my / ml,
-  ]
-}
-
-/** the stretch of a run from `a` to `b` (on a loop, `b` may pass the end) */
-function slice(run: Run, a: number, b: number): Run {
-  const x: number[] = []
-  const y: number[] = []
-  const push = (at: number) => {
-    const [px, py] = pointAt(run, at)
-    x.push(px)
-    y.push(py)
-  }
-  push(a)
-  const n = run.x.length
-  // the samples strictly between a and b, from the first after a (going round a loop)
-  let lap = run.closed ? Math.floor(a / run.len) * run.len : 0
-  let lo = 0
-  let hi = n
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (run.s[mid]! + lap <= a + 1e-6) lo = mid + 1
-    else hi = mid
-  }
-  for (let k = 0, i = lo; k < n; k++, i++) {
-    if (i >= n) {
-      if (!run.closed) break
-      i = 0
-      lap += run.len
-    }
-    const at = run.s[i]! + lap
-    if (at >= b - 1e-6) break
-    x.push(run.x[i]!)
-    y.push(run.y[i]!)
-  }
-  push(b)
-  return makeRun(x, y, false)
-}
-
 // ───────────────────────────────────────────── generating
 
 const ROUGH = new Set<StrokeKind>(['chalk', 'crayon', 'woodcut'])
 
 /** how far each kind wanders (× wobble) and over how long a wave */
-const WANDER: Record<StrokeKind, [number, number, number, number]> = {
+const WANDER: Partial<Record<StrokeKind, [number, number, number, number]>> = {
   // [px per width, px, wave px, wave per width]
   'hand-drawn': [0.45, 2.5, 50, 8],
   yarn: [0.3, 1.5, 60, 8],
@@ -413,13 +247,13 @@ function generate(stroke: DrawnStroke, p: StrokeParams): DrawnGeometry {
   const w = stroke.width
   const kind = stroke.kind
   const pieces: number[][][] = []
-  if (!(w > 0)) return finish(pieces, kind)
+  if (!(w > 0)) return plain(pieces, kind)
   const seed = hashId(stroke.id)
   const rand = prng(seed)
   const step = ROUGH.has(kind)
     ? Math.min(2.5, Math.max(0.8, w * 0.3))
     : Math.min(4, Math.max(1.5, w * 0.5))
-  const [aw, a0, wave0, wave1] = WANDER[kind]
+  const [aw, a0, wave0, wave1] = WANDER[kind]!
   const amp = p.wobble * (aw * w + a0)
   const wave = wave0 + wave1 * w
   const polys = flatten(stroke.d)
@@ -462,7 +296,7 @@ function generate(stroke: DrawnStroke, p: StrokeParams): DrawnGeometry {
       drawLine(line, stroke.dash ?? 'solid', ctx)
     })
   })
-  return finish(pieces, kind)
+  return plain(pieces, kind)
 }
 
 /** the bands a compound line keeps: their centre (× width, across) and width (× width) */
@@ -723,8 +557,6 @@ interface Hole {
   /** its half thickness, × half width */
   half: number
 }
-
-type End = 'round' | 'flat'
 
 /** each kind's two edges along the run, its holes, breaks and ends */
 function profile(
@@ -1137,80 +969,24 @@ function holeRing(run: Run, hl: number[], hr: number[], h: Hole): number[] | nul
   return ring
 }
 
-/** a run's two edges as rings: one for a line (with its ends), two for a loop */
-function ribbon(run: Run, hl: number[], hr: number[], start: End, end: End): number[][] {
-  const n = run.x.length
-  const left: number[] = []
-  const right: number[] = []
-  for (let i = 0; i < n; i++) {
-    left.push(run.x[i]! + run.nx[i]! * hl[i]!, run.y[i]! + run.ny[i]! * hl[i]!)
-    right.push(run.x[i]! - run.nx[i]! * hr[i]!, run.y[i]! - run.ny[i]! * hr[i]!)
-  }
-  const reversed = (pts: number[]) => {
-    const out: number[] = []
-    for (let i = pts.length - 2; i >= 0; i -= 2) out.push(pts[i]!, pts[i + 1]!)
-    return out
-  }
-  if (run.closed) return [left, reversed(right)]
-  const cap = (i: number, from: number, to: number): number[] => {
-    // round: half a circle from one edge to the other, round the end
-    const r = (hl[i]! + hr[i]!) / 2
-    const c = (hl[i]! - hr[i]!) / 2
-    const [nx, ny] = [run.nx[i]!, run.ny[i]!]
-    const [tx, ty] = [ny, -nx]
-    const m = Math.max(3, Math.min(12, Math.ceil(r * 1.5)))
-    const out: number[] = []
-    for (let k = 1; k < m; k++) {
-      const a = from + ((to - from) * k) / m
-      out.push(
-        run.x[i]! + nx * (c + Math.cos(a) * r) + tx * Math.sin(a) * r,
-        run.y[i]! + ny * (c + Math.cos(a) * r) + ty * Math.sin(a) * r,
-      )
-    }
-    return out
-  }
-  const ring = [...left]
-  if (end === 'round') ring.push(...cap(n - 1, 0, Math.PI))
-  ring.push(...reversed(right))
-  if (start === 'round') ring.push(...cap(0, Math.PI, 2 * Math.PI))
-  return [ring]
-}
-
-function signedArea(ring: number[]): number {
-  let a = 0
-  for (let i = 0; i < ring.length; i += 2) {
-    const j = (i + 2) % ring.length
-    a += ring[i]! * ring[j + 1]! - ring[j]! * ring[i + 1]!
-  }
-  return a / 2
-}
-
-/** the ring turned to run with `sign` (its area's sign) */
-function orient(ring: number[], sign: number): number[] {
-  if (Math.sign(signedArea(ring)) === sign || sign === 0) return ring
-  const out: number[] = []
-  for (let i = ring.length - 2; i >= 0; i -= 2) out.push(ring[i]!, ring[i + 1]!)
-  return out
-}
-
 // ───────────────────────────────────────────── output
 
-const r2 = (v: number) => Math.round(v * 100) / 100
-
-function finish(raw: number[][][], kind: StrokeKind): DrawnGeometry {
+function finish(raw: number[][][]): { pieces: number[][][]; paths: string[]; points: number } {
   const pieces: number[][][] = []
   let points = 0
   for (const piece of raw) {
     const rings: number[][] = []
     for (const ring of piece) {
-      const out: number[] = []
+      const out = new Array<number>(ring.length)
+      let n = 0
       for (let i = 0; i < ring.length; i += 2) {
-        const x = r2(ring[i]!)
-        const y = r2(ring[i + 1]!)
-        const n = out.length
+        const x = Math.round(ring[i]! * 100) / 100
+        const y = Math.round(ring[i + 1]! * 100) / 100
         if (n && out[n - 2] === x && out[n - 1] === y) continue
-        out.push(x, y)
+        out[n++] = x
+        out[n++] = y
       }
+      out.length = n
       if (out.length >= 6) {
         rings.push(out)
         points += out.length / 2
@@ -1218,37 +994,82 @@ function finish(raw: number[][][], kind: StrokeKind): DrawnGeometry {
     }
     if (rings.length) pieces.push(rings)
   }
+  return { pieces, paths: pieces.map(piecePath), points }
+}
+
+/** the plain kinds' geometry: one opaque body layer */
+function plain(raw: number[][][], kind: StrokeKind): DrawnGeometry {
+  const { pieces, paths, points } = finish(raw)
   return {
-    pieces,
-    paths: pieces.map(piecePath),
+    layers: [{ tone: 'body', alpha: 1, pieces, paths }],
     opacity: kind === 'crayon' ? 0.85 : 1,
     points,
   }
 }
 
+function countPoints(pieces: number[][][]): number {
+  return pieces.reduce((a, p) => a + p.reduce((b, r) => b + r.length / 2, 0), 0)
+}
+
 function piecePath(piece: number[][]): string {
   let d = ''
   for (const ring of piece) {
-    d += `M${ring[0]} ${ring[1]}`
-    for (let i = 2; i < ring.length; i += 2) d += `L${ring[i]} ${ring[i + 1]}`
+    d += `M${num(ring[0]!)} ${num(ring[1]!)}`
+    for (let i = 2; i < ring.length; i += 2) d += `L${num(ring[i]!)} ${num(ring[i + 1]!)}`
     d += 'Z'
   }
   return d
 }
 
 /**
- * The geometry with at most `max` points (the PowerPoint export's budget): each ring
- * simplified (Ramer–Douglas–Peucker) with a tolerance doubled from 0.25 px until it fits.
+ * A number rounded to 0.01 as `String` writes it, from its whole hundredths (integers
+ * format much faster than fractions)
+ */
+function num(v: number): string {
+  const c = Math.round(v * 100)
+  if (!Number.isSafeInteger(c)) return String(v)
+  const a = c < 0 ? -c : c
+  const whole = Math.floor(a / 100)
+  const frac = a - whole * 100
+  const sign = c < 0 ? '-' : ''
+  if (frac === 0) return c === 0 ? '0' : `${sign}${whole}`
+  return frac % 10 === 0
+    ? `${sign}${whole}.${frac / 10}`
+    : `${sign}${whole}.${frac < 10 ? '0' : ''}${frac}`
+}
+
+/** the layers dropped first, in order, when a drawing is over its point budget */
+const DROP: ((l: DrawnLayer) => boolean)[] = [
+  (l) => l.tone === 'highlight',
+  (l) => l.tone === 'shade' && l.alpha < 1,
+  (l) => l.tone === 'hole',
+  (l) => l.tone === 'shadow',
+]
+
+/**
+ * The geometry with at most `max` points (the PowerPoint export's budget): first whole
+ * layers go, in order (highlights, translucent shade, holes, shadows; never the body,
+ * tint or opaque shade); then each ring is simplified (Ramer–Douglas–Peucker) with a
+ * tolerance doubled from 0.25 px until it fits.
  */
 export function simplifyDrawn(g: DrawnGeometry, max: number): DrawnGeometry {
   if (g.points <= max) return g
+  let layers = g.layers
+  for (const drop of DROP) {
+    if (!layers.some(drop)) continue
+    layers = layers.filter((l) => !drop(l))
+    const points = layers.reduce((a, l) => a + countPoints(l.pieces), 0)
+    if (points <= max) return { layers, opacity: g.opacity, points }
+  }
   for (let tol = 0.25; ; tol *= 2) {
-    const pieces = g.pieces
-      .map((piece) => piece.map((ring) => simplifyRing(ring, tol)).filter((r) => r.length >= 6))
-      .filter((piece) => piece.length)
-    const points = pieces.reduce((a, p) => a + p.reduce((b, r) => b + r.length / 2, 0), 0)
-    if (points <= max || tol > 64)
-      return { pieces, paths: pieces.map(piecePath), opacity: g.opacity, points }
+    const out = layers.map((l) => {
+      const pieces = l.pieces
+        .map((piece) => piece.map((ring) => simplifyRing(ring, tol)).filter((r) => r.length >= 6))
+        .filter((piece) => piece.length)
+      return { tone: l.tone, alpha: l.alpha, pieces, paths: pieces.map(piecePath) }
+    })
+    const n = out.reduce((a, l) => a + countPoints(l.pieces), 0)
+    if (n <= max || tol > 64) return { layers: out, opacity: g.opacity, points: n }
   }
 }
 

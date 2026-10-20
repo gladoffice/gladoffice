@@ -5,7 +5,9 @@ import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '../chart/render'
-import { pictureFonts } from '@gladoffice/fonts/picture'
+import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
+
+export { pictureFonts }
 
 // modern-screenshot is only needed when the user actually exports —
 // loading it lazily keeps it out of the editor's initial bundle
@@ -26,6 +28,11 @@ export interface RasterizeOptions {
   quality?: number
   /** the page's number, for slide number fields */
   number?: number
+  /**
+   * the page-picture fonts of an export of several pages (`pictureFonts()`), shared so
+   * that each font file is fetched once; by default each page makes its own
+   */
+  fonts?: (node: Element) => Promise<PictureFont>
 }
 
 // Never modern-screenshot's backgroundColor: it is set on the page's own node with
@@ -33,7 +40,7 @@ export interface RasterizeOptions {
 // Only the font slices the page draws go into the picture (docs/spec/fonts.md, Exports).
 const captureOptions = async (node: HTMLElement, opts: RasterizeOptions): Promise<Options> => ({
   scale: opts.scale ?? 2,
-  font: await pictureFonts()(node),
+  font: await (opts.fonts ?? pictureFonts())(node),
 })
 
 /**

@@ -8,14 +8,17 @@ import { createDocument, createPage } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
 
 const drawn = vi.hoisted(() => [] as { number?: number; scale?: number; width: number }[])
+const fontSets = vi.hoisted(() => [] as unknown[])
 vi.mock('../export/rasterize', () => ({
+  pictureFonts: () => async () => false,
   rasterizePageToCanvas: async (
     _page: unknown,
     width: number,
     height: number,
-    opts: { scale?: number; number?: number },
+    { fonts, ...opts }: { scale?: number; number?: number; fonts?: unknown },
   ) => {
     drawn.push({ width, ...opts })
+    fontSets.push(fonts)
     return { width: Math.round(width * opts.scale!), height: Math.round(height * opts.scale!) }
   },
 }))
@@ -47,6 +50,7 @@ async function render(input: Record<string, unknown>): Promise<Reply<ToolExecuti
 
 beforeEach(() => {
   drawn.length = 0
+  fontSets.length = 0
 })
 
 describe('artboard render', () => {
@@ -63,6 +67,13 @@ describe('artboard render', () => {
     expect(drawn.map((d) => d.number)).toEqual([1, 3])
     expect(drawn[0]!.scale).toBeCloseTo(784 / 1920)
     expect(result.images).toHaveLength(2)
+  })
+
+  it('render draws its pages with one set of picture fonts', async () => {
+    value(await render({ pages: [0, 1, 2] }))
+    expect(fontSets).toHaveLength(3)
+    expect(fontSets[0]).toBeTypeOf('function')
+    expect(new Set(fontSets).size).toBe(1)
   })
 
   it('render rejects pages that do not exist and scales out of range', async () => {
