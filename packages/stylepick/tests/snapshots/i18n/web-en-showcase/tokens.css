@@ -1,46 +1,46 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #161314;
-	--bd-panel: #242021;
-	--bd-ink: #EFE9EB;
-	--bd-ink-2: #848081;
-	--bd-accent: #989898;
-	--bd-accent-2: #989898;
+	--bd-ground: #101B25;
+	--bd-panel: #243746;
+	--bd-ink: #F4EFE5;
+	--bd-ink-2: #8A867F;
+	--bd-accent: #EDAD66;
+	--bd-accent-2: #88A2B5;
 	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #C95C57;
-	--bd-info: #3284D0;
-	--bd-chart-1: #935267;
-	--bd-chart-2: #CF976A;
-	--bd-chart-3: #627031;
-	--bd-chart-4: #5EB7A7;
-	--bd-chart-5: #316F97;
-	--bd-chart-6: #AD98D5;
-	--bd-seq-1: #FAE0E7;
-	--bd-seq-2: #E4BAC6;
-	--bd-seq-3: #CD96A6;
-	--bd-seq-4: #B67287;
-	--bd-seq-5: #9E4E69;
-	--bd-seq-6: #85284D;
-	--bd-seq-7: #660033;
-	--bd-div-1: #6D3046;
-	--bd-div-2: #9C5A6F;
-	--bd-div-3: #C297A3;
-	--bd-div-4: #EEE5E7;
-	--bd-div-5: #7FB0A6;
-	--bd-div-6: #218373;
-	--bd-div-7: #005449;
-	--bd-font-display: "Big Shoulders Display", "Source Han Sans SC Heavy", sans-serif;
-	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
+	--bd-warning: #B27911;
+	--bd-error: #D0625D;
+	--bd-info: #3587D3;
+	--bd-chart-1: #935A00;
+	--bd-chart-2: #90B260;
+	--bd-chart-3: #007972;
+	--bd-chart-4: #66ABE9;
+	--bd-chart-5: #7B559C;
+	--bd-chart-6: #E28597;
+	--bd-seq-1: #F6E5D3;
+	--bd-seq-2: #DEC2A5;
+	--bd-seq-3: #C6A078;
+	--bd-seq-4: #AD7E4B;
+	--bd-seq-5: #955E12;
+	--bd-seq-6: #714400;
+	--bd-seq-7: #4D2D00;
+	--bd-div-1: #663D00;
+	--bd-div-2: #9D6210;
+	--bd-div-3: #C29D76;
+	--bd-div-4: #ECE7E1;
+	--bd-div-5: #82A9CE;
+	--bd-div-6: #3076B1;
+	--bd-div-7: #004A7E;
+	--bd-font-display: "Kaushan Script", "Ma Shan Zheng或Zhi Mang Xing", cursive;
+	--bd-font-body: "Alegreya Sans", "LXGW WenKai", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
-	--bd-scale: 1.4;
-	--bd-text-sm: 11.4px;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
 	--bd-text-base: 16px;
-	--bd-text-lg: 22.4px;
-	--bd-text-xl: 31.4px;
-	--bd-text-2xl: 43.9px;
-	--bd-text-3xl: 61.5px;
-	--bd-text-4xl: 86.1px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
 	--bd-space: 1;
 	--bd-space-1: 4px;
 	--bd-space-2: 8px;
@@ -50,43 +50,43 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 20px;
-	--bd-radius-control: 999px;
-	--bd-border: none;
-	--bd-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+	--bd-radius: 2px;
+	--bd-radius-control: 2px;
+	--bd-border: 3px solid var(--bd-ink);
+	--bd-shadow: 4px 4px 0 var(--bd-ink);
 	--bd-surface: none;
-	--bd-motion-duration: 600ms;
-	--bd-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
+	--bd-motion-duration: 400ms;
+	--bd-motion-easing: steps(4);
 	--bd-image: none;
-	--bd-image-filter: grayscale(1) contrast(1.1);
+	--bd-image-filter: none;
 }
 
 @media (prefers-color-scheme: light) {
 	:root:not([data-theme="dark"]) {
-		--bd-ground: #C9A87A;
-		--bd-panel: #BC9C6E;
-		--bd-ink: #1E1E1E;
-		--bd-ink-2: #3E3E3E;
-		--bd-accent: #1E1E1E;
-		--bd-accent-2: #5A5A5A;
-		--bd-success: #004B0E;
-		--bd-warning: #5B3B00;
-		--bd-error: #7F151A;
-		--bd-info: #004174;
+		--bd-ground: #F9F4F0;
+		--bd-panel: #EDE7E0;
+		--bd-ink: #211911;
+		--bd-ink-2: #6F6760;
+		--bd-accent: #BB7E35;
+		--bd-accent-2: #7690A2;
+		--bd-success: #298032;
+		--bd-warning: #996600;
+		--bd-error: #B84D49;
+		--bd-info: #1B72BC;
 	}
 }
 
 :root[data-theme="light"] {
-	--bd-ground: #C9A87A;
-	--bd-panel: #BC9C6E;
-	--bd-ink: #1E1E1E;
-	--bd-ink-2: #3E3E3E;
-	--bd-accent: #1E1E1E;
-	--bd-accent-2: #5A5A5A;
-	--bd-success: #004B0E;
-	--bd-warning: #5B3B00;
-	--bd-error: #7F151A;
-	--bd-info: #004174;
+	--bd-ground: #F9F4F0;
+	--bd-panel: #EDE7E0;
+	--bd-ink: #211911;
+	--bd-ink-2: #6F6760;
+	--bd-accent: #BB7E35;
+	--bd-accent-2: #7690A2;
+	--bd-success: #298032;
+	--bd-warning: #996600;
+	--bd-error: #B84D49;
+	--bd-info: #1B72BC;
 }
 
 @media (prefers-reduced-motion: reduce) {

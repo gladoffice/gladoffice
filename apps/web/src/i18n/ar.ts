@@ -244,6 +244,6 @@ export default {
   thirdPartyNotices: 'إشعارات الجهات الخارجية',
   sourceCode: 'الكود المصدري',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'المزيد عن GladOffice',
+  privacyLink: 'الخصوصية',
 } satisfies ShellStrings

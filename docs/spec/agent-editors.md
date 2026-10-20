@@ -250,6 +250,45 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
+## Creation briefs and local edits
+
+Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
+(Design, Slides and Website & App), with or without a template library:
+
+- Before creating a design, page or deck from an underspecified request, ask one
+  short message covering only the missing essentials: audience; task or purpose;
+  sections or modules; real content, data and names; constraints (size or format,
+  style or colours, and exclusions). Use what the conversation already supplies;
+  do not ask again for it. Wait for the answer before generating.
+- If the request is already specific or the user says "just do it", proceed without
+  another clarification. Fill gaps with sensible, specific choices and write
+  natural, real-sounding content in the user's language. Never use placeholder text
+  or generic filler (lorem ipsum, "Your title here"), or add unrequested sections or
+  modules. Template roles describe the requested content, not a checklist of extra
+  pages to generate.
+- For an edit, change only what was requested, one thing at a time, and preserve the
+  rest. Document-wide colours, fonts, lines and shapes use `restyle_design {items}`
+  with only the requested design item, rather than per-element edits. Recreate the
+  whole document only when the user says the overall direction is wrong; ordinary
+  edits do not call `write_design` or `write_content`, or switch templates unasked.
+- Keep content editable through the existing undoable operations. These are concise
+  system-prompt and tool-description rules, not another generation or edit path.
+
+Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`):
+
+- `the creation prompt asks once for only the missing five-element brief`
+- `the creation prompt proceeds on a specific request or just do it with concrete content`
+- `the edit prompt limits changes to the request and uses design items across the document`
+- `the generation tools preserve the requested scope instead of suggesting extra modules`
+
+The assembled manifest still satisfies
+`the artboard manifest stays within its byte budget`
+(`packages/artboard/src/agent/surface-templates.test.ts`), measured as UTF-8 bytes
+including all template and slide tools. Measured 2026-10-20: the prompt is 2,764 bytes
+(previously 1,987), and the manifest is 13,460 bytes within the unchanged 13,500-byte
+limit. Prompt assertions are the acceptance for these instructions; no provider
+output or E2E is required.
+
 ## Design items and the AI
 
 Owner decision, 2026-10-20: the editors change one design item at a time (editors.md,
@@ -263,6 +302,22 @@ every edit is the same undoable operation the Design panel runs.
   unknown option is rejected with the engine's message and, when the host has the picker
   data, up to 16 of that item's options (`optionsFor`, `{id, name}`), so the model can
   pick one. There is no style search and no style brief in the system prompt any more.
+- **`style_prompt {style, kind?}`** is a read-only Markdown reference for a style id,
+  with purpose `ai`, the live interface language and optional kind (`deck`, `poster`,
+  `site`, `doc`, `social`, `card`). It is offered only when the host supplies picker data,
+  the same condition as the gallery's Style filter. It neither changes the document nor
+  adds an undo entry; missing styles or unavailable data return an actionable error.
+  The prompt module and its bucket load only when the tool runs. The CLI already reads
+  the same static data, so MCP offers the same read-only `style_prompt` tool without a
+  file parameter, with optional `lang` (default `en`). It invokes
+  `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
+  the AI prompt as Markdown. Without `--prompt`, the existing command still prints
+  the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
+  CLI acceptance: `guide style prints an AI prompt from the local data`,
+  `MCP style_prompt returns Markdown from the shared local data`.
+  Acceptance: `style_prompt reads a localized AI prompt without changing the document`,
+  `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs
+and reports missing prompt data` (`packages/artboard/src/agent/surface-styles.test.ts`).
 - **Content by role.** `write_content` writes content by role (ai.md, Content first); on a
   document with recorded items the written pages take those items again (the same
   `redesignDocument` path, before the commit, so it stays one undo step). On a single
@@ -270,7 +325,7 @@ every edit is the same undoable operation the Design panel runs.
 - **Style briefs for outside agents.** stylepick gives each style a short brief (tone of
   copy, layout tendency, what to avoid), static files in buckets in the `stylepick/` data
   folder: `briefPath(id, lang)` = `<hash>/brief/<lang>/<NN>.json`, each `{ [styleId]:
-  text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
+text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `apps/web/src/stylepick-brief.ts` is the one adapter (`createBriefs(read)`).
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
@@ -289,7 +344,7 @@ style prints a style's brief`, `guide style refuses a style without a brief`, `t
 adapter reads a style's brief from its language bucket`, `a language without its own
 briefs reads English and is told to answer in the user's language`; browser
   (`e2e/web/style-ai.spec.ts`, mocked provider): `the AI changes the colour item in one undo
-step`.
+step`, `the AI reads a style prompt only when asked`.
 
 ## Render
 

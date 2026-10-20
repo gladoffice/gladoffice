@@ -2905,6 +2905,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "fasety kryształu",
+        "ilustracja kamieni szlachetnych",
+        "fasetowany kamień szlachetny",
+        "światło pryzmatu",
+        "załamanie światła",
+        "szlif diamentowy",
+        "barwy klejnotów",
+        "rozszczepienie światła",
+        "geometryczny kryształ",
+        "iryzujące fasety"
+      ],
+      "extra": [
+        "kryształowe szlify"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "litografia kubańskich etykiet cygar",
@@ -6552,6 +6569,23 @@
         "narracja kolejnymi obrazami"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "lianpu",
+        "wzór maski opery pekińskiej",
+        "motyw makijażu operowego",
+        "symetryczny ornament maski",
+        "czerwone i czarne zawijasy",
+        "ornament opery chińskiej",
+        "wzór jingju",
+        "projekt malowanej maski",
+        "lakierowane pola barwne",
+        "motyw maski teatralnej"
+      ],
+      "extra": [
+        "chińskie maski operowe"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13971,6 +14005,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "album scrapbookingowy",
+        "bullet journal",
+        "rozkładówka dziennika",
+        "taśma washi",
+        "naklejki do planera",
+        "odcinki biletów",
+        "narożniki do zdjęć",
+        "księga wspomnień",
+        "papier w kropki",
+        "junk journal"
+      ],
+      "extra": [
+        "kreatywny dziennik"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "ilustracja na drapance",
@@ -14572,6 +14623,23 @@
         "cienki biały papier do kopii"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "druk kolorami dodatkowymi",
+        "kolorowy dodatek do gazety",
+        "druk z przesunięciem kolorów",
+        "dwukolorowy druk na papierze gazetowym",
+        "offsetowe farby dodatkowe",
+        "kolorystyka dodatku komiksowego",
+        "nadruk",
+        "punkty rastra",
+        "tani druk kolorowy",
+        "stara gazeta niedzielna"
+      ],
+      "extra": [
+        "druk gazetowy retro"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15292,6 +15360,23 @@
         "gęste motywy roślinne"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "kolaż z bibułki",
+        "kolaż z malowanego papieru",
+        "ilustracja z dartego papieru",
+        "kolaż do książki obrazkowej",
+        "ręcznie malowane papiery",
+        "miękkie darte krawędzie",
+        "warstwowa bibułka",
+        "ilustracja do książek dla dzieci",
+        "faktura papieru ze śladami pędzla",
+        "zwierzęta wycięte z papieru"
+      ],
+      "extra": [
+        "papierowe zwierzątka"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16509,6 +16594,23 @@
         "malowane kwiaty na czarnym tle"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "drzeworyt zinowy",
+        "druk niezależnego zina",
+        "spokojna grafika wypukłodrukowa",
+        "druk bladą farbą",
+        "drzeworyt o cienkich liniach",
+        "druk małych wydawnictw",
+        "azjatycki zin niezależny",
+        "minimalistyczna grafika warsztatowa",
+        "ręcznie oprawiony zin",
+        "spokojna grafika redakcyjna"
+      ],
+      "extra": [
+        "zin artystyczny"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

@@ -2,41 +2,41 @@
 
 ## 方向
 
-以里什坦陶器为主，可以带一点巴尔干与安纳托利亚基里姆；单墨；粗衬线；图像主导版式、中密度；新粗野；整体怀旧、老成。
+以景泰蓝为主，可以带一点泼彩；双墨；书法毛笔；图像主导版式、中密度；纸感；整体老成、怀旧。
 
 以上风格由用户亲自选定，不要另选视觉世界，也不要用自己的偏好改写。
 
 ## 气质
 
-- **怀旧**（-1.75）：温暖、略褪色的光，像老照片或印刷品。颜色温和地变旧。避免纯数码白，让底色微微偏暖。年代细节，印刷颗粒、纸张、包浆之类的模拟质感，经典的比例。年代字体和装饰少量用，当作调味。
-- **老成**（-1）：有分寸的光和讲究的配色：深沉的色调、低饱和的点缀，没有糖果般的亮色。阴影和质感含蓄、做工好。古典的比例、稳定的节奏、安静的自信。细节经得起第二眼。优先经典字体和稳定的间距，而不是新奇。
-- **大胆**（+1）：高对比、饱和色、强烈的形。光果断。挑两三种强色，在大面积上全力使用。大字、重字重、强烈的色块和清楚的视觉中心。认定一个方向。每个画面让一个超大元素作支点，其余牢牢对齐它。
+- **老成**（-1.5）：有分寸的光和讲究的配色：深沉的色调、低饱和的点缀，没有糖果般的亮色。阴影和质感含蓄、做工好。古典的比例、稳定的节奏、安静的自信。细节经得起第二眼。优先经典字体和稳定的间距，而不是新奇。
+- **怀旧**（-1.5）：温暖、略褪色的光，像老照片或印刷品。颜色温和地变旧。避免纯数码白，让底色微微偏暖。年代细节，印刷颗粒、纸张、包浆之类的模拟质感，经典的比例。年代字体和装饰少量用，当作调味。
+- **大胆**（+1.25）：高对比、饱和色、强烈的形。光果断。挑两三种强色，在大面积上全力使用。大字、重字重、强烈的色块和清楚的视觉中心。认定一个方向。每个画面让一个超大元素作支点，其余牢牢对齐它。
 
 ## 图像与插画
 
 图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。
 
-### 里什坦陶器
+### 景泰蓝
 
-**做法。**画从正上方看的圆盘和碗。红陶先施白色化妆土，再以钴蓝、松石蓝和深褐细线画放射花纹，最后罩透明的伊什科尔碱釉。纹样从中心向外：中央一朵团花，外圈环绕石榴、杏仁形和带叶枝条。釉在凹处略积深，有细开片。盘沿是一圈窄窄的重复叶纹。
+**做法。**用粗细一致的鎏金细丝把每个形状分成小格，每格填一种平整光亮的釉色。底色多为孔雀蓝或钴蓝，缠枝莲、牡丹、云纹、回纹用珊瑚红、黄、白、绿，只在格内略分深浅。所有边缘都有一道细亮金线，抛光表面带小高光。可画成瓶、盒、盘，或把掐丝纹铺在主体上。
 
-**作为点缀时。**只借白底上钴蓝与松石蓝、褐线勾边的放射团花。
+**作为点缀时。**只借孔雀蓝底配细金线勾出的平涂色格。
 
-**避免。**哑光表面、方形器物、红色和紫色、挤满的写实花卉。
+**避免。**金丝粗细不均、跨格渐变、哑光颜料感、龙凤堆满、塑料质感。
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
 
-### 点缀风格：巴尔干与安纳托利亚基里姆
+### 点缀风格：泼彩
 
-从点缀风格只借用这些：只借一排阶梯菱形作边饰。
+从点缀风格只借用这些：只借一团石青石绿洇色，穿过一根细墨线。
 
 不要用 SVG 画插图，改用所选风格的位图图像。
 
 ## 配色
 
-**单墨。**一切都用一种墨印在选定的纸上：实墨用于标题和关键形状，网点淡色用于面板和插图。纸色始终露出。墨色太浅不适合正文时，正文改用炭黑，墨只用于展示文字、形状和图片。避免：第二种墨、整页铺满盖住纸色、看起来不像印刷的数码渐变。
+**双墨。**主墨占印刷面积的七到八成半，用于插图和标题；副墨只用于日期、标注或一个被选中的物件。两种墨重叠处正片叠底出更深的颜色，叠出来的不算新墨。整页始终露出纸色。避免：两种墨平均使用、出现第三种颜色、正文用浅色墨。
 
 默认模式：浅色。两套都要做。
 
@@ -46,10 +46,10 @@
 | --- | --- | --- | --- |
 | 底色 | `#F5F1E8` | `oklch(0.959 0.013 87)` | 60% |
 | 面板 | `#E8E4DB` | `oklch(0.92 0.013 87)` | 20% |
-| 正文 | `#2058D4` | `oklch(0.504 0.2 263)` | — |
-| 次要文字 | `#3765C6` | `oklch(0.528 0.16 263)` | — |
-| 主色 | `#2058D4` | `oklch(0.504 0.2 263)` | 10% |
-| 副色 | `#011A5B` | `oklch(0.254 0.12 263)` | 5% |
+| 正文 | `#2148B8` | `oklch(0.449 0.182 265)` | — |
+| 次要文字 | `#4065BE` | `oklch(0.526 0.146 265)` | — |
+| 主色 | `#2148B8` | `oklch(0.449 0.182 265)` | 10% |
+| 副色 | `#C65F38` | `oklch(0.604 0.142 41)` | 5% |
 
 ### 深色
 
@@ -59,16 +59,16 @@
 | 面板 | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
 | 正文 | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
 | 次要文字 | `#7D8189` | `oklch(0.602 0.013 264)` | — |
-| 主色 | `#5F94FF` | `oklch(0.68 0.168 263)` | 10% |
-| 副色 | `#7097E2` | `oklch(0.68 0.12 263)` | 5% |
+| 主色 | `#6492FF` | `oklch(0.679 0.169 265)` | 10% |
+| 副色 | `#E0764F` | `oklch(0.679 0.143 41)` | 5% |
 
 | 组合 | 浅色 | 深色 |
 | --- | ---: | ---: |
-| ink / ground | 5.47 | 15.45 |
-| ink / panel | 4.86 | 13.36 |
-| ink2 / ground | 4.85 | 4.72 |
-| accent / ground | 5.47 | 6.30 |
-| accent2 / ground | 14.33 | 6.34 |
+| ink / ground | 6.94 | 15.45 |
+| ink / panel | 6.17 | 13.36 |
+| ink2 / ground | 4.87 | 4.72 |
+| accent / ground | 6.94 | 6.24 |
+| accent2 / ground | 3.66 | 6.04 |
 
 墨的职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件。始终露出纸色，叠印处用 multiply。
 
@@ -76,12 +76,14 @@
 <svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
   <feColorMatrix type="saturate" values="0"/>
   <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.125 0.961"/>
-    <feFuncG type="table" tableValues="0.345 0.945"/>
-    <feFuncB type="table" tableValues="0.831 0.910"/>
+    <feFuncR type="table" tableValues="0.129 0.961"/>
+    <feFuncG type="table" tableValues="0.282 0.945"/>
+    <feFuncB type="table" tableValues="0.722 0.910"/>
   </feComponentTransfer>
 </filter></svg>
 ```
+
+**质感: 金属。**用多段线性渐变加一像素高光边模拟金属，只用于展示文字、细线和小装饰元素。选一种金属并保持一致。它最多只需要悬停时一道缓慢、含蓄的光泽。
 
 ### 状态色
 
@@ -92,19 +94,19 @@
 
 ### 图表配色
 
-- 分类: `#3161C9` `#D67CE1` `#B63137` `#D19A00` `#0B8010` `#00BAC6`
-- 顺序: `#DDE8FD` `#B6C8E9` `#91A8D5` `#6C89C0` `#496AAB` `#274B96` `#052B80`
-- 发散: `#0F3CA1` `#396BD3` `#83A4E5` `#E4E8EF` `#C49F55` `#916A00` `#5D4300`
+- 分类: `#3760C9` `#D97BDE` `#B63132` `#CF9C00` `#008020` `#00BAC9`
+- 顺序: `#DEE8FD` `#B8C8E9` `#92A8D5` `#6E88C0` `#4C69AB` `#2C4A96` `#0E2981`
+- 发散: `#193BA1` `#3F69D3` `#85A3E5` `#E4E8EF` `#C2A055` `#906B00` `#5C4300`
 
 色弱检查：相邻的分类色在红色盲、绿色盲、蓝色盲模拟下都能区分。
 
 ## 字体
 
-**粗衬线。**标题用Zilla Slab，正文用Source Sans 3，中文标题用思源宋体Bold。粗衬线显得结实、诚恳，带一点工业或复古感。标题用粗字重，让衬线承担个性。避免：长段正文用粗衬线、很细的粗衬线字重、再配另一款衬线。
+**书法毛笔。**只在大标题和一两个关键词上用Kaushan Script，字号至少是正文的三倍，不超过两行，正文用Alegreya Sans。中文展示用马善政或志莽行书，正文用霞鹜文楷。毛笔字不加字距，不做描边或阴影。避免：正文用毛笔字、把毛笔字和另一种展示字混排、英文标题借用中文毛笔字体里的拉丁字形。
 
-- 展示: Zilla Slab
-- 正文: Source Sans 3
-- 中文搭配: Source Han Serif SC Bold / Source Han Sans SC
+- 展示: Kaushan Script
+- 正文: Alegreya Sans
+- 中文搭配: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
 - 只用于代码和数据: JetBrains Mono / Sarasa Mono SC
 
 可以在一个辅助角色上带一点人文无衬线。
@@ -125,7 +127,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## 组件与材质
 
-**新粗野。**用3 px深色边框、很小或没有圆角，加一道正文颜色、4 px的硬偏移投影。色块平涂饱和色。偏移的方向和大小处处一致，才读成一个系统。避免：模糊的阴影、不一致的偏移、削弱冲击力的粉彩柔和感。
+**纸感。**卡片4 px圆角，细而略带不规则的边框（用SVG湍流滤镜），阴影很浅。面板上叠一层含蓄的纸纹。效果有手作感、可触摸，但不凌乱。避免：妨碍阅读的厚重纹理、过分锐利的数码边框、光泽高光。
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -144,8 +146,8 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 文案口吻
 
-- 温暖、讲故事的语气。具体的回忆和贴合年代的用词，不要戏仿。
 - 沉着、有见识。完整的句子、准确的用词，不用奶声奶气的话或流行语。
+- 温暖、讲故事的语气。具体的回忆和贴合年代的用词，不要戏仿。
 - 直接、自信。主动动词、短句、不含糊其辞。
 
 ## 通用底线
@@ -232,6 +234,7 @@ button, input { border-radius: var(--bd-radius-control); }
 - 旋转成竖排的侧边文字和装饰性词语条
 - 叠在图片上的胶囊标签，以及装饰性的虚假摄影署名
 - 一排内部没有内容的彩色色块
+- 零模糊、带偏移的硬投影
 - 卡片或提示框一侧的粗彩色竖条
 - 用emoji或Unicode字形代替图标
 - 卡片套卡片
@@ -262,10 +265,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 参考图
 
-- `refs/urnes--scene.webp` https://byeskills.com/design/stimuli/img/urnes--scene.webp: 维京木刻纹 (scene)
-- `refs/haitian-naive--scene.webp` https://byeskills.com/design/stimuli/img/haitian-naive--scene.webp: 海地素人画 (scene)
-- `refs/woodcut--still.webp` https://byeskills.com/design/stimuli/img/woodcut--still.webp: 木刻麻胶版 (still)
-- `refs/al-sadu--still.webp` https://byeskills.com/design/stimuli/img/al-sadu--still.webp: 萨杜贝都因织物 (still)
+- `refs/jimo--scene.webp` https://byeskills.com/design/stimuli/img/jimo--scene.webp: 积墨 (scene)
+- `refs/jamaican-dancehall--scene.webp` https://byeskills.com/design/stimuli/img/jamaican-dancehall--scene.webp: 牙买加舞厅海报 (scene)
+- `refs/pocai--still.webp` https://byeskills.com/design/stimuli/img/pocai--still.webp: 泼彩 (still)
+- `refs/brick-expressionism--still.webp` https://byeskills.com/design/stimuli/img/brick-expressionism--still.webp: 砖表现主义建筑 (still)
 
 参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。
 

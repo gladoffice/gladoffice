@@ -41,7 +41,7 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
   await expect(first).toBeVisible({ timeout: 20_000 })
   const id = (await first.getAttribute('data-style-card'))!
   const n = (await first.locator('[data-template-count]').textContent())!.trim()
-  const name = (await first.locator('p').first().textContent())!.trim()
+  const name = (await first.locator('button[aria-label]').first().getAttribute('aria-label'))!
   await first.locator('button[aria-label]').first().click()
   await expect(picker).toHaveCount(0)
   await expect(gallery.getByTestId('template-count')).toHaveText(

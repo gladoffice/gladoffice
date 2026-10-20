@@ -19,6 +19,7 @@ import {
 import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { stylepickDataDir } from '../resources'
+import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 
 const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text']
@@ -31,10 +32,16 @@ const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', '
 export const guideCommand: CommandDef = {
   name: 'guide',
   summary:
-    "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief.",
+    "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief or AI prompt.",
   usage:
-    'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>]',
+    'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
+    { name: 'prompt', description: 'guide style: print the AI style prompt instead of the brief' },
+    {
+      name: 'kind',
+      value: 'kind',
+      description: 'guide style --prompt: deck, poster, site, doc, social or card',
+    },
     { name: 'index', description: 'one-line signature of every op instead of a group guide' },
     {
       name: 'fingerprint',
@@ -213,18 +220,30 @@ async function styleGuide(
       suggestion: 'gladoffice guide style woodcut',
     })
   const locale = flagString(args, 'lang') ?? 'en'
+  const prompt = flagBool(args, 'prompt')
+  const kind = flagString(args, 'kind')
+  if (kind !== undefined && !(STYLE_PROMPT_KINDS as readonly string[]).includes(kind))
+    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}`)
+  const label = prompt ? 'prompt' : 'brief'
   const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
   const read = async (path: string): Promise<unknown> => {
     if (!data) throw new Error("stylepick's data is in a built checkout only")
     return JSON.parse(readFileSync(join(data, path), 'utf8'))
   }
-  let brief: string
+  let text: string
   try {
-    brief = await createBriefs(read)(style, locale)
+    if (prompt) {
+      const { createPrompts } = await import('../../../../apps/web/src/stylepick-prompt')
+      text = await createPrompts(read)(style, {
+        lang: locale,
+        purpose: 'ai',
+        ...(kind === undefined ? {} : { kind: kind as StylePromptKind }),
+      })
+    } else text = await createBriefs(read)(style, locale)
   } catch (err) {
     throw new CliError(
       EXIT.file,
-      `no brief for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
+      `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
       undefined,
       {
         reason: 'file_not_found',
@@ -234,7 +253,7 @@ async function styleGuide(
     )
   }
   return {
-    summary: `The visual style "${style}":\n${brief}`,
-    ...(flagBool(args, 'json') ? { detail: { style, lang: locale, brief } } : {}),
+    summary: prompt ? text : `The visual style "${style}":\n${text}`,
+    ...(flagBool(args, 'json') ? { detail: { style, lang: locale, [label]: text } } : {}),
   }
 }

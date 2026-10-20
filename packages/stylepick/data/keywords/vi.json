@@ -2901,6 +2901,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "các mặt tinh thể",
+        "minh họa đá quý",
+        "đá quý cắt giác",
+        "ánh sáng lăng kính",
+        "khúc xạ",
+        "giác cắt kim cương",
+        "tông màu đá quý",
+        "tách ánh sáng",
+        "tinh thể hình học",
+        "giác cắt óng ánh"
+      ],
+      "extra": [
+        "pha lê đa sắc"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "in đá nhãn xì gà Cuba",
@@ -6543,6 +6560,23 @@
         "kể chuyện bằng tranh liên tiếp"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "lianpu",
+        "hoa văn mặt nạ Kinh kịch",
+        "họa tiết hóa trang Kinh kịch",
+        "hoa văn mặt nạ đối xứng",
+        "đường xoáy đỏ đen",
+        "hoa văn hí kịch Trung Hoa",
+        "họa tiết Kinh kịch",
+        "thiết kế mặt nạ vẽ màu",
+        "mảng màu sơn mài",
+        "họa tiết mặt nạ sân khấu"
+      ],
+      "extra": [
+        "mặt nạ Kinh kịch"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13960,6 +13994,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "sổ lưu niệm",
+        "bullet journal",
+        "trang đôi nhật ký",
+        "băng dính washi",
+        "nhãn dán sổ kế hoạch",
+        "cuống vé",
+        "góc dán ảnh",
+        "sổ ký ức",
+        "giấy chấm",
+        "junk journal"
+      ],
+      "extra": [
+        "trang trí sổ tay"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "minh họa tranh cào",
@@ -14563,6 +14614,23 @@
         "giấy sao trắng mỏng"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "in màu pha",
+        "phụ trương báo màu",
+        "in lệch chồng màu",
+        "in hai màu trên giấy báo",
+        "mực màu pha offset",
+        "màu phụ trương truyện tranh",
+        "in chồng",
+        "chấm tram",
+        "in màu giá rẻ",
+        "báo Chủ nhật xưa"
+      ],
+      "extra": [
+        "in báo cổ điển"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15283,6 +15351,23 @@
         "họa tiết cây cối dày đặc"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "cắt dán giấy lụa",
+        "cắt dán giấy tô màu",
+        "minh họa giấy xé",
+        "cắt dán sách tranh",
+        "giấy tô màu thủ công",
+        "mép giấy xé mềm",
+        "giấy lụa xếp lớp",
+        "minh họa sách thiếu nhi",
+        "vân giấy có vệt cọ",
+        "động vật cắt giấy"
+      ],
+      "extra": [
+        "tranh xé dán"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16500,6 +16585,23 @@
         "vẽ hoa trên nền đen"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "tranh khắc gỗ zine",
+        "in zine độc lập",
+        "tranh in nổi nhẹ nhàng",
+        "in mực nhạt",
+        "khắc gỗ nét mảnh",
+        "ấn phẩm nhà xuất bản nhỏ",
+        "zine độc lập châu Á",
+        "đồ họa in tối giản",
+        "zine đóng tay",
+        "tranh in tạp chí nhẹ nhàng"
+      ],
+      "extra": [
+        "tạp chí nghệ thuật độc lập"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

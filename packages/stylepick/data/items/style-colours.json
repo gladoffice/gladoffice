@@ -32728,5 +32728,185 @@
     "line": "#3B4450"
    }
   }
+ },
+ {
+  "id": "from-style:spot-colour-newsprint",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#E9E4D6",
+    "surface": "#DBD6C9",
+    "text": "#1E1D1B",
+    "muted": "#726E68",
+    "primary": "#D6402E",
+    "accent": "#F1C232",
+    "accent2": "#2C6FB0",
+    "line": "#C0BCB0"
+   },
+   "dark": {
+    "ground": "#55120A",
+    "surface": "#622921",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#D6402E",
+    "accent": "#F1C232",
+    "accent2": "#397BBD",
+    "line": "#73382F"
+   }
+  }
+ },
+ {
+  "id": "from-style:zine-woodcut",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F6F3EC",
+    "surface": "#EAE7E0",
+    "text": "#3A3A38",
+    "muted": "#888884",
+    "primary": "#B57959",
+    "accent": "#C98B6B",
+    "accent2": "#9C725C",
+    "line": "#D1CFC9"
+   },
+   "dark": {
+    "ground": "#46230F",
+    "surface": "#543524",
+    "text": "#FAEBE3",
+    "muted": "#A68B7D",
+    "primary": "#B57959",
+    "accent": "#C98B6B",
+    "accent2": "#9C725C",
+    "line": "#644332"
+   }
+  }
+ },
+ {
+  "id": "from-style:crystal-facet",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F4F6FA",
+    "surface": "#E5E8ED",
+    "text": "#1C2236",
+    "muted": "#747A89",
+    "primary": "#5B6CFF",
+    "accent": "#F27BC3",
+    "accent2": "#38C6D9",
+    "line": "#C8CCD4"
+   },
+   "dark": {
+    "ground": "#1C2236",
+    "surface": "#2B3143",
+    "text": "#E9EEFC",
+    "muted": "#858B9D",
+    "primary": "#5B6CFF",
+    "accent": "#F27BC3",
+    "accent2": "#38C6D9",
+    "line": "#3B4256"
+   }
+  }
+ },
+ {
+  "id": "from-style:scrapbook-journal",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FBF7EF",
+    "surface": "#EEEAE2",
+    "text": "#3B3430",
+    "muted": "#8D8580",
+    "primary": "#B18829",
+    "accent": "#F2C76E",
+    "accent2": "#E58F7B",
+    "line": "#D5D1C9"
+   },
+   "dark": {
+    "ground": "#3C2B00",
+    "surface": "#4E3905",
+    "text": "#F5EEE0",
+    "muted": "#9D9077",
+    "primary": "#B18829",
+    "accent": "#F2C76E",
+    "accent2": "#E58F7B",
+    "line": "#5A4A28"
+   }
+  }
+ },
+ {
+  "id": "from-style:lianpu-pattern",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F5EFE4",
+    "surface": "#E6E0D6",
+    "text": "#1A1716",
+    "muted": "#756E6B",
+    "primary": "#C8202F",
+    "accent": "#D9A73A",
+    "accent2": "#2D5B9A",
+    "line": "#C8C3BA"
+   },
+   "dark": {
+    "ground": "#551113",
+    "surface": "#622827",
+    "text": "#FCEAE8",
+    "muted": "#B18580",
+    "primary": "#DE3A41",
+    "accent": "#D9A73A",
+    "accent2": "#4979BA",
+    "line": "#743835"
+   }
+  }
+ },
+ {
+  "id": "from-style:tissue-paper-collage",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#F1F1F1",
+    "text": "#2A2A2A",
+    "muted": "#828282",
+    "primary": "#E2463A",
+    "accent": "#7CB342",
+    "accent2": "#2F7FC1",
+    "line": "#D4D4D4"
+   },
+   "dark": {
+    "ground": "#55110D",
+    "surface": "#622922",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#E2463A",
+    "accent": "#7CB342",
+    "accent2": "#2F7FC1",
+    "line": "#743831"
+   }
+  }
  }
 ]

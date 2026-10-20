@@ -2,35 +2,35 @@
 
 ## Direction
 
-Maisons de tourbe, avec une touche de Lavis d’encre chinois ; Monochrome ; Serif à l’ancienne ; Image d’abord (mise en page), Équilibré (densité) ; Papier ; dans l’ensemble naturel, mûr.
+Édition, avec une touche de Timbre-poste ; Monochrome ; Sans grotesque ; Image d’abord (mise en page), Équilibré (densité) ; Pixel ; dans l’ensemble mûr, lumineux.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Naturel** (-1.58) : Lumière du jour ou lumière chaude du décor. Les matières sont le bois, le papier, l’argile, le lin, la pierre et les plantes, texture visible. Les couleurs viennent de la terre, des plantes et du temps qu’il fait plutôt que des écrans. Les formes sont irrégulières et asymétriques, comme ce qui pousse. Gardez des bords doux et évitez les grilles parfaites là où elles semblent imposées. Laissez voir textures et légère usure ; la perfection paraît artificielle ici.
-- **Mûr** (-1.17) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
-- **Nostalgique** (-1) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Mûr** (-1.33) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
+- **Lumineux** (+1.17) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
+- **Réaliste** (-1) : La lumière se comporte de façon physique : une source cohérente, des ombres et des reflets crédibles. Les couleurs restent proches de ce que voit l’œil. Textures et matières se lisent correctement à la taille où elles sont montrées. Perspective et proportions naturelles. Cadrages et points de vue sont ceux qu’un appareil ou un observateur pourrait avoir. Évitez les raccourcis stylisés comme les contours autour de tout.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Maisons de tourbe
+### Édition
 
-**Technique.** Montrez trois à six petits pignons côte à côte, chacun une façade de bois blanche ou goudronnée, avec une porte et une petite fenêtre. Derrière, toits et murs se fondent en un seul tertre vert, et les murs laissent voir des lits de tourbe et de pierre en arêtes de poisson. Posez l’ensemble bas dans un vaste paysage sans arbres, horizon bas, grand ciel doux. Couleurs sourdes : vert mousse, brun tourbe, pierre grise, encadrements blancs.
+**Technique.** Faites de la couverture l’héroïne : à plat et de face, ou en vrai livre avec l’épaisseur du dos et une ombre douce, sur fond blanc cassé ou papier non couché. Titres dans un serif de labeur classique, avec vraie italique et chiffres elzéviriens ; texte courant dans le même serif ou un sans discret. Colonnes étroites et marges larges, comme une page de livre. Une seule encre par saison ou par collection.
 
-**En appoint.** N’empruntez que la rangée de petits pignons blancs sous une ligne de toit verte.
+**En appoint.** N’empruntez qu’un titre en serif avec son italique sur un fond de papier non couché.
 
-**À éviter.** Les terriers ronds de conte, les verts saturés, les ciels bleus ensoleillés, les murs de rondins.
+**À éviter.** Piles de livres reliés cuir, livre ouvert qui s’illumine et perd ses pages, tasse de café à côté, plume d’oie, carrousels de couvertures sans hiérarchie.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
 
-### Style d’appoint : Lavis d’encre chinois
+### Style d’appoint : Timbre-poste
 
-N’empruntez au style d’appoint que ceci : N’empruntez que deux choses : de généreux espaces vides et un lavis d’encre pâle comme fond ou séparateur.
+N’empruntez au style d’appoint que ceci : N’empruntez que la dentelure autour d’une petite image encadrée.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
@@ -46,61 +46,61 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F1F8FF` | `oklch(0.976 0.012 248)` | 60% |
-| Panneau | `#DFEBF7` | `oklch(0.935 0.021 248)` | 20% |
-| Texte | `#101C28` | `oklch(0.221 0.029 249)` | — |
-| Texte secondaire | `#606B77` | `oklch(0.523 0.023 251)` | — |
-| Accent | `#5E93CA` | `oklch(0.649 0.1 250)` | 10% |
-| Second accent | `#5581AE` | `oklch(0.59 0.085 250)` | 5% |
+| Fond | `#F9F4FF` | `oklch(0.974 0.015 306)` | 60% |
+| Panneau | `#EDE6F5` | `oklch(0.935 0.021 307)` | 20% |
+| Texte | `#1E1726` | `oklch(0.22 0.03 305)` | — |
+| Texte secondaire | `#6D6675` | `oklch(0.522 0.025 307)` | — |
+| Accent | `#9E7EC3` | `oklch(0.65 0.106 305)` | 10% |
+| Second accent | `#8970A6` | `oklch(0.59 0.085 305)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
-| Panneau | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
-| Texte | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
-| Texte secondaire | `#7C8288` | `oklch(0.604 0.012 248)` | — |
-| Accent | `#679DD4` | `oklch(0.681 0.1 250)` | 10% |
-| Second accent | `#6F9CCB` | `oklch(0.679 0.085 250)` | 5% |
+| Fond | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
+| Panneau | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
+| Texte | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
+| Texte secondaire | `#828087` | `oklch(0.604 0.011 299)` | — |
+| Accent | `#A787CD` | `oklch(0.679 0.106 305)` | 10% |
+| Second accent | `#A58BC3` | `oklch(0.681 0.086 305)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.09 | 15.44 |
-| ink / panel | 14.25 | 13.47 |
-| ink2 / ground | 5.07 | 4.74 |
-| accent / ground | 3.02 | 6.44 |
-| accent2 / ground | 3.82 | 6.39 |
+| ink / ground | 16.10 | 15.44 |
+| ink / panel | 14.30 | 13.47 |
+| ink2 / ground | 5.10 | 4.74 |
+| accent / ground | 3.12 | 6.15 |
+| accent2 / ground | 3.94 | 6.23 |
 
 ### Couleurs d’état
 
 - Succès: `#417C44` / `#74B075`
 - Avertissement: `#95681C` / `#C5954F`
 - Erreur: `#A95A54` / `#D8847D`
-- Information: `#3D75AC` / `#6AA3DD`
+- Information: `#3A72A9` / `#6AA3DD`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#386CA0` `#B893D4` `#994E5B` `#CD995B` `#557433` `#4AB9B3`
-- Séquentielles: `#DAEAFC` `#B0CAE7` `#87ABD3` `#5E8DBE` `#346FA9` `#005190` `#003663`
-- Divergentes: `#134A7B` `#4175AA` `#89A8CA` `#E3E8EE` `#BD9F7C` `#966626` `#653E00`
+- Catégorielles: `#77589A` `#DD889C` `#925A18` `#95B064` `#007A70` `#68ABE3`
+- Séquentielles: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613888` `#481271`
+- Divergentes: `#553675` `#8061A3` `#AE9BC5` `#E9E6ED` `#9BAC80` `#637C31` `#3B5000`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Serif à l’ancienne.** Composez les titres en Newsreader et le texte en Literata, avec Source Han Serif pour le chinois. Le texte courant est confortable entre 17 et 19 px avec un interlignage généreux. Utilisez l’italique pour l’emphase et les petites tailles optiques pour les légendes. Il convient aux pages de lecture, à la culture et au patrimoine. À éviter : Le serif ancien comme costume « premium » partout, un interlignage serré, le gras pour le texte courant.
+**Sans grotesque.** Composez les titres en Schibsted Grotesk et le texte en Hanken Grotesk, avec Source Han Sans Heavy pour les titres chinois. De grands titres serrés en graisse forte lui donnent de la présence ; le texte courant reste régulier et confortable. Il convient aux marques éditoriales, culturelles et assurées. À éviter : Un interlettrage très large sur les titres, des graisses fines pour le titrage, des scripts décoratifs à côté.
 
-- Titrage: Newsreader
-- Texte: Literata
-- Association chinoise: Source Han Serif SC SemiBold / Source Han Serif SC
+- Titrage: Schibsted Grotesk
+- Texte: Hanken Grotesk
+- Association chinoise: Source Han Sans SC Heavy / Source Han Sans SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Serif très contrasté peut apparaître dans un rôle secondaire.
+Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.333) :
+Échelle typographique (base 16 px, rapport 1.367) :
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Mise en page et espacements
 
@@ -108,13 +108,13 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 6/10, densité 5/10, énergie 5/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 6/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Papier.** Donnez aux cartes un rayon de 4 px, une bordure fine légèrement irrégulière (un filtre de turbulence SVG) et une ombre très légère. Superposez une discrète texture de grain de papier sur les panneaux. Le résultat paraît fait main et tactile sans être brouillon. À éviter : Des textures lourdes qui gênent la lecture, des bordures numériques parfaitement nettes, des reflets brillants.
+**Pixel.** Découpez les angles en escalier avec clip-path, utilisez des bordures de 2 px et une ombre pixel dure de 2 px. Gardez les tailles sur une grille de pixels pour des bords nets. Associez à une police pixel et à une palette limitée. À éviter : Les angles arrondis lisses, les ombres floues, des tailles qui cassent la grille.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -138,9 +138,9 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
-- Des mots concrets et sensoriels : odeur, texture, saison. Évitez le jargon et le vernis technique.
 - Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
-- Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
+- Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
+- Factuel et précis. Dites exactement ce qu’est une chose et ce qu’elle fait ; pas d’exagération.
 
 ## Règles de base
 
@@ -227,7 +227,6 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
 - Des étiquettes posées sur les images, et de faux crédits photo décoratifs
 - Des rangées de pavés de couleur vides
-- Des ombres portées dures, décalées et sans flou
 - Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
 - Des emoji ou des glyphes Unicode à la place des icônes
 - Des cartes imbriquées dans des cartes
@@ -258,10 +257,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
-- `refs/pyrography--scene.webp` https://byeskills.com/design/stimuli/img/pyrography--scene.webp: Pyrogravure (scene)
-- `refs/encaustic--still.webp` https://byeskills.com/design/stimuli/img/encaustic--still.webp: Encaustique (still)
-- `refs/ukhamba-pottery--still.webp` https://byeskills.com/design/stimuli/img/ukhamba-pottery--still.webp: Poterie ukhamba (still)
+- `refs/outback-vernacular--scene.webp` https://byeskills.com/design/stimuli/img/outback-vernacular--scene.webp: Vernaculaire de l’outback (scene)
+- `refs/plotter-art--scene.webp` https://byeskills.com/design/stimuli/img/plotter-art--scene.webp: Dessin au traceur (scene)
+- `refs/letterpress--still.webp` https://byeskills.com/design/stimuli/img/letterpress--still.webp: Typographie au plomb (still)
+- `refs/prof-newsroom--still.webp` https://byeskills.com/design/stimuli/img/prof-newsroom--still.webp: Médias d’information (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

@@ -2,33 +2,34 @@
 
 ## Direction
 
-Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic.
+Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Artificial** (+1.17): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
+- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Fuse beads
+### Spatialism
 
-**How it works.** Design the subject on a square grid, one colour per cell, about thirty cells across. Each cell is a plastic tube bead seen from above, round with a centre hole, its edges softened and fused to its neighbours by the iron. Use six to ten bright unblended colours plus one outline colour. Show the piece on a plain table with a few loose beads.
+**How it works.** Paint the whole surface in one flat, saturated colour, red, white, blue or black, then open it: one to five clean vertical slits, or a scattered constellation of punctures. Show the canvas edges curling slightly inward and the dark depth behind each opening. Light from the front at an angle, so the cuts catch thin highlights and shadows. Leave most of the surface untouched; the openings are the only event.
 
-**As an accent.** Borrow only a short row of fused round beads with centre holes.
+**As an accent.** Borrow only a single clean slit or a line of small punctures in a flat colour field.
 
-**Avoid.** Square flat pixels with no bead form, blended or gradient colours, pieces wider than about forty cells, glossy 3D-render plastic.
+**Avoid.** Ragged violent tearing, several colours, painted imagery, all-over texture, holes arranged as decoration.
 
 Image prompt template (replace {subject}):
 
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
+`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
 
-### Accent style: Pop-up book
+### Accent style: New Aesthetic
 
-Borrow only this from the accent style: Borrow only one folded card piece standing off the page with its shadow.
+Borrow only this from the accent style: Borrow only one thin empty detection box around an object, with no label.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -46,27 +47,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
+| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
+| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
-| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
-| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
-| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
-| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
+| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
+| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
+| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
+| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
+| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
+| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.48 |
-| ink / panel | 12.92 | 13.50 |
-| ink2 / ground | 4.83 | 4.70 |
-| accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 3.44 | 6.74 |
+| ink / ground | 14.57 | 15.46 |
+| ink / panel | 12.92 | 13.45 |
+| ink2 / ground | 4.83 | 4.74 |
+| accent / ground | 4.64 | 5.99 |
+| accent2 / ground | 3.02 | 6.34 |
 
 ### Status colours
 
@@ -77,22 +78,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
-- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
-- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
+- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
+- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
+- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Handwritten.** Use Caveat for short headings, notes and labels, and Source Sans 3 for all body text. For Chinese use LXGW WenKai, bold for headings. Handwriting should feel like a note in the margin: short, friendly and sparing. Avoid: Handwriting for paragraphs or buttons, tracking script faces, more than one handwritten font.
+**Geometric sans.** Set headings in Sora and body text in Figtree, with Source Han Sans for Chinese. Use generous size steps and medium to bold weights for display, regular for text. Tracking can tighten slightly on large headings. The voice feels precise and contemporary, so pair it with clear grids and restrained ornament. Avoid: Ultra-light weights for body text, all-caps paragraphs, mixing in a second geometric face.
 
-- Display: Caveat
-- Body: Source Sans 3
-- Chinese pairing: LXGW WenKai Bold / LXGW WenKai
+- Display: Sora
+- Body: Figtree
+- Chinese pairing: Source Han Sans SC Bold / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Condensed display may appear in one supporting role.
+A little of Rounded may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -110,7 +111,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pill.** Make buttons, inputs and tags fully rounded and cards about 20 px. Shadows are light. The look is friendly, modern and approachable, pairing well with rounded type and bright colour. Inputs share the pill radius of buttons so a form reads as one family, and focus rings follow the same rounded shape. Avoid: Pill-shaped large containers, sharp-cornered elements next to pills, heavy borders.
+**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -129,7 +130,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 
@@ -214,7 +216,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -245,10 +246,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
-- `refs/photo-tintype--scene.webp` https://byeskills.com/design/stimuli/img/photo-tintype--scene.webp: Tintype (scene)
-- `refs/fuse-beads--still.webp` https://byeskills.com/design/stimuli/img/fuse-beads--still.webp: Fuse beads (still)
-- `refs/prof-laundromat--still.webp` https://byeskills.com/design/stimuli/img/prof-laundromat--still.webp: Laundromat (still)
+- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
+- `refs/mexican-color-walls--scene.webp` https://byeskills.com/design/stimuli/img/mexican-color-walls--scene.webp: Mexican emotional architecture (scene)
+- `refs/spatialism--still.webp` https://byeskills.com/design/stimuli/img/spatialism--still.webp: Spatialism (still)
+- `refs/lit-dystopia--still.webp` https://byeskills.com/design/stimuli/img/lit-dystopia--still.webp: Dystopian fiction (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

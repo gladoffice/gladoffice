@@ -1,25 +1,25 @@
 ---
-name: "Onggi earthenware"
-description: "Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature."
+name: "Topographic contour lines"
+description: "Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained."
 colors:
-  primary: "#008FF4"
-  secondary: "#4D5660"
+  primary: "#B26DF6"
+  secondary: "#E557B1"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
   text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Silkscreen, sans-serif"
-    fontSize: "86.1px"
+    fontFamily: "Kaushan Script, cursive"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Pixelify Sans, sans-serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Onggi earthenware
+# Design System: Topographic contour lines
 
 ## Overview
 
-**Creative North Star: "Onggi earthenware"**
+**Creative North Star: "Topographic contour lines"**
 
-Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature.
+Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#008FF4): main accent.
-- **Secondary** (#4D5660): second accent.
+- **Primary** (#B26DF6): main accent.
+- **Secondary** (#E557B1): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #0D151C, text #E4ECF5, primary #299CFF.
+- Dark mode: ground #16121B, text #EDE9F3, primary #B571FA.
 
 ## Typography
 
-**Display Font:** Silkscreen
-**Body Font:** Pixelify Sans
+**Display Font:** Kaushan Script
+**Body Font:** Alegreya Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border none (drawn with rough.js).
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

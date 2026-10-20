@@ -2,40 +2,39 @@
 
 ## Direction
 
-Deep space, with a little Cyberpunk; Black and white; Condensed display; Editorial layout, medium density; Pill; overall mature, dark.
+Shibori, with a little Paint-on-glass animation; Curated palette; Brush script; Centred layout, medium density; Neo-brutal; overall natural.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Dark** (-1): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
+- **Natural** (-1): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Deep space
+### Shibori
 
-**How it works.** Keep most of the frame deep blue-black, never pure black, and let one nebula or planet carry the colour. Build the nebula in layers: soft dust clouds, darker lanes of gas cutting through, then pinpoint stars of different sizes and slight colour, mostly white with a few amber and blue. Give scale with one small object, a probe or the edge of a distant planet, set against the vast field.
+**How it works.** Render the subject as dyed cloth, not as a drawing. Choose one binding method per area: diagonal streaks from wrapping cloth around a pole, a repeating grid of squares from folding and clamping, rows of small rings from stitching and gathering. Edges must feather where dye has seeped. Use only indigo in three or four depths on white, and keep about half the cloth light. Let the subject appear as a resist silhouette.
 
-**As an accent.** Borrow only a deep blue-black field scattered with pinpoint stars of different sizes.
+**As an accent.** Borrow only a pole-wrapped diagonal streak pattern in indigo.
 
-**Avoid.** Pure black, identical dots scattered evenly, the default purple-to-blue gradient, lens flares everywhere.
+**Avoid.** Rainbow tie-dye spirals, crisp vector edges, more than one hue, printed imitations.
 
 Image prompt template (replace {subject}):
 
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
 
-### Accent style: Cyberpunk
+### Accent style: Paint-on-glass animation
 
-Borrow only this from the accent style: Borrow only a neon edge light or a wet reflective surface.
+Borrow only this from the accent style: Borrow only one smeared, backlit brushstroke texture behind the content.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Black and white.** Work only in black, white and greys. Separate levels with lightness and with patterns such as halftone dots or hatching, not colour. Photographs and illustrations are monochrome. If the paper is not white, keep the chosen paper colour as the ground and treat it as white. Avoid: A single sneaky colour accent, low-contrast greys that blur hierarchy, sepia toning.
+**Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
 Default mode: dark. Ship both sets.
 
@@ -43,79 +42,75 @@ Default mode: dark. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#C9A87A` | `oklch(0.75 0.073 75)` | 60% |
-| Panel | `#BC9C6E` | `oklch(0.711 0.073 76)` | 20% |
-| Text | `#1E1E1E` | `oklch(0.235 0 0)` | — |
-| Secondary text | `#3E3E3E` | `oklch(0.364 0 0)` | — |
-| Accent | `#1E1E1E` | `oklch(0.235 0 0)` | 10% |
-| Second accent | `#5A5A5A` | `oklch(0.468 0 0)` | 5% |
+| Ground | `#F9F4F0` | `oklch(0.97 0.008 61)` | 60% |
+| Panel | `#EDE7E0` | `oklch(0.931 0.011 72)` | 20% |
+| Text | `#211911` | `oklch(0.221 0.02 67)` | — |
+| Secondary text | `#6F6760` | `oklch(0.519 0.015 64)` | — |
+| Accent | `#BB7E35` | `oklch(0.642 0.116 68)` | 10% |
+| Second accent | `#7690A2` | `oklch(0.64 0.04 238)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#161314` | `oklch(0.191 0.005 355)` | 60% |
-| Panel | `#242021` | `oklch(0.248 0.006 1)` | 20% |
-| Text | `#EFE9EB` | `oklch(0.939 0.007 355)` | — |
-| Secondary text | `#848081` | `oklch(0.604 0.005 0)` | — |
-| Accent | `#989898` | `oklch(0.68 0 0)` | 10% |
-| Second accent | `#989898` | `oklch(0.68 0 0)` | 5% |
+| Ground | `#101B25` | `oklch(0.217 0.025 247)` | 60% |
+| Panel | `#243746` | `oklch(0.327 0.036 243)` | 20% |
+| Text | `#F4EFE5` | `oklch(0.953 0.014 85)` | — |
+| Secondary text | `#8A867F` | `oklch(0.621 0.011 82)` | — |
+| Accent | `#EDAD66` | `oklch(0.793 0.116 68)` | 10% |
+| Second accent | `#88A2B5` | `oklch(0.699 0.04 240)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 7.44 | 15.41 |
-| ink / panel | 6.45 | 13.44 |
-| ink2 / ground | 4.77 | 4.74 |
-| accent / ground | 7.44 | 6.40 |
-| accent2 / ground | 3.08 | 6.40 |
-
-Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
-
-**Finish: Gradient.** Blend neighbouring colours in large backgrounds or hero shapes, keeping the transition smooth and the hues related. A gradient chosen by the style wins back the default bans on gradients. Three stops are usually enough; add a fine noise layer if banding shows.
+| ink / ground | 15.87 | 15.20 |
+| ink / panel | 14.12 | 10.72 |
+| ink2 / ground | 5.08 | 4.81 |
+| accent / ground | 3.13 | 8.93 |
+| accent2 / ground | 3.06 | 6.54 |
 
 ### Status colours
 
-- Success: `#004B0E` / `#419547`
-- Warning: `#5B3B00` / `#AC7300`
-- Error: `#7F151A` / `#C95C57`
-- Info: `#004174` / `#3284D0`
+- Success: `#298032` / `#419547`
+- Warning: `#996600` / `#B27911`
+- Error: `#B84D49` / `#D0625D`
+- Info: `#1B72BC` / `#3587D3`
 
 ### Chart colours
 
-- Categorical: `#935267` `#CF976A` `#627031` `#5EB7A7` `#316F97` `#AD98D5`
-- Sequential: `#FAE0E7` `#E4BAC6` `#CD96A6` `#B67287` `#9E4E69` `#85284D` `#660033`
-- Diverging: `#6D3046` `#9C5A6F` `#C297A3` `#EEE5E7` `#7FB0A6` `#218373` `#005449`
+- Categorical: `#935A00` `#90B260` `#007972` `#66ABE9` `#7B559C` `#E28597`
+- Sequential: `#F6E5D3` `#DEC2A5` `#C6A078` `#AD7E4B` `#955E12` `#714400` `#4D2D00`
+- Diverging: `#663D00` `#9D6210` `#C29D76` `#ECE7E1` `#82A9CE` `#3076B1` `#004A7E`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
+**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
 
-- Display: Big Shoulders Display
-- Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
+- Display: Kaushan Script
+- Body: Alegreya Sans
+- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of High-contrast serif may appear in one supporting role.
+A little of Handwritten may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.4):
+Type scale (base 16 px, ratio 1.367):
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
-**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
+**Centred.** Centre the headline and a short line of text when the message itself is the design, like a manifesto, an invitation or a launch. Place the image below or as a wide band. Keep line lengths short so centred text stays readable. Avoid: Centring long paragraphs, centring every section on a long page, using centre alignment for forms.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 3/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pill.** Make buttons, inputs and tags fully rounded and cards about 20 px. Shadows are light. The look is friendly, modern and approachable, pairing well with rounded type and bright colour. Inputs share the pill radius of buttons so a form reads as one family, and focus rings follow the same rounded shape. Avoid: Pill-shaped large containers, sharp-cornered elements next to pills, heavy borders.
+**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -124,23 +119,17 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Motion
 
-**Showcase.** Spend all the motion on one signature element, such as a generative background, a 3D object or a scroll-driven story, and keep interface motion minimal. Load, scroll and hover belong to one choreography. Under reduced motion, the signature becomes a designed still frame. Avoid: Scattered effects everywhere, motion without a role, ignoring reduced motion.
+**Stop-motion.** Animate with steps(4) timing so movement looks frame by frame, and add a tiny seeded rotation of about one degree on entry. It feels handmade, like paper or clay animation. Keep it to entrances and small accents. Avoid: Smooth tweening that breaks the effect, random rotation on every render, long sequences.
 
-- duration: 600ms
-- easing: `cubic-bezier(0.16, 1, 0.3, 1)`
-- enter: one signature element; everything else opacity only
-
-Signature technique: Kinetic typography. Card: https://byeskills.com/design/kinetic-type
-Full method for a showcase page: https://byeskills.com/design/showcase-site
-
-Make the headline or key words move: letters assemble, weights shift with variable fonts, words slide into place. Keep the text accessible in the DOM and readable at rest, and limit motion to one moment. Avoid: Animating body text, constant looping motion, text that is unreadable while moving.
+- duration: 400ms
+- easing: `steps(4)`
+- enter: opacity, rotate(±1deg) seeded
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
 ## Copy voice
 
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
-- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
+- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
 
 ## Baseline rules
 
@@ -227,13 +216,13 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
 - Three or more identical icon + heading + text cards as the main structure
 - Empty grid cells left to fill a row
 - Gradient text
+- Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
 - Frosted glass as decoration
@@ -243,7 +232,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Monospace used as a costume for “technical”
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
-- Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%
 - One dominant move per view
 
@@ -258,9 +246,9 @@ Never, whatever the style:
 ## Reference images
 
 - `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
-- `refs/armenian-carpet--scene.webp` https://byeskills.com/design/stimuli/img/armenian-carpet--scene.webp: Armenian carpet (scene)
-- `refs/space--still.webp` https://byeskills.com/design/stimuli/img/space--still.webp: Deep space (still)
-- `refs/persian-carpet--still.webp` https://byeskills.com/design/stimuli/img/persian-carpet--still.webp: Persian carpet (still)
+- `refs/bada-shanren--scene.webp` https://byeskills.com/design/stimuli/img/bada-shanren--scene.webp: Bada Shanren (scene)
+- `refs/shibori--still.webp` https://byeskills.com/design/stimuli/img/shibori--still.webp: Shibori (still)
+- `refs/sand-animation--still.webp` https://byeskills.com/design/stimuli/img/sand-animation--still.webp: Sand animation (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

@@ -345,8 +345,8 @@ describe('artboard agent template tools', () => {
   it('the artboard manifest stays within its byte budget', async () => {
     // a deck with the template tools: the largest artboard catalog (docs/spec/agent-editors.md)
     const { manifest } = (await open(deckWithContent()).begin('budget')).context
-    const bytes = JSON.stringify(manifest).length
-    // 12.3 KB (27.4 KB before the guide, 2026-10-17)
-    expect(bytes).toBeLessThanOrEqual(13_500)
+    const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
+    // 13,460 UTF-8 bytes with the creation brief and local-edit rules (2026-10-20).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(13_500)
   })
 })

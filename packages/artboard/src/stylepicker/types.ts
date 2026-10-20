@@ -105,8 +105,16 @@ export interface StyleSearchDoc {
   terms: string[]
 }
 
+export const STYLE_PROMPT_KINDS = ['deck', 'poster', 'site', 'doc', 'social', 'card'] as const
+export type StylePromptKind = (typeof STYLE_PROMPT_KINDS)[number]
+
 /** The picker as the host provides it: data loaded on first use, never with the editor. */
 export interface StylePickerService {
+  /** Markdown reference, loaded only on a copy or AI tool request. */
+  prompt(
+    style: string,
+    options: { lang: string; purpose: 'user' | 'ai'; kind?: StylePromptKind },
+  ): Promise<string>
   /** the browse data of `locale` (English where there is none) */
   browse(locale: string): Promise<StyleBrowse>
   /** the search chunk of `locale`, fetched on the first keystroke */

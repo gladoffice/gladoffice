@@ -2491,6 +2491,25 @@
         "why": "Flat low-contrast shading preserves the section accent lost in monochrome."
       }
     },
+    "calligraphy": {
+      "fonts": {
+        "to": "tangerine-source-sans-3",
+        "why": "Calligraphic heading; catalogue lacks script headings paired with serif body text."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "type-led",
+          "airy-left",
+          "asymmetric"
+        ],
+        "why": "Wide margins frame one written mark; sparse typographic and asymmetric arrangements also fit."
+      },
+      "lines": {
+        "to": "brush-thin",
+        "why": "Tapered brush strokes suit ink flourishes better than pencil marks."
+      }
+    },
     "canadian-north": {
       "layout": {
         "to": "picture-led",
@@ -3933,6 +3952,37 @@
         "why": "Rectangular snapshots fit trail-camera imagery better than cartoon clouds."
       }
     },
+    "crystal-facet": {
+      "charts": {
+        "to": "clean",
+        "why": "Lighter strokes and square bars preserve the facets’ crisp geometric clarity."
+      },
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "Geometric sans headings and body reinforce clean, precise facet construction."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin icon strokes echo bright facet edges without heavy visual weight."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "gallery",
+          "asymmetric",
+          "airy-centred"
+        ],
+        "why": "Large crystal imagery leads; gallery, asymmetric, and spacious arrangements keep facets readable."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Fine strokes match the crystal’s thin bright facet edges."
+      },
+      "shapes": {
+        "to": "diamond",
+        "why": "Angular diamond frames echo gem facets without outlines or offset shadows."
+      }
+    },
     "cuban-cigar-label": {
       "fonts": {
         "to": "bodoni-moda-newsreader",
@@ -5065,6 +5115,29 @@
         "why": "Square frames reflect heavy rectilinear mahogany furniture and formal wall panels."
       }
     },
+    "enamel-sign": {
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "strict-grid",
+          "balanced"
+        ],
+        "why": "Bold lettering leads; centred plaques and orderly panel arrangements also suit enamel signage."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Bold solid rules form the plate's contrasting enamel border."
+      },
+      "photos": {
+        "to": "crisp",
+        "why": "Crisp contrast preserves glossy enamel, solid colours and sharp chipped edges."
+      },
+      "shapes": {
+        "to": "inset",
+        "why": "Rounded corners and inset depth suggest rolled metal edges without neon glow."
+      }
+    },
     "encaustic": {
       "charts": {
         "to": "minimal",
@@ -5650,6 +5723,32 @@
       "photos": {
         "to": "natural",
         "why": "Preserves metallic reflections and matte paper colours without an unrelated magenta cast."
+      }
+    },
+    "folk-art": {
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Flat coloured silhouettes match painted birds, flowers and naive motifs."
+      },
+      "layout": {
+        "to": "gallery",
+        "alts": [
+          "strict-grid",
+          "picture-led"
+        ],
+        "why": "Centred imagery and ordered repeats suit symmetrical motifs and decorative borders."
+      },
+      "lines": {
+        "to": "hand-bold",
+        "why": "Hand-drawn borders suit naive painted flowers and vines."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Bright pure colours preserve the painted palette without sepia muddying it."
+      },
+      "shapes": {
+        "to": "flower",
+        "why": "Flat flower silhouettes directly match the repeated floral motifs."
       }
     },
     "folk-horror": {
@@ -7000,6 +7099,28 @@
       "texture": {
         "to": "halftone-bold",
         "why": "Large visible halftone dots directly match the defining comic print pattern."
+      }
+    },
+    "hand-lettering": {
+      "fonts": {
+        "to": "kaushan-script-open-sans",
+        "why": "Bouncy brush headings match drawn lettering while body text stays readable."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric"
+        ],
+        "why": "Lettering remains dominant, with centred badges and loose asymmetric arrangements as alternatives."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Palette duotone keeps warm lettering and cream grounds instead of stark monochrome."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "Circular badges frame lettered phrases without harsh square shadows."
       }
     },
     "hand-painted-3d-game": {
@@ -9081,6 +9202,24 @@
       "shapes": {
         "to": "square-outline",
         "why": "A rectangular outlined panel matches the cinematic picture frame."
+      }
+    },
+    "lianpu-pattern": {
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "Strong geometric sans supports crisp ornament without importing Art Deco theatre styling."
+      },
+      "layout": {
+        "to": "gallery",
+        "alts": [
+          "airy-centred",
+          "strict-grid"
+        ],
+        "why": "Centred ornament and orderly panel grids preserve the required mirror symmetry."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Solid bold outlines match lacquer-clean fields and sweeping black ornament."
       }
     },
     "light-academia": {
@@ -19529,6 +19668,29 @@
         "why": "Flat framing avoids inset depth in a single-sheet silhouette."
       }
     },
+    "scrapbook-journal": {
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "magazine",
+          "balanced",
+          "airy-left"
+        ],
+        "why": "Loose asymmetric placement allows angled keepsakes, overlaps, and generous space for notes."
+      },
+      "lines": {
+        "to": "tape",
+        "why": "Tape strips fit journal attachments better than embroidered thread."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Soft dissolves suit tactile journal pages better than pulsing stickers."
+      },
+      "shapes": {
+        "to": "polaroid",
+        "why": "Square instant-photo frames match small journal photos and paper corners."
+      }
+    },
     "scratchboard": {
       "icons": {
         "to": "line-thin",
@@ -19889,6 +20051,29 @@
       "shapes": {
         "to": "square-outline",
         "why": "Framed rectangular panels replace glowing electronic-looking frames."
+      }
+    },
+    "sign-painting": {
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "balanced",
+          "picture-led"
+        ],
+        "why": "Large lettering leads; centred plaques, grouped panels and signboard imagery add variety."
+      },
+      "lines": {
+        "to": "brush-bold",
+        "why": "Bold brush strokes suit painted borders and traditional signwriting flourishes."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Retains enamel colours, gold leaf and visible brushwork without sepia recolouring."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Solid outlines and offset shadows echo painted signboards and dimensional lettering."
       }
     },
     "silhouette-animation": {
@@ -20410,6 +20595,37 @@
       "shapes": {
         "to": "paper",
         "why": "Thin curled handout paper suits a paper frame without seal-shaped clipping."
+      }
+    },
+    "spot-colour-newsprint": {
+      "charts": {
+        "to": "bold",
+        "why": "Square bars and firm strokes match simple, bold spot-ink graphics."
+      },
+      "fonts": {
+        "to": "newsreader-inter",
+        "why": "Newspaper serif headings and readable sans body suit a printed colour supplement."
+      },
+      "layout": {
+        "to": "magazine",
+        "alts": [
+          "editorial-grid",
+          "picture-led",
+          "dense-info"
+        ],
+        "why": "Illustrated newspaper spreads need room for bold graphics within an editorial rhythm."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Solid bold keylines suit spot printing without introducing carved wood grain."
+      },
+      "photos": {
+        "to": "duotone",
+        "why": "Black and one palette ink preserve spot printing instead of sepia photography."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Plain square shapes preserve flat printed fields without decorative seal edges."
       }
     },
     "spray-paint": {
@@ -21483,6 +21699,33 @@
         "why": "Flat organic silhouettes fit stylised creatures without adding cast shadows."
       }
     },
+    "tissue-paper-collage": {
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Filled colour silhouettes echo cut-paper shapes instead of thick outlined drawings."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric",
+          "gallery"
+        ],
+        "why": "Large illustrations lead on white, with airy, asymmetric, or orderly picture-book variations."
+      },
+      "lines": {
+        "to": "pencil",
+        "why": "One-pixel crayon strokes suit tiny eyes and legs without outlining every paper shape."
+      },
+      "photos": {
+        "to": "bright",
+        "why": "Gentle brightening preserves painted tissue texture and clear colours without washing out pigments."
+      },
+      "shapes": {
+        "to": "organic",
+        "why": "Irregular organic silhouettes resemble torn tissue pieces better than repeated cloud lobes."
+      }
+    },
     "tivaevae": {
       "icons": {
         "to": "ph-fill-accent",
@@ -21597,6 +21840,29 @@
       "shapes": {
         "to": "square",
         "why": "Square corners match rectangular bricks and stepped silhouettes."
+      }
+    },
+    "toy-diorama": {
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "gallery",
+          "airy-centred",
+          "balanced"
+        ],
+        "why": "A single miniature scene leads; uncluttered alternatives preserve its small scale."
+      },
+      "lines": {
+        "to": "bold",
+        "why": "Simple solid strokes echo painted toy blocks without adding beadwork."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Preserves miniature materials, toy colours, soft lighting and selective focus."
+      },
+      "shapes": {
+        "to": "soft",
+        "why": "Soft corners and shadows echo small physical toys and studio lighting."
       }
     },
     "transit-wayfinding": {
@@ -23202,6 +23468,21 @@
       "photos": {
         "to": "low-key",
         "why": "Keeps colourful flowers against deep black instead of removing their colour."
+      }
+    },
+    "zine-woodcut": {
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "airy-left",
+          "editorial-grid",
+          "balanced"
+        ],
+        "why": "Small prints sit quietly in generous margins, with restrained editorial variations."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Unadorned square frames keep small relief prints quiet without decorative seal edges."
       }
     },
     "zulu-beadwork": {

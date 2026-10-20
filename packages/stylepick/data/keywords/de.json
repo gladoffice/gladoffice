@@ -2903,6 +2903,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "Kristallfacetten",
+        "Edelsteinillustration",
+        "facettierter Edelstein",
+        "Prismenlicht",
+        "Lichtbrechung",
+        "Diamantschliff",
+        "Edelsteinfarben",
+        "Lichtaufspaltung",
+        "geometrischer Kristall",
+        "schillernde Facetten"
+      ],
+      "extra": [
+        "Kristallschliff"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "kubanische Zigarrenetikettenlithografie",
@@ -6548,6 +6565,23 @@
         "sequenzielle Bilderzählung"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "Lianpu",
+        "Maskenmuster der Pekingoper",
+        "Motiv der Operngesichtsbemalung",
+        "symmetrisches Maskenornament",
+        "rote und schwarze Schwünge",
+        "Ornament der chinesischen Oper",
+        "Jingju-Muster",
+        "bemaltes Maskendesign",
+        "lackartige Farbflächen",
+        "Bühnenmaskenmotiv"
+      ],
+      "extra": [
+        "chinesische Opernmasken"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13971,6 +14005,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "Scrapbook",
+        "Bullet Journal",
+        "Tagebuch-Doppelseite",
+        "Washi-Tape",
+        "Planersticker",
+        "Ticketabschnitte",
+        "Fotoecken",
+        "Erinnerungsbuch",
+        "Punktpapier",
+        "Junk Journal"
+      ],
+      "extra": [
+        "Erinnerungsalbum"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "Schabkartonillustration",
@@ -14574,6 +14625,23 @@
         "dünnes weißes Kopierpapier"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "Sonderfarbendruck",
+        "farbige Zeitungsbeilage",
+        "Druck mit Passerversatz",
+        "zweifarbiger Druck auf Zeitungspapier",
+        "Offset-Sonderfarben",
+        "Farben der Comicbeilage",
+        "Überdruck",
+        "Rasterpunkte",
+        "billiger Farbdruck",
+        "alte Sonntagszeitung"
+      ],
+      "extra": [
+        "Retro-Zeitungsdruck"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15294,6 +15362,23 @@
         "dichte Pflanzenmotive"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "Seidenpapiercollage",
+        "Collage aus bemaltem Papier",
+        "Illustration aus gerissenem Papier",
+        "Bilderbuchcollage",
+        "handbemalte Papiere",
+        "weiche Risskanten",
+        "geschichtetes Seidenpapier",
+        "Kinderbuchillustration",
+        "Papierstruktur mit Pinselspuren",
+        "Tiere aus ausgeschnittenem Papier"
+      ],
+      "extra": [
+        "Papiercollage für Kinder"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16511,6 +16596,23 @@
         "Blumenmalerei auf schwarzem Grund"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "Zine-Holzschnitt",
+        "Indie-Zine-Druck",
+        "ruhiger Hochdruck",
+        "Druck mit blasser Farbe",
+        "feinliniger Holzschnitt",
+        "Kleinverlagsdruck",
+        "asiatisches Indie-Zine",
+        "minimalistische Druckgrafik",
+        "handgebundenes Zine",
+        "ruhige redaktionelle Druckgrafik"
+      ],
+      "extra": [
+        "Künstlerzine"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

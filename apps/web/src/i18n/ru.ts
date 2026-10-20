@@ -252,6 +252,6 @@ export default {
   thirdPartyNotices: 'Уведомления третьих сторон',
   sourceCode: 'Исходный код',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'Подробнее о GladOffice',
+  privacyLink: 'Конфиденциальность',
 } satisfies ShellStrings

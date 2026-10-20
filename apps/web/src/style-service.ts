@@ -11,7 +11,7 @@ import type {
   StyleSearchDoc,
 } from '@gladoffice/artboard/style-picker'
 import { fetchData } from './stylepick-data'
-import { loadEngine, loadPicker } from './stylepick-entries'
+import { loadEngine, loadPicker, loadPrompts } from './stylepick-entries'
 
 /** `load` once; a failed load is tried again on the next call */
 function retrying<T>(load: () => Promise<T>): () => Promise<T> {
@@ -58,7 +58,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'prompt'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
@@ -145,7 +145,12 @@ export async function stylePickerService(): Promise<StylePickerService> {
     const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
     return createPicker(fetchData(data))
   }
+  const prompts = retrying(async () => {
+    const [{ createPrompts }, data] = await Promise.all([loadPrompts(), stylepickDataUrl()])
+    return createPrompts(fetchData(data))
+  })
   return lazyPickerService(load, {
+    prompt: async (style, options) => (await prompts())(style, options),
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
   })

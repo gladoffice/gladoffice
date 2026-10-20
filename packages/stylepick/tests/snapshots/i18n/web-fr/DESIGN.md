@@ -1,25 +1,25 @@
 ---
-name: "Turf houses"
+name: "Publishing"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#5E93CA"
-  secondary: "#5581AE"
-  ground: "#F1F8FF"
-  panel: "#DFEBF7"
-  text: "#101C28"
-  text-secondary: "#606B77"
+  primary: "#9E7EC3"
+  secondary: "#8970A6"
+  ground: "#F9F4FF"
+  panel: "#EDE6F5"
+  text: "#1E1726"
+  text-secondary: "#6D6675"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "67.3px"
+    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "4px"
-  control: "4px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Turf houses
+# Design System: Publishing
 
 ## Overview
 
-**Creative North Star: "Turf houses"**
+**Creative North Star: "Publishing"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#5E93CA): main accent.
-- **Secondary** (#5581AE): second accent.
-- **Ground** (#F1F8FF) and **Panel** (#DFEBF7): surfaces. **Text** (#101C28), **Secondary text** (#606B77).
-- Dark mode: ground #0D151C, text #E4ECF5, primary #679DD4.
+- **Primary** (#9E7EC3): main accent.
+- **Secondary** (#8970A6): second accent.
+- **Ground** (#F9F4FF) and **Panel** (#EDE6F5): surfaces. **Text** (#1E1726), **Secondary text** (#6D6675).
+- Dark mode: ground #16121B, text #EDE9F3, primary #A787CD.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Schibsted Grotesk
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 4px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 4px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

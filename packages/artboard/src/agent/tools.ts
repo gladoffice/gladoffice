@@ -2,6 +2,7 @@
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
 import { designGuideTopics, designOpCatalogBody } from './design-ops'
+import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
@@ -23,6 +24,8 @@ function tool(
 
 interface ArtboardTools {
   common: AgentToolCapability[]
+  /** with the same picker data as the gallery Style filter */
+  styles: AgentToolCapability[]
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
@@ -76,7 +79,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_design',
-        'Describe a design: replace every page with the given pages of text, shape, image and line elements (fields as in design_apply addElement: guide elements). The result must pass the template validator or nothing changes. One undo step.',
+        'Create a free-form design or restart when the user says the overall direction is wrong; never for local edits. Replaces every page with text, shape, image and line elements (fields: guide elements, addElement). Must pass the template validator or nothing changes. One undo step.',
         {
           type: 'object',
           properties: { document: GENERATED_DESIGN_SCHEMA },
@@ -88,7 +91,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Restyle the design: change design items (each to an option id; design_read shows the recorded ones, and an unknown option is rejected with that item’s options), map its colors onto a palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and optionally set one self-hosted font family on every text. One undo step.',
+        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and a self-hosted font family for all text. One undo step.',
         {
           type: 'object',
           properties: {
@@ -165,12 +168,30 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_content',
-        'Write the whole document as content by role, never layout: one entry per page (an outline first; a deck: title slide, sections, content, stats, team, closing; a website: home, services, pricing, contact pages; an app: its screens; a design: usually one page), each with its role and its title, subtitle, body, bullets, cta, stats, items, people and so on. GladOffice lays the pages out with template (an id from template_search, of the document’s kind), else the open document’s design when it has one, else a template it picks for topic. Replaces every page; one undo step.',
+        'Write new content or restart when the user says the overall direction is wrong; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text (title, body, bullets, cta, stats, items, people), never layout or filler. Uses template (a same-kind id from template_search), else the open design, else a template picked for topic. Replaces every page; one undo step.',
         WRITE_CONTENT_INPUT,
       ),
       effect: 'edit',
     },
   ]
-  cache = { common, slides, templates }
+  const styles: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'style_prompt',
+        'Read a visual style reference in the interface language before designing in that style. style is a style id (for example woodcut or bauhaus); kind optionally tailors the composition advice. Returns Markdown, without changing the document.',
+        {
+          type: 'object',
+          properties: {
+            style: { type: 'string', description: 'the style id' },
+            kind: { type: 'string', enum: [...STYLE_PROMPT_KINDS] },
+          },
+          required: ['style'],
+          additionalProperties: false,
+        },
+      ),
+      effect: 'read',
+    },
+  ]
+  cache = { common, slides, templates, styles }
   return cache
 }

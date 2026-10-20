@@ -1,5 +1,5 @@
 ---
-name: "Delftware"
+name: "Poto-Poto school"
 description: "Design profile from the byeskills visual taste test"
 colors:
   primary: "#009E56"
@@ -10,16 +10,16 @@ colors:
   text-secondary: "#58668E"
 typography:
   display:
-    fontFamily: "Alegreya Sans, sans-serif"
-    fontSize: "67.3px"
+    fontFamily: "Gloock, serif"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "16px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,11 +37,11 @@ components:
     padding: "16px"
 ---
 
-# Design System: Delftware
+# Design System: Poto-Poto school
 
 ## Overview
 
-**Creative North Star: "Delftware"**
+**Creative North Star: "Poto-Poto school"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -54,31 +54,31 @@ This design system was chosen by the user with the byeskills visual taste test. 
 
 ## Typography
 
-**Display Font:** Alegreya Sans
-**Body Font:** Source Sans 3
+**Display Font:** Gloock
+**Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 

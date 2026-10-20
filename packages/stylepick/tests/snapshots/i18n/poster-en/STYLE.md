@@ -2,38 +2,37 @@
 
 ## Direction
 
-Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold.
+Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Exaggerated** (+1.67): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
-- **Bold** (+1.58): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
-- **Artificial** (+1.42): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Futuristic** (+1.42): Clean, cool or luminous light: glowing edges, glass, light sources inside objects. Use cool neutrals with one luminous accent, and let light come from objects and edges rather than from above. Precise geometry, sleek forms and generous space. Interfaces and structures look engineered. Motion can be precise and fast, with exact easing, and interfaces show clear states.
-- **Dark** (-1.08): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
-- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+- **Nostalgic** (-1.92): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Restrained** (-1.5): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Natural** (-1.42): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Esports
+### Song court painting
 
-**How it works.** Use black and graphite grounds with white type and the two team colours, one of them bright enough to read as neon. Set headings in a heavy condensed sans, uppercase and tightly spaced; scores and stats in tabular figures. Build layouts on sharp diagonals and cut corners. Imagery is arena light, stage haze and players' hands on gear. Glow is allowed on accents and live states only.
+**How it works.** Work on a small round fan or square leaf of silk aged to warm brown. Place the subject in one corner or along one diagonal: a bird on a branch, a single flowering stem, a cliff and pine. Outline in fine, even ink, then build mineral colour in thin layers, keeping feathers and petals exact. Fill the remaining half or more with plain misty silk. Edges of the leaf can be slightly worn.
 
-**As an accent.** Borrow only one cut-corner diagonal shape in a team colour.
+**As an accent.** Borrow only the round fan format with the subject held in one corner.
 
-**Avoid.** Cyan neon on black by default, lightning bolts, flaming logos, chrome text, every element slanted at once.
+**Avoid.** Seals and inscriptions, crowded full compositions, bright modern colour, Western shading, white paper.
 
 Image prompt template (replace {subject}):
 
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
 
-### Accent style: Synthwave
+### Accent style: Arts and Crafts
 
-Borrow only this from the accent style: Borrow only a neon horizon line or a striped sun shape.
+Borrow only this from the accent style: Borrow only a band of twining leaves in muted green and indigo.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -41,69 +40,67 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F9F3F7` | `oklch(0.97 0.008 337)` | 60% |
-| Panel | `#EDE5EB` | `oklch(0.93 0.012 334)` | 20% |
-| Text | `#21171E` | `oklch(0.22 0.02 338)` | — |
-| Secondary text | `#70656C` | `oklch(0.519 0.017 339)` | — |
-| Accent | `#E350CA` | `oklch(0.67 0.224 335)` | 10% |
-| Second accent | `#389A95` | `oklch(0.628 0.09 190)` | 5% |
+| Ground | `#F3ECE6` | `oklch(0.947 0.011 63)` | 60% |
+| Panel | `#D7C1AF` | `oklch(0.825 0.035 62)` | 20% |
+| Text | `#24170F` | `oklch(0.219 0.026 53)` | — |
+| Secondary text | `#70635B` | `oklch(0.51 0.021 54)` | — |
+| Accent | `#6B3E26` | `oklch(0.413 0.073 48)` | 10% |
+| Second accent | `#B97B3A` | `oklch(0.635 0.112 64)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#181224` | `oklch(0.199 0.036 298)` | 60% |
-| Panel | `#281E39` | `oklch(0.261 0.051 300)` | 20% |
-| Text | `#F3EBF5` | `oklch(0.949 0.016 319)` | — |
-| Secondary text | `#878189` | `oklch(0.611 0.014 318)` | — |
-| Accent | `#FF6BE5` | `oklch(0.75 0.224 335)` | 10% |
-| Second accent | `#83E1DB` | `oklch(0.85 0.09 190)` | 5% |
+| Ground | `#1B110C` | `oklch(0.189 0.02 48)` | 60% |
+| Panel | `#2A1F19` | `oklch(0.251 0.02 50)` | 20% |
+| Text | `#F4E8E3` | `oklch(0.939 0.015 44)` | — |
+| Secondary text | `#877F7B` | `oklch(0.602 0.011 49)` | — |
+| Accent | `#BE8B71` | `oklch(0.68 0.073 48)` | 10% |
+| Second accent | `#C88948` | `oklch(0.681 0.112 65)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.91 | 15.65 |
-| ink / panel | 14.10 | 13.49 |
-| ink2 / ground | 5.09 | 4.81 |
-| accent / ground | 3.06 | 7.37 |
-| accent2 / ground | 3.08 | 11.95 |
-
-**Finish: Fluorescent.** Use one or two fluorescent colours for accents, illustrations and key shapes, ideally on dark grounds or with overprinting. Keep body text in a calm colour. On light grounds, use fluorescent colour only for shapes and illustration, never for small text.
+| ink / ground | 14.90 | 15.46 |
+| ink / panel | 10.08 | 13.37 |
+| ink2 / ground | 4.95 | 4.73 |
+| accent / ground | 7.66 | 6.29 |
+| accent2 / ground | 3.01 | 6.30 |
 
 ### Status colours
 
-- Success: `#298032` / `#419547`
-- Warning: `#996600` / `#AC7300`
-- Error: `#B84D49` / `#CD5F5A`
-- Info: `#1B72BC` / `#3284D0`
+- Success: `#22792C` / `#419547`
+- Warning: `#916000` / `#AC7300`
+- Error: `#B24743` / `#C95C57`
+- Info: `#116CB6` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#A0388E` `#FC7756` `#7C6700` `#20C374` `#00768A` `#8B9BFF`
-- Sequential: `#F5E1F0` `#DDBCD4` `#C497B9` `#AB749F` `#925185` `#792E6B` `#5E0052`
-- Diverging: `#790A6A` `#AA4298` `#CD8CBE` `#ECE5EA` `#6DB889` `#00884D` `#00572F`
+- Categorical: `#935839` `#AAA965` `#26795F` `#63B0D1` `#66609A` `#CF8DAF`
+- Sequential: `#FAE2D7` `#E4BEAC` `#CD9B82` `#B67858` `#9E562D` `#813700` `#592300`
+- Diverging: `#6E3616` `#9C6141` `#C29B88` `#EEE6E2` `#81ACBF` `#2B7B9B` `#004F68`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Grotesque sans.** Set headings in Schibsted Grotesk and body text in Hanken Grotesk, with Source Han Sans Heavy for Chinese headings. Large, tight headings in bold weights give it presence; body text stays regular and comfortable. It suits editorial, cultural and confident brands. Avoid: Very wide letterspacing on headings, light weights for display, decorative scripts alongside it.
+**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
 
-- Display: Schibsted Grotesk
-- Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy / Source Han Sans SC
+- Display: Newsreader
+- Body: Literata
+- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Retro display may appear in one supporting role.
+A little of Pixel may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.4):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -111,13 +108,13 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 9/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
+**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -141,12 +138,11 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Bold, punchy lines with energy. Short headlines, big claims only when they are true.
-- Direct and confident. Active verbs, short sentences, no hedging.
-- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
-- Crisp and forward-looking. Concrete claims about what changes; avoid vague hype.
-- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
-- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
+- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 
@@ -238,6 +234,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Three or more identical icon + heading + text cards as the main structure
 - Empty grid cells left to fill a row
 - Gradient text
+- Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
 - Frosted glass as decoration
@@ -248,6 +245,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
+- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:
@@ -260,10 +258,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/cyberpunk--scene.webp` https://byeskills.com/design/stimuli/img/cyberpunk--scene.webp: Cyberpunk (scene)
-- `refs/picturebook-modern--scene.webp` https://byeskills.com/design/stimuli/img/picturebook-modern--scene.webp: Contemporary picture book (scene)
-- `refs/photo-thermal--still.webp` https://byeskills.com/design/stimuli/img/photo-thermal--still.webp: Thermal imaging (still)
-- `refs/prof-travel--still.webp` https://byeskills.com/design/stimuli/img/prof-travel--still.webp: Travel (still)
+- `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: American luminism (scene)
+- `refs/isotype--scene.webp` https://byeskills.com/design/stimuli/img/isotype--scene.webp: Isotype (scene)
+- `refs/ceramic-blue--still.webp` https://byeskills.com/design/stimuli/img/ceramic-blue--still.webp: Blue-and-white porcelain (still)
+- `refs/abomey-applique--still.webp` https://byeskills.com/design/stimuli/img/abomey-applique--still.webp: Abomey appliqué (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

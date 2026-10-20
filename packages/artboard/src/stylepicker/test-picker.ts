@@ -260,6 +260,7 @@ export function testPickerService(overrides: Partial<StylePickerService> = {}): 
     },
     searchDocs: async (locale) => testSearchDocs(locale),
     pictureUrl: (name, options) => `/pictures/${options?.thumb ? 'thumb/' : ''}${name}.webp`,
+    prompt: async (style) => `# ${style}\n`,
     ...overrides,
   }
 }

@@ -18,6 +18,7 @@
   import SizeFilter from './SizeFilter.svelte'
   import { ALL_SIZES, sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle } from './looks'
+  import { promptKindFor } from '../stylepicker/prompt-kind'
   import { docKindFor } from '../utils/pages'
   import type { StyleChoice, StylePickerService } from '../stylepicker/types'
   import type StylePickerView from '../stylepicker/StylePicker.svelte'
@@ -449,6 +450,7 @@
       service={stylePicker}
       locale={locale.current}
       docKind={docKindFor(category ?? '')}
+      promptKind={promptKindFor(category)}
       current={style}
       counts={styleCounts}
       onPick={(choice) => {
