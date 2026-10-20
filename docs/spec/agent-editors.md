@@ -191,7 +191,10 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
     `tableStructure`, `tableMerge`, `setTableStyle`, `addChart` (Insert › Chart's
-    size, the data given), `setChartData`.
+    size, the data given), `setChartData`. Both chart ops take the chart style fields
+    (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
+    [editors.md](editors.md) › Charts › Style fields) within the ranges `.glad` keeps;
+    a value outside them is refused, and `setChartData` removes a field with null.
   - Animations (the Animations pane's edits, `animation/effects.ts`,
     `animation/timeline.ts`): `addAnimation` (after everything on the page; the
     element's first effect plays with the page, later ones on a click; default
@@ -316,6 +319,7 @@ that is not on screen answer `unsupported`. Rendering never changes the document
 - `design surface refuses edits in Slide Master view`
 - `design_apply <op> changes the document and undo run restores it`, one per op
   (`packages/artboard/src/agent/surface-ops.test.ts`)
+- `chart ops set the chart style fields within their ranges and remove them with null`
 - `updateElement writes only checked fields: animations and effects go through their ops`
 - `write_design takes the fields addElement takes, nothing else`
 - `design_read shows what the ops change`

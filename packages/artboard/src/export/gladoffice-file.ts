@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 import {
   CHART_MARKERS,
+  CHART_STYLE_RANGES,
   DECO_KINDS,
   ICON_LIBRARIES,
   ICON_WEIGHTS,
@@ -196,10 +197,10 @@ function sanitizeChart(el: ChartElement) {
       : {}),
     ...(color(c.color) ? { color: color(c.color) } : {}),
     // the style fields (docs/spec/editors.md, Charts › Style fields)
-    ...(inRange(c.lineWidth, 0.5, 24) ? { lineWidth: c.lineWidth } : {}),
-    ...(inRange(c.barRadius, 0, 0.5) ? { barRadius: c.barRadius } : {}),
+    ...(inRange(c.lineWidth, ...CHART_STYLE_RANGES.lineWidth) ? { lineWidth: c.lineWidth } : {}),
+    ...(inRange(c.barRadius, ...CHART_STYLE_RANGES.barRadius) ? { barRadius: c.barRadius } : {}),
     ...(color(c.gridColor) ? { gridColor: color(c.gridColor) } : {}),
-    ...(inRange(c.fontSize, 8, 120) ? { fontSize: c.fontSize } : {}),
+    ...(inRange(c.fontSize, ...CHART_STYLE_RANGES.fontSize) ? { fontSize: c.fontSize } : {}),
     ...(CHART_MARKER_SET.has(c.marker as string)
       ? { marker: c.marker as ChartElement['chart']['marker'] }
       : {}),
