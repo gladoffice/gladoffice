@@ -42,8 +42,15 @@ export interface StyleService {
   ): Promise<StyleApplied>
 }
 
-/** The engine module's functions (`@gladoffice/stylepick/engine`) the service wraps. */
+/**
+ * The engine as the host adapts it (`apps/web/src/stylepick-engine.ts`): the service
+ * and the preview worker call only these. Both may load data, so both may be async.
+ */
 export interface StyleEngine<S extends StyleRecord = StyleRecord> {
-  resolveStyle(id: string, items?: StyleItems): S
-  applyStyle(doc: ArtboardDocument, style: S, options?: StyleApplyOptions): StyleApplied
+  resolveStyle(id: string, items?: StyleItems): S | Promise<S>
+  applyStyle(
+    doc: ArtboardDocument,
+    style: S,
+    options?: StyleApplyOptions,
+  ): StyleApplied | Promise<StyleApplied>
 }

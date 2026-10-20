@@ -2,6 +2,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { resolve, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -27,21 +28,24 @@ const templateContent =
 // (docs/spec/architecture.md, Fonts site)
 const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
 
-/** quality.md (Budgets): stylepick's picker data per locale, gzip */
+/** quality.md (Budgets): stylepick's picker data per language and its entry, gzip */
 export const PICKER_BROWSE_GZIP = 80 * 1024
 export const PICKER_SEARCH_GZIP = 120 * 1024
-const pickerData = /packages\/stylepick\/(?:src|data)\/picker\//
+export const PICKER_GZIP = 20 * 1024
+const pickerModule = /packages\/stylepick\/src\/picker\//
 // stylepick itself, and the picker dialog with the modules only it uses (loaded on demand)
 const stylepickOrPicker =
   /packages\/stylepick\/|packages\/artboard\/src\/stylepicker\/(?:StylePicker|StyleCardView|search|filter|virtual|storage)\b/
-const stylepickStub = /apps\/web\/src\/stylepick-stub\//
+/** quality.md (Budgets): stylepick's engine chunk, gzip */
+export const ENGINE_GZIP = 40 * 1024
+// its data hash is shared with the picker entry, so it may be a chunk of its own
+const engineModule = /packages\/stylepick\/src\/engine\/(?!data-hash\.)/
 const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
 
 /**
- * The style picker's rules (quality.md, Budgets: stylepick picker chunks): each chunk with
- * picker data within its gzip budget (search 120 KB when a picker module's file name says
- * `search`, else browse 80 KB); no stylepick or picker UI in the initial JavaScript or the
- * template catalogue index's chunk; the stand-ins only in a build made with the stub flag.
+ * The style picker's rules (quality.md, Budgets: stylepick picker): the chunk with the picker
+ * entry within 20 KB gzip; no stylepick or picker UI in the initial JavaScript or the
+ * template catalogue index's chunk.
  */
 export function pickerErrors(report) {
   const errors = []
@@ -49,26 +53,75 @@ export function pickerErrors(report) {
   const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
   for (const [chunk, modules] of Object.entries(report.modules)) {
     const ids = modules.map((id) => id.replaceAll('\\', '/'))
-    const picker = ids.filter((id) => pickerData.test(id))
-    if (picker.length) {
-      const search = picker.some((id) => /search[^/]*$/.test(id))
-      const budget = search ? PICKER_SEARCH_GZIP : PICKER_BROWSE_GZIP
-      const size = gzip.get(chunk)
-      if (size !== undefined && size > budget)
-        errors.push(
-          `${chunk} is ${size} bytes gzip, over the picker ${search ? 'search' : 'browse'} budget of ${budget / 1024} KB.`,
-        )
-    }
+    const size = gzip.get(chunk)
+    if (ids.some((id) => pickerModule.test(id)) && size !== undefined && size > PICKER_GZIP)
+      errors.push(
+        `${chunk} (stylepick's picker) is ${size} bytes gzip, over its budget of ${PICKER_GZIP / 1024} KB.`,
+      )
     const styled = ids.find((id) => stylepickOrPicker.test(id))
     if (styled && initial.has(chunk))
       errors.push(`Style picker code entered the initial shell: ${styled}`)
     if (styled && ids.some((id) => catalogueIndex.test(id)))
       errors.push(`Style picker code entered the template catalogue index's chunk: ${styled}`)
-    const stub = ids.find((id) => stylepickStub.test(id))
-    if (stub && !report.stylepickStub)
-      errors.push(`${chunk} has the stylepick stand-in ${stub}; only a stub build may`)
   }
   return errors
+}
+
+/**
+ * The picker's data files (quality.md, Budgets; stylepick.md 7.1), `files` as
+ * `{ path, gzip }` below the template files' `stylepick/` folder: each language's
+ * `browse-<lang>.json` within 80 KB gzip and `search-<lang>.json` within 120 KB; an error
+ * when there are none.
+ */
+export function pickerDataErrors(files) {
+  const errors = []
+  const picker = files.filter(({ path }) =>
+    /(^|\/)picker\/(browse|search)-[\w-]+\.json$/.test(path),
+  )
+  if (!picker.some(({ path }) => /browse-en\.json$/.test(path)))
+    errors.push("Missing stylepick's picker data (picker/browse-en.json)")
+  for (const { path, gzip } of picker) {
+    const search = /search-[\w-]+\.json$/.test(path)
+    const budget = search ? PICKER_SEARCH_GZIP : PICKER_BROWSE_GZIP
+    if (gzip > budget)
+      errors.push(
+        `stylepick/${path} is ${gzip} bytes gzip, over the picker ${search ? 'search' : 'browse'} budget of ${budget / 1024} KB.`,
+      )
+  }
+  return errors
+}
+
+/**
+ * stylepick's engine (quality.md, Budgets: the engine chunk): errors when a worker bundles
+ * its own copy (the preview worker imports the page's chunk, so the second load is a cache
+ * hit), when more than one chunk holds it, or when its chunk is over 40 KB gzip (the entry
+ * is code only; the style data is static files); `sizes` for the build's summary.
+ */
+export function engineChecks(report) {
+  const errors = []
+  const sizes = []
+  const gzip = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
+  const chunks = Object.entries(report.modules).filter(([, modules]) =>
+    modules.some((id) => engineModule.test(id.replaceAll('\\', '/'))),
+  )
+  for (const [chunk] of chunks) {
+    if (chunk.startsWith('worker:')) {
+      errors.push(`${chunk} bundles stylepick's engine; the worker must import the page's chunk`)
+      continue
+    }
+    const size = gzip.get(chunk)
+    if (!size) continue
+    sizes.push(size)
+    if (size.gzip > ENGINE_GZIP)
+      errors.push(
+        `${chunk} (stylepick's engine) is ${(size.gzip / 1024).toFixed(1)} KB gzip, over its budget of ${ENGINE_GZIP / 1024} KB.`,
+      )
+  }
+  if (chunks.filter(([chunk]) => !chunk.startsWith('worker:')).length > 1)
+    errors.push(
+      `stylepick's engine is in ${chunks.length} chunks: ${chunks.map(([c]) => c).join(', ')}`,
+    )
+  return { errors, sizes }
 }
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
@@ -210,6 +263,12 @@ function main() {
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
   const errors = checkModuleGraph(report)
   errors.push(...pickerErrors(report))
+  const engine = engineChecks(report)
+  errors.push(...engine.errors)
+  for (const size of engine.sizes)
+    console.log(
+      `stylepick engine chunk ${size.file}: ${(size.raw / 1024).toFixed(0)} KB, ${(size.gzip / 1024).toFixed(1)} KB gzip, ${(size.brotli / 1024).toFixed(1)} KB Brotli (loaded on demand).`,
+    )
   for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code']) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
@@ -318,6 +377,22 @@ function main() {
   const templateRoot = report.templateSite
     ? resolve(dist, '..', 'dist-tmpl')
     : resolve(dist, 'templates')
+  const pickerFolder = resolve(templateRoot, 'stylepick')
+  const pickerFiles = existsSync(pickerFolder)
+    ? readdirSync(pickerFolder, { recursive: true })
+        .map((path) => String(path).replaceAll('\\', '/'))
+        .filter((path) => /\/picker\/[^/]+\.json$/.test(path))
+        .map((path) => ({
+          path,
+          gzip: gzipSync(readFileSync(resolve(pickerFolder, path)), { level: 9 }).length,
+        }))
+    : []
+  errors.push(...pickerDataErrors(pickerFiles))
+  const largest = (kind) =>
+    Math.max(0, ...pickerFiles.filter((f) => f.path.includes(`/${kind}-`)).map((f) => f.gzip))
+  console.log(
+    `stylepick picker data: ${pickerFiles.length} files, largest browse ${(largest('browse') / 1024).toFixed(1)} KB gzip, largest search ${(largest('search') / 1024).toFixed(1)} KB gzip.`,
+  )
   const summary = JSON.parse(
     readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8'),
   )

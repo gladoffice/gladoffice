@@ -22,6 +22,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/stylepick": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/zip-gate": "*",
     "html2canvas": "1.4.1",

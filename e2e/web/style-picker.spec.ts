@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Style panel, the style picker and the gallery's style bar (docs/spec/editors.md,
-// Style panel and picker). Until stylepick's engine and picker entries are on next they
-// exist only in a build made with GLADOFFICE_STYLEPICK_STUB=1, with stand-ins over the
-// real catalogue; run with GLADOFFICE_TEST_STYLEPICK_STUB=1 against such a build.
+// Style panel and picker), on stylepick's real engine and picker data.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { fallbackFileApis, useTemplate } from './helpers'
-
-test.skip(
-  !process.env.GLADOFFICE_TEST_STYLEPICK_STUB,
-  'Needs a build made with GLADOFFICE_STYLEPICK_STUB=1',
-)
 
 async function designReady(page: Page): Promise<FrameLocator> {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()

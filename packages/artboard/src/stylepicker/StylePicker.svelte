@@ -99,10 +99,10 @@
     }
   })
 
-  const cards = $derived(browse?.listStyles(locale) ?? [])
+  const cards = $derived(browse?.listStyles() ?? [])
   const byId = $derived(new Map(cards.map((c) => [c.id, c])))
-  const tree = $derived(browse?.categoryTree(locale) ?? [])
-  const defs = $derived(browse?.facetDefs(locale))
+  const tree = $derived(browse?.categoryTree() ?? [])
+  const defs = $derived(browse?.facetDefs())
 
   // search: the index is built on the first keystroke, from the locale's search chunk
   let search = $state.raw<((q: string) => string[]) | null>(null)
@@ -252,10 +252,7 @@
     query = ''
     filter = {}
     sessionResult = null
-    // the engine needs the pictures a style has; it gets a neutral colour for each
-    const lookup = (style: string, theme: 'still' | 'scene') =>
-      byId.get(style)?.pictures.includes(`${style}--${theme}`) ? { mainHex: '#808080' } : null
-    const next = browse.startSession(Math.floor(Math.random() * 0x7fffffff), lookup)
+    const next = browse.startSession(Math.floor(Math.random() * 0x7fffffff))
     session = next
     roundNumber = 1
     round = next.done() ? null : next.round()

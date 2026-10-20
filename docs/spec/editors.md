@@ -881,8 +881,9 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     in [pptx-mapping.md](pptx-mapping.md)); `.glad` stays the lossless format. A deck's
     Export dialog starts on PowerPoint. Export writes the slide size and order,
     backgrounds, text boxes with every run's style, pictures with crop, flips and
-    rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
-    (presets, or custom geometry from the shape's path), lines with their arrowheads,
+    rotation (webp re-encoded as PNG; SVG rasterised by the browser, with the SVG itself
+    beside it as `asvg:svgBlip`), library shapes (presets, or custom geometry from the
+    shape's path), lines with their arrowheads,
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
@@ -1457,9 +1458,9 @@ weights, filled and duotone among them), for the stylepick icon item (stylepick.
   outside its list, an `accent` that is not a plain colour and a `viewBox` that is not
   four numbers are dropped.
 - **Exports:** the canvas, thumbnails, PNG, PDF, SVG and HTML draw `src`. PowerPoint
-  gets the picture rasterised to PNG at 2× (pptx-mapping.md, as every SVG picture), so a
-  Phosphor icon and its duotone layer look as they do in the editor; import brings back
-  a picture.
+  gets the picture rasterised to PNG at 2× with the SVG itself as `asvg:svgBlip`
+  (pptx-mapping.md, as every SVG picture), so a Phosphor icon and its duotone layer look
+  as they do in the editor; import brings back a picture of the icon's SVG.
 - **Acceptance:** `a phosphor icon draws filled in its colour with its viewBox`, `the
 duotone layer takes the accent colour or the icon colour at 0.2`, `a lucide icon draws
 as before`, `iconMarkup returns lucide and phosphor geometry for every weight`,
@@ -2324,14 +2325,35 @@ icon geometry) and commits the result as one undo step. The code is in
 
   `resolve` returns the engine's `ResolvedStyle` (which has more fields); the editor
   passes it back to `apply` unchanged. `apps/web` builds the service around a lazy
-  `import('@gladoffice/stylepick/engine')` (`apps/web/src/style-service.ts`): the engine
-  and its data load on the first restyle, never with the editor. Without a service every
+  import of its one engine adapter (`apps/web/src/stylepick-engine.ts`, the only module that
+  knows stylepick's own API; `apps/web/src/style-service.ts`): the engine and its data load
+  on the first restyle, never with the editor. The engine is code only; the style data is
+  static files (stylepick.md 5.8.11) the adapter fetches, each once per engine:
+  - `resolve(id, items)`: `stylePath(id)`, then for each tuned item that differs from the
+    style's own option `optionPath(item, option)`, joined with `composeStyle`; an unknown
+    style or option is an `Error` naming it;
+  - `apply(doc, style, options)`: when the document has a style, the `values` of its colour
+    option (`optionPath('colour', doc.style.items.colour)`) go to the engine as
+    `previousColour`; without a style, or when that file cannot be read, none (the engine
+    then decides light and dark by luminance).
+
+  The files are served beside the template files, in their `stylepick/` folder: the template
+  site's in template-site mode, the build's own `templates/stylepick/` otherwise (both from
+  `filesBase()`, `@gladoffice/templates/pictures`), and `/templates/stylepick/` on dev
+  servers. The web build runs stylepick's `bun tools/engine/build-static.ts` before it bundles
+  the engine (it also writes the engine's `data-hash.ts`) and copies its `dist/static/` there
+  (`apps/web/config/stylepick-data.ts`); they count toward that site's files. The service
+  worker keeps them in its template cache once fetched, like the template JSON. Acceptance
+  (apps/web): `the editors get the real engine through the adapter`, `tuned items come from
+their option files`, `a styled document passes its colour option as the previous colour`. Without a service every
   style command is hidden and the AI's style fields are rejected.
 
 - **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
   Edit Points session ends first (its own undo step). Then, before anything is committed:
   1. `resolve`, then `apply` on the current document;
-  2. the faces of the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
+  2. the `refit` list names texts (text copies among them, fitted like any text) and may
+     name tables whose cells changed font; ids that are not text are skipped. The faces of
+     the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
      its script fallbacks, then `document.fonts.load` for the text they draw);
   3. each `refit` text is fitted again **from its nominal sizes** (`refitText`, keep/fit.ts):
      the cached `fontScale` and `lnSpcReduction` are cleared, then a box that shrinks on
@@ -2372,7 +2394,10 @@ icon geometry) and commits the result as one undo step. The code is in
   under Copy style and Paste style, and the command palette) returns the selected
   elements on the current page, and every element inside a selected group, to the
   document's style. Without `doc.style` ("As designed") there is nothing to return to: the
-  command is disabled (the menu item greys, the palette hides it). Locked elements are
+  command is disabled (the menu item greys, the palette hides it). In a host without the
+  Style panel (no picker service) a document gets a style only from the AI or its file, so the
+  menu item shows only on a styled document (`editor.offersResetToStyle`) and never sits
+  greyed with no way to enable it. Locked elements are
   skipped. A selected element the style does not touch (neither `role` nor `deco`) only
   loses its `custom`. The steps, one undo step in all:
   1. `custom` is removed (every look property, `runs`, and `generated`, `chart`, `rows`,
@@ -2396,14 +2421,28 @@ icon geometry) and commits the result as one undo step. The code is in
   `refit and reicon ids reach the fit and the icon regeneration`, `fonts of the refit
 texts load before the text is measured`, `the pages option reaches the engine and keeps
 the document's style`, `a style ten times and back fits text as one application does`,
+  `refit skips table ids and fits text copies like other texts`,
   `refitting from nominal sizes clears the cached scale when the text fits`, `a growing
 box takes its measured height and a fixed box keeps its own`, `restyling an unchanged
 document makes no undo step`, `an edit during a restyle is kept and the style applied
 to it`, `Slide Master view refuses a restyle`, `reset to style clears custom only for the
 selection and restyles only it`, `reset to style is unavailable without a document style`,
+  `the menu offers reset to style without the Style panel only on a styled document`,
   `restyle_design with a style applies it in one undo step`, `restyle_design with a style
 is rejected without a style service`, `the style service loads the engine once, on first
-use` (apps/web). An end-to-end test waits for the real engine on `next`.
+use`, `the editors get the real engine through the style service` (apps/web). End to
+  end, on the real engine (`e2e/web/restyle.spec.ts`, Chromium): `a style applies to a deck
+and a design in one undo step and redo re-applies it`, `restyling A then B then A saves
+what A alone saves`, `reset to style returns a hand-edited element to the style`,
+  `text that overflows after a restyle is refit`, `a restyled deck exports to PPTX and PDF`.
+- **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
+  `() => import('./stylepick-engine')` in every build, the adapter over
+  `@gladoffice/stylepick/engine`; the engine (code only) is one chunk loaded on the first
+  restyle, never in the initial JavaScript or the template catalogue index's chunk
+  (`tools/check-web-build.mjs`, at most 40 KB gzip). The preview worker bundles no engine:
+  the page loads the adapter, then sends the worker its chunk's URL and the data folder
+  (`{ type: 'engine', url, data }`, the adapter's `import.meta.url`) and the worker imports
+  that same file, an HTTP cache hit.
 
 ### Style panel and picker (stylepick step 5, Design and Slides)
 
@@ -2418,25 +2457,29 @@ storage) and `components/panels/StylePanel.svelte`.
 
   ```ts
   interface StylePickerService {
-    browse(locale: string): Promise<StyleBrowse> // §7.1 browse chunk, that locale plus English
-    searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search chunk
+    browse(locale: string): Promise<StyleBrowse> // §7.1 browse data of that language
+    searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
     previews?(): StylePreviewService // live previews; created on first use
     styles?: StyleService // the gallery's engine (layout fit, Blank with this style)
   }
   ```
 
-  `StyleBrowse` has §7.1's `listStyles`, `categoryTree`, `facetDefs`, `recommend`,
-  `similar`, `optionsFor` and `startSession`, plus an optional `optionName(item, id,
-  locale)` for the Style panel (§7.1 gives option ids only; without it the panel shows the
-  id). A facet region `{ id, name, codes? }` matches a style whose `regions` has its id or
-  one of its codes. `apps/web/src/style-service.ts` builds both services. **Until
-  `@gladoffice/stylepick/engine` and `/picker` are on `next` they are stubs**
-  (`apps/web/src/stylepick-stub/`: the real catalogue, a colour-and-font stand-in engine and
-  a simple a/b session) that only a build with `GLADOFFICE_STYLEPICK_STUB=1` contains;
-  without the flag both services are absent and every part below is hidden: no Style tab,
-  no style bar. Replacing the stubs is one line each in `style-service.ts` (`loadEngine`,
-  `loadPicker`).
+  `StyleBrowse` is §7.1's `browse(file)`, one language: `listStyles()`, `categoryTree()`,
+  `facetDefs()`, `recommend`, `similar`, `optionsFor` (the current option first, for colour
+  then the style's own `from-style:<id>`, then the rest by fit), `optionName(item, id)`
+  ("From the style" for a `from-style:` colour) and `startSession(seed)`. A facet region is
+  a UN M49 sub-region `{ id: '030', name, codes }`; a style matches when one of its
+  `regions` is in `codes`. `apps/web/src/style-service.ts` builds both services over the two
+  adapters, the only modules that know stylepick's API: `stylepick-engine.ts` (Applying a
+  style) and `stylepick-picker.ts`, which reads `browsePath(locale)` and, on the first
+  search, `searchPath(locale)` from the same `stylepick/` data folder as the style files
+  (a language without its own file reads English) and hands them to `browse` and
+  `searchDocs`. The picker entry is code only, a chunk of its own loaded with the Style panel
+  or the style bar (quality.md, Budgets). Every build has both services, so the parts below
+  show in production. Acceptance (apps/web): `the picker reads its language and falls back
+to English`, `every build has the picker service, its data loaded only when asked`; end to
+  end, `e2e/web/style-picker.spec.ts` on the real data.
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without
@@ -2465,8 +2508,9 @@ storage) and `components/panels/StylePanel.svelte`.
     pictures). Each card has a favourite star and **More like this** (`similar(id, 24)`,
     a list with a way back). Only the rows near the viewport are in the DOM (a virtual
     grid of fixed row height, `stylepicker/virtual.ts`);
-  - **Not sure?**: rounds from `startSession(seed, lookup)` (the lookup answers from the
-    cards' pictures), each a choice between two pictures, then `result(12)` as a list;
+  - **Not sure?**: rounds from `startSession(seed)`, each `round()` a choice between two
+    `<style>--still` pictures (and the temperament axis it asks), then `result(12)` as a
+    list;
   - **per viewer** (localStorage, every access in try/catch, so a blocked storage only
     forgets): favourites `gladoffice-style-favourites`, recently used
     `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats), my styles

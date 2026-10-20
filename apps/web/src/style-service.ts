@@ -10,6 +10,7 @@ import type {
   StylePreviewService,
   StyleSearchDoc,
 } from '@gladoffice/artboard/style-picker'
+import { fetchData } from './stylepick-data'
 import { loadEngine, loadPicker } from './stylepick-entries'
 
 /** A style service around an engine module loaded on first use; a failed load is tried again. */
@@ -29,7 +30,7 @@ export function lazyStyleService<S extends StyleRecord>(
   }
 }
 
-/** The picker module: a locale's browse chunk and its search chunk (stylepick.md §7.1). */
+/** The picker module: a locale's browse data and its search data (stylepick.md §7.1). */
 export interface PickerModule {
   browse(locale: string): Promise<StyleBrowse>
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
@@ -66,19 +67,53 @@ export function lazyPickerService(
   }
 }
 
-/** The service for a Design or Slides editor; none until the engine exists. */
-export function styleService(): StyleService | undefined {
-  return loadEngine ? lazyStyleService(loadEngine) : undefined
+/**
+ * Where stylepick's style data is (stylepick.md 5.8.11): the template files' `stylepick/`
+ * folder (the template site, or the build's own `templates/`); dev servers serve it at
+ * `templates/stylepick/` (config/stylepick-data.ts).
+ */
+async function stylepickDataUrl(): Promise<string> {
+  if (!import.meta.env.GLADOFFICE_TEMPLATES_URL)
+    return new URL('templates/stylepick/', document.baseURI).href
+  const { filesBase } = await import('@gladoffice/templates/pictures')
+  return new URL('stylepick/', filesBase()).href
 }
 
-/** Live previews: a worker with the engine (style-preview.worker.ts), made on first use. */
+/** The service for a Design or Slides editor: stylepick's engine, loaded on the first restyle. */
+export function styleService(): StyleService {
+  return lazyStyleService(async () => {
+    const [{ createEngine, fetchData }, data] = await Promise.all([
+      loadEngine(),
+      stylepickDataUrl(),
+    ])
+    return createEngine(fetchData(data))
+  })
+}
+
+/**
+ * Live previews: a worker running the engine (style-preview.worker.ts), made on first use.
+ * The page loads the engine first (the Style panel needs it anyway) and tells the worker
+ * its chunk's URL, so both run the same file and the worker's load is a cache hit.
+ */
 async function previewWorker(): Promise<StylePreviewService> {
-  const { createStylePreviews } = await import('@gladoffice/artboard/style-previews')
+  const [{ createStylePreviews }, { engineUrl }, data] = await Promise.all([
+    import('@gladoffice/artboard/style-previews'),
+    loadEngine(),
+    stylepickDataUrl(),
+  ])
   const worker = new Worker(new URL('./style-preview.worker.ts', import.meta.url), {
     type: 'module',
     name: 'style-previews',
   })
+  worker.postMessage({ type: 'engine', url: engineUrl, data } satisfies EngineMessage)
   return createStylePreviews(worker, () => worker.terminate())
+}
+
+/** the first message the preview worker gets: where the engine and its data are */
+export interface EngineMessage {
+  type: 'engine'
+  url: string
+  data: string
 }
 
 /** a preview service whose worker starts on its first request */
@@ -99,16 +134,19 @@ function lazyPreviews(): StylePreviewService {
 }
 
 /**
- * The picker service for the Style panel and the gallery's style bar; none until the
- * picker data and the engine exist. Pictures are the template library's
+ * The picker service for the Style panel and the gallery's style bar: the picker adapter
+ * and its data, loaded on first use. Pictures are the template library's
  * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
 export async function stylePickerService(
-  styles: StyleService | undefined = styleService(),
-): Promise<StylePickerService | undefined> {
-  if (!loadPicker || !styles) return undefined
+  styles: StyleService = styleService(),
+): Promise<StylePickerService> {
   const { pictureUrl } = await import('@gladoffice/templates/pictures')
-  return lazyPickerService(loadPicker, {
+  const load = async () => {
+    const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
+    return createPicker(fetchData(data))
+  }
+  return lazyPickerService(load, {
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
     styles,

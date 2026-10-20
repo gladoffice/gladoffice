@@ -75,7 +75,8 @@ async function toPptx(doc: ArtboardDocument) {
   return { bytes, skipped: notice.length }
 }
 
-/** PowerPoint before Microsoft 365 cannot show webp, and none shows SVG: both become PNG. */
+/** PowerPoint before Microsoft 365 cannot show webp, nor before 2016 SVG: both become PNG
+ * (pptx-artboard writes an SVG's own markup beside its PNG, as asvg:svgBlip). */
 async function loadPicture(src: string): Promise<Picture> {
   if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
   const { loadDataUrl } = await import('@gladoffice/pptx-artboard')
@@ -149,7 +150,7 @@ async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string
   }
 }
 
-/** PowerPoint cannot embed SVG: draw it as a PNG at twice its size. */
+/** An SVG picture's PNG fallback for PowerPoint, at twice its size. */
 async function rasterizeSvg(src: string) {
   const { canvasAtTwice } = await import('./utils/canvasAtTwice')
   const canvas = await canvasAtTwice(src)

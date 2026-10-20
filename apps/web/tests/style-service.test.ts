@@ -6,7 +6,6 @@ import {
   lazyPickerService,
   lazyStyleService,
   stylePickerService,
-  styleService,
   type PickerModule,
 } from '../src/style-service'
 import type { StyleBrowse } from '@gladoffice/artboard/style-picker'
@@ -40,10 +39,6 @@ describe('the visual-style service', () => {
     expect(applied.refit).toEqual(['t'])
     await service.resolve('c')
     expect(load).toHaveBeenCalledTimes(2)
-  })
-
-  it('there is no service until the engine is on next', () => {
-    expect(styleService()).toBeUndefined()
   })
 
   it('the picker service loads the browse chunk once per locale and search on first use', async () => {
@@ -81,7 +76,13 @@ describe('the visual-style service', () => {
     expect(service.pictureUrl('woodcut--still')).toBe('/woodcut--still.webp')
   })
 
-  it('there is no picker service until the picker and the engine are on next', async () => {
-    expect(await stylePickerService()).toBeUndefined()
+  it('every build has the picker service, its data loaded only when asked', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const service = await stylePickerService()
+    expect(service.browse).toBeTypeOf('function')
+    expect(service.pictureUrl('woodcut--still')).toMatch(/woodcut--still\.webp$/)
+    expect(fetch).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

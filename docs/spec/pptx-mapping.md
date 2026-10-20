@@ -234,6 +234,10 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 
 - **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.glad` is
   self-contained.
+- **SVG pictures:** a blip with the Office 2016 `asvg:svgBlip` extension opens as its SVG,
+  not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
+  SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
+  back the SVG, not the PNG`.
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
@@ -624,6 +628,23 @@ import:
 The templates' images are `.webp`. `addPicture` accepts webp (E/insert.ts:495), but
 PowerPoint before Microsoft 365 cannot show it. So the browser host re-encodes webp to
 PNG, and Node tests keep webp.
+
+Pictures whose `src` is an SVG data URL (ornament pieces, `generated` icons and QR codes,
+equations) go out twice. The host's `loadImage` returns the PNG the browser draws at 2×,
+which `addPicture` writes as `a:blip@r:embed`, the fallback for readers before
+PowerPoint 2016. `addSvgBlip` (src/svg-blip.ts) decodes the SVG from the `src` itself
+(base64 or percent-encoded) and writes it as `ppt/media/imageN.svg` (`Default
+Extension="svg" ContentType="image/svg+xml"` in `[Content_Types].xml`, an image
+relationship from the slide; identical bytes share one part), and the Office 2016
+extension as the blip's last child, after any recolour effect:
+`<a:blip r:embed="rIdPng">…<a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rIdSvg"/></a:ext></a:extLst></a:blip>`.
+PowerPoint 2016 and later draw the SVG. Without a PNG from the host the picture is left
+out and named in the notice, as before; an SVG that does not decode goes out as the PNG
+alone. Import reads such a picture back as its SVG (Pictures, above). Acceptance
+(`packages/pptx-artboard/tests/svg-image.test.ts`): `also carries the SVG itself as
+asvg:svgBlip`, `a generated icon carries its SVG as asvg:svgBlip`, `a recoloured SVG
+picture keeps a:extLst last in its blip`, `export then import gives back the SVG, not
+the PNG`, `a deck with SVG pictures validates`.
 
 Pitfalls the probe hit:
 

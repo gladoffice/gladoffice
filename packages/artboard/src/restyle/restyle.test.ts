@@ -14,7 +14,9 @@ import type {
 } from '../types'
 import { createDocument, createPage, createText } from '../utils/factory'
 import { createIconImage } from '../utils/generated'
-import { restyleDocument, type RestyleDeps } from './restyle'
+import type { StylePickerService } from '../stylepicker/types'
+import { createTable } from '../utils/table'
+import { finishRestyle, restyleDocument, type RestyleDeps } from './restyle'
 import { fakeStyleService, fontWidthMeasurer, type FakeCall } from './test-engine'
 
 const STAR = { markup: '<path d="star"/>', viewBox: '0 0 24 24' }
@@ -135,6 +137,34 @@ describe('refit from nominal sizes', () => {
     expect(JSON.stringify(base)).toBe(input)
     expect(el<TextElement>('shrink', once.doc).fontScale).toBeLessThan(1)
     expect(el<TextElement>('grow', once.doc).height).toBe(100)
+  })
+})
+
+describe('the refit list', () => {
+  it('refit skips table ids and fits text copies like other texts', async () => {
+    // the engine's refit list may name tables (their cells' fonts changed) and text copies
+    const doc = createDocument({ width: 1000, height: 800 })
+    const original = createText({ id: 'o', text: 'Shadowed title', fontFamily: 'Wide Sans' })
+    const copy = createText({
+      ...original,
+      id: 'copy',
+      fontScale: 0.5,
+      lnSpcReduction: 0.1,
+      autoHeight: false,
+      autofit: 'shrink',
+    })
+    const table = { ...createTable({ rows: 1, cols: 1 }), id: 'tbl' }
+    doc.pages[0]!.elements = [original, copy, table]
+    const options = deps()
+    const done = await finishRestyle({ doc, refit: ['tbl', 'copy', 'gone'], reicon: [] }, options)
+    expect(options.loadFonts).toHaveBeenCalledWith([expect.objectContaining({ id: 'copy' })])
+    // fitted again from its nominal size, as any refit text
+    const fresh = { ...copy, fontScale: undefined, lnSpcReduction: undefined }
+    const step = shrinkStep(fresh, copy.height, fontWidthMeasurer)
+    expect(el<TextElement>('copy', done.doc).fontScale).toBe(step?.fontScale)
+    expect(el<TextElement>('copy', done.doc).fontScale).not.toBe(0.5)
+    expect(el('tbl', done.doc)).toBe(table)
+    expect(done.refit).toEqual(['tbl', 'copy', 'gone'])
   })
 })
 
@@ -336,6 +366,23 @@ describe('Reset to style', () => {
     editor.undo()
     expect(editor.doc.style).toBeDefined()
     expect(editor.canResetToStyle).toBe(false)
+  })
+
+  it('the menu offers reset to style without the Style panel only on a styled document', () => {
+    editor.setStylePicker(null)
+    expect(editor.offersResetToStyle).toBe(true)
+    editor.mapDocument((d) => {
+      delete d.style
+    })
+    // no panel and no style: nothing in the editor could enable the item
+    expect(editor.offersResetToStyle).toBe(false)
+    editor.setStylePicker({ pictureUrl: () => '' } as unknown as StylePickerService)
+    // with the panel the item greys instead (canResetToStyle)
+    expect(editor.offersResetToStyle).toBe(true)
+    editor.setStylePicker(null)
+    editor.setStyleService(null)
+    editor.undo()
+    expect(editor.offersResetToStyle).toBe(false)
   })
 
   it('reset to style skips locked elements', async () => {
