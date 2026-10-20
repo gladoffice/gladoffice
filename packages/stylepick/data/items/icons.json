@@ -1,0 +1,168 @@
+[
+ {
+  "id": "line-thin",
+  "name": {
+   "en": "Thin line"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "library": "lucide",
+   "weight": "thin",
+   "role": "text"
+  }
+ },
+ {
+  "id": "line",
+  "name": {
+   "en": "Line"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "library": "lucide",
+   "weight": "regular",
+   "role": "text"
+  }
+ },
+ {
+  "id": "line-bold",
+  "name": {
+   "en": "Bold line"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1
+   }
+  },
+  "values": {
+   "library": "lucide",
+   "weight": "bold",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-thin",
+  "name": {
+   "en": "Hairline"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -2
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "thin",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-light",
+  "name": {
+   "en": "Light"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "boldness": -1
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "light",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-regular",
+  "name": {
+   "en": "Regular"
+  },
+  "suits": {
+   "temperament": {}
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "regular",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-bold",
+  "name": {
+   "en": "Bold"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "bold",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-fill",
+  "name": {
+   "en": "Filled"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "fill",
+   "role": "text"
+  }
+ },
+ {
+  "id": "ph-duotone",
+  "name": {
+   "en": "Duotone"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "duotone",
+   "role": "text",
+   "accentRole": "accent"
+  }
+ },
+ {
+  "id": "ph-fill-accent",
+  "name": {
+   "en": "Filled in colour"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "library": "phosphor",
+   "weight": "fill",
+   "role": "primary"
+  }
+ }
+]

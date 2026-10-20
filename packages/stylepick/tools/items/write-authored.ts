@@ -1021,6 +1021,69 @@ export const LAYOUTS = [
   ),
 ]
 
+// ── Icon style ─────────────────────────────────────────────────────────────────────
+interface IconValues {
+  library: 'lucide' | 'phosphor'
+  weight: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
+  role: ColourRole
+  accentRole?: ColourRole
+}
+const icon = (id: string, en: string, values: IconValues, temperament: Temperament) =>
+  opt<IconValues>(id, en, values, { temperament })
+
+export const ICONS = [
+  icon(
+    'line-thin',
+    'Thin line',
+    { library: 'lucide', weight: 'thin', role: 'text' },
+    { intensity: -2, maturity: -1 },
+  ),
+  icon('line', 'Line', { library: 'lucide', weight: 'regular', role: 'text' }, { nature: 1 }),
+  icon(
+    'line-bold',
+    'Bold line',
+    { library: 'lucide', weight: 'bold', role: 'text' },
+    { boldness: 1 },
+  ),
+  icon(
+    'ph-thin',
+    'Hairline',
+    { library: 'phosphor', weight: 'thin', role: 'text' },
+    { intensity: -2, maturity: -2 },
+  ),
+  icon(
+    'ph-light',
+    'Light',
+    { library: 'phosphor', weight: 'light', role: 'text' },
+    { intensity: -1, boldness: -1 },
+  ),
+  icon('ph-regular', 'Regular', { library: 'phosphor', weight: 'regular', role: 'text' }, {}),
+  icon(
+    'ph-bold',
+    'Bold',
+    { library: 'phosphor', weight: 'bold', role: 'text' },
+    { boldness: 2, maturity: 1 },
+  ),
+  icon(
+    'ph-fill',
+    'Filled',
+    { library: 'phosphor', weight: 'fill', role: 'text' },
+    { boldness: 1, intensity: 1 },
+  ),
+  icon(
+    'ph-duotone',
+    'Duotone',
+    { library: 'phosphor', weight: 'duotone', role: 'text', accentRole: 'accent' },
+    { sweetness: -1, maturity: 1 },
+  ),
+  icon(
+    'ph-fill-accent',
+    'Filled in colour',
+    { library: 'phosphor', weight: 'fill', role: 'primary' },
+    { maturity: 2, intensity: 1 },
+  ),
+]
+
 if (import.meta.main) {
   for (const [item, options] of [
     ['lines', LINES],
@@ -1029,7 +1092,8 @@ if (import.meta.main) {
     ['motion', MOTION],
     ['texture', TEXTURES],
     ['layout', LAYOUTS],
+    ['icons', ICONS],
   ] as const)
     writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
-  console.log('wrote lines, shapes, photos, motion, texture, layout')
+  console.log('wrote lines, shapes, photos, motion, texture, layout, icons')
 }

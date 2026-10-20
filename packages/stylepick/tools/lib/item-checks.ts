@@ -149,6 +149,25 @@ export const checkOrnaments: ValueCheck = (values, err) => {
   }
 }
 
+const WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone']
+export const checkIcons: ValueCheck = (values, err) => {
+  const v = values as {
+    library?: string
+    weight?: string
+    strokeWidth?: number
+    role?: string
+    accentRole?: string
+  }
+  if (v.library !== 'lucide' && v.library !== 'phosphor') err(`unknown library ${v.library}`)
+  if (!WEIGHTS.includes(v.weight ?? '')) err(`unknown weight ${v.weight}`)
+  if (v.strokeWidth !== undefined && v.library !== 'lucide') err('strokeWidth is for Lucide only')
+  if (v.library === 'lucide' && (v.weight === 'fill' || v.weight === 'duotone'))
+    err('Lucide has no filled or duotone icons')
+  if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
+  if (v.accentRole !== undefined && !isRole(v.accentRole))
+    err(`accentRole ${v.accentRole} is not a colour role`)
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
@@ -159,6 +178,7 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   texture: checkTexture,
   layout: checkLayout,
   ornaments: checkOrnaments,
+  icons: checkIcons,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */
