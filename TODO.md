@@ -185,6 +185,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
 - [x] 每种文档一种颜色（2026-10-20，`feat/kind-colours`，你的决定）：设计 `#FF721B`、网页与 App `#E44D26`、幻灯片 `#F4B400`（原红色太接近网页）、代码 `#65AF06`，用于图标方块、标签页图标、主页卡片和编辑器强调色（文件按钮、导出、主要按钮、选中框、焦点框）；AI 按钮改紫 `#7C4DFF`（橙色归设计）。文档、表格、PDF 不变。白字的按钮用同色相更深的一档（设计 `#BF4B04`、网页 `#C4371A`、幻灯片 `#A16207`、代码 `#457A03`），深色主题用更亮的一档配深色字，全部 ≥ 4.5:1；浅色方块（琥珀、橙、绿）上的图标改深色。令牌在 `packages/ui/src/tokens.css`（`--kind-*`），artboard 按文档种类在根元素设 `data-kind` 取各自色阶；网站或 App 的标签页显示网页图标（编辑器经 `onDocKind` 告诉外壳）。规格 `docs/spec/shell.md`「Kind colours」，对比度单元测试 `apps/web/tests/kind-colours.test.ts`。Chromium E2E 已过（见下）。
 
+- [x] 设计面板（2026-10-20，`feat/design-panel`，未合入 next）：按你的决定放弃整套换风格，编辑器里一次只换一项设计：颜色、字体搭配、线条与边框、形状与相框、图标、图表、照片处理、动效（纹理和装饰不再提供）；「布局」就是现有的换布局（打开模板面板，保留内容套用别的模板）。左栏「风格」改为「设计」面板：每项列出选项，当前项在前，每个选项用当前页实时预览，一次 24 个、可「显示更多」；选一项只改这一项，一步撤销；「回到模板的设计」重新套用来源模板、保留内容并清掉设计记录，不知道来源模板时禁用并说明原因；右键「恢复设计」（原「恢复风格」）。文档记录 `design { items, version, photoColour? }` 取代 `style`，打开旧 `.glad` 时自动迁移（去掉纹理、装饰、布局三项），`stylePictures` 丢弃。删掉：编辑器里的风格选择框、整套套用风格、带风格新建文档、收藏风格、「图片跟随风格」和「同时更换图片」；替换图片的推荐改为「推荐」，按图片主题和来源模板的风格排序。AI：`restyle_design` 只收 `items`（选项名错了会回给它该项的可选项），删掉 `search_styles` 和系统提示里的风格说明；`gladoffice guide style <风格id>` 改为打印该风格的说明。接的是 next 上 stylepick 的真实 `applyItems`（含 `current`）。留给画廊那边的：`style-picker.spec.ts` 里画廊那条用例的后半段还在找编辑器的风格面板，会失败；外壳把画廊选的风格传给编辑器的那条线（`Tab.style`、`createTab` 的 `style`、`protocol.ts` 的 `style`）现在没人用了，画廊改成纯筛选时一起删；`packages/templates` 的校验器还查文档的旧 `style`，应改查 `design`。新界面文字 8 条暂用英文占位，等翻译。
+
 ## 需要你决定
 
 - [x] PDF：保存后仍能撤销保存前的文字和图片编辑（2026-10-15）。未签名文件保存时不再重新打开写出的文件，编辑器和它的撤销历史原样保留，只记下保存点；撤销后再保存写出撤销后的内容。已签名文件照旧（增量保存保证原字节不变，文字和图片的撤销历史重新开始），并在丢掉撤销记录时提示用户。页面、表单、批注、装饰和 AI 编辑的撤销本来就能跨保存。决定写在 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」‡；新提示由 Codex Astra 翻译。验证：单元测试 `tests/app/save-undo.test.tsx`，E2E `pdf-acceptance-undo` 新用例（Chromium、Firefox、WebKit）。
@@ -225,6 +227,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）、`restyle`、`style-picker`（换风格现在也换图）Firefox、WebKit；Chromium 10/10 已过。
 - 待跑（2026-10-20，`feat/kind-colours`）：`kind-colours`（新）、`shell`、`shell-basics`、`file-menu`、`code`、`ai-visibility`、`agent-dock`、`design`、`layout`、`narrow-shell-dialogs` 的 Firefox 和 WebKit；Chromium 已过。
 - 待跑（2026-10-20，`fix/picker-feedback`）：`style-picker`（As designed、放大镜灯箱、调过的收藏）Firefox、WebKit；Chromium 已过。
+
+- 待跑（2026-10-20，`feat/design-panel`）：`design-panel`（新）、`style-ai`、`picture-library`、`style-picker`（只剩画廊里的选择框）、`agent-editors` 的 Firefox 和 WebKit；Chromium 已过：`design-panel` 5/5、`style-ai` 1/1、`picture-library` 1/1、`agent-editors` 4/4、`ornament-tiling` 6/6、`style-picker` 放大镜 1/1（画廊那条按预期失败，见上）。原 `restyle` 用例已删，由 `design-panel` 取代。
 
 ## 待做
 

@@ -219,9 +219,9 @@ test('reset design returns a hand-edited element to the design items', async ({
 
   await choose(await designPanel(frame), 'fonts')
   const changed = await saved(page, frame, testInfo)
-  // by hand: another font on the title
+  // by hand: a bold title (the fonts item sets its weight)
   await title.click()
-  await frame.locator('.artboard-root').press('Control+b')
+  await frame.getByRole('button', { name: 'Bold', exact: true }).first().click()
   const edited = await saved(page, frame, testInfo)
   expect((byId(edited, titleId) as TextElement).custom).toBeTruthy()
   for (const close of await page.locator('#notices').getByRole('button').all())
