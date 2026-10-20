@@ -129,6 +129,7 @@ export function isPlainRect(el: ShapeElement): boolean {
     !el.reflection &&
     !el.strokeGradient &&
     !el.strokeCompound &&
+    !(el.strokeKind && el.strokeWidth > 0) &&
     (el.strokeWidth <= 0 || !el.strokeStyle || el.strokeStyle === 'solid') &&
     el.rotation % 180 === 0 &&
     solidFill(el) !== null
@@ -145,7 +146,7 @@ export function solidFill(el: ShapeElement): string | null {
  * horizontal or vertical. Null: capture it as a picture.
  */
 export function plainLineAxis(el: LineElement): 'h' | 'v' | null {
-  if (el.connector || el.strokeStyle !== 'solid') return null
+  if (el.connector || el.strokeStyle !== 'solid' || el.strokeKind || el.strokeCompound) return null
   if (el.startCap !== 'none' || el.endCap !== 'none') return null
   const turn = ((el.rotation % 180) + 180) % 180
   return turn === 0 ? 'h' : turn === 90 ? 'v' : null

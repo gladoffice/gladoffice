@@ -104,7 +104,7 @@ styles in scope and puts the picked name in the search`
 Owner decision, 2026-10-20 (the stylepick plan, step 3): a user picks a visual style for
 any document and can restyle it later. A pure engine (`packages/stylepick`, its own spec)
 rewrites element values by their role or decoration kind. These are the fields it reads
-and writes; the renderers for drawn lines come next.
+and writes; the renderers draw them (editors.md, Drawn and compound lines).
 
 - **Document field `style`** (optional): `{ id, items, version, photoColour? }`, the style
   id, the option id of each of the eleven items (`colour`, `fonts`, `lines`, `shapes`,
@@ -123,9 +123,10 @@ and writes; the renderers for drawn lines come next.
 - **Drawn and compound lines:** shapes and lines take `strokeKind` (`hand-drawn`, `yarn`,
   `stitch`, `chalk`, `woodcut`, `brush`, `crayon`) with `strokeParams` (`wobble`,
   `pressure`, `grain`, `taper`, `segment`, each 0–1); dash patterns stay in
-  `strokeStyle`. Until the renderers draw them, an element with a drawn kind draws its
-  plain stroke. Lines take `strokeCompound` as shapes do (editors.md, Shape outline),
-  and PowerPoint's `cmpd` on a line's `a:ln` exports and imports as it.
+  `strokeStyle`. How each kind looks, what each parameter does and how the exports draw
+  them: editors.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
+  (editors.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
+  imports as it.
 - **Custom properties:** `custom` lists the top-level properties of an element the user
   set by hand (`fill`, `stroke`, `strokeWidth`, `fontFamily`, `color`, `animation`,
   `filters`, `recolor`, `radius`, `shadow`…; `runs` when they formatted part of a text);

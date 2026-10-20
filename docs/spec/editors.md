@@ -1995,6 +1995,89 @@ style replaces the fill, outline and shadow`.
 - **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
 join round-trip through PowerPoint`.
 
+### Drawn and compound lines (stylepick step 3)
+
+The renderers for the fields of template-semantics.md › Visual styles: `strokeKind` with
+`strokeParams` on shapes and lines (connectors included), and `strokeCompound` on lines.
+
+- **Compound lines:** a line or connector with `strokeCompound` draws as a shape's
+  outline does (Shape outline above): the stroke cut into bands by a mask
+  (`compoundBands`), arrowheads and other ends plain.
+- **One geometry module:** `utils/drawn.ts` (pure, no DOM) turns the stroke's path in the
+  element's px (a line's segment between its ends, a connector's route, a shape's outline
+  or its preset's own line, a custom `path` with open curves; curves flattened), the kind,
+  the parameters, the width and the element id into filled pieces painted in the stroke
+  colour, each piece one `<path>` with the nonzero rule. Every renderer uses it: the
+  canvas, the slide rail, thumbnails, PNG, PDF and HTML (all the Svelte renderer), the
+  SVG export and the PowerPoint export, so they look the same. The plain stroke is not
+  drawn then; fill, line ends, shadow and effects are unchanged. A gradient outline draws
+  in `stroke` (its first stop). Without `strokeKind` every renderer writes exactly what it
+  wrote before.
+- **Parameters** (each 0–1; absent `strokeParams`: the kind's defaults below):
+  `wobble` how far the path wanders from where it should run (up to about half the width
+  plus 2 px, in long waves); `pressure` how much the width swells and thins along the
+  line; `grain` the texture: rough edges, breaks, specks of paper showing, and yarn's
+  twist (more grain, tighter twist); `taper` how far brush, woodcut and crayon narrow to
+  their ends (other kinds ignore it); `segment` the stitch length relative to the width,
+  stitch only: `width × (1 + 11 × segment)`, 0 a continuous thread.
+- **Kinds** (defaults as wobble, pressure, grain, taper, segment):
+  - `hand-drawn` (0.5, 0.3, 0, 0, 0): one pen line, round ends, wandering in long waves,
+    the width varying a little; the ends overshoot slightly, and a closed outline does
+    not close exactly: its end runs past its start, a little outside it.
+  - `yarn` (0.3, 0.2, 0.5, 0, 0): a twisted soft strand: slanted plies parted by thin
+    diagonal grooves; grain sets how tight the twist is, wobble makes the plies uneven and
+    the strand wander.
+  - `stitch` (0.2, 0, 0, 0, 0.3): a running stitch: stitches of the segment's length with
+    gaps of about two thirds of it, each a little tilted and fuller in the middle; a closed
+    outline fits a whole number of stitches. Segment 0: one continuous thread.
+  - `chalk` (0.2, 0.3, 0.6, 0, 0): a dry stick: jagged edges, short breaks and specks of
+    paper inside the line, all from grain; blunt ends.
+  - `woodcut` (0.3, 0.6, 0.4, 0.6, 0): carved: straight-cut facets along each edge, chips
+    notched into them (grain), the width stepping with pressure, ends cut to points (taper).
+  - `brush` (0.2, 0.7, 0.2, 0.7, 0): an ink stroke whose width swells and thins with
+    pressure, tapered ends (the end longer than the start), dry-brush streaks in the tail
+    (grain).
+  - `crayon` (0.2, 0.3, 0.6, 0.3, 0): waxy: finely rough edges, small streaks of paper
+    tooth along the line (grain), slightly translucent (85 %), ends narrowed by taper.
+- **Widths:** each kind is drawn for 1–12 px (any width works). Specks, streaks and
+  grooves need room: below 2.5 px a line shows its texture through its edges and breaks
+  only.
+- **Dashes:** `strokeStyle` stays the dash pattern. A drawn line's dashes follow its
+  width: `dashed` dashes of `3w + 4` with gaps of `2w + 3`, `dash-dot` the same dash, a
+  dot and gaps of `1.5w + 2`, `dotted` round dots of diameter `w` every `2w + 3` px. The
+  path wanders as one line and is then cut, each dash drawn in the kind (a brush dash is a
+  tapered dab). A stitch's own stitches replace the pattern; with segment 0 it takes the
+  pattern as its stitches.
+- **Drawn compound lines:** with `strokeCompound` each band the mask would keep is its own
+  drawn line, offset from the centre line, over the same wandering path.
+- **Determinism:** the noise comes from a fixed PRNG (mulberry32) seeded with a hash
+  (FNV-1a) of the element id, never stored; numbers are rounded to 0.01 px. The same
+  document renders byte for byte the same every time; a copy of an element (a new id)
+  draws a little differently.
+- **Cache:** the geometry is cached per element (key: id, path, kind, parameters, width,
+  dash, compound; the last 2000), so the canvas, the rail and the exports compute it once.
+  A page of 200 drawn lines stays interactive.
+- **PowerPoint:** a drawn line exports as a freeform (`a:custGeom`, one `a:path` per piece)
+  filled with the stroke colour (alpha for crayon and opacity), no outline, editable in
+  PowerPoint; its box is the line's box grown evenly to hold the drawing, so it turns about
+  the same centre. A shape with a drawn outline exports as a group of the shape (its fill,
+  no outline) and that freeform. Never a picture: a drawing over 6000 points is simplified
+  (Ramer–Douglas–Peucker, tolerance doubled from 0.25 px) until it fits. Import brings a
+  freeform back as a plain freeform shape (the kind is not recovered). Compound lines keep
+  `cmpd`.
+- **Word pages** (`docx-page.ts`): a drawn shape or line is never a plain rectangle or
+  rule; it goes into the page picture.
+- **Acceptance:** `drawn geometry is the same for the same element id`,
+  `drawn geometry differs between element ids`,
+  `every drawn kind draws lines, rects, ellipses and open paths at 1 to 12 px`,
+  `stitch segment sets the stitch length and 0 draws a continuous thread`,
+  `taper narrows brush ends`, `dashed drawn lines are cut into dashes`,
+  `drawn compound lines draw one stroke per band`, `drawn geometry is cached per element`,
+  `200 drawn lines generate within budget`, `plain strokes render unchanged without
+strokeKind`, `drawn lines and outlines export to SVG as filled pieces`,
+  `compound lines draw as bands`, `a drawn line exports to PowerPoint as a freeform`,
+  `a shape with a drawn outline exports as a group of the shape and its outline`.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`

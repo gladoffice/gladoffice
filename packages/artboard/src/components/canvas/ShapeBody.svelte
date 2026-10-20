@@ -7,6 +7,8 @@
   import { shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
+  import { drawnGeometry, drawnSvg } from '../../utils/drawn'
+  import { scalePath } from '../../utils/pathCommands'
 
   let { el }: { el: ShapeElement } = $props()
 
@@ -48,17 +50,34 @@
           : (el.fill as string),
   )
   const dash = $derived(strokeDash(el))
+  /** a drawn outline (utils/drawn.ts) in the element's px, in place of the plain one */
+  const drawn = $derived(
+    el.strokeKind && el.strokeWidth > 0
+      ? drawnSvg(
+          drawnGeometry({
+            id: el.id,
+            kind: el.strokeKind,
+            params: el.strokeParams,
+            width: el.strokeWidth,
+            d: scalePath(outline, el.width / 100, el.height / 100),
+            dash: el.strokeStyle,
+            compound: el.strokeCompound,
+          }),
+          el.stroke ?? '#000',
+        )
+      : null,
+  )
   /** the outline's paint: its gradient, or its colour */
-  const lineGradient = $derived(el.strokeWidth > 0 ? (el.strokeGradient ?? null) : null)
+  const lineGradient = $derived(el.strokeWidth > 0 && !drawn ? (el.strokeGradient ?? null) : null)
   const strokePaint = $derived(
-    el.strokeWidth > 0
+    el.strokeWidth > 0 && !drawn
       ? lineGradient
         ? `url(#${gradientId}-line)`
         : (el.stroke ?? '#000')
       : 'none',
   )
   /** a compound line: the stroke cut into bands by a mask */
-  const bands = $derived(el.strokeWidth > 0 ? compoundBands(el.strokeCompound) : [])
+  const bands = $derived(el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : [])
 </script>
 
 {#if special && !special.inner}
@@ -251,7 +270,7 @@
       clip-path="url(#{gradientId}-bevel-clip)"
     />
   {/if}
-  {#if geometry.line !== undefined && !bands.length}
+  {#if geometry.line !== undefined && !bands.length && !drawn}
     <path
       d={geometry.line}
       fill="none"
@@ -276,6 +295,15 @@
       mask="url(#{gradientId}-bands)"
       data-compound={el.strokeCompound}
     />
+  {/if}
+  {#if drawn}
+    <!-- the drawing is in px: undo the 0–100 box's stretch -->
+    <g
+      data-drawn={el.strokeKind}
+      transform="scale({100 / Math.max(el.width, 0.01)} {100 / Math.max(el.height, 0.01)})"
+    >
+      {@html drawn}
+    </g>
   {/if}
 </svg>
 {#if special?.inner}

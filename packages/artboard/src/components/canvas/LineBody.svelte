@@ -2,8 +2,12 @@
 <script lang="ts">
   import type { LineCap, LineElement } from '../../types'
   import { connectorSvg, lineCapSvg } from '../../utils/connectors'
+  import { drawnGeometry, drawnSvg } from '../../utils/drawn'
+  import { compoundBands } from '../../utils/outline'
 
   let { el }: { el: LineElement } = $props()
+
+  const uid = $props.id()
 
   const w = $derived(Math.max(el.width, 1))
   const h = $derived(Math.max(el.height, el.strokeWidth + 2))
@@ -20,6 +24,26 @@
           : undefined,
   )
   const inset = (cap: LineCap) => (cap === 'none' ? 0 : capSize * 0.55)
+  /** a drawn line (utils/drawn.ts) in place of the plain one */
+  const drawn = $derived(
+    el.strokeKind && sw > 0 && !el.connector
+      ? drawnSvg(
+          drawnGeometry({
+            id: el.id,
+            kind: el.strokeKind,
+            params: el.strokeParams,
+            width: sw,
+            d: `M${inset(el.startCap)} ${y}L${w - inset(el.endCap)} ${y}`,
+            dash: el.strokeStyle,
+            compound: el.strokeCompound,
+          }),
+          el.stroke,
+        )
+      : null,
+  )
+  /** a compound line: the stroke cut into bands by a mask, as a shape's outline */
+  const bands = $derived(!drawn && sw > 0 ? compoundBands(el.strokeCompound) : [])
+  const linecap = $derived(el.strokeStyle === 'dotted' ? 'round' : 'butt')
 </script>
 
 {#if el.connector}
@@ -31,7 +55,7 @@
     style:overflow="visible"
     data-connector={el.connector.kind}
   >
-    {@html connectorSvg(el, dash)}
+    {@html connectorSvg(el, dash, `${uid}-bands`)}
   </svg>
 {:else}
   <svg
@@ -42,16 +66,44 @@
     style:display="block"
     style:overflow="visible"
   >
-    <line
-      x1={inset(el.startCap)}
-      y1={y}
-      x2={w - inset(el.endCap)}
-      y2={y}
-      stroke={el.stroke}
-      stroke-width={sw}
-      stroke-dasharray={dash}
-      stroke-linecap={el.strokeStyle === 'dotted' ? 'round' : 'butt'}
-    />
+    {#if drawn}
+      {@html drawn}
+    {:else}
+      {#if bands.length}
+        <mask
+          id="{uid}-bands"
+          maskUnits="userSpaceOnUse"
+          x={-sw}
+          y={-sw}
+          width={w + 2 * sw}
+          height={h + 2 * sw}
+        >
+          {#each bands as band, i (i)}
+            <line
+              x1={inset(el.startCap)}
+              y1={y}
+              x2={w - inset(el.endCap)}
+              y2={y}
+              stroke={band.keep ? '#fff' : '#000'}
+              stroke-width={sw * band.width}
+              stroke-linecap={linecap}
+            />
+          {/each}
+        </mask>
+      {/if}
+      <line
+        x1={inset(el.startCap)}
+        y1={y}
+        x2={w - inset(el.endCap)}
+        y2={y}
+        stroke={el.stroke}
+        stroke-width={sw}
+        stroke-dasharray={dash}
+        stroke-linecap={linecap}
+        mask={bands.length ? `url(#${uid}-bands)` : undefined}
+        data-compound={bands.length ? el.strokeCompound : undefined}
+      />
+    {/if}
     <!-- built from the cap kinds and numbers by lineCapSvg, which strips the colour -->
     {@html lineCapSvg(el.startCap, 0, y, -1, capSize, sw, el.stroke) +
       lineCapSvg(el.endCap, w, y, 1, capSize, sw, el.stroke)}
