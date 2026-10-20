@@ -120,9 +120,17 @@ export async function writeSheets(dir, evidence) {
           dir,
         ),
       )
-      await page.goto(pathToFileURL(html).href)
-      await page.waitForFunction(() => [...document.images].every((i) => i.complete))
-      await page.screenshot({ path: join(dir, sheet), type: 'jpeg', quality: 85 })
+      // a busy machine sometimes fails a capture; one more try, then go on to the next sheet
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          await page.goto(pathToFileURL(html).href)
+          await page.waitForFunction(() => [...document.images].every((i) => i.complete))
+          await page.screenshot({ path: join(dir, sheet), type: 'jpeg', quality: 85 })
+          break
+        } catch (err) {
+          console.error(`${join(dir, sheet)} (try ${attempt}): ${err.message}`)
+        }
+      }
       rmSync(html)
     }
   })
