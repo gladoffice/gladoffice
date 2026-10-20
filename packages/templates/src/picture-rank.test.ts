@@ -20,7 +20,8 @@ const entry = (name: string, extra: Partial<PictureEntry> = {}): PictureEntry =>
   thumb: false,
   ...extra,
 })
-const names = (list: (PictureEntry | null)[]) => list.map((e) => e?.name ?? null)
+const names = (list: (PictureEntry | { entry: PictureEntry } | null)[]) =>
+  list.map((e) => (e && 'entry' in e ? e.entry.name : (e?.name ?? null)))
 
 const own = entry('own.webp', { styles: ['art-deco'], subject: 'food/tea' })
 const slot: RankSlot = { width: 600, height: 400, picture: own.name, own }
@@ -105,11 +106,11 @@ describe('ranking pictures for a slot', () => {
 })
 
 describe('choosing pictures for a template', () => {
-  it('a picture is never used twice', () => {
+  it('a picture is reused only when every candidate is taken', () => {
     const pool = [
       entry('w1.webp', { styles: ['woodcut'] }),
       entry('w2.webp', { styles: ['woodcut'] }),
-      entry('w3.webp', { styles: ['woodcut'] }),
+      own,
     ]
     const slots: RankSlot[] = [
       { ...slot, width: 200, height: 133 },
@@ -117,12 +118,31 @@ describe('choosing pictures for a template', () => {
       { ...slot, width: 300, height: 200 },
       { ...slot, width: 300, height: 200 },
     ]
-    const chosen = names(choosePictures(slots, pool, options))
-    const filled = chosen.filter(Boolean)
-    expect(new Set(filled).size).toBe(filled.length)
-    // three of the style for the larger slots; the smallest keeps its own picture
-    expect(chosen[0]).toBeNull()
-    expect(chosen.slice(1).every((n) => n?.startsWith('w'))).toBe(true)
+    const chosen = choosePictures(slots, pool, options)
+    // largest first: the style's two, then the slots' own picture (the last tier)
+    const first = chosen.slice(1).map((c) => c!.entry.name)
+    expect(new Set(first).size).toBe(3)
+    expect(chosen.slice(1).every((c) => !c!.reused)).toBe(true)
+    // the smallest slot comes last: every candidate is taken, so it shows one again
+    expect(chosen[0]!.reused).toBe(true)
+    expect(first).toContain(chosen[0]!.entry.name)
+  })
+
+  it('a full-bleed slot takes the style scene first, then landscapes', () => {
+    const pool = [
+      entry('woodcut--still.webp', { styles: ['woodcut'], subject: 'home/still-life' }),
+      entry('mountains.webp', { styles: ['woodcut'], subject: 'nature/mountains-water' }),
+      entry('woodcut--scene.webp', { styles: ['woodcut'], subject: 'nature/countryside' }),
+      entry('teapot.webp', { styles: ['woodcut'], subject: 'home/still-life' }),
+    ]
+    const bleed = { ...slot, own: { ...own, subject: 'home/still-life' }, fullBleed: true }
+    expect(names(rankPictures(bleed, pool, options)).slice(0, 2)).toEqual([
+      'woodcut--scene.webp',
+      'mountains.webp',
+    ])
+    // an ordinary slot keeps to its own subject
+    const plain = { ...bleed, fullBleed: false }
+    expect(names(rankPictures(plain, pool, options))[0]).not.toBe('woodcut--scene.webp')
   })
 
   it('slots without a library picture keep their own', () => {

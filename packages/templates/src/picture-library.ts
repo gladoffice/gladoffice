@@ -114,6 +114,7 @@ async function prepare(slots: PictureSlot[], style: string, options: PictureOpti
     ...(slot.picture ? { picture: slot.picture } : {}),
     ...(slot.picture && entries.has(slot.picture) ? { own: entries.get(slot.picture)! } : {}),
     ...(slot.text ? { text: slot.text } : {}),
+    ...(slot.fullBleed ? { fullBleed: true } : {}),
   }))
   const rank = {
     style,
@@ -130,7 +131,9 @@ async function prepare(slots: PictureSlot[], style: string, options: PictureOpti
 export const pictureLibrary: PictureLibrary = {
   async choose(slots, style, options) {
     const { entries, rankSlots, rank } = await prepare(slots, style, options)
-    return choosePictures(rankSlots, [...entries.values()], rank).map((e) => e && choice(e))
+    return choosePictures(rankSlots, [...entries.values()], rank).map(
+      (chosen) => chosen && { ...choice(chosen.entry), ...(chosen.reused ? { reused: true } : {}) },
+    )
   },
   async candidates(slot, style, options) {
     const { entries, rankSlots, rank } = await prepare([slot], style, options)

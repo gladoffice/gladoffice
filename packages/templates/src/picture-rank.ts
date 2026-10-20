@@ -35,6 +35,8 @@ export interface RankSlot {
    */
   own?: PictureEntry
   text?: SlotText
+  /** it covers at least 80 % of its page */
+  fullBleed?: boolean
 }
 
 export interface RankOptions {
@@ -69,16 +71,57 @@ export function keptShare(aspect: number, slot: { width: number; height: number 
   return ratio > 1 ? 1 / ratio : ratio
 }
 
-/** The tier of a picture for a slot (1 best … 5), or 0 when it may not fill the slot. */
-export function pictureTier(entry: PictureEntry, slot: RankSlot, options: RankOptions): number {
+/**
+ * Subjects a full-bleed slot takes as its own (editors.md, Pictures for a style): wide
+ * views, nature but flowers, streets and buildings, landmarks, journeys, the outdoors.
+ */
+export const LANDSCAPE_SUBJECTS: ReadonlySet<string> = new Set([
+  'nature/mountains-water',
+  'nature/forest-plants',
+  'nature/sky-weather',
+  'nature/sea-coast',
+  'nature/countryside',
+  'city/street',
+  'city/buildings',
+  'travel/landmarks',
+  'travel/journeys',
+  'sport/outdoors',
+])
+
+/** what ranking a slot needs, computed once per slot */
+interface SlotContext {
+  slot: RankSlot
+  options: RankOptions
+  subject?: string
+  similarSubjects: ReadonlySet<string>
+  similarAt: ReadonlyMap<string, number>
+  scene: string
+}
+
+function slotContext(slot: RankSlot, options: RankOptions): SlotContext {
+  const subject = slot.own?.subject
+  return {
+    slot,
+    options,
+    ...(subject ? { subject } : {}),
+    similarSubjects: new Set(subject ? (options.similarSubjects?.(subject) ?? []) : []),
+    similarAt: new Map((options.similar ?? []).map((id, i) => [id, i])),
+    scene: `${options.style}--scene.webp`,
+  }
+}
+
+/** the tier (1 best … 5) of a picture for a slot, 0 when it may not fill it */
+function tierOf(entry: PictureEntry, c: SlotContext): number {
+  const { slot, options } = c
   if (!pictureFitsSlot(entry, slot)) return 0
   if (slot.own && entry.cutout !== slot.own.cutout) return 0
   const sameStyle = entry.styles.includes(options.style)
-  const similarStyle = entry.styles.some((id) => options.similar?.includes(id))
-  const subject = slot.own?.subject
-  const sameSubject = entry.name === slot.own?.name || (!!subject && entry.subject === subject)
-  const similarSubject =
-    !!subject && !!entry.subject && !!options.similarSubjects?.(subject).includes(entry.subject)
+  const similarStyle = entry.styles.some((id) => c.similarAt.has(id))
+  const sameSubject =
+    entry.name === slot.own?.name ||
+    (!!c.subject && entry.subject === c.subject) ||
+    (!!slot.fullBleed && !!entry.subject && LANDSCAPE_SUBJECTS.has(entry.subject))
+  const similarSubject = !!entry.subject && c.similarSubjects.has(entry.subject)
   if (sameSubject && sameStyle) return 1
   if (sameSubject && similarStyle) return 2
   if (similarSubject && sameStyle) return 3
@@ -86,79 +129,118 @@ export function pictureTier(entry: PictureEntry, slot: RankSlot, options: RankOp
   return 5
 }
 
+/** The tier of a picture for a slot (1 best … 5), or 0 when it may not fill the slot. */
+export function pictureTier(entry: PictureEntry, slot: RankSlot, options: RankOptions): number {
+  return tierOf(entry, slotContext(slot, options))
+}
+
+/** a picture's sort key for a slot (smaller first), or null when it may not fill it */
+function keyOf(
+  entry: PictureEntry,
+  c: SlotContext,
+  exclude?: ReadonlySet<string>,
+): number[] | null {
+  if (exclude?.has(entry.name)) return null
+  const tier = tierOf(entry, c)
+  if (!tier) return null
+  const { slot } = c
+  const kept = keptShare(entry.aspect, slot)
+  const textFits = !slot.text || entry.textSide === slot.text || entry.textSide === 'any'
+  const misfits = (kept >= MIN_KEPT ? 0 : 1) + (textFits ? 0 : 1)
+  // the last tier: the slot's own picture, then its subject, then a similar subject
+  const subjectOrder =
+    tier !== 5
+      ? 0
+      : entry.name === slot.own?.name
+        ? 0
+        : c.subject && entry.subject === c.subject
+          ? 1
+          : entry.subject && c.similarSubjects.has(entry.subject)
+            ? 2
+            : 3
+  let styleOrder = 0
+  if (tier === 2 || tier === 5) {
+    styleOrder = Infinity
+    for (const id of entry.styles)
+      styleOrder = Math.min(styleOrder, c.similarAt.get(id) ?? Infinity)
+  }
+  return [
+    // a full-bleed slot takes the style's own scene first, then, within a tier, landscapes
+    slot.fullBleed && entry.name === c.scene ? 0 : 1,
+    tier,
+    slot.fullBleed && entry.subject && LANDSCAPE_SUBJECTS.has(entry.subject) ? 0 : 1,
+    misfits,
+    subjectOrder,
+    -Math.floor(kept * 10),
+    styleOrder,
+    fnv(`${c.options.seed}\u0000${entry.name}`),
+  ]
+}
+
+function compare(
+  a: { entry: PictureEntry; key: number[] },
+  b: { entry: PictureEntry; key: number[] },
+) {
+  for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i]! - b.key[i]!
+  return a.entry.name < b.entry.name ? -1 : a.entry.name > b.entry.name ? 1 : 0
+}
+
 /**
- * Pictures for a slot, best first (editors.md, Pictures for a style › Ranking): by tier;
- * within a tier the ones whose aspect and text side fit first, then the share a cover crop
- * keeps (in tenths), then for the similar-style tiers the nearest style in `similar` (the
- * last tier first puts the slot's own picture, then its subject, then similar subjects),
- * then a hash of seed and name.
+ * Pictures for a slot, best first (editors.md, Pictures for a style › Ranking): a
+ * full-bleed slot's style scene first, then by tier (a full-bleed slot's landscapes first
+ * within it); within a tier the ones whose aspect
+ * and text side fit first, then the share a cover crop keeps (in tenths), then for the
+ * similar-style tiers the nearest style in `similar` (the last tier first puts the slot's
+ * own picture, then its subject, then similar subjects), then a hash of seed and name.
  */
 export function rankPictures(
   slot: RankSlot,
   entries: Iterable<PictureEntry>,
   options: RankOptions,
 ): PictureEntry[] {
-  const subject = slot.own?.subject
-  const nearest = (entry: PictureEntry) => {
-    let best = Infinity
-    for (const id of entry.styles) {
-      const at = options.similar?.indexOf(id) ?? -1
-      if (at >= 0 && at < best) best = at
-    }
-    return best
-  }
+  const c = slotContext(slot, options)
   const keyed: { entry: PictureEntry; key: number[] }[] = []
   for (const entry of entries) {
-    if (options.exclude?.has(entry.name)) continue
-    const tier = pictureTier(entry, slot, options)
-    if (!tier) continue
-    const kept = keptShare(entry.aspect, slot)
-    const textFits = !slot.text || entry.textSide === slot.text || entry.textSide === 'any'
-    const misfits = (kept >= MIN_KEPT ? 0 : 1) + (textFits ? 0 : 1)
-    // the last tier: the slot's own picture, then its subject, then a similar subject
-    const subjectOrder =
-      tier !== 5
-        ? 0
-        : entry.name === slot.own?.name
-          ? 0
-          : subject && entry.subject === subject
-            ? 1
-            : subject && entry.subject && options.similarSubjects?.(subject).includes(entry.subject)
-              ? 2
-              : 3
-    const styleOrder = tier === 2 || tier === 5 ? nearest(entry) : 0
-    keyed.push({
-      entry,
-      key: [
-        tier,
-        misfits,
-        subjectOrder,
-        -Math.floor(kept * 10),
-        styleOrder,
-        fnv(`${options.seed}\u0000${entry.name}`),
-      ],
-    })
+    const key = keyOf(entry, c, options.exclude)
+    if (key) keyed.push({ entry, key })
   }
-  keyed.sort((a, b) => {
-    for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i]! - b.key[i]!
-    return a.entry.name < b.entry.name ? -1 : a.entry.name > b.entry.name ? 1 : 0
-  })
-  return keyed.map(({ entry }) => entry)
+  return keyed.sort(compare).map(({ entry }) => entry)
+}
+
+/** the first picture `rankPictures` would give, found in one pass */
+function bestPicture(
+  c: SlotContext,
+  entries: readonly PictureEntry[],
+  exclude?: ReadonlySet<string>,
+): PictureEntry | undefined {
+  let best: { entry: PictureEntry; key: number[] } | undefined
+  for (const entry of entries) {
+    const key = keyOf(entry, c, exclude)
+    if (key && (!best || compare({ entry, key }, best) < 0)) best = { entry, key }
+  }
+  return best?.entry
+}
+
+/** A picture chosen for a slot; `reused` when the document shows it already. */
+export interface ChosenPicture {
+  entry: PictureEntry
+  reused: boolean
 }
 
 /**
- * One picture per slot (null: the slot keeps its own), no picture twice: slots without a
- * library picture of their own are kept and their pictures excluded; the others are
- * filled largest first (ties in their order), each taking its best picture not yet used.
+ * One picture per slot (null: the slot keeps its own). Slots without a library picture of
+ * their own are kept and their pictures excluded; the others are filled largest first
+ * (ties in their order), each taking its best picture not yet used, or, when every
+ * candidate is taken, its best one again (`reused`).
  */
 export function choosePictures(
   slots: RankSlot[],
   entries: readonly PictureEntry[],
   options: RankOptions,
-): (PictureEntry | null)[] {
+): (ChosenPicture | null)[] {
   const used = new Set(options.exclude ?? [])
   for (const slot of slots) if (!slot.own && slot.picture) used.add(slot.picture)
-  const out: (PictureEntry | null)[] = slots.map(() => null)
+  const out: (ChosenPicture | null)[] = slots.map(() => null)
   const order = slots
     .map((slot, index) => ({ slot, index }))
     .filter(({ slot }) => !!slot.own)
@@ -166,13 +248,16 @@ export function choosePictures(
       (a, b) => b.slot.width * b.slot.height - a.slot.width * a.slot.height || a.index - b.index,
     )
   for (const { slot, index } of order) {
-    const best = rankPictures(slot, entries, { ...options, exclude: used })[0]
-    if (!best) {
-      used.add(slot.own!.name)
-      continue
+    const c = slotContext(slot, options)
+    let entry = bestPicture(c, entries, used)
+    let reused = false
+    if (!entry) {
+      entry = bestPicture(c, entries)
+      reused = !!entry
     }
-    out[index] = best
-    used.add(best.name)
+    if (!entry) continue
+    out[index] = { entry, reused }
+    used.add(entry.name)
   }
   return out
 }

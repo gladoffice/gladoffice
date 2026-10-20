@@ -1495,5 +1495,6 @@ export default {
   'Start again': 'Začít znovu',
   // English placeholders until the translator's pass
   'For this style': 'For this style',
+  'Also change pictures': 'Also change pictures',
   'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

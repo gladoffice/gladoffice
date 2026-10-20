@@ -282,11 +282,12 @@ function checkStyleFields(errors, el, where, cat) {
     errors.push(`${where}: bad strokeCompound`)
   checkCustom(errors, el.custom, where, cat)
   // a document's image remembers its library picture; a template names it in `src`
-  if (el.picture !== undefined) {
+  for (const key of ['picture', 'pictureOrigin']) {
+    if (el[key] === undefined) continue
     if (cat.noCustom)
-      errors.push(`${where}: picture is a document's record; a template names its picture in src`)
-    else if (typeof el.picture !== 'string')
-      errors.push(`${where}: picture must be a picture's file name`)
+      errors.push(`${where}: ${key} is a document's record; a template names its picture in src`)
+    else if (typeof el[key] !== 'string')
+      errors.push(`${where}: ${key} must be a picture's file name`)
   }
 }
 

@@ -43,6 +43,7 @@ export const en = {
   'The style could not be applied.': 'The style could not be applied.',
   // ── pictures for a style (Replace picture)
   'For this style': 'For this style',
+  'Also change pictures': 'Also change pictures',
   'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
   'Bring to front': 'Bring to front',
   'Bring forward': 'Bring forward',

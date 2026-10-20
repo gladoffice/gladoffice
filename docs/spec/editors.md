@@ -2372,8 +2372,11 @@ their option files`, `a styled document passes its colour option as the previous
   5. one commit: unchanged pages and elements keep their identity (only what the style
      changed redraws), and a restyle that changed nothing makes no undo step.
 
-  All waiting happens before the commit, so the whole restyle (engine, refit, icons) is
-  one history entry and one undo restores the document as it was. If the document
+  6. the template's pictures follow the new style (Pictures for a style, Changing the
+     style): chosen, fetched and copied in.
+
+  All waiting happens before the commit, so the whole restyle (engine, refit, icons,
+  pictures) is one history entry and one undo restores the document as it was. If the document
   changed while the restyle was loading (the user typed), the restyle runs again on the
   new document (at most three times; then nothing is applied). Slide Master view refuses
   a restyle. The selection keeps the elements that still exist.
@@ -2407,7 +2410,7 @@ their option files`, `a styled document passes its colour option as the previous
      (photo colour as the document records it);
   3. only the selected elements (by id, their subtrees whole) are taken from the result;
      every other element, the page's background, transition and texture, the masters and
-     the document's record stay as they were. `refit` and `reicon` are cut to those
+     the document's record stay as they were; pictures never change. `refit` and `reicon` are cut to those
      elements and finished as in Applying.
 
 - **AI:** `restyle_design` takes `style` (a style id) and `items` (item → option id) besides
@@ -2484,7 +2487,8 @@ to English`, `every build has the picker service, its data loaded only when aske
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without
-  `doc.style`. **Change style** opens the picker on the current page. Under it the eleven
+  `doc.style`. **Change style** opens the picker on the current page; under it, with a
+  picture library, the checkbox "Also change pictures" (Pictures for a style). Under it the eleven
   items, each with its option's name; an item the user tuned (its option differs from the
   style's default, `resolve(id)` without items) is marked. **Fine-tune** an item: its
   options from `optionsFor(item, current)`, best fit first, each previewed on the current
@@ -2569,8 +2573,12 @@ without the stub flag` (tools). End to end (Chromium, stub build): `e2e/web/styl
 ### Pictures for a style (stylepick step 6, Design and Slides)
 
 The editors' side of the picture library (stylepick.md §6; the records and the browser index:
-packages/templates/IMAGES.md §12). Pictures are chosen when a document is created with a
-style, and offered when the user replaces a picture; a style applied later never changes one.
+packages/templates/IMAGES.md §12). **Pictures from a template follow the style; the user's
+own never change** (Tom, 2026-10-20): pictures carry most of a style's look (1,048
+templates are mostly one picture on their first page, and 957 of the 1,085 styles have no
+template of their own), so a template's pictures are chosen for the style when a gallery
+card is shown in it, when a document is created in it and whenever the document's style
+changes, and the user can pick others by hand.
 
 - **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
@@ -2579,7 +2587,7 @@ style, and offered when the user replaces a picture; a style applied later never
 
   ```ts
   interface PictureLibrary {
-    /** one choice per slot (null keeps the slot's own picture); no picture twice */
+    /** one choice per slot (null keeps the slot's own picture) */
     choose(
       slots: PictureSlot[],
       style: string,
@@ -2597,91 +2605,131 @@ style, and offered when the user replaces a picture; a style applied later never
   interface PictureSlot {
     width: number
     height: number
-    picture?: string // the library picture the slot shows now (`ImageElement.picture`)
+    picture?: string // the template picture the slot was made with (`pictureOrigin`)
     text?: 'left' | 'right' | 'top' | 'bottom' | 'center' // where the page's text sits on it
-    styles?: string[] // the template's or document's `styles`, to find the slot's record
+    fullBleed?: boolean // it covers at least 80 % of its page
+    styles?: string[] // the template's `styles`, to find the slot's record
   }
   interface PictureOptions {
     seed: string // the template id: the same template ranks the same way
     similar?: (id: string) => string[] // StyleBrowse.similar(id, 24)
     similarSubjects?: (id: string) => string[] // default: the index's (stylepick's similarSubjects)
-    exclude?: string[] // pictures already in the document
+    exclude?: string[] // pictures the document shows that are not being chosen again
   }
   interface PictureChoice {
     name: string
     aspect: number
     textSide: string
     thumb: boolean
+    reused?: boolean // every candidate was taken: shown a second time, cropped differently
   }
   ```
 
   It loads `library/index.json` and the shards of the chosen style, of its 24 most similar
-  styles and of the slot's styles (IMAGES.md §12, Browser index).
+  styles and of the slots' styles (IMAGES.md §12, Browser index).
 
-- **Ranking** (`packages/templates/src/picture-rank.ts`, pure, no DOM). A slot is filled only
-  when its own picture is a library picture found in the loaded shards (logos, baked
-  decoration and pictures the index does not have keep theirs). For each slot, candidates
-  in tiers (stylepick.md §6): 1 same subject and style; 2 same subject, similar style
-  (`similar`); 3 similar subject (`similarSubjects`: the other subjects of the subject's
-  group), same style; 4 same style; 5 the rest.
-  Two pictures have the same subject when both have one and it is the same, and a picture
-  has the same subject as itself (its own slot). Excluded: a picture the document already
-  shows, one `pictureFitsSlot` refuses (`crop-square-tight` in a slot narrower than 1.3:1),
-  and a cut-out for a slot whose picture is not one and the other way round. Within a tier,
-  fitting pictures come first: the aspect fits when cover-cropping it into the slot keeps
-  at least 60 % of it, and the text side fits when the slot has no text on it or the
-  picture's `textSide` is the slot's side or `any`. Then by the share kept, by the position
-  of the picture's nearest style in `similar` (tiers 2 and 5; tier 5 first puts the slot's
-  own picture, then its subject, then similar subjects), and last by an FNV-1a hash of seed and name, so the order is
-  total and the same everywhere.
+- **Ranking** (`packages/templates/src/picture-rank.ts`, pure, no DOM or worker APIs). A slot
+  is filled only when the picture it was made with is a library picture found in the loaded
+  shards (logos, baked decoration and pictures the index does not have keep theirs). For each
+  slot, candidates in tiers (stylepick.md §6): 1 same subject and style; 2 same subject,
+  similar style (`similar`); 3 similar subject (`similarSubjects`: the other subjects of the
+  subject's group), same style; 4 same style; 5 the rest. Two pictures have the same subject
+  when both have one and it is the same, and a picture has the same subject as itself.
+  A **full-bleed** slot (at least 80 % of its page) takes the style's own scene picture
+  (`<style>--scene.webp`) first, and counts landscape-like subjects (nature except flowers,
+  city streets and buildings, landmarks, journeys, the outdoors) as its own subject, first
+  within each tier.
+  Excluded: a picture in `exclude` or already chosen, one `pictureFitsSlot` refuses
+  (`crop-square-tight` in a slot narrower than 1.3:1), and a cut-out for a slot whose
+  picture is not one and the other way round. Within a tier, fitting pictures come first:
+  the aspect fits when cover-cropping it into the slot keeps at least 60 % of it, and the
+  text side fits when the slot has no text on it or the picture's `textSide` is the slot's
+  side or `any`. Then by the share kept, by the position of the picture's nearest style in
+  `similar` (tiers 2 and 5; tier 5 first puts the slot's own picture, then its subject, then
+  similar subjects), and last by an FNV-1a hash of seed and name, so the order is total and
+  the same everywhere. Slots are filled largest first (ties in page order), each taking its
+  best candidate not yet used; **reuse** comes only when a slot has no unused candidate left:
+  then it takes its best candidate again, marked `reused`, and shows it cropped differently
+  (zoomed to 1.25 and moved off centre).
 - **Slots** (`packages/artboard/src/utils/pictureSlots.ts`, pure): every image with the role
-  `picture`, no `deco` and a `picture` name, in page order, its box in page coordinates
-  (groups add their offset). Its `text` is where the text elements painted after it that
-  overlap it by at least 30 % of their own area sit: the centre of their union against the
-  slot's centre, `center` within 15 % of the slot's size, else the larger of the two offsets
-  gives the side. Slots are filled largest first (ties in page order), each taking its best
-  candidate not yet used.
-- **`ImageElement.picture`**: the library picture an image shows, its manifest name.
-  `resolveAssetRefs` sets it with the URL, so a template's pictures keep it after they are
-  copied into the document; choosing a library picture sets it; replacing the picture with a
-  file or an AI edit of `src` removes it; Keeping content carries it with the picture. Saved
-  in `.glad` (a malformed one is dropped on load), never in PPTX or templates (the validator
-  rejects it there).
-- **Filling at creation.** A template opened with a style (the gallery's style bar) is
-  filled before its pictures are copied into the document and before the style is applied:
-  `choose` with the template id as seed and `similar` from the picker's browse data in the
-  UI language; each chosen picture replaces the slot's `src` (its URL) and `picture`, sets
-  `naturalAspect` and a cover crop (zoom 1) centred, or, when the slot has text on a side
-  and the picture is calm there, at 30 % from that side. Nothing to undo. When the library
-  cannot load, the template keeps its pictures and still opens in the style. A blank
-  document has no slots.
-- **Gallery cards** in a style show the same pictures: the card's template is filled the
-  same way (same seed, so the card and the created document match) before it goes to the
-  preview worker. The index shards load once per style; ranking a template takes well under
-  a millisecond per slot.
+  `picture`, no `deco`, a picture and a `pictureOrigin` (a template's), in page order, its box
+  in page coordinates (groups add their offset). Its `text` is where the text elements
+  painted after it that overlap it by at least 30 % of their own area sit: the centre of
+  their union against the slot's centre, `center` within 15 % of the slot's size, else the
+  larger of the two offsets gives the side. A picture the user chose by hand (`custom`
+  holds `picture`) or replaced with their own is not a slot.
+- **Fields.** `ImageElement.picture`: the library picture an image shows, its manifest name.
+  `ImageElement.pictureOrigin`: the template picture its slot was made with; it never
+  changes when pictures follow the style, so the slot's subject and kind stay those of the
+  template. `resolveAssetRefs` sets both with the URL, so a template's pictures keep them
+  after they are copied into the document; replacing the picture with a file or an AI edit
+  of `src` removes both (the picture is the user's own); choosing one in Replace sets
+  `picture` and adds `picture` to `custom` (chosen by hand: it stays); Keeping content
+  carries them with the picture. `ArtboardDocument.stylePictures`: `{ seed, styles?, off? }`,
+  written when a document is made from a template (`seed` its id, `styles` its `styles`);
+  documents without it rank with their own id as the seed. `off: true` is the Style panel's
+  "Also change pictures" turned off. All are saved in `.glad` (malformed ones are dropped on
+  load), never in PPTX or templates (the validator rejects them there).
+- **Gallery cards** in a style: the card's template is filled before it goes to the preview
+  worker, in a pass on the page (the ranking is cheap; the shards load once per style), the
+  same way as the document created from it (same seed), so the card shows what the user
+  gets.
+- **Creating a document in a style.** A template opened with a style (the gallery's style
+  bar) is filled before its pictures are copied into the document and before the style is
+  applied: `choose` with the template id as seed and `similar` from the picker's browse data
+  in the UI language; each chosen picture replaces the slot's `src` (its URL) and `picture`,
+  sets `naturalAspect` and a cover crop (zoom 1) centred, or, when the slot has text on a
+  side and the picture is calm there, at 30 % from that side. Nothing to undo. When the
+  library cannot load, the template keeps its pictures and still opens in the style. A
+  blank document has no slots.
+- **Changing the style** of a document (the Style panel's Change style and Fine-tune, the
+  AI's `restyle_design` with `style` or `items`): when the document's `stylePictures.off` is
+  not set and the editor has a picture library, every slot takes the pictures `choose` gives
+  for the new style, in the same single undo step as the rest of the restyle: the chosen
+  pictures are fetched and copied into the document (data URLs) before the commit, a slot
+  whose choice is its current picture is left as it is, and one undo restores every picture
+  with the rest. `exclude` is the pictures the document shows outside the slots (chosen by
+  hand). A restyle of some pages only (previews, this page only) and Reset to style never
+  change pictures. When the library or a picture cannot load, the pictures stay and the
+  style still applies.
+- **Determinism and the round trip.** The choice depends only on the slots (their
+  `pictureOrigin`, box and text side), the style, the seed and `exclude`; the pictures shown
+  before do not count. So the same document, style and template give the same pictures, the
+  gallery card matches the created document, and A → B → A brings back A's pictures (as
+  long as the slots and the pictures chosen by hand are unchanged); the record that makes
+  this reproducible is `pictureOrigin` on each slot and `stylePictures.seed`.
+- **"Also change pictures"** (Style panel, under Change style; a checkbox, on by default):
+  turning it off sets `stylePictures.off` (one undo step), and restyles then keep the
+  pictures; turning it on clears it. It shows only with a picture library.
 - **Replace picture.** On a styled document (`doc.style`) with a picture library, the image
   toolbar's Replace opens a menu: Upload image, and "For this style": the 12 best
-  `candidates` for the selected image as a slot of the document's style (its `picture`,
-  box and text side; pictures the document shows excluded), as thumbnails (the 600×400
-  thumbnail where the picture has one, else the picture). Choosing one copies the
-  picture into the document (a data URL, as a template's pictures are) and replaces the
-  picture in one undo step (`setImageSource` with its aspect and name); when it cannot be
-  fetched a notice says "Pictures for this style could not be loaded.". Without
-  a style or a library the button opens the file dialog as before.
+  `candidates` for the selected image as a slot of the document's style (its
+  `pictureOrigin` or `picture`, box and text side; pictures the document shows excluded),
+  as thumbnails (the 600×400 thumbnail where the picture has one, else the picture).
+  Choosing one copies the picture into the document (a data URL, as a template's pictures
+  are) and replaces the picture in one undo step (`setImageSource` with its aspect and name,
+  `picture` added to `custom`); when it cannot be fetched a notice says "Pictures for this
+  style could not be loaded.". Without a style or a library the button opens the file
+  dialog as before.
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
-them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
-opened with a style gets pictures ranked for that style` (`packages/artboard/src/utils/
-pictureSlots.test.ts`, `stylepicker/panel.test.ts`), `tiers rank same subject and style first`, `a
-picture is never used twice`, `ranking is deterministic for a seed`, `crop-square-tight
-pictures skip narrow slots`, `cut-outs fill only cut-out slots`, `aspect and text side
-lower a picture within its tier`, `slots without a library picture keep their own`,
-  `loads the shards of a style and fills a slot with a picture of it`
-  (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for the
-document's style`, `a library that cannot load says so`
-  (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). A failed list says
-  "Pictures for this style could not be loaded.". End to end (Chromium,
+them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a reused picture
+is cropped differently`, `hand-chosen and uploaded pictures are not slots`
+  (`packages/artboard/src/utils/pictureSlots.test.ts`), `a template opened with a style gets
+pictures ranked for that style` (`stylepicker/panel.test.ts`), `a restyle changes template
+pictures in the same undo step and keeps the user's own`, `with Also change pictures off a
+restyle keeps the pictures`, `A then B then A brings back A's pictures`, `a restyle of some
+pages or Reset to style keeps the pictures` (`packages/artboard/src/restyle/pictures.test.ts`),
+  `tiers rank same subject and style first`, `a picture is reused only when every candidate is
+taken`, `ranking is deterministic for a seed`, `crop-square-tight pictures skip narrow
+slots`, `cut-outs fill only cut-out slots`, `aspect and text side lower a picture within its
+tier`, `a full-bleed slot takes the style's scene first, then landscapes`, `slots without a
+library picture keep their own`, `loads the shards of a style and fills a slot with a picture
+of it` (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for
+the document's style`, `a library that cannot load says so`
+  (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). End to end (Chromium,
   `e2e/web/picture-library.spec.ts`): `a template created with a style gets pictures of that
-style`, `replace picture offers pictures for the document's style`.
+style`, `replace picture offers pictures for the document's style`, `changing the style
+swaps template pictures, keeps an uploaded one, and one undo restores them`.
 
 ### Shape and picture effects (Slides P3)
 

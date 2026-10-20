@@ -11,7 +11,8 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement & { type: 'image' })
 
 /**
  * Copy of `t` with `asset:<file>` image sources resolved to loadable URLs; each image
- * keeps its picture's name in `picture` (docs/spec/editors.md, Pictures for a style)
+ * keeps its picture's name in `picture` and `pictureOrigin` (docs/spec/editors.md,
+ * Pictures for a style)
  */
 export function resolveAssetRefs<T extends { pages: Page[] }>(
   t: T,
@@ -23,7 +24,10 @@ export function resolveAssetRefs<T extends { pages: Page[] }>(
       if (!el.src.startsWith('asset:')) return
       const name = el.src.slice('asset:'.length)
       el.src = urlFor(name) ?? ''
-      if (el.src) el.picture = name
+      if (el.src) {
+        el.picture = name
+        el.pictureOrigin = name
+      }
     })
   return copy
 }

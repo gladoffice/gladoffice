@@ -38,12 +38,15 @@
     failed = false
     untrack(() => {
       const doc = editor.doc
-      const slot = imageSlot(editor.page, id) ?? { width: img.width, height: img.height }
+      const slot = imageSlot(editor.page, id, doc, doc.stylePictures?.styles) ?? {
+        width: img.width,
+        height: img.height,
+      }
       void (async () => {
         try {
           const browse = await editor.stylePicker?.browse(locale.current).catch(() => undefined)
           const found = await pictures.candidates(slot, style, {
-            seed: doc.id,
+            seed: doc.stylePictures?.seed ?? doc.id,
             exclude: picturesShown(doc),
             n: COUNT,
             ...(browse ? { similar: (s: string) => browse.similar(s, SIMILAR_STYLES) } : {}),

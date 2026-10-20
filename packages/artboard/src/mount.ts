@@ -320,7 +320,15 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
     if (!context.templates) throw new Error('A template id needs a template library')
     // in the reader's language when the template has a translation for it
     const template = await context.templates.load(context.template, context.lang)
-    return docFromTemplate(await inlineTemplateImages(await picturesForStyle(context, template)))
+    const doc = docFromTemplate(
+      await inlineTemplateImages(await picturesForStyle(context, template)),
+    )
+    // the template's pictures follow the style from now on, ranked with its id as the seed
+    doc.stylePictures = {
+      seed: template.id,
+      ...(template.styles?.length ? { styles: [...template.styles] } : {}),
+    }
+    return doc
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -412,6 +420,7 @@ export async function mountEditor(
   }
   editor.setStyleService(context.styles ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
+  editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // compare later saves with the deck as the store holds it, not as the import made it

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GroupElement, ImageElement, Page } from '../types'
 import { createImage, createText } from './factory'
-import { fillPictureSlots, pictureSlots, textOver } from './pictureSlots'
+import { fillPictureSlots, pictureCrop, pictureSlots, textOver } from './pictureSlots'
 
 const picture = (id: string, extra: Partial<ImageElement> = {}) =>
   createImage({
@@ -108,5 +108,32 @@ describe('picture slots', () => {
     expect((doc.pages[0]!.elements[0] as ImageElement).src).toBe('https://img.example/hero.webp')
     const kept = fillPictureSlots(doc, refs, [null], () => 'x')
     expect((kept.pages[0]!.elements[0] as ImageElement).picture).toBe('hero.webp')
+  })
+})
+
+describe('slots that follow the style', () => {
+  it('hand-chosen and uploaded pictures are not slots', () => {
+    const page: Page = {
+      id: 'p',
+      background: '#ffffff',
+      elements: [
+        picture('bleed', { width: 1000, height: 760 }),
+        picture('chosen', { custom: ['picture'] }),
+        picture('upload', { picture: undefined, pictureOrigin: undefined }),
+      ],
+    }
+    const refs = pictureSlots({ pages: [page], width: 1000, height: 800 })
+    expect(refs.map((r) => r.id)).toEqual(['bleed'])
+    // 95 % of the page: full-bleed
+    expect(refs[0]!.slot.fullBleed).toBe(true)
+  })
+
+  it('a reused picture is cropped differently', () => {
+    const frame = { width: 400, height: 400 }
+    const choice = { name: 'a.webp', aspect: 1.5, textSide: 'none', thumb: false }
+    expect(pictureCrop(frame, choice)).toEqual({ cropX: 0.5, cropY: 0.5, cropScale: 1 })
+    const again = pictureCrop(frame, { ...choice, reused: true })
+    expect(again.cropScale).toBe(1.25)
+    expect(again.cropX).not.toBe(0.5)
   })
 })

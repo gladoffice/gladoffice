@@ -65,10 +65,12 @@ export type PictureSlotText = 'left' | 'right' | 'top' | 'bottom' | 'center'
 export interface PictureSlot {
   width: number
   height: number
-  /** the library picture it shows now (`ImageElement.picture`) */
+  /** the template picture the slot was made with (`ImageElement.pictureOrigin`) */
   picture?: string
   /** where the page's text sits on it */
   text?: PictureSlotText
+  /** it covers at least 80 % of its page */
+  fullBleed?: boolean
   /** the template's or document's own styles: where its picture's record is found */
   styles?: string[]
 }
@@ -80,7 +82,7 @@ export interface PictureOptions {
   similar?: (id: string) => string[]
   /** subjects like a subject; by default the picture index's (the subject's group) */
   similarSubjects?: (id: string) => string[]
-  /** pictures the document already shows */
+  /** pictures the document shows that are not being chosen again */
   exclude?: string[]
 }
 
@@ -93,6 +95,8 @@ export interface PictureChoice {
   textSide: string
   /** it has a thumbnail */
   thumb: boolean
+  /** every candidate was taken: shown a second time, cropped differently */
+  reused?: boolean
 }
 
 /** The picture library (docs/spec/editors.md, Pictures for a style). */
