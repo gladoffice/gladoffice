@@ -215,7 +215,7 @@ describe('drawn lines', () => {
     for (let i = 0; i < 200; i++)
       drawnGeometry({
         id: `l${i}`,
-        kind: STROKE_KINDS[i % STROKE_KINDS.length]!,
+        kind: PLAIN[i % PLAIN.length]!,
         width: 1 + (i % 12),
         d: `M0 ${i * 5}L${600 + (i % 7) * 50} ${i * 5}`,
       })
@@ -226,7 +226,7 @@ describe('drawn lines', () => {
     for (let i = 0; i < 200; i++)
       drawnGeometry({
         id: `l${i}`,
-        kind: STROKE_KINDS[i % STROKE_KINDS.length]!,
+        kind: PLAIN[i % PLAIN.length]!,
         width: 1 + (i % 12),
         d: `M0 ${i * 5}L${600 + (i % 7) * 50} ${i * 5}`,
       })

@@ -2199,8 +2199,12 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
   built not to touch: a stitch's shadow, holes and highlights stay inside its own
   stretch; a continuous line's shadow (back stitch, stem stitch, darning, ropes, braid,
   wire, zipper tape) is one silhouette band per run; a cross's shadow is one cross
-  outline; blanket stitch's shadow is one comb outline. A last check drops any piece of
-  a translucent layer that would still overlap an earlier one. No polygon library.
+  outline; where shapes interlock their shadows are separate layers (blanket stitch's
+  edge band and its legs, a chain's edge-on and face-on links, a zipper's tape and
+  teeth), each layer free of overlaps. Bands built at different heights (darning's weft
+  rows, the zipper tape's weave) are apart by construction. A last check drops any piece
+  of a translucent layer that would still overlap an earlier one (in practice a few at
+  tight corners). No polygon library.
 - **Light** comes from the top left of the page and does not turn with the element: the
   shadow falls to the bottom right and highlights face the top left whatever the
   element's rotation and flips (the geometry is computed in the element's own space with

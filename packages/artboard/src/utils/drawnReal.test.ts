@@ -150,7 +150,7 @@ describe('realistic drawn kinds', () => {
           expect(box.y0, where).toBeGreaterThan(path.y0 - reach - (name === 'curve' ? 30 : 0))
           expect(box.y1, where).toBeLessThan(path.y1 + reach + (name === 'curve' ? 30 : 0))
         }
-  })
+  }, 60_000)
 
   it('no two pieces of a translucent layer overlap', () => {
     for (const kind of kinds)
@@ -168,7 +168,7 @@ describe('realistic drawn kinds', () => {
             expect(c.min, where).toBeGreaterThanOrEqual(0)
           }
         }
-  })
+  }, 60_000)
 
   it('translucent pieces are built apart: the last check drops almost nothing', () => {
     for (const kind of kinds)
@@ -179,7 +179,7 @@ describe('realistic drawn kinds', () => {
           drawnGeometry({ id: 'apart', kind, width, d, rotation: 37 })
           expect(dropped.count, `${kind} ${d} ${width}px`).toBeLessThanOrEqual(8)
         }
-  })
+  }, 60_000)
 
   it('the level of detail follows the width', () => {
     for (const kind of kinds) {

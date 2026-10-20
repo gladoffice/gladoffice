@@ -24,6 +24,7 @@ export const SECTION_KINDS: string[]
 /** a visual style's values of packages/artboard/src/types.ts (template-semantics.md, Visual styles) */
 export const DECO_KINDS: string[]
 export const ORNAMENT_KINDS: string[]
+export const LAYERED_STROKE_KINDS: string[]
 export const STROKE_KINDS: string[]
 export const STROKE_PARAMS: string[]
 export const STYLE_ITEMS: string[]
