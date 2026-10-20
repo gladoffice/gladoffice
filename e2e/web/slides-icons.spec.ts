@@ -35,10 +35,7 @@ test('the icon picker inserts a phosphor icon in the chosen weight', async ({ pa
   expect(svg).not.toContain('currentColor')
 
   // the toolbar: another weight regenerates the icon
-  await frame
-    .getByRole('combobox', { name: 'Icon weight', exact: true })
-    .last()
-    .selectOption('bold')
+  await frame.locator('select[data-icon-weight]').selectOption('bold')
   await expect
     .poll(async () => svgOf((await icon.getAttribute('src'))!).includes('opacity="0.2"'))
     .toBe(false)

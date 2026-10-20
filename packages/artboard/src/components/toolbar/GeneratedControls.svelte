@@ -59,6 +59,7 @@
   <select
     value={g.weight ?? 'regular'}
     onchange={(e) => setWeight(e.currentTarget.value as IconWeight)}
+    data-icon-weight
     aria-label={t('Icon weight')}
     title={t('Icon weight')}
     class="h-8 shrink-0 rounded-lg border border-ink-200 bg-surface px-2 text-xs font-semibold text-ink-700 outline-none focus:border-brand-400"
