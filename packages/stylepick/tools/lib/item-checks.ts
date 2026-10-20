@@ -3,7 +3,7 @@
 import { contrast } from '../../src/core/color'
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
-import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import { MASKS, LAYERED_STROKE_KINDS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
 import { LANGS } from '@gladoffice/i18n'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
@@ -42,8 +42,11 @@ export const checkLines: ValueCheck = (values, err) => {
     err(`unknown strokeKind ${v.strokeKind}`)
   for (const [k, n] of Object.entries(v.strokeParams ?? {}))
     if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
-  if ((v.strokeParams?.segment ?? 0) > 0 && v.strokeKind !== 'stitch')
-    err('segment above 0 only for stitch')
+  const repeats =
+    v.strokeKind === 'stitch' ||
+    (LAYERED_STROKE_KINDS as readonly string[]).includes(v.strokeKind ?? '')
+  if ((v.strokeParams?.segment ?? 0) > 0 && !repeats)
+    err('segment above 0 only for stitch and the layered kinds')
   for (const k of ['divider', 'border', 'ornamentLine', 'connector'])
     if (!inRange(v.width?.[k], 0, 20)) err(`width.${k} out of 0–20`)
   if (!isRole(v.role)) err(`role ${String(v.role)} is not a colour role`)

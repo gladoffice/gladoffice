@@ -49,8 +49,15 @@ describe('authored libraries', () => {
         strokeKind: 'chalk',
         strokeParams: { wobble: 2, pressure: 0, grain: 0, taper: 0, segment: 0.5 },
       }),
-    ).toEqual(['strokeParams.wobble out of 0–1', 'segment above 0 only for stitch'])
+    ).toEqual([
+      'strokeParams.wobble out of 0–1',
+      'segment above 0 only for stitch and the layered kinds',
+    ])
     expect(STROKE_KINDS).toContain('stitch')
+    const params = { wobble: 0.1, pressure: 0.3, grain: 0.3, taper: 0.2, segment: 0.3 }
+    expect(messages(checkLines, { ...base, strokeKind: 'darning', strokeParams: params })).toEqual(
+      [],
+    )
   })
 
   test('the shape checker rejects unknown masks, radius out of range and unknown roles', () => {

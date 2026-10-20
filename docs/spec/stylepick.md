@@ -319,7 +319,7 @@ custom?: string[] // top-level properties set by hand ('fill', 'stroke', 'stroke
 // 'fontFamily', 'color', 'animation', 'filter', 'radius', 'shadow'…); 'runs' for text runs
 
 // shapes and lines
-strokeKind?: 'hand-drawn' | 'yarn' | 'stitch' | 'chalk' | 'woodcut' | 'brush' | 'crayon'
+strokeKind?: StrokeKind // the 7 drawn kinds plus the 16 layered kinds (LAYERED_STROKE_KINDS, editors.md › Drawn and compound lines)
 strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number } // 0–1 each
 strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri' // now on lines too
 
