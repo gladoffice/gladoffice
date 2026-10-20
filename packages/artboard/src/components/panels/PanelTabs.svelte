@@ -3,7 +3,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
-  import { TABS } from './tabs'
+  import { shownTabs } from './tabs'
 
   /** Phones: panel switcher along the bottom edge; it scrolls when the tabs do not fit. */
 </script>
@@ -12,7 +12,7 @@
   data-panel-tabs
   class="artboard-scroll flex shrink-0 items-stretch justify-around overflow-x-auto border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
 >
-  {#each TABS as tab (tab.id)}
+  {#each shownTabs() as tab (tab.id)}
     {@const active = editor.activePanel === tab.id}
     <button
       type="button"

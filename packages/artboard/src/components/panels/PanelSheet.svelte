@@ -10,9 +10,15 @@
   const version = $derived(`${editor.doc.id}:${editor.doc.updatedAt}:${editor.pageIndex}`)
   let lastVersion = untrack(() => version)
 
-  // anything the sheet added or applied is shown right away: close on change
+  // anything the sheet added or applied is shown right away: close on change (Layers and
+  // Style stay: their changes show in the sheet, and fine-tuning takes several)
   $effect(() => {
-    if (version !== lastVersion && editor.activePanel && editor.activePanel !== 'layers')
+    if (
+      version !== lastVersion &&
+      editor.activePanel &&
+      editor.activePanel !== 'layers' &&
+      editor.activePanel !== 'style'
+    )
       editor.activePanel = null
     lastVersion = version
   })

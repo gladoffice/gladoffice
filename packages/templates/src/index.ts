@@ -284,4 +284,5 @@ export const templateLibrary: TemplateLibrary = {
   loadNames,
   lexiconLangs: LEXICON_LANGS,
   loadLexicon,
+  loadLayoutFeatures,
 }

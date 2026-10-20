@@ -12,6 +12,7 @@
   import UploadsPanel from './UploadsPanel.svelte'
   import CommentsPanel from './CommentsPanel.svelte'
   import DrawPanel from './DrawPanel.svelte'
+  import StylePanel from './StylePanel.svelte'
   import { TABS } from './tabs'
 
   /** The open panel with its header (the rail's drawer, or the phone's sheet). */
@@ -19,6 +20,7 @@
 
   const PANELS = {
     templates: TemplatesPanel,
+    style: StylePanel,
     elements: ElementsPanel,
     text: TextPanel,
     uploads: UploadsPanel,

@@ -10,6 +10,8 @@
     "./mount": "./src/mount.ts",
     "./model": "./src/model.ts",
     "./style-service": "./src/restyle/service.ts",
+    "./style-previews": "./src/stylepicker/previews.ts",
+    "./style-picker": "./src/stylepicker/index.ts",
     "./gallery": "./src/gallery/index.ts",
     "./template-search": "./src/gallery/template-search.ts",
     "./thumbnail": "./src/thumbnail.ts",

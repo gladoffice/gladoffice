@@ -109,8 +109,11 @@ function codeCjk(token: string): string {
 /** the index's tokens: `tokenize`, with CJK words coded */
 export const indexTokens = (text: string): string[] => tokenize(text).map(codeCjk)
 
+/** whether an index token is a coded CJK word (`indexTokens`) */
+export const isCodedCjk = (term: string): boolean => CJK_CODED_RE.test(term)
+
 /** characters of the word a token stands for */
-const wordLength = (term: string) =>
+export const wordLength = (term: string) =>
   CJK_CODED_RE.test(term) ? term.length / CJK_CODE_LENGTH : term.length
 
 interface SearchExtra {

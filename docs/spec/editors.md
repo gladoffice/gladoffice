@@ -2514,7 +2514,7 @@ temperament`, `the preview worker answers each request with the asked pages in o
   `the Style panel is hidden without a picker service`, `the Style panel shows the current
 style and its eleven items`, `fine-tune applies an option to the current style in one undo
 step`, `choosing a style in the picker applies it to the whole document`, `layout fit
-orders templates closest to the style's layout first`, `a template opened with a style
+orders templates closest to the style layout first`, `a template opened with a style
 starts in that style`, `the picker service loads the browse chunk once per locale and
 search on first use` (apps/web), `picture URLs resolve in dev servers` (templates),
   `picker chunks stay within their gzip budgets` and `stub modules never enter a build
