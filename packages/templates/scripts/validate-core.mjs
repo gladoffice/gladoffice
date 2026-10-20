@@ -77,9 +77,10 @@ export function authorProblem(author) {
 
 /**
  * Validate one parsed template. `fname` is the source filename (e.g.
- * `poster-x.json`) used only for the id==filename check. Returns error strings.
+ * `poster-x.json`) used only for the id==filename check. Returns error strings; notes
+ * that never fail a template (a field its kind ignores) go into `notes` when given.
  */
-export function validateTemplate(t, fname, cat) {
+export function validateTemplate(t, fname, cat, notes = []) {
   const errors = []
   const expectedId = String(fname).replace(/\.json$/, '')
   if (t.id !== expectedId) errors.push(`id "${t.id}" must equal filename "${expectedId}"`)
@@ -141,7 +142,11 @@ export function validateTemplate(t, fname, cat) {
     },
   )
   // Templates must also pass the layout and font-quality checks.
-  errors.push(...pages.errors, ...pages.warnings.map(({ message }) => message))
+  errors.push(
+    ...pages.errors,
+    ...pages.warnings.filter((w) => w.code !== 'ignored').map(({ message }) => message),
+  )
+  notes.push(...pages.warnings.filter((w) => w.code === 'ignored').map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
