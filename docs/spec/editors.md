@@ -2405,6 +2405,121 @@ selection and restyles only it`, `reset to style is unavailable without a docume
 is rejected without a style service`, `the style service loads the engine once, on first
 use` (apps/web). An end-to-end test waits for the real engine on `next`.
 
+### Style panel and picker (stylepick step 5, Design and Slides)
+
+The user's side of stylepick.md §7: a Style panel in the editors, one picker shared by the
+editors and the template gallery, live previews styled in a worker, and the gallery's
+style bar. The code is in `packages/artboard/src/stylepicker/` (picker, previews, search,
+storage) and `components/panels/StylePanel.svelte`.
+
+- **Services.** Artboard never imports stylepick. Besides the `StyleService` (Applying a
+  style), the host passes a `StylePickerService` (`ArtboardEditorContext.stylePicker`, and
+  the gallery's `stylePicker` prop), typed after stylepick.md §7.1:
+
+  ```ts
+  interface StylePickerService {
+    browse(locale: string): Promise<StyleBrowse> // §7.1 browse chunk, that locale plus English
+    searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search chunk
+    pictureUrl(name: string, options?: { thumb?: boolean }): string
+    previews?(): StylePreviewService // live previews; created on first use
+    styles?: StyleService // the gallery's engine (layout fit, Blank with this style)
+  }
+  ```
+
+  `StyleBrowse` has §7.1's `listStyles`, `categoryTree`, `facetDefs`, `recommend`,
+  `similar`, `optionsFor` and `startSession`, plus an optional `optionName(item, id,
+  locale)` for the Style panel (§7.1 gives option ids only; without it the panel shows the
+  id). A facet region `{ id, name, codes? }` matches a style whose `regions` has its id or
+  one of its codes. `apps/web/src/style-service.ts` builds both services. **Until
+  `@gladoffice/stylepick/engine` and `/picker` are on `next` they are stubs**
+  (`apps/web/src/stylepick-stub/`: the real catalogue, a colour-and-font stand-in engine and
+  a simple a/b session) that only a build with `GLADOFFICE_STYLEPICK_STUB=1` contains;
+  without the flag both services are absent and every part below is hidden: no Style tab,
+  no style bar. Replacing the stubs is one line each in `style-service.ts` (`loadEngine`,
+  `loadPicker`).
+- **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
+  editor has both services. It shows the document's style: its name, its still and scene
+  pictures (and the person picture where there is one), or "As designed" without
+  `doc.style`. **Change style** opens the picker on the current page. Under it the eleven
+  items, each with its option's name; an item the user tuned (its option differs from the
+  style's default, `resolve(id)` without items) is marked. **Fine-tune** an item: its
+  options from `optionsFor(item, current)`, best fit first, each previewed on the current
+  page; choosing one runs `editor.applyStyle(id, { ...doc.style.items, [item]: option })`,
+  one undo step. **Save as my style** (when an item is tuned) stores the style id and its
+  tuned items under the viewer's styles. Without `doc.style` only Change style shows.
+  Reset to style stays a command (Applying a style).
+- **Picker** (`StylePicker.svelte`, loaded on demand: a chunk of its own, never in the
+  editor's or gallery's first load). A dialog (full screen on phones) with:
+  - **lists** as tabs: Recommended (`recommend({ docKind, current, n: 18 })`), All styles,
+    Favourites, Recently used, My styles; a category or facet filter shows All styles;
+  - **search** over `searchDocs(locale)`, fetched and indexed on the first keystroke with
+    the template search's tokenizer (`indexTokens`: CJK unigrams and bigrams, Thai and
+    other unspaced scripts by `Intl.Segmenter`, diacritics folded), prefix and fuzzy
+    matching as the template search; results keep the facet filters;
+  - **category tree** (two levels) and **facets**: era, region, use, complexity (at most
+    1–5), and the eight temperament axes as sliders −2…2, where 0 is no filter and ±n keeps
+    the styles at least n towards that pole;
+  - **cards**: the localized name, the still and scene thumbnails, and the person thumbnail
+    where there is one. Every style picture is drawn whole at 3:2 (`object-fit: contain`
+    in a 3:2 box): a person picture is never cropped to a square (IMAGES.md, Style
+    pictures). Each card has a favourite star and **More like this** (`similar(id, 24)`,
+    a list with a way back). Only the rows near the viewport are in the DOM (a virtual
+    grid of fixed row height, `stylepicker/virtual.ts`);
+  - **Not sure?**: rounds from `startSession(seed, lookup)` (the lookup answers from the
+    cards' pictures), each a choice between two pictures, then `result(12)` as a list;
+  - **per viewer** (localStorage, every access in try/catch, so a blocked storage only
+    forgets): favourites `gladoffice-style-favourites`, recently used
+    `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats), my styles
+    `gladoffice-style-mine` (`{ key, name, id, items }`).
+  In the editors every card shows the user's **current page** in that style (Live
+  previews); hovering a card shows it larger. Choosing applies the style to the whole
+  document (`editor.applyStyle(id, items)`, one undo step) and records it as recently used.
+- **Live previews** (`stylepicker/previews.ts`). A worker (`apps/web/src/style-preview.worker.ts`)
+  holds the engine; `@gladoffice/artboard/style-previews` is its DOM-free protocol:
+  `{ type: 'doc', doc, value }` sends a document once (the client keeps the last 32 and
+  tells the worker to `drop` older ones), `{ type: 'apply', id, doc, style, pages }` asks
+  for those pages in a style (`resolveStyle`, then `applyStyle` with `pages`, which skips
+  masters), answered by `{ type: 'applied', id, pages }` or `{ type: 'failed', id, message }`,
+  one at a time in the order asked; `{ type: 'cancel', id }` drops a request not yet
+  started (a card scrolled away). The client caches answers by document, style and pages.
+  Previews are drawn small with the canvas renderer (`PageThumbnail`), their fonts
+  requested as the gallery's cards request theirs; no text is refitted.
+- **Gallery style bar.** Above the cards: "Style: As designed" by default; it opens the
+  picker (no current page: cards show pictures). With a style chosen, every card in view
+  renders its first page in that style (the same worker), and while no search is typed
+  the templates are ordered by layout fit: `layoutFit(features, layout)` compares the
+  template's layout features (`loadLayoutFeatures(category)`, template-semantics.md) with
+  the style's layout option (`values.layout` of `styles.resolve(id, items)`): density and
+  grid regularity as percentiles within the templates shown (sparse ⅙, medium ½, dense ⅚;
+  free ⅙, loose ½, strict ⅚), white space and picture share as they are, alignment 0 when
+  equal, ½ when either is mixed, else 1; the score is 1 minus the mean distance (grid
+  weighs half), ties keep the gallery's order. Without features or engine the order stays.
+  "Blank with this style" creates an empty document of the gallery's kind (a deck for
+  Presentation, a website for Website, else a design) carrying the style; choosing a
+  template with a style chosen creates it with the style applied. The shell passes the
+  choice to the editor (`style: { id, items? }` beside `template` or `blank`), and the
+  editor applies it before showing the document (`restyleDocument`, no undo step; when it
+  fails the document opens as designed with a notice). The template preview dialog still
+  shows the template as designed (follow-up).
+- **Bundles.** Nothing in the initial JavaScript, the gallery chunk or the template
+  catalogue index: the picker, the panel's fine-tune list and stylepick's data load on
+  demand (quality.md, Budgets: stylepick picker chunks).
+- **Acceptance:** `style search finds styles by name and keyword in any language`,
+  `style search matches CJK names by part of a word`, `favourites, recent and my styles
+survive a storage that throws`, `recently used keeps the last 24, newest first, without
+repeats`, `facet filters keep styles of the category, era, region, use, complexity and
+temperament`, `the preview worker answers each request with the asked pages in order`,
+  `a cancelled preview request is never applied`, `a document is sent to the worker once`,
+  `only the rows near the viewport render`, `person pictures are never square-cropped`,
+  `the Style panel is hidden without a picker service`, `the Style panel shows the current
+style and its eleven items`, `fine-tune applies an option to the current style in one undo
+step`, `choosing a style in the picker applies it to the whole document`, `layout fit
+orders templates closest to the style's layout first`, `a template opened with a style
+starts in that style`, `the picker service loads the browse chunk once per locale and
+search on first use` (apps/web), `picture URLs resolve in dev servers` (templates),
+  `picker chunks stay within their gzip budgets` and `stub modules never enter a build
+without the stub flag` (tools). End to end (Chromium, stub build): `e2e/web/style-picker.spec.ts`.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
