@@ -66,7 +66,14 @@ describe('ornament library', () => {
 
   test('geometric sets are deterministic and have at least two kinds each', () => {
     expect(GEOMETRIC_SETS).toHaveLength(20)
-    expect(JSON.stringify(GEOMETRIC_SETS)).toBe(JSON.stringify(GEOMETRIC_SETS))
+    // the committed library holds the code sets exactly as the code draws them
+    const committed = new Map(
+      readJson<ItemOption<OrnamentValues>[]>('data/items/ornaments.json').map((o) => [
+        o.id,
+        o.values,
+      ]),
+    )
+    for (const s of GEOMETRIC_SETS) expect(committed.get(s.id), s.id).toEqual(s.values)
     for (const s of GEOMETRIC_SETS)
       expect(Object.keys(s.values.pieces).length, s.id).toBeGreaterThanOrEqual(2)
   })

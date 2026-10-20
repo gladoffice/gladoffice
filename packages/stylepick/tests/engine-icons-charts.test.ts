@@ -94,6 +94,19 @@ describe('icons', () => {
     expect(gen(odd).library ?? 'lucide').toBe('lucide')
   })
 
+  it('read names as the editor stores them: PascalCase, aliases, spaces', () => {
+    const toPhosphor = withIcons({ library: 'phosphor', weight: 'regular', role: 'text' })
+    for (const [stored, expected] of [
+      ['ShoppingBag', 'shopping-bag'],
+      ['Search', 'magnifying-glass'],
+      ['shopping bag', 'shopping-bag'],
+    ] as const) {
+      const el = icon(stored)
+      writeIcon(el, ctx(toPhosphor))
+      expect(gen(el)).toMatchObject({ library: 'phosphor', name: expected })
+    }
+  })
+
   it('leave a hand-set icon alone', () => {
     const el = icon('house', undefined, { custom: ['generated'] })
     const before = structuredClone(el)
