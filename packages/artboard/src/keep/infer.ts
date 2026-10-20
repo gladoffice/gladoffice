@@ -5,6 +5,7 @@
 // one to replace once every template carries its own roles.
 import type { ElementRole, PageRole } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
+import { textCopies } from './copies'
 
 export interface Box {
   x: number
@@ -31,6 +32,8 @@ export interface PageRoles {
   ownRole: boolean
   /** in reading order */
   slots: Slot[]
+  /** the page's text copies (shadows, outlines), each to its original; never slots */
+  copies: Map<TextElement, TextElement>
 }
 
 /** the deck being redesigned, or the template that redesigns it */
@@ -109,10 +112,11 @@ function find(
   own: boolean,
   page: Box,
   out: Found[],
+  copies?: ReadonlyMap<CanvasElement, unknown>,
 ) {
   for (const el of els) {
-    // slide-master shapes are the deck's old design
-    if (el.master) continue
+    // slide-master shapes are the deck's old design; a text's copy follows the text
+    if (el.master || copies?.has(el)) continue
     const box = { x: origin.x + el.x, y: origin.y + el.y, width: el.width, height: el.height }
     const at = { el, box, list: els }
     if (own) {
@@ -128,7 +132,7 @@ function find(
         out.push({ ...at, role, items })
       } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
       // a page band or a decorative group may hold elements with roles
-      else if (el.type === 'group') find(el.children, box, side, own, page, out)
+      else if (el.type === 'group') find(el.children, box, side, own, page, out, copies)
       // the user's own text box among the roles (not a number or a sign: decoration)
       else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
         out.push(at)
@@ -166,7 +170,7 @@ function find(
       case 'group': {
         const items = repeatedGroups(el)
         if (items) out.push({ ...at, role: 'collection', items })
-        else find(el.children, box, side, own, page, out)
+        else find(el.children, box, side, own, page, out, copies)
         break
       }
     }
@@ -221,10 +225,17 @@ function otherRoles(found: (Found & { el: TextElement })[]) {
 }
 
 /** the slots of one level (a page, or a collection item) in reading order */
-function slotsOf(els: CanvasElement[], origin: Box, side: Side, page: Box, top: boolean): Slot[] {
+function slotsOf(
+  els: CanvasElement[],
+  origin: Box,
+  side: Side,
+  page: Box,
+  top: boolean,
+  copies?: ReadonlyMap<CanvasElement, unknown>,
+): Slot[] {
   const own = hasOwnRoles(els)
   const found: Found[] = []
-  find(els, origin, side, own, page, found)
+  find(els, origin, side, own, page, found, copies)
   // text without a role: all of it on a page without roles, the user's own on one with them
   textRoles(found, top ? page : origin, top)
   return found
@@ -239,9 +250,10 @@ export function itemSlots(
   origin: { x: number; y: number },
   side: Side,
   page: Box,
+  copies?: ReadonlyMap<CanvasElement, unknown>,
 ) {
   const box = { x: origin.x + item.x, y: origin.y + item.y, width: item.width, height: item.height }
-  return slotsOf(item.children, box, side, page, false)
+  return slotsOf(item.children, box, side, page, false, copies)
 }
 
 const TEXT_SLOT = (s: Slot) => s.el.type === 'text'
@@ -280,10 +292,11 @@ export function pageRoles(
   count: number,
 ): PageRoles {
   const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
-  const slots = slotsOf(page.elements, area, side, area, true)
-  if (page.role) return { role: page.role, ownRole: true, slots }
+  const copies = textCopies(page, size)
+  const slots = slotsOf(page.elements, area, side, area, true, copies)
+  if (page.role) return { role: page.role, ownRole: true, slots, copies }
   // a template's first page is its cover
   const role =
     side === 'template' && index === 0 ? 'title' : inferPageRole(page, slots, index, count)
-  return { role, ownRole: false, slots }
+  return { role, ownRole: false, slots, copies }
 }

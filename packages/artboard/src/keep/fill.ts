@@ -221,6 +221,20 @@ interface Context {
   report: FillReport
   /** an unused text's backing shape (a button) goes with it (designs, websites, apps) */
   backings?: boolean
+  /** the text copies of each original (shadows, outlines) */
+  copies: Map<TextElement, Follower[]>
+  /** the content each text slot took */
+  filled: Map<TextElement, ContentText>
+}
+
+/** a text copy and where it sits against its original before filling */
+interface Follower {
+  copy: TextElement
+  /** the list the copy sits in */
+  list: CanvasElement[]
+  dx: number
+  dy: number
+  dh: number
 }
 
 // ───────────────────────────── text
@@ -510,6 +524,7 @@ function fillLevel(
   for (const [item, slot] of pairs) {
     if (item.kind === 'text' && slot.el.type === 'text') {
       fillText(slot.el, item)
+      ctx.filled.set(slot.el, item)
       takeMotion(slot.el, item.motion)
       texts.push({ el: slot.el, list: slot.list })
     } else if (item.kind === 'picture' && slot.el.type === 'image') fillPicture(slot.el, item)
@@ -524,7 +539,12 @@ function fillLevel(
     if (used.has(slot)) continue
     if (dropsWhenUnused(slot)) {
       remove(slot.list, slot.el)
-      if (ctx.backings && slot.el.type === 'text') removeBacking(slot.list, slot.el)
+      if (slot.el.type === 'text') {
+        // its copies go with it, before its backing is looked for
+        for (const f of ctx.copies.get(slot.el) ?? []) remove(f.list, f.copy)
+        ctx.copies.delete(slot.el)
+        if (ctx.backings) removeBacking(slot.list, slot.el)
+      }
     } else if (slot.el.type === 'text' && slot.el.placeholder) {
       // an unused layout placeholder stays, empty, and shows its prompt
       delete slot.el.paragraphs
@@ -579,6 +599,57 @@ export function slotRooms(
   return (slot) => rooms.get(slot) ?? 0
 }
 
+// ───────────────────────────── text copies
+
+/** each original's copies, with the list each copy sits in and its offset from the original */
+function followers(
+  page: Page,
+  copies: Map<TextElement, TextElement> | undefined,
+): Map<TextElement, Follower[]> {
+  const out = new Map<TextElement, Follower[]>()
+  if (!copies?.size) return out
+  const walk = (list: CanvasElement[]) => {
+    for (const el of list) {
+      if (el.type === 'group') walk(el.children)
+      const original = el.type === 'text' ? copies.get(el) : undefined
+      if (!original || el.type !== 'text') continue
+      const f = {
+        copy: el,
+        list,
+        dx: el.x - original.x,
+        dy: el.y - original.y,
+        dh: el.height - original.height,
+      }
+      out.set(original, [...(out.get(original) ?? []), f])
+    }
+  }
+  walk(page.elements)
+  return out
+}
+
+/**
+ * A copy follows its filled original: the same words in its own style, its offset from
+ * the original, and the original's change of height and fit.
+ */
+function follow(original: TextElement, f: Follower, ctx: Context) {
+  const { copy } = f
+  const item = ctx.filled.get(original)
+  if (item) fillText(copy, item)
+  else if (original.placeholder && !original.text) {
+    // an unused layout placeholder is emptied, and so is its copy
+    delete copy.paragraphs
+    copy.text = ''
+  } else return
+  copy.x = original.x + f.dx
+  copy.y = original.y + f.dy
+  copy.height = Math.max(1, original.height + f.dh)
+  for (const key of ['autoHeight', 'autofit', 'fontScale', 'lnSpcReduction'] as const) {
+    if (original[key] === undefined) delete copy[key]
+    else Object.assign(copy, { [key]: original[key] })
+  }
+  if (ctx.report.fit.includes(original.id)) ctx.report.fit.push(copy.id)
+}
+
 /** Fill a template page (a fresh copy, in place) with a page's content. */
 export function fillPage(
   page: Page,
@@ -587,11 +658,20 @@ export function fillPage(
   size: { width: number; height: number },
   measurer?: LineMeasurer,
   backings = false,
+  copies?: Map<TextElement, TextElement>,
 ): FillReport {
   const report: FillReport = { notes: [], placed: [], fit: [] }
   const height = page.height ?? size.height
-  const ctx: Context = { page: { width: size.width, height }, measurer, report, backings }
+  const ctx: Context = {
+    page: { width: size.width, height },
+    measurer,
+    report,
+    backings,
+    copies: followers(page, copies),
+    filled: new Map(),
+  }
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
+  for (const [original, fs] of ctx.copies) for (const f of fs) follow(original, f, ctx)
   page.elements.push(...report.placed)
   return report
 }

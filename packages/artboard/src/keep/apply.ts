@@ -122,7 +122,15 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
 
     const page = clonePageWithNewIds(best.page)
     const roles = pageRoles(page, size, 'template', best.index, laid.length)
-    const report = fillPage(page, roles.slots, content.items, size, opts.measurer, opts.spill)
+    const report = fillPage(
+      page,
+      roles.slots,
+      content.items,
+      size,
+      opts.measurer,
+      opts.spill,
+      roles.copies,
+    )
     const spilt = opts.spill && report.notes.length > 0
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {

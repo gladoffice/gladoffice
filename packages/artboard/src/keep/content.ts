@@ -156,12 +156,12 @@ export function pictureZoom(el: ImageElement): number {
   return Number.isFinite(zoom) ? Math.max(1, Math.round(zoom * 1e4) / 1e4) : 1
 }
 
-function item(slot: Slot, page: Box): ContentItem | null {
+function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): ContentItem | null {
   const { el, role, box } = slot
   if (slot.items) {
     const items = slot.items.map((g: GroupElement) =>
-      itemSlots(g, { x: box.x, y: box.y }, 'source', page)
-        .map((s) => item(s, page))
+      itemSlots(g, { x: box.x, y: box.y }, 'source', page, copies)
+        .map((s) => item(s, page, copies))
         .filter((i): i is ContentItem => !!i),
     )
     const motion = motionOf(el)
@@ -200,7 +200,7 @@ export function pageContent(
   return {
     ...(roles.role ? { role: roles.role } : {}),
     ownRole: roles.ownRole,
-    items: roles.slots.map((s) => item(s, area)).filter((i): i is ContentItem => !!i),
+    items: roles.slots.map((s) => item(s, area, roles.copies)).filter((i): i is ContentItem => !!i),
   }
 }
 

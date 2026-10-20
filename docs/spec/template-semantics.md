@@ -407,6 +407,22 @@ Website & App share it.
   page without roles; a text of digits or signs only (a calendar's day numbers, an
   ampersand) stays decoration. On a template page, elements without a role are
   decoration.
+- **Text copies** (2026-10-20): a shadow or outline of a text is drawn as a second text
+  box with the same words a few pixels off. A text without a role (and not a
+  placeholder) is a copy of a text with one when, at page coordinates, both have the same
+  words (trimmed) and the copy is offset from it by less than 3 % of the page and less
+  than half the larger box, on each axis (infer-roles' rule, which gives the role to one
+  of the two; with several such texts the nearest one is the original). Either may be in
+  front: in many templates the role is on the shadow behind. `textCopies(page, size)`
+  (`keep/copies.ts`, exported from `@gladoffice/artboard/model`) maps each copy to its
+  original, so that applying a style (Visual styles) can give a copy its original's
+  font. On the user's page a
+  copy is not content: it is not carried as a text box of its own. On a template page a
+  copy follows its original: it takes the original's new text in its own style, keeps
+  its offset from the original and the original's change of height and fit (`autoHeight`,
+  `autofit`, `fontScale`, `lnSpcReduction`), and is removed with an unused original.
+  An unused layout placeholder's copy is emptied with it. Copies inside a collection's
+  items are not followed (no template has one).
 - **Choosing a layout:** for each page (a slide, a design page, a website page, an app
   screen), the template page with the same page role when both roles are the pages'
   own (a site's `contact` page takes the template's `contact` page); otherwise the template page that best holds its
@@ -473,13 +489,18 @@ Website & App share it.
   pause. Other tiles show the template's first page.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
+  `packages/templates/src/keep-copies.integration.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a write-in line stays the
 template's design`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
 no slot`, `a text box added to a page with
-roles is kept`, `a design with content is asked whether to keep it`, `applying a
+roles is kept`, `a text copy is matched to the original with the same words nearby`,
+  `a copy on the user's page is not content`, `a copy takes its original's new text and
+keeps its own style and offset`, `a copy shrinks and grows with its original`, `a copy
+goes with its unused original`, `a template's title shadows follow the user's title`
+  (real templates), `every text copy in the templates has an original`, `a design with content is asked whether to keep it`, `applying a
 template to one page of a design is one undo step`, `a button keeps its backing when
 its text is filled`, `a tile draws the template with the
 page's own content`, `applying a design template keeps a design's content` (E2E),
