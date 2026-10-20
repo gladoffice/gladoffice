@@ -6,6 +6,8 @@ import {
   createDocument,
   createImage,
   createPage,
+  createShape,
+  type ShapeElement,
   type ArtboardDocument,
   type CanvasElement,
 } from '@gladoffice/artboard/model'
@@ -163,5 +165,86 @@ describe('SVG data-URL pictures', () => {
     // the same SVG is one part
     expect(Object.keys(zip).filter((p) => p.endsWith('.svg'))).toHaveLength(1)
     expect(await validatePptx(bytes)).toEqual([])
+  })
+})
+
+// A shape's picture fill and a page's background picture carry an SVG the same way, when
+// stretched; a tiled one stays the PNG alone (docs/spec/pptx-mapping.md, Export).
+describe('SVG picture fills and backgrounds', () => {
+  const svgFill = (over: Partial<ShapeElement> = {}) =>
+    createShape({ x: 600, fillImage: { src: SRC, mode: 'stretch' }, ...over })
+  const svgBackground = (doc: ArtboardDocument, mode: 'stretch' | 'tile' = 'stretch') => {
+    doc.pages[0]!.backgroundImage =
+      mode === 'tile' ? { src: SRC, mode, tile: { width: 120, height: 120 } } : { src: SRC, mode }
+    return doc
+  }
+
+  it("a shape's stretched SVG picture fill also carries the SVG as asvg:svgBlip", async () => {
+    const { bytes, notice } = await exportPptx(deck([svgFill()]), { loadImage })
+    expect(notice).toEqual([])
+    const { zip, found } = blips(bytes)
+    expect(found).toHaveLength(1)
+    expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toMatch(
+      /<p:spPr>(?:(?!<\/p:spPr>)[\s\S])*<a:blipFill\b[^>]*><a:blip r:embed="rId\d+">(?:(?!<\/a:blip>)[\s\S])*<asvg:svgBlip /,
+    )
+    expect(zip[found[0]!.png]).toEqual(PNG)
+    expect(strFromU8(zip[found[0]!.svg]!)).toBe(svg)
+  })
+
+  it('a stretched SVG page background also carries the SVG as asvg:svgBlip', async () => {
+    const { bytes, notice } = await exportPptx(svgBackground(deck([])), { loadImage })
+    expect(notice).toEqual([])
+    const { zip, found } = blips(bytes)
+    expect(found).toHaveLength(1)
+    expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toMatch(
+      /<p:bg>(?:(?!<\/p:bg>)[\s\S])*<asvg:svgBlip /,
+    )
+    expect(strFromU8(zip[found[0]!.svg]!)).toBe(svg)
+  })
+
+  it('a translucent SVG fill and background keep alphaModFix before a:extLst', async () => {
+    const doc = deck([svgFill({ opacity: 0.5 })])
+    doc.pages[0]!.backgroundImage = { src: SRC, mode: 'stretch', transparency: 0.25 }
+    const { found } = blips((await exportPptx(doc, { loadImage })).bytes)
+    expect(found.map((f) => f.effects).sort()).toEqual([
+      '<a:alphaModFix amt="50000"/>',
+      '<a:alphaModFix amt="75000"/>',
+    ])
+  })
+
+  it('a tiled SVG fill or background stays the PNG alone, and its tile size comes back', async () => {
+    const tiled = svgFill({
+      fillImage: { src: SRC, mode: 'tile', tile: { width: 60, height: 60 } },
+    })
+    const doc = svgBackground(deck([tiled]), 'tile')
+    const { bytes } = await exportPptx(doc, { loadImage })
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    expect(xml.match(/<a:tile /g)).toHaveLength(2)
+    expect(xml).not.toContain('svgBlip')
+    const back = (await importPptx(bytes)).doc.pages[0]!
+    expect(back.backgroundImage).toMatchObject({ mode: 'tile', tile: { width: 120, height: 120 } })
+    const [shape] = back.elements as ShapeElement[]
+    expect(shape!.fillImage).toMatchObject({ mode: 'tile', tile: { width: 60, height: 60 } })
+  })
+
+  it('export then import gives back SVG fills and backgrounds, not their PNGs', async () => {
+    const { bytes } = await exportPptx(svgBackground(deck([svgFill()])), { loadImage })
+    const back = (await importPptx(bytes)).doc.pages[0]!
+    expect(svgText(back.backgroundImage!.src)).toBe(svg)
+    expect(back.backgroundImage!.mode).toBe('stretch')
+    const [shape] = back.elements as ShapeElement[]
+    expect(svgText(shape!.fillImage!.src)).toBe(svg)
+    expect(shape!.fillImage!.mode).toBe('stretch')
+  })
+
+  it('a deck with SVG fills and backgrounds validates, one part for the same SVG', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = svgBackground(deck([ornament(), svgFill({ opacity: 0.5 }), svgFill({ x: 900 })]))
+    const { bytes } = await exportPptx(doc, { loadImage })
+    const { zip, found } = blips(bytes)
+    expect(found).toHaveLength(4)
+    expect(Object.keys(zip).filter((p) => p.endsWith('.svg'))).toHaveLength(1)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
   })
 })

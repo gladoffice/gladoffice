@@ -646,6 +646,21 @@ asvg:svgBlip`, `a generated icon carries its SVG as asvg:svgBlip`, `a recoloured
 picture keeps a:extLst last in its blip`, `export then import gives back the SVG, not
 the PNG`, `a deck with SVG pictures validates`.
 
+A shape's picture fill (`fillImage`) and a page's background picture whose `src` is an
+SVG data URL do the same when stretched (`withSvgBlip`, the same part for the same SVG
+anywhere in the deck; the relationship is from the slide, layout or master the fill is
+on), after the fill's `alphaModFix`; the engine reads a fill's or background's svgBlip
+first too. A tiled one (`a:tile`, such as a texture) stays the PNG alone: `a:tile`'s
+`sx`/`sy` scale the picture's own pixel size, written for the PNG, and an SVG has no
+pixel size of its own (PowerPoint documents nothing about which of the two it tiles),
+and a tiled SVG would come back without its tile size. Acceptance (same file): `a
+shape's stretched SVG picture fill also carries the SVG as asvg:svgBlip`, `a stretched
+SVG page background also carries the SVG as asvg:svgBlip`, `a translucent SVG fill and
+background keep alphaModFix before a:extLst`, `a tiled SVG fill or background stays the
+PNG alone, and its tile size comes back`, `export then import gives back SVG fills and
+backgrounds, not their PNGs`, `a deck with SVG fills and backgrounds validates, one part
+for the same SVG`.
+
 Pitfalls the probe hit:
 
 - `materializeSlide` (E/core.ts:2288) reparses the slide and **renews every element id**.
