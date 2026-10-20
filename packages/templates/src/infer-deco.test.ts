@@ -103,8 +103,15 @@ describe('infer-deco', () => {
       shape('button', 120, 600, 240, 64, { shapeId: 'pill' }),
       text('cta', 140, 612, 200, 40, 'Book a visit', { role: 'cta' }),
       shape('dot', 900, 1200, 40, 40, { shapeId: 'circle' }),
+      shape('arrow', 320, 620, 24, 24, { shapeId: 'arrow-right' }),
+      // a band from edge to edge is a panel even when it holds one short line
+      shape('band', 0, 1300, W, 100),
+      text('thanks', 300, 1330, 400, 40, 'With love, the Reyes family', { role: 'footer' }),
     ])
     expect(sure(m, 'panel')).toBe('card')
+    expect(sure(m, 'band')).toBe('card')
+    // the arrow on a button is its mark
+    expect(sure(m, 'arrow')).toBe('accent')
     expect(sure(m, 'button')).toBe('accent')
     expect(sure(m, 'dot')).toBe('accent')
   })

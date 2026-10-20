@@ -556,15 +556,31 @@ export function inferDeco(page, ctx) {
       if (pic) return { deco: 'ground', confidence: 0.8, reason: 'scrim over a picture' }
     }
 
-    if (ARROW_SHAPES.has(id) && !on.length)
+    if (ARROW_SHAPES.has(id) && !on.length) {
+      // an arrow on a button or chip is its mark, not a link between things
+      const onButton = nodes.some(
+        (o) =>
+          o !== n &&
+          o.z < n.z &&
+          o.el.type === 'shape' &&
+          inside(b, o.b) >= 0.9 &&
+          area(o.b) <= area(b) * 60 &&
+          area(o.b) < PA * 0.1,
+      )
+      if (onButton) return { deco: 'accent', confidence: 0.75, reason: 'arrow mark on a button' }
       return { deco: 'connector', confidence: 0.8, reason: 'arrow shape' }
+    }
 
     if (on.length) {
       const only = on.length === 1 ? on[0].el : null
+      const words = String(only?.text ?? '').trim()
+      // a band from edge to edge is a panel, however little it holds
+      const band = b.w >= W * 0.95 || b.h >= H * 0.95
       const short =
         only?.type === 'text' &&
-        String(only.text ?? '').trim().length <= 40 &&
-        !String(only.text ?? '').includes('\n') &&
+        !band &&
+        words.length <= 40 &&
+        (!words.includes('\n') || (words.length <= 12 && words.split('\n').length <= 2)) &&
         area(b) <= area(on[0].b) * 8
       const icon =
         only && (only.role === 'icon' || only.role === 'logo') && area(b) <= area(on[0].b) * 9

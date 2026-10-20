@@ -222,10 +222,11 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
     trail, rail or arrow). An outline without fill is a `border` (an ornament sign's shape
     outlined is a `sticker`). A shape behind content (one or more content elements in
     front of it, each at least 60 % inside it) is a `card`, or an `accent` when it backs
-    one short text (a button, a chip, a tag) or an icon. A thin bar (at most 6 px or 1 %
-    of the page, six times longer than thick) is a `divider`, or an `accent` along a page
-    edge or as a progress track. Arrow and chevron shapes are `connector`s. Ornament
-    shapes (stars, sparkles, hearts, flowers, leaves, bursts, seals, suns, quote marks …)
+    one short text (a button, a chip, a tag; not a band from edge to edge) or an icon. A
+    thin bar (at most 6 px or 1 % of the page, six times longer than thick) is a
+    `divider`, or an `accent` along a page edge or as a progress track. Arrow and chevron
+    shapes are `connector`s (an `accent` when they sit on a button). Ornament shapes
+    (stars, sparkles, hearts, flowers, leaves, bursts, seals, suns, quote marks …)
     smaller than 4 % of the page that stand alone (not one part of a drawing made of
     shapes) are ornament `sticker`s (`corner` in a corner); `scalloped-edge` or `wave`
     along an edge is an ornament `edge`; any other filled shape is an `accent`. A shape
