@@ -378,8 +378,9 @@ export function generateWebNotices({
         directory,
         [{ file: family.licenseFile, text: read(join(root, directory, family.licenseFile)) }],
         family.source
-          ? `Source: ${family.source.url}, ${family.source.version}, ${family.source.file}\n` +
-              `Source SHA-256: ${family.source.sha256}\n${family.source.modification}`
+          ? `Source: ${family.source.url}, ${family.source.version}\n` +
+              family.source.files.map((file) => `${file.file} SHA-256: ${file.sha256}`).join('\n') +
+              `\n${family.source.modification}`
           : 'Unmodified Google Fonts files, verified by the sha256 in faces.json.',
       )
     }

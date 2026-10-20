@@ -25,8 +25,7 @@ export interface HostedFamily {
   source?: {
     url: string
     version: string
-    file: string
-    sha256: string
+    files: { weight: number; file: string; sha256: string }[]
     modification: string
   }
 }

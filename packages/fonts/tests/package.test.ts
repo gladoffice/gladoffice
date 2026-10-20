@@ -41,6 +41,42 @@ const okFaces = async (result: ReturnType<typeof sfntBytes>) => {
 }
 
 describe('the package', () => {
+  it('Simplified Chinese sample text loads only matching slices and exports glyph-complete subsets', async () => {
+    const fontkit = await loadFontkit()
+    const cases: [string, number[], string, string][] = [
+      ['GladOffice WenKai GB', [400, 500], '春日山水 ABC かな 한글 體國 ꓐꓲ', 'GladOfficeWenKaiGB-'],
+      ['GladOffice Joy Sans', [400], '春日山水 ABC かな', 'GladOfficeJoySans-'],
+      ['Zhuque Fangsong', [400], '春日山水 ABC かな', 'ZhuqueFangsong-'],
+      ['Resource Han Rounded CN', [400, 700], '春日山水 ABC かな 體國', 'Resource-Han-Rounded-CN-'],
+    ]
+    for (const [family, weights, text, name] of cases) {
+      expect(previewable(family)).toBe(true)
+      for (const weight of weights) {
+        const start = requested.length
+        const faces = await okFaces(sfntBytes(family, weight, text))
+        expect(new Set(faces.flatMap((face) => [...face.text]))).toEqual(new Set(text))
+        const downloads = requested.slice(start).filter((url) => url.includes('.woff2'))
+        expect(downloads.length).toBe(faces.length)
+        expect(downloads.length).toBeGreaterThan(1)
+        expect(downloads.length).toBeLessThan(15)
+        for (const face of faces) {
+          const font = fontkit.create(face.bytes)
+          expect(font.postscriptName).toMatch(new RegExp(`^${name}`))
+          expect(weightClass(face.bytes)).toBe(weight)
+          expect(font.numGlyphs).toBeLessThan(80)
+          expect(font.layout(face.text).glyphs.every((glyph) => glyph.id !== 0)).toBe(true)
+          for (const ch of face.text)
+            expect(font.hasGlyphForCodePoint(ch.codePointAt(0)!)).toBe(true)
+          for (const ch of face.text.replace(/\s/g, ''))
+            expect(
+              font.glyphForCodePoint(ch.codePointAt(0)!).path.toSVG().length,
+              ch,
+            ).toBeGreaterThan(0)
+        }
+      }
+    }
+  }, 60_000)
+
   it('Xiaolai sample text loads only matching slices and exports glyph-complete subsets', async () => {
     const fontkit = await loadFontkit()
     for (const family of ['Xiaolai SC', 'Xiaolai Mono SC']) {

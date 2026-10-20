@@ -1,0 +1,40 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "LICENSE",
+  "licenseUrl": "https://raw.githubusercontent.com/atelier-anchor/smiley-sans/v2.0.1/LICENSE",
+  "licenseSha256": "9401f4050f1b66c26b6ccdc8b0e14a3c1cc37aac122eda84386f25854a9bec72",
+  "source": "https://github.com/atelier-anchor/smiley-sans",
+  "version": "v2.0.1",
+  "downloadBase": "https://github.com/atelier-anchor/smiley-sans/releases/download/v2.0.1/",
+  "archive": {
+    "file": "smiley-sans-v2.0.1.zip",
+    "sha256": "299c0be6c960ae37361762eca76f7d0cd516615435bb96c0d4b98a1e70178a07"
+  },
+  "families": [
+    {
+      "name": "GladOffice Joy Sans",
+      "slug": "gladofficejoysans",
+      "category": "display",
+      "popularity": 2011,
+      "subsets": [
+        "chinese-simplified",
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "rename": true,
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "SmileySans-Oblique.ttf",
+          "sha256": "b447d7e781f08bc95c4c9f23ba71ed2b8ebb639aa7184485c71c4ca5afcd25c4"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; all layout features and hinting retained. Reserved Font Names Smiley and the original Chinese family name replaced with GladOffice Joy Sans in all family, full, unique and PostScript naming records; copyright and license retained. The single oblique design is unchanged."
+}

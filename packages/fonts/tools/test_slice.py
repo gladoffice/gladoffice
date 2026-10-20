@@ -1,13 +1,48 @@
 # SPDX-License-Identifier: Apache-2.0
 import tempfile
 import unittest
+import hashlib
+import json
+import zipfile
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from slice import ROOT, complete_ranges, slice_font, verified_download
+from slice import HOSTED, ROOT, build_family, codepoints, complete_ranges, slice_font, verified_download
 
 
 class SliceTests(unittest.TestCase):
+    def test_simplified_chinese_slices_preserve_pinned_cmaps(self):
+        # SHA-256 of sorted, big-endian uint32 code points from the pinned
+        # original TTF cmaps. Both weights of each multi-weight family agree.
+        expected = {
+            'gladofficewenkaigb': (46926, '15363d2dd35d1fe8051e254f5ccede270ca9b3e4dfed62e0dba0fdfa2a3062d0'),
+            'gladofficejoysans': (9440, '1b06545e4e6f97be0cfc1bcab16bdd9e34157df0ed4bf427772ae37b8dfb92e7'),
+            'zhuquefangsong': (12882, '274ede2aebcf1fab31c24241846389413b4a850d29c170fe8e372b1acef04211'),
+            'resourcehanroundedcn': (30887, '976e37f897170e3d9f117732cb5652c9bf50fb4656e7f071cf9a0c68bf5c120e'),
+        }
+        for slug, (count, digest) in expected.items():
+            with self.subTest(family=slug):
+                directory = HOSTED / slug
+                data = json.loads((directory / 'faces.json').read_text())
+                coverage = {}
+                for face in data['faces']:
+                    with TTFont(directory / face['file']) as font:
+                        points = set(font.getBestCmap())
+                        # Layout closure can retain extra mapped glyphs. Only
+                        # characters admitted by CSS are usable from this slice.
+                        coverage.setdefault(face['weight'][0], set()).update(
+                            points & codepoints(data['ranges'][face['r']]))
+                        if slug.startswith('gladoffice'):
+                            for record in font['name'].names:
+                                if record.nameID in (1, 2, 3, 4, 6, 16, 17, 18, 21, 22, 25):
+                                    self.assertNotRegex(record.toUnicode(),
+                                                        'LXGW|Smiley|霞鹜|霞鶩|落霞孤鹜|落霞孤鶩|得意黑')
+                for weight, points in coverage.items():
+                    with self.subTest(weight=weight):
+                        self.assertEqual(len(points), count)
+                        encoded = b''.join(cp.to_bytes(4, 'big') for cp in sorted(points))
+                        self.assertEqual(hashlib.sha256(encoded).hexdigest(), digest)
+
     def test_ranges_keep_reference_order_and_all_source_characters(self):
         original = ['U+20-7F', 'U+3040-309F']
         cmap = {32, 65, 0x3042, 0xAC00, 0xAC01, 0x20000}
@@ -39,3 +74,77 @@ class SliceTests(unittest.TestCase):
             path.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
                 verified_download('https://example.invalid/font.ttf', path, '0' * 64)
+
+    def family_fixture(self, directory):
+        root = Path(directory)
+        source = ROOT / 'packages/ui/src/fonts'
+        license_path = root / 'OFL.txt'
+        license_path.write_text('Fixture license preserved verbatim')
+        fonts = []
+        for weight, name in [(400, 'Carlito-Regular.ttf'), (700, 'Carlito-Bold.ttf')]:
+            target = root / name
+            target.write_bytes((source / name).read_bytes())
+            fonts.append({'weight': weight, 'file': name,
+                          'sha256': hashlib.sha256(target.read_bytes()).hexdigest()})
+        profile = {'source': root.as_uri(), 'version': root.name,
+                   'downloadBase': root.as_uri() + '/', 'license': 'OFL-1.1',
+                   'licenseFile': 'OFL.txt', 'licenseUrl': license_path.as_uri(),
+                   'licenseSha256': hashlib.sha256(license_path.read_bytes()).hexdigest(),
+                   'modification': 'Test slicing and renaming'}
+        family = {'name': 'Test Sans', 'slug': 'testsans', 'category': 'sans',
+                  'popularity': 2000, 'subsets': ['latin'], 'fonts': fonts}
+        return root, profile, family
+
+    def test_multiple_weights_preserve_complete_cmaps_and_remove_obsolete_slices(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family = self.family_fixture(directory)
+            output = root / 'hosted'
+            font_dir = output / family['slug']
+            font_dir.mkdir(parents=True)
+            (font_dir / 'obsolete.woff2').write_bytes(b'obsolete')
+            info = build_family(profile, family, ['U+20-7F'], output, 2)
+            self.assertEqual(info['weights'], [400, 700])
+            self.assertFalse((font_dir / 'obsolete.woff2').exists())
+            data = json.loads((font_dir / 'faces.json').read_text())
+            for asset in family['fonts']:
+                covered = set()
+                for face in data['faces']:
+                    if face['weight'][0] != asset['weight']:
+                        continue
+                    with TTFont(font_dir / face['file']) as font:
+                        covered.update(font.getBestCmap())
+                        self.assertEqual(font['OS/2'].usWeightClass, asset['weight'])
+                with TTFont(root / asset['file']) as original:
+                    self.assertEqual(covered, set(original.getBestCmap()))
+            self.assertEqual((font_dir / 'OFL.txt').read_bytes(), (root / 'OFL.txt').read_bytes())
+
+    def test_renamed_slices_replace_reserved_names_and_keep_license_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family = self.family_fixture(directory)
+            family['rename'] = True
+            family['fonts'] = family['fonts'][:1]
+            build_family(profile, family, ['U+0-10FFFF'], root / 'hosted', 1)
+            source = TTFont(root / family['fonts'][0]['file'])
+            for path in (root / 'hosted/testsans').glob('*.woff2'):
+                with TTFont(path) as font:
+                    self.assertEqual(font['name'].getDebugName(1), 'Test Sans')
+                    self.assertEqual(font['name'].getDebugName(6), 'TestSans-Regular')
+                    for name in font['name'].names:
+                        if name.nameID in (1, 2, 3, 4, 6, 16, 17, 18, 21, 22, 25):
+                            self.assertNotIn('Carlito', name.toUnicode())
+                    for name_id in (0, 7, 8, 9, 13, 14):
+                        self.assertEqual(font['name'].getDebugName(name_id),
+                                         source['name'].getDebugName(name_id))
+
+    def test_archive_members_must_match_pinned_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family = self.family_fixture(directory)
+            archive = root / 'fonts.zip'
+            with zipfile.ZipFile(archive, 'w') as output:
+                for asset in family['fonts']:
+                    output.write(root / asset['file'], asset['file'])
+            profile['archive'] = {'file': archive.name,
+                                  'sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
+            family['fonts'][0]['sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
+                build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)
