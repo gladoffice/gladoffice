@@ -51,3 +51,4 @@ export {
 export { textureFill } from './utils/textures'
 export { warpDrawn, warpGlyphwise } from './text/warp'
 export { applyTheme, THEMES } from './utils/theme'
+export { textCopies } from './keep/copies'
