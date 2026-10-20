@@ -1397,4 +1397,16 @@ export default {
     'Lưu thiết kế bản trình bày này để dùng lại trong các bản trình bày khác.',
   'Delete template': 'Xóa mẫu',
   'Saved as a template: {name}': 'Đã lưu làm mẫu: {name}',
+  // TODO(translate): icons (stylepick step 2), English until translated
+  'Search 1,500+ icons (English)': 'Search 1,500+ icons (English)',
+  'Icon set': 'Icon set',
+  Lucide: 'Lucide',
+  Phosphor: 'Phosphor',
+  'Icon weight': 'Icon weight',
+  Thin: 'Thin',
+  Light: 'Light',
+  Regular: 'Regular',
+  Filled: 'Filled',
+  Duotone: 'Duotone',
+  'Icon accent color': 'Icon accent color',
 } satisfies Record<MessageKey, string>

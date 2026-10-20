@@ -1400,4 +1400,16 @@ export default {
     'Simpan reka bentuk pembentangan ini untuk digunakan semula dalam pembentangan lain.',
   'Delete template': 'Padam templat',
   'Saved as a template: {name}': 'Disimpan sebagai templat: {name}',
+  // TODO(translate): icons (stylepick step 2), English until translated
+  'Search 1,500+ icons (English)': 'Search 1,500+ icons (English)',
+  'Icon set': 'Icon set',
+  Lucide: 'Lucide',
+  Phosphor: 'Phosphor',
+  'Icon weight': 'Icon weight',
+  Thin: 'Thin',
+  Light: 'Light',
+  Regular: 'Regular',
+  Filled: 'Filled',
+  Duotone: 'Duotone',
+  'Icon accent color': 'Icon accent color',
 } satisfies Record<MessageKey, string>

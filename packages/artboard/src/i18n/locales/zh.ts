@@ -1382,4 +1382,16 @@ export default {
     '保存此演示文稿的设计，以便在其他演示文稿中重复使用。',
   'Delete template': '删除模板',
   'Saved as a template: {name}': '已保存为模板：{name}',
+  // TODO(translate): icons (stylepick step 2), English until translated
+  'Search 1,500+ icons (English)': 'Search 1,500+ icons (English)',
+  'Icon set': 'Icon set',
+  Lucide: 'Lucide',
+  Phosphor: 'Phosphor',
+  'Icon weight': 'Icon weight',
+  Thin: 'Thin',
+  Light: 'Light',
+  Regular: 'Regular',
+  Filled: 'Filled',
+  Duotone: 'Duotone',
+  'Icon accent color': 'Icon accent color',
 } satisfies Record<MessageKey, string>

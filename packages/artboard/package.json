@@ -33,6 +33,7 @@
     "@gladoffice/pptx-artboard": "*",
     "@gladoffice/pptx-ops": "*",
     "@gladoffice/ui": "*",
+    "@phosphor-icons/core": "2.1.1",
     "fflate": "^0.8.3",
     "immer": "^11.1.8",
     "lucide": "^1.48.0",

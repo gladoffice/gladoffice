@@ -72,6 +72,35 @@ describe('gladoffice keeps charts and drops malformed data', () => {
   })
 })
 
+describe('chart style fields', () => {
+  it('gladoffice keeps chart style fields and drops malformed ones', () => {
+    const doc = createDocument({ name: 'c', width: 800, height: 600 })
+    const chart = createChart({ type: 'line' })
+    Object.assign(chart.chart, {
+      lineWidth: 4.5,
+      barRadius: 0.25,
+      gridColor: '#cccccc',
+      fontSize: 24,
+      marker: 'diamond',
+    })
+    doc.pages[0].elements.push(chart)
+    expect(parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0]).toEqual(chart)
+
+    const raw = JSON.parse(serializeDoc(doc))
+    Object.assign(raw.pages[0].elements[0].chart, {
+      lineWidth: 400,
+      barRadius: 0.9,
+      gridColor: 'url(javascript:alert(1))',
+      fontSize: '24px',
+      marker: 'star',
+    })
+    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement)
+      .chart as unknown as Record<string, unknown>
+    for (const key of ['lineWidth', 'barRadius', 'gridColor', 'fontSize', 'marker'])
+      expect(fixed[key], key).toBeUndefined()
+  })
+})
+
 describe('switch row and column', () => {
   it('transposes the data; series colours go with the old series', () => {
     const data = sampleChart('column')

@@ -1400,4 +1400,16 @@ export default {
     'Сохраните оформление этой презентации, чтобы использовать его в других презентациях.',
   'Delete template': 'Удалить шаблон',
   'Saved as a template: {name}': 'Сохранено как шаблон: {name}',
+  // TODO(translate): icons (stylepick step 2), English until translated
+  'Search 1,500+ icons (English)': 'Search 1,500+ icons (English)',
+  'Icon set': 'Icon set',
+  Lucide: 'Lucide',
+  Phosphor: 'Phosphor',
+  'Icon weight': 'Icon weight',
+  Thin: 'Thin',
+  Light: 'Light',
+  Regular: 'Regular',
+  Filled: 'Filled',
+  Duotone: 'Duotone',
+  'Icon accent color': 'Icon accent color',
 } satisfies Record<MessageKey, string>

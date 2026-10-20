@@ -2998,7 +2998,7 @@ function buildScatterNode(
       node.polylines.push({
         points: flat,
         color,
-        widthPx: lineW,
+        widthPx: ser.lineWidthPt ? Math.max(1, ptToPx(ser.lineWidthPt, vp.scale)) : lineW,
         ...(smooth || ser.smooth ? { smooth: true } : {}),
       })
     }
@@ -3330,7 +3330,7 @@ function buildRadarNode(
       node.polylines.push({
         points: flat,
         color,
-        widthPx: lineW,
+        widthPx: ser.lineWidthPt ? Math.max(1, ptToPx(ser.lineWidthPt, vp.scale)) : lineW,
         closed: true,
         ...(filled ? { fill: withAlpha(color, 0.4) } : {}),
       })

@@ -1399,4 +1399,16 @@ export default {
     'इस प्रेज़ेंटेशन के डिज़ाइन को अन्य प्रेज़ेंटेशन में फिर से इस्तेमाल करने के लिए सहेजें।',
   'Delete template': 'टेम्पलेट हटाएँ',
   'Saved as a template: {name}': 'टेम्पलेट के रूप में सहेजा गया: {name}',
+  // TODO(translate): icons (stylepick step 2), English until translated
+  'Search 1,500+ icons (English)': 'Search 1,500+ icons (English)',
+  'Icon set': 'Icon set',
+  Lucide: 'Lucide',
+  Phosphor: 'Phosphor',
+  'Icon weight': 'Icon weight',
+  Thin: 'Thin',
+  Light: 'Light',
+  Regular: 'Regular',
+  Filled: 'Filled',
+  Duotone: 'Duotone',
+  'Icon accent color': 'Icon accent color',
 } satisfies Record<MessageKey, string>

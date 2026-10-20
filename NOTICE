@@ -82,3 +82,12 @@ packages/stylepick (the style catalogue, its prompt fragments and keywords, and 
 design core) comes from byeskills (https://byeskills.com), by the same author as
 GladOffice, imported with its history. Its licences and the notices of the sources
 it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
+
+Phosphor Icons
+
+The design editor's Phosphor icons (packages/artboard/src/icons) are the SVG files of
+@phosphor-icons/core 2.1.1 (https://github.com/phosphor-icons/core, MIT, Copyright (c)
+2023 Phosphor Icons), bundled unchanged as one lazily loaded chunk per weight. The
+editor wraps each icon's paths in its own fill and marks the duotone layer
+(`opacity="0.2"`) with `data-accent` when it reads them. The full licence is in the
+bundle's licenses/THIRD-PARTY-NOTICES.txt.
