@@ -2,7 +2,9 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, Page, Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
-import { t } from '../../i18n'
+import { locale, t } from '../../i18n'
+import { inlineTemplateImages } from '../../utils/inlineImages'
+import type { TemplateLibrary } from '../config'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
@@ -34,9 +36,14 @@ function applyTemplate(template: Template, mode: ApplyMode) {
  * Keep the document's content in the template's design (docs/spec/template-semantics.md,
  * Keeping content), every page or one, in one undo step. Pretext and the template's
  * fonts load first, so text is fitted before it is drawn. Outside a deck, text with no
- * slot goes to new pages (there are no notes to see).
+ * slot goes to new pages (there are no notes to see). `also` changes the document in the
+ * same commit.
  */
-async function keepContent(template: Template, only?: number) {
+async function keepContent(
+  template: Template,
+  only?: number,
+  also?: (d: ArtboardDocument) => void,
+) {
   const [keep, { keepFitted }] = await Promise.all([
     import('../../keep/apply'),
     import('../../keep/measure'),
@@ -53,11 +60,37 @@ async function keepContent(template: Template, only?: number) {
   )
   if (!result) return null
   editor.mapDocument((d) => {
-    if (only === undefined) d.pages = result.pages
-    else d.pages.splice(only, 1, ...result.pages)
+    if (only === undefined) {
+      d.pages = result.pages
+      // the design is the template's on every page now
+      d.template = template.id
+    } else d.pages.splice(only, 1, ...result.pages)
+    also?.(d)
   })
   editor.checkTextFit(result.fit)
   return result
+}
+
+/**
+ * "As designed" in the style picker (docs/spec/editors.md, Style panel and picker): the
+ * engine cannot take a style off, so the template the document was made from is applied
+ * again keeping the content, and the style goes in the same undo step. False when there
+ * is nothing to go back to (no style, no source template, Slide Master view).
+ */
+export async function restoreDesign(library: TemplateLibrary | undefined): Promise<boolean> {
+  const id = editor.doc.template
+  if (!id || !library || !editor.doc.style || editor.masterView) return false
+  editor.stopTextEdit()
+  editor.stopCrop()
+  editor.stopEditPoints()
+  const template = await inlineTemplateImages(await library.load(id, locale.current))
+  const deck = resolveKind(editor.doc) === 'deck'
+  const result = await keepContent(template, undefined, (d) => {
+    delete d.style
+    // the style wrote the deck's theme; a template carries none
+    if (deck) delete d.theme
+  })
+  return !!result
 }
 
 /** what applying a template did, for its toast */

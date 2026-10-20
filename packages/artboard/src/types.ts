@@ -985,6 +985,12 @@ export interface ArtboardDocument {
    * photos take the style's colour. Absent: "As designed", the template's own values
    */
   style?: DocStyle
+  /**
+   * the id of the template the document was made from, or whose design it last took
+   * whole (docs/spec/template-semantics.md, Visual styles): the picker's "As designed"
+   * applies it again
+   */
+  template?: string
   createdAt: number
   updatedAt: number
 }

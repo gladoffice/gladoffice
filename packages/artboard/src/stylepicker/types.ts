@@ -44,6 +44,7 @@ export interface StyleCard {
 }
 
 export interface StyleCategory {
+  /** a level-1 category's id; a child's own segment (its path is `categoryId`, filter.ts) */
   id: string
   name: string
   children?: StyleCategory[]

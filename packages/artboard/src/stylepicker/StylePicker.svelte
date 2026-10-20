@@ -1,19 +1,30 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ArrowLeft, ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide'
+  import {
+    ArrowLeft,
+    ChevronDown,
+    ChevronRight,
+    RotateCcw,
+    Search,
+    SlidersHorizontal,
+    X,
+  } from 'lucide'
   import Icon from '../components/ui/Icon.svelte'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
   import type { ArtboardDocument } from '../types'
   import { pageHeight } from '../utils/pages'
-  import { filterCards, isFiltering, type StyleFilter } from './filter'
+  import { categoryId, filterCards, isFiltering, type StyleFilter } from './filter'
   import { roundPicture } from './pictures'
   import type { StylePreviewService } from './previews'
   import { buildStyleSearch } from './search'
-  import { StyleLists, type SavedStyle } from './storage.svelte'
+  import { favouriteKey, StyleLists } from './storage.svelte'
   import StyleCardView from './StyleCardView.svelte'
+  import StyleLightbox from './StyleLightbox.svelte'
   import StylePreview from './StylePreview.svelte'
+  import type { StyleItems } from '../restyle/service'
+  import type { StyleItem } from '../types'
   import {
     type StyleAxis,
     type StyleBrowse,
@@ -25,10 +36,11 @@
   import { gridLayout, visibleRows } from './virtual'
 
   /**
-   * The style picker (docs/spec/editors.md, Style panel and picker): recommendations,
-   * search, More like this, the category tree and facets, Not sure?, favourites, recently
-   * used and the viewer's saved styles. In the editors each card shows `preview` (the
-   * current page) in its style. Loaded on demand; the host decides what a choice does.
+   * The style picker (docs/spec/editors.md, Style panel and picker): As designed,
+   * recommendations, search, More like this, the category tree and facets, Not sure?,
+   * favourites (tuned ones included) and recently used. In the editors each card shows
+   * `preview` (the current page) in its style. Loaded on demand; the host decides what a
+   * choice does: `onPick(undefined)` is As designed.
    */
   let {
     service,
@@ -37,6 +49,7 @@
     current,
     preview,
     lists = new StyleLists(),
+    designedUnavailable,
     onPick,
     onClose,
   }: {
@@ -49,26 +62,29 @@
     /** the page every card shows in its style (the editors) */
     preview?: { doc: ArtboardDocument; page: number }
     lists?: StyleLists
-    onPick: (choice: StyleChoice) => void
+    /** why As designed cannot be chosen (the editors, without a source template) */
+    designedUnavailable?: string
+    /** a style, or undefined: As designed */
+    onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
   } = $props()
 
-  type Tab = 'recommended' | 'all' | 'favourites' | 'recent' | 'mine'
+  type Tab = 'recommended' | 'all' | 'favourites' | 'recent'
   const TABS: { id: Tab; label: string }[] = [
     { id: 'recommended', label: 'Recommended' },
     { id: 'all', label: 'All styles' },
     { id: 'favourites', label: 'Favorites' },
     { id: 'recent', label: 'Recently used' },
-    { id: 'mine', label: 'My styles' },
   ]
 
-  /** one card of a list: a catalogue style, or a saved one */
+  /** one card of a list: a catalogue style, or a tuned favourite */
   interface Entry {
     key: string
     card: StyleCard
     choice: StyleChoice
     label: string
-    saved?: SavedStyle
+    /** a tuned favourite's options, named */
+    tuned?: string
   }
 
   const headingId = $props.id()
@@ -85,6 +101,8 @@
   let roundNumber = $state(0)
   let sessionResult = $state.raw<string[] | null>(null)
   let hovered = $state.raw<{ card: StyleCard; choice: StyleChoice; box: DOMRect } | null>(null)
+  /** the lightbox: a card's pictures from one of them */
+  let zoom = $state.raw<{ entry: Entry; index: number } | null>(null)
 
   $effect(() => {
     const lang = locale
@@ -132,6 +150,12 @@
     preview && service.previews ? { ...preview, previews: untrack(previewService)! } : undefined,
   )
 
+  /** a tuned favourite's options by name, for its badge */
+  const tunedNames = (items: StyleItems) =>
+    Object.entries(items)
+      .map(([item, option]) => browse?.optionName(item as StyleItem, option!) ?? option)
+      .join(', ')
+
   const entryOf = (card: StyleCard): Entry => ({
     key: card.id,
     card,
@@ -168,22 +192,25 @@
     }
     if (mode === 'filtered') return filterCards(cards, filter).map(entryOf)
     if (tab === 'recommended') return entriesOf(browse.recommend({ docKind, current, n: 18 }))
-    if (tab === 'favourites') return entriesOf(lists.favourites)
     if (tab === 'recent') return entriesOf(lists.recent)
-    if (tab === 'mine')
-      return lists.mine.flatMap((saved) => {
-        const card = byId.get(saved.id)
-        return card
-          ? [
-              {
-                key: saved.key,
-                card,
-                choice: { id: saved.id, items: saved.items, name: saved.name },
-                label: saved.name,
-                saved,
-              },
-            ]
-          : []
+    if (tab === 'favourites')
+      return lists.favourites.flatMap((favourite) => {
+        const card = byId.get(favourite.id)
+        if (!card) return []
+        const label = favourite.name ?? card.name
+        return [
+          {
+            key: favourite.key,
+            card,
+            choice: {
+              id: card.id,
+              name: label,
+              ...(favourite.items ? { items: favourite.items } : {}),
+            },
+            label,
+            ...(favourite.items ? { tuned: tunedNames(favourite.items) } : {}),
+          },
+        ]
       })
     return cards.map(entryOf)
   })
@@ -195,9 +222,7 @@
         ? t('Star a style to keep it here.')
         : mode === 'tab' && tab === 'recent'
           ? t('Styles you choose appear here.')
-          : mode === 'tab' && tab === 'mine'
-            ? t('Fine-tune a style in the Style panel and save it as your own.')
-            : t('No styles found'),
+          : t('No styles found'),
   )
 
   // ── the virtual grid
@@ -233,6 +258,21 @@
     lists.used(choice.id)
     onPick(choice)
   }
+
+  /** As designed cannot take a style off a document without a source template */
+  const designedDisabled = $derived(!!designedUnavailable && !!current)
+  /** As designed: on an unstyled document it only closes the picker (the host's no-op) */
+  function pickDesigned() {
+    if (designedDisabled) return
+    onPick(undefined)
+  }
+
+  /** whether a card is the document's style (a tuned favourite: with the same items) */
+  const isCurrent = (entry: Entry) =>
+    !!current &&
+    (entry.tuned
+      ? favouriteKey(current.id, current.items) === entry.key
+      : current.id === entry.card.id)
 
   function setTab(next: Tab) {
     tab = next
@@ -283,7 +323,8 @@
   let panel = $state<HTMLDivElement>()
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      // the lightbox closes itself first
+      if (e.key !== 'Escape' || zoom) return
       e.stopPropagation()
       if (hovered) hovered = null
       else onClose()
@@ -453,15 +494,15 @@
                 {#if expanded === group.id}
                   <div class="ml-6 flex flex-col gap-0.5">
                     {#each group.children ?? [] as child (child.id)}
+                      {@const id = categoryId(group.id, child.id)}
                       <button
                         type="button"
                         class="truncate rounded-lg px-1.5 py-1 text-left text-xs {filter.category ===
-                        child.id
+                        id
                           ? 'bg-brand-50 font-semibold text-brand-700'
                           : 'text-ink-600 hover:bg-ink-50'}"
-                        aria-pressed={filter.category === child.id}
-                        onclick={() => (filter = { ...filter, category: child.id })}
-                        >{child.name}</button
+                        aria-pressed={filter.category === id}
+                        onclick={() => (filter = { ...filter, category: id })}>{child.name}</button
                       >
                     {/each}
                   </div>
@@ -540,6 +581,25 @@
           <div
             class="flex min-h-11 items-center gap-1 overflow-x-auto px-4 pt-2 pb-1 artboard-scroll"
           >
+            {#if mode !== 'similar' && mode !== 'session'}
+              <!-- As designed: no style -->
+              <button
+                type="button"
+                class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap {!current
+                  ? 'border-brand-500 bg-brand-50 text-brand-700'
+                  : designedDisabled
+                    ? 'cursor-not-allowed border-ink-200 text-ink-400'
+                    : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+                aria-pressed={!current}
+                aria-disabled={designedDisabled ? 'true' : undefined}
+                title={designedDisabled ? designedUnavailable : undefined}
+                onclick={pickDesigned}
+                data-as-designed
+              >
+                <Icon icon={RotateCcw} size={13} />{t('As designed')}
+              </button>
+              <span class="mx-1 h-5 w-px shrink-0 bg-ink-200" aria-hidden="true"></span>
+            {/if}
             {#if mode === 'similar'}
               <button
                 type="button"
@@ -657,10 +717,16 @@
                           width={layout.cardWidth}
                           url={thumb}
                           preview={cardPreview}
-                          favourite={lists.isFavourite(entry.card.id)}
-                          current={!entry.saved && current?.id === entry.card.id}
+                          favourite={lists.isFavourite(entry.card.id, entry.choice.items)}
+                          current={isCurrent(entry)}
+                          tuned={entry.tuned}
                           onPick={pick}
-                          onFavourite={(id) => lists.toggleFavourite(id)}
+                          onFavourite={() =>
+                            lists.toggleFavourite(entry.card.id, entry.choice.items)}
+                          onZoom={(index) => {
+                            hovered = null
+                            zoom = { entry, index }
+                          }}
                           onSimilar={(card) => {
                             similarTo = card
                             query = ''
@@ -671,13 +737,6 @@
                                 (hovered = card && box ? { card, choice: entry.choice, box } : null)
                             : undefined}
                         />
-                        {#if entry.saved}
-                          <button
-                            type="button"
-                            class="absolute top-2 right-2 rounded-md bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600 shadow-sm hover:text-danger"
-                            onclick={() => lists.remove(entry.saved!.key)}>{t('Remove')}</button
-                          >
-                        {/if}
                       </div>
                     {/each}
                   </div>
@@ -716,4 +775,19 @@
       <p class="mt-1.5 truncate text-xs font-semibold text-ink-800">{hovered.card.name}</p>
     </div>
   {/if}
+
+  {#each zoom ? [zoom] : [] as open (open)}
+    {@const entry = open.entry}
+    <StyleLightbox
+      name={entry.label}
+      pictures={entry.card.pictures}
+      start={open.index}
+      url={(name) => service.pictureUrl(name)}
+      onChoose={() => {
+        zoom = null
+        pick(entry.choice)
+      }}
+      onClose={() => (zoom = null)}
+    />
+  {/each}
 </div>

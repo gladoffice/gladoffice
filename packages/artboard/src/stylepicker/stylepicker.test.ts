@@ -6,7 +6,7 @@ import { createDocument } from '../utils/factory'
 import { createText } from '../utils/factory'
 import type { StyleEngine } from '../restyle/service'
 import { STYLE_ITEMS, type ArtboardDocument, type StyleItem } from '../types'
-import { filterCards, isFiltering } from './filter'
+import { categoryId, filterCards, isFiltering } from './filter'
 import { layoutFit, orderByLayoutFit, type LayoutFeatures } from './layoutFit'
 import {
   createStylePreviews,
@@ -38,6 +38,20 @@ describe('style search', () => {
     expect(search('')).toEqual([])
   })
 
+  it('a style name matches as it is typed, before the index', () => {
+    const search = buildStyleSearch(testSearchDocs('en'))
+    // one letter: names that start with it, shortest first, then names with a word so
+    expect(search('p').slice(0, 2)).toEqual(['paper-cut', 'oil-painting'])
+    expect(search('I')[0]).toBe('ink-wash')
+    // short words in order, diacritics and case folded
+    expect(search('o p')[0]).toBe('oil-painting')
+    expect(search('ÎNK w')).toEqual(['ink-wash'])
+    // the index still answers keywords
+    expect(search('sumi')).toEqual(['ink-wash'])
+    const zh = buildStyleSearch(testSearchDocs('zh'))
+    expect(zh('水')[0]).toBe('ink-wash')
+  })
+
   it('style search matches CJK names by part of a word', () => {
     const search = buildStyleSearch(testSearchDocs('zh'))
     expect(search('水墨画')).toEqual(['ink-wash'])
@@ -64,21 +78,23 @@ function memoryStorage(fail = false) {
       if (fail) throw new Error('blocked')
       data.set(key, value)
     },
+    removeItem(key: string) {
+      if (fail) throw new Error('blocked')
+      data.delete(key)
+    },
   }
 }
 
 describe('viewer lists', () => {
-  it('favourites, recent and my styles survive a storage that throws', () => {
+  it('favourites and recent lists survive a storage that throws', () => {
     const lists = new StyleLists(memoryStorage(true))
     expect(lists.favourites).toEqual([])
     expect(lists.toggleFavourite('woodcut')).toBe(true)
     expect(lists.isFavourite('woodcut')).toBe(true)
     lists.used('memphis')
     expect(lists.recent).toEqual(['memphis'])
-    const saved = lists.save({ name: 'Mine', id: 'memphis', items: { colour: 'colour-b' } })
-    expect(lists.mine).toEqual([saved])
-    lists.remove(saved.key)
-    expect(lists.mine).toEqual([])
+    expect(lists.toggleFavourite('memphis', { colour: 'colour-b' })).toBe(true)
+    expect(lists.favourites.map((f) => f.id)).toEqual(['memphis', 'woodcut'])
     // and one that holds garbage
     const store = memoryStorage()
     store.data.set(FAVOURITES_KEY, '{not json')
@@ -87,21 +103,50 @@ describe('viewer lists', () => {
     const read = new StyleLists(store)
     expect(read.favourites).toEqual([])
     expect(read.recent).toEqual(['a', 'b'])
-    expect(read.mine).toEqual([])
+    store.data.set(FAVOURITES_KEY, JSON.stringify(['a', 3, { id: 'b', items: 'x' }, { id: 'c' }]))
+    expect(new StyleLists(store).favourites.map((f) => f.id)).toEqual(['a', 'c'])
   })
 
-  it('favourites and my styles are read back by the next picker', () => {
+  it('tuned favourites keep their items and old my styles move into favourites', () => {
     const store = memoryStorage()
-    const first = new StyleLists(store)
-    first.toggleFavourite('woodcut')
-    first.toggleFavourite('memphis')
-    first.toggleFavourite('woodcut')
-    first.save({ name: 'Mine', id: 'memphis', items: { fonts: 'fonts-c' } })
-    const next = new StyleLists(store)
-    expect(next.favourites).toEqual(['memphis'])
-    expect(next.mine.map((s) => [s.name, s.id, s.items])).toEqual([
-      ['Mine', 'memphis', { fonts: 'fonts-c' }],
+    // a plain favourite as the star writes it, and two old "my styles"
+    store.data.set(FAVOURITES_KEY, JSON.stringify(['woodcut']))
+    store.data.set(
+      MINE_KEY,
+      JSON.stringify([
+        { key: 'mine-1', name: 'My Memphis', id: 'memphis', items: { fonts: 'fonts-c' } },
+        { key: 'mine-2', name: 'My Woodcut', id: 'woodcut', items: {} },
+      ]),
+    )
+    const lists = new StyleLists(store)
+    expect(lists.favourites).toEqual([
+      { key: 'woodcut', id: 'woodcut' },
+      {
+        key: 'memphis|fonts=fonts-c',
+        id: 'memphis',
+        items: { fonts: 'fonts-c' },
+        name: 'My Memphis',
+      },
     ])
+    // the old key is gone, the favourites written back
+    expect(store.data.has(MINE_KEY)).toBe(false)
+    expect(new StyleLists(store).favourites).toEqual(lists.favourites)
+    // a tuned favourite is not the style's star, and the same items are kept once
+    expect(lists.isFavourite('memphis')).toBe(false)
+    expect(lists.isFavourite('memphis', { fonts: 'fonts-c' })).toBe(true)
+    expect(lists.toggleFavourite('swiss-grid', { colour: 'colour-b', fonts: 'fonts-b' })).toBe(true)
+    expect(lists.isFavourite('swiss-grid', { fonts: 'fonts-b', colour: 'colour-b' })).toBe(true)
+    expect(lists.toggleFavourite('swiss-grid', { fonts: 'fonts-b', colour: 'colour-b' })).toBe(
+      false,
+    )
+    // no items is the plain star
+    expect(lists.toggleFavourite('memphis', {})).toBe(true)
+    expect(lists.isFavourite('memphis')).toBe(true)
+    lists.removeFavourite('memphis|fonts=fonts-c')
+    const next = new StyleLists(store)
+    expect(next.favourites.map((f) => f.key)).toEqual(['memphis', 'woodcut'])
+    // stored as before for plain stars
+    expect(JSON.parse(store.data.get(FAVOURITES_KEY)!)).toEqual(['memphis', 'woodcut'])
   })
 
   it('recently used keeps the last 24, newest first, without repeats', () => {
@@ -143,6 +188,28 @@ describe('facet filters', () => {
     expect(ids({ temperament: { luminance: -1 } })).toEqual(['oil-painting', 'woodcut'])
     // filters combine
     expect(ids({ use: 'festival-holiday', temperament: { era: -1 } })).toEqual(['paper-cut'])
+  })
+})
+
+describe('category tree', () => {
+  it('a sub-category of the tree filters by its full path', () => {
+    const cards = testCards()
+    const tree = testBrowse().categoryTree()
+    const shown = tree.flatMap((group) =>
+      (group.children ?? []).map((child) => [
+        categoryId(group.id, child.id),
+        filterCards(cards, { category: categoryId(group.id, child.id) }).map((c) => c.id),
+      ]),
+    )
+    expect(Object.fromEntries(shown)).toMatchObject({
+      'painting/east-asian': ['ink-wash'],
+      'printmaking/screen': ['risograph'],
+      'crafts/paper': ['paper-cut'],
+    })
+    // every style is in one leaf of the tree
+    expect(shown.flatMap(([, ids]) => ids as string[]).sort()).toEqual(
+      cards.map((c) => c.id).sort(),
+    )
   })
 })
 

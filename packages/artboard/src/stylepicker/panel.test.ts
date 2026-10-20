@@ -8,7 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
 import { createImage, createText } from '../utils/factory'
-import type { ImageElement, Template } from '../types'
+import type { ImageElement, Template, TextElement } from '../types'
 import type { PictureLibrary } from '../components/config'
 import StylePictures from './StylePictures.svelte'
 import { testPickerService, testStyleService } from './test-picker'
@@ -130,7 +130,7 @@ describe('Style panel', () => {
   })
 
   it('the Style panel shows the current style and its eleven items', async () => {
-    const { button, host, panel } = await open({
+    const { host, panel } = await open({
       styles: testStyleService(),
       stylePicker: testPickerService(),
     })
@@ -151,7 +151,8 @@ describe('Style panel', () => {
     // each with its option's name; nothing tuned yet
     expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('fonts A')
     expect(host.querySelector('[data-tuned]')).toBeNull()
-    expect(button('Save as my style')!.disabled).toBe(true)
+    // the style can be kept among the favourites as it is
+    expect(host.querySelector('[data-favourite-style]')!.textContent).toContain('Add to favorites')
   })
 
   it('fine-tune applies an option to the current style in one undo step', async () => {
@@ -177,11 +178,28 @@ describe('Style panel', () => {
     expect(editor.doc.style).toMatchObject({ id: 'memphis', items: { fonts: 'fonts-c' } })
     expect(editor.doc.pages[0]!.elements[0]).toMatchObject({ fontFamily: 'memphis fonts-c' })
     expect(editor.past.length).toBe(history + 1)
-    // marked as tuned, and it can be saved
+    // marked as tuned, and it can be kept among the favourites with its tuned items
     expect(fonts.querySelector('[data-tuned]')).toBeTruthy()
-    button('Save as my style')!.click()
-    const mine = JSON.parse(localStorage.getItem('gladoffice-style-mine')!)
-    expect(mine).toMatchObject([{ id: 'memphis', name: 'My Memphis', items: { fonts: 'fonts-c' } }])
+    const favourite = host.querySelector<HTMLButtonElement>('[data-favourite-style]')!
+    favourite.click()
+    flushSync()
+    expect(JSON.parse(localStorage.getItem('gladoffice-style-favourites')!)).toEqual([
+      { key: 'memphis|fonts=fonts-c', id: 'memphis', items: { fonts: 'fonts-c' } },
+    ])
+    expect(favourite.textContent).toContain('Remove from favorites')
+    // the picker lists it under Favorites with its badge; the plain style is not starred
+    button('Change style')!.click()
+    await vi.waitFor(() => expect(document.querySelector('[data-style-card]')).toBeTruthy())
+    const picker = document.querySelector<HTMLElement>('[data-style-picker]')!
+    expect(button('My styles', picker)).toBeUndefined()
+    button('Favorites', picker)!.click()
+    await settle()
+    const cards = [...picker.querySelectorAll<HTMLElement>('[data-style-card]')]
+    expect(cards.map((c) => c.dataset.styleCard)).toEqual(['memphis'])
+    expect(cards[0]!.querySelector('[data-tuned-badge]')!.getAttribute('title')).toBe('fonts C')
+    expect(cards[0]!.querySelector('[data-favourite]')!.getAttribute('aria-pressed')).toBe('true')
+    button('Close', picker)!.click()
+    flushSync()
     editor.undo()
     expect(editor.doc).toBe(before)
   })
@@ -238,6 +256,12 @@ describe('Style panel', () => {
     button('Printmaking', picker)!.click()
     await settle()
     expect(names()).toEqual(['woodcut', 'risograph'])
+    // and one of its sub-categories
+    button('Screen', picker)!.click()
+    await settle()
+    expect(names()).toEqual(['risograph'])
+    button('Printmaking', picker)!.click()
+    await settle()
     // search, on top of the category
     const input = picker.querySelector<HTMLInputElement>('input[type="search"]')!
     input.value = 'zine'
@@ -262,6 +286,163 @@ describe('Style panel', () => {
     }
     expect(picker.querySelector('[data-style-round]')).toBeNull()
     expect(names().slice(0, 3)).toEqual(['oil-painting', 'risograph', 'memphis'])
+  })
+})
+
+describe('As designed', () => {
+  const poster = () =>
+    ({
+      id: 't1',
+      name: 'Poster',
+      category: 'poster',
+      width: 800,
+      height: 1000,
+      tags: [],
+      palette: [],
+      pages: [
+        {
+          id: 'p',
+          background: '#fdf6e3',
+          elements: [
+            createText({ id: 'x', role: 'title', text: 'Sample', fontFamily: 'Template Serif' }),
+          ],
+        },
+      ],
+    }) as unknown as Template
+
+  /** the picker, open from the Style panel */
+  async function picker() {
+    document.querySelector<HTMLButtonElement>('[data-change-style]')!.click()
+    await vi.waitFor(() => expect(document.querySelector('[data-style-card]')).toBeTruthy())
+    return document.querySelector<HTMLElement>('[data-style-picker]')!
+  }
+
+  it('as designed re-applies the source template keeping content in one undo step', async () => {
+    const load = vi.fn(async () => poster())
+    const { host, panel } = await open({
+      template: 't1',
+      templates: { index: [], loadCategory: async () => [], load },
+      styles: testStyleService(),
+      stylePicker: testPickerService(),
+    })
+    expect(editor.doc.template).toBe('t1')
+    // the user's own words, then a style
+    const id = editor.doc.pages[0]!.elements[0]!.id
+    editor.updateElements([id], { text: 'Jazz night' } as Partial<TextElement>)
+    await editor.applyStyle('woodcut')
+    panel()
+    await settle()
+    const styled = editor.doc
+    const history = editor.past.length
+    const view = await picker()
+    const choice = view.querySelector<HTMLButtonElement>('[data-as-designed]')!
+    expect(choice.getAttribute('aria-disabled')).toBeNull()
+    expect(choice.getAttribute('aria-pressed')).toBe('false')
+    choice.click()
+    await vi.waitFor(() => expect(editor.doc.style).toBeUndefined())
+    expect(document.querySelector('[data-style-picker]')).toBeNull()
+    // the content stays; the look is the template's again
+    const text = editor.doc.pages[0]!.elements.find((el) => el.type === 'text') as TextElement
+    expect(text).toMatchObject({ text: 'Jazz night', fontFamily: 'Template Serif' })
+    expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
+    expect(editor.doc.template).toBe('t1')
+    expect(load).toHaveBeenLastCalledWith('t1', 'en')
+    expect(editor.past.length).toBe(history + 1)
+    expect(host.querySelector<HTMLElement>('[data-current-style]')!.dataset.currentStyle).toBe('')
+    editor.undo()
+    expect(editor.doc).toBe(styled)
+    // on a document without a style it is the current choice
+    editor.redo()
+    await settle()
+    const again = await picker()
+    expect(again.querySelector('[data-as-designed]')!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('as designed is disabled without a source template', async () => {
+    const { button, panel } = await open({
+      blank: { width: 500, height: 500 },
+      styles: testStyleService(),
+      stylePicker: testPickerService(),
+    })
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    await editor.applyStyle('memphis')
+    panel()
+    await settle()
+    const history = editor.past.length
+    button('Change style')!.click()
+    await vi.waitFor(() => expect(document.querySelector('[data-style-card]')).toBeTruthy())
+    const view = document.querySelector<HTMLElement>('[data-style-picker]')!
+    const choice = view.querySelector<HTMLButtonElement>('[data-as-designed]')!
+    expect(choice.getAttribute('aria-disabled')).toBe('true')
+    expect(choice.title).toMatch(/not made from a template/)
+    choice.click()
+    await settle()
+    // nothing happens: the picker stays and so does the style
+    expect(document.querySelector('[data-style-picker]')).toBeTruthy()
+    expect(editor.doc.style?.id).toBe('memphis')
+    expect(editor.past.length).toBe(history)
+  })
+})
+
+describe('style lightbox', () => {
+  it('the magnifier opens the full-size pictures without choosing the style', async () => {
+    const { button, panel } = await open({
+      styles: testStyleService(),
+      stylePicker: testPickerService(),
+    })
+    panel()
+    button('Choose a style')!.click()
+    await vi.waitFor(() => expect(document.querySelector('[data-style-card]')).toBeTruthy())
+    const picker = document.querySelector<HTMLElement>('[data-style-picker]')!
+    button('All styles', picker)!.click()
+    await settle()
+    const card = picker.querySelector<HTMLElement>('[data-style-card="ink-wash"]')!
+    const zooms = [...card.querySelectorAll<HTMLButtonElement>('[data-zoom]')]
+    expect(zooms).toHaveLength(3)
+    zooms[1]!.click()
+    await settle()
+    const box = document.querySelector<HTMLElement>('[data-style-lightbox]')!
+    expect(box.getAttribute('role')).toBe('dialog')
+    expect(box.textContent).toContain('Ink wash')
+    const img = () => box.querySelector('img')!
+    // the full picture, drawn whole at 3:2
+    expect(img().getAttribute('src')).toBe('/pictures/ink-wash--scene.webp')
+    expect(img().style.objectFit).toBe('contain')
+    expect(editor.doc.style).toBeUndefined()
+    // next and previous go round the style's pictures
+    button('Next picture', box)!.click()
+    flushSync()
+    expect(img().getAttribute('src')).toBe('/pictures/ink-wash--person.webp')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    flushSync()
+    expect(img().getAttribute('src')).toBe('/pictures/ink-wash--still.webp')
+    button('Previous picture', box)!.click()
+    flushSync()
+    expect(img().getAttribute('src')).toBe('/pictures/ink-wash--person.webp')
+    // Escape closes the lightbox, not the picker
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    flushSync()
+    expect(document.querySelector('[data-style-lightbox]')).toBeNull()
+    expect(document.querySelector('[data-style-picker]')).toBeTruthy()
+    // Choose this style picks it
+    card.querySelector<HTMLButtonElement>('[data-zoom]')!.click()
+    await settle()
+    button(
+      'Choose this style',
+      document.querySelector<HTMLElement>('[data-style-lightbox]')!,
+    )!.click()
+    await settle()
+    expect(document.querySelector('[data-style-lightbox]')).toBeNull()
+    expect(document.querySelector('[data-style-picker]')).toBeNull()
+    expect(editor.doc.style?.id).toBe('ink-wash')
+    // the Style panel's pictures have it too, without a choice
+    document.querySelector<HTMLButtonElement>('[data-current-style] [data-zoom]')!.click()
+    await settle()
+    const own = document.querySelector<HTMLElement>('[data-style-lightbox]')!
+    expect(button('Choose this style', own)).toBeUndefined()
+    button('Close', own)!.click()
+    flushSync()
+    expect(document.querySelector('[data-style-lightbox]')).toBeNull()
   })
 })
 
