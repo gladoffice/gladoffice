@@ -33,6 +33,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
+import { guardedEdit, setMember } from './delivery/jobs-core.mjs'
 import { fileURLToPath } from 'node:url'
 import {
   DELIVER_JSON,
@@ -44,6 +45,7 @@ import {
   hasSubject,
   mergeFragment,
   normalizeAuthor,
+  paletteGaps,
   parseMergeNote,
   parseReportSections,
   pathLines,
@@ -68,6 +70,7 @@ const STEPS = [
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
+  ['palette', 'colours of fills, strokes and text added to the palette (up to six)'],
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
@@ -424,6 +427,36 @@ const steps = {
     return `${elements} element(s) renamed in ${templates} template(s)`
   },
 
+  palette(state) {
+    // AUTHORING.md, Restylable templates rule 4: every colour a fill, stroke or text uses
+    // is in the palette. Up to six colours; longer palettes are listed for a person.
+    const MAX = 6
+    let fixed = 0
+    state.paletteLeft = {}
+    for (const id of newIds(state)) {
+      const path = templatePath(id)
+      const text = readFileSync(path, 'utf8')
+      const t = JSON.parse(text)
+      const gaps = paletteGaps(t)
+      if (!gaps.length) continue
+      if (t.palette.length + gaps.length > MAX) {
+        state.paletteLeft[id] = gaps
+        continue
+      }
+      const palette = [...t.palette, ...gaps]
+      writeFileSync(
+        path,
+        guardedEdit(
+          text,
+          (s) => setMember(s, [], 'palette', palette),
+          (x) => ({ ...x, palette }),
+        ),
+      )
+      fixed++
+    }
+    return `${fixed} palette(s) completed; ${Object.keys(state.paletteLeft).length} would pass ${MAX} colours (listed in the report)`
+  },
+
   validate(state) {
     if (!newIds(state).length) return 'no new templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
@@ -706,6 +739,13 @@ function reportMarkdown(state, work, unsureCount, templates) {
   L()
   for (const [id, why] of Object.entries(rows).sort()) L(`- ${id}: ${why.join('; ')}`)
   L()
+  const paletteLeft = state.paletteLeft ?? {}
+  if (Object.keys(paletteLeft).length) {
+    L(`## Palettes left incomplete (more than six colours): ${Object.keys(paletteLeft).length}`)
+    L()
+    for (const [id, gaps] of Object.entries(paletteLeft).sort()) L(`- ${id}: ${gaps.join(', ')}`)
+    L()
+  }
   const hints = state.bakedHints ?? {}
   L(`## Prompts that mention a frame, border, ornament or texture: ${Object.keys(hints).length}`)
   L()

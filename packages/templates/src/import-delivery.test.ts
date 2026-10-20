@@ -13,6 +13,7 @@ import {
   normalizeAuthor,
   parseMergeNote,
   parseReportSections,
+  paletteGaps,
   pathLines,
   planCopy,
   rewriteAuthor,
@@ -306,6 +307,31 @@ describe("Dot's delivery report", () => {
       ['poster-a-g1', 'Paper grain is part of the picture.'],
       ['poster-b-g2', '纸纹在配图里。'],
     ])
+  })
+})
+
+describe('palette (AUTHORING.md, Restylable templates rule 4)', () => {
+  it('lists the fill, stroke and text colours missing from the palette, pictures exempt', () => {
+    const t = {
+      palette: ['#112233', '#FFEEDD'],
+      pages: [
+        {
+          background: '#ffeedd',
+          elements: [
+            { id: 'a', type: 'text', color: '#FFFFFF', runs: [{ color: '#445566cc' }] },
+            {
+              id: 'b',
+              type: 'shape',
+              fill: { stops: [{ color: '#112233' }, { color: '#778899' }] },
+              stroke: '#ffffff',
+            },
+            { id: 'c', type: 'image', fill: '#abcdef' },
+            { id: 'g', type: 'group', children: [{ id: 'd', type: 'shape', fill: 'transparent' }] },
+          ],
+        },
+      ],
+    }
+    expect(paletteGaps(t)).toEqual(['#FFFFFF', '#445566', '#778899'])
   })
 })
 

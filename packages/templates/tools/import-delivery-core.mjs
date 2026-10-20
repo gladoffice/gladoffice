@@ -434,6 +434,40 @@ export function pathLines(template, minCommands = 6) {
 }
 
 /**
+ * Colours of fills (gradient stops too), strokes and text that the palette does not list
+ * (AUTHORING.md, Restylable templates rule 4; pictures are exempt), in the case the palette
+ * uses, alpha dropped, in order of first use.
+ * @param {{ palette?: string[], pages: { background?: unknown, elements: any[] }[] }} template
+ */
+export function paletteGaps(template) {
+  const have = new Set((template.palette ?? []).map((c) => String(c).slice(0, 7).toLowerCase()))
+  const upper = (template.palette ?? []).some((c) => /[A-F]/.test(c))
+  const out = []
+  const add = (c) => {
+    if (typeof c !== 'string' || !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)) return
+    const hex = c.slice(0, 7).toLowerCase()
+    if (have.has(hex)) return
+    have.add(hex)
+    out.push(upper ? hex.toUpperCase() : hex)
+  }
+  const fill = (f) => {
+    if (typeof f === 'string') add(f)
+    else if (f && typeof f === 'object') for (const s of f.stops ?? []) add(s.color)
+  }
+  for (const page of template.pages) {
+    fill(page.background)
+    for (const { el } of walk(page.elements)) {
+      if (el.type === 'image') continue
+      fill(el.fill)
+      add(el.stroke)
+      add(el.color)
+      for (const r of el.runs ?? []) add(r.color)
+    }
+  }
+  return out
+}
+
+/**
  * Decoration left without a kind: elements without `role` or `deco`, not under a group
  * that has a kind, other than groups (a group holding content is not decoration).
  * @param {{ pages: { elements: any[] }[] }} template
