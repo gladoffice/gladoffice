@@ -101,7 +101,7 @@ describe('style defaults', () => {
   test('obvious defaults win', () => {
     const first = (style: string, item: Item) => defaults[style]?.[item]?.[0]
     expect(first('chalkboard', 'lines')).toBe('chalk')
-    expect(first('embroidery', 'lines')).toMatch(/^stitch-/)
+    expect(first('embroidery', 'lines')).toMatch(/^(stitch-|real-[a-z-]*stitch)/)
     expect(first('rubber-stamp', 'shapes')).toBe('stamp')
     expect(first('nautical', 'lines')).toBe('rope')
     expect(first('crayon-book', 'lines')).toBe('crayon')

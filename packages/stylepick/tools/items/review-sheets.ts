@@ -9,6 +9,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import * as lucide from 'lucide'
 import {
+  DRAWN_FOOTPRINT,
   drawnGeometry,
   drawnToneColor,
   maskOutline,
@@ -123,11 +124,14 @@ function lineSpecimen(v: {
   if (v.width.border === 0)
     return '<svg viewBox="0 0 280 40"><text x="140" y="25" text-anchor="middle" class="muted">无线条</text></svg>'
   if (v.strokeKind) {
+    // the band width the option names, drawn as the engine writes it: the thread narrowed by
+    // the kind's footprint, never below 1.6 (docs/spec/stylepick.md 5.8.5)
+    const footprint = DRAWN_FOOTPRINT[v.strokeKind as keyof typeof DRAWN_FOOTPRINT] ?? 1
     const g = drawnGeometry({
       id: 'review',
       kind: v.strokeKind as never,
       params: v.strokeParams as never,
-      width: w,
+      width: Math.max(1.6, w / footprint),
       d: WAVE,
     })
     return `<svg viewBox="0 0 280 40">${g.layers

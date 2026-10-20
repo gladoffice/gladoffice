@@ -1505,6 +1505,941 @@
   }
  },
  {
+  "id": "real-machine-stitch",
+  "name": {
+   "en": "Machine stitch",
+   "zh": "机缝针迹",
+   "fr": "Point machine",
+   "de": "Maschinenstich",
+   "es": "Puntada a máquina",
+   "ja": "ミシン縫い",
+   "ko": "재봉틀 박음질",
+   "pt": "Ponto à máquina",
+   "it": "Punto a macchina",
+   "ru": "Машинная строчка",
+   "ar": "غرزة الماكينة",
+   "hi": "मशीन की सिलाई",
+   "id": "Jahitan mesin",
+   "vi": "Đường may máy",
+   "th": "ตะเข็บจักร",
+   "nl": "Machinesteek",
+   "pl": "Ścieg maszynowy",
+   "cs": "Strojový steh",
+   "ms": "Jahitan mesin",
+   "he": "תך מכונה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 0,
+    "era": 0,
+    "intensity": -1
+   },
+   "categories": [
+    "professions/retail-fashion-beauty",
+    "crafts-folk/embroidery-lace"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 2,
+    "connector": 1.6
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "machine-stitch",
+   "strokeParams": {
+    "wobble": 0.05,
+    "pressure": 0.3,
+    "grain": 0.4,
+    "taper": 0.2,
+    "segment": 0.22
+   }
+  }
+ },
+ {
+  "id": "real-sashiko",
+  "name": {
+   "en": "Sashiko",
+   "zh": "刺子绣",
+   "fr": "Sashiko",
+   "de": "Sashiko",
+   "es": "Sashiko",
+   "ja": "刺し子",
+   "ko": "사시코",
+   "pt": "Sashiko",
+   "it": "Sashiko",
+   "ru": "Сашико",
+   "ar": "ساشيكو",
+   "hi": "साशिको",
+   "id": "Sashiko",
+   "vi": "Thêu Sashiko",
+   "th": "ซาชิโก",
+   "nl": "Sashiko",
+   "pl": "Sashiko",
+   "cs": "Sashiko",
+   "ms": "Sashiko",
+   "he": "סאשיקו"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1,
+    "intensity": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "printmaking/japanese-woodblock"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "sashiko",
+   "strokeParams": {
+    "wobble": 0.4,
+    "pressure": 0.2,
+    "grain": 0.3,
+    "taper": 0.35,
+    "segment": 0.4
+   }
+  }
+ },
+ {
+  "id": "real-back-stitch",
+  "name": {
+   "en": "Backstitch",
+   "zh": "回针缝",
+   "fr": "Point arrière",
+   "de": "Rückstich",
+   "es": "Pespunte",
+   "ja": "返し縫い",
+   "ko": "박음질",
+   "pt": "Ponto atrás",
+   "it": "Punto indietro",
+   "ru": "Шов назад иголку",
+   "ar": "غرزة السراجة الخلفية",
+   "hi": "बैक स्टिच",
+   "id": "Tusuk tikam jejak",
+   "vi": "Mũi đột khít",
+   "th": "ด้นถอยหลัง",
+   "nl": "Stiksteek",
+   "pl": "Ścieg za igłą",
+   "cs": "Zadní steh",
+   "ms": "Jahitan kia",
+   "he": "תך אחורי"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3.5,
+    "border": 3.5,
+    "ornamentLine": 3.5,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "back-stitch",
+   "strokeParams": {
+    "wobble": 0.15,
+    "pressure": 0.3,
+    "grain": 0.4,
+    "taper": 0.3,
+    "segment": 0.28
+   }
+  }
+ },
+ {
+  "id": "real-darning",
+  "name": {
+   "en": "Darning",
+   "zh": "织补",
+   "fr": "Reprisage",
+   "de": "Stopfstich",
+   "es": "Zurcido",
+   "ja": "ダーニング",
+   "ko": "짜깁기",
+   "pt": "Cerzido",
+   "it": "Rammendo",
+   "ru": "Штопка",
+   "ar": "رتق",
+   "hi": "रफ़ू",
+   "id": "Tusuk tisik",
+   "vi": "Vá mạng",
+   "th": "ชุนผ้า",
+   "nl": "Stopwerk",
+   "pl": "Cerowanie",
+   "cs": "Látání",
+   "ms": "Jahitan jerumat",
+   "he": "תך איחוי"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/knitting-fibre",
+    "aesthetics-subcultures/cores-cozy"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 13,
+    "border": 14,
+    "ornamentLine": 10,
+    "connector": 6
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "darning",
+   "strokeParams": {
+    "wobble": 0.15,
+    "pressure": 0.3,
+    "grain": 0.3,
+    "taper": 0.25,
+    "segment": 0.3
+   }
+  }
+ },
+ {
+  "id": "real-topstitch",
+  "name": {
+   "en": "Denim topstitch",
+   "zh": "牛仔明线",
+   "fr": "Surpiqûre de jean",
+   "de": "Jeanssteppnaht",
+   "es": "Pespunte vaquero",
+   "ja": "デニムステッチ",
+   "ko": "데님 상침",
+   "pt": "Pesponto de jeans",
+   "it": "Impuntura denim",
+   "ru": "Джинсовая отстрочка",
+   "ar": "درزة جينز ظاهرة",
+   "hi": "डेनिम टॉपस्टिच",
+   "id": "Jahitan tindas denim",
+   "vi": "Đường diễu denim",
+   "th": "ตะเข็บเดินด้ายยีนส์",
+   "nl": "Jeansdoorstiksel",
+   "pl": "Stębnowanie dżinsu",
+   "cs": "Džínové prošití",
+   "ms": "Jahitan tindih denim",
+   "he": "תפר עליון בג׳ינס"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 0,
+    "boldness": 1,
+    "era": 0
+   },
+   "categories": [
+    "professions/retail-fashion-beauty",
+    "aesthetics-subcultures/pop-youth"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 12,
+    "border": 12,
+    "ornamentLine": 10,
+    "connector": 6
+   },
+   "caps": "round",
+   "role": "accent",
+   "strokeKind": "topstitch",
+   "strokeParams": {
+    "wobble": 0.05,
+    "pressure": 0.35,
+    "grain": 0.6,
+    "taper": 0.2,
+    "segment": 0.2
+   }
+  }
+ },
+ {
+  "id": "real-saddle-stitch",
+  "name": {
+   "en": "Saddle stitch",
+   "zh": "马鞍缝",
+   "fr": "Point sellier",
+   "de": "Sattlerstich",
+   "es": "Punto de guarnicionero",
+   "ja": "サドルステッチ",
+   "ko": "새들 스티치",
+   "pt": "Ponto de seleiro",
+   "it": "Punto sella",
+   "ru": "Седельный шов",
+   "ar": "غرزة السرج",
+   "hi": "सैडल स्टिच",
+   "id": "Jahitan pelana",
+   "vi": "Mũi khâu yên ngựa",
+   "th": "ตะเข็บอานม้า",
+   "nl": "Zadelsteek",
+   "pl": "Ścieg siodlarski",
+   "cs": "Sedlářský steh",
+   "ms": "Jahitan pelana",
+   "he": "תפר אוכף"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1,
+    "maturity": -1
+   },
+   "categories": [
+    "professions/retail-fashion-beauty"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 5,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "saddle-stitch",
+   "strokeParams": {
+    "wobble": 0.05,
+    "pressure": 0.4,
+    "grain": 0.2,
+    "taper": 0.2,
+    "segment": 0.18
+   }
+  }
+ },
+ {
+  "id": "real-stem-stitch",
+  "name": {
+   "en": "Stem stitch",
+   "zh": "轮廓绣",
+   "fr": "Point de tige",
+   "de": "Stielstich",
+   "es": "Punto de tallo",
+   "ja": "ステムステッチ",
+   "ko": "스템 스티치",
+   "pt": "Ponto haste",
+   "it": "Punto erba",
+   "ru": "Стебельчатый шов",
+   "ar": "غرزة الفرع",
+   "hi": "स्टेम स्टिच",
+   "id": "Tusuk tangkai",
+   "vi": "Mũi lướt vặn",
+   "th": "ปักเดินเส้น",
+   "nl": "Steelsteek",
+   "pl": "Ścieg sznureczkowy",
+   "cs": "Stonkový steh",
+   "ms": "Jahitan batang",
+   "he": "תך גבעול"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "sweetness": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "primary",
+   "strokeKind": "stem-stitch",
+   "strokeParams": {
+    "wobble": 0.15,
+    "pressure": 0.3,
+    "grain": 0.1,
+    "taper": 0.3,
+    "segment": 0.3
+   }
+  }
+ },
+ {
+  "id": "real-cross-stitch",
+  "name": {
+   "en": "Cross-stitch thread",
+   "zh": "十字绣线",
+   "fr": "Point de croix en fil",
+   "de": "Kreuzstich mit Garn",
+   "es": "Punto de cruz con hilo",
+   "ja": "糸のクロスステッチ",
+   "ko": "십자수 실",
+   "pt": "Ponto cruz com linha",
+   "it": "Punto croce in filo",
+   "ru": "Крестики нитью",
+   "ar": "غرزة الصليب بالخيط",
+   "hi": "धागे का क्रॉस टाँका",
+   "id": "Tusuk silang dari benang",
+   "vi": "Chữ thập bằng chỉ",
+   "th": "ครอสติชเส้นด้าย",
+   "nl": "Kruissteek met garen",
+   "pl": "Krzyżyki z nici",
+   "cs": "Křížkový steh z nití",
+   "ms": "Jahitan silang berbenang",
+   "he": "תך צלב בחוט"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "sweetness": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/toys-play",
+    "aesthetics-subcultures/cores-cozy"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 9,
+    "border": 9,
+    "ornamentLine": 8,
+    "connector": 5
+   },
+   "caps": "round",
+   "role": "primary",
+   "strokeKind": "cross-stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.3,
+    "grain": 0.2,
+    "taper": 0.25,
+    "segment": 0.33
+   }
+  }
+ },
+ {
+  "id": "real-blanket-stitch",
+  "name": {
+   "en": "Blanket-stitch edge",
+   "zh": "锁边针绣边",
+   "fr": "Bord au point de feston",
+   "de": "Kante im Langettenstich",
+   "es": "Borde a punto de festón",
+   "ja": "ブランケットステッチの縁",
+   "ko": "블랭킷 스티치 테두리",
+   "pt": "Borda em ponto caseado",
+   "it": "Bordo a punto festone",
+   "ru": "Край петельным швом",
+   "ar": "حافة بغرزة البطانية",
+   "hi": "कंबल टाँके की किनारी",
+   "id": "Tepi tusuk feston",
+   "vi": "Viền mũi thùa khuy",
+   "th": "ขอบเย็บริมผ้าห่ม",
+   "nl": "Rand met festonsteek",
+   "pl": "Brzeg ściegiem dzierganym",
+   "cs": "Obšití smykovacím stehem",
+   "ms": "Tepi jahitan insang pari",
+   "he": "שוליים בתך שמיכה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "sweetness": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/knitting-fibre",
+    "animation-comics-games/picture-books"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 10,
+    "border": 10,
+    "ornamentLine": 8,
+    "connector": 5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "blanket-stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.3,
+    "grain": 0.3,
+    "taper": 0.25,
+    "segment": 0.2
+   }
+  }
+ },
+ {
+  "id": "real-jute",
+  "name": {
+   "en": "Jute rope",
+   "zh": "黄麻绳",
+   "fr": "Corde de jute",
+   "de": "Juteseil",
+   "es": "Cuerda de yute",
+   "ja": "ジュートロープ",
+   "ko": "황마 로프",
+   "pt": "Corda de juta",
+   "it": "Corda di iuta",
+   "ru": "Джутовая верёвка",
+   "ar": "حبل جوت",
+   "hi": "जूट की रस्सी",
+   "id": "Tali goni",
+   "vi": "Dây đay",
+   "th": "เชือกปอ",
+   "nl": "Jutetouw",
+   "pl": "Lina jutowa",
+   "cs": "Jutový provaz",
+   "ms": "Tali jut",
+   "he": "חבל יוטה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1,
+    "intensity": -1
+   },
+   "categories": [
+    "crafts-folk/beads-baskets-stone",
+    "crafts-folk/weaving-carpets",
+    "aesthetics-subcultures/settings-moods"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 10,
+    "border": 10,
+    "ornamentLine": 8,
+    "connector": 6
+   },
+   "caps": "round",
+   "role": "muted",
+   "strokeKind": "jute",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.4,
+    "grain": 0.8,
+    "taper": 0,
+    "segment": 0.4
+   }
+  }
+ },
+ {
+  "id": "real-cotton-cord",
+  "name": {
+   "en": "Cotton cord",
+   "zh": "棉绳",
+   "fr": "Cordon de coton",
+   "de": "Baumwollkordel",
+   "es": "Cordón de algodón",
+   "ja": "コットンコード",
+   "ko": "면 끈",
+   "pt": "Cordão de algodão",
+   "it": "Cordoncino di cotone",
+   "ru": "Хлопковый шнур",
+   "ar": "حبل قطني",
+   "hi": "सूती डोरी",
+   "id": "Tali katun",
+   "vi": "Dây sợi bông",
+   "th": "เชือกฝ้าย",
+   "nl": "Katoenkoord",
+   "pl": "Sznurek bawełniany",
+   "cs": "Bavlněná šňůra",
+   "ms": "Tali kapas",
+   "he": "שרוך כותנה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "sweetness": -1
+   },
+   "categories": [
+    "crafts-folk/knitting-fibre",
+    "crafts-folk/weaving-carpets",
+    "aesthetics-subcultures/cores-cozy"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 9,
+    "border": 9,
+    "ornamentLine": 7,
+    "connector": 5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "cotton-cord",
+   "strokeParams": {
+    "wobble": 0.15,
+    "pressure": 0.4,
+    "grain": 0.15,
+    "taper": 0,
+    "segment": 0.55
+   }
+  }
+ },
+ {
+  "id": "real-braid",
+  "name": {
+   "en": "Flat braid",
+   "zh": "扁编带",
+   "fr": "Tresse plate",
+   "de": "Flache Flechtborte",
+   "es": "Trenza plana",
+   "ja": "平打ち組紐",
+   "ko": "납작 땋은 끈",
+   "pt": "Trança plana",
+   "it": "Treccia piatta",
+   "ru": "Плоская тесьма",
+   "ar": "ضفيرة مسطحة",
+   "hi": "चपटी गूँथी डोरी",
+   "id": "Kepang pipih",
+   "vi": "Dây tết dẹt",
+   "th": "เชือกถักแบน",
+   "nl": "Plat vlechtband",
+   "pl": "Płaska plecionka",
+   "cs": "Plochý prýmek",
+   "ms": "Tocang leper",
+   "he": "צמה שטוחה"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": -1
+   },
+   "categories": [
+    "crafts-folk/weaving-carpets",
+    "crafts-folk/ornament-patterns",
+    "crafts-folk/embroidery-lace"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 8,
+    "border": 8,
+    "ornamentLine": 6,
+    "connector": 5
+   },
+   "caps": "round",
+   "role": "primary",
+   "strokeKind": "braid",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.35,
+    "grain": 0.15,
+    "taper": 0,
+    "segment": 0.2
+   }
+  }
+ },
+ {
+  "id": "real-wire",
+  "name": {
+   "en": "Wire",
+   "zh": "金属丝",
+   "fr": "Fil métallique",
+   "de": "Draht",
+   "es": "Alambre",
+   "ja": "ワイヤー",
+   "ko": "철사",
+   "pt": "Arame",
+   "it": "Filo metallico",
+   "ru": "Проволока",
+   "ar": "سلك معدني",
+   "hi": "धातु का तार",
+   "id": "Kawat",
+   "vi": "Dây kim loại",
+   "th": "ลวด",
+   "nl": "Metaaldraad",
+   "pl": "Drut",
+   "cs": "Drát",
+   "ms": "Dawai",
+   "he": "חוט מתכת"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1,
+    "era": 1
+   },
+   "categories": [
+    "digital-internet/generative",
+    "aesthetics-subcultures/punk-futures"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "text",
+   "strokeKind": "wire",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.7,
+    "grain": 0,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "real-beads",
+  "name": {
+   "en": "Beads",
+   "zh": "串珠",
+   "fr": "Perles",
+   "de": "Perlen",
+   "es": "Cuentas",
+   "ja": "ビーズ",
+   "ko": "비즈",
+   "pt": "Miçangas",
+   "it": "Perline",
+   "ru": "Бусины",
+   "ar": "خرز",
+   "hi": "मनके",
+   "id": "Manik-manik",
+   "vi": "Hạt cườm",
+   "th": "ลูกปัด",
+   "nl": "Kralen",
+   "pl": "Koraliki",
+   "cs": "Korálky",
+   "ms": "Manik",
+   "he": "חרוזים"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -1,
+    "maturity": 1,
+    "nature": -1
+   },
+   "categories": [
+    "crafts-folk/beads-baskets-stone",
+    "aesthetics-subcultures/pop-youth",
+    "crafts-folk/toys-play"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 8,
+    "border": 8,
+    "ornamentLine": 6,
+    "connector": 5
+   },
+   "caps": "round",
+   "role": "accent",
+   "strokeKind": "beads",
+   "strokeParams": {
+    "wobble": 0.05,
+    "pressure": 0.5,
+    "grain": 0,
+    "taper": 0,
+    "segment": 0.1
+   }
+  }
+ },
+ {
+  "id": "real-chain",
+  "name": {
+   "en": "Chain",
+   "zh": "链条",
+   "fr": "Chaîne",
+   "de": "Kette",
+   "es": "Cadena",
+   "ja": "チェーン",
+   "ko": "체인",
+   "pt": "Corrente",
+   "it": "Catena",
+   "ru": "Цепочка",
+   "ar": "سلسلة",
+   "hi": "ज़ंजीर",
+   "id": "Rantai",
+   "vi": "Dây xích",
+   "th": "โซ่",
+   "nl": "Ketting",
+   "pl": "Łańcuch",
+   "cs": "Řetízek",
+   "ms": "Rantai",
+   "he": "שרשרת"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "boldness": 1,
+    "sweetness": 1
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "aesthetics-subcultures/dark-gothic",
+    "professions/retail-fashion-beauty"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 9,
+    "border": 10,
+    "ornamentLine": 8,
+    "connector": 6
+   },
+   "caps": "round",
+   "role": "text",
+   "strokeKind": "chain",
+   "strokeParams": {
+    "wobble": 0,
+    "pressure": 0.5,
+    "grain": 0,
+    "taper": 0,
+    "segment": 0.4
+   }
+  }
+ },
+ {
+  "id": "real-zipper",
+  "name": {
+   "en": "Zipper",
+   "zh": "拉链",
+   "fr": "Fermeture éclair",
+   "de": "Reißverschluss",
+   "es": "Cremallera",
+   "ja": "ファスナー",
+   "ko": "지퍼",
+   "pt": "Zíper",
+   "it": "Cerniera lampo",
+   "ru": "Молния",
+   "ar": "سحّاب",
+   "hi": "ज़िप",
+   "id": "Ritsleting",
+   "vi": "Khóa kéo",
+   "th": "ซิป",
+   "nl": "Ritssluiting",
+   "pl": "Zamek błyskawiczny",
+   "cs": "Zip",
+   "ms": "Zip",
+   "he": "רוכסן"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "boldness": 1,
+    "era": 1
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "aesthetics-subcultures/pop-youth"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 14,
+    "border": 14,
+    "ornamentLine": 12,
+    "connector": 8
+   },
+   "caps": "round",
+   "role": "primary",
+   "strokeKind": "zipper",
+   "strokeParams": {
+    "wobble": 0,
+    "pressure": 0.4,
+    "grain": 0.3,
+    "taper": 0,
+    "segment": 0.3
+   }
+  }
+ },
+ {
   "id": "neon",
   "name": {
    "en": "Neon",
