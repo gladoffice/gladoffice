@@ -2565,6 +2565,102 @@ search on first use` (apps/web), `picture URLs resolve in dev servers` (template
   `picker chunks stay within their gzip budgets` and `stub modules never enter a build
 without the stub flag` (tools). End to end (Chromium, stub build): `e2e/web/style-picker.spec.ts`.
 
+### Pictures for a style (stylepick step 6, Design and Slides)
+
+The editors' side of the picture library (stylepick.md §6; the records and the browser index:
+packages/templates/IMAGES.md §12). Pictures are chosen when a document is created with a
+style, and offered when the user replaces a picture; a style applied later never changes one.
+
+- **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
+  `@gladoffice/templates` implements it over a module loaded on first use,
+  `@gladoffice/templates/picture-library`, never in the initial JavaScript, the editor's
+  first load or the catalogue index):
+
+  ```ts
+  interface PictureLibrary {
+    /** one choice per slot (null keeps the slot's own picture); no picture twice */
+    choose(slots: PictureSlot[], style: string, options: PictureOptions): Promise<(PictureChoice | null)[]>
+    /** the best `n` pictures for one slot, best first */
+    candidates(slot: PictureSlot, style: string, options: PictureOptions & { n: number }): Promise<PictureChoice[]>
+    /** a picture's URL; with `thumb` its thumbnail when it has one */
+    url(name: string, options?: { thumb?: boolean }): string
+  }
+  interface PictureSlot {
+    width: number; height: number
+    picture?: string    // the library picture the slot shows now (`ImageElement.picture`)
+    text?: 'left' | 'right' | 'top' | 'bottom' | 'center'  // where the page's text sits on it
+    styles?: string[]   // the template's or document's `styles`, to find the slot's record
+  }
+  interface PictureOptions {
+    seed: string                         // the template id: the same template ranks the same way
+    similar?: (id: string) => string[]   // StyleBrowse.similar(id, 24)
+    similarSubjects?: (id: string) => string[] // none until the subject list lands
+    exclude?: string[]                   // pictures already in the document
+  }
+  interface PictureChoice { name: string; aspect: number; textSide: string; thumb: boolean }
+  ```
+
+  It loads `library/index.json` and the shards of the chosen style, of its 24 most similar
+  styles and of the slot's styles (IMAGES.md §12, Browser index).
+- **Ranking** (`packages/templates/src/picture-rank.ts`, pure, no DOM). A slot is filled only
+  when its own picture is a library picture found in the loaded shards (logos, baked
+  decoration and pictures the index does not have keep theirs). For each slot, candidates
+  in tiers (stylepick.md §6): 1 same subject and style; 2 same subject, similar style
+  (`similar`); 3 similar subject (`similarSubjects`), same style; 4 same style; 5 the rest.
+  Two pictures have the same subject when both have one and it is the same, and a picture
+  has the same subject as itself (its own slot). Excluded: a picture the document already
+  shows, one `pictureFitsSlot` refuses (`crop-square-tight` in a slot narrower than 1.3:1),
+  and a cut-out for a slot whose picture is not one and the other way round. Within a tier,
+  fitting pictures come first: the aspect fits when cover-cropping it into the slot keeps
+  at least 60 % of it, and the text side fits when the slot has no text on it or the
+  picture's `textSide` is the slot's side or `any`. Then by the share kept, by the position
+  of the picture's nearest style in `similar` (tiers 2 and 5; tier 5 also puts same and
+  similar subjects first), and last by an FNV-1a hash of seed and name, so the order is
+  total and the same everywhere.
+- **Slots** (`packages/artboard/src/utils/pictureSlots.ts`, pure): every image with the role
+  `picture`, no `deco` and a `picture` name, in page order, its box in page coordinates
+  (groups add their offset). Its `text` is where the text elements painted after it that
+  overlap it by at least 30 % of their own area sit: the centre of their union against the
+  slot's centre, `center` within 15 % of the slot's size, else the larger of the two offsets
+  gives the side. Slots are filled largest first (ties in page order), each taking its best
+  candidate not yet used.
+- **`ImageElement.picture`**: the library picture an image shows, its manifest name.
+  `resolveAssetRefs` sets it with the URL, so a template's pictures keep it after they are
+  copied into the document; choosing a library picture sets it; replacing the picture with a
+  file or an AI edit of `src` removes it; Keeping content carries it with the picture. Saved
+  in `.glad` (a malformed one is dropped on load), never in PPTX or templates (the validator
+  rejects it there).
+- **Filling at creation.** A template opened with a style (the gallery's style bar) is
+  filled before its pictures are copied into the document and before the style is applied:
+  `choose` with the template id as seed and `similar` from the picker's browse data in the
+  UI language; each chosen picture replaces the slot's `src` (its URL) and `picture`, sets
+  `naturalAspect` and a cover crop (zoom 1) centred, or, when the slot has text on a side
+  and the picture is calm there, at 30 % from that side. Nothing to undo. When the library
+  cannot load, the template keeps its pictures and still opens in the style. A blank
+  document has no slots.
+- **Gallery cards** in a style show the same pictures: the card's template is filled the
+  same way (same seed, so the card and the created document match) before it goes to the
+  preview worker. The index shards load once per style; ranking a template takes well under
+  a millisecond per slot.
+- **Replace picture.** On a styled document (`doc.style`) with a picture library, the image
+  toolbar's Replace opens a menu: Upload image, and "For this style": the 12 best
+  `candidates` for the selected image as a slot of the document's style (its `picture`,
+  box and text side; pictures the document shows excluded), as thumbnails (the 600×400
+  thumbnail where the picture has one, else the picture). Choosing one replaces the
+  picture in one undo step (`setImageSource` with the picture's URL, aspect and name). Without
+  a style or a library the button opens the file dialog as before.
+- **Acceptance:** `slots are the pictures with a library name, text sides from the text over
+  them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
+  opened with a style gets pictures ranked for that style` (`packages/artboard/src/utils/
+  pictureSlots.test.ts`, `mount.test.ts`), `tiers rank same subject and style first`, `a
+  picture is never used twice`, `ranking is deterministic for a seed`, `crop-square-tight
+  pictures skip narrow slots`, `cut-outs fill only cut-out slots`, `aspect and text side
+  lower a picture within its tier`, `slots without a library picture keep their own`
+  (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for the
+  document's style` (`ImageControls.test.ts`). End to end (Chromium,
+  `e2e/web/picture-library.spec.ts`): `a template created with a style gets pictures of that
+  style`, `replace picture offers pictures for the document's style`.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
