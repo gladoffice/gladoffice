@@ -12,7 +12,6 @@ import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { pageToSvg } from '../export/svg'
 import { createChart } from '../chart/data'
 import { createTable } from '../utils/table'
-import { fakeStyleService, fontWidthMeasurer } from '../restyle/test-engine'
 
 function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
   const doc = createDocument({ name: 'Poster', width: 1080, height: 1080 })
@@ -426,51 +425,6 @@ describe('artboard agent surface', () => {
     expect(await undo('style')).toBe('undone')
     expect((byId('box') as ShapeElement).fill).toBe('#ff0000')
     expect((byId('title') as TextElement).fontFamily).toBe('Inter')
-  })
-
-  it('restyle_design with a style applies it in one undo step', async () => {
-    const { begin, undo } = open(design())
-    editor.setStyleService(fakeStyleService(), {
-      loadFonts: async () => {},
-      measurer: async () => fontWidthMeasurer,
-    })
-    try {
-      const run = await begin('visual')
-      const steps = editor.past.length
-      const styled = await run.call('restyle_design', { style: 'wide', mode: 'accents' })
-      expect(styled.ok && styled.value.mutated).toBe(true)
-      expect(editor.past.length).toBe(steps + 1)
-      expect(editor.doc.style?.id).toBe('wide')
-      expect((byId('title') as TextElement).fontFamily).toBe('Wide Sans')
-      // items alone tune the current style
-      const tuned = await run.call('restyle_design', { items: { fonts: 'narrow' } })
-      expect(tuned.ok && tuned.value.mutated).toBe(true)
-      expect(editor.doc.style).toMatchObject({ id: 'wide', items: { fonts: 'narrow' } })
-      expect((byId('title') as TextElement).fontFamily).toBe('Narrow Sans')
-      const unknown = await run.call('restyle_design', { style: 'nope' })
-      expect(unknown.ok && unknown.value.isError).toBe(true)
-      const badItem = await run.call('restyle_design', { items: { colours: 'x' } })
-      expect(badItem.ok && badItem.value.isError).toBe(true)
-      await run.end()
-      expect(await undo('visual')).toBe('undone')
-      expect(editor.doc.style).toBeUndefined()
-      expect((byId('title') as TextElement).fontFamily).toBe('Inter')
-    } finally {
-      editor.setStyleService(null)
-    }
-  })
-
-  it('restyle_design with a style is rejected without a style service', async () => {
-    const { begin } = open(design())
-    const run = await begin('visual')
-    const before = editor.doc
-    const reply = await run.call('restyle_design', { style: 'wide' })
-    expect(reply.ok && reply.value.isError).toBe(true)
-    expect(reply.ok && reply.value.output).toContain('not available')
-    const tune = await run.call('restyle_design', { items: { fonts: 'wide' } })
-    expect(tune.ok && tune.value.isError).toBe(true)
-    expect(editor.doc).toBe(before)
-    await run.end()
   })
 
   it('run undo answers not-latest after a later manual edit', async () => {

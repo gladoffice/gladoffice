@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The engine adapter (docs/spec/editors.md, Applying a style): stylepick's real engine over
-// its static data, read here from the package's full data as the build writes it.
+// The engine adapter (docs/spec/editors.md, Changing design items): stylepick's real engine
+// over its static data, read here from the package's full data as the build writes it.
 import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
-import { DATA_HASH } from '@gladoffice/stylepick/engine'
+import { applyItems, DATA_HASH, optionPath } from '@gladoffice/stylepick/engine'
 import { optionValues, resolveStyle, restyle } from '../../../packages/stylepick/src/engine/resolve'
 import { createEngine, type ReadData } from '../src/stylepick-engine'
 
@@ -85,15 +85,46 @@ describe('the engine adapter', () => {
     )
   })
 
-  it('a styled document passes its colour option as the previous colour', async () => {
+  it('the adapter reads the chosen options and passes the recorded colour as the previous colour and the other recorded items as current', async () => {
     const read = packageData()
     const engine = createEngine(read)
-    const once = (await engine.applyStyle(doc(), await engine.resolveStyle('woodcut'))).doc
-    const swiss = await engine.resolveStyle('swiss')
-    const twice = await engine.applyStyle(once, swiss)
-    expect(twice.doc).toEqual(restyle(once, resolveStyle('swiss')).doc)
-    expect(read.paths).toContain(
-      `${DATA_HASH}/option/colour/${once.style!.items.colour.replace(/:/g, '~')}.json`,
+    const swiss = resolveStyle('swiss').items
+    const woodcut = resolveStyle('woodcut').items
+    const once = await engine.applyItems(doc(), { colour: swiss.colour, fonts: swiss.fonts })
+    const value = <T>(item: 'colour' | 'fonts' | 'icons', id: string) =>
+      ({ id, values: optionValues(item, id) as T }) as never
+    expect(once.doc).toEqual(
+      applyItems(doc(), {
+        colour: value('colour', swiss.colour),
+        fonts: value('fonts', swiss.fonts),
+      }).doc,
     )
+    expect(once.doc.design?.items).toEqual({ colour: swiss.colour, fonts: swiss.fonts })
+    // a colour change: the recorded colour is the previous one, the fonts are current
+    const twice = await engine.applyItems(once.doc, { colour: woodcut.colour })
+    expect(twice.doc).toEqual(
+      applyItems(
+        once.doc,
+        { colour: value('colour', woodcut.colour) },
+        {
+          previousColour: optionValues('colour', swiss.colour) as never,
+          current: { fonts: optionValues('fonts', swiss.fonts) as never },
+        },
+      ).doc,
+    )
+    expect(read.paths).toContain(optionPath('colour', swiss.colour))
+    // each file once
+    expect(read.paths.filter((p) => p === optionPath('fonts', swiss.fonts))).toHaveLength(1)
+  })
+
+  it('an unknown option is an error naming it', async () => {
+    const engine = createEngine(packageData())
+    await expect(engine.applyItems(doc(), { fonts: 'no-such-pairing' })).rejects.toThrow(
+      'unknown fonts option no-such-pairing',
+    )
+    // a recorded option whose file is gone is only left out
+    const recorded = { ...doc(), design: { items: { fonts: 'gone' }, version: 1 } }
+    const swiss = resolveStyle('swiss').items
+    await expect(engine.applyItems(recorded, { colour: swiss.colour })).resolves.toBeTruthy()
   })
 })

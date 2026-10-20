@@ -30,8 +30,14 @@ export function fakeDesignService(calls: FakeCall[] = []): DesignService {
   return {
     async apply(input, items, options) {
       calls.push({ items: { ...items }, options })
-      const font = items.fonts && OPTION_FONTS[items.fonts]
-      const color = items.colour && OPTION_COLOURS[items.colour]
+      // the test picker's options (`fonts-a`…) are fonts of their own name
+      const font =
+        items.fonts &&
+        (OPTION_FONTS[items.fonts] ?? (items.fonts.startsWith('fonts-') ? items.fonts : undefined))
+      const color =
+        items.colour &&
+        (OPTION_COLOURS[items.colour] ??
+          (items.colour.startsWith('colour-') ? '#333333' : undefined))
       if (items.fonts && !font) throw new Error(`unknown fonts option ${items.fonts}`)
       if (items.colour && !color) throw new Error(`unknown colour option ${items.colour}`)
       const doc = structuredClone(input)

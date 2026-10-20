@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picker's pure parts (docs/spec/editors.md, Style panel and picker): search,
+// The picker's pure parts (docs/spec/editors.md, Style picker): search,
 // the viewer's lists, facet filters, the virtual grid, the preview protocol, layout fit.
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'

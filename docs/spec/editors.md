@@ -2328,30 +2328,27 @@ geometry) and commits the result as one undo step. The code is in
   }
   ```
 
-- **The engine contract** (stylepick, `feat/stylepick-items`):
-  `applyItems(doc, choice, { pages?, previousColour?, photoColour? })` with
+- **The engine** (stylepick.md §5.9, its ownership table):
+  `applyItems(doc, choice, { pages?, previousColour?, current?, photoColour? })` with
   `choice = { [item]: { id, values } }` (the `values` of `optionPath(item, id)`) writes
   only the properties the given items own, never texture, ornaments, layout or another
-  item's properties; where an item needs another item's value it uses the document's
-  recorded option for it, else keeps the element's current value. It merges the given ids
-  into `doc.design.items`. `previousColour` is the values of the recorded colour option
-  (`optionPath('colour', doc.design.items.colour)`), omitted when none is recorded or its
-  file cannot be read (the engine then decides light and dark by luminance).
+  item's properties. `previousColour` is the values of the recorded colour option
+  (`optionPath('colour', doc.design.items.colour)`); `current` the values of the other
+  recorded options, so a colour change repaints card shadows, icon tints and chart series
+  by the roles those items name. Either is omitted when nothing is recorded or the file
+  cannot be read. It merges the given ids into `doc.design.items`, removes an old
+  `doc.style`, reports `refit` only for fonts and `reicon` for icons and colour, and writes
+  a deck's theme when colour or fonts change.
 - **One adapter.** `apps/web/src/stylepick-engine.ts` is the only module that knows the
   engine's API. `createEngine(read).applyItems(doc, items, options)` reads each chosen
-  option's file once (`optionPath`; an unknown option is an `Error` naming it), passes
-  `previousColour`, calls the engine, and for a deck writes the theme (below).
+  option's file once (`optionPath`; an unknown option is an `Error` naming it) and those of
+  the document's other recorded items, passes them as `previousColour` and `current`, and
+  calls the engine.
   `apps/web/src/style-service.ts` wraps it as the editors' `DesignService`, loaded on the
   first change, never with the editor. The data is stylepick's static files
   (stylepick.md 5.8.11) beside the template files, in their `stylepick/` folder (the
   template site's in template-site mode, the build's own `templates/stylepick/`
   otherwise, `/templates/stylepick/` on dev servers; `apps/web/config/stylepick-data.ts`).
-  **Interim:** until stylepick exports `applyItems`, the adapter imports it from
-  `apps/web/src/stylepick-items-interim.ts`, which runs the whole-style `applyStyle` with
-  the chosen options over a fixed base style (`stylepick-items-interim-base.json`) and
-  keeps only the chosen items' properties of the result. The swap is the one import line
-  in `stylepick-engine.ts` (`import { applyItems } from '@gladoffice/stylepick/engine'`);
-  then the interim module and its base are deleted.
 - **Applying** (`editor.applyDesign(items, options?)`): an open text edit, crop or Edit
   Points session ends first (its own undo step). Then, before anything is committed:
   1. `apply` on the current document;
@@ -2378,13 +2375,9 @@ geometry) and commits the result as one undo step. The code is in
   change, masters are skipped, and the document keeps its own record and deck theme.
 - **Photos.** Choosing a photos option also turns `photoColour` on (a photo treatment is
   filters and recolour, which the engine writes only with it); the record keeps it.
-- **Decks:** a deck's theme follows the colour and fonts items. When `applyItems` leaves
-  `doc.theme` as it was, the adapter writes it after a whole-document change of colour or
-  fonts: the colour slots from the recorded (or chosen) colour option's set the deck's
-  pages mostly use (light or dark, counted by page background), the heading and body
-  fonts from the fonts option (stylepick's `deckTheme`), keeping the theme's other half
-  when only one of the two is known. PowerPoint export writes `doc.theme` as the deck's
-  theme (`writeTheme`).
+- **Decks:** a deck's theme follows the colour and fonts items; the engine writes it (only
+  for the whole document). PowerPoint export writes `doc.theme` as the deck's theme
+  (`writeTheme`).
 - **Back to the template's design** (Design panel): the engine cannot take items off, so
   the template the document was made from (`ArtboardDocument.template`) is applied again
   keeping the content (Keeping content, every page, as the Templates panel's "Apply to
@@ -2432,10 +2425,9 @@ design clears custom only for the selection and re-applies the recorded items to
   `reset design is unavailable without recorded items`, `the menu offers reset design
 without the Design panel only on a document with recorded items`; apps/web
   (`apps/web/tests/stylepick-engine.test.ts`, `style-service.test.ts`): `the adapter reads
-the chosen options and passes the recorded colour as the previous colour`, `an unknown
-option is an error naming it`, `a deck's theme follows a colour or fonts change`, `the
-design service loads the engine once, on first use`, `the interim applyItems keeps only
-the chosen items' properties`. End to end (`e2e/web/design-panel.spec.ts`, Chromium, real
+the chosen options and passes the recorded colour as the previous colour and the other
+recorded items as current`, `an unknown option is an error naming it`, `the design service
+loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`, Chromium, real
 data): `colour, then fonts, then lines change a template one undo step each`, `back to the
 template's design restores it in one undo step`, `change layout from the Design panel opens
 the templates`.
@@ -2510,11 +2502,9 @@ open the picker, apply styles or keep tuned favourites (Design panel above).
   ```
 
   `StyleBrowse` is §7.1's `browse(file)`, one language: `listStyles()`, `categoryTree()`,
-  `facetDefs()`, `recommend`, `similar`, `optionsFor(item, current?: { items?, style? })`
-  (the current option first; without a style ranked by popularity), `optionName(item,
-  id)` and `startSession(seed)`. **Interim:** until stylepick's picker takes the new
-  `optionsFor` argument, `apps/web/src/stylepick-picker.ts` passes `{ id: style ?? '',
-  items }` to the old one (one wrapper to delete). A facet region is a UN M49 sub-region
+  `facetDefs()`, `recommend`, `similar`, `optionsFor(item, current?: { id?, items? })`
+  (the current option first; without a style id the rest by popularity), `optionName(item,
+  id)` and `startSession(seed)`. A facet region is a UN M49 sub-region
   `{ id: '030', name, codes }`; a style matches when one of its `regions` is in `codes`.
   `apps/web/src/style-service.ts` builds the services over the adapters, the only modules
   that know stylepick's API: `stylepick-engine.ts` (Changing design items) and

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picker's card grid keeps only the rows near the viewport in the DOM (docs/spec/
-// editors.md, Style panel and picker): a thousand styles would otherwise be a thousand
+// editors.md, Style picker): a thousand styles would otherwise be a thousand
 // cards with pictures. Rows have one height, so the visible range is arithmetic.
 
 export interface GridLayout {

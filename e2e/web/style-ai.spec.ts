@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Visual styles and the AI (docs/spec/agent-editors.md): with stylepick's real picker data,
-// engine and briefs, the AI finds a style with search_styles from a Chinese query, applies it
-// with restyle_design (one undo step), and the next request's system prompt carries the
-// style's brief. The provider is mocked; nothing leaves the machine.
+// Design items and the AI (docs/spec/agent-editors.md): with stylepick's real engine and
+// picker data, a wrong option is answered with the item's options, the AI picks one and
+// restyle_design changes the colour item (one undo step); no style brief reaches the system
+// prompt. The provider is mocked; nothing leaves the machine.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import {
   configureProvider,
@@ -12,28 +12,13 @@ import {
   type MessageReply,
 } from './agent-helpers'
 import { fallbackFileApis, useTemplate } from './helpers'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
 
 const DESIGN = 'Aikawa Indigo Wrap'
-/** a style's English brief, from the build's static files (`<hash>/brief/en/<NN>.json`) */
-function briefOf(id: string): string {
-  const data = resolve(__dirname, '../../dist/templates/stylepick')
-  for (const hash of readdirSync(data)) {
-    const dir = join(data, hash, 'brief', 'en')
-    if (!existsSync(dir)) continue
-    for (const name of readdirSync(dir)) {
-      const bucket = JSON.parse(readFileSync(join(dir, name), 'utf8')) as Record<string, string>
-      if (bucket[id]) return bucket[id]
-    }
-  }
-  throw new Error(`no brief for ${id} in the build`)
-}
 const canvas = '.artboard-viewport [data-artboard-page]'
 const dock = (page: Page) => page.locator('#agent-dock')
 
@@ -76,13 +61,13 @@ function lastToolResult(body: string): Record<string, any> {
   throw new Error('no tool result')
 }
 
-/** the document's style id as the editor shows it in the Style panel's file: read via save */
-async function styleOf(page: Page, frame: FrameLocator): Promise<string | undefined> {
+/** the document's recorded design items, read via save */
+async function designOf(page: Page, frame: FrameLocator) {
   const next = page.waitForEvent('download')
   await frame.locator('.artboard-root').press('Control+s')
   const download = await next
   const doc = parseGladOfficeFile(await readFile((await download.path())!, 'utf8'))
-  return doc.style?.id
+  return doc.design?.items
 }
 
 test.beforeEach(async ({ page }) => {
@@ -90,51 +75,40 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('the AI searches a style in Chinese and restyles the design in one undo step', async ({
-  page,
-}) => {
+test('the AI changes the colour item in one undo step', async ({ page }) => {
   test.setTimeout(180_000)
   let chosen = ''
   const replies: (MessageReply | ((body: string) => MessageReply))[] = []
   const requests = await mockMessages(page, replies)
   await configureProvider(page)
   const frame = await openTemplate(page, DESIGN)
-  expect(await styleOf(page, frame)).toBeUndefined()
+  expect(await designOf(page, frame)).toBeUndefined()
 
   await page.locator('#agent-dock-button').click()
   await expect(dock(page)).toBeVisible()
   replies.push(
-    toolReply('search_styles', { query: '木刻' }),
+    toolReply('restyle_design', { items: { colour: 'no-such-palette' } }),
     (body) => {
-      const found = lastToolResult(body)
-      expect(found.styles.length).toBeGreaterThan(0)
-      chosen = found.styles[0].id as string
-      return toolReply('restyle_design', { style: chosen })
+      const answer = lastToolResult(body)
+      expect(answer.error).toMatch(/unknown colour option no-such-palette/)
+      expect(answer.options.colour.length).toBeGreaterThan(0)
+      chosen = answer.options.colour[0].id as string
+      return toolReply('restyle_design', { items: { colour: chosen } })
     },
-    textReply('Styled the design.'),
+    textReply('Recoloured the design.'),
   )
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
-  await composer.fill('Give it a woodcut look.')
+  await composer.fill('Give it calmer colours.')
   await composer.press('Enter')
   const log = dock(page).getByRole('log', { name: 'Conversation' })
-  await expect(log).toContainText('Styled the design.', { timeout: 60_000 })
+  await expect(log).toContainText('Recoloured the design.', { timeout: 60_000 })
 
-  // the search found a woodcut style from Chinese words; the unstyled design had no brief
-  expect(chosen).toMatch(/woodcut/)
-  expect(systemOf(requests[0]!)).toContain('search_styles')
-  expect(systemOf(requests[0]!)).not.toContain('visual style is')
-  expect(await styleOf(page, frame)).toBe(chosen)
+  expect(chosen).toBeTruthy()
+  expect(await designOf(page, frame)).toEqual({ colour: chosen })
+  // no style search or brief any more
+  expect(systemOf(requests[0]!)).not.toMatch(/search_styles|visual style is/)
 
-  // the next request carries the style's brief
-  replies.push(textReply('Here is a tagline.'))
-  await composer.fill('Suggest a tagline.')
-  await composer.press('Enter')
-  await expect(log).toContainText('Here is a tagline.', { timeout: 60_000 })
-  const system = systemOf(requests.at(-1)!)
-  expect(system).toContain(`The document's visual style is "${chosen}"`)
-  expect(system).toContain(briefOf(chosen))
-
-  // the run (search, restyle) is one undo step
+  // the run is one undo step
   await frame.getByRole('button', { name: 'Undo (Ctrl+Z)' }).click()
-  expect(await styleOf(page, frame)).toBeUndefined()
+  expect(await designOf(page, frame)).toBeUndefined()
 })

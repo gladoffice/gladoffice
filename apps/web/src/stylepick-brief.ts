@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// stylepick's style brief behind the one adapter (docs/spec/agent-editors.md, Visual styles
+// stylepick's style brief behind the one adapter (docs/spec/agent-editors.md, Design items
 // and the AI; stylepick.md §8): the only module that knows where a brief comes from. Briefs
 // are static files in buckets, `<hash>/brief/<lang>/<NN>.json` holding `{ [styleId]: text }`,
-// in the same data folder as the style files (stylepick-data.ts). The editors' AI (through
-// the picker service) and `gladoffice guide style` read briefs here.
-import type { StyleChoice } from '@gladoffice/artboard/style-picker'
+// in the same data folder as the style files (stylepick-data.ts). `gladoffice guide style`
+// reads briefs here.
 import { briefPath, styleBrief } from '@gladoffice/stylepick/picker'
 import type { ReadData } from './stylepick-data'
 
@@ -13,8 +12,8 @@ export type BriefFile = Record<string, string>
 
 export { briefPath }
 
-/** a style's brief for a user of `lang` (any language); tuned items do not change it */
-export type StyleBriefs = (style: StyleChoice, lang: string) => Promise<string>
+/** a style's brief for a user of `lang` (any language) */
+export type StyleBriefs = (style: string, lang: string) => Promise<string>
 
 /**
  * The briefs over `read` (stylepick's static data folder), each bucket read once (a failed
@@ -32,9 +31,9 @@ export function createBriefs(read: ReadData): StyleBriefs {
     return pending
   }
   return async (style, lang) => {
-    const path = briefPath(style.id, lang)
-    const text = styleBrief(await get(path), style.id, lang)
-    if (!text) throw new Error(`${path}: no brief for ${style.id}`)
+    const path = briefPath(style, lang)
+    const text = styleBrief(await get(path), style, lang)
+    if (!text) throw new Error(`${path}: no brief for ${style}`)
     return text
   }
 }

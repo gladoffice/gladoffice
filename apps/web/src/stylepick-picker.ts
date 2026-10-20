@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// stylepick's picker behind the editors' one adapter (docs/spec/editors.md, Style panel and
-// picker; stylepick.md 7.1): the only module that knows the picker entry's API. The entry is
+// stylepick's picker behind the editors' one adapter (docs/spec/editors.md, Style picker,
+// Design panel; stylepick.md 7.1): the only module that knows the picker entry's API. The entry is
 // code only; each language's browse and search data are static files, read here.
 import {
   browse,

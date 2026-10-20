@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edge ornament as stylepick's engine writes it (docs/spec/stylepick.md 5.8.6: an SVG
 // data-URL picture that repeats one piece along the band) draws the same on the canvas, in
-// the SVG export and in the PNG export (docs/spec/editors.md, Applying a style). Compared in
+// the SVG export and in the PNG export (docs/spec/editors.md, Changing design items). Compared in
 // device pixels, so WebKit's Desktop Safari (pixel ratio 2) checks what a Retina screen shows.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'

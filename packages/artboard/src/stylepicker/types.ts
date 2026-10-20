@@ -92,10 +92,10 @@ export interface StyleBrowse {
   recommend(options: { docKind: string; use?: string; current?: StyleChoice; n: number }): string[]
   similar(id: string, n: number): string[]
   /**
-   * a design item's option ids: the current one first, then (with a style) for colour the
-   * style's own and the rest by fit, or (without) the rest by popularity
+   * a design item's option ids: the current one first, then (with a style id) for colour
+   * the style's own and the rest by fit, or (without) the rest by popularity
    */
-  optionsFor(item: DesignItem, current?: { items?: DesignItems; style?: string }): string[]
+  optionsFor(item: DesignItem, current?: { id?: string; items?: DesignItems }): string[]
   /** an option's name in the data's language ("From the style" for `from-style:` colours) */
   optionName(item: StyleItem, id: string): string
   startSession(seed: number): StyleSession

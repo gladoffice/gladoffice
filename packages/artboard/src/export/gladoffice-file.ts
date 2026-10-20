@@ -468,7 +468,7 @@ function sanitizeBasics(el: CanvasElement) {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)
     if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
-    // a library picture's file name, or nothing (editors.md, Pictures for a style)
+    // a library picture's file name, or nothing (editors.md, Library pictures)
     for (const key of ['picture', 'pictureOrigin'])
       if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
         delete e[key]

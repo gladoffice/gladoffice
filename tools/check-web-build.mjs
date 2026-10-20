@@ -72,7 +72,7 @@ export const PICTURE_INDEX_GZIP = 48 * 1024
 const pictureLibraryModule = /packages\/templates\/src\/picture-(?:library|rank)\.ts/
 
 /**
- * The picture library (quality.md, Budgets; editors.md, Pictures for a style): its module
+ * The picture library (quality.md, Budgets; editors.md, Library pictures): its module
  * stays out of the initial JavaScript and the template catalogue index's chunk.
  */
 export function pictureLibraryErrors(report) {
