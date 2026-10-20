@@ -65,18 +65,25 @@ describe('item option files', () => {
     expect(run(checks)).toEqual(['lines a: width below 0'])
   })
 
-  test('rewriting an item file keeps names in other languages', () => {
-    withLines([{ ...opt('a'), name: { en: 'Old', zh: '旧', fr: 'Ancien' } }])
+  test('rewriting an item file keeps translations only while the English name is the same', () => {
+    withLines([
+      { ...opt('a'), name: { en: 'Old', zh: '旧', fr: 'Ancien' } },
+      { ...opt('b'), name: { en: 'Same', zh: '同' } },
+    ])
     writeItem(
       'lines',
       [
         { ...opt('a'), name: { en: 'New' } },
-        { ...opt('b'), name: { en: 'B' } },
+        { ...opt('b'), name: { en: 'Same' } },
+        { ...opt('c'), name: { en: 'C' } },
       ],
       root,
     )
     const out = JSON.parse(readFileSync(join(root, 'data/items/lines.json'), 'utf8'))
-    expect(out[0].name).toEqual({ en: 'New', zh: '旧', fr: 'Ancien' })
-    expect(out[1].name).toEqual({ en: 'B' })
+    expect(out.map((o: { name: object }) => o.name)).toEqual([
+      { en: 'New' },
+      { en: 'Same', zh: '同' },
+      { en: 'C' },
+    ])
   })
 })

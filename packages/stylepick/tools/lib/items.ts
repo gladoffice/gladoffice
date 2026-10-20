@@ -93,9 +93,11 @@ export function checkItems(
   return issues
 }
 
-/** Write an item file, keeping names in other languages the existing file already has. */
+/** Write an item file, keeping the existing translations of names whose English is unchanged. */
 export function writeItem<V>(item: Item, options: ItemOption<V>[], root: string): void {
   const old = new Map((loadItem<V>(item, root) ?? []).map((o) => [o.id, o.name]))
-  const merged = options.map((o) => ({ ...o, name: { ...old.get(o.id), ...o.name } }))
+  // translations follow the English name: a renamed option needs new ones
+  const kept = (o: ItemOption<V>) => (old.get(o.id)?.en === o.name.en ? old.get(o.id) : {})
+  const merged = options.map((o) => ({ ...o, name: { ...kept(o), ...o.name } }))
   writeFileSync(join(root, `data/items/${item}.json`), JSON.stringify(merged, null, 1) + '\n')
 }
