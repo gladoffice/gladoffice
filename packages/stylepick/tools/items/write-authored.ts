@@ -3,6 +3,7 @@
  * bun tools/items/write-authored.ts — the libraries authored as data (lines, shapes and
  * frames, photo treatment). Names are English here; other languages come from Codex.
  */
+import { DRAWN_DEFAULTS, type StrokeKind } from '@gladoffice/artboard/model'
 import type { LayoutValues } from '../../src/items/layout'
 import type { MotionValues } from '../../src/items/motion'
 import type { TextureValues } from '../../src/items/texture'
@@ -31,6 +32,11 @@ const opt = <V>(id: string, en: string, values: V, suits: Suits = {}): ItemOptio
 
 // ── Lines and borders ──────────────────────────────────────────────────────────────
 type Params = [wobble: number, pressure: number, grain: number, taper: number, segment: number]
+/** A layered kind's own defaults (artboard's DRAWN_DEFAULTS) as a params tuple. */
+const realParams = (kind: StrokeKind): Params => {
+  const p = DRAWN_DEFAULTS[kind]
+  return [p.wobble, p.pressure, p.grain, p.taper, p.segment]
+}
 const line = (
   id: string,
   en: string,
@@ -322,6 +328,243 @@ export const LINES = [
     {
       temperament: { nature: -1, era: -2, maturity: -1 },
       categories: ['aesthetics-subcultures/settings-moods', 'crafts-folk/beads-baskets-stone'],
+    },
+  ),
+  // realistic thread, cord and hardware (layered strokes); widths are the band: thread × footprint
+  line(
+    'real-machine-stitch',
+    'Machine stitch',
+    'solid',
+    [2, 2, 2, 1.6],
+    'round',
+    { strokeKind: 'machine-stitch', params: realParams('machine-stitch') },
+    {
+      temperament: { nature: 0, era: 0, intensity: -1 },
+      categories: ['professions/retail-fashion-beauty', 'crafts-folk/embroidery-lace'],
+    },
+  ),
+  line(
+    'real-sashiko',
+    'Sashiko',
+    'solid',
+    [4, 4, 4, 3],
+    'round',
+    { strokeKind: 'sashiko', params: realParams('sashiko') },
+    {
+      temperament: { nature: -1, era: -1, intensity: -1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/dyed-printed-cloth',
+        'printmaking/japanese-woodblock',
+      ],
+    },
+  ),
+  line(
+    'real-back-stitch',
+    'Backstitch',
+    'solid',
+    [3.5, 3.5, 3.5, 3],
+    'round',
+    { strokeKind: 'back-stitch', params: realParams('back-stitch') },
+    {
+      temperament: { nature: -1, era: -1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/dyed-printed-cloth',
+        'crafts-folk/knitting-fibre',
+      ],
+    },
+  ),
+  line(
+    'real-darning',
+    'Darning',
+    'solid',
+    [13, 14, 10, 6],
+    'round',
+    { strokeKind: 'darning', params: realParams('darning') },
+    {
+      temperament: { nature: -1, era: -1, maturity: 1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/knitting-fibre',
+        'aesthetics-subcultures/cores-cozy',
+      ],
+    },
+  ),
+  line(
+    'real-topstitch',
+    'Denim topstitch',
+    'solid',
+    [12, 12, 10, 6],
+    'round',
+    { role: 'accent', strokeKind: 'topstitch', params: realParams('topstitch') },
+    {
+      temperament: { nature: 0, boldness: 1, era: 0 },
+      categories: ['professions/retail-fashion-beauty', 'aesthetics-subcultures/pop-youth'],
+    },
+  ),
+  line(
+    'real-saddle-stitch',
+    'Saddle stitch',
+    'solid',
+    [5, 5, 4, 3],
+    'round',
+    { strokeKind: 'saddle-stitch', params: realParams('saddle-stitch') },
+    {
+      temperament: { nature: -1, era: -1, maturity: -1 },
+      categories: ['professions/retail-fashion-beauty'],
+    },
+  ),
+  line(
+    'real-stem-stitch',
+    'Stem stitch',
+    'solid',
+    [4, 4, 4, 3],
+    'round',
+    { role: 'primary', strokeKind: 'stem-stitch', params: realParams('stem-stitch') },
+    {
+      temperament: { nature: -2, sweetness: -1, era: -1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/dyed-printed-cloth',
+        'crafts-folk/knitting-fibre',
+      ],
+    },
+  ),
+  line(
+    'real-cross-stitch',
+    'Cross-stitch thread',
+    'solid',
+    [9, 9, 8, 5],
+    'round',
+    { role: 'primary', strokeKind: 'cross-stitch', params: realParams('cross-stitch') },
+    {
+      temperament: { nature: -1, sweetness: -1, maturity: 1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/toys-play',
+        'aesthetics-subcultures/cores-cozy',
+      ],
+    },
+  ),
+  line(
+    'real-blanket-stitch',
+    'Blanket-stitch edge',
+    'solid',
+    [10, 10, 8, 5],
+    'round',
+    { strokeKind: 'blanket-stitch', params: realParams('blanket-stitch') },
+    {
+      temperament: { nature: -1, sweetness: -1, maturity: 1 },
+      categories: [
+        'crafts-folk/embroidery-lace',
+        'crafts-folk/knitting-fibre',
+        'animation-comics-games/picture-books',
+      ],
+    },
+  ),
+  line(
+    'real-jute',
+    'Jute rope',
+    'solid',
+    [10, 10, 8, 6],
+    'round',
+    { role: 'muted', strokeKind: 'jute', params: realParams('jute') },
+    {
+      temperament: { nature: -2, era: -1, intensity: -1 },
+      categories: [
+        'crafts-folk/beads-baskets-stone',
+        'crafts-folk/weaving-carpets',
+        'aesthetics-subcultures/settings-moods',
+      ],
+    },
+  ),
+  line(
+    'real-cotton-cord',
+    'Cotton cord',
+    'solid',
+    [9, 9, 7, 5],
+    'round',
+    { strokeKind: 'cotton-cord', params: realParams('cotton-cord') },
+    {
+      temperament: { nature: -1, sweetness: -1 },
+      categories: [
+        'crafts-folk/knitting-fibre',
+        'crafts-folk/weaving-carpets',
+        'aesthetics-subcultures/cores-cozy',
+      ],
+    },
+  ),
+  line(
+    'real-braid',
+    'Flat braid',
+    'solid',
+    [8, 8, 6, 5],
+    'round',
+    { role: 'primary', strokeKind: 'braid', params: realParams('braid') },
+    {
+      temperament: { era: -1, maturity: -1 },
+      categories: [
+        'crafts-folk/weaving-carpets',
+        'crafts-folk/ornament-patterns',
+        'crafts-folk/embroidery-lace',
+      ],
+    },
+  ),
+  line(
+    'real-wire',
+    'Wire',
+    'solid',
+    [3, 3, 3, 3],
+    'round',
+    { role: 'text', strokeKind: 'wire', params: realParams('wire') },
+    {
+      temperament: { nature: 1, intensity: -1, era: 1 },
+      categories: ['digital-internet/generative', 'aesthetics-subcultures/punk-futures'],
+    },
+  ),
+  line(
+    'real-beads',
+    'Beads',
+    'solid',
+    [8, 8, 6, 5],
+    'round',
+    { role: 'accent', strokeKind: 'beads', params: realParams('beads') },
+    {
+      temperament: { sweetness: -1, maturity: 1, nature: -1 },
+      categories: [
+        'crafts-folk/beads-baskets-stone',
+        'aesthetics-subcultures/pop-youth',
+        'crafts-folk/toys-play',
+      ],
+    },
+  ),
+  line(
+    'real-chain',
+    'Chain',
+    'solid',
+    [9, 10, 8, 6],
+    'round',
+    { role: 'text', strokeKind: 'chain', params: realParams('chain') },
+    {
+      temperament: { nature: 1, boldness: 1, sweetness: 1 },
+      categories: [
+        'aesthetics-subcultures/punk-futures',
+        'aesthetics-subcultures/dark-gothic',
+        'professions/retail-fashion-beauty',
+      ],
+    },
+  ),
+  line(
+    'real-zipper',
+    'Zipper',
+    'solid',
+    [14, 14, 12, 8],
+    'round',
+    { role: 'primary', strokeKind: 'zipper', params: realParams('zipper') },
+    {
+      temperament: { nature: 1, boldness: 1, era: 1 },
+      categories: ['aesthetics-subcultures/punk-futures', 'aesthetics-subcultures/pop-youth'],
     },
   ),
   line(

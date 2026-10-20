@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, test } from 'vitest'
-import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
-import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
+import { describe, expect, it, test } from 'vitest'
+import {
+  DRAWN_FOOTPRINT,
+  LAYERED_STROKE_KINDS,
+  MASKS,
+  STROKE_KINDS,
+} from '@gladoffice/artboard/model'
+import { COLOUR_ROLES, type ItemOption, type LineValues } from '../src/items/types'
 import { readJson } from '../tools/lib/data'
 import { checkLines, checkMotion, checkPhotos, checkShapes } from '../tools/lib/item-checks'
 import { LINES, MOTION, PHOTOS, SHAPES } from '../tools/items/write-authored'
@@ -19,7 +24,7 @@ describe('authored libraries', () => {
     expect(ids('lines')).toEqual(LINES.map((o) => o.id))
     expect(ids('shapes')).toEqual(SHAPES.map((o) => o.id))
     expect(ids('photos')).toEqual(PHOTOS.map((o) => o.id))
-    expect(LINES).toHaveLength(37)
+    expect(LINES).toHaveLength(53)
     expect(SHAPES).toHaveLength(30)
     expect(PHOTOS).toHaveLength(30)
   })
@@ -102,5 +107,25 @@ describe('authored libraries', () => {
       'transition: unknown effect teleport',
       'reduced.entrance.text: only fade in the reduced set',
     ])
+  })
+})
+
+describe('realistic drawn lines', () => {
+  const lines = readJson<ItemOption<LineValues>[]>('data/items/lines.json')
+  it('every stroke kind has a lines option', () => {
+    const kinds = new Set(lines.map((o) => o.values.strokeKind).filter(Boolean))
+    expect(STROKE_KINDS.filter((k) => !kinds.has(k))).toEqual([])
+  })
+
+  it('their bands give a thread 1.6–6 px thick at the divider and border', () => {
+    for (const o of lines.filter((o) =>
+      (LAYERED_STROKE_KINDS as readonly string[]).includes(o.values.strokeKind ?? ''),
+    )) {
+      for (const w of [o.values.width.divider, o.values.width.border]) {
+        const thread = w / DRAWN_FOOTPRINT[o.values.strokeKind!]
+        expect(thread, o.id).toBeGreaterThanOrEqual(1.6)
+        expect(thread, o.id).toBeLessThanOrEqual(6.5)
+      }
+    }
   })
 })
