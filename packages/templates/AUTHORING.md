@@ -180,7 +180,8 @@ scalloped-edge, leaf, sun, check, x-mark, quote-mark, gear, puzzle, house, crown
 
 Caps: none|arrow|triangle|circle|square|bar. strokeWidth ≥ 1. The segment runs horizontally
 through the box center; use `rotation` to angle it. Optional: `strokeCompound`
-("dbl"|"thickThin"|"thinThick"|"tri", a double or triple rule, as on shapes).
+("dbl"|"thickThin"|"thinThick"|"tri", a double or triple rule, as on shapes), and a drawn
+line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn lines).
 
 ### image (placeholder frames — users drop their own photos in)
 
@@ -371,8 +372,8 @@ it is built does:
    sentence (for example "Subject: night city street, wet road, neon signs."), so pictures
    can be grouped by subject. The manifest keeps the exact prompt; never rewrite a prompt
    after generation.
-7. Hand-drawn or textured lines are still paths for now (Lines, edges and depth), but each
-   drawn line is one element, so it can later become a native line kind.
+7. Hand-drawn and textured lines are native: `strokeKind` on a line, or on a shape for its
+   outline (Lines, edges and depth › Drawn lines). Never draw them as paths or pictures.
 
 ## Websites (multi-page, scrolling)
 
@@ -565,9 +566,9 @@ box stretches to the element's box:
 }
 ```
 
-- S-curve: `M0 50 C25 0 25 100 50 50 S75 0 100 50`; a loose hand-drawn wobble:
-  `M0 52 C8 44 15 58 24 49 S38 41 47 53 S63 60 71 47 S86 42 100 51` (raise the swings for a
-  stronger hand). Put the stops (circles, badges) on the curve: compute each point from the
+- S-curve: `M0 50 C25 0 25 100 50 50 S75 0 100 50`. For a hand-drawn wobble give the curve
+  (or a straight `line`) `"strokeKind": "hand-drawn"` instead of drawing the wobble into the
+  path (Drawn lines below). Put the stops (circles, badges) on the curve: compute each point from the
   path and the box, don't guess.
 - `dashed` with round caps reads well on curves. `dotted` on a path gives fine ticks (a
   stitch look), and `dotted` or `dash-dot` with round caps closes up into a solid line, so
@@ -577,9 +578,61 @@ box stretches to the element's box:
 **Straight lines.** A `line` with `strokeStyle` `dotted` or `dashed` and caps `circle`,
 `arrow` or `bar` makes a timeline rail or a path with a start dot and an arrowhead.
 
-**Stitches.** A seam: a `rounded-rect` (or the shape of the patch) 16-24 px inside the
-filled one, `"fill":"transparent"`, a thread colour, `strokeWidth` 3-5, `dashed`. Yarn and
-cross-stitch with texture are artwork (a generated or code-drawn PNG or SVG).
+**Drawn lines.** A `line`, a connector or any shape's outline (a `rect`, `rounded-rect`,
+`circle`, an open curve `path`…) takes `strokeKind`, so a sketchy, stitched, chalky or
+inked line is one native element that a visual style can restyle: `hand-drawn`, `yarn`,
+`stitch`, `chalk`, `woodcut`, `brush`, `crayon`. `strokeParams` tunes it, each 0-1 (all
+five or none; without it the kind's defaults): `wobble` how far it wanders, `pressure`
+how much the width swells, `grain` texture (rough edges, specks, yarn's twist), `taper`
+narrowing at the ends (brush, woodcut, crayon), `segment` the stitch length (stitch; 0 =
+one continuous thread). `strokeStyle` dashes still apply (each dash drawn in the kind);
+`strokeCompound` draws each band in the kind. Drawn kinds are made for 1-12 px. The
+renderer, every export and PowerPoint (as a freeform) draw them; see docs/spec/editors.md,
+Drawn and compound lines.
+
+```jsonc
+// a wobbly pen underline
+{ "id": "underline", "type": "line", "x": 140, "y": 410, "width": 520, "height": 20,
+  "rotation": -1, "opacity": 1, "stroke": "#1f2a44", "strokeWidth": 4, "strokeStyle": "solid",
+  "startCap": "none", "endCap": "none", "strokeKind": "hand-drawn",
+  "strokeParams": { "wobble": 0.6, "pressure": 0.3, "grain": 0, "taper": 0, "segment": 0 } }
+// a twisted yarn or rope border round a card
+{ "id": "rope", "type": "shape", "shapeId": "rounded-rect", "x": 80, "y": 80, "width": 760,
+  "height": 520, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#b5523b",
+  "strokeWidth": 6, "strokeKind": "yarn",
+  "strokeParams": { "wobble": 0.2, "pressure": 0.2, "grain": 0.5, "taper": 0, "segment": 0 } }
+// a running-stitch seam 16-24 px inside a patch
+{ "id": "seam", "type": "shape", "shapeId": "rounded-rect", "x": 116, "y": 116, "width": 688,
+  "height": 448, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#2f6f5e",
+  "strokeWidth": 4, "strokeKind": "stitch",
+  "strokeParams": { "wobble": 0.2, "pressure": 0, "grain": 0, "taper": 0, "segment": 0.3 } }
+// a chalk rule on a blackboard
+{ "id": "chalk-rule", "type": "line", "x": 120, "y": 300, "width": 900, "height": 20,
+  "rotation": 0, "opacity": 0.9, "stroke": "#f4f1e8", "strokeWidth": 6, "strokeStyle": "solid",
+  "startCap": "none", "endCap": "none", "strokeKind": "chalk",
+  "strokeParams": { "wobble": 0.2, "pressure": 0.3, "grain": 0.6, "taper": 0, "segment": 0 } }
+// a carved woodcut frame
+{ "id": "carved", "type": "shape", "shapeId": "rect", "x": 60, "y": 60, "width": 1800,
+  "height": 960, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#14213d",
+  "strokeWidth": 10, "strokeKind": "woodcut",
+  "strokeParams": { "wobble": 0.3, "pressure": 0.6, "grain": 0.4, "taper": 0.6, "segment": 0 } }
+// an ink brush stroke along a curve
+{ "id": "ink", "type": "shape", "shapeId": "rect", "path": "M0 70 C30 10 60 100 100 30",
+  "x": 200, "y": 640, "width": 900, "height": 160, "rotation": 0, "opacity": 1,
+  "fill": "transparent", "stroke": "#111111", "strokeWidth": 12, "strokeKind": "brush",
+  "strokeParams": { "wobble": 0.2, "pressure": 0.7, "grain": 0.2, "taper": 0.7, "segment": 0 } }
+// a crayon circle round a word
+{ "id": "circled", "type": "shape", "shapeId": "circle", "x": 600, "y": 180, "width": 260,
+  "height": 110, "rotation": -4, "opacity": 1, "fill": "transparent", "stroke": "#c2410c",
+  "strokeWidth": 5, "strokeKind": "crayon",
+  "strokeParams": { "wobble": 0.3, "pressure": 0.3, "grain": 0.6, "taper": 0.3, "segment": 0 } }
+```
+
+Pick by subject: `stitch` and `yarn` for crafts, kids and textiles; `hand-drawn` and
+`crayon` for casual, notes and kids; `chalk` for blackboards and menus; `brush` for
+calligraphy and Asian styles; `woodcut` for prints, rustic and folk. Cross-stitch,
+embroidery motifs and textured yarn pictures are still artwork (a generated or code-drawn
+PNG or SVG).
 
 **Edges and borders.** `scalloped-edge` and `wave` as a strip along an edge; a double
 rule: `frame-border`/`rect` with `"strokeCompound":"dbl"`; lace, doilies, torn paper and

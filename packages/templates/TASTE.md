@@ -318,11 +318,13 @@ and why in the delivery report):
 
 Plain hairlines and flat rectangles everywhere make a catalogue monotonous. Vary them.
 
-- **Lines are a design choice.** Besides solid rules, use dotted and dashed lines, a
-  stitched seam (short dashes in a thread colour just inside an edge), a hand-drawn wobbly
-  line, a dotted trail of small circles, and curved paths. Pick by subject (stitches for
-  crafts, kids and textiles; dotted trails for travel and journeys; wobbly lines for
-  casual and hand-made designs) and keep one or two line kinds per template.
+- **Lines are a design choice.** Besides solid rules, use dotted and dashed lines, the
+  native drawn kinds (`strokeKind` on a line or a shape's outline: `hand-drawn`, `yarn`,
+  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`; never a path drawn to look like them),
+  a dotted trail of small circles, and curved paths. Pick by subject (stitch and yarn for
+  crafts, kids and textiles; dotted trails for travel and journeys; hand-drawn and crayon
+  for casual and hand-made designs; chalk for menus and classrooms; brush and woodcut for
+  ink, print and folk styles) and keep one or two line kinds per template.
 - **Edges and borders:** paper edges (torn, deckled, scalloped), fabric edges, lace and
   ornamental borders, double rules, corner flourishes. Generated or code-drawn artwork for
   anything detailed (lace, flourishes, torn paper); shapes for simple ones
