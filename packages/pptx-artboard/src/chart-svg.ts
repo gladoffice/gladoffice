@@ -37,7 +37,32 @@ function wedge(w: NonNullable<ChartRenderNode['wedges']>[number]): string {
   return `<path d="${outer}${inner}" fill="${w.noFill ? 'none' : color(w.color)}" stroke="${color(w.stroke, '#ffffff')}" stroke-width="${n(w.strokeWidthPx ?? 1)}"/>`
 }
 
-export function chartSvg(node: ChartRenderNode): string {
+/** The artboard's chart style fields the layout has no say in (docs/spec/editors.md, Charts). */
+export interface ChartSvgOptions {
+  /** the points' shape; circles when absent */
+  marker?: 'circle' | 'square' | 'diamond' | 'none'
+  /** the bars' corner radius as a fraction of their thickness (0–0.5) */
+  barRadius?: number
+  /** horizontal bars: the thickness is the height */
+  horizontal?: boolean
+}
+
+function marker(m: ChartRenderNode['markers'][number], shape: ChartSvgOptions['marker']): string {
+  const fill = color(m.color)
+  if (shape === 'square') {
+    // the same area as the circle
+    const h = m.r * 0.886
+    return `<rect x="${n(m.x - h)}" y="${n(m.y - h)}" width="${n(2 * h)}" height="${n(2 * h)}" fill="${fill}"/>`
+  }
+  if (shape === 'diamond') {
+    const d = m.r * 1.25
+    return `<polygon points="${n(m.x)},${n(m.y - d)} ${n(m.x + d)},${n(m.y)} ${n(m.x)},${n(m.y + d)} ${n(m.x - d)},${n(m.y)}" fill="${fill}"/>`
+  }
+  return `<circle cx="${n(m.x)}" cy="${n(m.y)}" r="${n(m.r)}" fill="${fill}"/>`
+}
+
+export function chartSvg(node: ChartRenderNode, options: ChartSvgOptions = {}): string {
+  const radius = Math.min(0.5, Math.max(0, options.barRadius ?? 0))
   const { w, h } = node.box
   const out: string[] = []
   if (node.bgFill)
@@ -62,10 +87,12 @@ export function chartSvg(node: ChartRenderNode): string {
         (p.dy ? ` transform="translate(0 ${n(p.dy)})"` : '') +
         '/>',
     )
-  for (const b of node.bars)
+  for (const b of node.bars) {
+    const r = radius * (options.horizontal ? b.h : b.w)
     out.push(
-      `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${fillOf(b.fill, b.color)}"/>`,
+      `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}"${r > 0 ? ` rx="${n(r)}"` : ''} fill="${fillOf(b.fill, b.color)}"/>`,
     )
+  }
   for (const wd of node.wedges ?? []) out.push(wedge(wd))
   for (const p of node.polylines) {
     const pts = []
@@ -76,8 +103,7 @@ export function chartSvg(node: ChartRenderNode): string {
       `<${tag} points="${pts.join(' ')}" fill="${p.closed ? color(p.fill) : 'none'}" stroke="${color(p.color)}" stroke-width="${n(p.widthPx)}" stroke-linejoin="round"${dash(p.dash)}/>`,
     )
   }
-  for (const m of node.markers)
-    out.push(`<circle cx="${n(m.x)}" cy="${n(m.y)}" r="${n(m.r)}" fill="${color(m.color)}"/>`)
+  for (const m of node.markers) out.push(marker(m, options.marker))
   for (const l of node.axisLines)
     out.push(
       `<line x1="${n(l.x1)}" y1="${n(l.y1)}" x2="${n(l.x2)}" y2="${n(l.y2)}" stroke="${color(l.color)}" stroke-width="${n(l.widthPx)}"/>`,

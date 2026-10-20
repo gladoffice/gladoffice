@@ -109,6 +109,58 @@ describe('validator: table, chart and media elements', () => {
   })
 })
 
+describe('validator: stylepick step 2 fields', () => {
+  it('the validator accepts chart style fields within their ranges', () => {
+    const styled = { lineWidth: 2.5, barRadius: 0.5, gridColor: '#d9d9d9', fontSize: 18 }
+    for (const marker of ['none', 'circle', 'square', 'diamond'])
+      expect(errorsOf(doc([chart({ ...styled, marker })])), marker).toEqual([])
+    const bad = (extra: Record<string, unknown>) => errorsOf(doc([chart(extra)])).join()
+    expect(bad({ lineWidth: 0 })).toMatch(/lineWidth/)
+    expect(bad({ lineWidth: 30 })).toMatch(/lineWidth/)
+    expect(bad({ barRadius: 0.6 })).toMatch(/barRadius/)
+    expect(bad({ barRadius: -0.1 })).toMatch(/barRadius/)
+    expect(bad({ fontSize: 4 })).toMatch(/fontSize/)
+    expect(bad({ fontSize: '18' })).toMatch(/fontSize/)
+    expect(bad({ gridColor: 'nope' })).toMatch(/invalid color/)
+    expect(bad({ marker: 'star' })).toMatch(/marker/)
+  })
+
+  it('the validator accepts icon libraries, weights, accents and viewBoxes', () => {
+    const icon = (extra: Record<string, unknown> = {}) =>
+      picture({
+        role: 'icon',
+        src: 'data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E',
+        generated: {
+          kind: 'icon',
+          name: 'acorn',
+          markup: '<g fill="currentColor" stroke="none"><path d="M0 0"/></g>',
+          color: '#111111',
+          strokeWidth: 2,
+          ...extra,
+        },
+      })
+    expect(errorsOf(doc([icon()]))).toEqual([])
+    expect(
+      errorsOf(
+        doc([
+          icon({
+            library: 'phosphor',
+            weight: 'duotone',
+            accent: '#ff8800',
+            viewBox: '0 0 256 256',
+          }),
+        ]),
+      ),
+    ).toEqual([])
+    const bad = (extra: Record<string, unknown>) => errorsOf(doc([icon(extra)])).join()
+    expect(bad({ library: 'feather' })).toMatch(/library/)
+    expect(bad({ weight: 'heavy' })).toMatch(/weight/)
+    expect(bad({ accent: 'nope' })).toMatch(/invalid color/)
+    expect(bad({ viewBox: '0 0 24' })).toMatch(/viewBox/)
+    expect(bad({ color: 'nope' })).toMatch(/invalid color/)
+  })
+})
+
 const picture = (extra: Record<string, unknown> = {}) => ({
   id: 'pic',
   type: 'image',

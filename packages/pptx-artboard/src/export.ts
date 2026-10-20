@@ -80,7 +80,7 @@ import { drawnLineFreeform, drawnOutlineFreeform, freeformXml, type Freeform } f
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
-import { chartAreaXml, chartOptions, comboXml } from './chart'
+import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
 import { urlBytes } from './media'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
@@ -1073,15 +1073,16 @@ export async function writeElements(
             cy: emu(el.height),
           }),
         )
-        // the chart area's fill and text colour go into the new chart part
+        // the combo layout, the style fields and the chart area's fill and text go into
+        // the new chart part
         for (const [path, bytes] of opened.archive.entries)
-          if (!before.has(path) && /^ppt\/charts\/chart\d+\.xml$/.test(path))
+          if (!before.has(path) && /^ppt\/charts\/chart\d+\.xml$/.test(path)) {
+            const xml = comboXml(new TextDecoder().decode(bytes), el.chart)
             opened.archive.entries.set(
               path,
-              new TextEncoder().encode(
-                chartAreaXml(comboXml(new TextDecoder().decode(bytes), el.chart), el.chart),
-              ),
+              new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
+          }
       } else if (el.type === 'table') {
         let missingImage = false
         const missing = () => {

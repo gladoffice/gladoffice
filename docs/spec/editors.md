@@ -1406,6 +1406,68 @@ and bands under the cells own fills`, `a styled right-to-left table saves its lo
 fills`, `a cell set back to top vertical alignment loses its old one`, `a table inside a
 group scales its columns and rows with its box`.
 
+### Icons (stylepick step 2)
+
+A library icon is a picture the editor draws (`ImageElement.generated`, `kind: 'icon'`):
+the recipe stays editable and `src` is the SVG it renders to, so every renderer and
+export treats it as a picture. Two libraries: Lucide (outlines) and Phosphor (six
+weights, filled and duotone among them), for the stylepick icon item (stylepick.md §4.2,
+§5.7).
+
+- **Model** (`GeneratedIcon`): `name`, `markup` (the icon's inner SVG, the literal source
+  of truth), `color`, `strokeWidth` (Lucide only), `library` (`lucide`, `phosphor`;
+  absent = Lucide), `weight` (`thin`, `light`, `regular`, `bold`, `fill`, `duotone`;
+  absent = regular), `accent` (the duotone layer's colour) and `viewBox` (absent =
+  `0 0 24 24`; Phosphor's is `0 0 256 256`).
+- **Paint follows the markup, not `library`.** Markup paints with `currentColor`. Lucide
+  markup is strokes: the picture's root strokes them in `color` at `strokeWidth`, round
+  caps and joins, no fill. Phosphor markup is filled paths wrapped in
+  `<g fill="currentColor" stroke="none">`, so it carries its own paint; the duotone
+  layer's elements (Phosphor's `opacity="0.2"` layer) carry `data-accent`. The picture
+  writes `color` for `currentColor`, fills the `data-accent` elements with `accent`, or
+  with `color` at opacity 0.2 when `accent` is absent, and uses `viewBox`. An icon whose
+  markup could not be regenerated therefore still draws right.
+- **Names** are the libraries' own file names in kebab case (`arrow-up-right`); the same
+  words separated by spaces (`arrow up right`, what the inserter has always written) are
+  the same name.
+- **Geometry:** `iconMarkup(library, name, weight)` (`packages/artboard/src/icons/library.ts`)
+  is the only way the editor gets an icon's geometry: `{ markup, viewBox }`, or null for
+  an unknown icon. Lucide comes from `lucide` (its all-icons module, one lazy chunk);
+  Phosphor from `@phosphor-icons/core` (MIT, pinned), one lazy chunk per weight. Neither
+  is in the initial JavaScript.
+- **Regenerating:** `regenerateIcons(doc, ids, load = iconMarkup)` returns a new document
+  in which the icons with these ids (on pages, in groups, on masters and layouts) carry
+  the markup and viewBox of their `library`, `name` and `weight`, and a fresh `src`; a
+  Lucide icon with a `weight` takes its line weight from it (thin 1, light 1.5, regular
+  2, bold 2.75 px; fill and duotone 2). The input is never changed; an icon the loader
+  does not find keeps its markup. The editor runs it on stylepick's `reicon` list after
+  `applyStyle`, in the same undo step.
+- **Inserting** (Elements › Icons): under the search box, an icon set menu (Lucide,
+  Phosphor) and, for Phosphor, a weight menu (Thin, Light, Regular, Bold, Filled,
+  Duotone); only the chosen weight's chunk loads. Search and the featured icons work on
+  the chosen set, drawn in the chosen weight; the choice stays while the editor is open.
+  An inserted Phosphor icon carries `library`, `weight` and `viewBox`.
+- **Toolbar** (a selected icon): its colour; Lucide: line weight; Phosphor: weight
+  (regenerates the markup, one undo step) and, for duotone, the accent colour.
+- **Recolouring** (document recolour, themes): `accent` follows as `color` does.
+- **Files:** `.glad` keeps the fields. When a file is read, a `library` or `weight`
+  outside its list, an `accent` that is not a plain colour and a `viewBox` that is not
+  four numbers are dropped.
+- **Exports:** the canvas, thumbnails, PNG, PDF, SVG and HTML draw `src`. PowerPoint
+  gets the picture rasterised to PNG at 2× (pptx-mapping.md, as every SVG picture), so a
+  Phosphor icon and its duotone layer look as they do in the editor; import brings back
+  a picture.
+- **Acceptance:** `a phosphor icon draws filled in its colour with its viewBox`, `the
+duotone layer takes the accent colour or the icon colour at 0.2`, `a lucide icon draws
+as before`, `iconMarkup returns lucide and phosphor geometry for every weight`,
+  `iconMarkup returns null for an unknown icon`, `icon names in words or kebab case are
+the same icon`, `regenerateIcons rewrites the listed icons and leaves the input alone`,
+  `regenerateIcons keeps an icon the loader does not find`, `a lucide icon takes its line
+weight from its weight`, `gladoffice keeps icon fields and drops malformed ones`,
+  `recolouring changes an icon's accent`, `the icon picker inserts a phosphor icon in
+the chosen weight` (E2E), `a phosphor duotone icon exports to PowerPoint as a picture`
+  (E2E).
+
 ### Charts (Slides P1, schema 3)
 
 A `chart` element holds its data and options; it is drawn by the same chart layout as
@@ -1422,6 +1484,35 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   value), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
   text `fontFamily` and `color`. Scatter series take the categories as x values.
+- **Style fields** (stylepick step 2, set by the chart style item; stylepick.md §4.2):
+  - `lineWidth`: px of the document, 0.5–24; the lines of line, scatter and radar series
+    and a combo's lines. Absent: 3 px (1.5 pt), as before.
+  - `marker`: `none`, `circle`, `square`, `diamond`; the points of line, scatter and
+    radar series and of a combo's lines, the same shape for every series. Absent: circles,
+    as before.
+  - `barRadius`: 0–0.5, the corner radius as a fraction of a bar's thickness (a column's
+    width, a bar's height); 0.5 rounds the ends fully. Columns, bars and a combo's
+    columns; not 3-D.
+  - `gridColor`: the major gridlines' colour, used only while `gridlines` is on. Absent:
+    `#d9d9d9`.
+  - `fontSize`: px of the document, 8–120: the chart's body text (axis labels, legend,
+    data labels) at the chart's own size, before the canvas zoom; the title is drawn at
+    1.2 times it. The chart's text never scales with its box. Absent: 20 px, PowerPoint's
+    10 pt.
+  - PowerPoint export: `lineWidth` → each such series' `c:spPr/a:ln@w` (px × 6350 EMU;
+    absent: the editor's own 1.5 pt); `marker` → each such series' `c:marker` (`c:symbol`,
+    and `c:size` 6 for a shape); `gridColor` → the major gridlines' `c:spPr/a:ln` solid
+    fill; `fontSize` → the chart space's `c:txPr` default size (px × 50 hundredths of a
+    point); `barRadius` is dropped. Import maps them back: the first such series' width
+    (px = pt × 2; 3 px stays absent), its symbol (`none` when markers are off; other
+    PowerPoint symbols are absent: circles), an explicit major gridline colour and the
+    chart space's default text size.
+  - `.glad` and the template validator keep them within their ranges and drop anything
+    else.
+  - Acceptance: `chart style fields draw line widths, markers, rounded bars, grid colour
+and text size`, `chart style fields round-trip through PowerPoint`, `gladoffice keeps
+chart style fields and drops malformed ones`, `the validator accepts chart style fields
+within their ranges`.
 - **Drawing:** `@gladoffice/pptx-artboard/chart` maps the data to the engine's `ChartModel`,
   lays it out with `pptx-render`'s `buildChartNode` and writes SVG. The artboard loads it
   on demand (the first chart on a page, or an export) and draws a placeholder until then.

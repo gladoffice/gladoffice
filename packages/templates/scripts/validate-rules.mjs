@@ -71,6 +71,13 @@ const CHART_TYPES = new Set([
   'radar',
   'combo',
 ])
+/** chart style fields (docs/spec/editors.md, Charts › Style fields): [min, max] */
+const CHART_RANGES = { lineWidth: [0.5, 24], barRadius: [0, 0.5], fontSize: [8, 120] }
+const CHART_MARKERS = new Set(['none', 'circle', 'square', 'diamond'])
+/** library icons (docs/spec/editors.md, Icons) */
+const ICON_LIBRARIES = new Set(['lucide', 'phosphor'])
+const ICON_WEIGHTS = new Set(['thin', 'light', 'regular', 'bold', 'fill', 'duotone'])
+const VIEWBOX_RE = /^-?\d+(?:\.\d+)?(?: -?\d+(?:\.\d+)?){3}$/
 
 // A visual style's fields (docs/spec/template-semantics.md, Visual styles): the values of
 // packages/artboard/src/types.ts, repeated here (src/roles-validate.test.ts keeps them equal).
@@ -567,6 +574,20 @@ function checkElement(errors, el, W, H, path, cat) {
       }
       if (!el.filters || typeof el.filters !== 'object')
         errors.push(`${where}: filters object required`)
+      const g = el.generated
+      if (g?.kind === 'icon') {
+        checkColor(errors, g.color, `${where} icon`)
+        if (g.accent !== undefined) checkColor(errors, g.accent, `${where} icon accent`)
+        if (g.library !== undefined && !ICON_LIBRARIES.has(g.library))
+          errors.push(`${where}: unknown icon library "${g.library}"`)
+        if (g.weight !== undefined && !ICON_WEIGHTS.has(g.weight))
+          errors.push(`${where}: unknown icon weight "${g.weight}"`)
+        if (
+          g.viewBox !== undefined &&
+          !(typeof g.viewBox === 'string' && VIEWBOX_RE.test(g.viewBox))
+        )
+          errors.push(`${where}: icon viewBox must be four numbers`)
+      }
       break
     }
     case 'table': {
@@ -608,8 +629,13 @@ function checkElement(errors, el, W, H, path, cat) {
       )
         errors.push(`${where}: a chart needs categories and series with values`)
       if (c?.fontFamily !== undefined) checkFont(errors, c.fontFamily, where, cat)
-      for (const key of ['background', 'color'])
+      for (const key of ['background', 'color', 'gridColor'])
         if (c?.[key] !== undefined) checkColor(errors, c[key], `${where} chart ${key}`)
+      for (const [key, [min, max]] of Object.entries(CHART_RANGES))
+        if (c?.[key] !== undefined && !(Number.isFinite(c[key]) && c[key] >= min && c[key] <= max))
+          errors.push(`${where}: chart ${key} must be a number from ${min} to ${max}`)
+      if (c?.marker !== undefined && !CHART_MARKERS.has(c.marker))
+        errors.push(`${where}: unknown chart marker "${c.marker}"`)
       if (Array.isArray(c?.series))
         for (const series of c.series) {
           if (series?.color !== undefined) checkColor(errors, series.color, `${where} series`)

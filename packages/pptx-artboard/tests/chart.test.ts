@@ -213,3 +213,87 @@ describe('combo charts with any layout', () => {
     ])
   })
 })
+
+describe('chart style fields', () => {
+  it('chart style fields draw line widths, markers, rounded bars, grid colour and text size', () => {
+    const line = { ...sampleChart('line'), lineWidth: 7, marker: 'square' as const }
+    const plain = chartToSvg(sampleChart('line'), 960, 540)
+    const styled = chartToSvg(line, 960, 540)
+    expect(plain).toContain('<circle')
+    expect(styled).not.toContain('<circle')
+    expect(styled.match(/<polyline [^>]*stroke-width="7"/g)).toHaveLength(3)
+    // 3 series × 4 points, drawn as squares or diamonds
+    const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1
+    expect(count(styled, 'rect') - count(plain, 'rect')).toBe(12)
+    expect(count(chartToSvg({ ...line, marker: 'diamond' }, 960, 540), 'polygon')).toBe(12)
+    const none = chartToSvg({ ...line, marker: 'none' }, 960, 540)
+    expect(count(none, 'circle') + count(none, 'rect') - count(plain, 'rect')).toBe(0)
+    // scatter and radar take the width too
+    for (const type of ['scatter', 'radar'] as const)
+      expect(chartToSvg({ ...sampleChart(type), lineWidth: 7 }, 960, 540), type).toMatch(
+        /stroke-width="7"/,
+      )
+
+    const column = { ...sampleChart('column'), barRadius: 0.5, gridColor: '#ff00aa' }
+    const bars = chartToSvg(column, 960, 540)
+    expect(bars).toMatch(/<rect [^>]*rx="[\d.]+"/)
+    expect(bars.toLowerCase()).toContain('stroke="#ff00aa"')
+    // no gridlines: no grid colour
+    expect(chartToSvg({ ...column, gridlines: false }, 960, 540).toLowerCase()).not.toContain(
+      '#ff00aa',
+    )
+    // 3-D columns keep square corners
+    expect(chartToSvg({ ...column, threeD: true }, 960, 540)).not.toMatch(/ rx="/)
+
+    const sizes = (svg: string) => [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => +m[1]!)
+    const titled = { ...sampleChart('column'), title: 'Sales' }
+    expect(Math.max(...sizes(chartToSvg(titled, 960, 540)))).toBe(24)
+    const big = sizes(chartToSvg({ ...titled, fontSize: 30 }, 960, 540))
+    expect(Math.max(...big)).toBe(36)
+    expect(big).toContain(30)
+  })
+
+  it('chart style fields round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Styled charts' })
+    const line = createChart({ type: 'line', x: 0, y: 0, width: 900, height: 500 })
+    Object.assign(line.chart, {
+      lineWidth: 5,
+      marker: 'diamond',
+      gridColor: '#aabbcc',
+      fontSize: 28,
+    })
+    const column = createChart({ type: 'column', x: 960, y: 0, width: 900, height: 500 })
+    Object.assign(column.chart, { barRadius: 0.3, fontSize: 16 })
+    const scatter = createChart({ type: 'scatter', x: 0, y: 540, width: 600, height: 500 })
+    scatter.chart.marker = 'none'
+    const radar = createChart({ type: 'radar', x: 640, y: 540, width: 600, height: 500 })
+    radar.chart.marker = 'square'
+    radar.chart.lineWidth = 2
+    const combo = createChart({ type: 'combo', x: 1280, y: 540, width: 600, height: 500 })
+    combo.chart.lineWidth = 6
+    const plainLine = createChart({ type: 'line', x: 0, y: 0, width: 300, height: 200 })
+    doc.pages[0]!.elements.push(line, column, scatter, radar, combo, plainLine)
+
+    const { bytes, notice } = await exportPptx(doc)
+    expect(notice).toEqual([])
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.compat).toEqual([])
+    const [l, c, s, r, k, p] = back.pages[0]!.elements as ChartElement[]
+    expect(l!.chart).toMatchObject({
+      type: 'line',
+      lineWidth: 5,
+      marker: 'diamond',
+      gridColor: '#aabbcc',
+      fontSize: 28,
+    })
+    expect(c!.chart).toMatchObject({ type: 'column', fontSize: 16 })
+    expect(c!.chart.barRadius).toBeUndefined()
+    expect(s!.chart).toMatchObject({ type: 'scatter', marker: 'none' })
+    expect(r!.chart).toMatchObject({ type: 'radar', marker: 'square', lineWidth: 2 })
+    expect(k!.chart).toMatchObject({ type: 'combo', lineWidth: 6 })
+    // a chart without the fields comes back without them
+    for (const key of ['lineWidth', 'marker', 'gridColor', 'fontSize', 'barRadius'] as const)
+      expect(p!.chart[key], key).toBeUndefined()
+  })
+})

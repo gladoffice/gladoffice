@@ -495,13 +495,32 @@ export interface ImageElement extends ElementBase, Effects {
 }
 
 /** Vector icon from the built-in icon library, recolorable */
+/** the icon libraries (docs/spec/editors.md, Icons) */
+export const ICON_LIBRARIES = ['lucide', 'phosphor'] as const
+export type IconLibrary = (typeof ICON_LIBRARIES)[number]
+/** Phosphor's weights; a Lucide icon takes its line weight from one */
+export const ICON_WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const
+export type IconWeight = (typeof ICON_WEIGHTS)[number]
+
 export interface GeneratedIcon {
   kind: 'icon'
+  /** the library's own name, kebab case (or the same words with spaces) */
   name: string
-  /** inner SVG markup on a 24×24 stroke grid */
+  /** the icon's inner SVG, the literal source of truth: it paints with `currentColor`
+   * (Lucide: strokes from the root; Phosphor: filled, wrapped in its own paint), and the
+   * duotone layer's elements carry `data-accent` */
   markup: string
   color: string
+  /** Lucide only */
   strokeWidth: number
+  /** absent: Lucide */
+  library?: IconLibrary
+  /** absent: regular */
+  weight?: IconWeight
+  /** the duotone layer's colour; absent: `color` at opacity 0.2 */
+  accent?: string
+  /** absent: `0 0 24 24` (Lucide's grid) */
+  viewBox?: string
 }
 
 /** QR code, re-encodable */
@@ -781,7 +800,20 @@ export interface ChartData {
   background?: string
   /** the chart style last applied, 1–9 (Chart Design › Chart Styles) */
   style?: number
+  /** px, 0.5–24: line, scatter and radar series and a combo's lines; absent 3 */
+  lineWidth?: number
+  /** 0–0.5 of a bar's thickness: columns and bars, not 3-D; dropped in PPTX */
+  barRadius?: number
+  /** the major gridlines' colour, only with `gridlines` */
+  gridColor?: string
+  /** px, 8–120: the body text at the chart's own size (title 1.2×); absent 20 (10 pt) */
+  fontSize?: number
+  /** the points of line, scatter and radar series; absent: circles */
+  marker?: ChartMarker
 }
+
+export const CHART_MARKERS = ['none', 'circle', 'square', 'diamond'] as const
+export type ChartMarker = (typeof CHART_MARKERS)[number]
 
 export interface ChartElement extends ElementBase {
   type: 'chart'

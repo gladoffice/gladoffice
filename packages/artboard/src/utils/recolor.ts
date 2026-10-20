@@ -88,7 +88,11 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
       if (el.borderColor) el.borderColor = fn(el.borderColor)
       if (el.generated) {
         if (el.generated.kind === 'icon')
-          el.generated = { ...el.generated, color: fn(el.generated.color) }
+          el.generated = {
+            ...el.generated,
+            color: fn(el.generated.color),
+            ...(el.generated.accent ? { accent: fn(el.generated.accent) } : {}),
+          }
         else
           el.generated = {
             ...el.generated,
@@ -178,6 +182,7 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
         if (el.generated) {
           cb(el.generated.color)
           if (el.generated.kind === 'qr') cb(el.generated.background)
+          else if (el.generated.accent) cb(el.generated.accent)
         }
         break
       case 'group':
