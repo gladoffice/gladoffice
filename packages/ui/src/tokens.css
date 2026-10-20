@@ -118,28 +118,25 @@ html {
      its tile, tab icon, Home card and editor accent. `--kind-<k>` is the base colour
      (tiles and graphics, no text on it); `-accent` is the shade for text, thin
      indicators and buttons, `-accent-hover` its hover, `-on-accent` the text on a
-     button (4.5:1 or more); `-glyph` is the tile's glyph (3:1 or more). The artboard
-     editor carries the same values in its own theme (packages/artboard/src/theme.css). */
-  --kind-design: #ff721b;
-  --kind-design-accent: #bf4b04;
-  --kind-design-accent-hover: #a03d02;
+     button (4.5:1 or more). Tile glyphs are always white (--gladoffice-tile-glyph). The
+     artboard editor carries the same values in its own theme
+     (packages/artboard/src/theme.css). */
+  --kind-design: #f4b400;
+  --kind-design-accent: #a16207;
+  --kind-design-accent-hover: #865002;
   --kind-design-on-accent: #ffffff;
-  --kind-design-glyph: #18191d;
   --kind-web: #e44d26;
   --kind-web-accent: #c4371a;
   --kind-web-accent-hover: #a92201;
   --kind-web-on-accent: #ffffff;
-  --kind-web-glyph: #ffffff;
-  --kind-slides: #f4b400;
-  --kind-slides-accent: #a16207;
-  --kind-slides-accent-hover: #865002;
+  --kind-slides: #d33922;
+  --kind-slides-accent: #ce3821;
+  --kind-slides-accent-hover: #b02f1c;
   --kind-slides-on-accent: #ffffff;
-  --kind-slides-glyph: #18191d;
   --kind-code: #65af06;
   --kind-code-accent: #457a03;
   --kind-code-accent-hover: #376403;
   --kind-code-on-accent: #ffffff;
-  --kind-code-glyph: #18191d;
 
   /* non-color */
   --radius-6: 6px;
@@ -214,15 +211,15 @@ html {
   --brand-wordmark: #6ea8f0;
 
   /* dark surfaces: lighter shades of the same hues, with dark text on them;
-     tiles and glyphs keep their light-theme values */
-  --kind-design-accent: #fe772b;
-  --kind-design-accent-hover: #ff9969;
+     tiles keep their light-theme values */
+  --kind-design-accent: #f4b400;
+  --kind-design-accent-hover: #ffcb62;
   --kind-design-on-accent: #18191d;
   --kind-web-accent: #ff7553;
   --kind-web-accent-hover: #fe987e;
   --kind-web-on-accent: #18191d;
-  --kind-slides-accent: #f4b400;
-  --kind-slides-accent-hover: #ffcb62;
+  --kind-slides-accent: #f66651;
+  --kind-slides-accent-hover: #f88877;
   --kind-slides-on-accent: #18191d;
   --kind-code-accent: #72bc25;
   --kind-code-accent-hover: #8dcd5a;
@@ -291,15 +288,15 @@ html {
     --brand-wordmark: #6ea8f0;
 
     /* dark surfaces: lighter shades of the same hues, with dark text on them;
-       tiles and glyphs keep their light-theme values */
-    --kind-design-accent: #fe772b;
-    --kind-design-accent-hover: #ff9969;
+       tiles keep their light-theme values */
+    --kind-design-accent: #f4b400;
+    --kind-design-accent-hover: #ffcb62;
     --kind-design-on-accent: #18191d;
     --kind-web-accent: #ff7553;
     --kind-web-accent-hover: #fe987e;
     --kind-web-on-accent: #18191d;
-    --kind-slides-accent: #f4b400;
-    --kind-slides-accent-hover: #ffcb62;
+    --kind-slides-accent: #f66651;
+    --kind-slides-accent-hover: #f88877;
     --kind-slides-on-accent: #18191d;
     --kind-code-accent: #72bc25;
     --kind-code-accent-hover: #8dcd5a;

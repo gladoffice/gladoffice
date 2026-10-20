@@ -49,9 +49,9 @@ const kinds = ['design', 'web', 'slides', 'code'] as const
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
     expect(kinds.map((k) => light[`--kind-${k}`])).toEqual([
-      '#ff721b',
-      '#e44d26',
       '#f4b400',
+      '#e44d26',
+      '#d33922',
       '#65af06',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
@@ -75,25 +75,14 @@ describe('kind colours', () => {
         }
   })
 
-  it('tile glyphs reach 3:1 on their tiles', () => {
+  it('tile glyphs are white on every tile', () => {
+    // Glyph colour is fixed white by owner decision (2026-10-20), even where it falls
+    // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted.
     const shell = block(shellCss, ':root {')
-    const tiles: [string, string, string][] = [
-      ...kinds.map((k): [string, string, string] => [
-        k,
-        light[`--kind-${k}`]!,
-        light[`--kind-${k}-glyph`]!,
-      ]),
-      ...(['docs', 'sheets', 'pdf'] as const).map((k): [string, string, string] => [
-        k,
-        shell[`--gladoffice-${k}-tile`]!,
-        shell['--gladoffice-tile-glyph']!,
-      ]),
-    ]
-    for (const [kind, tile, glyph] of tiles)
-      expect(contrast(glyph, tile), kind).toBeGreaterThanOrEqual(3)
-    // white stays wherever it passes
-    for (const [kind, tile, glyph] of tiles)
-      if (contrast('#ffffff', tile) >= 3) expect(glyph, kind).toBe('#ffffff')
+    expect(shell['--gladoffice-tile-glyph']).toBe('#ffffff')
+    expect(shellCss).toMatch(/\.file-tile \{[^}]*color: var\(--gladoffice-tile-glyph\);/)
+    expect(shellCss).not.toContain('--file-glyph')
+    expect(Object.keys(light).filter((name) => name.endsWith('-glyph'))).toEqual([])
   })
 
   it('AI controls: text on the violet and the violet as text reach 4.5:1', () => {
