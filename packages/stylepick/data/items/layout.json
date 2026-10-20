@@ -1,0 +1,238 @@
+[
+ {
+  "id": "airy-centred",
+  "name": {
+   "en": "Airy and centred"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "density": "sparse",
+   "align": "center",
+   "whitespace": 0.85,
+   "grid": "loose",
+   "pictureShare": 0.3
+  }
+ },
+ {
+  "id": "airy-left",
+  "name": {
+   "en": "Airy, left-aligned"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "density": "sparse",
+   "align": "left",
+   "whitespace": 0.8,
+   "grid": "loose",
+   "pictureShare": 0.3
+  }
+ },
+ {
+  "id": "balanced",
+  "name": {
+   "en": "Balanced"
+  },
+  "suits": {
+   "temperament": {}
+  },
+  "values": {
+   "density": "medium",
+   "align": "left",
+   "whitespace": 0.5,
+   "grid": "loose",
+   "pictureShare": 0.4
+  }
+ },
+ {
+  "id": "editorial-grid",
+  "name": {
+   "en": "Editorial grid"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1
+   },
+   "categories": [
+    "literature-mood"
+   ]
+  },
+  "values": {
+   "density": "medium",
+   "align": "left",
+   "whitespace": 0.55,
+   "grid": "strict",
+   "pictureShare": 0.4
+  }
+ },
+ {
+  "id": "magazine",
+  "name": {
+   "en": "Magazine"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1
+   }
+  },
+  "values": {
+   "density": "medium",
+   "align": "mixed",
+   "whitespace": 0.4,
+   "grid": "loose",
+   "pictureShare": 0.55
+  }
+ },
+ {
+  "id": "dense-info",
+  "name": {
+   "en": "Dense information"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "density": "dense",
+   "align": "left",
+   "whitespace": 0.2,
+   "grid": "strict",
+   "pictureShare": 0.2
+  }
+ },
+ {
+  "id": "gallery",
+  "name": {
+   "en": "Gallery"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   },
+   "categories": [
+    "photography",
+    "art-movements"
+   ]
+  },
+  "values": {
+   "density": "medium",
+   "align": "center",
+   "whitespace": 0.5,
+   "grid": "strict",
+   "pictureShare": 0.8
+  }
+ },
+ {
+  "id": "picture-led",
+  "name": {
+   "en": "Picture-led"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1
+   }
+  },
+  "values": {
+   "density": "sparse",
+   "align": "left",
+   "whitespace": 0.35,
+   "grid": "free",
+   "pictureShare": 0.95
+  }
+ },
+ {
+  "id": "type-led",
+  "name": {
+   "en": "Type-led"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1,
+    "nature": 1
+   },
+   "categories": [
+    "graphic-design"
+   ]
+  },
+  "values": {
+   "density": "sparse",
+   "align": "left",
+   "whitespace": 0.6,
+   "grid": "loose",
+   "pictureShare": 0.05
+  }
+ },
+ {
+  "id": "asymmetric",
+  "name": {
+   "en": "Asymmetric"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "density": "medium",
+   "align": "mixed",
+   "whitespace": 0.6,
+   "grid": "free",
+   "pictureShare": 0.4
+  }
+ },
+ {
+  "id": "strict-grid",
+  "name": {
+   "en": "Strict grid"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "intensity": -1
+   },
+   "categories": [
+    "graphic-design/modernist-graphic"
+   ]
+  },
+  "values": {
+   "density": "medium",
+   "align": "left",
+   "whitespace": 0.45,
+   "grid": "strict",
+   "pictureShare": 0.35
+  }
+ },
+ {
+  "id": "free-collage",
+  "name": {
+   "en": "Free collage"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "fidelity": 1
+   },
+   "categories": [
+    "crafts-folk/paper-craft"
+   ]
+  },
+  "values": {
+   "density": "dense",
+   "align": "mixed",
+   "whitespace": 0.25,
+   "grid": "free",
+   "pictureShare": 0.7
+  }
+ }
+]

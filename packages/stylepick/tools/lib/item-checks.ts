@@ -113,6 +113,21 @@ export const checkTexture: ValueCheck = (values, err) => {
   if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
 }
 
+export const checkLayout: ValueCheck = (values, err) => {
+  const v = values as {
+    density?: string
+    align?: string
+    whitespace?: number
+    grid?: string
+    pictureShare?: number
+  }
+  if (!['sparse', 'medium', 'dense'].includes(v.density ?? '')) err(`unknown density ${v.density}`)
+  if (!['left', 'center', 'mixed'].includes(v.align ?? '')) err(`unknown align ${v.align}`)
+  if (!inRange(v.whitespace, 0, 1)) err('whitespace out of 0–1')
+  if (!['strict', 'loose', 'free'].includes(v.grid ?? '')) err(`unknown grid ${v.grid}`)
+  if (!inRange(v.pictureShare, 0, 1)) err('pictureShare out of 0–1')
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
@@ -121,6 +136,7 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   photos: checkPhotos,
   motion: checkMotion,
   texture: checkTexture,
+  layout: checkLayout,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */
