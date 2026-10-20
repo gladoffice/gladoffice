@@ -39,30 +39,63 @@ export function parseColour(s: string): { hex: string; alpha: number } | null {
 const firstColour = (fill: Fill) => (typeof fill === 'string' ? fill : (fill.stops[0]?.color ?? ''))
 
 /** 5.8.3: the bottom-most top-level ground shape covering ≥ 97 % of the page, else the background. */
-export function pageGround(page: Page, doc: ArtboardDocument): string {
+/** The element covers at least 97 % of the page. */
+export function coversPage(el: CanvasElement, page: Page, doc: ArtboardDocument): boolean {
   const w = doc.width
   const h = page.height ?? doc.height
-  const covers = (el: CanvasElement) => {
-    const ix = Math.max(0, Math.min(w, el.x + el.width) - Math.max(0, el.x))
-    const iy = Math.max(0, Math.min(h, el.y + el.height) - Math.max(0, el.y))
-    return ix * iy >= 0.97 * w * h
-  }
-  const ground = page.elements.find(
-    (el) => el.deco === 'ground' && el.type === 'shape' && covers(el),
-  )
+  const ix = Math.max(0, Math.min(w, el.x + el.width) - Math.max(0, el.x))
+  const iy = Math.max(0, Math.min(h, el.y + el.height) - Math.max(0, el.y))
+  return ix * iy >= 0.97 * w * h
+}
+
+export function pageGround(page: Page, doc: ArtboardDocument): string {
+  const covers = (el: CanvasElement) => coversPage(el, page, doc)
+  // a translucent scrim (alpha < 0.5) shows the background through it
+  const solid = (el: CanvasElement) =>
+    el.type === 'shape' &&
+    (typeof el.fill !== 'string' || (parseColour(el.fill)?.alpha ?? 1) >= 0.5)
+  const ground = page.elements.find((el) => el.deco === 'ground' && solid(el) && covers(el))
   const colour = firstColour(ground?.type === 'shape' ? ground.fill : page.background)
   return parseColour(colour)?.hex ?? colour
 }
 
-/** 5.8.3: the previous option's set when the ground is one of its grounds, else by luminance. */
-export function pickSet(ground: string, colour: ColourValues, previous?: ColourValues): SetName {
+/**
+ * Rule 1 of 5.8.3: the set whose `role` colour this is, in the previous option, then in the new
+ * one (a page restyled alone already carries the new colours); null when neither matches.
+ */
+export function setOfColour(
+  hex: string,
+  role: ColourRole,
+  colour: ColourValues,
+  previous?: ColourValues,
+): SetName | null {
+  for (const option of previous ? [previous, colour] : [colour])
+    for (const set of ['light', 'dark'] as const)
+      if (hex === option[set][role].toLowerCase()) return set
+  return null
+}
+
+/** 5.8.3: a ground or panel colour's set by rule 1, else dark below luminance 0.179. */
+export function pickSet(
+  ground: string,
+  colour: ColourValues,
+  previous?: ColourValues,
+  role: ColourRole = 'ground',
+): SetName {
   const hex = parseColour(ground)?.hex
   if (!hex) return 'light'
-  if (previous) {
-    if (hex === previous.light.ground.toLowerCase()) return 'light'
-    if (hex === previous.dark.ground.toLowerCase()) return 'dark'
-  }
-  return luminance(hex) < 0.179 ? 'dark' : 'light'
+  return setOfColour(hex, role, colour, previous) ?? (luminance(hex) < 0.179 ? 'dark' : 'light')
+}
+
+/** The set whose text a text colour stands for: rule 1, else light text → the dark set. */
+export function textSet(
+  colourText: string,
+  colour: ColourValues,
+  previous?: ColourValues,
+): SetName {
+  const hex = parseColour(colourText)?.hex
+  if (!hex) return 'light'
+  return setOfColour(hex, 'text', colour, previous) ?? (luminance(hex) >= 0.179 ? 'dark' : 'light')
 }
 
 export function rolesOf(colour: ColourValues, set: SetName): Roles {
@@ -138,6 +171,14 @@ function placed(
  * boxes, rotation ignored), when that element is a picture or an accent.
  */
 export function backdropOf(target: CanvasElement, page: Page): 'picture' | 'accent' | null {
+  const el = backdropElement(target, page)
+  if (el?.role === 'picture') return 'picture'
+  if (el?.deco === 'accent') return 'accent'
+  return null
+}
+
+/** The topmost visible element painted before `target` that contains its centre, if any. */
+export function backdropElement(target: CanvasElement, page: Page): CanvasElement | null {
   const all = placed(page.elements)
   const at = all.findIndex((p) => p.el === target)
   if (at < 0) return null
@@ -147,14 +188,13 @@ export function backdropOf(target: CanvasElement, page: Page): 'picture' | 'acce
   for (let i = at - 1; i >= 0; i--) {
     const { el, x, y } = all[i]!
     if (self.ancestors.includes(el) || el.hidden || el.opacity === 0) continue
-    if (el.type === 'group' && el.role !== 'picture' && el.deco !== 'accent') continue
+    if (el.type === 'group' && el.role !== 'picture' && el.deco !== 'accent' && el.deco !== 'card')
+      continue
     // what a style adds, hides or swaps is never a backdrop (the round trip reads only roles,
     // decos and geometry)
     if (el.deco === 'ornament' || el.deco === 'texture' || el.deco === 'drawing') continue
     if (cx < x || cx > x + el.width || cy < y || cy > y + el.height) continue
-    if (el.role === 'picture') return 'picture'
-    if (el.deco === 'accent') return 'accent'
-    return null
+    return el
   }
   return null
 }

@@ -10,7 +10,17 @@ import type {
 import type { ColourRole, Face, Script } from '../items/types'
 import type { ResolvedStyle } from './resolve'
 import type { RoleRule } from './roles'
-import { backdropOf, onAccent, paint, parseColour, alphaHex, type Roles } from './scheme'
+import type { ColourValues } from '../items/colour'
+import {
+  backdropOf,
+  onAccent,
+  paint,
+  parseColour,
+  alphaHex,
+  rolesOf,
+  textSet,
+  type Roles,
+} from './scheme'
 
 export interface WriteCtx {
   roles: Roles
@@ -20,6 +30,8 @@ export interface WriteCtx {
   skip: (el: CanvasElement, prop: string) => boolean
   /** line widths are px at a 1000 px wide page: max(1, page width / 1000) */
   lineScale: number
+  /** the colour option the document had (rule 1 of 5.8.3) */
+  previous?: ColourValues
 }
 
 const SCRIPT_LETTERS: [Script | 'latin' | 'cjk', RegExp][] = [
@@ -125,6 +137,11 @@ export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boole
   if (backdrop === 'accent') base = 'on-accent'
   else if (backdrop === null)
     base = rule.colour === 'on-accent' ? 'primary' : (rule.colour ?? 'text')
+  else if (!skip(el, 'color')) {
+    // on a photo: light text stays light and dark stays dark, in the new style's text colours
+    const colour = style.values.colour
+    el.color = colourOver(rolesOf(colour, textSet(el.color, colour, ctx.previous)).text, el.color)
+  }
   if (base) {
     const hex = base === 'on-accent' ? onAccent(roles) : roles[base]
     if (!skip(el, 'color')) el.color = colourOver(hex, el.color)

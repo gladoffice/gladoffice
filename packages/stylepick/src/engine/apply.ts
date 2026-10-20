@@ -17,7 +17,15 @@ import { writeMotion } from './motion'
 import { swapOrnament } from './ornaments'
 import type { ResolvedStyle } from './resolve'
 import { roleRuleOf } from './roles'
-import { pageGround, pickSet, rolesOf, type SetName } from './scheme'
+import {
+  backdropElement,
+  coversPage,
+  pageGround,
+  parseColour,
+  pickSet,
+  rolesOf,
+  type SetName,
+} from './scheme'
 import { writeTexture } from './texture'
 import { writeCopy, writeTable, writeText, type WriteCtx } from './text'
 import { deckTheme } from './theme'
@@ -40,14 +48,57 @@ interface PageResult {
   reicon: Set<string>
 }
 
+/** A panel: a card, or a ground shape that does not cover the page. */
+const isPanel = (el: CanvasElement, page: Page, doc: ArtboardDocument) =>
+  el.deco === 'card' || (el.deco === 'ground' && el.type === 'shape' && !coversPage(el, page, doc))
+
+/** The colour a panel shows: its fill, a group card's first shape's (gradient: first stop). */
+function panelFill(el: CanvasElement): string | null {
+  const shape = el.type === 'group' ? flat(el.children).find((c) => c.type === 'shape') : el
+  if (shape?.type !== 'shape') return null
+  return typeof shape.fill === 'string' ? shape.fill : (shape.fill.stops[0]?.color ?? null)
+}
+
+/**
+ * Each panel's set, read from its colour before any write (5.8.3 against the panel's role colour);
+ * a translucent panel (alpha < 0.5) takes the set of what it lies on.
+ */
+function panelSets(page: Page, doc: ArtboardDocument, ctx: WriteCtx, pageSet: SetName) {
+  const sets = new Map<CanvasElement, SetName>()
+  const colour = ctx.style.values.colour
+  for (const el of flat(page.elements)) {
+    if (!isPanel(el, page, doc)) continue
+    const fill = parseColour(panelFill(el) ?? '')
+    if (fill && fill.alpha >= 0.5)
+      sets.set(
+        el,
+        pickSet(fill.hex, colour, ctx.previous, el.deco === 'card' ? 'surface' : 'ground'),
+      )
+    else {
+      const under = backdropElement(el, page)
+      sets.set(el, (under && sets.get(under)) ?? pageSet)
+    }
+  }
+  return sets
+}
+
 function stylePage(
   page: Page,
   doc: ArtboardDocument,
   ctx: WriteCtx,
   photoColour: boolean,
   master: boolean,
+  pageSet: SetName,
 ): PageResult {
   const out: PageResult = { refit: new Set(), reicon: new Set() }
+  const sets = panelSets(page, doc, ctx, pageSet)
+  const colour = ctx.style.values.colour
+  /** A panel writes in its own set, and so does whatever lies on it; the rest in the page's. */
+  const ctxOf = (el: CanvasElement): WriteCtx => {
+    const under = sets.has(el) ? el : backdropElement(el, page)
+    const set = (under && sets.get(under)) ?? pageSet
+    return set === pageSet ? ctx : { ...ctx, roles: rolesOf(colour, set) }
+  }
   // copies are found before any write, by the geometry and words the engine never changes
   const copies = new Map(
     [...textCopies(page, { width: doc.width, height: doc.height })].map(([c, o]) => [c.id, o.id]),
@@ -62,23 +113,23 @@ function stylePage(
       }
       const rule = roleRuleOf(el)
       if (el.type === 'group') {
-        if (!rule && el.deco) writeDeco(el, el.deco, ctx)
+        if (!rule && el.deco) writeDeco(el, el.deco, ctxOf(el))
         else walk(el.children, dx + el.x, dy + el.y)
         return
       }
       if (!rule) {
-        if (el.deco) writeDeco(el, el.deco, ctx)
+        if (el.deco) writeDeco(el, el.deco, ctxOf(el))
         return
       }
       const role = rule.style
       if (role && TEXT_STYLES.has(role) && el.type === 'text') {
-        if (writeText(el, rule, ctx)) out.refit.add(el.id)
-      } else if (role === 'frame' && el.type === 'image') writeFrame(el, ctx, photoColour)
+        if (writeText(el, rule, ctxOf(el))) out.refit.add(el.id)
+      } else if (role === 'frame' && el.type === 'image') writeFrame(el, ctxOf(el), photoColour)
       else if (role === 'icon' && el.type === 'image') {
-        if (writeIcon(el, ctx)) out.reicon.add(el.id)
-      } else if (role === 'chart' && el.type === 'chart') writeChart(el, ctx)
+        if (writeIcon(el, ctxOf(el))) out.reicon.add(el.id)
+      } else if (role === 'chart' && el.type === 'chart') writeChart(el, ctxOf(el))
       else if (role === 'chart' && el.type === 'table') {
-        if (writeTable(el, ctx)) out.refit.add(el.id)
+        if (writeTable(el, ctxOf(el))) out.refit.add(el.id)
       }
     })
   }
@@ -117,8 +168,8 @@ export function applyStyle(
   for (const [page, master] of targets) {
     const set = pickSet(pageGround(page, doc), colour, previous)
     if (!master) sets.push(set)
-    const ctx: WriteCtx = { roles: rolesOf(colour, set), style, page, skip, lineScale }
-    const r = stylePage(page, doc, ctx, photoColour, master)
+    const ctx: WriteCtx = { roles: rolesOf(colour, set), style, page, skip, lineScale, previous }
+    const r = stylePage(page, doc, ctx, photoColour, master, set)
     for (const el of flat(page.elements)) {
       if (r.refit.has(el.id)) refit.push(el.id)
       if (r.reicon.has(el.id)) reicon.push(el.id)

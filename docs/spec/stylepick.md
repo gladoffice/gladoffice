@@ -438,16 +438,27 @@ in other scripts it takes the script's heading family and its weight is never wr
 - **Backdrop** of a text or table: in paint order with absolute boxes (group offsets added, rotation
   ignored), the topmost earlier visible element containing its centre that has role `picture` or
   `deco: 'accent'`; ornaments, textures and drawings are skipped (a style adds, hides or swaps them).
-  Over a picture its colours are not written (the template chose them for the
-  photo); over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
+  Over a picture its base colour keeps the template's light or dark text in the new style:
+  the new `text` of the set that colour stands for (rule 1 of 5.8.3 against the `text` roles, else
+  luminance ≥ 0.179 → the dark set's text); runs, bullets and `transparent` stay (the template
+  chose light or dark text for the photo, the engine cannot see it); over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
   more with `c('primary')`. Both read only roles, decos and geometry, which the engine never changes.
 
 #### 5.8.3 Light and dark
 
 Per page. The page's **ground**: the fill of its bottom-most top-level `deco: 'ground'` shape covering
-≥ 97 % of it, else `page.background` (gradient: first stop). (1) If it equals the `light.ground` or
-`dark.ground` of the previous colour option (`doc.style.items.colour`; case and alpha ignored), that
-set; (2) else `dark` below relative luminance 0.179 (white and black contrast equally), else `light`.
+≥ 97 % of it with alpha ≥ 0.5 (a scrim shows the background through), else `page.background`
+(gradient: first stop). (1) If it equals the `light.ground` or `dark.ground` of the previous colour
+option (`doc.style.items.colour`; case and alpha ignored), that set, then of the new option (a page
+restyled alone with `pages` already carries it); (2) else `dark` below relative luminance 0.179 (white
+and black contrast equally), else `light`.
+
+**Panels** (Tom, 2026-10-20): a `deco: 'card'` element, or a `deco: 'ground'` shape not covering the
+page, takes its own set from its colour before any write (a group card: its first shape's), by the
+same rules against `surface` (card) or `ground`; with alpha < 0.5 it takes the set of what it lies on.
+The panel, and every element whose backdrop (5.8.2, cards count) is that panel, is written with the
+panel's set; everything else with the page's. A light panel on a dark slide stays light, a dark band
+on a light page dark.
 Per page keeps a template's rhythm (dark title slides, light content). Rule 1 keeps it stable: 11
 `from-style` light sets have a ground darker than 0.179 (`from-style:ascii` 0.08) and would flip on
 the next restyle. The deck theme uses the set most pages use (ties: light).

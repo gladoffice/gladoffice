@@ -118,7 +118,8 @@ describe('text', () => {
     }
     const over = text({ bulletColor: '#111111' })
     write(over, 'body', [pic as CanvasElement])
-    expect([over.color, over.bulletColor]).toEqual(['#123456', '#111111'])
+    // on a photo: dark text stays dark, in the new style's text colour; bullets untouched
+    expect([over.color, over.bulletColor]).toEqual([roles.text, '#111111'])
     const accent = {
       id: 'a',
       type: 'shape',
