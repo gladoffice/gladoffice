@@ -5,6 +5,7 @@ import type { ValueCheck } from './items'
 import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
+import { TEXTURE_KINDS } from '../../src/items/texture'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -103,6 +104,15 @@ export const checkMotion: ValueCheck = (values, err) => {
     err('reduced.transition: only fade in the reduced set')
 }
 
+export const checkTexture: ValueCheck = (values, err) => {
+  const v = values as { kind?: string; scale?: number; strength?: number; role?: string }
+  if (v.kind !== 'none' && !(TEXTURE_KINDS as readonly string[]).includes(v.kind ?? ''))
+    err(`unknown texture kind ${v.kind}`)
+  if (!inRange(v.scale, 0.5, 2)) err('scale out of 0.5–2')
+  if (!inRange(v.strength, 0, 0.3)) err('strength out of 0–0.3')
+  if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
@@ -110,6 +120,7 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   shapes: checkShapes,
   photos: checkPhotos,
   motion: checkMotion,
+  texture: checkTexture,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */

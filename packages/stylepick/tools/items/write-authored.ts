@@ -6,6 +6,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MotionValues } from '../../src/items/motion'
+import type { TextureValues } from '../../src/items/texture'
 import type { ColourRole, ItemOption } from '../../src/items/types'
 import { ROOT } from '../lib/data'
 
@@ -856,13 +857,88 @@ export const MOTION = [
   ),
 ]
 
+// ── Texture ────────────────────────────────────────────────────────────────────────
+const tex = (
+  kind: TextureValues['kind'],
+  en: string,
+  scale: number,
+  strength: number,
+  temperament: Temperament,
+  role: ColourRole = 'text',
+  categories?: string[],
+) =>
+  opt<TextureValues>(
+    kind,
+    en,
+    { kind, scale, strength, role },
+    { temperament, ...(categories ? { categories } : {}) },
+  )
+const natural = { nature: -1 }
+
+export const TEXTURES = [
+  tex('none', 'No texture', 1, 0, { intensity: -1 }),
+  tex('paper', 'Paper', 1, 0.08, { ...natural, era: -1 }),
+  tex('paper-fibre', 'Fibrous paper', 1, 0.08, { nature: -2, era: -1 }, 'text', [
+    'painting/east-asian-painting',
+    'crafts-folk/paper-craft',
+  ]),
+  tex('kraft', 'Kraft paper', 1, 0.1, { nature: -2, maturity: 1 }),
+  tex('canvas', 'Canvas', 1, 0.06, { ...natural, era: -1 }, 'text', [
+    'painting/oil-acrylic-tempera',
+  ]),
+  tex('linen', 'Linen', 1, 0.06, { nature: -1, maturity: -1 }),
+  tex('cloth-weave', 'Woven cloth', 1, 0.07, { nature: -2 }, 'text', [
+    'crafts-folk/weaving-carpets',
+  ]),
+  tex('denim', 'Denim', 1, 0.08, { nature: -1, era: -1 }),
+  tex('felt', 'Felt', 1, 0.08, { nature: -1, maturity: 1 }, 'text', ['crafts-folk/knitting-fibre']),
+  tex('grain-fine', 'Fine grain', 1, 0.06, { fidelity: 1 }),
+  tex('grain-heavy', 'Heavy grain', 1, 0.12, { fidelity: 1, era: -1 }, 'text', [
+    'photography/film-analog',
+  ]),
+  tex('noise', 'Digital noise', 1, 0.08, { nature: 1, fidelity: 1 }),
+  tex('halftone-fine', 'Fine halftone', 1, 0.1, { era: -1 }, 'text', [
+    'printmaking/print-ephemera',
+  ]),
+  tex('halftone-bold', 'Bold halftone', 1, 0.12, { intensity: 1, era: -1 }, 'primary', [
+    'animation-comics-games/western-comics',
+  ]),
+  tex('riso-dots', 'Risograph dots', 1, 0.12, { maturity: 1, era: -1 }, 'primary', [
+    'printmaking/screen-stencil',
+  ]),
+  tex('screen-lines', 'Screen lines', 1, 0.06, { nature: 1, era: -1 }),
+  tex('dot-grid', 'Dot grid', 1, 0.14, { intensity: -1 }),
+  tex('square-grid', 'Square grid', 1, 0.08, { nature: 1, intensity: -1 }),
+  tex('graph-paper', 'Graph paper', 1, 0.1, { nature: 1 }, 'primary', [
+    'drawing/technical-drawing',
+  ]),
+  tex('ruled', 'Ruled paper', 1, 0.12, { maturity: 1 }, 'primary'),
+  tex('crosshatch', 'Crosshatch', 1, 0.07, { era: -1 }, 'text', ['printmaking/intaglio']),
+  tex('stipple', 'Stipple', 1, 0.1, { era: -1 }),
+  tex('watercolour-wash', 'Watercolour wash', 1, 0.08, { nature: -1, boldness: -1 }, 'primary', [
+    'painting/watercolour-gouache',
+  ]),
+  tex('marble', 'Marble', 1, 0.06, { maturity: -2, era: -1 }),
+  tex('concrete', 'Concrete', 1, 0.1, { nature: 1, intensity: 1 }, 'text', [
+    'architecture-interiors/modern-architecture',
+  ]),
+  tex('cork', 'Cork', 1, 0.1, { nature: -2, maturity: 1 }),
+  tex('wood', 'Wood grain', 1, 0.08, { nature: -2 }, 'text', ['crafts-folk/wood-metal-lacquer']),
+  tex('stars', 'Little stars', 1, 0.14, { maturity: 2, sweetness: -2 }, 'primary'),
+  tex('confetti', 'Confetti', 1, 0.14, { maturity: 2, intensity: 1 }, 'accent'),
+  tex('scanlines', 'Scanlines', 1, 0.06, { nature: 2, era: 1 }, 'text', [
+    'digital-internet/pixel-retro-computing',
+  ]),
+]
+
 if (import.meta.main) {
   for (const [item, options] of [
     ['lines', LINES],
     ['shapes', SHAPES],
     ['photos', PHOTOS],
     ['motion', MOTION],
+    ['texture', TEXTURES],
   ] as const)
     writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
-  console.log('wrote lines, shapes, photos, motion')
+  console.log('wrote lines, shapes, photos, motion, texture')
 }

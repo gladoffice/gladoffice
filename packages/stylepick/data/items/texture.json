@@ -1,0 +1,575 @@
+[
+ {
+  "id": "none",
+  "name": {
+   "en": "No texture"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "kind": "none",
+   "scale": 1,
+   "strength": 0,
+   "role": "text"
+  }
+ },
+ {
+  "id": "paper",
+  "name": {
+   "en": "Paper"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "paper",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "paper-fibre",
+  "name": {
+   "en": "Fibrous paper"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting",
+    "crafts-folk/paper-craft"
+   ]
+  },
+  "values": {
+   "kind": "paper-fibre",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "kraft",
+  "name": {
+   "en": "Kraft paper"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "kraft",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "canvas",
+  "name": {
+   "en": "Canvas"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "painting/oil-acrylic-tempera"
+   ]
+  },
+  "values": {
+   "kind": "canvas",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "linen",
+  "name": {
+   "en": "Linen"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "kind": "linen",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "cloth-weave",
+  "name": {
+   "en": "Woven cloth"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   },
+   "categories": [
+    "crafts-folk/weaving-carpets"
+   ]
+  },
+  "values": {
+   "kind": "cloth-weave",
+   "scale": 1,
+   "strength": 0.07,
+   "role": "text"
+  }
+ },
+ {
+  "id": "denim",
+  "name": {
+   "en": "Denim"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "denim",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "felt",
+  "name": {
+   "en": "Felt"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk/knitting-fibre"
+   ]
+  },
+  "values": {
+   "kind": "felt",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "grain-fine",
+  "name": {
+   "en": "Fine grain"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "kind": "grain-fine",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "grain-heavy",
+  "name": {
+   "en": "Heavy grain"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "era": -1
+   },
+   "categories": [
+    "photography/film-analog"
+   ]
+  },
+  "values": {
+   "kind": "grain-heavy",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "text"
+  }
+ },
+ {
+  "id": "noise",
+  "name": {
+   "en": "Digital noise"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "kind": "noise",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "halftone-fine",
+  "name": {
+   "en": "Fine halftone"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/print-ephemera"
+   ]
+  },
+  "values": {
+   "kind": "halftone-fine",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "halftone-bold",
+  "name": {
+   "en": "Bold halftone"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "era": -1
+   },
+   "categories": [
+    "animation-comics-games/western-comics"
+   ]
+  },
+  "values": {
+   "kind": "halftone-bold",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "riso-dots",
+  "name": {
+   "en": "Risograph dots"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "era": -1
+   },
+   "categories": [
+    "printmaking/screen-stencil"
+   ]
+  },
+  "values": {
+   "kind": "riso-dots",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "screen-lines",
+  "name": {
+   "en": "Screen lines"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "screen-lines",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "dot-grid",
+  "name": {
+   "en": "Dot grid"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "kind": "dot-grid",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "text"
+  }
+ },
+ {
+  "id": "square-grid",
+  "name": {
+   "en": "Square grid"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1
+   }
+  },
+  "values": {
+   "kind": "square-grid",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "graph-paper",
+  "name": {
+   "en": "Graph paper"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   },
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "kind": "graph-paper",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "ruled",
+  "name": {
+   "en": "Ruled paper"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "ruled",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "crosshatch",
+  "name": {
+   "en": "Crosshatch"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/intaglio"
+   ]
+  },
+  "values": {
+   "kind": "crosshatch",
+   "scale": 1,
+   "strength": 0.07,
+   "role": "text"
+  }
+ },
+ {
+  "id": "stipple",
+  "name": {
+   "en": "Stipple"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "stipple",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "watercolour-wash",
+  "name": {
+   "en": "Watercolour wash"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "boldness": -1
+   },
+   "categories": [
+    "painting/watercolour-gouache"
+   ]
+  },
+  "values": {
+   "kind": "watercolour-wash",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "marble",
+  "name": {
+   "en": "Marble"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -2,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "marble",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "concrete",
+  "name": {
+   "en": "Concrete"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": 1
+   },
+   "categories": [
+    "architecture-interiors/modern-architecture"
+   ]
+  },
+  "values": {
+   "kind": "concrete",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "cork",
+  "name": {
+   "en": "Cork"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "cork",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "wood",
+  "name": {
+   "en": "Wood grain"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   },
+   "categories": [
+    "crafts-folk/wood-metal-lacquer"
+   ]
+  },
+  "values": {
+   "kind": "wood",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "stars",
+  "name": {
+   "en": "Little stars"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -2
+   }
+  },
+  "values": {
+   "kind": "stars",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "confetti",
+  "name": {
+   "en": "Confetti"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "kind": "confetti",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "accent"
+  }
+ },
+ {
+  "id": "scanlines",
+  "name": {
+   "en": "Scanlines"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "era": 1
+   },
+   "categories": [
+    "digital-internet/pixel-retro-computing"
+   ]
+  },
+  "values": {
+   "kind": "scanlines",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ }
+]
