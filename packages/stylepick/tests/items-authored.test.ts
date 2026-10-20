@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
 import { readJson } from '../tools/lib/data'
-import { checkLines, checkPhotos, checkShapes } from '../tools/lib/item-checks'
-import { LINES, PHOTOS, SHAPES } from '../tools/items/write-authored'
+import { checkLines, checkMotion, checkPhotos, checkShapes } from '../tools/lib/item-checks'
+import { LINES, MOTION, PHOTOS, SHAPES } from '../tools/items/write-authored'
 
 const ids = (item: string) =>
   readJson<ItemOption<unknown>[]>(`data/items/${item}.json`).map((o) => o.id)
@@ -69,6 +69,31 @@ describe('authored libraries', () => {
     expect(messages(checkPhotos, { filters: { brightness: 250, sepia: -1 } })).toEqual([
       'filters.brightness out of 0–200',
       'filters.sepia out of 0–100',
+    ])
+  })
+
+  test('motion: fifteen options that pass the checker', () => {
+    expect(ids('motion')).toEqual(MOTION.map((o) => o.id))
+    expect(MOTION).toHaveLength(15)
+    expect(
+      MOTION.flatMap((o) => messages(checkMotion, o.values).map((m) => `${o.id}: ${m}`)),
+    ).toEqual([])
+  })
+
+  test('the motion checker rejects unknown effects and a reduced set with more than fades', () => {
+    const none = { heading: null, text: null, picture: null, other: null }
+    const v = {
+      entrance: { ...none, heading: 'moonwalk' },
+      duration: { heading: 0, text: 0, picture: 0, other: 0 },
+      stagger: 0,
+      emphasis: null,
+      transition: { effect: 'teleport', duration: 500 },
+      reduced: { entrance: { ...none, text: 'zoom' }, transition: null },
+    }
+    expect(messages(checkMotion, v)).toEqual([
+      'entrance.heading: unknown effect moonwalk',
+      'transition: unknown effect teleport',
+      'reduced.entrance.text: only fade in the reduced set',
     ])
   })
 })

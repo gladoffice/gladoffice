@@ -1,0 +1,651 @@
+[
+ {
+  "id": "none",
+  "name": {
+   "en": "No motion"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": null,
+    "text": null,
+    "picture": null,
+    "other": null
+   },
+   "duration": {
+    "heading": 0,
+    "text": 0,
+    "picture": 0,
+    "other": 0
+   },
+   "stagger": 0,
+   "emphasis": null,
+   "transition": null,
+   "reduced": {
+    "entrance": {
+     "heading": null,
+     "text": null,
+     "picture": null,
+     "other": null
+    },
+    "transition": null
+   }
+  }
+ },
+ {
+  "id": "calm-fade",
+  "name": {
+   "en": "Calm fade"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "boldness": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 500,
+    "text": 400,
+    "picture": 500,
+    "other": 300
+   },
+   "stagger": 80,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "calm-rise",
+  "name": {
+   "en": "Calm rise"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 400,
+    "picture": 500,
+    "other": 300
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-glide",
+  "name": {
+   "en": "Smooth glide"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 500,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": null,
+   "transition": {
+    "effect": "push",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-wipe",
+  "name": {
+   "en": "Smooth wipe"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "wipe",
+    "text": "fade",
+    "picture": "wipe",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 700,
+    "text": 500,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": null,
+   "transition": {
+    "effect": "wipe",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-zoom",
+  "name": {
+   "en": "Smooth zoom"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fade",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 400,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "zoom",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-pop",
+  "name": {
+   "en": "Springy pop"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 450,
+    "text": 400,
+    "picture": 500,
+    "other": 350
+   },
+   "stagger": 90,
+   "emphasis": "pulse",
+   "transition": {
+    "effect": "cover",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-bounce",
+  "name": {
+   "en": "Bounce"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fly-up",
+    "picture": "fly-up",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 500,
+    "text": 450,
+    "picture": 500,
+    "other": 400
+   },
+   "stagger": 80,
+   "emphasis": "grow",
+   "transition": {
+    "effect": "push",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-playful",
+  "name": {
+   "en": "Playful"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-left",
+    "picture": "zoom",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 450,
+    "text": 400,
+    "picture": 500,
+    "other": 400
+   },
+   "stagger": 70,
+   "emphasis": "teeter",
+   "transition": {
+    "effect": "split",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "stop-motion",
+  "name": {
+   "en": "Stop motion"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "nature": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 200,
+    "text": 200,
+    "picture": 200,
+    "other": 200
+   },
+   "stagger": 160,
+   "emphasis": null,
+   "transition": {
+    "effect": "dissolve",
+    "duration": 300
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 300
+    }
+   }
+  }
+ },
+ {
+  "id": "stop-motion-type",
+  "name": {
+   "en": "Typewriter"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "typewriter",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 900,
+    "text": 200,
+    "picture": 200,
+    "other": 200
+   },
+   "stagger": 160,
+   "emphasis": null,
+   "transition": {
+    "effect": "dissolve",
+    "duration": 300
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 300
+    }
+   }
+  }
+ },
+ {
+  "id": "showcase-reveal",
+  "name": {
+   "en": "Showcase reveal"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "wipe",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 800,
+    "text": 600,
+    "picture": 900,
+    "other": 500
+   },
+   "stagger": 140,
+   "emphasis": "grow",
+   "transition": {
+    "effect": "morph",
+    "duration": 900
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "showcase-spin",
+  "name": {
+   "en": "Showcase spin"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 700,
+    "text": 500,
+    "picture": 800,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": "spin",
+   "transition": {
+    "effect": "circle",
+    "duration": 700
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "editorial",
+  "name": {
+   "en": "Editorial"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-left",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 500,
+    "picture": 600,
+    "other": 400
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "uncover",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "cinematic",
+  "name": {
+   "en": "Cinematic"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": -1,
+    "maturity": -2
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 1000,
+    "text": 700,
+    "picture": 1200,
+    "other": 600
+   },
+   "stagger": 200,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 1000
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ }
+]

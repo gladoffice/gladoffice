@@ -4,6 +4,7 @@ import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
 import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
 import { checkFonts } from '../items/check-fonts'
+import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -78,12 +79,37 @@ export const checkPhotos: ValueCheck = (values, err) => {
     err('duotone roles must be colour roles')
 }
 
+const PARTS = ['heading', 'text', 'picture', 'other'] as const
+export const checkMotion: ValueCheck = (values, err) => {
+  const v = values as {
+    entrance?: Record<string, string | null>
+    emphasis?: string | null
+    transition?: { effect: string } | null
+    reduced?: { entrance?: Record<string, string | null>; transition?: { effect: string } | null }
+  }
+  for (const p of PARTS) {
+    const e = v.entrance?.[p]
+    if (e && !(ENTRANCE as readonly string[]).includes(e)) err(`entrance.${p}: unknown effect ${e}`)
+  }
+  if (v.emphasis && !(EMPHASIS as readonly string[]).includes(v.emphasis))
+    err(`emphasis: unknown effect ${v.emphasis}`)
+  if (v.transition && !(TRANSITIONS as readonly string[]).includes(v.transition.effect))
+    err(`transition: unknown effect ${v.transition.effect}`)
+  for (const p of PARTS) {
+    const e = v.reduced?.entrance?.[p]
+    if (e && e !== 'fade') err(`reduced.entrance.${p}: only fade in the reduced set`)
+  }
+  if (v.reduced?.transition && v.reduced.transition.effect !== 'fade')
+    err('reduced.transition: only fade in the reduced set')
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
   lines: checkLines,
   shapes: checkShapes,
   photos: checkPhotos,
+  motion: checkMotion,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */

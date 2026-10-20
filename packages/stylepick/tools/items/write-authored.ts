@@ -5,6 +5,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { MotionValues } from '../../src/items/motion'
 import type { ColourRole, ItemOption } from '../../src/items/types'
 import { ROOT } from '../lib/data'
 
@@ -676,12 +677,192 @@ export const PHOTOS = [
   photo('frame-only', 'Frame only', {}, {}),
 ]
 
+// ── Motion ─────────────────────────────────────────────────────────────────────────
+type E = MotionValues['entrance']['heading']
+const motion = (
+  id: string,
+  en: string,
+  [heading, text, picture, other]: [E, E, E, E],
+  [dh, dt, dp, dO]: [number, number, number, number],
+  stagger: number,
+  emphasis: MotionValues['emphasis'],
+  transition: MotionValues['transition'],
+  temperament: Temperament,
+) =>
+  opt<MotionValues>(
+    id,
+    en,
+    {
+      entrance: { heading, text, picture, other },
+      duration: { heading: dh, text: dt, picture: dp, other: dO },
+      stagger,
+      emphasis,
+      transition,
+      reduced: {
+        entrance: {
+          heading: heading && 'fade',
+          text: text && 'fade',
+          picture: picture && 'fade',
+          other: other && 'fade',
+        },
+        transition: transition && { effect: 'fade', duration: Math.min(transition.duration, 400) },
+      },
+    },
+    { temperament },
+  )
+const all = (e: E): [E, E, E, E] => [e, e, e, e]
+
+export const MOTION = [
+  motion('none', 'No motion', all(null), [0, 0, 0, 0], 0, null, null, { intensity: -2 }),
+  motion(
+    'calm-fade',
+    'Calm fade',
+    all('fade'),
+    [500, 400, 500, 300],
+    80,
+    null,
+    { effect: 'fade', duration: 500 },
+    { intensity: -1, boldness: -1 },
+  ),
+  motion(
+    'calm-rise',
+    'Calm rise',
+    ['fly-up', 'fade', 'fade', 'fade'],
+    [600, 400, 500, 300],
+    100,
+    null,
+    { effect: 'fade', duration: 600 },
+    { intensity: -1 },
+  ),
+  motion(
+    'smooth-glide',
+    'Smooth glide',
+    ['fly-up', 'fly-up', 'zoom', 'fade'],
+    [600, 500, 700, 400],
+    120,
+    null,
+    { effect: 'push', duration: 600 },
+    { nature: 1 },
+  ),
+  motion(
+    'smooth-wipe',
+    'Smooth wipe',
+    ['wipe', 'fade', 'wipe', 'fade'],
+    [700, 500, 700, 400],
+    120,
+    null,
+    { effect: 'wipe', duration: 600 },
+    { nature: 1, maturity: -1 },
+  ),
+  motion(
+    'smooth-zoom',
+    'Smooth zoom',
+    ['zoom', 'fade', 'zoom', 'fade'],
+    [600, 400, 700, 400],
+    100,
+    null,
+    { effect: 'zoom', duration: 600 },
+    { nature: 1, era: 1 },
+  ),
+  motion(
+    'spring-pop',
+    'Springy pop',
+    ['zoom', 'fly-up', 'zoom', 'zoom'],
+    [450, 400, 500, 350],
+    90,
+    'pulse',
+    { effect: 'cover', duration: 500 },
+    { maturity: 2, sweetness: -1 },
+  ),
+  motion(
+    'spring-bounce',
+    'Bounce',
+    ['fly-up', 'fly-up', 'fly-up', 'zoom'],
+    [500, 450, 500, 400],
+    80,
+    'grow',
+    { effect: 'push', duration: 500 },
+    { maturity: 2, intensity: 1 },
+  ),
+  motion(
+    'spring-playful',
+    'Playful',
+    ['zoom', 'fly-left', 'zoom', 'zoom'],
+    [450, 400, 500, 400],
+    70,
+    'teeter',
+    { effect: 'split', duration: 500 },
+    { maturity: 2, fidelity: 1 },
+  ),
+  motion(
+    'stop-motion',
+    'Stop motion',
+    all('fade'),
+    [200, 200, 200, 200],
+    160,
+    null,
+    { effect: 'dissolve', duration: 300 },
+    { era: -1, nature: -1 },
+  ),
+  motion(
+    'stop-motion-type',
+    'Typewriter',
+    ['typewriter', 'fade', 'fade', 'fade'],
+    [900, 200, 200, 200],
+    160,
+    null,
+    { effect: 'dissolve', duration: 300 },
+    { era: -2 },
+  ),
+  motion(
+    'showcase-reveal',
+    'Showcase reveal',
+    ['wipe', 'fly-up', 'zoom', 'fade'],
+    [800, 600, 900, 500],
+    140,
+    'grow',
+    { effect: 'morph', duration: 900 },
+    { intensity: 2, boldness: 1 },
+  ),
+  motion(
+    'showcase-spin',
+    'Showcase spin',
+    ['zoom', 'fly-up', 'zoom', 'fade'],
+    [700, 500, 800, 400],
+    120,
+    'spin',
+    { effect: 'circle', duration: 700 },
+    { intensity: 2, maturity: 1 },
+  ),
+  motion(
+    'editorial',
+    'Editorial',
+    ['fly-left', 'fade', 'fade', 'fade'],
+    [600, 500, 600, 400],
+    100,
+    null,
+    { effect: 'uncover', duration: 600 },
+    { maturity: -1 },
+  ),
+  motion(
+    'cinematic',
+    'Cinematic',
+    ['fade', 'fade', 'zoom', 'fade'],
+    [1000, 700, 1200, 600],
+    200,
+    null,
+    { effect: 'fade', duration: 1000 },
+    { luminance: -1, maturity: -2 },
+  ),
+]
+
 if (import.meta.main) {
   for (const [item, options] of [
     ['lines', LINES],
     ['shapes', SHAPES],
     ['photos', PHOTOS],
+    ['motion', MOTION],
   ] as const)
     writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
-  console.log('wrote lines, shapes, photos')
+  console.log('wrote lines, shapes, photos, motion')
 }
