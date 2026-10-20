@@ -4,16 +4,18 @@
 // for the document's style, on the real picture index.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { CanvasElement, ImageElement } from '../../packages/artboard/src/types'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { fallbackFileApis, useTemplate } from './helpers'
 
 const TEMPLATE = 'De Hooiberg, A Season Together'
-const SLOTS = ['garden', 'veg0', 'veg1', 'veg2', 'veg3', 'veg4', 'veg5', 'veg6', 'veg7']
+/** its nine picture slots (a garden scene and eight vegetables) */
+const SLOTS = 9
 const STYLE = 'woodcut'
 
 const library: Promise<Record<string, { styles: string[] }>> = readFile(
-  new URL('../../packages/templates/assets/library.json', import.meta.url),
+  join(__dirname, '..', '..', 'packages', 'templates', 'assets', 'library.json'),
   'utf8',
 ).then((text) => JSON.parse(text).pictures)
 
@@ -38,14 +40,18 @@ async function saved(page: Page, frame: FrameLocator, testInfo: TestInfo) {
   return parseGladOfficeFile(await readFile(path, 'utf8'))
 }
 
-/** the document's images by id */
+/** the document's pictures (role `picture`) by id, in page order (a new document has new ids) */
 function images(elements: CanvasElement[], out = new Map<string, ImageElement>()) {
   for (const el of elements) {
-    if (el.type === 'image') out.set(el.id, el)
+    if (el.type === 'image' && el.role === 'picture') out.set(el.id, el)
     if (el.type === 'group') images(el.children, out)
   }
   return out
 }
+
+/** the largest picture's id */
+const largest = (shown: Map<string, ImageElement>) =>
+  [...shown.values()].sort((a, b) => b.width * b.height - a.width * a.height)[0]!.id
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -82,16 +88,18 @@ test('a template created with a style gets pictures of that style', async ({ pag
   expect(doc.style?.id).toBe(STYLE)
   const records = await library
   const shown = images(doc.pages[0]!.elements)
-  const names = SLOTS.map((id) => shown.get(id)?.picture)
+  const names = [...shown.values()].map((img) => img.picture)
   // every slot has a library picture, none twice, none the template's own
+  expect(names).toHaveLength(SLOTS)
   expect(names.every(Boolean)).toBe(true)
-  expect(new Set(names).size).toBe(SLOTS.length)
+  expect(new Set(names).size).toBe(SLOTS)
   expect(names.some((name) => name!.startsWith('tl015-'))).toBe(false)
   // ranked for the style: the style's own pictures first (it has hundreds)
   for (const name of names) expect(records[name!]!.styles).toContain(STYLE)
   // the pictures are in the document itself
-  expect(shown.get('garden')!.src).toMatch(/^data:image\//)
-  expect(shown.get('garden')!.naturalAspect).toBeGreaterThan(0)
+  const garden = shown.get(largest(shown))!
+  expect(garden.src).toMatch(/^data:image\//)
+  expect(garden.naturalAspect).toBeGreaterThan(0)
 })
 
 test('replace picture offers pictures for the document style', async ({ page }, testInfo) => {
@@ -109,8 +117,9 @@ test('replace picture offers pictures for the document style', async ({ page }, 
   await useTemplate(gallery.getByTestId('template-card'))
   const frame = await artboard(page)
   const before = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  const garden = largest(before)
 
-  await frame.locator('.artboard-viewport [data-el-id="garden"]').click()
+  await frame.locator(`.artboard-viewport [data-el-id="${garden}"]`).click()
   await frame.locator('[data-replace-picture]').click()
   const menu = frame.locator('[data-replace-menu]')
   await expect(menu.locator('[data-style-picture]').first()).toBeVisible({ timeout: 30_000 })
@@ -127,11 +136,11 @@ test('replace picture offers pictures for the document style', async ({ page }, 
   await menu.locator(`[data-style-picture="${offered[0]}"]`).click()
   await expect(menu).toHaveCount(0)
   const after = images((await saved(page, frame, testInfo)).pages[0]!.elements)
-  expect(after.get('garden')!.picture).toBe(offered[0])
+  expect(after.get(garden)!.picture).toBe(offered[0])
   // copied into the document, as the template's pictures are
-  expect(after.get('garden')!.src).toMatch(/^data:image\//)
+  expect(after.get(garden)!.src).toMatch(/^data:image\//)
   // one undo step brings the picture back
   await frame.locator('.artboard-root').press('Control+z')
   const undone = images((await saved(page, frame, testInfo)).pages[0]!.elements)
-  expect(undone.get('garden')!.picture).toBe(before.get('garden')!.picture)
+  expect(undone.get(garden)!.picture).toBe(before.get(garden)!.picture)
 })
