@@ -203,6 +203,10 @@ export function workbookFixture(
     )
   })
   let editable = true
+  // One set of timer refs for the fixture's life, as in the App, so dispose can clear
+  // them: a visual install keeps polling until the (never mounted) grid renders.
+  const visualInstallTimerRef = { current: null as ReturnType<typeof setTimeout> | null }
+  const sparklineTimerRef = { current: null as ReturnType<typeof setTimeout> | null }
   const executorContext = () =>
     ({
       runtime,
@@ -213,14 +217,14 @@ export function workbookFixture(
       setPendingEdits() {},
       queueChartDataSync() {},
       sparklineDisposablesRef: { current: [] },
-      sparklineTimerRef: { current: null },
+      sparklineTimerRef,
       shapeEditRef: { current() {} },
       chartEditRef: { current() {} },
       visualContext: () =>
         ({
           ...refs,
           visualDisposablesRef: { current: [] },
-          visualInstallTimerRef: { current: null },
+          visualInstallTimerRef,
           chartEditRef: { current() {} },
           chartVectorRef: { current() {} },
           shapeEditRef: { current() {} },
@@ -294,6 +298,11 @@ export function workbookFixture(
     dispose() {
       surface.dispose()
       listener.dispose()
+      // The App's unmount order: stop queued installs and drop the workbook state
+      // before the Univer instance (and its injector) goes away.
+      if (visualInstallTimerRef.current) clearTimeout(visualInstallTimerRef.current)
+      if (sparklineTimerRef.current) clearTimeout(sparklineTimerRef.current)
+      refs.lazyWorkbookRef.current = null
       univer.dispose()
     },
   }
