@@ -249,6 +249,6 @@ export default {
   thirdPartyNotices: 'तीसरे पक्ष की सूचनाएँ',
   sourceCode: 'सोर्स कोड',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'GladOffice के बारे में और जानें',
+  privacyLink: 'गोपनीयता',
 } satisfies ShellStrings

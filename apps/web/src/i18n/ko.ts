@@ -250,6 +250,6 @@ export default {
   thirdPartyNotices: '타사 고지 사항',
   sourceCode: '소스 코드',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'GladOffice 자세히 알아보기',
+  privacyLink: '개인정보 보호',
 } satisfies ShellStrings
