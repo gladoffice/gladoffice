@@ -56,7 +56,11 @@ function balance(
 }
 
 /** data/default-overrides.json: per style and item, the reviewed option that goes first. */
-export type Overrides = Record<string, Partial<Record<Item, { to: string; why: string }>>>
+/** Per style and item: the reviewed default, and optionally the alternatives that follow it. */
+export type Overrides = Record<
+  string,
+  Partial<Record<Item, { to: string; alts?: string[]; why: string }>>
+>
 
 export function buildDefaults(
   root: string,
@@ -108,6 +112,15 @@ export function buildDefaults(
       if (item === 'colour') chosen.unshift(`from-style:${s.id}`)
       out[s.id]![item] = chosen
     }
+    // reviewed overrides go first (the scoring cannot read a style's definition), before the
+    // unused options are placed, so no option is pushed out of every list
+    for (const s of styles) {
+      const o = overrides[s.id]?.[item]
+      if (!o) continue
+      const first = [o.to, ...(o.alts ?? [])]
+      const list = out[s.id]![item]!
+      out[s.id]![item] = [...first, ...list.filter((x) => !first.includes(x))].slice(0, CHOICES)
+    }
     // every option belongs to some style: unused options go to the styles they rank best for
     const used = new Set(styles.flatMap((s) => out[s.id]![item]!))
     for (const o of options) {
@@ -122,12 +135,6 @@ export function buildDefaults(
       }
     }
   }
-  // reviewed overrides go first (the scoring cannot read a style's definition)
-  for (const [style, items] of Object.entries(overrides))
-    for (const [item, o] of Object.entries(items) as [Item, { to: string }][]) {
-      const list = out[style]?.[item]
-      if (list) out[style]![item] = [o.to, ...list.filter((x) => x !== o.to)].slice(0, MAX)
-    }
   return out
 }
 

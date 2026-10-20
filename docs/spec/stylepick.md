@@ -245,8 +245,8 @@ Elements with neither `role` nor `deco` are never changed by a style.
 
 ### 5.2 Custom properties
 
-Setting a property in a panel adds it to `custom`; applying a style skips it and changes
-the element's other properties. "Reset to style" clears `custom` for the selection.
+Setting a property in a panel adds it to `custom`; applying design items skips it. "Reset
+design" clears `custom` for the selection and re-applies the recorded items.
 
 ### 5.3 Applying a style
 
@@ -824,11 +824,11 @@ live in that style, reordered by layout fit, with picture slots filled as in sec
 Choosing a template creates the document with the style applied. "Blank with this style"
 creates an empty document carrying the style.
 
-**While editing.** A Style panel shows the current style and the eleven items. "Change
-style" opens the picker with every card previewing the user's own current page in that
-style (hover enlarges; choosing applies to the whole document in one undo step). "Fine-tune"
-lists the options of each item, best fit first, previewed on the current page. "Change
-layout" as in 5.5.
+**While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
+eight design items, each with options previewed on the current page; choosing one changes only
+that item, in one undo step (`applyItems`, 5.9). "Back to the template's design" re-applies the
+source template. "Change layout" opens the Templates panel. There is no style choice in the
+editors.
 
 **The picker** (shared by both): 12–24 recommendations from document kind, use and the
 current style's temperament; search over names and keywords in the user's language; "More
@@ -899,15 +899,69 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
 
 GladOffice calls only the user's own AI.
 
-- Generating or rewriting a document, the AI receives a short brief of the current style
-  from the byeskills fragments (six languages; other languages get English with an
+- Asked for a design in a named style, the AI gets that style's prompt (8.1). The short
+  brief, still built for `gladoffice guide style`, comes from the byeskills fragments (six languages; other languages get English with an
   instruction to answer in the user's language): the style in one line, the copy voice of its two
   strongest temperament poles, the composition of the strongest, and what to avoid. Static files
   `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 64 buckets by FNV-1a of the id);
   `briefPath(id, lang)` and `styleBrief(file, id, lang)` from the picker entry.
 - The AI writes content by role (`write_content`); styling is the engine's job.
-- `restyle_design` is extended without breaking its signature: `{style?, items?, palette?, mode?, font?}`; `style` or `items` call `applyStyle`, the existing fields keep their meaning (agent-editors.md).
-- `gladoffice guide style` prints the current style brief for external agents.
+- The system prompt carries no style brief (2026-10-20). `restyle_design {items?, palette?,
+  mode?, font?}` changes design items. `gladoffice guide style <style-id>` prints a style's
+  brief.
+
+### 8.1 Style prompts (Tom, 2026-10-20)
+
+The style data lives on to feed prompts: a reference for an AI that makes something in a
+style, never a rigid spec. It has three audiences, and each prompt is worded for one of them:
+- **`template`**: maintainers and Dot, making at least one template per style. It is the
+  fullest version, with a plan per document kind and the picture-prompt pattern.
+- **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
+  notes, and ends with the style's "as a light touch".
+- **`ai`**: the in-app AI. It has no picture prompts.
+
+```ts
+// @gladoffice/stylepick/prompt
+promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
+stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', length?: 'short' | 'full' }) → string
+// bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short]
+```
+
+**Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
+words it with `PromptStrings` in six languages (`src/prompt/strings*.ts`, translated by Sol,
+punctuation per language). Other languages get English plus "Answer in the user's language."
+- **Look:** the definition's summary and "how it works".
+- **Copy voice:** from the strongest temperament pole other than luminance; the luminance
+  shows through the palette instead.
+- **Palette:** the `from-style` colours, with every role described.
+  - A style whose luminance scores ±2 shows only its own set.
+  - A dark-led style (luminance −1 or −2) shows its dark set first, on its own darkest
+    colour.
+- **Type:** the default font option's real families and weights, plus the zh, ja and ko faces.
+- **Lines, shapes, photo treatment and icons:** the default options, named, with neutral
+  facts (px, corners, shadow) worded per language.
+- **Composition:** the density, and three layouts to rotate. The style's four layout options
+  map to the six layout archetypes (`ai/prompts/<lang>/layout`); missing ones are filled with
+  contrasting archetypes; the cover takes the most striking one. Each document kind gets a
+  page plan that never repeats a layout on consecutive pages (Tom found single-layout decks
+  monotonous).
+- **Pictures:** the English image prompt template, plus a "Subject:" sentence pattern.
+- **Avoid:** the definition's avoid list.
+
+The generic temperament text for "tone and light" and for "composition" is left out: it often
+contradicts the definition (for example "two or three strong colours" for a black-framed
+record label).
+
+**Quality.**
+- Prompts expose bad defaults, so every style's defaults are audited against its definition:
+  - phase 1 covered 50 styles;
+  - phase 2 covers the rest, plus the layout item and its alternatives, in Codex shards
+    checked by script.
+  The results go to `data/default-overrides.json`, whose entries can carry `alts`.
+- Dark-led styles keep the darkest colour they name, and colourless styles keep a neutral
+  dark set. This is an exception to 4.2's "dark sets with colour", which was a restyling
+  concern.
+- Samples (8 styles × 3 purposes) were shown to Tom and approved on 2026-10-20.
 
 ## 9. Tests
 

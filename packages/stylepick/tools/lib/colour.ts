@@ -36,14 +36,19 @@ export function definitionSwatch(styleId: string, root: string): string[] | null
 
 /**
  * The `from-style:<id>` colour options: from the style definition's swatch (its defining colours),
- * else from its accepted still and scene pictures.
+ * else from its accepted still and scene pictures. A dark-led style (luminance ≤ −1) keeps its
+ * darkest colour as its dark ground.
  */
 export function coloursFromStyles(styleIds: string[], root: string): ItemOption<ColourValues>[] {
   const swatches = styleSwatches(root)
+  const styles = existsSync(join(root, 'data/styles.json'))
+    ? readJson<{ id: string; temperament: { luminance: number } }[]>('data/styles.json', root)
+    : []
+  const luminance = new Map(styles.map((s) => [s.id, s.temperament.luminance]))
   return styleIds.map((id) => {
     const defined = definitionSwatch(id, root)
     return defined
-      ? colourFromDefinition(id, defined)
+      ? colourFromDefinition(id, defined, { darkLed: (luminance.get(id) ?? 0) <= -1 })
       : colourFromSwatch(id, [...new Set(swatches.get(id) ?? [])])
   })
 }

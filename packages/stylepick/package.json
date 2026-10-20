@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/core/index.ts",
     "./engine": "./src/engine/index.ts",
-    "./picker": "./src/picker/index.ts"
+    "./picker": "./src/picker/index.ts",
+    "./prompt": "./src/prompt/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
