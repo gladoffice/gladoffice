@@ -182,6 +182,12 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   lists of names and its `style` has an id, an option for every item and a version; a
   template carries no `custom` (`validate-core.mjs`). A line's `strokeStyle` is `solid`,
   `dashed`, `dotted` or `dash-dot`.
+- **For the style engine:** the DOM-free entry `@gladoffice/artboard/model`
+  (`packages/artboard/src/model.ts`) exports, besides the types and the lists above,
+  `ELEMENT_ROLES` and `ElementRole` (`roles.ts`), `NEUTRAL_FILTERS` (`types.ts`),
+  `LOOK_KEYS` (`utils/custom.ts`) and `LUCIDE_STROKE` (`icons/lucide-stroke.ts`, a module
+  without runtime imports that the icon loader re-exports). Acceptance: `model entry
+carries what the style engine reads` (`packages/artboard/src/model.test.ts`).
 - Acceptance: `deco, ornament kinds, custom properties, drawn lines and the style survive
 saving`, `malformed style fields are dropped on load`
   (`packages/artboard/src/export/gladoffice-file.test.ts`), `a drawn line kind draws its
