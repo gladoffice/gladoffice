@@ -55,6 +55,9 @@ describe('category catalogue', () => {
         // a reader fetches the shard of each language they type in
         file.startsWith('lexicon.') ? 128 * 1024 : 1024 * 1024,
       )
+    // layout features load only for the style picker (template-semantics.md, Layout features)
+    for (const file of readdirSync(new URL('./layout/', import.meta.url)))
+      expect(bytes(`./layout/${file}`), file).toBeLessThan(64 * 1024)
   })
 })
 

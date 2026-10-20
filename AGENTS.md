@@ -97,6 +97,19 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
   ```
 
+- The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
+  way, with its own server on port 4177; set it together with the template site, as a
+  deploy does:
+
+  ```bash
+  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/ bun run build:web
+  node tools/serve-static.mjs dist-tmpl 4175 &
+  node tools/serve-static.mjs dist-img 4177 &
+  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/ \
+    GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
+
 - Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.

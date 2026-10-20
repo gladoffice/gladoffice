@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-/** Regenerates the summary, shelf and category files from templates/*.json. */
+/** Regenerates the summary, shelf, category and layout files from templates/*.json. */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -15,6 +15,7 @@ import {
 } from './detect-lang.mjs'
 import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
+import { encodeLayoutFeatures, layoutFeatures } from './layout-features.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
 import { readStyles, writeStyleLabels } from './style-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
@@ -160,6 +161,9 @@ function translatedName(lang, id) {
 
 const metas = []
 const search = {}
+// layout features per template (template-semantics.md, Layout features)
+const layout = {}
+const kindOf = (name) => manifest[name]?.kind
 // names outside the metadata (CATALOGUE_NAME_LANGS); zh-TW is generated from zh
 const names = Object.fromEntries(CATALOGUE_NAME_LANGS.map((lang) => [lang, {}]))
 for (const fname of readdirSync(templatesDir)
@@ -201,6 +205,7 @@ for (const fname of readdirSync(templatesDir)
     if (name) names[lang][t.id] = name
   }
   metas.push(meta)
+  layout[t.id] = encodeLayoutFeatures(layoutFeatures(t, { kindOf }))
   const i18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
   const x = excerpt(text)
   const known = new Set([
@@ -221,6 +226,6 @@ for (const fname of readdirSync(templatesDir)
   if (styles.length) search[t.id].s = styles
 }
 
-writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
+writeCatalog(join(here, '..'), metas, search, buildLexicon(), names, layout)
 writeStyleLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
