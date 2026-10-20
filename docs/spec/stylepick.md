@@ -614,8 +614,10 @@ catalogue entry and initial bundle do not grow) and builds id maps on first use.
   (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
   button weights never written; icon names through canonical pairs.
 - Not covered: photoColour switched between applications.
-- Integration (coordinator): text shrunk on `refit` must not break the round trip, so fit works from
-  nominal sizes and clears `fontScale` when text fits; that is the editor integration plan's.
+- Integration (editor): refit works from nominal sizes. It clears `fontScale` and `lnSpcReduction`
+  first, and never changes width, `autofit` or `autoHeight`. The `pages` option keeps the old
+  `doc.style` and theme, and Reset to style relies on stable element and ornament ids. See
+  `docs/spec/editors.md`, "Applying a style".
 
 #### 5.8.13 Tests (`packages/stylepick/tests/engine-*.test.ts`)
 
