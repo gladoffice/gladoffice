@@ -83,6 +83,8 @@ export type EditorToShell =
   | { type: 'capture-ready' }
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
+  /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
+  | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
   /**
    * Without `requestId`: the tab's editor could not open its file, before or after

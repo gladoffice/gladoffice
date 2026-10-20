@@ -249,6 +249,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
+      onDocKind: (kind) => send({ type: 'doc-kind', kind }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       onOpenFailed: (message: string) => send({ type: 'failed', message }),
       request: (command) => send({ type: 'command', command }),

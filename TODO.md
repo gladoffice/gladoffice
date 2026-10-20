@@ -183,6 +183,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] 字体的后续小项：PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 暂不能删（2026-10-14 核对，见 `docs/spec/fonts.md`）：自带 Noto Sans 的 3,094 个字符里 GladOffice 的 Noto Sans 缺 1,433 个（希腊文扩展、西里尔文、天城文、组合符号等），其中 538 个任何 GladOffice 字体都没有；Rare Han 的 60,317 个扩展 B–F 汉字有 32,212 个没有任何 GladOffice 字体覆盖（Noto Sans SC/TC/JP 只有 0/33/383 个）。要删就得另找覆盖这些字符的字体加入 GladOffice 字体，或接受这些字符无法输入。
 - [ ] 设计、网页与 App、幻灯片导出 PDF 的从右到左文字（2026-10-15，`codex/pdf-arabic`）：阿拉伯文、波斯文、乌尔都文和希伯来文在浏览器本地用 fontkit 整形、按行做双向排序，并写入字形到 Unicode 的映射，连字、带位置的附加符号和波斯文的连接控制符都保留；成组的文字数组保留从右到左的短语和空格；PDFium 能准确取出测试中的从右到左短语，栅格化后的幻灯片字母相连、视觉顺序正确。仍待解决（阅读器兼容）：PDF.js 会多插或漏掉部分空格；混有拉丁文和从右到左文字的行，PDFium 会猜错基础方向。验证：PDF 文字 15 项、字体 25 项、artboard 2 项单测通过（PDF 文字有 1 次超时，单独重跑通过，偶发）；包和 E2E 类型检查、lint、格式、英文注释和主题颜色检查通过。Chromium 相关 8 项通过 7 项，另加扩展后的从右到左导出测试通过；Docs 混合纸张启动这次通过（偶发），「导出时关闭」仍到不了字体请求的等待点。
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
+- [x] 每种文档一种颜色（2026-10-20，`feat/kind-colours`，你的决定）：设计 `#FF721B`、网页与 App `#E44D26`、幻灯片 `#F4B400`（原红色太接近网页）、代码 `#65AF06`，用于图标方块、标签页图标、主页卡片和编辑器强调色（文件按钮、导出、主要按钮、选中框、焦点框）；AI 按钮改紫 `#7C4DFF`（橙色归设计）。文档、表格、PDF 不变。白字的按钮用同色相更深的一档（设计 `#BF4B04`、网页 `#C4371A`、幻灯片 `#A16207`、代码 `#457A03`），深色主题用更亮的一档配深色字，全部 ≥ 4.5:1；浅色方块（琥珀、橙、绿）上的图标改深色。令牌在 `packages/ui/src/tokens.css`（`--kind-*`），artboard 按文档种类在根元素设 `data-kind` 取各自色阶；网站或 App 的标签页显示网页图标（编辑器经 `onDocKind` 告诉外壳）。规格 `docs/spec/shell.md`「Kind colours」，对比度单元测试 `apps/web/tests/kind-colours.test.ts`。Chromium E2E 已过（见下）。
 
 ## 需要你决定
 
@@ -222,6 +223,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 待跑（2026-10-20，`fix/pptx-opacity-svg`：PPTX 写图片不透明度、SVG 填充和背景图带 `asvg:svgBlip`）：`shell-exports`、`slides-background`、`slides-icons`、`restyle`、`slides-import` 的 Firefox 和 WebKit；Chromium 22/22 已过。
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
 - 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）、`restyle`、`style-picker`（换风格现在也换图）Firefox、WebKit；Chromium 10/10 已过。
+- 待跑（2026-10-20，`feat/kind-colours`）：`kind-colours`（新）、`shell`、`shell-basics`、`file-menu`、`code`、`ai-visibility`、`agent-dock`、`design`、`layout`、`narrow-shell-dialogs` 的 Firefox 和 WebKit；Chromium 已过。
 
 ## 待做
 

@@ -7,7 +7,9 @@ import {
   editorKinds,
   editors,
   fileKind,
+  gladKind,
   kindForFile,
+  tileKind,
   formatBytes,
   messageForError,
   supportedExtensions,
@@ -70,6 +72,18 @@ describe('file routing', () => {
     // a text that only mentions a deck is not one
     const quoted = { schema: 3, pages: [{ elements: [{ text: '"kind":"deck"' }] }] }
     expect(kindForFile(file(quoted))).toBe('design')
+  })
+  it('a website or app shows the Website & App tile and a deck the Slides one', () => {
+    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
+    expect(gladKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
+    expect(gladKind(bytes({ schema: 3, kind: 'app', pages: [] }))).toBe('app')
+    expect(gladKind(bytes({ schema: 3, pages: [] }))).toBeUndefined()
+    expect(tileKind('design', 'site')).toBe('web')
+    expect(tileKind('design', 'app')).toBe('web')
+    expect(tileKind('design', 'deck')).toBe('slides')
+    expect(tileKind('design', undefined)).toBe('design')
+    expect(tileKind('slides', 'deck')).toBe('slides')
+    expect(tileKind('docs', 'site')).toBe('docs')
   })
   it('a legacy .gladoffice file or type is a design file', () => {
     expect(fileKind('Poster.gladoffice')).toBe('design')

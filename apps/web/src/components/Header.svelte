@@ -3,6 +3,7 @@
   import { tick } from 'svelte'
   import { gladofficeLogo, version } from '../brand'
   import { fileTile, githubMark, icon } from '../icons'
+  import { tileKind } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {
@@ -166,10 +167,8 @@
           }
         }}
         onkeydown={(event) => tabKeydown(event, tab)}
-        >{@html fileTile(tab.kind)}<span class="tab-title">{tab.title}</span><span
-          class="dirty-dot"
-          aria-label={t('unsavedChanges')}
-        ></span><span
+        >{@html fileTile(tileKind(tab.kind, tab.docKind))}<span class="tab-title">{tab.title}</span
+        ><span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
           class="tab-close"
           role="button"
           tabindex="-1"

@@ -412,6 +412,7 @@ export async function mountEditor(
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title !== lastTitle) context.onTitle((lastTitle = title))
     },
+    onKind: (kind) => context.onDocKind?.(kind),
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
       if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))

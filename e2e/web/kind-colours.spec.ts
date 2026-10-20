@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// Kind colours (docs/spec/shell.md, Kind colours): each kind's tab tile and editor accent.
+import { expect, test, type Page } from '@playwright/test'
+import { editor, type Kind } from './helpers'
+
+const card = (page: Page, id: string) => page.locator(`.create-card[data-kind="${id}"]`)
+const home = (page: Page) => page.getByRole('button', { name: 'GladOffice home' }).click()
+
+const kinds: { id: string; editor: Kind; tile: string; light: string; dark: string }[] = [
+  {
+    id: 'design',
+    editor: 'design',
+    tile: 'design',
+    light: 'rgb(191, 75, 4)',
+    dark: 'rgb(254, 119, 43)',
+  },
+  {
+    id: 'web',
+    editor: 'design',
+    tile: 'web',
+    light: 'rgb(196, 55, 26)',
+    dark: 'rgb(255, 117, 83)',
+  },
+  {
+    id: 'slides',
+    editor: 'slides',
+    tile: 'slides',
+    light: 'rgb(161, 98, 7)',
+    dark: 'rgb(244, 180, 0)',
+  },
+  { id: 'code', editor: 'code', tile: 'code', light: 'rgb(69, 122, 3)', dark: 'rgb(114, 188, 37)' },
+]
+
+for (const scheme of ['light', 'dark'] as const)
+  test(`each kind's tab tile and File button take its colour (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/')
+    for (const kind of kinds) {
+      await home(page)
+      await card(page, kind.id).click()
+      const frame = await editor(page, kind.editor)
+      const tab = page.locator('.tab[aria-selected="true"] .file-tile')
+      await expect(tab).toHaveClass(new RegExp(`\\b${kind.tile}\\b`))
+      const trigger = frame.locator('.gladoffice-file-menu-trigger')
+      await expect(trigger, kind.id).toHaveCSS('background-color', kind[scheme])
+      await expect(trigger, kind.id).toHaveCSS(
+        'color',
+        scheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 25, 29)',
+      )
+    }
+  })

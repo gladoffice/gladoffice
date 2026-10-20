@@ -87,8 +87,9 @@ html {
   --color-btn-primary: #232425;
   --color-btn-primary-hover: #393a3b;
   --color-btn-primary-text: #ffffff;
-  --color-ai-action: #e8663f;
-  --color-ai-action-hover: #d4552f;
+  /* AI controls are violet in every editor: orange is Design's (owner decision 2026-10-20) */
+  --color-ai-action: #7c4dff;
+  --color-ai-action-hover: #6a32e6;
   --color-ai-action-text: #ffffff;
   --color-brand-secondary: #0284c7;
   --color-text-primary: #232425;
@@ -112,6 +113,33 @@ html {
   --brand-ring: #0ea5e9;
   --brand-smile: #ff5a5f;
   --brand-wordmark: #3276cd;
+
+  /* Kind colours (docs/spec/shell.md, Kind colours): one hue per kind of document for
+     its tile, tab icon, Home card and editor accent. `--kind-<k>` is the base colour
+     (tiles and graphics, no text on it); `-accent` is the shade for text, thin
+     indicators and buttons, `-accent-hover` its hover, `-on-accent` the text on a
+     button (4.5:1 or more); `-glyph` is the tile's glyph (3:1 or more). The artboard
+     editor carries the same values in its own theme (packages/artboard/src/theme.css). */
+  --kind-design: #ff721b;
+  --kind-design-accent: #bf4b04;
+  --kind-design-accent-hover: #a03d02;
+  --kind-design-on-accent: #ffffff;
+  --kind-design-glyph: #18191d;
+  --kind-web: #e44d26;
+  --kind-web-accent: #c4371a;
+  --kind-web-accent-hover: #a92201;
+  --kind-web-on-accent: #ffffff;
+  --kind-web-glyph: #ffffff;
+  --kind-slides: #f4b400;
+  --kind-slides-accent: #a16207;
+  --kind-slides-accent-hover: #865002;
+  --kind-slides-on-accent: #ffffff;
+  --kind-slides-glyph: #18191d;
+  --kind-code: #65af06;
+  --kind-code-accent: #457a03;
+  --kind-code-accent-hover: #376403;
+  --kind-code-on-accent: #ffffff;
+  --kind-code-glyph: #18191d;
 
   /* non-color */
   --radius-6: 6px;
@@ -169,9 +197,9 @@ html {
   --color-btn-primary: #e4e4e4;
   --color-btn-primary-hover: #d0d0d0;
   --color-btn-primary-text: #1e1e1e;
-  --color-ai-action: #e8663f;
-  --color-ai-action-hover: #f07a55;
-  --color-ai-action-text: #ffffff;
+  --color-ai-action: #a192ff;
+  --color-ai-action-hover: #b4abfe;
+  --color-ai-action-text: #18191d;
   --color-brand-secondary: #38bdf8;
   --color-text-primary: #e4e4e4;
   --color-text-secondary: #a0a0a0;
@@ -184,6 +212,21 @@ html {
   --brand-ring: #38bdf8;
   --brand-smile: #ff7a7e;
   --brand-wordmark: #6ea8f0;
+
+  /* dark surfaces: lighter shades of the same hues, with dark text on them;
+     tiles and glyphs keep their light-theme values */
+  --kind-design-accent: #fe772b;
+  --kind-design-accent-hover: #ff9969;
+  --kind-design-on-accent: #18191d;
+  --kind-web-accent: #ff7553;
+  --kind-web-accent-hover: #fe987e;
+  --kind-web-on-accent: #18191d;
+  --kind-slides-accent: #f4b400;
+  --kind-slides-accent-hover: #ffcb62;
+  --kind-slides-on-accent: #18191d;
+  --kind-code-accent: #72bc25;
+  --kind-code-accent-hover: #8dcd5a;
+  --kind-code-on-accent: #18191d;
 
   color-scheme: dark;
 }
@@ -231,9 +274,9 @@ html {
     --color-btn-primary: #e4e4e4;
     --color-btn-primary-hover: #d0d0d0;
     --color-btn-primary-text: #1e1e1e;
-    --color-ai-action: #e8663f;
-    --color-ai-action-hover: #f07a55;
-    --color-ai-action-text: #ffffff;
+    --color-ai-action: #a192ff;
+    --color-ai-action-hover: #b4abfe;
+    --color-ai-action-text: #18191d;
     --color-brand-secondary: #38bdf8;
     --color-text-primary: #e4e4e4;
     --color-text-secondary: #a0a0a0;
@@ -246,6 +289,21 @@ html {
     --brand-ring: #38bdf8;
     --brand-smile: #ff7a7e;
     --brand-wordmark: #6ea8f0;
+
+    /* dark surfaces: lighter shades of the same hues, with dark text on them;
+       tiles and glyphs keep their light-theme values */
+    --kind-design-accent: #fe772b;
+    --kind-design-accent-hover: #ff9969;
+    --kind-design-on-accent: #18191d;
+    --kind-web-accent: #ff7553;
+    --kind-web-accent-hover: #fe987e;
+    --kind-web-on-accent: #18191d;
+    --kind-slides-accent: #f4b400;
+    --kind-slides-accent-hover: #ffcb62;
+    --kind-slides-on-accent: #18191d;
+    --kind-code-accent: #72bc25;
+    --kind-code-accent-hover: #8dcd5a;
+    --kind-code-on-accent: #18191d;
 
     color-scheme: dark;
   }

@@ -215,10 +215,25 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
 }
 
 /**
- * Whether a .glad file holds a deck (docs/spec/shell.md). Only the document's own
- * `kind` takes this value; inside a text value the quotes would be escaped.
+ * The kind of document a .glad file names (docs/spec/shell.md). Only the document's own
+ * `kind` takes these values; inside a text value the quotes would be escaped.
  */
-const isDeck = (bytes: Uint8Array) => /"kind"\s*:\s*"deck"/.test(new TextDecoder().decode(bytes))
+export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
+  const match = /"kind"\s*:\s*"(deck|site|app)"/.exec(new TextDecoder().decode(bytes))
+  return match?.[1] as DesignBlank['kind']
+}
+const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
+
+/**
+ * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
+ * that is a website or an app shows Website & App's, a deck shows Slides'.
+ */
+export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): EditorKind | 'web' {
+  if (kind !== 'design' && kind !== 'slides') return kind
+  if (docKind === 'site' || docKind === 'app') return 'web'
+  if (docKind === 'deck') return 'slides'
+  return docKind ?? kind
+}
 
 /** The editor for a file, looking at its bytes when the name and type do not say. */
 export function kindForFile(
