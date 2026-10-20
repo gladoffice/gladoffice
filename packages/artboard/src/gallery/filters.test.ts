@@ -151,7 +151,7 @@ describe('the gallery filters', () => {
     // OR within looks
     await fireEvent.click(box('typographic'))
     await waitFor(() => expect(count()).toBe('2 templates'))
-    expect(button.querySelector('[data-looks-count]')!.textContent).toBe('2')
+    expect(button.querySelector('[data-filter-badge]')!.textContent).toBe('2')
     expect([...document.querySelectorAll('[data-filter-chip="look"]')]).toHaveLength(2)
     // the search box narrows the list, not the gallery
     await fireEvent.input(panel.querySelector('input[type="search"]')!, {
@@ -198,4 +198,54 @@ describe('the gallery filters', () => {
       await waitFor(() => expect(count()).toBe('1 template'))
     },
   )
+
+  it('the size filter offers All sizes, the orientations and the formats with templates, and combines with looks', async () => {
+    const sized = [
+      { ...meta('slide', [], ['full-bleed']), width: 1920, height: 1080 },
+      { ...meta('a4', [], ['full-bleed']), width: 794, height: 1123 },
+      { ...meta('a4b', [], []), width: 816, height: 1123 },
+      { ...meta('odd', [], []), width: 1100, height: 1400 },
+    ]
+    render(TemplateGallery, {
+      library: { ...library, index: sized, loadCategory: async () => sized },
+      onPreview: vi.fn(),
+    })
+    await waitFor(() => expect(count()).toBe('4 templates'))
+    await fireEvent.click(screen.getByRole('button', { name: 'All sizes' }))
+    const panel = await screen.findByRole('dialog', { name: 'All sizes' })
+    const rows = () =>
+      [...panel.querySelectorAll<HTMLElement>('[data-size]')].map(
+        (l) => `${l.dataset.size} ${l.textContent!.trim().split(/\s+/).pop()}`,
+      )
+    // no template is square: no Square; empty formats are hidden
+    expect(rows()).toEqual([
+      'all 4',
+      'o:portrait 3',
+      'o:landscape 1',
+      'f:slide-16-9 1',
+      'f:a4-portrait 2',
+      'f:other 1',
+    ])
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-size="f:a4-portrait"] input')!,
+    )
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    // the button names the choice, and the popover closed
+    expect(screen.queryByRole('dialog', { name: 'All sizes' })).toBeNull()
+    const button = screen.getByRole('button', { name: 'A4 / A5 portrait' })
+    // AND with looks: one A4 template has full-bleed
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const looksPanel = await screen.findByRole('dialog', { name: 'Looks' })
+    await waitFor(() => expect(looksPanel.querySelector('[data-look="full-bleed"]')).toBeTruthy())
+    expect(looksPanel.querySelector('[data-look="full-bleed"]')!.textContent).toMatch(/1$/)
+    await fireEvent.click(
+      looksPanel.querySelector<HTMLInputElement>('[data-look="full-bleed"] input')!,
+    )
+    await waitFor(() => expect(count()).toBe('1 template'))
+    // All sizes again
+    await fireEvent.click(button)
+    const again = await screen.findByRole('dialog', { name: 'A4 / A5 portrait' })
+    await fireEvent.click(again.querySelector<HTMLInputElement>('[data-size="all"] input')!)
+    await waitFor(() => expect(count()).toBe('2 templates'))
+  })
 })

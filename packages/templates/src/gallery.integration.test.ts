@@ -4,6 +4,7 @@ import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { templateLibrary } from './index'
+import { formatOf } from '../../artboard/src/gallery/sizes'
 
 // the gallery's filter logic over the real catalog; cards without the canvas
 vi.mock(
@@ -80,14 +81,30 @@ describe('TemplateGallery on the real catalog', () => {
     expect(cards()).toHaveLength(0)
   })
 
-  it('filters by orientation', async () => {
+  it('filters by orientation and by a named size format', async () => {
     await renderGallery()
-    await fireEvent.click(screen.getByRole('button', { name: 'Square' }))
+    const open = () => fireEvent.click(screen.getByRole('button', { name: 'All sizes' }))
+    await open()
+    const panel = await screen.findByRole('dialog', { name: 'All sizes' })
+    await fireEvent.click(panel.querySelector<HTMLInputElement>('[data-size="o:square"] input')!)
     const squares = TEMPLATE_INDEX.filter((t) => {
       const r = t.width / t.height
       return r >= 0.95 && r <= 1.05
     }).length
     expectResults(squares)
+    // the button names the choice; a format
+    await fireEvent.click(screen.getByRole('button', { name: 'Square' }))
+    const formats = await screen.findByRole('dialog', { name: 'Square' })
+    const a4 = formats.querySelector('[data-size="f:a4-portrait"]')!
+    const n = Number(a4.textContent!.trim().split(/\s+/).pop())
+    expect(n).toBeGreaterThan(300)
+    await fireEvent.click(a4.querySelector('input')!)
+    expectResults(n)
+  })
+
+  it('nearly every template has a named size format', () => {
+    const other = TEMPLATE_INDEX.filter((t) => formatOf(t) === 'other').length
+    expect(other / TEMPLATE_INDEX.length).toBeLessThan(0.03)
   })
 
   it('filters by author (model provenance)', async () => {
@@ -108,7 +125,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   // the default gallery has neither (docs/spec/shell.md, Templates); a host may list them
   const ALL_FILTERS = {
-    filters: ['orientation', 'language', 'color', 'photos', 'author'],
+    filters: ['language', 'color', 'photos', 'author'],
     badges: ['author', 'pages'],
   }
 

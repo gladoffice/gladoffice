@@ -158,7 +158,7 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
     opens a new design of that size. Acceptance: `New Design opens at a chosen size,
 or at a custom size` (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
-  category filters. "See all" opens the gallery, which has search, category, orientation,
+  category filters. "See all" opens the gallery, which has search, category, size,
   colour, model, Style and Looks filters; it has no language or photo filter, and templates
   in the interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
@@ -167,11 +167,26 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
-  - **Gallery filters: Style and Looks** (owner decision, 2026-10-20; template-semantics.md,
-    Styles and looks). The gallery never restyles: every card shows its template as
-    designed. Both filters start empty each time the gallery opens, like its other
-    filters, are never part of the search text, and combine with the category, the other
-    filters and the search (AND); each one's counts follow all the others.
+  - **Gallery filters: size, Style and Looks** (owner decisions, 2026-10-20;
+    template-semantics.md, Styles and looks). The gallery never restyles: every card shows
+    its template as designed. These filters start at "all" each time the gallery opens,
+    like its other filters, are never part of the search text, and combine with the
+    category, the other filters and the search (AND); each one's counts follow all the
+    others. Each is a button opening a popover (a sheet on phones; Escape or a press
+    outside closes it, `FilterPopover.svelte`).
+    - **Size:** one choice in three tiers: **All sizes** (the default); by orientation,
+      Portrait, Landscape and Square (the width over the height above 1.05, below 0.95, or
+      between); then named formats grouped by use and aspect, not exact pixels
+      (`packages/artboard/src/gallery/sizes.ts`, one table of sizes per format): Slide or
+      screen 16:9 (1920×1080), YouTube Thumbnail (1280×720), Story 9:16, Square post,
+      Portrait 4:5, A4 / A5 portrait (794×1123 and its scalings, A5 559×794, and
+      816×1123, Letter's width on A4's height, nearer A4), A4 landscape, US Letter, Poster
+      (3:4 1296×1728, 2:3, and A-series poster sizes), Card 5×7 (both orientations), Business
+      Card, Logo, Banner, Web page, Mobile screen, Long page (800 wide, at least 2.2 times as
+      tall) and Email (600 wide, at least 1.6 times as tall); every other size is in
+      **Other sizes** (42 of 5,754 templates on 2026-10-20). Each option shows its number of
+      templates; those with none are hidden (the chosen one stays). The button names the
+      choice.
     - **Style:** a button opens the style picker in filter mode (editors.md, Style panel and
       picker › Filter mode): only the styles the templates in scope have, each with its
       number of templates. "Any style", the first choice and the default, clears it. A
@@ -182,8 +197,16 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
       counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
       A template matches when it has any chosen look (OR). Each chosen look is a chip with
       ✕. The names (`loadLookNames`) load when the popover first opens.
-    - Acceptance: `a template matches any of the chosen looks; none chosen keeps every
-template`, `the style filter keeps the templates in that style; no style keeps every
+    - Acceptance: `the sizes most templates have are named formats, by use and aspect`,
+      `every size is in one format at most, and about fifteen formats are named`, `filters by
+orientation or by format; All sizes keeps every template`, `lists All sizes, the
+orientations and formats with templates and their counts, Other sizes last`
+      (`packages/artboard/src/gallery/sizes.test.ts`), `the size filter offers All sizes, the
+orientations and the formats with templates, and combines with looks`
+      (`packages/artboard/src/gallery/filters.test.ts`), `filters by orientation and by a
+named size format`, `nearly every template has a named size format`
+      (`packages/templates/src/gallery.integration.test.ts`), `a template matches any of the
+chosen looks; none chosen keeps every template`, `the style filter keeps the templates in that style; no style keeps every
 template`, `counts each style and look over the templates given`, `lists the named looks
 most used first, then by name, and keeps chosen ones at 0`
       (`packages/artboard/src/gallery/looks.test.ts`), `the Style filter lists the styles in
@@ -192,8 +215,8 @@ chosen look, with counts that follow the other filters`, `a style and looks comb
 each filter counts with the other` (`packages/artboard/src/gallery/filters.test.ts`), `the
 Looks filter lists the looks in scope with their counts and keeps those templates`
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
-      `e2e/web/template-filters.spec.ts`): `the gallery filters by a style and by looks, and
-Any style and Clear bring every template back`.
+      `e2e/web/template-filters.spec.ts`): `the gallery filters by size, style and looks, and All
+sizes, Any style and Clear bring every template back`.
   - **Home strip.** One card for each of twelve categories (Presentation, Social post,
     Poster, Flyer, Resume, Invitation, Infographic, Business card, Website, Mobile app,
     Social story, Certificate), in that order. The card changes once a day: each

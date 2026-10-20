@@ -16,7 +16,7 @@ async function count(gallery: Locator): Promise<number> {
   return Number((await text.textContent())!.split(' ')[0])
 }
 
-test('the gallery filters by a style and by looks, and Any style and Clear bring every template back', async ({
+test('the gallery filters by size, style and looks, and All sizes, Any style and Clear bring every template back', async ({
   page,
 }) => {
   await page
@@ -72,7 +72,7 @@ test('the gallery filters by a style and by looks, and Any style and Clear bring
   const two = await count(gallery)
   expect(two).toBeGreaterThanOrEqual(one)
   await expect(gallery.locator('[data-filter-chip="look"]')).toHaveCount(2)
-  await expect(gallery.locator('[data-looks-count]')).toHaveText('2')
+  await expect(gallery.locator('[data-filter-badge]')).toHaveText('2')
   // not part of the search text
   await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('')
   // Clear empties the selection
@@ -83,4 +83,29 @@ test('the gallery filters by a style and by looks, and Any style and Clear bring
   await expect(panel).toHaveCount(0)
   // Escape closed only the popover
   await expect(gallery).toBeVisible()
+
+  // Size: one choice, its count beside it; with a look, both apply
+  await gallery.getByRole('button', { name: 'All sizes' }).click()
+  const sizes = gallery.getByRole('dialog', { name: 'All sizes' })
+  const format = sizes.locator('[data-size^="f:"]').first()
+  await expect(format).toBeVisible()
+  const formatCount = Number((await format.textContent())!.trim().split(/\s+/).pop())
+  const formatName = (await format.locator('span').first().textContent())!.trim()
+  // choosing closes the popover
+  await format.getByRole('radio').click()
+  await expect(sizes).toHaveCount(0)
+  expect(await count(gallery)).toBe(formatCount)
+  await gallery.getByRole('button', { name: 'Looks' }).click()
+  await panel.locator('[data-look]').first().getByRole('checkbox').check()
+  expect(await count(gallery)).toBeLessThanOrEqual(formatCount)
+  await panel.getByRole('button', { name: 'Clear' }).click()
+  await page.keyboard.press('Escape')
+  await gallery.locator('[data-filter-button="size"]').click()
+  await expect(gallery.locator('[data-filter-button="size"]')).toHaveText(formatName)
+  await gallery
+    .getByRole('dialog', { name: formatName })
+    .locator('[data-size="all"]')
+    .getByRole('radio')
+    .click()
+  expect(await count(gallery)).toBe(all)
 })

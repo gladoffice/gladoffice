@@ -758,6 +758,9 @@
 .gladoffice-artboard .max-w-56 {
     max-width: calc(var(--spacing) * 56);
   }
+.gladoffice-artboard .max-w-60 {
+    max-width: calc(var(--spacing) * 60);
+  }
 .gladoffice-artboard .max-w-\[420px\] {
     max-width: 420px;
   }

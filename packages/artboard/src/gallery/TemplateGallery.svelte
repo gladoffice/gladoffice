@@ -15,6 +15,8 @@
   import { loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
   import LooksFilter from './LooksFilter.svelte'
+  import SizeFilter from './SizeFilter.svelte'
+  import { ALL_SIZES, sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle } from './looks'
   import { docKindFor } from '../utils/pages'
   import type { StyleChoice, StylePickerService } from '../stylepicker/types'
@@ -22,7 +24,7 @@
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
-   * filters (see facets.ts), the Style and Looks filters and an endlessly growing grid of
+   * filters (see facets.ts), the size, Style and Looks filters and an endlessly growing grid of
    * cards. Templates are always shown as designed.
    */
   let {
@@ -129,7 +131,7 @@
   })
   const searching = $derived(loading || pending)
 
-  /** the templates the query, category and facets keep, before the Style and Looks filters */
+  /** the templates the query, category and facets keep, before the size, Style and Looks filters */
   const matched = $derived.by(() => {
     let list: TemplateMeta[] = index
     if (query.trim()) {
@@ -144,14 +146,16 @@
     return list
   })
 
-  // ── the Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery filters):
-  // none by default; a template matches the style, and any of the looks, and everything else
+  // ── the size, Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery filters):
+  // none by default; a template matches the size, the style, any of the looks and everything else
   let style = $state.raw<StyleChoice | undefined>()
   let looks = $state<string[]>([])
-  const results = $derived(withLooks(withStyle(matched, style?.id), looks))
+  let size = $state(ALL_SIZES)
+  const results = $derived(withSize(withLooks(withStyle(matched, style?.id), looks), size))
   // each filter's counts follow every other filter
-  const styleCounts = $derived(countIds(withLooks(matched, looks), 'styles'))
-  const lookCounts = $derived(countIds(withStyle(matched, style?.id), 'looks'))
+  const styleCounts = $derived(countIds(withSize(withLooks(matched, looks), size), 'styles'))
+  const lookCounts = $derived(countIds(withSize(withStyle(matched, style?.id), size), 'looks'))
+  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(matched, style?.id), looks), size))
   const hasStyles = $derived(index.some((meta) => meta.styles?.length))
   const hasLooks = $derived(index.some((meta) => meta.looks?.length))
 
@@ -273,27 +277,12 @@
             </button>
           {/if}
         </div>
-        {#each filters.filter(({ filter }) => filter.control === 'segmented') as { id, filter, options } (id)}
-          <div class="flex rounded-xl bg-ink-100 p-0.5" role="group" aria-label={t(filter.label)}>
-            {#each options as option (option.value)}
-              <button
-                type="button"
-                onclick={() => (choices[id] = option.value)}
-                aria-pressed={choice(id) === option.value}
-                class="rounded-lg px-3 py-2 text-xs font-semibold {choice(id) === option.value
-                  ? 'bg-surface text-ink-900 shadow-sm'
-                  : 'text-ink-500'}"
-              >
-                {option.raw ? option.label : t(option.label)}
-              </button>
-            {/each}
-          </div>
-        {/each}
       </div>
 
-      <!-- other filters, in the host's order, then Style and Looks -->
+      <!-- the size, the host's facets in its order, then Style and Looks -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        {#each filters.filter(({ filter }) => filter.control !== 'segmented') as { id, filter, options } (id)}
+        <SizeFilter options={sizeChoices} bind:value={size} />
+        {#each filters as { id, filter, options } (id)}
           {#if filter.control === 'select'}
             <select
               value={choice(id)}
