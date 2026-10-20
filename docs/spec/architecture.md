@@ -490,6 +490,20 @@ templates in the template cache and serves them offline`). The files under
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
+  - Style pictures and thumbnails (2026-10-20). The style pictures of the picture library
+    (`packages/templates/IMAGES.md`, Style pictures) are template pictures like any
+    other: `assets/img/<style>--<theme>.webp`, on `img0`, resolved with `pictureUrl`. A
+    picture may have a thumbnail of the same name in `assets/img/thumb/` (the style
+    pictures have 600×400 ones, for the style picker's cards). Every build writes that
+    folder beside the pictures, the thumbnail on its picture's site (`dist-img/thumb/<name>`,
+    `dist-img<N>/thumb/<name>`; without a picture site `dist/templates/img/thumb/` or
+    `img/thumb/` on the template site), and `pictureUrl(name, { thumb: true })` gives its
+    URL. With the 2,549 style pictures `dist-img` has about 12,950 files. Acceptance:
+    `writes each thumbnail to its picture's site` (`apps/web/tests/picture-site.test.ts`),
+    `writes picture thumbnails with the template files` (`apps/web/tests/template-site.test.ts`),
+    `a picture's thumbnail is served beside it` (`packages/templates/src/template-site.test.ts`)
+    and `style pictures and their thumbnails are served beside the template pictures`
+    (`e2e/web/template-site.spec.ts`).
   - Further sites. A picture's site is given by its name alone (`pictureSite`,
     `packages/templates/scripts/picture-sites.mjs`): a name that starts with
     `img<N>-` (N ≥ 1) is on site N, `img<N>.gladoffice.com`; every other name is on
