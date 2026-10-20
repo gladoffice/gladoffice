@@ -88,10 +88,17 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Restyle the design: map its colors onto a palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and optionally set one self-hosted font family on every text. One undo step.',
+        'Restyle the design: apply a visual style (style id, items to tune its options; items alone tune the current style), map its colors onto a palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and optionally set one self-hosted font family on every text. One undo step.',
         {
           type: 'object',
           properties: {
+            style: { type: 'string', description: 'a visual style id' },
+            items: {
+              type: 'object',
+              description:
+                'style item (colour, fonts, lines, shapes, layout, motion, texture, ornaments, icons, charts, photos) → option id',
+              additionalProperties: { type: 'string' },
+            },
             palette: { type: 'array', items: { type: 'string' }, description: '2-8 CSS colors' },
             mode: { enum: ['whole', 'accents'] },
             font: { type: 'string', description: 'a self-hosted font family' },

@@ -17,7 +17,15 @@ import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { DocKind, ArtboardDocument, CanvasElement, Template, TemplateMeta } from '../types'
+import {
+  STYLE_ITEMS,
+  type DocKind,
+  type ArtboardDocument,
+  type CanvasElement,
+  type StyleItem,
+  type Template,
+  type TemplateMeta,
+} from '../types'
 import { docKindFor } from '../utils/pages'
 import { sameAspect } from '../utils/lang'
 import { holdsContent, keepsContent, takeTemplate } from '../utils/take-template'
@@ -45,6 +53,8 @@ import {
 import { artboardTools } from './tools'
 import { destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
+import { restyleDocument, shareUnchanged, type RestyleRequest } from '../restyle/restyle'
+import type { StyleItems } from '../restyle/service'
 
 /**
  * Answers typed questions (docs/spec/ai.md, Decisions), or null when there is no answer;
@@ -105,6 +115,33 @@ interface RunSteps {
   steps: number
   /** a user step landed between two of the run's steps */
   split: boolean
+}
+
+/**
+ * `restyle_design`'s `style` and `items` as a restyle request, or why they cannot be one:
+ * `items` alone tune the document's current style.
+ */
+function styleRequest(
+  input: Record<string, unknown>,
+  doc: ArtboardDocument,
+): RestyleRequest | string {
+  const items: StyleItems = {}
+  if (input.items !== undefined) {
+    if (!input.items || typeof input.items !== 'object' || Array.isArray(input.items))
+      return 'items maps style items to option ids'
+    for (const [item, option] of Object.entries(input.items)) {
+      if (!(STYLE_ITEMS as readonly string[]).includes(item))
+        return `"${item}" is not a style item (${STYLE_ITEMS.join(', ')})`
+      if (typeof option !== 'string' || !option) return `items.${item} must be an option id`
+      items[item as StyleItem] = option
+    }
+  }
+  if (input.style !== undefined) {
+    if (typeof input.style !== 'string' || !input.style) return 'style must be a style id'
+    return { id: input.style, items }
+  }
+  if (!doc.style) return 'the design has no style to tune: give a style id'
+  return { id: doc.style.id, items: { ...doc.style.items, ...items } }
 }
 
 /** Thrown inside an immer recipe to discard its draft. */
@@ -170,17 +207,7 @@ export function createArtboardAgentSurface(
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
   const install = (next: ArtboardDocument) => {
-    const current = store.doc
-    if (next === current) return false
-    store.mapDocument((draft) => {
-      const target = draft as unknown as Record<string, unknown>
-      for (const key of new Set([...Object.keys(current), ...Object.keys(next)])) {
-        const value = (next as unknown as Record<string, unknown>)[key]
-        if (value === (current as unknown as Record<string, unknown>)[key]) continue
-        if (value === undefined) delete target[key]
-        else target[key] = value
-      }
-    })
+    if (!store.replaceDocument(next)) return false
     // an edit that removed pages (removePage, removeSection) keeps a page on show
     if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
@@ -391,20 +418,52 @@ export function createArtboardAgentSurface(
           const palette = Array.isArray(input.palette) ? input.palette.map(String) : undefined
           const font = typeof input.font === 'string' ? input.font : undefined
           const mode = input.mode === 'accents' ? 'accents' : 'whole'
-          if (!palette?.length && !font)
-            return rejected({ error: 'give a palette, a font or both' }, 'Rejected')
+          const visual = input.style !== undefined || input.items !== undefined
+          if (!palette?.length && !font && !visual)
+            return rejected({ error: 'give a style, items, a palette or a font' }, 'Rejected')
           if (palette && (palette.length < 2 || palette.length > 8))
             return rejected({ error: 'palette takes 2-8 colors' }, 'Rejected')
           if (font && !fontFamilies().includes(font))
             return rejected({ error: `"${font}" is not a self-hosted font family` }, 'Rejected')
+          // a visual style first (editors.md, Applying a style), then the palette and font
+          const before = store.doc
+          let styled = before
+          let refit: string[] = []
+          if (visual) {
+            const service = store.styleService
+            if (!service)
+              return rejected({ error: 'visual styles are not available here' }, 'Rejected')
+            const request = styleRequest(input, before)
+            if (typeof request === 'string') return rejected({ error: request }, 'Rejected')
+            if (store.masterView)
+              throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+            try {
+              const applied = await restyleDocument(before, service, request, store.styleDeps)
+              styled = applied.doc
+              refit = applied.refit
+            } catch (error) {
+              return rejected(
+                { applied: false, error: error instanceof Error ? error.message : String(error) },
+                'Restyle rejected',
+              )
+            }
+            if (store.doc !== before || store.masterView)
+              return rejected(
+                { applied: false, error: 'the design changed while restyling; call again' },
+                'Restyle rejected',
+              )
+          }
           let counts = { colors: 0, fonts: 0 }
-          const next = produce(store.doc, (draft) => {
-            counts = restyle(draft as ArtboardDocument, {
-              ...(palette ? { palette } : {}),
-              mode,
-              ...(font ? { font } : {}),
-            })
-          })
+          const next =
+            palette?.length || font
+              ? produce(styled, (draft) => {
+                  counts = restyle(draft as ArtboardDocument, {
+                    ...(palette ? { palette } : {}),
+                    mode,
+                    ...(font ? { font } : {}),
+                  })
+                })
+              : styled
           const verdict = checkDesign(next)
           const colorErrors = verdict.errors.filter((e) => /invalid color|invalid fill/.test(e))
           if (colorErrors.length)
@@ -412,9 +471,13 @@ export function createArtboardAgentSurface(
               { applied: false, errors: colorErrors.slice(0, 10) },
               'Restyle rejected',
             )
-          const summary = `Restyled (${counts.colors} colors, ${counts.fonts} fonts)`
-          edit(run.id, () => install(next))
-          return edited({ applied: true, ...counts }, summary)
+          const style = visual ? next.style?.id : undefined
+          const summary = style
+            ? `Restyled in ${style}`
+            : `Restyled (${counts.colors} colors, ${counts.fonts} fonts)`
+          edit(run.id, () => install(shareUnchanged(before, next)))
+          store.checkTextFit(refit)
+          return edited({ applied: true, ...(style ? { style } : {}), ...counts }, summary)
         }
         case 'template_search': {
           const q = templateQuery(input)
