@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Drawn lines for PowerPoint (docs/spec/editors.md, Drawn and compound lines): the pieces
- * the canvas draws (artboard utils/drawn.ts) as a freeform filled with the stroke colour.
- * The freeform's box is the element's box grown evenly to hold the drawing, so it turns
- * about the same centre; a drawing over 6000 points is simplified until it fits.
+ * the canvas draws (artboard utils/drawn.ts) as a freeform filled with the stroke colour,
+ * or for a realistic kind one freeform per layer in the layer's colour (grouped by the
+ * export). The freeform's box is the element's box grown evenly to hold the drawing, so
+ * it turns about the same centre; a drawing over 6000 points drops its finest layers,
+ * then is simplified, until it fits.
  */
 import {
   drawnGeometry,
+  type DrawnTone,
   scalePath,
   shapeGeometry,
   simplifyDrawn,
@@ -25,10 +28,16 @@ export interface Freeform {
   y: number
   width: number
   height: number
-  /** pieces of rings in the box's px */
-  pieces: number[][][]
+  /** painted in order: pieces of rings in the box's px; a plain kind has one body layer */
+  layers: FreeformLayer[]
   /** crayon's translucency */
   opacity: number
+}
+
+export interface FreeformLayer {
+  tone: DrawnTone
+  alpha: number
+  pieces: number[][][]
 }
 
 /** a drawn line: its drawing and end caps, squashed into its box as the canvas draws it */
@@ -50,17 +59,32 @@ export function drawnLineFreeform(el: LineElement): Freeform | null {
       d: `M${inset(el.startCap)} ${y}L${w - inset(el.endCap)} ${y}`,
       dash: el.strokeStyle,
       compound: el.strokeCompound,
+      rotation: el.rotation,
     }),
     FREEFORM_POINTS,
   )
-  const pieces = [
-    ...g.pieces,
+  const caps = [
     ...capRings(el.startCap, 0, y, -1, size, sw),
     ...capRings(el.endCap, w, y, 1, size, sw),
-  ].map((piece) =>
-    piece.map((ring) => ring.map((v, i) => (i % 2 ? (v * el.height) / h : (v * el.width) / w))),
+  ]
+  const layers: FreeformLayer[] = g.layers.map((l) => ({
+    tone: l.tone,
+    alpha: l.alpha,
+    pieces: l.pieces,
+  }))
+  // the ends go with a plain kind's pieces, over a layered one
+  if (layers.length === 1 && layers[0]!.tone === 'body' && layers[0]!.alpha >= 1)
+    layers[0] = { ...layers[0]!, pieces: [...layers[0]!.pieces, ...caps] }
+  else if (caps.length) layers.push({ tone: 'body', alpha: 1, pieces: caps })
+  const squash = (pieces: number[][][]) =>
+    pieces.map((piece) =>
+      piece.map((ring) => ring.map((v, i) => (i % 2 ? (v * el.height) / h : (v * el.width) / w))),
+    )
+  return grown(
+    el,
+    layers.map((l) => ({ ...l, pieces: squash(l.pieces) })),
+    g.opacity,
   )
-  return grown(el, pieces, g.opacity)
 }
 
 /** a shape's drawn outline, flipped as the shape is (the freeform takes its flips) */
@@ -76,21 +100,28 @@ export function drawnOutlineFreeform(el: ShapeElement): Freeform | null {
       d: scalePath(geometry.line ?? geometry.d, el.width / 100, el.height / 100),
       dash: el.strokeStyle,
       compound: el.strokeCompound,
+      rotation: el.rotation,
+      flipH: el.flipH,
+      flipV: el.flipV,
     }),
     FREEFORM_POINTS,
   )
-  return grown(el, g.pieces, g.opacity)
+  return grown(
+    el,
+    g.layers.map((l) => ({ tone: l.tone, alpha: l.alpha, pieces: l.pieces })),
+    g.opacity,
+  )
 }
 
 /** the box grown evenly round the element's to hold every point */
 function grown(
   el: { x: number; y: number; width: number; height: number },
-  pieces: number[][][],
+  layers: FreeformLayer[],
   opacity: number,
 ): Freeform | null {
   let pad = 0
   let any = false
-  for (const piece of pieces)
+  for (const piece of layers.flatMap((l) => l.pieces))
     for (const ring of piece)
       for (let i = 0; i < ring.length; i += 2) {
         any = true
@@ -103,17 +134,22 @@ function grown(
     y: el.y - pad,
     width: el.width + 2 * pad,
     height: el.height + 2 * pad,
-    pieces: pieces.map((piece) => piece.map((ring) => ring.map((v) => v + pad))),
+    layers: layers
+      .filter((l) => l.pieces.length || layers.length === 1)
+      .map((l) => ({
+        ...l,
+        pieces: l.pieces.map((piece) => piece.map((ring) => ring.map((v) => v + pad))),
+      })),
     opacity,
   }
 }
 
-/** PowerPoint's freeform: one `a:path` per piece, in the box's EMU */
-export function freeformXml(f: Freeform): string {
+/** PowerPoint's freeform of one layer: one `a:path` per piece, in the box's EMU */
+export function freeformXml(f: Freeform, layer: FreeformLayer = f.layers[0]!): string {
   const w = Math.max(1, emu(f.width))
   const h = Math.max(1, emu(f.height))
   const pt = (x: number, y: number) => `<a:pt x="${emu(x)}" y="${emu(y)}"/>`
-  const paths = f.pieces
+  const paths = layer.pieces
     .map((piece) => {
       let body = ''
       for (const ring of piece) {

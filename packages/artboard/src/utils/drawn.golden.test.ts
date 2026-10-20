@@ -106,6 +106,17 @@ function pageHashes(): Record<string, string> {
 }
 
 describe('drawn golden output', () => {
+  it('the seven original kinds ignore the rotation and flips', () => {
+    for (const kind of OLD_KINDS) {
+      const stroke: DrawnStroke = { id: 'r', kind, width: 5, d: PATHS.rect! }
+      clearDrawnCache()
+      const plain = drawnSvg(drawnGeometry(stroke), '#336699')
+      clearDrawnCache()
+      const turned = drawnGeometry({ ...stroke, rotation: 37, flipH: true, flipV: true })
+      expect(drawnSvg(turned, '#336699'), kind).toBe(plain)
+    }
+  })
+
   it('the seven original kinds draw what they drew before layers', () => {
     const now = { ...hashes(), ...pageHashes() }
     if (process.env.GOLDEN_UPDATE) writeFileSync(FILE, `${JSON.stringify(now, null, 2)}\n`)

@@ -183,6 +183,31 @@ export const STYLE_ITEMS = [
 ] as const
 export type StyleItem = (typeof STYLE_ITEMS)[number]
 
+/**
+ * The realistic drawn kinds: real thread, cord and hardware drawn in layers of shading
+ * (docs/spec/editors.md, Drawn and compound lines). They are their own pattern: dash and
+ * compound do not apply.
+ */
+export const LAYERED_STROKE_KINDS = [
+  'machine-stitch',
+  'sashiko',
+  'back-stitch',
+  'darning',
+  'topstitch',
+  'saddle-stitch',
+  'stem-stitch',
+  'cross-stitch',
+  'blanket-stitch',
+  'jute',
+  'cotton-cord',
+  'braid',
+  'wire',
+  'beads',
+  'chain',
+  'zipper',
+] as const
+export type LayeredStrokeKind = (typeof LAYERED_STROKE_KINDS)[number]
+
 /** a drawn line (schema 3): generated from `strokeParams` with a seed from the element id */
 export const STROKE_KINDS = [
   'hand-drawn',
@@ -192,6 +217,7 @@ export const STROKE_KINDS = [
   'woodcut',
   'brush',
   'crayon',
+  ...LAYERED_STROKE_KINDS,
 ] as const
 export type StrokeKind = (typeof STROKE_KINDS)[number]
 

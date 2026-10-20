@@ -233,6 +233,9 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
             d: outline,
             dash: el.strokeStyle,
             compound: el.strokeCompound,
+            rotation: el.rotation,
+            flipH: el.flipH,
+            flipV: el.flipV,
           }),
           el.stroke ?? '#000',
         )
@@ -412,6 +415,7 @@ function lineSvg(el: LineElement, defs: Defs): string {
         d: `M${x1} ${y}L${x2} ${y}`,
         dash: el.strokeStyle,
         compound: el.strokeCompound,
+        rotation: el.rotation,
       }),
       el.stroke,
     )

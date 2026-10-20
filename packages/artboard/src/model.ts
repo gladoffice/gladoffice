@@ -32,7 +32,20 @@ export { effectsOf } from './animation/effects'
 export { paragraphBuild } from './animation/timeline'
 export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
 export { absoluteCommands, scalePath } from './utils/pathCommands'
-export { drawnGeometry, simplifyDrawn, type DrawnGeometry } from './utils/drawn'
+export {
+  drawnGeometry,
+  drawnToneColor,
+  isLayeredKind,
+  simplifyDrawn,
+  type DrawnStroke,
+} from './utils/drawn'
+export {
+  DRAWN_DEFAULTS,
+  DRAWN_FOOTPRINT,
+  type DrawnGeometry,
+  type DrawnLayer,
+  type DrawnTone,
+} from './utils/drawnKinds'
 export { cropGeometry } from './utils/crop'
 export { markImported } from './utils/custom'
 export { recolorFilter, validRecolor } from './utils/recolor-filter'

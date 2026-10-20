@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { STROKE_KINDS, type ArtboardDocument, type CanvasElement, type StrokeKind } from '../types'
+import {
+  LAYERED_STROKE_KINDS,
+  STROKE_KINDS,
+  type ArtboardDocument,
+  type CanvasElement,
+  type StrokeKind,
+} from '../types'
 import { pageToSvg } from '../export/svg'
 import fixture from './fixtures/drawn-lines.json'
+import realFixture from './fixtures/drawn-real-lines.json'
 import {
   DRAWN_DEFAULTS,
   clearDrawnCache,
@@ -12,6 +19,13 @@ import {
   type DrawnGeometry,
   type DrawnStroke,
 } from './drawn'
+
+/** the seven plain kinds (the layered ones: drawnReal.test.ts) */
+const PLAIN = STROKE_KINDS.filter((k) => !(LAYERED_STROKE_KINDS as readonly string[]).includes(k))
+
+/** every layer's pieces, and their path data */
+const pieces = (g: DrawnGeometry) => g.layers.flatMap((l) => l.pieces)
+const paths = (g: DrawnGeometry) => g.layers.flatMap((l) => l.paths)
 
 const line = (over: Partial<DrawnStroke> = {}): DrawnStroke => ({
   id: 'el-1',
@@ -24,7 +38,7 @@ const line = (over: Partial<DrawnStroke> = {}): DrawnStroke => ({
 /** every ring's signed area, summed per piece and made positive: the inked area */
 function inked(g: DrawnGeometry): number {
   let total = 0
-  for (const piece of g.pieces) {
+  for (const piece of pieces(g)) {
     let sum = 0
     for (const ring of piece) {
       let a = 0
@@ -41,7 +55,7 @@ function inked(g: DrawnGeometry): number {
 
 function bounds(g: DrawnGeometry) {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
-  for (const piece of g.pieces)
+  for (const piece of pieces(g))
     for (const ring of piece)
       for (let i = 0; i < ring.length; i += 2) {
         x0 = Math.min(x0, ring[i]!)
@@ -55,7 +69,7 @@ function bounds(g: DrawnGeometry) {
 /** the vertical extent of the ink between x0 and x1 (a horizontal line) */
 function thickness(g: DrawnGeometry, x0: number, x1: number): number {
   let [lo, hi] = [Infinity, -Infinity]
-  for (const piece of g.pieces)
+  for (const piece of pieces(g))
     for (const ring of piece)
       for (let i = 0; i < ring.length; i += 2)
         if (ring[i]! >= x0 && ring[i]! <= x1) {
@@ -81,30 +95,30 @@ describe('drawn lines', () => {
       clearDrawnCache()
       const b = drawnGeometry(line({ kind }))
       expect(a).not.toBe(b)
-      expect(b.paths).toEqual(a.paths)
+      expect(paths(b)).toEqual(paths(a))
       expect(drawnSvg(b, '#123456')).toBe(drawnSvg(a, '#123456'))
     }
   })
 
   it('drawn geometry differs between element ids', () => {
-    for (const kind of STROKE_KINDS)
-      expect(drawnGeometry(line({ kind, id: 'b' })).paths).not.toEqual(
-        drawnGeometry(line({ kind, id: 'a' })).paths,
+    for (const kind of PLAIN)
+      expect(paths(drawnGeometry(line({ kind, id: 'b' })))).not.toEqual(
+        paths(drawnGeometry(line({ kind, id: 'a' }))),
       )
   })
 
   it('every drawn kind draws lines, rects, ellipses and open paths at 1 to 12 px', () => {
-    for (const kind of STROKE_KINDS)
+    for (const kind of PLAIN)
       for (const [name, { d, length }] of Object.entries(PATHS))
         for (const width of [1, 2, 4, 8, 12]) {
           const g = drawnGeometry({ id: `${kind}-${name}`, kind, width, d })
           const where = `${kind} ${name} ${width}px`
-          expect(g.pieces.length, where).toBeGreaterThan(0)
+          expect(pieces(g).length, where).toBeGreaterThan(0)
           expect(
-            g.paths.every((p) => /^M[-\d. LZM]+Z$/.test(p)),
+            paths(g).every((p) => /^M[-\d. LZM]+Z$/.test(p)),
             where,
           ).toBe(true)
-          expect(g.pieces.flat(2).every(Number.isFinite), where).toBe(true)
+          expect(pieces(g).flat(2).every(Number.isFinite), where).toBe(true)
           // the ink covers about the line's length times its width
           const ratio = inked(g) / (length * width)
           expect(ratio, where).toBeGreaterThan(0.25)
@@ -123,13 +137,13 @@ describe('drawn lines', () => {
     const params = { ...DRAWN_DEFAULTS.stitch, segment: 0.5 }
     // stitches of 4 × (1 + 5.5) = 26 px with gaps of about two thirds of that
     const stitches = drawnGeometry(line({ kind: 'stitch', params }))
-    const count = stitches.pieces.flat().length
+    const count = pieces(stitches).flat().length
     expect(count).toBeGreaterThan(400 / 26 / 1.9)
     expect(count).toBeLessThan(400 / 26 / 1.4 + 2)
     const longer = drawnGeometry(line({ kind: 'stitch', params: { ...params, segment: 1 } }))
-    expect(longer.pieces.flat().length).toBeLessThan(count)
+    expect(pieces(longer).flat().length).toBeLessThan(count)
     const thread = drawnGeometry(line({ kind: 'stitch', params: { ...params, segment: 0 } }))
-    expect(thread.pieces.flat()).toHaveLength(1)
+    expect(pieces(thread).flat()).toHaveLength(1)
   })
 
   it('taper narrows brush ends', () => {
@@ -149,12 +163,12 @@ describe('drawn lines', () => {
       const g = drawnGeometry(
         line({ kind, dash: 'dashed', params: { ...DRAWN_DEFAULTS[kind], grain: 0 } }),
       )
-      expect(g.pieces.flat().length, kind).toBeGreaterThanOrEqual(14)
-      expect(g.pieces.flat().length, kind).toBeLessThanOrEqual(16)
+      expect(pieces(g).flat().length, kind).toBeGreaterThanOrEqual(14)
+      expect(pieces(g).flat().length, kind).toBeLessThanOrEqual(16)
     }
     const dots = drawnGeometry(line({ kind: 'hand-drawn', dash: 'dotted' }))
     // dots of diameter 4 every 11 px
-    expect(dots.pieces.flat().length).toBeGreaterThanOrEqual(35)
+    expect(pieces(dots).flat().length).toBeGreaterThanOrEqual(35)
     expect(inked(dots)).toBeLessThan(37 * Math.PI * 2.4 * 2.4)
   })
 
@@ -163,19 +177,19 @@ describe('drawn lines', () => {
     const one = drawnGeometry(line({ width: 12, params: flat }))
     const dbl = drawnGeometry(line({ width: 12, params: flat, compound: 'dbl' }))
     const tri = drawnGeometry(line({ width: 12, params: flat, compound: 'tri' }))
-    expect(dbl.pieces).toHaveLength(one.pieces.length * 2)
-    expect(tri.pieces).toHaveLength(one.pieces.length * 3)
+    expect(pieces(dbl)).toHaveLength(pieces(one).length * 2)
+    expect(pieces(tri)).toHaveLength(pieces(one).length * 3)
     // the bands keep two thirds (double) and three fifths (triple) of the ink
     expect(inked(dbl) / inked(one)).toBeCloseTo(2 / 3, 1)
     expect(inked(tri) / inked(one)).toBeCloseTo(3 / 5, 1)
     // nothing on the centre line of a double
     expect(drawnSvg(dbl, '#000')).not.toBe(drawnSvg(one, '#000'))
-    for (const ring of dbl.pieces.flat())
+    for (const ring of pieces(dbl).flat())
       for (let i = 1; i < ring.length; i += 2) expect(Math.abs(ring[i]! - 50)).toBeGreaterThan(1.5)
   })
 
   it('crayon is translucent, the others opaque', () => {
-    for (const kind of STROKE_KINDS)
+    for (const kind of PLAIN)
       expect(drawnGeometry(line({ kind })).opacity).toBe(kind === 'crayon' ? 0.85 : 1)
     expect(drawnSvg(drawnGeometry(line({ kind: 'crayon' })), '#ff0000')).toMatch(
       /^<g fill="#ff0000" opacity="0.85">(<path d="[^"]+"\/>)+<\/g>$/,
@@ -234,9 +248,21 @@ describe('drawn lines', () => {
     const doc = fixture as unknown as ArtboardDocument
     const els = doc.pages[0]!.elements.filter((e: CanvasElement) => e.type !== 'text')
     const kinds = new Set(els.map((e) => (e as { strokeKind?: StrokeKind }).strokeKind))
-    expect([...kinds].sort()).toEqual([...STROKE_KINDS].sort())
+    expect([...kinds].sort()).toEqual([...PLAIN].sort())
     const svg = pageToSvg(doc, 0)
     for (const el of els)
       expect(svg, el.id).toMatch(new RegExp(`data-el-id="${el.id}"[^]*?<g fill="`))
+  })
+
+  it('the realistic fixture draws every layered kind on lines, outlines, turned and flipped', () => {
+    // fixtures/drawn-real-lines.json: each realistic kind at four widths, a rounded rect,
+    // a turned and flipped ellipse and a turned line with an arrowhead
+    const doc = realFixture as unknown as ArtboardDocument
+    const els = doc.pages[0]!.elements.filter((e: CanvasElement) => e.type !== 'text')
+    const kinds = new Set(els.map((e) => (e as { strokeKind?: StrokeKind }).strokeKind))
+    expect([...kinds].sort()).toEqual([...LAYERED_STROKE_KINDS].sort())
+    const svg = pageToSvg(doc, 0)
+    for (const el of els)
+      expect(svg, el.id).toMatch(new RegExp(`data-el-id="${el.id}"[^]*?<g data-layers="`))
   })
 })

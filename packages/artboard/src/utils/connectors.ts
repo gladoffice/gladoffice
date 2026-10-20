@@ -240,6 +240,7 @@ export function connectorSvg(el: LineElement, dash?: string, maskId?: string): s
         d,
         dash: el.strokeStyle,
         compound: el.strokeCompound,
+        rotation: el.rotation,
       }),
       stroke,
     )
