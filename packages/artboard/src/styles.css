@@ -2316,30 +2316,30 @@
   color-scheme: dark;
 }
 .gladoffice-artboard[data-kind='design'], .gladoffice-artboard[data-kind='design'] .gladoffice-artboard {
-  --color-brand-50: #fef9f7;
-  --color-brand-100: #ffe9df;
-  --color-brand-200: #fed4c0;
-  --color-brand-300: #feb390;
-  --color-brand-400: #ff721b;
-  --color-brand-500: #bf4b04;
-  --color-brand-600: #bf4b04;
-  --color-brand-700: #a03d02;
-  --color-brand-800: #853202;
-  --color-brand-900: #6c2701;
-  --color-brand-950: #451500;
+  --color-brand-50: #fefaf1;
+  --color-brand-100: #fbecd0;
+  --color-brand-200: #f7daa5;
+  --color-brand-300: #edc066;
+  --color-brand-400: #f4b400;
+  --color-brand-500: #a16207;
+  --color-brand-600: #a16207;
+  --color-brand-700: #865002;
+  --color-brand-800: #6f4203;
+  --color-brand-900: #5a3400;
+  --color-brand-950: #3a1f00;
 }
 .gladoffice-artboard[data-kind='design'][data-theme='dark'], .gladoffice-artboard[data-kind='design'] .gladoffice-artboard[data-theme='dark'] {
-  --color-brand-50: #352118;
-  --color-brand-100: #45281a;
-  --color-brand-200: #5e331e;
-  --color-brand-300: #844423;
-  --color-brand-400: #ce5703;
-  --color-brand-500: #f36806;
-  --color-brand-600: #fe772b;
-  --color-brand-700: #ff9969;
-  --color-brand-800: #fec1a5;
-  --color-brand-900: #ffdccd;
-  --color-brand-950: #fef2ed;
+  --color-brand-50: #2f2512;
+  --color-brand-100: #3d2e0f;
+  --color-brand-200: #523c0a;
+  --color-brand-300: #715202;
+  --color-brand-400: #c59107;
+  --color-brand-500: #e4a80c;
+  --color-brand-600: #f4b400;
+  --color-brand-700: #ffcb62;
+  --color-brand-800: #eecc8c;
+  --color-brand-900: #f5e2c0;
+  --color-brand-950: #fcf4e6;
 }
 .gladoffice-artboard[data-kind='site'], .gladoffice-artboard[data-kind='site'] .gladoffice-artboard {
   --color-brand-50: #fef9f7;
@@ -2368,30 +2368,30 @@
   --color-brand-950: #fef2ef;
 }
 .gladoffice-artboard[data-kind='deck'], .gladoffice-artboard[data-kind='deck'] .gladoffice-artboard {
-  --color-brand-50: #fefaf1;
-  --color-brand-100: #fbecd0;
-  --color-brand-200: #f7daa5;
-  --color-brand-300: #edc066;
-  --color-brand-400: #f4b400;
-  --color-brand-500: #a16207;
-  --color-brand-600: #a16207;
-  --color-brand-700: #865002;
-  --color-brand-800: #6f4203;
-  --color-brand-900: #5a3400;
-  --color-brand-950: #3a1f00;
+  --color-brand-50: #fff6f5;
+  --color-brand-100: #ffe9e5;
+  --color-brand-200: #ffd3cc;
+  --color-brand-300: #ffafa3;
+  --color-brand-400: #d33922;
+  --color-brand-500: #d33922;
+  --color-brand-600: #ce3821;
+  --color-brand-700: #b02f1c;
+  --color-brand-800: #842415;
+  --color-brand-900: #691d11;
+  --color-brand-950: #42120b;
 }
 .gladoffice-artboard[data-kind='deck'][data-theme='dark'], .gladoffice-artboard[data-kind='deck'] .gladoffice-artboard[data-theme='dark'] {
-  --color-brand-50: #2f2512;
-  --color-brand-100: #3d2e0f;
-  --color-brand-200: #523c0a;
-  --color-brand-300: #715202;
-  --color-brand-400: #c59107;
-  --color-brand-500: #e4a80c;
-  --color-brand-600: #f4b400;
-  --color-brand-700: #ffcb62;
-  --color-brand-800: #eecc8c;
-  --color-brand-900: #f5e2c0;
-  --color-brand-950: #fcf4e6;
+  --color-brand-50: #361f1c;
+  --color-brand-100: #442722;
+  --color-brand-200: #5a312a;
+  --color-brand-300: #7b4037;
+  --color-brand-400: #d33922;
+  --color-brand-500: #ec533c;
+  --color-brand-600: #f66651;
+  --color-brand-700: #f88877;
+  --color-brand-800: #ffc1b8;
+  --color-brand-900: #ffe0db;
+  --color-brand-950: #fff2f0;
 }
 @keyframes ab-spin {
   to {
