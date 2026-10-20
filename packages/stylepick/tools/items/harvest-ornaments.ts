@@ -76,6 +76,7 @@ export function harvestOrnaments(
   templates: Template[],
   readAsset: (file: string) => string | null,
   categoryOf: (style: string) => string | undefined,
+  nameOf: (category: string) => Record<string, string> = (category) => ({ en: category }),
 ): ItemOption<OrnamentValues>[] {
   const counts = new Map<
     string,
@@ -114,12 +115,18 @@ export function harvestOrnaments(
     seen.add(key)
     out.push({
       id: `templates-${category.replace('/', '-')}`,
-      name: { en: `Template ornaments: ${category}` },
+      name: nameOf(category),
       suits: { categories: [category] },
       values: { pieces },
     })
   }
   return out
+}
+
+interface Category {
+  id: string
+  name: Record<string, string>
+  children: Category[]
 }
 
 if (import.meta.main) {
@@ -139,7 +146,18 @@ if (import.meta.main) {
   const category = new Map(
     readJson<{ id: string; category: string }[]>('data/styles.json').map((s) => [s.id, s.category]),
   )
-  const harvested = harvestOrnaments(templates, readAsset, (s) => category.get(s))
+  // a harvested set takes its level-2 category's name, which the taxonomy has in every language
+  const names = new Map<string, Record<string, string>>(
+    readJson<{ categories: Category[] }>('data/taxonomy.json').categories.flatMap((c) =>
+      c.children.map((k) => [`${c.id}/${k.id}`, k.name] as const),
+    ),
+  )
+  const harvested = harvestOrnaments(
+    templates,
+    readAsset,
+    (s) => category.get(s),
+    (c) => names.get(c) ?? { en: c },
+  )
   const options = [...GEOMETRIC_SETS, ...harvested]
   writeItem('ornaments', options, ROOT)
   console.log(`wrote ${GEOMETRIC_SETS.length} code sets and ${harvested.length} harvested sets`)

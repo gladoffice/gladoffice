@@ -40,6 +40,24 @@ describe('ornament library', () => {
     expect(sets[0]!.values.pieces.corner).toEqual({ shape: 'leaf', role: 'primary' })
   })
 
+  test('a harvested set is named after its category', () => {
+    const sets = harvestOrnaments(
+      [
+        template(
+          ['ukiyo-e'],
+          [
+            el({ type: 'shape', shapeId: 'leaf', deco: 'ornament', ornamentKind: 'corner' }),
+            el({ type: 'shape', shapeId: 'star-5', deco: 'ornament', ornamentKind: 'sticker' }),
+          ],
+        ),
+      ],
+      () => null,
+      categoryOf,
+      (c) => ({ en: `name of ${c}` }),
+    )
+    expect(sets[0]!.name).toEqual({ en: 'name of printmaking/japanese-woodblock' })
+  })
+
   test('SVG colours become colour roles', () => {
     expect(roleColours(assets['leafy.svg']!)).toBe(
       '<svg viewBox="0 0 10 10"><path d="M0 0L10 10" fill="var(--role-primary)" stroke="var(--role-ground)"/></svg>',
