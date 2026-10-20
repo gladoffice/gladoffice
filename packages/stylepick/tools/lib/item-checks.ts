@@ -9,6 +9,7 @@ import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
 import { TEXTURE_KINDS } from '../../src/items/texture'
 import { ORNAMENT_KINDS } from '../../src/items/ornaments'
+import { inkCentre } from './svg-extent'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -200,6 +201,14 @@ export const checkOrnaments: ValueCheck = (values, err) => {
     } else if (typeof p.svg === 'string') {
       if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
       else for (const problem of svgProblems(p.svg)) err(`${kind}: ${problem}`)
+      // the engine writes each piece into an image as a data URL
+      if (encodeURIComponent(p.svg).length > 32 * 1024) err(`${kind}: over 32 KB as a data URL`)
+      if (kind === 'corner') {
+        const { x, y, cx, cy } = inkCentre(p.svg)
+        // a corner is drawn for the top left: its centre lies there (5 % slack for symmetric ones)
+        if (!(x < cx * 1.05 && y < cy * 1.05))
+          err('corner: not drawn for the top left (its centre lies elsewhere)')
+      }
     } else err(`${kind}: neither a shape nor an SVG`)
   }
 }

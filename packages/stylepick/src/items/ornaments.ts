@@ -68,10 +68,10 @@ export const GEOMETRIC_SETS: ItemOption<OrnamentValues>[] = [
       corner: svg(
         40,
         40,
-        stroke('M2 38A36 36 0 0 1 38 2', P, 1.5) +
+        stroke('M38 2A36 36 0 0 1 2 38', P, 1.5) +
           repeat(6, (i) =>
             stroke(
-              `M2 38L${(2 + 36 * Math.sin((i + 1) * 0.224)).toFixed(1)} ${(38 - 36 * Math.cos((i + 1) * 0.224)).toFixed(1)}`,
+              `M2 2L${(2 + 36 * Math.sin((i + 1) * 0.224)).toFixed(1)} ${(2 + 36 * Math.cos((i + 1) * 0.224)).toFixed(1)}`,
               P,
               1,
             ),
@@ -289,7 +289,7 @@ export const GEOMETRIC_SETS: ItemOption<OrnamentValues>[] = [
     {
       divider: svg(120, 12, stroke('M4 6H112M104 1L112 6L104 11', P, 1.5)),
       sticker: svg(30, 30, fill('M4 12H18V5L28 15L18 25V18H4Z')),
-      corner: svg(40, 40, stroke('M6 34L34 6M20 6H34V20', P, 1.5)),
+      corner: svg(40, 40, stroke('M34 34L6 6M20 6H6V20', P, 1.5)),
     },
     { nature: 1, era: 1 },
   ),

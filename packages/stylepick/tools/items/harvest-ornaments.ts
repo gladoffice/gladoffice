@@ -72,7 +72,8 @@ function pieceOf(e: El, readAsset: (file: string) => string | null): OrnamentPie
     const text = readAsset(e.src.slice('asset:'.length))
     if (!text || /<text|<image/i.test(text)) return null
     const svg = roleColours(text.replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, '').trim())
-    return svgProblems(svg).length
+    // the engine writes a piece as a data URL of at most 32 KB
+    return svgProblems(svg).length || encodeURIComponent(svg).length > 32 * 1024
       ? null
       : { svg, aspect: Math.round((e.width / e.height) * 1000) / 1000 }
   }
