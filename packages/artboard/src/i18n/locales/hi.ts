@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'प्रॉम्प्ट कॉपी करें',
+  'The prompt could not be loaded. Try again.': 'प्रॉम्प्ट लोड नहीं हो सका। फिर कोशिश करें।',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'कॉपी नहीं हो सका। क्लिपबोर्ड एक्सेस की अनुमति दें और फिर कोशिश करें।',
   // ── animation
   none: 'कोई नहीं',
   // ── canvas

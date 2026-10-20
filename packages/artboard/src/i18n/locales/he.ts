@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'העתקת ההנחיה',
+  'The prompt could not be loaded. Try again.': 'לא ניתן היה לטעון את ההנחיה. יש לנסות שוב.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'לא ניתן היה להעתיק. יש לאפשר גישה ללוח ולנסות שוב.',
   // ── animation
   none: 'ללא',
   // ── canvas

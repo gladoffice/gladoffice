@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Salin gesaan',
+  'The prompt could not be loaded. Try again.': 'Gesaan tidak dapat dimuatkan. Cuba lagi.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Tidak dapat menyalin. Benarkan akses papan klip dan cuba lagi.',
   // ── animation
   none: 'tiada',
   // ── canvas
@@ -50,7 +50,7 @@ export default {
   triangle: 'segi tiga',
   circle: 'bulatan',
   square: 'segi empat sama',
-  bar: 'bar',
+  bar: 'palang',
   // ── data
   'Instagram Post': 'Hantaran Instagram',
   'Instagram Story': 'Cerita Instagram',

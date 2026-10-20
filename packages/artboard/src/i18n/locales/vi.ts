@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Sao chép lời nhắc',
+  'The prompt could not be loaded. Try again.': 'Không thể tải lời nhắc. Hãy thử lại.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Không thể sao chép. Hãy cho phép truy cập bảng tạm rồi thử lại.',
   // ── animation
   none: 'không có',
   // ── canvas
@@ -508,7 +508,7 @@ export default {
   gradient: 'chuyển sắc',
   // ── template categories
   'Social Post': 'Bài đăng mạng xã hội',
-  Story: 'Story',
+  Story: 'Tin',
   Presentation: 'Bản trình bày',
   Poster: 'Áp phích',
   Flyer: 'Tờ rơi',
@@ -1508,7 +1508,7 @@ export default {
   Formats: 'Kích thước',
   'Other sizes': 'Kích thước khác',
   'Slide or screen 16:9': 'Trang chiếu hoặc màn hình 16:9',
-  'Story 9:16': 'Story 9:16',
+  'Story 9:16': 'Tin 9:16',
   'Square post': 'Bài đăng vuông',
   'Portrait 4:5': 'Khổ dọc 4:5',
   'A4 / A5 portrait': 'A4 / A5 dọc',

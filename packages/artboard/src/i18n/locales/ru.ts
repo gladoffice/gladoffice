@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Копировать промпт',
+  'The prompt could not be loaded. Try again.': 'Не удалось загрузить промпт. Повторите попытку.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Не удалось скопировать. Разрешите доступ к буферу обмена и повторите попытку.',
   // ── animation
   none: 'нет',
   // ── canvas
@@ -1516,7 +1516,7 @@ export default {
   'Portrait 4:5': 'Вертикальный 4:5',
   'A4 / A5 portrait': 'A4 / A5, книжная ориентация',
   'A4 landscape': 'A4, альбомная ориентация',
-  'US Letter': 'US Letter',
+  'US Letter': 'Letter (США)',
   'Card 5×7': 'Открытка 5×7',
   'Mobile screen': 'Экран телефона',
 } satisfies Record<MessageKey, string>
