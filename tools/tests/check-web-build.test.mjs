@@ -277,7 +277,7 @@ test('stub modules never enter a build without the stub flag', () => {
   assert.deepEqual(pickerErrors(build(true)), [])
 })
 
-test('the engine chunk is one file shared with the preview worker, with a gzip target', () => {
+test('the engine chunk is one file shared with the preview worker, within its gzip budget', () => {
   const build = (gzip, worker = false) => ({
     sizes: [{ file: 'assets/engine.js', raw: gzip * 4, gzip, brotli: gzip }],
     modules: {
@@ -291,18 +291,14 @@ test('the engine chunk is one file shared with the preview worker, with a gzip t
         : {}),
     },
   })
-  assert.deepEqual(engineChecks({ sizes: [], modules: {} }), {
-    errors: [],
-    warnings: [],
-    sizes: [],
-  })
+  assert.deepEqual(engineChecks({ sizes: [], modules: {} }), { errors: [], sizes: [] })
   const within = engineChecks(build(ENGINE_GZIP))
-  assert.deepEqual([within.errors, within.warnings], [[], []])
+  assert.deepEqual(within.errors, [])
   assert.equal(within.sizes[0].file, 'assets/engine.js')
-  // over the target: a warning, not an error, until stylepick's data is split
-  const over = engineChecks(build(ENGINE_GZIP + 1))
-  assert.deepEqual(over.errors, [])
-  assert.match(over.warnings.join(), /assets\/engine\.js .*over the 40 KB target/)
+  assert.match(
+    engineChecks(build(ENGINE_GZIP + 1)).errors.join(),
+    /assets\/engine\.js .*budget of 40 KB/,
+  )
   // a worker with its own copy is an error
   assert.match(engineChecks(build(1, true)).errors.join(), /worker:assets\/previews\.js bundles/)
 })

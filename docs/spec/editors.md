@@ -2327,8 +2327,25 @@ icon geometry) and commits the result as one undo step. The code is in
   passes it back to `apply` unchanged. `apps/web` builds the service around a lazy
   import of its one engine adapter (`apps/web/src/stylepick-engine.ts`, the only module that
   knows stylepick's own API; `apps/web/src/style-service.ts`): the engine and its data load
-  on the first restyle, never with the editor. The adapter's `resolveStyle` may be async, so
-  an engine that fetches its style data needs no change outside the adapter. Without a service every
+  on the first restyle, never with the editor. The engine is code only; the style data is
+  static files (stylepick.md 5.8.11) the adapter fetches, each once per engine:
+  - `resolve(id, items)`: `stylePath(id)`, then for each tuned item that differs from the
+    style's own option `optionPath(item, option)`, joined with `composeStyle`; an unknown
+    style or option is an `Error` naming it;
+  - `apply(doc, style, options)`: when the document has a style, the `values` of its colour
+    option (`optionPath('colour', doc.style.items.colour)`) go to the engine as
+    `previousColour`; without a style, or when that file cannot be read, none (the engine
+    then decides light and dark by luminance).
+
+  The files are served beside the template files, in their `stylepick/` folder: the template
+  site's in template-site mode, the build's own `templates/stylepick/` otherwise (both from
+  `filesBase()`, `@gladoffice/templates/pictures`), and `/templates/stylepick/` on dev
+  servers. The web build runs stylepick's `bun tools/engine/build-static.ts` before it bundles
+  the engine (it also writes the engine's `data-hash.ts`) and copies its `dist/static/` there
+  (`apps/web/config/stylepick-data.ts`); they count toward that site's files. The service
+  worker keeps them in its template cache once fetched, like the template JSON. Acceptance
+  (apps/web): `the editors get the real engine through the adapter`, `tuned items come from
+their option files`, `a styled document passes its colour option as the previous colour`. Without a service every
   style command is hidden and the AI's style fields are rejected.
 
 - **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
@@ -2422,9 +2439,10 @@ what A alone saves`, `reset to style returns a hand-edited element to the style`
   `() => import('./stylepick-engine')` in every build, the adapter over
   `@gladoffice/stylepick/engine`; the engine and its item data are one chunk loaded on the
   first restyle, never in the initial JavaScript or the template catalogue index's chunk
-  (`tools/check-web-build.mjs`). The preview worker bundles no engine: the page loads the
-  adapter, then sends the worker its chunk's URL (`{ type: 'engine', url }`, the adapter's
-  `import.meta.url`) and the worker imports that same file, an HTTP cache hit. Until the picker data is on `next` a production build offers
+  (`tools/check-web-build.mjs`, at most 40 KB gzip). The preview worker bundles no engine:
+  the page loads the adapter, then sends the worker its chunk's URL and the data folder
+  (`{ type: 'engine', url, data }`, the adapter's `import.meta.url`) and the worker imports
+  that same file, an HTTP cache hit. Until the picker data is on `next` a production build offers
   the commands that need no picker: `restyle_design` with `style` or `items` (the AI), and
   Reset to style on a styled document; the Style panel and the gallery's style bar stay
   hidden (Style panel and picker).

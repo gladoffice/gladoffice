@@ -28,6 +28,7 @@ import {
 } from './config/template-site'
 import { allowFontSite, writeFontFiles, writeFontSite } from './config/font-site'
 import { allowPictureSite, writePictureSites } from './config/picture-site'
+import { stylepickData, writeStylepickData } from './config/stylepick-data'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
@@ -68,6 +69,9 @@ const fontsUrl = process.env.GLADOFFICE_FONTS_URL
   ? templateSiteBase(process.env.GLADOFFICE_FONTS_URL)
   : undefined
 const ownFonts = 'fonts/'
+// stylepick's style data, made before the engine is bundled, served beside the template
+// files (config/stylepick-data.ts)
+const styleData = stylepickData(resolve(repoRoot, 'packages/stylepick'))
 /** stylepick's stand-ins (apps/web/src/stylepick-stub/), for end-to-end tests of the picker */
 const stylepickStub = !!process.env.GLADOFFICE_STYLEPICK_STUB
 // The version the shell shows (docs/spec/shell.md, About): the release, and the commit
@@ -439,7 +443,10 @@ function staticOutput(): Plugin {
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
           pictures: !imagesUrls,
         })
-        console.log(`\nTemplate site for ${templatesUrl}: ${count} files in ${templateSiteDir}`)
+        const styles = writeStylepickData(styleData.data(), templateSiteDir)
+        console.log(
+          `\nTemplate site for ${templatesUrl}: ${count + styles} files in ${templateSiteDir}`,
+        )
       }
       if (imagesUrls) {
         const headers = resolve(outDir, '_headers')
@@ -627,7 +634,8 @@ function staticOutput(): Plugin {
           resolve(outDir, ownTemplates),
           { pictures: !imagesUrls },
         )
-        console.log(`Templates: ${count} files in ${resolve(outDir, ownTemplates)}`)
+        const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
+        console.log(`Templates: ${count + styles} files in ${resolve(outDir, ownTemplates)}`)
       }
       // The font files, when there is no font site: written last for the same reasons.
       if (!fontsUrl) {
@@ -669,6 +677,7 @@ export default defineConfig(({ command }) => ({
     staticOutput(),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
+    styleData,
   ],
   resolve: {
     alias: [

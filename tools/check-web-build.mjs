@@ -35,7 +35,7 @@ const pickerData = /packages\/stylepick\/(?:src|data)\/picker\//
 const stylepickOrPicker =
   /packages\/stylepick\/|packages\/artboard\/src\/stylepicker\/(?:StylePicker|StyleCardView|search|filter|virtual|storage)\b/
 const stylepickStub = /apps\/web\/src\/stylepick-stub\//
-/** quality.md (Budgets): stylepick's engine chunk, gzip; a warning until its data is split */
+/** quality.md (Budgets): stylepick's engine chunk, gzip */
 export const ENGINE_GZIP = 40 * 1024
 const engineModule = /packages\/stylepick\/src\/engine\//
 const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
@@ -75,15 +75,13 @@ export function pickerErrors(report) {
 }
 
 /**
- * stylepick's engine (quality.md, Budgets: the engine chunk): `errors` when a worker
- * bundles its own copy (the preview worker imports the page's chunk, so the second load
- * is a cache hit) or more than one chunk holds it; `warnings` for a chunk over the 40 KB
- * gzip target, which is enforced once stylepick's data is split per style; `sizes` for
- * the build's summary.
+ * stylepick's engine (quality.md, Budgets: the engine chunk): errors when a worker bundles
+ * its own copy (the preview worker imports the page's chunk, so the second load is a cache
+ * hit), when more than one chunk holds it, or when its chunk is over 40 KB gzip (the entry
+ * is code only; the style data is static files); `sizes` for the build's summary.
  */
 export function engineChecks(report) {
   const errors = []
-  const warnings = []
   const sizes = []
   const gzip = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
   const chunks = Object.entries(report.modules).filter(([, modules]) =>
@@ -98,15 +96,15 @@ export function engineChecks(report) {
     if (!size) continue
     sizes.push(size)
     if (size.gzip > ENGINE_GZIP)
-      warnings.push(
-        `${chunk} (stylepick's engine) is ${(size.gzip / 1024).toFixed(1)} KB gzip, over the ${ENGINE_GZIP / 1024} KB target (enforced once stylepick's data is split per style).`,
+      errors.push(
+        `${chunk} (stylepick's engine) is ${(size.gzip / 1024).toFixed(1)} KB gzip, over its budget of ${ENGINE_GZIP / 1024} KB.`,
       )
   }
   if (chunks.filter(([chunk]) => !chunk.startsWith('worker:')).length > 1)
     errors.push(
       `stylepick's engine is in ${chunks.length} chunks: ${chunks.map(([c]) => c).join(', ')}`,
     )
-  return { errors, warnings, sizes }
+  return { errors, sizes }
 }
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
@@ -250,7 +248,6 @@ function main() {
   errors.push(...pickerErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
-  for (const warning of engine.warnings) console.warn(`Warning: ${warning}`)
   for (const size of engine.sizes)
     console.log(
       `stylepick engine chunk ${size.file}: ${(size.raw / 1024).toFixed(0)} KB, ${(size.gzip / 1024).toFixed(1)} KB gzip, ${(size.brotli / 1024).toFixed(1)} KB Brotli (loaded on demand).`,

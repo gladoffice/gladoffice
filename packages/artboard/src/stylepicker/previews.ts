@@ -67,7 +67,7 @@ export function serveStylePreviews(
           style = await loaded.resolveStyle(job.style.id, job.style.items)
           resolved.set(key, style)
         }
-        const result = loaded.applyStyle(doc, style, { pages: job.pages })
+        const result = await loaded.applyStyle(doc, style, { pages: job.pages })
         const pages = job.pages.map((i) => result.doc.pages[i]!).filter(Boolean)
         port.postMessage({ type: 'applied', id: job.id, pages } satisfies PreviewResponse)
       } catch (error) {

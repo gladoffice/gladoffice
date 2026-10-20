@@ -6,7 +6,6 @@ import {
   lazyPickerService,
   lazyStyleService,
   stylePickerService,
-  styleService,
   type PickerModule,
 } from '../src/style-service'
 import type { StyleBrowse } from '@gladoffice/artboard/style-picker'
@@ -40,24 +39,6 @@ describe('the visual-style service', () => {
     expect(applied.refit).toEqual(['t'])
     await service.resolve('c')
     expect(load).toHaveBeenCalledTimes(2)
-  })
-
-  it('the editors get the real engine through the style service', async () => {
-    const service = styleService()
-    const style = await service.resolve('woodcut')
-    expect(style).toMatchObject({ id: 'woodcut', name: { en: expect.any(String) } })
-    const doc = {
-      id: 'd',
-      kind: 'design',
-      name: 'Doc',
-      width: 1080,
-      height: 1080,
-      pages: [{ id: 'p', name: 'Page', background: '#ffffff', elements: [] }],
-    } as unknown as ArtboardDocument
-    const applied = await service.apply(doc, style)
-    expect(applied.doc.style).toMatchObject({ id: 'woodcut', items: style.items })
-    expect(applied.doc).not.toBe(doc)
-    await expect(service.resolve('no-such-style')).rejects.toThrow('no-such-style')
   })
 
   it('the picker service loads the browse chunk once per locale and search on first use', async () => {

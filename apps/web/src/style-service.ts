@@ -66,9 +66,27 @@ export function lazyPickerService(
   }
 }
 
+/**
+ * Where stylepick's style data is (stylepick.md 5.8.11): the template files' `stylepick/`
+ * folder (the template site, or the build's own `templates/`); dev servers serve it at
+ * `templates/stylepick/` (config/stylepick-data.ts).
+ */
+async function stylepickDataUrl(): Promise<string> {
+  if (!import.meta.env.GLADOFFICE_TEMPLATES_URL)
+    return new URL('templates/stylepick/', document.baseURI).href
+  const { filesBase } = await import('@gladoffice/templates/pictures')
+  return new URL('stylepick/', filesBase()).href
+}
+
 /** The service for a Design or Slides editor: stylepick's engine, loaded on the first restyle. */
 export function styleService(): StyleService {
-  return lazyStyleService(async () => (await loadEngine()).engine)
+  return lazyStyleService(async () => {
+    const [{ createEngine, fetchData }, data] = await Promise.all([
+      loadEngine(),
+      stylepickDataUrl(),
+    ])
+    return createEngine(fetchData(data))
+  })
 }
 
 /**
@@ -77,22 +95,24 @@ export function styleService(): StyleService {
  * its chunk's URL, so both run the same file and the worker's load is a cache hit.
  */
 async function previewWorker(): Promise<StylePreviewService> {
-  const [{ createStylePreviews }, { engineUrl }] = await Promise.all([
+  const [{ createStylePreviews }, { engineUrl }, data] = await Promise.all([
     import('@gladoffice/artboard/style-previews'),
     loadEngine(),
+    stylepickDataUrl(),
   ])
   const worker = new Worker(new URL('./style-preview.worker.ts', import.meta.url), {
     type: 'module',
     name: 'style-previews',
   })
-  worker.postMessage({ type: 'engine', url: engineUrl } satisfies EngineMessage)
+  worker.postMessage({ type: 'engine', url: engineUrl, data } satisfies EngineMessage)
   return createStylePreviews(worker, () => worker.terminate())
 }
 
-/** the first message the preview worker gets: where the engine is */
+/** the first message the preview worker gets: where the engine and its data are */
 export interface EngineMessage {
   type: 'engine'
   url: string
+  data: string
 }
 
 /** a preview service whose worker starts on its first request */

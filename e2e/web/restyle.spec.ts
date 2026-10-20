@@ -11,7 +11,8 @@ import type {
   TextElement,
 } from '../../packages/artboard/src/types'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
-import { applyStyle, resolveStyle } from '../../packages/stylepick/src/engine'
+// the engine with the full data, as the build's static files carry it
+import { resolveStyle, restyle } from '../../packages/stylepick/src/engine/resolve'
 import {
   configureProvider,
   mockMessages,
@@ -91,15 +92,17 @@ const byId = (doc: ArtboardDocument, id: string) =>
   doc.pages.flatMap((p) => flat(p.elements)).find((el) => el.id === id)
 
 /** each AI run restyles once: the reply queue gets the call when the run starts */
+let runs = 0
 async function restyleByAi(page: Page, replies: MessageReply[], style: string) {
-  replies.push(toolReply('restyle_design', { style }), textReply(`Applied ${style}.`))
+  // each run answers with its own words, so the wait cannot see an earlier run's answer
+  const done = `Applied ${style} (run ${++runs}).`
+  replies.push(toolReply('restyle_design', { style }), textReply(done))
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill(`Apply the ${style} style.`)
   await composer.press('Enter')
-  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
-    `Applied ${style}.`,
-    { timeout: 60_000 },
-  )
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(done, {
+    timeout: 60_000,
+  })
 }
 
 async function openDock(page: Page) {
@@ -135,6 +138,7 @@ async function noOverflow(frame: FrameLocator, ids: string[]) {
 
 test.beforeEach(async ({ page }) => {
   saves = 0
+  runs = 0
   await fallbackFileApis(page)
   await page.goto('/')
 })
@@ -158,7 +162,7 @@ for (const [kind, name] of [
     const styled = await saved(page, frame, testInfo)
 
     // fonts, colours and the record are the engine's
-    const expected = applyStyle(original, resolveStyle(A)).doc
+    const expected = restyle(original, resolveStyle(A)).doc
     expect(styled.style).toEqual(expected.style)
     expect(styled.theme).toEqual(expected.theme)
     expect(styled.pages.map((p) => p.background)).toEqual(expected.pages.map((p) => p.background))
@@ -167,7 +171,7 @@ for (const [kind, name] of [
     expect(texts(styled).map(look)).not.toEqual(texts(original).map(look))
 
     // the refit texts fit their boxes on the canvas
-    const refit = applyStyle(original, resolveStyle(A)).refit
+    const refit = restyle(original, resolveStyle(A)).refit
     await noOverflow(frame, refit)
 
     // one undo restores the document exactly; redo applies the style again
@@ -203,11 +207,14 @@ test('reset to style returns a hand-edited element to the style', async ({ page 
   const frame = await openTemplate(page, DESIGN)
   const original = await saved(page, frame, testInfo)
   const titleId = texts(original).find((t) => t.role === 'title')!.id
-  // an unstyled document offers no Reset to style
+  // an unstyled document: without the Style panel no Reset to style (nothing could enable
+  // it), with the panel (a build with the stand-in picker) a greyed one
   const title = frame.locator(`.artboard-viewport [data-el-id="${titleId}"]`)
   await title.click({ button: 'right' })
   await expect(frame.getByText('Copy style', { exact: true })).toBeVisible()
-  await expect(frame.getByText('Reset to style', { exact: true })).toHaveCount(0)
+  const reset = frame.getByRole('menuitem', { name: 'Reset to style' })
+  if (process.env.GLADOFFICE_TEST_STYLEPICK_STUB) await expect(reset).toBeDisabled()
+  else await expect(reset).toHaveCount(0)
   await frame.locator('.artboard-root').press('Escape')
 
   await openDock(page)
@@ -222,11 +229,15 @@ test('reset to style returns a hand-edited element to the style', async ({ page 
   expect(after.fontWeight).not.toBe(before.fontWeight)
   expect(after.custom).toContain('fontWeight')
   // Reset to style: the style's weight again, and nothing else changes
+  // the shell's notices (service workers are blocked here) may cover the menu's foot; one
+  // may close by itself meanwhile
+  for (const close of await page.locator('#notices').getByRole('button').all())
+    await close.click({ timeout: 2000 }).catch(() => {})
   await title.click({ button: 'right' })
-  await frame.getByText('Reset to style', { exact: true }).click()
-  const reset = await saved(page, frame, testInfo)
-  expect(byId(reset, titleId)).toEqual(before)
-  expect(content(reset)).toEqual(content(styled))
+  await reset.click()
+  const restored = await saved(page, frame, testInfo)
+  expect(byId(restored, titleId)).toEqual(before)
+  expect(content(restored)).toEqual(content(styled))
 })
 
 test('a restyled deck exports to PPTX and PDF', async ({ page }, testInfo) => {
