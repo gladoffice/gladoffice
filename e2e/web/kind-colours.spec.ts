@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Kind colours (docs/spec/shell.md, Kind colours): each kind's tab tile and editor accent.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, type Kind } from './helpers'
+import { editor, keepColorScheme, type Kind } from './helpers'
 
 const card = (page: Page, id: string) => page.locator(`.create-card[data-kind="${id}"]`)
 const home = (page: Page) => page.getByRole('button', { name: 'GladOffice home' }).click()
@@ -39,7 +39,8 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
 
 for (const scheme of ['light', 'dark'] as const)
   test(`each kind's tab tile and File button take its colour (${scheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme })
+    // after a first load: Firefox drops a scheme emulated on about:blank (keepColorScheme)
+    await keepColorScheme(page, scheme)
     await page.goto('/')
     for (const kind of kinds) {
       await home(page)
