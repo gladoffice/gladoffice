@@ -711,9 +711,16 @@ follow.
   chair by a window. Made by Dot and reviewed one by one, like the stimuli (380 planned; the
   storyboard-sketch picture was rejected).
   They show on the style cards (section 7) and join the library with the subject "person".
-- **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
-  desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
-  geometric…).
+- **Subjects**: `data/subjects.json`, 14 groups and 62 subjects (`<group>/<subject>` ids,
+  names in 20 languages, English keywords). `data/picture-subjects.json` gives every picture in
+  `packages/templates/assets/manifest.json` its subject: style pictures by theme (still →
+  home/still-life, scene → nature/countryside, person → people/portrait), template pictures
+  labelled by Codex (gpt-6-astra, xhigh) in parallel shards from their "Subject" sentence, prompt or
+  description, merged and checked by script (`tools/subjects/label-shards.ts`,
+  `build-picture-subjects.ts`; rerun them for new pictures). Dot deliveries should name a subject id
+  from the list. The picker entry exports `subjectOf(text, data)` (a keyword fallback: about a third
+  agree with the labels) and `similarSubjects(id, data)` (the other subjects of its group, for the
+  ranking's "similar subject" tier).
 - **A picture record** holds subject, style, main colours, aspect, where text can sit,
   licence (CC0-1.0), generator and prompt. Subjects come from the generation prompts in
   `packages/templates/assets/manifest.json` (5,195 of 7,832 prompts already contain a
@@ -831,8 +838,10 @@ GladOffice calls only the user's own AI.
 
 - Generating or rewriting a document, the AI receives a short brief of the current style
   from the byeskills fragments (six languages; other languages get English with an
-  instruction to answer in the user's language): tone of copy, layout tendency, what to
-  avoid.
+  instruction to answer in the user's language): the style in one line, the copy voice of its two
+  strongest temperament poles, the composition of the strongest, and what to avoid. Static files
+  `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 64 buckets by FNV-1a of the id);
+  `briefPath(id, lang)` and `styleBrief(file, id, lang)` from the picker entry.
 - The AI writes content by role (`write_content`); styling is the engine's job.
 - `restyle_design` is extended without breaking its signature: `{style?, items?, palette?, mode?, font?}`; `style` or `items` call `applyStyle`, the existing fields keep their meaning (agent-editors.md).
 - `gladoffice guide style` prints the current style brief for external agents.

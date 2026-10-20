@@ -10,6 +10,8 @@ import type { SearchDoc, SearchFile } from './types'
 
 export { browse, KIND_USES, type PickerBrowse, type StyleChoice, type StyleSession } from './browse'
 export type * from './types'
+export { similarSubjects, subjectOf, type SubjectData } from './subjects'
+export { BRIEF_LANGS, briefBucket, briefPath, styleBrief } from './brief'
 
 /** `<hash>/picker/browse-<lang>.json` */
 export const browsePath = (lang: string) => `${DATA_HASH}/picker/browse-${lang}.json`
