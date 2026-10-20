@@ -34,7 +34,8 @@ validator prints `✓ … templates valid` for it.
   "width": 1296, "height": 1728,         // page px, >= 50
   "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // hex only: the colours of every fill, stroke and text (Restylable templates)
   "description": "One vivid sentence selling the design.",
-  "styles": ["naive-doodle", "shaped-pictures"],  // 1-4 ids from styles/styles.json (see Styles)
+  "styles": ["naive-doodle"],            // 1-3 picker styles from styles/styles.json (see Styles and looks)
+  "looks": ["shaped-pictures"],          // 0-2 looks from looks/looks.json (see Styles and looks)
   "i18n": {
     "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
     "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
@@ -47,18 +48,27 @@ validator prints `✓ … templates valid` for it.
 translations — not transliterations. Descriptions in all three languages should read like a
 premium gallery caption.
 
-### Styles
+### Styles and looks
 
-`styles` names what the final pixels look like, with 1-4 ids from
-[`styles/styles.json`](styles/styles.json): the medium or technique of the artwork
-(`naive-doodle`, `crayon-book`, `marker-sketch`, `woodcut`, `photo-editorial`…), a visual
-style (`kawaii`, `memphis`, `swiss`…) and at most one layout id (group `layout`:
-`shaped-pictures`, `sticker-collage`, `full-bleed`, `editorial-layout`…). The vocabulary
-holds byeskills' 1,057 styles (their images and generation prompts are in the Dot
-handoff) plus our own media and layouts. Name the style you actually drew: if an image was
-generated from a style's prompt, that style's id goes in `styles`. The validator rejects
-other words, and names the right id for an old spelling (`styles/aliases.json`). Colours,
-subjects and document types are tags, not styles.
+Two lists say what the final pixels look like (decided 2026-10-20; template-semantics.md,
+Styles and looks):
+
+- `styles`: 1-3 ids of the **style picker's** styles, [`styles/styles.json`](styles/styles.json)
+  (stylepick's catalogue): the medium, technique, genre or movement of the artwork
+  (`naive-doodle`, `crayon-book`, `marker-sketch`, `woodcut`, `ink-wash`, `photo-editorial`,
+  `kawaii`, `memphis`, `swiss`, `folk-art`, `hand-lettering`…). Name the style you actually
+  drew: if an image was generated from a style's prompt, that style's id goes in `styles`.
+- `looks`: 0-2 ids of GladOffice's own **looks**, [`looks/looks.json`](looks/looks.json): the
+  layout, composition and visual traits, at most one of group `layout` (`full-bleed`,
+  `editorial-layout`, `shaped-pictures`, `split-layout`, `oversized-type`, `typographic`,
+  `dark-ground`…) and one of group `visual` (`still-life`, `geometric`, `abstract`,
+  `illustration`…). A look is not a style: the picker never offers it.
+
+Put `looks` right after `styles`. The validator rejects other words, names the right id for
+an old spelling (`styles/aliases.json`, and stylepick's map: `linocut` and `relief-print` are
+`woodcut`, `screen-print` is `gig-poster`, `torn-paper` is `collage`, `sticker-collage` is
+`sticker-bomb`, `storybook` is `storybook-classic`…) and says when an id is in the wrong list.
+Colours, subjects and document types are tags, not styles or looks.
 
 ## Fill / colors
 
@@ -864,8 +874,8 @@ templates carry it, a new one needs at least three, which keeps each language's 
 - [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
       or every entry is confirmed harmless (where Chromium cannot start, set
       `GLADOFFICE_RENDER_BROWSER=firefox` or `webkit`)
-- [ ] `styles` holds 1-4 ids from `styles/styles.json`; shaped pictures, hand-drawn type and doodles
-      as TASTE.md §11 asks
+- [ ] `styles` holds 1-3 picker styles from `styles/styles.json` and `looks` 0-2 looks from
+      `looks/looks.json`; shaped pictures, hand-drawn type and doodles as TASTE.md §11 asks
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
 - [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,

@@ -23,7 +23,11 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Opus 5.5 xhigh`,
    `GPT 6.1 Sol xhigh`; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
    "Restylable templates"): roles on content, decoration as separate simple elements, texture
-   at the bottom, palette colours only, at most three font families with fixed jobs.
+   at the bottom, palette colours only, at most three font families with fixed jobs. Name
+   what the pixels look like in two lists (AUTHORING.md "Styles and looks"): `styles`, 1–3
+   style-picker ids from `styles/styles.json` (the medium or genre you drew), and `looks`,
+   0–2 ids from `looks/looks.json` (layout and visual traits: `full-bleed`,
+   `editorial-layout`, `still-life`…), right after `styles`. A look never goes in `styles`.
 4. **Look** — `node tools/render.mjs <slug>`; Read every PNG; fix; re-render. At least 2 rounds.
    (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
