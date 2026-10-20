@@ -274,8 +274,10 @@ pictures that exist: a chosen style uses its matching pictures where they exist;
 better a picture matches, the earlier it is used; when the matching ones run out, others
 follow.
 
-- **Sources**: the template pictures (`packages/templates/assets`, about 11,500 `asset:`
-  pictures) and the 2,170 stimuli (a still life and a landscape for every style).
+- **Sources**: every template picture, current and future: all `asset:` pictures in
+  `packages/templates/assets` (currently about 11,500) and every picture that arrives with
+  a Dot delivery or any new template; plus the 2,170 stimuli (a still life and a landscape
+  for every style).
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
   desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
   geometric…).
@@ -286,10 +288,13 @@ follow.
   "picture subjects" lists Dot delivers for pictures without one, and from model labelling
   for the rest, checked by script; styles from the template's `styles` and the stimuli
   plan; colours, aspect and text side are measured from the pictures.
-- **Growing with the templates**: records are built incrementally, like the template
-  index: every template import (Dot delivers new templates daily) adds records for its new
-  pictures, so new pictures join the library without extra work; pictures with a "Subject:"
-  sentence need no model labelling.
+- **Growing with the templates**: records are built incrementally by a script that runs as
+  part of importing templates and assets, and again in the template build, so the validator
+  reports any picture without a record. A record comes from the prompt's "Subject:"
+  sentence, the template's `styles` and the measured colours, aspect and text side; model
+  labelling is used only for pictures that still lack a subject. Dot delivers new
+  templates daily (possibly about 1,000 a day), and their pictures join the library with
+  no extra work.
 - **Not in the library**: pictures with the role `logo`, `icon` or `qr`, empty photo frames,
   and pictures listed in step 4 as having decoration or texture baked in.
 - **Template slots**: each picture slot of a template gets a subject, from its picture's
