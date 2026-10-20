@@ -16,6 +16,7 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
   d.width = template.width
   d.height = template.height
   d.pages = copyPages(template)
+  d.template = template.id
   // the kind decides the editor the file opens in: a deck stays in Slides, a design
   // (or website, or app) in Design
   const kind = docKindFor(template.category)

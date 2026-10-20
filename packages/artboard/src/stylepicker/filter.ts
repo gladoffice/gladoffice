@@ -28,6 +28,12 @@ export function isFiltering(filter: StyleFilter): boolean {
   )
 }
 
+/**
+ * The filter id of a level-2 category of `categoryTree()`: a child's id is its own
+ * segment (`oil` under `painting`), a card's `category` the path (`painting/oil`).
+ */
+export const categoryId = (parent: string, child: string) => `${parent}/${child}`
+
 function inCategory(card: StyleCard, category: string): boolean {
   return category.includes('/')
     ? card.category === category

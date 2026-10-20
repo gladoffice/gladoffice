@@ -788,8 +788,8 @@ layout" as in 5.5.
 current style's temperament; search over names and keywords in the user's language; "More
 like this" on every card; browsing by the category tree with facet filters (era, region,
 use, complexity, temperament sliders); "Not sure?" — a few rounds of choosing between
-pictures, built from the byeskills session engine; favourites and recently used; "Save as
-my style".
+pictures, built from the byeskills session engine; favourites (a favourite may carry tuned
+items) and recently used.
 
 **Speed.** Only visible cards render, styled in a worker and drawn small; large documents
 preview the current page only. Stylepick data and the picker load on demand: they never
@@ -843,8 +843,8 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
   every style and `person` for 379 styles. `flags: ['crop-square-tight']`
   marks a person picture that is fine at 3:2 but not in a square or portrait slot. Style colours
   come from the still and scene pictures only.
-- Search indexing, favourites, recent and "Save as my style" belong to the app. A saved style is
-  `{ id, items }`, and `resolveStyle(id, items)` accepts any items.
+- Search indexing, favourites (tuned ones included) and recent belong to the app. A tuned
+  favourite is `{ id, items }`, and `resolveStyle(id, items)` accepts any items.
 
 ## 8. AI
 

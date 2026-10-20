@@ -4,6 +4,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { browsePath, searchPath } from '@gladoffice/stylepick/picker'
 import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
+import { categoryId, filterCards } from '../../../packages/artboard/src/stylepicker/filter'
+import { buildStyleSearch } from '../../../packages/artboard/src/stylepicker/search'
 import { createPicker } from '../src/stylepick-picker'
 
 const files = staticFiles()
@@ -33,5 +35,49 @@ describe('the picker adapter', () => {
     const docs = await picker.searchDocs('ja')
     expect(read).toHaveBeenCalledWith(searchPath('ja'))
     expect(docs.find((d) => d.id === 'woodcut')?.terms.length).toBeGreaterThan(0)
+  })
+
+  it('every leaf category of the real browse data shows its styles', async () => {
+    for (const locale of ['en', 'zh']) {
+      const data = await createPicker(read).browse(locale)
+      const cards = data.listStyles()
+      const leaves = data
+        .categoryTree()
+        .flatMap((group) => (group.children ?? []).map((child) => ({ group, child })))
+      expect(leaves.length).toBeGreaterThan(20)
+      let listed = 0
+      for (const { group, child } of leaves) {
+        const shown = filterCards(cards, { category: categoryId(group.id, child.id) })
+        expect(shown.length, `${group.id}/${child.id}`).toBeGreaterThan(0)
+        expect(shown.every((card) => card.category.startsWith(`${group.id}/`))).toBe(true)
+        listed += shown.length
+      }
+      // every style is in exactly one leaf
+      expect(listed).toBe(cards.length)
+    }
+  })
+
+  it('style names match as they are typed, before the keyword index', async () => {
+    const picker = createPicker(read)
+    const en = buildStyleSearch(await picker.searchDocs('en'))
+    const names = new Map(
+      (await picker.browse('en')).listStyles().map((card) => [card.id, card.name]),
+    )
+    // a stopword and a one- or two-letter last word still find the name
+    expect(en('de s')[0]).toBe('de-stijl')
+    expect(en('De st')[0]).toBe('de-stijl')
+    expect(en('de sti')[0]).toBe('de-stijl')
+    expect(en('bau')[0]).toBe('bauhaus')
+    expect(en('ukiyo')[0]).toBe('ukiyo-e')
+    // one letter: names that start with it first, Bauhaus among them
+    const b = en('b')
+    expect(b.slice(0, 20)).toContain('bauhaus')
+    expect(b.slice(0, 10).every((id) => /^b/i.test(names.get(id)!))).toBe(true)
+    // keywords still match, after the names
+    expect(en('mondrian')).toContain('de-stijl')
+    // CJK names by their start
+    const zh = buildStyleSearch(await picker.searchDocs('zh'))
+    expect(zh('风格')[0]).toBe('de-stijl')
+    expect(zh('浮世')[0]).toBe('ukiyo-e')
   })
 })

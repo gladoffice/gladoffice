@@ -1,24 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Check, ChevronDown, ChevronRight, Palette } from 'lucide'
+  import { Check, ChevronDown, ChevronRight, Palette, Star } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import { STYLE_ITEMS, type StyleItem } from '../../types'
   import type { StylePreviewService } from '../../stylepicker/previews'
   import { StyleLists } from '../../stylepicker/storage.svelte'
+  import StyleLightbox from '../../stylepicker/StyleLightbox.svelte'
   import StylePictures from '../../stylepicker/StylePictures.svelte'
   import StylePreview from '../../stylepicker/StylePreview.svelte'
   import type { StyleBrowse, StyleChoice } from '../../stylepicker/types'
   import type StylePickerView from '../../stylepicker/StylePicker.svelte'
+  import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
+  import { restoreDesign } from './templates'
 
   /**
    * The Style panel (docs/spec/editors.md, Style panel and picker): the document's visual
-   * style and its eleven items. Change style opens the picker; Fine-tune lists an item's
-   * options, previewed on the current page; Save as my style keeps the tuned items.
+   * style and its eleven items. Change style opens the picker (As designed there goes
+   * back to the source template); Fine-tune lists an item's options, previewed on the
+   * current page; Add to favorites keeps the style with its tuned items.
    */
   const ITEM_LABELS: Record<StyleItem, string> = {
     colour: 'Color',
@@ -37,6 +41,7 @@
   const service = $derived(editor.stylePicker)
   const record = $derived(editor.doc.style)
   const lists = new StyleLists()
+  const library = getEditorConfig().templates
 
   let browse = $state.raw<StyleBrowse | null>(null)
   $effect(() => {
@@ -119,32 +124,56 @@
       toast(t('The styles could not be loaded.'))
     }
   }
-  function choose(choice: StyleChoice) {
+  function choose(choice: StyleChoice | undefined) {
     pickerOpen = false
-    void run(() => editor.applyStyle(choice.id, choice.items))
+    if (choice) void run(() => editor.applyStyle(choice.id, choice.items))
+    else if (record) void asDesigned()
   }
 
-  function save() {
-    if (!record || !tuned.length) return
-    lists.save({
-      name: t('My {name}', { name: card?.name ?? record.id }),
-      id: record.id,
-      items: untrack(() => tunedItems),
-    })
-    toast(t('Saved to My styles'))
+  /** As designed: the source template again, keeping the content (templates.ts) */
+  async function asDesigned() {
+    if (busy) return
+    busy = true
+    try {
+      await restoreDesign(library)
+    } catch {
+      toast(t('Could not load template'))
+    } finally {
+      busy = false
+    }
   }
+  /** why As designed is not offered: the document does not know its template */
+  const designedUnavailable = $derived(
+    editor.doc.template && library
+      ? undefined
+      : t(
+          'This document was not made from a template, so there is no original design to go back to.',
+        ),
+  )
+
+  /** the current style with its tuned items, among the favourites */
+  const favourite = $derived(!!record && lists.isFavourite(record.id, tunedItems))
+  const toggleFavourite = () => {
+    if (record)
+      lists.toggleFavourite(
+        record.id,
+        untrack(() => tunedItems),
+      )
+  }
+
+  /** the lightbox over the current style's pictures */
+  let zoomAt = $state<number | null>(null)
 </script>
 
 <div class="flex flex-col gap-3 px-3 pb-4" data-style-panel>
   {#if record}
-    <section class="rounded-xl border border-ink-100 p-2" data-current-style={record.id}>
+    <section class="group rounded-xl border border-ink-100 p-2" data-current-style={record.id}>
       {#if card && service}
-        <div class="overflow-hidden rounded-lg">
-          <StylePictures
-            pictures={card.pictures}
-            url={(name) => service.pictureUrl(name, { thumb: true })}
-          />
-        </div>
+        <StylePictures
+          pictures={card.pictures}
+          url={(name) => service.pictureUrl(name, { thumb: true })}
+          onZoom={(index) => (zoomAt = index)}
+        />
       {/if}
       <p class="mt-2 truncate px-0.5 text-sm font-bold text-ink-900">
         {card?.name ?? record.id}
@@ -175,13 +204,18 @@
     {#if record}
       <button
         type="button"
-        class="rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-50"
-        onclick={save}
-        disabled={!tuned.length}
-        title={tuned.length ? undefined : t('Fine-tune an item first')}
-        data-save-style
+        class="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-50"
+        onclick={toggleFavourite}
+        disabled={defaults?.id !== record.id}
+        aria-pressed={favourite}
+        data-favourite-style
       >
-        {t('Save as my style')}
+        <Icon
+          icon={Star}
+          size={14}
+          class={favourite ? 'fill-current text-brand-600' : 'text-ink-500'}
+        />
+        {favourite ? t('Remove from favorites') : t('Add to favorites')}
       </button>
     {/if}
   </div>
@@ -289,7 +323,18 @@
     current={record ? { id: record.id, items: tunedItems } : undefined}
     preview={{ doc: editor.doc, page: editor.pageIndex }}
     {lists}
+    {designedUnavailable}
     onPick={choose}
     onClose={() => (pickerOpen = false)}
+  />
+{/if}
+
+{#if zoomAt !== null && card && service}
+  <StyleLightbox
+    name={card.name}
+    pictures={card.pictures}
+    start={zoomAt}
+    url={(name) => service.pictureUrl(name)}
+    onClose={() => (zoomAt = null)}
   />
 {/if}

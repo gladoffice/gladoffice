@@ -61,6 +61,7 @@ export function docFromTemplate(t: Template): ArtboardDocument {
   const doc = createDocument({ name: t.name, width: t.width, height: t.height })
   doc.pages = pages
   doc.kind = docKindFor(t.category)
+  doc.template = t.id
   return doc
 }
 

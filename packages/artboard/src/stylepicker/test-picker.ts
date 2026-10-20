@@ -174,33 +174,35 @@ export function testBrowse(locale = 'en'): StyleBrowse {
       .map((c) => c.id)
   return {
     listStyles: () => testCards(locale),
+    // as stylepick's data: a child's id is its own segment, its styles' category is
+    // `<parent>/<child>`
     categoryTree: () => [
       {
         id: 'painting',
         name: 'Painting',
         children: [
-          { id: 'painting/east-asian', name: 'East Asian ink' },
-          { id: 'painting/oil', name: 'Oil' },
+          { id: 'east-asian', name: 'East Asian ink' },
+          { id: 'oil', name: 'Oil' },
         ],
       },
       {
         id: 'printmaking',
         name: 'Printmaking',
         children: [
-          { id: 'printmaking/relief', name: 'Relief' },
-          { id: 'printmaking/screen', name: 'Screen' },
+          { id: 'relief', name: 'Relief' },
+          { id: 'screen', name: 'Screen' },
         ],
       },
       {
         id: 'design-movements',
         name: 'Design movements',
         children: [
-          { id: 'design-movements/modernism', name: 'Modernism' },
-          { id: 'design-movements/postmodern', name: 'Postmodern' },
+          { id: 'modernism', name: 'Modernism' },
+          { id: 'postmodern', name: 'Postmodern' },
         ],
       },
-      { id: 'digital', name: 'Digital', children: [{ id: 'digital/internet', name: 'Internet' }] },
-      { id: 'crafts', name: 'Crafts', children: [{ id: 'crafts/paper', name: 'Paper' }] },
+      { id: 'digital', name: 'Digital', children: [{ id: 'internet', name: 'Internet' }] },
+      { id: 'crafts', name: 'Crafts', children: [{ id: 'paper', name: 'Paper' }] },
     ],
     facetDefs: () => ({
       era: ['1400s-1700s', '1800s', '1960s-1970s', '1980s', '2010s', 'timeless'].map((id) => ({
