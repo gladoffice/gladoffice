@@ -467,6 +467,10 @@ function sanitizeBasics(el: CanvasElement) {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)
     if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
+    // a library picture's file name, or nothing (editors.md, Pictures for a style)
+    for (const key of ['picture', 'pictureOrigin'])
+      if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
+        delete e[key]
     if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
     if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
@@ -474,6 +478,8 @@ function sanitizeBasics(el: CanvasElement) {
 }
 
 const ALIGNS = new Set<string>(['left', 'center', 'right', 'justify'])
+/** a template library picture's file name (packages/templates/scripts/assets-core.mjs) */
+const PICTURE_NAME = /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/
 const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitalize'])
 
 /** a shadow of finite numbers in a plain colour */
@@ -800,6 +806,17 @@ function sanitizeExtras(doc: ArtboardDocument) {
       isFiniteNumber(st.version) &&
       (st.photoColour === undefined || typeof st.photoColour === 'boolean')
     if (!ok) delete raw.style
+  }
+  // how the template's pictures follow the style: a seed, style ids, the off switch, or none
+  if (raw.stylePictures !== undefined) {
+    const sp = raw.stylePictures as Record<string, unknown> | null
+    const ok =
+      !!sp &&
+      typeof sp.seed === 'string' &&
+      (sp.styles === undefined ||
+        (Array.isArray(sp.styles) && sp.styles.every((id) => typeof id === 'string'))) &&
+      (sp.off === undefined || sp.off === true)
+    if (!ok) delete raw.stylePictures
   }
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {

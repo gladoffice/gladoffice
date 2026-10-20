@@ -15,6 +15,9 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { loadCatalog, validateTemplate } from './validate-core.mjs'
 import { checkStylePictures, stimuliNotImported } from './style-pictures-core.mjs'
+import { checkLibrary, pictureUses } from './picture-records.mjs'
+import { MEASURE_VERSION } from './picture-measure.mjs'
+import { libraryPaths, librarySources } from './build-library.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -36,6 +39,7 @@ const errors = []
 const notes = []
 const unknownEffort = []
 const seenIds = new Set()
+const parsed = []
 for (const fname of files) {
   let t
   try {
@@ -44,6 +48,7 @@ for (const fname of files) {
     errors.push(`${fname}: invalid JSON: ${e.message}`)
     continue
   }
+  parsed.push(t)
   if (seenIds.has(t.id)) errors.push(`${fname}: duplicate id`)
   seenIds.add(t.id)
   const own = []
@@ -60,6 +65,19 @@ if (!only.length) {
   if (existsSync(stimuli))
     errors.push(
       ...stimuliNotImported(JSON.parse(readFileSync(stimuli, 'utf8')), catalog.ASSETS.manifest),
+    )
+  // every picture's library record (IMAGES.md §12)
+  const libraryFile = libraryPaths().library
+  if (!existsSync(libraryFile))
+    errors.push('assets/library.json is missing: run node scripts/build-library.mjs')
+  else
+    errors.push(
+      ...checkLibrary(
+        catalog.ASSETS.manifest,
+        JSON.parse(readFileSync(libraryFile, 'utf8')),
+        pictureUses(parsed),
+        { measure: MEASURE_VERSION, ...librarySources() },
+      ),
     )
   stylePictures = Object.values(catalog.ASSETS.manifest).filter(
     (m) => m.origin === 'stylepick',

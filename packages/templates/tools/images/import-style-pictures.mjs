@@ -20,6 +20,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ASSETS_ROOT, ASSET_LIMITS } from '../../scripts/assets-core.mjs'
+import { buildLibrary } from '../../scripts/build-library.mjs'
 import {
   PICTURE_FLAGS,
   STYLE_PICTURE_NAME_RE,
@@ -203,7 +204,7 @@ export function importStylePictures({
   return report
 }
 
-function main() {
+async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: { sources: { type: 'string' }, 'dry-run': { type: 'boolean' } },
@@ -229,11 +230,14 @@ function main() {
     console.warn(
       `! ${report.kept.length} imported picture(s) are not in this manifest; kept (picture sites only grow): ${report.kept.slice(0, 5).join(', ')}${report.kept.length > 5 ? ', …' : ''}`,
     )
+  // the new pictures' library records (IMAGES.md §12)
+  if (!values['dry-run'] && (report.added.length || report.updated.length))
+    await buildLibrary({ log: (line) => console.log(line) })
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    main()
+    await main()
   } catch (error) {
     console.error(`✗ ${error.message}`)
     process.exit(1)

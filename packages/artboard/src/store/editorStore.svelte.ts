@@ -43,6 +43,9 @@ import {
 } from '../restyle/restyle'
 import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
+import type { PictureLibrary } from '../components/config'
+import type { PictureFollow } from '../restyle/pictures'
+import { locale } from '../i18n/locale.svelte'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -553,6 +556,31 @@ class EditorStore {
     this.stylePicker = service
   }
 
+  /**
+   * the template library's pictures (docs/spec/editors.md, Pictures for a style): with it a
+   * restyle changes the template's pictures too
+   */
+  pictureLibrary = $state.raw<PictureLibrary | null>(null)
+
+  setPictureLibrary(library: PictureLibrary | null) {
+    this.pictureLibrary = library
+  }
+
+  /** "Also change pictures" (Style panel): whether a restyle changes the template's pictures */
+  get stylePicturesOn(): boolean {
+    return !this.doc.stylePictures?.off
+  }
+
+  /** turn "Also change pictures" on or off, one undo step */
+  setStylePicturesOn(on: boolean) {
+    if (on === this.stylePicturesOn) return
+    this.#mutate((d) => {
+      const seed = d.stylePictures?.seed ?? d.id
+      const styles = d.stylePictures?.styles
+      d.stylePictures = { seed, ...(styles ? { styles } : {}), ...(on ? {} : { off: true }) }
+    })
+  }
+
   /** whether the Style panel is offered */
   get hasStylePanel(): boolean {
     return !!this.styleService && !!this.stylePicker
@@ -583,7 +611,23 @@ class EditorStore {
   applyStyle(id: string, items?: StyleItems, options: StyleApplyOptions = {}): Promise<boolean> {
     const service = this.styleService
     if (!service) return Promise.resolve(false)
-    const request = { id, ...(items ? { items } : {}), ...options }
+    const library = this.pictureLibrary
+    const picker = this.stylePicker
+    // the template's pictures follow a style applied to the whole document
+    const pictures: PictureFollow | undefined =
+      library && !options.pages
+        ? {
+            library,
+            ...(picker ? { browse: () => picker.browse(locale.current) } : {}),
+            ...(this.styleDeps.inlinePicture ? { inline: this.styleDeps.inlinePicture } : {}),
+          }
+        : undefined
+    const request = {
+      id,
+      ...(items ? { items } : {}),
+      ...options,
+      ...(pictures ? { pictures } : {}),
+    }
     return this.#restyle((doc) => restyleDocument(doc, service, request, this.styleDeps))
   }
 
@@ -635,12 +679,24 @@ class EditorStore {
     this.select([])
   }
 
-  /** swap the picture inside image elements (fills placeholders), re-centering the crop */
-  setImageSource(ids: string[], src: string, aspect: number) {
+  /**
+   * swap the picture inside image elements (fills placeholders), re-centering the crop;
+   * `picture` names a library picture the user chose (editors.md, Pictures for a style):
+   * marked as chosen by hand, it no longer follows the style. Without it the picture is
+   * the user's own.
+   */
+  setImageSource(ids: string[], src: string, aspect: number, picture?: string) {
     this.updateElements(ids, (el) => {
       if (el.type !== 'image') return
       el.generated = undefined
       el.src = src
+      if (picture) {
+        el.picture = picture
+        if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
+      } else {
+        delete el.picture
+        delete el.pictureOrigin
+      }
       el.naturalAspect = aspect
       el.cropX = 0.5
       el.cropY = 0.5

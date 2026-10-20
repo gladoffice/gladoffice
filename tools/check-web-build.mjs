@@ -22,7 +22,7 @@ const HOST_FILES = 20_000
 const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content: every build serves it as files (docs/spec/architecture.md, Templates)
 const templateContent =
-  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/|layout\/))/
+  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/|layout\/|library\/))/
 
 // hosted font files other than the catalogue: every build serves them as files
 // (docs/spec/architecture.md, Fonts site)
@@ -64,6 +64,45 @@ export function pickerErrors(report) {
     if (styled && ids.some((id) => catalogueIndex.test(id)))
       errors.push(`Style picker code entered the template catalogue index's chunk: ${styled}`)
   }
+  return errors
+}
+
+/** quality.md (Budgets): each file of the picture library's browser index, gzip */
+export const PICTURE_INDEX_GZIP = 48 * 1024
+const pictureLibraryModule = /packages\/templates\/src\/picture-(?:library|rank)\.ts/
+
+/**
+ * The picture library (quality.md, Budgets; editors.md, Pictures for a style): its module
+ * stays out of the initial JavaScript and the template catalogue index's chunk.
+ */
+export function pictureLibraryErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    const found = ids.find((id) => pictureLibraryModule.test(id))
+    if (!found) continue
+    if (initial.has(chunk)) errors.push(`The picture library entered the initial shell: ${found}`)
+    if (ids.some((id) => catalogueIndex.test(id)))
+      errors.push(`The picture library entered the template catalogue index's chunk: ${found}`)
+  }
+  return errors
+}
+
+/**
+ * The picture library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
+ * the template files' `library/` folder: each within 48 KB gzip; an error without
+ * `index.json`.
+ */
+export function pictureIndexErrors(files) {
+  const errors = []
+  if (!files.some(({ path }) => path === 'index.json'))
+    errors.push('Missing the picture index (library/index.json)')
+  for (const { path, gzip } of files)
+    if (gzip > PICTURE_INDEX_GZIP)
+      errors.push(
+        `library/${path} is ${gzip} bytes gzip, over the picture index budget of ${PICTURE_INDEX_GZIP / 1024} KB.`,
+      )
   return errors
 }
 
@@ -263,6 +302,7 @@ function main() {
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
   const errors = checkModuleGraph(report)
   errors.push(...pickerErrors(report))
+  errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
   for (const size of engine.sizes)
@@ -388,6 +428,17 @@ function main() {
         }))
     : []
   errors.push(...pickerDataErrors(pickerFiles))
+  const libraryFolder = resolve(templateRoot, 'library')
+  const libraryFiles = existsSync(libraryFolder)
+    ? readdirSync(libraryFolder).map((path) => ({
+        path,
+        gzip: gzipSync(readFileSync(resolve(libraryFolder, path)), { level: 9 }).length,
+      }))
+    : []
+  errors.push(...pictureIndexErrors(libraryFiles))
+  console.log(
+    `picture index: ${libraryFiles.length} files, largest ${(Math.max(0, ...libraryFiles.map((f) => f.gzip)) / 1024).toFixed(1)} KB gzip, ${(libraryFiles.reduce((a, f) => a + f.gzip, 0) / 1024).toFixed(1)} KB gzip together.`,
+  )
   const largest = (kind) =>
     Math.max(0, ...pickerFiles.filter((f) => f.path.includes(`/${kind}-`)).map((f) => f.gzip))
   console.log(

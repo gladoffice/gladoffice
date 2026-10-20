@@ -53,9 +53,7 @@
     }
   })
   const card = $derived(
-    record && browse
-      ? browse.listStyles().find((c) => c.id === record.id)
-      : undefined,
+    record && browse ? browse.listStyles().find((c) => c.id === record.id) : undefined,
   )
 
   // the style's own options: an item that differs is tuned
@@ -187,6 +185,19 @@
       </button>
     {/if}
   </div>
+  {#if editor.pictureLibrary}
+    <!-- the template's pictures follow the style unless turned off (editors.md, Pictures for a style) -->
+    <label class="-mt-1 flex cursor-pointer items-center gap-2 text-xs text-ink-700">
+      <input
+        type="checkbox"
+        class="accent-brand-600"
+        checked={editor.stylePicturesOn}
+        onchange={(event) => editor.setStylePicturesOn(event.currentTarget.checked)}
+        data-style-pictures-toggle
+      />
+      {t('Also change pictures')}
+    </label>
+  {/if}
 
   {#if record}
     <section>

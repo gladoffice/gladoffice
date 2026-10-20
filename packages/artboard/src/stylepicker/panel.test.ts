@@ -7,8 +7,9 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
-import { createText } from '../utils/factory'
-import type { Template } from '../types'
+import { createImage, createText } from '../utils/factory'
+import type { ImageElement, Template } from '../types'
+import type { PictureLibrary } from '../components/config'
 import StylePictures from './StylePictures.svelte'
 import { testPickerService, testStyleService } from './test-picker'
 import { STYLE_ITEMS } from '../types'
@@ -301,5 +302,93 @@ describe('creating in a style', () => {
       style: { id: 'nope' },
     })
     expect(editor.doc.style).toBeUndefined()
+  })
+
+  it('a template opened with a style gets pictures ranked for that style', async () => {
+    const dataUrl = (name: string) => `data:image/svg+xml,<svg data-name="${name}"/>`
+    const template = {
+      id: 't2',
+      name: 'Menu',
+      category: 'poster',
+      width: 800,
+      height: 1000,
+      tags: [],
+      palette: [],
+      styles: ['art-deco'],
+      pages: [
+        {
+          id: 'p',
+          elements: [
+            createImage({
+              id: 'hero',
+              role: 'picture',
+              src: dataUrl('own.webp'),
+              picture: 'own.webp',
+              width: 800,
+              height: 500,
+            }),
+            createImage({
+              id: 'logo',
+              role: 'logo',
+              src: dataUrl('logo.webp'),
+              picture: 'logo.webp',
+            }),
+          ],
+        },
+      ],
+    } as unknown as Template
+    const asked: unknown[] = []
+    const pictures: PictureLibrary = {
+      async choose(slots, style, options) {
+        asked.push({ slots, style, seed: options.seed, similar: options.similar?.('swiss-grid') })
+        return slots.map(() => ({
+          name: 'woodcut--still.webp',
+          aspect: 1.5,
+          textSide: 'left',
+          thumb: true,
+        }))
+      },
+      candidates: async () => [],
+      url: dataUrl,
+    }
+    await open({
+      template: 't2',
+      templates: { index: [], loadCategory: async () => [], load: async () => template, pictures },
+      styles: testStyleService(),
+      stylePicker: testPickerService(),
+      style: { id: 'swiss-grid' },
+    })
+    expect(asked).toEqual([
+      {
+        slots: [{ width: 800, height: 500, picture: 'own.webp', styles: ['art-deco'] }],
+        style: 'swiss-grid',
+        seed: 't2',
+        similar: expect.any(Array),
+      },
+    ])
+    const [hero, logo] = editor.doc.pages[0]!.elements as ImageElement[]
+    expect(hero).toMatchObject({
+      src: dataUrl('woodcut--still.webp'),
+      picture: 'woodcut--still.webp',
+      naturalAspect: 1.5,
+    })
+    expect(logo!.picture).toBe('logo.webp')
+    expect(editor.doc.style?.id).toBe('swiss-grid')
+    expect(editor.past).toHaveLength(0)
+    dispose!()
+    // a library that cannot load leaves the pictures as designed
+    await open({
+      template: 't2',
+      templates: {
+        index: [],
+        loadCategory: async () => [],
+        load: async () => template,
+        pictures: { ...pictures, choose: async () => Promise.reject(new Error('offline')) },
+      },
+      styles: testStyleService(),
+      style: { id: 'swiss-grid' },
+    })
+    expect((editor.doc.pages[0]!.elements[0] as ImageElement).picture).toBe('own.webp')
+    expect(editor.doc.style?.id).toBe('swiss-grid')
   })
 })

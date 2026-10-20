@@ -145,6 +145,15 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   in the initial JavaScript or in the chunk that holds the template catalogue index.
   Acceptance: `picker chunks stay within their gzip budgets`, `stylepick and the picker
 dialog stay out of the shell and the catalogue index`.
+- Picture library (editors.md › Pictures for a style; packages/templates/IMAGES.md §12): the
+  browser index is static files beside the template files (`library/index.json` and one shard
+  per style group), each at most **48 KB gzip** (level 9), loaded only when a document is
+  created with a style, a styled gallery card is filled or Replace is opened on a styled
+  document. The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
+  is a chunk of its own: never in the initial JavaScript or the chunk with the template
+  catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
+  `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
+  `the picture library stays out of the shell and the catalogue index`.
 - Stylepick engine chunk (editors.md › Applying a style): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **40 KB gzip**. The preview worker

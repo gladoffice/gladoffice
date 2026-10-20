@@ -60,22 +60,22 @@ failure fix the cause and run the same command again. `--redo <step>` runs one s
 from the step's backups and rebuilds the index (translations and annotations lived only in
 the removed templates). Steps that change nothing never fail a rerun.
 
-| step       | what it does and checks                                                                                                                                                                  |  20 templates |     1,400 (estimate) | on failure                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------: | -------------------: | ---------------------------------------------------- |
-| unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                     |         1.0 s | 2–4 min (about 4 GB) | download the named part again                        |
-| verify     | every file against `summary.json` and `--ledger`; only the three delivery folders; ids list matches                                                                                      |         0.1 s |                 30 s | ask Dot; never edit a delivery                       |
-| copy       | new files only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied                                               |         0.4 s |              1–2 min | see Collisions                                       |
-| author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |         0.0 s |                  1 s | anything still invalid is listed: fix by hand, rerun |
-| validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |         0.6 s |                 10 s | fix the template (it is new and untracked), rerun    |
-| roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |         0.5 s |                 15 s | —                                                    |
-| deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |         0.6 s |                 20 s | —                                                    |
-| revalidate | the validator again, now strict                                                                                                                                                          |         0.5 s |                 10 s | fix, `--redo revalidate`                             |
-| lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                        |         0.1 s |                  5 s | —                                                    |
-| restyle    | old-standard checks (below)                                                                                                                                                              |         0.2 s |                 10 s | —                                                    |
-| library    | picture library records, **placeholder**: skipped until `scripts/build-library.mjs` (branch `feat/picture-records`) lands; then `--redo library`                                         |             — |                    — | —                                                    |
-| index      | `build-index.mjs`: catalogue, search data, shelf, layout features (`src/layout/`), style lexicon check                                                                                   |          27 s |                 40 s | a size budget: see `docs/spec/quality.md`            |
-| check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                     | 20 s (+160 s) |        25 s (+4 min) | see below                                            |
-| report     | `REPORT.md`, `model-work.json`                                                                                                                                                           |         0.1 s |                  1 s | —                                                    |
+| step       | what it does and checks                                                                                                                                                                  |           20 templates |                    1,400 (estimate) | on failure                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------: | ----------------------------------: | ---------------------------------------------------- |
+| unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                     |                  1.0 s |                2–4 min (about 4 GB) | download the named part again                        |
+| verify     | every file against `summary.json` and `--ledger`; only the three delivery folders; ids list matches                                                                                      |                  0.1 s |                                30 s | ask Dot; never edit a delivery                       |
+| copy       | new files only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied                                               |                  0.4 s |                             1–2 min | see Collisions                                       |
+| author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |                  0.0 s |                                 1 s | anything still invalid is listed: fix by hand, rerun |
+| validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
+| roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |                  0.5 s |                                15 s | —                                                    |
+| deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |                  0.6 s |                                20 s | —                                                    |
+| revalidate | the validator again, now strict                                                                                                                                                          |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
+| lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                        |                  0.1 s |                                 5 s | —                                                    |
+| restyle    | old-standard checks (below)                                                                                                                                                              |                  0.2 s |                                10 s | —                                                    |
+| library    | adds `library-exclude.pending.json` to `assets/library-exclude.json` (a reason already there kept), then `scripts/build-library.mjs`: records of the new pictures (IMAGES.md §12)        | about 10 s + measuring | about 10 s + 2,000 pictures in 25 s | the builder's message                                |
+| index      | `build-index.mjs`: catalogue, search data, shelf, layout features (`src/layout/`), style lexicon check                                                                                   |                   27 s |                                40 s | a size budget: see `docs/spec/quality.md`            |
+| check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                     |          20 s (+160 s) |                       25 s (+4 min) | see below                                            |
+| report     | `REPORT.md`, `model-work.json`                                                                                                                                                           |                  0.1 s |                                 1 s | —                                                    |
 
 Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
 moving gigabytes.
@@ -109,11 +109,12 @@ only partly restylable.
     timeline rails, are not listed;
   - templates with decoration still without a kind after inference. Rerun
     with `--from restyle` after the deco review.
-- **Pictures** of the templates Dot listed go to `library-exclude.pending.json`, ready for
-  the picture library's `assets/library-exclude.json` (`feat/picture-records`).
+- **Pictures** of the templates Dot listed go to `library-exclude.pending.json`; the
+  `library` step adds them to the picture library's `assets/library-exclude.json`.
 - **Subjects** from "picture subjects" go to `picture-subjects.tsv`. They are free text, and the
-  library's `assets/picture-subjects.json` takes subject ids, so the mapping waits for the
-  subject list (`packages/stylepick/data/subjects.json`, in progress). The report also
+  library takes subject ids from `packages/stylepick/data/picture-subjects.json`, which
+  stylepick's `tools/subjects/label-shards.ts` and `build-picture-subjects.ts` fill for new
+  pictures (until then the builder maps a `Subject:` sentence by keywords). The report also
   lists generated pictures that have neither a `Subject:` sentence nor a report line.
 - **Hints:** prompts that mention a decorative border, ornament, paper grain, torn edges or
   a vignette are listed as candidates for review, not as verdicts. Across the existing
@@ -191,7 +192,7 @@ shard whose output fails a check and says why.
 ## 3. Finish
 
 1. `node tools/import-delivery.mjs --work $W --from restyle` refreshes the old-standard
-   lists after the deco review, and the library step once it exists.
+   lists after the deco review and runs the library step again.
 2. `bun run validate`, `node scripts/build-index.mjs`, the template tests
    (`bunx vitest run --testTimeout 120000` in `packages/templates`), and
    `bun run check:english-comments`.

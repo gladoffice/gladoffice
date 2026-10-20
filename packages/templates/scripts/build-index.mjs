@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-/** Regenerates the summary, shelf, category and layout files from templates/*.json. */
+/**
+ * Regenerates the summary, shelf, category and layout files from templates/*.json, then
+ * the picture library's records and browser index (build-library.mjs).
+ */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -20,6 +23,7 @@ import { readFamilies, translationLangs } from './build-translations.mjs'
 import { readStyles, writeStyleLabels } from './style-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
+import { buildLibrary, writeLibraryIndex } from './build-library.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -160,6 +164,7 @@ function translatedName(lang, id) {
 }
 
 const metas = []
+const templates = []
 const search = {}
 // layout features per template (template-semantics.md, Layout features)
 const layout = {}
@@ -170,6 +175,7 @@ for (const fname of readdirSync(templatesDir)
   .filter((f) => f.endsWith('.json'))
   .sort()) {
   const t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
+  templates.push(t)
   const text = templateText(t)
   const meta = {
     id: t.id,
@@ -229,3 +235,6 @@ for (const fname of readdirSync(templatesDir)
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names, layout)
 writeStyleLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
+// the picture library's records and its browser index (IMAGES.md §12)
+await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
+console.log(`✓ picture index: ${writeLibraryIndex().length} files`)

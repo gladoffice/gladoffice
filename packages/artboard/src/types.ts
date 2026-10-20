@@ -490,6 +490,17 @@ export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
+  /**
+   * the template library picture it shows (its file name in the library), kept so the
+   * picture library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
+   * style); dropped when the picture is replaced by another source
+   */
+  picture?: string
+  /**
+   * the template picture its slot was made with: it stays while the pictures follow the
+   * style, so the slot keeps the subject and kind of the template's picture
+   */
+  pictureOrigin?: string
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -942,6 +953,12 @@ export interface ArtboardDocument {
   /** schema version of the .glad file */
   schema: 3
   id: string
+  /**
+   * how the template's pictures follow the style (docs/spec/editors.md, Pictures for a
+   * style): the ranking's seed (the template id) and the template's styles; `off` when the
+   * user turned "Also change pictures" off
+   */
+  stylePictures?: StylePictures
   name: string
   width: number
   /** default page height; a page may override it (`Page.height`) */
@@ -970,6 +987,13 @@ export interface ArtboardDocument {
   style?: DocStyle
   createdAt: number
   updatedAt: number
+}
+
+/** `ArtboardDocument.stylePictures` */
+export interface StylePictures {
+  seed: string
+  styles?: string[]
+  off?: true
 }
 
 /** Localized template metadata (searchable in every locale) */

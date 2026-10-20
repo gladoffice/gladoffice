@@ -4,7 +4,7 @@
   import { host } from '../components/host.svelte'
   import { inView } from '@gladoffice/ui/in-view'
   import { locale, t } from '../i18n'
-  import type { TemplateMeta } from '../types'
+  import type { Template, TemplateMeta } from '../types'
   import { rankByLanguage } from '../utils/lang'
   import {
     DEFAULT_TEMPLATE_VIEW,
@@ -204,6 +204,27 @@
       alive = false
     }
   })
+  // the cards' pictures chosen for the style (docs/spec/editors.md, Pictures for a style):
+  // the same as the document created from the card gets; once per template and style
+  const fillPictures = $derived.by(() => {
+    const chosen = style
+    const pictures = library.pictures
+    if (!chosen || !pictures || !stylePicker) return undefined
+    const similar = stylePicker.browse(locale.current).catch(() => undefined)
+    const filled = new WeakMap<Template, Promise<Template>>()
+    return (template: Template) => {
+      let pending = filled.get(template)
+      if (!pending) {
+        pending = Promise.all([import('../stylepicker/templatePictures'), similar]).then(
+          ([{ templateInStylePictures }, browse]) =>
+            templateInStylePictures(template, chosen.id, pictures, browse),
+        )
+        filled.set(template, pending)
+      }
+      return pending
+    }
+  })
+
   /** while browsing in a style, the templates whose layout fits it come first */
   const shownResults = $derived(
     style && layoutValues && features.size && !query.trim()
@@ -461,6 +482,7 @@
                 badges={view.badges}
                 style={style && previews ? style : undefined}
                 {previews}
+                {fillPictures}
               />
             {/each}
           </div>

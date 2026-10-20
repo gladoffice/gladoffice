@@ -17,6 +17,7 @@ import type {
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
 import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from './service'
+import type { PictureFollow } from './pictures'
 
 /** What a restyle needs from the browser; tests replace it. */
 export interface RestyleDeps {
@@ -30,11 +31,18 @@ export interface RestyleDeps {
     name: string,
     weight?: IconWeight,
   ) => Promise<IconGeometry | null>
+  /** a library picture copied into the document: its data URL (default: fetched) */
+  inlinePicture?: (url: string) => Promise<string>
 }
 
 export interface RestyleRequest extends StyleApplyOptions {
   id: string
   items?: StyleItems
+  /**
+   * the template's pictures follow the style (docs/spec/editors.md, Pictures for a style);
+   * only for the whole document
+   */
+  pictures?: PictureFollow
 }
 
 /** every element of the document, pages then masters, groups depth-first */
@@ -110,12 +118,19 @@ export async function restyleDocument(
   request: RestyleRequest,
   deps: RestyleDeps = {},
 ): Promise<StyleApplied> {
-  const { id, items, ...options } = request
+  const { id, items, pictures, ...options } = request
   const style = await service.resolve(id, items)
   const applied = await service.apply(doc, style, options)
   const result = await finishRestyle(applied, deps)
-  if (!options.pages) return result
-  return { ...result, doc: keepRecord(result.doc, doc) }
+  if (options.pages) return { ...result, doc: keepRecord(result.doc, doc) }
+  if (!pictures) return result
+  // the pictures stay when the library cannot load; the style still applies
+  const pictured = await (
+    await import('./pictures')
+  )
+    .followStylePictures(result.doc, id, pictures)
+    .catch(() => result.doc)
+  return { ...result, doc: pictured }
 }
 
 /** `doc` with the style record and deck theme of `from` */
@@ -174,8 +189,10 @@ export async function resetToStyleDocument(
   const touched = new Set<string>()
   const cleared = produce(doc, (d) => {
     const elements = (d as ArtboardDocument).pages[pageIndex]!.elements
+    // a picture chosen by hand stays so (pictures never change on Reset to style)
     const clear = (el: CanvasElement) => {
-      delete el.custom
+      if (el.custom?.includes('picture')) el.custom = ['picture']
+      else delete el.custom
       if (el.type === 'group') el.children.forEach(clear)
     }
     for (const id of roots) {

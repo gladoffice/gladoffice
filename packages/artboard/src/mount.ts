@@ -22,7 +22,7 @@ import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
-import type { ArtboardDocument, DocKind } from './types'
+import type { ArtboardDocument, DocKind, Template } from './types'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { inlineTemplateImages } from './utils/inlineImages'
@@ -202,6 +202,28 @@ async function openDocument(
 }
 
 /**
+ * A template opened with a style gets pictures ranked for that style before its pictures
+ * are copied in (docs/spec/editors.md, Pictures for a style); when the picture library
+ * cannot load it keeps its own.
+ */
+async function picturesForStyle(
+  context: ArtboardEditorContext,
+  template: Template,
+): Promise<Template> {
+  const pictures = context.templates?.pictures
+  if (!context.style || !context.styles || !pictures) return template
+  try {
+    const [{ templateInStylePictures }, browse] = await Promise.all([
+      import('./stylepicker/templatePictures'),
+      context.stylePicker?.browse(context.lang ?? 'en').catch(() => undefined),
+    ])
+    return await templateInStylePictures(template, context.style.id, pictures, browse)
+  } catch {
+    return template
+  }
+}
+
+/**
  * A new document chosen with a style (the gallery's style bar) starts in it, before it is
  * shown, so there is nothing to undo; when the style cannot be applied it opens as
  * designed and says so (docs/spec/editors.md, Style panel and picker).
@@ -298,7 +320,15 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
     if (!context.templates) throw new Error('A template id needs a template library')
     // in the reader's language when the template has a translation for it
     const template = await context.templates.load(context.template, context.lang)
-    return docFromTemplate(await inlineTemplateImages(template))
+    const doc = docFromTemplate(
+      await inlineTemplateImages(await picturesForStyle(context, template)),
+    )
+    // the template's pictures follow the style from now on, ranked with its id as the seed
+    doc.stylePictures = {
+      seed: template.id,
+      ...(template.styles?.length ? { styles: [...template.styles] } : {}),
+    }
+    return doc
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -390,6 +420,7 @@ export async function mountEditor(
   }
   editor.setStyleService(context.styles ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
+  editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // compare later saves with the deck as the store holds it, not as the import made it

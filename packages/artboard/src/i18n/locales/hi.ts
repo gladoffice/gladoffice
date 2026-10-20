@@ -1496,4 +1496,8 @@ export default {
   'The first picture': 'पहली इमेज',
   'The second picture': 'दूसरी इमेज',
   'Start again': 'फिर से शुरू करें',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Also change pictures': 'Also change pictures',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

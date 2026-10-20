@@ -15,6 +15,13 @@ export {
 } from './mount'
 
 // what the template library (packages/templates) builds on
-export type { TemplateLibrary } from './components/config'
+export type {
+  PictureChoice,
+  PictureLibrary,
+  PictureOptions,
+  PictureSlot,
+  PictureSlotText,
+  TemplateLibrary,
+} from './components/config'
 export type { CanvasElement, Page, Template, TemplateMeta } from './types'
 export type { SearchResources } from './search/templateSearch'

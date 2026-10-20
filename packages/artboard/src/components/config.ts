@@ -51,6 +51,70 @@ export interface TemplateLibrary {
    * style's layout (docs/spec/editors.md, Style panel and picker › Gallery style bar)
    */
   loadLayoutFeatures?: (category: string) => Promise<Record<string, LayoutFeatures>>
+  /**
+   * the picture library: pictures ranked for a style (docs/spec/editors.md, Pictures for a
+   * style), loaded on first use; templates keep their pictures without it
+   */
+  pictures?: PictureLibrary
+}
+
+/** Where the text on a picture slot sits. */
+export type PictureSlotText = 'left' | 'right' | 'top' | 'bottom' | 'center'
+
+/** A picture slot of a template or document, for the picture library. */
+export interface PictureSlot {
+  width: number
+  height: number
+  /** the template picture the slot was made with (`ImageElement.pictureOrigin`) */
+  picture?: string
+  /** where the page's text sits on it */
+  text?: PictureSlotText
+  /** it covers at least 80 % of its page */
+  fullBleed?: boolean
+  /** the template's or document's own styles: where its picture's record is found */
+  styles?: string[]
+}
+
+export interface PictureOptions {
+  /** the same seed ranks the same way: the template id */
+  seed: string
+  /** styles like a style, most similar first (the picker's `similar`) */
+  similar?: (id: string) => string[]
+  /** subjects like a subject; by default the picture index's (the subject's group) */
+  similarSubjects?: (id: string) => string[]
+  /** pictures the document shows that are not being chosen again */
+  exclude?: string[]
+}
+
+/** A library picture chosen for a slot. */
+export interface PictureChoice {
+  name: string
+  /** width / height */
+  aspect: number
+  /** where text can sit on it (IMAGES.md, Picture library records) */
+  textSide: string
+  /** it has a thumbnail */
+  thumb: boolean
+  /** every candidate was taken: shown a second time, cropped differently */
+  reused?: boolean
+}
+
+/** The picture library (docs/spec/editors.md, Pictures for a style). */
+export interface PictureLibrary {
+  /** one choice per slot (null keeps the slot's own picture); no picture twice */
+  choose(
+    slots: PictureSlot[],
+    style: string,
+    options: PictureOptions,
+  ): Promise<(PictureChoice | null)[]>
+  /** the best `n` pictures for one slot, best first */
+  candidates(
+    slot: PictureSlot,
+    style: string,
+    options: PictureOptions & { n: number },
+  ): Promise<PictureChoice[]>
+  /** a library picture's URL; with `thumb`, its thumbnail (only for a choice with `thumb`) */
+  url(name: string, options?: { thumb?: boolean }): string
 }
 
 export type TemplateCatalog = Pick<
