@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Templates load as files (docs/spec/architecture.md, Templates). With
 // GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL) they come from the
-// template site, a same-site subdomain: locally the main site runs on 4174 and the
-// template site on 4175, two origins of one site, as gladoffice.com and tmpl0.gladoffice.com
-// are. Without it they come from the main site's own templates/ folder. With
+// template site, a same-site subdomain in production. Locally the main site runs on
+// 4174 and the template site on 4175: different origins on an IP host need CORS because
+// Chromium's CORP same-site check excludes IP hosts. Without it they come from the
+// main site's own templates/ folder. With
 // GLADOFFICE_TEST_IMAGES_URL (a build with GLADOFFICE_IMAGES_URL) the pictures come from
 // the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
-// site; without it from the template files' img/ folder.
+// site in production; without it from the template files' img/ folder.
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -145,6 +146,58 @@ test('style pictures and their thumbnails are served beside the template picture
     if (pictureSite || templateSite)
       expect(response.headers()['access-control-allow-origin'], path).toBe('*')
   }
+})
+
+test('the gallery style picker loads thumbnails, full-size pictures and guide pictures', async ({
+  page,
+}) => {
+  const refusals = watchRefusals(page)
+  const failed: string[] = []
+  page.on('requestfailed', (request) => {
+    if (request.url().startsWith(pictureBase!))
+      failed.push(`${request.url()}: ${request.failure()?.errorText}`)
+  })
+  await page.goto('/')
+  // A direct image request can succeed even when the worker-controlled picker fails.
+  await serviceWorkerInControl(page)
+  await page
+    .getByRole('button', { name: /^See all / })
+    .first()
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  await gallery.getByRole('button', { name: 'Style', exact: true }).click()
+  const picker = gallery.locator('[data-style-picker]')
+  const card = picker.locator('[data-style-card]').first()
+  await expect(card).toBeVisible()
+  const thumbnails = card.locator('img')
+  expect(await thumbnails.count()).toBeGreaterThanOrEqual(2)
+  for (const thumbnail of await thumbnails.all()) {
+    expect(await thumbnail.getAttribute('src')).toContain(`${pictureBase}thumb/`)
+    await expect
+      .poll(() => thumbnail.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  }
+  await card.hover()
+  await card.getByRole('button', { name: 'View larger', exact: true }).first().click()
+  const lightbox = gallery.locator('[data-style-lightbox]')
+  const picture = lightbox.locator('img')
+  await expect(picture).toBeVisible()
+  expect(await picture.getAttribute('src')).toContain(pictureBase)
+  await expect(picture).not.toHaveAttribute('src', /\/thumb\//)
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0)
+  await page.keyboard.press('Escape')
+  await expect(lightbox).toHaveCount(0)
+  await picker.getByRole('button', { name: 'Not sure?', exact: true }).click()
+  const guide = picker.locator('[data-style-round] img')
+  await expect(guide).toHaveCount(2)
+  for (const picture of await guide.all())
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  expect(failed).toEqual([])
+  expect(refusals).toEqual([])
 })
 
 test('gallery previews and opened templates load their pictures from the picture site', async ({
