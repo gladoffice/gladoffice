@@ -6,8 +6,9 @@
   },
   "suits": {
    "temperament": {
-    "intensity": -2,
-    "maturity": -1
+    "intensity": -1,
+    "nature": 1,
+    "luminance": 1
    }
   },
   "values": {
@@ -23,7 +24,8 @@
   },
   "suits": {
    "temperament": {
-    "nature": 1
+    "nature": 1,
+    "maturity": -1
    }
   },
   "values": {
@@ -39,7 +41,9 @@
   },
   "suits": {
    "temperament": {
-    "boldness": 1
+    "boldness": 1,
+    "nature": 1,
+    "intensity": 1
    }
   },
   "values": {
@@ -56,7 +60,8 @@
   "suits": {
    "temperament": {
     "intensity": -2,
-    "maturity": -2
+    "maturity": -1,
+    "luminance": 1
    }
   },
   "values": {
@@ -72,8 +77,9 @@
   },
   "suits": {
    "temperament": {
-    "intensity": -1,
-    "boldness": -1
+    "boldness": -1,
+    "sweetness": -1,
+    "nature": -1
    }
   },
   "values": {
@@ -88,7 +94,11 @@
    "en": "Regular"
   },
   "suits": {
-   "temperament": {}
+   "temperament": {
+    "fidelity": -1,
+    "intensity": -1,
+    "era": 1
+   }
   },
   "values": {
    "library": "phosphor",
@@ -120,8 +130,9 @@
   },
   "suits": {
    "temperament": {
-    "boldness": 1,
-    "intensity": 1
+    "intensity": 1,
+    "luminance": -1,
+    "boldness": 1
    }
   },
   "values": {
@@ -138,7 +149,8 @@
   "suits": {
    "temperament": {
     "sweetness": -1,
-    "maturity": 1
+    "maturity": 1,
+    "era": 1
    }
   },
   "values": {
@@ -156,7 +168,8 @@
   "suits": {
    "temperament": {
     "maturity": 2,
-    "intensity": 1
+    "intensity": 1,
+    "nature": 1
    }
   },
   "values": {
