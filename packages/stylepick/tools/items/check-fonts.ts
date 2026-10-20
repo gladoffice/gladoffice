@@ -43,6 +43,8 @@ export const checkFonts: ValueCheck = (values, err) => {
   if (v.accent) face('accent', v.accent)
   if (v.heading?.family === v.body?.family && v.heading?.weight === v.body?.weight)
     err('heading and body are the same face')
+  for (const script of Object.keys(SCRIPTS) as Script[])
+    if (!v.scripts?.[script]) err(`scripts.${script}: missing`)
   for (const [script, pair] of Object.entries(v.scripts ?? {}) as [
     Script,
     { heading: Face; body: Face },

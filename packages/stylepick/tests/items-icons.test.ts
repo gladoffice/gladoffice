@@ -4,7 +4,7 @@ import * as lucide from 'lucide'
 import { describe, expect, test } from 'vitest'
 import type { ItemOption } from '../src/items/types'
 import { readJson } from '../tools/lib/data'
-import { kebab } from '../tools/items/build-icon-names'
+import { fold } from '../tools/items/build-icon-names'
 import { checkIcons } from '../tools/lib/item-checks'
 
 const names = readJson<{
@@ -12,10 +12,11 @@ const names = readJson<{
   phosphorToLucide: Record<string, string>
 }>('data/items/icon-names.json')
 const phosphor = new Set<string>(icons.map((i) => i.name))
+// keys are Lucide names and aliases folded as the editor looks them up (lower case, no separators)
 const lucideNames = new Set(
   Object.keys(lucide)
     .filter((k) => /^[A-Z]/.test(k) && Array.isArray((lucide as Record<string, unknown>)[k]))
-    .map(kebab),
+    .map(fold),
 )
 
 describe('icon styles', () => {
@@ -29,7 +30,7 @@ describe('icon styles', () => {
 
   test('the reverse map leads back to a Lucide icon that maps to the same Phosphor icon', () => {
     for (const [p, l] of Object.entries(names.phosphorToLucide))
-      expect(names.lucideToPhosphor[l], p).toBe(p)
+      expect(names.lucideToPhosphor[fold(l)], p).toBe(p)
   })
 
   test('common icons are matched', () => {
@@ -38,7 +39,7 @@ describe('icon styles', () => {
       house: 'house',
       mail: 'envelope-simple',
       settings: 'gear',
-      'chevron-right': 'caret-right',
+      chevronright: 'caret-right',
       zap: 'lightning',
     })
   })

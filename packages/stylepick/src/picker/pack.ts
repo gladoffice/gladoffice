@@ -12,6 +12,13 @@ import {
 
 const list = (s: string) => (s ? s.split(',') : [])
 
+/** A temperament value as one digit (value + 2); only whole numbers −2…2 fit. */
+function digit(id: string, v: number): number {
+  if (!Number.isInteger(v) || v < -2 || v > 2)
+    throw new Error(`${id}: temperament ${v} is not a whole number from -2 to 2`)
+  return v + 2
+}
+
 export function packBrowse(d: BrowseData): BrowseFile {
   return {
     lang: d.lang,
@@ -23,7 +30,7 @@ export function packBrowse(d: BrowseData): BrowseFile {
       s.facets.regions.join(','),
       s.facets.uses.join(','),
       s.facets.complexity,
-      AXES.map((a) => s.facets.temperament[a] + 2).join(''),
+      AXES.map((a) => digit(s.id, s.facets.temperament[a])).join(''),
       s.pictures.includes(`${s.id}--person`) ? 1 : 0,
     ]),
     tree: d.tree,

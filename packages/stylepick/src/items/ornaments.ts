@@ -22,8 +22,10 @@ const svg = (w: number, h: number, body: string): OrnamentPiece => ({
 const stroke = (d: string, c = P, w = 2) =>
   `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
 const fill = (d: string, c = P) => `<path d="${d}" fill="${c}"/>`
+/** Coordinates to 0.01: trigonometry differs in the last digits between JavaScript engines. */
+const r2 = (v: number) => Math.round(v * 100) / 100
 const dot = (x: number, y: number, r: number, c = P) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+  `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r}" fill="${c}"/>`
 const repeat = (n: number, f: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => f(i)).join('')
 
@@ -56,7 +58,14 @@ export const GEOMETRIC_SETS: ItemOption<OrnamentValues>[] = [
         30,
         30,
         dot(15, 15, 5) +
-          repeat(6, (i) => dot(15 + 10 * Math.cos(i), 15 + 10 * Math.sin(i), 1.6, A)),
+          repeat(6, (i) =>
+            dot(
+              15 + 10 * Math.cos((i * Math.PI) / 3),
+              15 + 10 * Math.sin((i * Math.PI) / 3),
+              1.6,
+              A,
+            ),
+          ),
       ),
     },
     { intensity: -1 },

@@ -10,7 +10,7 @@ function recolor(roles: Roles, r: PhotoValues['recolor']): ImageRecolor | undefi
   if (!r) return undefined
   if (r.kind === 'duotone-from-palette')
     return { kind: 'duotone', colors: [roles[r.dark], roles[r.light]] }
-  return r
+  return { ...r }
 }
 
 /** Mask, radius, border, shadow and glow always; filters and recolour only with photo colour. */

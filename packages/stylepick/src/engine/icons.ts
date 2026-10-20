@@ -14,14 +14,21 @@ const toLucide: Record<string, string> = ICON_NAMES.phosphorToLucide
  * name already in the target library may change); null when there is no match.
  */
 function nameIn(target: 'lucide' | 'phosphor', from: 'lucide' | 'phosphor', name: string) {
+  // names as the editor stores them: Lucide in any case or with aliases (looked up folded),
+  // Phosphor in kebab case
+  const fold = name.toLowerCase().replace(/[\s_-]+/g, '')
+  const kebab = name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
   const lucide =
     from === 'lucide'
-      ? toPhosphor[name]
-        ? toLucide[toPhosphor[name]!]
+      ? toPhosphor[fold]
+        ? toLucide[toPhosphor[fold]!]
         : undefined
-      : toLucide[name]
+      : toLucide[kebab]
   if (!lucide) return null
-  return target === 'lucide' ? lucide : toPhosphor[lucide]!
+  return target === 'lucide' ? lucide : toPhosphor[lucide.replace(/-/g, '')]!
 }
 
 /** Writes an icon; true when `generated` changed (the editor regenerates it: reicon). */
