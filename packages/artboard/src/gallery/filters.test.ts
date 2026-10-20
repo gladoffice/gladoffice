@@ -92,7 +92,9 @@ describe('the gallery filters', () => {
       // only the styles templates have, most templates first, with their counts
       const cards = [...picker.querySelectorAll<HTMLElement>('[data-style-card]')]
       expect(cards.map((c) => c.dataset.styleCard)).toEqual(['ink-wash', 'woodcut'])
-      expect(picker.textContent).toContain('Ink wash (2)')
+      expect(
+        cards.map((c) => c.querySelector('[data-template-count]')!.textContent!.trim()),
+      ).toEqual(['2', '2'])
       const anyStyle = picker.querySelector<HTMLButtonElement>('[data-as-designed]')!
       expect(anyStyle.textContent).toContain('Any style')
       expect(anyStyle.getAttribute('aria-pressed')).toBe('true')

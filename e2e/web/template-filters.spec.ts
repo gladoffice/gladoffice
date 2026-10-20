@@ -39,14 +39,16 @@ test('the gallery filters by a style and by looks, and Any style and Clear bring
   await expect(anyStyle).toHaveAttribute('aria-pressed', 'true')
   const first = picker.locator('[data-style-card]').first()
   await expect(first).toBeVisible({ timeout: 20_000 })
-  const label = (await first.getByRole('button').first().getAttribute('aria-label'))!
-  const [, name, n] = /^(.*) \((\d+)\)$/.exec(label)!
-  await first.getByRole('button').first().click()
+  const id = (await first.getAttribute('data-style-card'))!
+  const n = (await first.locator('[data-template-count]').textContent())!.trim()
+  const name = (await first.locator('p').first().textContent())!.trim()
+  await first.locator('button[aria-label]').first().click()
   await expect(picker).toHaveCount(0)
   await expect(gallery.getByTestId('template-count')).toHaveText(
     Number(n) === 1 ? '1 template' : `${n} templates`,
   )
-  await expect(gallery.locator('[data-filter-chip="style"]')).toContainText(name!)
+  await expect(gallery.locator('[data-filter-chip="style"]')).toContainText(name)
+  expect(id).toBeTruthy()
   // the cards are the templates as designed: no styled previews
   await expect(gallery.locator('[data-style-preview]')).toHaveCount(0)
 

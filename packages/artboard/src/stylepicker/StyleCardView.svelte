@@ -24,6 +24,7 @@
     favourite,
     current = false,
     tuned,
+    count,
     onPick,
     onFavourite,
     onSimilar,
@@ -44,6 +45,8 @@
     current?: boolean
     /** a tuned favourite: its tuned options, the Tuned badge's tooltip */
     tuned?: string
+    /** its number of templates (the gallery's Style filter) */
+    count?: number
     onPick: (choice: StyleChoice) => void
     onFavourite: () => void
     onSimilar?: (card: StyleCard) => void
@@ -118,6 +121,13 @@
     <p class="min-w-0 flex-1 truncate px-0.5 text-xs font-semibold text-ink-800" title={label}>
       {label}
     </p>
+    {#if count !== undefined}
+      <span
+        class="shrink-0 px-0.5 text-[11px] text-ink-400 tabular-nums"
+        title={t('{count} templates', { count })}
+        data-template-count>{count}</span
+      >
+    {/if}
     {#if tuned}
       <span
         class="shrink-0 rounded bg-brand-50 px-1 py-px text-[10px] font-semibold text-brand-700"

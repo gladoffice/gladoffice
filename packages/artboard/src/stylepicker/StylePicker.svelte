@@ -173,7 +173,7 @@
     key: card.id,
     card,
     choice: { id: card.id, name: card.name },
-    label: filterCounts ? `${card.name} (${filterCounts.get(card.id) ?? 0})` : card.name,
+    label: card.name,
   })
   const entriesOf = (ids: string[]) =>
     ids.flatMap((id) => {
@@ -735,6 +735,7 @@
                           favourite={lists.isFavourite(entry.card.id, entry.choice.items)}
                           current={isCurrent(entry)}
                           tuned={entry.tuned}
+                          count={filterCounts?.get(entry.card.id)}
                           onPick={pick}
                           onFavourite={() =>
                             lists.toggleFavourite(entry.card.id, entry.choice.items)}
