@@ -7,6 +7,23 @@
 export type PromptPurpose = 'template' | 'user' | 'ai'
 export type PromptKind = 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card'
 
+export interface PromptLines {
+  name: string
+  /** a divider's width, px at a 1000 px wide page */
+  px: number
+  compound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
+  dash?: 'dashed' | 'dotted' | 'dash-dot'
+}
+
+export interface PromptShapes {
+  name: string
+  /** corner radius as a fraction of the short side, or a picture mask */
+  corners: number | 'mask'
+  shadow: boolean
+  glow: boolean
+  outlined: boolean
+}
+
 export interface PromptLayout {
   id: string
   name: string
@@ -30,10 +47,10 @@ export interface StylePromptData {
   only: boolean
   palette: Record<'light' | 'dark', Record<string, string>>
   fonts: { heading: string; body: string; accent?: string; cjk: string }
-  lines: string
-  shapes: string
+  lines: PromptLines
+  shapes: PromptShapes
   photos: string
-  icons: string
+  icons: { name: string; library: 'Lucide' | 'Phosphor'; weight: string }
   density: string
   /** two to four layouts to vary between, the style's favourite first */
   layouts: PromptLayout[]
@@ -65,6 +82,8 @@ export interface PromptStrings {
   photos: string
   icons: string
   density: string
+  lineDetail: (l: PromptLines) => string
+  shapeDetail: (s: PromptShapes) => string
   vary: string
   plan: Record<PromptKind, (layouts: string[]) => string>
   subject: string
@@ -117,10 +136,10 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   )
   section(
     s.detail,
-    `- ${s.lines}: ${d.lines}`,
-    `- ${s.shapes}: ${d.shapes}`,
+    `- ${s.lines}: ${d.lines.name} (${s.lineDetail(d.lines)})`,
+    `- ${s.shapes}: ${d.shapes.name} (${s.shapeDetail(d.shapes)})`,
     `- ${s.photos}: ${d.photos}`,
-    full && `- ${s.icons}: ${d.icons}`,
+    full && `- ${s.icons}: ${d.icons.name} (${d.icons.library}, ${d.icons.weight})`,
   )
   const names = d.layouts.map((l) => l.name)
   section(

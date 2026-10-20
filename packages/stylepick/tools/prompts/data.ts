@@ -97,27 +97,8 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
 
   const line = pick<LineValues>('lines')
   const L = line.values
-  const lineBits = [
-    L.strokeCompound &&
-      { dbl: 'double', thickThin: 'thick-thin', thinThick: 'thin-thick', tri: 'triple' }[
-        L.strokeCompound
-      ],
-    L.strokeStyle !== 'solid' && L.strokeStyle,
-    L.strokeKind && `drawn as ${L.strokeKind}`,
-    `${L.width.divider} px rules`,
-  ].filter(Boolean)
   const shape = pick<ShapeValues>('shapes')
   const S = shape.values
-  const shapeBits = [
-    S.mask !== 'none' && S.mask !== 'rounded-rect'
-      ? `${S.mask} picture masks`
-      : S.radius === 0
-        ? 'square corners'
-        : `corners rounded ${Math.round(S.radius * 100)} % of the short side`,
-    S.shadow && 'soft shadow',
-    S.glow && 'glow',
-    S.outline && 'outlined cards',
-  ].filter(Boolean)
   const icon = pick<IconValues>('icons')
 
   const own = options('style-colours').get(`from-style:${id}`)!.values as ColourValues
@@ -154,10 +135,25 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
       ...(fonts.accent ? { accent: face(fonts.accent) } : {}),
       cjk,
     },
-    lines: `${nameOf(line)} (${lineBits.join(', ')})`,
-    shapes: `${nameOf(shape)} (${shapeBits.join(', ')})`,
+    lines: {
+      name: nameOf(line),
+      px: L.width.divider,
+      ...(L.strokeCompound ? { compound: L.strokeCompound } : {}),
+      ...(L.strokeStyle !== 'solid' ? { dash: L.strokeStyle } : {}),
+    },
+    shapes: {
+      name: nameOf(shape),
+      corners: S.mask !== 'none' && S.mask !== 'rounded-rect' ? 'mask' : S.radius,
+      shadow: !!S.shadow,
+      glow: !!S.glow,
+      outlined: !!S.outline,
+    },
     photos: nameOf(pick('photos')),
-    icons: `${nameOf(icon)} (${icon.values.library === 'lucide' ? 'Lucide' : 'Phosphor'}, ${icon.values.weight})`,
+    icons: {
+      name: nameOf(icon),
+      library: icon.values.library === 'lucide' ? 'Lucide' : 'Phosphor',
+      weight: icon.values.weight,
+    },
     density: `${density.name}. ${density.summary}`,
     layouts,
   }

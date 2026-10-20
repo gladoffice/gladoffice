@@ -50,6 +50,30 @@ export const PROMPT_EN: PromptStrings = {
   photos: 'Photo treatment',
   icons: 'Icons',
   density: 'Density',
+  lineDetail: (l) =>
+    [
+      l.compound &&
+        { dbl: 'double', thickThin: 'thick and thin', thinThick: 'thin and thick', tri: 'triple' }[
+          l.compound
+        ],
+      l.dash,
+      `${l.px} px rules`,
+    ]
+      .filter(Boolean)
+      .join(', '),
+  shapeDetail: (s) =>
+    [
+      s.corners === 'mask'
+        ? 'pictures in this shape'
+        : s.corners === 0
+          ? 'square corners'
+          : `corners rounded ${Math.round(s.corners * 100)} % of the short side`,
+      s.shadow && 'soft shadow',
+      s.glow && 'glow',
+      s.outlined && 'outlined cards',
+    ]
+      .filter(Boolean)
+      .join(', '),
   vary: 'Layouts to vary between:',
   plan: {
     deck: (l) =>
