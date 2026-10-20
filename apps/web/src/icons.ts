@@ -69,7 +69,7 @@ const tileGlyphs: Record<EditorKind | 'web', string> = {
   pdf: '<path transform="translate(3.5 8.67) scale(0.0095)" fill="currentColor" d="M277 450H171V702H0V0H277Q361 0 419 29Q477 58 506 109Q535 160 535 226Q535 287 507 337.5Q479 388 421 419Q363 450 277 450ZM361 226Q361 184 337 161Q313 138 264 138H171V314H264Q313 314 337 291Q361 268 361 226ZM1245 351Q1245 454 1199.5 534Q1154 614 1070.5 658Q987 702 877 702H614V0H877Q988 0 1071 44Q1154 88 1199.5 167.5Q1245 247 1245 351ZM1071 351Q1071 254 1017 200Q963 146 866 146H785V554H866Q963 554 1017 501Q1071 448 1071 351ZM1788 0V137H1502V285H1716V418H1502V702H1331V0Z"/>',
 }
 
-// Design's tile is amber with a white palette (grey outline) and four colour dots, one in Design's own
+// Design's tile is amber with a white palette (no outline) and four colour dots, one in Design's own
 // amber (owner decision, 2026-10-20); the colours are tokens (styles.css, .design-tile-*).
 const designTile = (className: string) =>
   `<svg class="icon file-tile design design-tile ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="design-tile-bg" width="24" height="24" rx="4.8"/><g transform="translate(3.6 3.6) scale(0.7)"><path class="design-tile-line" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle class="design-tile-dot-1" cx="13.5" cy="6.5" r="1.7"/><circle class="design-tile-dot-2" cx="8.5" cy="7.5" r="1.7"/><circle class="design-tile-dot-3" cx="6.5" cy="12.5" r="1.7"/><circle class="design-tile-dot-4" cx="17.5" cy="10.5" r="1.7"/></g></svg>`
