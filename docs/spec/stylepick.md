@@ -298,7 +298,7 @@ and the artboard and templates side (fields, renderer, exports, keeping content,
 annotation, picker UI).
 
 **Package direction.** `@gladoffice/stylepick` imports `@gladoffice/artboard` for types
-and pure, DOM-free modules (§5.8); artboard never imports stylepick. `apps/web` passes a lazily loaded `stylepick`
+and pure, DOM-free modules, only via `@gladoffice/artboard/model` (§5.8); artboard never imports stylepick. `apps/web` passes a lazily loaded `stylepick`
 service through `EditorContext`, as it passes the template library, so neither the initial
 JavaScript nor the gallery index grows.
 
@@ -383,9 +383,9 @@ and in artboard for imports.
 
 Code in `packages/stylepick/src/engine/` (`roles.ts`, `resolve.ts`, `apply.ts`, `data.ts`), exported from a
 second entry point `@gladoffice/stylepick/engine` that `apps/web` imports lazily. It imports artboard types and
-pure, DOM-free artboard modules (constants such as `NEUTRAL_FILTERS`, `LOOK_KEYS`, `LUCIDE_STROKE`,
-`DRAWN_FOOTPRINT`, and the text-copy helper of `keep/`); artboard never imports stylepick (this replaces
-§5.7's "types only"). No DOM, `Math.random`, `Date`, `uid()`.
+pure, DOM-free artboard modules only via `@gladoffice/artboard/model`, never by deep path (constants
+such as `NEUTRAL_FILTERS`, `LOOK_KEYS`, `LUCIDE_STROKE`, `DRAWN_FOOTPRINT`, and the text-copy helper of
+`keep/`, all exported there); artboard never imports stylepick (this replaces §5.7's "types only"). No DOM, `Math.random`, `Date`, `uid()`.
 
 #### 5.8.1 Style roles
 
@@ -613,8 +613,9 @@ catalogue entry and initial bundle do not grow) and builds id maps on first use.
   and boxes never change (5.8.6); texture has a fixed id and index (5.8.7); light/dark rule 1
   (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
   button weights never written; icon names through canonical pairs.
-- Not covered: `shapes.radius` absent (Open questions); photoColour switched between applications;
-  text shrunk on `refit` (fit must work from nominal sizes and clear `fontScale` when text fits).
+- Not covered: photoColour switched between applications.
+- Integration (coordinator): text shrunk on `refit` must not break the round trip, so fit works from
+  nominal sizes and clears `fontScale` when text fits; that is the editor integration plan's.
 
 #### 5.8.13 Tests (`packages/stylepick/tests/engine-*.test.ts`)
 
@@ -625,12 +626,16 @@ Arabic, Latin pairs; runs by presence; `'runs'`, `'color'` skipped; picture and 
 deco (ground with gradient and scrim alpha, accent, card radius/adj/shadow/outline, line and bar
 dividers, border, ornament-line, connector, decoration groups) · frames (mask classes, imageBorder,
 photo fields only with photoColour, duotone order) · ornaments (shape and SVG pieces, box kept, edge
-tiling, corner flips, blank and reappearing, custom) · texture (above ground, replaces, `none`,
-fixed id, custom) · motion (parts, order, stagger, emphasis, `none`, custom kept and ranked,
+tiling, corner flips, blank and reappearing, custom; every piece ≤ 32 KB after encoding, enforced
+in `tools/lib/item-checks.ts`) · texture (above ground, replaces, `none`, fixed id, custom; two pages
+from a duplicated page share no element id after restyle) · motion (parts, order, stagger, emphasis, `none`, custom kept and ranked,
 transition mark) · icons and charts (library, weight, canonical and unmatched names, `reicon`;
 series and pie colours, `gridColor`) · apply (input unchanged, byte-identical twice, `doc.style`,
 deck theme slots and fonts, `pages`, ten seeded styles then B deep-equals B directly on
-`utils/fixtures` documents and five templates per document kind).
+`utils/fixtures` documents, `propagateMasters`' fixtures and five templates per document kind).
+Tests outside stylepick, on this branch (tests only): PPTX export of an image whose `src` is an SVG
+data URL (PNG fallback plus `svgBlip`, the generated-icon path), and edge `<pattern>` tiling
+rendering the same in the canvas, the SVG export and the rasteriser.
 
 #### 5.8.14 Settled calls (2026-10-20)
 
@@ -643,9 +648,11 @@ deck theme slots and fonts, `pages`, ten seeded styles then B deep-equals B dire
 - Han text is `zh-Hans` until documents carry a language; tables keep a coloured built-in
   `look.style`; connectors take `muted` when the lines role is `line`; eyebrow uses the body font in
   primary; price is a label.
-- Artboard side (requested, no new fields): `LOOK_KEYS` gains `generated`, `chart`, `rows`, `adjust`;
-  page `custom` may record `background`. The ornament validator and review sheet check that corners
-  face top-left before step 4. `DecoKind` gains `drawing` (5.8.5).
+- Artboard side (agreed, no new fields): `LOOK_KEYS` gains `generated`, `chart`, `rows`, `adjust`;
+  page `custom` may record `background`; `DecoKind` gains `drawing` (5.8.5). A hand edit of an icon
+  (colour, weight) marks `generated` as custom, so later styles leave that icon alone entirely.
+- Stylepick side: the ornament validator (`tools/lib/item-checks.ts`) and review sheet check that
+  corners face top-left before step 4.
 
 ## 6. Picture library
 
