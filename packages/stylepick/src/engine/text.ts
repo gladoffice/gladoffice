@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+/** Text and table write maps (docs/spec/stylepick.md 5.8.4). */
+import type {
+  CanvasElement,
+  Page,
+  TableElement,
+  TextElement,
+  TextParagraph,
+} from '@gladoffice/artboard/model'
+import type { ColourRole, Face, Script } from '../items/types'
+import type { ResolvedStyle } from './resolve'
+import type { RoleRule } from './roles'
+import { backdropOf, onAccent, paint, parseColour, alphaHex, type Roles } from './scheme'
+
+export interface WriteCtx {
+  roles: Roles
+  style: ResolvedStyle
+  page: Page
+  /** the user set this property by hand (`custom`) */
+  skip: (el: CanvasElement, prop: string) => boolean
+}
+
+const SCRIPT_LETTERS: [Script | 'latin' | 'cjk', RegExp][] = [
+  ['ko', /\p{Script=Hangul}/gu],
+  ['cjk', /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu],
+  ['arabic', /\p{Script=Arabic}/gu],
+  ['hebrew', /\p{Script=Hebrew}/gu],
+  ['devanagari', /\p{Script=Devanagari}/gu],
+  ['thai', /\p{Script=Thai}/gu],
+  ['cyrillic', /\p{Script=Cyrillic}/gu],
+  ['greek', /\p{Script=Greek}/gu],
+  ['latin', /\p{Script=Latin}/gu],
+]
+
+/** The dominant script by letter count; Latin, none or a tie → Latin; Han with any kana → ja. */
+export function scriptOf(text: string): Script | 'latin' {
+  let best: string = 'latin'
+  let most = 0
+  let tie = false
+  for (const [script, re] of SCRIPT_LETTERS) {
+    const n = text.match(re)?.length ?? 0
+    if (n > most) [best, most, tie] = [script, n, false]
+    else if (n === most && n > 0) tie = true
+  }
+  if (tie || most === 0) return 'latin'
+  if (best === 'cjk')
+    return /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text) ? 'ja' : 'zh-Hans'
+  return best as Script | 'latin'
+}
+
+/** The face of a slot for a script; `accent` has no script variants (the script's heading). */
+function faceOf(
+  style: ResolvedStyle,
+  slot: 'heading' | 'body' | 'accent',
+  script: Script | 'latin',
+) {
+  const fonts = style.values.fonts
+  if (slot === 'accent') {
+    if (script === 'latin' && fonts.accent) return { face: fonts.accent, weighted: true }
+    return { face: faceOf(style, 'heading', script).face, weighted: false }
+  }
+  return { face: script === 'latin' ? fonts[slot] : fonts.scripts[script][slot], weighted: true }
+}
+
+/** A run's own font: the accent face, else the base family. */
+const runFamily = (style: ResolvedStyle, base: string) => style.values.fonts.accent?.family ?? base
+
+/** The colour a role writes over `replaced`, as a hex with the old alpha when below 1. */
+function colourOver(hex: string, replaced: string | undefined): string {
+  const alpha = replaced ? (parseColour(replaced)?.alpha ?? 1) : 1
+  return alpha < 1 ? hex + alphaHex(alpha) : hex
+}
+
+/** Rewrite the overrides runs already carry: colour and font, never added or dropped. */
+function writeRuns(
+  paragraphs: TextParagraph[] | undefined,
+  colour: ((old: string) => string) | null,
+  family: string,
+): boolean {
+  let changed = false
+  for (const p of paragraphs ?? [])
+    for (const run of p.runs) {
+      if (run.color !== undefined && colour) run.color = colour(run.color)
+      if (run.fontFamily !== undefined) {
+        changed ||= run.fontFamily !== family
+        run.fontFamily = family
+      }
+    }
+  return changed
+}
+
+/** Writes a text by its rule; true when a family or the weight changed (refit). */
+export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boolean {
+  const { roles, style, skip } = ctx
+  const { face, weighted } = faceOf(style, rule.font ?? 'body', scriptOf(el.text))
+  let changed = false
+  if (!skip(el, 'fontFamily')) {
+    changed ||= el.fontFamily !== face.family
+    el.fontFamily = face.family
+  }
+  if (weighted && rule.weight === 'item' && !skip(el, 'fontWeight')) {
+    changed ||= el.fontWeight !== face.weight
+    el.fontWeight = face.weight
+  }
+  const backdrop = backdropOf(el, ctx.page)
+  let base: ColourRole | 'on-accent' | null = null
+  if (backdrop === 'accent') base = 'on-accent'
+  else if (backdrop === null)
+    base = rule.colour === 'on-accent' ? 'primary' : (rule.colour ?? 'text')
+  if (base) {
+    const hex = base === 'on-accent' ? onAccent(roles) : roles[base]
+    if (!skip(el, 'color')) el.color = colourOver(hex, el.color)
+    if (el.bulletColor !== undefined && !skip(el, 'bulletColor'))
+      el.bulletColor = paint(roles, 'primary', el.bulletColor)
+  }
+  if (!skip(el, 'runs')) {
+    // a coloured run stands out from its base: primary, or accent on a primary base; on an
+    // accent it stays readable in the base's on-accent colour
+    const runHex =
+      base === null
+        ? null
+        : base === 'on-accent'
+          ? onAccent(roles)
+          : roles[base === 'primary' ? 'accent' : 'primary']
+    const colour = runHex ? (old: string) => colourOver(runHex, old) : null
+    changed = writeRuns(el.paragraphs, colour, runFamily(style, face.family)) || changed
+  }
+  return changed
+}
+
+/** A role-less shadow or outline copy takes its original's faces; its colours stay. */
+export function writeCopy(copy: TextElement, original: TextElement, ctx: WriteCtx): boolean {
+  let changed = false
+  if (!ctx.skip(copy, 'fontFamily')) {
+    changed ||= copy.fontFamily !== original.fontFamily
+    copy.fontFamily = original.fontFamily
+  }
+  if (!ctx.skip(copy, 'fontWeight')) {
+    changed ||= copy.fontWeight !== original.fontWeight
+    copy.fontWeight = original.fontWeight
+  }
+  if (!ctx.skip(copy, 'runs'))
+    changed = writeRuns(copy.paragraphs, null, runFamily(ctx.style, copy.fontFamily)) || changed
+  return changed
+}
+
+/** Body face, text colour, line borders, surface cells; looks and region toggles untouched. */
+export function writeTable(el: TableElement, ctx: WriteCtx): boolean {
+  const { roles, style, skip } = ctx
+  const cells = el.rows.flatMap((r) => r.cells)
+  const { face } = faceOf(style, 'body', scriptOf(cells.map((c) => c.text).join('\n')))
+  let changed = false
+  if (!skip(el, 'fontFamily')) {
+    changed = el.fontFamily !== face.family
+    el.fontFamily = face.family
+  }
+  const backdrop = backdropOf(el, ctx.page)
+  if (backdrop === 'picture') return changed
+  const text = backdrop === 'accent' ? onAccent(roles) : roles.text
+  if (!skip(el, 'color')) el.color = colourOver(text, el.color)
+  if (!skip(el, 'borderColor')) el.borderColor = paint(roles, 'line', el.borderColor)
+  if (skip(el, 'rows')) return changed
+  const runHex = backdrop === 'accent' ? text : roles.primary
+  for (const cell of cells) {
+    if (cell.fill !== undefined) cell.fill = paint(roles, 'surface', cell.fill)
+    for (const b of Object.values(cell.borders ?? {}))
+      if (b) b.color = paint(roles, 'line', b.color)
+    changed =
+      writeRuns(cell.paragraphs, (old) => colourOver(runHex, old), runFamily(style, face.family)) ||
+      changed
+  }
+  return changed
+}
