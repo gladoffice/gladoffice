@@ -87,6 +87,7 @@ import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
 import { recolorXml } from './recolor'
+import { addSvgBlip } from './svg-blip'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -1018,6 +1019,8 @@ async function picture(
       /<a:blip\b([^>]*?)\/>/,
       `<a:blip$1>${effect}</a:blip>`,
     )
+  // an SVG's PNG is the fallback; PowerPoint 2016 and later draw the SVG itself
+  addSvgBlip(opened, slide, added, el.src)
   return true
 }
 
