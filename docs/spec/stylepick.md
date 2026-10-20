@@ -150,7 +150,7 @@ width: { divider, border, ornamentLine, connector }, caps }`, written to lines a
 { width, role } }`; `radius` as a fraction of the shorter side (written as `adjust.adj`
   on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`,
   `shadow` a `Shadow`. Starts from the nine byeskills shapes.
-- **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'centre' | 'mixed';
+- **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
 whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. It never
   moves elements: it ranks templates against per-template layout features (density,
   alignment, whitespace, grid regularity, picture area), which the template build computes
@@ -323,26 +323,27 @@ style?: { id: string; items: Record<StyleItem, string>; version: number; photoCo
   and is never stored. Yarn reads its twist from `grain` and `wobble`; `taper` serves
   brush, woodcut and crayon; `segment` is the stitch length relative to the width
   (0 = continuous).
-- Addendum for step 2 (to be agreed before step 3 builds on it): `GeneratedIcon` gains
-  `library?: 'lucide' | 'phosphor'`, `weight?: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'`
-  and `accent?: string` (duotone second colour); `ChartData` gains `lineWidth?`, `barRadius?`,
-  `gridColor?`, `fontSize?` and `marker?`; the template build writes per-template layout
-  features (density, alignment, whitespace, grid regularity, picture area) next to the
-  catalogue index, read by the layout item.
-- `custom` holds real property keys: fills and outlines, colours, `opacity`, fonts and text
-  formatting (`runs` for runs), `radius`, `mask`, shadows and effects, `animation` and
-  `animations`, `filters`, `recolor`. `applyStyle` skips every listed key. Table cell styling
-  (`rows`), chart styling (`chart`) and icon recolouring (`generated`) are not tracked yet and
-  count as never custom.
-- `Page.custom?: string[]`, for now only `'transition'`: the motion item never overwrites a
-  page transition set by hand or imported.
-- PPTX import marks animations, filters and recolour and slide transitions as custom (they
-  were set by hand in PowerPoint), so restyling and keeping content keep them; imported
-  colours and fonts are not marked, so an imported deck still restyles.
-- The shared validator (`validate-rules.mjs`) also checks user documents: `deco` together
-  with `role`, a malformed `style` (it needs `id`, all eleven items and `version`) and
-  `strokeParams` outside 0–1 are rejected; `applyStyle` output must pass it. `custom` is
-  rejected only in templates.
+- Addendum for step 2 (agreed 2026-10-20):
+  - `GeneratedIcon` gains `library?: 'lucide' | 'phosphor'` (absent = Lucide), `weight?:
+'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'`, `accent?: string` and
+    `viewBox?: string` (absent = `'0 0 24 24'`); `strokeWidth` applies to Lucide only. The
+    main colour is `currentColor`; the duotone layer is marked `data-accent` and is filled
+    with `accent`, or with `color` at 0.2 opacity when `accent` is absent. Phosphor loads as a
+    lazy chunk per weight, never in the initial JavaScript; its MIT notice goes to NOTICE.
+    A Lucide ↔ Phosphor name map lives in stylepick; an icon without a match keeps its
+    current icon.
+  - `ChartData` gains `lineWidth?` (px; line, scatter and radar series), `barRadius?`
+    (fraction of bar width; dropped in PPTX), `gridColor?` (only with `gridlines`),
+    `fontSize?` (px at the chart's own size, before any scaling) and `marker?: 'none' |
+'circle' | 'square' | 'diamond'` (line, scatter, radar). PPTX: `lineWidth` → `a:ln w`,
+    `marker` → `c:marker`, `gridColor` → the major gridlines' `spPr`, `fontSize` → `txPr`.
+  - Layout features per template, computed by build-index and written as one lazily
+    loaded JSON per category next to the catalogue (outside the index budget):
+    `{ density, textDensity, align: 'left' | 'center' | 'mixed', whitespace, grid,
+pictureShare }`, the area-weighted mean over the template's pages (websites over each
+    page's full height, decks over all slides). `density` is elements per 1,000 × 1,000 px
+    of page area and `textDensity` text characters per the same area; `whitespace`, `grid`
+    (regularity) and `pictureShare` are 0–1. Exact formulas in template-semantics.md.
 
 **Stylepick API** (pure, no DOM):
 
@@ -353,12 +354,14 @@ applyStyle(
   doc: ArtboardDocument,
   style: ResolvedStyle,
   options?: { photoColour?: boolean; pages?: number[] },
-): { doc: ArtboardDocument; refit: string[] }
+): { doc: ArtboardDocument; refit: string[]; reicon: string[] }
 ```
 
 `applyStyle` never mutates its input, skips properties in `custom`, writes `doc.style`
-and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed. The
-editor runs `keep/fit.ts` on them and commits everything as one undo step.
+and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed and
+`reicon` icon elements whose library or weight changed. The editor runs `keep/fit.ts` on
+`refit`, regenerates the markup of `reicon` after loading the icon set, and commits
+everything as one undo step. stylepick carries no icon SVG data.
 `inferDeco` (with `ornamentKind`) lives on the templates side (`packages/templates/tools`)
 and in artboard for imports.
 
