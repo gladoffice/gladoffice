@@ -21883,5 +21883,1301 @@
     "line": "#53436E"
    }
   }
+ },
+ {
+  "id": "vivid-bright-red",
+  "name": {
+   "en": "Vivid red",
+   "zh": "鲜红",
+   "fr": "Rouge vif",
+   "de": "Leuchtendes Rot",
+   "es": "Rojo vivo",
+   "ja": "ビビッドレッド",
+   "ko": "선명한 빨강",
+   "pt": "Vermelho vivo",
+   "it": "Rosso vivace",
+   "ru": "Яркий красный",
+   "ar": "أحمر زاهٍ",
+   "hi": "चटख लाल",
+   "id": "Merah cerah",
+   "vi": "Đỏ rực",
+   "th": "แดงสด",
+   "nl": "Fel rood",
+   "pl": "Żywa czerwień",
+   "cs": "Zářivě červená",
+   "ms": "Merah terang",
+   "he": "אדום עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#FC8D85",
+    "surface": "#F5B0AA",
+    "text": "#22100F",
+    "muted": "#663735",
+    "primary": "#176067",
+    "accent": "#176722",
+    "accent2": "#0C27EB",
+    "line": "#C06A64"
+   },
+   "dark": {
+    "ground": "#691214",
+    "surface": "#752D2A",
+    "text": "#FDF2F1",
+    "muted": "#CCA29F",
+    "primary": "#40DBEB",
+    "accent": "#40E957",
+    "accent2": "#ABC4F9",
+    "line": "#904C47"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-red",
+  "name": {
+   "en": "Deep red",
+   "zh": "浓红",
+   "fr": "Rouge soutenu",
+   "de": "Sattes Rot",
+   "es": "Rojo intenso",
+   "ja": "ディープレッド",
+   "ko": "짙은 빨강",
+   "pt": "Vermelho intenso",
+   "it": "Rosso intenso",
+   "ru": "Насыщенный красный",
+   "ar": "أحمر داكن",
+   "hi": "गहरा लाल",
+   "id": "Merah pekat",
+   "vi": "Đỏ đậm",
+   "th": "แดงเข้ม",
+   "nl": "Diep rood",
+   "pl": "Głęboka czerwień",
+   "cs": "Sytě červená",
+   "ms": "Merah pekat",
+   "he": "אדום עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#E62B34",
+    "surface": "#D76F68",
+    "text": "#130404",
+    "muted": "#541216",
+    "primary": "#00353A",
+    "accent": "#003307",
+    "accent2": "#1A2B56",
+    "line": "#AB2227"
+   },
+   "dark": {
+    "ground": "#691214",
+    "surface": "#752D2A",
+    "text": "#FDF2F1",
+    "muted": "#CCA29F",
+    "primary": "#40DBEB",
+    "accent": "#40E957",
+    "accent2": "#ABC4F9",
+    "line": "#904C47"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-orange",
+  "name": {
+   "en": "Vivid orange",
+   "zh": "亮橙",
+   "fr": "Orange vif",
+   "de": "Leuchtendes Orange",
+   "es": "Naranja vivo",
+   "ja": "ビビッドオレンジ",
+   "ko": "선명한 주황",
+   "pt": "Laranja vivo",
+   "it": "Arancione vivace",
+   "ru": "Яркий оранжевый",
+   "ar": "برتقالي زاهٍ",
+   "hi": "चटख नारंगी",
+   "id": "Oranye cerah",
+   "vi": "Cam rực",
+   "th": "ส้มสด",
+   "nl": "Fel oranje",
+   "pl": "Żywy pomarańcz",
+   "cs": "Zářivě oranžová",
+   "ms": "Jingga terang",
+   "he": "כתום עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#FCA262",
+    "surface": "#F8C09C",
+    "text": "#211208",
+    "muted": "#653F25",
+    "primary": "#165C7E",
+    "accent": "#176353",
+    "accent2": "#641FC0",
+    "line": "#BF7A49"
+   },
+   "dark": {
+    "ground": "#552C09",
+    "surface": "#623E24",
+    "text": "#FCF3EE",
+    "muted": "#C0A89B",
+    "primary": "#84CEF9",
+    "accent": "#41E1BF",
+    "accent2": "#C8B9F9",
+    "line": "#7D5A41"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-orange",
+  "name": {
+   "en": "Deep orange",
+   "zh": "浓橙",
+   "fr": "Orange soutenu",
+   "de": "Sattes Orange",
+   "es": "Naranja intenso",
+   "ja": "ディープオレンジ",
+   "ko": "짙은 주황",
+   "pt": "Laranja intenso",
+   "it": "Arancione intenso",
+   "ru": "Насыщенный оранжевый",
+   "ar": "برتقالي داكن",
+   "hi": "गहरा नारंगी",
+   "id": "Oranye pekat",
+   "vi": "Cam đậm",
+   "th": "ส้มเข้ม",
+   "nl": "Diep oranje",
+   "pl": "Głęboki pomarańcz",
+   "cs": "Sytě oranžová",
+   "ms": "Jingga pekat",
+   "he": "כתום עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#BE6515",
+    "surface": "#BB845F",
+    "text": "#1C0E05",
+    "muted": "#4F2A0C",
+    "primary": "#003750",
+    "accent": "#00372C",
+    "accent2": "#37275B",
+    "line": "#914D13"
+   },
+   "dark": {
+    "ground": "#552C09",
+    "surface": "#623E24",
+    "text": "#FCF3EE",
+    "muted": "#C0A89B",
+    "primary": "#84CEF9",
+    "accent": "#41E1BF",
+    "accent2": "#C8B9F9",
+    "line": "#7D5A41"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-amber",
+  "name": {
+   "en": "Vivid amber",
+   "zh": "亮琥珀色",
+   "fr": "Ambre vif",
+   "de": "Leuchtendes Bernsteingelb",
+   "es": "Ámbar vivo",
+   "ja": "ビビッドアンバー",
+   "ko": "선명한 호박색",
+   "pt": "Âmbar vivo",
+   "it": "Ambra vivace",
+   "ru": "Яркий янтарный",
+   "ar": "كهرماني زاهٍ",
+   "hi": "चटख ऐंबर",
+   "id": "Ambar cerah",
+   "vi": "Hổ phách rực",
+   "th": "เหลืองอำพันสด",
+   "nl": "Fel ambergeel",
+   "pl": "Żywy bursztynowy",
+   "cs": "Zářivě jantarová",
+   "ms": "Ambar terang",
+   "he": "ענבר עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#FDC35A",
+    "surface": "#FEDCA3",
+    "text": "#1D1406",
+    "muted": "#634A20",
+    "primary": "#124EAF",
+    "accent": "#176164",
+    "accent2": "#811B96",
+    "line": "#BE9243"
+   },
+   "dark": {
+    "ground": "#493409",
+    "surface": "#574424",
+    "text": "#F9F4EC",
+    "muted": "#B8AC99",
+    "primary": "#A6C6F9",
+    "accent": "#40DCE4",
+    "accent2": "#EAA7F9",
+    "line": "#726041"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-amber",
+  "name": {
+   "en": "Deep amber",
+   "zh": "浓琥珀色",
+   "fr": "Ambre soutenu",
+   "de": "Sattes Bernsteingelb",
+   "es": "Ámbar intenso",
+   "ja": "ディープアンバー",
+   "ko": "짙은 호박색",
+   "pt": "Âmbar intenso",
+   "it": "Ambra intenso",
+   "ru": "Насыщенный янтарный",
+   "ar": "كهرماني داكن",
+   "hi": "गहरा ऐंबर",
+   "id": "Ambar pekat",
+   "vi": "Hổ phách đậm",
+   "th": "เหลืองอำพันเข้ม",
+   "nl": "Diep ambergeel",
+   "pl": "Głęboki bursztynowy",
+   "cs": "Sytě jantarová",
+   "ms": "Ambar pekat",
+   "he": "ענבר עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#BF8B1B",
+    "surface": "#C2A36E",
+    "text": "#1D1406",
+    "muted": "#513910",
+    "primary": "#0242A2",
+    "accent": "#005053",
+    "accent2": "#750489",
+    "line": "#926A17"
+   },
+   "dark": {
+    "ground": "#493409",
+    "surface": "#574424",
+    "text": "#F9F4EC",
+    "muted": "#B8AC99",
+    "primary": "#A6C6F9",
+    "accent": "#40DCE4",
+    "accent2": "#EAA7F9",
+    "line": "#726041"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-yellow",
+  "name": {
+   "en": "Vivid yellow",
+   "zh": "明黄",
+   "fr": "Jaune vif",
+   "de": "Leuchtendes Gelb",
+   "es": "Amarillo vivo",
+   "ja": "ビビッドイエロー",
+   "ko": "선명한 노랑",
+   "pt": "Amarelo vivo",
+   "it": "Giallo vivace",
+   "ru": "Яркий жёлтый",
+   "ar": "أصفر زاهٍ",
+   "hi": "चटख पीला",
+   "id": "Kuning cerah",
+   "vi": "Vàng rực",
+   "th": "เหลืองสด",
+   "nl": "Fel geel",
+   "pl": "Żywa żółć",
+   "cs": "Zářivě žlutá",
+   "ms": "Kuning terang",
+   "he": "צהוב עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#F1E32D",
+    "surface": "#FCF79F",
+    "text": "#181706",
+    "muted": "#5A5616",
+    "primary": "#5421CF",
+    "accent": "#175E75",
+    "accent2": "#91196B",
+    "line": "#B4AA25"
+   },
+   "dark": {
+    "ground": "#3D390A",
+    "surface": "#4C4925",
+    "text": "#F6F6ED",
+    "muted": "#B0AF9A",
+    "primary": "#BEBDF9",
+    "accent": "#6DD3F9",
+    "accent2": "#FAA6D5",
+    "line": "#676442"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-yellow",
+  "name": {
+   "en": "Deep yellow",
+   "zh": "浓黄",
+   "fr": "Jaune soutenu",
+   "de": "Sattes Gelb",
+   "es": "Amarillo intenso",
+   "ja": "ディープイエロー",
+   "ko": "짙은 노랑",
+   "pt": "Amarelo intenso",
+   "it": "Giallo intenso",
+   "ru": "Насыщенный жёлтый",
+   "ar": "أصفر داكن",
+   "hi": "गहरा पीला",
+   "id": "Kuning pekat",
+   "vi": "Vàng đậm",
+   "th": "เหลืองเข้ม",
+   "nl": "Diep geel",
+   "pl": "Głęboka żółć",
+   "cs": "Sytě žlutá",
+   "ms": "Kuning pekat",
+   "he": "צהוב עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#9C9319",
+    "surface": "#A8A56A",
+    "text": "#181706",
+    "muted": "#413F0F",
+    "primary": "#4B04C1",
+    "accent": "#00475B",
+    "accent2": "#84035F",
+    "line": "#787116"
+   },
+   "dark": {
+    "ground": "#3D390A",
+    "surface": "#4C4925",
+    "text": "#F6F6ED",
+    "muted": "#B0AF9A",
+    "primary": "#BEBDF9",
+    "accent": "#6DD3F9",
+    "accent2": "#FAA6D5",
+    "line": "#676442"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-lime",
+  "name": {
+   "en": "Vivid lime",
+   "zh": "亮青柠绿",
+   "fr": "Vert citron vif",
+   "de": "Leuchtendes Limettengrün",
+   "es": "Verde lima vivo",
+   "ja": "ビビッドライム",
+   "ko": "선명한 라임색",
+   "pt": "Verde-lima vivo",
+   "it": "Verde lime vivace",
+   "ru": "Яркий лаймовый",
+   "ar": "أخضر ليموني زاهٍ",
+   "hi": "चटख लाइम",
+   "id": "Hijau limau cerah",
+   "vi": "Xanh chanh rực",
+   "th": "เขียวมะนาวสด",
+   "nl": "Fel limoengroen",
+   "pl": "Żywa zieleń limonkowa",
+   "cs": "Zářivě limetková",
+   "ms": "Hijau limau terang",
+   "he": "ירוק ליים עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#ACF93F",
+    "surface": "#DDFFBD",
+    "text": "#11190A",
+    "muted": "#405F20",
+    "primary": "#771CA7",
+    "accent": "#155892",
+    "accent2": "#991A40",
+    "line": "#81BA33"
+   },
+   "dark": {
+    "ground": "#29400A",
+    "surface": "#3B4F25",
+    "text": "#F2F7EE",
+    "muted": "#A6B39B",
+    "primary": "#DAB0F9",
+    "accent": "#9BC9F9",
+    "accent2": "#FAABB6",
+    "line": "#566A42"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-lime",
+  "name": {
+   "en": "Deep lime",
+   "zh": "浓青柠绿",
+   "fr": "Vert citron soutenu",
+   "de": "Sattes Limettengrün",
+   "es": "Verde lima intenso",
+   "ja": "ディープライム",
+   "ko": "짙은 라임색",
+   "pt": "Verde-lima intenso",
+   "it": "Verde lime intenso",
+   "ru": "Насыщенный лаймовый",
+   "ar": "أخضر ليموني داكن",
+   "hi": "गहरा लाइम",
+   "id": "Hijau limau pekat",
+   "vi": "Xanh chanh đậm",
+   "th": "เขียวมะนาวเข้ม",
+   "nl": "Diep limoengroen",
+   "pl": "Głęboka zieleń limonkowa",
+   "cs": "Sytě limetková",
+   "ms": "Hijau limau pekat",
+   "he": "ירוק ליים עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#619116",
+    "surface": "#7F9E61",
+    "text": "#11190A",
+    "muted": "#2A4013",
+    "primary": "#4F2867",
+    "accent": "#0E3A61",
+    "accent2": "#642432",
+    "line": "#4B7017"
+   },
+   "dark": {
+    "ground": "#29400A",
+    "surface": "#3B4F25",
+    "text": "#F2F7EE",
+    "muted": "#A6B39B",
+    "primary": "#DAB0F9",
+    "accent": "#9BC9F9",
+    "accent2": "#FAABB6",
+    "line": "#566A42"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-green",
+  "name": {
+   "en": "Vivid green",
+   "zh": "鲜绿",
+   "fr": "Vert vif",
+   "de": "Leuchtendes Grün",
+   "es": "Verde vivo",
+   "ja": "ビビッドグリーン",
+   "ko": "선명한 초록",
+   "pt": "Verde vivo",
+   "it": "Verde vivace",
+   "ru": "Яркий зелёный",
+   "ar": "أخضر زاهٍ",
+   "hi": "चटख हरा",
+   "id": "Hijau cerah",
+   "vi": "Xanh lá rực",
+   "th": "เขียวสด",
+   "nl": "Fel groen",
+   "pl": "Żywa zieleń",
+   "cs": "Zářivě zelená",
+   "ms": "Hijau terang",
+   "he": "ירוק עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#7FFE9F",
+    "surface": "#D4FFDB",
+    "text": "#0C1A0F",
+    "muted": "#30603C",
+    "primary": "#891A84",
+    "accent": "#2C25E4",
+    "accent2": "#9B1E12",
+    "line": "#5FBE77"
+   },
+   "dark": {
+    "ground": "#0C441F",
+    "surface": "#285232",
+    "text": "#F0F8F1",
+    "muted": "#9EB5A1",
+    "primary": "#FA9FF2",
+    "accent": "#B0C2F9",
+    "accent2": "#FAAEA1",
+    "line": "#466E4F"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-green",
+  "name": {
+   "en": "Deep green",
+   "zh": "浓绿",
+   "fr": "Vert soutenu",
+   "de": "Sattes Grün",
+   "es": "Verde intenso",
+   "ja": "ディープグリーン",
+   "ko": "짙은 초록",
+   "pt": "Verde intenso",
+   "it": "Verde intenso",
+   "ru": "Насыщенный зелёный",
+   "ar": "أخضر داكن",
+   "hi": "गहरा हरा",
+   "id": "Hijau pekat",
+   "vi": "Xanh lá đậm",
+   "th": "เขียวเข้ม",
+   "nl": "Diep groen",
+   "pl": "Głęboka zieleń",
+   "cs": "Sytě zelená",
+   "ms": "Hijau pekat",
+   "he": "ירוק עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#1A994A",
+    "surface": "#66A373",
+    "text": "#0C1A0F",
+    "muted": "#164222",
+    "primary": "#6C0068",
+    "accent": "#2000BC",
+    "accent2": "#7B0500",
+    "line": "#1B763A"
+   },
+   "dark": {
+    "ground": "#0C441F",
+    "surface": "#285232",
+    "text": "#F0F8F1",
+    "muted": "#9EB5A1",
+    "primary": "#FA9FF2",
+    "accent": "#B0C2F9",
+    "accent2": "#FAAEA1",
+    "line": "#466E4F"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-teal",
+  "name": {
+   "en": "Vivid teal",
+   "zh": "亮蓝绿",
+   "fr": "Bleu-vert vif",
+   "de": "Leuchtendes Blaugrün",
+   "es": "Verde azulado vivo",
+   "ja": "ビビッドティール",
+   "ko": "선명한 청록",
+   "pt": "Verde-azulado vivo",
+   "it": "Verde petrolio vivace",
+   "ru": "Яркий бирюзово-зелёный",
+   "ar": "أزرق مخضر زاهٍ",
+   "hi": "चटख टील",
+   "id": "Hijau kebiruan cerah",
+   "vi": "Mòng két rực",
+   "th": "เขียวอมฟ้าสด",
+   "nl": "Fel blauwgroen",
+   "pl": "Żywa zieleń morska",
+   "cs": "Zářivě modrozelená",
+   "ms": "Hijau kebiruan terang",
+   "he": "כחול־ירוק עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#49FEE2",
+    "surface": "#C9FFF3",
+    "text": "#041A16",
+    "muted": "#196055",
+    "primary": "#971951",
+    "accent": "#6B1EB8",
+    "accent2": "#7B4713",
+    "line": "#36BEA9"
+   },
+   "dark": {
+    "ground": "#0C4139",
+    "surface": "#285049",
+    "text": "#EDF8F5",
+    "muted": "#9CB4AE",
+    "primary": "#FAA9C1",
+    "accent": "#CDB6F9",
+    "accent2": "#FAB378",
+    "line": "#456B63"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-teal",
+  "name": {
+   "en": "Deep teal",
+   "zh": "浓蓝绿",
+   "fr": "Bleu-vert soutenu",
+   "de": "Sattes Blaugrün",
+   "es": "Verde azulado intenso",
+   "ja": "ディープティール",
+   "ko": "짙은 청록",
+   "pt": "Verde-azulado intenso",
+   "it": "Verde petrolio intenso",
+   "ru": "Насыщенный бирюзово-зелёный",
+   "ar": "أزرق مخضر داكن",
+   "hi": "गहरा टील",
+   "id": "Hijau kebiruan pekat",
+   "vi": "Mòng két đậm",
+   "th": "เขียวอมฟ้าเข้ม",
+   "nl": "Diep blauwgroen",
+   "pl": "Głęboka zieleń morska",
+   "cs": "Sytě modrozelená",
+   "ms": "Hijau kebiruan pekat",
+   "he": "כחול־ירוק עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#27C8B1",
+    "surface": "#87D2C3",
+    "text": "#041A16",
+    "muted": "#105046",
+    "primary": "#971951",
+    "accent": "#6B1EB8",
+    "accent2": "#7B4713",
+    "line": "#1E9886"
+   },
+   "dark": {
+    "ground": "#0C4139",
+    "surface": "#285049",
+    "text": "#EDF8F5",
+    "muted": "#9CB4AE",
+    "primary": "#FAA9C1",
+    "accent": "#CDB6F9",
+    "accent2": "#FAB378",
+    "line": "#456B63"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-cyan",
+  "name": {
+   "en": "Vivid cyan",
+   "zh": "亮青色",
+   "fr": "Cyan vif",
+   "de": "Leuchtendes Cyan",
+   "es": "Cian vivo",
+   "ja": "ビビッドシアン",
+   "ko": "선명한 시안",
+   "pt": "Ciano vivo",
+   "it": "Ciano vivace",
+   "ru": "Яркий циан",
+   "ar": "سيان زاهٍ",
+   "hi": "चटख सायन",
+   "id": "Sian cerah",
+   "vi": "Xanh lơ rực",
+   "th": "ไซแอนสด",
+   "nl": "Fel cyaan",
+   "pl": "Żywy cyjan",
+   "cs": "Zářivě azurová",
+   "ms": "Sian terang",
+   "he": "ציאן עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#2CDAFB",
+    "surface": "#96E6FA",
+    "text": "#04191E",
+    "muted": "#125563",
+    "primary": "#932D13",
+    "accent": "#8C197C",
+    "accent2": "#645413",
+    "line": "#22A4BD"
+   },
+   "dark": {
+    "ground": "#0C3F49",
+    "surface": "#284E57",
+    "text": "#EDF7FA",
+    "muted": "#9CB2B9",
+    "primary": "#FAAF9C",
+    "accent": "#FAA2E7",
+    "accent2": "#E3C239",
+    "line": "#456972"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-cyan",
+  "name": {
+   "en": "Deep cyan",
+   "zh": "浓青色",
+   "fr": "Cyan soutenu",
+   "de": "Sattes Cyan",
+   "es": "Cian intenso",
+   "ja": "ディープシアン",
+   "ko": "짙은 시안",
+   "pt": "Ciano intenso",
+   "it": "Ciano intenso",
+   "ru": "Насыщенный циан",
+   "ar": "سيان داكن",
+   "hi": "गहरा सायन",
+   "id": "Sian pekat",
+   "vi": "Xanh lơ đậm",
+   "th": "ไซแอนเข้ม",
+   "nl": "Diep cyaan",
+   "pl": "Głęboki cyjan",
+   "cs": "Sytě azurová",
+   "ms": "Sian pekat",
+   "he": "ציאן עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#26C1DF",
+    "surface": "#86CEDF",
+    "text": "#04191E",
+    "muted": "#0F4E5A",
+    "primary": "#932D13",
+    "accent": "#8C197C",
+    "accent2": "#645413",
+    "line": "#1D92AA"
+   },
+   "dark": {
+    "ground": "#0C3F49",
+    "surface": "#284E57",
+    "text": "#EDF7FA",
+    "muted": "#9CB2B9",
+    "primary": "#FAAF9C",
+    "accent": "#FAA2E7",
+    "accent2": "#E3C239",
+    "line": "#456972"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-blue",
+  "name": {
+   "en": "Vivid blue",
+   "zh": "亮蓝",
+   "fr": "Bleu vif",
+   "de": "Leuchtendes Blau",
+   "es": "Azul vivo",
+   "ja": "ビビッドブルー",
+   "ko": "선명한 파랑",
+   "pt": "Azul vivo",
+   "it": "Blu vivace",
+   "ru": "Яркий синий",
+   "ar": "أزرق زاهٍ",
+   "hi": "चटख नीला",
+   "id": "Biru cerah",
+   "vi": "Xanh dương rực",
+   "th": "น้ำเงินสด",
+   "nl": "Fel blauw",
+   "pl": "Żywy niebieski",
+   "cs": "Zářivě modrá",
+   "ms": "Biru terang",
+   "he": "כחול עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#6AAAFB",
+    "surface": "#98BDEE",
+    "text": "#0C1723",
+    "muted": "#284666",
+    "primary": "#714D13",
+    "accent": "#9A1A37",
+    "accent2": "#315D0C",
+    "line": "#5181BF"
+   },
+   "dark": {
+    "ground": "#0A376A",
+    "surface": "#254975",
+    "text": "#F0F6FD",
+    "muted": "#9BB0C9",
+    "primary": "#F9B64D",
+    "accent": "#FAACB1",
+    "accent2": "#82E13A",
+    "line": "#43648E"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-blue",
+  "name": {
+   "en": "Deep blue",
+   "zh": "浓蓝",
+   "fr": "Bleu soutenu",
+   "de": "Sattes Blau",
+   "es": "Azul intenso",
+   "ja": "ディープブルー",
+   "ko": "짙은 파랑",
+   "pt": "Azul intenso",
+   "it": "Blu intenso",
+   "ru": "Насыщенный синий",
+   "ar": "أزرق داكن",
+   "hi": "गहरा नीला",
+   "id": "Biru pekat",
+   "vi": "Xanh dương đậm",
+   "th": "น้ำเงินเข้ม",
+   "nl": "Diep blauw",
+   "pl": "Głęboki niebieski",
+   "cs": "Sytě modrá",
+   "ms": "Biru pekat",
+   "he": "כחול עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#167EEC",
+    "surface": "#6195D6",
+    "text": "#08121E",
+    "muted": "#0F355E",
+    "primary": "#462D00",
+    "accent": "#5E1F28",
+    "accent2": "#1B3C00",
+    "line": "#1761B3"
+   },
+   "dark": {
+    "ground": "#0A376A",
+    "surface": "#254975",
+    "text": "#F0F6FD",
+    "muted": "#9BB0C9",
+    "primary": "#F9B64D",
+    "accent": "#FAACB1",
+    "accent2": "#82E13A",
+    "line": "#43648E"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-indigo",
+  "name": {
+   "en": "Vivid indigo",
+   "zh": "亮靛蓝",
+   "fr": "Indigo vif",
+   "de": "Leuchtendes Indigo",
+   "es": "Índigo vivo",
+   "ja": "ビビッドインディゴ",
+   "ko": "선명한 남색",
+   "pt": "Índigo vivo",
+   "it": "Indaco vivace",
+   "ru": "Яркий индиго",
+   "ar": "نيلي زاهٍ",
+   "hi": "चटख इंडिगो",
+   "id": "Nila cerah",
+   "vi": "Chàm rực",
+   "th": "ครามสด",
+   "nl": "Fel indigo",
+   "pl": "Żywe indygo",
+   "cs": "Zářivě indigová",
+   "ms": "Nila terang",
+   "he": "אינדיגו עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#9F9AFB",
+    "surface": "#B4B4EE",
+    "text": "#151423",
+    "muted": "#413E66",
+    "primary": "#57510A",
+    "accent": "#883C13",
+    "accent2": "#0E5E44",
+    "line": "#7975BF"
+   },
+   "dark": {
+    "ground": "#342972",
+    "surface": "#433D7C",
+    "text": "#F4F4FD",
+    "muted": "#AAAACD",
+    "primary": "#D4C939",
+    "accent": "#FAB08F",
+    "accent2": "#41E3AB",
+    "line": "#5D5A95"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-indigo",
+  "name": {
+   "en": "Deep indigo",
+   "zh": "浓靛蓝",
+   "fr": "Indigo soutenu",
+   "de": "Sattes Indigo",
+   "es": "Índigo intenso",
+   "ja": "ディープインディゴ",
+   "ko": "짙은 남색",
+   "pt": "Índigo intenso",
+   "it": "Indaco intenso",
+   "ru": "Насыщенный индиго",
+   "ar": "نيلي داكن",
+   "hi": "गहरा इंडिगो",
+   "id": "Nila pekat",
+   "vi": "Chàm đậm",
+   "th": "ครามเข้ม",
+   "nl": "Diep indigo",
+   "pl": "Głębokie indygo",
+   "cs": "Sytě indigová",
+   "ms": "Nila pekat",
+   "he": "אינדיגו עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#7961F9",
+    "surface": "#8B85DE",
+    "text": "#0C0B19",
+    "muted": "#2E275E",
+    "primary": "#332F00",
+    "accent": "#571F00",
+    "accent2": "#003726",
+    "line": "#5B4ABA"
+   },
+   "dark": {
+    "ground": "#342972",
+    "surface": "#433D7C",
+    "text": "#F4F4FD",
+    "muted": "#AAAACD",
+    "primary": "#D4C939",
+    "accent": "#FAB08F",
+    "accent2": "#41E3AB",
+    "line": "#5D5A95"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-violet",
+  "name": {
+   "en": "Vivid violet",
+   "zh": "亮紫",
+   "fr": "Violet vif",
+   "de": "Leuchtendes Violett",
+   "es": "Violeta vivo",
+   "ja": "ビビッドバイオレット",
+   "ko": "선명한 보라",
+   "pt": "Violeta vivo",
+   "it": "Viola vivace",
+   "ru": "Яркий фиолетовый",
+   "ar": "بنفسجي زاهٍ",
+   "hi": "चटख बैंगनी",
+   "id": "Ungu cerah",
+   "vi": "Tím rực",
+   "th": "ม่วงสด",
+   "nl": "Fel violet",
+   "pl": "Żywy fiolet",
+   "cs": "Zářivě fialová",
+   "ms": "Ungu terang",
+   "he": "סגול עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#E1A6FC",
+    "surface": "#E8C5F9",
+    "text": "#1B121F",
+    "muted": "#594064",
+    "primary": "#366314",
+    "accent": "#714D13",
+    "accent2": "#176161",
+    "line": "#AA7DBF"
+   },
+   "dark": {
+    "ground": "#4E1E61",
+    "surface": "#5C346D",
+    "text": "#F8F3FB",
+    "muted": "#B9A5C4",
+    "primary": "#82E13A",
+    "accent": "#F9B64D",
+    "accent2": "#40DDDD",
+    "line": "#765187"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-violet",
+  "name": {
+   "en": "Deep violet",
+   "zh": "浓紫",
+   "fr": "Violet soutenu",
+   "de": "Sattes Violett",
+   "es": "Violeta intenso",
+   "ja": "ディープバイオレット",
+   "ko": "짙은 보라",
+   "pt": "Violeta intenso",
+   "it": "Viola intenso",
+   "ru": "Насыщенный фиолетовый",
+   "ar": "بنفسجي داكن",
+   "hi": "गहरा बैंगनी",
+   "id": "Ungu pekat",
+   "vi": "Tím đậm",
+   "th": "ม่วงเข้ม",
+   "nl": "Diep violet",
+   "pl": "Głęboki fiolet",
+   "cs": "Sytě fialová",
+   "ms": "Ungu pekat",
+   "he": "סגול עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#AF48D8",
+    "surface": "#B078C9",
+    "text": "#0E0611",
+    "muted": "#411B4D",
+    "primary": "#153100",
+    "accent": "#402800",
+    "accent2": "#003536",
+    "line": "#8236A0"
+   },
+   "dark": {
+    "ground": "#4E1E61",
+    "surface": "#5C346D",
+    "text": "#F8F3FB",
+    "muted": "#B9A5C4",
+    "primary": "#82E13A",
+    "accent": "#F9B64D",
+    "accent2": "#40DDDD",
+    "line": "#765187"
+   }
+  }
+ },
+ {
+  "id": "vivid-bright-pink",
+  "name": {
+   "en": "Vivid pink",
+   "zh": "亮粉红",
+   "fr": "Rose vif",
+   "de": "Leuchtendes Pink",
+   "es": "Rosa vivo",
+   "ja": "ビビッドピンク",
+   "ko": "선명한 분홍",
+   "pt": "Rosa vivo",
+   "it": "Rosa vivace",
+   "ru": "Яркий розовый",
+   "ar": "وردي زاهٍ",
+   "hi": "चटख गुलाबी",
+   "id": "Merah muda cerah",
+   "vi": "Hồng rực",
+   "th": "ชมพูสด",
+   "nl": "Fel roze",
+   "pl": "Żywy róż",
+   "cs": "Zářivě růžová",
+   "ms": "Merah jambu terang",
+   "he": "ורוד עז"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#FC94C7",
+    "surface": "#F8B8D5",
+    "text": "#201018",
+    "muted": "#64394F",
+    "primary": "#17634E",
+    "accent": "#595914",
+    "accent2": "#165D79",
+    "line": "#BF6F96"
+   },
+   "dark": {
+    "ground": "#611340",
+    "surface": "#6E2D4F",
+    "text": "#FCF2F6",
+    "muted": "#C7A1B1",
+    "primary": "#41E2B6",
+    "accent": "#CBCC39",
+    "accent2": "#7AD1F9",
+    "line": "#894B6A"
+   }
+  }
+ },
+ {
+  "id": "vivid-deep-pink",
+  "name": {
+   "en": "Deep pink",
+   "zh": "浓粉红",
+   "fr": "Rose soutenu",
+   "de": "Sattes Pink",
+   "es": "Rosa intenso",
+   "ja": "ディープピンク",
+   "ko": "짙은 분홍",
+   "pt": "Rosa intenso",
+   "it": "Rosa intenso",
+   "ru": "Насыщенный розовый",
+   "ar": "وردي داكن",
+   "hi": "गहरा गुलाबी",
+   "id": "Merah muda pekat",
+   "vi": "Hồng đậm",
+   "th": "ชมพูเข้ม",
+   "nl": "Diep roze",
+   "pl": "Głęboki róż",
+   "cs": "Sytě růžová",
+   "ms": "Merah jambu pekat",
+   "he": "ורוד עמוק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "boldness": 2,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "light": {
+    "ground": "#D72F92",
+    "surface": "#CD6E9D",
+    "text": "#0D0207",
+    "muted": "#4A0F33",
+    "primary": "#003125",
+    "accent": "#303000",
+    "accent2": "#003346",
+    "line": "#9E226B"
+   },
+   "dark": {
+    "ground": "#611340",
+    "surface": "#6E2D4F",
+    "text": "#FCF2F6",
+    "muted": "#C7A1B1",
+    "primary": "#41E2B6",
+    "accent": "#CBCC39",
+    "accent2": "#7AD1F9",
+    "line": "#894B6A"
+   }
+  }
  }
 ]

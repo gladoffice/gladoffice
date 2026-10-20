@@ -20,8 +20,10 @@ const readable = (v: ColourValues) =>
   )
 
 describe('colour library', () => {
-  test('has one option per byeskills palette', () => {
-    expect(options.map((o) => o.id)).toEqual(palettes.map((p) => p.id))
+  test('has one option per byeskills palette, then the vivid ones', () => {
+    expect(options.map((o) => o.id).filter((id) => !/^vivid-(bright|deep)-/.test(id))).toEqual(
+      palettes.map((p) => p.id),
+    )
   })
 
   test('text and muted text are readable in the light and the dark set', () => {
@@ -145,5 +147,19 @@ describe('dark sets with colour', () => {
         luminance(d.ground) >= 0.179,
     )
     expect(bad.map((o) => o.id)).toEqual([])
+  })
+})
+
+describe('vivid colour options', () => {
+  const vivid = options.filter((o) => /^vivid-(bright|deep)-/.test(o.id))
+  test('24 options, 12 hues in a bright and a deep version, grounds in full colour', () => {
+    expect(vivid).toHaveLength(24)
+    expect(
+      vivid.filter((o) => hexToOklch(o.values.light.ground)[1] < 0.12).map((o) => o.id),
+    ).toEqual([])
+    expect(vivid.every((o) => readable(o.values))).toBe(true)
+    expect(vivid.every((o) => contrast(o.values.light.primary, o.values.light.ground) >= 3)).toBe(
+      true,
+    )
   })
 })
