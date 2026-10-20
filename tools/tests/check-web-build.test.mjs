@@ -8,6 +8,9 @@ import {
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
+  pictureIndexErrors,
+  pictureLibraryErrors,
+  PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
   engineChecks,
@@ -274,6 +277,41 @@ test('stylepick and the picker dialog stay out of the shell and the catalogue in
   assert.match(errors, /entered the initial shell: .*stylepick\/src\/core/)
   assert.match(errors, /catalogue index's chunk: .*StylePicker\.svelte/)
   assert.doesNotMatch(errors, /StylePreview/)
+})
+
+test('picture index shards stay within their gzip budget', () => {
+  const files = (gzip) => [
+    { path: 'index.json', gzip: 8000 },
+    { path: 'photo.json', gzip },
+  ]
+  assert.deepEqual(pictureIndexErrors(files(PICTURE_INDEX_GZIP)), [])
+  assert.match(
+    pictureIndexErrors(files(PICTURE_INDEX_GZIP + 1)).join(),
+    /library\/photo\.json .*budget of 48 KB/,
+  )
+  assert.match(pictureIndexErrors([]).join(), /Missing the picture index/)
+})
+
+test('the picture library stays out of the shell and the catalogue index', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/repo/packages/templates/src/picture-rank.ts'],
+      'assets/templates.js': [
+        '/repo/packages/templates/src/index.json',
+        'C:\\repo\\packages\\templates\\src\\picture-library.ts',
+      ],
+      'assets/picture-library.js': ['/repo/packages/templates/src/picture-library.ts'],
+    },
+  }
+  const errors = pictureLibraryErrors(report).join('\n')
+  assert.match(errors, /initial shell: .*picture-rank/)
+  assert.match(errors, /catalogue index's chunk: .*picture-library/)
+  assert.equal(
+    pictureLibraryErrors({ ...report, modules: { x: report.modules['assets/picture-library.js'] } })
+      .length,
+    0,
+  )
 })
 
 test('the engine chunk is one file shared with the preview worker, within its gzip budget', () => {

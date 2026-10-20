@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: Apache-2.0
+// Pictures for a style (docs/spec/editors.md, Pictures for a style): a template created
+// with a style from the gallery gets pictures of that style, and Replace offers pictures
+// for the document's style, on the real picture index.
+import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import type { CanvasElement, ImageElement } from '../../packages/artboard/src/types'
+import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { fallbackFileApis, useTemplate } from './helpers'
+
+const TEMPLATE = 'De Hooiberg, A Season Together'
+const SLOTS = ['garden', 'veg0', 'veg1', 'veg2', 'veg3', 'veg4', 'veg5', 'veg6', 'veg7']
+const STYLE = 'woodcut'
+
+const library: Promise<Record<string, { styles: string[] }>> = readFile(
+  new URL('../../packages/templates/assets/library.json', import.meta.url),
+  'utf8',
+).then((text) => JSON.parse(text).pictures)
+
+async function artboard(page: Page): Promise<FrameLocator> {
+  const iframe = page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
+  await expect(iframe).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
+  await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible()
+  return frame
+}
+
+let saves = 0
+async function saved(page: Page, frame: FrameLocator, testInfo: TestInfo) {
+  const next = page.waitForEvent('download')
+  await frame.locator('.artboard-root').press('Control+s')
+  const download = await next
+  const path = testInfo.outputPath(`${++saves}-${download.suggestedFilename()}`)
+  await download.saveAs(path)
+  return parseGladOfficeFile(await readFile(path, 'utf8'))
+}
+
+/** the document's images by id */
+function images(elements: CanvasElement[], out = new Map<string, ImageElement>()) {
+  for (const el of elements) {
+    if (el.type === 'image') out.set(el.id, el)
+    if (el.type === 'group') images(el.children, out)
+  }
+  return out
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('a template created with a style gets pictures of that style', async ({ page }, testInfo) => {
+  await page
+    .getByRole('button', { name: /^See all / })
+    .first()
+    .click()
+  const gallery = page.locator('#template-gallery')
+  await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
+  // the style bar: woodcut
+  await gallery.locator('[data-style-choice]').click()
+  const picker = gallery.locator('[data-style-picker]')
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
+  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
+  await expect(picker).toHaveCount(0)
+  await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
+  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
+  // the card is drawn in the style, its pictures filled
+  await expect(gallery.locator('[data-style-preview="ready"]').first()).toBeVisible({
+    timeout: 30_000,
+  })
+  await page.screenshot({ path: testInfo.outputPath('gallery-card.png') })
+  await useTemplate(gallery.getByTestId('template-card'))
+  const frame = await artboard(page)
+  await expect(frame.locator('.artboard-viewport img').first()).toBeVisible()
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: testInfo.outputPath('created.png') })
+
+  const doc = await saved(page, frame, testInfo)
+  expect(doc.style?.id).toBe(STYLE)
+  const records = await library
+  const shown = images(doc.pages[0]!.elements)
+  const names = SLOTS.map((id) => shown.get(id)?.picture)
+  // every slot has a library picture, none twice, none the template's own
+  expect(names.every(Boolean)).toBe(true)
+  expect(new Set(names).size).toBe(SLOTS.length)
+  expect(names.some((name) => name!.startsWith('tl015-'))).toBe(false)
+  // ranked for the style: the style's own pictures first (it has hundreds)
+  for (const name of names) expect(records[name!]!.styles).toContain(STYLE)
+  // the pictures are in the document itself
+  expect(shown.get('garden')!.src).toMatch(/^data:image\//)
+  expect(shown.get('garden')!.naturalAspect).toBeGreaterThan(0)
+})
+
+test('replace picture offers pictures for the document style', async ({ page }, testInfo) => {
+  await page
+    .getByRole('button', { name: /^See all / })
+    .first()
+    .click()
+  const gallery = page.locator('#template-gallery')
+  await gallery.locator('[data-style-choice]').click()
+  const picker = gallery.locator('[data-style-picker]')
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
+  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
+  await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
+  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
+  await useTemplate(gallery.getByTestId('template-card'))
+  const frame = await artboard(page)
+  const before = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+
+  await frame.locator('.artboard-viewport [data-el-id="garden"]').click()
+  await frame.locator('[data-replace-picture]').click()
+  const menu = frame.locator('[data-replace-menu]')
+  await expect(menu.locator('[data-style-picture]').first()).toBeVisible({ timeout: 30_000 })
+  const offered = await menu
+    .locator('[data-style-picture]')
+    .evaluateAll((buttons) => buttons.map((b) => (b as HTMLElement).dataset.stylePicture!))
+  expect(offered).toHaveLength(12)
+  // none the document already shows
+  const shownNames = [...before.values()].map((img) => img.picture)
+  expect(offered.some((name) => shownNames.includes(name))).toBe(false)
+  const records = await library
+  expect(records[offered[0]!]!.styles).toContain(STYLE)
+  await page.screenshot({ path: testInfo.outputPath('replace-menu.png') })
+  await menu.locator(`[data-style-picture="${offered[0]}"]`).click()
+  await expect(menu).toHaveCount(0)
+  const after = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  expect(after.get('garden')!.picture).toBe(offered[0])
+  // copied into the document, as the template's pictures are
+  expect(after.get('garden')!.src).toMatch(/^data:image\//)
+  // one undo step brings the picture back
+  await frame.locator('.artboard-root').press('Control+z')
+  const undone = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  expect(undone.get('garden')!.picture).toBe(before.get('garden')!.picture)
+})

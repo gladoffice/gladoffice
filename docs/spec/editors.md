@@ -2646,8 +2646,10 @@ style, and offered when the user replaces a picture; a style applied later never
   toolbar's Replace opens a menu: Upload image, and "For this style": the 12 best
   `candidates` for the selected image as a slot of the document's style (its `picture`,
   box and text side; pictures the document shows excluded), as thumbnails (the 600×400
-  thumbnail where the picture has one, else the picture). Choosing one replaces the
-  picture in one undo step (`setImageSource` with the picture's URL, aspect and name). Without
+  thumbnail where the picture has one, else the picture). Choosing one copies the
+  picture into the document (a data URL, as a template's pictures are) and replaces the
+  picture in one undo step (`setImageSource` with its aspect and name); when it cannot be
+  fetched a notice says "Pictures for this style could not be loaded.". Without
   a style or a library the button opens the file dialog as before.
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
   them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
