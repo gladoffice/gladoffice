@@ -129,6 +129,8 @@ export class Tab {
   fromFile = false
   /** the canvas of a new blank design (Home's Website & App card) */
   blank?: DesignBlank
+  /** a new document starts in this visual style (the template gallery's style bar) */
+  style?: { id: string; items?: Partial<Record<string, string>> }
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -681,6 +683,7 @@ export function createTab(
   activateOnCreate = true,
   template?: string,
   blank?: DesignBlank,
+  style?: Tab['style'],
 ): Tab {
   if (file) {
     const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
@@ -699,6 +702,8 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
+  if (style && !file)
+    tab.style = { id: style.id, ...(style.items ? { items: { ...style.items } } : {}) }
   // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
   tab.blank =
     blank ??
@@ -940,6 +945,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
+      ...(tab.style && !tab.file ? { style: tab.style } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,

@@ -7,6 +7,9 @@ import {
   fontsInSiteErrors,
   hostLimitErrors,
   picturesInSiteErrors,
+  pickerErrors,
+  PICKER_BROWSE_GZIP,
+  PICKER_SEARCH_GZIP,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
@@ -211,4 +214,63 @@ test('pictures in the template or main site fail a build with a picture site', (
     ).join(),
     /dist\/templates\/img\/sea\.webp/,
   )
+})
+
+test('picker chunks stay within their gzip budgets', () => {
+  const build = (browse, search) => ({
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    sizes: [
+      { file: 'assets/picker-fr.js', gzip: browse },
+      { file: 'assets/picker-search-fr.js', gzip: search },
+    ],
+    modules: {
+      'assets/index.js': ['/repo/apps/web/src/main.ts'],
+      'assets/picker-fr.js': [
+        '/repo/packages/stylepick/src/picker/browse.ts',
+        '/repo/packages/stylepick/data/picker/fr.json',
+      ],
+      'assets/picker-search-fr.js': ['/repo/packages/stylepick/data/picker/search.fr.json'],
+    },
+  })
+  // no picker chunk yet: nothing to check
+  assert.deepEqual(pickerErrors({ initialJavaScript: [], sizes: [], modules: {} }), [])
+  assert.deepEqual(pickerErrors(build(PICKER_BROWSE_GZIP, PICKER_SEARCH_GZIP)), [])
+  assert.match(
+    pickerErrors(build(PICKER_BROWSE_GZIP + 1, 1)).join(),
+    /picker-fr\.js .*browse budget of 80 KB/,
+  )
+  assert.match(
+    pickerErrors(build(1, PICKER_SEARCH_GZIP + 1)).join(),
+    /picker-search-fr\.js .*search budget of 120 KB/,
+  )
+  // the picker dialog and stylepick stay out of the initial shell and the catalogue index
+  const shell = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/repo/packages/stylepick/src/core/index.ts'],
+      'assets/templates.js': [
+        '/repo/packages/templates/src/index.json',
+        '/repo/packages/artboard/src/stylepicker/StylePicker.svelte',
+      ],
+      // the gallery's previews are fine beside the index
+      'assets/gallery.js': [
+        '/repo/packages/templates/src/index.json',
+        '/repo/packages/artboard/src/stylepicker/StylePreview.svelte',
+      ],
+    },
+  }
+  const errors = pickerErrors(shell).join('\n')
+  assert.match(errors, /entered the initial shell: .*stylepick\/src\/core/)
+  assert.match(errors, /catalogue index's chunk: .*StylePicker\.svelte/)
+  assert.doesNotMatch(errors, /StylePreview/)
+})
+
+test('stub modules never enter a build without the stub flag', () => {
+  const build = (stylepickStub) => ({
+    stylepickStub,
+    initialJavaScript: [],
+    modules: { 'assets/engine.js': ['C:\\repo\\apps\\web\\src\\stylepick-stub\\engine.ts'] },
+  })
+  assert.match(pickerErrors(build(false)).join(), /stylepick stand-in/)
+  assert.deepEqual(pickerErrors(build(true)), [])
 })

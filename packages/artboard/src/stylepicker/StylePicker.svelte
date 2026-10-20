@@ -217,7 +217,7 @@
       gap: GAP,
       cardHeight: (w) => {
         const inner = w - 14
-        return 14 + (preview ? inner * previewAspect + 6 : 0) + inner / 3 + 30
+        return 14 + (preview ? inner * previewAspect + 6 : 0) + inner / 3 + 38
       },
     }),
   )
@@ -373,6 +373,7 @@
             placeholder={t('Search styles')}
             aria-label={t('Search styles')}
             class="w-full min-w-0 bg-transparent py-2 text-sm outline-none placeholder:text-ink-400"
+            style:outline="none"
           />
         </div>
         <div class="ml-auto flex items-center gap-1 sm:ml-0">

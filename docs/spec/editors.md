@@ -2493,7 +2493,8 @@ storage) and `components/panels/StylePanel.svelte`.
   grid regularity as percentiles within the templates shown (sparse ⅙, medium ½, dense ⅚;
   free ⅙, loose ½, strict ⅚), white space and picture share as they are, alignment 0 when
   equal, ½ when either is mixed, else 1; the score is 1 minus the mean distance (grid
-  weighs half), ties keep the gallery's order. Without features or engine the order stays.
+  weighs half), ties keep the gallery's order and templates without features follow it. Without
+  any features or an engine the order stays.
   "Blank with this style" creates an empty document of the gallery's kind (a deck for
   Presentation, a website for Website, else a design) carrying the style; choosing a
   template with a style chosen creates it with the style applied. The shell passes the

@@ -59,12 +59,13 @@
 >
   <button
     type="button"
-    class="flex flex-col gap-1 overflow-hidden rounded-lg text-left focus-visible:outline-2 focus-visible:outline-brand-500"
+    class="flex shrink-0 flex-col gap-1 overflow-hidden rounded-lg text-left focus-visible:outline-2 focus-visible:outline-brand-500"
     aria-label={label}
     aria-current={current ? 'true' : undefined}
     onclick={() => onPick(choice)}
     onpointerenter={(event) => {
-      if (!onHover || event.pointerType !== 'mouse') return
+      // a mouse on a window wide enough to show the larger preview beside the card
+      if (!onHover || event.pointerType !== 'mouse' || window.innerWidth < 640) return
       const box = event.currentTarget.getBoundingClientRect()
       hoverTimer = setTimeout(() => onHover?.(card, box), 350)
     }}
@@ -74,7 +75,7 @@
     }}
   >
     {#if preview}
-      <div class="overflow-hidden rounded-md border border-ink-100">
+      <div class="shrink-0 overflow-hidden rounded-md border border-ink-100">
         <StylePreview
           doc={preview.doc}
           page={preview.page}
@@ -84,7 +85,7 @@
         />
       </div>
     {/if}
-    <div class="overflow-hidden rounded-md">
+    <div class="shrink-0 overflow-hidden rounded-md">
       <StylePictures pictures={card.pictures} {url} />
     </div>
   </button>

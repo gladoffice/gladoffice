@@ -7,7 +7,7 @@ import featured from './featured.json'
 import shelf from './shelf.json'
 import lexiconLangs from './lexicon-langs.json'
 import { resolveAssetRefs } from './assets'
-import { pictureSite } from '../scripts/picture-sites.mjs'
+import { filesBase, pictureUrl } from './pictures'
 import {
   decodeLayoutFeatures,
   type LayoutFeatures,
@@ -21,6 +21,7 @@ import {
 } from '../scripts/translations-core.mjs'
 
 export { resolveAssetRefs } from './assets'
+export { pictureUrl } from './pictures'
 
 import { TEMPLATE_CATEGORIES, categoryLabel } from './categories'
 
@@ -43,34 +44,6 @@ export const FEATURED = featured as {
   website: string[]
   'mobile-app': string[]
   more: string[]
-}
-
-/**
- * Where the build serves template files (docs/spec/architecture.md, Templates): the
- * template site, or a folder relative to the page (`templates/`). Read only behind the
- * `import.meta.env.GLADOFFICE_TEMPLATES_URL` condition itself: a build folds that constant
- * and never loads `./bundled`; through a variable it would load all of it.
- */
-function filesBase(): string {
-  return new URL(import.meta.env.GLADOFFICE_TEMPLATES_URL, globalThis.document?.baseURI).href
-}
-
-/**
- * URL of the template picture `name` in a build (docs/spec/architecture.md, Pictures
- * site): on the picture site its name gives (`pictureSite`), from the sites a deploy
- * build lists in `GLADOFFICE_IMAGES_URL`; without them, beside the template files, in
- * their `img/` folder. With `thumb`, its thumbnail, in `thumb/` beside it (the style
- * pictures have one; IMAGES.md, Style pictures). The one place a build turns a template
- * picture into a URL.
- */
-export function pictureUrl(name: string, { thumb = false }: { thumb?: boolean } = {}): string {
-  const file = `${thumb ? 'thumb/' : ''}${encodeURIComponent(name)}`
-  const sites: string | undefined = import.meta.env.GLADOFFICE_IMAGES_URL
-  if (!sites) return new URL(`img/${file}`, filesBase()).href
-  const number = pictureSite(name)
-  const site = sites.split(',')[number]
-  if (!site) throw new Error(`Picture ${name}: the build lists no picture site ${number}`)
-  return new URL(file, new URL(site, globalThis.document?.baseURI)).href
 }
 
 /** One template from the template files at `site`, its pictures pointed at their site */

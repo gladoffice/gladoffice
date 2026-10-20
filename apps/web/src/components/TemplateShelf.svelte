@@ -21,7 +21,15 @@
     SHELF_CATEGORIES as categories,
     SHELF_POOL,
   } from '@gladoffice/templates'
-  import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../file-kind'
+  import type { StyleChoice, StylePickerService } from '@gladoffice/artboard/style-picker'
+  import {
+    galleryRoute,
+    homeCategories,
+    readHashRoute,
+    templateLinkRoute,
+    templateRoute,
+  } from '../file-kind'
+  import { stylePickerService } from '../style-service'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
@@ -56,6 +64,13 @@
   /** whether opening the preview added the history entry its address is in */
   let previewEntry = false
   let copied = $state<string>()
+  /**
+   * the gallery's style bar (docs/spec/editors.md, Style panel and picker): absent until
+   * stylepick's picker and engine exist; a template or blank chosen with a style starts in it
+   */
+  let stylePicker = $state.raw<StylePickerService>()
+  let galleryStyle = $state.raw<StyleChoice>()
+  void stylePickerService().then((service) => (stylePicker = service))
 
   $effect(() => void setLang(currentLang()))
   $effect(() => setTheme(theme.effective))
@@ -169,10 +184,22 @@
     dialog?.close()
     linked = undefined
     previewEntry = false
-    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id)
+    const style = galleryOpen ? galleryStyle : undefined
+    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, style)
     if (ownEntry) {
       history.replaceState(null, '', `#/${tab.id}`)
       activate(tab.id)
+    }
+  }
+  /** "Blank with this style": an empty deck, website or design of the gallery's kind */
+  function blankWithStyle(style: StyleChoice, category: string | undefined): void {
+    dialog?.close()
+    if (category === 'presentation')
+      createTab('slides', undefined, undefined, true, undefined, undefined, style)
+    else {
+      const web = category === 'website' ? homeCategories.find((c) => c.id === 'web') : undefined
+      const blank = web?.blank && { ...web.blank, name: t('untitled_web') }
+      createTab('design', undefined, undefined, true, undefined, blank, style)
     }
   }
   function seeAll(category?: string, query = ''): void {
@@ -289,6 +316,9 @@
         onPreview={showPreview}
         bind:category={galleryCategory}
         bind:query={galleryQuery}
+        {stylePicker}
+        bind:style={galleryStyle}
+        onBlank={blankWithStyle}
       />
     </div>
     {#if linked}{@render templatePreview(linked)}{/if}

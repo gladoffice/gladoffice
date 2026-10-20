@@ -2,7 +2,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { StyleEngine, StyleRecord } from '@gladoffice/artboard/style-service'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
-import { lazyStyleService, styleService } from '../src/style-service'
+import {
+  lazyPickerService,
+  lazyStyleService,
+  stylePickerService,
+  styleService,
+  type PickerModule,
+} from '../src/style-service'
+import type { StyleBrowse } from '@gladoffice/artboard/style-picker'
 
 const record = (id: string): StyleRecord & { name: string } => ({
   id,
@@ -37,5 +44,44 @@ describe('the visual-style service', () => {
 
   it('there is no service until the engine is on next', () => {
     expect(styleService()).toBeUndefined()
+  })
+
+  it('the picker service loads the browse chunk once per locale and search on first use', async () => {
+    const browsed: string[] = []
+    const searched: string[] = []
+    const picker: PickerModule = {
+      browse: vi.fn(async (locale: string) => {
+        browsed.push(locale)
+        if (locale === 'xx') throw new Error('offline')
+        return { listStyles: () => [] } as unknown as StyleBrowse
+      }),
+      searchDocs: vi.fn(async (locale: string) => {
+        searched.push(locale)
+        return [{ id: 'woodcut', terms: ['Woodcut'] }]
+      }),
+    }
+    const load = vi.fn(async () => picker)
+    const service = lazyPickerService(load, { pictureUrl: (name) => `/${name}.webp` })
+    // nothing loads until the picker asks
+    expect(load).not.toHaveBeenCalled()
+    await Promise.all([service.browse('fr'), service.browse('fr')])
+    await service.browse('fr')
+    await service.browse('ja')
+    expect(browsed).toEqual(['fr', 'ja'])
+    expect(searched).toEqual([])
+    expect(load).toHaveBeenCalledTimes(1)
+    // the search chunk on the first search, once
+    await service.searchDocs('fr')
+    await service.searchDocs('fr')
+    expect(searched).toEqual(['fr'])
+    // a failed chunk is asked again
+    await expect(service.browse('xx')).rejects.toThrow('offline')
+    await expect(service.browse('xx')).rejects.toThrow('offline')
+    expect(browsed.filter((l) => l === 'xx')).toHaveLength(2)
+    expect(service.pictureUrl('woodcut--still')).toBe('/woodcut--still.webp')
+  })
+
+  it('there is no picker service until the picker and the engine are on next', async () => {
+    expect(await stylePickerService()).toBeUndefined()
   })
 })

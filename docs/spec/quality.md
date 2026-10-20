@@ -141,9 +141,10 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   `packages/stylepick/src/picker/` or `packages/stylepick/data/picker/`: a chunk with such
   a module whose file name contains `search` against 120 KB, every other one against 80 KB
   (gzip level 9, as `gladoffice-build.json` records it). Until the picker entry is on
-  `next` there is no such chunk and the check passes. Neither stylepick nor the picker UI
-  (`packages/artboard/src/stylepicker/`) may be in the initial JavaScript or in the chunk
-  that holds the template catalogue index, and the stand-ins of
+  `next` there is no such chunk and the check passes. Neither stylepick nor the picker
+  dialog (`packages/artboard/src/stylepicker/StylePicker.svelte` and the modules only it
+  uses: its cards, search, filters, virtual grid and lists) may be in the initial
+  JavaScript or in the chunk that holds the template catalogue index, and the stand-ins of
   `apps/web/src/stylepick-stub/` only in a build made with `GLADOFFICE_STYLEPICK_STUB=1`
   (the build report records `stylepickStub`). Acceptance: `picker chunks stay within their
 gzip budgets`, `stub modules never enter a build without the stub flag`.

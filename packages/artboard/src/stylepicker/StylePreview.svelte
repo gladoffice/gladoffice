@@ -25,13 +25,16 @@
     page: number
     style: PreviewStyle
     previews: StylePreviewService
-    /** px */
+    /** px, until the box has measured its own */
     width: number
     /** at most this height for the width (a long web page shows its top) */
     maxAspect?: number
     fallback?: Snippet
   } = $props()
 
+  // drawn at the width it has (a tile in a narrow sheet is wider than asked)
+  let measured = $state(0)
+  const shownWidth = $derived(measured || width)
   let styled = $state.raw<Page | null>(null)
   let failed = $state(false)
   const source = $derived(doc.pages[page])
@@ -65,16 +68,17 @@
 </script>
 
 <div
+  bind:clientWidth={measured}
   class="relative w-full overflow-hidden bg-ink-50"
-  style:aspect-ratio="1 / {aspect}"
+  style:height="{shownWidth * aspect}px"
   data-style-preview={styled ? 'ready' : failed ? 'failed' : 'loading'}
 >
-  {#if styled && width > 0}
+  {#if styled && shownWidth > 0}
     <PageThumbnail
       page={styled}
       width={doc.width}
       height={pageHeight(doc, styled)}
-      targetWidth={width}
+      targetWidth={shownWidth}
     />
   {:else if failed && fallback}
     {@render fallback()}
