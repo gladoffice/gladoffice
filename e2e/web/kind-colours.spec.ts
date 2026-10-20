@@ -18,8 +18,8 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     id: 'web',
     editor: 'design',
     tile: 'web',
-    light: 'rgb(196, 55, 26)',
-    dark: 'rgb(255, 117, 83)',
+    light: 'rgb(69, 122, 3)',
+    dark: 'rgb(114, 188, 37)',
   },
   {
     id: 'slides',
@@ -28,7 +28,13 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     light: 'rgb(206, 56, 33)',
     dark: 'rgb(246, 102, 81)',
   },
-  { id: 'code', editor: 'code', tile: 'code', light: 'rgb(69, 122, 3)', dark: 'rgb(114, 188, 37)' },
+  {
+    id: 'code',
+    editor: 'code',
+    tile: 'code',
+    light: 'rgb(36, 41, 47)',
+    dark: 'rgb(208, 215, 222)',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const)

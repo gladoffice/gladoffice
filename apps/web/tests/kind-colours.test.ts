@@ -50,9 +50,9 @@ describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
     expect(kinds.map((k) => light[`--kind-${k}`])).toEqual([
       '#f4b400',
-      '#e44d26',
-      '#d33922',
       '#65af06',
+      '#d33922',
+      '#24292f',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })

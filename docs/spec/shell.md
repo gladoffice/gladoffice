@@ -47,11 +47,14 @@ In right-to-left languages the order mirrors.
   | Kind          | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
   | ------------- | ----------- | ------------- | ------------ | ------------ | ----------- |
   | Design        | `#F4B400`   | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
-  | Website & App | `#E44D26`   | `#C4371A`     | `#A92201`    | `#FF7553`    | `#FE987E`   |
+  | Website & App | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
   | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
-  | Code & Text   | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
+  | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
+  Design's tile is the exception to a coloured tile: white with a light grey border, a grey
+  palette outline and four dots in amber, red, green and blue (`--kind-design-tile-*`,
+  `--kind-design-dot-*`; owner decision 2026-10-20); its accent stays amber.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one. The rule: the base colour is for tiles and graphics with
   no text on them; text on an accent and the accent as text reach 4.5:1 (WCAG AA) in both
@@ -131,8 +134,8 @@ window` (`e2e/web/layout.spec.ts`).
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
 - **Create.** One compact card per category (icon, name, one-line description), with no
-  section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
-  App, Code & Text; seven across on a desktop.
+  section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
+  PDF, Code & Text; seven across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens:
     `.docx .doc .odt`, `.xlsx .xls .csv`, `.pptx .ppt .glad` (a new deck saves as
     `.glad`), `.pdf`, `.glad` (Design and Website & App), `.md .txt .html`. The tag comes from

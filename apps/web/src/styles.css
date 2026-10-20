@@ -661,6 +661,26 @@ h2 {
 .file-tile-bg {
   fill: var(--file-tile);
 }
+.design-tile-bg {
+  fill: var(--kind-design-tile-bg);
+  stroke: var(--kind-design-tile-border);
+  stroke-width: 1;
+}
+.design-tile-line {
+  stroke: var(--kind-design-tile-line);
+}
+.design-tile-dot-1 {
+  fill: var(--kind-design-dot-1);
+}
+.design-tile-dot-2 {
+  fill: var(--kind-design-dot-2);
+}
+.design-tile-dot-3 {
+  fill: var(--kind-design-dot-3);
+}
+.design-tile-dot-4 {
+  fill: var(--kind-design-dot-4);
+}
 /* Long compound words (Dutch, German…) hyphenate in the page's language, and
    break anywhere as a last resort, instead of overflowing a narrow card. */
 .card-title,

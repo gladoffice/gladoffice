@@ -125,18 +125,26 @@ html {
   --kind-design-accent: #a16207;
   --kind-design-accent-hover: #865002;
   --kind-design-on-accent: #ffffff;
-  --kind-web: #e44d26;
-  --kind-web-accent: #c4371a;
-  --kind-web-accent-hover: #a92201;
+  --kind-web: #65af06;
+  --kind-web-accent: #457a03;
+  --kind-web-accent-hover: #376403;
   --kind-web-on-accent: #ffffff;
   --kind-slides: #d33922;
   --kind-slides-accent: #ce3821;
   --kind-slides-accent-hover: #b02f1c;
   --kind-slides-on-accent: #ffffff;
-  --kind-code: #65af06;
-  --kind-code-accent: #457a03;
-  --kind-code-accent-hover: #376403;
+  --kind-code: #24292f;
+  --kind-code-accent: #24292f;
+  --kind-code-accent-hover: #000000;
   --kind-code-on-accent: #ffffff;
+  /* Design's tile is white with a grey palette and four coloured dots (owner, 2026-10-20) */
+  --kind-design-tile-bg: #ffffff;
+  --kind-design-tile-line: #6b7280;
+  --kind-design-tile-border: #d0d5dc;
+  --kind-design-dot-1: #f4b400;
+  --kind-design-dot-2: #e5484d;
+  --kind-design-dot-3: #30a46c;
+  --kind-design-dot-4: #0090ff;
 
   /* non-color */
   --radius-6: 6px;
@@ -215,14 +223,14 @@ html {
   --kind-design-accent: #f4b400;
   --kind-design-accent-hover: #ffcb62;
   --kind-design-on-accent: #18191d;
-  --kind-web-accent: #ff7553;
-  --kind-web-accent-hover: #fe987e;
+  --kind-web-accent: #72bc25;
+  --kind-web-accent-hover: #8dcd5a;
   --kind-web-on-accent: #18191d;
   --kind-slides-accent: #f66651;
   --kind-slides-accent-hover: #f88877;
   --kind-slides-on-accent: #18191d;
-  --kind-code-accent: #72bc25;
-  --kind-code-accent-hover: #8dcd5a;
+  --kind-code-accent: #d0d7de;
+  --kind-code-accent-hover: #e6edf3;
   --kind-code-on-accent: #18191d;
 
   color-scheme: dark;
@@ -292,14 +300,14 @@ html {
     --kind-design-accent: #f4b400;
     --kind-design-accent-hover: #ffcb62;
     --kind-design-on-accent: #18191d;
-    --kind-web-accent: #ff7553;
-    --kind-web-accent-hover: #fe987e;
+    --kind-web-accent: #72bc25;
+    --kind-web-accent-hover: #8dcd5a;
     --kind-web-on-accent: #18191d;
     --kind-slides-accent: #f66651;
     --kind-slides-accent-hover: #f88877;
     --kind-slides-on-accent: #18191d;
-    --kind-code-accent: #72bc25;
-    --kind-code-accent-hover: #8dcd5a;
+    --kind-code-accent: #d0d7de;
+    --kind-code-accent-hover: #e6edf3;
     --kind-code-on-accent: #18191d;
 
     color-scheme: dark;
