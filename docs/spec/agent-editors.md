@@ -51,8 +51,10 @@ editor yet" state disappears for these editors because the handle now has a surf
   domain and a group. The MCP tools take a `file` path; the in-app tools
   act on the mounted document and its captured selection instead. MCP-only:
   `design_create` (writes a new file). In-app only, because they need the live
-  editor or are generation tools: `write_design`, `restyle_design`, `add_slide`,
-  `set_slide_notes`. The template tools `template_search`, `apply_template` and
+  editor or are generation tools: `write_design`, `restyle_design`, `search_styles`,
+  `add_slide`, `set_slide_notes` (the CLI has no style engine, so `search_styles` and
+  `restyle_design`'s visual styles stay in the app; `gladoffice guide style` prints a
+  document's style brief, Visual styles and the AI below). The template tools `template_search`, `apply_template` and
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
   with the same input; the MCP `apply_template` and `write_content` add `file`
   (`template_search` reads the catalogue, not a file).
@@ -97,14 +99,15 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
 
-  | Catalog                       | Before   | After   | Test limit |
-  | ----------------------------- | -------- | ------- | ---------- |
-  | MCP tool list (35 tools)      | 113.6 KB | 45.9 KB | 48 KiB     |
-  | Docs                          | 57.1 KB  | 32.7 KB | 36,000     |
-  | PDF                           | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides | 27.4 KB  | 12.3 KB | 13,500     |
-  | Sheets                        | 14.2 KB  | 14.1 KB | 15,500     |
-  | Code & Text                   | 2.8 KB   | 2.8 KB  | none       |
+  | Catalog                        | Before   | After   | Test limit |
+  | ------------------------------ | -------- | ------- | ---------- |
+  | MCP tool list (35 tools)       | 113.6 KB | 45.9 KB | 48 KiB     |
+  | Docs                           | 57.1 KB  | 32.7 KB | 36,000     |
+  | PDF                            | 35.2 KB  | 23.7 KB | 26,000     |
+  | Design, Website & App, Slides  | 27.4 KB  | 12.3 KB | 13,500     |
+  | the same, styled, with a brief | —        | 14.9 KB | 15,500     |
+  | Sheets                         | 14.2 KB  | 14.1 KB | 15,500     |
+  | Code & Text                    | 2.8 KB   | 2.8 KB  | none       |
 
 Acceptance:
 
@@ -151,6 +154,9 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - Context: name, kind, size, page count, current page and the selected elements.
   `design_read {page?}` returns `describeDesign` (bounded; a large document asks for
   a page); decks add each slide's layout, notes and hidden state and the layout list.
+  Each page shows its page role and each element its role (`title`, `subtitle`,
+  `body`, …; template-semantics.md) when it has one, so the model can write the text of
+  a role with `setText` without touching its look.
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
   A batch that adds validator errors (a remote picture, a fill that is not a colour)
@@ -231,7 +237,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   onto a palette with the Recolor panel's mapping (and contrast repair for whole mode)
   and optionally sets one self-hosted font family. `style` (a visual style id) and
   `items` (item → option id) apply a visual style as the editor does (editors.md,
-  Applying a style), before the palette and font; they need the app's style service. "Fill content" is `fillFields`.
+  Applying a style), before the palette and font; they need the app's style service.
+  `search_styles` finds the ids (Visual styles and the AI, below). "Fill content" is `fillFields`.
 - With a template library (the app passes the one the Templates panel uses):
   `template_search`, `apply_template` and, for decks, `write_content`
   ([ai.md](ai.md), Content first and template tools). Keeping content runs as in the
@@ -242,6 +249,83 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - One run is one undo step: when the run ends and the history still ends with its
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
+
+## Visual styles and the AI (stylepick step 7)
+
+stylepick.md §8 on GladOffice's side. Only the user's own provider is called; every
+tool below is hidden with the rest of the AI until a provider is configured, and every
+edit is the same undoable operation the Style panel runs.
+
+- **Style brief.** stylepick gives each style a short brief (tone of copy, layout
+  tendency, what to avoid). Briefs are static files in buckets in the same `stylepick/`
+  data folder as the style files: `briefPath(id, lang)` = `<hash>/brief/<lang>/<NN>.json`,
+  each `{ [styleId]: text }`, and `styleBrief(file, id, lang)` gives the text. Six
+  languages (`en`, `zh`, `fr`, `es`, `ja`, `ko`) have their own text; any other language
+  reads the English one, to which `styleBrief` adds "Answer in the user's language."
+  Tuned items do not change a style's brief. All of it (`briefPath`, `styleBrief`,
+  `BRIEF_LANGS`, `briefBucket`) comes from stylepick's picker entry.
+- **One adapter.** `apps/web/src/stylepick-brief.ts` is the only module that knows that
+  API: `createBriefs(read)` → `(style, lang) => Promise<string>`, `read` being the data
+  reader of the engine and picker adapters; it rejects when there is no brief. The
+  picker service gives it to the editor as `brief`, loaded on first use. Until the
+  picker entry exports the briefs, the adapter holds a stand-in with the same API (no
+  data hash, one bucket `00`), so no file is found and no brief is added; the swap is
+  one line, `const { briefPath, styleBrief } = standIn` becoming
+  `import { briefPath, styleBrief } from '@gladoffice/stylepick/picker'`.
+- **In the system prompt.** When the open design, website, app or deck has a style
+  (`doc.style`) and the host gives a brief, the artboard agent's system prompt ends with
+  (`styleBriefPrompt`, `packages/artboard/src/agent/style-brief.ts`):
+
+  ```text
+  The document's visual style is "<id>". Its brief guides the text you write (tone, length, what to avoid); colours, fonts and decoration are the style's: never imitate them with design_apply.
+  <brief in the interface language, at most 1,200 characters>
+  ```
+
+  A document without a style, a host without a brief, or a brief that fails to load adds
+  nothing; the system prompt may be async for this (`AgentSurfaceHost.systemPrompt`).
+  With a style service and picker data the prompt also says that `search_styles` finds
+  styles and `restyle_design {style}` applies one, and that a style decides colours,
+  fonts and decoration while the model writes text by role.
+
+- **`search_styles {query?, limit?}`** (read; offered with a style service and picker
+  data, the Style panel's condition): words in any language → at most `limit`
+  (default 8, at most 20) styles `{id, name, category}`, `name` in the interface
+  language. It searches the picker's search data (`searchDocs(locale)`, indexed by
+  `buildStyleSearch`, the picker's own search); a query with no hit in the interface
+  language is searched again in the languages its script points to (Han: `zh`, `zh-TW`,
+  `ja`; kana: `ja`; Hangul: `ko`; Thai, Cyrillic, Arabic, Hebrew, Devanagari: `th`,
+  `ru`, `ar`, `he`, `hi`). No query: the picker's recommendations for the document's
+  kind, nearest the current style first (`recommend({docKind, current, n})`). The
+  answer also says the document's current style and whether the list was recommended.
+  The model passes an id to `restyle_design {style}`.
+- **Content by role.** `write_content` writes content by role (ai.md, Content first);
+  styling is the engine's: on a document with a style, the written pages take that
+  style again (the same `restyleDocument` path, before the commit, so it stays one
+  undo step). On a single page, `design_read` shows the roles and `setText` writes one.
+- **Outside agents.** `gladoffice guide style <file.glad> [--lang <lang>]` prints the
+  same brief block for the file's style; `--lang` (default `en`) is the user's language.
+  The CLI reads the brief through the same adapter from stylepick's data in a built
+  checkout (`packages/stylepick/dist/static`) or the folder `GLADOFFICE_STYLEPICK_DATA`
+  names. A file without a style, or a style without a brief there, is refused with a
+  message saying so.
+- Acceptance (`packages/artboard/src/agent/style-brief.test.ts`,
+  `packages/artboard/src/agent/surface-styles.test.ts`, `packages/cli/tests/guide-style.test.ts`,
+  `apps/web/tests/stylepick-brief.test.ts`):
+  `the style brief block names the style and caps the brief`,
+  `a brief that fails to load leaves the system prompt as it was`,
+  `a styled document's system prompt carries its brief; an unstyled one none`,
+  `search_styles is offered only with a style service and picker data`,
+  `search_styles finds a style by a Chinese query, also from an English interface`,
+  `search_styles without a query recommends styles for the document`,
+  `write_content keeps the document's style in one undo step`,
+  `the artboard manifest with visual styles stays within its byte budget`,
+  `design_read shows page and element roles`,
+  `guide style prints the brief of a design's style`,
+  `guide style refuses a design without a style or a style without a brief`,
+  `the brief adapter reads a style's brief from its language bucket`,
+  `a language without its own briefs reads English and is told to answer in the user's language`;
+  browser (`e2e/web/style-ai.spec.ts`, mocked provider): `the AI searches a style
+in Chinese and restyles the design in one undo step`.
 
 ## Render
 

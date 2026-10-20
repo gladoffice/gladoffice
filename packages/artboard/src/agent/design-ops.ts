@@ -65,6 +65,8 @@ export interface ElementSummary {
   id: string
   type: CanvasElement['type']
   name?: string
+  /** its template role (title, subtitle, body, …) */
+  role?: string
   x: number
   y: number
   width: number
@@ -97,6 +99,8 @@ export interface PageSummary {
   index: number
   id: string
   name?: string
+  /** its page role (a deck's slide role, a website's page role, …) */
+  role?: string
   height?: number
   background: Fill
   backgroundPicture?: string
@@ -132,6 +136,7 @@ function summarize(el: CanvasElement): ElementSummary {
     id: el.id,
     type: el.type,
     ...(el.name ? { name: el.name } : {}),
+    ...(el.role ? { role: el.role } : {}),
     x: round(el.x),
     y: round(el.y),
     width: round(el.width),
@@ -225,6 +230,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       index,
       id: p.id,
       ...(p.name ? { name: p.name } : {}),
+      ...(p.role ? { role: p.role } : {}),
       ...(p.height !== undefined ? { height: p.height } : {}),
       background: p.background,
       ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),

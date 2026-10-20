@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { flagBool } from '../args'
-import type { CommandDef } from '../registry'
-import { designGuideText, designOpCatalog } from '../formats/design'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import type { CommandContext, CommandDef } from '../registry'
+import { designGuideText, designOpCatalog, parseDesign } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
@@ -16,6 +18,10 @@ import {
 } from '../op-catalog'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
+import { resolveInput } from '../fs'
+import { stylepickDataDir } from '../resources'
+import { styleBriefPrompt } from '../../../artboard/src/agent/style-brief'
+import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 
 const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text']
 
@@ -26,8 +32,10 @@ const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', '
  */
 export const guideCommand: CommandDef = {
   name: 'guide',
-  summary: 'Print the op reference and design guides an agent needs before writing ops or specs.',
-  usage: 'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint]',
+  summary:
+    "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <file.glad>` prints the brief of a design's visual style.",
+  usage:
+    'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint] | guide style <file.glad> [--lang <lang>]',
   options: [
     { name: 'index', description: 'one-line signature of every op instead of a group guide' },
     {
@@ -35,10 +43,17 @@ export const guideCommand: CommandDef = {
       description:
         'only the catalog fingerprint (changes with any op or field); no domain = every domain',
     },
+    {
+      name: 'lang',
+      value: 'lang',
+      description:
+        "guide style: the user's language (default en); stylepick writes briefs in en, zh, fr, es, ja and ko, other languages get English with an answer-in-the-user's-language line",
+    },
   ],
-  async run(args) {
+  async run(args, ctx) {
     const [domain, topic] = args.positionals
     const json = flagBool(args, 'json')
+    if (domain === 'style') return styleGuide(topic, args, ctx)
     if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
       return fingerprints(domain, json)
     }
@@ -182,5 +197,49 @@ async function fingerprints(
       .map(([d, fp]) => `${d} ${fp}`)
       .join('\n'),
     ...(json ? { detail: { fingerprints: out } } : {}),
+  }
+}
+
+/**
+ * `guide style <file.glad>` (docs/spec/agent-editors.md, Visual styles and the AI): the
+ * block the in-app AI gets in its system prompt, for the file's style.
+ */
+async function styleGuide(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const path = resolveInput(file, ctx)
+  const doc = parseDesign(readFileSync(path, 'utf8'), path)
+  if (!doc.style)
+    throw new CliError(EXIT.usage, `${file} has no visual style (it is as designed)`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'give the design a style in GladOffice (the Style panel or the AI) first',
+    })
+  const locale = flagString(args, 'lang') ?? 'en'
+  const style = { id: doc.style.id, items: doc.style.items }
+  const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
+  const read = async (path: string): Promise<unknown> => {
+    if (!data) throw new Error("stylepick's data is in a built checkout only")
+    return JSON.parse(readFileSync(join(data, path), 'utf8'))
+  }
+  let brief: string
+  try {
+    brief = await createBriefs(read)(style, locale)
+  } catch (err) {
+    throw new CliError(
+      EXIT.file,
+      `no brief for the style ${style.id} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      {
+        reason: 'file_not_found',
+        suggestion:
+          "run from a GladOffice checkout after a web build (stylepick's data), or set GLADOFFICE_STYLEPICK_DATA to its folder",
+      },
+    )
+  }
+  return {
+    summary: styleBriefPrompt(style, brief),
+    ...(flagBool(args, 'json') ? { detail: { style: doc.style, lang: locale, brief } } : {}),
   }
 }

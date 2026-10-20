@@ -2416,7 +2416,10 @@ their option files`, `a styled document passes its colour option as the previous
   `items` without `style` tunes the document's current style (rejected without one). A
   style the engine does not know is rejected with the engine's message; without a style
   service the call is rejected. Palette and font fields keep their meaning and, given
-  with `style`, apply after it.
+  with `style`, apply after it. The AI finds style ids with `search_styles` (the
+  picker's search and recommendations), gets the open document's style brief in its
+  system prompt, and `write_content` on a styled document keeps the style
+  (agent-editors.md, Visual styles and the AI).
 - **Acceptance:** `applying a style is one undo step with its refit and icons`,
   `refit and reicon ids reach the fit and the icon regeneration`, `fonts of the refit
 texts load before the text is measured`, `the pages option reaches the engine and keeps

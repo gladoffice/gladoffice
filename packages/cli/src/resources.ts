@@ -80,6 +80,12 @@ export function templatesDir(): string | null {
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
 }
 
+/** stylepick's static data (`packages/stylepick/dist/static`, written by the web build), in a checkout. */
+export function stylepickDataDir(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([root ? join(root, 'packages', 'stylepick', 'dist', 'static') : null])
+}
+
 /**
  * The page script that draws Mermaid and WaveDrom diagrams in a local browser
  * (src/diagram-page.ts): beside the bundle, or bundled from the sources in a checkout.

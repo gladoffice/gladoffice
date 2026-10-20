@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Where stylepick's engine and picker come from (docs/spec/editors.md, Applying a style;
+// Where stylepick's engine, picker and brief come from (docs/spec/editors.md, Applying a style;
 // Style panel and picker): the one place their imports change. The style services and the
 // preview worker read them here; each is a chunk of its own, loaded on first use.
 
@@ -11,3 +11,6 @@ export const loadEngine: () => Promise<EngineModule> = () => import('./stylepick
 
 /** The picker adapter (`stylepick-picker.ts`), loaded when a Style panel or style bar shows. */
 export const loadPicker = () => import('./stylepick-picker')
+
+/** The brief adapter (`stylepick-brief.ts`), loaded when the AI first reads a style's brief. */
+export const loadBrief = () => import('./stylepick-brief')
