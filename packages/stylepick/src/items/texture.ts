@@ -105,7 +105,8 @@ const dots =
     const out: string[] = []
     let row = 0
     for (let y = gap / 2; y < size; y += gap, row++)
-      for (let x = offsetRows && row % 2 ? gap : gap / 2; x < size; x += gap)
+      // offset rows sit on the tile edge: the dot cut on the left is completed on the right
+      for (let x = offsetRows && row % 2 ? 0 : gap / 2; x <= size; x += gap)
         out.push(`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${c}" fill-opacity="${a}"/>`)
     return out.join('')
   }
@@ -170,9 +171,9 @@ const DRAW: Record<TextureKind, { base: number; draw: Draw }> = {
   'grain-fine': { base: 48, draw: specks(90, 0.25, 0.5) },
   'grain-heavy': { base: 48, draw: specks(70, 0.5, 1.2) },
   noise: { base: 40, draw: specks(80, 0.3, 0.6, 0.9) },
-  'halftone-fine': { base: 12, draw: dots(4, 0.9, true) },
-  'halftone-bold': { base: 24, draw: dots(8, 2.4, true) },
-  'riso-dots': { base: 40, draw: both(dots(6, 1.4, true), specks(20, 0.4, 1)) },
+  'halftone-fine': { base: 16, draw: dots(4, 0.9, true) },
+  'halftone-bold': { base: 32, draw: dots(8, 2.4, true) },
+  'riso-dots': { base: 36, draw: both(dots(6, 1.4, true), specks(18, 0.4, 1)) },
   'screen-lines': { base: 8, draw: lines(4, 1, false, true) },
   'dot-grid': { base: 20, draw: dots(20, 1, false) },
   'square-grid': { base: 24, draw: lines(24, 0.75, true, true) },

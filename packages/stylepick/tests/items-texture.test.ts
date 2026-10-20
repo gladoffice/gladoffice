@@ -39,4 +39,33 @@ describe('texture library', () => {
   test('none gives no tile', () => {
     expect(textureTile({ kind: 'none', scale: 1, strength: 0, role: 'text' }, colour, 1)).toBeNull()
   })
+
+  test('dot textures repeat without a seam', () => {
+    for (const kind of ['halftone-fine', 'halftone-bold', 'riso-dots', 'dot-grid'] as const) {
+      const tile = textureTile({ kind, scale: 1, strength: 0.2, role: 'text' }, '#000000', 1)!
+      const size = tile.tile.width
+      const svg = decodeURIComponent(tile.src.slice('data:image/svg+xml,'.length))
+      const dots = [...svg.matchAll(/<circle cx='([\d.]+)' cy='([\d.]+)' r='([\d.]+)'/g)].map(
+        (m) => [Number(m[1]), Number(m[2]), Number(m[3])],
+      )
+      // the regular dots share one radius (riso-dots adds random specks)
+      const radii = dots.map(([, , r]) => r!)
+      const r0 = radii.sort(
+        (a, b) => radii.filter((x) => x === b).length - radii.filter((x) => x === a).length,
+      )[0]
+      const grid = dots.filter(([, , r]) => r === r0)
+      const rows = [...new Set(grid.map(([, y]) => y!))].sort((a, b) => a - b)
+      // offset rows alternate, so their count must be even
+      if (kind !== 'dot-grid') expect(rows.length % 2, kind).toBe(0)
+      const gaps = rows.map((y, i) => (i ? y - rows[i - 1]! : y + size - rows.at(-1)!))
+      expect(new Set(gaps.map((g) => g.toFixed(1))).size, kind).toBe(1)
+      // a dot cut by the left edge has its other part at the right edge
+      for (const [x, y, r] of grid)
+        if (x! - r! < 0)
+          expect(
+            grid.some(([x2, y2]) => y2 === y && Math.abs(x2! - x! - size) < 0.01),
+            kind,
+          ).toBe(true)
+    }
+  })
 })

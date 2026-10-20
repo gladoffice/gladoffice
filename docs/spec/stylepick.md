@@ -108,7 +108,7 @@ suits, and its PPTX fallback. Overview (sizes are first targets):
 | Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                             |
 | Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                   |
 | Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                  |
-| Photo treatment   | Filter, tint, mask and border for photos                                                                                                                                    | about 30                                                                  |
+| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                  |
 
 ### 4.1 Option files
 
@@ -146,10 +146,12 @@ Field names refer to `packages/artboard/src/types.ts`.
   the catalogue categories and the CJK style classes (`cjkStyles.ts`), proposed by script
   and reviewed by a model.
 - **Lines and borders**: `{ strokeKind?, strokeStyle, strokeCompound?, strokeParams?,
-width: { divider, border, ornamentLine, connector }, caps }`, written to lines and shape
-  outlines by `deco` kind (§5.7 fields).
-- **Shapes and frames**: `{ radius, shadow?, outline?: { width, role }, mask, imageBorder?:
-{ width, role } }`; `radius` as a fraction of the shorter side (written as `adjust.adj`
+width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
+  and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) is advisory:
+  artboard has no stroke-cap field today (its `LineCap` is arrowheads), so `applyStyle`
+  ignores it until one exists.
+- **Shapes and frames**: `{ radius?, shadow?, glow?, outline?: { width, role }, mask,
+imageBorder?: { width, role } }` (no `radius`: keep the element's own); `radius` as a fraction of the shorter side (written as `adjust.adj`
   on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`,
   `shadow` a `Shadow`. Starts from the nine byeskills shapes.
 - **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
@@ -157,7 +159,8 @@ whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. 
   moves elements: it ranks templates against per-template layout features (density,
   alignment, whitespace, grid regularity, picture area), which the template build computes
   (contract addendum, §5.7).
-- **Motion**: `{ entrance: { heading, text, picture, other }, durations, stagger, emphasis?,
+- **Motion**: `{ entrance: { heading, text, picture, other }, duration: { heading, text,
+picture, other } (ms), stagger, emphasis?,
 transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced` the same
   shape with fades only. From the five byeskills motion personalities, about three
   intensities each.
@@ -165,8 +168,10 @@ transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced
   SVG or PNG data in the colour of `role` (no tint field is needed) and written to the
   page's `deco: 'texture'` element; kinds start from the eight `TEXTURES` and add grain,
   halftone, linen, kraft, risograph dots and others.
-- **Ornaments**: a set of pieces `{ corner?, divider?, sticker?, edge?, frame? }`, each an
-  SVG whose colours are role names. Sources, in this order: the existing templates'
+- **Ornaments**: `{ pieces: { corner?, divider?, sticker?, edge?, frame? } }`, each piece
+  either `{ shape, role }` (an artboard shape id in a colour role) or `{ svg, aspect }`: plain
+  vector SVG (allowlisted elements, no handlers or external references) whose colours are
+  `var(--role-<role>)`. Sources, in this order: the existing templates'
   ornaments (elements with `deco: 'ornament'` and an `ornamentKind`, vector only, grouped by
   the templates' styles); geometric sets drawn in code (lines, dots, fans, frets); and, for
   style groups the first two leave without a fitting set, a moderate number of sets made by
@@ -182,8 +187,8 @@ fontSize, dataLabels, marker }`. `ChartData` today has `palette`, per-series col
   `fontFamily`, `color`, `gridlines` and `dataLabels`; line width, bar radius, gridline
   colour, font size and marker need new fields (contract addendum).
 - **Photo treatment**: `{ filters?: ImageFilters; recolor?: 'duotone-from-palette' |
-ImageRecolor; mask?; border? }`. Mask and border always apply (frames); filters and
-  recolour only with `photoColour`.
+ImageRecolor }`, applied only with `photoColour`; `frame-only` has neither. Picture masks
+  and borders are not here: they come from Shapes and frames and always apply.
 
 ### 4.3 Defaults for every style
 

@@ -294,7 +294,13 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     taxonomy.categories.flatMap((c) => [c.id, ...c.children.map((k) => `${c.id}/${k.id}`)]),
   )
   issues.push(...checkItems(root, axes, categoryIds, ITEM_NAME_LANGS, VALUE_CHECKS))
-  issues.push(...checkDefaults(root, styles.map((s) => s.id), VALUE_CHECKS.colour!))
+  issues.push(
+    ...checkDefaults(
+      root,
+      styles.map((s) => s.id),
+      VALUE_CHECKS.colour!,
+    ),
+  )
   return issues
 }
 
