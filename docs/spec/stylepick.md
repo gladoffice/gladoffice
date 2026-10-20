@@ -731,8 +731,8 @@ designOf(doc)   // the record; a document with an older doc.style reads its item
   - icons: a generated icon;
   - charts: a chart's style fields and series;
   - motion: animations and the page transition.
-  `applyItems` runs the 5.8 writes without texture and ornaments, then keeps from them only
-  the properties of the chosen items. Everything else stays as it was.
+    `applyItems` runs the 5.8 writes without texture and ornaments, then keeps from them only
+    the properties of the chosen items. Everything else stays as it was.
 - **Colours inside other items.** A colour change also repaints the colours inside every other
   item's properties: outlines, shadows, icon tints, chart series and duotones. The roles come
   from those items' current values (`current`), or from neutral stand-ins when an item is
@@ -826,7 +826,8 @@ the styles the templates in scope have, with their counts, and "Any style" (the 
 clears it; the templates stay as designed. A style card shows the style's still life,
 landscape and, where it exists, its person picture. The gallery's earlier style bar (cards
 rendered live in the chosen style, reordered by layout fit, documents and blanks created in
-it) is removed; a document is restyled in the editor (editors.md, Style panel and picker).
+it) is removed; in the editors a document changes one design item at a time (editors.md,
+Design panel).
 
 **While editing.** A Style panel shows the current style and the eleven items. "Change
 style" opens the picker with every card previewing the user's own current page in that

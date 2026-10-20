@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Applying a style in the editor (docs/spec/editors.md, Applying a style), with a stand-in
-// engine (test-engine.ts): one undo step, fonts before measuring, refit from nominal
-// sizes, icons made again, the pages option, Reset to style.
+// Changing design items in the editor (docs/spec/editors.md, Changing design items), with a
+// stand-in engine (test-engine.ts): one undo step, only the chosen item recorded, fonts
+// before measuring, refit from nominal sizes, icons made again, the pages option, Reset
+// design.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { refitText, shrinkStep } from '../keep/fit'
@@ -16,8 +17,8 @@ import { createDocument, createPage, createText } from '../utils/factory'
 import { createIconImage } from '../utils/generated'
 import type { StylePickerService } from '../stylepicker/types'
 import { createTable } from '../utils/table'
-import { finishRestyle, restyleDocument, type RestyleDeps } from './restyle'
-import { fakeStyleService, fontWidthMeasurer, type FakeCall } from './test-engine'
+import { finishRestyle, redesignDocument, type RestyleDeps } from './restyle'
+import { fakeDesignService, fontWidthMeasurer, type FakeCall } from './test-engine'
 
 const STAR = { markup: '<path d="star"/>', viewBox: '0 0 24 24' }
 
@@ -121,18 +122,18 @@ describe('refit from nominal sizes', () => {
     expect(fixed.fontScale).toBeUndefined()
   })
 
-  it('a style ten times and back fits text as one application does', async () => {
-    const service = fakeStyleService()
+  it('ten font pairings and back fit text as one does', async () => {
+    const service = fakeDesignService()
     const options = deps()
     const base = sample()
     const input = JSON.stringify(base)
-    const once = await restyleDocument(base, service, { id: 'wide' }, options)
+    const once = await redesignDocument(base, service, { fonts: 'wide' }, {}, options)
     let doc = base
-    for (const id of ['narrow', 'plain', 'wide', 'narrow', 'wide', 'plain', 'narrow', 'plain']) {
-      doc = (await restyleDocument(doc, service, { id }, options)).doc
+    for (const fonts of ['narrow', 'plain', 'wide', 'narrow', 'wide', 'plain', 'narrow', 'plain']) {
+      doc = (await redesignDocument(doc, service, { fonts }, {}, options)).doc
     }
-    doc = (await restyleDocument(doc, service, { id: 'narrow' }, options)).doc
-    doc = (await restyleDocument(doc, service, { id: 'wide' }, options)).doc
+    doc = (await redesignDocument(doc, service, { fonts: 'narrow' }, {}, options)).doc
+    doc = (await redesignDocument(doc, service, { fonts: 'wide' }, {}, options)).doc
     expect(doc.pages).toEqual(once.doc.pages)
     expect(JSON.stringify(base)).toBe(input)
     expect(el<TextElement>('shrink', once.doc).fontScale).toBeLessThan(1)
@@ -168,7 +169,7 @@ describe('the refit list', () => {
   })
 })
 
-describe('applying a style in the editor', () => {
+describe('changing design items in the editor', () => {
   let calls: FakeCall[]
   let options: ReturnType<typeof deps>
 
@@ -176,16 +177,16 @@ describe('applying a style in the editor', () => {
     calls = []
     options = deps()
     editor.loadDoc(sample())
-    editor.setStyleService(fakeStyleService(calls), options)
+    editor.setDesignService(fakeDesignService(calls), options)
   })
 
-  it('applying a style is one undo step with its refit and icons', async () => {
+  it('changing an item is one undo step with its refit and icons', async () => {
     const before = editor.doc
     const steps = editor.past.length
-    expect(await editor.applyStyle('wide')).toBe(true)
-    expect(editor.past.length).toBe(steps + 1)
-    const styled = editor.doc
-    expect(styled.style?.id).toBe('wide')
+    expect(await editor.applyDesign({ fonts: 'wide' })).toBe(true)
+    expect(await editor.applyDesign({ colour: 'red' })).toBe(true)
+    expect(editor.past.length).toBe(steps + 2)
+    const changed = editor.doc
     expect(el<TextElement>('grow').height).toBe(100)
     expect(el<TextElement>('shrink').fontScale).toBeLessThan(1)
     expect(el<ImageElement>('star').generated).toMatchObject({ markup: STAR.markup })
@@ -194,16 +195,39 @@ describe('applying a style in the editor', () => {
     expect(el<ImageElement>('nope').generated).toMatchObject({ markup: '<path d="old"/>' })
     expect(decodeURIComponent(el<ImageElement>('nope').src)).toContain('#aa0000')
     editor.undo()
+    expect(el<TextElement>('grow').fontFamily).toBe('Wide Sans')
+    expect(editor.doc.design?.items).toEqual({ fonts: 'wide' })
+    editor.undo()
     expect(editor.doc).toBe(before)
     editor.redo()
-    expect(editor.doc).toBe(styled)
+    editor.redo()
+    expect(editor.doc).toBe(changed)
+  })
+
+  it('only the chosen item is recorded and the rest of the record stays', async () => {
+    await editor.applyDesign({ fonts: 'wide' })
+    await editor.applyDesign({ colour: 'blue' })
+    expect(calls.map((c) => c.items)).toEqual([{ fonts: 'wide' }, { colour: 'blue' }])
+    expect(editor.doc.design?.items).toEqual({ fonts: 'wide', colour: 'blue' })
+    // the colour change left the fonts alone
+    expect(el<TextElement>('grow').fontFamily).toBe('Wide Sans')
+    expect(editor.doc.style).toBeUndefined()
+  })
+
+  it('choosing a photo treatment turns photo colour on', async () => {
+    await editor.applyDesign({ photos: 'warm' })
+    expect(calls[0]!.options).toEqual({ photoColour: true })
+    expect(editor.doc.design).toMatchObject({ items: { photos: 'warm' }, photoColour: true })
+    await editor.applyDesign({ fonts: 'wide' })
+    expect(calls[1]!.options).toEqual({})
+    expect(editor.doc.design?.photoColour).toBe(true)
   })
 
   it('refit and reicon ids reach the fit and the icon regeneration', async () => {
     editor.mapDocument((d) => {
       d.pages[0]!.elements.push(icon('mine', 'heart', ['generated']))
     })
-    await editor.applyStyle('wide')
+    await editor.applyDesign({ fonts: 'wide', colour: 'red' })
     const texts = options.loadFonts.mock.calls[0]![0].map((t) => t.id)
     expect(texts.sort()).toEqual(['grow', 'p2', 'shrink'])
     const names = options.loadIcon.mock.calls.map((c) => c[1])
@@ -215,7 +239,7 @@ describe('applying a style in the editor', () => {
     const fonts = deferred()
     options.loadFonts.mockImplementationOnce(() => fonts.promise)
     const steps = editor.past.length
-    const applying = editor.applyStyle('wide')
+    const applying = editor.applyDesign({ fonts: 'wide' })
     await new Promise((r) => setTimeout(r, 0))
     expect(options.loadFonts).toHaveBeenCalledTimes(1)
     expect(options.measurer).not.toHaveBeenCalled()
@@ -226,41 +250,39 @@ describe('applying a style in the editor', () => {
     expect(editor.past.length).toBe(steps + 1)
   })
 
-  it("the pages option reaches the engine and keeps the document's style", async () => {
-    editor.mapDocument((d) => {
-      d.style = { id: 'plain', items: editor.doc.style?.items ?? ({} as never), version: 1 }
-    })
-    const record = editor.doc.style
-    await editor.applyStyle('wide', undefined, { pages: [1] })
-    expect(calls).toEqual([{ id: 'wide', options: { pages: [1] } }])
-    expect(el<TextElement>('grow').fontFamily).toBe('Orig')
+  it("the pages option reaches the engine and keeps the document's record", async () => {
+    await editor.applyDesign({ fonts: 'plain' })
+    const record = editor.doc.design
+    await editor.applyDesign({ fonts: 'wide' }, { pages: [1] })
+    expect(calls[1]).toEqual({ items: { fonts: 'wide' }, options: { pages: [1] } })
+    expect(el<TextElement>('grow').fontFamily).toBe('Plain Sans')
     expect(el<TextElement>('p2').fontFamily).toBe('Wide Sans')
-    expect(editor.doc.style).toBe(record)
+    expect(editor.doc.design).toBe(record)
   })
 
-  it('restyling an unchanged document makes no undo step', async () => {
-    await editor.applyStyle('wide')
-    const styled = editor.doc
+  it('a change that changes nothing makes no undo step', async () => {
+    await editor.applyDesign({ fonts: 'wide' })
+    const changed = editor.doc
     const steps = editor.past.length
-    expect(await editor.applyStyle('wide')).toBe(false)
-    expect(editor.doc).toBe(styled)
+    expect(await editor.applyDesign({ fonts: 'wide' })).toBe(false)
+    expect(editor.doc).toBe(changed)
     expect(editor.past.length).toBe(steps)
   })
 
-  it('a restyle keeps the objects of what it did not change', async () => {
+  it('a change keeps the objects of what it did not change', async () => {
     editor.mapDocument((d) => {
       d.pages[1]!.elements[0]!.custom = ['fontFamily']
     })
     const second = editor.doc.pages[1]
-    await editor.applyStyle('wide')
+    await editor.applyDesign({ fonts: 'wide' })
     expect(editor.doc.pages[1]).toBe(second)
   })
 
-  it('an edit during a restyle is kept and the style applied to it', async () => {
+  it('an edit during a change is kept and the item applied to it', async () => {
     const fonts = deferred()
     options.loadFonts.mockImplementationOnce(() => fonts.promise)
     const steps = editor.past.length
-    const applying = editor.applyStyle('wide')
+    const applying = editor.applyDesign({ fonts: 'wide' })
     await new Promise((r) => setTimeout(r, 0))
     editor.updateElements(['grow'], { x: 7 })
     fonts.resolve()
@@ -270,25 +292,30 @@ describe('applying a style in the editor', () => {
     expect(calls).toHaveLength(2)
   })
 
-  it('Slide Master view refuses a restyle', async () => {
+  it('Slide Master view refuses a change', async () => {
     editor.mapDocument((d) => {
       d.kind = 'deck'
     })
     editor.enterMasterView()
-    expect(await editor.applyStyle('wide')).toBe(false)
+    expect(await editor.applyDesign({ fonts: 'wide' })).toBe(false)
     expect(calls).toHaveLength(0)
     editor.closeMasterView()
   })
 
-  it('an unknown style changes nothing and rejects', async () => {
+  it('an unknown option changes nothing and rejects', async () => {
     const before = editor.doc
-    await expect(editor.applyStyle('nope')).rejects.toThrow('Unknown style')
+    await expect(editor.applyDesign({ fonts: 'nope' })).rejects.toThrow('unknown fonts option')
     expect(editor.doc).toBe(before)
+  })
+
+  it('without a design service nothing is applied', async () => {
+    editor.setDesignService(null)
+    expect(await editor.applyDesign({ fonts: 'wide' })).toBe(false)
   })
 })
 
-describe('Reset to style', () => {
-  function styledDoc(): ArtboardDocument {
+describe('Reset design', () => {
+  function designedDoc(): ArtboardDocument {
     const doc = createDocument({ width: 1000, height: 800 })
     const hand = (id: string, custom: string[]) =>
       createText({ id, text: id, fontFamily: 'Hand', custom })
@@ -304,41 +331,25 @@ describe('Reset to style', () => {
       group,
       createText({ id: 'd', text: 'drifted', fontFamily: 'Orig' }),
     ]
-    doc.style = {
-      id: 'wide',
-      items: {
-        colour: 'wide',
-        fonts: 'wide',
-        lines: 'wide',
-        shapes: 'wide',
-        layout: 'wide',
-        motion: 'wide',
-        texture: 'wide',
-        ornaments: 'wide',
-        icons: 'wide',
-        charts: 'wide',
-        photos: 'wide',
-      },
-      version: 1,
-    }
+    doc.design = { items: { fonts: 'wide', colour: 'red' }, version: 1 }
     return doc
   }
 
   let calls: FakeCall[]
   beforeEach(() => {
     calls = []
-    editor.loadDoc(styledDoc())
-    editor.setStyleService(fakeStyleService(calls), deps())
+    editor.loadDoc(designedDoc())
+    editor.setDesignService(fakeDesignService(calls), deps())
   })
 
-  it('reset to style clears custom only for the selection and restyles only it', async () => {
+  it('reset design clears custom only for the selection and re-applies the recorded items to it', async () => {
     const before = editor.doc
-    const record = before.style
+    const record = before.design
     editor.select(['a', 'g'])
-    expect(editor.canResetToStyle).toBe(true)
+    expect(editor.canResetDesign).toBe(true)
     const steps = editor.past.length
-    expect(await editor.resetToStyle()).toBe(true)
-    expect(calls).toEqual([{ id: 'wide', options: { pages: [0] } }])
+    expect(await editor.resetDesign()).toBe(true)
+    expect(calls).toEqual([{ items: { fonts: 'wide', colour: 'red' }, options: { pages: [0] } }])
     expect(el<TextElement>('a')).toMatchObject({ fontFamily: 'Wide Sans' })
     expect(el<TextElement>('a').custom).toBeUndefined()
     expect(el<TextElement>('c')).toMatchObject({ fontFamily: 'Wide Sans' })
@@ -347,49 +358,49 @@ describe('Reset to style', () => {
     // not selected: the page-wide application does not reach it
     expect(el<TextElement>('d').fontFamily).toBe('Orig')
     expect(el('d')).toBe(findElement(before.pages[0]!, 'd'))
-    expect(editor.doc.style).toBe(record)
+    expect(editor.doc.design).toBe(record)
     expect(editor.past.length).toBe(steps + 1)
     expect(editor.selection).toEqual(['a', 'g'])
     editor.undo()
     expect(editor.doc).toBe(before)
   })
 
-  it('reset to style is unavailable without a document style', async () => {
+  it('reset design is unavailable without recorded items', async () => {
     editor.mapDocument((d) => {
-      delete d.style
+      d.design = { items: {}, version: 1 }
     })
     editor.select(['a'])
-    expect(editor.canResetToStyle).toBe(false)
-    expect(await editor.resetToStyle()).toBe(false)
+    expect(editor.canResetDesign).toBe(false)
+    expect(await editor.resetDesign()).toBe(false)
     expect(calls).toHaveLength(0)
-    editor.setStyleService(null)
+    editor.setDesignService(null)
     editor.undo()
-    expect(editor.doc.style).toBeDefined()
-    expect(editor.canResetToStyle).toBe(false)
+    expect(editor.doc.design?.items.fonts).toBe('wide')
+    expect(editor.canResetDesign).toBe(false)
   })
 
-  it('the menu offers reset to style without the Style panel only on a styled document', () => {
+  it('the menu offers reset design without the Design panel only on a document with recorded items', () => {
     editor.setStylePicker(null)
-    expect(editor.offersResetToStyle).toBe(true)
+    expect(editor.offersResetDesign).toBe(true)
     editor.mapDocument((d) => {
-      delete d.style
+      delete d.design
     })
-    // no panel and no style: nothing in the editor could enable the item
-    expect(editor.offersResetToStyle).toBe(false)
+    // no panel and no items: nothing in the editor could enable the item
+    expect(editor.offersResetDesign).toBe(false)
     editor.setStylePicker({ pictureUrl: () => '' } as unknown as StylePickerService)
-    // with the panel the item greys instead (canResetToStyle)
-    expect(editor.offersResetToStyle).toBe(true)
+    // with the panel the item greys instead (canResetDesign)
+    expect(editor.offersResetDesign).toBe(true)
     editor.setStylePicker(null)
-    editor.setStyleService(null)
+    editor.setDesignService(null)
     editor.undo()
-    expect(editor.offersResetToStyle).toBe(false)
+    expect(editor.offersResetDesign).toBe(false)
   })
 
-  it('reset to style skips locked elements', async () => {
+  it('reset design skips locked elements', async () => {
     editor.updateElements(['a'], { locked: true })
     editor.select(['a'])
-    expect(editor.canResetToStyle).toBe(false)
-    expect(await editor.resetToStyle()).toBe(false)
+    expect(editor.canResetDesign).toBe(false)
+    expect(await editor.resetDesign()).toBe(false)
     expect(el<TextElement>('a').fontFamily).toBe('Hand')
   })
 })

@@ -1,0 +1,215 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Undo2 } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { locale, t } from '../../i18n'
+  import { DESIGN_ITEMS, type DesignItem } from '../../types'
+  import type { StylePreviewService } from '../../stylepicker/previews'
+  import StylePreview from '../../stylepicker/StylePreview.svelte'
+  import type { StyleBrowse } from '../../stylepicker/types'
+  import { getEditorConfig } from '../config'
+  import { toast } from '../overlays.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import { restoreDesign } from './templates'
+
+  /**
+   * The Design panel (docs/spec/editors.md, Design panel): one design item at a time.
+   * Each item lists its options, each previewed on the current page with just that
+   * option; choosing one changes that item in the whole document, one undo step. Layout is
+   * the Templates panel's Change layout; Back to the template's design re-applies the
+   * source template.
+   */
+  const ITEM_LABELS: Record<DesignItem, string> = {
+    colour: 'Color',
+    fonts: 'Font pairing',
+    lines: 'Lines and borders',
+    shapes: 'Shapes and frames',
+    icons: 'Icon style',
+    charts: 'Chart style',
+    photos: 'Photo treatment',
+    motion: 'Motion',
+  }
+  /** options shown at first, and added by each Show more */
+  const PAGE = 24
+
+  const picker = $derived(editor.stylePicker)
+  const chosen = $derived(editor.doc.design?.items ?? {})
+  const library = getEditorConfig().templates
+
+  let browse = $state.raw<StyleBrowse | null>(null)
+  $effect(() => {
+    const service = picker
+    const lang = locale.current
+    if (!service) return
+    let alive = true
+    service.browse(lang).then(
+      (data) => alive && (browse = data),
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  })
+
+  let open = $state<DesignItem | null>(null)
+  let shown = $state(PAGE)
+  let busy = $state(false)
+
+  const optionName = (item: DesignItem, id: string) =>
+    browse?.optionName(item, id) ?? id.replace(/[-_:~]+/g, ' ')
+
+  // the open item's options, current first; the order stays while it is open, so a choice
+  // never moves the option under the pointer
+  const options = $derived.by(() => {
+    const item = open
+    if (!item || !browse) return []
+    const current = untrack(() => chosen)
+    return browse.optionsFor(item, { items: current })
+  })
+
+  function toggle(item: DesignItem) {
+    open = open === item ? null : item
+    shown = PAGE
+  }
+
+  // previews of the options on the current page, from the host's worker
+  let previews: StylePreviewService | undefined
+  const previewService = () => (previews ??= editor.stylePicker?.previews?.())
+  $effect(() => () => previews?.dispose())
+
+  async function choose(item: DesignItem, option: string) {
+    if (busy || chosen[item] === option) return
+    busy = true
+    try {
+      await editor.applyDesign({ [item]: option })
+    } catch {
+      toast(t('The design could not be changed.'))
+    } finally {
+      busy = false
+    }
+  }
+
+  /** Back to the template's design: the source template again, keeping the content */
+  async function backToTemplate() {
+    if (busy || backUnavailable || editor.masterView) return
+    busy = true
+    try {
+      await restoreDesign(library)
+    } catch {
+      toast(t('Could not load template'))
+    } finally {
+      busy = false
+    }
+  }
+  /** why going back is not offered: the document does not know its template */
+  const backUnavailable = $derived(
+    editor.doc.template && library
+      ? undefined
+      : t(
+          'This document was not made from a template, so there is no original design to go back to.',
+        ),
+  )
+</script>
+
+<div class="flex flex-col gap-3 px-3 pb-4" data-design-panel>
+  <button
+    type="button"
+    class="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+    aria-disabled={backUnavailable || busy || editor.masterView ? 'true' : undefined}
+    title={backUnavailable}
+    onclick={backToTemplate}
+    data-back-to-template
+  >
+    <Icon icon={Undo2} size={14} />
+    {t('Back to the template’s design')}
+  </button>
+
+  <ul class="flex flex-col" data-design-items>
+    {#each DESIGN_ITEMS as item (item)}
+      {@const expanded = open === item}
+      <li class="border-b border-ink-100" data-design-item={item}>
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 py-2 text-left"
+          aria-expanded={expanded}
+          onclick={() => toggle(item)}
+        >
+          <Icon
+            icon={expanded ? ChevronDown : ChevronRight}
+            size={13}
+            class="shrink-0 text-ink-400"
+          />
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold text-ink-800">{t(ITEM_LABELS[item])}</span>
+            <span class="block truncate text-[11px] text-ink-500" data-option
+              >{chosen[item] ? optionName(item, chosen[item]) : t('As designed')}</span
+            >
+          </span>
+        </button>
+        {#if expanded && browse}
+          {@const live = picker?.previews && !editor.masterView ? previewService() : undefined}
+          <div class="grid grid-cols-2 gap-2 pb-3" data-design-options>
+            {#each options.slice(0, shown) as option (option)}
+              {@const current = chosen[item] === option}
+              <button
+                type="button"
+                class="flex flex-col gap-1 rounded-lg border p-1 text-left hover:border-brand-300 disabled:opacity-60 {current
+                  ? 'border-brand-500 ring-1 ring-brand-500'
+                  : 'border-ink-100'}"
+                aria-pressed={current}
+                disabled={busy || !!editor.masterView}
+                onclick={() => choose(item, option)}
+                data-design-option={option}
+              >
+                {#if live}
+                  <div class="overflow-hidden rounded border border-ink-100">
+                    <StylePreview
+                      doc={editor.doc}
+                      page={editor.pageIndex}
+                      style={{ design: { [item]: option } }}
+                      previews={live}
+                      width={124}
+                    />
+                  </div>
+                {/if}
+                <span class="flex items-center gap-1 px-0.5">
+                  <span class="min-w-0 flex-1 truncate text-[11px] font-medium text-ink-700"
+                    >{optionName(item, option)}</span
+                  >
+                  {#if current}<Icon icon={Check} size={12} class="shrink-0 text-brand-600" />{/if}
+                </span>
+              </button>
+            {/each}
+          </div>
+          {#if options.length > shown}
+            <button
+              type="button"
+              class="mb-3 w-full rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-ink-50"
+              onclick={() => (shown += PAGE)}
+              data-show-more
+            >
+              {t('Show more')}
+            </button>
+          {/if}
+        {/if}
+      </li>
+    {/each}
+    <li class="py-2" data-design-item="layout">
+      <span class="block text-xs font-semibold text-ink-800">{t('Layout')}</span>
+      <span class="mb-2 block text-[11px] text-ink-500"
+        >{t('Another template’s layout; your content stays.')}</span
+      >
+      <button
+        type="button"
+        class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-50"
+        disabled={!!editor.masterView}
+        onclick={() => (editor.activePanel = 'templates')}
+        data-change-layout
+      >
+        <Icon icon={LayoutTemplate} size={14} />
+        {t('Change layout')}
+      </button>
+    </li>
+  </ul>
+</div>

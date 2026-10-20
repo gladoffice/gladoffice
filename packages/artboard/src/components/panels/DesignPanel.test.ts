@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Design panel (docs/spec/editors.md, Design panel), through the mounted editor with
+// stand-ins for stylepick's engine and picker data.
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mountEditor, type ArtboardEditorContext } from '../../mount'
+import { editor } from '../../store/editorStore.svelte'
+import { fakeDesignService } from '../../restyle/test-engine'
+import { testPickerService } from '../../stylepicker/test-picker'
+import { createText } from '../../utils/factory'
+import { DESIGN_ITEMS, type Template, type TextElement } from '../../types'
+
+beforeAll(() => {
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  Element.prototype.scrollTo = () => {}
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+})
+
+let dispose: (() => void) | undefined
+afterEach(() => {
+  dispose?.()
+  dispose = undefined
+  document.body.replaceChildren()
+})
+
+/** fonts and measuring stay out of jsdom */
+const quiet = { loadFonts: async () => {}, measurer: async () => undefined }
+
+async function open(context: Partial<ArtboardEditorContext> = {}) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, {
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(),
+    ...context,
+  } as unknown as ArtboardEditorContext)
+  dispose = () => handle.dispose()
+  if (editor.designService) editor.setDesignService(editor.designService, quiet)
+  flushSync()
+  const button = (name: string, root: ParentNode = document.body) =>
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) =>
+        b.getAttribute('aria-label') === name || b.title === name || b.textContent?.trim() === name,
+    )
+  /** the Design panel, open */
+  const panel = async () => {
+    editor.activePanel = 'design'
+    await settle()
+    return host.querySelector<HTMLElement>('[data-design-panel]')!
+  }
+  return { host, button, panel }
+}
+
+const settle = async () => {
+  for (let i = 0; i < 5; i++) {
+    await tick()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  flushSync()
+}
+
+const both = () => ({ design: fakeDesignService(), stylePicker: testPickerService() })
+
+/** the open item's option buttons */
+const optionButtons = (item: HTMLElement) => [
+  ...item.querySelectorAll<HTMLButtonElement>('[data-design-option]'),
+]
+
+describe('Design panel', () => {
+  it('the Design panel is hidden without a design service or picker data', async () => {
+    const { button } = await open({ design: fakeDesignService() })
+    expect(button('Templates')).toBeTruthy()
+    expect(button('Design')).toBeUndefined()
+    dispose!()
+    const again = await open({ stylePicker: testPickerService() })
+    expect(again.button('Design')).toBeUndefined()
+    dispose!()
+    const withBoth = await open(both())
+    expect(withBoth.button('Design')).toBeTruthy()
+    expect(withBoth.button('Style')).toBeUndefined()
+  })
+
+  it('the Design panel lists the eight items with their current options', async () => {
+    const { panel } = await open(both())
+    const view = await panel()
+    const items = [...view.querySelectorAll<HTMLElement>('[data-design-item]')]
+    expect(items.map((i) => i.dataset.designItem)).toEqual([...DESIGN_ITEMS, 'layout'])
+    // nothing chosen: the template's own
+    expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('As designed')
+    await editor.applyDesign({ fonts: 'fonts-b' })
+    await settle()
+    expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('fonts B')
+    expect(items[0]!.querySelector('[data-option]')!.textContent).toBe('As designed')
+    // no style, picker, favourites or picture toggle any more
+    expect(view.querySelector('[data-change-style], [data-favourite-style]')).toBeNull()
+    expect(view.textContent).not.toMatch(/Also change pictures/)
+  })
+
+  it('an option applies just its item in one undo step', async () => {
+    const { host, panel } = await open(both())
+    editor.addElements([createText({ id: 'title', text: 'Hello', fontFamily: 'Orig' })])
+    await panel()
+    const fonts = host.querySelector<HTMLElement>('[data-design-item="fonts"]')!
+    fonts.querySelector('button')!.click()
+    await settle()
+    const before = editor.doc
+    const history = editor.past.length
+    optionButtons(fonts)[2]!.click()
+    await settle()
+    expect(editor.doc.design?.items).toEqual({ fonts: 'fonts-c' })
+    expect(editor.doc.pages[0]!.elements[0]).toMatchObject({ fontFamily: 'fonts-c' })
+    expect(editor.past.length).toBe(history + 1)
+    // the chosen one is marked and stays where it was
+    expect(optionButtons(fonts)[2]!.getAttribute('aria-pressed')).toBe('true')
+    // a second item keeps the first
+    const colour = host.querySelector<HTMLElement>('[data-design-item="colour"]')!
+    colour.querySelector('button')!.click()
+    await settle()
+    optionButtons(colour)[0]!.click()
+    await settle()
+    expect(editor.doc.design?.items).toEqual({ fonts: 'fonts-c', colour: 'colour-a' })
+    editor.undo()
+    editor.undo()
+    expect(editor.doc).toBe(before)
+  })
+
+  it('options come current first and show more on demand', async () => {
+    const { host, panel } = await open(both())
+    await editor.applyDesign({ lines: 'lines-e' })
+    await panel()
+    const lines = host.querySelector<HTMLElement>('[data-design-item="lines"]')!
+    lines.querySelector('button')!.click()
+    await settle()
+    const first = optionButtons(lines)
+    expect(first).toHaveLength(24)
+    expect(first[0]!.dataset.designOption).toBe('lines-e')
+    expect(first[0]!.getAttribute('aria-pressed')).toBe('true')
+    lines.querySelector<HTMLButtonElement>('[data-show-more]')!.click()
+    await settle()
+    expect(optionButtons(lines)).toHaveLength(30)
+    expect(lines.querySelector('[data-show-more]')).toBeNull()
+  })
+
+  it('change layout opens the Templates panel', async () => {
+    const { host, panel } = await open(both())
+    await panel()
+    host.querySelector<HTMLButtonElement>('[data-change-layout]')!.click()
+    flushSync()
+    expect(editor.activePanel).toBe('templates')
+  })
+})
+
+describe("Back to the template's design", () => {
+  const poster = () =>
+    ({
+      id: 't1',
+      name: 'Poster',
+      category: 'poster',
+      width: 800,
+      height: 1000,
+      tags: [],
+      palette: [],
+      pages: [
+        {
+          id: 'p',
+          background: '#fdf6e3',
+          elements: [
+            createText({ id: 'x', role: 'title', text: 'Sample', fontFamily: 'Template Serif' }),
+          ],
+        },
+      ],
+    }) as unknown as Template
+
+  it("back to the template's design re-applies the source template keeping content in one undo step", async () => {
+    const load = vi.fn(async () => poster())
+    const { panel } = await open({
+      template: 't1',
+      templates: { index: [], loadCategory: async () => [], load },
+      ...both(),
+    })
+    expect(editor.doc.template).toBe('t1')
+    // the user's own words, then a font pairing
+    const id = editor.doc.pages[0]!.elements[0]!.id
+    editor.updateElements([id], { text: 'Jazz night' } as Partial<TextElement>)
+    await editor.applyDesign({ fonts: 'fonts-b' })
+    const view = await panel()
+    const changed = editor.doc
+    const history = editor.past.length
+    const back = view.querySelector<HTMLButtonElement>('[data-back-to-template]')!
+    expect(back.getAttribute('aria-disabled')).toBeNull()
+    back.click()
+    await vi.waitFor(() => expect(editor.doc.design).toBeUndefined())
+    // the content stays; the look is the template's again
+    const text = editor.doc.pages[0]!.elements.find((el) => el.type === 'text') as TextElement
+    expect(text).toMatchObject({ text: 'Jazz night', fontFamily: 'Template Serif' })
+    expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
+    expect(editor.doc.template).toBe('t1')
+    expect(load).toHaveBeenLastCalledWith('t1', 'en')
+    expect(editor.past.length).toBe(history + 1)
+    editor.undo()
+    expect(editor.doc).toBe(changed)
+  })
+
+  it("back to the template's design is disabled without a source template", async () => {
+    const { panel } = await open({ blank: { width: 500, height: 500 }, ...both() })
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    await editor.applyDesign({ fonts: 'fonts-a' })
+    const view = await panel()
+    const history = editor.past.length
+    const back = view.querySelector<HTMLButtonElement>('[data-back-to-template]')!
+    expect(back.getAttribute('aria-disabled')).toBe('true')
+    expect(back.title).toMatch(/not made from a template/)
+    back.click()
+    await settle()
+    expect(editor.doc.design?.items).toEqual({ fonts: 'fonts-a' })
+    expect(editor.past.length).toBe(history)
+  })
+})

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picker's category tree and facet filters (docs/spec/editors.md, Style panel and
+// The picker's category tree and facet filters (docs/spec/editors.md, Style
 // picker), pure so they are tested without a DOM.
 import type { StyleAxis, StyleCard, StyleFacetChoice } from './types'
 

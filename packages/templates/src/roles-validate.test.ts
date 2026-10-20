@@ -301,28 +301,34 @@ describe('validator: visual style fields', () => {
     expect(poster(shape('s', { custom: ['fill'] }))).toMatch(
       /s: custom marks a user's own edits and never appears in a template/,
     )
-    const doc = (custom: unknown, style?: unknown) => ({
+    const doc = (custom: unknown, design?: unknown) => ({
       schema: 3,
       name: 'Doc',
       width: 1920,
       height: 1080,
-      ...(style ? { style } : {}),
+      ...(design ? { design } : {}),
       pages: [{ id: 'p1', background: '#ffffff', elements: [shape('s', { custom })] }],
     })
     expect(validateDocument(doc(['fill', 'runs']), cat).errors).toEqual([])
     expect(validateDocument(doc('fill'), cat).errors.join()).toMatch(
       /s: custom must be a list of property names/,
     )
-    const items = Object.fromEntries(model.STYLE_ITEMS.map((k) => [k, `${k}-1`]))
+    const items = Object.fromEntries(model.DESIGN_ITEMS.map((k) => [k, `${k}-1`]))
+    expect(validateDocument(doc(['fill'], { items, version: 1 }), cat).errors).toEqual([])
+    // only the items chosen, and photo colour once on
     expect(
-      validateDocument(doc(['fill'], { id: 'ukiyo-e', items, version: 1 }), cat).errors,
+      validateDocument(doc(['fill'], { items: { fonts: 'a' }, version: 1, photoColour: true }), cat)
+        .errors,
     ).toEqual([])
-    expect(
-      validateDocument(
-        doc(['fill'], { id: 'ukiyo-e', items: { colour: 'a' }, version: 1 }),
-        cat,
-      ).errors.join(),
-    ).toMatch(/style needs an id, an option for each of its eleven items and a version/)
+    for (const bad of [
+      { items: { texture: 'a' }, version: 1 },
+      { items: { fonts: 3 }, version: 1 },
+      { items: { fonts: 'a' } },
+      { items: { fonts: 'a' }, version: 1, photoColour: false },
+    ])
+      expect(validateDocument(doc(['fill'], bad), cat).errors.join()).toMatch(
+        /design needs items .* and a version/,
+      )
   })
 
   it('a template names its pictures in src, never in picture', () => {
@@ -377,6 +383,6 @@ describe('validator: visual style fields', () => {
     expect(rules.STROKE_KINDS).toEqual([...model.STROKE_KINDS])
     expect(rules.LAYERED_STROKE_KINDS).toEqual([...model.LAYERED_STROKE_KINDS])
     expect(rules.STROKE_PARAMS).toEqual([...model.STROKE_PARAMS])
-    expect(rules.STYLE_ITEMS).toEqual([...model.STYLE_ITEMS])
+    expect(rules.DESIGN_ITEMS).toEqual([...model.DESIGN_ITEMS])
   })
 })

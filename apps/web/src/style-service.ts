@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The visual-style services of the Design and Slides editors and the template gallery
-// (docs/spec/editors.md, Applying a style; Style panel and picker): stylepick's engine and
-// its picker data load on first use, never with the editor or the gallery, as the
-// template library loads with the editor and not the shell.
-import type { StyleEngine, StyleRecord, StyleService } from '@gladoffice/artboard/style-service'
+// The design services of the Design and Slides editors and the template gallery
+// (docs/spec/editors.md, Changing design items; Design panel; Style picker): stylepick's
+// engine and its picker data load on first use, never with the editor or the gallery, as
+// the template library loads with the editor and not the shell.
+import type { DesignEngine, DesignService } from '@gladoffice/artboard/style-service'
 import type {
   StyleBrowse,
   StylePickerService,
@@ -11,22 +11,23 @@ import type {
   StyleSearchDoc,
 } from '@gladoffice/artboard/style-picker'
 import { fetchData } from './stylepick-data'
-import { loadBrief, loadEngine, loadPicker } from './stylepick-entries'
+import { loadEngine, loadPicker } from './stylepick-entries'
 
-/** A style service around an engine module loaded on first use; a failed load is tried again. */
-export function lazyStyleService<S extends StyleRecord>(
-  load: () => Promise<StyleEngine<S>>,
-): StyleService {
-  let engine: Promise<StyleEngine<S>> | undefined
-  const get = () =>
-    (engine ??= load().catch((error: unknown) => {
-      engine = undefined
+/** `load` once; a failed load is tried again on the next call */
+function retrying<T>(load: () => Promise<T>): () => Promise<T> {
+  let loaded: Promise<T> | undefined
+  return () =>
+    (loaded ??= load().catch((error: unknown) => {
+      loaded = undefined
       throw error
     }))
+}
+
+/** A design service around an engine module loaded on first use; a failed load is tried again. */
+export function lazyDesignService(load: () => Promise<DesignEngine>): DesignService {
+  const get = retrying(load)
   return {
-    resolve: async (id, items) => (await get()).resolveStyle(id, items),
-    // the style came from `resolve`: it is the engine's own
-    apply: async (doc, style, options) => (await get()).applyStyle(doc, style as S, options),
+    apply: async (doc, items, options) => (await get()).applyItems(doc, items, options),
   }
 }
 
@@ -57,7 +58,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'brief'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
@@ -79,20 +80,20 @@ async function stylepickDataUrl(): Promise<string> {
   return new URL('stylepick/', filesBase()).href
 }
 
-/** The service for a Design or Slides editor: stylepick's engine, loaded on the first restyle. */
-export function styleService(): StyleService {
-  return lazyStyleService(async () => {
-    const [{ createEngine, fetchData }, data] = await Promise.all([
-      loadEngine(),
-      stylepickDataUrl(),
-    ])
-    return createEngine(fetchData(data))
-  })
+/** stylepick's engine over its data, loaded on first use */
+async function engine() {
+  const [{ createEngine, fetchData }, data] = await Promise.all([loadEngine(), stylepickDataUrl()])
+  return createEngine(fetchData(data))
+}
+
+/** The service for a Design or Slides editor: stylepick's engine, loaded on the first change. */
+export function designService(): DesignService {
+  return lazyDesignService(engine)
 }
 
 /**
  * Live previews: a worker running the engine (style-preview.worker.ts), made on first use.
- * The page loads the engine first (the Style panel needs it anyway) and tells the worker
+ * The page loads the engine first (the Design panel needs it anyway) and tells the worker
  * its chunk's URL, so both run the same file and the worker's load is a cache hit.
  */
 async function previewWorker(): Promise<StylePreviewService> {
@@ -134,7 +135,7 @@ function lazyPreviews(): StylePreviewService {
 }
 
 /**
- * The picker service for the Style panel and the gallery's Style filter: the picker adapter
+ * The picker service for the Design panel and the gallery's Style filter: the picker adapter
  * and its data, loaded on first use. Pictures are the template library's
  * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
@@ -144,14 +145,8 @@ export async function stylePickerService(): Promise<StylePickerService> {
     const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
     return createPicker(fetchData(data))
   }
-  // the AI's style brief (agent-editors.md, Visual styles and the AI), loaded on first use
-  const briefs = once(async () => {
-    const [{ createBriefs }, data] = await Promise.all([loadBrief(), stylepickDataUrl()])
-    return createBriefs(fetchData(data))
-  })
   return lazyPickerService(load, {
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
-    brief: async (style, lang) => (await briefs(''))(style, lang),
   })
 }

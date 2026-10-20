@@ -1,141 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Style panel and the style picker (docs/spec/editors.md, Style panel and picker), on
-// stylepick's real engine and picker data. The gallery's Style filter: template-filters.spec.ts.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { fallbackFileApis, useTemplate } from './helpers'
-
-async function designReady(page: Page): Promise<FrameLocator> {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
-
-/** the Style panel, open */
-async function stylePanel(frame: FrameLocator) {
-  const panel = frame.locator('[data-style-panel]')
-  await expect(async () => {
-    if (!(await panel.isVisible()))
-      await frame.getByRole('button', { name: 'Style', exact: true }).first().click()
-    await expect(panel).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  return panel
-}
+// The style picker (docs/spec/editors.md, Style picker), on stylepick's real picker data,
+// as the gallery's Style filter opens it. The filter itself: template-filters.spec.ts; the
+// editors' Design panel: design-panel.spec.ts.
+import { expect, test, type Page } from '@playwright/test'
+import { fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
 })
 
-test('the Style panel changes, fine-tunes and undoes a style', async ({ page }) => {
-  const strip = page.locator('.templates-section')
-  await expect(strip).toBeVisible({ timeout: 15_000 })
-  await useTemplate(strip.getByTestId('template-card').first())
-  const frame = await designReady(page)
-  const panel = await stylePanel(frame)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', '')
-  await panel.getByRole('button', { name: 'Choose a style' }).click()
-
-  const picker = frame.locator('[data-style-picker]')
+/** the gallery's style picker, open */
+async function galleryPicker(page: Page) {
+  await page
+    .locator('.templates-section')
+    .getByRole('button', { name: 'Poster', exact: true })
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  await gallery.getByRole('button', { name: 'Style', exact: true }).click()
+  const picker = gallery.locator('[data-style-picker]')
   await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
-  // every card shows the user's page in its style
-  await expect(picker.locator('[data-style-preview="ready"]').first()).toBeVisible({
-    timeout: 20_000,
-  })
-  // only the rows in view are in the page
-  await picker.getByRole('tab', { name: 'All styles' }).click()
-  const total = Number(await picker.locator('[data-style-grid]').getAttribute('data-total'))
-  expect(total).toBeGreaterThan(1000)
-  expect(await picker.locator('[data-style-card]').count()).toBeLessThan(80)
-  // search, then choose
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
-  const card = picker.locator('[data-style-card="woodcut"]')
-  await expect(card).toBeVisible({ timeout: 15_000 })
-  await card.getByRole('button').first().click()
-  await expect(picker).toHaveCount(0)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute(
-    'data-current-style',
-    'woodcut',
-  )
-
-  // fine-tune the font pairing: another option, marked as tuned
-  const fonts = panel.locator('[data-style-item="fonts"]')
-  await fonts.getByRole('button').first().click()
-  const option = fonts.locator('[data-style-option]').nth(1)
-  const id = await option.getAttribute('data-style-option')
-  await expect(fonts.locator('[data-style-preview="ready"]').first()).toBeVisible({
-    timeout: 20_000,
-  })
-  await option.click()
-  await expect(fonts.locator(`[data-style-option="${id}"]`)).toHaveAttribute('aria-pressed', 'true')
-  await expect(fonts.locator('[data-tuned]')).toBeVisible()
-  await expect(panel.locator('[data-favourite-style]')).toBeEnabled()
-
-  // one undo returns the font pairing; another the document as designed
-  await frame.locator('.artboard-root').press('Control+z')
-  await expect(fonts.locator('[data-tuned]')).toHaveCount(0)
-  await frame.locator('.artboard-root').press('Control+z')
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', '')
-})
-
-/** a design from the strip's first template, in the Style panel, styled with woodcut */
-async function styledFromTemplate(page: Page) {
-  const strip = page.locator('.templates-section')
-  await expect(strip).toBeVisible({ timeout: 15_000 })
-  await useTemplate(strip.getByTestId('template-card').first())
-  const frame = await designReady(page)
-  const panel = await stylePanel(frame)
-  await panel.locator('[data-change-style]').click()
-  const picker = frame.locator('[data-style-picker]')
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
-  const card = picker.locator('[data-style-card="woodcut"]')
-  await expect(card).toBeVisible({ timeout: 20_000 })
-  await card.getByRole('button').first().click()
-  await expect(picker).toHaveCount(0)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute(
-    'data-current-style',
-    'woodcut',
-  )
-  return { frame, panel, picker }
+  return { gallery, picker }
 }
 
-test('as designed returns a styled document to its template', async ({ page }) => {
-  const { frame, panel, picker } = await styledFromTemplate(page)
-  const root = frame.locator('.artboard-root')
-  await panel.locator('[data-change-style]').click()
-  const designed = picker.locator('[data-as-designed]')
-  await expect(designed).toHaveAttribute('aria-pressed', 'false')
-  await expect(designed).not.toHaveAttribute('aria-disabled', 'true')
-  await designed.click()
-  await expect(picker).toHaveCount(0)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', '')
-  // one undo brings the style back
-  await root.press('Control+z')
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute(
-    'data-current-style',
-    'woodcut',
-  )
-
-  // a blank design does not know a template: the choice says why it cannot be used
-  await page.goto('/')
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
-  const blank = await designReady(page)
-  const blankPanel = await stylePanel(blank)
-  await blankPanel.getByRole('button', { name: 'Choose a style' }).click()
-  const blankPicker = blank.locator('[data-style-picker]')
-  await blankPicker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
-  await blankPicker.locator('[data-style-card="woodcut"]').getByRole('button').first().click()
-  await expect(blankPicker).toHaveCount(0)
-  await blankPanel.locator('[data-change-style]').click()
-  const blankDesigned = blankPicker.locator('[data-as-designed]')
-  await expect(blankDesigned).toHaveAttribute('aria-disabled', 'true')
-  await expect(blankDesigned).toHaveAttribute('title', /not made from a template/)
-})
-
 test("the magnifier shows a style's pictures full size", async ({ page }) => {
-  const { frame, panel, picker } = await styledFromTemplate(page)
-  await panel.locator('[data-change-style]').click()
+  const { gallery, picker } = await galleryPicker(page)
   // a sub-category lists its styles
   await picker.getByRole('button', { name: 'Expand' }).first().click()
   await picker.locator('[data-style-categories] .ml-6 button').first().click()
@@ -149,7 +38,7 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const zoom = card.locator('[data-zoom="scene"]')
   await expect(zoom).toBeVisible()
   await zoom.click()
-  const box = frame.locator('[data-style-lightbox]')
+  const box = gallery.locator('[data-style-lightbox]')
   await expect(box).toBeVisible()
   const name = await card.getByRole('button').first().getAttribute('aria-label')
   await expect(box.getByRole('heading')).toHaveText(name!)
@@ -173,7 +62,7 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   await zoom.focus()
   await page.keyboard.press('Enter')
   await expect(box).toBeVisible()
-  // on the scrim beside the dialog, inside the editor's frame
+  // on the scrim beside the dialog
   const dialog = (await box.boundingBox())!
   await page.mouse.click(dialog.x - 8, dialog.y + dialog.height / 2)
   await expect(box).toHaveCount(0)
@@ -182,35 +71,5 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   await zoom.click()
   await box.getByRole('button', { name: 'Choose this style' }).click()
   await expect(picker).toHaveCount(0)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute(
-    'data-current-style',
-    'ukiyo-e',
-  )
-  // the Style panel's pictures have it too
-  await panel.locator('[data-current-style]').hover()
-  await panel.locator('[data-current-style] [data-zoom]').first().click()
-  await expect(box).toBeVisible()
-  await expect(box.getByRole('button', { name: 'Choose this style' })).toHaveCount(0)
-  await box.getByRole('button', { name: 'Close' }).click()
-  await expect(box).toHaveCount(0)
-})
-
-test('a tuned style added to favourites is listed with its badge', async ({ page }) => {
-  const { panel, picker } = await styledFromTemplate(page)
-  const fonts = panel.locator('[data-style-item="fonts"]')
-  await fonts.getByRole('button').first().click()
-  await fonts.locator('[data-style-option]').nth(1).click()
-  await expect(fonts.locator('[data-tuned]')).toBeVisible()
-  const favourite = panel.locator('[data-favourite-style]')
-  await expect(favourite).toHaveText(/Add to favorites/)
-  await favourite.click()
-  await expect(favourite).toHaveText(/Remove from favorites/)
-  await panel.locator('[data-change-style]').click()
-  await expect(picker.getByRole('tab', { name: 'My styles' })).toHaveCount(0)
-  await picker.getByRole('tab', { name: 'Favorites' }).click()
-  const card = picker.locator('[data-style-card="woodcut"]')
-  await expect(card).toHaveCount(1)
-  await expect(card.locator('[data-tuned-badge]')).toBeVisible()
-  // the tuned favourite is the current style
-  await expect(card).toHaveClass(/border-brand-500/)
+  await expect(gallery.locator('[data-filter-chip="style"]')).toContainText(name!)
 })

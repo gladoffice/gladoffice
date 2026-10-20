@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picker adapter (docs/spec/editors.md, Style panel and picker): stylepick's picker entry
+// The picker adapter (docs/spec/editors.md, Style picker): stylepick's picker entry
 // over its static data, the files the build writes (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
 import { browsePath, searchPath } from '@gladoffice/stylepick/picker'

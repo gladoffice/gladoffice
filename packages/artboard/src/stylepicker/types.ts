@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the Style panel, the picker and the gallery's Style filter need from stylepick's
-// picker data (docs/spec/stylepick.md §7.1; docs/spec/editors.md, Style panel and picker).
+// What the Design panel, the picker and the gallery's Style filter need from stylepick's
+// picker data (docs/spec/stylepick.md §7.1; docs/spec/editors.md, Style picker, Design panel).
 // Artboard never imports stylepick: the host passes a service, and these types mirror
 // the picker entry's structurally.
-import type { StyleItems } from '../restyle/service'
+import type { DesignItems } from '../restyle/service'
 import type { StylePreviewService } from './previews'
-import type { StyleItem } from '../types'
+import type { DesignItem, StyleItem } from '../types'
 
 export type { StylePreviewService }
 
@@ -65,11 +65,9 @@ export interface StyleFacetDefs {
   axes: { id: StyleAxis; name: string; low: string; high: string }[]
 }
 
-/** the style a document has, or a picked one: an id and the items tuned away from it */
+/** a chosen style: its id, and its name for display (the gallery's Style filter chip) */
 export interface StyleChoice {
   id: string
-  items?: StyleItems
-  /** for display only (the gallery's style bar) */
   name?: string
 }
 
@@ -91,8 +89,11 @@ export interface StyleBrowse {
   /** 12–24 style ids for a document kind (and use), nearest to `current` first */
   recommend(options: { docKind: string; use?: string; current?: StyleChoice; n: number }): string[]
   similar(id: string, n: number): string[]
-  /** an item's option ids: the current one, for colour the style's own, then the rest by fit */
-  optionsFor(item: StyleItem, current: StyleChoice): string[]
+  /**
+   * a design item's option ids: the current one first, then (with a style id) for colour
+   * the style's own and the rest by fit, or (without) the rest by popularity
+   */
+  optionsFor(item: DesignItem, current?: { id?: string; items?: DesignItems }): string[]
   /** an option's name in the data's language ("From the style" for `from-style:` colours) */
   optionName(item: StyleItem, id: string): string
   startSession(seed: number): StyleSession
@@ -114,10 +115,4 @@ export interface StylePickerService {
   pictureUrl(name: string, options?: { thumb?: boolean }): string
   /** live previews (a worker with the engine), created on first use */
   previews?(): StylePreviewService
-  /**
-   * a style's brief for the AI (stylepick.md §8: tone of copy, layout tendency, what to
-   * avoid) for a user of `lang` (any interface language: stylepick answers the six it
-   * writes briefs in, English with an answer line otherwise); rejects when there is none
-   */
-  brief?(style: StyleChoice, lang: string): Promise<string>
 }

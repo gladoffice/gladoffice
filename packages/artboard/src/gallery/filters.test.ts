@@ -95,7 +95,7 @@ describe('the gallery filters', () => {
       expect(
         cards.map((c) => c.querySelector('[data-template-count]')!.textContent!.trim()),
       ).toEqual(['2', '2'])
-      const anyStyle = picker.querySelector<HTMLButtonElement>('[data-as-designed]')!
+      const anyStyle = picker.querySelector<HTMLButtonElement>('[data-any-style]')!
       expect(anyStyle.textContent).toContain('Any style')
       expect(anyStyle.getAttribute('aria-pressed')).toBe('true')
       await fireEvent.click(cards[0]!.querySelector('button')!)
@@ -107,7 +107,7 @@ describe('the gallery filters', () => {
       // Any style in the picker brings every template back
       await fireEvent.click(screen.getByRole('button', { name: 'Style' }))
       const again = await waitFor(() => {
-        const el = document.querySelector<HTMLElement>('[data-as-designed]')
+        const el = document.querySelector<HTMLElement>('[data-any-style]')
         expect(el?.getAttribute('aria-pressed')).toBe('false')
         return el!
       })

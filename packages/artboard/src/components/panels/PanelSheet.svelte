@@ -11,13 +11,13 @@
   let lastVersion = untrack(() => version)
 
   // anything the sheet added or applied is shown right away: close on change (Layers and
-  // Style stay: their changes show in the sheet, and fine-tuning takes several)
+  // Design stay: their changes show in the sheet, and trying options takes several)
   $effect(() => {
     if (
       version !== lastVersion &&
       editor.activePanel &&
       editor.activePanel !== 'layers' &&
-      editor.activePanel !== 'style'
+      editor.activePanel !== 'design'
     )
       editor.activePanel = null
     lastVersion = version

@@ -99,7 +99,7 @@ export interface PictureChoice {
   reused?: boolean
 }
 
-/** The picture library (docs/spec/editors.md, Pictures for a style). */
+/** The picture library (docs/spec/editors.md, Library pictures). */
 export interface PictureLibrary {
   /** one choice per slot (null keeps the slot's own picture); no picture twice */
   choose(

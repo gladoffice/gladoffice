@@ -44,25 +44,31 @@ In right-to-left languages the order mirrors.
   editor root (`design`, `site` for websites and apps, `deck`), and template galleries
   outside an editor keep the brand blue.
 
-  | Kind          | Base (tile) | Glyph     | Accent, light | Hover, light | Accent, dark | Hover, dark |
-  | ------------- | ----------- | --------- | ------------- | ------------ | ------------ | ----------- |
-  | Design        | `#FF721B`   | `#18191D` | `#BF4B04`     | `#A03D02`    | `#FE772B`    | `#FF9969`   |
-  | Website & App | `#E44D26`   | `#FFFFFF` | `#C4371A`     | `#A92201`    | `#FF7553`    | `#FE987E`   |
-  | Slides        | `#F4B400`   | `#18191D` | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
-  | Code & Text   | `#65AF06`   | `#18191D` | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
-  | AI controls   | —           | —         | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
+  | Kind          | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
+  | ------------- | ----------- | ------------- | ------------ | ------------ | ----------- |
+  | Design        | `#F4B400`   | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
+  | Website & App | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
+  | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
+  | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
+  | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
+  Design's tile is the exception to a coloured tile: white with a light grey border, a grey
+  palette outline and four dots in amber, red, green and blue (`--kind-design-tile-*`,
+  `--kind-design-dot-*`; owner decision 2026-10-20); its accent stays amber.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one. The rule: the base colour is for tiles and graphics with
   no text on them; text on an accent and the accent as text reach 4.5:1 (WCAG AA) in both
   themes, on panels and on the accent's light tint; thin indicators reach 3:1, so where a
-  base colour falls below 3:1 on white the indicator takes the accent shade. A tile's
-  glyph is white when white reaches 3:1 on the base, else dark. A Design tab holding a
+  base colour falls below 3:1 on white the indicator takes the accent shade. Slides' light
+  accent is a shade darker than its base, because the base (4.80:1 with white text) falls
+  just short of 4.5:1 as text on the editor's grey panel (`#F6F7F9`, 4.47:1). Tile glyphs
+  are white on every tile, even where white falls below 3:1 on the base (Design 1.85:1,
+  Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
   editor reports its kind, `EditorContext.onDocKind`). Tests
   (`apps/web/tests/kind-colours.test.ts`): `text on every kind accent and its hover
 reaches 4.5:1 in both themes`, `every kind accent reads as text on the surfaces in both
-themes`, `tile glyphs reach 3:1 on their tiles`, `AI controls: text on the violet and
+themes`, `tile glyphs are white on every tile`, `AI controls: text on the violet and
 the violet as text reach 4.5:1`, `buttons, text and indicators reach AA in both
 themes`; `a website or app shows the Website & App tile and a deck the Slides one`
   (`apps/web/tests/file-kind.test.ts`); `the editor root carries the kind of document for
@@ -128,8 +134,8 @@ window` (`e2e/web/layout.spec.ts`).
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
 - **Create.** One compact card per category (icon, name, one-line description), with no
-  section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web &
-  App, Code & Text; seven across on a desktop.
+  section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
+  PDF, Code & Text; seven across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens:
     `.docx .doc .odt`, `.xlsx .xls .csv`, `.pptx .ppt .glad` (a new deck saves as
     `.glad`), `.pdf`, `.glad` (Design and Website & App), `.md .txt .html`. The tag comes from

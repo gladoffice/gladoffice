@@ -135,7 +135,7 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   Brotli. With 5,754 templates (2026-10-20) the 31 files are 416.2 KiB of JSON and
   127.6 KiB Brotli together, Presentation's the largest at 22.2 KiB. All-category browsing/searching explicitly
   requests every category in scope; it is not part of Home's initial data load.
-- Stylepick picker (stylepick.md §7.1, editors.md › Style panel and picker): the picker
+- Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for
   `browse-<lang>.json` and 120 KB for `search-<lang>.json` (gzip level 9).
@@ -145,15 +145,15 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   in the initial JavaScript or in the chunk that holds the template catalogue index.
   Acceptance: `picker chunks stay within their gzip budgets`, `stylepick and the picker
 dialog stay out of the shell and the catalogue index`.
-- Picture library (editors.md › Pictures for a style; packages/templates/IMAGES.md §12): the
+- Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
-  per style group), each at most **48 KB gzip** (level 9), loaded only when a styled document's pictures
-  follow a new style or Replace is opened on a styled document. The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
+  per style group), each at most **48 KB gzip** (level 9), loaded only when Replace picture is
+  opened (its Suggested list). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
   `the picture library stays out of the shell and the catalogue index`.
-- Stylepick engine chunk (editors.md › Applying a style): `@gladoffice/stylepick/engine` is
+- Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **40 KB gzip**. The preview worker
   imports that same file by the URL the page sends it, so its load is an HTTP cache hit. A

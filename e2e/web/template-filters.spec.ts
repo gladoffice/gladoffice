@@ -34,7 +34,7 @@ test('the gallery filters by a style and by looks, and Any style and Clear bring
   const styleButton = gallery.getByRole('button', { name: 'Style', exact: true })
   await styleButton.click()
   const picker = gallery.locator('[data-style-picker]')
-  const anyStyle = picker.locator('[data-as-designed]')
+  const anyStyle = picker.locator('[data-any-style]')
   await expect(anyStyle).toHaveText(/Any style/, { timeout: 20_000 })
   await expect(anyStyle).toHaveAttribute('aria-pressed', 'true')
   const first = picker.locator('[data-style-card]').first()

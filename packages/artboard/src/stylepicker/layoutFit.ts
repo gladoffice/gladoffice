@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Ordering templates by how well their layout fits a visual style's layout option
-// (docs/spec/editors.md, Style panel and picker › Gallery style bar; stylepick.md §4.2
+// (docs/spec/editors.md, Style picker; stylepick.md §4.2
 // Layout, template-semantics.md › Layout features).
 
 /** a template's layout features (`loadLayoutFeatures`) */

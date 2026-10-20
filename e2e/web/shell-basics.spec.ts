@@ -24,7 +24,8 @@ test('the whole drop hint browses for files', async ({ page }) => {
   const chooser = page.waitForEvent('filechooser')
   await hint.getByText('A place for all your files').click()
   expect(await chooser).toBeTruthy()
-  await expect(page.locator('footer')).toHaveCount(0)
+  // the hint has no footer of its own (the Home panel's About/Privacy footer is outside it)
+  await expect(hint.locator('footer')).toHaveCount(0)
 })
 
 test('recent files: a count, search by name and a no-match state', async ({ page }, testInfo) => {

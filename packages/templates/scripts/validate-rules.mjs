@@ -124,18 +124,16 @@ export const STROKE_KINDS = [
   ...LAYERED_STROKE_KINDS,
 ]
 export const STROKE_PARAMS = ['wobble', 'pressure', 'grain', 'taper', 'segment']
-export const STYLE_ITEMS = [
+/** the design items a document records (packages/artboard/src/types.ts DESIGN_ITEMS) */
+export const DESIGN_ITEMS = [
   'colour',
   'fonts',
   'lines',
   'shapes',
-  'layout',
-  'motion',
-  'texture',
-  'ornaments',
   'icons',
   'charts',
   'photos',
+  'motion',
 ]
 const COMPOUNDS = new Set(['dbl', 'thickThin', 'thinThick', 'tri'])
 
@@ -876,20 +874,25 @@ export function validateDocument(doc, cat) {
     errors.push('bad dimensions')
   if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
-  const style = doc?.style
+  // the design items the user chose (template-semantics.md, Visual styles); an old
+  // whole-style `style` becomes `design` when the file loads
+  const design = doc?.design
   if (
-    style !== undefined &&
+    design !== undefined &&
     !(
-      style &&
-      typeof style.id === 'string' &&
-      style.items &&
-      typeof style.items === 'object' &&
-      STYLE_ITEMS.every((k) => typeof style.items[k] === 'string') &&
-      Number.isFinite(style.version) &&
-      (style.photoColour === undefined || typeof style.photoColour === 'boolean')
+      design &&
+      design.items &&
+      typeof design.items === 'object' &&
+      Object.entries(design.items).every(
+        ([k, v]) => DESIGN_ITEMS.includes(k) && typeof v === 'string' && v.length > 0,
+      ) &&
+      Number.isFinite(design.version) &&
+      (design.photoColour === undefined || design.photoColour === true)
     )
   )
-    errors.push('style needs an id, an option for each of its eleven items and a version')
+    errors.push(
+      `design needs items (an option id for any of ${DESIGN_ITEMS.join(', ')}) and a version`,
+    )
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

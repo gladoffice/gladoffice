@@ -472,7 +472,7 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   Object.assign(el, rest)
   // a picture's mask is a shape id, or none
   if (set.mask === null) delete (el as { mask?: string }).mask
-  // another source is no longer the library picture it showed (editors.md, Pictures for a style)
+  // another source is no longer the library picture it showed (editors.md, Library pictures)
   if (set.src !== undefined && el.type === 'image') {
     delete el.picture
     delete el.pictureOrigin

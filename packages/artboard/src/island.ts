@@ -2,7 +2,7 @@
 // The shell runs the design editor as an island (one iframe per document): the
 // editor keeps its state in module-level stores, so each document needs its own
 // JavaScript realm. The template library loads with it, never with the shell; the
-// visual-style service comes from the host (apps/web/src/style-service.ts).
+// design-item service and picker data come from the host (apps/web/src/style-service.ts).
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import type { SemanticRequest } from './export/semantic'
@@ -11,7 +11,7 @@ import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './
 
 export async function mountEditor(
   container: HTMLElement,
-  context: EditorContext & Pick<ArtboardEditorContext, 'styles'>,
+  context: EditorContext & Pick<ArtboardEditorContext, 'design' | 'stylePicker'>,
 ): Promise<ArtboardEditorHandle> {
   const [{ mountEditor: mount }, { templateLibrary }] = await Promise.all([
     import('./mount'),

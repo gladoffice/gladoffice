@@ -11,7 +11,7 @@ import './styles.css'
 import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
-import type { StyleService } from './restyle/service'
+import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
@@ -112,13 +112,13 @@ export interface ArtboardEditorContext extends EditorContext {
   /** template catalog for the Templates panel and for `template` below */
   templates?: TemplateLibrary
   /**
-   * the visual-style engine, loaded by the host on first use (docs/spec/editors.md,
-   * Applying a style); style commands are hidden without it
+   * the design-item engine, loaded by the host on first use (docs/spec/editors.md,
+   * Changing design items); design commands are hidden without it
    */
-  styles?: StyleService
+  design?: DesignService
   /**
-   * the style picker's data (docs/spec/editors.md, Style panel and picker); the Style
-   * panel shows only with it and `styles`
+   * the picker data (docs/spec/editors.md, Design panel): each item's options and their
+   * previews; the Design panel shows only with it and `design`
    */
   stylePicker?: StylePickerService
   /**
@@ -268,13 +268,7 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
     if (!context.templates) throw new Error('A template id needs a template library')
     // in the reader's language when the template has a translation for it
     const template = await context.templates.load(context.template, context.lang)
-    const doc = docFromTemplate(await inlineTemplateImages(template))
-    // the template's pictures follow the style from now on, ranked with its id as the seed
-    doc.stylePictures = {
-      seed: template.id,
-      ...(template.styles?.length ? { styles: [...template.styles] } : {}),
-    }
-    return doc
+    return docFromTemplate(await inlineTemplateImages(template))
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -365,7 +359,7 @@ export async function mountEditor(
       lastEdit = stamp
     },
   }
-  editor.setStyleService(context.styles ?? null)
+  editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
@@ -387,7 +381,7 @@ export async function mountEditor(
     closeOverlays()
     ui.reset()
     editor.loadDoc(createDocument(DEFAULT_BLANK))
-    editor.setStyleService(null)
+    editor.setDesignService(null)
     editor.setStylePicker(null)
     container.replaceChildren()
   }

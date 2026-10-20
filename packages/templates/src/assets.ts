@@ -12,7 +12,7 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement & { type: 'image' })
 /**
  * Copy of `t` with `asset:<file>` image sources resolved to loadable URLs; each image
  * keeps its picture's name in `picture` and `pictureOrigin` (docs/spec/editors.md,
- * Pictures for a style)
+ * Library pictures)
  */
 export function resolveAssetRefs<T extends { pages: Page[] }>(
   t: T,

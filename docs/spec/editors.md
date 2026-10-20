@@ -1200,8 +1200,9 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     The lexicon covers every tag at least two templates share, so a template's subject
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
     languages, not only its category or style. Every style of the style vocabulary is a
-    concept too, and so is every look (template-semantics.md, Styles and looks). `scripts/build-lexicon.mjs` fails when a language
-    covers less than 95 % of the concepts, of the styles or of the looks. The lexicon comes one
+    concept too, and so is every look (template-semantics.md, Styles and looks).
+    `scripts/build-lexicon.mjs` fails when a language covers less than 95 % of the
+    concepts, of the styles or of the looks. The lexicon comes one
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
     systems, and every Latin-script language once a Latin word matches nothing, so a
     word typed in another language than the UI's is still found. Acceptance: `loads
@@ -2286,343 +2287,273 @@ of the page whatever the rotation and flips`, `closed outlines fit whole repeats
 generates a 1000 px line within budget`, `a realistic drawn line exports as a group of
 one freeform per layer`, `a line kind picked in the outline popover draws in layers`.
 
-### Applying a style (stylepick step 3, Design and Slides)
+### Changing design items (Design and Slides)
 
-The editor's side of stylepick.md §5.7–5.8: the pure engine (`@gladoffice/stylepick/engine`)
-rewrites a document; the editor loads it, finishes what needs a browser (fonts, measuring,
-icon geometry) and commits the result as one undo step. The code is in
+Owner decision, 2026-10-20: restyling a whole document at once ("apply a style") is
+abandoned; its results were judged ugly. In the editors the user changes **one design
+item at a time**, independent of any style: colour (a palette), fonts (a pairing), lines
+and borders, shapes and frames, icons, charts, photos (a treatment) and motion. Texture
+and ornaments are not offered. Layout is the editor's existing Change layout (another
+template's layout, the content kept: Templates panel, Keeping content). A style id stays
+only as the template gallery's filter (Style picker, below). The editor's side of
+stylepick's item engine: the engine (`@gladoffice/stylepick/engine`) writes one or more
+items into a document; the editor finishes what needs a browser (fonts, measuring, icon
+geometry) and commits the result as one undo step. The code is in
 `packages/artboard/src/restyle/`.
 
-- **Service** (`restyle/service.ts`): artboard never imports stylepick (stylepick.md §5.7),
-  so the host passes a `StyleService` in the editor context (`ArtboardEditorContext.styles`),
-  as it passes the template library. Its types mirror the engine's structurally:
+- **Items.** `DESIGN_ITEMS` (`packages/artboard/src/types.ts`): `colour`, `fonts`, `lines`,
+  `shapes`, `icons`, `charts`, `photos`, `motion`; `DesignItem` is one of them. Artboard
+  defines them itself: it never imports stylepick (stylepick.md §5.7).
+- **Record** (`ArtboardDocument.design`, template-semantics.md, Design items):
+  `{ items, version, photoColour? }`, the option id of each item the user chose (only
+  those), the item data's version, and `photoColour: true` once photos take the palette's
+  colour. Absent: no item chosen, the template's own values ("As designed").
+- **Service** (`restyle/service.ts`): the host passes a `DesignService` in the editor
+  context (`ArtboardEditorContext.design`), as it passes the template library. Its types
+  mirror the engine's structurally:
 
   ```ts
-  interface StyleRecord {
-    id: string
-    version: number
-    items: Record<StyleItem, string>
+  type DesignItems = Partial<Record<DesignItem, string>> // item → option id
+  interface DesignApplyOptions {
+    pages?: number[] // 0-based; absent: every page and master
+    photoColour?: boolean // photos take the colour (default: the record's)
   }
-  interface StyleApplyOptions {
-    photoColour?: boolean
-    pages?: number[]
-  }
-  interface StyleApplied {
+  interface DesignApplied {
     doc: ArtboardDocument
-    refit: string[]
-    reicon: string[]
+    refit: string[] // texts whose fonts changed: fitted again
+    reicon: string[] // icons whose recipe changed: geometry and picture made again
   }
-  interface StyleService {
-    resolve(id: string, items?: Partial<Record<StyleItem, string>>): Promise<StyleRecord>
+  interface DesignService {
     apply(
       doc: ArtboardDocument,
-      style: StyleRecord,
-      options?: StyleApplyOptions,
-    ): Promise<StyleApplied>
+      items: DesignItems,
+      options?: DesignApplyOptions,
+    ): Promise<DesignApplied>
   }
   ```
 
-  `resolve` returns the engine's `ResolvedStyle` (which has more fields); the editor
-  passes it back to `apply` unchanged. `apps/web` builds the service around a lazy
-  import of its one engine adapter (`apps/web/src/stylepick-engine.ts`, the only module that
-  knows stylepick's own API; `apps/web/src/style-service.ts`): the engine and its data load
-  on the first restyle, never with the editor. The engine is code only; the style data is
-  static files (stylepick.md 5.8.11) the adapter fetches, each once per engine:
-  - `resolve(id, items)`: `stylePath(id)`, then for each tuned item that differs from the
-    style's own option `optionPath(item, option)`, joined with `composeStyle`; an unknown
-    style or option is an `Error` naming it;
-  - `apply(doc, style, options)`: when the document has a style, the `values` of its colour
-    option (`optionPath('colour', doc.style.items.colour)`) go to the engine as
-    `previousColour`; without a style, or when that file cannot be read, none (the engine
-    then decides light and dark by luminance).
+- **The engine** (stylepick.md §5.9, its ownership table):
+  `applyItems(doc, choice, { pages?, previousColour?, current?, photoColour? })` with
+  `choice = { [item]: { id, values } }` (the `values` of `optionPath(item, id)`) writes
+  only the properties the given items own, never texture, ornaments, layout or another
+  item's properties. `previousColour` is the values of the recorded colour option
+  (`optionPath('colour', doc.design.items.colour)`); `current` the values of the other
+  recorded options, so a colour change repaints card shadows, icon tints and chart series
+  by the roles those items name. Either is omitted when nothing is recorded or the file
+  cannot be read. It merges the given ids into `doc.design.items`, removes an old
+  `doc.style`, reports `refit` only for fonts and `reicon` for icons and colour, and writes
+  a deck's theme when colour or fonts change.
+- **One adapter.** `apps/web/src/stylepick-engine.ts` is the only module that knows the
+  engine's API. `createEngine(read).applyItems(doc, items, options)` reads each chosen
+  option's file once (`optionPath`; an unknown option is an `Error` naming it) and those of
+  the document's other recorded items, passes them as `previousColour` and `current`, and
+  calls the engine.
+  `apps/web/src/style-service.ts` wraps it as the editors' `DesignService`, loaded on the
+  first change, never with the editor. The data is stylepick's static files
+  (stylepick.md 5.8.11) beside the template files, in their `stylepick/` folder (the
+  template site's in template-site mode, the build's own `templates/stylepick/`
+  otherwise, `/templates/stylepick/` on dev servers; `apps/web/config/stylepick-data.ts`).
+- **Applying** (`editor.applyDesign(items, options?)`): an open text edit, crop or Edit
+  Points session ends first (its own undo step). Then, before anything is committed:
+  1. `apply` on the current document;
+  2. the `refit` texts' faces load (`loadTextFonts`, keep/measure.ts: each family and its
+     script fallbacks, then `document.fonts.load` for the text they draw); ids that are
+     not text (a table whose cells changed font) are skipped;
+  3. each `refit` text is fitted again **from its nominal sizes** (`refitText`,
+     keep/fit.ts): the cached `fontScale` and `lnSpcReduction` are cleared, a box that
+     shrinks on overflow takes the largest of PowerPoint's shrink steps whose text fits
+     its own height, and a box that grows with its text takes the measured height; width,
+     `autofit` and `autoHeight` never change, so ten font pairings and back give the sizes
+     one gives. Vertical and multi-column text is left to the canvas (`checkTextFit`).
+     Without a canvas to measure with (unit tests, the CLI) the scales are cleared;
+  4. the `reicon` icons get their geometry again (`regenerateIcons`) and a new `src` (an
+     icon whose geometry is not found keeps its markup and still takes its new colour);
+  5. one commit: unchanged pages and elements keep their identity (only what changed
+     redraws), and a change that changed nothing makes no undo step.
 
-  The files are served beside the template files, in their `stylepick/` folder: the template
-  site's in template-site mode, the build's own `templates/stylepick/` otherwise (both from
-  `filesBase()`, `@gladoffice/templates/pictures`), and `/templates/stylepick/` on dev
-  servers. The web build runs stylepick's `bun tools/engine/build-static.ts` before it bundles
-  the engine (it also writes the engine's `data-hash.ts`) and copies its `dist/static/` there
-  (`apps/web/config/stylepick-data.ts`); they count toward that site's files. The service
-  worker keeps them in its template cache once fetched, like the template JSON. Acceptance
-  (apps/web): `the editors get the real engine through the adapter`, `tuned items come from
-their option files`, `a styled document passes its colour option as the previous colour`. Without a service every
-  style command is hidden and the AI's style fields are rejected.
+  If the document changed while the change was loading (the user typed), it runs again on
+  the new document (at most three times; then nothing is applied). Slide Master view
+  refuses it. The selection keeps the elements that still exist.
 
-- **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
-  Edit Points session ends first (its own undo step). Then, before anything is committed:
-  1. `resolve`, then `apply` on the current document;
-  2. the `refit` list names texts (text copies among them, fitted like any text) and may
-     name tables whose cells changed font; ids that are not text are skipped. The faces of
-     the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
-     its script fallbacks, then `document.fonts.load` for the text they draw);
-  3. each `refit` text is fitted again **from its nominal sizes** (`refitText`, keep/fit.ts):
-     the cached `fontScale` and `lnSpcReduction` are cleared, then a box that shrinks on
-     overflow (`autofit: 'shrink'`) takes the largest of PowerPoint's shrink steps whose
-     text fits its own height (none when it fits at full size), and a box that grows with
-     its text (`autoHeight`) takes the measured height. Its width, its `autofit` and
-     `autoHeight` never change, and a box that neither shrinks nor grows keeps its height,
-     so the result depends only on the text, the new fonts and the box: ten styles and
-     back give the sizes one application gives. Vertical and multi-column text is left to
-     the canvas, which checks every `refit` box once when it draws it (`checkTextFit`), as
-     after Keeping content. Without a canvas to measure with (unit tests, the CLI) the
-     scales are cleared and the canvas fits the boxes;
-  4. the `reicon` icons get their geometry again (`regenerateIcons`, Icons above) and a new
-     `src` (an icon whose geometry is not found keeps its markup and still takes its new
-     colour);
-  5. one commit: unchanged pages and elements keep their identity (only what the style
-     changed redraws), and a restyle that changed nothing makes no undo step.
-
-  6. the template's pictures follow the new style (Pictures for a style, Changing the
-     style): chosen, fetched and copied in.
-
-  All waiting happens before the commit, so the whole restyle (engine, refit, icons,
-  pictures) is one history entry and one undo restores the document as it was. If the document
-  changed while the restyle was loading (the user typed), the restyle runs again on the
-  new document (at most three times; then nothing is applied). Slide Master view refuses
-  a restyle. The selection keeps the elements that still exist.
-
-- **Whole document or some pages:** without `pages` the style applies to every page and
-  master and becomes the document's style (`doc.style`; for a deck also `doc.theme`). With
-  `pages` (0-based; "this page only" passes the current page) only those pages change,
-  masters are skipped, and the document keeps its record and its deck theme: the engine
-  writes them for previews (stylepick.md §5.8.10), but the document's style is still the one
-  the other pages carry, and Reset to style on the restyled page returns it to that style.
-  The picker's previews call `apply` on a copy with `pages` and never commit.
-- **Decks:** the engine writes `doc.theme` (colour slots and the heading and body fonts,
-  stylepick.md §5.8.9). PowerPoint export writes `doc.theme` as the deck's theme
-  (`writeTheme`, pptx-artboard `export.ts`), and saving onto the original rewrites the
-  theme parts when the theme changed (`save.ts`, Themes above); there is nothing else to
-  call. `applyTheme` is not used on this path.
-- **Reset to style** (`editor.resetToStyle(ids = selection)`; the element context menu
-  under Copy style and Paste style, and the command palette) returns the selected
-  elements on the current page, and every element inside a selected group, to the
-  document's style. Without `doc.style` ("As designed") there is nothing to return to: the
-  command is disabled (the menu item greys, the palette hides it). In a host without the
-  Style panel (no picker service) a document gets a style only from the AI or its file, so the
-  menu item shows only on a styled document (`editor.offersResetToStyle`) and never sits
-  greyed with no way to enable it. Locked elements are
-  skipped. A selected element the style does not touch (neither `role` nor `deco`) only
-  loses its `custom`. The steps, one undo step in all:
-  1. `custom` is removed (every look property, `runs`, and `generated`, `chart`, `rows`,
-     `adjust`: the `LOOK_KEYS` names of utils/custom.ts);
-  2. the document's current style is applied to that page alone:
-     `resolve(doc.style.id, doc.style.items)`, then `apply` with `pages: [current page]`
-     (photo colour as the document records it);
-  3. only the selected elements (by id, their subtrees whole) are taken from the result;
-     every other element, the page's background, transition and texture, the masters and
-     the document's record stay as they were; pictures never change. `refit` and `reicon` are cut to those
-     elements and finished as in Applying.
-
-- **AI:** `restyle_design` takes `style` (a style id) and `items` (item → option id) besides
-  its palette fields (agent-editors.md); `style` or `items` run the same path as Applying,
-  committed as one step of the run, so "Undo run" undoes it with the user's own undo.
-  `items` without `style` tunes the document's current style (rejected without one). A
-  style the engine does not know is rejected with the engine's message; without a style
-  service the call is rejected. Palette and font fields keep their meaning and, given
-  with `style`, apply after it. The AI finds style ids with `search_styles` (the
-  picker's search and recommendations), gets the open document's style brief in its
-  system prompt, and `write_content` on a styled document keeps the style
-  (agent-editors.md, Visual styles and the AI).
-- **Acceptance:** `applying a style is one undo step with its refit and icons`,
-  `refit and reicon ids reach the fit and the icon regeneration`, `fonts of the refit
-texts load before the text is measured`, `the pages option reaches the engine and keeps
-the document's style`, `a style ten times and back fits text as one application does`,
-  `refit skips table ids and fits text copies like other texts`,
-  `refitting from nominal sizes clears the cached scale when the text fits`, `a growing
-box takes its measured height and a fixed box keeps its own`, `restyling an unchanged
-document makes no undo step`, `an edit during a restyle is kept and the style applied
-to it`, `Slide Master view refuses a restyle`, `reset to style clears custom only for the
-selection and restyles only it`, `reset to style is unavailable without a document style`,
-  `the menu offers reset to style without the Style panel only on a styled document`,
-  `restyle_design with a style applies it in one undo step`, `restyle_design with a style
-is rejected without a style service`, `the style service loads the engine once, on first
-use`, `the editors get the real engine through the style service` (apps/web). End to
-  end, on the real engine (`e2e/web/restyle.spec.ts`, Chromium): `a style applies to a deck
-and a design in one undo step and redo re-applies it`, `restyling A then B then A saves
-what A alone saves`, `reset to style returns a hand-edited element to the style`,
-  `text that overflows after a restyle is refit`, `a restyled deck exports to PPTX and PDF`.
+- **Whole document or some pages:** without `pages` the items apply to every page and
+  master and are recorded. With `pages` (the Design panel's previews) only those pages
+  change, masters are skipped, and the document keeps its own record and deck theme.
+- **Photos.** Choosing a photos option also turns `photoColour` on (a photo treatment is
+  filters and recolour, which the engine writes only with it); the record keeps it.
+- **Decks:** a deck's theme follows the colour and fonts items; the engine writes it (only
+  for the whole document). PowerPoint export writes `doc.theme` as the deck's theme
+  (`writeTheme`).
+- **Back to the template's design** (Design panel): the engine cannot take items off, so
+  the template the document was made from (`ArtboardDocument.template`) is applied again
+  keeping the content (Keeping content, every page, as the Templates panel's "Apply to
+  every page"), and in the same commit `doc.design` is removed (and a deck's `theme`, which
+  the items wrote; templates carry none): one undo step. A template that cannot be loaded
+  leaves the document as it is, with a notice. When the template is unknown (a blank
+  document, an opened file, a PowerPoint deck) or there is no library, the action is
+  disabled (`aria-disabled`) with a tooltip that says why.
+- **Reset design** (`editor.resetDesign(ids = selection)`; the element context menu under
+  Copy style and Paste style, and the command palette) makes the selected elements on the
+  current page, and every element inside a selected group, follow the document's design
+  again: `custom` is removed (every look property, `runs`, and `generated`, `chart`,
+  `rows`, `adjust`: `LOOK_KEYS` of utils/custom.ts; a picture chosen by hand stays), the
+  recorded items are applied to that page alone (`apply(doc, doc.design.items, { pages:
+[current page] })`), and only the selected elements (by id, their subtrees whole) are
+  taken from the result; everything else, the masters and the record stay. `refit` and
+  `reicon` are cut to those elements. Locked elements are skipped. Without recorded items
+  there is nothing to follow: the command is disabled (the menu item greys, the palette
+  hides it); the menu lists it only with a design service, and without the Design panel
+  only on a document with recorded items.
+- **AI:** `restyle_design {items?, palette?, mode?, font?}` (agent-editors.md): `items`
+  (design item → option id) runs the same path as Applying, committed as one step of the
+  run, so "Undo run" undoes it with the user's own undo; the palette and font apply after
+  it. Unknown items, unknown options (the engine's message, with up to 16 of that item's
+  options when the host has the picker data) and a host without a design service reject
+  the call. `write_content` on a document with recorded items applies them to the written
+  pages (agent-editors.md, Design items and the AI).
 - **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
-  `() => import('./stylepick-engine')` in every build, the adapter over
-  `@gladoffice/stylepick/engine`; the engine (code only) is one chunk loaded on the first
-  restyle, never in the initial JavaScript or the template catalogue index's chunk
+  `() => import('./stylepick-engine')`, one chunk loaded on the first change, never in
+  the initial JavaScript or the template catalogue index's chunk
   (`tools/check-web-build.mjs`, at most 40 KB gzip). The preview worker bundles no engine:
   the page loads the adapter, then sends the worker its chunk's URL and the data folder
-  (`{ type: 'engine', url, data }`, the adapter's `import.meta.url`) and the worker imports
-  that same file, an HTTP cache hit.
+  (`{ type: 'engine', url, data }`) and the worker imports that same file.
+- **Acceptance** (`packages/artboard/src/restyle/restyle.test.ts`, with a fake engine):
+  `changing an item is one undo step with its refit and icons`, `only the chosen item is
+recorded and the rest of the record stays`, `refit and reicon ids reach the fit and the
+icon regeneration`, `fonts of the refit texts load before the text is measured`, `the pages
+option reaches the engine and keeps the document's record`, `ten font pairings and back fit
+text as one does`, `refit skips table ids and fits text copies like other texts`,
+  `refitting from nominal sizes clears the cached scale when the text fits`, `a growing box
+takes its measured height and a fixed box keeps its own`, `a change that changes nothing
+makes no undo step`, `an edit during a change is kept and the item applied to it`, `Slide
+Master view refuses a change`, `choosing a photo treatment turns photo colour on`, `reset
+design clears custom only for the selection and re-applies the recorded items to it`,
+  `reset design is unavailable without recorded items`, `the menu offers reset design
+without the Design panel only on a document with recorded items`; apps/web
+  (`apps/web/tests/stylepick-engine.test.ts`, `style-service.test.ts`): `the adapter reads
+the chosen options and passes the recorded colour as the previous colour and the other
+recorded items as current`, `an unknown option is an error naming it`, `the design service
+loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`, Chromium, real
+  data): `colour, then fonts, then lines change a template one undo step each`, `back to the
+template's design restores it in one undo step`, `change layout from the Design panel opens
+the templates`.
 
-### Style panel and picker (stylepick step 5, Design and Slides)
+### Design panel (Design and Slides)
 
-The user's side of stylepick.md §7: a Style panel in the editors, one picker shared by the
-editors and the template gallery (where it is the Style filter, shell.md, Home › Templates ›
-Gallery filters), and live previews styled in a worker. The code is in `packages/artboard/src/stylepicker/` (picker, previews, search,
-storage) and `components/panels/StylePanel.svelte`.
+The left rail's **Design** panel (after Templates; a bottom tab on phones), shown when the
+editor has a design service and the picker data (`StylePickerService`, Style picker
+below: the panel reads `optionsFor`, `optionName` and the preview worker from it). Code:
+`packages/artboard/src/components/panels/DesignPanel.svelte`.
 
-- **Services.** Artboard never imports stylepick. Besides the `StyleService` (Applying a
-  style), the host passes a `StylePickerService` (`ArtboardEditorContext.stylePicker`, and
-  the gallery's `stylePicker` prop), typed after stylepick.md §7.1:
+- **Back to the template's design** at the top (Changing design items); disabled with its
+  reason when the template is unknown.
+- **One section per item**, in the order colour (label "Color"), fonts ("Font pairing"),
+  lines ("Lines and borders"), shapes ("Shapes and frames"), icons ("Icon style"), charts
+  ("Chart style"), photos ("Photo treatment"), motion ("Motion"). Each row names the item
+  and its current option (`optionName(item, id)`), or "As designed" when the document
+  records none. One section is open at a time; an open section lists the item's options
+  from `optionsFor(item, { items: doc.design?.items })` (the current option first, then by
+  popularity), 24 at a time with **Show more**, each drawn as the current page with just
+  that option applied (Live previews, below) and named; the current one is marked.
+  Choosing one runs `editor.applyDesign({ [item]: option })` on the whole document, one undo
+  step; while it runs the options are disabled. A failure says "The design could not be
+  changed.". In Slide Master view the options are disabled and not previewed.
+- **Layout**, last: "Another template's layout; your content stays." and **Change layout**,
+  which opens the Templates panel, where choosing a template offers Apply to every page
+  (or slide) keeping the content (Keeping content). No engine is involved.
+- There is no style, no picker, no favourites and no "Also change pictures" in the
+  editors any more; Reset design stays a command (Changing design items).
+- **Live previews** (`stylepicker/previews.ts`): a worker
+  (`apps/web/src/style-preview.worker.ts`) holds the engine;
+  `@gladoffice/artboard/style-previews` is its DOM-free protocol: `{ type: 'doc', doc,
+value }` sends a document once (the client keeps the last 32 and tells the worker to
+  `drop` older ones), `{ type: 'apply', id, doc, look, pages }` asks for those pages with
+  `look` = `{ design: items }` (`applyItems` with `pages`, which skips masters; a photos
+  option with photo colour) or, for the gallery until its rework lands, a whole style
+  `{ id, items? }`; answered by `{ type: 'applied', id, pages }` or `{ type: 'failed', id,
+message }`, one at a time in the order asked; `{ type: 'cancel', id }` drops a request
+  not yet started (an option scrolled away). The client caches answers by document, look
+  and pages. Previews are drawn small with the canvas renderer (`PageThumbnail`), their
+  fonts requested as the gallery's cards request theirs; no text is refitted.
+- **Bundles.** Nothing in the initial JavaScript or the editor's first load: the picker
+  data and the engine load when the panel first opens (quality.md, Budgets).
+- **Acceptance** (`packages/artboard/src/components/panels/DesignPanel.test.ts`):
+  `the Design panel is hidden without a design service or picker data`, `the Design panel
+lists the eight items with their current options`, `an option applies just its item in
+one undo step`, `options come current first and show more on demand`, `back to the
+template's design re-applies the source template keeping content in one undo step`,
+  `back to the template's design is disabled without a source template`, `change layout
+opens the Templates panel`, `the preview worker answers each request with the asked pages
+in order`, `a cancelled preview request is never applied`, `a document is sent to the
+worker once`, `a design look previews one item through applyItems`.
+
+### Style picker (template gallery)
+
+"Choose a style" is only the template gallery's Style filter (owner decision, 2026-10-20;
+shell.md, Home › Templates › Gallery filters): it lists the styles the templates in scope
+have and never restyles anything. The editors do not open it (Design panel above); the
+gallery shows every template as designed (no styled cards, layout-fit order, "Blank with
+this style" or documents created in a style).
+
+- **Services.** Artboard never imports stylepick. The host passes a `StylePickerService`
+  (the gallery's `stylePicker` prop, and `ArtboardEditorContext.stylePicker` for the
+  Design panel's data), typed after stylepick.md §7.1:
 
   ```ts
   interface StylePickerService {
     browse(locale: string): Promise<StyleBrowse> // §7.1 browse data of that language
     searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
-    previews?(): StylePreviewService // live previews; created on first use
+    previews?(): StylePreviewService // live previews of design options; created on first use
   }
   ```
 
   `StyleBrowse` is §7.1's `browse(file)`, one language: `listStyles()`, `categoryTree()`,
-  `facetDefs()`, `recommend`, `similar`, `optionsFor` (the current option first, for colour
-  then the style's own `from-style:<id>`, then the rest by fit), `optionName(item, id)`
-  ("From the style" for a `from-style:` colour) and `startSession(seed)`. A facet region is
-  a UN M49 sub-region `{ id: '030', name, codes }`; a style matches when one of its
-  `regions` is in `codes`. `apps/web/src/style-service.ts` builds both services over the two
-  adapters, the only modules that know stylepick's API: `stylepick-engine.ts` (Applying a
-  style) and `stylepick-picker.ts`, which reads `browsePath(locale)` and, on the first
-  search, `searchPath(locale)` from the same `stylepick/` data folder as the style files
-  (a language without its own file reads English) and hands them to `browse` and
-  `searchDocs`. The picker entry is code only, a chunk of its own loaded with the Style panel
-  or the gallery's Style filter (quality.md, Budgets). Every build has both services, so the parts below
-  show in production. Acceptance (apps/web): `the picker reads its language and falls back
-to English`, `every build has the picker service, its data loaded only when asked`; end to
-  end, `e2e/web/style-picker.spec.ts` on the real data.
+  `facetDefs()`, `recommend`, `similar`, `optionsFor(item, current?: { id?, items? })`
+  (the current option first; without a style id the rest by popularity), `optionName(item,
+id)` and `startSession(seed)`. A facet region is a UN M49 sub-region
+  `{ id: '030', name, codes }`; a style matches when one of its `regions` is in `codes`.
+  `apps/web/src/style-service.ts` builds the services over the adapters, the only modules
+  that know stylepick's API: `stylepick-engine.ts` (Changing design items) and
+  `stylepick-picker.ts`, which reads `browsePath(locale)` and, on the first search,
+  `searchPath(locale)` from the same `stylepick/` data folder as the style files (a
+  language without its own file reads English) and hands them to `browse` and
+  `searchDocs`. Acceptance (apps/web): `the picker reads its language and falls back to
+English`, `every build has the picker service, its data loaded only when asked`.
 
-- **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
-  editor has both services. It shows the document's style: its name, its still and scene
-  pictures (and the person picture where there is one), or "As designed" without
-  `doc.style`; its pictures have the magnifier of the cards (Picker, below), without
-  "Choose this style". **Change style** opens the picker on the current page; under it, with a
-  picture library, the checkbox "Also change pictures" (Pictures for a style). Under it the eleven
-  items, each with its option's name; an item the user tuned (its option differs from the
-  style's default, `resolve(id)` without items) is marked. **Fine-tune** an item: its
-  options from `optionsFor(item, current)`, best fit first, each previewed on the current
-  page; choosing one runs `editor.applyStyle(id, { ...doc.style.items, [item]: option })`,
-  one undo step. **Add to favorites** keeps the current style with its tuned items (none
-  when nothing is tuned) among the viewer's favourites; on a style already there it reads
-  **Remove from favorites** and takes it out. There is no separate "My styles" list (owner
-  decision, 2026-10-20: it confused next to Favourites). Without `doc.style` only Change
-  style shows.
-  Reset to style stays a command (Applying a style).
-- **Picker** (`StylePicker.svelte`, loaded on demand: a chunk of its own, never in the
-  editor's or gallery's first load). A dialog (full screen on phones) with:
-  - **As designed**, a choice above the lists (beside the tabs), marked when there is no
-    style (`current` undefined). Choosing it calls `onPick(undefined)`. In the gallery it
-    clears the chosen style: the cards are drawn as designed again. In the editors the
-    engine cannot take a style off, so the document goes back to the template it was made
-    from: when it knows that template (`ArtboardDocument.template`, template-semantics.md,
-    Visual styles) and the host has the template library, the template is applied again
-    keeping the content (Keeping content, every page, as the Templates panel's "Apply to
-    every page"), and in the same commit `doc.style` is removed (and a deck's `theme`, which
-    the style wrote; templates carry none): one undo step. A template that cannot be loaded
-    leaves the document as it is, with a notice. When the template is unknown (a blank
-    document, an opened file, a PowerPoint deck) or there is no library, the choice is shown
-    disabled (`aria-disabled`) with a tooltip that says why; on an unstyled document it is
-    the current choice and only closes the picker;
-  - **lists** as tabs: Recommended (`recommend({ docKind, current, n: 18 })`), All styles,
-    Favourites, Recently used; a category or facet filter shows All styles;
-  - **search** over `searchDocs(locale)`, fetched and indexed on the first keystroke with
-    the template search's tokenizer (`indexTokens`: CJK unigrams and bigrams, Thai and
-    other unspaced scripts by `Intl.Segmenter`, diacritics folded), prefix and fuzzy
-    matching as the template search; results keep the facet filters. Search as you type:
-    before the index's hits come the styles whose name in the user's language (a search
-    doc's first term), case and diacritics folded, starts with the query (shortest name
-    first), then those whose name's words start with the query's words in order, for any
-    word length and any word ("de s" finds De Stijl, "b" Bauhaus, a Chinese name its
-    first characters);
-  - **category tree** (two levels; a child's id is its own segment, so the filter is
-    `<parent id>/<child id>`, the form of a card's `category`) and **facets**: era, region,
-    use, complexity (at most
-    1–5), and the eight temperament axes as sliders −2…2, where 0 is no filter and ±n keeps
-    the styles at least n towards that pole;
-  - **cards**: the localized name, the still and scene thumbnails, and the person thumbnail
-    where there is one. Every style picture is drawn whole at 3:2 (`object-fit: contain`
-    in a 3:2 box): a person picture is never cropped to a square (IMAGES.md, Style
-    pictures). Each picture has a small **magnifier** button at its bottom-right corner,
-    shown on hover or focus (always on touch screens and coarse pointers), that opens the
-    **lightbox**: the style's name as its title, the full-size picture (`pictureUrl(name)`,
-    1200×800, drawn whole at 3:2), previous and next across that style's pictures (buttons
-    and the arrow keys), Escape, the close button or a click outside it closes it (the
-    picker stays open), and **Choose this style** picks the card's style. A click elsewhere
-    on the card still chooses the style. Each card has a favourite star and **More like
-    this** (`similar(id, 24)`, a list with a way back). Only the rows near the viewport are
-    in the DOM (a virtual grid of fixed row height, `stylepicker/virtual.ts`);
-  - **Not sure?**: rounds from `startSession(seed)`, each `round()` a choice between two
-    `<style>--still` pictures (and the temperament axis it asks), then `result(12)` as a
-    list;
-  - **per viewer** (localStorage, every access in try/catch, so a blocked storage only
-    forgets): favourites `gladoffice-style-favourites`, recently used
-    `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats). A favourite
-    is a style id (the star), or a tuned one `{ key, id, items, name? }` (Add to favorites
-    in the Style panel); a tuned favourite's card has a small **Tuned** badge (its tooltip
-    names the tuned options), applies with its items, and its star removes it. The old
-    "My styles" entries (`gladoffice-style-mine`, `{ key, name, id, items }`) move into the
-    favourites when the lists are first read, and the old key is removed.
-    In the editors every card shows the user's **current page** in that style (Live
-    previews); hovering a card shows it larger. Choosing applies the style to the whole
-    document (`editor.applyStyle(id, items)`, one undo step) and records it as recently used.
-- **Live previews** (`stylepicker/previews.ts`). A worker (`apps/web/src/style-preview.worker.ts`)
-  holds the engine; `@gladoffice/artboard/style-previews` is its DOM-free protocol:
-  `{ type: 'doc', doc, value }` sends a document once (the client keeps the last 32 and
-  tells the worker to `drop` older ones), `{ type: 'apply', id, doc, style, pages }` asks
-  for those pages in a style (`resolveStyle`, then `applyStyle` with `pages`, which skips
-  masters), answered by `{ type: 'applied', id, pages }` or `{ type: 'failed', id, message }`,
-  one at a time in the order asked; `{ type: 'cancel', id }` drops a request not yet
-  started (a card scrolled away). The client caches answers by document, style and pages.
-  Previews are drawn small with the canvas renderer (`PageThumbnail`), their fonts
-  requested as the gallery's cards request theirs; no text is refitted.
-- **Filter mode** (the template gallery's Style filter). With `filterCounts` (style id →
-  its number of templates among those the gallery's other filters keep) the picker lists
-  only those styles, each card named with its count, All styles (its first tab here) by
-  count; the As designed choice reads "Any style" and clears the filter
-  (`onPick(undefined)`); choosing a style records nothing as recently used. Cards show
-  pictures, never a page. Acceptance: `the Style filter lists the styles in scope with
-counts, and Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`).
-- **No restyling in the gallery** (owner decision, 2026-10-20). The gallery's style bar
-  (cards rendered in a chosen style, the layout-fit order, "Blank with this style" and
-  documents created in the chosen style) is removed: the gallery shows every template as
-  designed, and a document is restyled in the editor. `layoutFit` (`stylepicker/layoutFit.ts`)
-  and `loadLayoutFeatures` have no caller since; they stay for stylepick's layout item
-  until the owner decides.
-- **Bundles.** Nothing in the initial JavaScript, the gallery chunk or the template
-  catalogue index: the picker, the panel's fine-tune list and stylepick's data load on
-  demand (quality.md, Budgets: stylepick picker chunks).
-- **Acceptance:** `style search finds styles by name and keyword in any language`,
-  `style search matches CJK names by part of a word`, `a style name matches as it is
-typed, before the index`, `style names match as they are typed, before the keyword index`
-  (apps/web, real data), `favourites and recent lists
-survive a storage that throws`, `recently used keeps the last 24, newest first, without
-repeats`, `tuned favourites keep their items and old my styles move into favourites`,
-  `every leaf category of the real browse data shows its styles` (apps/web),
-  `a sub-category of the tree filters by its full path`, `facet filters keep styles of the category, era, region, use, complexity and
-temperament`, `the preview worker answers each request with the asked pages in order`,
-  `a cancelled preview request is never applied`, `a document is sent to the worker once`,
-  `only the rows near the viewport render`, `person pictures are never square-cropped`,
-  `the Style panel is hidden without a picker service`, `the Style panel shows the current
-style and its eleven items`, `fine-tune applies an option to the current style in one undo
-step`, `choosing a style in the picker applies it to the whole document`, `as designed
-re-applies the source template keeping content in one undo step`, `as designed is disabled
-without a source template`, `a document made from a template records its id`, `the
-magnifier opens the full-size pictures without choosing the style`, `layout fit
-orders templates closest to the style layout first`, `the picker service loads the browse chunk once per locale and
-search on first use` (apps/web), `picture URLs resolve in dev servers` (templates),
-  `picker chunks stay within their gzip budgets` and `stub modules never enter a build
-without the stub flag` (tools). End to end (Chromium): `e2e/web/style-picker.spec.ts`,
-  besides the two flows above `as designed returns a styled document to its template`, `the
-magnifier shows a style's pictures full size` and `a tuned style added to favourites is
-listed with its badge`.
+- **Picker** (`StylePicker.svelte`, loaded on demand): a dialog (full screen on phones)
+  for the gallery's Style filter. `counts` (style id → its number of templates among those
+  the gallery's other filters keep) decides what it lists: only those styles, each card
+  showing its count, All styles (its first tab) by count. The first choice, **Any style**,
+  is the default and clears the filter (`onPick(undefined)`). The lists as tabs (Recommended, All
+  styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
+  names first as they are typed, the template search's tokenizer), the category tree and
+  the facets (era, region, use, complexity, the eight temperament axes), cards with the
+  style's pictures, the magnifier and lightbox, More like this, Not sure?, and the
+  per-viewer favourites and recently used lists (localStorage, every access in try/catch).
+  Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
+- **Acceptance:** `style search finds styles by name and keyword in any language`, `style
+search matches CJK names by part of a word`, `a style name matches as it is typed, before
+the index` (apps/web, real data), `favourites and recent lists survive a storage that
+throws`, `recently used keeps the last 24, newest first, without repeats`, `a sub-category
+of the tree filters by its full path`, `facet filters keep styles of the category, era,
+region, use, complexity and temperament`, `only the rows near the viewport render`,
+  `person pictures are never square-cropped`, `the magnifier opens the full-size pictures
+without choosing the style`, `the Style filter lists the styles in scope with counts, and
+Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`); end to end
+  `e2e/web/style-picker.spec.ts` and `e2e/web/template-filters.spec.ts`.
 
-### Pictures for a style (stylepick step 6, Design and Slides)
+### Library pictures (Design and Slides)
 
-The editors' side of the picture library (stylepick.md §6; the records and the browser index:
-packages/templates/IMAGES.md §12). **Pictures from a template follow the style; the user's
-own never change** (Tom, 2026-10-20): pictures carry most of a style's look (1,048
-templates are mostly one picture on their first page, and 957 of the 1,085 styles have no
-template of their own), so a template's pictures are chosen for the style whenever the document's style changes,
-and the user can pick others by hand. (Gallery cards in a style and documents created in
-one went with the gallery's style bar, 2026-10-20.)
+The picture library (stylepick.md §6; the records and the browser index:
+packages/templates/IMAGES.md §12). Owner decision, 2026-10-20: pictures no longer follow a
+style in the editors (there is no style to follow); the library ranks the **Suggested**
+pictures of Replace picture. The template gallery does not use it: its cards show the
+templates as designed.
 
 - **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
-  `packages/templates/src/picture-library.ts`, never in the initial JavaScript, the editor's
-  first load or the catalogue index):
+  `packages/templates/src/picture-library.ts`, never in the initial JavaScript, the
+  editor's first load or the catalogue index):
 
   ```ts
   interface PictureLibrary {
@@ -2647,7 +2578,7 @@ one went with the gallery's style bar, 2026-10-20.)
     picture?: string // the template picture the slot was made with (`pictureOrigin`)
     text?: 'left' | 'right' | 'top' | 'bottom' | 'center' // where the page's text sits on it
     fullBleed?: boolean // it covers at least 80 % of its page
-    styles?: string[] // the template's `styles`, to find the slot's record
+    styles?: string[] // the template's `styles` (never its `looks`), to find the slot's record
   }
   interface PictureOptions {
     seed: string // the template id: the same template ranks the same way
@@ -2664,101 +2595,57 @@ one went with the gallery's style bar, 2026-10-20.)
   }
   ```
 
-  It loads `library/index.json` and the shards of the chosen style, of its 24 most similar
+  It loads `library/index.json` and the shards of the given style, of its 24 most similar
   styles and of the slots' styles (IMAGES.md §12, Browser index).
 
 - **Ranking** (`packages/templates/src/picture-rank.ts`, pure, no DOM or worker APIs). A slot
   is filled only when the picture it was made with is a library picture found in the loaded
-  shards (logos, baked decoration and pictures the index does not have keep theirs). For each
-  slot, candidates in tiers (stylepick.md §6): 1 same subject and style; 2 same subject,
-  similar style (`similar`); 3 similar subject (`similarSubjects`: the other subjects of the
-  subject's group), same style; 4 same style; 5 the rest. Two pictures have the same subject
-  when both have one and it is the same, and a picture has the same subject as itself.
-  A **full-bleed** slot (at least 80 % of its page) takes the style's own scene picture
-  (`<style>--scene.webp`) first, and counts landscape-like subjects (nature except flowers,
-  city streets and buildings, landmarks, journeys, the outdoors) as its own subject, first
-  within each tier.
+  shards. For each slot, candidates in tiers (stylepick.md §6): 1 same subject and style;
+  2 same subject, similar style (`similar`); 3 similar subject (`similarSubjects`), same
+  style; 4 same style; 5 the rest. A **full-bleed** slot takes the style's own scene picture
+  first and counts landscape-like subjects as its own subject, first within each tier.
   Excluded: a picture in `exclude` or already chosen, one `pictureFitsSlot` refuses
   (`crop-square-tight` in a slot narrower than 1.3:1), and a cut-out for a slot whose
-  picture is not one and the other way round. Within a tier, fitting pictures come first:
-  the aspect fits when cover-cropping it into the slot keeps at least 60 % of it, and the
-  text side fits when the slot has no text on it or the picture's `textSide` is the slot's
-  side or `any`. Then by the share kept, by the position of the picture's nearest style in
-  `similar` (tiers 2 and 5; tier 5 first puts the slot's own picture, then its subject, then
-  similar subjects), and last by an FNV-1a hash of seed and name, so the order is total and
-  the same everywhere. Slots are filled largest first (ties in page order), each taking its
-  best candidate not yet used; **reuse** comes only when a slot has no unused candidate left:
-  then it takes its best candidate again, marked `reused`, and shows it cropped differently
-  (zoomed to 1.25 and moved off centre).
+  picture is not one and the other way round. Within a tier, fitting pictures come first
+  (the aspect keeps at least 60 % when cover-cropped; the text side fits), then by the share
+  kept, by the position of the picture's nearest style in `similar`, and last by an FNV-1a
+  hash of seed and name, so the order is total and the same everywhere. **Reuse** comes only
+  when a slot has no unused candidate left (marked `reused`, cropped differently).
 - **Slots** (`packages/artboard/src/utils/pictureSlots.ts`, pure): every image with the role
   `picture`, no `deco`, a picture and a `pictureOrigin` (a template's), in page order, its box
-  in page coordinates (groups add their offset). Its `text` is where the text elements
-  painted after it that overlap it by at least 30 % of their own area sit: the centre of
-  their union against the slot's centre, `center` within 15 % of the slot's size, else the
-  larger of the two offsets gives the side. A picture the user chose by hand (`custom`
-  holds `picture`) or replaced with their own is not a slot.
+  in page coordinates. Its `text` is where the text painted over it sits (the centre of the
+  overlapping texts' union against the slot's centre, `center` within 15 %). A picture the
+  user chose by hand (`custom` holds `picture`) or replaced with their own is not a slot.
 - **Fields.** `ImageElement.picture`: the library picture an image shows, its manifest name.
-  `ImageElement.pictureOrigin`: the template picture its slot was made with; it never
-  changes when pictures follow the style, so the slot's subject and kind stay those of the
-  template. `resolveAssetRefs` sets both with the URL, so a template's pictures keep them
-  after they are copied into the document; replacing the picture with a file or an AI edit
-  of `src` removes both (the picture is the user's own); choosing one in Replace sets
-  `picture` and adds `picture` to `custom` (chosen by hand: it stays); Keeping content
-  carries them with the picture. `ArtboardDocument.stylePictures`: `{ seed, styles?, off? }`,
-  written when a document is made from a template (`seed` its id, `styles` its `styles`, the
-  picker's styles only: its `looks` are not styles, template-semantics.md, Styles and looks);
-  documents without it rank with their own id as the seed. `off: true` is the Style panel's
-  "Also change pictures" turned off. All are saved in `.glad` (malformed ones are dropped on
-  load), never in PPTX or templates (the validator rejects them there).
-- **Changing the style** of a document (the Style panel's Change style and Fine-tune, the
-  AI's `restyle_design` with `style` or `items`): when the document's `stylePictures.off` is
-  not set and the editor has a picture library, every slot takes the pictures `choose` gives
-  for the new style, in the same single undo step as the rest of the restyle: the chosen
-  pictures are fetched and copied into the document (data URLs) before the commit, a slot
-  whose choice is its current picture is left as it is, and one undo restores every picture
-  with the rest. `exclude` is the pictures the document shows outside the slots (chosen by
-  hand). A restyle of some pages only (previews, this page only) and Reset to style never
-  change pictures. When the library or a picture cannot load, the pictures stay and the
-  style still applies.
-- **Determinism and the round trip.** The choice depends only on the slots (their
-  `pictureOrigin`, box and text side), the style, the seed and `exclude`; the pictures shown
-  before do not count. So the same document, style and template give the same pictures, and
-  A → B → A brings back A's pictures (as
-  long as the slots and the pictures chosen by hand are unchanged); the record that makes
-  this reproducible is `pictureOrigin` on each slot and `stylePictures.seed`.
-- **Previews.** The picker's live previews of the current page (Style panel and picker)
-  show the document's current pictures; showing each style's pictures there is a follow-up
-  (each card would need its own copy of the document in the worker).
-- **"Also change pictures"** (Style panel, under Change style; a checkbox, on by default):
-  turning it off sets `stylePictures.off` (one undo step), and restyles then keep the
-  pictures; turning it on clears it. It shows only with a picture library.
-- **Replace picture.** On a styled document (`doc.style`) with a picture library, the image
-  toolbar's Replace opens a menu: Upload image, and "For this style": the 12 best
-  `candidates` for the selected image as a slot of the document's style (its
-  `pictureOrigin` or `picture`, box and text side; pictures the document shows excluded),
-  as thumbnails (the 600×400 thumbnail where the picture has one, else the picture).
-  Choosing one copies the picture into the document (a data URL, as a template's pictures
-  are) and replaces the picture in one undo step (`setImageSource` with its aspect and name,
-  `picture` added to `custom`); when it cannot be fetched a notice says "Pictures for this
-  style could not be loaded.". Without a style or a library the button opens the file
-  dialog as before.
+  `ImageElement.pictureOrigin`: the template picture its slot was made with, so the slot's
+  subject stays the template's. `resolveAssetRefs` sets both with the URL; replacing the
+  picture with a file or an AI edit of `src` removes both; choosing one in Replace sets
+  `picture` and adds `picture` to `custom`; Keeping content carries them with the picture.
+  Both are saved in `.glad` (malformed ones are dropped on load), never in PPTX or
+  templates. The old `ArtboardDocument.stylePictures` is dropped on load.
+- **Replace picture › Suggested.** With a picture library, the image toolbar's Replace
+  opens a menu: Upload image, and **Suggested**: the 12 best `candidates` for the selected
+  image as a slot (its `pictureOrigin` or `picture`, box and text side; pictures the
+  document shows excluded), ranked by the slot's subject and the **template's real
+  `styles`** (the document's `template`, its catalogue metadata's `styles`, read with
+  `loadCategory`: the first is the style, all of them the slot's `styles`; the seed is the
+  template id), as thumbnails. A document without a known template ranks by the slot's own
+  subject alone. Choosing one copies the picture into the document (a data URL) and
+  replaces it in one undo step (`setImageSource` with its aspect and name, `picture` added
+  to `custom`); when the library cannot load a notice says "Suggested pictures could not
+  be loaded.". Without a library the button opens the file dialog as before.
+- **Gallery** (its rework): the gallery may fill a card's template with pictures for the
+  chosen style (`templateInStylePictures`, `stylepicker/templatePictures.ts`); the editors
+  no longer do (a template opens with its own pictures).
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
 them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a reused picture
 is cropped differently`, `hand-chosen and uploaded pictures are not slots`
-  (`packages/artboard/src/utils/pictureSlots.test.ts`), `a restyle changes template
-pictures in the same undo step and keeps the user's own`, `with Also change pictures off a
-restyle keeps the pictures`, `A then B then A brings back A's pictures`, `a restyle of some
-pages or Reset to style keeps the pictures` (`packages/artboard/src/restyle/pictures.test.ts`),
-  `tiers rank same subject and style first`, `a picture is reused only when every candidate is
-taken`, `ranking is deterministic for a seed`, `crop-square-tight pictures skip narrow
-slots`, `cut-outs fill only cut-out slots`, `aspect and text side lower a picture within its
-tier`, `a full-bleed slot takes the style's scene first, then landscapes`, `slots without a
-library picture keep their own`, `loads the shards of a style and fills a slot with a picture
-of it` (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for
-the document's style`, `a library that cannot load says so`
-  (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). End to end (Chromium,
-  `e2e/web/picture-library.spec.ts`): `replace picture offers pictures for the document's style`, `changing the style
-swaps template pictures, keeps an uploaded one, and one undo restores them`.
+  (`packages/artboard/src/utils/pictureSlots.test.ts`), the ranking's tests
+  (`packages/templates/src/picture-rank.test.ts`), `the replace menu suggests pictures ranked
+by the template's styles`, `a document without a template still gets suggestions`, `a
+library that cannot load says so` (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`).
+  End to end (Chromium, `e2e/web/picture-library.spec.ts`): `replace picture suggests
+pictures for the template`.
 
 ### Shape and picture effects (Slides P3)
 

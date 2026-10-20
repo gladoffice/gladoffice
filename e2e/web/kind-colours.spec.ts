@@ -11,24 +11,30 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     id: 'design',
     editor: 'design',
     tile: 'design',
-    light: 'rgb(191, 75, 4)',
-    dark: 'rgb(254, 119, 43)',
+    light: 'rgb(161, 98, 7)',
+    dark: 'rgb(244, 180, 0)',
   },
   {
     id: 'web',
     editor: 'design',
     tile: 'web',
-    light: 'rgb(196, 55, 26)',
-    dark: 'rgb(255, 117, 83)',
+    light: 'rgb(69, 122, 3)',
+    dark: 'rgb(114, 188, 37)',
   },
   {
     id: 'slides',
     editor: 'slides',
     tile: 'slides',
-    light: 'rgb(161, 98, 7)',
-    dark: 'rgb(244, 180, 0)',
+    light: 'rgb(206, 56, 33)',
+    dark: 'rgb(246, 102, 81)',
   },
-  { id: 'code', editor: 'code', tile: 'code', light: 'rgb(69, 122, 3)', dark: 'rgb(114, 188, 37)' },
+  {
+    id: 'code',
+    editor: 'code',
+    tile: 'code',
+    light: 'rgb(36, 41, 47)',
+    dark: 'rgb(208, 215, 222)',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const)
@@ -41,6 +47,8 @@ for (const scheme of ['light', 'dark'] as const)
       const frame = await editor(page, kind.editor)
       const tab = page.locator('.tab[aria-selected="true"] .file-tile')
       await expect(tab).toHaveClass(new RegExp(`\\b${kind.tile}\\b`))
+      // the glyph is white on every tile (owner decision 2026-10-20)
+      await expect(tab, kind.id).toHaveCSS('color', 'rgb(255, 255, 255)')
       const trigger = frame.locator('.gladoffice-file-menu-trigger')
       await expect(trigger, kind.id).toHaveCSS('background-color', kind[scheme])
       await expect(trigger, kind.id).toHaveCSS(

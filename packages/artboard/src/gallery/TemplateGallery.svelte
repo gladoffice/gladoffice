@@ -461,7 +461,7 @@
       locale={locale.current}
       docKind={docKindFor(category ?? '')}
       current={style}
-      filterCounts={styleCounts}
+      counts={styleCounts}
       onPick={(choice) => {
         style = choice
         pickerOpen = false
