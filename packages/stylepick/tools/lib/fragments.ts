@@ -59,7 +59,7 @@ export function loadFragments(root: string): Map<string, Fragment> {
   const out = new Map<string, Fragment>()
   for (const lang of PROMPT_LANGS) {
     const dir = join(root, FRAGMENT_ROOT, contentLanguage(lang))
-    if (!existsSync(dir)) continue
+    if (!existsSync(dir)) throw new Error(`${FRAGMENT_ROOT}/${lang}: missing fragment language`)
     for (const dim of readdirSync(dir)) {
       for (const file of readdirSync(join(dir, dim))) {
         if (!file.endsWith('.md')) continue

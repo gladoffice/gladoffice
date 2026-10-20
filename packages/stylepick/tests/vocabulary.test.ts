@@ -99,13 +99,15 @@ describe('the generated style vocabulary', () => {
     }
   })
 
-  test('new English names collide with no style name or category id', () => {
+  test('English names collide with no other style name or category id', () => {
     const all = rows(built.get('styles.json')!) as unknown as { id: string; en: string }[]
     const categories = readFileSync(join(ROOT, '../templates/src/categories.ts'), 'utf8')
-    for (const r of all.filter((r) => NEW.includes(r.id))) {
+    // Known before stylepick: a GladOffice-only id duplicating a catalogue style (reported).
+    const known = new Set(['post-impressionism', 'postimpressionism'])
+    for (const r of all) {
       const en = r.en.toLowerCase()
       expect(
-        all.filter((o) => o.id !== r.id && o.en.toLowerCase() === en),
+        all.filter((o) => o.id !== r.id && o.en.toLowerCase() === en && !known.has(r.id)),
         r.id,
       ).toEqual([])
       expect(categories.includes(`'${en}'`), r.id).toBe(false)

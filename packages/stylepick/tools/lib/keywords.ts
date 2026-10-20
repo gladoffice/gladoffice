@@ -44,7 +44,8 @@ export function checkKeywords(
   tagIds: string[],
   err: (where: string, message: string) => void,
 ): void {
-  if (!existsSync(path(root, SOURCE_LANG))) return
+  if (!existsSync(path(root, SOURCE_LANG)))
+    return err(`${KEYWORD_DIR}/${SOURCE_LANG}.json`, 'missing: the English keyword list')
   const en = readJson<KeywordFile<string[]>>(`${KEYWORD_DIR}/${SOURCE_LANG}.json`, root)
   const list = (where: string, ws: unknown, min: number, max: number, lang: string) => {
     if (!Array.isArray(ws) || ws.length < min || ws.length > max)

@@ -284,15 +284,14 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     [...poleOfTag.keys()],
     err,
   )
-  // The category tree, facets and uses, once data/taxonomy.json exists (stylepick step 1).
-  if (existsSync(join(root, 'data/taxonomy.json')))
-    issues.push(
-      ...checkTaxonomy(
-        readJson<Taxonomy>('data/taxonomy.json', root),
-        styles as TaxonomyStyle[],
-        TAXONOMY_LANGS,
-      ),
-    )
+  // The category tree, facets and uses; a missing taxonomy file throws.
+  issues.push(
+    ...checkTaxonomy(
+      readJson<Taxonomy>('data/taxonomy.json', root),
+      styles as TaxonomyStyle[],
+      TAXONOMY_LANGS,
+    ),
+  )
   return issues
 }
 
