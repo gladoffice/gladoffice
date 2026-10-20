@@ -22,7 +22,7 @@ const HANDLE_RE = /(?:^|\s)@[\w.]{2,}/u
 const CURRENCY_RE =
   /[$€£¥₹₩₫฿₱₦₺₽]|(?<!\p{L})(?:usd|eur|gbp|rmb|cny|jpy|krw|inr|idr|rp|vnd|thb|aed|sar|chf|mxn|brl|r\$)(?!\p{L})|元|円|원|đ(?!\p{L})/iu
 const NUMBERISH_RE = /[\d٠-٩०-९%‰$€£¥₹₩₫฿+×x.,:/~<>≈−-]/u
-const DIGIT_RE = /[\d٠-٩०-९]/u
+const DIGIT_RE = /\p{Nd}/u
 
 const MONTHS = [
   // en, fr, es, pt, de, it, nl, id/ms, tr, pl, sv, ru, uk, ar, he, hi, th, vi
@@ -1825,7 +1825,8 @@ function inferPage(t, page, ctx) {
   const nodes = flatten(page.elements ?? [])
   const roles = new Map()
   const set = (node, role, extra) => {
-    if (node.el.role !== undefined || roles.has(node)) return
+    // decoration (a `deco` kind) takes no role
+    if (node.el.role !== undefined || node.el.deco !== undefined || roles.has(node)) return
     roles.set(node, { role, ...extra })
   }
   const roleOf = (node) => node.el.role ?? roles.get(node)?.role
@@ -1837,6 +1838,8 @@ function inferPage(t, page, ctx) {
   const texts = []
   for (const node of nodes) {
     if (node.el.type !== 'text') continue
+    // a write-in line: underscores only
+    if (/^[_\s]*_[_\s]*$/.test(String(node.el.text ?? ''))) set(node, 'blank')
     node.info = textInfo(node)
     const i = node.info
     const hidden = node.el.hidden || (node.el.opacity ?? 1) < 0.15 || node.parent?.el.opacity < 0.15
@@ -1860,8 +1863,9 @@ function inferPage(t, page, ctx) {
           !m.skip &&
           m.order < n.order &&
           m.info.text === n.info.text &&
-          Math.abs(m.x - n.x) < 0.03 * W &&
-          Math.abs(m.y - n.y) < 0.03 * H,
+          // overlapping it: two like cells side by side (S S in a calendar) are not copies
+          Math.abs(m.x - n.x) < Math.min(0.03 * W, 0.5 * Math.max(m.w, n.w)) &&
+          Math.abs(m.y - n.y) < Math.min(0.03 * H, 0.5 * Math.max(m.h, n.h)),
       )
     )
       n.skip = true
@@ -1917,15 +1921,21 @@ function inferPage(t, page, ctx) {
     }
   }
 
-  // ── chrome of an app screen: the status bar
+  // ── chrome of an app screen: the status bar's clock
   if (kind === 'app')
-    for (const n of freeTexts())
-      if (n.y < 0.06 * H && TIME_RE.test(n.info.text) && n.info.chars <= 8) n.skip = true
+    for (const n of texts)
+      if (n.y < 0.06 * H && TIME_RE.test(n.info.text) && n.info.chars <= 8) set(n, 'time')
 
-  // ── a calendar's grid: day numbers and weekday initials are the grid, not content
+  // ── a calendar's grid: day numbers are dates, hours times, weekday initials labels
   if (category === 'calendar' || category === 'planner') {
     const cells = freeTexts().filter((n) => n.info.chars <= 3 && n.info.size <= medianSize * 1.3)
-    if (cells.length >= 10) for (const n of cells) n.skip = true
+    if (cells.length >= 10)
+      for (const n of cells) {
+        // a day of the month (in any digits; a week number above 31 is a label)
+        const t = n.info.text.trim()
+        const day = /^\p{Nd}{1,2}$/u.test(t) && !(/^\d+$/.test(t) && (+t < 1 || +t > 31))
+        set(n, day ? 'date' : TIME_RE.test(t) ? 'time' : 'label')
+      }
   }
 
   // ── navigation: three or more short texts on one line at the top of a site screen,

@@ -47,6 +47,7 @@ const ABOUT = {
   name: "A person's name.",
   'role-title': "A person's job title.",
   'page-number': 'A page or slide number.',
+  blank: "A write-in line of underscores, left for the reader's handwriting.",
   picture:
     'A photograph or illustration the user is expected to replace, including an empty photo frame.',
   logo: 'A logo.',

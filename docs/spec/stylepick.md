@@ -121,7 +121,7 @@ suits, and its PPTX fallback.
   different thing and never changes when a style is applied.
 - Content elements already carry `role` (template-semantics.md › Roles). Their style role
   is derived by a fixed map in `packages/stylepick`, for example title, subtitle, eyebrow,
-  heading → heading text; body, list, caption → body text; quote → quote; stat → number;
+  heading → heading text; body, list, caption, blank → body text; quote → quote; stat → number;
   label, stat-label, date, price → label; cta → button; picture, logo → frame; icon → icon;
   chart, table → chart. No second content annotation is added.
 - Decoration elements (no `role`) get `deco`, one of: ground, accent, card, divider,

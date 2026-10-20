@@ -119,6 +119,8 @@ function find(
       const role =
         el.role ??
         (el.type === 'text' && el.placeholder ? PLACEHOLDER_ROLE[el.placeholder] : undefined)
+      // a write-in line is the form's design: it stays, and is never carried
+      if (role === 'blank') continue
       if (role === 'collection' && el.type === 'group') {
         const items = el.children.filter(
           (c): c is GroupElement => c.type === 'group' && c.role === 'item',

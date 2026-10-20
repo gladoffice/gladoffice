@@ -3,12 +3,14 @@ import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { applyChartStyle, changeChartType, CHART_TYPES, createChart } from '../chart/data'
 import { setParagraphs, setPlainText } from '../text/runs'
-import type {
-  ArtboardDocument,
-  ChartElement,
-  ChartType,
-  TableElement,
-  TableStyleId,
+import {
+  CHART_MARKERS,
+  CHART_STYLE_RANGES,
+  type ArtboardDocument,
+  type ChartElement,
+  type ChartType,
+  type TableElement,
+  type TableStyleId,
 } from '../types'
 import { pageHeight, designScaleOf } from '../utils/pages'
 import {
@@ -65,7 +67,32 @@ const chartOptions = {
   dataLabels: z.boolean().optional(),
   gridlines: z.boolean().optional(),
   grouping: z.enum(['clustered', 'stacked', 'percent']).optional().describe('column and bar only'),
+  // the style fields (docs/spec/editors.md, Charts › Style fields); null removes one
+  lineWidth: z
+    .number()
+    .min(CHART_STYLE_RANGES.lineWidth[0])
+    .max(CHART_STYLE_RANGES.lineWidth[1])
+    .nullable()
+    .optional()
+    .describe('px: the lines of line, scatter, radar and combo series'),
+  barRadius: z
+    .number()
+    .min(CHART_STYLE_RANGES.barRadius[0])
+    .max(CHART_STYLE_RANGES.barRadius[1])
+    .nullable()
+    .optional()
+    .describe("corner radius as a fraction of a bar's thickness (0.5: round ends)"),
+  gridColor: color.nullable().optional().describe('the major gridlines (with gridlines on)'),
+  fontSize: z
+    .number()
+    .min(CHART_STYLE_RANGES.fontSize[0])
+    .max(CHART_STYLE_RANGES.fontSize[1])
+    .nullable()
+    .optional()
+    .describe('px: axis labels, legend and data labels; the title is 1.2 times it'),
+  marker: z.enum(CHART_MARKERS).nullable().optional().describe('the points of line series'),
 }
+const CHART_STYLE_FIELDS = ['lineWidth', 'barRadius', 'gridColor', 'fontSize', 'marker'] as const
 const chartType = z
   .enum(CHART_TYPES as [ChartType, ...ChartType[]])
   .describe('combo: columns with the last series as a line')
@@ -207,6 +234,11 @@ function chartData(
     data.grouping = op.grouping
   }
   if (op.style !== undefined) applyChartStyle(data, op.style)
+  for (const key of CHART_STYLE_FIELDS) {
+    const value = op[key]
+    if (value === null) delete data[key]
+    else if (value !== undefined) Object.assign(data, { [key]: value })
+  }
 }
 
 /** the box of a new element: what the op gives, else `size` centred on the page */
