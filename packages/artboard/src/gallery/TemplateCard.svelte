@@ -10,9 +10,6 @@
   import type { Template, TemplateMeta } from '../types'
   import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
   import { BADGE_CLASS, DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
-  import type { PreviewStyle, StylePreviewService } from '../stylepicker/previews'
-  import StylePreview from '../stylepicker/StylePreview.svelte'
-  import { templatePreviewDoc } from '../stylepicker/templateDoc'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -25,9 +22,6 @@
     onPreview,
     badges = DEFAULT_TEMPLATE_VIEW.badges,
     height,
-    style,
-    previews,
-    fillPictures,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -40,14 +34,6 @@
      * within 0.6–2.2 so a long page shows its top and a banner stays short
      */
     height?: number
-    /** show page 1 in this visual style (the gallery's style bar), styled by `previews` */
-    style?: PreviewStyle
-    previews?: StylePreviewService
-    /**
-     * the template with its pictures chosen for `style` (docs/spec/editors.md, Pictures for
-     * a style); the card shows it once ready
-     */
-    fillPictures?: (template: Template) => Promise<Template>
   } = $props()
 
   const ratio = $derived(
@@ -63,28 +49,6 @@
   const lang = $derived(templateLang(meta, locale.current))
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
   let bounds = $state<DOMRectReadOnly>()
-  // the template with the style's pictures, when the gallery fills them
-  let filled = $state.raw<Template | null>(null)
-  $effect(() => {
-    const loaded = template
-    const fill = fillPictures
-    filled = null
-    if (!loaded || !style || !fill) return
-    let alive = true
-    fill(loaded).then(
-      (result) => alive && (filled = result),
-      () => alive && (filled = loaded),
-    )
-    return () => {
-      alive = false
-    }
-  })
-  /** the template as a document for the style engine (made once per loaded template) */
-  const styleDoc = $derived.by(() => {
-    if (!template || !style || !previews) return null
-    if (!fillPictures) return templatePreviewDoc(template)
-    return filled ? templatePreviewDoc(filled) : null
-  })
   const width = $derived(bounds?.width ?? 0)
   /** near the screen: a live render; far away, the placeholder (the template stays cached) */
   let near = $state(false)
@@ -156,25 +120,7 @@
       {#if template && near}
         <!-- fill the card box with a scaled live render of page 1 -->
         <div bind:contentRect={bounds} class="h-full w-full">
-          {#if width > 0 && styleDoc && style && previews}
-            {#snippet asDesigned()}
-              <PageThumbnail
-                page={template!.pages[0]}
-                width={template!.width}
-                height={template!.height}
-                targetWidth={width}
-              />
-            {/snippet}
-            <StylePreview
-              doc={styleDoc}
-              page={0}
-              {style}
-              {previews}
-              {width}
-              maxAspect={10}
-              fallback={asDesigned}
-            />
-          {:else if width > 0}
+          {#if width > 0}
             <PageThumbnail
               page={template.pages[0]}
               width={template.width}

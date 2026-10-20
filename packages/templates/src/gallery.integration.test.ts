@@ -149,29 +149,27 @@ describe('TemplateGallery on the real catalog', () => {
     await renderGallery()
     expect(screen.getAllByRole('button', { name: 'Social Post' }).length).toBeGreaterThan(0)
   })
-  it('the style menu lists the styles in scope and puts the picked name in the search', async () => {
+  it('the Looks filter lists the looks in scope with their counts and keeps those templates', async () => {
     await renderGallery('poster')
     const posters = TEMPLATE_INDEX.filter((t) => t.category === 'poster')
     const counts = new Map<string, number>()
     for (const t of posters)
-      for (const id of t.styles ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+      for (const id of t.looks ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
     const [id, n] = [...counts].sort((a, b) => b[1] - a[1])[0]!
-    await fireEvent.click(screen.getByRole('button', { name: 'Styles' }))
-    const menu = await screen.findByRole('group', { name: 'Styles' })
-    const choice = await waitFor(() => {
-      const button = menu.querySelector<HTMLButtonElement>(`[data-style="${id}"]`)
-      expect(button).toBeTruthy()
-      return button!
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const panel = await screen.findByRole('dialog', { name: 'Looks' })
+    const box = await waitFor(() => {
+      const input = panel.querySelector<HTMLInputElement>(`[data-look="${id}"] input`)
+      expect(input).toBeTruthy()
+      return input!
     })
     // most used first, with its number of templates in the category
-    expect(menu.querySelector('[data-style]')!.textContent).toMatch(new RegExp(` ${n}$`))
-    expect(choice.textContent).toContain(String(n))
-    await fireEvent.click(choice)
-    const input = screen.getByPlaceholderText<HTMLInputElement>(/search by name/i)
-    expect(input.value).toBe(choice.textContent!.replace(String(n), '').trim())
-    expect(screen.queryByRole('group', { name: 'Styles' })).toBeNull()
-    await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
-    expect(cards().length).toBeGreaterThan(0)
+    expect(panel.querySelector('[data-look]')!.getAttribute('data-look')).toBe(id)
+    expect(panel.querySelector(`[data-look="${id}"]`)!.textContent).toContain(String(n))
+    await fireEvent.click(box)
+    await waitFor(() => expect(count()).toBe(n === 1 ? '1 template' : `${n} templates`))
+    // not part of the search text
+    expect(screen.getByPlaceholderText<HTMLInputElement>(/search by name/i).value).toBe('')
   })
   it(
     "cards show names in the reader's language from the catalogue's names files",

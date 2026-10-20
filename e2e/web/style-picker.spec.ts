@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Style panel, the style picker and the gallery's style bar (docs/spec/editors.md,
-// Style panel and picker), on stylepick's real engine and picker data.
+// The Style panel and the style picker (docs/spec/editors.md, Style panel and picker), on
+// stylepick's real engine and picker data. The gallery's Style filter: template-filters.spec.ts.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { fallbackFileApis, useTemplate } from './helpers'
 
@@ -77,48 +77,6 @@ test('the Style panel changes, fine-tunes and undoes a style', async ({ page }) 
   await expect(fonts.locator('[data-tuned]')).toHaveCount(0)
   await frame.locator('.artboard-root').press('Control+z')
   await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', '')
-})
-
-test('the gallery shows templates in a style and starts documents in it', async ({ page }) => {
-  await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
-    .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
-  const bar = gallery.locator('[data-style-bar]')
-  await expect(bar).toBeVisible({ timeout: 15_000 })
-  await expect(bar.locator('[data-style-choice]')).toHaveText(/As designed/)
-  await bar.locator('[data-style-choice]').click()
-  const picker = gallery.locator('[data-style-picker]')
-  const first = picker.locator('[data-style-card]').first()
-  await expect(first).toBeVisible({ timeout: 20_000 })
-  const id = (await first.getAttribute('data-style-card'))!
-  await first.getByRole('button').first().click()
-  await expect(picker).toHaveCount(0)
-  await expect(bar.locator('[data-style-choice]')).not.toHaveText(/As designed/)
-  // the cards in view are drawn in the style
-  await expect(gallery.locator('[data-style-preview="ready"]').first()).toBeVisible({
-    timeout: 20_000,
-  })
-
-  // a template chosen now opens in the style
-  await useTemplate(gallery.getByTestId('template-card').first())
-  let frame = await designReady(page)
-  let panel = await stylePanel(frame)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', id)
-
-  // and so does a blank design
-  await page.goto('/')
-  await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
-    .click()
-  await gallery.locator('[data-style-choice]').click()
-  await picker.locator(`[data-style-card="${id}"]`).first().getByRole('button').first().click()
-  await gallery.locator('[data-style-blank]').click()
-  frame = await designReady(page)
-  panel = await stylePanel(frame)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', id)
 })
 
 /** a design from the strip's first template, in the Style panel, styled with woodcut */

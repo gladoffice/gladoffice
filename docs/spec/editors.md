@@ -1200,9 +1200,8 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     The lexicon covers every tag at least two templates share, so a template's subject
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
     languages, not only its category or style. Every style of the style vocabulary is a
-    concept too, and the gallery's style menu puts a style's name into the search box
-    (template-semantics.md, Styles). `scripts/build-lexicon.mjs` fails when a language
-    covers less than 95 % of the concepts or of the styles. The lexicon comes one
+    concept too, and so is every look (template-semantics.md, Styles and looks). `scripts/build-lexicon.mjs` fails when a language
+    covers less than 95 % of the concepts, of the styles or of the looks. The lexicon comes one
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
     systems, and every Latin-script language once a Latin word matches nothing, so a
     word typed in another language than the UI's is still found. Acceptance: `loads
@@ -2453,8 +2452,8 @@ what A alone saves`, `reset to style returns a hand-edited element to the style`
 ### Style panel and picker (stylepick step 5, Design and Slides)
 
 The user's side of stylepick.md §7: a Style panel in the editors, one picker shared by the
-editors and the template gallery, live previews styled in a worker, and the gallery's
-style bar. The code is in `packages/artboard/src/stylepicker/` (picker, previews, search,
+editors and the template gallery (where it is the Style filter, shell.md, Home › Templates ›
+Gallery filters), and live previews styled in a worker. The code is in `packages/artboard/src/stylepicker/` (picker, previews, search,
 storage) and `components/panels/StylePanel.svelte`.
 
 - **Services.** Artboard never imports stylepick. Besides the `StyleService` (Applying a
@@ -2467,7 +2466,6 @@ storage) and `components/panels/StylePanel.svelte`.
     searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
     previews?(): StylePreviewService // live previews; created on first use
-    styles?: StyleService // the gallery's engine (layout fit, Blank with this style)
   }
   ```
 
@@ -2482,7 +2480,7 @@ storage) and `components/panels/StylePanel.svelte`.
   search, `searchPath(locale)` from the same `stylepick/` data folder as the style files
   (a language without its own file reads English) and hands them to `browse` and
   `searchDocs`. The picker entry is code only, a chunk of its own loaded with the Style panel
-  or the style bar (quality.md, Budgets). Every build has both services, so the parts below
+  or the gallery's Style filter (quality.md, Budgets). Every build has both services, so the parts below
   show in production. Acceptance (apps/web): `the picker reads its language and falls back
 to English`, `every build has the picker service, its data loaded only when asked`; end to
   end, `e2e/web/style-picker.spec.ts` on the real data.
@@ -2570,24 +2568,19 @@ to English`, `every build has the picker service, its data loaded only when aske
   started (a card scrolled away). The client caches answers by document, style and pages.
   Previews are drawn small with the canvas renderer (`PageThumbnail`), their fonts
   requested as the gallery's cards request theirs; no text is refitted.
-- **Gallery style bar.** Above the cards: "Style: As designed" by default; it opens the
-  picker (no current page: cards show pictures). With a style chosen, every card in view
-  renders its first page in that style (the same worker), and while no search is typed
-  the templates are ordered by layout fit: `layoutFit(features, layout)` compares the
-  template's layout features (`loadLayoutFeatures(category)`, template-semantics.md) with
-  the style's layout option (`values.layout` of `styles.resolve(id, items)`): density and
-  grid regularity as percentiles within the templates shown (sparse ⅙, medium ½, dense ⅚;
-  free ⅙, loose ½, strict ⅚), white space and picture share as they are, alignment 0 when
-  equal, ½ when either is mixed, else 1; the score is 1 minus the mean distance (grid
-  weighs half), ties keep the gallery's order and templates without features follow it. Without
-  any features or an engine the order stays.
-  "Blank with this style" creates an empty document of the gallery's kind (a deck for
-  Presentation, a website for Website, else a design) carrying the style; choosing a
-  template with a style chosen creates it with the style applied. The shell passes the
-  choice to the editor (`style: { id, items? }` beside `template` or `blank`), and the
-  editor applies it before showing the document (`restyleDocument`, no undo step; when it
-  fails the document opens as designed with a notice). The template preview dialog still
-  shows the template as designed (follow-up).
+- **Filter mode** (the template gallery's Style filter). With `filterCounts` (style id →
+  its number of templates among those the gallery's other filters keep) the picker lists
+  only those styles, each card named with its count, All styles (its first tab here) by
+  count; the As designed choice reads "Any style" and clears the filter
+  (`onPick(undefined)`); choosing a style records nothing as recently used. Cards show
+  pictures, never a page. Acceptance: `the Style filter lists the styles in scope with
+counts, and Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`).
+- **No restyling in the gallery** (owner decision, 2026-10-20). The gallery's style bar
+  (cards rendered in a chosen style, the layout-fit order, "Blank with this style" and
+  documents created in the chosen style) is removed: the gallery shows every template as
+  designed, and a document is restyled in the editor. `layoutFit` (`stylepicker/layoutFit.ts`)
+  and `loadLayoutFeatures` have no caller since; they stay for stylepick's layout item
+  until the owner decides.
 - **Bundles.** Nothing in the initial JavaScript, the gallery chunk or the template
   catalogue index: the picker, the panel's fine-tune list and stylepick's data load on
   demand (quality.md, Budgets: stylepick picker chunks).
@@ -2608,8 +2601,7 @@ step`, `choosing a style in the picker applies it to the whole document`, `as de
 re-applies the source template keeping content in one undo step`, `as designed is disabled
 without a source template`, `a document made from a template records its id`, `the
 magnifier opens the full-size pictures without choosing the style`, `layout fit
-orders templates closest to the style layout first`, `a template opened with a style
-starts in that style`, `the picker service loads the browse chunk once per locale and
+orders templates closest to the style layout first`, `the picker service loads the browse chunk once per locale and
 search on first use` (apps/web), `picture URLs resolve in dev servers` (templates),
   `picker chunks stay within their gzip budgets` and `stub modules never enter a build
 without the stub flag` (tools). End to end (Chromium): `e2e/web/style-picker.spec.ts`,
@@ -2623,9 +2615,9 @@ The editors' side of the picture library (stylepick.md §6; the records and the 
 packages/templates/IMAGES.md §12). **Pictures from a template follow the style; the user's
 own never change** (Tom, 2026-10-20): pictures carry most of a style's look (1,048
 templates are mostly one picture on their first page, and 957 of the 1,085 styles have no
-template of their own), so a template's pictures are chosen for the style when a gallery
-card is shown in it, when a document is created in it and whenever the document's style
-changes, and the user can pick others by hand.
+template of their own), so a template's pictures are chosen for the style whenever the document's style changes,
+and the user can pick others by hand. (Gallery cards in a style and documents created in
+one went with the gallery's style bar, 2026-10-20.)
 
 - **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
@@ -2713,22 +2705,11 @@ changes, and the user can pick others by hand.
   of `src` removes both (the picture is the user's own); choosing one in Replace sets
   `picture` and adds `picture` to `custom` (chosen by hand: it stays); Keeping content
   carries them with the picture. `ArtboardDocument.stylePictures`: `{ seed, styles?, off? }`,
-  written when a document is made from a template (`seed` its id, `styles` its `styles`);
+  written when a document is made from a template (`seed` its id, `styles` its `styles`, the
+  picker's styles only: its `looks` are not styles, template-semantics.md, Styles and looks);
   documents without it rank with their own id as the seed. `off: true` is the Style panel's
   "Also change pictures" turned off. All are saved in `.glad` (malformed ones are dropped on
   load), never in PPTX or templates (the validator rejects them there).
-- **Gallery cards** in a style: the card's template is filled before it goes to the preview
-  worker, in a pass on the page (the ranking is cheap; the shards load once per style), the
-  same way as the document created from it (same seed), so the card shows what the user
-  gets.
-- **Creating a document in a style.** A template opened with a style (the gallery's style
-  bar) is filled before its pictures are copied into the document and before the style is
-  applied: `choose` with the template id as seed and `similar` from the picker's browse data
-  in the UI language; each chosen picture replaces the slot's `src` (its URL) and `picture`,
-  sets `naturalAspect` and a cover crop (zoom 1) centred, or, when the slot has text on a
-  side and the picture is calm there, at 30 % from that side. Nothing to undo. When the
-  library cannot load, the template keeps its pictures and still opens in the style. A
-  blank document has no slots.
 - **Changing the style** of a document (the Style panel's Change style and Fine-tune, the
   AI's `restyle_design` with `style` or `items`): when the document's `stylePictures.off` is
   not set and the editor has a picture library, every slot takes the pictures `choose` gives
@@ -2741,8 +2722,8 @@ changes, and the user can pick others by hand.
   style still applies.
 - **Determinism and the round trip.** The choice depends only on the slots (their
   `pictureOrigin`, box and text side), the style, the seed and `exclude`; the pictures shown
-  before do not count. So the same document, style and template give the same pictures, the
-  gallery card matches the created document, and A → B → A brings back A's pictures (as
+  before do not count. So the same document, style and template give the same pictures, and
+  A → B → A brings back A's pictures (as
   long as the slots and the pictures chosen by hand are unchanged); the record that makes
   this reproducible is `pictureOrigin` on each slot and `stylePictures.seed`.
 - **Previews.** The picker's live previews of the current page (Style panel and picker)
@@ -2764,8 +2745,7 @@ changes, and the user can pick others by hand.
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
 them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a reused picture
 is cropped differently`, `hand-chosen and uploaded pictures are not slots`
-  (`packages/artboard/src/utils/pictureSlots.test.ts`), `a template opened with a style gets
-pictures ranked for that style` (`stylepicker/panel.test.ts`), `a restyle changes template
+  (`packages/artboard/src/utils/pictureSlots.test.ts`), `a restyle changes template
 pictures in the same undo step and keeps the user's own`, `with Also change pictures off a
 restyle keeps the pictures`, `A then B then A brings back A's pictures`, `a restyle of some
 pages or Reset to style keeps the pictures` (`packages/artboard/src/restyle/pictures.test.ts`),
@@ -2777,8 +2757,7 @@ library picture keep their own`, `loads the shards of a style and fills a slot w
 of it` (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for
 the document's style`, `a library that cannot load says so`
   (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). End to end (Chromium,
-  `e2e/web/picture-library.spec.ts`): `a template created with a style gets pictures of that
-style`, `replace picture offers pictures for the document's style`, `changing the style
+  `e2e/web/picture-library.spec.ts`): `replace picture offers pictures for the document's style`, `changing the style
 swaps template pictures, keeps an uploaded one, and one undo restores them`.
 
 ### Shape and picture effects (Slides P3)

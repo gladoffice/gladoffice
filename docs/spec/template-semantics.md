@@ -138,8 +138,8 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   id, the option id of each of the eleven items (`colour`, `fonts`, `lines`, `shapes`,
   `layout`, `motion`, `texture`, `ornaments`, `icons`, `charts`, `photos`; tuned values
   included), the style data's version, and whether photos take the style's colour.
-  Absent: "As designed", the template's own values. A template's `styles` (Styles,
-  above) is a different thing.
+  Absent: "As designed", the template's own values. A template's `styles` and `looks` (Styles
+  and looks, above) are a different thing.
 - **Document field `template`** (optional, a string): the id of the template the document
   was made from (`docFromTemplate`), or whose design it last took whole (Use the
   template's sample content, Apply to every page keeping content, the AI's

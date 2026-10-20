@@ -228,8 +228,9 @@ charts and colour as pictures, not as JSON.
 - `ArtboardDocument.style`: the style id, the option id of each item (tuned values
   included) and the data version, so older documents keep their values after the catalogue
   changes. No `style` means "As designed": the template's own values. A template's
-  `styles` field (descriptive ids for search, template-semantics.md › Styles) is a
-  different thing and never changes when a style is applied.
+  `styles` and `looks` fields (ids for search and the gallery's filters,
+  template-semantics.md › Styles and looks) are a different thing and never change when a
+  style is applied.
 - Content elements already carry `role` (template-semantics.md › Roles). Their style role
   is derived by a fixed map in `packages/stylepick`, for example title, subtitle, eyebrow,
   heading → heading text; body, list, caption, blank → body text; quote → quote; stat → number;
@@ -771,12 +772,12 @@ follow.
 
 ## 7. Picker and restyling
 
-**Creating a document.** The template gallery gets a style bar ("As designed" by default).
-A style card shows the style's still life, landscape and, where it exists, its person
-picture. Choosing a style opens the picker; after a choice, the visible template cards are rendered
-live in that style, reordered by layout fit, with picture slots filled as in section 6.
-Choosing a template creates the document with the style applied. "Blank with this style"
-creates an empty document carrying the style.
+**In the template gallery** the picker is a filter (owner decision, 2026-10-20): it lists
+the styles the templates in scope have, with their counts, and "Any style" (the default)
+clears it; the templates stay as designed. A style card shows the style's still life,
+landscape and, where it exists, its person picture. The gallery's earlier style bar (cards
+rendered live in the chosen style, reordered by layout fit, documents and blanks created in
+it) is removed; a document is restyled in the editor (editors.md, Style panel and picker).
 
 **While editing.** A Style panel shows the current style and the eleven items. "Change
 style" opens the picker with every card previewing the user's own current page in that

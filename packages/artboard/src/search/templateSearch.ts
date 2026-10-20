@@ -291,8 +291,8 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
 
 /**
  * Greedy longest-phrase match over whitespace segments; each slot = the words + their
- * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name picked
- * in the style menu ("Журнальное фото при свете дня") is matched as one phrase.
+ * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name
+ * ("Журнальное фото при свете дня") is matched as one phrase.
  */
 function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Slot[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)

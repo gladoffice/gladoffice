@@ -153,14 +153,41 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
 or at a custom size` (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation,
-  colour and model filters; it has no language or photo filter, and templates in the
-  interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
+  colour, model, Style and Looks filters; it has no language or photo filter, and templates
+  in the interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Preview widths come from resize observations, without forcing a layout for each
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Gallery filters: Style and Looks** (owner decision, 2026-10-20; template-semantics.md,
+    Styles and looks). The gallery never restyles: every card shows its template as
+    designed. Both filters start empty each time the gallery opens, like its other
+    filters, are never part of the search text, and combine with the category, the other
+    filters and the search (AND); each one's counts follow all the others.
+    - **Style:** a button opens the style picker in filter mode (editors.md, Style panel and
+      picker › Filter mode): only the styles the templates in scope have, each with its
+      number of templates. "Any style", the first choice and the default, clears it. A
+      chosen style shows the templates with it (`styles`) and a chip with its name and ✕,
+      which clears it too.
+    - **Looks:** a button (with the number chosen) opens a popover, a sheet on phones: a
+      search box over the look names, the looks in scope as checkboxes with their template
+      counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
+      A template matches when it has any chosen look (OR). Each chosen look is a chip with
+      ✕. The names (`loadLookNames`) load when the popover first opens.
+    - Acceptance: `a template matches any of the chosen looks; none chosen keeps every
+template`, `the style filter keeps the templates in that style; no style keeps every
+template`, `counts each style and look over the templates given`, `lists the named looks
+most used first, then by name, and keeps chosen ones at 0`
+      (`packages/artboard/src/gallery/looks.test.ts`), `the Style filter lists the styles in
+scope with counts, and Any style clears it`, `the Looks filter keeps templates with any
+chosen look, with counts that follow the other filters`, `a style and looks combine, and
+each filter counts with the other` (`packages/artboard/src/gallery/filters.test.ts`), `the
+Looks filter lists the looks in scope with their counts and keeps those templates`
+      (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
+      `e2e/web/template-filters.spec.ts`): `the gallery filters by a style and by looks, and
+Any style and Clear bring every template back`.
   - **Home strip.** One card for each of twelve categories (Presentation, Social post,
     Poster, Flyer, Resume, Invitation, Infographic, Business card, Website, Mobile app,
     Social story, Certificate), in that order. The card changes once a day: each

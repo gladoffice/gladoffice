@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Pictures for a style (docs/spec/editors.md, Pictures for a style): a template created
-// with a style from the gallery gets pictures of that style, and Replace offers pictures
-// for the document's style, on the real picture index.
+// Pictures for a style (docs/spec/editors.md, Pictures for a style): restyling a document
+// made from a template swaps its pictures for pictures of the style, and Replace offers
+// pictures for the document's style, on the real picture index.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -10,8 +10,6 @@ import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffi
 import { fallbackFileApis, useTemplate } from './helpers'
 
 const TEMPLATE = 'De Hooiberg, A Season Together'
-/** its nine picture slots (a garden scene and eight vegetables) */
-const SLOTS = 9
 const STYLE = 'woodcut'
 
 const library: Promise<Record<string, { styles: string[] }>> = readFile(
@@ -58,64 +56,41 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('a template created with a style gets pictures of that style', async ({ page }, testInfo) => {
+/** the template as designed, from the gallery's search */
+async function openTemplate(page: Page) {
   await page
     .getByRole('button', { name: /^See all / })
     .first()
     .click()
   const gallery = page.locator('#template-gallery')
-  await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
-  // the style bar: woodcut
-  await gallery.locator('[data-style-choice]').click()
-  const picker = gallery.locator('[data-style-picker]')
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
-  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
-  await expect(picker).toHaveCount(0)
   await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
   await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
-  // the card is drawn in the style, its pictures filled
-  await expect(gallery.locator('[data-style-preview="ready"]').first()).toBeVisible({
+  await useTemplate(gallery.getByTestId('template-card'))
+  return artboard(page)
+}
+
+/** Style panel › Choose a style › STYLE; returns the panel */
+async function chooseStyle(frame: FrameLocator) {
+  const panel = frame.locator('[data-style-panel]')
+  await expect(async () => {
+    if (!(await panel.isVisible()))
+      await frame.getByRole('button', { name: 'Style', exact: true }).first().click()
+    await expect(panel).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await expect(panel.locator('[data-style-pictures-toggle]')).toBeChecked()
+  await panel.getByRole('button', { name: 'Choose a style' }).click()
+  const picker = frame.locator('[data-style-picker]')
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
+  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
+  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', STYLE, {
     timeout: 30_000,
   })
-  await page.screenshot({ path: testInfo.outputPath('gallery-card.png') })
-  await useTemplate(gallery.getByTestId('template-card'))
-  const frame = await artboard(page)
-  await expect(frame.locator('.artboard-viewport img').first()).toBeVisible()
-  await page.waitForTimeout(1500)
-  await page.screenshot({ path: testInfo.outputPath('created.png') })
-
-  const doc = await saved(page, frame, testInfo)
-  expect(doc.style?.id).toBe(STYLE)
-  const records = await library
-  const shown = images(doc.pages[0]!.elements)
-  const names = [...shown.values()].map((img) => img.picture)
-  // every slot has a library picture, none twice, none the template's own
-  expect(names).toHaveLength(SLOTS)
-  expect(names.every(Boolean)).toBe(true)
-  expect(new Set(names).size).toBe(SLOTS)
-  expect(names.some((name) => name!.startsWith('tl015-'))).toBe(false)
-  // ranked for the style: the style's own pictures first (it has hundreds)
-  for (const name of names) expect(records[name!]!.styles).toContain(STYLE)
-  // the pictures are in the document itself
-  const garden = shown.get(largest(shown))!
-  expect(garden.src).toMatch(/^data:image\//)
-  expect(garden.naturalAspect).toBeGreaterThan(0)
-})
+  return panel
+}
 
 test('replace picture offers pictures for the document style', async ({ page }, testInfo) => {
-  await page
-    .getByRole('button', { name: /^See all / })
-    .first()
-    .click()
-  const gallery = page.locator('#template-gallery')
-  await gallery.locator('[data-style-choice]').click()
-  const picker = gallery.locator('[data-style-picker]')
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
-  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
-  await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
-  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
-  await useTemplate(gallery.getByTestId('template-card'))
-  const frame = await artboard(page)
+  const frame = await openTemplate(page)
+  await chooseStyle(frame)
   const before = images((await saved(page, frame, testInfo)).pages[0]!.elements)
   const garden = largest(before)
 
@@ -149,15 +124,7 @@ test('changing the style swaps template pictures, keeps an uploaded one, and one
   page,
 }, testInfo) => {
   // the template as designed
-  await page
-    .getByRole('button', { name: /^See all / })
-    .first()
-    .click()
-  const gallery = page.locator('#template-gallery')
-  await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
-  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
-  await useTemplate(gallery.getByTestId('template-card'))
-  const frame = await artboard(page)
+  const frame = await openTemplate(page)
   const designed = images((await saved(page, frame, testInfo)).pages[0]!.elements)
   expect([...designed.values()].every((img) => img.picture?.startsWith('tl015-'))).toBe(true)
 
@@ -189,20 +156,7 @@ test('changing the style swaps template pictures, keeps an uploaded one, and one
   const uploaded = images((await saved(page, frame, testInfo)).pages[0]!.elements)
 
   // Style panel › Choose a style › woodcut
-  const panel = frame.locator('[data-style-panel]')
-  await expect(async () => {
-    if (!(await panel.isVisible()))
-      await frame.getByRole('button', { name: 'Style', exact: true }).first().click()
-    await expect(panel).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  await expect(panel.locator('[data-style-pictures-toggle]')).toBeChecked()
-  await panel.getByRole('button', { name: 'Choose a style' }).click()
-  const picker = frame.locator('[data-style-picker]')
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
-  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', STYLE, {
-    timeout: 30_000,
-  })
+  const panel = await chooseStyle(frame)
   await page.waitForTimeout(1500)
   await page.screenshot({ path: testInfo.outputPath('restyled.png') })
   const styled = images((await saved(page, frame, testInfo)).pages[0]!.elements)

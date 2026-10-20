@@ -50,6 +50,7 @@
     preview,
     lists = new StyleLists(),
     designedUnavailable,
+    filterCounts,
     onPick,
     onClose,
   }: {
@@ -64,7 +65,13 @@
     lists?: StyleLists
     /** why As designed cannot be chosen (the editors, without a source template) */
     designedUnavailable?: string
-    /** a style, or undefined: As designed */
+    /**
+     * filter mode (the template gallery's Style filter): style id → its number of templates.
+     * Only those styles are listed, each with its count, All styles by count; the first
+     * choice is "Any style" (`onPick(undefined)`), and choosing records nothing as used.
+     */
+    filterCounts?: Map<string, number>
+    /** a style, or undefined: As designed (in filter mode: any style) */
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
   } = $props()
@@ -90,7 +97,7 @@
   const headingId = $props.id()
   let browse = $state.raw<StyleBrowse | null>(null)
   let loadFailed = $state(false)
-  let tab = $state<Tab>('recommended')
+  let tab = $state<Tab>(untrack(() => (filterCounts ? 'all' : 'recommended')))
   let query = $state('')
   let filter = $state<StyleFilter>({})
   let expanded = $state<string | null>(null)
@@ -117,7 +124,13 @@
     }
   })
 
-  const cards = $derived(browse?.listStyles() ?? [])
+  const cards = $derived.by(() => {
+    const all = browse?.listStyles() ?? []
+    if (!filterCounts) return all
+    // filter mode: the styles with templates, most templates first
+    const count = (id: string) => filterCounts.get(id) ?? 0
+    return all.filter((c) => count(c.id) > 0).sort((a, b) => count(b.id) - count(a.id))
+  })
   const byId = $derived(new Map(cards.map((c) => [c.id, c])))
   const tree = $derived(browse?.categoryTree() ?? [])
   const defs = $derived(browse?.facetDefs())
@@ -160,7 +173,7 @@
     key: card.id,
     card,
     choice: { id: card.id, name: card.name },
-    label: card.name,
+    label: filterCounts ? `${card.name} (${filterCounts.get(card.id) ?? 0})` : card.name,
   })
   const entriesOf = (ids: string[]) =>
     ids.flatMap((id) => {
@@ -255,12 +268,12 @@
   })
 
   function pick(choice: StyleChoice) {
-    lists.used(choice.id)
+    if (!filterCounts) lists.used(choice.id)
     onPick(choice)
   }
 
   /** As designed cannot take a style off a document without a source template */
-  const designedDisabled = $derived(!!designedUnavailable && !!current)
+  const designedDisabled = $derived(!filterCounts && !!designedUnavailable && !!current)
   /** As designed: on an unstyled document it only closes the picker (the host's no-op) */
   function pickDesigned() {
     if (designedDisabled) return
@@ -582,7 +595,7 @@
             class="flex min-h-11 items-center gap-1 overflow-x-auto px-4 pt-2 pb-1 artboard-scroll"
           >
             {#if mode !== 'similar' && mode !== 'session'}
-              <!-- As designed: no style -->
+              <!-- As designed: no style (in filter mode: Any style) -->
               <button
                 type="button"
                 class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap {!current
@@ -596,7 +609,9 @@
                 onclick={pickDesigned}
                 data-as-designed
               >
-                <Icon icon={RotateCcw} size={13} />{t('As designed')}
+                <Icon icon={RotateCcw} size={13} />{filterCounts
+                  ? t('Any style')
+                  : t('As designed')}
               </button>
               <span class="mx-1 h-5 w-px shrink-0 bg-ink-200" aria-hidden="true"></span>
             {/if}

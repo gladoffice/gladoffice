@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the Style panel, the picker and the gallery's style bar need from stylepick's
+// What the Style panel, the picker and the gallery's Style filter need from stylepick's
 // picker data (docs/spec/stylepick.md §7.1; docs/spec/editors.md, Style panel and picker).
 // Artboard never imports stylepick: the host passes a service, and these types mirror
 // the picker entry's structurally.
-import type { StyleItems, StyleService } from '../restyle/service'
+import type { StyleItems } from '../restyle/service'
 import type { StylePreviewService } from './previews'
 import type { StyleItem } from '../types'
 
@@ -114,8 +114,6 @@ export interface StylePickerService {
   pictureUrl(name: string, options?: { thumb?: boolean }): string
   /** live previews (a worker with the engine), created on first use */
   previews?(): StylePreviewService
-  /** the engine, for the gallery (layout fit, documents created with a style) */
-  styles?: StyleService
   /**
    * a style's brief for the AI (stylepick.md §8: tone of copy, layout tendency, what to
    * avoid) for a user of `lang` (any interface language: stylepick answers the six it

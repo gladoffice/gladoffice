@@ -57,7 +57,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'styles' | 'brief'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'brief'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
@@ -134,13 +134,11 @@ function lazyPreviews(): StylePreviewService {
 }
 
 /**
- * The picker service for the Style panel and the gallery's style bar: the picker adapter
+ * The picker service for the Style panel and the gallery's Style filter: the picker adapter
  * and its data, loaded on first use. Pictures are the template library's
  * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
-export async function stylePickerService(
-  styles: StyleService = styleService(),
-): Promise<StylePickerService> {
+export async function stylePickerService(): Promise<StylePickerService> {
   const { pictureUrl } = await import('@gladoffice/templates/pictures')
   const load = async () => {
     const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
@@ -154,7 +152,6 @@ export async function stylePickerService(
   return lazyPickerService(load, {
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
-    styles,
     brief: async (style, lang) => (await briefs(''))(style, lang),
   })
 }
