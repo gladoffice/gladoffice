@@ -15,6 +15,8 @@ import { LANGS } from '@gladoffice/i18n'
 import { ITEMS } from '../../src/items/types'
 import { packBrowse, packSearch } from '../../src/picker/pack'
 import { browseData, searchData } from '../picker/data'
+import { BRIEF_LANGS, briefBucket } from '../../src/picker/brief'
+import { briefText } from '../brief/brief'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -50,6 +52,17 @@ export function staticFiles(): Map<string, string> {
   for (const lang of LANGS) {
     plain.set(`picker/browse-${lang}.json`, JSON.stringify(packBrowse(browseData(lang))))
     plain.set(`picker/search-${lang}.json`, JSON.stringify(packSearch(searchData(lang))))
+  }
+  // style briefs for the AI (8), 64 buckets per language
+  for (const lang of BRIEF_LANGS) {
+    const buckets = new Map<number, Record<string, string>>()
+    for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
+      if (defaultsOf(id)) {
+        const b = briefBucket(id)
+        buckets.set(b, { ...(buckets.get(b) ?? {}), [id]: briefText(id, lang) })
+      }
+    for (const [b, briefs] of [...buckets].sort(([a], [c]) => a - c))
+      plain.set(`brief/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(briefs))
   }
   const hash = dataHash(new Map([...plain].map(([p, c]) => [`x/${p}`, c])))
   return new Map([...plain].map(([p, c]) => [`${hash}/${p}`, c]))
