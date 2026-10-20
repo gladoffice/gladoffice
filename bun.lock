@@ -669,6 +669,7 @@
         "minisearch": "^7.2.0",
         "opencc-js": "1.4.2",
         "playwright": "^1.61.1",
+        "pngjs": "^7.0.0",
         "svelte": "^5.57.1",
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",

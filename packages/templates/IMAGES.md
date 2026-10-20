@@ -140,7 +140,8 @@ Code art can be gorgeous when it commits to a medium:
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
-The picture library adds fields to some records (section 11).
+The picture library adds fields to the style pictures' records (section 11) and keeps its
+own record for every picture in `assets/library.json` (section 12).
 
 ## 10. Shaping existing pictures (retrofit)
 
@@ -207,8 +208,8 @@ byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 
   | `sha256`  | the picture's hash in the stimuli manifest; a changed hash re-imports the picture                        |
   | `thumb`   | `{ width, height, bytes }` of the thumbnail                                                              |
 
-  Template pictures get `styles`, `subject` and `palette` the same way when the library
-  records them (stylepick step 6).
+  Every picture, these included, also has a library record in `assets/library.json`
+  (section 12); the records above stay as they were imported.
 
 - **Import**, incremental and idempotent:
 
@@ -239,3 +240,118 @@ its files` checks that every accepted row of `packages/stylepick/stimuli/manifes
   its subject in a square or portrait crop. The picture ranking skips it for a slot whose
   aspect (width / height) is below 1.3: `pictureFitsSlot(record, slot)` in
   `scripts/picture-library.mjs`, the one place the rule lives, for the ranking to call.
+
+## 12. Picture library records
+
+The picture library (`docs/spec/stylepick.md`, Picture library) needs, for every picture, what
+it shows, in which styles, what colours it has and where text can sit on it. That is derived
+data, kept apart from the provenance in `assets/manifest.json`: **`assets/library.json`**, one
+record per picture of the manifest, written only by the builder. Kept apart because it is
+recomputed whenever templates change (a picture's styles come from the templates that use
+it), so a delivery of templates would otherwise rewrite the 15 MB manifest; one record per
+line keeps the diff of a delivery to the lines it adds.
+
+```json
+{
+  "version": 1,
+  "measure": 1,
+  "pictures": {
+    "<name>": {
+      "sha256": "…",
+      "bytes": 193822,
+      "aspect": 1.5,
+      "palette": ["#966D48", "…"],
+      "textSide": "left",
+      "styles": ["ablaq-masonry"],
+      "subjectSentence": "…",
+      "subject": "landscape",
+      "thumb": true
+    }
+  }
+}
+```
+
+| field               | meaning                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sha256`, `bytes`   | the picture's hash and size when it was measured; another hash measures it again                                                                                                                                                                                                                                                                                                |
+| `aspect`            | width / height from the manifest, three decimals                                                                                                                                                                                                                                                                                                                                |
+| `palette`           | up to five main colours, most area first (measured, below)                                                                                                                                                                                                                                                                                                                      |
+| `textSide`          | where text can sit: `left`, `right`, `top`, `bottom`, `center` (a calm middle in a busy border), `any` (calm all over) or `none` (measured, below)                                                                                                                                                                                                                              |
+| `cutout`            | `true` for a figure on a transparent ground (8 % or more of the picture transparent); absent otherwise                                                                                                                                                                                                                                                                          |
+| `styles`            | style ids: a style picture's own; a template picture's the union of the `styles` of the templates that use it, sorted                                                                                                                                                                                                                                                           |
+| `subjectSentence`   | the prompt's `Subject:` sentence as written (AUTHORING.md, Restylable templates), without the label and the final full stop; absent when the prompt has none                                                                                                                                                                                                                    |
+| `subject`           | a subject id: from `assets/picture-subjects.json` (name → id: Dot's picture subject lists, a model's labels), else from the sentence by the subject mapper, else a style picture's own `subject`; absent until one of them names it                                                                                                                                             |
+| `flags`, `thumb`    | the manifest's `flags`; `true` when the manifest records a thumbnail                                                                                                                                                                                                                                                                                                            |
+| `library`, `reason` | `library: false` for a picture the library leaves out, with why: `listed` (in `assets/library-exclude.json`), `kind` (a `texture`, `pattern` or `graphic`), `unused` (no template uses it), `role` (used as a `logo`, `icon`, `qr`, `chart` or `video`, or never as a `picture`), `decoration` (used with a `deco` kind: a texture, an ornament…). Style pictures are always in |
+
+`assets/library-exclude.json` (name → why, in a few words) lists the pictures with decoration or
+texture baked in (stylepick step 4): frames, wreaths and borders around an empty middle,
+textures and papers without a subject, ornament pieces, which a template uses with the role
+`picture` but which are not pictures of a subject. Empty photo frames (`src: ""`) have no
+picture and no record.
+
+**Measuring.** Chromium draws each picture with its longest side 96 px (WebP, PNG, JPEG and
+SVG alike, `tools/images/measure-pictures.mjs`, one page per processor) and
+`scripts/picture-measure.mjs` (pure) measures the pixels in the page:
+
+- **palette**: the opaque pixels (alpha ≥ 128) in a histogram of 4 bits per channel, then a
+  weighted k-means (k = 5) in CIE L\*a\*b\*, started from the heaviest bin and then each
+  time the bin farthest from the centres so far (weight × distance²), at most 16 rounds.
+  Deterministic.
+- **textSide**: the detail map is the gradient of L\* (0–255) plus half the gradients of a\* and
+  b\* at each pixel, the picture laid on white. Each side's band (left and right 40 % of the
+  width, top and bottom 35 % of the height, the shares the generation prompts ask to keep
+  calm) is cut in three along the side; its detail is the mean of its two calmer thirds (one
+  busy corner does not spoil it). Then, in order: every band at most 5 → `any`; the side the
+  prompt asks to keep calm ("keep the left 40 % calm", "negative space on the left"), when its
+  band is at most 20 and at most 0.8 × the opposite band's; else the calm sides (at most 5, or
+  at most 14 and at most 0.55 × the opposite band's), the calmest winning with left and right
+  favoured by 1.25 (text runs in columns); else `center` when the middle half in each
+  direction is at most 14 and at most 0.55 × the ring around it; else `none`.
+- **cutout**: 8 % or more of the pixels have alpha below 16.
+
+Checked on a sample of 500 pictures (2026-10-20): of the 300 whose prompt names a calm side,
+the measured side is that side for 251; without the prompt the measurement alone agrees for
+166 and, looked at with the bands drawn on 60 pictures, most of the others have a second calm
+side (a sky above a still life's wall) rather than a wrong one. Changing a threshold or the
+method bumps `MEASURE_VERSION`, and the next run measures every picture again.
+
+**Building.** `node scripts/build-library.mjs` (`--check` exits 1 when the records are out of
+date, `--all` measures every picture again):
+
+1. reads the manifest, every template and the two lists above;
+2. hashes every picture (SHA-256, one worker per processor);
+3. measures only the pictures that are new or whose hash changed (all of them when the
+   method changed);
+4. derives the other fields for every picture and writes the file when it changed. Running it
+   again changes nothing.
+
+It runs in the template build (`scripts/build-index.mjs`, which then writes the browser index)
+and at the end of the style picture import (section 11); after `import.mjs`, `gen.mjs` or
+`art.mjs` the records follow at the next template build. A first run over 10,381 pictures took
+147 s on 20 processors (hashing 2 s warm, measuring 116 s); a run with nothing new takes
+about 10 s, most of it reading the templates. `bun run validate` (a full run) and the test
+`every picture has an up-to-date library record` check `checkLibrary`: every picture has a
+record and every record a picture, the bytes and aspect match the manifest, the measurements
+are well formed and the derived fields are what the templates and the manifest give now.
+
+**Browser index** (`src/library/`, served as `library/` beside the template files, never in the
+initial JavaScript or the catalogue index): only pictures in the library, sharded by the
+template style vocabulary's `group` (`styles/styles.json`, the catalogue's 15 families); a
+picture is in the shard of each group of its catalogue styles, one without a catalogue style in
+`other.json`. `index.json` holds the catalogue style ids in order, the shard of each, the
+shard names, the text sides and the subjects; each shard is a list of rows
+`[name, styles, aspect × 100, textSide, flags, subject]` (styles as positions in the index's
+list, the text side as a position in `sides`, flags as bits: 1 `crop-square-tight`, 2 cut-out,
+4 thumbnail; the subject as a position in `subjects`, or −1). Each shard stays within
+**48 KB gzip** (docs/spec/quality.md, Budgets). Tests: `the browser index lists library
+pictures in the shard of each of their groups`, `rows decode to the record they came from`.
+
+Acceptance (`src/picture-library.test.ts`): `palette lists the main colours, most area first`,
+`a calm side is found where the prompt asks for it and where the picture is calm`,
+`a busy picture has no text side and a quiet one any`, `a frame around an empty middle has its
+text in the centre`, `a transparent figure is a cut-out`, `the subject sentence is read from
+the prompt`, `a picture is measured only when it is new or changed`, `running the builder
+twice changes nothing`, `pictures used as logos, decoration or listed are not in the library`,
+`styles are the union of the templates that use a picture`, `every picture has an up-to-date
+library record`.

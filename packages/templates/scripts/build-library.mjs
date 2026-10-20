@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+/**
+ * Builds the picture library's records (IMAGES.md, Picture library records): one record
+ * in `assets/library.json` for every picture in `assets/manifest.json`. Incremental and
+ * idempotent: a picture is measured only when it is new, its bytes changed (SHA-256) or the
+ * measurement method changed; the other fields come from the manifest and the templates
+ * on every run. The template build (`build-index.mjs`) and the style picture import run
+ * it; run it by hand after adding pictures or templates.
+ *
+ *   node scripts/build-library.mjs           # update the records
+ *   node scripts/build-library.mjs --check   # exit 1 when the records are not up to date
+ *   node scripts/build-library.mjs --all     # measure every picture again
+ */
+import { availableParallelism } from 'node:os'
+import { Worker } from 'node:worker_threads'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { MEASURE_VERSION } from './picture-measure.mjs'
+import {
+  derivedFields,
+  libraryIndex,
+  libraryRecord,
+  measuredOf,
+  pictureUses,
+  serializeLibrary,
+} from './picture-records.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+export const TEMPLATES_ROOT = join(here, '..')
+
+/** The library's files below a package root. */
+export const libraryPaths = (root = TEMPLATES_ROOT) => ({
+  manifest: join(root, 'assets', 'manifest.json'),
+  library: join(root, 'assets', 'library.json'),
+  listed: join(root, 'assets', 'library-exclude.json'),
+  subjects: join(root, 'assets', 'picture-subjects.json'),
+  img: join(root, 'assets', 'img'),
+  templates: join(root, 'templates'),
+  index: join(root, 'src', 'library'),
+  styles: join(root, 'styles', 'styles.json'),
+})
+
+const readJson = (path, fallback) =>
+  existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback
+
+/**
+ * What decides the derived fields besides the manifest and the templates: the pictures
+ * listed as not for the library (`assets/library-exclude.json`, name → why: decoration
+ * or texture baked in) and subjects named per picture (`assets/picture-subjects.json`,
+ * name → subject id: a Dot list, a model's label).
+ */
+export function librarySources(root = TEMPLATES_ROOT) {
+  const paths = libraryPaths(root)
+  return { listed: readJson(paths.listed, {}), subjects: readJson(paths.subjects, {}) }
+}
+
+/** Every template of the package, parsed. */
+export function readTemplates(root = TEMPLATES_ROOT) {
+  const dir = libraryPaths(root).templates
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+}
+
+const HASH_WORKER = `
+const { parentPort, workerData } = require('node:worker_threads')
+const { createHash } = require('node:crypto')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+parentPort.postMessage(workerData.names.map((name) => {
+  const bytes = readFileSync(join(workerData.dir, name))
+  return [name, createHash('sha256').update(bytes).digest('hex'), bytes.length]
+}))
+`
+
+/**
+ * SHA-256 and size of each file `names` in `dir`, read and hashed by one worker per
+ * processor. @returns {Promise<Map<string, { sha256: string, bytes: number }>>}
+ */
+export async function hashFiles(dir, names) {
+  const workers = Math.max(1, Math.min(availableParallelism(), Math.ceil(names.length / 64)))
+  const parts = await Promise.all(
+    Array.from({ length: workers }, (_, w) => {
+      const slice = names.filter((_, i) => i % workers === w)
+      return new Promise((resolve, reject) => {
+        const worker = new Worker(HASH_WORKER, { eval: true, workerData: { dir, names: slice } })
+        worker.once('message', resolve)
+        worker.once('error', reject)
+      })
+    }),
+  )
+  return new Map(parts.flat().map(([name, sha256, bytes]) => [name, { sha256, bytes }]))
+}
+
+/**
+ * Updates `assets/library.json`. `measure(dir, items)` measures pictures (by default in a
+ * browser, `tools/images/measure-pictures.mjs`); with `check` nothing is measured or
+ * written and `changed` says whether a run would change the file. Returns what it did,
+ * with the time each part took in milliseconds.
+ * @param {{ root?: string, all?: boolean, check?: boolean, measure?: Function, templates?: object[], log?: (line: string) => void }} [options]
+ */
+export async function buildLibrary(options = {}) {
+  const { root = TEMPLATES_ROOT, all = false, check = false, log = () => {} } = options
+  const paths = libraryPaths(root)
+  const times = {}
+  let t = performance.now()
+  const lap = (key) => {
+    const now = performance.now()
+    times[key] = Math.round(now - t)
+    t = now
+  }
+  const manifest = readJson(paths.manifest, { assets: {} }).assets
+  const templates = options.templates ?? readTemplates(root)
+  const uses = pictureUses(templates)
+  const sources = librarySources(root)
+  const before = existsSync(paths.library) ? readFileSync(paths.library, 'utf8') : ''
+  const old = before ? JSON.parse(before) : { measure: MEASURE_VERSION, pictures: {} }
+  lap('read')
+
+  const names = Object.keys(manifest)
+  const hashes = await hashFiles(paths.img, names)
+  lap('hash')
+
+  const remeasure = all || old.measure !== MEASURE_VERSION
+  const stale = names.filter(
+    (name) => remeasure || old.pictures?.[name]?.sha256 !== hashes.get(name).sha256,
+  )
+  const staleSet = new Set(stale)
+  const measured = new Map()
+  if (stale.length && !check) {
+    log(`measuring ${stale.length} picture(s)…`)
+    const measure =
+      options.measure ?? (await import('../tools/images/measure-pictures.mjs')).measurePictures
+    const results = await measure(
+      paths.img,
+      stale.map((name) => ({ name, prompt: manifest[name].prompt })),
+    )
+    const failed = results.filter((r) => r.error)
+    if (failed.length)
+      throw new Error(
+        `could not measure ${failed.length} picture(s): ${failed
+          .slice(0, 5)
+          .map((r) => `${r.name} (${r.error})`)
+          .join(', ')}`,
+      )
+    for (const result of results) measured.set(result.name, result)
+  }
+  lap('measure')
+
+  const pictures = {}
+  for (const name of names) {
+    const asset = manifest[name]
+    const fresh = measured.get(name)
+    const previous = old.pictures?.[name]
+    if (!fresh && (!previous || staleSet.has(name))) continue // only in --check
+    pictures[name] = libraryRecord(
+      { ...hashes.get(name), width: asset.width, height: asset.height },
+      fresh ?? measuredOf(previous),
+      derivedFields(name, asset, uses.get(name), sources),
+    )
+  }
+  const text = serializeLibrary({ measure: MEASURE_VERSION, pictures })
+  const changed = check ? stale.length > 0 || text !== before : text !== before
+  if (changed && !check) writeFileSync(paths.library, text)
+  lap('write')
+  const total = Object.values(times).reduce((a, b) => a + b, 0)
+  log(
+    `library: ${names.length} pictures, ${stale.length} measured, ${changed ? (check ? 'out of date' : 'updated') : 'unchanged'} (${(total / 1000).toFixed(1)} s: ${Object.entries(
+      times,
+    )
+      .map(([k, v]) => `${k} ${(v / 1000).toFixed(1)} s`)
+      .join(', ')})`,
+  )
+  return {
+    pictures: names.length,
+    measured: check ? 0 : stale.length,
+    stale: stale.length,
+    changed,
+    times,
+  }
+}
+
+/**
+ * Writes the browser picture index (`src/library/`, served as `library/` beside the
+ * template files) from `assets/library.json`. Returns the file names.
+ */
+export function writeLibraryIndex(root = TEMPLATES_ROOT) {
+  const paths = libraryPaths(root)
+  const { pictures } = JSON.parse(readFileSync(paths.library, 'utf8'))
+  const styles = JSON.parse(readFileSync(paths.styles, 'utf8')).filter((s) => s.byeskills)
+  const files = libraryIndex(pictures, styles)
+  rmSync(paths.index, { recursive: true, force: true })
+  mkdirSync(paths.index, { recursive: true })
+  for (const [name, content] of Object.entries(files))
+    writeFileSync(join(paths.index, name), `${JSON.stringify(content)}\n`)
+  return Object.keys(files)
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2)
+  const result = await buildLibrary({
+    all: args.includes('--all'),
+    check: args.includes('--check'),
+    log: (line) => console.log(line),
+  })
+  if (args.includes('--check') && result.changed) process.exit(1)
+}
