@@ -59,6 +59,9 @@ export interface WorkspaceAgentMount {
   /** Whether the editor announced an agent surface; undefined until it said. */
   readonly available: boolean | undefined
   readonly session: AgentSession | undefined
+  /** The session's lazy load while it is in flight: from the editor's agent-ready until
+   * the session exists (or failed to load). */
+  readonly loading: Promise<void> | undefined
   /** The session's trusted registry for user-picked local files; closed with the session. */
   readonly attachments: AgentAttachmentRegistry | undefined
   /** The editor's batch edit queue, when it announced one (Docs). */
@@ -198,6 +201,9 @@ export function createWorkspaceAgentMount(options: {
     },
     get session() {
       return session
+    },
+    get loading() {
+      return loading
     },
     get attachments() {
       return attachments

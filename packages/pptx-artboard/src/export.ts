@@ -54,6 +54,7 @@ import {
   setElementFill,
   setElementImageFill,
   setElementLink,
+  setPictureOpacity,
   setElementTextBodyProps,
   setShapeCustomGeometry,
   setSlideAnimations,
@@ -87,7 +88,7 @@ import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
 import { recolorXml } from './recolor'
-import { addSvgBlip } from './svg-blip'
+import { addSvgBlip, withSvgBlip } from './svg-blip'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -155,7 +156,8 @@ function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
 
 /**
  * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` or
- * `a:tile` at the tile's size, translucent through `alphaModFix`.
+ * `a:tile` at the tile's size, translucent through `alphaModFix`; a stretched SVG also
+ * carries the SVG itself (`svgFill`).
  */
 export async function backgroundImage(
   opened: OpenedPptx,
@@ -168,17 +170,19 @@ export async function backgroundImage(
   if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
   const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
   if (!bg) return true
-  const after = blipLook(bg, image, picture.bytes)
-  if (after !== bg) slide.bodyPrefix = slide.bodyPrefix.replace(bg, after)
+  const after = svgFill(opened, slide, blipLook(bg, image, picture.bytes), image)
+  if (after !== bg) slide.bodyPrefix = slide.bodyPrefix.replace(bg, () => after)
   return true
 }
 
-/** a written `<a:blipFill>`'s transparency (`alphaModFix`) and tile size (`a:tile sx sy`) */
-function blipLook(xml: string, image: BackgroundImage, bytes: Uint8Array): string {
-  if (image.transparency)
+/** a written `<a:blipFill>`'s transparency (`alphaModFix`, with the opacity of the shape
+ * it fills) and tile size (`a:tile sx sy`) */
+function blipLook(xml: string, image: BackgroundImage, bytes: Uint8Array, opacity = 1): string {
+  const alpha = (1 - (image.transparency ?? 0)) * opacity
+  if (alpha < 0.999)
     xml = xml.replace(
       /<a:blip ([^>]*?)\/>/,
-      `<a:blip $1><a:alphaModFix amt="${Math.round((1 - image.transparency) * 100000)}"/></a:blip>`,
+      `<a:blip $1><a:alphaModFix amt="${Math.round(Math.max(0, alpha) * 100000)}"/></a:blip>`,
     )
   const size = image.mode === 'tile' && image.tile ? imageSizeFromBytes(bytes) : undefined
   if (size && image.tile) {
@@ -201,15 +205,30 @@ async function shapePicture(
   id: string,
   image: BackgroundImage,
   load: LoadImage,
+  opacity: number,
 ): Promise<boolean> {
   const picture = await load(image.src).catch(() => null)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
     return false
   const live = slide.elements.find((e) => e.id === id)
-  if (live) live.anchor.originalXml = blipLook(live.anchor.originalXml, image, picture.bytes)
+  if (live)
+    live.anchor.originalXml = svgFill(
+      opened,
+      slide,
+      blipLook(live.anchor.originalXml, image, picture.bytes, opacity),
+      image,
+    )
   return true
 }
+
+/**
+ * A stretched SVG picture fill with its SVG beside the PNG, as an SVG picture has. A tiled
+ * one stays the PNG alone: `a:tile sx sy` scale the PNG's pixel size, which an SVG does not
+ * share, and the SVG would come back without its tile size.
+ */
+const svgFill = (opened: OpenedPptx, slide: Slide, xml: string, image: BackgroundImage) =>
+  (image.mode === 'stretch' && withSvgBlip(opened, slide, xml, image.src)) || xml
 
 export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
   if (typeof fill === 'string') {
@@ -425,7 +444,7 @@ async function shape(
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
   // a picture or texture fill replaces the colour (the notice names a missing picture)
-  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load)
+  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load, el.opacity)
   return true
 }
 
@@ -1019,6 +1038,8 @@ async function picture(
       /<a:blip\b([^>]*?)\/>/,
       `<a:blip$1>${effect}</a:blip>`,
     )
+  // its opacity: alphaModFix among the blip's effects (PowerPoint fades only the image)
+  if (el.opacity < 1) setPictureOpacity(slide, added.id, el.opacity)
   // an SVG's PNG is the fallback; PowerPoint 2016 and later draw the SVG itself
   addSvgBlip(opened, slide, added, el.src)
   return true
