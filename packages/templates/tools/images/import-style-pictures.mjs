@@ -227,7 +227,7 @@ function main() {
   )
   if (report.kept.length)
     console.warn(
-      `! ${report.kept.length} imported picture(s) are no longer in the manifest; kept (picture sites only grow):\n  ${report.kept.join('\n  ')}`,
+      `! ${report.kept.length} imported picture(s) are not in this manifest; kept (picture sites only grow): ${report.kept.slice(0, 5).join(', ')}${report.kept.length > 5 ? ', …' : ''}`,
     )
 }
 
