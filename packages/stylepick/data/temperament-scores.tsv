@@ -197,7 +197,7 @@ vienna-secession	1	0	1	0	-2	0	-1	-2
 plakatstil	1	1	1	-1	-1	2	0	-2
 streamline	1	2	0	0	-1	1	-1	-2
 swiss	2	2	0	-2	-2	1	0	0
-atomic	2	2	1	1	1	1	-1	0
+atomic	2	2	1	1	1	1	-1	-1
 polish-poster	0	0	2	1	-1	1	2	-1
 jp-modernist	1	1	1	-1	-2	2	0	-1
 memphis	2	2	1	2	2	2	0	-1
@@ -1006,7 +1006,7 @@ grisaille	0	-1	-1	-2	-2	-1	0	-2
 trompe-loeil	1	1	-2	1	-1	0	0	-1
 alla-prima	1	-2	0	1	-2	1	-1	-1
 acrylic-pour	1	2	2	2	0	2	0	1
-alcohol-ink	2	1	2	1	0	1	-1	1
+alcohol-ink	2	-1	2	1	0	1	-1	1
 velvet-painting	-2	1	0	2	0	2	1	-2
 tempera-realism	0	-2	-2	-2	-2	-1	0	-1
 silk-painting	2	-1	0	1	0	1	-2	0
@@ -1087,3 +1087,9 @@ shonen-action	0	1	1	2	1	2	0	0
 chibi	2	1	2	1	2	0	-2	0
 gacha-art	1	2	0	2	0	2	-1	1
 lofi-anime	-1	0	0	-2	0	-2	-1	-1
+folk-art	1	-1	1	1	1	1	-1	-2
+toy-diorama	1	0	1	1	2	0	-1	0
+sign-painting	1	0	-1	1	-1	2	0	-2
+calligraphy	1	-1	0	-1	-2	0	-1	-2
+hand-lettering	1	-1	1	1	1	1	-1	0
+enamel-sign	1	2	-1	0	-1	2	0	-2

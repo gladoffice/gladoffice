@@ -1466,6 +1466,18 @@
       "flat CAD shading",
       "engineering model render"
     ],
+    "calligraphy": [
+      "calligraphy",
+      "broad nib",
+      "brush calligraphy",
+      "ink lettering",
+      "pen flourish",
+      "script writing",
+      "copperplate",
+      "ink strokes",
+      "handwritten title",
+      "penmanship"
+    ],
     "canadian-north": [
       "Canadian north",
       "red plaid wool",
@@ -2920,6 +2932,18 @@
       "crimson upholstery",
       "ormolu decoration"
     ],
+    "enamel-sign": [
+      "enamel sign",
+      "vitreous enamel",
+      "porcelain sign",
+      "vintage metal sign",
+      "enamel plate",
+      "station sign",
+      "chipped enamel",
+      "glossy sign",
+      "street name plate",
+      "retro advertising sign"
+    ],
     "encaustic": [
       "encaustic painting",
       "pigmented beeswax",
@@ -3255,6 +3279,19 @@
       "crisp foil edges",
       "thick paper stock",
       "reflective metal accents"
+    ],
+    "folk-art": [
+      "folk art",
+      "folk painting",
+      "peasant art",
+      "naive folk motifs",
+      "tree of life",
+      "symmetrical flowers and birds",
+      "painted border bands",
+      "hand-painted chest",
+      "village craft",
+      "rustic decoration",
+      "traditional ornament"
     ],
     "folk-horror": [
       "folk horror",
@@ -3979,6 +4016,18 @@
       "offset color registration",
       "screen-printed color blocks",
       "dot-screen shading"
+    ],
+    "hand-lettering": [
+      "hand lettering",
+      "brush lettering",
+      "drawn type",
+      "marker lettering",
+      "ribbon banner",
+      "swashes",
+      "lettering doodles",
+      "mixed letter styles",
+      "chalk-style lettering",
+      "handmade typography"
     ],
     "hand-painted-3d-game": [
       "hand-painted 3d game art",
@@ -11272,6 +11321,18 @@
       "star-and-diamond ornament",
       "blue-and-green cart details"
     ],
+    "sign-painting": [
+      "sign painting",
+      "hand-painted sign",
+      "signwriting",
+      "sign writer",
+      "gold leaf lettering",
+      "shopfront sign",
+      "drop shadow lettering",
+      "one-shot enamel",
+      "vintage shop sign",
+      "painted fascia"
+    ],
     "silhouette-animation": [
       "silhouette animation",
       "black paper cutouts",
@@ -12207,6 +12268,18 @@
       "toy diorama",
       "shallow-focus toys",
       "plastic brick texture"
+    ],
+    "toy-diorama": [
+      "toy diorama",
+      "miniature scene",
+      "tabletop miniature",
+      "toy photography",
+      "wooden toy town",
+      "tilt-shift look",
+      "handmade miniature set",
+      "small world",
+      "playset",
+      "model village"
     ],
     "transit-wayfinding": [
       "transit wayfinding",

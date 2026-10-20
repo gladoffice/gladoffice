@@ -1866,6 +1866,21 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "kaligrafie",
+        "široký hrot",
+        "štětcová kaligrafie",
+        "písmo inkoustem",
+        "ozdobný tah perem",
+        "psací písmo",
+        "copperplate",
+        "inkoustové tahy",
+        "ručně psaný nadpis",
+        "krasopis"
+      ],
+      "extra": []
+    },
     "canadian-north": {
       "tr": [
         "kanadský sever",
@@ -3685,6 +3700,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "smaltovaná cedule",
+        "sklovitý smalt",
+        "porcelánově smaltovaná cedule",
+        "stará kovová cedule",
+        "smaltovaná tabulka",
+        "nádražní cedule",
+        "oprýskaný smalt",
+        "lesklá cedule",
+        "tabulka s názvem ulice",
+        "retro reklamní cedule"
+      ],
+      "extra": [
+        "smaltované reklamní cedule"
+      ]
+    },
     "encaustic": {
       "tr": [
         "enkaustická malba",
@@ -4104,6 +4136,24 @@
         "reflexní kovové akcenty"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "lidové umění",
+        "lidová malba",
+        "selské umění",
+        "naivní lidové motivy",
+        "strom života",
+        "symetrické květiny a ptáci",
+        "malované ozdobné pásy",
+        "ručně malovaná truhla",
+        "vesnické řemeslo",
+        "rustikální dekorace",
+        "tradiční ornament"
+      ],
+      "extra": [
+        "lidové ornamenty"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5008,6 +5058,23 @@
         "stínování bodovým rastrem"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "ruční lettering",
+        "štětcový lettering",
+        "kreslené písmo",
+        "písmo fixem",
+        "stuhový banner",
+        "ozdobné výběhy písmen",
+        "čmárané nápisy",
+        "kombinace stylů písma",
+        "křídové písmo",
+        "ruční typografie"
+      ],
+      "extra": [
+        "ruční kreslení písma"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14130,6 +14197,21 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "malba vývěsních štítů",
+        "ručně malovaný vývěsní štít",
+        "písmomalířství",
+        "písmomalíř",
+        "písmo zlacené plátkovým zlatem",
+        "vývěsní štít obchodu",
+        "písmo s vrženým stínem",
+        "emailová barva 1 Shot",
+        "starý vývěsní štít obchodu",
+        "malovaný pás nad výlohou"
+      ],
+      "extra": []
+    },
     "silhouette-animation": {
       "tr": [
         "siluetová animace",
@@ -15297,6 +15379,21 @@
         "dioráma hraček",
         "hračky s malou hloubkou ostrosti",
         "textura plastových kostek"
+      ],
+      "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "dioráma s hračkami",
+        "miniaturní scéna",
+        "stolní miniatura",
+        "fotografování hraček",
+        "dřevěné městečko na hraní",
+        "tilt-shift efekt",
+        "ručně vyráběná miniaturní scéna",
+        "malý svět",
+        "herní sada",
+        "model vesnice"
       ],
       "extra": []
     },

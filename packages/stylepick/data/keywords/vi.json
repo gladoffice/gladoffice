@@ -1862,6 +1862,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "thư pháp",
+        "ngòi bút bản rộng",
+        "thư pháp bút lông",
+        "chữ viết bằng mực",
+        "nét lượn trang trí bằng bút",
+        "chữ viết liền nét",
+        "copperplate",
+        "nét mực",
+        "tiêu đề viết tay",
+        "luyện chữ đẹp"
+      ],
+      "extra": [
+        "nghệ thuật viết chữ"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "miền bắc Canada",
@@ -3679,6 +3696,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "biển hiệu tráng men",
+        "men thủy tinh",
+        "biển hiệu men sứ",
+        "biển hiệu kim loại xưa",
+        "bảng tráng men",
+        "biển nhà ga",
+        "men sứt mẻ",
+        "biển hiệu bóng loáng",
+        "biển tên đường",
+        "biển quảng cáo retro"
+      ],
+      "extra": [
+        "bảng hiệu tráng men"
+      ]
+    },
     "encaustic": {
       "tr": [
         "tranh sáp nóng",
@@ -4098,6 +4132,24 @@
         "điểm nhấn kim loại phản chiếu"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "nghệ thuật dân gian",
+        "tranh dân gian",
+        "nghệ thuật nông dân",
+        "họa tiết dân gian hồn nhiên",
+        "cây sự sống",
+        "hoa và chim đối xứng",
+        "dải viền vẽ màu",
+        "rương vẽ tay",
+        "nghề thủ công làng quê",
+        "trang trí mộc mạc",
+        "hoa văn truyền thống"
+      ],
+      "extra": [
+        "mỹ thuật dân gian"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5002,6 +5054,23 @@
         "đổ bóng bằng chấm tram"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "vẽ chữ bằng tay",
+        "vẽ chữ bằng cọ",
+        "chữ vẽ",
+        "chữ vẽ bằng bút marker",
+        "banner ruy băng",
+        "nét lượn trang trí chữ",
+        "chữ doodle",
+        "kết hợp nhiều kiểu chữ",
+        "chữ kiểu phấn",
+        "thiết kế chữ thủ công"
+      ],
+      "extra": [
+        "nghệ thuật vẽ chữ"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14118,6 +14187,23 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "vẽ biển hiệu",
+        "biển hiệu vẽ tay",
+        "viết chữ biển hiệu",
+        "thợ viết biển hiệu",
+        "chữ dát vàng lá",
+        "biển hiệu mặt tiền cửa hàng",
+        "chữ đổ bóng",
+        "sơn men 1 Shot",
+        "biển hiệu cửa hàng xưa",
+        "dải mặt tiền sơn vẽ"
+      ],
+      "extra": [
+        "kẻ chữ bảng hiệu"
+      ]
+    },
     "silhouette-animation": {
       "tr": [
         "hoạt hình bóng đen",
@@ -15287,6 +15373,23 @@
         "bề mặt gạch nhựa"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama đồ chơi",
+        "cảnh thu nhỏ",
+        "mô hình thu nhỏ để bàn",
+        "chụp ảnh đồ chơi",
+        "thị trấn đồ chơi bằng gỗ",
+        "hiệu ứng tilt-shift",
+        "bối cảnh thu nhỏ làm thủ công",
+        "thế giới nhỏ",
+        "bộ đồ chơi",
+        "mô hình làng"
+      ],
+      "extra": [
+        "tiểu cảnh mô hình"
+      ]
     },
     "transit-wayfinding": {
       "tr": [
