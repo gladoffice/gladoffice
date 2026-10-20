@@ -319,7 +319,7 @@ const SMALL_ROLES = new Set([
 
 /** words in an element's id and name that say what it is */
 const HINTS = [
-  [['status', 'statusbar', 'battery', 'signal', 'wifi', 'notch', 'homebar', 'indicator'], null],
+  [['statusbar', 'battery', 'signal', 'wifi', 'notch', 'homebar'], null],
   [['pagenum', 'pageno', 'folio', 'slidenum', 'pagination'], 'page-number'],
   [['eyebrow', 'kicker', 'overline', 'pretitle', 'supertitle', 'preheader'], 'eyebrow'],
   [
@@ -436,7 +436,10 @@ const HINTS = [
     'stat',
   ],
   [['caption', 'cap', 'credit', 'credits', 'legend'], 'caption'],
-  [['label', 'tag', 'chip', 'badge', 'pill', 'unit', 'meta', 'category', 'chapter'], 'label'],
+  [
+    ['label', 'tag', 'chip', 'badge', 'pill', 'unit', 'meta', 'category', 'chapter', 'status'],
+    'label',
+  ],
   [['list', 'bullets', 'bullet', 'points', 'items', 'checklist', 'steps', 'agenda'], 'list'],
   [
     [
@@ -467,6 +470,8 @@ const HINTS = [
 ]
 const HINT_OF = new Map()
 for (const [words, role] of HINTS) for (const w of words) HINT_OF.set(w, role)
+/** words that name a phone's status bar or home indicator only on an app screen's edge */
+const BAR_WORDS = new Set(['status', 'indicator'])
 
 function tokens(el) {
   return `${el.id ?? ''} ${el.name ?? ''}`
@@ -476,12 +481,17 @@ function tokens(el) {
     .filter(Boolean)
 }
 
-/** the role an element's id or name suggests: undefined when none, null for chrome */
-function hintOf(el) {
+/**
+ * the role an element's id or name suggests: undefined when none, null for chrome.
+ * `onBar`: the element sits on an app screen's top or bottom edge (status bar, home indicator).
+ */
+function hintOf(el, onBar = false) {
   const toks = tokens(el)
   let best
   let bestRank = Infinity
-  for (const tok of toks) {
+  for (const [i, tok] of toks.entries()) {
+    if (onBar && BAR_WORDS.has(tok)) return null
+    if (tok === 'status' && toks[i + 1] === 'bar') return null
     if (!HINT_OF.has(tok)) continue
     const role = HINT_OF.get(tok)
     if (role === null) return null
@@ -1850,8 +1860,11 @@ function inferPage(t, page, ctx) {
       (node.el.opacity ?? 1) < BIG_DECORATION_OPACITY && i.size > 0.08 * Math.min(W, screenH)
     if (hidden || offPage || noWords || watermark) node.skip = true
     else texts.push(node)
-    node.hint = hintOf(node.el)
+    const onBar = kind === 'app' && (node.y < 0.06 * H || node.y + node.h > 0.94 * H)
+    node.hint = hintOf(node.el, onBar)
     if (node.hint === null) node.skip = true
+    // a status badge ("Shipped", "Queued") says what it is as plainly as a date does
+    node.strongHint = node.hint === 'label' && tokens(node.el).includes('status')
   }
   // a copy of a text under or over it (a shadow, an outline) is decoration
   for (const n of texts)
@@ -1994,7 +2007,7 @@ function inferPage(t, page, ctx) {
       const role = n.hint
       const i = n.info
       if (role === 'title') continue // decided with the geometry below
-      if (WEAK_HINTS.has(role) !== weak) continue
+      if ((WEAK_HINTS.has(role) && !n.strongHint) !== weak) continue
       if (SMALL_ROLES.has(role) && i.size > 1.6 * Math.max(bodySize, medianSize)) continue
       if (
         role === 'cta' &&

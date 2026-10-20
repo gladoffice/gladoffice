@@ -54,7 +54,10 @@ the listed values`, `a collection holds items`.
   with a `deco` kind gets no role. A calendar's or planner's grid (ten or more short texts
   in the page's usual size) gives each day number from 1 to 31 `date`, each hour
   `time` and each other cell `label`; a time at the top of an app screen (its status bar) is a `time`; a text of
-  underscores only is a `blank`.
+  underscores only is a `blank`. A phone's status bar and home indicator are chrome and
+  get no role: an id naming the status bar, battery, signal, Wi-Fi, notch or home bar,
+  or saying `status` or `indicator` on an app screen's top or bottom edge. Anywhere else
+  a `status` in the id names a status badge ("Shipped", "Queued"), a `label`.
   Markerless lists need at least three short, independently started lines that leave
   room in the text box; wrapped prose and display headlines remain reading text or
   titles. A prominent headline beside a large figure is chosen before the figure's
@@ -75,7 +78,8 @@ headline beside a big figure and labels the figure`, `classifies app screens fro
 headings and content without using navigation labels`, `recognizes event locations
 without treating prose or contacts as venues`, `refreshes inferred roles while keeping
 authored roles and all other bytes`, `gives a calendar grid, a status-bar clock and
-write-in lines their roles, and decorated elements none`.
+write-in lines their roles, and decorated elements none`, `labels a status badge and
+skips only a phone's status bar`.
 
 ## Styles
 
