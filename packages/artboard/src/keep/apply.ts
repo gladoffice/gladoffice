@@ -204,18 +204,28 @@ function spillPage(
   return { page, fit: el.id }
 }
 
-/** the template page as the deck's page: its id, notes, a hand-set transition and the rest stay */
+/**
+ * the template page as the deck's page: its id, notes, a hand-set transition and
+ * background, and the rest stay
+ */
 function redesigned(source: Page, design: Page, moved: string[], content: PageContent): Page {
   const notes = [source.notes?.trim(), ...moved].filter(Boolean).join('\n\n')
   const role = design.role ?? (content.ownRole ? content.role : undefined)
   // a transition the user set by hand stays; otherwise the template page's wins
   const mine = !!source.custom?.includes('transition')
   const transition = mine ? source.transition : design.transition
+  // so does a background (fill and picture) set by hand; a plain copy, the source may be a proxy
+  const own = source.custom?.includes('background')
+  const { background, backgroundImage } = own
+    ? (JSON.parse(
+        JSON.stringify({ background: source.background, backgroundImage: source.backgroundImage }),
+      ) as Pick<Page, 'background' | 'backgroundImage'>)
+    : design
   return {
     id: source.id,
-    background: design.background,
+    background,
     elements: design.elements,
-    ...(design.backgroundImage ? { backgroundImage: design.backgroundImage } : {}),
+    ...(backgroundImage ? { backgroundImage } : {}),
     ...(design.height !== undefined ? { height: design.height } : {}),
     ...(design.layout ? { layout: design.layout } : {}),
     ...(role ? { role } : {}),
