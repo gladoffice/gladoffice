@@ -2,6 +2,8 @@
 import { expect, it, vi } from 'vitest'
 import type { AgentWriterRequest } from '../src/agent-writer-rpc'
 import type { ShellToEditor } from '../src/protocol'
+// the session's one unmocked module, transformed at collection rather than in the test
+import '@gladoffice/ai-web/agent-attachments'
 
 const f = vi.hoisted(() => ({
   order: [] as string[],
@@ -72,7 +74,10 @@ it('workspace routes writer messages and disposes the host before the channel', 
   expect(mount.receive({ ...write, sessionId: 'foreign' })).toBe(true)
   expect(sent).toHaveLength(1)
   mount.receive({ type: 'agent-ready', sessionId: 'tab-session', available: true })
-  await vi.waitFor(() => expect(session).toBeDefined())
+  // the session's modules load lazily; their first transform can outlast vi.waitFor's 1 s
+  // on a busy machine, so wait for the load itself
+  await mount.loading
+  expect(session).toBeDefined()
   expect(f.hostOptions!.getLang()).toBe('ja')
   expect(f.hostOptions!.session()).toBe(session)
   expect(mount.receive({ ...write, requestId: 'write-2' })).toBe(true)

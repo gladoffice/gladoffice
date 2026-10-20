@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// An SVG picture's SVG beside its PNG fallback: the Office 2016 asvg:svgBlip extension
-// (docs/spec/pptx-mapping.md, Export).
+// An SVG picture's, picture fill's or background's SVG beside its PNG fallback: the
+// Office 2016 asvg:svgBlip extension (docs/spec/pptx-mapping.md, Export).
 import type { OpenedPptx, PictureElement, Slide } from '@gladoffice/pptx-engine'
 
 const SVG_BLIP_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
@@ -69,31 +69,44 @@ function addSvgPart(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string
 }
 
 /**
- * Add the SVG behind `src` to a picture just written with its PNG: the media part and
- * relationship, and `a:extLst` with the svgBlip as the blip's last child. False (and
- * nothing written) when `src` is not an SVG data URL.
+ * `xml` with the SVG behind `src` beside the PNG its first `<a:blip>` shows: the media
+ * part and a relationship from `slide` (any part with a path: a slide, layout or master),
+ * and `a:extLst` with the svgBlip as the blip's last child, after its effects. Null (and
+ * nothing written) when `src` is not an SVG data URL, or the blip is missing or already
+ * has an extension list.
  */
+export function withSvgBlip(
+  opened: OpenedPptx,
+  slide: Slide,
+  xml: string,
+  src: string,
+): string | null {
+  const svg = svgFromDataUrl(src)
+  if (
+    !svg ||
+    !/<a:blip\b/.test(xml) ||
+    /<a:blip\b[^>]*>(?:(?!<\/a:blip>)[\s\S])*<a:extLst>/.test(xml)
+  )
+    return null
+  const rid = addSvgPart(opened, slide, svg)
+  const ext = `<a:extLst><a:ext uri="${SVG_BLIP_URI}"><asvg:svgBlip xmlns:asvg="${ASVG}" r:embed="${rid}"/></a:ext></a:extLst>`
+  return /^(?:(?!<a:blip\b)[\s\S])*<a:blip\b[^>]*\/>/.test(xml)
+    ? xml.replace(
+        /<a:blip\b([^>]*?)\s*\/>/,
+        (_, attrs: string) => `<a:blip${attrs}>${ext}</a:blip>`,
+      )
+    : xml.replace('</a:blip>', () => `${ext}</a:blip>`)
+}
+
+/** Add the SVG behind `src` to a picture just written with its PNG (`withSvgBlip`). */
 export function addSvgBlip(
   opened: OpenedPptx,
   slide: Slide,
   picture: PictureElement,
   src: string,
 ): boolean {
-  const svg = svgFromDataUrl(src)
-  const xml = picture.anchor.originalXml
-  if (
-    !svg ||
-    !/<a:blip\b/.test(xml) ||
-    /<a:blip\b[^>]*>(?:(?!<\/a:blip>)[\s\S])*<a:extLst>/.test(xml)
-  )
-    return false
-  const rid = addSvgPart(opened, slide, svg)
-  const ext = `<a:extLst><a:ext uri="${SVG_BLIP_URI}"><asvg:svgBlip xmlns:asvg="${ASVG}" r:embed="${rid}"/></a:ext></a:extLst>`
-  picture.anchor.originalXml = /<a:blip\b[^>]*\/>/.test(xml)
-    ? xml.replace(
-        /<a:blip\b([^>]*?)\s*\/>/,
-        (_, attrs: string) => `<a:blip${attrs}>${ext}</a:blip>`,
-      )
-    : xml.replace('</a:blip>', () => `${ext}</a:blip>`)
+  const xml = withSvgBlip(opened, slide, picture.anchor.originalXml, src)
+  if (xml === null) return false
+  picture.anchor.originalXml = xml
   return true
 }

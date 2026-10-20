@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: MIT
+// Types of jobs-core.mjs (the model jobs of a template delivery).
+type Json = Record<string, unknown>
+type Template = Json & { id: string; pages: Json[] }
+
+export const KINDS: Record<string, { model: string; effort: string; size: number }>
+export function shards<T>(items: T[], size: number): T[][]
+export function shardName(kind: string, n: number): string
+export function flatElements(
+  elements: Json[] | undefined,
+  dx?: number,
+  dy?: number,
+): { el: Json; x: number; y: number }[]
+export function promptLines(prompt: string | undefined, max?: number): string | undefined
+export function labelled(prompt: string | undefined, label: string): string | undefined
+export function subjectOf(prompt: string | undefined): string | undefined
+export function codeArtNotes(source: string | undefined, max?: number): string | undefined
+export function styleEvidence(
+  t: Template,
+  ctx: {
+    manifest?: Record<string, Json>
+    families?: Record<string, { category?: string }>
+    source?: (path: string) => string | undefined
+  },
+): Json & {
+  fonts: string[]
+  largestTextToShortSide: number
+  elements: Json
+  pictures: Json
+  assets: (Json & { prompt?: string; codeArt?: string })[]
+}
+export function canvasText(t: Template, max?: number): string
+export function pictureFacts(t: Template, manifest: Record<string, Json>): Json[]
+export function tagsEnInput(
+  t: Template,
+  ctx: {
+    manifest: Record<string, Json>
+    styleName: (id: string) => Json | undefined
+    und?: boolean
+  },
+): Json & { detectedLang?: string; text: string; pictures?: Json[] }
+export function tagsI18nInput(
+  t: Template,
+  ctx: { styleName: (id: string) => Json | undefined },
+): Json
+export function checkStyles(
+  output: unknown,
+  ids: string[],
+  vocab: Map<string, string>,
+  aliases?: Record<string, string>,
+): { problems: string[]; styles: Record<string, string[]> }
+export function tagListProblems(
+  where: string,
+  list: unknown,
+  options?: { min?: number; max?: number; zh?: boolean },
+): string[]
+export function checkTagsEn(
+  output: unknown,
+  ids: string[],
+  options?: { lang?: Record<string, string>; und?: string[] },
+): string[]
+export function checkTagsI18n(output: unknown, ids: string[]): string[]
+export function checkLexicon(output: unknown, concepts: string[]): string[]
+export function checkDeco(output: unknown, keys: string[]): string[]
+export function checkRoles(output: unknown, ids: string[]): string[]
+export function setMember(
+  text: string,
+  path: string[],
+  key: string,
+  value: unknown,
+  options?: { after?: string; like?: string },
+): string
+export function guardedEdit(
+  text: string,
+  edit: (text: string) => string,
+  expected: (parsed: Json) => unknown,
+): string
+export function setRole(
+  text: string,
+  page: string | number,
+  elementId: string,
+  role: string | null,
+): string

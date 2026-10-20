@@ -1,0 +1,206 @@
+# Importing Dot's deliveries
+
+How a batch of Dot's template deliveries enters the catalogue: the mechanical steps, run by
+one script, then the model work, run as parallel Codex shards. Earlier imports (deliveries
+001–011; commits 39e67c863, f17723d08, 6bd756a1c, 56f89c0db, 6fe9ec242) were done by hand
+in the same order; this file is that procedure written down.
+
+Timings were measured on 2026-10-20 on this Linux box under load (load average 20–25) with
+a dry run of 20 templates in two deliveries (one split into 11 parts), and extrapolated to
+1,400 templates. Codex timings come from the 2026-10-17 and 2026-10-19 runs.
+
+## What a delivery is
+
+`gladoffice_delta.py deliver` (Dot's handoff kit) writes
+`gladoffice-templates-delta-<NNN>-<stamp>.zip`; above 500 MB it is split into
+`<zip>.part001…` with a merge note `<name>-合并说明.txt` (each part's and the whole file's
+size and SHA-256). Inside:
+
+- `files/packages/templates/templates/*.json`, `files/packages/templates/assets/img/*`,
+  `files/packages/templates/assets/src/*`: new templates, pictures and picture sources;
+- `json-additions.json`: the keys to add to `assets/manifest.json` (picture records) and to
+  `remakes/*.json` (old → new template), never whole files;
+- `summary.json`: delivery number, base commit, template ids and every file's SHA-256 (the
+  ledger of that delivery); `notes/template-ids.txt`; `notes/交付报告*.txt`, Dot's report,
+  with the sections 「配图主题」 (`asset<TAB>subject` for pictures whose prompt has no
+  `Subject:`) and 「未完全可换风格」 (`template id<TAB>reason`, decoration or texture that
+  cannot be separated without redrawing).
+
+Dot's own ledger, `dot-ledger/delivered.json`, has the SHA-256 of every file ever
+delivered; pass it with `--ledger` when Dot sends it.
+
+## Before the delivery arrives
+
+1. A fresh worktree from `next`, e.g. `git worktree add ../worktrees/dot-012 -b templates/dot-012 next`,
+   set up as usual (`bun install`, copy `packages/xlsx-wasm/generated` and
+   `apps/sheets/fixtures/generated`, `node tools/zh-tw.mjs`).
+2. `export TMPDIR=$HOME/.cache/gladoffice-e2e-tmp` (renders and size checks start browsers).
+3. Put the downloads in one folder of their own, e.g. `~/Downloads/dot-012/`. Nothing in it
+   is ever run; the script only reads, hashes and unzips it.
+
+## 1. Mechanical steps: `tools/import-delivery.mjs`
+
+From `packages/templates`:
+
+```bash
+node tools/import-delivery.mjs ~/Downloads/dot-012/ [--ledger delivered.json]
+node tools/import-delivery.mjs --work ../../../dot-import/d012-015 --status
+```
+
+The work folder defaults to `dot-import/d<first>-<last>` next to the repository. It holds
+`state.json`, the unpacked deliveries, `tools.log`, `new-ids.txt`, `model-work.json` (and the
+same lists as `ids-*.txt`), `deco-unsure.jsonl`, `not-restylable.json`,
+`picture-subjects.tsv`, `library-exclude.pending.json` and `REPORT.md`.
+
+Each step records itself in `state.json`; a rerun skips the steps already done, so after a
+failure fix the cause and run the same command again. `--redo <step>` runs one step again,
+`--from <step>` that step and every later one, `--until <step>` stops after it.
+`--rollback` removes every file the import created, restores the manifest and remakes maps
+from the step's backups and rebuilds the index (translations and annotations lived only in
+the removed templates). Steps that change nothing never fail a rerun.
+
+| step       | what it does and checks                                                                                                                                                                  |  20 templates |     1,400 (estimate) | on failure                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------: | -------------------: | ---------------------------------------------------- |
+| unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                     |         1.0 s | 2–4 min (about 4 GB) | download the named part again                        |
+| verify     | every file against `summary.json` and `--ledger`; only the three delivery folders; ids list matches                                                                                      |         0.1 s |                 30 s | ask Dot; never edit a delivery                       |
+| copy       | new files only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied                                               |         0.4 s |              1–2 min | see Collisions                                       |
+| author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |         0.0 s |                  1 s | anything still invalid is listed: fix by hand, rerun |
+| validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |         0.6 s |                 10 s | fix the template (it is new and untracked), rerun    |
+| roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |         0.5 s |                 15 s | —                                                    |
+| deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |         0.6 s |                 20 s | —                                                    |
+| revalidate | the validator again, now strict                                                                                                                                                          |         0.5 s |                 10 s | fix, `--redo revalidate`                             |
+| lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                        |         0.1 s |                  5 s | —                                                    |
+| restyle    | old-standard checks (below)                                                                                                                                                              |         0.2 s |                 10 s | —                                                    |
+| library    | picture library records, **placeholder**: skipped until `scripts/build-library.mjs` (branch `feat/picture-records`) lands; then `--redo library`                                         |             — |                    — | —                                                    |
+| index      | `build-index.mjs`: catalogue, search data, shelf, layout features (`src/layout/`), style lexicon check                                                                                   |          27 s |                 40 s | a size budget: see `docs/spec/quality.md`            |
+| check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                     | 20 s (+160 s) |        25 s (+4 min) | see below                                            |
+| report     | `REPORT.md`, `model-work.json`                                                                                                                                                           |         0.1 s |                  1 s | —                                                    |
+
+Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
+moving gigabytes.
+
+**Collisions.** A delivered template id, picture or manifest key that already exists with
+other contents stops the copy step before anything is written. That means Dot changed a
+base file or reused a name. `--skip-collisions` imports the rest and lists the collisions
+in the report. A skipped template's new pictures are still copied. Never overwrite a base
+file from a delivery.
+
+**Template tests in the dry run.** All pass except `Home shelf candidates give every UI
+language the rotation of the full catalogue`. That failure comes from the dry run's
+duplicate templates (copies of existing ones with new ids tie in the shelf ranking), not
+from the import. Under heavy load four tests time out at the default 5 s; the script
+already passes `--testTimeout 120000`.
+
+### Old and new standard
+
+Some templates follow the authoring rules of 2026-10-20 (AUTHORING.md › Restylable
+templates: `deco` and `ornamentKind`, native `strokeKind` lines, `Subject:` in prompts, the
+author format). Others are older. The import accepts both, upgrades what it can, and
+records the rest. The owner has not yet decided the final policy for templates that are
+only partly restylable.
+
+- **Upgraded automatically:** the author format; roles; sure `deco` kinds.
+- **Recorded in `not-restylable.json`** (template → reasons) and listed in `REPORT.md`:
+  - templates that Dot's report lists under 「未完全可换风格」;
+  - templates with hand-drawn lines drawn as paths: an open stroked `path` of six or more
+    commands with no `strokeKind`. No tool turns these into native drawn lines, so they
+    are listed for Dot or a later fix. Plain curves of three or four commands, such as
+    timeline rails, are not listed;
+  - templates with decoration still without a kind after inference. Rerun
+    with `--from restyle` after the deco review.
+- **Pictures** of the templates Dot listed go to `library-exclude.pending.json`, ready for
+  the picture library's `assets/library-exclude.json` (`feat/picture-records`).
+- **Subjects** from 「配图主题」 go to `picture-subjects.tsv`. They are free text, and the
+  library's `assets/picture-subjects.json` takes subject ids, so the mapping waits for the
+  subject list (`packages/stylepick/data/subjects.json`, in progress). The report also
+  lists generated pictures that have neither a `Subject:` sentence nor a report line.
+- **Hints:** prompts that mention a decorative border, ornament, paper grain, torn edges or
+  a vignette are listed as candidates for review, not as verdicts. Across the existing
+  catalogue, 253 templates match.
+
+### Commit the mechanical import
+
+```bash
+git add packages/templates/templates packages/templates/assets packages/templates/remakes
+git commit   # feat(templates): add Dot's deliveries NNN to MMM, N new templates
+git add packages/templates/src && git commit   # the rebuilt catalogue, as in f17723d08
+```
+
+Use the first message for the delivery count, the pictures, the sources and the manifest
+entries, and say that every file was checked against the delivery's SHA-256, as 39e67c863
+did.
+
+## 2. Model work: sharded Codex jobs
+
+`tools/delivery/jobs.mjs` cuts each kind of work into shard folders. Each folder holds the
+input and `RULES.md`, with `<shard>.job.json` (model, effort, prompt) beside it.
+`tools/delivery/run-jobs.sh` starts one `codex exec` per shard as a background process,
+with a log per shard, then runs two retry rounds for any shard without a valid output.
+Its progress file ends with `ALL DONE`. `merge` checks every output (vocabulary ids,
+counts, formats) and writes it into the templates without reformatting them. Models follow
+the owner's rules: `gpt-6-astra` xhigh for everything except template text, which is
+`gpt-6.1-sol` xhigh. The coordinator never writes or reviews translations, and Traditional
+Chinese is generated (`tools/zh-tw.mjs`), never translated.
+
+From `packages/templates`, with `W` the work folder and `J=$W/jobs`:
+
+| order | kind                                                                 | prepare                                                                                   | shards for 1,400                             | wall time                                          | merge                                                         |
+| ----- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| A1    | styles (only templates without `styles`; rules of the b524a6f97 run) | `jobs.mjs prepare styles --ids $W/ids-styles.txt --jobs $J/styles`                        | 85 per shard; usually 0–2                    | ~6 min                                             | `merge styles --jobs $J/styles`                               |
+| A2    | tags-en (and `lang` for `und`)                                       | `prepare tags-en --ids $W/new-ids.txt --und $W/ids-und.txt --jobs $J/tags-en`             | 17                                           | ~5–8 min                                           | `merge tags-en …`                                             |
+| A3    | tags-i18n (zh, fr), after A2 is merged                               | `prepare tags-i18n --ids $W/new-ids.txt --jobs $J/tags-i18n`                              | 17                                           | ~8–10 min                                          | `merge tags-i18n …`                                           |
+| A4    | lexicon, after A3: first `node scripts/lexicon-concepts.mjs`         | `prepare lexicon --jobs $J/lexicon`                                                       | one per language that has new concepts (≤25) | ~7 min                                             | `merge lexicon …` (runs `build-lexicon.mjs`, ≥95 % coverage)  |
+| B     | translations (en, fr, zh, es, ja, ko)                                | `prepare tr --ids $W/new-ids.txt --tag d012` (shards `tr-jobs/d012-<lang>-<n>`)           | ~78 of 100                                   | ~1.5 h at 36 at once (d011: 72 shards, 1 h 37 min) | `merge tr --jobs …/queue-d012.txt`, then `check-tr` (~25 min) |
+| C1    | deco review of `deco-unsure.jsonl` (as in 84ac66a12)                 | `prepare deco --unsure $W/deco-unsure.jsonl --jobs $J/deco` (renders: ~25 s per template) | 30 templates per shard                       | renders dominate: ~40 min per 100 templates        | `merge deco …` (`infer-deco --decisions … --write`)           |
+| C2    | roles review of a 2 % sample (as in 6bd756a1c)                       | `prepare roles --ids $W/ids-roles-sample.txt --jobs $J/roles`                             | 12 per shard, 2–3 shards                     | ~3 min renders + ~5 min                            | `merge roles …`                                               |
+
+Launch every prepared kind the same way. Several kinds can run at once; they write
+disjoint fields:
+
+```bash
+nohup bash tools/delivery/run-jobs.sh $J/tags-en 20 > $J/tags-en.out 2>&1 &
+nohup bash tools/delivery/run-jobs.sh ../tr-jobs/queue-d012.txt 36 > $W/tr.out 2>&1 &
+node tools/delivery/jobs.mjs left --jobs $J/tags-en     # shards still without a valid output
+node tools/delivery/jobs.mjs merge tags-en --jobs $J/tags-en --dry-run   # then without --dry-run
+```
+
+Start translations (B) first: they take longest and depend only on the imported text. Run
+A1→A4 one after the other alongside them, and C1/C2 too; C1 renders in a browser, so start
+it early. After each merge, commit (`feat(templates): styles…`, `…tags…`, `…lexicon…`,
+`templates: translations of Dot's deliveries … in en, fr, zh, es, ja and ko`, `fix(templates):
+roles found in the render review…`), then rebuild the catalogue (`node scripts/build-index.mjs`)
+and commit it.
+
+**Translations after the Sol run** (the d011 and backlog flow, `tr-jobs/`):
+
+1. `merge tr` applies every shard (`translations.mjs apply`, logs in `tr-jobs/checks/`).
+2. `jobs.mjs check-tr --jobs …/queue-d012.txt` runs the size check `--fix-sizes` per
+   language and for zh-TW with zh's ids, two at a time, and writes
+   `checks/d012-summary.txt` ending in `CHECK DONE`.
+3. Items that the checks reject or that do not fit at 70 % go back to Sol. Adapt
+   `bl-tools.mjs fixitems/fixback` and `shortitems/shortback` to the new queue, then run
+   `apply` and `check` again for the changed templates. This round is manual.
+4. `node tools/zh-tw.mjs`, then `node scripts/build-index.mjs`.
+
+**On failure.** A shard that keeps failing after the two retries is listed by `left`. Read
+its log in `<jobs>/logs/`, fix the input or cut the shard smaller (`--size`), and run
+`run-jobs.sh` again. Shards that are already done are skipped. `merge` writes nothing for a
+shard whose output fails a check and says why.
+
+## 3. Finish
+
+1. `node tools/import-delivery.mjs --work $W --from restyle` refreshes the old-standard
+   lists after the deco review, and the library step once it exists.
+2. `bun run validate`, `node scripts/build-index.mjs`, the template tests
+   (`bunx vitest run --testTimeout 120000` in `packages/templates`), and
+   `bun run check:english-comments`.
+3. Update TODO.md with a line in the style of the earlier imports: counts by category,
+   collisions, partly restylable templates, and what is left. Then merge into `next` and
+   fast-forward `main`.
+
+## Critical path for 1,400 templates
+
+The mechanical import plus its commit takes about 15 min. Translations take about 2 h 30 min
+(1 h 30 min Sol, 25 min checks, 30 min fixes). Everything else (tags, lexicon, reviews,
+about 45 min) runs alongside them. With the final checks, the total is about 3 h from
+download to merge.
