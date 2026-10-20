@@ -113,22 +113,31 @@ styles in scope and puts the picked name in the search`
 
 ## Visual styles
 
-Owner decision, 2026-10-20 (the stylepick plan, step 3): a user picks a visual style for
-any document and can restyle it later. A pure engine (`packages/stylepick`, its own spec)
-rewrites element values by their role or decoration kind. These are the fields it reads
-and writes; the renderers draw them (editors.md, Drawn and compound lines).
+Owner decision, 2026-10-20 (the stylepick plan, step 3): a pure engine
+(`packages/stylepick`, its own spec) rewrites element values by their role or decoration
+kind. Since the later decision of 2026-10-20 the editors change **one design item at a
+time** (editors.md, Changing design items) rather than a whole style. These are the
+fields the engine reads and writes; the renderers draw them (editors.md, Drawn and
+compound lines).
 
-- **Document field `style`** (optional): `{ id, items, version, photoColour? }`, the style
-  id, the option id of each of the eleven items (`colour`, `fonts`, `lines`, `shapes`,
-  `layout`, `motion`, `texture`, `ornaments`, `icons`, `charts`, `photos`; tuned values
-  included), the style data's version, and whether photos take the style's colour.
-  Absent: "As designed", the template's own values. A template's `styles` (Styles,
-  above) is a different thing.
+- **Document field `design`** (optional): `{ items, version, photoColour? }`, the option
+  id of each design item the user chose (`colour`, `fonts`, `lines`, `shapes`, `icons`,
+  `charts`, `photos`, `motion`; only those chosen), the item data's version, and
+  `photoColour: true` once photos take the palette's colour. Absent: "As designed", the
+  template's own values. A template's `styles` (Styles, above) is a different thing.
+  **Migration:** the old field `style` (`{ id, items, version, photoColour? }`, a whole
+  style with an option for each of eleven items) becomes `design` when a `.glad` file
+  loads (`parseGladOfficeFile`): its items without `texture`, `ornaments` and `layout`,
+  its version, and `photoColour: true` when it was true; then `style` is dropped (also when
+  malformed). A file that has both keeps its `design`. The old `stylePictures` is
+  dropped. Acceptance: `an old style record loads as design items`
+  (`packages/artboard/src/export/gladoffice-file.test.ts`).
 - **Document field `template`** (optional, a string): the id of the template the document
   was made from (`docFromTemplate`), or whose design it last took whole (Use the
   template's sample content, Apply to every page keeping content, the AI's
   `apply_template`); a template applied to one page or added as pages leaves it. The
-  picker's "As designed" re-applies it (editors.md, Style panel and picker). A `.glad` file
+  Design panel's "Back to the template's design" re-applies it (editors.md, Changing
+  design items). A `.glad` file
   keeps it and drops one that is not a non-empty string; PPTX export leaves it out.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
   `deco`: `ground`, `accent`, `card`, `divider`, `border`, `ornament-line`, `connector`,
@@ -184,12 +193,13 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   Save as template drops it).
 - **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
   are GladOffice's own: PPTX export leaves out `deco`, `ornamentKind`, `custom` and
-  `style`.
+  `design`.
 - **Validator** (`validate-rules.mjs`, shared by templates and documents): `deco` and
   `ornamentKind` take only the values above, `ornamentKind` only with `deco: 'ornament'`,
   never `deco` with `role`; `strokeKind`, `strokeParams` (all five, each 0–1) and
   `strokeCompound` only on shapes and lines; a document's element and page `custom` are
-  lists of names and its `style` has an id, an option for every item and a version; a
+  lists of names and its `design` has items (design item → option id) and a version (the
+  validator still checks the old `style` until packages/templates moves to `design`); a
   template carries no `custom` (`validate-core.mjs`). A line's `strokeStyle` is `solid`,
   `dashed`, `dotted` or `dash-dot`.
 - **For the style engine:** the DOM-free entry `@gladoffice/artboard/model`
