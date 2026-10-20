@@ -162,21 +162,8 @@ describe('shape outlines', () => {
       await import('../../../tools/ooxml-validate/validate-pptx.mjs')
     const params = { wobble: 0.4, pressure: 0.6, grain: 0.2, taper: 0.5, segment: 0 }
     const doc = createDocument({ width: 1920, height: 1080, name: 'Rules' })
-    doc.style = {
-      id: 'ukiyo-e',
-      items: {
-        colour: 'a',
-        fonts: 'b',
-        lines: 'c',
-        shapes: 'd',
-        layout: 'e',
-        motion: 'f',
-        texture: 'g',
-        ornaments: 'h',
-        icons: 'i',
-        charts: 'j',
-        photos: 'k',
-      },
+    doc.design = {
+      items: { colour: 'a', fonts: 'b', lines: 'c', shapes: 'd', icons: 'i', charts: 'j' },
       version: 1,
     }
     doc.pages[0]!.elements.push(
