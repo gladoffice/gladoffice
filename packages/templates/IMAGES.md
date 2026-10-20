@@ -340,7 +340,9 @@ record and every record a picture, the bytes and aspect match the manifest, the 
 are well formed and the derived fields are what the templates and the manifest give now.
 
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
-initial JavaScript or the catalogue index): only pictures in the library, sharded by the
+initial JavaScript or the catalogue index; read for gallery cards in a style, documents created
+in a style and every restyle, since a template's pictures follow the style, docs/spec/editors.md,
+Pictures for a style): only pictures in the library, sharded by the
 template style vocabulary's `group` (`styles/styles.json`, the catalogue's 15 families); a
 picture is in the shard of each group of its catalogue styles, one without a catalogue style in
 `other.json`. `index.json` holds the catalogue style ids in order, the shard of each, the

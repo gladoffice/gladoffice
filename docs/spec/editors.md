@@ -2698,6 +2698,9 @@ changes, and the user can pick others by hand.
   gallery card matches the created document, and A → B → A brings back A's pictures (as
   long as the slots and the pictures chosen by hand are unchanged); the record that makes
   this reproducible is `pictureOrigin` on each slot and `stylePictures.seed`.
+- **Previews.** The picker's live previews of the current page (Style panel and picker)
+  show the document's current pictures; showing each style's pictures there is a follow-up
+  (each card would need its own copy of the document in the worker).
 - **"Also change pictures"** (Style panel, under Change style; a checkbox, on by default):
   turning it off sets `stylePictures.off` (one undo step), and restyles then keep the
   pictures; turning it on clears it. It shows only with a picture library.

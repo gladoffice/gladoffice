@@ -144,3 +144,85 @@ test('replace picture offers pictures for the document style', async ({ page }, 
   const undone = images((await saved(page, frame, testInfo)).pages[0]!.elements)
   expect(undone.get(garden)!.picture).toBe(before.get(garden)!.picture)
 })
+
+test('changing the style swaps template pictures, keeps an uploaded one, and one undo restores them', async ({
+  page,
+}, testInfo) => {
+  // the template as designed
+  await page
+    .getByRole('button', { name: /^See all / })
+    .first()
+    .click()
+  const gallery = page.locator('#template-gallery')
+  await gallery.getByPlaceholder('Search by name, tag or style').fill(TEMPLATE)
+  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
+  await useTemplate(gallery.getByTestId('template-card'))
+  const frame = await artboard(page)
+  const designed = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  expect([...designed.values()].every((img) => img.picture?.startsWith('tl015-'))).toBe(true)
+
+  // the user's own picture in the smallest slot
+  const own = [...designed.values()].sort((a, b) => a.width * a.height - b.width * b.height)[0]!
+  await frame.locator(`.artboard-viewport [data-el-id="${own.id}"]`).click()
+  await frame
+    .locator('input[type="file"][accept="image/*"]')
+    .first()
+    .setInputFiles(
+      join(
+        __dirname,
+        '..',
+        '..',
+        'packages',
+        'templates',
+        'src',
+        'fixtures',
+        'library',
+        'quiet.png',
+      ),
+    )
+  await expect
+    .poll(
+      async () =>
+        images((await saved(page, frame, testInfo)).pages[0]!.elements).get(own.id)!.picture,
+    )
+    .toBeUndefined()
+  const uploaded = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+
+  // Style panel › Choose a style › woodcut
+  const panel = frame.locator('[data-style-panel]')
+  await expect(async () => {
+    if (!(await panel.isVisible()))
+      await frame.getByRole('button', { name: 'Style', exact: true }).first().click()
+    await expect(panel).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await expect(panel.locator('[data-style-pictures-toggle]')).toBeChecked()
+  await panel.getByRole('button', { name: 'Choose a style' }).click()
+  const picker = frame.locator('[data-style-picker]')
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill(STYLE)
+  await picker.locator(`[data-style-card="${STYLE}"]`).getByRole('button').first().click()
+  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', STYLE, {
+    timeout: 30_000,
+  })
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: testInfo.outputPath('restyled.png') })
+  const styled = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  const records = await library
+  for (const [id, img] of styled) {
+    if (id === own.id) {
+      // the upload stays as it was
+      expect(img.src).toBe(uploaded.get(id)!.src)
+      expect(img.picture).toBeUndefined()
+      continue
+    }
+    expect(img.picture).not.toBe(designed.get(id)!.picture)
+    expect(img.pictureOrigin).toBe(designed.get(id)!.picture)
+    expect(records[img.picture!]!.styles).toContain(STYLE)
+    expect(img.src).toMatch(/^data:image\//)
+  }
+
+  // one undo: the style and every picture as before
+  await frame.locator('.artboard-root').press('Control+z')
+  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', '')
+  const undone = images((await saved(page, frame, testInfo)).pages[0]!.elements)
+  for (const [id, img] of undone) expect(img.src).toBe(uploaded.get(id)!.src)
+})
