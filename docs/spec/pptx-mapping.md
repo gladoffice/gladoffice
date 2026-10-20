@@ -460,7 +460,7 @@ children, only its frame changes`). Any other change to a group keeps the group 
      animations onto the group's shape id (the slide's timing is rebuilt, with the
      animations of its kept children on theirs). PowerPoint has no group opacity: as in
      Export it is multiplied into the shapes in the group, which are written again;
-     the other children keep their XML (Export loses it on pictures and text too). A
+     the other children keep their XML, so a kept picture or text box does not fade. A
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
@@ -714,7 +714,21 @@ These cases go in a short export notice, not in the import report.
 - **Text colour alpha and text opacity:** `generateRunXml` passes the colour through
   `hex6` (E/generate.ts:944-952).
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
-- **Element opacity** on shapes is multiplied into the fill alpha. On text it is lost.
+- **Element opacity** on shapes is multiplied into the solid or pattern fill's alpha. A
+  picture's opacity is its blip's `<a:alphaModFix amt>` (`setPictureOpacity`), among the
+  blip's effects and before the `a:extLst` that carries an SVG's `asvg:svgBlip` (the
+  schema puts the extension list last); its border stays opaque, as PowerPoint fades
+  only the image. A shape's picture or texture fill gets `alphaModFix` at opacity × (1 −
+  the fill's `transparency`), so it comes back as that transparency, which draws the
+  same. A group's opacity is multiplied into its children first. Opacity is lost on
+  text, on gradient fills, on outlines, and on plain lines and connectors (a drawn line
+  keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
+  picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
+  alphaModFix`, `a translucent recoloured SVG picture keeps its effects before
+  a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its SVG`,
+  `a group's opacity reaches the pictures in it`, `a shape's opacity reaches its picture
+  fill, with the fill's own transparency`, `a deck with translucent pictures and fills
+  validates`.
 - **`textTransform`** `lowercase` and `capitalize` are lost.
 - **Line caps** `square` and `bar` are lost.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not

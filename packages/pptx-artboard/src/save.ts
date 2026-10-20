@@ -792,7 +792,7 @@ function unflip(c: CanvasElement, w: number, h: number, flipH: boolean, flipV: b
 }
 
 /** A group's opacity as Export writes it: PowerPoint has none for a group, so it goes
- * into the shapes in it (Export loses it on pictures and text). */
+ * into the shapes in it; kept pictures and text keep their XML and do not fade. */
 function faded(c: CanvasElement, opacity: number): CanvasElement {
   if (opacity === 1) return c
   if (c.type === 'shape') return { ...c, opacity: c.opacity * opacity }
