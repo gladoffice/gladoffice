@@ -365,6 +365,8 @@ function fillPicture(el: ImageElement, item: ContentPicture) {
     aspect = (src.width / (1 - l - r) / src.height) * (1 - t - b)
   }
   el.src = src.src
+  if (src.picture) el.picture = src.picture
+  else delete el.picture
   delete el.generated
   delete el.stretch
   if (aspect) el.naturalAspect = aspect

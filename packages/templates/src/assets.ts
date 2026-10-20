@@ -9,7 +9,10 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement & { type: 'image' })
   }
 }
 
-/** Copy of `t` with `asset:<file>` image sources resolved to loadable URLs */
+/**
+ * Copy of `t` with `asset:<file>` image sources resolved to loadable URLs; each image
+ * keeps its picture's name in `picture` (docs/spec/editors.md, Pictures for a style)
+ */
 export function resolveAssetRefs<T extends { pages: Page[] }>(
   t: T,
   urlFor: (name: string) => string | undefined,
@@ -17,7 +20,10 @@ export function resolveAssetRefs<T extends { pages: Page[] }>(
   const copy = JSON.parse(JSON.stringify(t)) as T
   for (const p of copy.pages)
     visit(p.elements, (el) => {
-      if (el.src.startsWith('asset:')) el.src = urlFor(el.src.slice('asset:'.length)) ?? ''
+      if (!el.src.startsWith('asset:')) return
+      const name = el.src.slice('asset:'.length)
+      el.src = urlFor(name) ?? ''
+      if (el.src) el.picture = name
     })
   return copy
 }

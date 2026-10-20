@@ -545,6 +545,20 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     expect(back.pages).toEqual(doc.pages)
   })
 
+  it('a library picture name survives saving and a malformed one is dropped', () => {
+    const doc = createDocument({ name: 'Pictures', width: 800, height: 600 })
+    doc.pages[0].elements.push(
+      createImage({ src: 'data:image/png;base64,AAAA', picture: 'woodcut--still.webp' }),
+      createImage({ src: 'data:image/png;base64,AAAA' }),
+    )
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements[1].picture = '../evil.webp'
+    const [kept, dropped] = parseGladOfficeFile(JSON.stringify(raw)).pages[0]
+      .elements as ImageElement[]
+    expect(kept!.picture).toBe('woodcut--still.webp')
+    expect(dropped!.picture).toBeUndefined()
+  })
+
   it('malformed style fields are dropped on load', () => {
     const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
     doc.pages[0].elements.push(

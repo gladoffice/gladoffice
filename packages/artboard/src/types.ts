@@ -490,6 +490,12 @@ export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
+  /**
+   * the template library picture it shows (its file name in the library), kept so the
+   * picture library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
+   * style); dropped when the picture is replaced by another source
+   */
+  picture?: string
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */

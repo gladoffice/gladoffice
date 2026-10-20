@@ -467,6 +467,9 @@ function sanitizeBasics(el: CanvasElement) {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)
     if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
+    // a library picture's file name, or nothing (editors.md, Pictures for a style)
+    if (e.picture !== undefined && !(typeof e.picture === 'string' && PICTURE_NAME.test(e.picture)))
+      delete e.picture
     if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
     if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
@@ -474,6 +477,8 @@ function sanitizeBasics(el: CanvasElement) {
 }
 
 const ALIGNS = new Set<string>(['left', 'center', 'right', 'justify'])
+/** a template library picture's file name (packages/templates/scripts/assets-core.mjs) */
+const PICTURE_NAME = /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/
 const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitalize'])
 
 /** a shadow of finite numbers in a plain colour */

@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import type { SearchResources, Template, TemplateLibrary, TemplateMeta } from '@gladoffice/artboard'
+import type {
+  PictureLibrary,
+  SearchResources,
+  Template,
+  TemplateLibrary,
+  TemplateMeta,
+} from '@gladoffice/artboard'
 import metas from './index.json'
 import featured from './featured.json'
 import shelf from './shelf.json'
@@ -242,6 +248,17 @@ export async function loadStyleNames(lang: string): Promise<Record<string, strin
 }
 
 /**
+ * The picture library (docs/spec/editors.md, Pictures for a style): its module and index
+ * load on the first call, never with the catalogue index.
+ */
+const pictures: PictureLibrary = {
+  choose: async (...args) => (await import('./picture-library')).pictureLibrary.choose(...args),
+  candidates: async (...args) =>
+    (await import('./picture-library')).pictureLibrary.candidates(...args),
+  url: (name, options) => pictureUrl(name, options),
+}
+
+/**
  * The whole library in the shape the artboard editor and gallery components take
  * (`TemplateLibrary`): pass it as `templates` to `mountEditor` and as `library` to
  * `TemplateGallery`, `TemplateStrip` and `TemplateCard`.
@@ -258,4 +275,5 @@ export const templateLibrary: TemplateLibrary = {
   lexiconLangs: LEXICON_LANGS,
   loadLexicon,
   loadLayoutFeatures,
+  pictures,
 }

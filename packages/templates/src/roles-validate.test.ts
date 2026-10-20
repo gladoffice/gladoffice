@@ -325,6 +325,29 @@ describe('validator: visual style fields', () => {
     ).toMatch(/style needs an id, an option for each of its eleven items and a version/)
   })
 
+  it('a template names its pictures in src, never in picture', () => {
+    const image = {
+      id: 'img',
+      type: 'image',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      src: '',
+      cropX: 0.5,
+      cropY: 0.5,
+      cropScale: 1,
+      radius: 0,
+      flipH: false,
+      flipV: false,
+      filters: {},
+      picture: 'woodcut--still.webp',
+    }
+    expect(poster(image)).toMatch(/img: picture is a document's record/)
+  })
+
   it("a page's custom marks are checked like an element's", () => {
     expect(check('presentation', { custom: ['transition'] }, content).join()).toMatch(
       /page 0: custom marks a user's own edits and never appears in a template/,

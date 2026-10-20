@@ -635,12 +635,17 @@ class EditorStore {
     this.select([])
   }
 
-  /** swap the picture inside image elements (fills placeholders), re-centering the crop */
-  setImageSource(ids: string[], src: string, aspect: number) {
+  /**
+   * swap the picture inside image elements (fills placeholders), re-centering the crop;
+   * `picture` names a library picture (editors.md, Pictures for a style), else none
+   */
+  setImageSource(ids: string[], src: string, aspect: number, picture?: string) {
     this.updateElements(ids, (el) => {
       if (el.type !== 'image') return
       el.generated = undefined
       el.src = src
+      if (picture) el.picture = picture
+      else delete el.picture
       el.naturalAspect = aspect
       el.cropX = 0.5
       el.cropY = 0.5

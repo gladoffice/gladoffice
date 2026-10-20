@@ -10,6 +10,7 @@ const catalogues = import.meta.glob<string>('./catalog/*.json', {
 })
 const searches = import.meta.glob<string>('./search/*.json', { query: '?raw', import: 'default' })
 const layouts = import.meta.glob<string>('./layout/*.json', { query: '?raw', import: 'default' })
+const library = import.meta.glob<string>('./library/*.json', { query: '?raw', import: 'default' })
 export const category = async (id: string): Promise<TemplateMeta[]> =>
   JSON.parse(await catalogues[`./catalog/${id}.json`]!())
 export const search = async (id: string): Promise<SearchResources> =>
@@ -24,3 +25,9 @@ export const names = async (key: string): Promise<Record<string, string>> =>
 /** `layout/<category>.json`: template id → encoded layout features */
 export const layout = async (id: string): Promise<Record<string, LayoutFeaturesRow>> =>
   JSON.parse((await layouts[`./layout/${id}.json`]?.()) ?? '{}')
+/** `library/<file>`: the picture library's browser index (IMAGES.md §12) */
+export const libraryFile = async (file: string): Promise<unknown> => {
+  const load = library[`./library/${file}`]
+  if (!load) throw new Error(`library/${file}: not in the package`)
+  return JSON.parse(await load())
+}
