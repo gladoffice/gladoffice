@@ -4,7 +4,7 @@
  * 5.8.13, step 3): five templates (a deck, a site, a poster, a card, a document), each as
  * designed and in the 20 styles templates name most, first page, drawn with the artboard's SVG
  * export. Written to packages/stylepick/review/spot-check.html (not committed); template
- * pictures load from packages/templates/assets/img, fonts are the browser's own.
+ * pictures load from packages/templates/assets/img and fonts from packages/fonts/hosted.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,6 +14,7 @@ import { ROOT, readJson } from '../lib/data'
 
 const TEMPLATES = join(ROOT, '../templates/templates')
 const ASSETS = join(ROOT, '../templates/assets/img')
+const FONTS = join(ROOT, '../fonts/hosted')
 const SAMPLES: [string, DocKind, string][] = [
   ['Deck', 'deck', 'presentation-abuja-bird-sketch-trip-g8101'],
   ['Site', 'site', 'website-after-hours-supper-g6518'],
@@ -37,6 +38,30 @@ function mostUsed(n: number): string[] {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+/** @font-face rules for the hosted families the sheet uses, from their own faces.json. */
+function fontFaces(html: string): string {
+  const hosted = readJson<{ families: Record<string, { slug: string }> }>(
+    '../fonts/hosted/manifest.json',
+  ).families
+  const used = new Set([...html.matchAll(/font-family="'?([^',"]+)/g)].map((m) => m[1]!.trim()))
+  return [...used]
+    .filter((family) => hosted[family])
+    .flatMap((family) => {
+      const slug = hosted[family]!.slug
+      const { ranges, faces } = JSON.parse(
+        readFileSync(join(FONTS, slug, 'faces.json'), 'utf8'),
+      ) as {
+        ranges: string[]
+        faces: { weight: [number, number]; file: string; r?: number }[]
+      }
+      return faces.map(
+        ({ weight: [lo, hi], file, r }) =>
+          `@font-face{font-family:${JSON.stringify(family)};font-weight:${lo === hi ? lo : `${lo} ${hi}`};src:url("file://${FONTS}/${slug}/${file}") format("woff2");${r === undefined ? '' : `unicode-range:${ranges[r]};`}}`,
+      )
+    })
+    .join('\n')
+}
 
 if (import.meta.main) {
   // the SVG export needs no DOM; tools may reach into artboard (the engine never does). Loaded
@@ -70,9 +95,10 @@ if (import.meta.main) {
     return `<section id="${kind}-${title.toLowerCase()}"><h2>${title} · ${esc(id)}</h2><div class="grid">${cells.join('')}</div></section>`
   })
   mkdirSync(join(ROOT, 'review'), { recursive: true })
+  const body = sections.join('')
   writeFileSync(
     join(ROOT, 'review/spot-check.html'),
-    `<!doctype html><meta charset="utf-8"><title>Apply engine spot check</title><style>body{font:13px system-ui;margin:16px;background:#f4f4f2}section{margin-bottom:32px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}figure{margin:0}.page{aspect-ratio:3/4;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0003}.page svg{width:100%;height:auto;display:block}figcaption{margin-top:4px}</style>${sections.join('')}`,
+    `<!doctype html><meta charset="utf-8"><title>Apply engine spot check</title><style>body{font:13px system-ui;margin:16px;background:#f4f4f2}section{margin-bottom:32px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}figure{margin:0}.page{aspect-ratio:3/4;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0003}.page svg{width:100%;height:auto;display:block}figcaption{margin-top:4px}</style>${body}<style>${fontFaces(body)}</style>`,
   )
   console.log(`wrote review/spot-check.html: ${SAMPLES.length} templates × ${styles.length + 1}`)
 }
