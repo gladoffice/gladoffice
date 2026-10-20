@@ -164,10 +164,13 @@ transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced
   page's `deco: 'texture'` element; kinds start from the eight `TEXTURES` and add grain,
   halftone, linen, kraft, risograph dots and others.
 - **Ornaments**: a set of pieces `{ corner?, divider?, sticker?, edge?, frame? }`, each an
-  SVG whose colours are role names. No new artwork is made: pieces come from the existing
-  templates' ornaments (elements with `deco: 'ornament'` and an `ornamentKind`, vector only,
-  grouped by the templates' styles) and from geometric sets drawn in code (lines, dots,
-  fans, frets). A set can lack a kind; `applyStyle` then hides that ornament (§5.3).
+  SVG whose colours are role names. Sources, in this order: the existing templates'
+  ornaments (elements with `deco: 'ornament'` and an `ornamentKind`, vector only, grouped by
+  the templates' styles); geometric sets drawn in code (lines, dots, fans, frets); and, for
+  style groups the first two leave without a fitting set, a moderate number of sets made by
+  Dot (Tom, 2026-10-20) as vector SVG with role colours, all five kinds per set where the
+  style has them, reviewed one by one as the stimuli were. A set can lack a kind;
+  `applyStyle` then hides that ornament (§5.3).
 - **Icon style**: `{ library, weight, role, accentRole? }`. Today icons are Lucide outlines
   only (`GeneratedIcon` with `strokeWidth`), so line weights (thin, regular, bold) and colour
   role are possible now; filled and duotone icons need a second library with those variants
