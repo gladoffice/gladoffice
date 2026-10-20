@@ -115,4 +115,10 @@ export interface StylePickerService {
   previews?(): StylePreviewService
   /** the engine, for the gallery (layout fit, documents created with a style) */
   styles?: StyleService
+  /**
+   * a style's brief for the AI (stylepick.md §8: tone of copy, layout tendency, what to
+   * avoid) for a user of `lang` (any interface language: stylepick answers the six it
+   * writes briefs in, English with an answer line otherwise); rejects when there is none
+   */
+  brief?(style: StyleChoice, lang: string): Promise<string>
 }

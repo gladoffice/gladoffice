@@ -48,8 +48,8 @@ export interface AgentSurfaceRun<S> {
 
 export interface AgentSurfaceHost<S> {
   domain: AgentDomain
-  /** Trusted application text for the model, never document content. */
-  systemPrompt(): string
+  /** Trusted application text for the model, never document content (may load data, such as a style brief). */
+  systemPrompt(): string | Promise<string>
   /**
    * The current catalog for a run with this captured selection (null without one).
    * Edit tools are left out while `editable()` is false.
@@ -170,7 +170,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           manifest: {
             domain: host.domain,
             tools: catalog(selection).map((entry) => entry.tool),
-            systemPrompt: host.systemPrompt(),
+            systemPrompt: await host.systemPrompt(),
           },
           document: await host.document(selection),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,

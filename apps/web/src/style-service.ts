@@ -11,7 +11,7 @@ import type {
   StyleSearchDoc,
 } from '@gladoffice/artboard/style-picker'
 import { fetchData } from './stylepick-data'
-import { loadEngine, loadPicker } from './stylepick-entries'
+import { loadBrief, loadEngine, loadPicker } from './stylepick-entries'
 
 /** A style service around an engine module loaded on first use; a failed load is tried again. */
 export function lazyStyleService<S extends StyleRecord>(
@@ -57,7 +57,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'styles'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'styles' | 'brief'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
@@ -146,9 +146,15 @@ export async function stylePickerService(
     const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
     return createPicker(fetchData(data))
   }
+  // the AI's style brief (agent-editors.md, Visual styles and the AI), loaded on first use
+  const briefs = once(async () => {
+    const [{ createBriefs }, data] = await Promise.all([loadBrief(), stylepickDataUrl()])
+    return createBriefs(fetchData(data))
+  })
   return lazyPickerService(load, {
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
     styles,
+    brief: async (style, lang) => (await briefs(''))(style, lang),
   })
 }
