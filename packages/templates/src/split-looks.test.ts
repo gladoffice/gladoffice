@@ -2,6 +2,7 @@
 // Splitting a template's looks out of its styles (template-semantics.md, Styles and looks).
 import { describe, expect, it } from 'vitest'
 import { lookVocabulary, splitIds, splitTemplateText } from '../tools/split-looks-core.mjs'
+import { splitRules } from '../scripts/style-names.mjs'
 
 // a few entries in the format of packages/stylepick/data/template-id-map.json
 const MAP = {
@@ -74,6 +75,18 @@ describe('splitting looks out of styles', () => {
         { id: 'still-life', group: 'visual', en: 'Still life', zh: '静物' },
       ],
       names: { fr: { 'full-bleed': ['Pleine page', 'fond perdu'] } },
+    })
+  })
+
+  it("splits a delivery's styles with the repository's map and looks", () => {
+    // what the import's looks step does to a template Dot wrote with the old styles
+    const { map, aliases } = splitRules()
+    const text = '{"id":"a","styles":["linocut","editorial-layout","gouache-flat"],"w":1}'
+    expect(JSON.parse(splitTemplateText(text, map, aliases))).toEqual({
+      id: 'a',
+      styles: ['woodcut', 'gouache-flat'],
+      looks: ['editorial-layout'],
+      w: 1,
     })
   })
 })

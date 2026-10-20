@@ -6,7 +6,7 @@ import {
   checkDeco,
   checkLexicon,
   checkRoles,
-  checkStyles,
+  checkStylesLooks,
   checkTagsEn,
   checkTagsI18n,
   guardedEdit,
@@ -169,23 +169,51 @@ describe('delivery model jobs', () => {
     })
   })
 
-  it('accepts only vocabulary styles, at most four and one layout id', () => {
-    const vocab = new Map([
-      ['watercolor', 'painting'],
-      ['full-bleed', 'layout'],
-      ['split-layout', 'layout'],
-    ])
-    const ok = checkStyles({ a: ['watercolor', 'full-bleed'], b: [] }, ['a', 'b'], vocab)
+  it('accepts picker styles and looks apart, at most three styles, two looks and one layout look', () => {
+    const vocab = {
+      styles: new Map([
+        ['watercolor', 'painting'],
+        ['woodcut', 'print'],
+      ]),
+      looks: new Map([
+        ['full-bleed', 'layout'],
+        ['split-layout', 'layout'],
+        ['still-life', 'visual'],
+      ]),
+      aliases: { aquarelle: 'watercolor', linocut: 'woodcut' },
+    }
+    const ok = checkStylesLooks(
+      { a: { styles: ['watercolor'], looks: ['full-bleed'] }, b: { styles: [], looks: [] } },
+      ['a', 'b'],
+      vocab,
+    )
     expect(ok.problems).toEqual([])
-    expect(ok.styles).toEqual({ a: ['watercolor', 'full-bleed'], b: [] })
+    expect(ok.result).toEqual({
+      a: { styles: ['watercolor'], looks: ['full-bleed'] },
+      b: { styles: [], looks: [] },
+    })
+    // old spellings are resolved, duplicates dropped
     expect(
-      checkStyles({ a: ['aquarelle'] }, ['a'], vocab, { aquarelle: 'watercolor' }).styles.a,
-    ).toEqual(['watercolor'])
-    const bad = checkStyles({ a: ['full-bleed', 'split-layout', 'nope'] }, ['a', 'b'], vocab)
+      checkStylesLooks(
+        { a: { styles: ['aquarelle', 'watercolor', 'linocut'], looks: [] } },
+        ['a'],
+        vocab,
+      ).result.a,
+    ).toEqual({ styles: ['watercolor', 'woodcut'], looks: [] })
+    const bad = checkStylesLooks(
+      { a: { styles: ['full-bleed', 'nope'], looks: ['full-bleed', 'split-layout', 'woodcut'] } },
+      ['a', 'b'],
+      vocab,
+    )
     expect(bad.problems).toEqual([
       'b: missing',
+      'a: "full-bleed" is a look, not a style',
       'a: unknown style "nope"',
-      'a: more than one layout id',
+      'a: "woodcut" is a style, not a look',
+      'a: more than one layout look',
+    ])
+    expect(checkStylesLooks({ a: ['watercolor'] }, ['a'], vocab).problems).toEqual([
+      'a: not { styles, looks }',
     ])
   })
 

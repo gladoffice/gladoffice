@@ -20,10 +20,16 @@ export function readStyles() {
   return readRows(join(stylesDir, 'styles.json'))
 }
 
-/** Earlier spellings of style ids (`styles/aliases.json`): spelling → id. */
+/**
+ * Earlier spellings (spelling → id): of style ids (`styles/aliases.json`) and of look ids
+ * (stylepick's `data/look-aliases.json`, when it has one).
+ */
 export function readAliases() {
-  const file = join(stylesDir, 'aliases.json')
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  const read = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {})
+  return {
+    ...read(join(stylesDir, 'aliases.json')),
+    ...read(join(here, '..', '..', 'stylepick', 'data', 'look-aliases.json')),
+  }
 }
 
 /** The look vocabulary (the templates' own): `{ id, group, en, zh }` rows. */
@@ -38,6 +44,16 @@ export function readLooks() {
 export function readIdMap() {
   const file = join(here, '..', '..', 'stylepick', 'data', 'template-id-map.json')
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+}
+
+/**
+ * What splits a list of ids into styles and looks (tools/split-looks-core.mjs `splitIds`):
+ * stylepick's map with every look of looks/looks.json, and the earlier spellings.
+ */
+export function splitRules() {
+  const map = { ...readIdMap() }
+  for (const { id } of readLooks()) map[id] = { kind: 'look' }
+  return { map, aliases: readAliases() }
 }
 
 /** language → style id → [label, …search terms]; en and zh come from the vocabulary */

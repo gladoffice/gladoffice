@@ -10,7 +10,7 @@ import { DECO_KINDS, ELEMENT_ROLES, ORNAMENT_KINDS } from '../../scripts/validat
 
 /** model, effort and templates per shard of each kind (owner rules, AGENTS.md) */
 export const KINDS = {
-  styles: { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
+  'styles-looks': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
   'tags-en': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
   'tags-i18n': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
   lexicon: { model: 'gpt-6-astra', effort: 'xhigh', size: 400 },
@@ -250,6 +250,7 @@ export function tagsEnInput(t, { manifest, styleName, und = false }) {
     tags: t.tags,
   }
   if (t.styles?.length) out.styles = t.styles.map((s) => `${s} (${styleName(s)?.en ?? s})`)
+  if (t.looks?.length) out.looks = t.looks.map((s) => `${s} (${styleName(s)?.en ?? s})`)
   out.palette = t.palette
   out.text = canvasText(t)
   const pictures = pictureFacts(t, manifest)
@@ -270,6 +271,10 @@ export function tagsI18nInput(t, { styleName }) {
       const n = styleName(s)
       return `${s} (${n?.en ?? s} / ${n?.zh ?? ''})`
     }),
+    looks: (t.looks ?? []).map((s) => {
+      const n = styleName(s)
+      return `${s} (${n?.en ?? s} / ${n?.zh ?? ''})`
+    }),
     zh: { name: t.i18n?.zh?.name, tags: t.i18n?.zh?.tags ?? [] },
     fr: { name: t.i18n?.fr?.name, tags: t.i18n?.fr?.tags ?? [] },
   }
@@ -287,30 +292,48 @@ const keysProblems = (output, ids) => {
 }
 
 /**
- * `vocab`: id → group; `aliases`: old spelling → id. Ids are returned resolved in `ids`
- * (aliases mapped), so merging writes vocabulary ids only.
+ * The styles-looks job's output (`{ "<id>": { styles: [], looks: [] } }`) against the
+ * picker's styles and the templates' looks (`vocab.styles`, `vocab.looks`: id → group;
+ * `vocab.aliases`: old spelling → id). The ids come back resolved in `result` (aliases
+ * mapped, duplicates dropped), so merging writes vocabulary ids only.
  */
-export function checkStyles(output, ids, vocab, aliases = {}) {
+export function checkStylesLooks(output, ids, vocab) {
   const problems = keysProblems(output, ids)
-  const resolved = {}
+  const result = {}
+  const resolve = (id) => vocab.aliases?.[id] ?? id
   for (const id of ids) {
-    const list = output?.[id]
-    if (!Array.isArray(list)) {
-      if (id in (output ?? {})) problems.push(`${id}: not a list`)
+    const entry = output?.[id]
+    if (entry === undefined) continue
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      !Array.isArray(entry.styles) ||
+      !Array.isArray(entry.looks)
+    ) {
+      problems.push(`${id}: not { styles, looks }`)
       continue
     }
-    const ok = []
-    for (const s of list) {
-      const v = vocab.has(s) ? s : aliases[s]
-      if (!v || !vocab.has(v)) problems.push(`${id}: unknown style "${s}"`)
-      else if (!ok.includes(v)) ok.push(v)
+    const styles = []
+    const looks = []
+    for (const given of entry.styles) {
+      const s = resolve(given)
+      if (vocab.looks.has(s)) problems.push(`${id}: "${given}" is a look, not a style`)
+      else if (!vocab.styles.has(s)) problems.push(`${id}: unknown style "${given}"`)
+      else if (!styles.includes(s)) styles.push(s)
     }
-    if (ok.length > 4) problems.push(`${id}: ${ok.length} styles (at most 4)`)
-    if (ok.filter((s) => vocab.get(s) === 'layout').length > 1)
-      problems.push(`${id}: more than one layout id`)
-    resolved[id] = ok
+    for (const given of entry.looks) {
+      const l = resolve(given)
+      if (vocab.styles.has(l)) problems.push(`${id}: "${given}" is a style, not a look`)
+      else if (!vocab.looks.has(l)) problems.push(`${id}: unknown look "${given}"`)
+      else if (!looks.includes(l)) looks.push(l)
+    }
+    if (styles.length > 3) problems.push(`${id}: ${styles.length} styles (at most 3)`)
+    if (looks.length > 2) problems.push(`${id}: ${looks.length} looks (at most 2)`)
+    if (looks.filter((l) => vocab.looks.get(l) === 'layout').length > 1)
+      problems.push(`${id}: more than one layout look`)
+    result[id] = { styles, looks }
   }
-  return { problems, styles: resolved }
+  return { problems, result }
 }
 
 const PROCESS_WORDS = new Set(
