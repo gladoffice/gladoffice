@@ -439,9 +439,12 @@ templates in the template cache and serves them offline`). The files under
     (`tmpl1.gladoffice.com`, then `tmpl2`...) takes new templates: the catalogue then records each
     template's site, and existing templates never move.
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
-    with its `_headers`; `127.0.0.1:4174` and `127.0.0.1:4175` are two origins of one
-    site, as `gladoffice.com` and `tmpl0.gladoffice.com` are. A Cloudflare preview URL
-    (`*.pages.dev`) is another site, so `same-site` does not hold there.
+    with its `_headers`. The different ports on `127.0.0.1` are different origins;
+    [Chromium's CORP `same-site` check](https://chromium.googlesource.com/chromium/src/+/main/services/network/public/cpp/cross_origin_resource_policy.cc)
+    excludes IP hosts, so pictures must use CORS
+    (`crossorigin="anonymous"`), as the gallery previews do. The deployed subdomains
+    `gladoffice.com` and `tmpl0.gladoffice.com` are same-site. A Cloudflare preview URL
+    (`*.pages.dev`) is another site, so it also needs CORS.
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
     checks the template site, without it the main site's `templates/`):
     `the template site serves templates and pictures to the main site` (template site
@@ -499,12 +502,18 @@ templates in the template cache and serves them offline`). The files under
     folder beside the pictures, the thumbnail on its picture's site (`dist-img/thumb/<name>`,
     `dist-img<N>/thumb/<name>`; without a picture site `dist/templates/img/thumb/` or
     `img/thumb/` on the template site), and `pictureUrl(name, { thumb: true })` gives its
-    URL. With the 2,549 style pictures the deploy build's `dist-img` has 12,931 files (2026-10-20). Acceptance:
+    URL. The style picker's cards, full-size lightbox and Not sure? guide load pictures
+    with `crossorigin="anonymous"`, including while the service worker controls the page.
+    Otherwise the image makes a `no-cors` request and CORP rejects the cross-origin
+    loopback load. The browser also checks CORP on the service worker's response to that
+    request, surfacing `net::ERR_FAILED` even though fetching the URL returns 200.
+    With the 2,549 style pictures the deploy build's `dist-img` has 12,931 files (2026-10-20). Acceptance:
     `writes each thumbnail to its picture's site` (`apps/web/tests/picture-site.test.ts`),
     `writes picture thumbnails with the template files` (`apps/web/tests/template-site.test.ts`),
     `a picture's thumbnail is served beside it` (`packages/templates/src/template-site.test.ts`)
     and `style pictures and their thumbnails are served beside the template pictures`
-    (`e2e/web/template-site.spec.ts`).
+    and `the gallery style picker loads thumbnails, full-size pictures and guide pictures`
+    (`e2e/web/template-site.spec.ts`, with both sites, only the template site, or local files).
   - Further sites. A picture's site is given by its name alone (`pictureSite`,
     `packages/templates/scripts/picture-sites.mjs`): a name that starts with
     `img<N>-` (N ≥ 1) is on site N, `img<N>.gladoffice.com`; every other name is on
@@ -528,7 +537,7 @@ templates in the template cache and serves them offline`). The files under
     the font site before the main site). A template's pictures must be on their site
     before the template is. A picture site only grows, like the template site.
   - Local runs: `node tools/serve-static.mjs dist-img 4177` serves the picture site with
-    its `_headers`, another origin of the same site as `127.0.0.1:4174`.
+    its `_headers`, another origin from `127.0.0.1:4174`; pictures use CORS, as above.
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_IMAGES_URL` it
     checks the picture site, without it the template files' `img/` folder):
     `the picture site serves pictures to the main site` (picture site only),

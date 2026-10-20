@@ -128,6 +128,7 @@
       >
         {#if pictures[index]}
           <img
+            crossorigin="anonymous"
             src={url(pictures[index])}
             alt={count > 1
               ? `${name}: ${t('Picture {n} of {count}', { n: index + 1, count })}`

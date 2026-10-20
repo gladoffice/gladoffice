@@ -631,6 +631,7 @@
                   >
                     <span class="block" style:aspect-ratio="3 / 2">
                       <img
+                        crossorigin="anonymous"
                         src={thumb(roundPicture(round[side]))}
                         alt=""
                         class="block h-full w-full"
