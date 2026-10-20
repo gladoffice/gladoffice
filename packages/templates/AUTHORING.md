@@ -504,7 +504,11 @@ Roboto Mono (100,200,300,400,500,600,700) | JetBrains Mono (100,200,300,400,500,
 
 ### Chinese Simplified
 
-Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400)
+Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400) | GladOffice WenKai GB (400,500) | GladOffice Joy Sans (400) | Zhuque Fangsong (400) | Resource Han Rounded CN (400,700)
+
+GladOffice WenKai GB is a kaishu hand, GladOffice Joy Sans a slanted display sans (one
+oblique face), Zhuque Fangsong a fangsong serif and Resource Han Rounded CN a rounded sans.
+All four draw mainland glyph forms: set Traditional Chinese in a family from the next list.
 
 ### Chinese Traditional
 
