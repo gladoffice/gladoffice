@@ -436,9 +436,9 @@ test('home lists the seven categories in order', async ({ page }) => {
     'Document',
     'Spreadsheet',
     'Presentation',
-    'PDF',
     'Design',
     'Website & App',
+    'PDF',
     'Code & Text',
   ])
 })

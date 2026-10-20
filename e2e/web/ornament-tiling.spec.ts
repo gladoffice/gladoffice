@@ -251,13 +251,9 @@ for (const [width, height] of [
 for (const piece of ['fret', 'chevron']) {
   test(`an edge ${piece} on the canvas is as sharp as in the PNG export`, async ({
     page,
-    browserName,
   }, testInfo) => {
-    // Known WebKit failure: the engine fills the band with a <pattern>, and WebKit rasterises
-    // a pattern's tile once per picture and size and reuses it at every scale, here the page
-    // thumbnail's (96 × 2 px for the 1920 × 36 band), so the canvas shows it blown up. Fixed
-    // when stylepick repeats the piece with <use> instead (TODO.md); then drop this line.
-    test.fail(browserName === 'webkit', 'stylepick edges are a <pattern> (TODO.md)')
+    // The engine repeats the piece with <use>, not a <pattern>: WebKit rasterises a pattern's
+    // tile once per picture and size and reuses it at every scale, which blurred the canvas.
     const { origin, canvas, png } = await renderings(page, testInfo, edgeDoc(1920, 1080, piece))
     // at a whole device pixel the canvas draws exactly what the export draws, so compare
     // pixel for pixel (measured: 0 in Chromium and Firefox; WebKit 0.02–0.06 of the ink with
