@@ -2331,7 +2331,9 @@ icon geometry) and commits the result as one undo step. The code is in
 - **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
   Edit Points session ends first (its own undo step). Then, before anything is committed:
   1. `resolve`, then `apply` on the current document;
-  2. the faces of the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
+  2. the `refit` list names texts (text copies among them, fitted like any text) and may
+     name tables whose cells changed font; ids that are not text are skipped. The faces of
+     the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
      its script fallbacks, then `document.fonts.load` for the text they draw);
   3. each `refit` text is fitted again **from its nominal sizes** (`refitText`, keep/fit.ts):
      the cached `fontScale` and `lnSpcReduction` are cleared, then a box that shrinks on
@@ -2372,7 +2374,10 @@ icon geometry) and commits the result as one undo step. The code is in
   under Copy style and Paste style, and the command palette) returns the selected
   elements on the current page, and every element inside a selected group, to the
   document's style. Without `doc.style` ("As designed") there is nothing to return to: the
-  command is disabled (the menu item greys, the palette hides it). Locked elements are
+  command is disabled (the menu item greys, the palette hides it). Without the Style panel
+  (no picker data yet) a document gets a style only from the AI or from its file, so the
+  menu item shows only on a styled document (`editor.offersResetToStyle`) and never sits
+  greyed with no way to enable it. Locked elements are
   skipped. A selected element the style does not touch (neither `role` nor `deco`) only
   loses its `custom`. The steps, one undo step in all:
   1. `custom` is removed (every look property, `runs`, and `generated`, `chart`, `rows`,
@@ -2396,14 +2401,28 @@ icon geometry) and commits the result as one undo step. The code is in
   `refit and reicon ids reach the fit and the icon regeneration`, `fonts of the refit
 texts load before the text is measured`, `the pages option reaches the engine and keeps
 the document's style`, `a style ten times and back fits text as one application does`,
+  `refit skips table ids and fits text copies like other texts`,
   `refitting from nominal sizes clears the cached scale when the text fits`, `a growing
 box takes its measured height and a fixed box keeps its own`, `restyling an unchanged
 document makes no undo step`, `an edit during a restyle is kept and the style applied
 to it`, `Slide Master view refuses a restyle`, `reset to style clears custom only for the
 selection and restyles only it`, `reset to style is unavailable without a document style`,
+  `the menu offers reset to style without the Style panel only on a styled document`,
   `restyle_design with a style applies it in one undo step`, `restyle_design with a style
 is rejected without a style service`, `the style service loads the engine once, on first
-use` (apps/web). An end-to-end test waits for the real engine on `next`.
+use`, `the editors get the real engine through the style service` (apps/web). End to
+  end, on the real engine (`e2e/web/restyle.spec.ts`, Chromium): `a style applies to a deck
+and a design in one undo step and redo re-applies it`, `restyling A then B then A saves
+what A alone saves`, `reset to style returns a hand-edited element to the style`,
+  `text that overflows after a restyle is refit`, `a restyled deck exports to PPTX and PDF`.
+- **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
+  `() => import('@gladoffice/stylepick/engine')` in every build; the engine and its item data
+  are one chunk loaded on the first restyle (or the first preview, in the preview worker),
+  never in the initial JavaScript or the template catalogue index's chunk
+  (`tools/check-web-build.mjs`). Until the picker data is on `next` a production build offers
+  the commands that need no picker: `restyle_design` with `style` or `items` (the AI), and
+  Reset to style on a styled document; the Style panel and the gallery's style bar stay
+  hidden (Style panel and picker).
 
 ### Style panel and picker (stylepick step 5, Design and Slides)
 
@@ -2430,13 +2449,13 @@ storage) and `components/panels/StylePanel.svelte`.
   `similar`, `optionsFor` and `startSession`, plus an optional `optionName(item, id,
   locale)` for the Style panel (§7.1 gives option ids only; without it the panel shows the
   id). A facet region `{ id, name, codes? }` matches a style whose `regions` has its id or
-  one of its codes. `apps/web/src/style-service.ts` builds both services. **Until
-  `@gladoffice/stylepick/engine` and `/picker` are on `next` they are stubs**
-  (`apps/web/src/stylepick-stub/`: the real catalogue, a colour-and-font stand-in engine and
-  a simple a/b session) that only a build with `GLADOFFICE_STYLEPICK_STUB=1` contains;
-  without the flag both services are absent and every part below is hidden: no Style tab,
-  no style bar. Replacing the stubs is one line each in `style-service.ts` (`loadEngine`,
-  `loadPicker`).
+  one of its codes. `apps/web/src/style-service.ts` builds both services; the style service
+  always wraps the real engine. **Until `@gladoffice/stylepick/picker` is on `next` the
+  picker service is a stub** (`apps/web/src/stylepick-stub/`: the real catalogue and a
+  simple a/b session) that only a build with `GLADOFFICE_STYLEPICK_STUB=1` contains;
+  without the flag the picker service is absent and every part below is hidden: no Style
+  tab, no style bar. Replacing the stub is one line in `stylepick-entries.ts`
+  (`loadPicker`).
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without

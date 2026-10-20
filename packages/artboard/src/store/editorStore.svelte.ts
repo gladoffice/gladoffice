@@ -558,6 +558,14 @@ class EditorStore {
     return !!this.styleService && !!this.stylePicker
   }
 
+  /**
+   * whether the element menu lists Reset to style: with a style service, on a styled
+   * document, or always once the Style panel can give the document a style (it greys)
+   */
+  get offersResetToStyle(): boolean {
+    return !!this.styleService && (!!this.doc.style || this.hasStylePanel)
+  }
+
   /** whether Reset to style can run on the selection */
   get canResetToStyle(): boolean {
     return (

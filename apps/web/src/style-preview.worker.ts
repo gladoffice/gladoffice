@@ -4,4 +4,4 @@
 import { serveStylePreviews, type PreviewPort } from '@gladoffice/artboard/style-previews'
 import { loadEngine } from './stylepick-entries'
 
-if (loadEngine) serveStylePreviews(self as unknown as PreviewPort, loadEngine)
+serveStylePreviews(self as unknown as PreviewPort, loadEngine)

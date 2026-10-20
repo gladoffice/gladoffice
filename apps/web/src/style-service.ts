@@ -66,9 +66,9 @@ export function lazyPickerService(
   }
 }
 
-/** The service for a Design or Slides editor; none until the engine exists. */
-export function styleService(): StyleService | undefined {
-  return loadEngine ? lazyStyleService(loadEngine) : undefined
+/** The service for a Design or Slides editor: stylepick's engine, loaded on the first restyle. */
+export function styleService(): StyleService {
+  return lazyStyleService(loadEngine)
 }
 
 /** Live previews: a worker with the engine (style-preview.worker.ts), made on first use. */
@@ -100,7 +100,7 @@ function lazyPreviews(): StylePreviewService {
 
 /**
  * The picker service for the Style panel and the gallery's style bar; none until the
- * picker data and the engine exist. Pictures are the template library's
+ * picker data exists. Pictures are the template library's
  * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
 export async function stylePickerService(

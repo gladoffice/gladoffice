@@ -143,7 +143,7 @@ export function openCanvasMenu(
       onClick: pasteStyleAction,
     },
     // greyed without a document style ("As designed"): there is nothing to return to
-    ...(editor.styleService
+    ...(editor.offersResetToStyle
       ? [
           {
             label: t('Reset to style'),
