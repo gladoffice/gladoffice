@@ -366,7 +366,7 @@ export function parseReportSections(text, known = {}) {
       section = 'restyle'
       continue
     }
-    // the count and format line under a heading ("共138条。每行：…") does not end the section
+    // the count and format line under a heading ("138 entries; one per line: …" in Chinese) does not end the section
     if (section && /^共\s*\d+\s*条/.test(line)) continue
     const cleaned = line.replace(/^[-*•·\d.)、\s]+(?=[a-z0-9])/i, '')
     const m = cleaned.match(/^([a-z0-9][a-z0-9._-]*)(?:\t+|\s*[:：|]\s*|\s+)(.+)$/i)
