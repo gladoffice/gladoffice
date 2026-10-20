@@ -13,6 +13,7 @@ import type {
   ImageElement,
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
+import { LUCIDE_STROKE } from './lucide-stroke'
 
 export interface IconGeometry {
   markup: string
@@ -176,15 +177,7 @@ export const ICON_WEIGHT_LABELS: Record<IconWeight, string> = {
   duotone: 'Duotone|icon weight',
 }
 
-/** a Lucide icon's line weight for a weight (Lucide has no fills) */
-export const LUCIDE_STROKE: Record<IconWeight, number> = {
-  thin: 1,
-  light: 1.5,
-  regular: 2,
-  bold: 2.75,
-  fill: 2,
-  duotone: 2,
-}
+export { LUCIDE_STROKE }
 
 type Load = (
   library: IconLibrary,

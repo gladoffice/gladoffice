@@ -3,8 +3,18 @@
 // edit that changes an element's look adds the changed properties to its `custom` list,
 // which a visual style then leaves as they are. Only user edits (the editor's element
 // updates and the AI's design ops) record them; templates, keeping content, themes and
-// Recolor do not. A page records its transition the same way (animation/effects.ts).
-import { NEUTRAL_FILTERS, type CanvasElement, type ImageFilters, type Page } from '../types'
+// Recolor do not. A page records its transition the same way (animation/effects.ts), and
+// its background (utils/background.ts).
+import {
+  NEUTRAL_FILTERS,
+  type CanvasElement,
+  type ChartData,
+  type ImageFilters,
+  type Page,
+  type TableCell,
+  type TableRow,
+  type TextElement,
+} from '../types'
 
 /** the look of an element: what a style writes and a user edit marks as the user's own */
 export const LOOK_KEYS = [
@@ -54,6 +64,12 @@ export const LOOK_KEYS = [
   // photos
   'filters',
   'recolor',
+  // icons (any change: the icon is the user's own), shape adjustments, and the look of
+  // charts and table cells (their data and text do not count)
+  'generated',
+  'adjust',
+  'chart',
+  'rows',
 ] as const
 
 /** a text's runs' own formatting, as the custom name */
@@ -61,7 +77,59 @@ const RUNS = 'runs'
 
 interface Look {
   values: Map<string, string>
+  /** `chart` and `rows`: the look of each series or cell, in order */
+  parts: Map<string, string[]>
   runs: Set<string>
+}
+
+/** a paragraph list's distinct formatting: paragraph settings and run styles, text left out */
+function formats(paragraphs: TextElement['paragraphs']): string[] {
+  const out = new Set<string>()
+  for (const { runs, ...para } of paragraphs ?? []) {
+    if (Object.keys(para).length) out.add(JSON.stringify(para))
+    for (const { text: _text, href: _href, ...style } of runs)
+      if (Object.keys(style).length) out.add(JSON.stringify(style))
+  }
+  return [...out].sort()
+}
+
+const cellLook = (c: TableCell) =>
+  JSON.stringify([c.fill, c.verticalAlign, c.borders, formats(c.paragraphs)])
+
+/** a chart's look: its options, then each series' colours (data, titles left out) */
+function chartLook(chart: ChartData): string[] {
+  const { categories: _c, series, title: _t, axisTitles: _a, ...options } = chart
+  return [
+    JSON.stringify(options),
+    ...series.map((s) =>
+      JSON.stringify([
+        s.color,
+        [...new Set(s.pointColors?.filter(Boolean))].sort(),
+        s.plot,
+        s.secondary,
+      ]),
+    ),
+  ]
+}
+
+/** properties that hold content as well as a look: only the look parts are compared */
+const PARTS: Record<string, { of: (v: never) => string[]; plain: string }> = {
+  chart: { of: chartLook, plain: JSON.stringify([null, [], null, null]) },
+  rows: {
+    of: (rows: TableRow[]) => rows.flatMap((r) => r.cells.map(cellLook)),
+    plain: JSON.stringify([null, null, null, []]),
+  },
+}
+
+/**
+ * Whether the look parts changed: part by part when there are as many as before; when
+ * series, rows or columns were added or taken away, only a look that was not there before
+ * counts (a new plain cell or series does not)
+ */
+function partsChanged(before: string[] = [], after: string[] = [], plain: string): boolean {
+  if (before.length === after.length) return after.some((p, i) => p !== before[i])
+  const had = new Set(before)
+  return after.some((p) => p !== plain && !had.has(p))
 }
 
 /** the distinct formatting a text's runs carry over the box's (links aside) */
@@ -79,9 +147,14 @@ function runStyles(el: CanvasElement): Set<string> {
 
 function lookOf(el: CanvasElement): Look {
   const values = new Map<string, string>()
+  const parts = new Map<string, string[]>()
   const own = el as unknown as Record<string, unknown>
-  for (const k of LOOK_KEYS) if (own[k] !== undefined) values.set(k, JSON.stringify(own[k]))
-  return { values, runs: runStyles(el) }
+  for (const k of LOOK_KEYS) {
+    if (own[k] === undefined) continue
+    if (PARTS[k]) parts.set(k, PARTS[k].of(own[k] as never))
+    else values.set(k, JSON.stringify(own[k]))
+  }
+  return { values, parts, runs: runStyles(el) }
 }
 
 /** each element of a subtree by id, with its look */
@@ -94,7 +167,11 @@ function looks(el: CanvasElement, out = new Map<string, Look>()): Map<string, Lo
 /** add the properties whose value differs from `before` to the element's custom list */
 function mark(el: CanvasElement, before: Look) {
   const after = lookOf(el)
-  const changed = LOOK_KEYS.filter((k) => before.values.get(k) !== after.values.get(k))
+  const changed = LOOK_KEYS.filter((k) =>
+    PARTS[k]
+      ? partsChanged(before.parts.get(k), after.parts.get(k), PARTS[k].plain)
+      : before.values.get(k) !== after.values.get(k),
+  )
   if ([...after.runs].some((s) => !before.runs.has(s))) changed.push(RUNS as never)
   markCustom(el, ...changed)
 }
@@ -105,6 +182,14 @@ export function markCustom(target: { custom?: string[] }, ...keys: string[]): vo
   const size = custom.size
   for (const k of keys) custom.add(k)
   if (custom.size !== size) target.custom = [...custom]
+}
+
+/** take a property name off an element's or a page's custom list */
+export function unmarkCustom(target: { custom?: string[] }, key: string): void {
+  if (!target.custom?.includes(key)) return
+  const rest = target.custom.filter((k) => k !== key)
+  if (rest.length) target.custom = rest
+  else delete target.custom
 }
 
 /**

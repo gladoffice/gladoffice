@@ -437,23 +437,30 @@ export function inferDeco(page, ctx) {
     return { confidence: 0.3, reason: 'artwork without a role' }
   }
 
+  /** a line's two ends on the page and whether it is slanted (not within 3° of level or upright) */
+  function segment(n) {
+    // the segment runs through the box centre along its width, turned by `rotation`
+    const r = (((n.el.rotation ?? 0) % 360) + 360) % 360
+    const t = (r * Math.PI) / 180
+    const cx = n.b.x + n.b.w / 2
+    const cy = n.b.y + n.b.h / 2
+    const half = n.b.w / 2
+    return {
+      p1: { x: cx - Math.cos(t) * half, y: cy - Math.sin(t) * half },
+      p2: { x: cx + Math.cos(t) * half, y: cy + Math.sin(t) * half },
+      straight: r % 90 < 3 || r % 90 > 87,
+    }
+  }
+
   function lineKind(n) {
     const el = n.el
-    const b = n.b
     if (el.connector || /arrow|triangle/.test(`${el.startCap} ${el.endCap}`))
       return { deco: 'connector', confidence: 0.9, reason: 'arrow line' }
     const words = idWords(el.id) + ' ' + idWords(el.name)
     if (WORDS.connector.test(words))
       return { deco: 'connector', confidence: 0.8, reason: 'connector by name' }
     if (WORDS.rule.test(words)) return { deco: 'divider', confidence: 0.9, reason: 'rule by name' }
-    // the segment runs through the box centre along its width, turned by `rotation`
-    const r = (((el.rotation ?? 0) % 360) + 360) % 360
-    const t = (r * Math.PI) / 180
-    const cx = b.x + b.w / 2
-    const cy = b.y + b.h / 2
-    const half = b.w / 2
-    const p1 = { x: cx - Math.cos(t) * half, y: cy - Math.sin(t) * half }
-    const p2 = { x: cx + Math.cos(t) * half, y: cy + Math.sin(t) * half }
+    const { p1, p2, straight } = segment(n)
     const tol = Math.max(6, minSide * 0.012)
     const near = (p, o) =>
       p.x >= o.b.x - tol &&
@@ -491,7 +498,6 @@ export function inferDeco(page, ctx) {
         along >= -tol && along <= len + tol && off <= Math.max(tol, Math.min(o.b.w, o.b.h) * 0.25)
       )
     })
-    const straight = r % 90 < 3 || r % 90 > 87
     // a rail: three or more like nodes (within twice each other's size) on a straight line
     const sizes = onLine.map((o) => Math.max(o.b.w, o.b.h)).sort((x, y) => x - y)
     const like = sizes.filter((s) => s <= sizes[0] * 2.5).length
@@ -507,8 +513,24 @@ export function inferDeco(page, ctx) {
         confidence: straight ? 0.7 : 0.75,
         reason: 'line between two elements',
       }
+    if (!straight && joined(n, p1, p2))
+      return { deco: 'drawing', confidence: 0.75, reason: 'slanted lines joined end to end' }
     if (!straight) return { deco: 'divider', confidence: 0.65, reason: 'slanted line' }
     return { deco: 'divider', confidence: 0.9, reason: 'rule' }
+  }
+
+  /**
+   * one of a polyline drawn in segments (a chart line, a tick, a fold): an end of this slanted
+   * line meets an end of another slanted line without a role
+   */
+  function joined(n, p1, p2) {
+    const tol = Math.max(3, n.el.strokeWidth ?? 0)
+    const meet = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= tol
+    return nodes.some((o) => {
+      if (o === n || o.el.type !== 'line' || o.el.role || o.el.ink) return false
+      const s = segment(o)
+      return !s.straight && [p1, p2].some((p) => meet(p, s.p1) || meet(p, s.p2))
+    })
   }
 
   function shapeKind(n, cover, words) {

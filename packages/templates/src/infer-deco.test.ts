@@ -136,6 +136,23 @@ describe('infer-deco', () => {
     expect(sure(m, 'link')).toBe('connector')
   })
 
+  it('slanted lines joined end to end are a drawing', () => {
+    const m = infer([
+      // a chart line in two segments: the first ends where the second starts
+      line('seg-1', 150, 498, 100, { rotation: 30 }),
+      line('seg-2', 150 + 50 * Math.sqrt(3), 498, 100, { rotation: -30 }),
+      // a slanted line on its own stays an unsure divider
+      line('slash', 600, 900, 100, { rotation: 30 }),
+      // a slanted line meeting a straight rule is not a drawing
+      line('base', 100, 1200, 300),
+      line('lean', 393, 1225, 100, { rotation: 30 }),
+    ])
+    expect(sure(m, 'seg-1')).toBe('drawing')
+    expect(sure(m, 'seg-2')).toBe('drawing')
+    expect(sure(m, 'slash')).toBe('divider?')
+    expect(sure(m, 'lean')).toBe('divider?')
+  })
+
   it('outlines are borders and open paths ornament lines', () => {
     const m = infer([
       shape('frame', 30, 30, W - 60, H - 60, {

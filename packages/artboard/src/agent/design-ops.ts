@@ -34,6 +34,7 @@ import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
 import { lookSnapshot, markChanges } from '../utils/custom'
+import { setBackgroundFill } from '../utils/background'
 import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
@@ -824,7 +825,7 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       }
       if (op.page !== undefined) {
         const page = doc.pages[pageIndex(doc, op.page)]!
-        page.background = op.fill
+        setBackgroundFill(page, op.fill)
         return { op: op.op, page: page.id }
       }
       const { el } = element(doc, op.id!)

@@ -25,7 +25,13 @@ import type {
   TransitionEffect,
 } from '../types'
 import { movePage } from '../utils/arrange'
-import { copyBackground, hideBackgroundGraphics, resetBackground } from '../utils/background'
+import {
+  copyBackground,
+  hideBackgroundGraphics,
+  resetBackground,
+  setBackgroundFill,
+  setBackgroundPicture,
+} from '../utils/background'
 import { applyTheme, THEME_SLOTS, THEMES, themeOf } from '../utils/theme'
 import {
   element,
@@ -368,9 +374,9 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       )
         throw new OpError('give reset, fill, picture, hideGraphics or all')
       if (op.reset) resetBackground(page)
-      if (op.fill !== undefined) page.background = op.fill
-      if (op.picture === null) delete page.backgroundImage
-      else if (op.picture) page.backgroundImage = pictureOf(doc, op.picture)
+      if (op.fill !== undefined) setBackgroundFill(page, op.fill)
+      if (op.picture === null) setBackgroundPicture(page, undefined)
+      else if (op.picture) setBackgroundPicture(page, pictureOf(doc, op.picture))
       if (op.hideGraphics !== undefined) hideBackgroundGraphics(page, op.hideGraphics)
       if (op.all) for (const other of doc.pages) copyBackground(page, other)
       return { op: op.op, page: page.id }
