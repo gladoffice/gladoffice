@@ -78,7 +78,7 @@ it('a page picture inlines only the font slices its characters use', async () =>
   const font = await pictureFonts()(page)
   expect(font).not.toBe(false)
   const css = (font as { cssText: string }).cssText
-  // the Latin slice, the slice with 春 and 日, (é upper-cased) the É slice, and the
+  // the Latin slice, the slice with the two Han characters, (é upper-cased) the É slice, and the
   // nearest weight of a family without a regular face
   expect(fetched.sort()).toEqual([
     '/f/heavy-700.woff2',
