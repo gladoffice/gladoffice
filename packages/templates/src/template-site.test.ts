@@ -180,3 +180,20 @@ it("loads a category's layout features from the template files", async () => {
   expect(await loadLayoutFeatures('poster')).toEqual(expected)
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}layout/poster.json`])
 })
+
+it('picture URLs resolve in dev servers', async () => {
+  // no template files and no picture site: the package's own pictures and thumbnails
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', '')
+  vi.stubEnv('GLADOFFICE_IMAGES_URL', '')
+  const { existsSync } = await import('node:fs')
+  const { fileURLToPath } = await import('node:url')
+  for (const [name, thumb] of [
+    ['woodcut--still.webp', false],
+    ['woodcut--still.webp', true],
+    ['woodcut--person.webp', true],
+  ] as const) {
+    const url = pictureUrl(name, { thumb })
+    expect(url).toMatch(thumb ? /\/assets\/img\/thumb\/woodcut--/ : /\/assets\/img\/woodcut--/)
+    expect(existsSync(fileURLToPath(url))).toBe(true)
+  }
+})

@@ -192,11 +192,15 @@ export function smartArt(
     const h = (height - gap) / 2
     for (let i = 0; i < 4; i++)
       add(
-        node({ x: (i % 2) * (w + gap), y: Math.floor(i / 2) * (h + gap), width: w, height: h }, label, {
-          shapeId: 'rounded-rect',
-          fill: ACCENT[i % ACCENT.length]!,
-          fontSize,
-        }),
+        node(
+          { x: (i % 2) * (w + gap), y: Math.floor(i / 2) * (h + gap), width: w, height: h },
+          label,
+          {
+            shapeId: 'rounded-rect',
+            fill: ACCENT[i % ACCENT.length]!,
+            fontSize,
+          },
+        ),
       )
   } else {
     // three circles overlapping, half transparent, dark text in their own parts

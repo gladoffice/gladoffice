@@ -27,6 +27,50 @@ const templateContent =
 // (docs/spec/architecture.md, Fonts site)
 const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
 
+/** quality.md (Budgets): stylepick's picker data per locale, gzip */
+export const PICKER_BROWSE_GZIP = 80 * 1024
+export const PICKER_SEARCH_GZIP = 120 * 1024
+const pickerData = /packages\/stylepick\/(?:src|data)\/picker\//
+// stylepick itself, and the picker dialog with the modules only it uses (loaded on demand)
+const stylepickOrPicker =
+  /packages\/stylepick\/|packages\/artboard\/src\/stylepicker\/(?:StylePicker|StyleCardView|search|filter|virtual|storage)\b/
+const stylepickStub = /apps\/web\/src\/stylepick-stub\//
+const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
+
+/**
+ * The style picker's rules (quality.md, Budgets: stylepick picker chunks): each chunk with
+ * picker data within its gzip budget (search 120 KB when a picker module's file name says
+ * `search`, else browse 80 KB); no stylepick or picker UI in the initial JavaScript or the
+ * template catalogue index's chunk; the stand-ins only in a build made with the stub flag.
+ */
+export function pickerErrors(report) {
+  const errors = []
+  const gzip = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.gzip]))
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    const picker = ids.filter((id) => pickerData.test(id))
+    if (picker.length) {
+      const search = picker.some((id) => /search[^/]*$/.test(id))
+      const budget = search ? PICKER_SEARCH_GZIP : PICKER_BROWSE_GZIP
+      const size = gzip.get(chunk)
+      if (size !== undefined && size > budget)
+        errors.push(
+          `${chunk} is ${size} bytes gzip, over the picker ${search ? 'search' : 'browse'} budget of ${budget / 1024} KB.`,
+        )
+    }
+    const styled = ids.find((id) => stylepickOrPicker.test(id))
+    if (styled && initial.has(chunk))
+      errors.push(`Style picker code entered the initial shell: ${styled}`)
+    if (styled && ids.some((id) => catalogueIndex.test(id)))
+      errors.push(`Style picker code entered the template catalogue index's chunk: ${styled}`)
+    const stub = ids.find((id) => stylepickStub.test(id))
+    if (stub && !report.stylepickStub)
+      errors.push(`${chunk} has the stylepick stand-in ${stub}; only a stub build may`)
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -165,6 +209,7 @@ function main() {
   const dist = resolve(root, process.argv[2] ?? 'dist')
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
   const errors = checkModuleGraph(report)
+  errors.push(...pickerErrors(report))
   for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code']) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)

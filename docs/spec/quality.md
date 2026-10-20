@@ -135,6 +135,19 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   Brotli. With 5,754 templates (2026-10-20) the 31 files are 416.2 KiB of JSON and
   127.6 KiB Brotli together, Presentation's the largest at 22.2 KiB. All-category browsing/searching explicitly
   requests every category in scope; it is not part of Home's initial data load.
+- Stylepick picker data (stylepick.md §7.1, editors.md › Style panel and picker): per
+  locale, the browse chunk is at most 80 KB gzip and the search chunk at most 120 KB gzip.
+  `tools/check-web-build.mjs` measures every chunk that holds a module under
+  `packages/stylepick/src/picker/` or `packages/stylepick/data/picker/`: a chunk with such
+  a module whose file name contains `search` against 120 KB, every other one against 80 KB
+  (gzip level 9, as `gladoffice-build.json` records it). Until the picker entry is on
+  `next` there is no such chunk and the check passes. Neither stylepick nor the picker
+  dialog (`packages/artboard/src/stylepicker/StylePicker.svelte` and the modules only it
+  uses: its cards, search, filters, virtual grid and lists) may be in the initial
+  JavaScript or in the chunk that holds the template catalogue index, and the stand-ins of
+  `apps/web/src/stylepick-stub/` only in a build made with `GLADOFFICE_STYLEPICK_STUB=1`
+  (the build report records `stylepickStub`). Acceptance: `picker chunks stay within their
+gzip budgets`, `stub modules never enter a build without the stub flag`.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
   Function, including editing an existing formula in the grid or formula bar. Loading

@@ -16,6 +16,15 @@
   import TemplateCard from './TemplateCard.svelte'
   import StyleMenu from './StyleMenu.svelte'
   import { withSearchTerm } from './styles'
+  import { docKindFor } from '../utils/pages'
+  import {
+    orderByLayoutFit,
+    type LayoutFeatures,
+    type LayoutValues,
+  } from '../stylepicker/layoutFit'
+  import type { StylePreviewService } from '../stylepicker/previews'
+  import type { StyleChoice, StylePickerService } from '../stylepicker/types'
+  import type StylePickerView from '../stylepicker/StylePicker.svelte'
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
@@ -27,6 +36,9 @@
     category = $bindable(),
     query = $bindable(''),
     view = DEFAULT_TEMPLATE_VIEW,
+    stylePicker,
+    style = $bindable(),
+    onBlank,
   }: {
     library: TemplateLibrary
     /** show a template's preview (a card was chosen; the host decides how) */
@@ -37,6 +49,12 @@
     query?: string
     /** which facets filter the gallery and badge the cards */
     view?: TemplateView
+    /** the style picker's data: with it the gallery has a style bar */
+    stylePicker?: StylePickerService
+    /** the style the cards are shown in (bind it); undefined is "As designed" */
+    style?: StyleChoice
+    /** "Blank with this style": an empty document of the gallery's kind in `style` */
+    onBlank?: (style: StyleChoice, category: string | undefined) => void
   } = $props()
 
   let index = $state.raw<TemplateMeta[]>([])
@@ -136,9 +154,66 @@
     return list
   })
 
+  // ── the style bar (docs/spec/editors.md, Style panel and picker › Gallery style bar)
+  let Picker = $state.raw<typeof StylePickerView | null>(null)
+  let pickerOpen = $state(false)
+  async function openPicker() {
+    try {
+      Picker ??= (await import('../stylepicker/StylePicker.svelte')).default
+      pickerOpen = true
+    } catch {
+      failed = true
+    }
+  }
+  // the cards' previews, from the host's worker, made when a style is first chosen
+  let previews = $state.raw<StylePreviewService | undefined>()
+  $effect(() => {
+    if (style && stylePicker?.previews && !previews) previews = stylePicker.previews()
+  })
+  $effect(() => () => previews?.dispose())
+
+  // the chosen style's layout, and the layout features of the categories shown
+  let layoutValues = $state.raw<LayoutValues | null>(null)
+  $effect(() => {
+    const chosen = style
+    const engine = stylePicker?.styles
+    layoutValues = null
+    if (!chosen || !engine) return
+    let alive = true
+    engine.resolve(chosen.id, chosen.items).then(
+      (resolved) => {
+        const values = (resolved as { values?: { layout?: LayoutValues } }).values
+        if (alive) layoutValues = values?.layout ?? null
+      },
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  })
+  let features = $state.raw<Map<string, LayoutFeatures>>(new Map())
+  $effect(() => {
+    const load = library.loadLayoutFeatures
+    if (!layoutValues || !load) return
+    const scope = category ? [category] : categories
+    let alive = true
+    void Promise.all(scope.map((c) => load(c).catch(() => ({})))).then((files) => {
+      if (alive) features = new Map(files.flatMap((rows) => Object.entries(rows)))
+    })
+    return () => {
+      alive = false
+    }
+  })
+  /** while browsing in a style, the templates whose layout fits it come first */
+  const shownResults = $derived(
+    style && layoutValues && features.size && !query.trim()
+      ? orderByLayoutFit(results, (meta) => features.get(meta.id), layoutValues)
+      : results,
+  )
+
   // a new result list starts again with its first page of cards
   let shown = $derived.by(() => {
-    void results
+    void shownResults
     return PAGE
   })
 </script>
@@ -300,6 +375,56 @@
         {/if}
       </div>
 
+      {#if stylePicker}
+        <!-- the style the cards are shown in -->
+        <div class="mt-3 flex flex-wrap items-center gap-2" data-style-bar>
+          <span class="text-xs font-semibold text-ink-500">{t('Style')}</span>
+          <button
+            type="button"
+            onclick={openPicker}
+            aria-haspopup="dialog"
+            class="flex max-w-full items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold {style
+              ? 'border-brand-400 bg-brand-50 text-brand-700'
+              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+            data-style-choice
+          >
+            {#if style}
+              <img
+                src={stylePicker.pictureUrl(`${style.id}--still`, { thumb: true })}
+                alt=""
+                class="h-4 w-6 shrink-0 rounded-sm object-cover"
+              />
+            {/if}
+            <span class="truncate">{style ? (style.name ?? style.id) : t('As designed')}</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+              ><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg
+            >
+          </button>
+          {#if style}
+            <button
+              type="button"
+              onclick={() => (style = undefined)}
+              class="rounded-xl px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+              data-style-reset>{t('As designed')}</button
+            >
+            {#if onBlank}
+              <button
+                type="button"
+                onclick={() => onBlank?.(style!, category)}
+                class="rounded-xl border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+                data-style-blank>{t('Blank with this style')}</button
+              >
+            {/if}
+          {/if}
+        </div>
+      {/if}
+
       <!-- small screens: categories as chips -->
       <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
         {@render categoryChip(undefined, t('All'))}
@@ -328,11 +453,18 @@
       {:else if !searching}
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
-            {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
+            {#each shownResults.slice(0, shown) as meta (meta.id)}
+              <TemplateCard
+                {meta}
+                {library}
+                {onPreview}
+                badges={view.badges}
+                style={style && previews ? style : undefined}
+                {previews}
+              />
             {/each}
           </div>
-          {#if shown < results.length}
+          {#if shown < shownResults.length}
             <!-- grows the grid as the user scrolls: the DOM never holds thousands of cards -->
             <div
               {@attach inView(() => (shown += PAGE), { rootMargin: '800px', repeat: true })}
@@ -349,4 +481,17 @@
       {/if}
     </main>
   </div>
+  {#if pickerOpen && Picker && stylePicker}
+    <Picker
+      service={stylePicker}
+      locale={locale.current}
+      docKind={docKindFor(category ?? '')}
+      current={style}
+      onPick={(choice) => {
+        style = choice
+        pickerOpen = false
+      }}
+      onClose={() => (pickerOpen = false)}
+    />
+  {/if}
 </div>

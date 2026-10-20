@@ -4,14 +4,14 @@
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import PanelContent from './PanelContent.svelte'
-  import { TABS } from './tabs'
+  import { shownTabs } from './tabs'
 
   /** Left edge: icon rail + the active panel drawer next to it. */
 </script>
 
 <div class="flex h-full min-h-0 shrink-0">
   <div class="flex w-[68px] flex-col items-center gap-1 border-r border-ink-100 bg-surface py-2">
-    {#each TABS as tab (tab.id)}
+    {#each shownTabs() as tab (tab.id)}
       {@const active = editor.activePanel === tab.id}
       <button
         type="button"

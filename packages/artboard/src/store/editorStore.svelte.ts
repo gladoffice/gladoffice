@@ -42,6 +42,7 @@ import {
   type RestyleDeps,
 } from '../restyle/restyle'
 import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from '../restyle/service'
+import type { StylePickerService } from '../stylepicker/types'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -66,7 +67,15 @@ export const FIT_MARGIN = 56
 
 export type { AlignOp, ReorderOp }
 export type PanelId =
-  'templates' | 'elements' | 'text' | 'uploads' | 'draw' | 'animate' | 'layers' | 'comments'
+  | 'templates'
+  | 'style'
+  | 'elements'
+  | 'text'
+  | 'uploads'
+  | 'draw'
+  | 'animate'
+  | 'layers'
+  | 'comments'
 
 interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -525,13 +534,28 @@ class EditorStore {
   // ───────────────────────── visual styles (docs/spec/editors.md, Applying a style)
 
   /** the visual-style engine the host provides; style commands are hidden without it */
-  styleService: StyleService | null = null
+  styleService = $state.raw<StyleService | null>(null)
   /** what a restyle needs from the browser (tests replace it) */
   styleDeps: RestyleDeps = {}
 
   setStyleService(service: StyleService | null, deps: RestyleDeps = {}) {
     this.styleService = service
     this.styleDeps = deps
+  }
+
+  /**
+   * the style picker's data the host provides (docs/spec/editors.md, Style panel and
+   * picker); the Style panel shows only with it and a style service
+   */
+  stylePicker = $state.raw<StylePickerService | null>(null)
+
+  setStylePicker(service: StylePickerService | null) {
+    this.stylePicker = service
+  }
+
+  /** whether the Style panel is offered */
+  get hasStylePanel(): boolean {
+    return !!this.styleService && !!this.stylePicker
   }
 
   /** whether Reset to style can run on the selection */
