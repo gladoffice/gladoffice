@@ -14,7 +14,8 @@ commands.
 
 Evidence per template: `category`, `name`, `description`, `tags` (the final **English** tags, already
 reviewed: they describe the subject, use, audience, mood, composition and colour), `styles` (the
-template's art styles with English and Chinese names), and the current `zh` and `fr` entries (`name`
+template's art styles with English and Chinese names), `looks` (its layout and visual traits, named
+the same way), and the current `zh` and `fr` entries (`name`
 and `tags`).
 
 ## What the tags are for

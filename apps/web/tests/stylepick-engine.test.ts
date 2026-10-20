@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import { applyItems, DATA_HASH, optionPath } from '@gladoffice/stylepick/engine'
-import { optionValues, resolveStyle, restyle } from '../../../packages/stylepick/src/engine/resolve'
+import { optionValues, resolveStyle } from '../../../packages/stylepick/src/engine/resolve'
 import { createEngine, type ReadData } from '../src/stylepick-engine'
 
 /** the files the build writes (tools/engine/build-static.ts), from the full data */
@@ -60,31 +60,6 @@ const doc = (): ArtboardDocument =>
   }) as unknown as ArtboardDocument
 
 describe('the engine adapter', () => {
-  it('the editors get the real engine through the adapter', async () => {
-    const read = packageData()
-    const engine = createEngine(read)
-    const style = await engine.resolveStyle('woodcut')
-    expect(style).toEqual(resolveStyle('woodcut'))
-    const applied = await engine.applyStyle(doc(), style)
-    expect(applied.doc).toEqual(restyle(doc(), resolveStyle('woodcut')).doc)
-    // each file once
-    await engine.resolveStyle('woodcut')
-    expect(read.paths.filter((p) => p.includes('/style/woodcut.'))).toHaveLength(1)
-    await expect(engine.resolveStyle('no-such-style')).rejects.toThrow(
-      'unknown style no-such-style',
-    )
-  })
-
-  it('tuned items come from their option files', async () => {
-    const engine = createEngine(packageData())
-    const fonts = resolveStyle('swiss').items.fonts
-    const tuned = await engine.resolveStyle('woodcut', { fonts })
-    expect(tuned).toEqual(resolveStyle('woodcut', { fonts }))
-    await expect(engine.resolveStyle('woodcut', { fonts: 'no-such-pairing' })).rejects.toThrow(
-      'unknown fonts option no-such-pairing',
-    )
-  })
-
   it('the adapter reads the chosen options and passes the recorded colour as the previous colour and the other recorded items as current', async () => {
     const read = packageData()
     const engine = createEngine(read)

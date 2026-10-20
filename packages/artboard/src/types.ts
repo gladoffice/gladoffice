@@ -1058,8 +1058,10 @@ export interface TemplateMeta {
   images?: number
   /** languages the template's text has a translation in (derived by the catalog build) */
   tr?: string[]
-  /** style ids from the template library's style vocabulary */
+  /** ids of the picker's styles its artwork is in (template-semantics.md, Styles and looks) */
   styles?: string[]
+  /** ids of the templates' own looks: layout, composition and visual traits */
+  looks?: string[]
 }
 
 export interface Template extends TemplateMeta {

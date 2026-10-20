@@ -8,7 +8,7 @@
  * templates without reformatting them.
  *
  *   node tools/delivery/jobs.mjs prepare <kind> --ids <file> --jobs <dir> [--size N]
- *        styles [--all: also templates with styles] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
+ *        styles-looks [--all: also templates with styles or looks] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
  *        deco --unsure <file> (no --ids) | roles | tr --tag <dNNN> [--langs en,fr,…] [--all: also translated ones]
  *   node tools/delivery/jobs.mjs left --jobs <dir|queue file>      shards without a valid output
  *   node tools/delivery/jobs.mjs merge <kind> --jobs <dir|queue file> [--dry-run]
@@ -35,12 +35,13 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TEMPLATES_ROOT, readFamilies } from '../../scripts/build-translations.mjs'
 import { extract } from '../translations.mjs'
+import { readLooks, readStyles, splitRules } from '../../scripts/style-names.mjs'
 import {
   KINDS,
   checkDeco,
   checkLexicon,
   checkRoles,
-  checkStyles,
+  checkStylesLooks,
   checkTagsEn,
   checkTagsI18n,
   flatElements,
@@ -162,8 +163,8 @@ function writeShard(jobsDir, name, kind, files, extra = {}) {
     )
   const { model, effort } = KINDS[kind]
   const ask = {
-    styles:
-      'Read RULES.md, then vocab.txt, then evidence.json in the current directory. Classify every template in evidence.json by the rules in RULES.md and write output.json and reasons.json in the current directory as RULES.md describes. Use only ids from vocab.txt. Do not modify evidence.json.',
+    'styles-looks':
+      'Read RULES.md, then styles.txt and looks.txt, then evidence.json in the current directory. Classify every template in evidence.json by the rules in RULES.md and write output.json and reasons.json in the current directory as RULES.md describes. Use only style ids from styles.txt and look ids from looks.txt. Do not modify evidence.json.',
     'tags-en':
       'Read RULES.md in the current directory and do exactly what it says: read input.json and write output.json here (and lang.json when RULES.md asks for it). Work through every template in input.json carefully; do not stop early.',
     'tags-i18n':
@@ -191,20 +192,33 @@ function writeQueue(jobsDir, names, file = 'queue.txt') {
   console.log(`launch: bash ${join(here, 'run-jobs.sh')} ${join(jobsDir, file)} [parallel]`)
 }
 
+/**
+ * The picker's styles (styles/styles.json less the looks and old ids) and the templates'
+ * looks (looks/looks.json), as the styles-looks job and the tag jobs read them.
+ */
 function styleVocab() {
-  const styles = readJson(join(ROOT, 'styles', 'styles.json'))
-  const vocab = new Map(styles.map((s) => [s.id, s.group]))
-  const names = new Map(styles.map((s) => [s.id, s]))
-  const aliases = readJson(join(ROOT, 'styles', 'aliases.json'))
-  return { styles, vocab, names, aliases }
+  const { map, aliases } = splitRules()
+  const looks = readLooks()
+  const styles = readStyles().filter((s) => !map[s.id] || map[s.id].kind === 'style')
+  for (const [id, entry] of Object.entries(map)) if (entry.kind === 'alias') aliases[id] = entry.to
+  return {
+    styles,
+    looks,
+    vocab: {
+      styles: new Map(styles.map((s) => [s.id, s.group])),
+      looks: new Map(looks.map((s) => [s.id, s.group])),
+      aliases,
+    },
+    names: new Map([...styles, ...looks].map((s) => [s.id, s])),
+  }
 }
 
-function vocabText(styles) {
-  const first = ['photo', 'visual', 'medium', 'drawing', 'painting', 'print']
-  const groups = [...new Set([...first, ...styles.map((s) => s.group)])]
-  const out = ['# Style vocabulary: id | group | English name', '']
+function vocabText(rows, title) {
+  const first = ['photo', 'visual', 'medium', 'drawing', 'painting', 'print', 'layout']
+  const groups = [...new Set([...first, ...rows.map((s) => s.group)])]
+  const out = [`# ${title}: id | group | English name`, '']
   for (const g of groups) {
-    const list = styles.filter((s) => s.group === g)
+    const list = rows.filter((s) => s.group === g)
     if (!list.length) continue
     out.push(`## group ${g}`, ...list.map((s) => `${s.id} | ${g} | ${s.en}`), '')
   }
@@ -244,14 +258,19 @@ function prepare(kind, flags) {
   const jobs = resolve(flags.jobs)
   mkdirSync(jobs, { recursive: true })
   const names = []
-  if (kind === 'styles') {
-    const { styles } = styleVocab()
+  if (kind === 'styles-looks') {
+    const { styles, looks } = styleVocab()
     const manifest = manifestAssets()
     const families = readFamilies()
-    const todo = flags.all ? ids : ids.filter((id) => !readTemplate(id).styles?.length)
+    const done = (t) => t.styles?.length || t.looks?.length
+    const todo = flags.all ? ids : ids.filter((id) => !done(readTemplate(id)))
     if (todo.length < ids.length)
-      console.log(`${ids.length - todo.length} template(s) already have styles`)
-    const vocab = vocabText(styles)
+      console.log(`${ids.length - todo.length} template(s) already have styles or looks`)
+    const files = {
+      'RULES.md': prompt('styles-looks'),
+      'styles.txt': vocabText(styles, 'Style vocabulary (the style picker)'),
+      'looks.txt': vocabText(looks, 'Look vocabulary (layout and visual traits)'),
+    }
     for (const [i, part] of shards(todo, size).entries()) {
       const evidence = part.map((id) =>
         styleEvidence(readTemplate(id), { manifest, families, source: assetSource }),
@@ -261,7 +280,7 @@ function prepare(kind, flags) {
           jobs,
           shardName(kind, i + 1),
           kind,
-          { 'RULES.md': prompt('styles'), 'vocab.txt': vocab, 'evidence.json': evidence },
+          { ...files, 'evidence.json': evidence },
           { ids: part },
         ),
       )
@@ -511,10 +530,8 @@ function shardProblems(shard) {
   const out = outputOf(dir)
   if (out.missing) return ['no output.json']
   if (out.error) return [out.error]
-  if (job.kind === 'styles') {
-    const { vocab, aliases } = styleVocab()
-    return checkStyles(out.value, job.ids, vocab, aliases).problems
-  }
+  if (job.kind === 'styles-looks')
+    return checkStylesLooks(out.value, job.ids, styleVocab().vocab).problems
   if (job.kind === 'tags-en') {
     const lang = job.und?.length ? outputOf(dir, 'lang.json') : { value: {} }
     if (lang.missing) return ['no lang.json']
@@ -566,22 +583,39 @@ function merge(kind, flags) {
     if (p.length) problems.push(...p.map((x) => `${shard.name}: ${x}`))
     else ready.push(shard)
   }
-  if (kind === 'styles') {
-    const { vocab, aliases } = styleVocab()
+  if (kind === 'styles-looks') {
+    const { vocab } = styleVocab()
     for (const { job, dir, name } of ready) {
-      const { styles } = checkStyles(outputOf(dir).value, job.ids, vocab, aliases)
-      for (const [id, list] of Object.entries(styles)) {
-        if (!list.length) continue
+      const { result } = checkStylesLooks(outputOf(dir).value, job.ids, vocab)
+      for (const [id, { styles, looks }] of Object.entries(result)) {
+        if (!styles.length && !looks.length) continue
         const t = readTemplate(id)
-        if (t.styles?.length) {
-          console.log(`· ${name}: ${id} has styles already; kept`)
+        if (t.styles?.length || t.looks?.length) {
+          console.log(`· ${name}: ${id} has styles or looks already; kept`)
           continue
         }
+        // styles after tags, looks after them
+        const fields = [
+          ['styles', styles],
+          ['looks', looks],
+        ].filter(([, list]) => list.length)
         if (
           editTemplate(
             id,
-            (text) => setMember(text, [], 'styles', list, { after: 'tags', like: 'tags' }),
-            (t) => insertAfter(t, 'tags', 'styles', list),
+            (text) =>
+              fields.reduce(
+                (out, [key, list], i) =>
+                  setMember(out, [], key, list, {
+                    after: i ? fields[i - 1][0] : 'tags',
+                    like: 'tags',
+                  }),
+                text,
+              ),
+            (t) =>
+              fields.reduce(
+                (out, [key, list], i) => insertAfter(out, i ? fields[i - 1][0] : 'tags', key, list),
+                t,
+              ),
             dry,
           )
         )

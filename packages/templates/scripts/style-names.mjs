@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 /**
- * Style names in every language (docs/spec/template-semantics.md, Styles): the
- * vocabulary's English and Chinese names (`styles/styles.json`) and, per language,
- * `styles/i18n/<lang>.json` (`{ "<id>": ["label", "search term", …] }`). Traditional
- * Chinese is generated from Chinese, as everywhere else.
+ * Style and look names in every language (docs/spec/template-semantics.md, Styles and
+ * looks): each vocabulary's English and Chinese names (`styles/styles.json`,
+ * `looks/looks.json`) and, per language, its `i18n/<lang>.json` (`{ "<id>": ["label",
+ * "search term", …] }`). Traditional Chinese is generated from Chinese, as everywhere else.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -12,19 +12,65 @@ import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const stylesDir = join(here, '..', 'styles')
+const looksDir = join(here, '..', 'looks')
+const readRows = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
 
-/** The style vocabulary: `{ id, group, en, zh }` rows. */
+/** The style vocabulary (stylepick's catalogue): `{ id, group, en, zh }` rows. */
 export function readStyles() {
-  return JSON.parse(readFileSync(join(stylesDir, 'styles.json'), 'utf8'))
+  return readRows(join(stylesDir, 'styles.json'))
+}
+
+/**
+ * Earlier spellings (spelling → id): of style ids (`styles/aliases.json`) and of look ids
+ * (stylepick's `data/look-aliases.json`, when it has one).
+ */
+export function readAliases() {
+  const read = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {})
+  return {
+    ...read(join(stylesDir, 'aliases.json')),
+    ...read(join(here, '..', '..', 'stylepick', 'data', 'look-aliases.json')),
+  }
+}
+
+/** The look vocabulary (the templates' own): `{ id, group, en, zh }` rows. */
+export function readLooks() {
+  return readRows(join(looksDir, 'looks.json'))
+}
+
+/**
+ * stylepick's verdict on the ids the templates used before the split (`data/template-id-map.json`:
+ * id → `{ kind: 'look' | 'alias' | 'style', to? }`), or `{}` without it.
+ */
+export function readIdMap() {
+  const file = join(here, '..', '..', 'stylepick', 'data', 'template-id-map.json')
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+}
+
+/**
+ * What splits a list of ids into styles and looks (tools/split-looks-core.mjs `splitIds`):
+ * stylepick's map with every look of looks/looks.json, and the earlier spellings.
+ */
+export function splitRules() {
+  const map = { ...readIdMap() }
+  for (const { id } of readLooks()) map[id] = { kind: 'look' }
+  return { map, aliases: readAliases() }
 }
 
 /** language → style id → [label, …search terms]; en and zh come from the vocabulary */
 export function readStyleNames() {
-  const styles = readStyles()
+  return namesOf(readStyles(), stylesDir)
+}
+
+/** language → look id → [label, …search terms], as readStyleNames */
+export function readLookNames() {
+  return namesOf(readLooks(), looksDir)
+}
+
+function namesOf(styles, root) {
   const names = {
     en: Object.fromEntries(styles.map((s) => [s.id, [s.en]])),
   }
-  const dir = join(stylesDir, 'i18n')
+  const dir = join(root, 'i18n')
   if (existsSync(dir))
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')))
       names[file.replace(/\.json$/, '')] = JSON.parse(readFileSync(join(dir, file), 'utf8'))
@@ -43,13 +89,13 @@ export function readStyleNames() {
 }
 
 /**
- * The style menu's labels, one small file per language (`search/styles.<lang>.json`,
+ * The gallery's look labels, one small file per language (`search/looks.<lang>.json`,
  * `{ "<id>": "label" }`), next to the search data. Returns the languages written.
  */
-export function writeStyleLabels(root, names = readStyleNames()) {
+export function writeLookLabels(root, names = readLookNames()) {
   for (const [lang, table] of Object.entries(names))
     writeFileSync(
-      join(root, 'src', 'search', `styles.${lang}.json`),
+      join(root, 'src', 'search', `looks.${lang}.json`),
       JSON.stringify(Object.fromEntries(Object.entries(table).map(([id, [label]]) => [id, label]))),
     )
   return Object.keys(names).sort()

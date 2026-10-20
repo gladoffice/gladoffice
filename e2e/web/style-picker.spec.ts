@@ -1,83 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
-// The style picker and the gallery's style bar (docs/spec/editors.md, Style picker), on
-// stylepick's real engine and picker data. The editors' Design panel: design-panel.spec.ts.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { fallbackFileApis, useTemplate } from './helpers'
-
-async function designReady(page: Page): Promise<FrameLocator> {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
-
-/** the Style panel, open */
-async function stylePanel(frame: FrameLocator) {
-  const panel = frame.locator('[data-style-panel]')
-  await expect(async () => {
-    if (!(await panel.isVisible()))
-      await frame.getByRole('button', { name: 'Style', exact: true }).first().click()
-    await expect(panel).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  return panel
-}
+// The style picker (docs/spec/editors.md, Style picker), on stylepick's real picker data,
+// as the gallery's Style filter opens it. The filter itself: template-filters.spec.ts; the
+// editors' Design panel: design-panel.spec.ts.
+import { expect, test, type Page } from '@playwright/test'
+import { fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
 })
 
-test('the gallery shows templates in a style and starts documents in it', async ({ page }) => {
-  await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
-    .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
-  const bar = gallery.locator('[data-style-bar]')
-  await expect(bar).toBeVisible({ timeout: 15_000 })
-  await expect(bar.locator('[data-style-choice]')).toHaveText(/As designed/)
-  await bar.locator('[data-style-choice]').click()
-  const picker = gallery.locator('[data-style-picker]')
-  const first = picker.locator('[data-style-card]').first()
-  await expect(first).toBeVisible({ timeout: 20_000 })
-  const id = (await first.getAttribute('data-style-card'))!
-  await first.getByRole('button').first().click()
-  await expect(picker).toHaveCount(0)
-  await expect(bar.locator('[data-style-choice]')).not.toHaveText(/As designed/)
-  // the cards in view are drawn in the style
-  await expect(gallery.locator('[data-style-preview="ready"]').first()).toBeVisible({
-    timeout: 20_000,
-  })
-
-  // a template chosen now opens in the style
-  await useTemplate(gallery.getByTestId('template-card').first())
-  let frame = await designReady(page)
-  let panel = await stylePanel(frame)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', id)
-
-  // and so does a blank design
-  await page.goto('/')
-  await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
-    .click()
-  await gallery.locator('[data-style-choice]').click()
-  await picker.locator(`[data-style-card="${id}"]`).first().getByRole('button').first().click()
-  await gallery.locator('[data-style-blank]').click()
-  frame = await designReady(page)
-  panel = await stylePanel(frame)
-  await expect(panel.locator('[data-current-style]')).toHaveAttribute('data-current-style', id)
-})
-
 /** the gallery's style picker, open */
 async function galleryPicker(page: Page) {
+  // every category: the most styles with templates
   await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
+    .getByRole('button', { name: /^See all / })
+    .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'All templates' })
-  await gallery.locator('[data-style-bar] [data-style-choice]').click()
+  await gallery.getByRole('button', { name: 'Style', exact: true }).click()
   const picker = gallery.locator('[data-style-picker]')
   await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
   return { gallery, picker }
@@ -85,14 +26,21 @@ async function galleryPicker(page: Page) {
 
 test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const { gallery, picker } = await galleryPicker(page)
-  // a sub-category lists its styles
-  await picker.getByRole('button', { name: 'Expand' }).first().click()
-  await picker.locator('[data-style-categories] .ml-6 button').first().click()
-  await expect(picker.locator('[data-style-count]')).not.toHaveText(/^0 /)
+  // a sub-category lists its styles (those with templates)
+  const tree = picker.locator('[data-style-categories]')
+  await tree.getByRole('button', { name: 'Printmaking', exact: true }).click()
+  const subs = tree.locator('.ml-6 button')
+  await expect(subs.first()).toBeVisible()
+  let listed = false
+  for (let i = 0; i < (await subs.count()) && !listed; i++) {
+    await subs.nth(i).click()
+    listed = !/^0 /.test((await picker.locator('[data-style-count]').textContent()) ?? '0 ')
+  }
+  expect(listed).toBe(true)
   await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
-  await picker.locator('[data-style-categories] button[aria-pressed]').first().click()
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('ukiyo')
-  const card = picker.locator('[data-style-card="ukiyo-e"]')
+  await tree.locator('button[aria-pressed]').first().click()
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
+  const card = picker.locator('[data-style-card="woodcut"]')
   await expect(card).toBeVisible({ timeout: 15_000 })
   await card.hover()
   const zoom = card.locator('[data-zoom="scene"]')
@@ -103,7 +51,7 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const name = await card.getByRole('button').first().getAttribute('aria-label')
   await expect(box.getByRole('heading')).toHaveText(name!)
   const img = box.locator('img')
-  await expect(img).toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).toHaveAttribute('src', /woodcut--scene/)
   await expect(img).not.toHaveAttribute('src', /thumb/)
   // the whole picture, 3:2, never cropped
   await expect(img).toHaveCSS('object-fit', 'contain')
@@ -111,9 +59,9 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const size = await img.boundingBox()
   expect(Math.abs(size!.width / size!.height - 1.5)).toBeLessThan(0.02)
   await box.getByRole('button', { name: 'Next picture' }).click()
-  await expect(img).not.toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).not.toHaveAttribute('src', /woodcut--scene/)
   await page.keyboard.press('ArrowLeft')
-  await expect(img).toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).toHaveAttribute('src', /woodcut--scene/)
   // Escape closes the lightbox only
   await page.keyboard.press('Escape')
   await expect(box).toHaveCount(0)
@@ -131,5 +79,5 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   await zoom.click()
   await box.getByRole('button', { name: 'Choose this style' }).click()
   await expect(picker).toHaveCount(0)
-  await expect(gallery.locator('[data-style-choice]')).not.toHaveText(/As designed/)
+  await expect(gallery.locator('[data-filter-chip="style"]')).toContainText(name!)
 })

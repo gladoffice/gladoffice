@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte'
+  import { untrack } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { ensureDocumentFonts } from '../fonts/loader'
   import type { ArtboardDocument, Page } from '../types'
@@ -8,10 +8,10 @@
   import type { PreviewLook, StylePreviewService } from './previews'
 
   /**
-   * One page of a document with a look (design items, or the gallery's whole style),
+   * One page of a document with a look (design items),
    * made in the preview worker and drawn small with the canvas renderer
    * (docs/spec/editors.md, Design panel › Live previews). Until it arrives a quiet
-   * placeholder holds its place; if it fails, `fallback`.
+   * placeholder holds its place.
    */
   let {
     doc,
@@ -19,8 +19,6 @@
     style,
     previews,
     width,
-    maxAspect = 1.25,
-    fallback,
   }: {
     doc: ArtboardDocument
     page: number
@@ -28,10 +26,10 @@
     previews: StylePreviewService
     /** px, until the box has measured its own */
     width: number
-    /** at most this height for the width (a long web page shows its top) */
-    maxAspect?: number
-    fallback?: Snippet
   } = $props()
+
+  /** at most this height for the width (a long web page shows its top) */
+  const MAX_ASPECT = 1.25
 
   // drawn at the width it has (a tile in a narrow sheet is wider than asked)
   let measured = $state(0)
@@ -39,7 +37,7 @@
   let styled = $state.raw<Page | null>(null)
   let failed = $state(false)
   const source = $derived(doc.pages[page])
-  const aspect = $derived(Math.min(maxAspect, pageHeight(doc, source) / doc.width))
+  const aspect = $derived(Math.min(MAX_ASPECT, pageHeight(doc, source) / doc.width))
 
   // a new object for the same look (a parent drawn again) asks nothing new
   const styleKey = $derived(JSON.stringify(style))
@@ -56,7 +54,7 @@
     service.apply(target, wanted, [at], request.signal).then(
       ([result]) => {
         if (!result) return void (failed = true)
-        // the style's fonts: requested as the gallery's cards request theirs
+        // the look's fonts: requested as the gallery's cards request theirs
         void ensureDocumentFonts({ pages: [result] }).catch(() => undefined)
         styled = result
       },
@@ -81,8 +79,6 @@
       height={pageHeight(doc, styled)}
       targetWidth={shownWidth}
     />
-  {:else if failed && fallback}
-    {@render fallback()}
   {:else if !failed}
     <div class="absolute inset-0 animate-pulse bg-ink-100" aria-hidden="true"></div>
   {/if}

@@ -17,22 +17,22 @@
     url,
     favourite,
     current = false,
-    tuned,
+    count,
     onPick,
     onFavourite,
     onSimilar,
     onZoom,
   }: {
     card: StyleCard
-    /** what choosing the card applies (a tuned favourite carries its items) */
+    /** what choosing the card applies */
     choice: StyleChoice
     /** the card's name (a favourite may have its own) */
     label: string
     url: (name: string) => string
     favourite: boolean
     current?: boolean
-    /** a tuned favourite: its tuned options, the Tuned badge's tooltip */
-    tuned?: string
+    /** its number of templates (the gallery's Style filter) */
+    count?: number
     onPick: (choice: StyleChoice) => void
     onFavourite: () => void
     onSimilar?: (card: StyleCard) => void
@@ -63,11 +63,11 @@
     <p class="min-w-0 flex-1 truncate px-0.5 text-xs font-semibold text-ink-800" title={label}>
       {label}
     </p>
-    {#if tuned}
+    {#if count !== undefined}
       <span
-        class="shrink-0 rounded bg-brand-50 px-1 py-px text-[10px] font-semibold text-brand-700"
-        title={tuned}
-        data-tuned-badge>{t('Tuned')}</span
+        class="shrink-0 px-0.5 text-[11px] text-ink-400 tabular-nums"
+        title={t('{count} templates', { count })}
+        data-template-count>{count}</span
       >
     {/if}
     {#if onSimilar}

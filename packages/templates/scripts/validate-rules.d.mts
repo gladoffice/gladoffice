@@ -27,7 +27,7 @@ export const ORNAMENT_KINDS: string[]
 export const LAYERED_STROKE_KINDS: string[]
 export const STROKE_KINDS: string[]
 export const STROKE_PARAMS: string[]
-export const STYLE_ITEMS: string[]
+export const DESIGN_ITEMS: string[]
 /** Element ids that occur more than once among `elements` and their groups' children. */
 export function repeatedIds(elements: unknown[]): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void

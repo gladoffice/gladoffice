@@ -3,13 +3,7 @@
 // (docs/spec/editors.md, Changing design items; Design panel; Style picker): stylepick's
 // engine and its picker data load on first use, never with the editor or the gallery, as
 // the template library loads with the editor and not the shell.
-import type {
-  DesignEngine,
-  DesignService,
-  StyleEngine,
-  StyleRecord,
-  StyleService,
-} from '@gladoffice/artboard/style-service'
+import type { DesignEngine, DesignService } from '@gladoffice/artboard/style-service'
 import type {
   StyleBrowse,
   StylePickerService,
@@ -34,18 +28,6 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
   const get = retrying(load)
   return {
     apply: async (doc, items, options) => (await get()).applyItems(doc, items, options),
-  }
-}
-
-/** The gallery's whole-style service around the same engine module (until its rework). */
-export function lazyStyleService<S extends StyleRecord>(
-  load: () => Promise<StyleEngine<S>>,
-): StyleService {
-  const get = retrying(load)
-  return {
-    resolve: async (id, items) => (await get()).resolveStyle(id, items),
-    // the style came from `resolve`: it is the engine's own
-    apply: async (doc, style, options) => (await get()).applyStyle(doc, style as S, options),
   }
 }
 
@@ -76,7 +58,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'styles'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
@@ -107,11 +89,6 @@ async function engine() {
 /** The service for a Design or Slides editor: stylepick's engine, loaded on the first change. */
 export function designService(): DesignService {
   return lazyDesignService(engine)
-}
-
-/** The gallery's whole-style service (layout fit), until its rework. */
-export function styleService(): StyleService {
-  return lazyStyleService(engine)
 }
 
 /**
@@ -158,13 +135,11 @@ function lazyPreviews(): StylePreviewService {
 }
 
 /**
- * The picker service for the Design panel and the gallery's style bar: the picker adapter
+ * The picker service for the Design panel and the gallery's Style filter: the picker adapter
  * and its data, loaded on first use. Pictures are the template library's
  * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
-export async function stylePickerService(
-  styles: StyleService = styleService(),
-): Promise<StylePickerService> {
+export async function stylePickerService(): Promise<StylePickerService> {
   const { pictureUrl } = await import('@gladoffice/templates/pictures')
   const load = async () => {
     const [{ createPicker }, data] = await Promise.all([loadPicker(), stylepickDataUrl()])
@@ -173,6 +148,5 @@ export async function stylePickerService(
   return lazyPickerService(load, {
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
-    styles,
   })
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /// <reference types="vite/client" />
-// The picture library in the browser (docs/spec/editors.md, Pictures for a style;
+// The picture library in the browser (docs/spec/editors.md, Library pictures;
 // IMAGES.md §12, Browser index): the index's head and the shards a style needs, fetched
 // once each beside the template files (dev servers and tests read the package's own), and
 // the ranking over them. Loaded on first use, never with the catalogue index.

@@ -125,7 +125,7 @@ interface SearchExtra {
   x?: string
   /** derived English facet keywords */
   f?: string[]
-  /** English names of its styles (packages/templates/styles) */
+  /** English names of its styles and looks (template-semantics.md, Styles and looks) */
   s?: string[]
 }
 
@@ -291,8 +291,8 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
 
 /**
  * Greedy longest-phrase match over whitespace segments; each slot = the words + their
- * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name picked
- * in the style menu ("Журнальное фото при свете дня") is matched as one phrase.
+ * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name
+ * ("Журнальное фото при свете дня") is matched as one phrase.
  */
 function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Slot[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
@@ -393,8 +393,8 @@ function searcher(
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
-  // the styles the indexed templates have, by their English names: the lexicon's concepts
-  // for them. A style no template has (the profession styles "Weddings", "Cafe") is no
+  // the styles and looks the indexed templates have, by their English names: the lexicon's
+  // concepts for them (a look's words are kept like a style's). A style no template has (the profession styles "Weddings", "Cafe") is no
   // condition: its words stay subject words
   const styles = new Set(
     Object.values(resources?.extras ?? {}).flatMap((e) => (e.s ?? []).map((n) => n.toLowerCase())),

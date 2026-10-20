@@ -32,7 +32,8 @@ const HEX = /^#[0-9A-F]{6}$/
 
 /**
  * How the templates use each `asset:` picture: its roles (`''` for none), decoration
- * kinds, the templates' `styles` and the number of templates.
+ * kinds, the templates' `styles` (the picker's styles only: a template's `looks` never
+ * reach the library; template-semantics.md, Styles and looks) and the number of templates.
  * @param {Iterable<{ id: string, styles?: string[], pages: { elements: any[] }[] }>} templates
  * @returns {Map<string, { roles: Set<string>, decos: Set<string>, styles: Set<string>, templates: Set<string> }>}
  */

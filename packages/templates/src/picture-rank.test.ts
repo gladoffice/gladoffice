@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Ranking pictures for a slot in a style (docs/spec/editors.md, Pictures for a style).
+// Ranking pictures for a slot in a style (docs/spec/editors.md, Library pictures).
 import { describe, expect, it } from 'vitest'
 import {
   choosePictures,

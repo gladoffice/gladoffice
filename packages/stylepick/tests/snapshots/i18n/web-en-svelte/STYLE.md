@@ -2,39 +2,41 @@
 
 ## Direction
 
-Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel.
+Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-—
+- **Nostalgic** (-1.67): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1.42): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Natural** (-1.17): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Golden-age science fiction
+### Onggi earthenware
 
-**How it works.** Paint in smooth gouache or airbrush: a finned silver rocket rising over strange terrain, a ringed planet in a deep blue sky warming to orange at the horizon. Shapes are streamlined teardrops and domes; landscapes are bare rock spires and crystal plains. Keep the mood clean and sunny, with large calm areas of sky.
+**How it works.** Show full-bellied storage jars with wide shoulders and lids, glazed dark chocolate-brown with lighter runs where the ash glaze thinned. Across each belly, draw one quick motif with a finger through the wet glaze: an orchid leaf, a few grasses, a wave line. Arrange several jars of different heights in a row on a packed-earth terrace or stone platform, in warm daylight with clear shadows.
 
-**As an accent.** Borrow only one streamlined finned rocket or dome against a blue-to-orange sky.
+**As an accent.** Borrow only a single finger-drawn orchid stroke in brown glaze.
 
-**Avoid.** Grim dystopian grime, screen-interface holograms, ray-gun pin-up clichés, modern photoreal CGI.
+**Avoid.** Glossy painted decoration, perfect machine-thrown symmetry, pale porcelain, cluttered props.
 
 Image prompt template (replace {subject}):
 
-`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
+`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
 
-### Accent style: Afrofuturist fiction
+### Accent style: Independent craftsperson
 
-Borrow only this from the accent style: Borrow only one bold strip-woven pattern used as an architectural surface.
+Borrow only this from the accent style: Borrow only a raking-light process photograph with a small stamped mark.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Triadic.** Choose one of the three as the lead for large areas and use the other two for smaller, clearly assigned roles. Lower the chroma of the supporting pair or shift their lightness so the page stays balanced. Triadic schemes feel playful and energetic; use neutrals to give the eye rest. Avoid: Three equal colours fighting, full saturation everywhere, colour used without a role.
+**Neutral plus one accent.** Build the page from tinted neutrals: ground, panels and text all sit in one quiet family. Spend the single accent on the one thing that matters most in each view, such as the primary button, a key number or one illustration detail. Keep the accent identical everywhere so it becomes a signal. Avoid: A second accent sneaking in, accent used for decoration, large accent backgrounds, grey that has no temperature at all.
 
 **Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
@@ -48,27 +50,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
 | Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
 | Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
-| Accent | `#B26DF6` | `oklch(0.669 0.201 305)` | 10% |
-| Second accent | `#CF7B00` | `oklch(0.659 0.149 64)` | 5% |
+| Accent | `#008FF4` | `oklch(0.64 0.181 250)` | 10% |
+| Second accent | `#4D5660` | `oklch(0.449 0.02 251)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
-| Panel | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
-| Text | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
-| Secondary text | `#828087` | `oklch(0.604 0.011 299)` | — |
-| Accent | `#B571FA` | `oklch(0.68 0.2 305)` | 10% |
-| Second accent | `#D68113` | `oklch(0.679 0.149 64)` | 5% |
+| Ground | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
+| Panel | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
+| Text | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
+| Secondary text | `#7C8288` | `oklch(0.604 0.012 248)` | — |
+| Accent | `#299CFF` | `oklch(0.68 0.176 250)` | 10% |
+| Second accent | `#8F99A5` | `oklch(0.679 0.021 253)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
 | ink / ground | 16.09 | 15.44 |
 | ink / panel | 14.30 | 13.47 |
 | ink2 / ground | 5.08 | 4.74 |
-| accent / ground | 3.04 | 5.90 |
-| accent2 / ground | 3.01 | 6.17 |
+| accent / ground | 3.13 | 6.39 |
+| accent2 / ground | 6.93 | 6.37 |
 
 ### Status colours
 
@@ -79,9 +81,9 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#8048B6` `#F97097` `#965800` `#8DB622` `#007A70` `#3AACFF`
-- Sequential: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613988` `#481271`
-- Diverging: `#5E218F` `#8951C0` `#B394D8` `#E9E6ED` `#96B067` `#607E00` `#3C5000`
+- Categorical: `#006BB9` `#C583F3` `#B42F52` `#E19000` `#4D7800` `#00BDB6`
+- Sequential: `#D9EAFC` `#AFCBE7` `#86ACD3` `#5E8DBE` `#336FA9` `#00518F` `#003763`
+- Diverging: `#004981` `#0074C7` `#72A9E2` `#E3E8EE` `#CE995A` `#9D6300` `#653E00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -112,7 +114,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
+**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -131,8 +133,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Brisk, confident sentences in the third person; clear technical nouns, problems solved by ingenuity, wonder stated plainly. Avoid cynicism and jargon soup. Example: By the third orbit the engineers had stopped worrying about the fuel and started naming the craters.
-- Confident, inventive prose that joins ancestral memory and high technology; first or close third person, proverbs and oral rhythm beside technical terms, a future owned by its people. Avoid victimhood framing. Example: Grandmother's loom still runs on the orbital station, and this year the pattern it weaves is a map home.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
 
 ## Industry conventions
 
@@ -227,6 +230,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -256,10 +260,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/solarpunk--scene.webp` https://byeskills.com/design/stimuli/img/solarpunk--scene.webp: Solarpunk (scene)
-- `refs/photo-thermal--scene.webp` https://byeskills.com/design/stimuli/img/photo-thermal--scene.webp: Thermal imaging (scene)
-- `refs/lit-golden-age-sf--still.webp` https://byeskills.com/design/stimuli/img/lit-golden-age-sf--still.webp: Golden-age science fiction (still)
-- `refs/afrofuturism-art--still.webp` https://byeskills.com/design/stimuli/img/afrofuturism-art--still.webp: Afrofuturist art (still)
+- `refs/curiosity-cabinet--scene.webp` https://byeskills.com/design/stimuli/img/curiosity-cabinet--scene.webp: Cabinet of curiosities (scene)
+- `refs/antaimoro-paper--scene.webp` https://byeskills.com/design/stimuli/img/antaimoro-paper--scene.webp: Antaimoro flower paper (scene)
+- `refs/onggi--still.webp` https://byeskills.com/design/stimuli/img/onggi--still.webp: Onggi earthenware (still)
+- `refs/lit-realism--still.webp` https://byeskills.com/design/stimuli/img/lit-realism--still.webp: Literary realism (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

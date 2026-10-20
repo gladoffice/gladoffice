@@ -157,7 +157,7 @@ shape (AUTHORING.md, shaped pictures; TASTE.md §11). The rules live in `shape-p
   draws its own edge (a window frame, a wreath, a vignette) is left alone. Logos, infographics,
   photo collages, YouTube thumbnails, banners, website heroes and galleries (and anything on a
   website's first screen) and app pictures wider than half the screen stay rectangles.
-- **Shape**: the template's mood (`styles`, `tags`, name, category) picks a family: playful
+- **Shape**: the template's mood (`styles`, `looks`, `tags`, name, category) picks a family: playful
   (blobs, cloud, seal, heart, star), organic (blobs, leaf, droplet) or elegant (circle, arch,
   pill, squircle). A hash of the template id picks a set of related shapes; the element id picks
   within it. Stretch-sensitive shapes need a near-square box; otherwise an arch (tall) or a pill
@@ -278,7 +278,7 @@ line keeps the diff of a delivery to the lines it adds.
 | `palette`           | up to five main colours, most area first (measured, below)                                                                                                                                                                                                                                                                                                                                                           |
 | `textSide`          | where text can sit: `left`, `right`, `top`, `bottom`, `center` (a calm middle in a busy border), `any` (calm all over) or `none` (measured, below)                                                                                                                                                                                                                                                                   |
 | `cutout`            | `true` for a figure on a transparent ground (8 % or more of the picture transparent); absent otherwise                                                                                                                                                                                                                                                                                                               |
-| `styles`            | style ids: a style picture's own; a template picture's the union of the `styles` of the templates that use it, sorted                                                                                                                                                                                                                                                                                                |
+| `styles`            | style ids: a style picture's own; a template picture's the union of the `styles` (picker styles, never `looks`) of the templates that use it, sorted                                                                                                                                                                                                                                                                 |
 | `subjectSentence`   | the prompt's `Subject:` sentence as written (AUTHORING.md, Restylable templates), without the label and the final full stop; absent when the prompt has none                                                                                                                                                                                                                                                         |
 | `subject`           | a subject id of stylepick's list (`packages/stylepick/data/subjects.json`, `<group>/<subject>`): the picture's label in `packages/stylepick/data/picture-subjects.json` (every picture of the manifest is labelled; new ones by stylepick's `tools/subjects/label-shards.ts`), else the one its `Subject:` sentence or description names by keywords (stylepick's `subjectOf`), else a style picture's own `subject` |
 | `flags`, `thumb`    | the manifest's `flags`; `true` when the manifest records a thumbnail                                                                                                                                                                                                                                                                                                                                                 |
@@ -340,9 +340,9 @@ record and every record a picture, the bytes and aspect match the manifest, the 
 are well formed and the derived fields are what the templates and the manifest give now.
 
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
-initial JavaScript or the catalogue index; read for gallery cards in a style, documents created
-in a style and every restyle, since a template's pictures follow the style, docs/spec/editors.md,
-Pictures for a style): only pictures in the library, sharded by the
+initial JavaScript or the catalogue index; read for every restyle, since a template's pictures
+follow the style, and for Replace on a styled document, docs/spec/editors.md, Pictures for a
+style): only pictures in the library, sharded by the
 template style vocabulary's `group` (`styles/styles.json`, the catalogue's 15 families); a
 picture is in the shard of each group of its catalogue styles, one without a catalogue style in
 `other.json`. `index.json` holds the catalogue style ids in order, the shard of each, the

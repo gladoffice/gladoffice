@@ -7,7 +7,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import StylePicker from './StylePicker.svelte'
 import StylePictures from './StylePictures.svelte'
-import { testPickerService } from './test-picker'
+import { testCards, testPickerService } from './test-picker'
 import type { StyleChoice } from './types'
 
 beforeAll(() => {
@@ -69,6 +69,8 @@ async function openPicker() {
     service: testPickerService(),
     locale: 'en',
     docKind: 'design',
+    // every test style has as many templates: the catalogue's order
+    counts: new Map(testCards().map((c) => [c.id, 1])),
     onPick: (choice: StyleChoice | undefined) => picked.push(choice),
     onClose: () => {},
   })

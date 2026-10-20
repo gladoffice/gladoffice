@@ -48,7 +48,6 @@ describe('template facets', () => {
 
   it('combines several facet choices', () => {
     expect(orientationOf(index[0]!)).toBe('landscape')
-    expect(ids(filterByFacets(index, { orientation: 'square' }))).toEqual(['c'])
     expect(ids(filterByFacets(index, { author: 'Opus 4.8 xhigh', language: 'en' }))).toEqual(['a'])
     expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['c'])
     expect(ids(filterByFacets(index, { photos: 'none', author: 'Fable 5 xhigh' }))).toEqual([])

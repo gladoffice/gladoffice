@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Ranking library pictures for a picture slot in a chosen style (docs/spec/stylepick.md,
-// Picture library; docs/spec/editors.md, Pictures for a style). Pure, no DOM: the picture
+// Picture library; docs/spec/editors.md, Library pictures). Pure, no DOM: the picture
 // library module runs it on the browser index, the tests on lists.
 import { pictureFitsSlot } from '../scripts/picture-library.mjs'
 import type { TextSide } from '../scripts/picture-measure.mjs'
@@ -72,7 +72,7 @@ export function keptShare(aspect: number, slot: { width: number; height: number 
 }
 
 /**
- * Subjects a full-bleed slot takes as its own (editors.md, Pictures for a style): wide
+ * Subjects a full-bleed slot takes as its own (editors.md, Library pictures): wide
  * views, nature but flowers, streets and buildings, landmarks, journeys, the outdoors.
  */
 export const LANDSCAPE_SUBJECTS: ReadonlySet<string> = new Set([
@@ -186,7 +186,7 @@ function compare(
 }
 
 /**
- * Pictures for a slot, best first (editors.md, Pictures for a style › Ranking): a
+ * Pictures for a slot, best first (editors.md, Library pictures › Ranking): a
  * full-bleed slot's style scene first, then by tier (a full-bleed slot's landscapes first
  * within it); within a tier the ones whose aspect
  * and text side fit first, then the share a cover crop keeps (in tenths), then for the

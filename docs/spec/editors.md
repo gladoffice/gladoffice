@@ -1200,9 +1200,9 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     The lexicon covers every tag at least two templates share, so a template's subject
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
     languages, not only its category or style. Every style of the style vocabulary is a
-    concept too, and the gallery's style menu puts a style's name into the search box
-    (template-semantics.md, Styles). `scripts/build-lexicon.mjs` fails when a language
-    covers less than 95 % of the concepts or of the styles. The lexicon comes one
+    concept too, and so is every look (template-semantics.md, Styles and looks).
+    `scripts/build-lexicon.mjs` fails when a language covers less than 95 % of the
+    concepts, of the styles or of the looks. The lexicon comes one
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
     systems, and every Latin-script language once a Latin word matches nothing, so a
     word typed in another language than the UI's is still found. Acceptance: `loads
@@ -2324,7 +2324,11 @@ geometry) and commits the result as one undo step. The code is in
     reicon: string[] // icons whose recipe changed: geometry and picture made again
   }
   interface DesignService {
-    apply(doc: ArtboardDocument, items: DesignItems, options?: DesignApplyOptions): Promise<DesignApplied>
+    apply(
+      doc: ArtboardDocument,
+      items: DesignItems,
+      options?: DesignApplyOptions,
+    ): Promise<DesignApplied>
   }
   ```
 
@@ -2370,6 +2374,7 @@ geometry) and commits the result as one undo step. The code is in
   If the document changed while the change was loading (the user typed), it runs again on
   the new document (at most three times; then nothing is applied). Slide Master view
   refuses it. The selection keeps the elements that still exist.
+
 - **Whole document or some pages:** without `pages` the items apply to every page and
   master and are recorded. With `pages` (the Design panel's previews) only those pages
   change, masters are skipped, and the document keeps its own record and deck theme.
@@ -2392,7 +2397,7 @@ geometry) and commits the result as one undo step. The code is in
   again: `custom` is removed (every look property, `runs`, and `generated`, `chart`,
   `rows`, `adjust`: `LOOK_KEYS` of utils/custom.ts; a picture chosen by hand stays), the
   recorded items are applied to that page alone (`apply(doc, doc.design.items, { pages:
-  [current page] })`), and only the selected elements (by id, their subtrees whole) are
+[current page] })`), and only the selected elements (by id, their subtrees whole) are
   taken from the result; everything else, the masters and the record stay. `refit` and
   `reicon` are cut to those elements. Locked elements are skipped. Without recorded items
   there is nothing to follow: the command is disabled (the menu item greys, the palette
@@ -2428,7 +2433,7 @@ without the Design panel only on a document with recorded items`; apps/web
 the chosen options and passes the recorded colour as the previous colour and the other
 recorded items as current`, `an unknown option is an error naming it`, `the design service
 loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`, Chromium, real
-data): `colour, then fonts, then lines change a template one undo step each`, `back to the
+  data): `colour, then fonts, then lines change a template one undo step each`, `back to the
 template's design restores it in one undo step`, `change layout from the Design panel opens
 the templates`.
 
@@ -2460,12 +2465,12 @@ below: the panel reads `optionsFor`, `optionName` and the preview worker from it
 - **Live previews** (`stylepicker/previews.ts`): a worker
   (`apps/web/src/style-preview.worker.ts`) holds the engine;
   `@gladoffice/artboard/style-previews` is its DOM-free protocol: `{ type: 'doc', doc,
-  value }` sends a document once (the client keeps the last 32 and tells the worker to
+value }` sends a document once (the client keeps the last 32 and tells the worker to
   `drop` older ones), `{ type: 'apply', id, doc, look, pages }` asks for those pages with
   `look` = `{ design: items }` (`applyItems` with `pages`, which skips masters; a photos
   option with photo colour) or, for the gallery until its rework lands, a whole style
   `{ id, items? }`; answered by `{ type: 'applied', id, pages }` or `{ type: 'failed', id,
-  message }`, one at a time in the order asked; `{ type: 'cancel', id }` drops a request
+message }`, one at a time in the order asked; `{ type: 'cancel', id }` drops a request
   not yet started (an option scrolled away). The client caches answers by document, look
   and pages. Previews are drawn small with the canvas renderer (`PageThumbnail`), their
   fonts requested as the gallery's cards request theirs; no text is refitted.
@@ -2483,9 +2488,11 @@ worker once`, `a design look previews one item through applyItems`.
 
 ### Style picker (template gallery)
 
-**Being reworked** on the template gallery's branch (owner decision, 2026-10-20): "Choose a
-style" is only the gallery's filter. This section is that work's; the editors no longer
-open the picker, apply styles or keep tuned favourites (Design panel above).
+"Choose a style" is only the template gallery's Style filter (owner decision, 2026-10-20;
+shell.md, Home › Templates › Gallery filters): it lists the styles the templates in scope
+have and never restyles anything. The editors do not open it (Design panel above); the
+gallery shows every template as designed (no styled cards, layout-fit order, "Blank with
+this style" or documents created in a style).
 
 - **Services.** Artboard never imports stylepick. The host passes a `StylePickerService`
   (the gallery's `stylePicker` prop, and `ArtboardEditorContext.stylePicker` for the
@@ -2496,15 +2503,14 @@ open the picker, apply styles or keep tuned favourites (Design panel above).
     browse(locale: string): Promise<StyleBrowse> // §7.1 browse data of that language
     searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
-    previews?(): StylePreviewService // live previews; created on first use
-    styles?: StyleService // the gallery's whole-style engine, until its rework
+    previews?(): StylePreviewService // live previews of design options; created on first use
   }
   ```
 
   `StyleBrowse` is §7.1's `browse(file)`, one language: `listStyles()`, `categoryTree()`,
   `facetDefs()`, `recommend`, `similar`, `optionsFor(item, current?: { id?, items? })`
   (the current option first; without a style id the rest by popularity), `optionName(item,
-  id)` and `startSession(seed)`. A facet region is a UN M49 sub-region
+id)` and `startSession(seed)`. A facet region is a UN M49 sub-region
   `{ id: '030', name, codes }`; a style matches when one of its `regions` is in `codes`.
   `apps/web/src/style-service.ts` builds the services over the adapters, the only modules
   that know stylepick's API: `stylepick-engine.ts` (Changing design items) and
@@ -2513,8 +2519,12 @@ open the picker, apply styles or keep tuned favourites (Design panel above).
   language without its own file reads English) and hands them to `browse` and
   `searchDocs`. Acceptance (apps/web): `the picker reads its language and falls back to
 English`, `every build has the picker service, its data loaded only when asked`.
+
 - **Picker** (`StylePicker.svelte`, loaded on demand): a dialog (full screen on phones)
-  with **As designed** (clears the chosen style), the lists as tabs (Recommended, All
+  for the gallery's Style filter. `counts` (style id → its number of templates among those
+  the gallery's other filters keep) decides what it lists: only those styles, each card
+  showing its count, All styles (its first tab) by count. The first choice, **Any style**,
+  is the default and clears the filter (`onPick(undefined)`). The lists as tabs (Recommended, All
   styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
   names first as they are typed, the template search's tokenizer), the category tree and
   the facets (era, region, use, complexity, the eight temperament axes), cards with the
@@ -2528,14 +2538,17 @@ throws`, `recently used keeps the last 24, newest first, without repeats`, `a su
 of the tree filters by its full path`, `facet filters keep styles of the category, era,
 region, use, complexity and temperament`, `only the rows near the viewport render`,
   `person pictures are never square-cropped`, `the magnifier opens the full-size pictures
-without choosing the style`; end to end, the gallery's part of `e2e/web/style-picker.spec.ts`.
+without choosing the style`, `the Style filter lists the styles in scope with counts, and
+Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`); end to end
+  `e2e/web/style-picker.spec.ts` and `e2e/web/template-filters.spec.ts`.
 
 ### Library pictures (Design and Slides)
 
 The picture library (stylepick.md §6; the records and the browser index:
 packages/templates/IMAGES.md §12). Owner decision, 2026-10-20: pictures no longer follow a
 style in the editors (there is no style to follow); the library ranks the **Suggested**
-pictures of Replace picture, and the template gallery may use it for its cards (its rework).
+pictures of Replace picture. The template gallery does not use it: its cards show the
+templates as designed.
 
 - **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
@@ -2545,9 +2558,17 @@ pictures of Replace picture, and the template gallery may use it for its cards (
   ```ts
   interface PictureLibrary {
     /** one choice per slot (null keeps the slot's own picture) */
-    choose(slots: PictureSlot[], style: string, options: PictureOptions): Promise<(PictureChoice | null)[]>
+    choose(
+      slots: PictureSlot[],
+      style: string,
+      options: PictureOptions,
+    ): Promise<(PictureChoice | null)[]>
     /** the best `n` pictures for one slot, best first */
-    candidates(slot: PictureSlot, style: string, options: PictureOptions & { n: number }): Promise<PictureChoice[]>
+    candidates(
+      slot: PictureSlot,
+      style: string,
+      options: PictureOptions & { n: number },
+    ): Promise<PictureChoice[]>
     /** a picture's URL; with `thumb` its thumbnail when it has one */
     url(name: string, options?: { thumb?: boolean }): string
   }
@@ -2557,7 +2578,7 @@ pictures of Replace picture, and the template gallery may use it for its cards (
     picture?: string // the template picture the slot was made with (`pictureOrigin`)
     text?: 'left' | 'right' | 'top' | 'bottom' | 'center' // where the page's text sits on it
     fullBleed?: boolean // it covers at least 80 % of its page
-    styles?: string[] // the template's `styles`, to find the slot's record
+    styles?: string[] // the template's `styles` (never its `looks`), to find the slot's record
   }
   interface PictureOptions {
     seed: string // the template id: the same template ranks the same way

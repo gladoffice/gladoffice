@@ -43,12 +43,15 @@ export function tagsI18nInput(
   t: Template,
   ctx: { styleName: (id: string) => Json | undefined },
 ): Json
-export function checkStyles(
+export function checkStylesLooks(
   output: unknown,
   ids: string[],
-  vocab: Map<string, string>,
-  aliases?: Record<string, string>,
-): { problems: string[]; styles: Record<string, string[]> }
+  vocab: {
+    styles: Map<string, string>
+    looks: Map<string, string>
+    aliases?: Record<string, string>
+  },
+): { problems: string[]; result: Record<string, { styles: string[]; looks: string[] }> }
 export function tagListProblems(
   where: string,
   list: unknown,

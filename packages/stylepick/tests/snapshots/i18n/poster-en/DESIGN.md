@@ -1,6 +1,6 @@
 ---
 name: "Esports"
-description: "Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall artificial, exaggerated."
+description: "Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold."
 colors:
   primary: "#FF6BE5"
   secondary: "#83E1DB"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Esports"**
 
-Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall artificial, exaggerated.
+Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 

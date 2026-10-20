@@ -1,20 +1,20 @@
 ---
-name: "Cloisonné"
+name: "Rishtan ceramics"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#2148B8"
-  secondary: "#C65F38"
+  primary: "#2058D4"
+  secondary: "#011A5B"
   ground: "#F5F1E8"
   panel: "#E8E4DB"
-  text: "#2148B8"
-  text-secondary: "#4065BE"
+  text: "#2058D4"
+  text-secondary: "#3765C6"
 typography:
   display:
-    fontFamily: "Kaushan Script, cursive"
+    fontFamily: "Zilla Slab, serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,25 +37,25 @@ components:
     padding: "16px"
 ---
 
-# Design System: Cloisonné
+# Design System: Rishtan ceramics
 
 ## Overview
 
-**Creative North Star: "Cloisonné"**
+**Creative North Star: "Rishtan ceramics"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#2148B8): main accent.
-- **Secondary** (#C65F38): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2148B8), **Secondary text** (#4065BE).
-- Dark mode: ground #0F141D, text #E6EBF6, primary #6492FF.
+- **Primary** (#2058D4): main accent.
+- **Secondary** (#011A5B): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2058D4), **Secondary text** (#3765C6).
+- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
 
 ## Typography
 
-**Display Font:** Kaushan Script
-**Body Font:** Alegreya Sans
+**Display Font:** Zilla Slab
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.

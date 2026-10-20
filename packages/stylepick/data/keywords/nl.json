@@ -1862,6 +1862,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "kalligrafie",
+        "brede penpunt",
+        "penseelkalligrafie",
+        "letters in inkt",
+        "pennenkrul",
+        "schuinschrift",
+        "copperplate",
+        "inktstreken",
+        "handgeschreven titel",
+        "schoonschrift"
+      ],
+      "extra": [
+        "schoonschrijven"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "Canadese noorden",
@@ -3679,6 +3696,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "emaille bord",
+        "glasemaille",
+        "bord met porseleinemaille",
+        "oud metalen bord",
+        "emaille plaat",
+        "stationsbord",
+        "afgebladderd emaille",
+        "glanzend bord",
+        "straatnaambord",
+        "retro reclamebord"
+      ],
+      "extra": [
+        "emaille reclamebord"
+      ]
+    },
     "encaustic": {
       "tr": [
         "encaustiekschilderkunst",
@@ -4098,6 +4132,24 @@
         "reflecterende metaalaccenten"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "volkskunst",
+        "volksschilderkunst",
+        "boerenkunst",
+        "naïeve volksmotieven",
+        "levensboom",
+        "symmetrische bloemen en vogels",
+        "geschilderde randbanden",
+        "handbeschilderde kist",
+        "dorpsambacht",
+        "rustieke decoratie",
+        "traditioneel ornament"
+      ],
+      "extra": [
+        "boerenschilderkunst"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5000,6 +5052,21 @@
         "verschoven kleurregistratie",
         "gezeefdrukte kleurvlakken",
         "puntrasterschaduw"
+      ],
+      "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "handlettering",
+        "brushlettering",
+        "getekende letters",
+        "markerlettering",
+        "lintbanner",
+        "sierkrullen",
+        "letterkrabbels",
+        "gemengde letterstijlen",
+        "krijtletters",
+        "handgemaakte typografie"
       ],
       "extra": []
     },
@@ -14120,6 +14187,23 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "reclameschilderen",
+        "handgeschilderd bord",
+        "letters schilderen",
+        "letterschilder",
+        "bladgouden letters",
+        "winkelgevelbord",
+        "letters met slagschaduw",
+        "1 Shot-emailverf",
+        "oud winkelbord",
+        "beschilderde gevellijst"
+      ],
+      "extra": [
+        "ambachtelijke belettering"
+      ]
+    },
     "silhouette-animation": {
       "tr": [
         "silhouetanimatie",
@@ -15289,6 +15373,23 @@
         "plastic bouwsteentextuur"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "speelgoeddiorama",
+        "miniatuurscène",
+        "tafelminiatuur",
+        "speelgoedfotografie",
+        "houten speelgoedstad",
+        "tilt-shifteffect",
+        "handgemaakt miniatuurdecor",
+        "kleine wereld",
+        "speelset",
+        "modeldorp"
+      ],
+      "extra": [
+        "miniatuurwereld"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

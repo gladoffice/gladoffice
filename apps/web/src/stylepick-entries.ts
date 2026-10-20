@@ -9,5 +9,5 @@ export type EngineModule = typeof import('./stylepick-engine')
 /** The engine adapter, loaded on the first design change. */
 export const loadEngine: () => Promise<EngineModule> = () => import('./stylepick-engine')
 
-/** The picker adapter (`stylepick-picker.ts`), loaded when a Design panel or style bar shows. */
+/** The picker adapter (`stylepick-picker.ts`), loaded when a Design panel or the gallery's Style filter opens. */
 export const loadPicker = () => import('./stylepick-picker')

@@ -4,7 +4,7 @@
   import { host } from '../components/host.svelte'
   import { inView } from '@gladoffice/ui/in-view'
   import { locale, t } from '../i18n'
-  import type { Template, TemplateMeta } from '../types'
+  import type { TemplateMeta } from '../types'
   import { rankByLanguage } from '../utils/lang'
   import {
     DEFAULT_TEMPLATE_VIEW,
@@ -14,21 +14,18 @@
   } from './facets'
   import { loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
-  import StyleMenu from './StyleMenu.svelte'
-  import { withSearchTerm } from './styles'
+  import LooksFilter from './LooksFilter.svelte'
+  import SizeFilter from './SizeFilter.svelte'
+  import { ALL_SIZES, sizeOptions, withSize } from './sizes'
+  import { countIds, lookChoices, withLooks, withStyle } from './looks'
   import { docKindFor } from '../utils/pages'
-  import {
-    orderByLayoutFit,
-    type LayoutFeatures,
-    type LayoutValues,
-  } from '../stylepicker/layoutFit'
-  import type { StylePreviewService } from '../stylepicker/previews'
   import type { StyleChoice, StylePickerService } from '../stylepicker/types'
   import type StylePickerView from '../stylepicker/StylePicker.svelte'
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
-   * filters (see facets.ts) and an endlessly growing grid of cards.
+   * filters (see facets.ts), the size, Style and Looks filters and an endlessly growing grid of
+   * cards. Templates are always shown as designed.
    */
   let {
     library,
@@ -37,8 +34,6 @@
     query = $bindable(''),
     view = DEFAULT_TEMPLATE_VIEW,
     stylePicker,
-    style = $bindable(),
-    onBlank,
   }: {
     library: TemplateLibrary
     /** show a template's preview (a card was chosen; the host decides how) */
@@ -49,12 +44,8 @@
     query?: string
     /** which facets filter the gallery and badge the cards */
     view?: TemplateView
-    /** the style picker's data: with it the gallery has a style bar */
+    /** the style picker's data: with it the gallery has a Style filter */
     stylePicker?: StylePickerService
-    /** the style the cards are shown in (bind it); undefined is "As designed" */
-    style?: StyleChoice
-    /** "Blank with this style": an empty document of the gallery's kind in `style` */
-    onBlank?: (style: StyleChoice, category: string | undefined) => void
   } = $props()
 
   let index = $state.raw<TemplateMeta[]>([])
@@ -140,7 +131,8 @@
   })
   const searching = $derived(loading || pending)
 
-  const results = $derived.by(() => {
+  /** the templates the query, category and facets keep, before the size, Style and Looks filters */
+  const matched = $derived.by(() => {
     let list: TemplateMeta[] = index
     if (query.trim()) {
       // show nothing until the search is done
@@ -154,7 +146,42 @@
     return list
   })
 
-  // ── the style bar (docs/spec/editors.md, Style panel and picker › Gallery style bar)
+  // ── the size, Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery filters):
+  // none by default; a template matches the size, the style, any of the looks and everything else
+  let style = $state.raw<StyleChoice | undefined>()
+  let looks = $state<string[]>([])
+  let size = $state(ALL_SIZES)
+  const results = $derived(withSize(withLooks(withStyle(matched, style?.id), looks), size))
+  // each filter's counts follow every other filter
+  const styleCounts = $derived(countIds(withSize(withLooks(matched, looks), size), 'styles'))
+  const lookCounts = $derived(countIds(withSize(withStyle(matched, style?.id), size), 'looks'))
+  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(matched, style?.id), looks), size))
+  const hasStyles = $derived(index.some((meta) => meta.styles?.length))
+  const hasLooks = $derived(index.some((meta) => meta.looks?.length))
+
+  // the look names load when the filter first opens, and again for a new UI language
+  let wantLookNames = $state(false)
+  let lookNames = $state.raw<Record<string, string> | null>(null)
+  let lookNamesFailed = $state(false)
+  $effect(() => {
+    const load = library.loadLookNames
+    if (!wantLookNames || !load) return
+    const lang = locale.current
+    let alive = true
+    lookNamesFailed = false
+    load(lang).then(
+      (loaded) => alive && (lookNames = loaded),
+      () => alive && (lookNamesFailed = true),
+    )
+    return () => {
+      alive = false
+    }
+  })
+  const lookOptions = $derived(
+    lookNames ? lookChoices(lookCounts, lookNames, locale.current, looks) : null,
+  )
+
+  // the style picker in filter mode, loaded on demand
   let Picker = $state.raw<typeof StylePickerView | null>(null)
   let pickerOpen = $state(false)
   async function openPicker() {
@@ -165,76 +192,10 @@
       failed = true
     }
   }
-  // the cards' previews, from the host's worker, made when a style is first chosen
-  let previews = $state.raw<StylePreviewService | undefined>()
-  $effect(() => {
-    if (style && stylePicker?.previews && !previews) previews = stylePicker.previews()
-  })
-  $effect(() => () => previews?.dispose())
-
-  // the chosen style's layout, and the layout features of the categories shown
-  let layoutValues = $state.raw<LayoutValues | null>(null)
-  $effect(() => {
-    const chosen = style
-    const engine = stylePicker?.styles
-    layoutValues = null
-    if (!chosen || !engine) return
-    let alive = true
-    engine.resolve(chosen.id, chosen.items).then(
-      (resolved) => {
-        const values = (resolved as { values?: { layout?: LayoutValues } }).values
-        if (alive) layoutValues = values?.layout ?? null
-      },
-      () => undefined,
-    )
-    return () => {
-      alive = false
-    }
-  })
-  let features = $state.raw<Map<string, LayoutFeatures>>(new Map())
-  $effect(() => {
-    const load = library.loadLayoutFeatures
-    if (!layoutValues || !load) return
-    const scope = category ? [category] : categories
-    let alive = true
-    void Promise.all(scope.map((c) => load(c).catch(() => ({})))).then((files) => {
-      if (alive) features = new Map(files.flatMap((rows) => Object.entries(rows)))
-    })
-    return () => {
-      alive = false
-    }
-  })
-  // the cards' pictures chosen for the style (docs/spec/editors.md, Pictures for a style):
-  // the same as the document created from the card gets; once per template and style
-  const fillPictures = $derived.by(() => {
-    const chosen = style
-    const pictures = library.pictures
-    if (!chosen || !pictures || !stylePicker) return undefined
-    const similar = stylePicker.browse(locale.current).catch(() => undefined)
-    const filled = new WeakMap<Template, Promise<Template>>()
-    return (template: Template) => {
-      let pending = filled.get(template)
-      if (!pending) {
-        pending = Promise.all([import('../stylepicker/templatePictures'), similar]).then(
-          ([{ templateInStylePictures }, browse]) =>
-            templateInStylePictures(template, chosen.id, pictures, browse),
-        )
-        filled.set(template, pending)
-      }
-      return pending
-    }
-  })
-
-  /** while browsing in a style, the templates whose layout fits it come first */
-  const shownResults = $derived(
-    style && layoutValues && features.size && !query.trim()
-      ? orderByLayoutFit(results, (meta) => features.get(meta.id), layoutValues)
-      : results,
-  )
 
   // a new result list starts again with its first page of cards
   let shown = $derived.by(() => {
-    void shownResults
+    void results
     return PAGE
   })
 </script>
@@ -316,27 +277,12 @@
             </button>
           {/if}
         </div>
-        {#each filters.filter(({ filter }) => filter.control === 'segmented') as { id, filter, options } (id)}
-          <div class="flex rounded-xl bg-ink-100 p-0.5" role="group" aria-label={t(filter.label)}>
-            {#each options as option (option.value)}
-              <button
-                type="button"
-                onclick={() => (choices[id] = option.value)}
-                aria-pressed={choice(id) === option.value}
-                class="rounded-lg px-3 py-2 text-xs font-semibold {choice(id) === option.value
-                  ? 'bg-surface text-ink-900 shadow-sm'
-                  : 'text-ink-500'}"
-              >
-                {option.raw ? option.label : t(option.label)}
-              </button>
-            {/each}
-          </div>
-        {/each}
       </div>
 
-      <!-- other filters, in the host's order, then the style menu -->
+      <!-- the size, the host's facets in its order, then Style and Looks -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        {#each filters.filter(({ filter }) => filter.control !== 'segmented') as { id, filter, options } (id)}
+        <SizeFilter options={sizeChoices} bind:value={size} />
+        {#each filters as { id, filter, options } (id)}
           {#if filter.control === 'select'}
             <select
               value={choice(id)}
@@ -387,62 +333,65 @@
             </label>
           {/if}
         {/each}
-        {#if library.loadStyleNames}
-          <StyleMenu
-            {index}
-            load={library.loadStyleNames}
-            onPick={(name) => (query = withSearchTerm(query, name))}
-          />
-        {/if}
-      </div>
-
-      {#if stylePicker}
-        <!-- the style the cards are shown in -->
-        <div class="mt-3 flex flex-wrap items-center gap-2" data-style-bar>
-          <span class="text-xs font-semibold text-ink-500">{t('Style')}</span>
+        {#if stylePicker && hasStyles}
           <button
             type="button"
             onclick={openPicker}
             aria-haspopup="dialog"
-            class="flex max-w-full items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold {style
-              ? 'border-brand-400 bg-brand-50 text-brand-700'
+            class="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium {style
+              ? 'border-brand-400 text-brand-700'
               : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
-            data-style-choice
+            data-style-filter
           >
-            {#if style}
-              <img
-                src={stylePicker.pictureUrl(`${style.id}--still`, { thumb: true })}
-                alt=""
-                class="h-4 w-6 shrink-0 rounded-sm object-cover"
-              />
-            {/if}
-            <span class="truncate">{style ? (style.name ?? style.id) : t('As designed')}</span>
+            {t('Style')}
             <svg
               viewBox="0 0 24 24"
-              class="h-3.5 w-3.5 shrink-0"
+              class="h-3.5 w-3.5"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
-              aria-hidden="true"
-              ><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg
+              aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" /></svg
             >
           </button>
-          {#if style}
-            <button
-              type="button"
-              onclick={() => (style = undefined)}
-              class="rounded-xl px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-50 hover:text-ink-800"
-              data-style-reset>{t('As designed')}</button
+        {/if}
+        {#if library.loadLookNames && hasLooks}
+          <LooksFilter
+            choices={lookOptions}
+            failed={lookNamesFailed}
+            bind:selected={looks}
+            onOpen={() => (wantLookNames = true)}
+          />
+        {/if}
+      </div>
+
+      {#if style || looks.length}
+        <!-- the chosen style and looks, each removable -->
+        <div class="mt-2 flex flex-wrap items-center gap-1.5" data-filter-chips>
+          {#snippet chip(label: string, clear: () => void, kind: string)}
+            <span
+              class="flex max-w-full items-center gap-1 rounded-full bg-brand-50 py-1 pr-1 pl-3 text-xs font-medium text-brand-700"
+              data-filter-chip={kind}
             >
-            {#if onBlank}
+              <span class="truncate">{label}</span>
               <button
                 type="button"
-                onclick={() => onBlank?.(style!, category)}
-                class="rounded-xl border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-                data-style-blank>{t('Blank with this style')}</button
+                onclick={clear}
+                aria-label={t('Remove {name}', { name: label })}
+                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full hover:bg-brand-100"
+                >✕</button
               >
-            {/if}
+            </span>
+          {/snippet}
+          {#if style}
+            {@render chip(style.name ?? style.id, () => (style = undefined), 'style')}
           {/if}
+          {#each looks as id (id)}
+            {@render chip(
+              lookNames?.[id] ?? id,
+              () => (looks = looks.filter((x) => x !== id)),
+              'look',
+            )}
+          {/each}
         </div>
       {/if}
 
@@ -474,19 +423,11 @@
       {:else if !searching}
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
-            {#each shownResults.slice(0, shown) as meta (meta.id)}
-              <TemplateCard
-                {meta}
-                {library}
-                {onPreview}
-                badges={view.badges}
-                style={style && previews ? style : undefined}
-                {previews}
-                {fillPictures}
-              />
+            {#each results.slice(0, shown) as meta (meta.id)}
+              <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
             {/each}
           </div>
-          {#if shown < shownResults.length}
+          {#if shown < results.length}
             <!-- grows the grid as the user scrolls: the DOM never holds thousands of cards -->
             <div
               {@attach inView(() => (shown += PAGE), { rootMargin: '800px', repeat: true })}
@@ -509,6 +450,7 @@
       locale={locale.current}
       docKind={docKindFor(category ?? '')}
       current={style}
+      counts={styleCounts}
       onPick={(choice) => {
         style = choice
         pickerOpen = false

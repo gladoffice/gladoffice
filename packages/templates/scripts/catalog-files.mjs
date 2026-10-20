@@ -94,7 +94,7 @@ export function writeCatalog(root, metas, extras, lexicon, names, layout) {
 
 /**
  * What a Home card and its preview read of a template (shell.md, Home › Templates ›
- * Home strip): no tags, styles or descriptions, two palette colours, and names only in
+ * Home strip): no tags, styles, looks or descriptions, two palette colours, and names only in
  * the interface languages whose pool holds it.
  */
 function shelfCard(meta, langs, names) {

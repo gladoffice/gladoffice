@@ -1,23 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // stylepick's engine behind the editors' one adapter (docs/spec/editors.md, Changing design
 // items): the only module that knows the engine's own API. The engine is code only; option
-// values (and the gallery's style values) are static files under the template files'
+// values are static files under the template files'
 // `stylepick/` folder (stylepick.md 5.8.11), fetched here once each. This module is one
 // chunk that knows its own address, so the preview worker imports the very file the page
 // loaded and the second load comes from the HTTP cache.
-import type {
-  DesignEngine,
-  DesignItems,
-  StyleEngine,
-  StyleItems,
-} from '@gladoffice/artboard/style-service'
+import type { DesignEngine, DesignItems } from '@gladoffice/artboard/style-service'
 import {
   applyItems,
-  applyStyle,
-  composeStyle,
   designOf,
   optionPath,
-  stylePath,
   type DesignItem,
   type ItemChoice,
   type ItemOptions,
@@ -34,10 +26,9 @@ export { fetchData, type ReadData }
 
 /**
  * The engine as the design service and the preview worker call it, its data read with
- * `read` (each file once; a failed read is tried again next time). `resolveStyle` and
- * `applyStyle` are the template gallery's whole styles, until its rework.
+ * `read` (each file once; a failed read is tried again next time).
  */
-export function createEngine(read: ReadData): DesignEngine & StyleEngine<ResolvedStyle> {
+export function createEngine(read: ReadData): DesignEngine {
   const files = new Map<string, Promise<unknown>>()
   const get = <T>(path: string): Promise<T> => {
     let pending = files.get(path)
@@ -81,28 +72,6 @@ export function createEngine(read: ReadData): DesignEngine & StyleEngine<Resolve
         ...(previous ? { previousColour: previous } : {}),
         ...(current && Object.keys(current).length ? { current } : {}),
       })
-    },
-    async resolveStyle(id: string, items: StyleItems = {}) {
-      const base = await get<ResolvedStyle>(stylePath(id)).catch(() => {
-        throw new Error(`unknown style ${id}`)
-      })
-      const tuned = (Object.entries(items) as [Item, string | undefined][]).filter(
-        ([item, option]) => option && option !== base.items[item],
-      )
-      if (!tuned.length) return base
-      const options = await Promise.all(
-        tuned.map(async ([item, option]) => {
-          const file = await get<OptionFile>(optionPath(item, option!)).catch(() => {
-            throw new Error(`unknown ${item} option ${option}`)
-          })
-          return [item, file] as const
-        }),
-      )
-      return composeStyle(base, Object.fromEntries(options))
-    },
-    // the gallery's cards are templates: no recorded colour to start from
-    async applyStyle(doc, style, options = {}) {
-      return applyStyle(doc, style, options)
     },
   }
 }

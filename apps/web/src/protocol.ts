@@ -34,8 +34,6 @@ export type ShellToEditor =
       lang: Lang
       template?: string
       blank?: DesignBlank
-      /** a new document (`template` or `blank`) starts in this visual style */
-      style?: { id: string; items?: Partial<Record<string, string>> }
       ai: boolean
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId: string

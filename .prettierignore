@@ -27,6 +27,7 @@ tools/ooxml-validate/schemas/
 packages/templates/templates/
 packages/templates/lexicon/
 packages/templates/styles/
+packages/templates/looks/
 packages/templates/assets/
 packages/templates/src/index.json
 packages/templates/src/catalog/

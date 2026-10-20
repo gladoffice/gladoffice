@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import { createText } from '../utils/factory'
 import type { PreviewEngine } from './previews'
-import { STYLE_ITEMS, type ArtboardDocument, type StyleItem } from '../types'
+import type { ArtboardDocument } from '../types'
 import { categoryId, filterCards, isFiltering } from './filter'
 import { layoutFit, orderByLayoutFit, type LayoutFeatures } from './layoutFit'
 import {
@@ -16,7 +16,7 @@ import {
   type PreviewRequest,
 } from './previews'
 import { buildStyleSearch } from './search'
-import { FAVOURITES_KEY, MINE_KEY, RECENT_KEY, RECENT_LIMIT, StyleLists } from './storage.svelte'
+import { FAVOURITES_KEY, RECENT_KEY, RECENT_LIMIT, StyleLists } from './storage.svelte'
 import { testBrowse, testCards, testSearchDocs } from './test-picker'
 import { gridLayout, visibleRows } from './virtual'
 
@@ -78,10 +78,6 @@ function memoryStorage(fail = false) {
       if (fail) throw new Error('blocked')
       data.set(key, value)
     },
-    removeItem(key: string) {
-      if (fail) throw new Error('blocked')
-      data.delete(key)
-    },
   }
 }
 
@@ -93,60 +89,28 @@ describe('viewer lists', () => {
     expect(lists.isFavourite('woodcut')).toBe(true)
     lists.used('memphis')
     expect(lists.recent).toEqual(['memphis'])
-    expect(lists.toggleFavourite('memphis', { colour: 'colour-b' })).toBe(true)
-    expect(lists.favourites.map((f) => f.id)).toEqual(['memphis', 'woodcut'])
+    expect(lists.toggleFavourite('memphis')).toBe(true)
+    expect(lists.favourites).toEqual(['memphis', 'woodcut'])
     // and one that holds garbage
     const store = memoryStorage()
     store.data.set(FAVOURITES_KEY, '{not json')
-    store.data.set(RECENT_KEY, JSON.stringify(['a', 3, null, 'b']))
-    store.data.set(MINE_KEY, JSON.stringify([{ key: 'k' }, 'x']))
+    store.data.set(RECENT_KEY, JSON.stringify(['a', 3, null, 'b', 'a']))
     const read = new StyleLists(store)
     expect(read.favourites).toEqual([])
     expect(read.recent).toEqual(['a', 'b'])
-    store.data.set(FAVOURITES_KEY, JSON.stringify(['a', 3, { id: 'b', items: 'x' }, { id: 'c' }]))
-    expect(new StyleLists(store).favourites.map((f) => f.id)).toEqual(['a', 'c'])
+    store.data.set(FAVOURITES_KEY, JSON.stringify(['a', 3, { id: 'b' }, 'c']))
+    expect(new StyleLists(store).favourites).toEqual(['a', 'c'])
   })
 
-  it('tuned favourites keep their items and old my styles move into favourites', () => {
+  it('favourites are style ids, newest first, and a second star removes one', () => {
     const store = memoryStorage()
-    // a plain favourite as the star writes it, and two old "my styles"
-    store.data.set(FAVOURITES_KEY, JSON.stringify(['woodcut']))
-    store.data.set(
-      MINE_KEY,
-      JSON.stringify([
-        { key: 'mine-1', name: 'My Memphis', id: 'memphis', items: { fonts: 'fonts-c' } },
-        { key: 'mine-2', name: 'My Woodcut', id: 'woodcut', items: {} },
-      ]),
-    )
     const lists = new StyleLists(store)
-    expect(lists.favourites).toEqual([
-      { key: 'woodcut', id: 'woodcut' },
-      {
-        key: 'memphis|fonts=fonts-c',
-        id: 'memphis',
-        items: { fonts: 'fonts-c' },
-        name: 'My Memphis',
-      },
-    ])
-    // the old key is gone, the favourites written back
-    expect(store.data.has(MINE_KEY)).toBe(false)
-    expect(new StyleLists(store).favourites).toEqual(lists.favourites)
-    // a tuned favourite is not the style's star, and the same items are kept once
-    expect(lists.isFavourite('memphis')).toBe(false)
-    expect(lists.isFavourite('memphis', { fonts: 'fonts-c' })).toBe(true)
-    expect(lists.toggleFavourite('swiss-grid', { colour: 'colour-b', fonts: 'fonts-b' })).toBe(true)
-    expect(lists.isFavourite('swiss-grid', { fonts: 'fonts-b', colour: 'colour-b' })).toBe(true)
-    expect(lists.toggleFavourite('swiss-grid', { fonts: 'fonts-b', colour: 'colour-b' })).toBe(
-      false,
-    )
-    // no items is the plain star
-    expect(lists.toggleFavourite('memphis', {})).toBe(true)
-    expect(lists.isFavourite('memphis')).toBe(true)
-    lists.removeFavourite('memphis|fonts=fonts-c')
-    const next = new StyleLists(store)
-    expect(next.favourites.map((f) => f.key)).toEqual(['memphis', 'woodcut'])
-    // stored as before for plain stars
-    expect(JSON.parse(store.data.get(FAVOURITES_KEY)!)).toEqual(['memphis', 'woodcut'])
+    expect(lists.toggleFavourite('woodcut')).toBe(true)
+    expect(lists.toggleFavourite('memphis')).toBe(true)
+    expect(lists.favourites).toEqual(['memphis', 'woodcut'])
+    expect(lists.toggleFavourite('woodcut')).toBe(false)
+    expect(new StyleLists(store).favourites).toEqual(['memphis'])
+    expect(JSON.parse(store.data.get(FAVOURITES_KEY)!)).toEqual(['memphis'])
   })
 
   it('recently used keeps the last 24, newest first, without repeats', () => {
@@ -255,32 +219,20 @@ function channel(): { page: PreviewPort; worker: PreviewPort; sent: PreviewReque
   return { page: port('page', 'worker'), worker: port('worker', 'page'), sent }
 }
 
-/** an engine that writes the style id (or the chosen items) into every text, and counts its calls */
-function countingEngine(calls: { resolve: number; apply: number; load: number; items?: unknown[] }) {
+/** an engine that writes the chosen options into every text, and counts its calls */
+function countingEngine(calls: { apply: number; load: number; items?: unknown[] }) {
   return async (): Promise<PreviewEngine> => {
     calls.load++
     return {
       applyItems(doc, items, options) {
+        calls.apply++
         calls.items?.push({ items, options })
+        const chosen = Object.values(items)
+        if (chosen.includes('broken')) throw new Error('Unknown option "broken"')
         const out = structuredClone(doc)
         for (const i of options?.pages ?? [])
           for (const el of out.pages[i]?.elements ?? [])
-            if (el.type === 'text') el.text = Object.values(items).join('+')
-        return { doc: out, refit: [], reicon: [] }
-      },
-      resolveStyle(id, items) {
-        calls.resolve++
-        if (id === 'broken') throw new Error('Unknown style "broken"')
-        const all = Object.fromEntries(STYLE_ITEMS.map((k) => [k, id])) as Record<StyleItem, string>
-        return { id, version: 1, items: { ...all, ...items } }
-      },
-      applyStyle(doc, style, options) {
-        calls.apply++
-        const out = structuredClone(doc)
-        for (const i of options?.pages ?? []) {
-          for (const el of out.pages[i]?.elements ?? [])
-            if (el.type === 'text') el.text = `${style.id}/${style.items.fonts}`
-        }
+            if (el.type === 'text') el.text = chosen.join('+')
         return { doc: out, refit: [], reicon: [] }
       },
     }
@@ -297,34 +249,38 @@ function threePages(): ArtboardDocument {
 }
 
 describe('preview worker', () => {
+  const look = (fonts: string, colour?: string) => ({
+    design: { ...(colour ? { colour } : {}), fonts },
+  })
+
   it('the preview worker answers each request with the asked pages in order', async () => {
     const { page, worker } = channel()
-    const calls = { resolve: 0, apply: 0, load: 0 }
+    const calls = { apply: 0, load: 0 }
     serveStylePreviews(worker, countingEngine(calls))
     const previews = createStylePreviews(page)
     const doc = threePages()
     const [a, b, c] = await Promise.all([
-      previews.apply(doc, { id: 'memphis' }, [1]),
-      previews.apply(doc, { id: 'woodcut', items: { fonts: 'serif' } }, [0, 2]),
-      previews.apply(doc, { id: 'memphis' }, [1]),
+      previews.apply(doc, look('memphis'), [1]),
+      previews.apply(doc, look('serif', 'woodcut'), [0, 2]),
+      previews.apply(doc, look('memphis'), [1]),
     ])
     expect(a.map((p) => p.id)).toEqual(['p1'])
-    expect(a[0]!.elements[0]).toMatchObject({ text: 'memphis/memphis' })
+    expect(a[0]!.elements[0]).toMatchObject({ text: 'memphis' })
     expect(b.map((p) => p.id)).toEqual(['p0', 'p2'])
-    expect(b[1]!.elements[0]).toMatchObject({ text: 'woodcut/serif' })
+    expect(b[1]!.elements[0]).toMatchObject({ text: 'woodcut+serif' })
     // the same request is asked once and answered from the cache
     expect(c).toBe(a)
-    expect(calls).toEqual({ load: 1, resolve: 2, apply: 2 })
+    expect(calls).toEqual({ load: 1, apply: 2 })
     // the input is never changed
     expect(doc.pages[1]!.elements[0]).toMatchObject({ text: 'page 1' })
-    // an unknown style fails its own request only
-    await expect(previews.apply(doc, { id: 'broken' }, [0])).rejects.toThrow('broken')
-    await expect(previews.apply(doc, { id: 'memphis' }, [0])).resolves.toHaveLength(1)
+    // an unknown option fails its own request only
+    await expect(previews.apply(doc, look('broken'), [0])).rejects.toThrow('broken')
+    await expect(previews.apply(doc, look('memphis'), [0])).resolves.toHaveLength(1)
   })
 
   it('a design look previews one item through applyItems', async () => {
     const { page, worker } = channel()
-    const calls = { resolve: 0, apply: 0, load: 0, items: [] as unknown[] }
+    const calls = { apply: 0, load: 0, items: [] as unknown[] }
     serveStylePreviews(worker, countingEngine(calls))
     const previews = createStylePreviews(page)
     const doc = threePages()
@@ -334,29 +290,28 @@ describe('preview worker', () => {
     ])
     expect(fonts[0]!.elements[0]).toMatchObject({ text: 'sora-figtree' })
     expect(photos[0]!.elements[0]).toMatchObject({ text: 'warm' })
-    // a photo treatment is previewed with photo colour; no whole style is resolved
+    // a photo treatment is previewed with photo colour
     expect(calls.items).toEqual([
       { items: { fonts: 'sora-figtree' }, options: { pages: [1] } },
       { items: { photos: 'warm' }, options: { pages: [0], photoColour: true } },
     ])
-    expect(calls.resolve).toBe(0)
     // the same items for the same pages come from the cache
     expect(await previews.apply(doc, { design: { fonts: 'sora-figtree' } }, [1])).toBe(fonts)
   })
 
   it('a cancelled preview request is never applied', async () => {
     const { page, worker, sent } = channel()
-    const calls = { resolve: 0, apply: 0, load: 0 }
+    const calls = { apply: 0, load: 0 }
     serveStylePreviews(worker, countingEngine(calls))
     const previews = createStylePreviews(page)
     const doc = threePages()
     const gone = new AbortController()
-    const first = previews.apply(doc, { id: 'woodcut' }, [0], gone.signal)
+    const first = previews.apply(doc, look('woodcut'), [0], gone.signal)
     // a second card waits for the same answer and stays
-    const kept = previews.apply(doc, { id: 'memphis' }, [0])
+    const kept = previews.apply(doc, look('memphis'), [0])
     const shared = new AbortController()
-    const sharedA = previews.apply(doc, { id: 'risograph' }, [0], shared.signal)
-    const sharedB = previews.apply(doc, { id: 'risograph' }, [0])
+    const sharedA = previews.apply(doc, look('risograph'), [0], shared.signal)
+    const sharedB = previews.apply(doc, look('risograph'), [0])
     gone.abort()
     shared.abort()
     await expect(first).rejects.toThrow(/cancelled/)
@@ -364,28 +319,28 @@ describe('preview worker', () => {
     await expect(kept).resolves.toHaveLength(1)
     await expect(sharedB).resolves.toHaveLength(1)
     expect(sent.filter((m) => m.type === 'cancel')).toHaveLength(1)
-    // woodcut was never styled; memphis and risograph were
+    // woodcut was never applied; memphis and risograph were
     expect(calls.apply).toBe(2)
     // an aborted signal never asks
     const done = new AbortController()
     done.abort()
-    await expect(previews.apply(doc, { id: 'swiss' }, [0], done.signal)).rejects.toThrow()
+    await expect(previews.apply(doc, look('swiss'), [0], done.signal)).rejects.toThrow()
   })
 
   it('a document is sent to the worker once', async () => {
     const { page, worker, sent } = channel()
-    serveStylePreviews(worker, countingEngine({ resolve: 0, apply: 0, load: 0 }))
+    serveStylePreviews(worker, countingEngine({ apply: 0, load: 0 }))
     const previews = createStylePreviews(page)
     const doc = threePages()
-    await previews.apply(doc, { id: 'a' }, [0])
-    await previews.apply(doc, { id: 'b' }, [1])
-    await previews.apply(doc, { id: 'c' }, [2])
+    await previews.apply(doc, look('a'), [0])
+    await previews.apply(doc, look('b'), [1])
+    await previews.apply(doc, look('c'), [2])
     expect(sent.filter((m) => m.type === 'doc')).toHaveLength(1)
     // the worker keeps the last PREVIEW_DOCS documents; older ones are dropped and sent again
     const others = Array.from({ length: PREVIEW_DOCS }, threePages)
-    for (const other of others) await previews.apply(other, { id: 'a' }, [0])
+    for (const other of others) await previews.apply(other, look('a'), [0])
     expect(sent.filter((m) => m.type === 'drop')).toHaveLength(1)
-    await previews.apply(doc, { id: 'd' }, [0])
+    await previews.apply(doc, look('d'), [0])
     expect(sent.filter((m) => m.type === 'doc')).toHaveLength(PREVIEW_DOCS + 2)
     previews.dispose()
   })

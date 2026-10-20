@@ -7,7 +7,7 @@ directory as one JSON object: `{ "<template id>": ["tag", "tag", …], … }` �
 `input.json`, nothing else. Do not modify or create any other file. Do not run network commands.
 
 Evidence per template: `category`, `name`, `description`, current `tags`, `styles` (art-style ids with
-their English names), `palette` (hex colours), `text` (an excerpt of the words on the design, any
+their English names), `looks` (layout and visual-trait ids with their English names), `palette` (hex colours), `text` (an excerpt of the words on the design, any
 language), and `pictures` (the artwork it ships: kind, description and the art direction it was
 generated from: subject, medium, mood). Read the evidence carefully; the pictures and the on-canvas
 text tell you what the template really shows and is for.
@@ -129,7 +129,8 @@ Input (abbreviated):
     "large numeral",
     "four colours"
   ],
-  "styles": ["gouache-flat (Flat gouache)", "typographic (Typographic)"],
+  "styles": ["gouache-flat (Flat gouache)"],
+  "looks": ["typographic (Typographic)"],
   "text": "Trail Parcel | 09:41 | جهّز أغراضك للخطة الفعلية | … | ثلاثة أمور مفيدة للتحقّق | …",
   "pictures": [
     {
@@ -168,11 +169,8 @@ Input (abbreviated):
     "curtain",
     "square card"
   ],
-  "styles": [
-    "woodcut (Linocut and woodcut)",
-    "typographic (Typographic)",
-    "editorial-layout (Editorial layout)"
-  ],
+  "styles": ["woodcut (Linocut and woodcut)"],
+  "looks": ["typographic (Typographic)", "editorial-layout (Editorial layout)"],
   "text": "ON CHARACTER | Style is a way to say who you are without having to speak. | Style | Rachel Zoe | THE STYLED ALMANAC · ISSUE No. 04",
   "pictures": [
     {
@@ -200,9 +198,9 @@ Input (abbreviated):
   "tags": ["card", "barro", "workshop", "imprint"],
   "styles": [
     "photo-editorial (Natural-light editorial photo)",
-    "photo-aerial (Top-down and aerial photo)",
-    "still-life (Still life)"
+    "photo-aerial (Top-down and aerial photo)"
   ],
+  "looks": ["still-life (Still life)"],
   "palette": ["#DDE2D8", "#305B59", "#A96549"],
   "text": "Barro y Brote | Cerámica a mano, sin prisa. Deja que la imperfección te guíe. | Sábado 12 de septiembre · 11 h | Estudio Terracota, Oaxaca También por Zoom | 14 plazas · $680 MXN Barro incluido | Imparte Lucía Mendoza, alfarera | Reserva tu lugar",
   "pictures": [

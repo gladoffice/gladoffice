@@ -30,10 +30,10 @@ export interface TemplateLibrary {
   /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: (category: string) => Promise<SearchResources>
   /**
-   * style id → its name in `lang` (English where it has none), for the gallery's style
-   * menu; the menu is hidden without it
+   * look id → its name in `lang` (English where it has none), for the gallery's Looks
+   * filter; the filter is hidden without it
    */
-  loadStyleNames?: (lang: string) => Promise<Record<string, string>>
+  loadLookNames?: (lang: string) => Promise<Record<string, string>>
   /**
    * template id → name in `lang` for one category, for languages whose names are not
    * in the metadata's `i18n`; cards show them once loaded
@@ -47,8 +47,8 @@ export interface TemplateLibrary {
    */
   loadLexicon?: (lang: string) => Promise<Record<string, string[]>>
   /**
-   * template id → layout features for one category, for ordering the gallery by a
-   * style's layout (docs/spec/editors.md, Style picker)
+   * template id → layout features for one category, for ranking templates by a style's
+   * layout (template-semantics.md, Layout features)
    */
   loadLayoutFeatures?: (category: string) => Promise<Record<string, LayoutFeatures>>
   /**

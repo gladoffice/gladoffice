@@ -10,6 +10,7 @@ import {
   lazyTemplateSearch,
 } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
+import { readStyleNames } from '../scripts/style-names.mjs'
 
 const index = TEST_INDEX
 const engine = buildTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
@@ -203,34 +204,46 @@ describe('the search index (real catalog)', () => {
   )
 })
 
-describe('styles (real catalog)', () => {
-  const names = (lang: string): Record<string, string> =>
-    JSON.parse(readFileSync(new URL(`./search/styles.${lang}.json`, import.meta.url), 'utf8'))
+describe('styles and looks (real catalog)', () => {
+  const lookNames = (lang: string): Record<string, string> =>
+    JSON.parse(readFileSync(new URL(`./search/looks.${lang}.json`, import.meta.url), 'utf8'))
   const langs = readdirSync(new URL('./search/', import.meta.url))
-    .map((file) => file.match(/^styles\.(.+)\.json$/)?.[1])
+    .map((file) => file.match(/^looks\.(.+)\.json$/)?.[1])
     .filter((lang): lang is string => !!lang)
-  // the styles the style menu offers most, by their number of templates
+  const styleNames = readStyleNames() as Record<string, Record<string, string[]>>
+  // the styles and looks templates have most, by their number of templates
   const counts = new Map<string, number>()
-  for (const m of index) for (const id of m.styles ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+  for (const m of index)
+    for (const id of [...(m.styles ?? []), ...(m.looks ?? [])])
+      counts.set(id, (counts.get(id) ?? 0) + 1)
   const common = [...counts]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([id]) => id)
+  const looks = new Set(index.flatMap((m) => m.looks ?? []))
+  const nameOf = (lang: string, id: string) =>
+    looks.has(id) ? lookNames(lang)[id] : styleNames[lang]?.[id]?.[0]
 
-  it('the style menu has names in every language the search lexicon covers', () => {
+  it('the Looks filter has names in every language the search lexicon covers', () => {
     expect(langs).toEqual(expect.arrayContaining(['en', 'zh', 'zh-TW']))
     for (const lang of langs)
-      for (const id of common) expect(names(lang)[id], `${lang} ${id}`).toBeTruthy()
+      for (const id of common.filter((id) => looks.has(id)))
+        expect(lookNames(lang)[id], `${lang} ${id}`).toBeTruthy()
   })
 
-  it("a style's name in any language finds templates in that style", { timeout: 60_000 }, () => {
-    for (const lang of langs)
-      for (const id of common) {
-        const q = names(lang)[id]!
-        expect(
-          top(q).some((m) => m.styles?.includes(id)),
-          `${lang}: ${q} → ${id}`,
-        ).toBe(true)
-      }
-  })
+  it(
+    "a look's or a style's name in any language finds templates with it",
+    { timeout: 60_000 },
+    () => {
+      for (const lang of langs)
+        for (const id of common) {
+          const q = nameOf(lang, id)!
+          expect(q, `${lang} ${id}`).toBeTruthy()
+          expect(
+            top(q).some((m) => m.looks?.includes(id) || m.styles?.includes(id)),
+            `${lang}: ${q} → ${id}`,
+          ).toBe(true)
+        }
+    },
+  )
 })

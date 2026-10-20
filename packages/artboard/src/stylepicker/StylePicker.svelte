@@ -16,11 +16,9 @@
   import { categoryId, filterCards, isFiltering, type StyleFilter } from './filter'
   import { roundPicture } from './pictures'
   import { buildStyleSearch } from './search'
-  import { favouriteKey, StyleLists } from './storage.svelte'
+  import { StyleLists } from './storage.svelte'
   import StyleCardView from './StyleCardView.svelte'
   import StyleLightbox from './StyleLightbox.svelte'
-  import type { StyleItems } from '../restyle/service'
-  import type { StyleItem } from '../types'
   import {
     type StyleAxis,
     type StyleBrowse,
@@ -32,10 +30,10 @@
   import { gridLayout, visibleRows } from './virtual'
 
   /**
-   * The style picker (docs/spec/editors.md, Style picker): As designed, recommendations,
-   * search, More like this, the category tree and facets, Not sure?, favourites (tuned
-   * ones included) and recently used. Loaded on demand; the host decides what a choice
-   * does: `onPick(undefined)` is As designed.
+   * The style picker (docs/spec/editors.md, Style picker), the template gallery's Style
+   * filter: Any style, recommendations, search, More like this, the category tree and
+   * facets, Not sure?, favourites and recently used, over the styles `counts` names.
+   * Loaded on demand; `onPick(undefined)` is Any style.
    */
   let {
     service,
@@ -43,6 +41,7 @@
     docKind,
     current,
     lists = new StyleLists(),
+    counts,
     onPick,
     onClose,
   }: {
@@ -50,10 +49,15 @@
     locale: string
     /** the document kind recommendations are for */
     docKind: string
-    /** the document's style, marked and used for recommendations */
+    /** the chosen style, marked and used for recommendations */
     current?: StyleChoice
     lists?: StyleLists
-    /** a style, or undefined: As designed */
+    /**
+     * style id → its number of templates: only those styles are listed, each with its
+     * count, All styles by count
+     */
+    counts: Map<string, number>
+    /** a style, or undefined: Any style */
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
   } = $props()
@@ -66,20 +70,18 @@
     { id: 'recent', label: 'Recently used' },
   ]
 
-  /** one card of a list: a catalogue style, or a tuned favourite */
+  /** one card of a list */
   interface Entry {
     key: string
     card: StyleCard
     choice: StyleChoice
     label: string
-    /** a tuned favourite's options, named */
-    tuned?: string
   }
 
   const headingId = $props.id()
   let browse = $state.raw<StyleBrowse | null>(null)
   let loadFailed = $state(false)
-  let tab = $state<Tab>('recommended')
+  let tab = $state<Tab>('all')
   let query = $state('')
   let filter = $state<StyleFilter>({})
   let expanded = $state<string | null>(null)
@@ -105,7 +107,13 @@
     }
   })
 
-  const cards = $derived(browse?.listStyles() ?? [])
+  // the styles with templates, most templates first
+  const count = (id: string) => counts.get(id) ?? 0
+  const cards = $derived(
+    (browse?.listStyles() ?? [])
+      .filter((c) => count(c.id) > 0)
+      .sort((a, b) => count(b.id) - count(a.id)),
+  )
   const byId = $derived(new Map(cards.map((c) => [c.id, c])))
   const tree = $derived(browse?.categoryTree() ?? [])
   const defs = $derived(browse?.facetDefs())
@@ -129,12 +137,6 @@
       )
     })
   })
-
-  /** a tuned favourite's options by name, for its badge */
-  const tunedNames = (items: StyleItems) =>
-    Object.entries(items)
-      .map(([item, option]) => browse?.optionName(item as StyleItem, option!) ?? option)
-      .join(', ')
 
   const entryOf = (card: StyleCard): Entry => ({
     key: card.id,
@@ -173,25 +175,7 @@
     if (mode === 'filtered') return filterCards(cards, filter).map(entryOf)
     if (tab === 'recommended') return entriesOf(browse.recommend({ docKind, current, n: 18 }))
     if (tab === 'recent') return entriesOf(lists.recent)
-    if (tab === 'favourites')
-      return lists.favourites.flatMap((favourite) => {
-        const card = byId.get(favourite.id)
-        if (!card) return []
-        const label = favourite.name ?? card.name
-        return [
-          {
-            key: favourite.key,
-            card,
-            choice: {
-              id: card.id,
-              name: label,
-              ...(favourite.items ? { items: favourite.items } : {}),
-            },
-            label,
-            ...(favourite.items ? { tuned: tunedNames(favourite.items) } : {}),
-          },
-        ]
-      })
+    if (tab === 'favourites') return entriesOf(lists.favourites)
     return cards.map(entryOf)
   })
 
@@ -231,15 +215,11 @@
     onPick(choice)
   }
 
-  /** As designed: on an unstyled document it only closes the picker (the host's no-op) */
-  const pickDesigned = () => onPick(undefined)
+  /** Any style: no style filter */
+  const pickAny = () => onPick(undefined)
 
-  /** whether a card is the document's style (a tuned favourite: with the same items) */
-  const isCurrent = (entry: Entry) =>
-    !!current &&
-    (entry.tuned
-      ? favouriteKey(current.id, current.items) === entry.key
-      : current.id === entry.card.id)
+  /** whether a card is the chosen style */
+  const isCurrent = (entry: Entry) => current?.id === entry.card.id
 
   function setTab(next: Tab) {
     tab = next
@@ -536,17 +516,17 @@
             class="flex min-h-11 items-center gap-1 overflow-x-auto px-4 pt-2 pb-1 artboard-scroll"
           >
             {#if mode !== 'similar' && mode !== 'session'}
-              <!-- As designed: no style -->
+              <!-- Any style: no style filter -->
               <button
                 type="button"
                 class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap {!current
                   ? 'border-brand-500 bg-brand-50 text-brand-700'
                   : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
                 aria-pressed={!current}
-                onclick={pickDesigned}
-                data-as-designed
+                onclick={pickAny}
+                data-any-style
               >
-                <Icon icon={RotateCcw} size={13} />{t('As designed')}
+                <Icon icon={RotateCcw} size={13} />{t('Any style')}
               </button>
               <span class="mx-1 h-5 w-px shrink-0 bg-ink-200" aria-hidden="true"></span>
             {/if}
@@ -665,12 +645,11 @@
                           choice={entry.choice}
                           label={entry.label}
                           url={thumb}
-                          favourite={lists.isFavourite(entry.card.id, entry.choice.items)}
+                          favourite={lists.isFavourite(entry.card.id)}
                           current={isCurrent(entry)}
-                          tuned={entry.tuned}
+                          count={count(entry.card.id)}
                           onPick={pick}
-                          onFavourite={() =>
-                            lists.toggleFavourite(entry.card.id, entry.choice.items)}
+                          onFavourite={() => lists.toggleFavourite(entry.card.id)}
                           onZoom={(index) => (zoom = { entry, index })}
                           onSimilar={(card) => {
                             similarTo = card

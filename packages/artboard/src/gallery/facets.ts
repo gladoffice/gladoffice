@@ -29,7 +29,7 @@ export interface CardBadge {
 }
 
 export interface FacetFilter {
-  control: 'segmented' | 'select' | 'swatches' | 'toggle'
+  control: 'select' | 'swatches' | 'toggle'
   /** English accessible label of the control */
   label: string
   /** the choice that applies no filter */
@@ -55,9 +55,10 @@ export interface TemplateView {
 }
 
 // No language filter (templates show in the reader's language, which ranks first
-// through the language facet's default) and no photo filter, as in the Slides panel.
+// through the language facet's default) and no photo filter, as in the Slides panel. The
+// gallery's size, Style and Looks filters are its own (sizes.ts, looks.ts).
 export const DEFAULT_TEMPLATE_VIEW: TemplateView = {
-  filters: ['orientation', 'color', 'author'],
+  filters: ['color', 'author'],
   badges: ['author', 'pages'],
 }
 
@@ -106,21 +107,6 @@ export const COLOR_FAMILIES: {
 ]
 
 export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
-  orientation: {
-    id: 'orientation',
-    filter: {
-      label: 'Orientation',
-      control: 'segmented',
-      any: 'all',
-      options: () => [
-        { value: 'all', label: 'All' },
-        { value: 'portrait', label: 'Portrait' },
-        { value: 'landscape', label: 'Landscape' },
-        { value: 'square', label: 'Square' },
-      ],
-      matches: (meta, value) => orientationOf(meta) === value,
-    },
-  },
   language: {
     id: 'language',
     filter: {

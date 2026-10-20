@@ -1,0 +1,4133 @@
+{
+  "abstract": {
+    "ar": [
+      "تجريدي",
+      "تجريد",
+      "فن تجريدي"
+    ],
+    "bn": [
+      "বিমূর্ত",
+      "বিমূর্ত শিল্প",
+      "abstract"
+    ],
+    "cs": [
+      "Abstrakce",
+      "abstraktní umění"
+    ],
+    "de": [
+      "Abstrakt",
+      "abstraktion",
+      "abstrakte kunst"
+    ],
+    "el": [
+      "Αφαίρεση",
+      "αφηρημένη τέχνη",
+      "αφηρημένο"
+    ],
+    "en": "Abstract",
+    "es": [
+      "Abstracto",
+      "abstracción"
+    ],
+    "fa": [
+      "انتزاعی",
+      "آبستره"
+    ],
+    "fr": [
+      "Abstrait",
+      "abstraction",
+      "art abstrait"
+    ],
+    "he": [
+      "מופשט",
+      "אבסטרקט",
+      "אמנות מופשטת"
+    ],
+    "hi": [
+      "अमूर्त",
+      "अमूर्त कला",
+      "एब्स्ट्रैक्ट"
+    ],
+    "id": [
+      "Abstrak",
+      "abstraksi"
+    ],
+    "it": [
+      "Astratto",
+      "astrattismo"
+    ],
+    "ja": [
+      "抽象",
+      "アブストラクト",
+      "抽象画"
+    ],
+    "ko": [
+      "추상",
+      "추상화",
+      "추상 미술"
+    ],
+    "ms": [
+      "Abstrak",
+      "seni abstrak"
+    ],
+    "nl": [
+      "Abstract",
+      "abstracte kunst"
+    ],
+    "pl": [
+      "Abstrakcja",
+      "abstrakcyjny"
+    ],
+    "pt": [
+      "Abstrato",
+      "abstração",
+      "arte abstrata"
+    ],
+    "ru": [
+      "Абстракция",
+      "абстрактный стиль"
+    ],
+    "sv": [
+      "Abstrakt",
+      "abstrakt konst",
+      "abstraktion"
+    ],
+    "th": [
+      "นามธรรม",
+      "แอบสแตรกต์",
+      "abstract"
+    ],
+    "tr": [
+      "Soyut",
+      "abstrakt"
+    ],
+    "uk": [
+      "Абстракція",
+      "абстрактний стиль",
+      "абстракціонізм"
+    ],
+    "vi": [
+      "Trừu tượng",
+      "nghệ thuật trừu tượng"
+    ],
+    "zh": "抽象"
+  },
+  "architectural-illustration": {
+    "ar": [
+      "رسم توضيحي معماري",
+      "رسوم معمارية"
+    ],
+    "bn": [
+      "স্থাপত্য চিত্রণ",
+      "স্থাপত্যচিত্র",
+      "architectural illustration"
+    ],
+    "cs": [
+      "Architektonická ilustrace",
+      "kresba architektury"
+    ],
+    "de": [
+      "Architekturillustration",
+      "architekturzeichnung",
+      "architekturdarstellung"
+    ],
+    "el": [
+      "Αρχιτεκτονική εικονογράφηση",
+      "αρχιτεκτονική απεικόνιση"
+    ],
+    "en": "Architectural illustration",
+    "es": [
+      "Ilustración arquitectónica",
+      "dibujo arquitectónico"
+    ],
+    "fa": [
+      "تصویرسازی معماری"
+    ],
+    "fr": [
+      "Illustration architecturale",
+      "dessin d’architecture",
+      "perspective architecturale"
+    ],
+    "he": [
+      "איור אדריכלי",
+      "איור ארכיטקטוני"
+    ],
+    "hi": [
+      "वास्तु चित्रण",
+      "वास्तुकला चित्रण",
+      "आर्किटेक्चरल इलस्ट्रेशन"
+    ],
+    "id": [
+      "Ilustrasi arsitektur",
+      "gambar arsitektur"
+    ],
+    "it": [
+      "Illustrazione architettonica",
+      "disegno architettonico"
+    ],
+    "ja": [
+      "建築イラスト",
+      "建築イラストレーション",
+      "建築パース"
+    ],
+    "ko": [
+      "건축 일러스트",
+      "건축 일러스트레이션"
+    ],
+    "ms": [
+      "Ilustrasi seni bina",
+      "ilustrasi bangunan"
+    ],
+    "nl": [
+      "Architectuurillustratie",
+      "architectuurtekening"
+    ],
+    "pl": [
+      "Ilustracja architektoniczna",
+      "rysunek architektoniczny"
+    ],
+    "pt": [
+      "Ilustração arquitetônica",
+      "ilustração arquitetónica",
+      "desenho de arquitetura"
+    ],
+    "ru": [
+      "Архитектурная иллюстрация",
+      "архитектурная графика"
+    ],
+    "sv": [
+      "Arkitekturillustration",
+      "arkitekturskiss"
+    ],
+    "th": [
+      "ภาพประกอบสถาปัตยกรรม",
+      "ภาพวาดสถาปัตย์",
+      "architectural illustration"
+    ],
+    "tr": [
+      "Mimari illüstrasyon",
+      "mimari çizim"
+    ],
+    "uk": [
+      "Архітектурна ілюстрація",
+      "архітектурна графіка"
+    ],
+    "vi": [
+      "Minh họa kiến trúc",
+      "tranh kiến trúc"
+    ],
+    "zh": "建筑插画"
+  },
+  "asymmetric": {
+    "ar": [
+      "تكوين غير متماثل",
+      "عدم التماثل",
+      "تكوين لاتناظري"
+    ],
+    "bn": [
+      "অসমমিত বিন্যাস",
+      "অসমমিতি",
+      "অ্যাসিমেট্রিক",
+      "asymmetric"
+    ],
+    "cs": [
+      "Asymetrická kompozice",
+      "asymetrie"
+    ],
+    "de": [
+      "Asymmetrisch",
+      "asymmetrie",
+      "asymmetrisches layout"
+    ],
+    "el": [
+      "Ασύμμετρη σύνθεση",
+      "ασυμμετρία",
+      "ασύμμετρη διάταξη"
+    ],
+    "en": "Asymmetric",
+    "es": [
+      "Composición asimétrica",
+      "asimetría",
+      "diseño asimétrico"
+    ],
+    "fa": [
+      "نامتقارن",
+      "چیدمان نامتقارن"
+    ],
+    "fr": [
+      "Composition asymétrique",
+      "asymétrie",
+      "mise en page asymétrique"
+    ],
+    "he": [
+      "קומפוזיציה א-סימטרית",
+      "א-סימטרי",
+      "אסימטרי"
+    ],
+    "hi": [
+      "असममित",
+      "असममित संयोजन",
+      "एसिमेट्रिक"
+    ],
+    "id": [
+      "Asimetris",
+      "asimetrik",
+      "asimetri"
+    ],
+    "it": [
+      "Asimmetrico",
+      "asimmetria"
+    ],
+    "ja": [
+      "アシンメトリー",
+      "左右非対称",
+      "非対称レイアウト"
+    ],
+    "ko": [
+      "비대칭 구도",
+      "비대칭 레이아웃"
+    ],
+    "ms": [
+      "Tidak simetri",
+      "asimetri",
+      "asimetrik"
+    ],
+    "nl": [
+      "Asymmetrisch",
+      "asymmetrie",
+      "asymmetrische compositie"
+    ],
+    "pl": [
+      "Kompozycja asymetryczna",
+      "asymetria",
+      "układ asymetryczny"
+    ],
+    "pt": [
+      "Composição assimétrica",
+      "assimetria",
+      "layout assimétrico"
+    ],
+    "ru": [
+      "Асимметричная композиция",
+      "асимметрия",
+      "асимметричная вёрстка"
+    ],
+    "sv": [
+      "Asymmetrisk layout",
+      "asymmetri",
+      "asymmetrisk"
+    ],
+    "th": [
+      "อสมมาตร",
+      "ไม่สมมาตร",
+      "asymmetric"
+    ],
+    "tr": [
+      "Asimetrik",
+      "asimetri"
+    ],
+    "uk": [
+      "Асиметрична композиція",
+      "асиметрія",
+      "асиметричний макет"
+    ],
+    "vi": [
+      "Bất đối xứng",
+      "bố cục lệch"
+    ],
+    "zh": "不对称"
+  },
+  "central-composition": {
+    "ar": [
+      "تكوين مركزي",
+      "توسيط",
+      "تكوين وسطي"
+    ],
+    "bn": [
+      "কেন্দ্রভিত্তিক বিন্যাস",
+      "কেন্দ্রীয় কম্পোজিশন",
+      "centred composition"
+    ],
+    "cs": [
+      "Středová kompozice",
+      "centrální kompozice"
+    ],
+    "de": [
+      "Zentrale Komposition",
+      "zentralkomposition",
+      "zentriertes layout"
+    ],
+    "el": [
+      "Κεντρική σύνθεση",
+      "κεντραρισμένη διάταξη"
+    ],
+    "en": "Centred composition",
+    "es": [
+      "Composición centrada",
+      "composición central",
+      "diseño centrado"
+    ],
+    "fa": [
+      "ترکیب‌بندی مرکزی",
+      "چیدمان مرکزی"
+    ],
+    "fr": [
+      "Composition centrée",
+      "mise en page centrée",
+      "centrage"
+    ],
+    "he": [
+      "קומפוזיציה ממורכזת",
+      "קומפוזיציה מרכזית",
+      "מרכוז"
+    ],
+    "hi": [
+      "केंद्रित संयोजन",
+      "केंद्रीय रचना",
+      "सेंटर कंपोज़िशन"
+    ],
+    "id": [
+      "Komposisi terpusat",
+      "komposisi tengah",
+      "centered composition"
+    ],
+    "it": [
+      "Composizione centrata",
+      "composizione centrale"
+    ],
+    "ja": [
+      "中央構図",
+      "センターレイアウト",
+      "中央配置"
+    ],
+    "ko": [
+      "중앙 구도",
+      "중앙 배치",
+      "센터 레이아웃"
+    ],
+    "ms": [
+      "Komposisi berpusat",
+      "susun atur tengah"
+    ],
+    "nl": [
+      "Centrale compositie",
+      "gecentreerde compositie"
+    ],
+    "pl": [
+      "Kompozycja centralna",
+      "układ centralny"
+    ],
+    "pt": [
+      "Composição centralizada",
+      "composição centrada",
+      "layout centralizado"
+    ],
+    "ru": [
+      "Центральная композиция",
+      "центрированная композиция",
+      "композиция по центру"
+    ],
+    "sv": [
+      "Centrerad komposition",
+      "centrerad layout",
+      "centrering"
+    ],
+    "th": [
+      "องค์ประกอบกึ่งกลาง",
+      "จัดวางกึ่งกลาง",
+      "centered composition"
+    ],
+    "tr": [
+      "Merkezî kompozisyon",
+      "merkezde yerleşim"
+    ],
+    "uk": [
+      "Центрована композиція",
+      "центральна композиція",
+      "композиція по центру"
+    ],
+    "vi": [
+      "Bố cục trung tâm",
+      "bố cục chính giữa"
+    ],
+    "zh": "居中构图"
+  },
+  "color-block": {
+    "ar": [
+      "كتل لونية",
+      "تقسيم لوني",
+      "كولور بلوك"
+    ],
+    "bn": [
+      "কালার ব্লক",
+      "রঙের ব্লক",
+      "কালার ব্লকিং",
+      "color blocking"
+    ],
+    "cs": [
+      "Barevné bloky",
+      "color blocking",
+      "colour blocking"
+    ],
+    "de": [
+      "Farbblöcke",
+      "color blocking",
+      "colour blocking",
+      "farbflächen"
+    ],
+    "el": [
+      "Χρωματικά μπλοκ",
+      "color blocking",
+      "χρωματικές επιφάνειες"
+    ],
+    "en": "Colour blocks",
+    "es": [
+      "Bloques de color",
+      "color block",
+      "color blocking"
+    ],
+    "fa": [
+      "بلوک‌های رنگی",
+      "کالر بلاک",
+      "سطوح رنگی"
+    ],
+    "fr": [
+      "Blocs de couleur",
+      "color block",
+      "color blocking",
+      "aplats de couleur"
+    ],
+    "he": [
+      "בלוקים של צבע",
+      "קולור בלוק",
+      "משטחי צבע"
+    ],
+    "hi": [
+      "रंग खंड",
+      "कलर ब्लॉक",
+      "colour blocks"
+    ],
+    "id": [
+      "Blok warna",
+      "color block",
+      "colour blocking"
+    ],
+    "it": [
+      "Blocchi di colore",
+      "color blocking",
+      "color block"
+    ],
+    "ja": [
+      "カラーブロック",
+      "カラーブロッキング",
+      "色面構成"
+    ],
+    "ko": [
+      "컬러 블록",
+      "컬러 블로킹",
+      "색면 배치"
+    ],
+    "ms": [
+      "Blok warna",
+      "color blocking"
+    ],
+    "nl": [
+      "Kleurvlakken",
+      "colorblocking",
+      "colour blocking"
+    ],
+    "pl": [
+      "Bloki kolorystyczne",
+      "color blocking",
+      "bloki koloru"
+    ],
+    "pt": [
+      "Blocos de cor",
+      "color block",
+      "color blocking"
+    ],
+    "ru": [
+      "Цветовые блоки",
+      "колор-блок",
+      "колорблокинг"
+    ],
+    "sv": [
+      "Färgblock",
+      "color blocking",
+      "colour blocking"
+    ],
+    "th": [
+      "บล็อกสี",
+      "คัลเลอร์บล็อก",
+      "color block"
+    ],
+    "tr": [
+      "Renk blokları",
+      "color blocking",
+      "renk bloklama"
+    ],
+    "uk": [
+      "Кольорові блоки",
+      "колорблокінг",
+      "колор-блок",
+      "color blocking"
+    ],
+    "vi": [
+      "Mảng màu",
+      "color block",
+      "phối khối màu"
+    ],
+    "zh": "色块"
+  },
+  "dark-ground": {
+    "ar": [
+      "خلفية داكنة",
+      "أرضية داكنة",
+      "خلفية غامقة"
+    ],
+    "bn": [
+      "গাঢ় পটভূমি",
+      "কালো পটভূমি",
+      "ডার্ক ব্যাকগ্রাউন্ড",
+      "dark ground"
+    ],
+    "cs": [
+      "Tmavý podklad",
+      "tmavé pozadí"
+    ],
+    "de": [
+      "Dunkler Hintergrund",
+      "dunkles layout",
+      "dunkler grund",
+      "dark background"
+    ],
+    "el": [
+      "Σκούρο φόντο",
+      "σκοτεινό φόντο",
+      "dark background"
+    ],
+    "en": "Dark ground",
+    "es": [
+      "Fondo oscuro",
+      "diseño con fondo oscuro"
+    ],
+    "fa": [
+      "زمینه تیره",
+      "پس‌زمینه تیره"
+    ],
+    "fr": [
+      "Fond sombre",
+      "fond noir",
+      "mise en page sombre"
+    ],
+    "he": [
+      "רקע כהה",
+      "רקע חשוך"
+    ],
+    "hi": [
+      "गहरी पृष्ठभूमि",
+      "डार्क बैकग्राउंड",
+      "डार्क ग्राउंड"
+    ],
+    "id": [
+      "Latar gelap",
+      "background gelap"
+    ],
+    "it": [
+      "Fondo scuro",
+      "sfondo scuro"
+    ],
+    "ja": [
+      "暗色背景",
+      "ダーク背景",
+      "黒背景"
+    ],
+    "ko": [
+      "어두운 배경",
+      "다크 배경",
+      "다크 레이아웃"
+    ],
+    "ms": [
+      "Latar gelap",
+      "latar belakang gelap"
+    ],
+    "nl": [
+      "Donkere achtergrond",
+      "donkere ondergrond"
+    ],
+    "pl": [
+      "Ciemne tło",
+      "ciemny podkład"
+    ],
+    "pt": [
+      "Fundo escuro",
+      "fundo negro",
+      "fundo preto"
+    ],
+    "ru": [
+      "Тёмный фон",
+      "композиция на тёмном фоне"
+    ],
+    "sv": [
+      "Mörk bakgrund",
+      "mörk layout"
+    ],
+    "th": [
+      "พื้นหลังมืด",
+      "พื้นสีเข้ม",
+      "dark background"
+    ],
+    "tr": [
+      "Koyu zemin",
+      "karanlık arka plan"
+    ],
+    "uk": [
+      "Темне тло",
+      "темний фон",
+      "темний макет"
+    ],
+    "vi": [
+      "Nền tối",
+      "nền sẫm màu"
+    ],
+    "zh": "深色底"
+  },
+  "diagonal-layout": {
+    "ar": [
+      "تكوين قطري",
+      "تخطيط مائل",
+      "تكوين مائل"
+    ],
+    "bn": [
+      "কৌণিক বিন্যাস",
+      "তির্যক বিন্যাস",
+      "ডায়াগোনাল লেআউট",
+      "diagonal layout"
+    ],
+    "cs": [
+      "Diagonální kompozice",
+      "úhlopříčné uspořádání"
+    ],
+    "de": [
+      "Diagonales Layout",
+      "diagonale komposition",
+      "diagonal"
+    ],
+    "el": [
+      "Διαγώνια διάταξη",
+      "διαγώνια σύνθεση"
+    ],
+    "en": "Diagonal",
+    "es": [
+      "Composición diagonal",
+      "diseño diagonal"
+    ],
+    "fa": [
+      "چیدمان مورب",
+      "ترکیب‌بندی قطری"
+    ],
+    "fr": [
+      "Composition en diagonale",
+      "mise en page diagonale",
+      "diagonale"
+    ],
+    "he": [
+      "קומפוזיציה אלכסונית",
+      "עיצוב אלכסוני",
+      "אלכסונים"
+    ],
+    "hi": [
+      "तिरछा विन्यास",
+      "विकर्ण विन्यास",
+      "डायगोनल लेआउट"
+    ],
+    "id": [
+      "Tata letak diagonal",
+      "komposisi diagonal"
+    ],
+    "it": [
+      "Composizione diagonale",
+      "layout diagonale"
+    ],
+    "ja": [
+      "斜め構図",
+      "斜めレイアウト",
+      "ダイアゴナル"
+    ],
+    "ko": [
+      "대각선 구도",
+      "사선 레이아웃",
+      "대각선 배치"
+    ],
+    "ms": [
+      "Susun atur pepenjuru",
+      "diagonal"
+    ],
+    "nl": [
+      "Diagonaal",
+      "diagonale compositie"
+    ],
+    "pl": [
+      "Kompozycja diagonalna",
+      "układ ukośny",
+      "kompozycja przekątniowa"
+    ],
+    "pt": [
+      "Composição diagonal",
+      "layout diagonal",
+      "disposição diagonal"
+    ],
+    "ru": [
+      "Диагональная композиция",
+      "диагональная вёрстка",
+      "диагональ"
+    ],
+    "sv": [
+      "Diagonal layout",
+      "diagonal komposition"
+    ],
+    "th": [
+      "จัดวางแนวทแยง",
+      "เลย์เอาต์ทแยง",
+      "diagonal layout"
+    ],
+    "tr": [
+      "Çapraz düzen",
+      "diyagonal",
+      "çapraz yerleşim"
+    ],
+    "uk": [
+      "Діагональна композиція",
+      "діагональний макет",
+      "діагональ"
+    ],
+    "vi": [
+      "Bố cục đường chéo",
+      "bố cục chéo"
+    ],
+    "zh": "斜向构图"
+  },
+  "drenched": {
+    "ar": [
+      "غمر لوني",
+      "إغراق لوني",
+      "كولور درينشنغ"
+    ],
+    "bn": [
+      "কালার ড্রেঞ্চিং",
+      "রঙে ভরপুর",
+      "colour drenching"
+    ],
+    "cs": [
+      "Kompozice zalitá barvou",
+      "color drenching",
+      "colour drenching"
+    ],
+    "de": [
+      "Ton-in-Ton-Farbgestaltung",
+      "colour drenching",
+      "color drenching",
+      "ton in ton"
+    ],
+    "el": [
+      "Color drenching",
+      "colour drenching",
+      "μονοχρωμία"
+    ],
+    "en": "Colour-drenched",
+    "es": [
+      "Baño de color",
+      "color drenching",
+      "inmersión cromática"
+    ],
+    "fa": [
+      "غرق در رنگ",
+      "رنگ‌های اشباع",
+      "کالر درنچینگ"
+    ],
+    "fr": [
+      "Bain de couleur",
+      "color drenching",
+      "couleurs saturées"
+    ],
+    "he": [
+      "שטוף צבע",
+      "רוויה בצבע",
+      "color drenching"
+    ],
+    "hi": [
+      "रंगों में सराबोर",
+      "कलर ड्रेंचिंग",
+      "colour drenched"
+    ],
+    "id": [
+      "Warna menyeluruh",
+      "color drenching",
+      "colour drenched"
+    ],
+    "it": [
+      "Color drenching",
+      "bagno di colore",
+      "total color"
+    ],
+    "ja": [
+      "カラードレンチング",
+      "ワントーン配色",
+      "単色配色"
+    ],
+    "ko": [
+      "컬러 드렌칭",
+      "컬러 드렌치"
+    ],
+    "ms": [
+      "Warna menyeluruh",
+      "color drenching"
+    ],
+    "nl": [
+      "Colour drenching",
+      "kleurverzadigd"
+    ],
+    "pl": [
+      "Color drenching",
+      "zanurzenie w kolorze",
+      "kolor totalny"
+    ],
+    "pt": [
+      "Banho de cor",
+      "color drenching",
+      "imersão cromática"
+    ],
+    "ru": [
+      "Тотальный цвет",
+      "колор-дренчинг",
+      "color drenching"
+    ],
+    "sv": [
+      "Genomgående färgsättning",
+      "colour drenching",
+      "color drenching"
+    ],
+    "th": [
+      "คัลเลอร์เดรนชิง",
+      "color drenching",
+      "สีอิ่มเต็มพื้นที่"
+    ],
+    "tr": [
+      "Renge bürünmüş",
+      "color drenching"
+    ],
+    "uk": [
+      "Насичений монохром",
+      "колор-дренчинг",
+      "суцільний колір",
+      "colour drenching"
+    ],
+    "vi": [
+      "Phủ kín màu",
+      "color drenching",
+      "colour drenching"
+    ],
+    "zh": "满色"
+  },
+  "editorial-layout": {
+    "ar": [
+      "إخراج صحفي",
+      "تصميم تحريري",
+      "تخطيط المجلات"
+    ],
+    "bn": [
+      "সম্পাদকীয় বিন্যাস",
+      "ম্যাগাজিন লেআউট",
+      "এডিটোরিয়াল ডিজাইন",
+      "editorial layout"
+    ],
+    "cs": [
+      "Časopisecká sazba",
+      "editorial design",
+      "redakční úprava",
+      "magazínový layout"
+    ],
+    "de": [
+      "Editorial-Layout",
+      "editorial design",
+      "magazinlayout",
+      "zeitschriftenlayout"
+    ],
+    "el": [
+      "Σελιδοποίηση εντύπων",
+      "εκδοτικός σχεδιασμός",
+      "editorial design"
+    ],
+    "en": "Editorial layout",
+    "es": [
+      "Maquetación editorial",
+      "diseño editorial",
+      "diagramación editorial"
+    ],
+    "fa": [
+      "صفحه‌آرایی نشریات",
+      "صفحه‌بندی مجله",
+      "لی‌اوت مجله"
+    ],
+    "fr": [
+      "Mise en page éditoriale",
+      "design éditorial",
+      "maquette de magazine"
+    ],
+    "he": [
+      "עימוד מגזיני",
+      "עיצוב מגזין",
+      "עימוד לכתבי עת"
+    ],
+    "hi": [
+      "संपादकीय विन्यास",
+      "एडिटोरियल लेआउट",
+      "पत्रिका लेआउट"
+    ],
+    "id": [
+      "Tata letak editorial",
+      "layout majalah",
+      "desain editorial"
+    ],
+    "it": [
+      "Impaginazione editoriale",
+      "layout editoriale"
+    ],
+    "ja": [
+      "エディトリアルレイアウト",
+      "エディトリアルデザイン",
+      "雑誌レイアウト"
+    ],
+    "ko": [
+      "에디토리얼 레이아웃",
+      "편집 디자인",
+      "잡지 레이아웃"
+    ],
+    "ms": [
+      "Susun atur editorial",
+      "reka letak editorial"
+    ],
+    "nl": [
+      "Redactionele vormgeving",
+      "editorial design",
+      "tijdschriftopmaak"
+    ],
+    "pl": [
+      "Układ redakcyjny",
+      "layout magazynowy",
+      "skład czasopisma"
+    ],
+    "pt": [
+      "Composição editorial",
+      "layout editorial",
+      "diagramação editorial",
+      "paginação editorial"
+    ],
+    "ru": [
+      "Журнальная вёрстка",
+      "редакционный дизайн",
+      "издательский дизайн"
+    ],
+    "sv": [
+      "Redaktionell layout",
+      "magasinlayout",
+      "tidningslayout"
+    ],
+    "th": [
+      "เลย์เอาต์นิตยสาร",
+      "จัดหน้าสิ่งพิมพ์",
+      "editorial layout"
+    ],
+    "tr": [
+      "Editoryal düzen",
+      "yayın tasarımı",
+      "dergi mizanpajı"
+    ],
+    "uk": [
+      "Журнальна верстка",
+      "редакційний макет",
+      "журнальний дизайн",
+      "едіторіал"
+    ],
+    "vi": [
+      "Bố cục biên tập",
+      "dàn trang tạp chí",
+      "editorial layout"
+    ],
+    "zh": "杂志式版面"
+  },
+  "frame-layout": {
+    "ar": [
+      "تكوين مؤطر",
+      "إطار",
+      "تصميم بإطار"
+    ],
+    "bn": [
+      "ফ্রেমযুক্ত বিন্যাস",
+      "ফ্রেম লেআউট",
+      "framed layout"
+    ],
+    "cs": [
+      "Kompozice v rámu",
+      "zarámované uspořádání",
+      "rámeček"
+    ],
+    "de": [
+      "Gerahmtes Layout",
+      "rahmenlayout",
+      "bildrahmen",
+      "umrahmung"
+    ],
+    "el": [
+      "Σύνθεση με πλαίσιο",
+      "πλαισιωμένη σύνθεση",
+      "κορνίζα"
+    ],
+    "en": "Framed",
+    "es": [
+      "Composición enmarcada",
+      "diseño con marco"
+    ],
+    "fa": [
+      "قاب‌دار",
+      "چیدمان قاب‌دار"
+    ],
+    "fr": [
+      "Composition encadrée",
+      "mise en page encadrée",
+      "encadrement",
+      "cadre"
+    ],
+    "he": [
+      "קומפוזיציה ממוסגרת",
+      "עיצוב במסגרת",
+      "מסגרת"
+    ],
+    "hi": [
+      "फ़्रेमयुक्त",
+      "चौखटे वाला लेआउट",
+      "फ्रेम लेआउट"
+    ],
+    "id": [
+      "Tata letak berbingkai",
+      "desain berbingkai",
+      "layout bingkai"
+    ],
+    "it": [
+      "Con cornice",
+      "incorniciato",
+      "layout con cornice"
+    ],
+    "ja": [
+      "フレーム構図",
+      "枠付きレイアウト",
+      "額縁構図"
+    ],
+    "ko": [
+      "프레임 구도",
+      "액자형 레이아웃",
+      "테두리 배치"
+    ],
+    "ms": [
+      "Berbingkai",
+      "susun atur bingkai"
+    ],
+    "nl": [
+      "Met omlijsting",
+      "omkaderd",
+      "kader"
+    ],
+    "pl": [
+      "Kompozycja w ramce",
+      "obramowanie",
+      "układ z ramką"
+    ],
+    "pt": [
+      "Composição emoldurada",
+      "moldura",
+      "layout emoldurado"
+    ],
+    "ru": [
+      "Композиция в рамке",
+      "рамочное оформление",
+      "обрамление"
+    ],
+    "sv": [
+      "Inramad layout",
+      "ram",
+      "inramning"
+    ],
+    "th": [
+      "องค์ประกอบในกรอบ",
+      "จัดวางในกรอบ",
+      "framed layout"
+    ],
+    "tr": [
+      "Çerçeveli",
+      "çerçeveli düzen"
+    ],
+    "uk": [
+      "Композиція в рамці",
+      "обрамлення",
+      "макет із рамкою"
+    ],
+    "vi": [
+      "Bố cục đóng khung",
+      "bố cục có khung"
+    ],
+    "zh": "边框"
+  },
+  "full-bleed": {
+    "ar": [
+      "طباعة حتى الحواف",
+      "تصميم بلا هوامش",
+      "فل بليد"
+    ],
+    "bn": [
+      "প্রান্তজোড়া বিন্যাস",
+      "ফুল ব্লিড",
+      "full bleed"
+    ],
+    "cs": [
+      "Tisk na spad",
+      "full bleed",
+      "bezokrajový tisk"
+    ],
+    "de": [
+      "Randabfallend",
+      "randlos",
+      "full bleed",
+      "randabfallendes layout"
+    ],
+    "el": [
+      "Εκτύπωση ξακριστή",
+      "ξάκρισμα",
+      "full bleed"
+    ],
+    "en": "Full bleed",
+    "es": [
+      "A sangre",
+      "diseño a sangre",
+      "sin márgenes"
+    ],
+    "fa": [
+      "چاپ لب‌بر",
+      "چاپ تمام‌صفحه",
+      "فول بلید"
+    ],
+    "fr": [
+      "À fond perdu",
+      "fond perdu",
+      "pleine page",
+      "bord à bord"
+    ],
+    "he": [
+      "הדפסה עד הקצה",
+      "פול בליד",
+      "גלישה לשוליים"
+    ],
+    "hi": [
+      "फ़ुल ब्लीड",
+      "किनारे तक छपाई",
+      "full bleed"
+    ],
+    "id": [
+      "Full bleed",
+      "tanpa margin",
+      "cetak sampai tepi"
+    ],
+    "it": [
+      "Al vivo",
+      "a tutta pagina",
+      "stampa al vivo"
+    ],
+    "ja": [
+      "全面裁ち落とし",
+      "フルブリード",
+      "余白なし"
+    ],
+    "ko": [
+      "풀 블리드",
+      "여백 없는 레이아웃",
+      "전면 인쇄"
+    ],
+    "ms": [
+      "Cetakan hingga tepi",
+      "full bleed",
+      "tanpa jidar"
+    ],
+    "nl": [
+      "Aflopend",
+      "randloos",
+      "full bleed"
+    ],
+    "pl": [
+      "Układ na spad",
+      "full bleed",
+      "bez marginesów"
+    ],
+    "pt": [
+      "Sangria total",
+      "full bleed",
+      "sem margens"
+    ],
+    "ru": [
+      "Изображение навылет",
+      "печать навылет",
+      "вёрстка без полей"
+    ],
+    "sv": [
+      "Utfallande layout",
+      "full bleed",
+      "kantlöst",
+      "utfall"
+    ],
+    "th": [
+      "ภาพเต็มขอบ",
+      "เต็มตัดตก",
+      "full bleed"
+    ],
+    "tr": [
+      "Tam taşmalı",
+      "full bleed",
+      "kenara taşan tasarım"
+    ],
+    "uk": [
+      "Зображення навиліт",
+      "друк без полів",
+      "макет без полів",
+      "full bleed"
+    ],
+    "vi": [
+      "Tràn lề",
+      "in tràn lề",
+      "full bleed"
+    ],
+    "zh": "满版"
+  },
+  "geometric": {
+    "ar": [
+      "هندسي",
+      "أشكال هندسية",
+      "تصميم هندسي"
+    ],
+    "bn": [
+      "জ্যামিতিক",
+      "জ্যামিতিক নকশা",
+      "geometric"
+    ],
+    "cs": [
+      "Geometrický styl",
+      "geometrie",
+      "geometrické vzory"
+    ],
+    "de": [
+      "Geometrisch",
+      "geometrie",
+      "geometrische muster"
+    ],
+    "el": [
+      "Γεωμετρικό",
+      "γεωμετρικά σχήματα",
+      "γεωμετρικά μοτίβα"
+    ],
+    "en": "Geometric",
+    "es": [
+      "Geométrico",
+      "geometría"
+    ],
+    "fa": [
+      "هندسی",
+      "اشکال هندسی"
+    ],
+    "fr": [
+      "Géométrique",
+      "formes géométriques",
+      "motifs géométriques"
+    ],
+    "he": [
+      "גאומטרי",
+      "גיאומטרי",
+      "צורות הנדסיות"
+    ],
+    "hi": [
+      "ज्यामितीय",
+      "रेखागणितीय",
+      "जियोमेट्रिक"
+    ],
+    "id": [
+      "Geometris",
+      "geometrik",
+      "geometri"
+    ],
+    "it": [
+      "Geometrico",
+      "motivi geometrici"
+    ],
+    "ja": [
+      "幾何学模様",
+      "ジオメトリック",
+      "幾何学"
+    ],
+    "ko": [
+      "기하학",
+      "기하학 패턴",
+      "지오메트릭"
+    ],
+    "ms": [
+      "Geometri",
+      "geometrik"
+    ],
+    "nl": [
+      "Geometrisch",
+      "geometrische patronen"
+    ],
+    "pl": [
+      "Styl geometryczny",
+      "geometria",
+      "wzory geometryczne"
+    ],
+    "pt": [
+      "Geométrico",
+      "geometria",
+      "formas geométricas"
+    ],
+    "ru": [
+      "Геометрический стиль",
+      "геометрия",
+      "геометрические узоры"
+    ],
+    "sv": [
+      "Geometrisk",
+      "geometriska mönster",
+      "geometri"
+    ],
+    "th": [
+      "เรขาคณิต",
+      "ลายเรขาคณิต",
+      "geometric"
+    ],
+    "tr": [
+      "Geometrik",
+      "geometrik desen"
+    ],
+    "uk": [
+      "Геометричний стиль",
+      "геометрія",
+      "геометричні форми"
+    ],
+    "vi": [
+      "Hình học",
+      "họa tiết hình học"
+    ],
+    "zh": "几何"
+  },
+  "horizon-layout": {
+    "ar": [
+      "خط الأفق"
+    ],
+    "bn": [
+      "দিগন্তরেখা",
+      "হরাইজন লাইন",
+      "horizon line"
+    ],
+    "cs": [
+      "Kompozice s horizontem",
+      "horizontální členění",
+      "linie horizontu"
+    ],
+    "de": [
+      "Horizontlinie",
+      "horizontales layout",
+      "horizontkomposition"
+    ],
+    "el": [
+      "Γραμμή ορίζοντα",
+      "οριζόντια σύνθεση",
+      "horizon line"
+    ],
+    "en": "Horizon line",
+    "es": [
+      "Línea del horizonte",
+      "composición con horizonte"
+    ],
+    "fa": [
+      "خط افق"
+    ],
+    "fr": [
+      "Ligne d’horizon",
+      "horizon",
+      "composition horizontale"
+    ],
+    "he": [
+      "קו אופק",
+      "קומפוזיציית אופק"
+    ],
+    "hi": [
+      "क्षितिज रेखा",
+      "होराइज़न लेआउट",
+      "horizon line"
+    ],
+    "id": [
+      "Garis horizon",
+      "garis cakrawala",
+      "horizon line"
+    ],
+    "it": [
+      "Linea d'orizzonte",
+      "linea dell'orizzonte"
+    ],
+    "ja": [
+      "水平線構図",
+      "水平構図",
+      "ホライゾンライン"
+    ],
+    "ko": [
+      "수평선 구도",
+      "수평 구도",
+      "수평선 레이아웃"
+    ],
+    "ms": [
+      "Garisan ufuk",
+      "garis horizon"
+    ],
+    "nl": [
+      "Horizonlijn",
+      "horizon"
+    ],
+    "pl": [
+      "Linia horyzontu",
+      "kompozycja horyzontalna",
+      "układ horyzontalny"
+    ],
+    "pt": [
+      "Linha do horizonte",
+      "composição com horizonte",
+      "layout de horizonte"
+    ],
+    "ru": [
+      "Композиция с линией горизонта",
+      "линия горизонта",
+      "горизонтальная композиция"
+    ],
+    "sv": [
+      "Horisontlinje",
+      "horisont"
+    ],
+    "th": [
+      "องค์ประกอบแนวเส้นขอบฟ้า",
+      "เส้นขอบฟ้า",
+      "horizon line"
+    ],
+    "tr": [
+      "Ufuk çizgisi",
+      "ufuk düzeni"
+    ],
+    "uk": [
+      "Лінія горизонту",
+      "горизонтальна композиція",
+      "макет із горизонтом"
+    ],
+    "vi": [
+      "Bố cục đường chân trời",
+      "đường chân trời"
+    ],
+    "zh": "地平线构图"
+  },
+  "illustration": {
+    "ar": [
+      "الرسم التوضيحي",
+      "إليستريشن",
+      "رسوم توضيحية"
+    ],
+    "bn": [
+      "চিত্রণ",
+      "ইলাস্ট্রেশন",
+      "অলংকরণ",
+      "illustration"
+    ],
+    "cs": [
+      "Ilustrace",
+      "ilustrační kresba"
+    ],
+    "de": [
+      "Illustration"
+    ],
+    "el": [
+      "Εικονογράφηση",
+      "illustration"
+    ],
+    "en": "Illustration",
+    "es": [
+      "Ilustración"
+    ],
+    "fa": [
+      "تصویرسازی",
+      "ایلوستریشن"
+    ],
+    "fr": [
+      "Illustration"
+    ],
+    "he": [
+      "איור",
+      "אילוסטרציה",
+      "איורים"
+    ],
+    "hi": [
+      "चित्रण",
+      "इलस्ट्रेशन",
+      "दृष्टांत चित्र",
+      "illustration"
+    ],
+    "id": [
+      "Ilustrasi",
+      "illustration"
+    ],
+    "it": [
+      "Illustrazione"
+    ],
+    "ja": [
+      "イラストレーション",
+      "イラスト",
+      "挿絵"
+    ],
+    "ko": [
+      "일러스트레이션",
+      "일러스트",
+      "삽화"
+    ],
+    "ms": [
+      "Ilustrasi"
+    ],
+    "nl": [
+      "Illustratie",
+      "illustraties"
+    ],
+    "pl": [
+      "Ilustracja",
+      "grafika ilustracyjna"
+    ],
+    "pt": [
+      "Ilustração",
+      "arte ilustrada"
+    ],
+    "ru": [
+      "Иллюстрация",
+      "иллюстративный стиль"
+    ],
+    "sv": [
+      "Illustration",
+      "illustrerad"
+    ],
+    "th": [
+      "ภาพประกอบ",
+      "อิลลัสเตรชัน",
+      "illustration"
+    ],
+    "tr": [
+      "İllüstrasyon",
+      "resimleme"
+    ],
+    "uk": [
+      "Ілюстрація",
+      "ілюстративний стиль"
+    ],
+    "vi": [
+      "Minh họa",
+      "tranh minh họa"
+    ],
+    "zh": "插画"
+  },
+  "landscape-illustration": {
+    "ar": [
+      "رسم المناظر الطبيعية",
+      "رسوم مناظر طبيعية",
+      "لاندسكيب"
+    ],
+    "bn": [
+      "নিসর্গচিত্রণ",
+      "ল্যান্ডস্কেপ ইলাস্ট্রেশন",
+      "নিসর্গচিত্র",
+      "landscape illustration"
+    ],
+    "cs": [
+      "Krajinářská ilustrace",
+      "kresba krajiny",
+      "ilustrace krajiny"
+    ],
+    "de": [
+      "Landschaftsillustration",
+      "landschaftszeichnung",
+      "landschaftsgrafik"
+    ],
+    "el": [
+      "Εικονογράφηση τοπίου",
+      "τοπιογραφική εικονογράφηση",
+      "landscape illustration"
+    ],
+    "en": "Landscape illustration",
+    "es": [
+      "Ilustración de paisajes",
+      "ilustración paisajística"
+    ],
+    "fa": [
+      "تصویرسازی منظره",
+      "تصویرسازی چشم‌انداز"
+    ],
+    "fr": [
+      "Illustration de paysage",
+      "paysage illustré",
+      "dessin de paysage"
+    ],
+    "he": [
+      "איור נוף",
+      "איורי נוף"
+    ],
+    "hi": [
+      "भूदृश्य चित्रण",
+      "प्रकृति दृश्य चित्रण",
+      "लैंडस्केप इलस्ट्रेशन",
+      "landscape illustration"
+    ],
+    "id": [
+      "Ilustrasi lanskap",
+      "ilustrasi pemandangan"
+    ],
+    "it": [
+      "Illustrazione paesaggistica",
+      "illustrazione di paesaggi"
+    ],
+    "ja": [
+      "風景イラスト",
+      "風景画",
+      "ランドスケープイラスト"
+    ],
+    "ko": [
+      "풍경 일러스트",
+      "풍경화",
+      "풍경 일러스트레이션"
+    ],
+    "ms": [
+      "Ilustrasi landskap",
+      "ilustrasi pemandangan"
+    ],
+    "nl": [
+      "Landschapsillustratie",
+      "landschapstekening"
+    ],
+    "pl": [
+      "Ilustracja krajobrazowa",
+      "pejzaż",
+      "ilustracja pejzażowa"
+    ],
+    "pt": [
+      "Ilustração de paisagem",
+      "paisagem ilustrada",
+      "desenho de paisagem"
+    ],
+    "ru": [
+      "Пейзажная иллюстрация",
+      "пейзажная графика",
+      "иллюстрированный пейзаж"
+    ],
+    "sv": [
+      "Landskapsillustration",
+      "illustrerat landskap"
+    ],
+    "th": [
+      "ภาพประกอบภูมิทัศน์",
+      "ภาพวาดทิวทัศน์",
+      "landscape illustration"
+    ],
+    "tr": [
+      "Manzara illüstrasyonu",
+      "peyzaj çizimi"
+    ],
+    "uk": [
+      "Пейзажна ілюстрація",
+      "ландшафтна ілюстрація",
+      "мальований краєвид"
+    ],
+    "vi": [
+      "Minh họa phong cảnh",
+      "tranh phong cảnh"
+    ],
+    "zh": "风景插画"
+  },
+  "long-scroll": {
+    "ar": [
+      "لفافة طويلة",
+      "مخطوط لفافي",
+      "طومار"
+    ],
+    "bn": [
+      "দীর্ঘ স্ক্রল",
+      "লম্বা পট",
+      "long scroll"
+    ],
+    "cs": [
+      "Dlouhý svitek",
+      "svitková kompozice"
+    ],
+    "de": [
+      "Lange Bildrolle",
+      "langrolle",
+      "handrolle",
+      "querrolle"
+    ],
+    "el": [
+      "Επίμηκες ειλητάριο",
+      "ειλητάριο",
+      "long scroll"
+    ],
+    "en": "Long scroll",
+    "es": [
+      "Rollo largo",
+      "rollo horizontal",
+      "pergamino largo"
+    ],
+    "fa": [
+      "طومار بلند",
+      "چیدمان طوماری"
+    ],
+    "fr": [
+      "Long rouleau",
+      "rouleau panoramique",
+      "composition en rouleau"
+    ],
+    "he": [
+      "מגילה ארוכה",
+      "קומפוזיציית מגילה"
+    ],
+    "hi": [
+      "लंबा स्क्रॉल",
+      "लॉन्ग स्क्रॉल",
+      "long scroll"
+    ],
+    "id": [
+      "Gulungan panjang",
+      "long scroll",
+      "format gulungan"
+    ],
+    "it": [
+      "Rotolo lungo",
+      "rotolo orizzontale",
+      "rotolo dipinto"
+    ],
+    "ja": [
+      "巻物レイアウト",
+      "絵巻物",
+      "ロングスクロール"
+    ],
+    "ko": [
+      "긴 두루마리 구도",
+      "롱 스크롤",
+      "두루마리 레이아웃"
+    ],
+    "ms": [
+      "Skrol panjang",
+      "gulungan panjang"
+    ],
+    "nl": [
+      "Lange rol",
+      "rolcompositie",
+      "lange scroll"
+    ],
+    "pl": [
+      "Długi zwój",
+      "kompozycja zwojowa",
+      "układ zwoju"
+    ],
+    "pt": [
+      "Scroll longo",
+      "long scroll",
+      "rolagem longa",
+      "composição vertical longa"
+    ],
+    "ru": [
+      "Длинный свиток",
+      "вертикальный свиток",
+      "свитковая композиция"
+    ],
+    "sv": [
+      "Lång bildrulle",
+      "rullmålning",
+      "bildrulle"
+    ],
+    "th": [
+      "องค์ประกอบม้วนภาพยาว",
+      "long scroll",
+      "ม้วนภาพยาว"
+    ],
+    "tr": [
+      "Uzun rulo",
+      "tomar",
+      "rulo düzen"
+    ],
+    "uk": [
+      "Довгий сувій",
+      "сувій",
+      "макет сувою"
+    ],
+    "vi": [
+      "Bố cục cuộn dài",
+      "tranh cuộn dài"
+    ],
+    "zh": "长页滚动"
+  },
+  "manuscript-inspired": {
+    "ar": [
+      "مستوحى من المخطوطات",
+      "طابع المخطوطات",
+      "تصميم مخطوط"
+    ],
+    "bn": [
+      "পাণ্ডুলিপির আদলে",
+      "পুঁথির শৈলী",
+      "manuscript inspired"
+    ],
+    "cs": [
+      "Styl starých rukopisů",
+      "rukopisný vzhled",
+      "rukopisná estetika"
+    ],
+    "de": [
+      "Handschriftenstil",
+      "manuskriptstil",
+      "handschriftenoptik"
+    ],
+    "el": [
+      "Ύφος χειρογράφου",
+      "χειρόγραφη αισθητική",
+      "manuscript style"
+    ],
+    "en": "Manuscript-inspired",
+    "es": [
+      "Estética de manuscrito",
+      "estilo manuscrito"
+    ],
+    "fa": [
+      "سبک نسخه خطی",
+      "نسخ خطی"
+    ],
+    "fr": [
+      "Inspiration manuscrite",
+      "style manuscrit",
+      "aspect manuscrit"
+    ],
+    "he": [
+      "בהשראת כתבי יד",
+      "סגנון כתב יד עתיק"
+    ],
+    "hi": [
+      "पांडुलिपि प्रेरित",
+      "पांडुलिपि शैली",
+      "manuscript inspired"
+    ],
+    "id": [
+      "Gaya manuskrip",
+      "gaya naskah kuno"
+    ],
+    "it": [
+      "Stile manoscritto",
+      "effetto manoscritto"
+    ],
+    "ja": [
+      "写本風",
+      "写本デザイン",
+      "古写本風"
+    ],
+    "ko": [
+      "필사본풍",
+      "필사본 스타일",
+      "고사본 스타일"
+    ],
+    "ms": [
+      "Gaya manuskrip"
+    ],
+    "nl": [
+      "Manuscriptstijl",
+      "handschriftstijl"
+    ],
+    "pl": [
+      "Styl rękopiśmienny",
+      "estetyka rękopisu",
+      "rękopiśmienny"
+    ],
+    "pt": [
+      "Estilo de manuscrito",
+      "estética de manuscrito",
+      "manuscrito"
+    ],
+    "ru": [
+      "Рукописная эстетика",
+      "стилизация под рукопись",
+      "рукописный стиль"
+    ],
+    "sv": [
+      "Handskriftsinspirerad",
+      "manuskriptstil",
+      "handskriftsstil"
+    ],
+    "th": [
+      "สไตล์หนังสือตัวเขียน",
+      "manuscript style",
+      "สไตล์หนังสือโบราณ"
+    ],
+    "tr": [
+      "El yazması esintili",
+      "el yazması stili"
+    ],
+    "uk": [
+      "Стиль старовинного рукопису",
+      "рукописний стиль",
+      "стиль манускрипту"
+    ],
+    "vi": [
+      "Phong cách thủ bản",
+      "phong cách bản thảo cổ"
+    ],
+    "zh": "手稿风"
+  },
+  "material-study": {
+    "ar": [
+      "دراسة الخامات",
+      "دراسة المواد",
+      "ملامس الخامات"
+    ],
+    "bn": [
+      "মেটেরিয়াল স্টাডি",
+      "উপকরণ নিরীক্ষা",
+      "material study"
+    ],
+    "cs": [
+      "Materiálová studie",
+      "studie materiálu"
+    ],
+    "de": [
+      "Materialstudie",
+      "materialität",
+      "materialtexturen"
+    ],
+    "el": [
+      "Μελέτη υλικών",
+      "σπουδή υλικών",
+      "μελέτη υφών"
+    ],
+    "en": "Material study",
+    "es": [
+      "Estudio de materiales",
+      "estudio matérico"
+    ],
+    "fa": [
+      "مطالعهٔ متریال",
+      "مطالعه مواد",
+      "بافت مواد"
+    ],
+    "fr": [
+      "Étude de matière",
+      "matières",
+      "textures"
+    ],
+    "he": [
+      "מחקר חומר",
+      "ניסויי חומר",
+      "חומריות"
+    ],
+    "hi": [
+      "मटीरियल स्टडी",
+      "सामग्री अध्ययन",
+      "material study"
+    ],
+    "id": [
+      "Studi material",
+      "eksplorasi material",
+      "studi bahan"
+    ],
+    "it": [
+      "Studio dei materiali",
+      "studio materico"
+    ],
+    "ja": [
+      "マテリアルスタディ",
+      "素材研究",
+      "質感表現"
+    ],
+    "ko": [
+      "소재 스터디",
+      "재질 연구",
+      "머티리얼 스터디"
+    ],
+    "ms": [
+      "Kajian bahan",
+      "kajian material",
+      "material study"
+    ],
+    "nl": [
+      "Materiaalstudie",
+      "materiaalonderzoek"
+    ],
+    "pl": [
+      "Studium materiału",
+      "studium faktury"
+    ],
+    "pt": [
+      "Estudo de materiais",
+      "texturas de materiais"
+    ],
+    "ru": [
+      "Этюд материала",
+      "фактура материала",
+      "исследование материала"
+    ],
+    "sv": [
+      "Materialstudie",
+      "materialskiss"
+    ],
+    "th": [
+      "ภาพศึกษาวัสดุ",
+      "วัสดุศึกษา",
+      "material study"
+    ],
+    "tr": [
+      "Malzeme etüdü",
+      "malzeme çalışması",
+      "doku etüdü"
+    ],
+    "uk": [
+      "Етюд матеріалів",
+      "фактури матеріалів",
+      "зразки матеріалів"
+    ],
+    "vi": [
+      "Nghiên cứu chất liệu",
+      "nghiên cứu vật liệu",
+      "bảng chất liệu"
+    ],
+    "zh": "材质研究"
+  },
+  "modular-grid": {
+    "ar": [
+      "شبكة وحدات",
+      "شبكة معيارية",
+      "موديولار"
+    ],
+    "bn": [
+      "মডুলার গ্রিড",
+      "মডিউলভিত্তিক ছক",
+      "modular grid"
+    ],
+    "cs": [
+      "Modulární mřížka",
+      "modulární rastr"
+    ],
+    "de": [
+      "Modulraster",
+      "modulares raster",
+      "gestaltungsraster"
+    ],
+    "el": [
+      "Αρθρωτός κάνναβος",
+      "δομοστοιχειωτό πλέγμα",
+      "modular grid"
+    ],
+    "en": "Modular grid",
+    "es": [
+      "Retícula modular",
+      "cuadrícula modular"
+    ],
+    "fa": [
+      "شبکهٔ مدولار",
+      "گرید مدولار",
+      "صفحه‌آرایی مدولار"
+    ],
+    "fr": [
+      "Grille modulaire",
+      "grille de mise en page"
+    ],
+    "he": [
+      "גריד מודולרי",
+      "רשת מודולרית"
+    ],
+    "hi": [
+      "मॉड्यूलर ग्रिड",
+      "modular grid"
+    ],
+    "id": [
+      "Grid modular",
+      "kisi modular",
+      "modular grid"
+    ],
+    "it": [
+      "Griglia modulare",
+      "layout modulare"
+    ],
+    "ja": [
+      "モジュラーグリッド",
+      "モジュールグリッド",
+      "グリッドレイアウト"
+    ],
+    "ko": [
+      "모듈러 그리드",
+      "모듈 그리드"
+    ],
+    "ms": [
+      "Grid modular",
+      "kekisi modular"
+    ],
+    "nl": [
+      "Modulair stramien",
+      "modulair raster",
+      "modular grid"
+    ],
+    "pl": [
+      "Siatka modułowa",
+      "grid modułowy"
+    ],
+    "pt": [
+      "Grelha modular",
+      "grade modular",
+      "grid modular"
+    ],
+    "ru": [
+      "Модульная сетка",
+      "модульная вёрстка"
+    ],
+    "sv": [
+      "Modulrutnät",
+      "modulärt rutnät",
+      "modulgrid"
+    ],
+    "th": [
+      "กริดโมดูลาร์",
+      "ตารางโมดูลาร์",
+      "modular grid"
+    ],
+    "tr": [
+      "Modüler ızgara",
+      "modüler grid",
+      "modüler düzen"
+    ],
+    "uk": [
+      "Модульна сітка",
+      "модульна верстка"
+    ],
+    "vi": [
+      "Lưới mô-đun",
+      "lưới module",
+      "bố cục mô-đun"
+    ],
+    "zh": "模块网格"
+  },
+  "negative-space": {
+    "ar": [
+      "الفراغ السلبي",
+      "المساحة السلبية",
+      "المساحات البيضاء"
+    ],
+    "bn": [
+      "নেগেটিভ স্পেস",
+      "শূন্যস্থান",
+      "ফাঁকা জায়গা"
+    ],
+    "cs": [
+      "Negativní prostor",
+      "bílá plocha",
+      "prázdný prostor"
+    ],
+    "de": [
+      "Negativraum",
+      "weißraum",
+      "leerraum",
+      "negative space"
+    ],
+    "el": [
+      "Αρνητικός χώρος",
+      "λευκός χώρος",
+      "negative space"
+    ],
+    "en": "Negative space",
+    "es": [
+      "Espacio negativo",
+      "espacio en blanco"
+    ],
+    "fa": [
+      "فضای منفی",
+      "فضای سفید",
+      "فضای خالی"
+    ],
+    "fr": [
+      "Espace négatif",
+      "espace blanc",
+      "contre-forme"
+    ],
+    "he": [
+      "חלל שלילי",
+      "מרחב שלילי",
+      "שטח לבן"
+    ],
+    "hi": [
+      "नेगेटिव स्पेस",
+      "रिक्त स्थान",
+      "निगेटिव स्पेस",
+      "negative space"
+    ],
+    "id": [
+      "Ruang negatif",
+      "negative space",
+      "ruang kosong"
+    ],
+    "it": [
+      "Spazio negativo",
+      "spazio bianco"
+    ],
+    "ja": [
+      "ネガティブスペース",
+      "余白",
+      "ホワイトスペース"
+    ],
+    "ko": [
+      "네거티브 스페이스",
+      "여백",
+      "음의 공간"
+    ],
+    "ms": [
+      "Ruang negatif",
+      "ruang kosong",
+      "negative space"
+    ],
+    "nl": [
+      "Negatieve ruimte",
+      "witruimte",
+      "restvorm"
+    ],
+    "pl": [
+      "Przestrzeń negatywna",
+      "negative space",
+      "pusta przestrzeń"
+    ],
+    "pt": [
+      "Espaço negativo",
+      "espaço em branco",
+      "vazio compositivo"
+    ],
+    "ru": [
+      "Негативное пространство",
+      "отрицательное пространство",
+      "контрформа"
+    ],
+    "sv": [
+      "Negativt utrymme",
+      "negativ yta",
+      "luft",
+      "tomrum"
+    ],
+    "th": [
+      "พื้นที่ว่าง",
+      "เนกาทีฟสเปซ",
+      "negative space"
+    ],
+    "tr": [
+      "Negatif alan",
+      "negatif boşluk",
+      "beyaz alan"
+    ],
+    "uk": [
+      "Негативний простір",
+      "вільний простір",
+      "білий простір",
+      "контрформа"
+    ],
+    "vi": [
+      "Khoảng âm",
+      "không gian âm",
+      "khoảng trống",
+      "negative space"
+    ],
+    "zh": "大留白"
+  },
+  "oversized-type": {
+    "ar": [
+      "حروف ضخمة",
+      "كتابة كبيرة",
+      "تايبوغرافي ضخم"
+    ],
+    "bn": [
+      "বড় হরফ",
+      "ওভারসাইজড টাইপ",
+      "বড় টাইপোগ্রাফি"
+    ],
+    "cs": [
+      "Nadrozměrná typografie",
+      "velké písmo",
+      "obří písmo"
+    ],
+    "de": [
+      "Übergroße Typografie",
+      "xxl-typografie",
+      "große schrift"
+    ],
+    "el": [
+      "Υπερμεγέθη γράμματα",
+      "μεγάλη τυπογραφία",
+      "oversized type"
+    ],
+    "en": "Oversized type",
+    "es": [
+      "Tipografía de gran tamaño",
+      "tipografía gigante",
+      "letras grandes"
+    ],
+    "fa": [
+      "حروف درشت",
+      "تایپوگرافی درشت",
+      "تایپ بزرگ"
+    ],
+    "fr": [
+      "Typographie géante",
+      "gros caractères",
+      "typographie grand format"
+    ],
+    "he": [
+      "טיפוגרפיה ענקית",
+      "אותיות גדולות",
+      "טיפוגרפיה מוגדלת"
+    ],
+    "hi": [
+      "विशाल अक्षर",
+      "बड़ी टाइपोग्राफ़ी",
+      "oversized type"
+    ],
+    "id": [
+      "Tipografi besar",
+      "oversized type",
+      "huruf raksasa"
+    ],
+    "it": [
+      "Tipografia gigante",
+      "caratteri giganti",
+      "oversized type"
+    ],
+    "ja": [
+      "特大タイポグラフィ",
+      "ビッグタイポグラフィ",
+      "大きな文字"
+    ],
+    "ko": [
+      "대형 타이포그래피",
+      "오버사이즈 타이포",
+      "빅 타이포"
+    ],
+    "ms": [
+      "Tipografi bersaiz besar",
+      "huruf besar",
+      "oversized type"
+    ],
+    "nl": [
+      "Grote typografie",
+      "grote letters",
+      "oversized type"
+    ],
+    "pl": [
+      "Wielka typografia",
+      "duże litery",
+      "oversized type"
+    ],
+    "pt": [
+      "Tipografia gigante",
+      "letras gigantes",
+      "tipografia em grande escala"
+    ],
+    "ru": [
+      "Крупная типографика",
+      "крупный шрифт",
+      "гигантские буквы"
+    ],
+    "sv": [
+      "Överdimensionerad typografi",
+      "stor typografi",
+      "jättetext"
+    ],
+    "th": [
+      "ตัวอักษรขนาดใหญ่พิเศษ",
+      "ตัวอักษรยักษ์",
+      "oversized type"
+    ],
+    "tr": [
+      "Büyük boy tipografi",
+      "dev harfler",
+      "büyük yazı"
+    ],
+    "uk": [
+      "Надвелика типографіка",
+      "великий шрифт",
+      "гігантські літери"
+    ],
+    "vi": [
+      "Chữ cỡ lớn",
+      "chữ ngoại cỡ",
+      "typography cỡ lớn"
+    ],
+    "zh": "超大字"
+  },
+  "packaging-inspired": {
+    "ar": [
+      "مستوحى من تصميم العبوات",
+      "تصميم التغليف",
+      "باكيجنج"
+    ],
+    "bn": [
+      "মোড়কের আদলে নকশা",
+      "প্যাকেজিং ডিজাইন",
+      "প্যাকেটের নকশা"
+    ],
+    "cs": [
+      "Obalový design",
+      "obalová grafika",
+      "packaging"
+    ],
+    "de": [
+      "Verpackungsdesign",
+      "packaging",
+      "packungsdesign"
+    ],
+    "el": [
+      "Αισθητική συσκευασίας",
+      "σχεδιασμός συσκευασίας",
+      "packaging design"
+    ],
+    "en": "Packaging-inspired",
+    "es": [
+      "Diseño de envases",
+      "packaging",
+      "diseño de empaques"
+    ],
+    "fa": [
+      "سبک بسته‌بندی",
+      "طراحی بسته‌بندی",
+      "پکیجینگ"
+    ],
+    "fr": [
+      "Graphisme d’emballage",
+      "packaging",
+      "design d’emballage"
+    ],
+    "he": [
+      "בהשראת אריזות",
+      "עיצוב אריזות",
+      "גרפיקת אריזות"
+    ],
+    "hi": [
+      "पैकेजिंग से प्रेरित",
+      "पैकेजिंग डिज़ाइन",
+      "packaging"
+    ],
+    "id": [
+      "Gaya kemasan",
+      "desain kemasan",
+      "packaging"
+    ],
+    "it": [
+      "Grafica del packaging",
+      "packaging",
+      "confezioni"
+    ],
+    "ja": [
+      "パッケージ風デザイン",
+      "パッケージデザイン",
+      "パッケージ風"
+    ],
+    "ko": [
+      "패키지 디자인풍",
+      "패키징 디자인",
+      "포장지 디자인"
+    ],
+    "ms": [
+      "Ilham pembungkusan",
+      "gaya pembungkusan",
+      "reka bentuk pembungkusan"
+    ],
+    "nl": [
+      "Verpakkingsstijl",
+      "verpakkingsontwerp",
+      "packaging design"
+    ],
+    "pl": [
+      "Grafika opakowań",
+      "design opakowań"
+    ],
+    "pt": [
+      "Design inspirado em embalagens",
+      "design de embalagens",
+      "packaging"
+    ],
+    "ru": [
+      "В стиле упаковки",
+      "дизайн упаковки",
+      "упаковочная графика"
+    ],
+    "sv": [
+      "Förpackningsinspirerat",
+      "förpackningsdesign",
+      "förpackningsgrafik"
+    ],
+    "th": [
+      "สไตล์บรรจุภัณฑ์",
+      "แพ็กเกจจิง",
+      "packaging design"
+    ],
+    "tr": [
+      "Ambalaj estetiği",
+      "ambalaj tasarımı",
+      "paket tasarımı"
+    ],
+    "uk": [
+      "У стилі паковання",
+      "дизайн упаковки",
+      "пакувальна графіка"
+    ],
+    "vi": [
+      "Phong cách bao bì",
+      "thiết kế bao bì"
+    ],
+    "zh": "包装风"
+  },
+  "pattern-field": {
+    "ar": [
+      "مساحة منقوشة",
+      "خلفية منقوشة",
+      "نقش متكرر",
+      "باترن"
+    ],
+    "bn": [
+      "নকশায় ভরা পট",
+      "অলওভার প্যাটার্ন",
+      "প্যাটার্ন ফিল"
+    ],
+    "cs": [
+      "Celoplošný vzor",
+      "opakující se vzor",
+      "raport"
+    ],
+    "de": [
+      "Flächiges Muster",
+      "musterfläche",
+      "allover-muster",
+      "rapportmuster"
+    ],
+    "el": [
+      "Επιφάνεια με μοτίβο",
+      "επαναλαμβανόμενο μοτίβο",
+      "φόντο με μοτίβα"
+    ],
+    "en": "Pattern field",
+    "es": [
+      "Fondo estampado",
+      "patrón repetido",
+      "estampado continuo"
+    ],
+    "fa": [
+      "زمینهٔ طرح‌دار",
+      "پترن سراسری",
+      "پس‌زمینه نقش‌دار"
+    ],
+    "fr": [
+      "Fond à motifs",
+      "motif répété",
+      "all-over",
+      "motifs continus"
+    ],
+    "he": [
+      "משטח דגמים",
+      "דוגמה חוזרת",
+      "פאטרן",
+      "משטח דוגמאות"
+    ],
+    "hi": [
+      "पैटर्न फ़ील्ड",
+      "ऑलओवर पैटर्न",
+      "पैटर्न पृष्ठभूमि"
+    ],
+    "id": [
+      "Bidang berpola",
+      "pola menyeluruh",
+      "all over pattern"
+    ],
+    "it": [
+      "Motivo a tutto campo",
+      "pattern all over",
+      "fondo a motivi"
+    ],
+    "ja": [
+      "総柄レイアウト",
+      "総柄",
+      "全面パターン"
+    ],
+    "ko": [
+      "전면 패턴",
+      "패턴 배경",
+      "올오버 패턴"
+    ],
+    "ms": [
+      "Hamparan corak",
+      "latar bercorak",
+      "pattern field"
+    ],
+    "nl": [
+      "Patroonvlak",
+      "vlakvullend patroon",
+      "patroonvulling"
+    ],
+    "pl": [
+      "Pole wzoru",
+      "kompozycja all-over",
+      "tło we wzory"
+    ],
+    "pt": [
+      "Padrão contínuo",
+      "padrão repetido",
+      "estampa corrida",
+      "rapport"
+    ],
+    "ru": [
+      "Сплошной узор",
+      "паттерн",
+      "бесшовный узор"
+    ],
+    "sv": [
+      "Heltäckande mönster",
+      "mönsterfält",
+      "allovermönster"
+    ],
+    "th": [
+      "ลวดลายเต็มพื้น",
+      "แพตเทิร์นเต็มหน้า",
+      "all-over pattern"
+    ],
+    "tr": [
+      "Desenle kaplı zemin",
+      "desenli zemin",
+      "tekrarlı desen"
+    ],
+    "uk": [
+      "Візерункове тло",
+      "патерн",
+      "повторюваний візерунок"
+    ],
+    "vi": [
+      "Nền phủ họa tiết",
+      "nền hoa văn",
+      "họa tiết phủ kín"
+    ],
+    "zh": "图案铺底"
+  },
+  "printmaking": {
+    "ar": [
+      "فن الحفر والطباعة",
+      "الطباعة الفنية",
+      "فن الطباعة",
+      "غرافيك مطبوع"
+    ],
+    "bn": [
+      "ছাপচিত্র",
+      "প্রিন্টমেকিং",
+      "ছাপাই শিল্প"
+    ],
+    "cs": [
+      "Volná grafika",
+      "umělecká grafika",
+      "grafické techniky"
+    ],
+    "de": [
+      "Druckgrafik",
+      "druckgraphik",
+      "druckkunst",
+      "printmaking"
+    ],
+    "el": [
+      "Χαρακτική",
+      "χαρακτικά",
+      "printmaking"
+    ],
+    "en": "Printmaking",
+    "es": [
+      "Grabado y estampación",
+      "grabado artístico",
+      "estampa"
+    ],
+    "fa": [
+      "چاپ دستی",
+      "چاپ هنری",
+      "چاپگری"
+    ],
+    "fr": [
+      "Estampe",
+      "gravure",
+      "arts de l’estampe"
+    ],
+    "he": [
+      "אמנות ההדפס",
+      "הדפס",
+      "הדפס אמנותי"
+    ],
+    "hi": [
+      "छापाकला",
+      "प्रिंटमेकिंग",
+      "छापा कला",
+      "printmaking"
+    ],
+    "id": [
+      "Seni grafis cetak",
+      "seni cetak",
+      "printmaking"
+    ],
+    "it": [
+      "Stampa d'arte",
+      "grafica d'arte",
+      "incisione artistica"
+    ],
+    "ja": [
+      "版画",
+      "プリントメイキング",
+      "版画制作"
+    ],
+    "ko": [
+      "판화",
+      "프린트메이킹"
+    ],
+    "ms": [
+      "Seni cetak",
+      "seni cetakan",
+      "printmaking"
+    ],
+    "nl": [
+      "Grafische kunst",
+      "prentkunst",
+      "grafiek",
+      "drukkunst"
+    ],
+    "pl": [
+      "Grafika warsztatowa",
+      "grafika artystyczna",
+      "techniki graficzne"
+    ],
+    "pt": [
+      "Gravura",
+      "arte da gravura",
+      "estampa artística"
+    ],
+    "ru": [
+      "Печатная графика",
+      "эстамп"
+    ],
+    "sv": [
+      "Konstgrafik",
+      "grafiska tryck",
+      "grafik",
+      "tryckkonst"
+    ],
+    "th": [
+      "ศิลปะภาพพิมพ์",
+      "ภาพพิมพ์",
+      "printmaking"
+    ],
+    "tr": [
+      "Özgün baskı",
+      "baskıresim",
+      "baskı sanatı",
+      "estamp"
+    ],
+    "uk": [
+      "Друкована графіка",
+      "естамп",
+      "естампна графіка"
+    ],
+    "vi": [
+      "Đồ họa in",
+      "tranh in",
+      "nghệ thuật in",
+      "printmaking"
+    ],
+    "zh": "版画"
+  },
+  "record-sleeve": {
+    "ar": [
+      "غلاف أسطوانة",
+      "أغلفة أسطوانات",
+      "غلاف فينيل",
+      "غلاف ألبوم"
+    ],
+    "bn": [
+      "রেকর্ডের প্রচ্ছদ",
+      "রেকর্ড স্লিভ",
+      "অ্যালবাম কভার"
+    ],
+    "cs": [
+      "Obal gramofonové desky",
+      "obal alba",
+      "obal vinylu"
+    ],
+    "de": [
+      "Plattencover",
+      "schallplattenhülle",
+      "albumcover",
+      "record sleeve"
+    ],
+    "el": [
+      "Εξώφυλλο δίσκου",
+      "εξώφυλλο άλμπουμ",
+      "εξώφυλλο βινυλίου",
+      "record sleeve"
+    ],
+    "en": "Record sleeve",
+    "es": [
+      "Portada de disco",
+      "carátula de disco",
+      "carátula de vinilo"
+    ],
+    "fa": [
+      "جلد صفحهٔ موسیقی",
+      "کاور وینیل",
+      "جلد آلبوم"
+    ],
+    "fr": [
+      "Pochette de disque",
+      "pochette d’album",
+      "pochette vinyle"
+    ],
+    "he": [
+      "עטיפת תקליט",
+      "עטיפות תקליטים",
+      "עטיפת אלבום"
+    ],
+    "hi": [
+      "रिकॉर्ड कवर",
+      "विनाइल कवर",
+      "एल्बम कवर",
+      "record sleeve"
+    ],
+    "id": [
+      "Sampul piringan hitam",
+      "sampul vinil",
+      "record sleeve",
+      "cover vinyl"
+    ],
+    "it": [
+      "Copertina di disco",
+      "copertina vinile",
+      "copertine musicali"
+    ],
+    "ja": [
+      "レコードジャケット",
+      "レコードスリーブ",
+      "アルバムアート"
+    ],
+    "ko": [
+      "레코드 재킷",
+      "앨범 커버",
+      "음반 재킷",
+      "lp 커버"
+    ],
+    "ms": [
+      "Kulit piring hitam",
+      "sarung piring hitam",
+      "kulit album",
+      "record sleeve"
+    ],
+    "nl": [
+      "Platenhoes",
+      "albumhoes",
+      "lp-hoes"
+    ],
+    "pl": [
+      "Okładka płyty",
+      "okładka winylu",
+      "okładka albumu"
+    ],
+    "pt": [
+      "Capa de disco",
+      "capa de álbum",
+      "capa de vinil"
+    ],
+    "ru": [
+      "Обложка пластинки",
+      "конверт пластинки",
+      "виниловая обложка"
+    ],
+    "sv": [
+      "Skivomslag",
+      "albumomslag",
+      "lp-omslag",
+      "omslagskonst"
+    ],
+    "th": [
+      "ปกแผ่นเสียง",
+      "ซองแผ่นเสียง",
+      "ปกไวนิล"
+    ],
+    "tr": [
+      "Plak kapağı",
+      "albüm kapağı",
+      "plak zarfı"
+    ],
+    "uk": [
+      "Обкладинка платівки",
+      "конверт платівки",
+      "обкладинка вінілу"
+    ],
+    "vi": [
+      "Bìa đĩa nhạc",
+      "bìa đĩa than",
+      "bìa album"
+    ],
+    "zh": "唱片封套"
+  },
+  "shaped-pictures": {
+    "ar": [
+      "صور مقصوصة بأشكال",
+      "صور داخل أشكال",
+      "إطارات صور هندسية"
+    ],
+    "bn": [
+      "আকৃতিবদ্ধ ছবি",
+      "শেপড ইমেজ",
+      "শেপ মাস্ক"
+    ],
+    "cs": [
+      "Obrázky oříznuté do tvarů",
+      "tvarové ořezy",
+      "obrazové masky"
+    ],
+    "de": [
+      "Bilder in Formmasken",
+      "bildmasken",
+      "formzuschnitt"
+    ],
+    "el": [
+      "Εικόνες σε σχήματα",
+      "σχηματικές μάσκες εικόνων",
+      "περικοπή σε σχήμα"
+    ],
+    "en": "Shaped pictures",
+    "es": [
+      "Imágenes con formas",
+      "fotos recortadas",
+      "máscaras de imagen"
+    ],
+    "fa": [
+      "تصویر در قاب شکل‌دار",
+      "قاب هندسی عکس",
+      "برش شکل‌دار تصویر"
+    ],
+    "fr": [
+      "Images découpées en formes",
+      "recadrage en forme",
+      "masque de forme"
+    ],
+    "he": [
+      "תמונות בצורות",
+      "חיתוך תמונה לצורה",
+      "מסכות תמונה"
+    ],
+    "hi": [
+      "आकृतियों में तस्वीरें",
+      "शेप्ड पिक्चर्स",
+      "आकारबद्ध तस्वीरें"
+    ],
+    "id": [
+      "Foto dalam bingkai bentuk",
+      "gambar berbentuk",
+      "shape crop",
+      "foto potong bentuk"
+    ],
+    "it": [
+      "Immagini sagomate",
+      "foto sagomate",
+      "ritaglio sagomato"
+    ],
+    "ja": [
+      "型抜き写真レイアウト",
+      "写真の型抜き",
+      "シェイプトリミング",
+      "写真マスク"
+    ],
+    "ko": [
+      "도형 프레임 이미지",
+      "도형 사진",
+      "이미지 마스킹"
+    ],
+    "ms": [
+      "Gambar berbentuk",
+      "gambar potong bentuk",
+      "shaped pictures"
+    ],
+    "nl": [
+      "Afbeeldingen in vormen",
+      "vormmasker",
+      "afbeeldingsmasker",
+      "foto in vorm"
+    ],
+    "pl": [
+      "Kadry w różnych kształtach",
+      "zdjęcia w kształtach",
+      "ramki kształtowe"
+    ],
+    "pt": [
+      "Imagens em formas",
+      "fotos recortadas",
+      "máscaras de imagem"
+    ],
+    "ru": [
+      "Фигурные изображения",
+      "фото в фигурах",
+      "фигурное кадрирование"
+    ],
+    "sv": [
+      "Formbeskurna bilder",
+      "formbeskärning",
+      "bildmasker",
+      "maskerade bilder"
+    ],
+    "th": [
+      "ภาพในกรอบรูปทรง",
+      "ครอปภาพตามรูปทรง",
+      "shaped pictures"
+    ],
+    "tr": [
+      "Şekilli görseller",
+      "şekle kırpılmış görsel",
+      "şekilli fotoğraf"
+    ],
+    "uk": [
+      "Зображення у фігурах",
+      "фігурні фото",
+      "фігурне кадрування"
+    ],
+    "vi": [
+      "Ảnh cắt theo hình",
+      "ảnh tạo hình",
+      "khung ảnh hình học"
+    ],
+    "zh": "异形图片"
+  },
+  "split-layout": {
+    "ar": [
+      "تخطيط منقسم",
+      "تصميم مقسوم",
+      "تقسيم الصفحة",
+      "سبليت لاي آوت"
+    ],
+    "bn": [
+      "বিভক্ত বিন্যাস",
+      "স্প্লিট লেআউট",
+      "দুই ভাগের লেআউট"
+    ],
+    "cs": [
+      "Dělené rozvržení",
+      "rozdělená kompozice",
+      "split layout"
+    ],
+    "de": [
+      "Geteiltes Layout",
+      "split layout",
+      "zweigeteiltes layout"
+    ],
+    "el": [
+      "Διάταξη σε δύο μέρη",
+      "διαιρεμένη διάταξη",
+      "split layout",
+      "split screen"
+    ],
+    "en": "Split layout",
+    "es": [
+      "Diseño dividido",
+      "pantalla dividida",
+      "composición dividida"
+    ],
+    "fa": [
+      "چیدمان دوپاره",
+      "صفحه‌آرایی دو بخشی",
+      "اسپلیت لی‌اوت"
+    ],
+    "fr": [
+      "Mise en page divisée",
+      "écran partagé",
+      "split layout",
+      "mise en page scindée"
+    ],
+    "he": [
+      "פריסה מפוצלת",
+      "עיצוב מפוצל",
+      "חלוקה לשניים"
+    ],
+    "hi": [
+      "विभाजित लेआउट",
+      "स्प्लिट लेआउट",
+      "split layout"
+    ],
+    "id": [
+      "Tata letak dua bidang",
+      "split layout",
+      "layout terbagi"
+    ],
+    "it": [
+      "Layout diviso",
+      "layout a due metà",
+      "split layout"
+    ],
+    "ja": [
+      "分割レイアウト",
+      "スプリットレイアウト",
+      "二分割レイアウト"
+    ],
+    "ko": [
+      "분할 레이아웃",
+      "스플릿 레이아웃",
+      "화면 분할"
+    ],
+    "ms": [
+      "Susun atur terbahagi",
+      "split layout",
+      "susun atur dua bahagian"
+    ],
+    "nl": [
+      "Gesplitste lay-out",
+      "split layout",
+      "tweedelige opmaak"
+    ],
+    "pl": [
+      "Układ dzielony",
+      "podział na pół",
+      "split layout"
+    ],
+    "pt": [
+      "Composição dividida",
+      "layout dividido",
+      "layout bipartido",
+      "split layout"
+    ],
+    "ru": [
+      "Разделённый макет",
+      "сплит-композиция",
+      "макет из двух половин"
+    ],
+    "sv": [
+      "Delad layout",
+      "tvådelad layout",
+      "split layout"
+    ],
+    "th": [
+      "เลย์เอาต์แบ่งครึ่ง",
+      "แบ่งหน้าสองฝั่ง",
+      "split layout"
+    ],
+    "tr": [
+      "Bölünmüş düzen",
+      "ikiye bölünmüş düzen",
+      "split layout"
+    ],
+    "uk": [
+      "Розділена композиція",
+      "поділений макет",
+      "спліт-макет"
+    ],
+    "vi": [
+      "Bố cục chia đôi",
+      "bố cục hai nửa",
+      "split layout"
+    ],
+    "zh": "分栏对开"
+  },
+  "still-life": {
+    "ar": [
+      "طبيعة صامتة",
+      "الطبيعة الساكنة",
+      "ستيل لايف"
+    ],
+    "bn": [
+      "স্টিল লাইফ",
+      "জড়জীবন",
+      "জড়বস্তুর চিত্র"
+    ],
+    "cs": [
+      "Zátiší"
+    ],
+    "de": [
+      "Stillleben",
+      "still life"
+    ],
+    "el": [
+      "Νεκρή φύση",
+      "still life",
+      "νεκρές φύσεις"
+    ],
+    "en": "Still life",
+    "es": [
+      "Naturaleza muerta",
+      "bodegón"
+    ],
+    "fa": [
+      "طبیعت بی‌جان",
+      "طبیعت بیجان",
+      "استیل لایف"
+    ],
+    "fr": [
+      "Nature morte",
+      "composition d’objets"
+    ],
+    "he": [
+      "טבע דומם",
+      "סטיל לייף",
+      "ציור טבע דומם"
+    ],
+    "hi": [
+      "स्थिर जीवन चित्रण",
+      "स्टिल लाइफ़",
+      "वस्तुचित्र",
+      "still life"
+    ],
+    "id": [
+      "Alam benda",
+      "still life",
+      "lukisan benda mati",
+      "natura morta"
+    ],
+    "it": [
+      "Natura morta",
+      "still life"
+    ],
+    "ja": [
+      "静物画",
+      "スティルライフ",
+      "静物"
+    ],
+    "ko": [
+      "정물",
+      "정물화",
+      "정물 구성"
+    ],
+    "ms": [
+      "Alam benda",
+      "still life",
+      "lukisan objek pegun"
+    ],
+    "nl": [
+      "Stilleven",
+      "nature morte"
+    ],
+    "pl": [
+      "Martwa natura",
+      "still life"
+    ],
+    "pt": [
+      "Natureza-morta",
+      "natureza morta"
+    ],
+    "ru": [
+      "Натюрморт"
+    ],
+    "sv": [
+      "Stilleben",
+      "stillebensmåleri",
+      "stillebensmotiv"
+    ],
+    "th": [
+      "หุ่นนิ่ง",
+      "ภาพหุ่นนิ่ง",
+      "still life"
+    ],
+    "tr": [
+      "Natürmort",
+      "ölüdoğa",
+      "durgun doğa"
+    ],
+    "uk": [
+      "Натюрморт",
+      "мертва натура"
+    ],
+    "vi": [
+      "Tĩnh vật",
+      "tranh tĩnh vật",
+      "still life"
+    ],
+    "zh": "静物"
+  },
+  "tactile-illustration": {
+    "ar": [
+      "رسوم توضيحية ملمسية",
+      "إليستريشن بالخامات",
+      "رسوم بالخامات"
+    ],
+    "bn": [
+      "স্পর্শযোগ্য অলংকরণ",
+      "ট্যাকটাইল ইলাস্ট্রেশন",
+      "স্পর্শচিত্র"
+    ],
+    "cs": [
+      "Hmatová ilustrace",
+      "haptická ilustrace",
+      "reliéfní ilustrace"
+    ],
+    "de": [
+      "Haptische Illustration",
+      "taktile illustration",
+      "tactile illustration"
+    ],
+    "el": [
+      "Απτική εικονογράφηση",
+      "χειροποίητη εικονογράφηση",
+      "tactile illustration"
+    ],
+    "en": "Tactile illustration",
+    "es": [
+      "Ilustración táctil",
+      "ilustración con materiales",
+      "ilustración en relieve"
+    ],
+    "fa": [
+      "تصویرسازی لمسی",
+      "تصویرگری بافت‌دار",
+      "تصویرسازی برجسته"
+    ],
+    "fr": [
+      "Illustration tactile",
+      "illustration en relief",
+      "illustration en volume"
+    ],
+    "he": [
+      "איור בחומרים מוחשיים",
+      "איור טקטילי",
+      "איור חומרי"
+    ],
+    "hi": [
+      "स्पर्शनीय चित्रांकन",
+      "टैक्टाइल इलस्ट्रेशन",
+      "tactile illustration"
+    ],
+    "id": [
+      "Ilustrasi taktil",
+      "ilustrasi bertekstur",
+      "tactile illustration"
+    ],
+    "it": [
+      "Illustrazione tattile",
+      "illustrazione materica"
+    ],
+    "ja": [
+      "素材感のあるイラスト",
+      "タクタイルイラストレーション",
+      "質感イラスト"
+    ],
+    "ko": [
+      "촉각적 일러스트레이션",
+      "택타일 일러스트",
+      "촉감 일러스트"
+    ],
+    "ms": [
+      "Ilustrasi taktil",
+      "tactile illustration",
+      "ilustrasi bertekstur"
+    ],
+    "nl": [
+      "Tactiele illustratie",
+      "tastbare illustratie"
+    ],
+    "pl": [
+      "Ilustracja fakturalna",
+      "ilustracja dotykowa",
+      "tactile illustration"
+    ],
+    "pt": [
+      "Ilustração tátil",
+      "ilustração táctil",
+      "ilustração com textura"
+    ],
+    "ru": [
+      "Тактильная иллюстрация",
+      "объёмная предметная иллюстрация"
+    ],
+    "sv": [
+      "Taktil illustration",
+      "taktila illustrationer",
+      "materialillustration"
+    ],
+    "th": [
+      "ภาพประกอบเน้นผิวสัมผัส",
+      "ภาพประกอบวัสดุ",
+      "tactile illustration"
+    ],
+    "tr": [
+      "Dokunsal illüstrasyon",
+      "dokulu illüstrasyon",
+      "dokunsal resimleme"
+    ],
+    "uk": [
+      "Тактильна ілюстрація",
+      "об’ємна ілюстрація",
+      "текстурна ілюстрація"
+    ],
+    "vi": [
+      "Minh họa chất liệu nổi",
+      "minh họa xúc giác",
+      "tactile illustration"
+    ],
+    "zh": "质感插画"
+  },
+  "textile": {
+    "ar": [
+      "منسوجات",
+      "نسيج",
+      "فن النسيج",
+      "أقمشة"
+    ],
+    "bn": [
+      "বস্ত্রশিল্প",
+      "টেক্সটাইল",
+      "কাপড়"
+    ],
+    "cs": [
+      "Textil",
+      "textilie",
+      "textilní tvorba"
+    ],
+    "de": [
+      "Textilkunst",
+      "textilien",
+      "textil",
+      "textildesign"
+    ],
+    "el": [
+      "Υφαντική τέχνη",
+      "υφάσματα",
+      "κλωστοϋφαντουργία",
+      "textile art"
+    ],
+    "en": "Textile",
+    "es": [
+      "Textil",
+      "arte textil",
+      "tejidos"
+    ],
+    "fa": [
+      "هنر پارچه",
+      "تکستایل",
+      "منسوجات",
+      "پارچه‌بافی"
+    ],
+    "fr": [
+      "Textile",
+      "art textile",
+      "tissu",
+      "fibres textiles"
+    ],
+    "he": [
+      "טקסטיל",
+      "בדים",
+      "אריגים",
+      "אמנות סיבים"
+    ],
+    "hi": [
+      "वस्त्रकला",
+      "टेक्सटाइल",
+      "कपड़ा",
+      "textile"
+    ],
+    "id": [
+      "Tekstil",
+      "kain",
+      "seni tekstil",
+      "textile"
+    ],
+    "it": [
+      "Arte tessile",
+      "tessile",
+      "tessuti"
+    ],
+    "ja": [
+      "テキスタイル",
+      "織物",
+      "ファブリック"
+    ],
+    "ko": [
+      "텍스타일",
+      "섬유 미술",
+      "직물"
+    ],
+    "ms": [
+      "Tekstil",
+      "fabrik",
+      "kain",
+      "textile"
+    ],
+    "nl": [
+      "Textiel",
+      "textielkunst",
+      "stof"
+    ],
+    "pl": [
+      "Tkanina artystyczna",
+      "sztuka włókna",
+      "tekstylia"
+    ],
+    "pt": [
+      "Têxtil",
+      "tecidos",
+      "arte têxtil"
+    ],
+    "ru": [
+      "Текстиль",
+      "текстильное искусство"
+    ],
+    "sv": [
+      "Textil",
+      "textilkonst",
+      "tyg",
+      "textilier"
+    ],
+    "th": [
+      "สิ่งทอ",
+      "ผืนผ้า",
+      "textile"
+    ],
+    "tr": [
+      "Tekstil",
+      "kumaş",
+      "dokuma"
+    ],
+    "uk": [
+      "Текстиль",
+      "текстильне мистецтво",
+      "тканина"
+    ],
+    "vi": [
+      "Vải dệt",
+      "vải vóc",
+      "chất liệu vải",
+      "nghệ thuật dệt"
+    ],
+    "zh": "织物"
+  },
+  "theatrical": {
+    "ar": [
+      "طابع مسرحي",
+      "تصميم مسرحي",
+      "مسرحي"
+    ],
+    "bn": [
+      "নাটকীয়",
+      "মঞ্চসুলভ",
+      "থিয়েট্রিক্যাল"
+    ],
+    "cs": [
+      "Divadelní styl",
+      "scénografie",
+      "teatrální styl"
+    ],
+    "de": [
+      "Theatralisch",
+      "bühnenhaft",
+      "theaterästhetik"
+    ],
+    "el": [
+      "Θεατρικό ύφος",
+      "θεατρικότητα",
+      "σκηνική αισθητική"
+    ],
+    "en": "Theatrical",
+    "es": [
+      "Teatral",
+      "escenográfico"
+    ],
+    "fa": [
+      "تئاتری",
+      "سبک نمایشی",
+      "تئاتریکال"
+    ],
+    "fr": [
+      "Théâtral",
+      "mise en scène",
+      "scénographie"
+    ],
+    "he": [
+      "תיאטרלי",
+      "תאטרלי",
+      "בימתי",
+      "דרמטי"
+    ],
+    "hi": [
+      "रंगमंचीय शैली",
+      "नाटकीय",
+      "थिएट्रिकल",
+      "theatrical"
+    ],
+    "id": [
+      "Teatrikal",
+      "theatrical",
+      "gaya panggung"
+    ],
+    "it": [
+      "Stile teatrale",
+      "teatralità",
+      "scenografico"
+    ],
+    "ja": [
+      "舞台演劇風",
+      "シアトリカル",
+      "劇場風",
+      "演劇的"
+    ],
+    "ko": [
+      "연극적 연출",
+      "극적 연출",
+      "무대 연출",
+      "시어트리컬"
+    ],
+    "ms": [
+      "Gaya teater",
+      "teatrikal",
+      "dramatik",
+      "theatrical"
+    ],
+    "nl": [
+      "Theatraal",
+      "theaterstijl",
+      "dramatisch"
+    ],
+    "pl": [
+      "Styl teatralny",
+      "teatralność",
+      "scenograficzny"
+    ],
+    "pt": [
+      "Teatral",
+      "cenográfico",
+      "estética teatral"
+    ],
+    "ru": [
+      "Театральный стиль",
+      "театральность",
+      "сценография"
+    ],
+    "sv": [
+      "Teatralisk stil",
+      "teatralisk",
+      "teaterstil",
+      "scenisk"
+    ],
+    "th": [
+      "สไตล์ละครเวที",
+      "ธีแอทริคัล",
+      "theatrical"
+    ],
+    "tr": [
+      "Teatral",
+      "tiyatral",
+      "sahne estetiği"
+    ],
+    "uk": [
+      "Театральний стиль",
+      "театральність",
+      "сценографія"
+    ],
+    "vi": [
+      "Phong cách sân khấu",
+      "tính sân khấu",
+      "theatrical"
+    ],
+    "zh": "剧场风"
+  },
+  "two-color": {
+    "ar": [
+      "بلونين",
+      "تصميم بلونين",
+      "ثنائي اللون"
+    ],
+    "bn": [
+      "দুই রং",
+      "দ্বিবর্ণ",
+      "টু কালার"
+    ],
+    "cs": [
+      "Dvoubarevnost",
+      "dvoubarevný design",
+      "dvoubarevná grafika"
+    ],
+    "de": [
+      "Zweifarbig",
+      "zweifarbiges design",
+      "zweifarbdruck",
+      "bichrom"
+    ],
+    "el": [
+      "Διχρωμία",
+      "δίχρωμο",
+      "δύο χρώματα",
+      "two-color"
+    ],
+    "en": "Two colours",
+    "es": [
+      "Dos colores",
+      "bicolor",
+      "diseño a dos tintas"
+    ],
+    "fa": [
+      "دو رنگ",
+      "دورنگ",
+      "طراحی دو رنگ"
+    ],
+    "fr": [
+      "Bicolore",
+      "deux couleurs",
+      "bichromie"
+    ],
+    "he": [
+      "שני צבעים",
+      "עיצוב בשני צבעים",
+      "דו צבעי"
+    ],
+    "hi": [
+      "दो रंग",
+      "द्विरंगी",
+      "टू कलर",
+      "two colour"
+    ],
+    "id": [
+      "Dua warna",
+      "bikolor",
+      "two color",
+      "desain dua warna"
+    ],
+    "it": [
+      "Due colori",
+      "bicromia",
+      "bicolore"
+    ],
+    "ja": [
+      "2色使い",
+      "ツートーン",
+      "2色配色",
+      "バイカラー"
+    ],
+    "ko": [
+      "2색 배색",
+      "투톤",
+      "두 가지 색",
+      "투 컬러"
+    ],
+    "ms": [
+      "Dua warna",
+      "dwiwarna",
+      "bicolour",
+      "two colour"
+    ],
+    "nl": [
+      "Tweekleurig",
+      "twee kleuren",
+      "tweekleurendruk"
+    ],
+    "pl": [
+      "Dwa kolory",
+      "dwukolorowy",
+      "dwubarwny"
+    ],
+    "pt": [
+      "Duas cores",
+      "bicolor",
+      "bicromia"
+    ],
+    "ru": [
+      "Два цвета",
+      "двухцветный дизайн",
+      "двухцветная палитра"
+    ],
+    "sv": [
+      "Tvåfärgslayout",
+      "tvåfärg",
+      "två färger",
+      "tvåfärgad"
+    ],
+    "th": [
+      "สองสี",
+      "พิมพ์สองสี",
+      "ทูโทน",
+      "two colour"
+    ],
+    "tr": [
+      "İki renk",
+      "iki renkli",
+      "çift renk"
+    ],
+    "uk": [
+      "Два кольори",
+      "двоколірний дизайн",
+      "двоколірна композиція"
+    ],
+    "vi": [
+      "Hai màu",
+      "phối hai màu",
+      "bố cục hai màu"
+    ],
+    "zh": "双色"
+  },
+  "typographic": {
+    "ar": [
+      "تصميم طباعي",
+      "تايبوغرافي",
+      "تايبوجرافي",
+      "تصميم بالحروف"
+    ],
+    "bn": [
+      "টাইপোগ্রাফিক",
+      "হরফনির্ভর নকশা",
+      "টাইপোগ্রাফি"
+    ],
+    "cs": [
+      "Typografický styl",
+      "typografie",
+      "typografická kompozice"
+    ],
+    "de": [
+      "Typografisch",
+      "typografie",
+      "typographie",
+      "schriftgestaltung"
+    ],
+    "el": [
+      "Τυπογραφική σύνθεση",
+      "τυπογραφία",
+      "typographic",
+      "γράμματα"
+    ],
+    "en": "Typographic",
+    "es": [
+      "Tipográfico",
+      "diseño tipográfico",
+      "composición tipográfica"
+    ],
+    "fa": [
+      "تایپوگرافیک",
+      "تایپوگرافی",
+      "طراحی با حروف"
+    ],
+    "fr": [
+      "Composition typographique",
+      "typographie",
+      "mise en page typographique"
+    ],
+    "he": [
+      "עיצוב טיפוגרפי",
+      "טיפוגרפיה",
+      "עיצוב באותיות"
+    ],
+    "hi": [
+      "अक्षरप्रधान लेआउट",
+      "टाइपोग्राफ़िक",
+      "टाइपोग्राफी",
+      "typographic"
+    ],
+    "id": [
+      "Tipografi",
+      "tipografis",
+      "typographic",
+      "desain huruf"
+    ],
+    "it": [
+      "Composizione tipografica",
+      "tipografia",
+      "layout tipografico"
+    ],
+    "ja": [
+      "タイポグラフィ",
+      "タイポグラフィー",
+      "文字組み",
+      "文字主体レイアウト"
+    ],
+    "ko": [
+      "타이포그래피",
+      "타이포",
+      "문자 디자인"
+    ],
+    "ms": [
+      "Tipografi",
+      "reka letak huruf",
+      "typographic",
+      "typography"
+    ],
+    "nl": [
+      "Typografisch",
+      "typografie",
+      "letterontwerp"
+    ],
+    "pl": [
+      "Kompozycja typograficzna",
+      "typografia",
+      "układ typograficzny"
+    ],
+    "pt": [
+      "Tipográfico",
+      "tipografia",
+      "composição tipográfica"
+    ],
+    "ru": [
+      "Типографическая композиция",
+      "типографика",
+      "шрифтовая композиция"
+    ],
+    "sv": [
+      "Typografisk layout",
+      "typografi",
+      "textbaserad design",
+      "typografisk design"
+    ],
+    "th": [
+      "ไทโปกราฟี",
+      "ศิลปะตัวอักษร",
+      "typography"
+    ],
+    "tr": [
+      "Tipografik",
+      "tipografi",
+      "yazı odaklı tasarım"
+    ],
+    "uk": [
+      "Типографічна композиція",
+      "типографіка",
+      "шрифтова композиція"
+    ],
+    "vi": [
+      "Bố cục chữ",
+      "typography",
+      "thiết kế chữ"
+    ],
+    "zh": "以字为主"
+  },
+  "writable-grid": {
+    "ar": [
+      "شبكة قابلة للكتابة",
+      "جدول للكتابة",
+      "شبكة للتدوين"
+    ],
+    "bn": [
+      "লেখার ছক",
+      "লেখার গ্রিড",
+      "রাইটেবল গ্রিড"
+    ],
+    "cs": [
+      "Mřížka pro psaní",
+      "psací mřížka",
+      "linkovaný rastr"
+    ],
+    "de": [
+      "Raster zum Beschriften",
+      "beschriftbares raster",
+      "schreibraster"
+    ],
+    "el": [
+      "Πλέγμα για συμπλήρωση",
+      "κάνναβος γραφής",
+      "πίνακας συμπλήρωσης"
+    ],
+    "en": "Writable grid",
+    "es": [
+      "Cuadrícula para escribir",
+      "retícula de escritura",
+      "cuadrícula de notas"
+    ],
+    "fa": [
+      "شبکهٔ قابل نوشتن",
+      "جدول قابل نوشتن",
+      "کاغذ شطرنجی"
+    ],
+    "fr": [
+      "Grille à remplir",
+      "tableau à compléter",
+      "grille vierge"
+    ],
+    "he": [
+      "גריד לכתיבה",
+      "רשת לכתיבה",
+      "משבצות לכתיבה"
+    ],
+    "hi": [
+      "लिखने योग्य ग्रिड",
+      "लेखन ग्रिड",
+      "खानेदार लेआउट",
+      "writable grid"
+    ],
+    "id": [
+      "Grid untuk menulis",
+      "kisi tulis",
+      "kotak isian",
+      "grid isian"
+    ],
+    "it": [
+      "Griglia da compilare",
+      "griglia scrivibile",
+      "griglia per appunti"
+    ],
+    "ja": [
+      "書き込み用グリッド",
+      "記入用グリッド",
+      "書き込み欄",
+      "方眼レイアウト"
+    ],
+    "ko": [
+      "필기용 격자",
+      "쓰기용 그리드",
+      "모눈",
+      "모눈종이"
+    ],
+    "ms": [
+      "Grid untuk menulis",
+      "petak menulis",
+      "grid catatan"
+    ],
+    "nl": [
+      "Invulraster",
+      "schrijfraster",
+      "invulvakjes"
+    ],
+    "pl": [
+      "Siatka do pisania",
+      "siatka do notatek",
+      "papier w kratkę"
+    ],
+    "pt": [
+      "Grelha para preenchimento",
+      "grade para preenchimento",
+      "quadro preenchível"
+    ],
+    "ru": [
+      "Сетка для записей",
+      "пустая таблица",
+      "таблица для заполнения"
+    ],
+    "sv": [
+      "Rutnät att skriva i",
+      "skrivrutnät",
+      "rutpapper",
+      "rutad mall"
+    ],
+    "th": [
+      "ตารางสำหรับเขียน",
+      "ตารางจดบันทึก",
+      "writable grid"
+    ],
+    "tr": [
+      "Yazılabilir ızgara",
+      "boş kareli şablon",
+      "doldurulabilir ızgara"
+    ],
+    "uk": [
+      "Сітка для записів",
+      "розліновка",
+      "сітка для нотаток"
+    ],
+    "vi": [
+      "Lưới ô ghi chép",
+      "khung ô viết",
+      "giấy kẻ ô"
+    ],
+    "zh": "可填写表格"
+  }
+}

@@ -20,7 +20,7 @@ import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { encodeLayoutFeatures, layoutFeatures } from './layout-features.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
-import { readStyles, writeStyleLabels } from './style-names.mjs'
+import { readLooks, readStyles, writeLookLabels } from './style-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { buildLibrary, writeLibraryIndex } from './build-library.mjs'
@@ -32,7 +32,8 @@ const manifest = JSON.parse(
   readFileSync(join(here, '..', 'assets', 'manifest.json'), 'utf8'),
 ).assets
 
-const styleNames = new Map(readStyles().map((s) => [s.id, s.en]))
+// English names of styles and looks, searched with the weight of tags (`s` below)
+const styleNames = new Map([...readStyles(), ...readLooks()].map((s) => [s.id, s.en]))
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
 const EXCERPT_MAX = 200
@@ -198,8 +199,9 @@ for (const fname of readdirSync(templatesDir)
     photos: photoCount(t),
     images: imageCount(t),
   }
-  // style ids for the gallery's style menu; their names are searched (`s` below)
+  // style and look ids for the gallery's Style and Looks filters; their names are searched
   if (t.styles?.length) meta.styles = t.styles
+  if (t.looks?.length) meta.looks = t.looks
   // the languages it has a text translation in (template-semantics.md, Translations)
   const tr = await translationLangs(t)
   if (tr.length) meta.tr = tr
@@ -228,12 +230,14 @@ for (const fname of readdirSync(templatesDir)
     x,
     f: facets(t, meta),
   }
-  const styles = (t.styles ?? []).map((id) => styleNames.get(id)).filter(Boolean)
+  const styles = [...(t.styles ?? []), ...(t.looks ?? [])]
+    .map((id) => styleNames.get(id))
+    .filter(Boolean)
   if (styles.length) search[t.id].s = styles
 }
 
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names, layout)
-writeStyleLabels(join(here, '..'))
+writeLookLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
 // the picture library's records and its browser index (IMAGES.md §12)
 await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })

@@ -3,21 +3,15 @@
 // pages in a worker, so a panel full of options never blocks typing or scrolling. This
 // module is the protocol on both sides and has no DOM: the worker imports it
 // (`@gladoffice/artboard/style-previews`) with the engine the host gives it.
-import type { DesignEngine, DesignItems, StyleEngine, StyleItems } from '../restyle/service'
+import type { DesignEngine, DesignItems } from '../restyle/service'
 import type { ArtboardDocument, Page } from '../types'
-
-/** a whole style to preview (the gallery's cards, until its rework): its id and tuned items */
-export interface PreviewStyle {
-  id: string
-  items?: StyleItems
-}
 
 /** design items to preview (the Design panel's options) */
 export interface PreviewDesign {
   design: DesignItems
 }
 
-export type PreviewLook = PreviewStyle | PreviewDesign
+export type PreviewLook = PreviewDesign
 
 export type PreviewRequest =
   | { type: 'doc'; doc: number; value: ArtboardDocument }
@@ -42,11 +36,10 @@ const itemsKey = (items: Partial<Record<string, string>>) =>
     .map(([k, v]) => `${k}=${v}`)
     .join(',')
 
-const lookKey = (look: PreviewLook) =>
-  'design' in look ? `design|${itemsKey(look.design)}` : `${look.id}|${itemsKey(look.items ?? {})}`
+const lookKey = (look: PreviewLook) => `design|${itemsKey(look.design)}`
 
-/** the engine the worker runs: design items, and whole styles for the gallery */
-export type PreviewEngine = DesignEngine & StyleEngine
+/** the engine the worker runs */
+export type PreviewEngine = DesignEngine
 
 /**
  * The worker's side: documents kept by number, requests styled one at a time in the
@@ -61,7 +54,6 @@ export function serveStylePreviews(
   const queue: Extract<PreviewRequest, { type: 'apply' }>[] = []
   let engine: Promise<PreviewEngine> | undefined
   let running = false
-  const resolved = new Map<string, Awaited<ReturnType<StyleEngine['resolveStyle']>>>()
 
   const next = async () => {
     if (running) return
@@ -75,20 +67,12 @@ export function serveStylePreviews(
         if (!doc) throw new Error(`No document ${job.doc}`)
         const loaded = await (engine ??= loadEngine())
         const look = job.look
-        let result
-        if ('design' in look) {
-          // a photo treatment shows only with photo colour (editors.md, Changing design items)
-          const photoColour = look.design.photos ? { photoColour: true } : {}
-          result = await loaded.applyItems(doc, look.design, { pages: job.pages, ...photoColour })
-        } else {
-          const key = lookKey(look)
-          let style = resolved.get(key)
-          if (!style) {
-            style = await loaded.resolveStyle(look.id, look.items)
-            resolved.set(key, style)
-          }
-          result = await loaded.applyStyle(doc, style, { pages: job.pages })
-        }
+        // a photo treatment shows only with photo colour (editors.md, Changing design items)
+        const photoColour = look.design.photos ? { photoColour: true } : {}
+        const result = await loaded.applyItems(doc, look.design, {
+          pages: job.pages,
+          ...photoColour,
+        })
         const pages = job.pages.map((i) => result.doc.pages[i]!).filter(Boolean)
         port.postMessage({ type: 'applied', id: job.id, pages } satisfies PreviewResponse)
       } catch (error) {
@@ -211,10 +195,7 @@ export function createStylePreviews(
       type: 'apply',
       id,
       doc: doc0,
-      look:
-        'design' in look
-          ? { design: { ...look.design } }
-          : { id: look.id, ...(look.items ? { items: { ...look.items } } : {}) },
+      look: { design: { ...look.design } },
       pages,
     } satisfies PreviewRequest)
     return entry

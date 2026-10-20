@@ -62,6 +62,7 @@ const STEPS = [
   ['verify', 'every file against summary.json (and Dot’s ledger) by SHA-256'],
   ['copy', 'new templates, pictures, sources and manifest/remakes entries; no overwrite'],
   ['author', 'old author spellings to <model> <effort>'],
+  ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
@@ -360,6 +361,22 @@ const steps = {
     return summary.length ? summary.join('; ') : 'all authors already in the format'
   },
 
+  async looks(state) {
+    const { splitRules } = await import('../scripts/style-names.mjs')
+    const { splitTemplateText } = await import('./split-looks-core.mjs')
+    const { map, aliases } = splitRules()
+    let changed = 0
+    for (const id of newIds(state)) {
+      const path = templatePath(id)
+      const text = readFileSync(path, 'utf8')
+      const out = splitTemplateText(text, map, aliases)
+      if (out === text) continue
+      writeFileSync(path, out)
+      changed++
+    }
+    return `${changed} template(s) had looks or old ids in styles`
+  },
+
   validate(state) {
     if (!newIds(state).length) return 'no new templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
@@ -533,7 +550,7 @@ const steps = {
     for (const lang of TRANSLATED_LANGS)
       translations[lang] = ids.filter((id) => base(state.langs?.[id] ?? 'und') !== lang)
     const work = {
-      styles: templates.filter((t) => !t.styles?.length).map((t) => t.id),
+      styles: templates.filter((t) => !t.styles?.length && !t.looks?.length).map((t) => t.id),
       tags: ids,
       lang: ids.filter((id) => state.langs?.[id] === 'und'),
       decoUnsure: join(state.work, 'deco-unsure.jsonl'),
@@ -648,7 +665,7 @@ function reportMarkdown(state, work, unsureCount, templates) {
   L()
   L('## Model work still to do (model-work.json)')
   L()
-  L(`- styles (no styles field): ${work.styles.length}`)
+  L(`- styles and looks (neither field): ${work.styles.length}`)
   L(`- tags en, then zh and fr: ${work.tags.length}`)
   L(`- language unknown (und): ${work.lang.length}`)
   L(`- deco unsure: ${unsureCount}`)

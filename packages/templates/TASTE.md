@@ -309,8 +309,9 @@ and why in the delivery report):
 - Centred stacks are natural for invitations, kids' posters and greeting cards (§4).
 - Pick 1-3 styles first (`styles/styles.json`; byeskills' generation prompts in the
   handoff) and write their medium, line and colour into every image prompt, together with
-  the style's `avoid` list. Then put exactly those ids in `styles`, plus
-  `shaped-pictures` or `sticker-collage` when the layout uses them.
+  the style's `avoid` list. Then put exactly those ids in `styles` (`sticker-bomb` for
+  scattered stickers), and the look `shaped-pictures` in `looks` when the layout uses it
+  (AUTHORING.md, Styles and looks).
 - Divergent thinking: for each brief, write one unexpected idea (an unusual crop, a
   character, a pun, a material, a scale jump) and use it unless it hurts legibility.
 

@@ -3,7 +3,8 @@
  * The picker's per-language data (docs/spec/stylepick.md 7.1): what browse-<lang>.json and
  * search-<lang>.json hold. Written by tools/engine/build-static.ts with the engine's files.
  */
-import { gzipSync } from 'node:zlib'
+// pure JS, so the budget gives the same cut under Bun and Node (their zlibs differ in size)
+import { gzipSync, strToU8 } from 'fflate'
 import { ITEMS, type Item } from '../../src/items/types'
 import { packSearch } from '../../src/picker/pack'
 import type { Axis, BrowseData, Category, OptionEntry, SearchDoc } from '../../src/picker/types'
@@ -172,7 +173,8 @@ export function searchData(lang: string): SearchDoc[] {
       id: p.id,
       terms: [...new Set([...p.names, ...p.words.slice(0, n), ...p.english])],
     }))
-  const fits = (n: number) => gzipSync(JSON.stringify(packSearch(docs(n)))).length <= SEARCH_BYTES
+  const fits = (n: number) =>
+    gzipSync(strToU8(JSON.stringify(packSearch(docs(n))))).length <= SEARCH_BYTES
   let n = Math.max(...parts.map((p) => p.words.length))
   while (n > 0 && !fits(n)) n--
   return docs(n)

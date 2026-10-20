@@ -361,11 +361,11 @@ const PLAYFUL_STYLES = new Set([
   'tv-cartoon',
   'rubberhose',
   'web-vector-cartoon',
-  'sticker-collage',
+  'sticker-bomb',
   'pattern-doodle',
   'casual-game',
   'picturebook-modern',
-  'storybook',
+  'storybook-classic',
   'fuse-beads',
   'toy-bricks',
   'felt',
@@ -395,7 +395,6 @@ const ORGANIC_STYLES = new Set([
   'oil-pastel',
   'colored-pencil',
   'paper-layers',
-  'torn-paper',
   'embroidery',
 ])
 const ELEGANT_STYLES = new Set([
@@ -444,10 +443,10 @@ const CATEGORY_MOOD = {
   menu: 'organic',
 }
 
-/** the template's mood from its styles, tags, name and category; elegant when unsure */
+/** the template's mood from its styles and looks, tags, name and category; elegant when unsure */
 export function templateMood(t) {
   const score = { playful: 0, organic: 0, elegant: 0 }
-  for (const s of t.styles ?? []) {
+  for (const s of [...(t.styles ?? []), ...(t.looks ?? [])]) {
     if (PLAYFUL_STYLES.has(s)) score.playful += 3
     if (ORGANIC_STYLES.has(s)) score.organic += 3
     if (ELEGANT_STYLES.has(s)) score.elegant += 3
