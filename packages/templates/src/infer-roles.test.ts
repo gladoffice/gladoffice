@@ -368,6 +368,62 @@ describe('infer-roles', () => {
     expect(rolesOf(app as typeof deck)[0]!.clock).toBe('time')
   })
 
+  it("labels a status badge and skips only a phone's status bar", () => {
+    const app = {
+      ...deck,
+      category: 'mobile-app',
+      width: 390,
+      height: 844,
+      pages: [
+        {
+          id: 'p1',
+          name: 'Bookings',
+          background: '#ffffff',
+          elements: [
+            text('status-network', 300, 10, 40, 20, 13, 'LTE'),
+            text('status-app', 120, 10, 120, 20, 13, 'Lantern'),
+            text('statusbar-carrier', 24, 10, 60, 20, 13, 'Orange'),
+            text('title', 24, 100, 340, 60, 32, 'My bookings'),
+            text('bk1-name', 24, 300, 220, 30, 18, 'Herbal massage'),
+            text('bk1-status', 260, 300, 110, 30, 14, 'Confirmed'),
+            text('home-indicator', 130, 820, 130, 16, 10, 'swipe up'),
+          ],
+        },
+      ],
+    }
+    const appRoles = rolesOf(app as typeof deck)[0]!
+    expect(appRoles['status-network']).toBeUndefined()
+    expect(appRoles['status-app']).toBeUndefined()
+    expect(appRoles['statusbar-carrier']).toBeUndefined()
+    expect(appRoles['home-indicator']).toBeUndefined()
+    expect(appRoles['bk1-status']).toBe('label')
+
+    const planner = {
+      ...deck,
+      category: 'planner',
+      width: 1000,
+      height: 1400,
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [
+            text('title', 100, 80, 800, 120, 80, 'Sprint notebook'),
+            text('task1', 100, 300, 500, 30, 20, 'Ship the importer'),
+            text('task1-status', 700, 300, 160, 30, 18, 'Shipped'),
+            text('task2', 100, 360, 500, 30, 20, 'Fix the search'),
+            text('statusNVX-2', 700, 360, 160, 30, 18, 'Backlog'),
+            text('status-bar', 0, 0, 1000, 20, 12, '9:41'),
+          ],
+        },
+      ],
+    }
+    const plannerRoles = rolesOf(planner as typeof deck)[0]!
+    expect(plannerRoles['task1-status']).toBe('label')
+    expect(plannerRoles['statusNVX-2']).toBe('label')
+    expect(plannerRoles['status-bar']).toBeUndefined()
+  })
+
   it('recognizes event locations without treating prose or contacts as venues', () => {
     const sample = {
       ...deck,
@@ -472,7 +528,7 @@ describe('infer-roles', () => {
                 text('custom', 100, 700, 1000, 100, 32, 'Keep this author choice', {
                   role: 'quote',
                 }),
-                text('status', 100, 1000, 100, 20, 12, '9:41'),
+                text('status-bar', 100, 1000, 100, 20, 12, '9:41'),
               ],
             },
           ],
@@ -494,7 +550,7 @@ describe('infer-roles', () => {
       expect(result.pages[0].elements[0]).toMatchObject({ role: 'section', section: 'hero' })
       expect(
         Object.fromEntries(result.pages[0].elements[0].children.map((el: El) => [el.id, el.role])),
-      ).toEqual({ title: 'title', copy: 'list', custom: 'quote', status: undefined })
+      ).toEqual({ title: 'title', copy: 'list', custom: 'quote', 'status-bar': undefined })
       const withoutRoles = (value: string) =>
         value.replace(/,\s*"role":\s*"[a-z-]+"|"role":\s*"[a-z-]+",\s*/g, '')
       expect(withoutRoles(after)).toBe(withoutRoles(before))
