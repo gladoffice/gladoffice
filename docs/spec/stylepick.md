@@ -781,10 +781,13 @@ facetDefs(locale): { era, regions, uses: { id, name }[]; complexity: [1, 5]; axe
 recommend({ docKind, use?, current?: { id: string; items?: Items }, n }): string[]   // 12–24
 similar(id, n): string[]
 optionsFor(item: ItemKey, current: { id: string; items?: Items }): string[]          // best fit first
-startSession(seed, imageLookup): { round(): { a: string; b: string }; choose(side: 'a' | 'b'): void;
-  done(): boolean; result(n): string[] }   // wraps the core session engine; still and scene pictures
+optionName(item: ItemKey, id: string, locale): string   // the option's name; English when missing
+startSession(seed): { round(): { a: string; b: string }; choose(side: 'a' | 'b'): void;
+  done(): boolean; result(n): string[] }   // wraps the core session engine; a and b are picture
+  // names (still and scene); their main colours come with the chunk (a generated colour table)
 
-// search chunk (budget: 120 KB gzip per locale), loaded on the first keystroke
+// search chunk (budget: 120 KB gzip per locale), loaded on the first keystroke; its module file
+// names contain `search` and the browse chunk's never do (check-web-build tells the budgets apart)
 searchDocs(locale): { id: string; terms: string[] }[]   // names, aliases, keywords; indexed by the app
 ```
 
