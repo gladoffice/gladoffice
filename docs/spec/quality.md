@@ -105,7 +105,11 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   counts; with 1,108 templates Presentation reached 120 KiB of catalogue and 555 KiB of
   search data, half of it the category's lexicon). Unit acceptance:
   `category files cover every template without duplicate metadata`,
-  `catalogue payloads stay within their Brotli budgets`. The build checker
+  `catalogue payloads stay within their Brotli budgets`. Search data never repeats what
+  the catalogue already holds: a translated tag equal to one of the template's own tags
+  (ignoring case) is left out, since search puts both in the same field (2026-10-21, with
+  7,214 templates: search extras 1,831.1 KiB → 1,799.5 KiB, which leaves no room for growth; acceptance:
+  `search data does not repeat a template's own tags`). The build checker
   rejects category data bundled as JavaScript and missing category files in either mode.
   With 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
   search extras were 884.5 KiB and the lexicon 364.8 KiB. The summary and Home shelf

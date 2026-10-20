@@ -5,17 +5,23 @@
 import { describe, expect, it } from 'vitest'
 import {
   bakedHints,
+  combineFragments,
   decoGaps,
+  finalVersions,
   groupDeliveryFiles,
   mergeFragment,
   normalizeAuthor,
   parseMergeNote,
   parseReportSections,
+  paletteGaps,
   pathLines,
   planCopy,
   rewriteAuthor,
   rolesSample,
+  uniqueElementIds,
+  ledgerKeyDigest,
   verifyEntries,
+  verifyKeys,
 } from '../tools/import-delivery-core.mjs'
 import { authorProblem } from '../scripts/validate-core.mjs'
 
@@ -89,6 +95,32 @@ describe('verifying a delivery', () => {
     expect(problems.join('\n')).toMatch(/SHA-256 differs from Dot's ledger/)
   })
 
+  it('checks a file a later delivery of the batch replaces against its summary only', () => {
+    const later = new Set([`${T}poster-a.json`])
+    const ledger = { [`${T}poster-a.json`]: sha('8'), [`${IMG}a.webp`]: sha('2') }
+    expect(verifyEntries(files, { files, templates: ['poster-a'] }, ledger, later)).toEqual([])
+    expect(verifyEntries(files, { files, templates: ['poster-a'] }, ledger).join()).toMatch(
+      /poster-a.json: SHA-256 differs from Dot's ledger/,
+    )
+  })
+
+  it('checks manifest keys against the ledger as Dot hashes them (Python json.dumps, sorted keys)', () => {
+    // sha256 of '{"a": [1, 2.5, "\\u00e9\\ud83d\\ude00"], "b": null, "c": true}'
+    const value = { c: true, a: [1, 2.5, 'é😀'], b: null }
+    expect(ledgerKeyDigest(value)).toBe(
+      '723f24bcc5440fc563a55ef382473c17c503448f7e354bccf300c1281be96c34',
+    )
+    const rel = 'packages/templates/assets/manifest.json'
+    const fragment = { field: 'assets', entries: { 'x.webp': value, 'y.webp': { kind: 'photo' } } }
+    const keys = { [`${rel}#x.webp`]: ledgerKeyDigest(value) }
+    expect(verifyKeys({ [rel]: fragment }, keys)).toEqual([
+      `${rel}#y.webp: missing in Dot's ledger`,
+    ])
+    expect(verifyKeys({ [rel]: fragment }, { ...keys, [`${rel}#y.webp`]: sha('1') })).toEqual([
+      `${rel}#y.webp: differs from Dot's ledger`,
+    ])
+  })
+
   it('reports template ids that differ from summary.json', () => {
     expect(verifyEntries(files, { files, templates: ['poster-b'] }).join()).toMatch(/differ/)
   })
@@ -134,6 +166,41 @@ describe('copying without overwriting', () => {
   })
 })
 
+describe('deliveries of one batch in order', () => {
+  it('keeps the last version of a file and lists what each delivery replaces', () => {
+    const r = finalVersions([
+      { seq: 12, entries: { [`${T}poster-a.json`]: sha('1'), [`${IMG}a.webp`]: sha('2') } },
+      { seq: 13, entries: { [`${T}poster-a.json`]: sha('3'), [`${T}poster-b.json`]: sha('4') } },
+      { seq: 14, entries: { [`${T}poster-a.json`]: sha('5') } },
+    ])
+    expect(r.final).toEqual({
+      [`${T}poster-a.json`]: { seq: 14, sha: sha('5') },
+      [`${IMG}a.webp`]: { seq: 12, sha: sha('2') },
+      [`${T}poster-b.json`]: { seq: 13, sha: sha('4') },
+    })
+    expect(r.replaced).toEqual({ 13: [`${T}poster-a.json`], 14: [`${T}poster-a.json`] })
+    expect([...r.later[12]]).toEqual([`${T}poster-a.json`])
+    expect([...r.later[14]]).toEqual([])
+  })
+
+  it('merges json-additions key by key, a later delivery overriding an earlier one', () => {
+    const rel = 'packages/templates/assets/manifest.json'
+    const combined = combineFragments([
+      { [rel]: { field: 'assets', entries: { 'a.webp': { v: 1 }, 'b.webp': { v: 1 } } } },
+      { [rel]: { field: 'assets', entries: { 'a.webp': { v: 2 } } } },
+    ])
+    expect(combined).toEqual({
+      [rel]: { field: 'assets', entries: { 'a.webp': { v: 2 }, 'b.webp': { v: 1 } } },
+    })
+    expect(() =>
+      combineFragments([
+        { [rel]: { field: 'assets', entries: {} } },
+        { [rel]: { field: null, entries: {} } },
+      ]),
+    ).toThrow(/field/)
+  })
+})
+
 describe('author format', () => {
   it.each([
     ['GPT-6 Astra xhigh', 'GPT 6 Astra xhigh'],
@@ -161,6 +228,46 @@ describe('author format', () => {
   })
 })
 
+describe('unique element ids', () => {
+  it('renames later repeats on a page to <id>-2, <id>-3, skipping taken names, and changes only ids', () => {
+    const t = {
+      id: 'poster-a',
+      pages: [
+        {
+          id: 'p1',
+          elements: [
+            { id: 'h', type: 'text', text: 'the "id": "h" text' },
+            { id: 'card', type: 'group', children: [{ id: 'h', type: 'text' }, { id: 'b' }] },
+            { id: 'card', type: 'group', children: [{ id: 'h', type: 'text' }, { id: 'b' }] },
+            { id: 'h-2', type: 'shape' },
+          ],
+        },
+        { id: 'p2', elements: [{ id: 'h' }, { id: 'b' }] },
+      ],
+    }
+    const text = JSON.stringify(t, null, 1)
+    const r = uniqueElementIds(text)
+    const out = JSON.parse(r.text)
+    const ids = (els: any[]): string[] =>
+      els.flatMap((e) => [e.id, ...(e.children ? ids(e.children) : [])])
+    expect(ids(out.pages[0].elements)).toEqual([
+      'h',
+      'card',
+      'h-3',
+      'b',
+      'card-2',
+      'h-4',
+      'b-2',
+      'h-2',
+    ])
+    expect(ids(out.pages[1].elements)).toEqual(['h', 'b'])
+    expect(out.pages[0].elements[0].text).toBe('the "id": "h" text')
+    expect(r.renamed).toBe(4)
+    expect(r.text.split('\n').length).toBe(text.split('\n').length)
+    expect(uniqueElementIds(r.text)).toEqual({ text: r.text, renamed: 0 })
+  })
+})
+
 describe("Dot's delivery report", () => {
   it('reads the picture subjects and the templates that are not fully restylable', () => {
     const report = [
@@ -184,6 +291,47 @@ describe("Dot's delivery report", () => {
       ['b140-g9002-01.webp', 'bakery counter, bread'],
     ])
     expect(r.notRestylable).toEqual([['poster-harbour-night-g9001', '背景配图里画了纸纹和边框']])
+  })
+
+  it('reads past the count line under a heading, as in 017 ("共138条。每行：…")', () => {
+    const report = [
+      '配图主题',
+      '共0条。每行：资产名<TAB>平实主题词。',
+      '',
+      '未完全可换风格',
+      '共2条。每行：模板ID<TAB>具体原因。',
+      'poster-a-g1\tPaper grain is part of the picture.',
+      'poster-b-g2\t纸纹在配图里。',
+    ].join('\n')
+    expect(parseReportSections(report).notRestylable).toEqual([
+      ['poster-a-g1', 'Paper grain is part of the picture.'],
+      ['poster-b-g2', '纸纹在配图里。'],
+    ])
+  })
+})
+
+describe('palette (AUTHORING.md, Restylable templates rule 4)', () => {
+  it('lists the fill, stroke and text colours missing from the palette, pictures exempt', () => {
+    const t = {
+      palette: ['#112233', '#FFEEDD'],
+      pages: [
+        {
+          background: '#ffeedd',
+          elements: [
+            { id: 'a', type: 'text', color: '#FFFFFF', runs: [{ color: '#445566cc' }] },
+            {
+              id: 'b',
+              type: 'shape',
+              fill: { stops: [{ color: '#112233' }, { color: '#778899' }] },
+              stroke: '#ffffff',
+            },
+            { id: 'c', type: 'image', fill: '#abcdef' },
+            { id: 'g', type: 'group', children: [{ id: 'd', type: 'shape', fill: 'transparent' }] },
+          ],
+        },
+      ],
+    }
+    expect(paletteGaps(t)).toEqual(['#FFFFFF', '#445566', '#778899'])
   })
 })
 

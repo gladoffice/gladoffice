@@ -28,7 +28,19 @@ size and SHA-256). Inside:
   in `tools/import-delivery.mjs`.
 
 Dot's own ledger, `dot-ledger/delivered.json`, has the SHA-256 of every file ever
-delivered; pass it with `--ledger` when Dot sends it.
+delivered (`files`) and of every manifest or remakes value (`keys`, `<file>#<key>`, hashed as
+Python's `json.dumps(value, sort_keys=True)`); pass it with `--ledger` when Dot sends it.
+
+**Deliveries are ordered increments.** A later delivery may replace a template an earlier
+one delivered: Dot's corrections (013 replaced 8 templates of 012; 014 fixed the author of
+460 templates of 012 and 013; 016 fixed the roles of 103 templates of 014 and 015). Import
+such deliveries together, in one run: the copy step takes the last version of every file
+and every json-additions key, the verify step checks each version against its own
+`summary.json` and only the last one against the ledger, and `REPORT.md` lists the
+corrections. A correction of a template that is already in the repository (imported in an
+earlier run) is still a collision; merge it by hand three ways (base: Dot's base commit,
+theirs: the delivery, ours: `next`), taking Dot's change only where ours still equals the
+base.
 
 ## Before the delivery arrives
 
@@ -63,10 +75,12 @@ the removed templates). Steps that change nothing never fail a rerun.
 | step       | what it does and checks                                                                                                                                                                  |           20 templates |                    1,400 (estimate) | on failure                                           |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------: | ----------------------------------: | ---------------------------------------------------- |
 | unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                     |                  1.0 s |                2–4 min (about 4 GB) | download the named part again                        |
-| verify     | every file against `summary.json` and `--ledger`; only the three delivery folders; ids list matches                                                                                      |                  0.1 s |                                30 s | ask Dot; never edit a delivery                       |
+| verify     | every file against `summary.json` and `--ledger` (last versions; keys too); only the three delivery folders; ids list matches                                                            |                  0.1 s |                                30 s | ask Dot; never edit a delivery                       |
 | copy       | new files only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied                                               |                  0.4 s |                             1–2 min | see Collisions                                       |
 | author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |                  0.0 s |                                 1 s | anything still invalid is listed: fix by hand, rerun |
 | looks      | `styles` through stylepick's `data/template-id-map.json` (`splitTemplateText`, template-semantics.md, Styles and looks): looks move to `looks`, old ids become their target              |                  0.2 s |                                 1 s | —                                                    |
+| ids        | element ids unique within each page: later repeats become `<id>-2`, `<id>-3` … (as in 80277b39b); only ids change                                                                        |                  0.1 s |                                 2 s | —                                                    |
+| palette    | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), up to six colours; longer ones listed                                    |                  0.2 s |                                 3 s | —                                                    |
 | validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
 | roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |                  0.5 s |                                15 s | —                                                    |
 | deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |                  0.6 s |                                20 s | —                                                    |
