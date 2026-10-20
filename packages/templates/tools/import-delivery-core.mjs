@@ -283,6 +283,64 @@ export function rewriteAuthor(text, author) {
 }
 
 /**
+ * Element ids unique within each page, groups included (the validator's rule; translations
+ * are keyed by page and element id). The first occurrence keeps its id; later ones become
+ * `<id>-2`, `<id>-3` … skipping names the page already uses, as in 80277b39b. Only the id
+ * values change in the text.
+ * @param {string} text a template's JSON text
+ * @returns {{ text: string, renamed: number }}
+ */
+export function uniqueElementIds(text) {
+  const t = JSON.parse(text)
+  // every object with an id, in document order, and the new id of the elements to rename
+  const order = []
+  const visitAny = (v) => {
+    if (Array.isArray(v)) v.forEach(visitAny)
+    else if (v && typeof v === 'object') {
+      if (typeof v.id === 'string') order.push(v)
+      for (const k of Object.keys(v)) visitAny(v[k])
+    }
+  }
+  visitAny(t)
+  const rename = new Map()
+  for (const page of t.pages ?? []) {
+    const all = []
+    const collect = (els) => {
+      for (const el of els ?? []) {
+        if (typeof el?.id === 'string') all.push(el)
+        if (el?.type === 'group') collect(el.children)
+      }
+    }
+    collect(page.elements)
+    const taken = new Set(all.map((el) => el.id))
+    const seen = new Set()
+    for (const el of all) {
+      if (!seen.has(el.id)) {
+        seen.add(el.id)
+        continue
+      }
+      let n = 2
+      while (taken.has(`${el.id}-${n}`)) n++
+      const id = `${el.id}-${n}`
+      taken.add(id)
+      rename.set(el, id)
+    }
+  }
+  if (!rename.size) return { text, renamed: 0 }
+  const re = /("id"\s*:\s*)"((?:[^"\\]|\\.)*)"/g
+  let i = 0
+  const out = text.replace(re, (m, head) => {
+    const obj = order[i++]
+    return rename.has(obj) ? `${head}${JSON.stringify(rename.get(obj))}` : m
+  })
+  if (i !== order.length) throw new Error('the "id" keys of the text and the template differ')
+  for (const [el, id] of rename) el.id = id
+  if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(t))
+    throw new Error('renaming ids changed more than the ids')
+  return { text: out, renamed: rename.size }
+}
+
+/**
  * The two sections of Dot's delivery report that list what is still owed (the addendum of
  * 2026-10-20): "picture subjects", one `asset<TAB>subject` per line, and "not fully
  * restylable", one * `template id` and a reason per line. A section runs until the next heading-like line.
@@ -304,6 +362,8 @@ export function parseReportSections(text, known = {}) {
       section = 'restyle'
       continue
     }
+    // the count and format line under a heading ("共138条。每行：…") does not end the section
+    if (section && /^共\s*\d+\s*条/.test(line)) continue
     const cleaned = line.replace(/^[-*•·\d.)、\s]+(?=[a-z0-9])/i, '')
     const m = cleaned.match(/^([a-z0-9][a-z0-9._-]*)(?:\t+|\s*[:：|]\s*|\s+)(.+)$/i)
     if (!m) {

@@ -17,6 +17,7 @@ import {
   planCopy,
   rewriteAuthor,
   rolesSample,
+  uniqueElementIds,
   ledgerKeyDigest,
   verifyEntries,
   verifyKeys,
@@ -226,6 +227,46 @@ describe('author format', () => {
   })
 })
 
+describe('unique element ids', () => {
+  it('renames later repeats on a page to <id>-2, <id>-3, skipping taken names, and changes only ids', () => {
+    const t = {
+      id: 'poster-a',
+      pages: [
+        {
+          id: 'p1',
+          elements: [
+            { id: 'h', type: 'text', text: 'the "id": "h" text' },
+            { id: 'card', type: 'group', children: [{ id: 'h', type: 'text' }, { id: 'b' }] },
+            { id: 'card', type: 'group', children: [{ id: 'h', type: 'text' }, { id: 'b' }] },
+            { id: 'h-2', type: 'shape' },
+          ],
+        },
+        { id: 'p2', elements: [{ id: 'h' }, { id: 'b' }] },
+      ],
+    }
+    const text = JSON.stringify(t, null, 1)
+    const r = uniqueElementIds(text)
+    const out = JSON.parse(r.text)
+    const ids = (els: any[]): string[] =>
+      els.flatMap((e) => [e.id, ...(e.children ? ids(e.children) : [])])
+    expect(ids(out.pages[0].elements)).toEqual([
+      'h',
+      'card',
+      'h-3',
+      'b',
+      'card-2',
+      'h-4',
+      'b-2',
+      'h-2',
+    ])
+    expect(ids(out.pages[1].elements)).toEqual(['h', 'b'])
+    expect(out.pages[0].elements[0].text).toBe('the "id": "h" text')
+    expect(r.renamed).toBe(4)
+    expect(r.text.split('\n').length).toBe(text.split('\n').length)
+    expect(uniqueElementIds(r.text)).toEqual({ text: r.text, renamed: 0 })
+  })
+})
+
 describe("Dot's delivery report", () => {
   it('reads the picture subjects and the templates that are not fully restylable', () => {
     const report = [
@@ -249,6 +290,22 @@ describe("Dot's delivery report", () => {
       ['b140-g9002-01.webp', 'bakery counter, bread'],
     ])
     expect(r.notRestylable).toEqual([['poster-harbour-night-g9001', '背景配图里画了纸纹和边框']])
+  })
+
+  it('reads past the count line under a heading, as in 017 ("共138条。每行：…")', () => {
+    const report = [
+      '配图主题',
+      '共0条。每行：资产名<TAB>平实主题词。',
+      '',
+      '未完全可换风格',
+      '共2条。每行：模板ID<TAB>具体原因。',
+      'poster-a-g1\tPaper grain is part of the picture.',
+      'poster-b-g2\t纸纹在配图里。',
+    ].join('\n')
+    expect(parseReportSections(report).notRestylable).toEqual([
+      ['poster-a-g1', 'Paper grain is part of the picture.'],
+      ['poster-b-g2', '纸纹在配图里。'],
+    ])
   })
 })
 

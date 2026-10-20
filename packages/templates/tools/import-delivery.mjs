@@ -51,6 +51,7 @@ import {
   rewriteAuthor,
   rolesSample,
   templateAssets,
+  uniqueElementIds,
   verifyEntries,
   verifyKeys,
 } from './import-delivery-core.mjs'
@@ -66,6 +67,7 @@ const STEPS = [
   ['copy', 'new templates, pictures, sources and manifest/remakes entries; no overwrite'],
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
+  ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
@@ -406,6 +408,20 @@ const steps = {
       changed++
     }
     return `${changed} template(s) had looks or old ids in styles`
+  },
+
+  ids(state) {
+    let templates = 0
+    let elements = 0
+    for (const id of newIds(state)) {
+      const path = templatePath(id)
+      const r = uniqueElementIds(readFileSync(path, 'utf8'))
+      if (!r.renamed) continue
+      writeFileSync(path, r.text)
+      templates++
+      elements += r.renamed
+    }
+    return `${elements} element(s) renamed in ${templates} template(s)`
   },
 
   validate(state) {
