@@ -5,12 +5,13 @@
   import { ensureDocumentFonts } from '../fonts/loader'
   import type { ArtboardDocument, Page } from '../types'
   import { pageHeight } from '../utils/pages'
-  import type { PreviewStyle, StylePreviewService } from './previews'
+  import type { PreviewLook, StylePreviewService } from './previews'
 
   /**
-   * One page of a document in a style, styled in the preview worker and drawn small with
-   * the canvas renderer (docs/spec/editors.md, Style panel and picker › Live previews).
-   * Until it arrives a quiet placeholder holds its place; if styling fails, `fallback`.
+   * One page of a document with a look (design items, or the gallery's whole style),
+   * made in the preview worker and drawn small with the canvas renderer
+   * (docs/spec/editors.md, Design panel › Live previews). Until it arrives a quiet
+   * placeholder holds its place; if it fails, `fallback`.
    */
   let {
     doc,
@@ -23,7 +24,7 @@
   }: {
     doc: ArtboardDocument
     page: number
-    style: PreviewStyle
+    style: PreviewLook
     previews: StylePreviewService
     /** px, until the box has measured its own */
     width: number
@@ -40,7 +41,7 @@
   const source = $derived(doc.pages[page])
   const aspect = $derived(Math.min(maxAspect, pageHeight(doc, source) / doc.width))
 
-  // a new object for the same style (a parent drawn again) asks nothing new
+  // a new object for the same look (a parent drawn again) asks nothing new
   const styleKey = $derived(JSON.stringify(style))
 
   $effect(() => {

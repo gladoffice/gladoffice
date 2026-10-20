@@ -1,45 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0
-// A stand-in for stylepick's engine in unit tests (restyle.test.ts, agent/surface.test.ts):
-// a style only sets the font of every text and the colour of every icon, honouring
-// `custom` and `pages` as the engine does, and a measurer whose glyph width follows the
-// font, so a change of style changes how text fits.
+// A stand-in for stylepick's item engine in unit tests (restyle.test.ts, agent tests): the
+// fonts item only sets the font of every text and the colour item only the colour of
+// every icon, honouring `custom` and `pages` as the engine does and merging the given ids
+// into the record; a measurer whose glyph width follows the font, so a change of fonts
+// changes how text fits.
 import type { LineMeasurer } from '../keep/fit'
-import { STYLE_ITEMS, type CanvasElement, type StyleItem } from '../types'
-import type { StyleApplyOptions, StyleRecord, StyleService } from './service'
+import type { CanvasElement } from '../types'
+import type { DesignApplyOptions, DesignItems, DesignService } from './service'
 
-/** each test style's font; `items.fonts` picks another style's font */
-export const STYLE_FONTS: Record<string, string> = {
+/** each test fonts option's family */
+export const OPTION_FONTS: Record<string, string> = {
   wide: 'Wide Sans',
   narrow: 'Narrow Sans',
   plain: 'Plain Sans',
 }
-const COLORS: Record<string, string> = { wide: '#aa0000', narrow: '#00aa00', plain: '#0000aa' }
-
-export interface FakeCall {
-  id: string
-  options: StyleApplyOptions | undefined
+/** each test colour option's icon colour */
+export const OPTION_COLOURS: Record<string, string> = {
+  red: '#aa0000',
+  green: '#00aa00',
+  blue: '#0000aa',
 }
 
-export function fakeStyleService(calls: FakeCall[] = []): StyleService {
+export interface FakeCall {
+  items: DesignItems
+  options: DesignApplyOptions | undefined
+}
+
+export function fakeDesignService(calls: FakeCall[] = []): DesignService {
   return {
-    async resolve(id, items) {
-      if (!STYLE_FONTS[id]) throw new Error(`Unknown style "${id}"`)
-      const all = Object.fromEntries(STYLE_ITEMS.map((k) => [k, id])) as Record<StyleItem, string>
-      return { id, version: 1, items: { ...all, ...items } }
-    },
-    async apply(input, style: StyleRecord, options) {
-      calls.push({ id: style.id, options })
+    async apply(input, items, options) {
+      calls.push({ items: { ...items }, options })
+      const font = items.fonts && OPTION_FONTS[items.fonts]
+      const color = items.colour && OPTION_COLOURS[items.colour]
+      if (items.fonts && !font) throw new Error(`unknown fonts option ${items.fonts}`)
+      if (items.colour && !color) throw new Error(`unknown colour option ${items.colour}`)
       const doc = structuredClone(input)
-      const font = STYLE_FONTS[style.items.fonts] ?? STYLE_FONTS[style.id]!
-      const color = COLORS[style.items.colour] ?? COLORS[style.id]!
       const refit: string[] = []
       const reicon: string[] = []
       const visit = (el: CanvasElement) => {
-        if (el.type === 'text' && !el.custom?.includes('fontFamily') && el.fontFamily !== font) {
+        if (
+          font &&
+          el.type === 'text' &&
+          !el.custom?.includes('fontFamily') &&
+          el.fontFamily !== font
+        ) {
           el.fontFamily = font
           refit.push(el.id)
         }
         if (
+          color &&
           el.type === 'image' &&
           el.generated?.kind === 'icon' &&
           !el.custom?.includes('generated') &&
@@ -52,7 +61,12 @@ export function fakeStyleService(calls: FakeCall[] = []): StyleService {
       }
       const pages = options?.pages ?? doc.pages.map((_, i) => i)
       for (const i of pages) doc.pages[i]?.elements.forEach(visit)
-      doc.style = { id: style.id, items: style.items, version: style.version }
+      const photoColour = options?.photoColour ?? input.design?.photoColour
+      doc.design = {
+        items: { ...input.design?.items, ...items },
+        version: 1,
+        ...(photoColour ? { photoColour: true } : {}),
+      }
       return { doc, refit, reicon }
     },
   }

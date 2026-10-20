@@ -1,21 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
-// Live style previews (docs/spec/editors.md, Style panel and picker): the engine styles
-// pages in a worker, so a picker full of cards never blocks typing or scrolling. This
+// Live previews (docs/spec/editors.md, Design panel › Live previews): the engine changes
+// pages in a worker, so a panel full of options never blocks typing or scrolling. This
 // module is the protocol on both sides and has no DOM: the worker imports it
 // (`@gladoffice/artboard/style-previews`) with the engine the host gives it.
-import type { StyleEngine, StyleItems } from '../restyle/service'
+import type { DesignEngine, DesignItems, StyleEngine, StyleItems } from '../restyle/service'
 import type { ArtboardDocument, Page } from '../types'
 
-/** a style to preview: its id and the items tuned away from it */
+/** a whole style to preview (the gallery's cards, until its rework): its id and tuned items */
 export interface PreviewStyle {
   id: string
   items?: StyleItems
 }
 
+/** design items to preview (the Design panel's options) */
+export interface PreviewDesign {
+  design: DesignItems
+}
+
+export type PreviewLook = PreviewStyle | PreviewDesign
+
 export type PreviewRequest =
   | { type: 'doc'; doc: number; value: ArtboardDocument }
   | { type: 'drop'; doc: number }
-  | { type: 'apply'; id: number; doc: number; style: PreviewStyle; pages: number[] }
+  | { type: 'apply'; id: number; doc: number; look: PreviewLook; pages: number[] }
   | { type: 'cancel'; id: number }
 
 export type PreviewResponse =
@@ -28,12 +35,18 @@ export interface PreviewPort {
   removeEventListener(type: 'message', listener: (event: MessageEvent) => void): void
 }
 
-const styleKey = (style: PreviewStyle) =>
-  `${style.id}|${Object.entries(style.items ?? {})
+const itemsKey = (items: Partial<Record<string, string>>) =>
+  Object.entries(items)
     .filter(([, v]) => v !== undefined)
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([k, v]) => `${k}=${v}`)
-    .join(',')}`
+    .join(',')
+
+const lookKey = (look: PreviewLook) =>
+  'design' in look ? `design|${itemsKey(look.design)}` : `${look.id}|${itemsKey(look.items ?? {})}`
+
+/** the engine the worker runs: design items, and whole styles for the gallery */
+export type PreviewEngine = DesignEngine & StyleEngine
 
 /**
  * The worker's side: documents kept by number, requests styled one at a time in the
@@ -42,11 +55,11 @@ const styleKey = (style: PreviewStyle) =>
  */
 export function serveStylePreviews(
   port: PreviewPort,
-  loadEngine: () => Promise<StyleEngine>,
+  loadEngine: () => Promise<PreviewEngine>,
 ): () => void {
   const docs = new Map<number, ArtboardDocument>()
   const queue: Extract<PreviewRequest, { type: 'apply' }>[] = []
-  let engine: Promise<StyleEngine> | undefined
+  let engine: Promise<PreviewEngine> | undefined
   let running = false
   const resolved = new Map<string, Awaited<ReturnType<StyleEngine['resolveStyle']>>>()
 
@@ -61,13 +74,21 @@ export function serveStylePreviews(
         const doc = docs.get(job.doc)
         if (!doc) throw new Error(`No document ${job.doc}`)
         const loaded = await (engine ??= loadEngine())
-        const key = styleKey(job.style)
-        let style = resolved.get(key)
-        if (!style) {
-          style = await loaded.resolveStyle(job.style.id, job.style.items)
-          resolved.set(key, style)
+        const look = job.look
+        let result
+        if ('design' in look) {
+          // a photo treatment shows only with photo colour (editors.md, Changing design items)
+          const photoColour = look.design.photos ? { photoColour: true } : {}
+          result = await loaded.applyItems(doc, look.design, { pages: job.pages, ...photoColour })
+        } else {
+          const key = lookKey(look)
+          let style = resolved.get(key)
+          if (!style) {
+            style = await loaded.resolveStyle(look.id, look.items)
+            resolved.set(key, style)
+          }
+          result = await loaded.applyStyle(doc, style, { pages: job.pages })
         }
-        const result = await loaded.applyStyle(doc, style, { pages: job.pages })
         const pages = job.pages.map((i) => result.doc.pages[i]!).filter(Boolean)
         port.postMessage({ type: 'applied', id: job.id, pages } satisfies PreviewResponse)
       } catch (error) {
@@ -97,12 +118,12 @@ export function serveStylePreviews(
   return () => port.removeEventListener('message', listener)
 }
 
-/** Pages of a document in a style, from the worker. */
+/** Pages of a document with a look, from the worker. */
 export interface StylePreviewService {
-  /** the `pages` (0-based) of `doc` in `style`; aborting drops a request not yet started */
+  /** the `pages` (0-based) of `doc` with `look`; aborting drops a request not yet started */
   apply(
     doc: ArtboardDocument,
-    style: PreviewStyle,
+    look: PreviewLook,
     pages: number[],
     signal?: AbortSignal,
   ): Promise<Page[]>
@@ -116,7 +137,7 @@ const PREVIEW_CACHE = 300
 
 /**
  * The page's side. Each document is sent once (by identity) and the worker keeps the last
- * `PREVIEW_DOCS`; answers are cached by document, style and pages. `dispose` ends the port.
+ * `PREVIEW_DOCS`; answers are cached by document, look and pages. `dispose` ends the port.
  */
 export function createStylePreviews(
   port: PreviewPort,
@@ -172,7 +193,7 @@ export function createStylePreviews(
   }
   const cache = new Map<string, Entry>()
 
-  const request = (doc0: number, style: PreviewStyle, pages: number[], key: string): Entry => {
+  const request = (doc0: number, look: PreviewLook, pages: number[], key: string): Entry => {
     const id = nextRequest++
     const entry: Entry = { id, answer: undefined!, settled: false, waiting: 0, pinned: false }
     entry.answer = new Promise<Page[]>((resolve, reject) => {
@@ -190,20 +211,23 @@ export function createStylePreviews(
       type: 'apply',
       id,
       doc: doc0,
-      style: { id: style.id, ...(style.items ? { items: { ...style.items } } : {}) },
+      look:
+        'design' in look
+          ? { design: { ...look.design } }
+          : { id: look.id, ...(look.items ? { items: { ...look.items } } : {}) },
       pages,
     } satisfies PreviewRequest)
     return entry
   }
 
   return {
-    apply(doc, style, pages, signal) {
+    apply(doc, look, pages, signal) {
       if (signal?.aborted) return Promise.reject(abortError())
       const doc0 = docId(doc)
-      const key = `${doc0}#${styleKey(style)}#${pages.join(',')}`
+      const key = `${doc0}#${lookKey(look)}#${pages.join(',')}`
       let entry = cache.get(key)
       if (entry) cache.delete(key)
-      else entry = request(doc0, style, pages, key)
+      else entry = request(doc0, look, pages, key)
       cache.set(key, entry)
       while (cache.size > PREVIEW_CACHE) cache.delete(cache.keys().next().value!)
       if (!signal) entry.pinned = true

@@ -19,7 +19,7 @@
   import { GHOST_BTN } from './shared'
   import { ui } from '../uiState.svelte'
   import { getEditorConfig, type PictureChoice } from '../config'
-  import StylePictureList from './StylePictureList.svelte'
+  import SuggestedPictures from './SuggestedPictures.svelte'
   import { toast } from '../overlays.svelte'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
@@ -67,9 +67,10 @@
       }
     })
 
-  // a styled document offers pictures for its style (editors.md, Pictures for a style)
-  const pictures = getEditorConfig()?.templates?.pictures
-  const forStyle = $derived(!!pictures && !!editor.doc.style && single)
+  // with a picture library Replace suggests pictures (editors.md, Library pictures)
+  const templates = getEditorConfig()?.templates
+  const pictures = templates?.pictures
+  const suggests = $derived(!!pictures && single)
 
   /** a library picture, copied into the document as the template's pictures are */
   const useLibraryPicture = async (choice: PictureChoice) => {
@@ -194,7 +195,7 @@
   <FlipButtons {ids} type="image" />
   <EffectsPopover {els} />
 
-  {#if forStyle && pictures}
+  {#if suggests && pictures}
     <Popover width={300} align="end">
       {#snippet trigger(open)}
         <button
@@ -217,9 +218,10 @@
               fileInput?.click()
             }}>{t('Upload image')}</button
           >
-          <StylePictureList
+          <SuggestedPictures
             {img}
             {pictures}
+            {templates}
             onPick={(choice) => {
               close()
               void useLibraryPicture(choice)

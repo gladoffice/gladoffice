@@ -11,6 +11,7 @@ import {
   ORNAMENT_KINDS,
   STROKE_KINDS,
   STROKE_PARAMS,
+  DESIGN_ITEMS,
   STYLE_ITEMS,
   type ArtboardDocument,
   type CanvasElement,
@@ -795,7 +796,25 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'group') visit(el.children)
     }
   }
-  // the visual style: its id, an option for every item and the data version, or none
+  // the design items: item → option id and the data version, or none (docs/spec/
+  // template-semantics.md, Visual styles)
+  if (raw.design !== undefined) {
+    const de = raw.design as Record<string, unknown> | null
+    const items = de?.items as Record<string, unknown> | undefined
+    const ok =
+      !!de &&
+      !!items &&
+      typeof items === 'object' &&
+      !Array.isArray(items) &&
+      Object.entries(items).every(
+        ([k, v]) => (DESIGN_ITEMS as readonly string[]).includes(k) && typeof v === 'string',
+      ) &&
+      isFiniteNumber(de.version) &&
+      (de.photoColour === undefined || de.photoColour === true)
+    if (!ok) delete raw.design
+  }
+  // an older file's whole style becomes its design items (texture, ornaments and layout
+  // are no longer items); a malformed one is only dropped
   if (raw.style !== undefined) {
     const st = raw.style as Record<string, unknown> | null
     const items = st?.items as Record<string, unknown> | undefined
@@ -805,21 +824,17 @@ function sanitizeExtras(doc: ArtboardDocument) {
       !!items &&
       typeof items === 'object' &&
       STYLE_ITEMS.every((k) => typeof items[k] === 'string') &&
-      isFiniteNumber(st.version) &&
-      (st.photoColour === undefined || typeof st.photoColour === 'boolean')
-    if (!ok) delete raw.style
+      isFiniteNumber(st.version)
+    if (ok && raw.design === undefined)
+      raw.design = {
+        items: Object.fromEntries(DESIGN_ITEMS.map((k) => [k, items[k]])),
+        version: st.version,
+        ...(st.photoColour === true ? { photoColour: true } : {}),
+      }
+    delete raw.style
   }
-  // how the template's pictures follow the style: a seed, style ids, the off switch, or none
-  if (raw.stylePictures !== undefined) {
-    const sp = raw.stylePictures as Record<string, unknown> | null
-    const ok =
-      !!sp &&
-      typeof sp.seed === 'string' &&
-      (sp.styles === undefined ||
-        (Array.isArray(sp.styles) && sp.styles.every((id) => typeof id === 'string'))) &&
-      (sp.off === undefined || sp.off === true)
-    if (!ok) delete raw.stylePictures
-  }
+  // pictures no longer follow a style (docs/spec/editors.md, Library pictures)
+  delete raw.stylePictures
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null
