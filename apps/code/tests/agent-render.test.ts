@@ -6,7 +6,17 @@ import type { AgentSurface, EditorContext, OfficeFile, Reply } from '@gladoffice
 import { mountEditor } from '../src/index'
 
 const captured = vi.hoisted(() => [] as { kind: string; width: number; height: number }[])
-vi.mock('modern-screenshot', () => ({ domToForeignObjectSvg: async () => ({}) }))
+const captureOptions = vi.hoisted(() => [] as { font?: unknown }[])
+vi.mock('modern-screenshot', () => ({
+  domToForeignObjectSvg: async (_node: unknown, options: { font?: unknown }) => {
+    captureOptions.push(options)
+    return {}
+  },
+}))
+// the faces the preview draws, as pictureFonts finds them for the node it is given
+vi.mock('@gladoffice/fonts/picture', () => ({
+  pictureFonts: () => async (node: Element) => ({ cssText: `/* ${node.nodeName} */` }),
+}))
 vi.mock('@gladoffice/platform/agent-render', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform/agent-render')>()),
   svgCanvas: async (_svg: unknown, width: number, height: number, ratio: number) => {
@@ -22,6 +32,7 @@ vi.mock('@gladoffice/platform/agent-render', async (original) => ({
 afterEach(() => {
   document.body.replaceChildren()
   captured.length = 0
+  captureOptions.length = 0
   vi.restoreAllMocks()
 })
 Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
@@ -75,6 +86,16 @@ describe('Code & Text render', () => {
     })
     // the long side reaches the default 1568 px
     expect(captured[0]).toEqual({ kind: 'frame', width: 1568, height: (400 * 1568) / 600 })
+  })
+
+  it('text render inlines only the font slices the preview draws', async () => {
+    const { host, render } = await open('notes.md', '# Hi\n')
+    const frame = host.querySelector<HTMLIFrameElement>('.code-preview iframe')!
+    Object.defineProperty(frame, 'clientWidth', { value: 600 })
+    Object.defineProperty(frame, 'clientHeight', { value: 400 })
+    expect((await render()).ok).toBe(true)
+    // pictureFonts' choice for the frame's document, not modern-screenshot's default
+    expect(captureOptions[0]!.font).toEqual({ cssText: '/* HTML */' })
   })
 
   it('text render draws an SVG preview at its own size', async () => {

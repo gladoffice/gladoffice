@@ -169,7 +169,8 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   Format Background, or through the AI's `setFill` (with `page`) and `setBackground`
   ops (`setBackgroundFill`, `setBackgroundPicture` and `copyBackground` in
   `utils/background.ts`). Reset Background takes `background` off again. Keeping content
-  carries a page's transition only with this mark.
+  carries a page's transition and its background (fill and picture) only with their
+  marks.
 - A template never carries `custom` on an element or a page (the validator rejects it;
   Save as template drops it).
 - **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
@@ -422,7 +423,11 @@ Website & App share it.
   (`custom`, Visual styles). Notes, Advance Slide timing, comments, hidden state, name
   and the page id (links and sections) stay with the page; so does a transition the
   user set by hand (the page's `custom` has `transition`), with its mark. Otherwise the
-  template page's transition (or none) wins.
+  template page's transition (or none) wins. In the same way a background the user set
+  by hand (the page's `custom` has `background`: its fill and its picture, or no
+  picture) stays with its mark; otherwise the template page's background wins. A page of
+  text with no slot (Nothing is lost) always takes the template page's background, which
+  its text style was made for.
   On the user's page a text without a role still counts when it has a letter in it (a
   text box added to a design that came from a template), with the role inferred as on a
   page without roles; a text of digits or signs only (a calendar's day numbers, an
@@ -530,7 +535,8 @@ and pictures`, `a picture keeps its zoom, and the filters and recolour set by ha
 its new frame`, `a picture shown smaller than its box covers the new frame`, `content
 keeps the animations set by hand; others take the slot's`, `a design keeps its
 animations set by hand and its picture zoom in a design template`, `a page keeps the
-transition set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
+transition set by hand; otherwise the template page's wins`, `a page keeps the
+background set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
 is asked whether to keep it`, `a deck with only empty placeholders takes the template
