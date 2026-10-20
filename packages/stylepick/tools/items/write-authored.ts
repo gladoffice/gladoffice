@@ -1,0 +1,687 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * bun tools/items/write-authored.ts — the libraries authored as data (lines, shapes and
+ * frames, photo treatment). Names are English here; other languages come from Codex.
+ */
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { ColourRole, ItemOption } from '../../src/items/types'
+import { ROOT } from '../lib/data'
+
+type Temperament = Partial<Record<string, number>>
+type Suits = { temperament?: Temperament; categories?: string[] }
+const opt = <V>(id: string, en: string, values: V, suits: Suits = {}): ItemOption<V> => ({
+  id,
+  name: { en },
+  suits,
+  values,
+})
+
+// ── Lines and borders ──────────────────────────────────────────────────────────────
+type Params = [wobble: number, pressure: number, grain: number, taper: number, segment: number]
+interface LineValues {
+  strokeKind?: string
+  strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
+  strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number }
+  /** px at a 1000 px wide page */
+  width: { divider: number; border: number; ornamentLine: number; connector: number }
+  caps: 'butt' | 'round' | 'square'
+  role: ColourRole
+  glow?: boolean
+}
+const line = (
+  id: string,
+  en: string,
+  style: LineValues['strokeStyle'],
+  widths: [number, number, number, number],
+  caps: LineValues['caps'],
+  more: Partial<LineValues> & { params?: Params } = {},
+  suits: Suits = {},
+) => {
+  const { params, ...rest } = more
+  const [divider, border, ornamentLine, connector] = widths
+  const values: LineValues = {
+    strokeStyle: style,
+    width: { divider, border, ornamentLine, connector },
+    caps,
+    role: 'line',
+    ...rest,
+  }
+  if (params) {
+    const [wobble, pressure, grain, taper, segment] = params
+    values.strokeParams = { wobble, pressure, grain, taper, segment }
+  }
+  return opt(id, en, values, suits)
+}
+const craft = { temperament: { nature: -1, maturity: 1 }, categories: ['crafts-folk'] }
+const ink = { temperament: { nature: -2, era: -1 }, categories: ['painting/east-asian-painting'] }
+
+export const LINES = [
+  line(
+    'hairline',
+    'Hairline',
+    'solid',
+    [0.75, 0.75, 0.5, 0.75],
+    'butt',
+    {},
+    { temperament: { intensity: -2, maturity: -1 } },
+  ),
+  line('fine', 'Fine', 'solid', [1, 1.5, 1, 1], 'butt', {}, { temperament: { intensity: -1 } }),
+  line('regular', 'Regular', 'solid', [2, 2, 1.5, 1.5], 'round'),
+  line('bold', 'Bold', 'solid', [4, 4, 3, 3], 'butt', {}, { temperament: { boldness: 1 } }),
+  line(
+    'heavy',
+    'Heavy',
+    'solid',
+    [8, 6, 4, 4],
+    'butt',
+    {},
+    { temperament: { boldness: 2, intensity: 1 } },
+  ),
+  line(
+    'dotted-fine',
+    'Fine dots',
+    'dotted',
+    [1.5, 1.5, 1.5, 1.5],
+    'round',
+    {},
+    { temperament: { intensity: -1, sweetness: -1 } },
+  ),
+  line(
+    'dotted-bold',
+    'Bold dots',
+    'dotted',
+    [4, 3, 3, 3],
+    'round',
+    {},
+    { temperament: { maturity: 1, sweetness: -1 } },
+  ),
+  line('dashed', 'Dashed', 'dashed', [1.5, 1.5, 1.5, 1.5], 'butt'),
+  line(
+    'dash-dot',
+    'Dash and dot',
+    'dash-dot',
+    [1.5, 1.5, 1.5, 1.5],
+    'butt',
+    {},
+    { categories: ['drawing/technical-drawing'] },
+  ),
+  line(
+    'double',
+    'Double',
+    'solid',
+    [3, 4, 3, 2],
+    'butt',
+    { strokeCompound: 'dbl' },
+    { temperament: { era: -1, maturity: -1 } },
+  ),
+  line(
+    'thick-thin',
+    'Thick and thin',
+    'solid',
+    [4, 5, 3, 2],
+    'butt',
+    { strokeCompound: 'thickThin' },
+    { temperament: { era: -1 } },
+  ),
+  line(
+    'triple',
+    'Triple',
+    'solid',
+    [5, 6, 4, 2],
+    'butt',
+    { strokeCompound: 'tri' },
+    { temperament: { era: -1, intensity: 1 } },
+  ),
+  line(
+    'hand-light',
+    'Hand-drawn, light',
+    'solid',
+    [1.5, 2, 1.5, 1.5],
+    'round',
+    { strokeKind: 'hand-drawn', params: [0.3, 0.3, 0.1, 0.2, 0] },
+    { temperament: { nature: -1, maturity: 1 } },
+  ),
+  line(
+    'hand-bold',
+    'Hand-drawn, bold',
+    'solid',
+    [3, 4, 3, 3],
+    'round',
+    { strokeKind: 'hand-drawn', params: [0.5, 0.5, 0.2, 0.3, 0] },
+    { temperament: { nature: -1, maturity: 1, boldness: 1 } },
+  ),
+  line(
+    'sketchy',
+    'Sketchy',
+    'solid',
+    [2, 2, 2, 2],
+    'round',
+    { strokeKind: 'hand-drawn', params: [0.8, 0.4, 0.3, 0.2, 0] },
+    { temperament: { fidelity: 1, maturity: 1 }, categories: ['drawing'] },
+  ),
+  line(
+    'marker',
+    'Marker',
+    'solid',
+    [5, 5, 4, 3],
+    'round',
+    { strokeKind: 'brush', params: [0.2, 0.6, 0.2, 0.2, 0] },
+    { temperament: { boldness: 1, maturity: 1 } },
+  ),
+  line(
+    'brush-thin',
+    'Thin brush',
+    'solid',
+    [2, 3, 2, 2],
+    'round',
+    { strokeKind: 'brush', params: [0.3, 0.7, 0.3, 0.6, 0] },
+    ink,
+  ),
+  line(
+    'brush-bold',
+    'Bold brush',
+    'solid',
+    [6, 8, 5, 4],
+    'round',
+    { strokeKind: 'brush', params: [0.4, 0.9, 0.4, 0.7, 0] },
+    { temperament: { boldness: 2, nature: -1 } },
+  ),
+  line(
+    'ink-wash',
+    'Ink wash',
+    'solid',
+    [4, 6, 4, 3],
+    'round',
+    { strokeKind: 'brush', params: [0.5, 1, 0.6, 0.8, 0] },
+    ink,
+  ),
+  line(
+    'chalk',
+    'Chalk',
+    'solid',
+    [3, 3, 3, 2],
+    'round',
+    { strokeKind: 'chalk', params: [0.3, 0.5, 0.9, 0.2, 0] },
+    { temperament: { maturity: 1, luminance: -1 } },
+  ),
+  line(
+    'crayon',
+    'Crayon',
+    'solid',
+    [3, 4, 3, 3],
+    'round',
+    { strokeKind: 'crayon', params: [0.4, 0.6, 0.8, 0.3, 0] },
+    { temperament: { maturity: 2, sweetness: -1 } },
+  ),
+  line(
+    'pencil',
+    'Pencil',
+    'solid',
+    [1, 1.5, 1, 1],
+    'round',
+    { strokeKind: 'crayon', params: [0.2, 0.3, 0.6, 0.4, 0] },
+    { temperament: { intensity: -1, nature: -1 }, categories: ['drawing'] },
+  ),
+  line(
+    'woodcut',
+    'Woodcut',
+    'solid',
+    [3, 5, 3, 2],
+    'butt',
+    { strokeKind: 'woodcut', params: [0.3, 0.8, 0.5, 0.7, 0] },
+    { temperament: { era: -2, boldness: 1 }, categories: ['printmaking'] },
+  ),
+  line(
+    'linocut',
+    'Linocut',
+    'solid',
+    [5, 6, 4, 3],
+    'butt',
+    { strokeKind: 'woodcut', params: [0.5, 0.9, 0.3, 0.5, 0] },
+    { temperament: { boldness: 2, era: -1 }, categories: ['printmaking'] },
+  ),
+  line(
+    'stitch-running',
+    'Running stitch',
+    'solid',
+    [2, 2, 2, 2],
+    'round',
+    { strokeKind: 'stitch', params: [0, 0.2, 0.2, 0, 0.5] },
+    craft,
+  ),
+  line(
+    'stitch-cross',
+    'Cross stitch',
+    'solid',
+    [2.5, 3, 2.5, 2],
+    'round',
+    { strokeKind: 'stitch', params: [0.1, 0.2, 0.3, 0, 0.3] },
+    craft,
+  ),
+  line(
+    'stitch-blanket',
+    'Blanket stitch',
+    'solid',
+    [2, 3, 2, 2],
+    'round',
+    { strokeKind: 'stitch', params: [0.1, 0.3, 0.3, 0, 0.8] },
+    craft,
+  ),
+  line(
+    'yarn-fine',
+    'Fine yarn',
+    'solid',
+    [3, 3, 3, 2],
+    'round',
+    { strokeKind: 'yarn', params: [0.3, 0.4, 0.6, 0, 0] },
+    craft,
+  ),
+  line(
+    'yarn-chunky',
+    'Chunky yarn',
+    'solid',
+    [7, 8, 6, 4],
+    'round',
+    { strokeKind: 'yarn', params: [0.5, 0.6, 0.8, 0, 0] },
+    { ...craft, temperament: { nature: -1, maturity: 2, sweetness: -1 } },
+  ),
+  line(
+    'rope',
+    'Rope',
+    'solid',
+    [5, 6, 4, 3],
+    'round',
+    { strokeKind: 'yarn', params: [0.2, 0.5, 0.9, 0, 0] },
+    { temperament: { nature: -2, era: -1 } },
+  ),
+  line(
+    'neon',
+    'Neon',
+    'solid',
+    [3, 3, 3, 2],
+    'round',
+    { role: 'primary', glow: true },
+    { temperament: { nature: 2, luminance: -2, intensity: 2, era: 1 } },
+  ),
+  line(
+    'pixel',
+    'Pixel',
+    'dashed',
+    [4, 4, 4, 4],
+    'butt',
+    {},
+    { temperament: { nature: 2, era: 1 }, categories: ['digital-internet/pixel-retro-computing'] },
+  ),
+  line(
+    'tape',
+    'Tape',
+    'solid',
+    [10, 12, 8, 6],
+    'butt',
+    { role: 'accent' },
+    { temperament: { maturity: 1, fidelity: 1 } },
+  ),
+  line(
+    'deco-double',
+    'Deco double',
+    'solid',
+    [2, 3, 2, 1.5],
+    'butt',
+    { strokeCompound: 'dbl' },
+    { temperament: { era: -1, maturity: -1 }, categories: ['graphic-design/ornate-to-deco'] },
+  ),
+  line(
+    'scroll-ornate',
+    'Ornate scroll',
+    'solid',
+    [2, 4, 3, 1.5],
+    'round',
+    { strokeCompound: 'thinThick' },
+    { temperament: { era: -2, intensity: 1 } },
+  ),
+  line(
+    'technical',
+    'Technical',
+    'dash-dot',
+    [0.75, 1, 0.75, 0.75],
+    'butt',
+    {},
+    { temperament: { nature: 1, intensity: -1 }, categories: ['drawing/technical-drawing'] },
+  ),
+  line('none', 'No lines', 'solid', [0, 0, 0, 0], 'butt', {}, { temperament: { intensity: -2 } }),
+]
+
+// ── Shapes and frames ──────────────────────────────────────────────────────────────
+interface ShadowValue {
+  x: number
+  y: number
+  blur: number
+  role: ColourRole
+  /** 0–1 */
+  alpha: number
+  inner?: boolean
+}
+interface ShapeValues {
+  /** fraction of the shorter side, 0–0.5 */
+  radius?: number
+  shadow?: ShadowValue
+  glow?: { role: ColourRole; size: number }
+  outline?: { width: number; role: ColourRole; style?: 'dashed'; alpha?: number }
+  mask: string
+  imageBorder?: { width: number; role: ColourRole; alpha?: number; bottom?: number }
+}
+const sh = (x: number, y: number, blur: number, alpha: number, inner = false): ShadowValue => ({
+  x,
+  y,
+  blur,
+  role: 'text',
+  alpha,
+  ...(inner ? { inner } : {}),
+})
+const masked = (id: string, en: string, mask: string, suits: Suits) =>
+  opt<ShapeValues>(id, en, { mask }, suits)
+
+export const SHAPES = [
+  opt<ShapeValues>(
+    'square',
+    'Square',
+    { radius: 0, mask: 'none' },
+    { temperament: { intensity: -1, maturity: -1 } },
+  ),
+  opt<ShapeValues>(
+    'square-outline',
+    'Square with outline',
+    {
+      radius: 0,
+      mask: 'none',
+      outline: { width: 1.5, role: 'line' },
+      imageBorder: { width: 1.5, role: 'line' },
+    },
+    { temperament: { intensity: -1 } },
+  ),
+  opt<ShapeValues>(
+    'crisp',
+    'Crisp',
+    { radius: 0.02, mask: 'none' },
+    { temperament: { maturity: -1 } },
+  ),
+  opt<ShapeValues>(
+    'soft',
+    'Soft',
+    { radius: 0.08, mask: 'rounded-rect', shadow: sh(0, 4, 16, 0.12) },
+    { temperament: { boldness: -1, sweetness: -1 } },
+  ),
+  opt<ShapeValues>(
+    'soft-large',
+    'Very soft',
+    { radius: 0.16, mask: 'rounded-rect', shadow: sh(0, 8, 28, 0.1) },
+    { temperament: { boldness: -1, maturity: 1, sweetness: -1 } },
+  ),
+  opt<ShapeValues>(
+    'pill',
+    'Pill',
+    { radius: 0.5, mask: 'pill' },
+    { temperament: { maturity: 1, sweetness: -1 } },
+  ),
+  opt<ShapeValues>(
+    'card-shadow',
+    'Card with shadow',
+    { radius: 0.06, mask: 'rounded-rect', shadow: sh(0, 6, 20, 0.18) },
+    { temperament: { nature: 1 } },
+  ),
+  opt<ShapeValues>(
+    'float',
+    'Floating',
+    { radius: 0.12, mask: 'rounded-rect', shadow: sh(0, 16, 40, 0.14) },
+    { temperament: { nature: 1, era: 1 } },
+  ),
+  opt<ShapeValues>(
+    'hard-offset',
+    'Hard offset shadow',
+    {
+      radius: 0,
+      mask: 'none',
+      shadow: sh(6, 6, 0, 1),
+      outline: { width: 2, role: 'text' },
+      imageBorder: { width: 2, role: 'text' },
+    },
+    { temperament: { boldness: 2, maturity: 1 } },
+  ),
+  opt<ShapeValues>(
+    'brutal',
+    'Brutal',
+    {
+      radius: 0,
+      mask: 'none',
+      shadow: sh(8, 8, 0, 1),
+      outline: { width: 3, role: 'text' },
+      imageBorder: { width: 3, role: 'text' },
+    },
+    {
+      temperament: { boldness: 2, intensity: 2 },
+      categories: ['graphic-design/contemporary-graphic'],
+    },
+  ),
+  opt<ShapeValues>(
+    'paper',
+    'Paper',
+    {
+      radius: 0.01,
+      mask: 'none',
+      shadow: sh(0, 2, 6, 0.15),
+      imageBorder: { width: 6, role: 'surface' },
+    },
+    { temperament: { nature: -1, era: -1 } },
+  ),
+  opt<ShapeValues>(
+    'polaroid',
+    'Instant photo',
+    {
+      radius: 0.01,
+      mask: 'none',
+      shadow: sh(0, 3, 10, 0.18),
+      imageBorder: { width: 14, role: 'surface', bottom: 40 },
+    },
+    { temperament: { era: -1, maturity: 1 }, categories: ['photography/film-analog'] },
+  ),
+  opt<ShapeValues>(
+    'stamp',
+    'Stamp',
+    { radius: 0, mask: 'seal', outline: { width: 2, role: 'line', style: 'dashed' } },
+    { temperament: { era: -1 }, categories: ['printmaking/print-ephemera'] },
+  ),
+  opt<ShapeValues>(
+    'circle-frame',
+    'Circle',
+    { radius: 0.5, mask: 'circle', imageBorder: { width: 3, role: 'surface' } },
+    { temperament: { sweetness: -1 } },
+  ),
+  opt<ShapeValues>(
+    'arch',
+    'Arch',
+    { radius: 0.5, mask: 'arch' },
+    { temperament: { era: -1, intensity: -1 } },
+  ),
+  masked('blob', 'Blob', 'blob-1', { temperament: { nature: -1, maturity: 1, fidelity: 1 } }),
+  masked('organic', 'Organic', 'blob-2', { temperament: { nature: -2 } }),
+  masked('cloud', 'Cloud', 'cloud', { temperament: { maturity: 2, sweetness: -2 } }),
+  masked('leaf', 'Leaf', 'leaf', { temperament: { nature: -2 } }),
+  masked('flower', 'Flower', 'flower-8', { temperament: { nature: -1, sweetness: -2 } }),
+  masked('heart', 'Heart', 'heart', { temperament: { sweetness: -2, maturity: 1 } }),
+  masked('star', 'Star', 'star-5', { temperament: { maturity: 2, intensity: 1 } }),
+  masked('hexagon', 'Hexagon', 'hexagon', { temperament: { nature: 1, era: 1 } }),
+  masked('diamond', 'Diamond', 'diamond', { temperament: { intensity: 1, maturity: -1 } }),
+  masked('droplet', 'Droplet', 'droplet', { temperament: { nature: -1 } }),
+  opt<ShapeValues>(
+    'bubble',
+    'Speech bubble',
+    { radius: 0.1, mask: 'speech-bubble' },
+    { temperament: { maturity: 2 }, categories: ['animation-comics-games'] },
+  ),
+  opt<ShapeValues>(
+    'squircle',
+    'Squircle',
+    { radius: 0.22, mask: 'squircle' },
+    { temperament: { nature: 1, sweetness: -1 } },
+  ),
+  opt<ShapeValues>(
+    'glass',
+    'Glass',
+    {
+      radius: 0.14,
+      mask: 'rounded-rect',
+      shadow: sh(0, 8, 24, 0.08),
+      outline: { width: 1, role: 'surface', alpha: 0.4 },
+      imageBorder: { width: 1, role: 'surface', alpha: 0.4 },
+    },
+    { temperament: { nature: 2, era: 1, luminance: 1 } },
+  ),
+  opt<ShapeValues>(
+    'neon-frame',
+    'Neon frame',
+    {
+      radius: 0.04,
+      mask: 'rounded-rect',
+      glow: { role: 'primary', size: 12 },
+      outline: { width: 2, role: 'primary' },
+      imageBorder: { width: 2, role: 'primary' },
+    },
+    { temperament: { nature: 2, luminance: -2, intensity: 2 } },
+  ),
+  opt<ShapeValues>(
+    'inset',
+    'Inset',
+    { radius: 0.04, mask: 'rounded-rect', shadow: sh(0, 2, 6, 0.2, true) },
+    { temperament: { intensity: -1, era: -1 } },
+  ),
+]
+
+// ── Photo treatment ────────────────────────────────────────────────────────────────
+type Filters = Partial<{
+  brightness: number
+  contrast: number
+  saturate: number
+  sepia: number
+  grayscale: number
+  hueRotate: number
+  blur: number
+}>
+interface PhotoValues {
+  filters?: Filters
+  recolor?:
+    | { kind: 'duotone-from-palette'; dark: ColourRole; light: ColourRole }
+    | { kind: 'biLevel'; threshold: number }
+}
+const f = (
+  brightness: number,
+  contrast: number,
+  saturate: number,
+  more: Filters = {},
+): Filters => ({
+  brightness,
+  contrast,
+  saturate,
+  ...more,
+})
+const photo = (id: string, en: string, values: PhotoValues, temperament: Temperament = {}) =>
+  opt(id, en, values, { temperament })
+const duo = (dark: ColourRole, light: ColourRole) => ({
+  kind: 'duotone-from-palette' as const,
+  dark,
+  light,
+})
+
+export const PHOTOS = [
+  photo('natural', 'Natural', {}),
+  photo('bright', 'Bright', { filters: f(108, 100, 105) }, { luminance: 1 }),
+  photo('soft', 'Soft', { filters: f(104, 92, 90) }, { boldness: -1 }),
+  photo('crisp', 'Crisp', { filters: f(100, 115, 105) }, { intensity: 1 }),
+  photo('muted', 'Muted', { filters: f(100, 95, 70) }, { intensity: -1 }),
+  photo('vivid', 'Vivid', { filters: f(102, 108, 135) }, { intensity: 2 }),
+  photo('warm', 'Warm', { filters: f(102, 100, 105, { sepia: 15 }) }, { nature: -1 }),
+  photo('cool', 'Cool', { filters: f(100, 102, 95, { hueRotate: -8 }) }, { nature: 1 }),
+  photo('vintage', 'Vintage', { filters: f(98, 90, 80, { sepia: 35 }) }, { era: -2 }),
+  photo('faded', 'Faded', { filters: f(108, 82, 75) }, { era: -1, intensity: -1 }),
+  photo('film', 'Film', { filters: f(100, 105, 90, { sepia: 10 }) }, { era: -1 }),
+  photo(
+    'noir',
+    'Noir',
+    { filters: f(100, 125, 100, { grayscale: 100 }) },
+    { luminance: -2, intensity: 1 },
+  ),
+  photo(
+    'mono-soft',
+    'Soft black and white',
+    { filters: f(104, 92, 100, { grayscale: 100 }) },
+    { intensity: -1, maturity: -1 },
+  ),
+  photo('sepia', 'Sepia', { filters: f(100, 100, 100, { sepia: 80 }) }, { era: -2 }),
+  photo('duotone', 'Duotone', { recolor: duo('text', 'primary') }, { intensity: 1, fidelity: 1 }),
+  photo(
+    'duotone-accent',
+    'Duotone accent',
+    { recolor: duo('primary', 'ground') },
+    { intensity: 1, fidelity: 1 },
+  ),
+  photo(
+    'bi-level',
+    'Two-tone print',
+    { recolor: { kind: 'biLevel', threshold: 50 } },
+    { boldness: 2, fidelity: 2 },
+  ),
+  photo('high-key', 'High key', { filters: f(118, 90, 90) }, { luminance: 2 }),
+  photo('low-key', 'Low key', { filters: f(88, 118, 100) }, { luminance: -2 }),
+  photo('pastel', 'Pastel', { filters: f(110, 85, 80) }, { sweetness: -2, luminance: 1 }),
+  photo('dramatic', 'Dramatic', { filters: f(95, 130, 110) }, { intensity: 2, boldness: 1 }),
+  photo('matte', 'Matte', { filters: f(104, 88, 92) }, { intensity: -1 }),
+  photo(
+    'golden',
+    'Golden',
+    { filters: f(104, 100, 110, { sepia: 20, hueRotate: -5 }) },
+    { nature: -1, luminance: 1 },
+  ),
+  photo(
+    'cyan-shift',
+    'Cyan shift',
+    { filters: f(100, 105, 100, { hueRotate: 15 }) },
+    { nature: 1, era: 1 },
+  ),
+  photo(
+    'magenta-shift',
+    'Magenta shift',
+    { filters: f(100, 105, 105, { hueRotate: -20 }) },
+    { nature: 1, intensity: 1 },
+  ),
+  photo(
+    'dreamy',
+    'Dreamy',
+    { filters: f(106, 90, 95, { blur: 0.6 }) },
+    { fidelity: 1, sweetness: -1 },
+  ),
+  photo(
+    'xerox',
+    'Photocopy',
+    { filters: f(105, 160, 100, { grayscale: 100 }) },
+    { fidelity: 2, intensity: 2 },
+  ),
+  photo(
+    'risograph',
+    'Risograph',
+    { recolor: duo('primary', 'accent') },
+    { fidelity: 1, maturity: 1 },
+  ),
+  photo('print-cmyk', 'Print colour', { filters: f(100, 112, 120) }, { intensity: 1, era: -1 }),
+  photo('frame-only', 'Frame only', {}, {}),
+]
+
+if (import.meta.main) {
+  for (const [item, options] of [
+    ['lines', LINES],
+    ['shapes', SHAPES],
+    ['photos', PHOTOS],
+  ] as const)
+    writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
+  console.log('wrote lines, shapes, photos')
+}

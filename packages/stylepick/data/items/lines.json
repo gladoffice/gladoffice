@@ -1,0 +1,1034 @@
+[
+ {
+  "id": "hairline",
+  "name": {
+   "en": "Hairline"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 0.75,
+    "border": 0.75,
+    "ornamentLine": 0.5,
+    "connector": 0.75
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "fine",
+  "name": {
+   "en": "Fine"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1,
+    "border": 1.5,
+    "ornamentLine": 1,
+    "connector": 1
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "regular",
+  "name": {
+   "en": "Regular"
+  },
+  "suits": {},
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "bold",
+  "name": {
+   "en": "Bold"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "heavy",
+  "name": {
+   "en": "Heavy"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 8,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 4
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dotted-fine",
+  "name": {
+   "en": "Fine dots"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "dotted",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dotted-bold",
+  "name": {
+   "en": "Bold dots"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "dotted",
+   "width": {
+    "divider": 4,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dashed",
+  "name": {
+   "en": "Dashed"
+  },
+  "suits": {},
+  "values": {
+   "strokeStyle": "dashed",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dash-dot",
+  "name": {
+   "en": "Dash and dot"
+  },
+  "suits": {
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dash-dot",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "double",
+  "name": {
+   "en": "Double"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "dbl"
+  }
+ },
+ {
+  "id": "thick-thin",
+  "name": {
+   "en": "Thick and thin"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 5,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "thickThin"
+  }
+ },
+ {
+  "id": "triple",
+  "name": {
+   "en": "Triple"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "tri"
+  }
+ },
+ {
+  "id": "hand-light",
+  "name": {
+   "en": "Hand-drawn, light"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1.5,
+    "border": 2,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.3,
+    "grain": 0.1,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "hand-bold",
+  "name": {
+   "en": "Hand-drawn, bold"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1,
+    "boldness": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.5,
+    "grain": 0.2,
+    "taper": 0.3,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "sketchy",
+  "name": {
+   "en": "Sketchy"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "maturity": 1
+   },
+   "categories": [
+    "drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.8,
+    "pressure": 0.4,
+    "grain": 0.3,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "marker",
+  "name": {
+   "en": "Marker"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 5,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.6,
+    "grain": 0.2,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "brush-thin",
+  "name": {
+   "en": "Thin brush"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.7,
+    "grain": 0.3,
+    "taper": 0.6,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "brush-bold",
+  "name": {
+   "en": "Bold brush"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "nature": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 6,
+    "border": 8,
+    "ornamentLine": 5,
+    "connector": 4
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.4,
+    "pressure": 0.9,
+    "grain": 0.4,
+    "taper": 0.7,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "ink-wash",
+  "name": {
+   "en": "Ink wash"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 1,
+    "grain": 0.6,
+    "taper": 0.8,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "chalk",
+  "name": {
+   "en": "Chalk"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "luminance": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "chalk",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.5,
+    "grain": 0.9,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "crayon",
+  "name": {
+   "en": "Crayon"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "crayon",
+   "strokeParams": {
+    "wobble": 0.4,
+    "pressure": 0.6,
+    "grain": 0.8,
+    "taper": 0.3,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "pencil",
+  "name": {
+   "en": "Pencil"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "nature": -1
+   },
+   "categories": [
+    "drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1,
+    "border": 1.5,
+    "ornamentLine": 1,
+    "connector": 1
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "crayon",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.3,
+    "grain": 0.6,
+    "taper": 0.4,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "woodcut",
+  "name": {
+   "en": "Woodcut"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2,
+    "boldness": 1
+   },
+   "categories": [
+    "printmaking"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 5,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeKind": "woodcut",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.8,
+    "grain": 0.5,
+    "taper": 0.7,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "linocut",
+  "name": {
+   "en": "Linocut"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "era": -1
+   },
+   "categories": [
+    "printmaking"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeKind": "woodcut",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.9,
+    "grain": 0.3,
+    "taper": 0.5,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "stitch-running",
+  "name": {
+   "en": "Running stitch"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0,
+    "pressure": 0.2,
+    "grain": 0.2,
+    "taper": 0,
+    "segment": 0.5
+   }
+  }
+ },
+ {
+  "id": "stitch-cross",
+  "name": {
+   "en": "Cross stitch"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2.5,
+    "border": 3,
+    "ornamentLine": 2.5,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.2,
+    "grain": 0.3,
+    "taper": 0,
+    "segment": 0.3
+   }
+  }
+ },
+ {
+  "id": "stitch-blanket",
+  "name": {
+   "en": "Blanket stitch"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.3,
+    "grain": 0.3,
+    "taper": 0,
+    "segment": 0.8
+   }
+  }
+ },
+ {
+  "id": "yarn-fine",
+  "name": {
+   "en": "Fine yarn"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.4,
+    "grain": 0.6,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "yarn-chunky",
+  "name": {
+   "en": "Chunky yarn"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 2,
+    "sweetness": -1
+   },
+   "categories": [
+    "crafts-folk"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 7,
+    "border": 8,
+    "ornamentLine": 6,
+    "connector": 4
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.6,
+    "grain": 0.8,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "rope",
+  "name": {
+   "en": "Rope"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.5,
+    "grain": 0.9,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "neon",
+  "name": {
+   "en": "Neon"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "luminance": -2,
+    "intensity": 2,
+    "era": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "primary",
+   "glow": true
+  }
+ },
+ {
+  "id": "pixel",
+  "name": {
+   "en": "Pixel"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "era": 1
+   },
+   "categories": [
+    "digital-internet/pixel-retro-computing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dashed",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 4,
+    "connector": 4
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "tape",
+  "name": {
+   "en": "Tape"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 10,
+    "border": 12,
+    "ornamentLine": 8,
+    "connector": 6
+   },
+   "caps": "butt",
+   "role": "accent"
+  }
+ },
+ {
+  "id": "deco-double",
+  "name": {
+   "en": "Deco double"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": -1
+   },
+   "categories": [
+    "graphic-design/ornate-to-deco"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "dbl"
+  }
+ },
+ {
+  "id": "scroll-ornate",
+  "name": {
+   "en": "Ornate scroll"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeCompound": "thinThick"
+  }
+ },
+ {
+  "id": "technical",
+  "name": {
+   "en": "Technical"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1
+   },
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dash-dot",
+   "width": {
+    "divider": 0.75,
+    "border": 1,
+    "ornamentLine": 0.75,
+    "connector": 0.75
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "none",
+  "name": {
+   "en": "No lines"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 0,
+    "border": 0,
+    "ornamentLine": 0,
+    "connector": 0
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ }
+]

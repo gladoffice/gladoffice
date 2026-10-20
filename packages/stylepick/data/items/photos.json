@@ -1,0 +1,553 @@
+[
+ {
+  "id": "natural",
+  "name": {
+   "en": "Natural"
+  },
+  "suits": {
+   "temperament": {}
+  },
+  "values": {}
+ },
+ {
+  "id": "bright",
+  "name": {
+   "en": "Bright"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 108,
+    "contrast": 100,
+    "saturate": 105
+   }
+  }
+ },
+ {
+  "id": "soft",
+  "name": {
+   "en": "Soft"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 104,
+    "contrast": 92,
+    "saturate": 90
+   }
+  }
+ },
+ {
+  "id": "crisp",
+  "name": {
+   "en": "Crisp"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 115,
+    "saturate": 105
+   }
+  }
+ },
+ {
+  "id": "muted",
+  "name": {
+   "en": "Muted"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 95,
+    "saturate": 70
+   }
+  }
+ },
+ {
+  "id": "vivid",
+  "name": {
+   "en": "Vivid"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 102,
+    "contrast": 108,
+    "saturate": 135
+   }
+  }
+ },
+ {
+  "id": "warm",
+  "name": {
+   "en": "Warm"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 102,
+    "contrast": 100,
+    "saturate": 105,
+    "sepia": 15
+   }
+  }
+ },
+ {
+  "id": "cool",
+  "name": {
+   "en": "Cool"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 102,
+    "saturate": 95,
+    "hueRotate": -8
+   }
+  }
+ },
+ {
+  "id": "vintage",
+  "name": {
+   "en": "Vintage"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 98,
+    "contrast": 90,
+    "saturate": 80,
+    "sepia": 35
+   }
+  }
+ },
+ {
+  "id": "faded",
+  "name": {
+   "en": "Faded"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "intensity": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 108,
+    "contrast": 82,
+    "saturate": 75
+   }
+  }
+ },
+ {
+  "id": "film",
+  "name": {
+   "en": "Film"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 105,
+    "saturate": 90,
+    "sepia": 10
+   }
+  }
+ },
+ {
+  "id": "noir",
+  "name": {
+   "en": "Noir"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": -2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 125,
+    "saturate": 100,
+    "grayscale": 100
+   }
+  }
+ },
+ {
+  "id": "mono-soft",
+  "name": {
+   "en": "Soft black and white"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 104,
+    "contrast": 92,
+    "saturate": 100,
+    "grayscale": 100
+   }
+  }
+ },
+ {
+  "id": "sepia",
+  "name": {
+   "en": "Sepia"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 100,
+    "saturate": 100,
+    "sepia": 80
+   }
+  }
+ },
+ {
+  "id": "duotone",
+  "name": {
+   "en": "Duotone"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "recolor": {
+    "kind": "duotone-from-palette",
+    "dark": "text",
+    "light": "primary"
+   }
+  }
+ },
+ {
+  "id": "duotone-accent",
+  "name": {
+   "en": "Duotone accent"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "recolor": {
+    "kind": "duotone-from-palette",
+    "dark": "primary",
+    "light": "ground"
+   }
+  }
+ },
+ {
+  "id": "bi-level",
+  "name": {
+   "en": "Two-tone print"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "fidelity": 2
+   }
+  },
+  "values": {
+   "recolor": {
+    "kind": "biLevel",
+    "threshold": 50
+   }
+  }
+ },
+ {
+  "id": "high-key",
+  "name": {
+   "en": "High key"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": 2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 118,
+    "contrast": 90,
+    "saturate": 90
+   }
+  }
+ },
+ {
+  "id": "low-key",
+  "name": {
+   "en": "Low key"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": -2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 88,
+    "contrast": 118,
+    "saturate": 100
+   }
+  }
+ },
+ {
+  "id": "pastel",
+  "name": {
+   "en": "Pastel"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -2,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 110,
+    "contrast": 85,
+    "saturate": 80
+   }
+  }
+ },
+ {
+  "id": "dramatic",
+  "name": {
+   "en": "Dramatic"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 95,
+    "contrast": 130,
+    "saturate": 110
+   }
+  }
+ },
+ {
+  "id": "matte",
+  "name": {
+   "en": "Matte"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 104,
+    "contrast": 88,
+    "saturate": 92
+   }
+  }
+ },
+ {
+  "id": "golden",
+  "name": {
+   "en": "Golden"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 104,
+    "contrast": 100,
+    "saturate": 110,
+    "sepia": 20,
+    "hueRotate": -5
+   }
+  }
+ },
+ {
+  "id": "cyan-shift",
+  "name": {
+   "en": "Cyan shift"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 105,
+    "saturate": 100,
+    "hueRotate": 15
+   }
+  }
+ },
+ {
+  "id": "magenta-shift",
+  "name": {
+   "en": "Magenta shift"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 105,
+    "saturate": 105,
+    "hueRotate": -20
+   }
+  }
+ },
+ {
+  "id": "dreamy",
+  "name": {
+   "en": "Dreamy"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 106,
+    "contrast": 90,
+    "saturate": 95,
+    "blur": 0.6
+   }
+  }
+ },
+ {
+  "id": "xerox",
+  "name": {
+   "en": "Photocopy"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 2,
+    "intensity": 2
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 105,
+    "contrast": 160,
+    "saturate": 100,
+    "grayscale": 100
+   }
+  }
+ },
+ {
+  "id": "risograph",
+  "name": {
+   "en": "Risograph"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "recolor": {
+    "kind": "duotone-from-palette",
+    "dark": "primary",
+    "light": "accent"
+   }
+  }
+ },
+ {
+  "id": "print-cmyk",
+  "name": {
+   "en": "Print colour"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "era": -1
+   }
+  },
+  "values": {
+   "filters": {
+    "brightness": 100,
+    "contrast": 112,
+    "saturate": 120
+   }
+  }
+ },
+ {
+  "id": "frame-only",
+  "name": {
+   "en": "Frame only"
+  },
+  "suits": {
+   "temperament": {}
+  },
+  "values": {}
+ }
+]

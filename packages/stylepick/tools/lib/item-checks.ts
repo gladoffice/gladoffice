@@ -2,6 +2,8 @@
 /** One value checker per item library; each library's task adds its own. */
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
+import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
+import { checkFonts } from '../items/check-fonts'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -13,7 +15,76 @@ export const checkColour: ValueCheck = (values, err) => {
         err(`${set}.${role} is not a hex colour`)
 }
 
-export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = { colour: checkColour }
+const isRole = (r: unknown) => (COLOUR_ROLES as readonly unknown[]).includes(r)
+const inRange = (v: unknown, lo: number, hi: number) => typeof v === 'number' && v >= lo && v <= hi
+
+export const checkLines: ValueCheck = (values, err) => {
+  const v = values as Record<string, unknown> & {
+    strokeKind?: string
+    strokeParams?: Record<string, number>
+    width?: Record<string, number>
+  }
+  if (v.strokeKind && !(STROKE_KINDS as readonly string[]).includes(v.strokeKind))
+    err(`unknown strokeKind ${v.strokeKind}`)
+  for (const [k, n] of Object.entries(v.strokeParams ?? {}))
+    if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
+  if ((v.strokeParams?.segment ?? 0) > 0 && v.strokeKind !== 'stitch')
+    err('segment above 0 only for stitch')
+  for (const k of ['divider', 'border', 'ornamentLine', 'connector'])
+    if (!inRange(v.width?.[k], 0, 20)) err(`width.${k} out of 0–20`)
+  if (!isRole(v.role)) err(`role ${String(v.role)} is not a colour role`)
+}
+
+export const checkShapes: ValueCheck = (values, err) => {
+  const v = values as {
+    radius?: number
+    mask?: string
+    outline?: { role?: string }
+    imageBorder?: { role?: string }
+    shadow?: { role?: string; alpha?: number }
+    glow?: { role?: string }
+  }
+  if (v.radius !== undefined && !inRange(v.radius, 0, 0.5)) err('radius out of 0–0.5')
+  if (v.mask !== 'none' && !(MASKS as readonly string[]).includes(v.mask ?? ''))
+    err(`unknown mask ${v.mask}`)
+  for (const k of ['outline', 'imageBorder', 'shadow', 'glow'] as const)
+    if (v[k] && !isRole(v[k]!.role)) err(`${k}.role ${v[k]!.role} is not a colour role`)
+  if (v.shadow && !inRange(v.shadow.alpha, 0, 1)) err('shadow.alpha out of 0–1')
+}
+
+const FILTER_RANGES: Record<string, [number, number]> = {
+  brightness: [0, 200],
+  contrast: [0, 200],
+  saturate: [0, 200],
+  sepia: [0, 100],
+  grayscale: [0, 100],
+  hueRotate: [-180, 180],
+  blur: [0, 4],
+}
+export const checkPhotos: ValueCheck = (values, err) => {
+  const v = values as {
+    filters?: Record<string, number>
+    recolor?: { kind: string; dark?: string; light?: string }
+  }
+  for (const [k, n] of Object.entries(v.filters ?? {})) {
+    const range = FILTER_RANGES[k]
+    if (!range) err(`unknown filter ${k}`)
+    else if (!inRange(n, range[0], range[1])) err(`filters.${k} out of ${range[0]}–${range[1]}`)
+  }
+  if (
+    v.recolor?.kind === 'duotone-from-palette' &&
+    !(isRole(v.recolor.dark) && isRole(v.recolor.light))
+  )
+    err('duotone roles must be colour roles')
+}
+
+export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
+  colour: checkColour,
+  fonts: checkFonts,
+  lines: checkLines,
+  shapes: checkShapes,
+  photos: checkPhotos,
+}
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */
-export const ITEM_NAME_LANGS: readonly string[] = ['en', 'zh']
+export const ITEM_NAME_LANGS: readonly string[] = ['en']

@@ -1,0 +1,614 @@
+[
+ {
+  "id": "square",
+  "name": {
+   "en": "Square"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none"
+  }
+ },
+ {
+  "id": "square-outline",
+  "name": {
+   "en": "Square with outline"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "outline": {
+    "width": 1.5,
+    "role": "line"
+   },
+   "imageBorder": {
+    "width": 1.5,
+    "role": "line"
+   }
+  }
+ },
+ {
+  "id": "crisp",
+  "name": {
+   "en": "Crisp"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1
+   }
+  },
+  "values": {
+   "radius": 0.02,
+   "mask": "none"
+  }
+ },
+ {
+  "id": "soft",
+  "name": {
+   "en": "Soft"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": -1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.08,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "blur": 16,
+    "role": "text",
+    "alpha": 0.12
+   }
+  }
+ },
+ {
+  "id": "soft-large",
+  "name": {
+   "en": "Very soft"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": -1,
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.16,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 8,
+    "blur": 28,
+    "role": "text",
+    "alpha": 0.1
+   }
+  }
+ },
+ {
+  "id": "pill",
+  "name": {
+   "en": "Pill"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "pill"
+  }
+ },
+ {
+  "id": "card-shadow",
+  "name": {
+   "en": "Card with shadow"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "radius": 0.06,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 6,
+    "blur": 20,
+    "role": "text",
+    "alpha": 0.18
+   }
+  }
+ },
+ {
+  "id": "float",
+  "name": {
+   "en": "Floating"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "radius": 0.12,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 16,
+    "blur": 40,
+    "role": "text",
+    "alpha": 0.14
+   }
+  }
+ },
+ {
+  "id": "hard-offset",
+  "name": {
+   "en": "Hard offset shadow"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "shadow": {
+    "x": 6,
+    "y": 6,
+    "blur": 0,
+    "role": "text",
+    "alpha": 1
+   },
+   "outline": {
+    "width": 2,
+    "role": "text"
+   },
+   "imageBorder": {
+    "width": 2,
+    "role": "text"
+   }
+  }
+ },
+ {
+  "id": "brutal",
+  "name": {
+   "en": "Brutal"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "intensity": 2
+   },
+   "categories": [
+    "graphic-design/contemporary-graphic"
+   ]
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "shadow": {
+    "x": 8,
+    "y": 8,
+    "blur": 0,
+    "role": "text",
+    "alpha": 1
+   },
+   "outline": {
+    "width": 3,
+    "role": "text"
+   },
+   "imageBorder": {
+    "width": 3,
+    "role": "text"
+   }
+  }
+ },
+ {
+  "id": "paper",
+  "name": {
+   "en": "Paper"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "radius": 0.01,
+   "mask": "none",
+   "shadow": {
+    "x": 0,
+    "y": 2,
+    "blur": 6,
+    "role": "text",
+    "alpha": 0.15
+   },
+   "imageBorder": {
+    "width": 6,
+    "role": "surface"
+   }
+  }
+ },
+ {
+  "id": "polaroid",
+  "name": {
+   "en": "Instant photo"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "photography/film-analog"
+   ]
+  },
+  "values": {
+   "radius": 0.01,
+   "mask": "none",
+   "shadow": {
+    "x": 0,
+    "y": 3,
+    "blur": 10,
+    "role": "text",
+    "alpha": 0.18
+   },
+   "imageBorder": {
+    "width": 14,
+    "role": "surface",
+    "bottom": 40
+   }
+  }
+ },
+ {
+  "id": "stamp",
+  "name": {
+   "en": "Stamp"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/print-ephemera"
+   ]
+  },
+  "values": {
+   "radius": 0,
+   "mask": "seal",
+   "outline": {
+    "width": 2,
+    "role": "line",
+    "style": "dashed"
+   }
+  }
+ },
+ {
+  "id": "circle-frame",
+  "name": {
+   "en": "Circle"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "circle",
+   "imageBorder": {
+    "width": 3,
+    "role": "surface"
+   }
+  }
+ },
+ {
+  "id": "arch",
+  "name": {
+   "en": "Arch"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "intensity": -1
+   }
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "arch"
+  }
+ },
+ {
+  "id": "blob",
+  "name": {
+   "en": "Blob"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "mask": "blob-1"
+  }
+ },
+ {
+  "id": "organic",
+  "name": {
+   "en": "Organic"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   }
+  },
+  "values": {
+   "mask": "blob-2"
+  }
+ },
+ {
+  "id": "cloud",
+  "name": {
+   "en": "Cloud"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -2
+   }
+  },
+  "values": {
+   "mask": "cloud"
+  }
+ },
+ {
+  "id": "leaf",
+  "name": {
+   "en": "Leaf"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   }
+  },
+  "values": {
+   "mask": "leaf"
+  }
+ },
+ {
+  "id": "flower",
+  "name": {
+   "en": "Flower"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "sweetness": -2
+   }
+  },
+  "values": {
+   "mask": "flower-8"
+  }
+ },
+ {
+  "id": "heart",
+  "name": {
+   "en": "Heart"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "mask": "heart"
+  }
+ },
+ {
+  "id": "star",
+  "name": {
+   "en": "Star"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "mask": "star-5"
+  }
+ },
+ {
+  "id": "hexagon",
+  "name": {
+   "en": "Hexagon"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "mask": "hexagon"
+  }
+ },
+ {
+  "id": "diamond",
+  "name": {
+   "en": "Diamond"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "mask": "diamond"
+  }
+ },
+ {
+  "id": "droplet",
+  "name": {
+   "en": "Droplet"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1
+   }
+  },
+  "values": {
+   "mask": "droplet"
+  }
+ },
+ {
+  "id": "bubble",
+  "name": {
+   "en": "Speech bubble"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2
+   },
+   "categories": [
+    "animation-comics-games"
+   ]
+  },
+  "values": {
+   "radius": 0.1,
+   "mask": "speech-bubble"
+  }
+ },
+ {
+  "id": "squircle",
+  "name": {
+   "en": "Squircle"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.22,
+   "mask": "squircle"
+  }
+ },
+ {
+  "id": "glass",
+  "name": {
+   "en": "Glass"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "era": 1,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "radius": 0.14,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 8,
+    "blur": 24,
+    "role": "text",
+    "alpha": 0.08
+   },
+   "outline": {
+    "width": 1,
+    "role": "surface",
+    "alpha": 0.4
+   },
+   "imageBorder": {
+    "width": 1,
+    "role": "surface",
+    "alpha": 0.4
+   }
+  }
+ },
+ {
+  "id": "neon-frame",
+  "name": {
+   "en": "Neon frame"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "luminance": -2,
+    "intensity": 2
+   }
+  },
+  "values": {
+   "radius": 0.04,
+   "mask": "rounded-rect",
+   "glow": {
+    "role": "primary",
+    "size": 12
+   },
+   "outline": {
+    "width": 2,
+    "role": "primary"
+   },
+   "imageBorder": {
+    "width": 2,
+    "role": "primary"
+   }
+  }
+ },
+ {
+  "id": "inset",
+  "name": {
+   "en": "Inset"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "radius": 0.04,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 2,
+    "blur": 6,
+    "role": "text",
+    "alpha": 0.2,
+    "inner": true
+   }
+  }
+ }
+]
