@@ -129,7 +129,11 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   the 26 shards are 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
   KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `category
 files cover every template without duplicate metadata`, `catalogue payloads stay within
-their Brotli budgets`, `loads the shards of the query's writing system`. All-category browsing/searching explicitly
+their Brotli budgets`, `loads the shards of the query's writing system`. The layout
+  features (`layout/<category>.json`, template-semantics.md, Layout features) load only
+  for the visual style picker, outside these budgets; each file stays below 64 KiB
+  Brotli. With 5,754 templates (2026-10-20) the 31 files are 416.2 KiB of JSON and
+  127.6 KiB Brotli together, Presentation's the largest at 22.2 KiB. All-category browsing/searching explicitly
   requests every category in scope; it is not part of Home's initial data load.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
